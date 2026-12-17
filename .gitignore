@@ -57,3 +57,8 @@ artifacts/
 
 __pycache__/
 *.pyc
+
+# Small .NET runner for the same engine-independent EditMode cases
+!Tools/CoreTests/CoreTests.csproj
+Tools/CoreTests/bin/
+TestResult.xml
