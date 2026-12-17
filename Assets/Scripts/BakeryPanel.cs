@@ -42,14 +42,11 @@ public sealed partial class BakeryPanel
         goal = ui.Tap(shop, "Goal", art.guide, 198, 5, 292, 56, Goal, "");
         ui.Tap(shop, "Notes", art.pink, 496, 5, 138, 56, () => Open(Page.Notes), "레시피 노트", 17);
 
-        plant = Art(shop, "Flower pot", art.plant, 69, 167, 75, 69);
-        var cat = Box(shop, "치즈", 164, 84, 150f * cheese.width / cheese.height, 150)
-            .gameObject.AddComponent<RawImage>();
-        cat.texture = cheese;
-        cat.raycastTarget = false;
-        Art(shop, "Order bubble", art.hint, 294, 64, 250, 108);
-        hint = ui.Label(shop, "Order", 333, 102, 162, 41, 17);
-        practice = ui.Tap(shop, "Practice", art.mint, 445, 174, 179, 56, StartShift, "60초 주문 연습", 17);
+        plant = Art(shop, "Flower pot", art.plant, 31, 161, 75, 69);
+        MakeVisit(cheese);
+        Art(shop, "Order bubble", art.hint, 260, 64, 250, 108);
+        hint = ui.Label(shop, "Order", 299, 102, 162, 41, 17);
+        practice = ui.Tap(shop, "Practice", art.mint, 292, 174, 179, 56, StartShift, "60초 주문 연습", 17);
 
         Art(shop, "Worktop", art.tray, 5, 230, 630, 126, false);
         mix = Box(shop, "Ingredients", 0, 0, 640, 360);
@@ -62,6 +59,7 @@ public sealed partial class BakeryPanel
         bread = Art(result, "Bread", art.cheese, 52, 268, 83, 72);
         resultText = ui.Label(result, "Result", 142, 279, 258, 52, 18);
         action = ui.Tap(shop, "Oven", art.gold, 409, 271, 189, 66, Oven, "");
+        guide = Art(shop, "Next action", art.paw, 0, 0, 27, 32);
         MakePages();
         receipt = loop.Away;
         Open(receipt.Visible ? Page.Offline : Page.Shop);
@@ -74,8 +72,7 @@ public sealed partial class BakeryPanel
         {
             if (!loop.Change(id, 1))
             {
-                feedback = "재료가 가득해요\n비우기로 다시 담아요";
-                Refresh();
+                Change(false, "재료가 가득해요\n비우기로 다시 담아요");
                 return;
             }
             Change(true);
@@ -118,12 +115,20 @@ public sealed partial class BakeryPanel
 
     public void Update(long now, bool force = false)
     {
+        if (page == Page.Shop) AnimateVisit(now);
         if (!force && now >= lastFrameMs && now - lastFrameMs < 100) return;
         lastFrameMs = now;
         bool checkpoint = loop.Advance(now);
         if (checkpoint) save();
+        bool expired = (feedback != null && now >= noticeUntil) || (departure > 0 && now >= departure);
+        if (expired)
+        {
+            if (now >= noticeUntil) feedback = null;
+            if (now >= departure) departure = 0;
+        }
+        if (page == Page.Shop && loop.Batch != null) progress.fillAmount = loop.BakeProgress;
         if (page == Page.Shift) UpdateShift(now);
-        else if (force || checkpoint || now / 1000 != lastSecond || loop.BakeSeconds != lastBake ||
+        else if (force || expired || checkpoint || now / 1000 != lastSecond || loop.BakeSeconds != lastBake ||
                  loop.NextTickSeconds != lastTick) Refresh();
     }
 
@@ -135,6 +140,7 @@ public sealed partial class BakeryPanel
     {
         if (success) save();
         feedback = message;
+        noticeUntil = clock() + 2800;
         Refresh();
     }
 
@@ -144,7 +150,11 @@ public sealed partial class BakeryPanel
         if (loop.Ready)
         {
             string name = loop.Batch.Name;
-            Change(loop.Serve(), name + " 잘 먹었어!\n다음 빵도 부탁해");
+            bool handOff = CanDeliver;
+            if (!loop.Serve()) return;
+            if (handOff) departure = clock() + FarewellMs;
+            Change(true, handOff ? "치즈빵 잘 먹었어!\n내일 또 올게" :
+                !loop.ServedCheese ? "시식이 끝났어!\n치즈빵 주문도 챙기자" : name + " 잘 먹었어!\n다음 빵도 부탁해");
         }
         else if (loop.Batch == null)
         {
@@ -188,7 +198,8 @@ public sealed partial class BakeryPanel
             : !loop.PlantClaimed ? $"꾸미기 보상   +{BakeryLoop.PlantReward}골드"
             : $"가게 투자   다음 수입 {loop.NextTickSeconds}초");
         plant.gameObject.SetActive(loop.Plant);
-        practice.gameObject.SetActive(loop.Discovered(Bread.Cheese) && loop.Batch == null);
+        practice.gameObject.SetActive(loop.ServedCheese && loop.Batch == null);
+        ShowVisit();
 
         bool baking = loop.Batch != null;
         mix.gameObject.SetActive(!baking);
@@ -199,6 +210,7 @@ public sealed partial class BakeryPanel
             Recipe r = loop.Batch;
             bread.sprite = art.Picture(r.Id);
             hint.text = !loop.Ready ? "맛있는 냄새가 나!\n조금만 기다려 줘"
+                : CanDeliver ? "치즈빵이 다 됐어!\n손님을 눌러 건네 봐"
                 : loop.First ? "달콤한 발견\n노트에 남겨 뒀어" : "따끈할 때 건네줘!";
             resultText.text = loop.Ready ? $"{r.Name}  {r.Grade}\n무료 시식  참고가 {r.Price}골드"
                                         : $"{r.Name} 굽는 중\n{loop.BakeSeconds}초 남았어";
@@ -212,7 +224,7 @@ public sealed partial class BakeryPanel
         Recipe recipe = loop.Candidate;
         bool locked = recipe != null && !loop.Available(recipe.Id);
         bool empty = m.Matches(default);
-        hint.text = feedback ?? (recipe == null ? "치즈빵 부탁해!\n밀가루 1  우유 1"
+        hint.text = feedback ?? (recipe == null ? FirstHint()
             : locked ? "아직 배우지 않은\n메뉴야"
             : recipe.Hidden && !loop.Discovered(recipe.Id) ? "어떤 빵이 될까?\n숨은 레시피 같아!"
             : $"{recipe.Name} 준비 끝!\n{recipe.Seconds}초 동안 구워 줘");
