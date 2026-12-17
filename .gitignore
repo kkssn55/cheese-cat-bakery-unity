@@ -44,3 +44,13 @@ Assets/**/google-services.json
 Assets/Plugins/iOS/GoogleService-Info.plist
 crashlytics-build.properties
 sysinfo.txt
+
+# Local import tools and GameCI outputs
+node_modules/
+test-results/
+coverage/
+artifacts/
+*.p12
+*.mobileprovision
+.env
+.env.*
