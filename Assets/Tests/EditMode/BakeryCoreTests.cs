@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using NUnit.Framework;
 
 namespace CheeseCat.Tests
@@ -35,8 +36,8 @@ namespace CheeseCat.Tests
         [TestCase(Bread.Baguette, 4, 0, 1, 16, 48, 1200, "달콤한 빵")]
         [TestCase(Bread.Donut, 3, 2, 2, 20, 75, 4000, "반짝이는 빵")]
         [TestCase(Bread.Cake, 4, 3, 3, 28, 120, 12000, "반짝이는 빵")]
-        [TestCase(Bread.Pudding, 0, 1, 1, 6, 10, 0, "별빛 빵")]
-        [TestCase(Bread.Cookie, 2, 0, 1, 9, 18, 60, "별빛 빵")]
+        [TestCase(Bread.Pudding, 0, 1, 1, 6, 10, 0, "반짝이는 빵")]
+        [TestCase(Bread.Cookie, 2, 0, 1, 9, 18, 60, "반짝이는 빵")]
         public void RecipeMatchesSource(Bread id, int flour, int milk, int egg, int seconds, int price, int cost, string grade)
         {
             var r = Recipe.Match(new Mix(flour, milk, egg));
@@ -46,6 +47,17 @@ namespace CheeseCat.Tests
             Assert.That(r.Price, Is.EqualTo(price));
             Assert.That(r.UnlockCost, Is.EqualTo(cost));
             Assert.That(r.Grade, Is.EqualTo(grade));
+        }
+
+        [Test]
+        public void ExactlyThreeGradesKeepHiddenDiscoverySeparate()
+        {
+            Assert.That(Recipe.All.Select(r => r.Grade).Distinct(),
+                Is.EquivalentTo(new[] { "폭신한 빵", "달콤한 빵", "반짝이는 빵" }));
+            Assert.That(Recipe.All.Where(r => r.Hidden).Select(r => r.Id),
+                Is.EquivalentTo(new[] { Bread.Pudding, Bread.Cookie }));
+            Assert.That(Recipe.Get(Bread.Pudding).Menu, Is.EqualTo(Bread.Cheese));
+            Assert.That(Recipe.Get(Bread.Cookie).Menu, Is.EqualTo(Bread.Croissant));
         }
 
         [Test]

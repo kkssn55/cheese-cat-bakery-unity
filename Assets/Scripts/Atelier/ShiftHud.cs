@@ -11,6 +11,7 @@ namespace CheeseCat.Atelier
         public Button Sound { get; private set; }
         Image wallet, progress, order, stamp, report, meter, heat;
         Text money, count, request, next, summary, score, soundLabel;
+        bool cachedReady;
         int cachedOrder = -1, cachedSales = -1, cachedServed = -1, cachedDay = -1;
 
         public void Connect(UnityAction act, UnityAction tomorrow, UnityAction sound)
@@ -87,15 +88,18 @@ namespace CheeseCat.Atelier
                 summary.text = day.Day + "일째 영업 끝";
                 score.text = $"오늘 매출  {day.Sales}골드\n노릇하게 구운 빵  {day.Hearts}개";
             }
-            if (day.Day != cachedDay || day.Order != cachedOrder || day.Served != cachedServed || day.Sales != cachedSales)
+            bool ready = day.Phase == Service.Baked;
+            if (ready != cachedReady || day.Day != cachedDay || day.Order != cachedOrder ||
+                day.Served != cachedServed || day.Sales != cachedSales)
             {
+                cachedReady = ready;
                 cachedDay = day.Day;
                 cachedServed = day.Served;
                 cachedSales = day.Sales;
                 cachedOrder = day.Order;
                 money.text = day.Sales.ToString();
                 count.text = $"손님 {day.Order+1}/{OvenDay.Orders}";
-                request.text = day.Ticket.Name + " 주세요";
+                request.text = ready ? day.Ticket.Grade + " 완성" : day.Ticket.Name + " 주세요";
             }
             bool serving = !day.Closed;
             wallet.gameObject.SetActive(serving);

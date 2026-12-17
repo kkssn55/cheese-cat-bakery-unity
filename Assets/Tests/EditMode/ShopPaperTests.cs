@@ -1,3 +1,4 @@
+using System.Linq;
 using CheeseCat.Atelier;
 using NUnit.Framework;
 using UnityEngine;
@@ -52,6 +53,8 @@ namespace CheeseCat.Tests
                         day.Advance(day.BakeMs);
                         hud.Display(day,view,0);
                         Check();
+                        Assert.That(hud.Safe.GetComponentsInChildren<Text>().Count(
+                            label => label.text == day.Ticket.Grade + " 완성"), Is.EqualTo(1));
                         Assert.That(day.Use(Station.Hearth));
                         Assert.That(day.Use(Station.Counter));
                         day.Advance(OvenDay.ServeMs+OvenDay.CheerMs);
