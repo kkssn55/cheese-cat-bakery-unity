@@ -1,0 +1,139 @@
+name: CI
+
+# GameCI: EditMode 테스트 + Android(AAB/APK) + iOS(Xcode 프로젝트) 빌드.
+# 필수 시크릿: UNITY_LICENSE(.ulf 전체), UNITY_EMAIL, UNITY_PASSWORD
+#   Personal 라이선스는 Unity Hub에서 활성화해야 .ulf가 생깁니다 (README 2장).
+# iOS .ipa 생성·TestFlight 업로드는 서명 인증서가 필요해 아직 넣지 않았습니다 (README 3장).
+# Personal 라이선스는 동시 세션 1개 제약이라 build 잡을 concurrency로 직렬화합니다.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: unity-build-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  detect:
+    name: Detect Unity project
+    runs-on: ubuntu-latest
+    outputs:
+      has_project: ${{ steps.check.outputs.has_project }}
+      unity_version: ${{ steps.check.outputs.unity_version }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: check
+        run: |
+          if [ -f ProjectSettings/ProjectVersion.txt ]; then
+            version="$(grep -m1 'm_EditorVersion:' ProjectSettings/ProjectVersion.txt | awk '{print $2}')"
+            echo "has_project=true" >> "$GITHUB_OUTPUT"
+            echo "unity_version=${version}" >> "$GITHUB_OUTPUT"
+            echo "Unity project found: ${version}"
+          else
+            echo "has_project=false" >> "$GITHUB_OUTPUT"
+            echo "unity_version=" >> "$GITHUB_OUTPUT"
+            echo "No Unity project yet (ProjectSettings/ProjectVersion.txt is missing) - skipping Unity jobs."
+          fi
+
+  test:
+    name: EditMode tests
+    needs: detect
+    if: needs.detect.outputs.has_project == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - name: Cache Unity Library
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-test-${{ needs.detect.outputs.unity_version }}-${{ hashFiles('Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}
+          restore-keys: Library-test-${{ needs.detect.outputs.unity_version }}-
+      - uses: game-ci/unity-test-runner@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          unityVersion: auto
+          testMode: editmode
+          artifactsPath: test-results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results
+          path: test-results
+
+  build-android:
+    name: Android AAB + APK
+    needs: [detect, test]
+    if: needs.detect.outputs.has_project == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - name: Cache Unity Library
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-android-${{ needs.detect.outputs.unity_version }}-${{ hashFiles('Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}
+          restore-keys: Library-android-${{ needs.detect.outputs.unity_version }}-
+      - uses: game-ci/unity-builder@v6
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          targetPlatform: Android
+          androidExportType: androidAppBundle
+          buildName: CheeseCatBakery
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-aab
+          path: build/Android
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-apk
+          path: build/Android/*.apk
+          if-no-files-found: ignore
+
+  build-ios:
+    name: iOS Xcode project
+    needs: [detect, test]
+    if: needs.detect.outputs.has_project == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - name: Cache Unity Library
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-ios-${{ needs.detect.outputs.unity_version }}-${{ hashFiles('Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}
+          restore-keys: Library-ios-${{ needs.detect.outputs.unity_version }}-
+      - uses: game-ci/unity-builder@v6
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          targetPlatform: iOS
+          buildName: CheeseCatBakery
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-xcode
+          path: build/iOS

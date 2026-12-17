@@ -1,0 +1,49 @@
+name: Unity Activation (.alf 생성)
+
+# Unity Personal은 2023년부터 .alf → .ulf 수동 활성화를 지원하지 않습니다.
+#   license.unity3d.com/manual 은 Enterprise/Industry 지정석과 레거시 시리얼 키만 처리하고,
+#   Personal은 Unity Hub 로그인으로만 활성화·반납됩니다 (Unity 「License activation methods」).
+# 그래서 이 워크플로가 만드는 .alf 로는 Personal .ulf 를 받을 수 없습니다.
+# Personal 라이선스는 README 2장(Unity Hub → Unity_lic.ulf → UNITY_LICENSE 시크릿)을 따르세요.
+# 이 워크플로는 (1) Actions·도커 파이프라인 동작 확인, (2) Enterprise/시리얼 라인이 필요해질 때를 위해 둡니다.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  request-activation-file:
+    name: Generate .alf (Unity 2022.3.62f1)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
+          df -h /
+
+      - name: Pull Unity editor image
+        run: docker pull unityci/editor:2022.3.62f1-base-4
+
+      - name: Generate manual activation file
+        run: |
+          mkdir -p alf
+          docker run --rm --entrypoint bash \
+            -v "$PWD/alf:/out" \
+            unityci/editor:2022.3.62f1-base-4 \
+            -c 'unity-editor -batchmode -nographics -quit -createManualActivationFile -logFile /out/unity-alf.log || true; find / -xdev -name "Unity_v*.alf" -exec cp -v {} /out/ \;'
+          echo "--- result ---"
+          ls -la alf
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: unity-activation-file
+          path: |
+            alf/*.alf
+            alf/unity-alf.log
+          if-no-files-found: warn
