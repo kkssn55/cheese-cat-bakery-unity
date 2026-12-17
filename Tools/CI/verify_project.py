@@ -41,6 +41,30 @@ def verify_model(content, row, allow_pointer):
     return True
 
 
+# Original 00be305 inventory, with only the shipped UI from #187 (6001496) replaced.
+SNAPSHOT_BYTES = 722_872_148
+UI_B1_OLD_BYTES = 1_028_832
+UI_B1_BYTES = 418_462
+UI_B1_COUNT = 21
+# SHA-256 of the 21 ordered "source<TAB>git_blob<LF>" records, independent of the PNG encoder.
+UI_B1_SOURCES = '3ec23dbcf3447cfb0ce193835a66ef239ec7ec25a89afa37607e32d7b100f6dd'
+
+
+def verify_source_sizes(rows, names):
+    allowed = set(names)
+    require(len(names) == len(allowed) == UI_B1_COUNT, 'Unexpected B1 allowlist')
+    batch = [row for row in rows if row['source'] in allowed]
+    require([row['source'] for row in batch] == names, 'B1 list differs from migration')
+    records = ''.join(row['source'] + '\t' + row['git_blob'] + '\n' for row in batch)
+    require(hashlib.sha256(records.encode()).hexdigest() == UI_B1_SOURCES, 'B1 source revision mismatch')
+    for row in batch:
+        target = 'Assets/Art/Interface/interface/' + Path(row['source']).stem + '.png'
+        require(row['role'] == 'image' and row['target'] == target, 'B1 target mismatch: ' + row['source'])
+    require(sum(int(row['bytes']) for row in batch) == UI_B1_BYTES, 'B1 source size mismatch')
+    outside = sum(int(row['bytes']) for row in rows if row['source'] not in allowed)
+    require(outside + UI_B1_OLD_BYTES == SNAPSHOT_BYTES, 'Unexpected original inventory size')
+
+
 def verify_inventory(allow_pointer):
     manifest = ROOT / 'manifest'
     sources = [line for line in (manifest / 'files.txt').read_text(encoding='utf-8').splitlines()
@@ -50,7 +74,9 @@ def verify_inventory(allow_pointer):
     require(len(sources) == len(set(sources)) == 2953, 'Original source inventory changed')
     require([r['source'] for r in rows] == sources + ['www/assets/fonts/Jua-Regular.ttf',
                                                         'www/assets/fonts/OFL.txt'], 'Source list mismatch')
-    require(sum(int(r['bytes']) for r in rows[:-2]) == 722872148, 'Unexpected original inventory size')
+    ui_names = [line for line in (manifest / 'ui-b1.txt').read_text(encoding='utf-8').splitlines()
+                if line and not line.startswith('#')]
+    verify_source_sizes(rows[:-2], ui_names)
     require(Counter(r['role'] for r in rows) == ROLES, 'Migration role counts changed')
     targets, pointers = set(), 0
     for row in rows:
@@ -75,6 +101,7 @@ def verify_inventory(allow_pointer):
             json.loads(content)
     require(len(targets) == 1155, 'Migration incomplete')
     print('Source paths', len(sources), 'Unity files', len(targets), 'LFS pointers', pointers)
+    print('B1 UI verified', len(ui_names), 'source bytes', UI_B1_BYTES)
 
 
 def verify_metadata():

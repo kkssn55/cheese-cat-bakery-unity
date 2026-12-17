@@ -11,7 +11,7 @@
 
 ## 에셋 이관
 
-[기존 목록](manifest/files.txt) 2,953개를 웹 [00be305](https://github.com/kkssn55/cheese-cat-bakery/commit/00be305ac16c30a72bacf6b056737e0c92be4d76)에 대조했습니다. [파일별 대조표](manifest/migration.tsv)에 원본 경로와 Git 객체, 원본 용량, 용도, Unity 경로, 결과 SHA-256과 이미지 크기가 있습니다.
+[기존 목록](manifest/files.txt) 2,953개를 웹 [00be305](https://github.com/kkssn55/cheese-cat-bakery/commit/00be305ac16c30a72bacf6b056737e0c92be4d76)에 대조했습니다. 이후 [웹 #187의 화면 배치 1](https://github.com/kkssn55/cheese-cat-bakery/commit/6001496a9598f392dc586c6b424e5f012090e29e)에서 교체한 [UI 21장](manifest/ui-b1.txt)만 다시 가져왔습니다. [파일별 대조표](manifest/migration.tsv)에 원본 경로와 Git 객체, 원본 용량, 용도, Unity 경로, 결과 SHA-256과 이미지 크기가 있습니다.
 
 | 분류 | 처리 |
 | --- | --- |
@@ -23,10 +23,13 @@
 
 원본 목록 중 1,153개와 폰트 관련 2개를 합쳐 **1,155개**를 옮겼습니다. 모든 파일이 시작 씬이나 모바일 패키지에 포함되지는 않습니다. 새 캐릭터·매장·소품은 이관 수량과 분리해 `Assets/Models/Atelier`에 관리합니다. 공개 저장소에는 Live2D Cubism SDK를 포함하지 않습니다.
 
-재현 검사는 Node 22.12 이상, Git, 위 원본 커밋이 있는 별도 체크아웃에서 진행합니다. 아래 `--check`는 원본을 변경하지 않고 결과를 비교합니다.
+여기서 B1은 #187에서 한 번에 배포한 첫 묶음입니다. 원화 시트와 다른 화면 변경은 가져오지 않습니다. 기존 PNG의 경로·해상도·GUID를 유지해 새 3D 매장의 정상·눌림 열기 버튼과 정산 패널이 같은 경로로 갱신됩니다. 나머지 스프라이트는 이관 목록에 포함되며 화면에 일괄 배치하지 않습니다.
+
+재현 검사는 Node 22.12 이상, Git, 두 원본 커밋이 있는 별도 체크아웃에서 진행합니다. `--ui-b1` 옵션은 21개 이미지와 대조표의 해당 행만 처리합니다. 아래 `--check`는 원본을 변경하지 않고 결과를 비교합니다.
 
 ```sh
 npm ci --prefix Tools/Migration
+node Tools/Migration/import.cjs ../cheese-cat-bakery --ui-b1 --check
 node Tools/Migration/import.cjs ../cheese-cat-bakery --check
 python3 Tools/CI/verify_project.py
 python3 Tools/CI/verify_cheese.py

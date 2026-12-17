@@ -1,0 +1,23 @@
+# kkssn55/cheese-cat-bakery PR #187, screen batch 1 only
+# 6001496a9598f392dc586c6b424e5f012090e29e
+www/assets/img/interface/album.webp
+www/assets/img/interface/button_honey.webp
+www/assets/img/interface/button_honey_press.webp
+www/assets/img/interface/button_mint.webp
+www/assets/img/interface/button_mint_press.webp
+www/assets/img/interface/button_peach.webp
+www/assets/img/interface/button_peach_press.webp
+www/assets/img/interface/button_rose.webp
+www/assets/img/interface/button_rose_press.webp
+www/assets/img/interface/card_berry.webp
+www/assets/img/interface/card_honey.webp
+www/assets/img/interface/card_mint.webp
+www/assets/img/interface/card_rose.webp
+www/assets/img/interface/gold.webp
+www/assets/img/interface/heart.webp
+www/assets/img/interface/jelly.webp
+www/assets/img/interface/panel.webp
+www/assets/img/interface/rank_row.webp
+www/assets/img/interface/tab.webp
+www/assets/img/interface/tab_on.webp
+www/assets/img/interface/tray.webp
