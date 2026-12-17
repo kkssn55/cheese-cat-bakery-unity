@@ -15,19 +15,21 @@ PlayerSettings:
   useOSAutorotation: 1
   defaultScreenWidth: 1280
   defaultScreenHeight: 720
-  bundleVersion: 0.7.0
+  bundleVersion: 0.1.0
   overrideDefaultApplicationIdentifier: 1
   applicationIdentifier:
     Android: com.studioashbell.cheesecatbakery.unitypilot
     Standalone: com.studioashbell.cheesecatbakery.unitypilot
     iPhone: com.studioashbell.cheesecatbakery.unitypilot
   AndroidBundleVersionCode: 1
-  AndroidMinSdkVersion: 26
+  AndroidMinSdkVersion: 24
   AndroidTargetSdkVersion: 0
   AndroidTargetArchitectures: 3
   AndroidUseCustomKeystore: 0
-  iPhoneTargetOSVersionString: 16.0
+  iPhoneTargetOSVersionString: 13.0
+  iOSRequiresFullScreen: 1
   scriptingBackend:
     Android: 1
     iPhone: 1
+  m_ActiveColorSpace: 1
   activeInputHandler: 0

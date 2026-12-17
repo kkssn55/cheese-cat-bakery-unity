@@ -1,5 +1,6 @@
 using NUnit.Framework;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 
 namespace CheeseCat.Tests
@@ -12,8 +13,35 @@ namespace CheeseCat.Tests
             var scenes = EditorBuildSettings.scenes;
             Assert.That(scenes.Length, Is.GreaterThan(0));
             Assert.That(scenes[0].enabled, Is.True);
-            Assert.That(scenes[0].path, Is.EqualTo("Assets/CheeseCat/Scenes/Bootstrap.unity"));
+            Assert.That(scenes[0].path, Is.EqualTo("Assets/Scenes/Main.unity"));
             Assert.That(AssetDatabase.LoadAssetAtPath<SceneAsset>(scenes[0].path), Is.Not.Null);
+        }
+
+        [Test]
+        public void MainSceneHasOneLinkedBakery()
+        {
+            var scene = EditorSceneManager.OpenPreviewScene(EditorBuildSettings.scenes[0].path);
+            try
+            {
+                int count = 0;
+                foreach (var root in scene.GetRootGameObjects())
+                {
+                    Assert.That(GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(root), Is.Zero);
+                    foreach (var behaviour in root.GetComponentsInChildren<MonoBehaviour>(true))
+                    {
+                        if (behaviour.GetType().Name != "BakeryEntry") continue;
+                        count++;
+                        var fields = new SerializedObject(behaviour);
+                        foreach (string field in new[] { "title", "wordmark", "bakery", "cheese", "open", "pressed", "jua" })
+                            Assert.That(fields.FindProperty(field).objectReferenceValue, Is.Not.Null, field);
+                    }
+                }
+                Assert.That(count, Is.EqualTo(1));
+            }
+            finally
+            {
+                EditorSceneManager.ClosePreviewScene(scene);
+            }
         }
 
         [TestCase(640, 360, 0, 0, 0, 1f)]

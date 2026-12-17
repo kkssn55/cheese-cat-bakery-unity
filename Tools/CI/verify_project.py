@@ -90,7 +90,7 @@ def verify_metadata():
         by_guid[found[1]] = path.relative_to(ROOT).as_posix()
     build = (ROOT / 'ProjectSettings/EditorBuildSettings.asset').read_text(encoding='utf-8')
     scenes = re.findall(r'- enabled: 1\s+path: ([^\n]+)\s+guid: (\w+)', build)
-    require(scenes and scenes[0][0] == 'Assets/CheeseCat/Scenes/Bootstrap.unity', 'Entry scene')
+    require(scenes and scenes[0][0] == 'Assets/Scenes/Main.unity', 'Entry scene')
     for scene, guid in scenes:
         require(by_guid.get(guid) == scene, 'Build settings GUID mismatch')
         contents = (ROOT / scene).read_text(encoding='utf-8')

@@ -2,32 +2,29 @@
 // 용도: 프로젝트를 처음 만든 뒤 모바일 빌드 설정을 한 번에 적용한다.
 //   1) 에디터 메뉴:  CheeseCat > Apply Mobile Settings
 //   2) 배치(CI/로컬):  unity-editor -batchmode -quit -projectPath . -executeMethod ProjectSetup.SetupAll -logFile -
-// ProjectSettings 나머지 파일은 Unity가 처음 열 때 기본값으로 생성하므로,
-// 저장소에는 ProjectVersion.txt · Packages/manifest.json · 이 스크립트만 있으면 된다.
+// 이미 연결된 Main 씬과 테스트 앱 ID를 보존한다. 새 빈 씬은 생성하지 않는다.
 using System.IO;
 using UnityEditor;
 using UnityEditor.Build;
-using UnityEditor.SceneManagement;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 public static class ProjectSetup
 {
     const string Company = "Studio Ashbell";
-    const string Product = "CheeseCatBakery";
-    const string BundleId = "com.studioashbell.cheesecatbakery";
+    const string Product = "치즈냥 베이커리";
+    const string BundleId = "com.studioashbell.cheesecatbakery.unitypilot";
     const string ScenePath = "Assets/Scenes/Main.unity";
 
     [MenuItem("CheeseCat/Apply Mobile Settings")]
     public static void SetupAll()
     {
+        if (!File.Exists(ScenePath)) throw new FileNotFoundException(ScenePath);
         ApplyIdentity();
         ApplyScripting();
         ApplyAndroid();
         ApplyIOS();
         ApplyOrientation();
         ApplyQuality();
-        CreateMainSceneIfMissing();
         AddSceneToBuild();
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
@@ -74,7 +71,7 @@ public static class ProjectSetup
 
     static void ApplyOrientation()
     {
-        PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;
+        PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
         PlayerSettings.allowedAutorotateToPortrait = false;
         PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
         PlayerSettings.allowedAutorotateToLandscapeLeft = true;
@@ -87,29 +84,10 @@ public static class ProjectSetup
         Application.targetFrameRate = 60;
     }
 
-    static void CreateMainSceneIfMissing()
-    {
-        if (File.Exists(ScenePath)) return;
-        Directory.CreateDirectory("Assets/Scenes");
-        var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-
-        var camGo = new GameObject("Main Camera");
-        var cam = camGo.AddComponent<Camera>();
-        cam.tag = "MainCamera";
-        cam.orthographic = true;
-        cam.orthographicSize = 5f;
-        cam.clearFlags = CameraClearFlags.SolidColor;
-        cam.backgroundColor = new Color(1f, 0.96f, 0.90f);
-        camGo.transform.position = new Vector3(0, 0, -10);
-
-        EditorSceneManager.SaveScene(scene, ScenePath);
-        Debug.Log("[ProjectSetup] 씬 생성: " + ScenePath);
-    }
-
     static void AddSceneToBuild()
     {
         var scenes = new System.Collections.Generic.List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
-        if (scenes.Exists(s => s.path == ScenePath)) return;
+        scenes.RemoveAll(s => s.path == ScenePath);
         scenes.Insert(0, new EditorBuildSettingsScene(ScenePath, true));
         EditorBuildSettings.scenes = scenes.ToArray();
     }
