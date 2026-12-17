@@ -1,11 +1,5 @@
 name: CI
 
-# GameCI: EditMode 테스트 + Android(AAB/APK) + iOS(Xcode 프로젝트) 빌드.
-# 필수 시크릿: UNITY_LICENSE(.ulf 전체), UNITY_EMAIL, UNITY_PASSWORD
-#   Personal 라이선스는 Unity Hub에서 활성화해야 .ulf가 생깁니다 (README 2장).
-# iOS .ipa 생성·TestFlight 업로드는 서명 인증서가 필요해 아직 넣지 않았습니다 (README 3장).
-# Personal 라이선스는 동시 세션 1개 제약이라 build 잡을 concurrency로 직렬화합니다.
-
 on:
   push:
     branches: [main]
@@ -13,8 +7,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# 브랜치가 달라도 동일한 Personal 좌석을 사용한다. 빌드 순서는 needs로 직렬화한다.
 concurrency:
-  group: unity-build-${{ github.ref }}
+  group: unity-personal-${{ github.repository }}
   cancel-in-progress: false
 
 permissions:
@@ -22,118 +17,205 @@ permissions:
 
 jobs:
   detect:
-    name: Detect Unity project
+    name: Verify Unity project and migration
     runs-on: ubuntu-latest
-    outputs:
-      has_project: ${{ steps.check.outputs.has_project }}
-      unity_version: ${{ steps.check.outputs.unity_version }}
+    timeout-minutes: 12
     steps:
-      - uses: actions/checkout@v4
-      - id: check
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - run: python3 Tools/CI/verify_project.py --allow-lfs-pointers
+      - run: python3 -m unittest discover -s Tools/CI -p 'test_*.py' -v
+
+  license:
+    name: Check GameCI prerequisites
+    needs: detect
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Require the three existing repository secrets
+        env:
+          READY: ${{ secrets.UNITY_LICENSE != '' && secrets.UNITY_EMAIL != '' && secrets.UNITY_PASSWORD != '' }}
         run: |
-          if [ -f ProjectSettings/ProjectVersion.txt ]; then
-            version="$(grep -m1 'm_EditorVersion:' ProjectSettings/ProjectVersion.txt | awk '{print $2}')"
-            echo "has_project=true" >> "$GITHUB_OUTPUT"
-            echo "unity_version=${version}" >> "$GITHUB_OUTPUT"
-            echo "Unity project found: ${version}"
-          else
-            echo "has_project=false" >> "$GITHUB_OUTPUT"
-            echo "unity_version=" >> "$GITHUB_OUTPUT"
-            echo "No Unity project yet (ProjectSettings/ProjectVersion.txt is missing) - skipping Unity jobs."
+          if [ "$READY" != true ]; then
+            echo "::error::Unity credentials unavailable. See docs/unity-license.md. No build has run."
+            exit 1
           fi
 
   test:
     name: EditMode tests
-    needs: detect
-    if: needs.detect.outputs.has_project == 'true'
+    needs: license
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          lfs: true
+          persist-credentials: false
+      - name: Restore LFS model objects
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: .git/lfs/objects
+          key: models-${{ hashFiles('manifest/migration.tsv') }}
+      - name: Resolve and check model bytes
+        run: |
+          git lfs install --local
+          git lfs pull --include="Assets/Models/*.glb"
+          python3 Tools/CI/verify_project.py
       - name: Cache Unity Library
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: Library
-          key: Library-test-${{ needs.detect.outputs.unity_version }}-${{ hashFiles('Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}
-          restore-keys: Library-test-${{ needs.detect.outputs.unity_version }}-
-      - uses: game-ci/unity-test-runner@v4
+          key: Library-test-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-${{ hashFiles('Assets/CheeseCat/**') }}
+          restore-keys: Library-test-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-
+      - uses: game-ci/unity-test-runner@bc6f9fd0366fedf9f18b938c5e7a8e9d9714269a # v4.4.1
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
           unityVersion: auto
+          cliVersion: v0.1.82
           testMode: editmode
           artifactsPath: test-results
-      - uses: actions/upload-artifact@v4
-        if: always()
+          githubToken: ''
+      - run: python3 Tools/CI/verify_result.py tests
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: test-results
-          path: test-results
+          name: editmode-results
+          path: test-results/**/*-results.xml
+          if-no-files-found: error
+          retention-days: 3
 
-  build-android:
-    name: Android AAB + APK
-    needs: [detect, test]
-    if: needs.detect.outputs.has_project == 'true'
+  build-apk:
+    name: Android APK
+    needs: test
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          lfs: true
+          persist-credentials: false
+      - name: Restore LFS model objects
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: .git/lfs/objects
+          key: models-${{ hashFiles('manifest/migration.tsv') }}
+      - name: Resolve and check model bytes
+        run: |
+          git lfs install --local
+          git lfs pull --include="Assets/Models/*.glb"
+          python3 Tools/CI/verify_project.py
       - name: Cache Unity Library
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: Library
-          key: Library-android-${{ needs.detect.outputs.unity_version }}-${{ hashFiles('Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}
-          restore-keys: Library-android-${{ needs.detect.outputs.unity_version }}-
-      - uses: game-ci/unity-builder@v6
+          key: Library-android-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-${{ hashFiles('Assets/CheeseCat/**') }}
+          restore-keys: Library-android-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-
+      - uses: game-ci/unity-builder@0f5bb589bc44895b88a5ce023182e4271420cf54 # v6.0.1
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
+          unityVersion: auto
+          cliVersion: v0.1.82
           targetPlatform: Android
-          androidExportType: androidAppBundle
+          androidExportType: androidPackage
           buildName: CheeseCatBakery
-      - uses: actions/upload-artifact@v4
-        with:
-          name: android-aab
-          path: build/Android
-      - uses: actions/upload-artifact@v4
-        if: always()
+          versioning: None
+      - run: python3 Tools/CI/verify_result.py apk
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: android-apk
           path: build/Android/*.apk
-          if-no-files-found: ignore
+          if-no-files-found: error
+          retention-days: 3
 
-  build-ios:
-    name: iOS Xcode project
-    needs: [detect, test]
-    if: needs.detect.outputs.has_project == 'true'
+  build-android:
+    name: Android AAB
+    needs: build-apk
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          lfs: true
+          persist-credentials: false
+      - name: Restore LFS model objects
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: .git/lfs/objects
+          key: models-${{ hashFiles('manifest/migration.tsv') }}
+      - name: Resolve and check model bytes
+        run: |
+          git lfs install --local
+          git lfs pull --include="Assets/Models/*.glb"
+          python3 Tools/CI/verify_project.py
       - name: Cache Unity Library
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: Library
-          key: Library-ios-${{ needs.detect.outputs.unity_version }}-${{ hashFiles('Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}
-          restore-keys: Library-ios-${{ needs.detect.outputs.unity_version }}-
-      - uses: game-ci/unity-builder@v6
+          key: Library-android-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-${{ hashFiles('Assets/CheeseCat/**') }}
+          restore-keys: Library-android-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-
+      - uses: game-ci/unity-builder@0f5bb589bc44895b88a5ce023182e4271420cf54 # v6.0.1
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
+          unityVersion: auto
+          cliVersion: v0.1.82
+          targetPlatform: Android
+          androidExportType: androidAppBundle
+          buildName: CheeseCatBakery
+          versioning: None
+      - run: python3 Tools/CI/verify_result.py aab
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: android-aab
+          path: build/Android/*.aab
+          if-no-files-found: error
+          retention-days: 3
+
+  build-ios:
+    name: iOS Xcode project
+    needs: build-android
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Restore LFS model objects
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: .git/lfs/objects
+          key: models-${{ hashFiles('manifest/migration.tsv') }}
+      - name: Resolve and check model bytes
+        run: |
+          git lfs install --local
+          git lfs pull --include="Assets/Models/*.glb"
+          python3 Tools/CI/verify_project.py
+      - name: Cache Unity Library
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: Library
+          key: Library-ios-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-${{ hashFiles('Assets/CheeseCat/**') }}
+          restore-keys: Library-ios-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-
+      - uses: game-ci/unity-builder@0f5bb589bc44895b88a5ce023182e4271420cf54 # v6.0.1
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          unityVersion: auto
+          cliVersion: v0.1.82
           targetPlatform: iOS
           buildName: CheeseCatBakery
-      - uses: actions/upload-artifact@v4
+          versioning: None
+      - run: python3 Tools/CI/verify_result.py ios
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: ios-xcode
           path: build/iOS
+          if-no-files-found: error
+          retention-days: 3
