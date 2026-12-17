@@ -2,7 +2,7 @@
 // 용도: 프로젝트를 처음 만든 뒤 모바일 빌드 설정을 한 번에 적용한다.
 //   1) 에디터 메뉴:  CheeseCat > Apply Mobile Settings
 //   2) 배치(CI/로컬):  unity-editor -batchmode -quit -projectPath . -executeMethod ProjectSetup.SetupAll -logFile -
-// 이미 연결된 Main 씬과 테스트 앱 ID를 보존한다. 새 빈 씬은 생성하지 않는다.
+// 이미 연결된 Main 씬과 앱 ID를 보존한다. 새 빈 씬은 생성하지 않는다.
 using System.IO;
 using UnityEditor;
 using UnityEditor.Build;
@@ -12,7 +12,7 @@ public static class ProjectSetup
 {
     const string Company = "Studio Ashbell";
     const string Product = "치즈냥 베이커리";
-    const string BundleId = "com.studioashbell.cheesecatbakery.unitypilot";
+    const string BundleId = "com.studioashbell.cheesecatbakery";
     const string ScenePath = "Assets/Scenes/Main.unity";
 
     [MenuItem("CheeseCat/Apply Mobile Settings")]
@@ -38,6 +38,7 @@ public static class ProjectSetup
         PlayerSettings.bundleVersion = "0.1.0";
         PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, BundleId);
         PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.iOS, BundleId);
+        PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Standalone, BundleId);
         PlayerSettings.Android.bundleVersionCode = 1;
         PlayerSettings.iOS.buildNumber = "1";
         PlayerSettings.colorSpace = ColorSpace.Linear;

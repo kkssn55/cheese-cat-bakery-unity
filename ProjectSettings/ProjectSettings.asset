@@ -18,9 +18,9 @@ PlayerSettings:
   bundleVersion: 0.1.0
   overrideDefaultApplicationIdentifier: 1
   applicationIdentifier:
-    Android: com.studioashbell.cheesecatbakery.unitypilot
-    Standalone: com.studioashbell.cheesecatbakery.unitypilot
-    iPhone: com.studioashbell.cheesecatbakery.unitypilot
+    Android: com.studioashbell.cheesecatbakery
+    Standalone: com.studioashbell.cheesecatbakery
+    iPhone: com.studioashbell.cheesecatbakery
   AndroidBundleVersionCode: 1
   AndroidMinSdkVersion: 24
   AndroidTargetSdkVersion: 0

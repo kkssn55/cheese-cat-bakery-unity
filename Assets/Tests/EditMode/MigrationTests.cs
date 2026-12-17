@@ -1,6 +1,7 @@
 using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.SceneManagement;
+using UnityEditor.Build;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -8,6 +9,14 @@ namespace CheeseCat.Tests
 {
     public sealed class MigrationTests
     {
+        [Test]
+        public void ApplicationIdMatchesOnAllTargets()
+        {
+            const string expected = "com.studioashbell.cheesecatbakery";
+            foreach (var target in new[] { NamedBuildTarget.Android, NamedBuildTarget.iOS, NamedBuildTarget.Standalone })
+                Assert.That(PlayerSettings.GetApplicationIdentifier(target), Is.EqualTo(expected), target.TargetName);
+        }
+
         [Test]
         public void EntrySceneIsEnabledAndAvailable()
         {
