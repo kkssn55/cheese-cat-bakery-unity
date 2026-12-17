@@ -52,11 +52,32 @@
 | 852×393 | [삼색 손님과 주문](renders/shop-open.jpg) | [3초 남음 · 부채질](renders/shop-baking.jpg) | [매출 148골드](renders/shop-settle.jpg) |
 | 640×360 | [삼색 손님과 주문](renders/640x360/shop-open.jpg) | [6초 남음 · 버튼 대기](renders/640x360/shop-baking.jpg) | [매출 148골드](renders/640x360/shop-settle.jpg) |
 
-여섯 장은 [main CI #31](https://github.com/kkssn55/cheese-cat-bakery-unity/actions/runs/50079284093)의 Linux 플레이어 실촬영본이다. 각 해상도의 원본을 그대로 쓰거나 크기와 구도를 유지한 채 JPEG 품질 80으로 저장했다. `01-welcome`은 문을 열기 전 장면이다. 개점 컷은 문을 열고 1.7초 뒤 첫 손님이 카운터에서 치즈빵을 주문하는 `02-order`를 쓴다. [플레이어 검사](../Assets/Scripts/Atelier/WorkshopCheck.cs)는 이때 손님이 카메라에 보이는지, 중심이 안전 영역 안에 있는지, 주문 문구가 표시되는지 확인한다.
+개점·정산은 [main CI #31](https://github.com/kkssn55/cheese-cat-bakery-unity/actions/runs/50079284093), 굽기는 [CI #34](https://github.com/kkssn55/cheese-cat-bakery-unity/actions/runs/50097150309)의 Unity Linux 플레이어 실촬영본이다. 여섯 장 모두 원래 해상도와 구도를 유지한 JPEG 품질 80이다. `01-welcome`은 문을 열기 전 장면이다. 개점 컷은 문을 열고 1.7초 뒤 첫 손님이 카운터에서 치즈빵을 주문하는 `02-order`를 쓴다. [플레이어 검사](../Assets/Scripts/Atelier/WorkshopCheck.cs)는 이때 손님이 카메라에 보이는지, 중심이 안전 영역 안에 있는지, 주문 문구가 표시되는지 확인한다.
 
-후속 CI의 `workshop-frames`에서 각 해상도 폴더의 `docs/renders/`를 열면 같은 파일명으로 대조할 수 있다. 두 해상도 모두 굽기 733ms 장면은 `06-oven.png`에 있다. 3,733ms 장면은 852의 `docs/renders/shop-baking.jpg`와 640의 `fan-ready.jpg`에 있다.
+#### 굽기 게이지 G1~G5
 
-회색 잔여 칸과 초록 완벽 구간은 [oven_track.png](../Assets/Art/Interface/interface/oven_track.png)의 종이 부분을 공유한다. [ShiftHud.Band](../Assets/Scripts/Atelier/ShiftHud.cs)가 같은 원본에 두 색을 입힌다. 노랑과 빨강은 [oven_fill.png](../Assets/Art/Interface/interface/oven_fill.png)의 줄무늬를 쓴다. [에디터 검사](../Assets/Tests/EditMode/ShopPaperTests.cs)로 두 원본의 경로와 실제 연결을 확인한다.
+두 해상도에서 같은 시점을 비교하려면 `workshop-frames`의 해상도별 폴더에서 `06-oven.png`(733ms), `detail/fan-ready.png`(3,733ms), `detail/heat-warning.png`(5,500ms)를 쓴다. 위 표의 굽기 JPEG 두 장은 서로 다른 시점이다.
+
+회색 잔여 칸과 초록 완벽 칸은 [oven_track.png](../Assets/Art/Interface/interface/oven_track.png)를 공유한다. [ShiftHud.Band](../Assets/Scripts/Atelier/ShiftHud.cs)가 위아래 바늘땀을 포함한 UV `(.38, .195, .434, .43)`에 두 색을 입힌다. 노랑과 빨강은 [oven_fill.png](../Assets/Art/Interface/interface/oven_fill.png)의 줄무늬를 쓴다. [에디터 검사](../Assets/Tests/EditMode/ShopPaperTests.cs)로 원본 경로, 실제 연결, 두 칸의 UV를 확인한다.
+
+[CI #32](https://github.com/kkssn55/cheese-cat-bakery-unity/actions/runs/50081993012)와 #34의 733ms PNG에서 각 칸의 모든 픽셀을 측정했다. 좌측 상단이 (0, 0)이며 아래 좌표는 양 끝을 포함한다. G1은 밝기 `0.2126R + 0.7152G + 0.0722B`의 모집단 표준편차다. G2는 수정 후 각 칸에서 가로 방향 밝기 표준편차가 가장 큰 두 행을 골라 원화의 위아래 바늘땀과 대조한 y 좌표다. G3은 수정 전후 평균 RGB 간 유클리드 거리다. 채널 값 범위는 0~255다.
+
+| 해상도 | 칸 | x 범위 | y 범위 | G1 전 → 후 | G2 위·아래 | G3 변화량 |
+|---|---|---|---|---|---|---|
+| 852×393 | 회색 | 396~433 | 36~51 | 0.46 → 6.80 | 36·51 | 5.53 |
+| 852×393 | 초록 | 434~443 | 36~51 | 0.74 → 8.43 | 36·51 | 5.82 |
+| 640×360 | 회색 | 294~328 | 47~61 | 0.46 → 10.65 | 48·61 | 8.45 |
+| 640×360 | 초록 | 329~337 | 47~61 | 0.71 → 13.06 | 48·61 | 8.86 |
+
+회색과 초록 **사이**의 평균 RGB 거리는 852에서 99.99 → 98.46, 640에서 100.00 → 97.39였다. G4 [플레이어 검사](https://github.com/kkssn55/cheese-cat-bakery-unity/actions/runs/50097150309/job/154486551836)는 두 해상도의 남은 시간, 부채질·꺼내기 버튼, 색상과 배치 기준을 통과했다. G5 [8배 확대 비교](renders/shop-gauge.png)에서 두 줄의 바늘땀이 보인다. 초록 띠는 폭이 9~10px여서 개별 땀은 회색보다 흐리다. 이 수치는 화면 관찰값이며 모바일 실기기 판정은 별도다.
+
+CI 원본이 만료되어도 확대 비교 PNG에서 다시 측정할 수 있다. 852와 640의 원본 시작점은 각각 (385, 33), (281, 44)다. 비교 이미지에서 두 열의 시작 x는 42와 652, 수정 전후 시작 y는 230과 468이다. 각 512×176 영역에서 가로·세로 8픽셀마다 한 점씩 취하면 원본 64×22 영역이 복원된다.
+
+#### 서빙 모델
+
+[Unity 서빙 장면 6컷](renders/shop-serving.png)은 두 해상도의 `detail/serve-Cheese.png`, `serve-Croissant.png`, `serve-Cake.png`에서 카운터를 잘라 2배 확대했다. [로컬 모델 4방향 보기](renders/pastries-views.jpg)는 [Pastries.glb](../Assets/Models/Atelier/Pastries.glb)의 정점색을 사용한 별도 렌더다. [부품별 검수 기록](https://github.com/kkssn55/cheese-cat-bakery-unity/pull/6#issuecomment-7812281596)에 제품 대응과 메시 수를 남겼다.
+
+#### 이전 렌더와 비교 및 재촬영
 
 [CI #30](https://github.com/kkssn55/cheese-cat-bakery-unity/actions/runs/50071042027)은 `6ba6ceb`에서 8개 작업을 통과했다. 당시 커밋의 세 장은 로컬 OpenGL 렌더였고 Unity 실촬영본은 CI에만 있었다. 852×393의 동일 시점 두 렌더를 비교한 RGB 채널별 평균 절대 차이는 255 기준으로 문 열기 전 6.26, 굽기 6.84, 정산 21.74였다. 특히 로컬 정산 화면의 배경이 더 어둡게 보였다. 화면 검수 기준은 Unity 플레이어 실촬영본이다.
 
