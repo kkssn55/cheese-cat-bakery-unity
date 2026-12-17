@@ -22,7 +22,7 @@ namespace CheeseCat.Tests
                 using (var view = new BakehouseView(art, parent.transform, camera))
                 {
                     var day = new OvenDay();
-                    var hud = new ShopHud(parent.transform, art, () => { }, () => { });
+                    using var hud = new ShopHud(parent.transform, art, () => { }, () => { });
                     hud.Connect(() => { }, () => { }, () => { });
                     hud.Fit(new Rect(0,0,Acceptance.CompactWidth, Acceptance.CompactHeight),
                         Acceptance.CompactWidth, Acceptance.CompactHeight,1);
@@ -43,25 +43,94 @@ namespace CheeseCat.Tests
                     Check();
                     paper.Check(art.down,Rect.MinMaxRect(.18f,.18f,.82f,.52f),ShopHud.Ink,Color.white);
                     hud.Show(true);
-                    for (int n = 0; n < OvenDay.Orders; n++)
+                    var meter = hud.Safe.Find("Shift/Oven timer");
+                    var heat = meter.Find("Heat").GetComponent<Image>();
+                    var band = meter.Find("Perfect interval").GetComponent<RawImage>();
+                    var shade = hud.Safe.parent.Find("Receipt shade").GetComponent<Image>();
+                    Assert.That(meter.GetComponent<Image>().sprite, Is.SameAs(art.bar));
+                    Assert.That(heat.sprite.texture, Is.SameAs(art.fill.texture));
+                    Assert.That(heat.type, Is.EqualTo(Image.Type.Filled));
+                    Assert.That(heat.fillMethod, Is.EqualTo(Image.FillMethod.Horizontal));
+                    Assert.That(band.color.g, Is.GreaterThan(band.color.r));
+                    var stamp = hud.Safe.Find("Shift/Goal").GetComponent<Image>();
+                    void CheckStep(string action)
                     {
                         hud.Display(day,view,0);
                         Check();
+                        Assert.That(shade.gameObject.activeInHierarchy, Is.EqualTo(day.Closed));
+                        Assert.That(meter.gameObject.activeInHierarchy, Is.EqualTo(day.Phase == Service.Baking));
+                        Assert.That(hud.Action.gameObject.activeInHierarchy, Is.EqualTo(action.Length > 0));
+                        Assert.That(hud.Action.GetComponentInChildren<Text>(true).text, Is.EqualTo(action));
+                        if (day.CanFan || day.Phase == Service.Baked)
+                        {
+                            Assert.That(hud.Action.image.rectTransform.anchorMin.x, Is.EqualTo(.5f));
+                            Assert.That(hud.Action.image.rectTransform.anchoredPosition.x, Is.Zero);
+                        }
+                        if (day.Phase != Service.Baking) return;
+                        Assert.That(heat.fillAmount, Is.EqualTo((float)day.Elapsed/day.BakeMs).Within(.0001f));
+                        Assert.That(meter.GetComponentInChildren<Text>().text,
+                            Is.EqualTo(Mathf.CeilToInt(day.RemainingMs/1000f)+"초"));
+                    }
+                    for (int n = 0; n < OvenDay.Orders; n++)
+                    {
+                        CheckStep("반죽하기");
                         Assert.That(day.Use(Station.Board));
+                        CheckStep("");
                         day.Advance(OvenDay.KneadMs);
+                        CheckStep("오븐에 쏙");
                         Assert.That(day.Use(Station.Hearth));
-                        day.Advance(day.BakeMs);
-                        hud.Display(day,view,0);
-                        Check();
+                        CheckStep("");
+                        day.Advance(730);
+                        CheckStep("");
+                        day.Advance(OvenDay.FanGapMs-730);
+                        CheckStep("부채질");
+                        Assert.That(day.Use(Station.Hearth));
+                        CheckStep("");
+                        day.Advance(day.RemainingMs-501);
+                        CheckStep("부채질");
+                        Assert.That(heat.color.g, Is.GreaterThan(.7f));
+                        Assert.That(heat.color.b, Is.LessThan(.4f));
+                        day.Advance(1);
+                        CheckStep("부채질");
+                        Assert.That(heat.color.r, Is.GreaterThan(.8f));
+                        Assert.That(heat.color.g, Is.LessThan(.4f));
+                        day.Advance(499);
+                        CheckStep("부채질");
+                        day.Advance(1);
+                        CheckStep("빵 꺼내기");
                         Assert.That(hud.Safe.GetComponentsInChildren<Text>().Count(
                             label => label.text == day.Ticket.Grade + " 완성"), Is.EqualTo(1));
+                        Assert.That(hud.Action.image.sprite, Is.SameAs(art.mint));
+                        day.Advance(1499);
+                        CheckStep("빵 꺼내기");
+                        Assert.That(stamp.color, Is.EqualTo(Color.white));
+                        day.Advance(1);
+                        CheckStep("빵 꺼내기");
+                        Assert.That(stamp.color.g, Is.LessThan(.4f));
+                        var tint = hud.Action.image.color;
+                        Assert.That(tint.r, Is.GreaterThan(tint.g));
+                        paper.Check(art.honey,Rect.MinMaxRect(.24f,.23f,.89f,.74f),ShopHud.Ink,
+                            tint * hud.Action.colors.pressedColor);
                         Assert.That(day.Use(Station.Hearth));
+                        CheckStep("건네기");
+                        Assert.That(stamp.color, Is.EqualTo(Color.white));
+                        Assert.That(hud.Action.image.color, Is.EqualTo(Color.white));
                         Assert.That(day.Use(Station.Counter));
-                        day.Advance(OvenDay.ServeMs+OvenDay.CheerMs);
+                        CheckStep("");
+                        day.Advance(OvenDay.ServeMs);
+                        CheckStep("");
+                        day.Advance(OvenDay.CheerMs);
                     }
-                    hud.Display(day,view,0);
-                    Check();
+                    CheckStep("");
                     Assert.That(hud.Tomorrow.gameObject.activeInHierarchy);
+                    Assert.That(shade.color.a, Is.EqualTo(.35f).Within(.001f));
+                    Assert.That(shade.transform.GetSiblingIndex(), Is.LessThan(hud.Safe.GetSiblingIndex()));
+                    Assert.That(hud.Safe.GetComponentsInChildren<Button>(), Is.EquivalentTo(new[] { hud.Tomorrow }));
+                    hud.Show(false);
+                    Assert.That(shade.gameObject.activeInHierarchy, Is.False);
+                    hud.Show(true);
+                    Assert.That(day.Tomorrow());
+                    CheckStep("반죽하기");
                     paper.Report();
                 }
             }

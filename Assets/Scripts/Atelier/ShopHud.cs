@@ -12,6 +12,7 @@ namespace CheeseCat.Atelier
         public readonly RectTransform Safe;
         public readonly Button Open, Home;
         readonly Canvas canvas;
+        readonly Image shade;
         readonly WorkshopArt art;
         readonly RawImage logo;
         readonly RectTransform welcome, shop;
@@ -28,6 +29,12 @@ namespace CheeseCat.Atelier
                 .GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.transform.SetParent(parent,false);
+            // Span the whole display behind the safe-area controls, including both cutouts.
+            shade = Box(canvas.transform,"Receipt shade").gameObject.AddComponent<Image>();
+            shade.rectTransform.anchorMin = Vector2.zero;
+            shade.rectTransform.anchorMax = Vector2.one;
+            shade.rectTransform.sizeDelta = Vector2.zero;
+            shade.color = new Color(0,0,0,.35f);
             Safe = Box(canvas.transform,"Safe area");
             welcome = Layer("Welcome");
             shop = Layer("Shift");
@@ -40,7 +47,7 @@ namespace CheeseCat.Atelier
             Open.spriteState = new SpriteState { pressedSprite = art.down };
             Caption(Open.transform, "빵집 문 열기", 21, .18f,.18f,.82f,.52f);
             Home = Press(shop,"Home",art.home,home);
-            Place(Home.transform,1,1,-34,-34,50,50);
+            Place(Home.transform,0,0,34,35,50,50);
             Show(false);
         }
 
@@ -57,6 +64,7 @@ namespace CheeseCat.Atelier
         {
             welcome.gameObject.SetActive(!inside);
             shop.gameObject.SetActive(inside);
+            shade.gameObject.SetActive(inside && report != null && report.gameObject.activeSelf);
         }
 
         static RectTransform Box(Transform parent, string name)
@@ -133,6 +141,7 @@ namespace CheeseCat.Atelier
             Safe.pivot = Vector2.zero;
             Safe.anchoredPosition = safe.min / scale;
             Safe.sizeDelta = safe.size / scale;
+            if (progress != null) FitBadges();
             Place(logo.transform,.5f,1,0,-32,233,233*165f/800);
             Place(Open.transform,.5f,0,0,42,164,70);
         }

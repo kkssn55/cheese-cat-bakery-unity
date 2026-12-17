@@ -44,6 +44,26 @@ namespace CheeseCat.Tests
             return d;
         }
 
+        [TestCase(1,6000)]
+        [TestCase(2,9000)]
+        [TestCase(3,28000)]
+        public void EarlyGaugeTimeSurvivesReloadBeforeFirstFan(int shift, int bakeMs)
+        {
+            var day = OvenDay.Restore(new DaySave { day = shift },new BakerPath());
+            Assert.That(day.Use(Station.Board));
+            day.Advance(OvenDay.KneadMs);
+            Assert.That(day.Use(Station.Hearth));
+            day.Advance(730);
+            day = Reload(day);
+            Assert.That(day.Phase, Is.EqualTo(Service.Baking));
+            Assert.That(day.BakeMs, Is.EqualTo(bakeMs));
+            Assert.That(day.RemainingMs, Is.EqualTo(bakeMs-730));
+            Assert.That(day.CanFan, Is.False);
+            day.Advance(OvenDay.FanGapMs-730);
+            Assert.That(day.CanFan && day.Use(Station.Hearth));
+            Assert.That(Reload(day).RemainingMs, Is.EqualTo(bakeMs-bakeMs/4-OvenDay.FanGapMs));
+        }
+
         [TestCase(1999,true)]
         [TestCase(2000,true)]
         [TestCase(2001,false)]

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using CheeseCat.Atelier;
 using NUnit.Framework;
@@ -10,6 +11,33 @@ namespace CheeseCat.Tests
 {
     public sealed class WorkshopTests
     {
+        [TestCase("KneadingTable")]
+        [TestCase("Service")]
+        public void FabricHasNoCoincidentTrianglesOnEitherSide(string part)
+        {
+            var room = WorkshopArt.Load().shop;
+            var mesh = room.GetComponentsInChildren<MeshFilter>(true).Single(p => p.name == part).sharedMesh;
+            // Ignore split normals, vertex order and winding. Match the 0.001-unit
+            // coordinate precision of the room review, not just reused mesh indices.
+            var points = mesh.vertices.Select(v => (
+                System.Math.Round((double)v.x,3),
+                System.Math.Round((double)v.y,3),
+                System.Math.Round((double)v.z,3))).ToArray();
+            var indices = mesh.triangles;
+            Assert.That(indices.Length, Is.Positive);
+            var seen = new HashSet<(int,int,int)>();
+            var ids = points.Distinct().Select((point,id) => (point,id))
+                .ToDictionary(p => p.point,p => p.id);
+            for (int i = 0; i < indices.Length; i += 3)
+            {
+                int a = ids[points[indices[i]]], b = ids[points[indices[i+1]]], c = ids[points[indices[i+2]]];
+                if (a > b) (a,b) = (b,a);
+                if (b > c) (b,c) = (c,b);
+                if (a > b) (a,b) = (b,a);
+                if (!seen.Add((a,b,c))) Assert.Fail($"{part} duplicate triangle {i/3}");
+            }
+        }
+
         [Test]
         public void MainIsOneThreeDimensionalShopWithItsOwnCamera()
         {

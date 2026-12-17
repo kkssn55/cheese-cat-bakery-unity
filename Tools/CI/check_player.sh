@@ -19,8 +19,11 @@ for size in "$compact" "$wide"; do
         "$player" -force-glcore -screen-fullscreen 0 -screen-width "${size%x*}" -screen-height "${size#*x}" \
         -logFile "$log" -bakery-check || status=$?
     # Only show test lines and runtime diagnostics. The raw log is not uploaded.
-    grep -E '^(Bakery (view|measurements|complete|check failed)|[A-Za-z]+Exception:|Shader error|Error:)' "$log" || true
+    grep -E '^(Bakery (view|gauge|measurements|complete|check failed)|[A-Za-z]+Exception:|Shader error|Error:)' "$log" || true
     test "$status" -eq 0
+    for sample in 06-oven fan-ready heat-warning; do
+        grep -q "^Bakery gauge ${size%x*} $sample " "$log"
+    done
     grep -q "^Bakery measurements ${size%x*} " "$log"
     grep -q "^Bakery complete ${size%x*} shots $views " "$log"
     python3 - "$size" "$wide" "$views" <<'PY'
@@ -39,6 +42,10 @@ for shot in shots:
     if struct.unpack_from('>II', shot.read_bytes(), 16) != expected:
         raise ValueError(f'Unexpected resolution for {shot}')
 if sys.argv[1] == sys.argv[2]:
+    for name in ('shop-open', 'shop-baking', 'shop-settle'):
+        review = folder / 'docs' / 'renders' / (name + '.jpg')
+        if not review.read_bytes().startswith(b'\xff\xd8'):
+            raise ValueError('Invalid player JPEG: ' + name)
     lines = (folder/'player.log').read_text(errors='replace').splitlines()
     frame_count, = (int(line.split()[-1]) for line in lines if line.startswith('Bakery complete '))
     frames = sorted(path.name for path in (folder/'motion').glob('*.jpg'))

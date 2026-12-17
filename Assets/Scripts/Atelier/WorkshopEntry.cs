@@ -204,6 +204,7 @@ namespace CheeseCat.Atelier
 
         void OnDestroy()
         {
+            hud?.Dispose();
             sound?.Dispose();
             view?.Dispose();
         }

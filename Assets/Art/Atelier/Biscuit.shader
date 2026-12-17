@@ -86,9 +86,9 @@ Shader "CheeseCat/Biscuit"
                 if (_Floor > .5)
                 {
                     half ink = contact(i.world.xz, _Baker) + contact(i.world.xz, _Customer);
-                    ink += .19 * pool(i.world.xz - float2(3.94,-.76),float2(2.06,2.98));
-                    ink += .16 * pool(i.world.xz - float2(4.67,-.34),float2(1.16,1.78));
-                    ink += .18 * pool(i.world.xz - float2(4.53,1.04),float2(2.1,3.5));
+                    ink += .19 * pool(i.world.xz - float2(3.775,-1.108),float2(2.34,3.39));
+                    ink += .16 * pool(i.world.xz - float2(4.46,-.34),float2(1.35,2.07));
+                    ink += .18 * pool(i.world.xz - float2(4.38,1.048),float2(2.1,3.5));
                     col *= 1. - saturate(ink) * half3(.83,1.,1.05);
                 }
                 else col *= lerp(.78,1.,smoothstep(.0,.134,i.world.y));

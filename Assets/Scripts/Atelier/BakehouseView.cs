@@ -10,6 +10,8 @@ namespace CheeseCat.Atelier
     {
         // Layout coordinates match the artist's glTF file. glTFast mirrors X on import.
         public const float HeightScale = 1.47f;
+        // The jam shelf reaches x=-5.072. Reserve both edges inside the usable window.
+        const float DisplayWidth = 10.36f;
         public static Vector3 World(float x, float y, float z) => new Vector3(-x, y, z);
         public readonly Transform Root, Baker;
         public readonly BakerPose Pose;
@@ -117,11 +119,11 @@ namespace CheeseCat.Atelier
         void Furnish(GameObject[] parts)
         {
             Prop(parts[0], 2, .696f, -.105f, .49f, -18);
-            Prop(parts[1], 1.90f, .835f, -2.19f, .531f, 0);
-            Prop(parts[2], 1.339f, .835f, -2.21f, .504f, 22);
-            Prop(parts[3], -4.746f, 0, -.33f, 1.88f, 57);
-            Prop(parts[4], -3.937f, 0, -.767f, .974f, 0);
-            Prop(parts[5], -4.523f, 0, 1.048f, 1.05f, 21);
+            Prop(parts[1], 1.813f, .835f, -2.19f, .50f, 0);
+            Prop(parts[2], 1.312f, .835f, -2.21f, .504f, 22);
+            Prop(parts[3], -4.46f, 0, -.34f, 1.62f, 62);
+            Prop(parts[4], -3.775f, 0, -1.108f, .857f, 0);
+            Prop(parts[5], -4.38f, 0, 1.048f, 1.05f, 21);
         }
 
         public void Guest(int which)
@@ -149,10 +151,13 @@ namespace CheeseCat.Atelier
         {
             float t = Mathf.SmoothStep(0,1,opening);
             float fit = safe.width / safe.height;
-            float pitch = Mathf.Lerp(10, 27, t);
-            float turn = Mathf.Lerp(8,-4,t);
-            float field = Mathf.Lerp(Mathf.Max(3.31f, 5.48f/fit), Mathf.Max(5.25f,9.57f/fit),t);
-            var focus = Vector3.Lerp(World(0,.901f,1.18f), World(0,1.04f,.09f),t);
+            float field = Mathf.Max(Mathf.Lerp(5.24f,5.38f,t),DisplayWidth/fit);
+            float compact = Mathf.InverseLerp(5.24f,6.36f,field);
+            float pitch = Mathf.Lerp(21+3*compact,26,t);
+            float turn = Mathf.Lerp(0,-2,t);
+            var focus = World(0,1.21f,Mathf.Lerp(.57f-.67f*compact,.09f,t));
+            // Preserve the welcome close-up without cropping the sides of the room.
+            Baker.localScale = Vector3.one * Mathf.Lerp(1.52f,1,t);
             var q = Quaternion.Euler(pitch,180+turn,0);
             // Put the optical centre in the usable window, still drawing the walls behind a cutout.
             var delta = new Vector3(width*.5f-safe.center.x,height*.5f-safe.center.y,0);

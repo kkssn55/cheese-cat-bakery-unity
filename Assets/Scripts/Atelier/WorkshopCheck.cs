@@ -16,6 +16,7 @@ namespace CheeseCat.Atelier
     {
         string captures;
         int shotCount, movieFrame, movingFrames;
+        bool fanCaptured, warningChecked;
         float maxHeading, maxVisualHeading;
         float minTouch = float.PositiveInfinity, minText1080 = float.PositiveInfinity;
         Texture2D frame;
@@ -98,14 +99,108 @@ namespace CheeseCat.Atelier
             }
         }
 
+        void CheckFraming()
+        {
+            // Project all eight bounds corners, not just each prop's pivot.
+            var scene = view.Root.GetComponentsInChildren<MeshFilter>();
+            foreach (var prop in art.furniture)
+            {
+                var mesh = prop.GetComponentInChildren<MeshFilter>().sharedMesh;
+                var instance = scene.Single(part => part.sharedMesh == mesh);
+                var box = instance.GetComponent<Renderer>().bounds;
+                for (int i = 0; i < 8; i++)
+                {
+                    var corner = new Vector3((i&1) == 0 ? box.min.x : box.max.x,
+                        (i&2) == 0 ? box.min.y : box.max.y, (i&4) == 0 ? box.min.z : box.max.z);
+                    var pixel = lens.WorldToScreenPoint(corner);
+                    Need(pixel.z > 0 && Safe.Contains(pixel), "Clipped furniture " + prop.name);
+                }
+            }
+        }
+
+        void CheckOven(string label, Color32[] pixels)
+        {
+            var meter = hud.Safe.Find("Shift/Oven timer");
+            bool baking = day.Phase == Service.Baking;
+            Need(meter.gameObject.activeInHierarchy == baking, "Wrong gauge visibility " + label);
+            if (day.Phase == Service.Baked || day.CanFan)
+            {
+                string verb = day.CanFan ? "부채질" : "빵 꺼내기";
+                Need(hud.Action.gameObject.activeInHierarchy && hud.Action.IsInteractable() &&
+                    hud.Action.GetComponentInChildren<Text>().text == verb, "Missing oven action " + verb);
+                Need(Mathf.Abs(BoundsOf(hud.Action).center.x-Safe.center.x) < 1, "Off-centre oven action");
+            }
+            if (!baking) return;
+            var box = BoundsOf(meter);
+            var arch = view.WindowPoint(BakerPath.HearthX,1.52f,-1.02f);
+            Need(box.xMin >= Safe.xMin && box.xMax <= Safe.xMax && box.yMax <= Safe.yMax &&
+                box.yMin > arch.y && Mathf.Abs(box.center.x-arch.x) <= 3, "Gauge off the oven");
+            foreach (string name in new[] { "Sales","Today","Ticket" })
+                Need(!box.Overlaps(BoundsOf(hud.Safe.Find("Shift/"+name))),"Gauge covers " + name);
+            int seconds = Mathf.CeilToInt(day.RemainingMs/1000f);
+            Need(meter.GetComponentInChildren<Text>().text == seconds+"초","Wrong time left");
+            var heat = meter.Find("Heat").GetComponent<Image>();
+            Need(Mathf.Approximately(heat.fillAmount,(float)day.Elapsed/day.BakeMs),"Wrong oven fraction");
+
+            // Require actual rendered colours inside the rail. A non-empty sprite
+            // or positive fillAmount alone did not catch the hat obscuring the fill.
+            if (label == "06-oven")
+                Need(day.Elapsed >= 730 && day.Elapsed < 765 && !day.CanFan,"Missing early oven sample");
+            var rail = BoundsOf(heat);
+            var band = BoundsOf(meter.Find("Perfect interval"));
+            int grey = 0, yellow = 0, green = 0, red = 0;
+            for (int y = Mathf.CeilToInt(rail.yMin); y < rail.yMax; y++)
+            for (int x = Mathf.CeilToInt(rail.xMin); x < band.xMax; x++)
+            {
+                var p = pixels[y*Screen.width+x];
+                if (x >= band.xMin)
+                {
+                    if (p.g > p.r+30 && p.g > p.b+20) green++;
+                }
+                else if (x < rail.xMin+rail.width*heat.fillAmount)
+                {
+                    if (p.r > 170 && p.g > 125 && p.g > p.b+60) yellow++;
+                    if (p.r > 170 && p.g < 110 && p.b < 100) red++;
+                }
+                else if (Mathf.Abs(p.r-p.g) < 24 && Mathf.Abs(p.g-p.b) < 24 && p.r < 160) grey++;
+            }
+            float minArea = band.width * band.height * .25f;
+            Debug.Log($"Bakery gauge {Screen.width} {label} ms={day.Elapsed} fill={heat.fillAmount:F3} " +
+                      $"grey={grey} yellow={yellow} green={green} red={red} seconds={seconds}");
+            Need(green >= minArea, "Missing perfect interval");
+            if (label == "heat-warning") Need(red >= minArea, "Missing red oven warning");
+            else Need(grey >= minArea && yellow >= minArea, "Missing grey or yellow oven pixels");
+        }
+
         void Capture(string label, bool film)
         {
-            if (label == null && !film) return;
+            // Keep the original 730 ms regression shot. Separately sample the next
+            // available fan stroke and the last half-second on this same order.
+            bool fan = !fanCaptured && day.Order == 0 && day.CanFan && day.Elapsed >= day.BakeMs/2;
+            bool warning = !warningChecked && day.Order == 0 && day.Phase == Service.Baking && day.RemainingMs <= 500;
+            if (label == null && !film && !fan && !warning) return;
             frame.ReadPixels(new Rect(0,0,Screen.width,Screen.height),0,0,false);
             frame.Apply(false);
             if (film)
             {
                 File.WriteAllBytes(Path.Combine(captures,"motion", $"f{movieFrame++:D4}.jpg"), frame.EncodeToJPG(93));
+            }
+            if (fan || warning)
+            {
+                CheckLayout();
+                CheckOven(fan ? "fan-ready" : "heat-warning",frame.GetPixels32());
+                fanCaptured |= fan;
+                warningChecked |= warning;
+            }
+            if (Screen.width == Acceptance.WideWidth)
+            {
+                string name = label == "01-welcome" ? "shop-open" : fan ? "shop-baking" :
+                    label == "11-receipt" ? "shop-settle" : null;
+                if (name != null)
+                {
+                    var folder = Directory.CreateDirectory(Path.Combine(captures,"docs","renders"));
+                    File.WriteAllBytes(Path.Combine(folder.FullName,name+".jpg"),frame.EncodeToJPG(80));
+                }
             }
             if (label == null) return;
             File.WriteAllBytes(Path.Combine(captures,label + ".png"),frame.EncodeToPNG());
@@ -114,6 +209,8 @@ namespace CheeseCat.Atelier
             Need(pixels.Count(c => c.r > 248 && c.b > 248 && c.g < 10) <= Acceptance.MaxMissingShaderPixels, "Missing shader " + label);
             Need(pixels.Where((c,i) => i%149==0).Select(c => c.r).Distinct().Count() >= Acceptance.MinRedLevels,"Empty frame " + label);
             CheckLayout();
+            if (label == "01-welcome" || label == "06-oven") CheckFraming();
+            CheckOven(label,pixels);
             Debug.Log($"Bakery view {Screen.width} {label} {day.Phase} {day.Sales} {view.Pose.Action} " +
                       $"xz=({path.X:F3},{path.Z:F3}) yaw={path.Yaw:F2}");
         }
@@ -174,7 +271,10 @@ namespace CheeseCat.Atelier
                                 else Click(hud.Action);
                                 break;
                             case Service.Baking: if (day.CanFan) Click(hud.Action); break;
-                            case Service.Baked: if (day.Elapsed >= 500) Click(hud.Action); break;
+                            case Service.Baked:
+                                // Let the film include the final heart warning before pickup.
+                                if (day.Elapsed >= (index == 0 ? 1600 : 500)) Click(hud.Action);
+                                break;
                             case Service.Bread:
                                 if (index == 0) Tap(Station.Counter,view.WindowPoint(2.03f,.6f,.82f));
                                 else Click(hud.Action);
@@ -182,6 +282,11 @@ namespace CheeseCat.Atelier
                         }
                     }
                     Simulate();
+                    if (day.Phase == Service.Baking)
+                    {
+                        Need(hud.Action.gameObject.activeInHierarchy == day.CanFan, "Wrong fan visibility");
+                        if (day.CanFan) Need(hud.Action.GetComponentInChildren<Text>().text == "부채질", "Missing fan action");
+                    }
                     string label = null;
                     if (index == 0)
                     {
