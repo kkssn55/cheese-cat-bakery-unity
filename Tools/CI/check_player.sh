@@ -3,8 +3,10 @@ set -euo pipefail
 mapfile -t paths < <(find build/StandaloneLinux64 -type f -name 'CheeseCatBakery.x86_64')
 test "${#paths[@]}" -eq 1
 player="${paths[0]}"
-chmod +x "$player"
-for size in 640x360 852x393; do
+test -x "$player" || chmod +x "$player"
+# Verify the exported files independently of the in-game acceptance checks.
+readonly compact=640x360 wide=852x393 views=12
+for size in "$compact" "$wide"; do
     export BAKERY_FRAMES="$PWD/player-check/$size"
     mkdir -p "$BAKERY_FRAMES"
     log="$BAKERY_FRAMES/player.log"
@@ -15,8 +17,8 @@ for size in 640x360 852x393; do
     # Only show test lines and runtime diagnostics. The raw log is not uploaded.
     grep -E '^(Bakery (view|complete|check failed)|[A-Za-z]+Exception:|Shader error|Error:)' "$log" || true
     test "$status" -eq 0
-    grep -q "^Bakery complete ${size%x*} shots 12 " "$log"
-    python3 - "$size" <<'PY'
+    grep -q "^Bakery complete ${size%x*} shots $views " "$log"
+    python3 - "$size" "$wide" "$views" <<'PY'
 import os
 from pathlib import Path
 import struct
@@ -24,13 +26,18 @@ import sys
 
 folder = Path(os.environ['BAKERY_FRAMES'])
 expected = tuple(map(int, sys.argv[1].split('x')))
+views = int(sys.argv[3])
 shots = sorted(folder.glob('*.png'))
-if len(shots) != 12 or [s.name[:2] for s in shots] != [f'{n:02}' for n in range(1, 13)]:
+if [s.name[:2] for s in shots] != [f'{n:02}' for n in range(1, views + 1)]:
     raise ValueError('Missing game screen')
 for shot in shots:
     if struct.unpack_from('>II', shot.read_bytes(), 16) != expected:
         raise ValueError(f'Unexpected resolution for {shot}')
-if expected[0] == 852 and not list((folder/'motion').glob('*.jpg')):
-    raise ValueError('Missing motion review')
+if sys.argv[1] == sys.argv[2]:
+    lines = (folder/'player.log').read_text(errors='replace').splitlines()
+    frame_count, = (int(line.split()[-1]) for line in lines if line.startswith('Bakery complete '))
+    frames = sorted(path.name for path in (folder/'motion').glob('*.jpg'))
+    if frame_count == 0 or frames != [f'f{n:04}.jpg' for n in range(frame_count)]:
+        raise ValueError('Missing motion review frames')
 PY
 done

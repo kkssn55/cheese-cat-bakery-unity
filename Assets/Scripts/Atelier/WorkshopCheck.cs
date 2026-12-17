@@ -104,8 +104,8 @@ namespace CheeseCat.Atelier
             File.WriteAllBytes(Path.Combine(captures,label + ".png"),frame.EncodeToPNG());
             shotCount++;
             var pixels = frame.GetPixels32();
-            Need(pixels.Count(c => c.r > 248 && c.b > 248 && c.g < 10) == 0, "Missing shader " + label);
-            Need(pixels.Where((c,i) => i%149==0).Select(c => c.r).Distinct().Count() > 35,"Empty frame " + label);
+            Need(pixels.Count(c => c.r > 248 && c.b > 248 && c.g < 10) <= Acceptance.MaxMissingShaderPixels, "Missing shader " + label);
+            Need(pixels.Where((c,i) => i%149==0).Select(c => c.r).Distinct().Count() >= Acceptance.MinRedLevels,"Empty frame " + label);
             CheckLayout();
             Debug.Log($"Bakery view {Screen.width} {label} {day.Phase} {day.Sales} {view.Pose.Action}");
         }
@@ -116,7 +116,7 @@ namespace CheeseCat.Atelier
             Tick(Step,Vector2.zero);
             if (!path.Moving) return;
             float delta = BakerPath.Delta(path.Yaw,BakerPath.Heading(path.X-x,path.Z-z));
-            Need(Math.Abs(delta) <= Acceptance.MaxHeadingErrorDegrees && BakerPath.Inside(path.X,path.Z),
+            Need(Acceptance.HeadingMatches(delta) && BakerPath.Inside(path.X,path.Z),
                 "Walking away from movement or inside furniture");
         }
 
@@ -208,7 +208,7 @@ namespace CheeseCat.Atelier
                 if (!more)
                 {
                     Debug.Log($"Bakery complete {Screen.width} shots {shotCount} film {movieFrame}");
-                    Application.Quit(shotCount == 12 ? 0 : 1);
+                    Application.Quit(shotCount == Acceptance.ViewsPerSize ? 0 : 1);
                     break;
                 }
                 yield return end;

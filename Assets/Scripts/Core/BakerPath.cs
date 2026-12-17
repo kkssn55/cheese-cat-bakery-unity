@@ -73,7 +73,7 @@ namespace CheeseCat
         {
             float turn = TurnSpeed * dt;
             Yaw = Delta(0, Yaw + Limit(Delta(Yaw, yaw), -turn, turn));
-            return Math.Abs(Delta(Yaw, yaw)) < .01f;
+            return Math.Abs(Delta(Yaw, yaw)) < Acceptance.MaxArrivalErrorExclusive;
         }
 
         // Returns a station once, after reaching the pad and turning to face the work.
@@ -109,7 +109,7 @@ namespace CheeseCat
             {
                 float yaw = Heading(dx, dz);
                 Turn(yaw, dt);
-                if (Math.Abs(Delta(Yaw, yaw)) > Acceptance.MaxHeadingErrorDegrees) return Station.None;
+                if (!Acceptance.HeadingMatches(Delta(Yaw, yaw))) return Station.None;
                 float travel = Math.Min(span, Speed * dt);
                 Z = travel >= span ? z : Z + dz * travel / span;
                 X = RowX(travel >= span ? x : X + dx * travel / span, Z);

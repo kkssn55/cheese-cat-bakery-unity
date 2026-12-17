@@ -31,12 +31,12 @@ namespace CheeseCat.Tests
                     Assert.That(BakerPath.Inside((previousX+path.X)*.5f, (previousZ+path.Z)*.5f));
                     if (!path.Moving) continue;
                     var direction = BakerPath.Heading(path.X-previousX,path.Z-previousZ);
-                    Assert.That(Math.Abs(BakerPath.Delta(path.Yaw,direction)), Is.LessThanOrEqualTo(45f));
+                    Assert.That(Math.Abs(BakerPath.Delta(path.Yaw,direction)), Is.LessThanOrEqualTo(Acceptance.MaxHeadingErrorDegrees));
                 }
                 Assert.That(arrivals, Is.EqualTo(1));
                 Assert.That(path.X, Is.EqualTo(x));
                 Assert.That(path.Z, Is.EqualTo(z));
-                Assert.That(Math.Abs(BakerPath.Delta(path.Yaw,yaw)), Is.LessThan(.01f));
+                Assert.That(Math.Abs(BakerPath.Delta(path.Yaw,yaw)), Is.LessThan(Acceptance.MaxArrivalErrorExclusive));
             }
         }
 
