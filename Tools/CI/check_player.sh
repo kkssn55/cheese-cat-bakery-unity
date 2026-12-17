@@ -19,8 +19,9 @@ for size in "$compact" "$wide"; do
         "$player" -force-glcore -screen-fullscreen 0 -screen-width "${size%x*}" -screen-height "${size#*x}" \
         -logFile "$log" -bakery-check || status=$?
     # Only show test lines and runtime diagnostics. The raw log is not uploaded.
-    grep -E '^(Bakery (view|gauge|measurements|complete|check failed)|[A-Za-z]+Exception:|Shader error|Error:)' "$log" || true
+    grep -E '^(Bakery (view|opening|gauge|measurements|complete|check failed)|[A-Za-z]+Exception:|Shader error|Error:)' "$log" || true
     test "$status" -eq 0
+    grep -q "^Bakery opening ${size%x*} guest=0 " "$log"
     for sample in 06-oven fan-ready heat-warning; do
         grep -q "^Bakery gauge ${size%x*} $sample " "$log"
     done
@@ -41,11 +42,18 @@ if [s.name[:2] for s in shots] != [f'{n:02}' for n in range(1, views + 1)]:
 for shot in shots:
     if struct.unpack_from('>II', shot.read_bytes(), 16) != expected:
         raise ValueError(f'Unexpected resolution for {shot}')
+
+reviews = [folder / 'docs' / 'renders' / f'shop-{name}.jpg' for name in ('open', 'baking', 'settle')]
+if sys.argv[1] != sys.argv[2]:
+    reviews.append(folder / 'fan-ready.jpg')
+for review in reviews:
+    data = review.read_bytes()
+    sof = data.find(b'\xff\xc0')  # EncodeToJPG writes a baseline JPEG, height before width.
+    if (not data.startswith(b'\xff\xd8') or not data.endswith(b'\xff\xd9') or sof < 0
+            or struct.unpack_from('>HH', data, sof+5) != expected[::-1]):
+        raise ValueError(f'Invalid player JPEG or resolution: {review}')
+
 if sys.argv[1] == sys.argv[2]:
-    for name in ('shop-open', 'shop-baking', 'shop-settle'):
-        review = folder / 'docs' / 'renders' / (name + '.jpg')
-        if not review.read_bytes().startswith(b'\xff\xd8'):
-            raise ValueError('Invalid player JPEG: ' + name)
     lines = (folder/'player.log').read_text(errors='replace').splitlines()
     frame_count, = (int(line.split()[-1]) for line in lines if line.startswith('Bakery complete '))
     frames = sorted(path.name for path in (folder/'motion').glob('*.jpg'))

@@ -47,6 +47,19 @@
 
 ### 매장 검수용 화면
 
-[개점](renders/shop-open.jpg) · [굽기와 부채질](renders/shop-baking.jpg) · [정산](renders/shop-settle.jpg)은 프로젝트의 영업 상태와 3D 자산으로 로컬에서 촬영한 OpenGL 렌더다. Unity 플레이어 실촬영본은 같은 세 장면을 852×393, JPEG 품질 80으로 기록한다. CI의 `workshop-frames` 안에서 `852x393/docs/renders/`를 열면 같은 파일명으로 비교할 수 있다.
+| Unity 플레이어 | 문을 연 뒤 첫 주문 | 굽기 | 정산 |
+|---|---|---|---|
+| 852×393 | [삼색 손님과 주문](renders/shop-open.jpg) | [3초 남음 · 부채질](renders/shop-baking.jpg) | [매출 148골드](renders/shop-settle.jpg) |
+| 640×360 | [삼색 손님과 주문](renders/640x360/shop-open.jpg) | [6초 남음 · 버튼 대기](renders/640x360/shop-baking.jpg) | [매출 148골드](renders/640x360/shop-settle.jpg) |
+
+여섯 장은 [main CI #31](https://github.com/kkssn55/cheese-cat-bakery-unity/actions/runs/50079284093)의 Linux 플레이어 실촬영본이다. 각 해상도의 원본을 그대로 쓰거나 크기와 구도를 유지한 채 JPEG 품질 80으로 저장했다. `01-welcome`은 문을 열기 전 장면이다. 개점 컷은 문을 열고 1.7초 뒤 첫 손님이 카운터에서 치즈빵을 주문하는 `02-order`를 쓴다. [플레이어 검사](../Assets/Scripts/Atelier/WorkshopCheck.cs)는 이때 손님이 카메라에 보이는지, 중심이 안전 영역 안에 있는지, 주문 문구가 표시되는지 확인한다.
+
+후속 CI의 `workshop-frames`에서 각 해상도 폴더의 `docs/renders/`를 열면 같은 파일명으로 대조할 수 있다. 두 해상도 모두 굽기 733ms 장면은 `06-oven.png`에 있다. 3,733ms 장면은 852의 `docs/renders/shop-baking.jpg`와 640의 `fan-ready.jpg`에 있다.
+
+회색 잔여 칸과 초록 완벽 구간은 [oven_track.png](../Assets/Art/Interface/interface/oven_track.png)의 종이 부분을 공유한다. [ShiftHud.Band](../Assets/Scripts/Atelier/ShiftHud.cs)가 같은 원본에 두 색을 입힌다. 노랑과 빨강은 [oven_fill.png](../Assets/Art/Interface/interface/oven_fill.png)의 줄무늬를 쓴다. [에디터 검사](../Assets/Tests/EditMode/ShopPaperTests.cs)로 두 원본의 경로와 실제 연결을 확인한다.
+
+[CI #30](https://github.com/kkssn55/cheese-cat-bakery-unity/actions/runs/50071042027)은 `6ba6ceb`에서 8개 작업을 통과했다. 당시 커밋의 세 장은 로컬 OpenGL 렌더였고 Unity 실촬영본은 CI에만 있었다. 852×393의 동일 시점 두 렌더를 비교한 RGB 채널별 평균 절대 차이는 255 기준으로 문 열기 전 6.26, 굽기 6.84, 정산 21.74였다. 특히 로컬 정산 화면의 배경이 더 어둡게 보였다. 화면 검수 기준은 Unity 플레이어 실촬영본이다.
+
+새 개점 시점에 맞춰 #31 실촬영본과 로컬 렌더를 같은 크기와 JPEG 품질로 다시 비교했다. 첫 손님, 주문, 게이지, 행동 버튼, 정산 금액은 일치했으나 픽셀은 달랐다. 위 표의 개점·굽기·정산 순서로 RGB 평균 절대 차이는 852에서 5.92·5.75·21.52, 640에서 6.77·6.61·21.01이었다.
 
 Unity 2022.3.62f1의 Linux Build Support로 StandaloneLinux64를 빌드한다. Ubuntu에서 Xvfb를 준비한 뒤 `build/StandaloneLinux64/CheeseCatBakery.x86_64`를 두고 루트에서 `bash Tools/CI/check_player.sh`를 실행한다. 검사 전용 입력은 Linux 플레이어에서만 동작한다. CI가 `workshop-frames`에 캡처를 모으고 3일 동안 보관한다. 검사 시뮬레이션은 저장 파일을 쓰지 않는다. 모바일 실기기의 성능, 안전 영역, 가독성, 재미는 별도 검수 대상이다.
