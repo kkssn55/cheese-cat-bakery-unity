@@ -44,6 +44,51 @@ namespace CheeseCat.Tests
         }
 
         [Test]
+        public void IdleBakerLeavesTheCentreOfTheHotTrayVisible()
+        {
+            var art = WorkshopArt.Load();
+            var parent = new GameObject("Oven sightline");
+            var mesh = new Mesh();
+            var camera = parent.AddComponent<Camera>();
+            camera.enabled = false;
+            try
+            {
+                using (var view = new BakehouseView(art, parent.transform, camera))
+                {
+                    var safe = new Rect(0,0,Acceptance.CompactWidth,Acceptance.CompactHeight);
+                    view.Frame(1,safe,safe.width,safe.height);
+                    var path = new BakerPath();
+                    path.Approach(Station.Hearth);
+                    for (int i = 0; i < 240 && path.Travelling; i++) path.Advance(1f/60);
+                    Assert.That(path.Travelling, Is.False);
+                    view.Baker.SetPositionAndRotation(BakehouseView.World(path.X,0,path.Z),
+                        Quaternion.Euler(0,-path.Yaw,0));
+                    var tray = BakehouseView.World(BakerPath.HearthX,.717f,BakerPath.TrayZ);
+                    var skins = view.Baker.GetComponentsInChildren<SkinnedMeshRenderer>();
+                    Assert.That(skins, Has.Length.EqualTo(Acceptance.SkinnedParts));
+                    var idle = art.clips.Single(c => c.name == "Idle");
+                    // In the orthographic shop the camera's right vector gives projected x.
+                    var right = camera.transform.right;
+                    var rightmost = float.NegativeInfinity;
+                    for (int i = 0; i < Acceptance.SamplesPerClip; i++)
+                    {
+                        view.Pose.Play("Idle",i*idle.length/Acceptance.SamplesPerClip,.2f);
+                        foreach (var skin in skins)
+                        {
+                            skin.BakeMesh(mesh);
+                            Assert.That(mesh.vertexCount, Is.Positive, skin.name);
+                            var world = skin.localToWorldMatrix;
+                            foreach (var v in mesh.vertices)
+                                rightmost = Mathf.Max(rightmost,Vector3.Dot(world.MultiplyPoint3x4(v)-tray,right));
+                        }
+                    }
+                    Assert.That(rightmost, Is.LessThan(0f), "The baker is in front of the pastry");
+                }
+            }
+            finally { Object.DestroyImmediate(mesh); Object.DestroyImmediate(parent); }
+        }
+
+        [Test]
         public void ImportedRoomToolsGuestsAndRigShareTheSameFloor()
         {
             var art = WorkshopArt.Load();

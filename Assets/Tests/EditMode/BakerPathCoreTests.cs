@@ -6,7 +6,7 @@ namespace CheeseCat.Tests
     public sealed class BakerPathCoreTests
     {
         [TestCase(Station.Board, BakerPath.BoardX, BakerPath.BoardZ, -90)]
-        [TestCase(Station.Hearth, BakerPath.OvenX, BakerPath.OvenZ, 180)]
+        [TestCase(Station.Hearth, BakerPath.OvenX, BakerPath.OvenZ, 129.3669f)]
         [TestCase(Station.Counter, BakerPath.CounterX, BakerPath.CounterZ, 90)]
         public void BothSidesOfRugReachEachPadWithoutCuttingThroughFurniture(Station goal, float x, float z, float yaw)
         {

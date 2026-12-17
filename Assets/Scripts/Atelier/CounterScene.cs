@@ -108,7 +108,7 @@ namespace CheeseCat.Atelier
             }
             if (heat || ready)
             {
-                center = BakehouseView.World(BakerPath.OvenX,.717f,-.92f);
+                center = BakehouseView.World(BakerPath.HearthX,.717f,BakerPath.TrayZ);
                 orientation = Quaternion.identity;
             }
             bool serving = d.Carrying || heat || ready || give || cheer;
@@ -162,7 +162,7 @@ namespace CheeseCat.Atelier
             for (int i = 0; i < embers.Length; i++)
             {
                 float u = Mathf.Repeat(i*.619f + clock * (heat ? .94f : .54f),1);
-                float x = BakerPath.OvenX + .4f*Mathf.Sin(i*7.8f+u*.83f) * (1-.38f*u);
+                float x = BakerPath.HearthX + .4f*Mathf.Sin(i*7.8f+u*.83f) * (1-.38f*u);
                 Show(embers[i],BakehouseView.World(x,.862f+u*.786f,-1.059f),
                     Quaternion.identity,Mathf.Sin(u*Mathf.PI)*(heat ? 1.14f : .7f));
             }

@@ -10,7 +10,10 @@ namespace CheeseCat
     {
         public const float Left = -1.08f, Right = 1.075f, Front = 2.69f, Back = -.40f;
         public const float Junction = 1.98f, RugLeft = -2.32f, RugRight = 2.54f;
-        public const float BoardX = -1.08f, BoardZ = .348f, OvenX = -.243f, OvenZ = -.367f;
+        public const float BoardX = -1.08f, BoardZ = .348f;
+        // The baker works from the left of the opening so the rising pastry stays in view.
+        public const float HearthX = -.243f, TrayZ = -.961f;
+        public const float OvenX = HearthX - .724f, OvenZ = -.367f;
         public const float CounterX = 1.075f, CounterZ = .652f;
         public const float WalkPeriod = .6f, Stride = .418f;
         const float Speed = 1.25f, TurnSpeed = 760, Snap = .0001f;
@@ -62,7 +65,10 @@ namespace CheeseCat
             switch (station)
             {
                 case Station.Board: Floor(BoardX, BoardZ); finalYaw = -90; break;
-                case Station.Hearth: Floor(OvenX, OvenZ); finalYaw = 180; break;
+                case Station.Hearth:
+                    Floor(OvenX, OvenZ);
+                    finalYaw = Heading(HearthX - OvenX, TrayZ - OvenZ);
+                    break;
                 case Station.Counter: Floor(CounterX, CounterZ); finalYaw = 90; break;
                 default: Stop(); return;
             }

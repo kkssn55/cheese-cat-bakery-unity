@@ -118,7 +118,7 @@ namespace CheeseCat.Atelier
             if (guide)
             {
                 Vector3 at = day.Target == Station.Board ? view.WindowPoint(-2.11f,.82f,.45f)
-                    : day.Target == Station.Hearth ? view.WindowPoint(-.243f,1.52f,-1.02f)
+                    : day.Target == Station.Hearth ? view.WindowPoint(BakerPath.HearthX,1.52f,-1.02f)
                     : view.WindowPoint(2.05f,1.08f,.58f);
                 Float(stamp,at,50,55,29+3*Mathf.Sin(clock*4));
             }

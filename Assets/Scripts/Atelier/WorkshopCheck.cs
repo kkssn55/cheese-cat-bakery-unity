@@ -150,7 +150,7 @@ namespace CheeseCat.Atelier
                         switch (day.Phase)
                         {
                             case Service.Dough:
-                                if (index == 0) Tap(Station.Hearth,view.WindowPoint(BakerPath.OvenX,1.06f,-1.17f));
+                                if (index == 0) Tap(Station.Hearth,view.WindowPoint(BakerPath.HearthX,1.06f,-1.17f));
                                 else Click(hud.Action);
                                 break;
                             case Service.Baking: if (day.CanFan) Click(hud.Action); break;

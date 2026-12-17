@@ -7,7 +7,7 @@ namespace CheeseCat.Atelier
     public sealed class ShopControls
     {
         static readonly Bounds Board = new Bounds(BakehouseView.World(-2.48f,.49f,.35f), new Vector3(2.2f,1.2f,1.49f));
-        static readonly Bounds Oven = new Bounds(BakehouseView.World(-.243f,1.14f,-1.78f), new Vector3(2.64f,2.3f,1.71f));
+        static readonly Bounds Oven = new Bounds(BakehouseView.World(BakerPath.HearthX,1.14f,-1.78f), new Vector3(2.64f,2.3f,1.71f));
         static readonly Bounds Pass = new Bounds(BakehouseView.World(2.09f,.5f,.47f), new Vector3(1.18f,1.1f,2.28f));
         static readonly Plane Ground = new Plane(Vector3.up, Vector3.zero);
         readonly BakehouseView view;
