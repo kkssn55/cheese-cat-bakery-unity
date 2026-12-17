@@ -38,7 +38,7 @@ public sealed partial class BakeryPanel
         ui.Tap(shop, "Home", art.home, 6, 5, 56, 56, home);
         Art(shop, "Wallet", art.gold, 68, 7, 124, 52, false);
         Art(shop, "Coin", art.coin, 74, 14, 38, 38);
-        gold = ui.Label(shop, "Gold", 112, 18, 69, 32, 19);
+        gold = ui.Label(shop, "Gold", 112, 21, 66, 26, 19);
         goal = ui.Tap(shop, "Goal", art.guide, 198, 5, 292, 56, Goal, "");
         ui.Tap(shop, "Notes", art.pink, 496, 5, 138, 56, () => Open(Page.Notes), "레시피 노트", 17);
 
@@ -48,7 +48,7 @@ public sealed partial class BakeryPanel
         cat.texture = cheese;
         cat.raycastTarget = false;
         Art(shop, "Order bubble", art.hint, 294, 64, 250, 108);
-        hint = ui.Label(shop, "Order", 324, 94, 182, 55, 17);
+        hint = ui.Label(shop, "Order", 333, 102, 162, 41, 17);
         practice = ui.Tap(shop, "Practice", art.mint, 445, 174, 179, 56, StartShift, "60초 주문 연습", 17);
 
         Art(shop, "Worktop", art.tray, 5, 230, 630, 126, false);
@@ -60,7 +60,7 @@ public sealed partial class BakeryPanel
 
         result = Box(shop, "Batch", 0, 0, 640, 360);
         bread = Art(result, "Bread", art.cheese, 52, 268, 83, 72);
-        resultText = ui.Label(result, "Result", 142, 268, 258, 72, 18);
+        resultText = ui.Label(result, "Result", 142, 279, 258, 52, 18);
         action = ui.Tap(shop, "Oven", art.gold, 409, 271, 189, 66, Oven, "");
         MakePages();
         receipt = loop.Away;
@@ -80,8 +80,8 @@ public sealed partial class BakeryPanel
             }
             Change(true);
         });
-        Art(slot.transform, "Ingredient", sprite, 23, 15, 32, 32);
-        counts[index] = ui.Label(slot.transform, "Amount", 8, 45, 62, 20, 14);
+        Art(slot.transform, "Ingredient", sprite, 24, 15, 29, 29);
+        counts[index] = ui.Label(slot.transform, "Amount", 13, 44, 52, 18, 14);
     }
 
     public void Arrange(float width, float height)
@@ -200,7 +200,7 @@ public sealed partial class BakeryPanel
             bread.sprite = art.Picture(r.Id);
             hint.text = !loop.Ready ? "맛있는 냄새가 나!\n조금만 기다려 줘"
                 : loop.First ? "달콤한 발견\n노트에 남겨 뒀어" : "따끈할 때 건네줘!";
-            resultText.text = loop.Ready ? $"{r.Name} · {r.Grade}\n무료 시식 · 참고가 {r.Price}골드"
+            resultText.text = loop.Ready ? $"{r.Name}  {r.Grade}\n무료 시식  참고가 {r.Price}골드"
                                         : $"{r.Name} 굽는 중\n{loop.BakeSeconds}초 남았어";
             Caption(action, loop.Ready ? "손님에게 건네기" : "굽는 중");
             return;

@@ -58,7 +58,11 @@ internal sealed class BakeryWidgets
         button.colors = colors;
         button.onClick.AddListener(() => action());
         if (caption != null)
-            Label(image.transform, "Label", w * .14f, h * .2f, w * .77f, h * .64f, size).text = caption;
+        {
+            // Keep lettering off the bow on the left and the stitched edge on the right.
+            float left = w >= 260 ? .15f : .26f;
+            Label(image.transform, "Label", w * left, h * .26f, w * (.89f - left), h * .51f, size).text = caption;
+        }
         return button;
     }
 }

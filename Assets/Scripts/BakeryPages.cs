@@ -21,7 +21,7 @@ public sealed partial class BakeryPanel
         book = Box(root, "Sheet", 0, 0, 640, 360);
         Art(book, "Paper", art.panel, 28, 6, 584, 348, false);
         ui.Tap(book, "Close", art.close, 529, 37, 56, 56, () => Open(Page.Shop));
-        heading = ui.Label(book, "Title", 110, 61, 405, 37, 24);
+        heading = ui.Label(book, "Title", 110, 69, 405, 32, 24);
         sample = Art(book, "Sample", art.cheese, 100, 112, 126, 110);
         detail = ui.Label(book, "Recipe details", 240, 104, 304, 125, 19);
         previous = ui.Tap(book, "Previous", art.mint, 84, 238, 114, 60, () => Move(-1), "이전");
@@ -31,8 +31,8 @@ public sealed partial class BakeryPanel
         practicePage = Box(root, "Order practice", 0, 0, 640, 360);
         Art(practicePage, "Paper", art.panel, 28, 6, 584, 348, false);
         ui.Tap(practicePage, "Leave", art.close, 529, 37, 56, 56, () => Open(Page.Shop));
-        order = ui.Label(practicePage, "Guest order", 105, 61, 412, 36, 23);
-        score = ui.Label(practicePage, "Score", 100, 97, 440, 34, 17);
+        order = ui.Label(practicePage, "Guest order", 105, 69, 412, 32, 23);
+        score = ui.Label(practicePage, "Score", 100, 102, 440, 30, 17);
         for (int i = 0; i < ovens.Length; i++)
         {
             int lane = i;
@@ -83,7 +83,7 @@ public sealed partial class BakeryPanel
                 break;
             case Page.Receipt:
                 heading.text = "오늘의 주문 정산";
-                detail.text = $"주문 {shift.Orders}건 · 서빙 {shift.Served}개\n놓친 빵 {shift.Missed}개 · {shift.Score}점\n내 최고 기록 {loop.BestScore}점\n계산대 잔액 {Money(loop.Gold)}골드";
+                detail.text = $"주문 {shift.Orders}건  서빙 {shift.Served}개\n놓친 빵 {shift.Missed}개  {shift.Score}점\n내 최고 기록 {loop.BestScore}점\n계산대 잔액 {Money(loop.Gold)}골드";
                 sample.sprite = art.cheese;
                 Caption(select, "한 번 더 연습");
                 break;
@@ -118,7 +118,7 @@ public sealed partial class BakeryPanel
         sample.sprite = hidden ? art.slot : art.Picture(r.Id);
         var m = r.Ingredients;
         detail.text = hidden ? $"숨은 레시피\n{r.Hint}\n직접 조합해 구워 봐" :
-            $"{r.Name} · {(found ? "기록 완료" : "첫 시식 전")}\n밀가루 {m.flour}   우유 {m.milk}   달걀 {m.egg}\n{r.Grade} · {r.Seconds}초\n참고가 {r.Price}골드";
+            $"{r.Name}  {(found ? "기록 완료" : "첫 시식 전")}\n밀가루 {m.flour}   우유 {m.milk}   달걀 {m.egg}\n{r.Grade}  {r.Seconds}초\n참고가 {r.Price}골드";
         if (!loop.Available(r.Id))
         {
             var basis = Recipe.Get(r.Menu);
@@ -130,8 +130,8 @@ public sealed partial class BakeryPanel
             else
             {
                 bool enough = loop.Gold >= basis.UnlockCost;
-                Caption(select, enough ? $"{basis.Name} 배우기 {basis.UnlockCost}골드"
-                                       : $"{basis.UnlockCost - loop.Gold}골드 더 모으기");
+                string offer = hidden ? $"{basis.Name} 열기 {basis.UnlockCost}골드" : $"{basis.UnlockCost}골드로 배우기";
+                Caption(select, enough ? offer : $"{basis.UnlockCost - loop.Gold}골드 더 모으기");
                 select.interactable = enough;
             }
         }

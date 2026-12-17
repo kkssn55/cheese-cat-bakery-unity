@@ -20,6 +20,7 @@ namespace CheeseCat.Tests
         BakeryLoop loop;
         BakeryPanel view;
         string saved;
+        BakeryEntry entry;
 
         [SetUp]
         public void OpenCounter()
@@ -29,7 +30,7 @@ namespace CheeseCat.Tests
             scene = SceneManager.GetSceneByPath(path);
             closeScene = !scene.isLoaded;
             if (closeScene) scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);
-            var entry = scene.GetRootGameObjects().SelectMany(x => x.GetComponentsInChildren<BakeryEntry>()).Single();
+            entry = scene.GetRootGameObjects().SelectMany(x => x.GetComponentsInChildren<BakeryEntry>()).Single();
             safe = new GameObject("Test viewport", typeof(RectTransform)).GetComponent<RectTransform>();
             safe.sizeDelta = new Vector2(640, 360);
             loop = new BakeryLoop(now);
@@ -171,6 +172,58 @@ namespace CheeseCat.Tests
             AssertLayout(44 * scale);
             To(66000);
             AssertLayout(44 * scale);
+        }
+
+        void CheckLettering(PaperContrast paper)
+        {
+            foreach (var label in safe.GetComponentsInChildren<Text>())
+            {
+                var backing = label.transform.parent.GetComponent<Image>();
+                if (backing == null)
+                {
+                    string name = label.name == "Gold" ? "Wallet" : label.name == "Order" ? "Order bubble"
+                        : label.name == "Result" ? "Worktop" : "Paper";
+                    backing = safe.GetComponentsInChildren<Image>().Single(i => i.name == name);
+                }
+                paper.Check(label, backing);
+            }
+        }
+
+        [Test]
+        public void ActualCaptionRectsStayOnLegibleOpaquePaper()
+        {
+            var paper = new PaperContrast();
+            var fields = new SerializedObject(entry);
+            foreach (var name in new[] { "open", "pressed" })
+                paper.Check((Sprite)fields.FindProperty(name).objectReferenceValue,
+                    BakeryEntry.StartCaption, BakeryEntry.StartInk, Color.white);
+            CheckLettering(paper);
+            Press("Notes");
+            foreach (var r in Recipe.All)
+            {
+                CheckLettering(paper);
+                Press("Next");
+            }
+            Press("Select");
+            Press("Oven");
+            CheckLettering(paper);
+            To(6000);
+            CheckLettering(paper);
+            Press("Oven");
+            CheckLettering(paper);
+            Press("Practice");
+            CheckLettering(paper);
+            To(66000);
+            CheckLettering(paper);
+            Press("Close");
+            Press("Goal");
+            Press("Goal");
+            Press("Goal");
+            Press("Goal");
+            CheckLettering(paper);
+            Press("Next");
+            CheckLettering(paper);
+            paper.Report();
         }
 
         void AssertLayout(int minSize)

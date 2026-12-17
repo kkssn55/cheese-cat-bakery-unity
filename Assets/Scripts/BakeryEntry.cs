@@ -7,6 +7,8 @@ using UnityEngine.UI;
 // The scene holds hard references only to the first playable loop, not the full migration library.
 public sealed class BakeryEntry : MonoBehaviour
 {
+    public static readonly Rect StartCaption = Rect.MinMaxRect(.18f, .18f, .82f, .52f);
+    public static readonly Color32 StartInk = new Color32(68, 32, 16, 255);
     [SerializeField] Texture2D title;
     [SerializeField] Texture2D wordmark;
     [SerializeField] Texture2D bakery;
@@ -73,11 +75,11 @@ public sealed class BakeryEntry : MonoBehaviour
         label = Child("Label", image.transform).gameObject.AddComponent<Text>();
         label.raycastTarget = false;
         label.text = "빵집 문 열기";
-        label.color = new Color32(68, 32, 16, 255);
+        label.color = StartInk;
         label.font = jua;
         label.alignment = TextAnchor.MiddleCenter;
-        label.rectTransform.anchorMin = new Vector2(.11f, .085f);
-        label.rectTransform.anchorMax = new Vector2(.89f, .605f);
+        label.rectTransform.anchorMin = StartCaption.min;
+        label.rectTransform.anchorMax = StartCaption.max;
         label.rectTransform.sizeDelta = Vector2.zero;
         label.rectTransform.anchoredPosition = Vector2.zero;
         Show(false);
