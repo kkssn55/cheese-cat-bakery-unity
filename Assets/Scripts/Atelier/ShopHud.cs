@@ -30,11 +30,12 @@ namespace CheeseCat.Atelier
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.transform.SetParent(parent,false);
             // Span the whole display behind the safe-area controls, including both cutouts.
-            shade = Box(canvas.transform,"Receipt shade").gameObject.AddComponent<Image>();
+            shade = Picture(canvas.transform,"Receipt shade",art.receiptPaper);
+            shade.raycastTarget = true;
             shade.rectTransform.anchorMin = Vector2.zero;
             shade.rectTransform.anchorMax = Vector2.one;
             shade.rectTransform.sizeDelta = Vector2.zero;
-            shade.color = new Color(0,0,0,.35f);
+            shade.color = new Color(1,1,1,.35f);
             Safe = Box(canvas.transform,"Safe area");
             welcome = Layer("Welcome");
             shop = Layer("Shift");

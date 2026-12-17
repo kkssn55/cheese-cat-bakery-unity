@@ -51,15 +51,26 @@ namespace CheeseCat.Tests
                     const string paperPath = "Assets/Art/Interface/interface/";
                     Assert.That(UnityEditor.AssetDatabase.GetAssetPath(art.bar.texture), Is.EqualTo(paperPath+"oven_track.png"));
                     Assert.That(UnityEditor.AssetDatabase.GetAssetPath(art.fill.texture), Is.EqualTo(paperPath+"oven_fill.png"));
-                    foreach (var segment in new[] { meter.Find("Remainder").GetComponent<RawImage>(), band })
+                    var remainder = meter.Find("Remainder").GetComponent<RawImage>();
+                    Assert.That(remainder.texture, Is.SameAs(art.remainder.texture));
+                    Assert.That(band.texture, Is.SameAs(art.perfect.texture));
+                    Assert.That(shade.sprite, Is.SameAs(art.receiptPaper));
+                    Assert.That(shade.raycastTarget, Is.True);
+                    foreach (var segment in new[] { remainder, band })
                     {
-                        Assert.That(segment.texture, Is.SameAs(art.bar.texture), segment.name);
+                        Assert.That(segment.texture.width, Is.EqualTo(art.bar.texture.width), segment.name);
+                        Assert.That(segment.texture.height, Is.EqualTo(art.bar.texture.height), segment.name);
                         Assert.That(segment.uvRect, Is.EqualTo(new Rect(.38f,.195f,.434f,.43f)), segment.name);
+                        Assert.That(segment.color, Is.EqualTo(Color.white), segment.name);
+                        Assert.That(segment.raycastTarget, Is.False, segment.name);
                     }
+                    foreach (var image in hud.Safe.parent.GetComponentsInChildren<Image>(true))
+                        Assert.That(image.sprite, Is.Not.Null, image.name);
+                    foreach (var image in hud.Safe.parent.GetComponentsInChildren<RawImage>(true))
+                        Assert.That(image.texture, Is.Not.Null, image.name);
                     Assert.That(heat.sprite.texture, Is.SameAs(art.fill.texture));
                     Assert.That(heat.type, Is.EqualTo(Image.Type.Filled));
                     Assert.That(heat.fillMethod, Is.EqualTo(Image.FillMethod.Horizontal));
-                    Assert.That(band.color.g, Is.GreaterThan(band.color.r));
                     var stamp = hud.Safe.Find("Shift/Goal").GetComponent<Image>();
                     void CheckStep(string action)
                     {
@@ -143,6 +154,52 @@ namespace CheeseCat.Tests
                 }
             }
             finally { Object.DestroyImmediate(parent); }
+        }
+
+        [Test]
+        public void ShiftUsesTheReviewedPaperAndUntintedStitches()
+        {
+            var art = WorkshopArt.Load();
+            void Verify(Sprite sprite, string name, string digest)
+            {
+                string path = UnityEditor.AssetDatabase.GetAssetPath(sprite.texture);
+                Assert.That(path, Is.EqualTo("Assets/Art/Atelier/" + name + ".png"));
+                var settings = (UnityEditor.TextureImporter)UnityEditor.AssetImporter.GetAtPath(path);
+                Assert.That(settings.textureCompression, Is.EqualTo(UnityEditor.TextureImporterCompression.Uncompressed));
+                Assert.That(settings.mipmapEnabled, Is.False);
+                Assert.That(sprite.texture.filterMode, Is.EqualTo(FilterMode.Bilinear));
+                using var sha = System.Security.Cryptography.SHA256.Create();
+                string hash = System.BitConverter.ToString(sha.ComputeHash(System.IO.File.ReadAllBytes(path)));
+                Assert.That(hash.Replace("-","").ToLowerInvariant(), Is.EqualTo(digest), path);
+            }
+            Verify(art.remainder, "OvenRemainder", "71676bea01701e896fd861c32b5daab8e104120a9d3d0e9cf9dd8b5ca11432fc");
+            Verify(art.perfect, "OvenPerfect", "35f3636f1401498aeb3a51a95d4a0cca726395b43cf378fcfc253c6282ad671f");
+            Verify(art.receiptPaper, "ReceiptPaper", "f341b0a58e5f7d7065ca0729de18bf193ca133cb4fd1b844eee962bb3c021940");
+
+            // Palette is now baked into the pixels. Check colour and constant chroma
+            // throughout the interior, not the RawImage's (white) vertex colour.
+            foreach (var sprite in new[] { art.remainder, art.perfect })
+            {
+                var png = new Texture2D(2,2,TextureFormat.RGBA32,false);
+                try
+                {
+                    string path = UnityEditor.AssetDatabase.GetAssetPath(sprite.texture);
+                    Assert.That(png.LoadImage(System.IO.File.ReadAllBytes(path)), Is.True);
+                    var pixels = png.GetPixels32();
+                    var interior = pixels.Where((p,i) => i%png.width >= 133 && i%png.width < 285 &&
+                        i/png.width >= 34 && i/png.width < 75).ToArray();
+                    Assert.That(interior, Is.Not.Empty);
+                    Assert.That(interior.All(p => p.a == 255), Is.True);
+                    Assert.That(interior.Max(p => p.g) - interior.Min(p => p.g), Is.GreaterThan(15));
+                    Assert.That(interior.Max(p => p.g-p.r) - interior.Min(p => p.g-p.r), Is.LessThanOrEqualTo(1));
+                    Assert.That(interior.Max(p => p.g-p.b) - interior.Min(p => p.g-p.b), Is.LessThanOrEqualTo(1));
+                    if (sprite == art.perfect)
+                        Assert.That(interior.All(p => p.g > p.r+30 && p.g > p.b+20), Is.True);
+                    else
+                        Assert.That(interior.All(p => Mathf.Abs(p.r-p.g)<24 && Mathf.Abs(p.g-p.b)<24 && p.r<160), Is.True);
+                }
+                finally { Object.DestroyImmediate(png); }
+            }
         }
 
         [Test]

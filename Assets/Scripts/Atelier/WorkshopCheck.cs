@@ -133,6 +133,83 @@ namespace CheeseCat.Atelier
             Debug.Log($"Bakery opening {Screen.width} guest={day.Guest} x={centre.x:F1} y={centre.y:F1}");
         }
 
+        // Keep the original CheckOven area test. This additional pass counts all
+        // pixel centres in each visible cell, even the last three grey columns.
+        static void CheckGaugeCells(string label, Color32[] pixels, Rect rail, Rect band, float fill, int elapsed)
+        {
+            bool small = Screen.width == Acceptance.CompactWidth;
+            bool early = label == "06-oven", fan = label == "fan-ready";
+            Need(early || fan || label == "heat-warning", "Unexpected oven shot " + label);
+            Need(elapsed == (early ? 733 : fan ? 3733 : 5500), "Oven sample time changed " + label);
+
+            // Match the registered, top-left PNG regions. Never search nearby for
+            // a higher contrast row or infer the split from the resulting colours.
+            int Edge(float boundary) => Mathf.CeilToInt(boundary - .5f);
+            int x0 = Edge(rail.xMin), split = Edge(rail.xMin + rail.width*fill);
+            int start = Edge(band.xMin), end = Edge(band.xMax);
+            int top = Screen.height - Edge(rail.yMax), bottom = Screen.height - Edge(rail.yMin);
+            int expected = small ? (early ? 294 : fan ? 314 : 326) : (early ? 396 : fan ? 417 : 430);
+            Need(split == expected && (small
+                ? x0 == 289 && start == 329 && end == 338 && top == 47 && bottom == 62
+                : x0 == 390 && start == 434 && end == 444 && top == 36 && bottom == 52),
+                "Oven region moved " + label);
+
+            void Cell(int left, int right, string colour, Func<Color32,bool> matches, bool paper)
+            {
+                int hit = 0, wrong = 0, unknown = 0;
+                var rows = new double[bottom-top][];
+                for (int y = top; y < bottom; y++)
+                {
+                    var row = rows[y-top] = new double[right-left];
+                    for (int x = left; x < right; x++)
+                    {
+                        var p = pixels[(Screen.height-1-y)*Screen.width+x];
+                        if (matches(p)) hit++;
+                        else if (Green(p) || Yellow(p) || Red(p) || Grey(p)) wrong++;
+                        else unknown++;
+                        row[x-left] = .2126*p.r + .7152*p.g + .0722*p.b;
+                    }
+                }
+                int total = (right-left)*(bottom-top);
+                Debug.Log($"Bakery cell {Screen.width} {label} {colour} x={left}..{right-1} y={top}..{bottom-1} " +
+                          $"hit={hit}/{total} wrong={wrong} unknown={unknown}");
+                Need(total > 0 && hit+wrong+unknown == total && 5*hit >= 4*total, "Oven coverage <80% " + colour);
+                if (!paper) return;
+
+                double Sigma(double[] data)
+                {
+                    double mean = data.Average();
+                    return Math.Sqrt(data.Average(v => (v-mean)*(v-mean)));
+                }
+                double full = Sigma(rows.SelectMany(r => r).ToArray());
+                var spread = rows.Select(Sigma).ToArray();
+                var peaks = Enumerable.Range(0,rows.Length).OrderByDescending(i => spread[i])
+                    .Take(2).OrderBy(i => i).ToArray();
+                int first = small ? 1 : 0, last = rows.Length-1;
+                var inside = rows.Skip(2).Take(rows.Length-4).ToArray();
+                double texture = Sigma(inside.SelectMany(r => r).ToArray());
+                var horizontal = inside.Select(Sigma).OrderBy(v => v).ToArray();
+                double median = (horizontal[(horizontal.Length-1)/2] + horizontal[horizontal.Length/2]) / 2;
+                Debug.Log($"Bakery texture {Screen.width} {label} {colour} full={full:F3} " +
+                          $"peaks={top+peaks[0]},{top+peaks[1]} stitches={spread[first]:F3},{spread[last]:F3} " +
+                          $"inside={texture:F3} median={median:F3}");
+                Need(full >= 6, "G1 flat rail " + colour);
+                Need(peaks[0] == first && peaks[1] == last, "G2 stitches moved " + colour);
+                Need(spread[first] >= 6 && spread[last] >= 6, "G6 faint stitches " + colour);
+                Need(texture >= 3 && median >= 2.5, "G7 flat weave " + colour);
+            }
+
+            if (early || fan) Cell(x0,split,"yellow",Yellow,false);
+            else Cell(x0,split,"red",Red,false);
+            Cell(split,start,"grey",Grey,true);
+            Cell(start,end,"green",Green,true);
+        }
+
+        static bool Green(Color32 p) => p.g > p.r+30 && p.g > p.b+20;
+        static bool Yellow(Color32 p) => p.r > 170 && p.g > 125 && p.g > p.b+60;
+        static bool Red(Color32 p) => p.r > 170 && p.g < 110 && p.b < 100;
+        static bool Grey(Color32 p) => Mathf.Abs(p.r-p.g) < 24 && Mathf.Abs(p.g-p.b) < 24 && p.r < 160;
+
         void CheckOven(string label, Color32[] pixels)
         {
             var meter = hud.Safe.Find("Shift/Oven timer");
@@ -170,21 +247,22 @@ namespace CheeseCat.Atelier
                 var p = pixels[y*Screen.width+x];
                 if (x >= band.xMin)
                 {
-                    if (p.g > p.r+30 && p.g > p.b+20) green++;
+                    if (Green(p)) green++;
                 }
                 else if (x < rail.xMin+rail.width*heat.fillAmount)
                 {
-                    if (p.r > 170 && p.g > 125 && p.g > p.b+60) yellow++;
-                    if (p.r > 170 && p.g < 110 && p.b < 100) red++;
+                    if (Yellow(p)) yellow++;
+                    if (Red(p)) red++;
                 }
-                else if (Mathf.Abs(p.r-p.g) < 24 && Mathf.Abs(p.g-p.b) < 24 && p.r < 160) grey++;
+                else if (Grey(p)) grey++;
             }
             float minArea = band.width * band.height * .25f;
             Debug.Log($"Bakery gauge {Screen.width} {label} ms={day.Elapsed} fill={heat.fillAmount:F3} " +
-                      $"grey={grey} yellow={yellow} green={green} red={red} seconds={seconds}");
+                      $"grey={grey} yellow={yellow} green={green} red={red} seconds={seconds} minArea={minArea:F4}");
             Need(green >= minArea, "Missing perfect interval");
             if (label == "heat-warning") Need(red >= minArea, "Missing red oven warning");
             else Need(grey >= minArea && yellow >= minArea, "Missing grey or yellow oven pixels");
+            CheckGaugeCells(label,pixels,rail,band,heat.fillAmount,day.Elapsed);
         }
 
         void Capture(string label, bool film)

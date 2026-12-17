@@ -18,6 +18,7 @@ namespace CheeseCat.Atelier
         public Shader biscuit;
         public Texture2D lettering;
         public Sprite door, down, paper, honey, mint, speech, paw, home, heart, coin, bar, fill, ribbon;
+        public Sprite remainder, perfect, receiptPaper;
         public Font jua;
 
 #if UNITY_EDITOR
@@ -52,6 +53,9 @@ namespace CheeseCat.Atelier
                 speech = Picture("interface/speech"), home = Picture("mycat/ui/icon_home"),
                 paw = Picture("interface/pin_paw"), paper = Picture("interface/panel"),
                 bar = Picture("interface/oven_track"), fill = Picture("interface/oven_fill"),
+                remainder = Read<Sprite>("Art/Atelier/OvenRemainder.png"),
+                perfect = Read<Sprite>("Art/Atelier/OvenPerfect.png"),
+                receiptPaper = Read<Sprite>("Art/Atelier/ReceiptPaper.png"),
                 heart = Picture("icons/heart"), coin = Picture("icons/coin"),
                 ribbon = Picture("mycat/ui/pill_yellow_long")
             };
