@@ -1,0 +1,171 @@
+using UnityEngine;
+
+namespace CheeseCat.Atelier
+{
+    public sealed class CounterScene
+    {
+        readonly BakehouseView view;
+        readonly Transform tray, pin, dough, heart;
+        readonly Transform[] pastries, sparks;
+        readonly Transform[] embers = new Transform[8];
+        const float Scale = BakehouseView.HeightScale;
+        static readonly Vector3 Pass = BakehouseView.World(2.05f,.54f,.695f);
+        int visitor = -1;
+        float entry;
+
+        public CounterScene(BakehouseView view)
+        {
+            this.view = view;
+            tray = view.Item("Tray");
+            pin = view.Item("Pin");
+            dough = view.Item("Dough");
+            heart = view.Item("Heart");
+            pastries = new[] { view.Item("MilkRoll"), view.Item("Crescent"), view.Item("BerryTart") };
+            sparks = new Transform[6];
+            for (int i = 0; i < sparks.Length; i++) sparks[i] = view.Item(i % 2 == 0 ? "Twinkle" : "Grain");
+            for (int i = 0; i < embers.Length; i++) embers[i] = view.Item("Ember");
+            Hide();
+        }
+
+        public void Hide()
+        {
+            visitor = -1;
+            view.Guest(-1);
+            foreach (var t in pastries) t.gameObject.SetActive(false);
+            foreach (var t in sparks) t.gameObject.SetActive(false);
+            foreach (var t in embers) t.gameObject.SetActive(false);
+            heart.gameObject.SetActive(false);
+            tray.gameObject.SetActive(false);
+            pin.gameObject.SetActive(false);
+            dough.gameObject.SetActive(false);
+        }
+
+        static void Show(Transform t, Vector3 pos, Quaternion rotation, float scale)
+        {
+            if (!t.gameObject.activeSelf) t.gameObject.SetActive(true);
+            t.SetPositionAndRotation(pos,rotation);
+            t.localScale = Vector3.one * scale;
+        }
+
+        static float Ease(float t) => Mathf.SmoothStep(0,1,t);
+
+        void Visitor(OvenDay d, float clock, float dt)
+        {
+            if (d.Closed)
+            {
+                if (view.Visitor) view.Guest(-1);
+                visitor = -1;
+                return;
+            }
+            if (visitor != d.Guest)
+            {
+                visitor = d.Guest;
+                view.Guest(visitor);
+                entry = d.Phase == Service.Order ? 0 : 1;
+            }
+            entry = Mathf.MoveTowards(entry,1,dt/1.36f);
+            float farewell = d.Phase == Service.Thanks ? (float)d.Elapsed/OvenDay.CheerMs : 0;
+            float progress = farewell > .24f ? Ease((farewell-.24f)/.76f) : 1-Ease(entry);
+            float walk = Mathf.Clamp01(Mathf.Sin(progress * Mathf.PI) * 3);
+            float gait = progress * 27;
+            float bounce = Mathf.Max(0, Mathf.Sin(farewell*Mathf.PI*4)) * .12f;
+            Vector3 door = BakehouseView.World(3.95f,0,-2.52f);
+            Vector3 counter = BakehouseView.World(3.36f,0,.52f);
+            view.Visitor.position = Vector3.Lerp(counter,door,progress)
+                + Vector3.up * (walk * Mathf.Abs(Mathf.Sin(gait))*.064f + bounce);
+            float turn = farewell > .24f ? Mathf.Lerp(54,195,Ease((farewell-.24f)*6)) :
+                Mathf.Lerp(54,12,walk);
+            view.Visitor.rotation = Quaternion.Euler(Mathf.Sin(clock*3)*2,turn,
+                Mathf.Sin(clock*2.45f)*1.8f + 5*walk*Mathf.Sin(gait));
+        }
+
+        public void Draw(OvenDay d, BakerPath path, float clock, float dt)
+        {
+            Visitor(d,clock,dt);
+            float elapsed = .001f*d.Elapsed;
+            bool knead = d.Phase == Service.Kneading, give = d.Phase == Service.Serving;
+            bool cheer = d.Phase == Service.Thanks;
+            bool heat = d.Phase == Service.Baking, ready = d.Phase == Service.Baked;
+            var actor = view.Baker;
+            string action = knead ? "Knead" : give ? "Serve" : cheer ? "Cheer" :
+                path.Moving ? d.Carrying ? "CarryWalk" : "Walk" : d.Carrying ? "Carry" : "Idle";
+            if (cheer)
+                actor.rotation = Quaternion.Euler(0,Mathf.Lerp(-90,-14,Ease(elapsed*3.3f)),0);
+            view.Pose.Play(action, d.Busy ? elapsed : path.Moving ? path.StepTime : clock, dt);
+            view.Illuminate(clock,heat);
+            var center = view.Pose.Paws + Scale * (.014f*Vector3.up + .067f*actor.forward);
+            var orientation = actor.rotation;
+            if (give)
+            {
+                float reach = Ease((elapsed-.51f)/.31f);
+                center = Vector3.Lerp(center,Pass,reach);
+                orientation = Quaternion.Slerp(orientation,Quaternion.identity,reach);
+            }
+            if (cheer)
+            {
+                center = Vector3.Lerp(Pass, view.Visitor.position + view.Visitor.forward*.35f + Vector3.up*.51f, Ease(elapsed*3));
+                orientation = Quaternion.identity;
+            }
+            if (heat || ready)
+            {
+                center = BakehouseView.World(BakerPath.OvenX,.717f,-.92f);
+                orientation = Quaternion.identity;
+            }
+            bool serving = d.Carrying || heat || ready || give || cheer;
+            if (serving) Show(tray,center,orientation,Scale);
+            else tray.gameObject.SetActive(false);
+
+            var board = BakehouseView.World(-1.761f,.218f,BakerPath.BoardZ);
+            var roller = center + Scale * (-.026f * Vector3.up + .04f * actor.forward);
+            if (d.Phase == Service.Order || knead)
+            {
+                Show(dough,board,Quaternion.Euler(0,90,0),Scale);
+                if (knead)
+                {
+                    Show(pin,roller,orientation,.963f*Scale);
+                    float press = Mathf.InverseLerp(.51f,.326f,roller.y);
+                    dough.localScale = Scale * new Vector3(1+.16f*press,.90f-.62f*press,1);
+                }
+                else Show(pin,BakehouseView.World(-1.70f,.284f,.028f),Quaternion.Euler(0,16,0),.88f);
+            }
+            else
+            {
+                pin.gameObject.SetActive(false);
+                if (d.Phase == Service.Dough) Show(dough,center + Vector3.up * .078f,orientation,Scale);
+                else dough.gameObject.SetActive(false);
+            }
+            int kind = d.Ticket.Id == Bread.Cheese ? 0 : d.Ticket.Id == Bread.Croissant ? 1 : 2;
+            for (int i = 0; i < pastries.Length; i++)
+            {
+                if (i == kind && serving && d.Phase != Service.Dough)
+                {
+                    float size = heat ? Mathf.Lerp(.42f,1, (float)d.Elapsed / d.BakeMs) : 1;
+                    Show(pastries[i],center + Vector3.up * .059f,orientation,Scale*size);
+                }
+                else pastries[i].gameObject.SetActive(false);
+            }
+
+            if (cheer) Show(heart,view.Visitor.position + Vector3.up*(1.55f+elapsed*.26f), Quaternion.identity,
+                Mathf.Lerp(2.6f,0,Ease(elapsed/1.48f)));
+            else heart.gameObject.SetActive(false);
+            for (int i = 0; i < sparks.Length; i++)
+            {
+                if (!cheer && !ready && !knead) { sparks[i].gameObject.SetActive(false); continue; }
+                float u = Mathf.Repeat(clock * (knead ? 2.3f : 1.4f) + i*.227f, 1);
+                float angle = i*2.4f;
+                Vector3 origin = knead ? board : cheer ? actor.position + Vector3.up*1.28f : center;
+                Vector3 jump = new Vector3(.76f*Mathf.Cos(angle), 1.31f, .51f*Mathf.Sin(angle));
+                Vector3 offset = jump * (.14f+u) - Vector3.up * u*u*.55f;
+                Show(sparks[i],origin + offset * (knead ? .41f : 1),Quaternion.Euler(0,0,90*u),
+                    Mathf.Sin(Mathf.PI*u) * (knead && i%2==0 ? .27f : 1));
+            }
+            for (int i = 0; i < embers.Length; i++)
+            {
+                float u = Mathf.Repeat(i*.619f + clock * (heat ? .94f : .54f),1);
+                float x = BakerPath.OvenX + .4f*Mathf.Sin(i*7.8f+u*.83f) * (1-.38f*u);
+                Show(embers[i],BakehouseView.World(x,.862f+u*.786f,-1.059f),
+                    Quaternion.identity,Mathf.Sin(u*Mathf.PI)*(heat ? 1.14f : .7f));
+            }
+        }
+    }
+}

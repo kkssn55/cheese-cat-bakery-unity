@@ -118,7 +118,7 @@ namespace CheeseCat.Atelier
         }
 
         public bool Contains(Vector2 pixel) =>
-            shop.gameObject.activeSelf && RectTransformUtility.RectangleContainsScreenPoint((RectTransform)Home.transform, pixel);
+            shop.gameObject.activeSelf && OnShopUI(pixel);
 
         public void Fit(Rect safe, int screenWidth, int screenHeight, float density)
         {
