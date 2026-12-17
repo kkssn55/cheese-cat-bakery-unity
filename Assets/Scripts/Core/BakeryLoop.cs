@@ -33,6 +33,8 @@ namespace CheeseCat
         }
     }
 
+    public enum VisitStep { Ingredients, Bake, Baking, Serve, Till, Income, PlacePlant, PlantReward, Invest, FreePlay }
+
     public sealed class BakeryLoop
     {
         public const int TickMs = 8000, AwayLimitSeconds = 8 * 3600;
@@ -55,6 +57,29 @@ namespace CheeseCat
         public bool First => Ready && state.first;
         public int BakeSeconds => Batch == null || Ready ? 0 : (int)((state.readyMs - state.lastMs + 999) / 1000);
         public AwayReceipt Away { get; private set; }
+
+        // A first discovery is recorded when the oven finishes, before the player hands it over.
+        // The only way out of that ready batch is Serve(). This also works for existing v1 saves.
+        public bool ServedCheese => Discovered(Bread.Cheese) && !(state.batch == Bread.Cheese && First);
+        public float BakeProgress => Batch == null ? 0f : Ready ? 1f :
+            1f - (state.readyMs - state.lastMs) / (Batch.Seconds * 1000f);
+
+        // Guidance never blocks free mixing, claims, or an investment made in another order.
+        public VisitStep NextStep
+        {
+            get
+            {
+                if (!ServedCheese)
+                {
+                    if (Batch != null) return Ready ? VisitStep.Serve : VisitStep.Baking;
+                    return Candidate != null && Available(Candidate.Id) ? VisitStep.Bake : VisitStep.Ingredients;
+                }
+                if (!IncomeClaimed) return Ticks < FirstGoal ? VisitStep.Till : VisitStep.Income;
+                if (!Plant) return VisitStep.PlacePlant;
+                if (!PlantClaimed) return VisitStep.PlantReward;
+                return CounterUp || state.unlocked != Bit(Bread.Cheese) ? VisitStep.FreePlay : VisitStep.Invest;
+            }
+        }
 
         public BakeryLoop(long nowMs, BakerySave save = null)
         {
