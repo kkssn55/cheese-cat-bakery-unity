@@ -173,7 +173,7 @@ namespace CheeseCat.Tests
                 Assert.That(hash.Replace("-","").ToLowerInvariant(), Is.EqualTo(digest), path);
             }
             Verify(art.remainder, "OvenRemainder", "71676bea01701e896fd861c32b5daab8e104120a9d3d0e9cf9dd8b5ca11432fc");
-            Verify(art.perfect, "OvenPerfect", "35f3636f1401498aeb3a51a95d4a0cca726395b43cf378fcfc253c6282ad671f");
+            Verify(art.perfect, "OvenPerfect", "f078c375dda589a48d6353fbd06cdd30d7de56661860816aef9108e9b2a60ae9");
             Verify(art.receiptPaper, "ReceiptPaper", "f341b0a58e5f7d7065ca0729de18bf193ca133cb4fd1b844eee962bb3c021940");
 
             // Palette is now baked into the pixels. Check colour and constant chroma

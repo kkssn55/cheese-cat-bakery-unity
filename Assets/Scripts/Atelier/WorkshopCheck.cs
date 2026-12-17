@@ -20,7 +20,8 @@ namespace CheeseCat.Atelier
         bool fanCaptured, warningChecked;
         float maxHeading, maxVisualHeading;
         float minTouch = float.PositiveInfinity, minText1080 = float.PositiveInfinity;
-        Texture2D frame;
+        Texture2D frame, ovenFrame;
+        int ovenFrames;
         const float Step = 1f/30;
 
         partial void ConfigureCheck()
@@ -265,8 +266,28 @@ namespace CheeseCat.Atelier
             CheckGaugeCells(label,pixels,rail,band,heat.fillAmount,day.Elapsed);
         }
 
+        // Motion JPEGs exist only at wide width. Keep the same first order in
+        // lossless gauge crops at both widths so the last grey pixels can be reviewed.
+        void RecordOven()
+        {
+            if (day.Day != 1 || day.Order != 0 || day.Phase != Service.Baking) return;
+            bool small = Screen.width == Acceptance.CompactWidth;
+            const int w = 164, h = 55;
+            if (ovenFrame == null)
+            {
+                Directory.CreateDirectory(Path.Combine(captures,"oven"));
+                ovenFrame = new Texture2D(w,h,TextureFormat.RGB24,false);
+            }
+            int left = small ? 228 : 331, top = small ? 22 : 12;
+            ovenFrame.ReadPixels(new Rect(left,Screen.height-top-h,w,h),0,0,false);
+            ovenFrame.Apply(false);
+            var name = $"f{ovenFrames++:D4}-{day.Elapsed:D4}.png";
+            File.WriteAllBytes(Path.Combine(captures,"oven",name),ovenFrame.EncodeToPNG());
+        }
+
         void Capture(string label, bool film)
         {
+            RecordOven();
             // Keep the original 730 ms regression shot. Separately sample the next
             // available fan stroke and the last half-second on this same order.
             bool fan = !fanCaptured && day.Order == 0 && day.CanFan && day.Elapsed >= day.BakeMs/2;
@@ -444,6 +465,8 @@ namespace CheeseCat.Atelier
                 }
                 if (!more)
                 {
+                    if (ovenFrame != null) Destroy(ovenFrame);
+                    Debug.Log($"Bakery sequence {Screen.width} frames={ovenFrames}");
                     Debug.Log($"Bakery complete {Screen.width} shots {shotCount} film {movieFrame}");
                     Application.Quit(shotCount == Acceptance.ViewsPerSize ? 0 : 1);
                     break;

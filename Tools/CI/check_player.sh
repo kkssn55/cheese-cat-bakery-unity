@@ -19,7 +19,7 @@ for size in "$compact" "$wide"; do
         "$player" -force-glcore -screen-fullscreen 0 -screen-width "${size%x*}" -screen-height "${size#*x}" \
         -logFile "$log" -bakery-check || status=$?
     # Only show test lines and runtime diagnostics. The raw log is not uploaded.
-    grep -E '^(Bakery (view|opening|gauge|cell|texture|measurements|complete|check failed)|[A-Za-z]+Exception:|Shader error|Error:)' "$log" || true
+    grep -E '^(Bakery (view|opening|gauge|cell|texture|sequence|measurements|complete|check failed)|[A-Za-z]+Exception:|Shader error|Error:)' "$log" || true
     test "$status" -eq 0
     grep -q "^Bakery opening ${size%x*} guest=0 " "$log"
     for sample in 06-oven fan-ready heat-warning; do
@@ -53,6 +53,20 @@ for shot in shots + details:
     data = shot.read_bytes()
     if not data.startswith(b'\x89PNG\r\n\x1a\n') or struct.unpack_from('>II', data, 16) != expected:
         raise ValueError(f'Invalid player PNG or resolution: {shot}')
+
+# The first order uses the same 30 Hz simulation and two fan strokes at both widths.
+# Lossless, native-resolution crops are additional to the full-screen evidence.
+sequence = sorted((folder/'oven').glob('*.png'))
+if [f.name[:6] for f in sequence] != [f'f{n:04}-' for n in range(90)]:
+    raise ValueError('Incomplete oven sequence')
+times = [int(f.stem[6:]) for f in sequence]
+if times != sorted(set(times)) or not {733, 3733, 5500}.issubset(times):
+    raise ValueError('Unexpected oven times')
+for shot in sequence:
+    png = shot.read_bytes()
+    if not png.startswith(b'\x89PNG\r\n\x1a\n') or struct.unpack_from('>II', png, 16) != (164,55):
+        raise ValueError(f'Invalid oven crop: {shot}')
+print(f'Bakery oven sequence {sys.argv[1]} count={len(times)} from={times[0]} to={times[-1]}')
 
 reviews = [folder / 'docs' / 'renders' / f'shop-{name}.jpg' for name in ('open', 'baking', 'settle')]
 if sys.argv[1] != sys.argv[2]:

@@ -50,7 +50,7 @@ async function bake() {
   const fill = await source('oven_fill', 'c0e7dc33d142e4fa12b7b43e77970ac9d2520153103433413b8520dc77de131e');
   const panel = await source('panel', '60c3afc229ac7d359e64dcbd286b21313561d2b4def510decced6639453446a4');
 
-  // Keep the original texture dimensions, thread positions, alpha and runtime UVs.
+  // Keep the original texture dimensions, stitch rows, alpha and runtime UVs.
   const [u, v, du, dv] = [.38, .195, .434, .43];
   const w = Math.round(du*track.width), h = Math.round(dv*track.height);
   const x0 = Math.round(u*track.width), y0 = Math.round((1-v-dv)*track.height);
@@ -65,10 +65,15 @@ async function bake() {
   const cloth = crop(fill, .38, .24, .5, .34, w, h).map(luma);
   const mid = mean(cloth);
 
-  function band(tint, repeats, thread) {
+  // Nine visible green pixels cannot resolve all the stitches of the long rail.
+  // Use three stitch intervals from its centre at the same vertical position.
+  const shortPaper = crop(track, 181/track.width, 1-(y0+h)/track.height,
+    52/track.width, h/track.height, w, h);
+
+  function band(stitches, tint, repeats, thread) {
     const pixels = Buffer.from(track.data);
     const baseColour = tint.map((c,k) => c * fibre[k] / 255);
-    paper.forEach((p,n) => {
+    stitches.forEach((p,n) => {
       const x = n%w, y = Math.floor(n/w);
       const sample = cloth[y*w + (x*repeats)%w];
       const grain = clamp((sample-mid)*.75, -14, 14);
@@ -83,9 +88,9 @@ async function bake() {
   // The wide rail can shrink to its last three visible pixels. The small interval
   // uses a single weave and a softer shoulder to retain its fine stitches.
   await emit('OvenRemainder', track.width, track.height,
-    band([103,106,124], 3, ink => ink*.63));
+    band(paper, [103,106,124], 3, ink => ink*.63));
   await emit('OvenPerfect', track.width, track.height,
-    band([55,195,111], 1, ink => Math.min(ink,50) + Math.max(0,ink-50)*.25));
+    band(shortPaper, [55,195,111], 1, ink => Math.min(ink,70)*.68 + Math.max(0,ink-70)*.15));
 
   // Use the unprinted centre of the actual receipt as the backdrop, not a flat tint.
   const veil = crop(panel, 180/1200, 154/705, 840/1200, 396/705, 420, 198);
