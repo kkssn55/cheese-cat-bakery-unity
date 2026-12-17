@@ -12,11 +12,11 @@ namespace CheeseCat
             if (width <= 0 || height <= 0)
                 throw new ArgumentOutOfRangeException(nameof(width));
 
-            float scale = Math.Min(width / 640f, height / 360f);
+            float scale = Math.Min(width / Acceptance.CompactWidth, height / Acceptance.CompactHeight);
             Inset = 10f * scale;
             LogoWidth = Math.Min(230f * scale, width - 2f * Inset);
             LogoHeight = LogoWidth * (165f / 800f);
-            float minTouch = 44f * Math.Max(1f, density);
+            float minTouch = Acceptance.MinTouchPoints * Math.Max(1f, density);
             ButtonHeight = Math.Min(height - 2f * Inset, Math.Max(minTouch, 67f * scale));
             ButtonWidth = Math.Min(width - 2f * Inset, Math.Max(minTouch, 150f * scale));
         }
