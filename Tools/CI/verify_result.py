@@ -3,6 +3,7 @@ from pathlib import Path
 from xml.etree import ElementTree
 from zipfile import ZipFile
 import sys
+import verify_identity
 
 
 def require(condition, message):
@@ -38,8 +39,11 @@ def android(folder, kind):
 
 
 def ios(folder):
-    project = folder / "Unity-iPhone.xcodeproj/project.pbxproj"
+    paths = list(folder.rglob("Unity-iPhone.xcodeproj/project.pbxproj"))
+    require(len(paths) == 1, "Expected one Unity-iPhone project")
+    project = paths[0]
     require(project.is_file() and project.stat().st_size > 0, "Missing iOS Xcode project")
+    verify_identity.xcode(project)
     return project.stat().st_size
 
 

@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import re
 import struct
+import verify_identity
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -100,6 +101,7 @@ def verify_metadata():
 
 
 def main():
+    verify_identity.project(ROOT)
     version = (ROOT / 'ProjectSettings/ProjectVersion.txt').read_text(encoding='utf-8').splitlines()
     require(version == ['m_EditorVersion: ' + ENGINE,
                         f'm_EditorVersionWithRevision: {ENGINE} ({REVISION})'], 'Editor revision')

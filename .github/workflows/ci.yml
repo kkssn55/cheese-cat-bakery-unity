@@ -82,7 +82,7 @@ jobs:
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: Library
-          key: Library-test-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-${{ hashFiles('Assets/Scripts/**', 'Assets/Tests/**', 'Assets/Scenes/**', 'manifest/migration.tsv') }}
+          key: Library-test-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-${{ hashFiles('Assets/Scripts/**', 'Assets/Tests/**', 'Assets/Scenes/**', 'Assets/Editor/**', 'ProjectSettings/*.asset', 'manifest/migration.tsv') }}
           restore-keys: Library-test-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-
       - uses: game-ci/unity-test-runner@bc6f9fd0366fedf9f18b938c5e7a8e9d9714269a # v4.4.1
         env:
@@ -125,7 +125,7 @@ jobs:
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: Library
-          key: Library-android-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-${{ hashFiles('Assets/Scripts/**', 'Assets/Tests/**', 'Assets/Scenes/**', 'manifest/migration.tsv') }}
+          key: Library-android-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-${{ hashFiles('Assets/Scripts/**', 'Assets/Tests/**', 'Assets/Scenes/**', 'Assets/Editor/**', 'ProjectSettings/*.asset', 'manifest/migration.tsv') }}
           restore-keys: Library-android-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-
       - uses: game-ci/unity-builder@0f5bb589bc44895b88a5ce023182e4271420cf54 # v6.0.1
         env:
@@ -139,6 +139,11 @@ jobs:
           buildName: CheeseCatBakery
           versioning: None
       - run: python3 Tools/CI/verify_result.py apk
+      - name: Verify Android package in APK manifest
+        shell: bash
+        run: |
+          package=$("$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest application-id build/Android/*.apk)
+          python3 Tools/CI/verify_identity.py apk "$package"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: android-apk
@@ -169,7 +174,7 @@ jobs:
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: Library
-          key: Library-android-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-${{ hashFiles('Assets/Scripts/**', 'Assets/Tests/**', 'Assets/Scenes/**', 'manifest/migration.tsv') }}
+          key: Library-android-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-${{ hashFiles('Assets/Scripts/**', 'Assets/Tests/**', 'Assets/Scenes/**', 'Assets/Editor/**', 'ProjectSettings/*.asset', 'manifest/migration.tsv') }}
           restore-keys: Library-android-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-
       - uses: game-ci/unity-builder@0f5bb589bc44895b88a5ce023182e4271420cf54 # v6.0.1
         env:
@@ -183,6 +188,15 @@ jobs:
           buildName: CheeseCatBakery
           versioning: None
       - run: python3 Tools/CI/verify_result.py aab
+      - name: Verify Android package in AAB base manifest
+        shell: bash
+        run: |
+          jar="$RUNNER_TEMP/bundletool.jar"
+          curl -fsSL --retry 3 https://github.com/google/bundletool/releases/download/1.18.3/bundletool-all-1.18.3.jar -o "$jar"
+          echo "a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29  $jar" | sha256sum --check
+          bundle=(build/Android/*.aab)
+          package=$(java -jar "$jar" dump manifest --bundle="${bundle[0]}" --module=base --xpath=/manifest/@package)
+          python3 Tools/CI/verify_identity.py aab "$package"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: android-aab
@@ -213,7 +227,7 @@ jobs:
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: Library
-          key: Library-ios-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-${{ hashFiles('Assets/Scripts/**', 'Assets/Tests/**', 'Assets/Scenes/**', 'manifest/migration.tsv') }}
+          key: Library-ios-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-${{ hashFiles('Assets/Scripts/**', 'Assets/Tests/**', 'Assets/Scenes/**', 'Assets/Editor/**', 'ProjectSettings/*.asset', 'manifest/migration.tsv') }}
           restore-keys: Library-ios-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-
       - uses: game-ci/unity-builder@0f5bb589bc44895b88a5ce023182e4271420cf54 # v6.0.1
         env:
