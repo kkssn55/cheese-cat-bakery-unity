@@ -1,3 +1,4 @@
+#if UNITY_EDITOR // Preserved only for the CounterStudy regression fixture.
 using System;
 using CheeseCat;
 using UnityEngine;
@@ -45,3 +46,4 @@ internal sealed class BakeryGuest
         PlayerPrefs.Save();
     }
 }
+#endif

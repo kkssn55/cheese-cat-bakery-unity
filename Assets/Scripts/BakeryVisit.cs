@@ -1,3 +1,4 @@
+#if UNITY_EDITOR // Preserved only for the CounterStudy regression fixture.
 using CheeseCat;
 using UnityEngine;
 using UnityEngine.UI;
@@ -96,3 +97,4 @@ public sealed partial class BakeryPanel
         }
     }
 }
+#endif

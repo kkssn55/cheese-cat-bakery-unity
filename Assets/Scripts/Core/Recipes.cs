@@ -49,8 +49,25 @@ namespace CheeseCat
         public readonly Mix Ingredients;
         public readonly int Seconds, Price, UnlockCost;
         public bool Hidden => Menu != Id;
-        public string Grade => Hidden ? "별빛 빵" : (int)Id <= 2 ? "폭신한 빵" :
-                               (int)Id <= 4 ? "달콤한 빵" : "반짝이는 빵";
+        // Discovery is independent of the three display grades and persisted IDs.
+        public string Grade
+        {
+            get
+            {
+                switch (Id)
+                {
+                    case Bread.Cheese:
+                    case Bread.Croissant: return "폭신한 빵";
+                    case Bread.Melon:
+                    case Bread.Baguette: return "달콤한 빵";
+                    case Bread.Donut:
+                    case Bread.Cake:
+                    case Bread.Pudding:
+                    case Bread.Cookie: return "반짝이는 빵";
+                    default: throw new InvalidOperationException("Unassigned bread grade");
+                }
+            }
+        }
 
         Recipe(Bread id, string name, int flour, int milk, int egg, int seconds, int price, int cost)
         {

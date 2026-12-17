@@ -60,7 +60,7 @@ namespace CheeseCat.Tests
                 double paper = Luminance(color, tint);
                 weakest = Math.Min(weakest, (Math.Max(text, paper) + .05) / (Math.Min(text, paper) + .05));
             }
-            Assert.That(weakest, Is.GreaterThanOrEqualTo(4.5), path + " " + uv);
+            Assert.That(weakest, Is.GreaterThanOrEqualTo(Acceptance.MinTextContrast), path + " " + uv);
             minimum = Math.Min(minimum, weakest);
         }
 

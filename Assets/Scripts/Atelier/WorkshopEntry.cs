@@ -1,0 +1,212 @@
+using System;
+using UnityEngine;
+
+namespace CheeseCat.Atelier
+{
+    [DisallowMultipleComponent]
+    public sealed partial class WorkshopEntry : MonoBehaviour
+    {
+        const string Key = "cheesecat.atelier.v1";
+        [SerializeField] Camera lens;
+        [SerializeField, HideInInspector] WorkshopArt art;
+        readonly BakerPath path = new BakerPath();
+        OvenDay day;
+        BakehouseView view;
+        CounterScene counter;
+        ShopControls input;
+        ShopHud hud;
+        ShopSound sound;
+        float clock, opening, partialMs;
+        bool inside, paused, audible;
+        bool isolated = false;
+        Rect testSafe;
+
+#if UNITY_EDITOR
+        public void BindArt() => art = WorkshopArt.Load();
+#endif
+        public Rect Safe
+        {
+            get
+            {
+                if (isolated) return testSafe;
+                var safe = Screen.safeArea;
+                return safe.width > 0 && safe.height > 0 ? safe : new Rect(0,0,Screen.width,Screen.height);
+            }
+        }
+
+        void Awake()
+        {
+#if UNITY_EDITOR
+            BindArt();
+#endif
+            Application.targetFrameRate = 60;
+            QualitySettings.antiAliasing = 2;
+            view = new BakehouseView(art,transform,lens);
+            counter = new CounterScene(view);
+            view.Frame(0, Safe, Screen.width, Screen.height);
+            view.Pose.Play("Wave",0,0);
+            view.Illuminate(0,false);
+            sound = new ShopSound(gameObject);
+            input = new ShopControls(view,path,Request);
+            hud = new ShopHud(transform,art,() => SetOpen(true),() => SetOpen(false));
+            hud.Connect(Act,Tomorrow,ToggleSound);
+            ConfigureCheck();
+            hud.Fit(Safe,Screen.width,Screen.height,Screen.dpi / 160);
+            day = LoadDay();
+            audible = !isolated && PlayerPrefs.GetInt(Key + ".audio",1) == 1;
+            hud.SoundLabel(audible);
+        }
+
+        // Compiled only into the standalone verification player.
+        partial void ConfigureCheck();
+
+        OvenDay LoadDay()
+        {
+            if (isolated || !PlayerPrefs.HasKey(Key)) return new OvenDay();
+            try { return OvenDay.Restore(JsonUtility.FromJson<DaySave>(PlayerPrefs.GetString(Key)),path); }
+            catch (ArgumentException) { return new OvenDay(); }
+        }
+
+        void Save()
+        {
+            if (!inside || isolated || day == null) return;
+            PlayerPrefs.SetString(Key,JsonUtility.ToJson(day.Snapshot(path)));
+            PlayerPrefs.Save();
+        }
+
+        void Tone(float pitch)
+        {
+            if (audible) sound.Play(pitch);
+        }
+
+        void ToggleSound()
+        {
+            audible = !audible;
+            if (!isolated)
+            {
+                PlayerPrefs.SetInt(Key + ".audio",audible ? 1 : 0);
+                PlayerPrefs.Save();
+            }
+            hud.SoundLabel(audible);
+            Tone(1.26f);
+        }
+
+        void SetOpen(bool value)
+        {
+            if (inside == value) return;
+            if (!value) Save();
+            inside = value;
+            path.Stop();
+            input.Release();
+            hud.Show(inside);
+            if (inside)
+            {
+                Tone(1.5f);
+                Draw(0);
+            }
+            else counter.Hide();
+        }
+
+        void Request(Station station)
+        {
+            if (inside && !paused && !day.Busy && !day.Closed && station != Station.None)
+                path.Approach(station);
+        }
+
+        void Act()
+        {
+            if (day.Phase == Service.Baking && !day.CanFan) return;
+            Request(day.Target);
+        }
+
+        void Tomorrow()
+        {
+            if (!inside || !day.Tomorrow()) return;
+            path.Restore(0,1.22f,0);
+            partialMs = 0;
+            Save();
+            Tone(1.5f);
+            Draw(0);
+        }
+
+        void Update()
+        {
+            if (paused || isolated) return;
+            if (Input.GetKeyDown(KeyCode.Escape) && inside) SetOpen(false);
+            else if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return))
+            {
+                if (!inside) SetOpen(true);
+                else if (day.Closed) Tomorrow();
+                else Act();
+            }
+            var axes = Vector2.zero;
+            if (inside && !day.Busy && !day.Closed) axes = input.Read(Safe,hud.Contains);
+            else input.Release();
+            Tick(Mathf.Min(.05f,Time.deltaTime),axes);
+        }
+
+        void Tick(float dt, Vector2 axes)
+        {
+            clock += dt;
+            hud.Fit(Safe,Screen.width,Screen.height,Screen.dpi/160);
+            opening = Mathf.MoveTowards(opening,inside ? 1 : 0,dt / .64f);
+            view.Frame(opening,Safe,Screen.width,Screen.height);
+            if (inside)
+            {
+                var before = day.Phase;
+                partialMs += dt * 1000;
+                int ms = (int)partialMs;
+                partialMs -= ms;
+                day.Advance(ms);
+                bool used = false;
+                if (!day.Busy && !day.Closed)
+                {
+                    var arrived = path.Advance(dt,axes.x,axes.y);
+                    used = arrived != Station.None && day.Use(arrived);
+                }
+                if (used || before != day.Phase)
+                {
+                    if (day.Busy) input.Release();
+                    Tone(day.Phase == Service.Thanks ? 2f : day.Phase == Service.Baked ? 1.68f :
+                         day.Phase == Service.Baking ? .75f : used ? 1.12f : 1.33f);
+                    Save();
+                }
+                Draw(dt);
+            }
+            else
+            {
+                float second = clock % 8;
+                view.Baker.SetPositionAndRotation(BakehouseView.World(0,.006f,1.22f),Quaternion.Euler(0,7,0));
+                view.Pose.Play(second < 2 ? "Wave" : "Idle",second < 2 ? second : second-2,dt);
+                view.Illuminate(clock,false);
+            }
+        }
+
+        void Draw(float dt)
+        {
+            float y = Mathf.Lerp(.006f,.021f,Mathf.InverseLerp(1.42f,1.64f,path.Z));
+            view.Baker.SetPositionAndRotation(BakehouseView.World(path.X,y,path.Z),Quaternion.Euler(0,-path.Yaw,0));
+            counter.Draw(day,path,clock,dt);
+            hud.Display(day,view,clock);
+        }
+
+        void OnApplicationPause(bool background)
+        {
+            paused = background;
+            if (background)
+            {
+                input?.Release();
+                Save();
+            }
+        }
+
+        void OnApplicationQuit() => Save();
+
+        void OnDestroy()
+        {
+            hud?.Dispose();
+            sound?.Dispose();
+            view?.Dispose();
+        }
+    }
+}

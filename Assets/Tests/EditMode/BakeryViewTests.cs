@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
+using static CheeseCat.Acceptance;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -26,18 +27,18 @@ namespace CheeseCat.Tests
         public void OpenCounter()
         {
             now = Start;
-            string path = EditorBuildSettings.scenes[0].path;
+            const string path = "Assets/Tests/Fixtures/CounterStudy.unity";
             scene = SceneManager.GetSceneByPath(path);
             closeScene = !scene.isLoaded;
             if (closeScene) scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);
             entry = scene.GetRootGameObjects().SelectMany(x => x.GetComponentsInChildren<BakeryEntry>()).Single();
             safe = new GameObject("Test viewport", typeof(RectTransform)).GetComponent<RectTransform>();
-            safe.sizeDelta = new Vector2(640, 360);
+            safe.sizeDelta = new Vector2(CompactWidth, CompactHeight);
             loop = new BakeryLoop(now);
             saved = null;
             view = entry.CreateCounter(safe, loop, () => now,
                 () => saved = JsonUtility.ToJson(loop.Snapshot()), () => { });
-            view.Arrange(640, 360);
+            view.Arrange(CompactWidth, CompactHeight);
         }
 
         [TearDown]
@@ -226,35 +227,35 @@ namespace CheeseCat.Tests
             Assert.That(view.Back(), Is.False);
         }
 
-        [TestCase(640, 360, 0, 0, 0, 1)]
-        [TestCase(640, 360, 44, 44, 21, 1)]
-        [TestCase(852, 393, 59, 59, 21, 1)]
+        [TestCase(CompactWidth, CompactHeight, 0, 0, 0, 1)]
+        [TestCase(CompactWidth, CompactHeight, CompactCutout, CompactCutout, BottomInset, 1)]
+        [TestCase(WideWidth, WideHeight, WideCutout, WideCutout, BottomInset, 1)]
         [TestCase(2556, 1179, 177, 177, 63, 3)]
         [TestCase(1280, 720, 0, 0, 0, 1)]
         public void RealHitRectsStayInsideInsets(int width, int height, int left, int right, int bottom, int scale)
         {
             safe.sizeDelta = new Vector2(width - left - right, height - bottom);
             view.Arrange(safe.sizeDelta.x, safe.sizeDelta.y);
-            AssertLayout(44 * scale);
+            AssertLayout(MinTouchPoints * scale);
             Press("Notes");
             foreach (var recipe in Recipe.All)
             {
-                AssertLayout(44 * scale);
+                AssertLayout(MinTouchPoints * scale);
                 Press("Next");
             }
             Press("Close");
             Press("Oven");
             Press("Oven");
             To(3000);
-            AssertLayout(44 * scale);
+            AssertLayout(MinTouchPoints * scale);
             To(6000);
-            AssertLayout(44 * scale);
+            AssertLayout(MinTouchPoints * scale);
             Press("Oven");
-            AssertLayout(44 * scale);
+            AssertLayout(MinTouchPoints * scale);
             Press("Practice");
-            AssertLayout(44 * scale);
+            AssertLayout(MinTouchPoints * scale);
             To(66000);
-            AssertLayout(44 * scale);
+            AssertLayout(MinTouchPoints * scale);
         }
 
         void CheckLettering(PaperContrast paper)

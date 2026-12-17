@@ -1,0 +1,181 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Rendering;
+using Object = UnityEngine.Object;
+
+namespace CheeseCat.Atelier
+{
+    public sealed class BakehouseView : IDisposable
+    {
+        // Layout coordinates match the artist's glTF file. glTFast mirrors X on import.
+        public const float HeightScale = 1.47f;
+        // The jam shelf reaches x=-5.072. Reserve both edges inside the usable window.
+        const float DisplayWidth = 10.36f;
+        public static Vector3 World(float x, float y, float z) => new Vector3(-x, y, z);
+        public readonly Transform Root, Baker;
+        public readonly BakerPose Pose;
+        public readonly Camera Camera;
+        readonly Transform[] visitors;
+        readonly Dictionary<string, Transform> pastry = new Dictionary<string, Transform>();
+        readonly Dictionary<(Texture, bool, string), Material> materials = new Dictionary<(Texture, bool, string), Material>();
+        readonly Shader shader;
+        readonly MaterialPropertyBlock lights = new MaterialPropertyBlock();
+        readonly List<Renderer> floor = new List<Renderer>();
+        static readonly int ClockId = Shader.PropertyToID("_Clock");
+        static readonly int BakerId = Shader.PropertyToID("_Baker");
+        static readonly int GuestId = Shader.PropertyToID("_Customer");
+        static readonly int WorkId = Shader.PropertyToID("_Work");
+        public Transform Visitor { get; private set; }
+        public Vector3 WindowPoint(float x, float y, float z) => Camera.WorldToScreenPoint(World(x, y, z));
+
+        public BakehouseView(WorkshopArt art, Transform parent, Camera camera)
+        {
+            Root = Anchor("Boulangerie", parent);
+            Camera = camera;
+            Camera.orthographic = true;
+            Camera.allowHDR = false;
+            Camera.nearClipPlane = .1f;
+            Camera.farClipPlane = 42;
+            shader = art.biscuit;
+            Place(art.shop, Root);
+            Furnish(art.furniture);
+            Baker = Anchor("Baker", Root);
+            var model = Place(art.cheese, Baker);
+            model.transform.localScale = Vector3.one * HeightScale;
+            Pose = new BakerPose(model, art.clips);
+            Baker.position = World(0, .006f, 1.22f);
+
+            visitors = new Transform[art.visitors.Length];
+            for (int i = 0; i < visitors.Length; i++)
+            {
+                visitors[i] = Prop(art.visitors[i], 3.37f, 0, .34f, 1.42f, -48);
+                visitors[i].gameObject.SetActive(false);
+            }
+            var props = Place(art.bakingTools, Root);
+            foreach (var part in props.GetComponentsInChildren<MeshFilter>())
+                pastry.Add(part.name, part.transform);
+            props.SetActive(false);
+        }
+
+        public Transform Item(string name)
+        {
+            var item = Object.Instantiate(pastry[name], Root, false);
+            item.name = name;
+            return item;
+        }
+
+        static Transform Anchor(string name, Transform parent)
+        {
+            var anchor = new GameObject(name).transform;
+            anchor.SetParent(parent, false);
+            return anchor;
+        }
+
+        GameObject Place(GameObject asset, Transform parent)
+        {
+            var instance = Object.Instantiate(asset, parent, false);
+            instance.name = asset.name;
+            foreach (var part in instance.GetComponentsInChildren<Renderer>(true))
+            {
+                var skin = part as SkinnedMeshRenderer;
+                var mesh = skin ? skin.sharedMesh : part.GetComponent<MeshFilter>().sharedMesh;
+                var painted = mesh.HasVertexAttribute(VertexAttribute.Color);
+                var source = part.sharedMaterial;
+                Texture texture = source != null && source.HasProperty("baseColorTexture") ?
+                    source.GetTexture("baseColorTexture") : (source == null ? null : source.mainTexture);
+                var type = part.name == "Fire" ? "fire" :
+                    part.name == "Floorboards" || part.name == "Saffron" ? "floor" : "clay";
+                if (!materials.TryGetValue((texture, painted, type), out var material))
+                {
+                    material = new Material(shader) { name = type };
+                    if (texture != null) material.mainTexture = texture;
+                    material.SetFloat("_Painted", painted ? 1 : 0);
+                    material.SetFloat("_Floor", type == "floor" ? 1 : 0);
+                    material.SetFloat("_Flame", type == "fire" ? 1 : 0);
+                    materials.Add((texture, painted, type), material);
+                }
+                part.sharedMaterial = material;
+                part.shadowCastingMode = ShadowCastingMode.Off;
+                part.receiveShadows = false;
+                if (type == "floor") floor.Add(part);
+                if (skin) skin.updateWhenOffscreen = true;
+            }
+            return instance;
+        }
+
+        Transform Prop(GameObject source, float x, float y, float z, float length, float yaw)
+        {
+            var pivot = Anchor(source.name, Root);
+            var model = Place(source, pivot);
+            var bounds = model.GetComponentInChildren<Renderer>().bounds;
+            var pivotPoint = new Vector3(bounds.center.x, bounds.min.y, bounds.center.z);
+            model.transform.position += pivot.position - pivotPoint;
+            pivot.localScale = Vector3.one * (length / Mathf.Max(bounds.size.x, bounds.size.y, bounds.size.z));
+            pivot.SetPositionAndRotation(World(x,y,z), Quaternion.Euler(0,-yaw,0));
+            return pivot;
+        }
+
+        void Furnish(GameObject[] parts)
+        {
+            Prop(parts[0], 2, .696f, -.105f, .49f, -18);
+            Prop(parts[1], 1.813f, .835f, -2.19f, .50f, 0);
+            Prop(parts[2], 1.312f, .835f, -2.21f, .504f, 22);
+            Prop(parts[3], -4.46f, 0, -.34f, 1.62f, 62);
+            Prop(parts[4], -3.775f, 0, -1.108f, .857f, 0);
+            Prop(parts[5], -4.38f, 0, 1.048f, 1.05f, 21);
+        }
+
+        public void Guest(int which)
+        {
+            if (Visitor) Visitor.gameObject.SetActive(false);
+            Visitor = which < 0 ? null : visitors[which % visitors.Length];
+            if (Visitor) Visitor.gameObject.SetActive(true);
+        }
+
+        public void Illuminate(float seconds, bool baking)
+        {
+            foreach (var material in materials.Values)
+            {
+                material.SetFloat(ClockId, seconds);
+                material.SetVector(WorkId, new Vector4(baking ? 1 : 0, 0, 0, 0));
+            }
+            var p = Baker.position;
+            lights.SetVector(BakerId, new Vector4(p.x, p.z, 0, 1));
+            var g = Visitor ? Visitor.position : Vector3.zero;
+            lights.SetVector(GuestId, new Vector4(g.x, g.z, 0, Visitor ? 1 : 0));
+            foreach (var part in floor) part.SetPropertyBlock(lights);
+        }
+
+        public void Frame(float opening, Rect safe, float width, float height)
+        {
+            float t = Mathf.SmoothStep(0,1,opening);
+            float fit = safe.width / safe.height;
+            float field = Mathf.Max(Mathf.Lerp(5.24f,5.38f,t),DisplayWidth/fit);
+            float compact = Mathf.InverseLerp(5.24f,6.36f,field);
+            float pitch = Mathf.Lerp(21+3*compact,26,t);
+            float turn = Mathf.Lerp(0,-2,t);
+            var focus = World(0,1.21f,Mathf.Lerp(.57f-.67f*compact,.09f,t));
+            // Preserve the welcome close-up without cropping the sides of the room.
+            Baker.localScale = Vector3.one * Mathf.Lerp(1.52f,1,t);
+            var q = Quaternion.Euler(pitch,180+turn,0);
+            // Put the optical centre in the usable window, still drawing the walls behind a cutout.
+            var delta = new Vector3(width*.5f-safe.center.x,height*.5f-safe.center.y,0);
+            focus += q * delta * (field / safe.height);
+            Camera.orthographicSize = field * .5f * height / safe.height;
+            Camera.transform.SetPositionAndRotation(focus + q * Vector3.back * 16, q);
+        }
+
+        public void Dispose()
+        {
+            foreach (var material in materials.Values) Release(material);
+            if (Root) Release(Root.gameObject);
+        }
+
+        static void Release(Object item)
+        {
+            if (Application.isPlaying) Object.Destroy(item);
+            else Object.DestroyImmediate(item);
+        }
+    }
+}

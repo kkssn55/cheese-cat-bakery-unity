@@ -1,10 +1,44 @@
+import csv
 import tempfile
 from pathlib import Path
 import unittest
 from zipfile import ZipFile
 
-from verify_project import verify_model
+from verify_project import ROOT, verify_model, verify_source_sizes
 import verify_result
+
+
+class UiBatchTests(unittest.TestCase):
+    def setUp(self):
+        manifest = ROOT / 'manifest'
+        with (manifest / 'migration.tsv').open(encoding='utf-8', newline='') as src:
+            self.rows = list(csv.DictReader(src, delimiter='\t'))[:-2]
+        self.names = [s for s in (manifest / 'ui-b1.txt').read_text(encoding='utf-8').splitlines()
+                      if s and not s.startswith('#')]
+        self.first = next(r for r in self.rows if r['source'] == self.names[0])
+
+    def test_only_21_shipped_images(self):
+        verify_source_sizes(self.rows, self.names)
+        for changed in (self.names[:-1], self.names + ['www/assets/img/interface/button.webp'],
+                        self.names[1:] + [self.names[-1]]):
+            with self.assertRaises(ValueError):
+                verify_source_sizes(self.rows, changed)
+
+    def test_other_source_or_target_does_not_pass(self):
+        for key, value in [('git_blob', '1' * 40), ('target', 'Assets/Art/Interface/interface/dialog.png'),
+                           ('bytes', '0')]:
+            with self.subTest(key=key):
+                original = self.first[key]
+                self.first[key] = value
+                with self.assertRaises(ValueError):
+                    verify_source_sizes(self.rows, self.names)
+                self.first[key] = original
+
+    def test_unrelated_inventory_is_still_pinned(self):
+        outside = next(r for r in self.rows if r['source'] not in self.names)
+        outside['bytes'] = str(int(outside['bytes']) + 1)
+        with self.assertRaises(ValueError):
+            verify_source_sizes(self.rows, self.names)
 
 
 class ResultTests(unittest.TestCase):

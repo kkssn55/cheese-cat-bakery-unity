@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+set -euo pipefail
+mapfile -t paths < <(find build/StandaloneLinux64 -type f -name 'CheeseCatBakery.x86_64')
+test "${#paths[@]}" -eq 1
+player="${paths[0]}"
+# GameCI exports the binary under the container's UID. Elevate only the mode change.
+if [[ ! -x "$player" ]]; then
+    sudo chmod +x "$player"
+fi
+test -x "$player"
+# Verify the exported files independently of the in-game acceptance checks.
+readonly compact=640x360 wide=852x393 views=12
+for size in "$compact" "$wide"; do
+    export BAKERY_FRAMES="$PWD/player-check/$size"
+    mkdir -p "$BAKERY_FRAMES"
+    log="$BAKERY_FRAMES/player.log"
+    status=0
+    LIBGL_ALWAYS_SOFTWARE=1 timeout 360s xvfb-run -a -s "-screen 0 1440x900x24" \
+        "$player" -force-glcore -screen-fullscreen 0 -screen-width "${size%x*}" -screen-height "${size#*x}" \
+        -logFile "$log" -bakery-check || status=$?
+    # Only show test lines and runtime diagnostics. The raw log is not uploaded.
+    grep -E '^(Bakery (view|gauge|measurements|complete|check failed)|[A-Za-z]+Exception:|Shader error|Error:)' "$log" || true
+    test "$status" -eq 0
+    for sample in 06-oven fan-ready heat-warning; do
+        grep -q "^Bakery gauge ${size%x*} $sample " "$log"
+    done
+    grep -q "^Bakery measurements ${size%x*} " "$log"
+    grep -q "^Bakery complete ${size%x*} shots $views " "$log"
+    python3 - "$size" "$wide" "$views" <<'PY'
+import os
+from pathlib import Path
+import struct
+import sys
+
+folder = Path(os.environ['BAKERY_FRAMES'])
+expected = tuple(map(int, sys.argv[1].split('x')))
+views = int(sys.argv[3])
+shots = sorted(folder.glob('*.png'))
+if [s.name[:2] for s in shots] != [f'{n:02}' for n in range(1, views + 1)]:
+    raise ValueError('Missing game screen')
+for shot in shots:
+    if struct.unpack_from('>II', shot.read_bytes(), 16) != expected:
+        raise ValueError(f'Unexpected resolution for {shot}')
+if sys.argv[1] == sys.argv[2]:
+    for name in ('shop-open', 'shop-baking', 'shop-settle'):
+        review = folder / 'docs' / 'renders' / (name + '.jpg')
+        if not review.read_bytes().startswith(b'\xff\xd8'):
+            raise ValueError('Invalid player JPEG: ' + name)
+    lines = (folder/'player.log').read_text(errors='replace').splitlines()
+    frame_count, = (int(line.split()[-1]) for line in lines if line.startswith('Bakery complete '))
+    frames = sorted(path.name for path in (folder/'motion').glob('*.jpg'))
+    if frame_count == 0 or frames != [f'f{n:04}.jpg' for n in range(frame_count)]:
+        raise ValueError('Missing motion review frames')
+PY
+done
