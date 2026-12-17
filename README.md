@@ -1,10 +1,10 @@
 # 치즈냥 베이커리 (Unity)
 
-치즈와 함께 빵을 굽고 계산대 수입을 다시 가게에 투자하는 모바일 프로토타입입니다. 기존 [웹 저장소](https://github.com/kkssn55/cheese-cat-bakery)는 이관 원본으로만 사용합니다.
+치즈가 직접 반죽하고, 화덕에서 구운 빵을 세 손님에게 건네는 3D 모바일 프로토타입입니다. [치즈의 여덟 동작과 관절표](docs/cheese-rig.md)를 볼 수 있습니다. 기존 [웹 저장소](https://github.com/kkssn55/cheese-cat-bakery)는 이관 원본으로만 사용합니다.
 
 ## 실행
 
-1. Git LFS를 설치한 뒤 이 저장소에서 `git lfs pull`과 `python3 Tools/CI/verify_project.py`를 실행합니다. 모델 331개가 실제 바이너리로 복원돼야 합니다.
+1. Git LFS를 설치한 뒤 이 저장소에서 `git lfs pull`과 `python3 Tools/CI/verify_project.py`를 실행합니다. 이관 모델 331개와 매장 전용 모델 3개, 렌더 영상이 실제 바이너리로 복원돼야 합니다.
 2. [Unity Hub 준비](docs/unity-license.md)에 따라 Unity **2022.3.62f1** (`4af31df58517`)에서 이 저장소의 루트를 엽니다. 기존 프로젝트의 `Assets`, `Packages`, `ProjectSettings`를 그대로 사용합니다.
 3. [Main.unity](Assets/Scenes/Main.unity)를 열고 가로 화면에서 Play를 누릅니다. 첫 임포트에는 glTFast가 GLB를 변환하는 시간이 걸립니다. 별도 부팅 씬이나 새 프로젝트 생성은 필요 없습니다.
 4. **빵집 문 열기**를 누릅니다. [플레이 흐름과 저장 범위](docs/bakery-loop.md)를 참고하세요. Android·iOS·Standalone 앱 ID는 `com.studioashbell.cheesecatbakery`입니다. 이전 시험용 ID에서 만든 게스트 저장은 자동 이관되지 않습니다. 동일 ID의 다른 빌드가 설치된 기기에서는 서명과 백업을 먼저 확인하세요.
@@ -21,7 +21,7 @@
 | 아트 원본 241개, 참고 자료 31개, 문서 895개 | 동결한 원본에서 참조합니다. |
 | 목록 외 한글 폰트와 고지 2개 | `Assets/Fonts`의 Jua와 OFL입니다. |
 
-원본 목록 중 1,153개와 폰트 관련 2개를 합쳐 **1,155개**를 옮겼습니다. 모든 파일이 시작 씬이나 모바일 패키지에 포함되지는 않습니다. 캐릭터 리깅과 마을 배치 검수는 별도입니다. 공개 저장소에는 Live2D Cubism SDK를 포함하지 않습니다.
+원본 목록 중 1,153개와 폰트 관련 2개를 합쳐 **1,155개**를 옮겼습니다. 모든 파일이 시작 씬이나 모바일 패키지에 포함되지는 않습니다. 새 캐릭터·매장·소품은 이관 수량과 분리해 `Assets/Models/Atelier`에 관리합니다. 공개 저장소에는 Live2D Cubism SDK를 포함하지 않습니다.
 
 재현 검사는 Node 22.12 이상, Git, 위 원본 커밋이 있는 별도 체크아웃에서 진행합니다. 아래 `--check`는 원본을 변경하지 않고 결과를 비교합니다.
 
@@ -29,13 +29,14 @@
 npm ci --prefix Tools/Migration
 node Tools/Migration/import.cjs ../cheese-cat-bakery --check
 python3 Tools/CI/verify_project.py
+python3 Tools/CI/verify_cheese.py
 python3 -m unittest discover -s Tools/CI
 dotnet run --project Tools/CoreTests/CoreTests.csproj -c Release -- --noresult --workers=0
 ```
 
 ## CI와 라이선스
 
-[워크플로](.github/workflows/ci.yml)는 main 대상 PR, main 푸시, 수동 실행에서 동작합니다. 프로젝트·이관 검사와 엔진 독립 C# 검사를 병렬로 수행합니다. 이어서 계정 시크릿 존재 확인 → Unity EditMode → Android APK → Android AAB → iOS Xcode 프로젝트 순서로 한 번에 한 작업씩 실행합니다. 각 빌드는 실제 출력을 검증한 뒤 3일간 보관합니다.
+[워크플로](.github/workflows/ci.yml)는 main 대상 PR, main 푸시, 수동 실행에서 동작합니다. 프로젝트·이관 검사와 엔진 독립 C# 검사를 병렬로 수행합니다. 이어서 계정 시크릿 존재 확인 → Unity EditMode → Linux 플레이어 화면 검증 → Android APK → Android AAB → iOS Xcode 프로젝트 순서로 한 번에 한 작업씩 실행합니다. 각 빌드는 실제 출력을 검증한 뒤 3일간 보관합니다.
 
 - GameCI 테스트 러너 4.4.1, 빌더 6.0.1, CLI 0.1.82를 고정했습니다. [라이선스와 실패 구분](docs/unity-license.md)에 관리자 절차가 있습니다.
 - 외부 스토어 제출, iOS 배포 서명, IPA 생성, TestFlight 업로드는 포함하지 않습니다. Xcode 프로젝트는 기기 설치용 빌드와 구분합니다.
@@ -49,4 +50,4 @@ dotnet run --project Tools/CoreTests/CoreTests.csproj -c Release -- --noresult -
 
 ## 운영 기준
 
-스타터 팩 2,200원, 월간 패스 4,900원, 시즌 패스 10,900원, 확정 구성 상품만 허용, 리뷰 요청은 평생 최대 두 번입니다. 이 프로토타입에는 실제 결제나 리뷰 요청을 연결하지 않았습니다. 부재 30분부터 수입 내역을 보여 줍니다.
+스타터 팩 2,200원, 월간 패스 4,900원, 시즌 패스 10,900원, 확정 구성 상품만 허용, 리뷰 요청은 평생 최대 두 번입니다. 이 프로토타입에는 실제 결제나 리뷰 요청을 연결하지 않았습니다. 이전 2D 시안의 부재 수입과 현재 매장의 영업 기록은 분리되어 있습니다.
