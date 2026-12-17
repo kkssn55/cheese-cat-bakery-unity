@@ -129,3 +129,10 @@ MonoBehaviour:
     cake: {fileID: 21300000, guid: 5d2622d0ff093a88fce8a79ae334840e, type: 3}
     pudding: {fileID: 21300000, guid: bbb326cd1181aab37ca519af846e2053, type: 3}
     cookie: {fileID: 21300000, guid: de7d134b07f248f38049f5ffe384d747, type: 3}
+    student: {fileID: 21300000, guid: 9ac660fd767ffb3051b46614990fc2ee, type: 3}
+    ovenPose: {fileID: 21300000, guid: 95446a0632fb537034c12c6b48a5447c, type: 3}
+    happyPose: {fileID: 21300000, guid: 2dd4bdb1c0f4fd2f6fc409af4452e1b6, type: 3}
+    heart: {fileID: 21300000, guid: 1d32bf7d13f575e3443442a1d7112181, type: 3}
+    ovenTrack: {fileID: 21300000, guid: 0ed9d64c158fa909064db276505887db, type: 3}
+    ovenFill: {fileID: 21300000, guid: b45c18e8ddab28e2cc3957fd54bbf6cf, type: 3}
+    paw: {fileID: 21300000, guid: 3d00f20ea8491de387da111196487d35, type: 3}

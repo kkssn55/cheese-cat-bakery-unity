@@ -72,17 +72,20 @@ jobs:
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: .git/lfs/objects
-          key: models-${{ hashFiles('manifest/migration.tsv') }}
+          key: models-${{ hashFiles('manifest/migration.tsv') }}-${{ hashFiles('Assets/Models/Atelier/*.glb', 'docs/renders/*.mp4') }}
+          restore-keys: models-${{ hashFiles('manifest/migration.tsv') }}
       - name: Resolve and check model bytes
         run: |
           git lfs install --local
-          git lfs pull --include="Assets/Models/*.glb"
+          git lfs pull --include="Assets/Models/**,docs/renders/*.mp4"
+          git lfs fsck --objects HEAD
           python3 Tools/CI/verify_project.py
+          python3 Tools/CI/verify_cheese.py
       - name: Cache Unity Library
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: Library
-          key: Library-test-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-${{ hashFiles('Assets/Scripts/**', 'Assets/Tests/**', 'Assets/Scenes/**', 'Assets/Editor/**', 'ProjectSettings/*.asset', 'manifest/migration.tsv') }}
+          key: Library-test-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-${{ hashFiles('Assets/Scripts/**', 'Assets/Tests/**', 'Assets/Scenes/**', 'Assets/Models/Atelier/**', 'Assets/Editor/**', 'ProjectSettings/*.asset', 'manifest/migration.tsv') }}
           restore-keys: Library-test-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-
       - uses: game-ci/unity-test-runner@bc6f9fd0366fedf9f18b938c5e7a8e9d9714269a # v4.4.1
         env:
@@ -115,17 +118,19 @@ jobs:
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: .git/lfs/objects
-          key: models-${{ hashFiles('manifest/migration.tsv') }}
+          key: models-${{ hashFiles('manifest/migration.tsv') }}-${{ hashFiles('Assets/Models/Atelier/*.glb', 'docs/renders/*.mp4') }}
+          restore-keys: models-${{ hashFiles('manifest/migration.tsv') }}
       - name: Resolve and check model bytes
         run: |
           git lfs install --local
-          git lfs pull --include="Assets/Models/*.glb"
+          git lfs pull --include="Assets/Models/**,docs/renders/*.mp4"
+          git lfs fsck --objects HEAD
           python3 Tools/CI/verify_project.py
       - name: Cache Unity Library
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: Library
-          key: Library-android-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-${{ hashFiles('Assets/Scripts/**', 'Assets/Tests/**', 'Assets/Scenes/**', 'Assets/Editor/**', 'ProjectSettings/*.asset', 'manifest/migration.tsv') }}
+          key: Library-android-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-${{ hashFiles('Assets/Scripts/**', 'Assets/Tests/**', 'Assets/Scenes/**', 'Assets/Models/Atelier/**', 'Assets/Editor/**', 'ProjectSettings/*.asset', 'manifest/migration.tsv') }}
           restore-keys: Library-android-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-
       - uses: game-ci/unity-builder@0f5bb589bc44895b88a5ce023182e4271420cf54 # v6.0.1
         env:
@@ -164,17 +169,19 @@ jobs:
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: .git/lfs/objects
-          key: models-${{ hashFiles('manifest/migration.tsv') }}
+          key: models-${{ hashFiles('manifest/migration.tsv') }}-${{ hashFiles('Assets/Models/Atelier/*.glb', 'docs/renders/*.mp4') }}
+          restore-keys: models-${{ hashFiles('manifest/migration.tsv') }}
       - name: Resolve and check model bytes
         run: |
           git lfs install --local
-          git lfs pull --include="Assets/Models/*.glb"
+          git lfs pull --include="Assets/Models/**,docs/renders/*.mp4"
+          git lfs fsck --objects HEAD
           python3 Tools/CI/verify_project.py
       - name: Cache Unity Library
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: Library
-          key: Library-android-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-${{ hashFiles('Assets/Scripts/**', 'Assets/Tests/**', 'Assets/Scenes/**', 'Assets/Editor/**', 'ProjectSettings/*.asset', 'manifest/migration.tsv') }}
+          key: Library-android-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-${{ hashFiles('Assets/Scripts/**', 'Assets/Tests/**', 'Assets/Scenes/**', 'Assets/Models/Atelier/**', 'Assets/Editor/**', 'ProjectSettings/*.asset', 'manifest/migration.tsv') }}
           restore-keys: Library-android-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-
       - uses: game-ci/unity-builder@0f5bb589bc44895b88a5ce023182e4271420cf54 # v6.0.1
         env:
@@ -217,17 +224,19 @@ jobs:
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: .git/lfs/objects
-          key: models-${{ hashFiles('manifest/migration.tsv') }}
+          key: models-${{ hashFiles('manifest/migration.tsv') }}-${{ hashFiles('Assets/Models/Atelier/*.glb', 'docs/renders/*.mp4') }}
+          restore-keys: models-${{ hashFiles('manifest/migration.tsv') }}
       - name: Resolve and check model bytes
         run: |
           git lfs install --local
-          git lfs pull --include="Assets/Models/*.glb"
+          git lfs pull --include="Assets/Models/**,docs/renders/*.mp4"
+          git lfs fsck --objects HEAD
           python3 Tools/CI/verify_project.py
       - name: Cache Unity Library
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: Library
-          key: Library-ios-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-${{ hashFiles('Assets/Scripts/**', 'Assets/Tests/**', 'Assets/Scenes/**', 'Assets/Editor/**', 'ProjectSettings/*.asset', 'manifest/migration.tsv') }}
+          key: Library-ios-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-${{ hashFiles('Assets/Scripts/**', 'Assets/Tests/**', 'Assets/Scenes/**', 'Assets/Models/Atelier/**', 'Assets/Editor/**', 'ProjectSettings/*.asset', 'manifest/migration.tsv') }}
           restore-keys: Library-ios-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-
       - uses: game-ci/unity-builder@0f5bb589bc44895b88a5ce023182e4271420cf54 # v6.0.1
         env:

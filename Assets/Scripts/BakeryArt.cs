@@ -9,6 +9,7 @@ public sealed class BakeryArt
     public Sprite home, coin, plant, hint, tray, slot, panel, close;
     public Sprite gold, mint, pink, guide;
     public Sprite flour, milk, egg;
+    public Sprite student, ovenPose, happyPose, heart, ovenTrack, ovenFill, paw;
     public Sprite cheese, croissant, melon, baguette, donut, cake, pudding, cookie;
 
     public Sprite Picture(Bread id)

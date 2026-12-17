@@ -62,6 +62,87 @@ namespace CheeseCat.Tests
             view.Update(now, true);
         }
 
+        Image Picture(string name) => safe.GetComponentsInChildren<Image>().Single(i => i.name == name);
+        bool Visible(string name) => safe.GetComponentsInChildren<Image>().Any(i => i.name == name);
+        string Message => safe.GetComponentsInChildren<Text>().Single(t => t.name == "Order").text;
+
+        void Reopen()
+        {
+            UnityEngine.Object.DestroyImmediate(safe.GetChild(0).gameObject);
+            loop = new BakeryLoop(now, JsonUtility.FromJson<BakerySave>(saved));
+            view = entry.CreateCounter(safe, loop, () => now,
+                () => saved = JsonUtility.ToJson(loop.Snapshot()), () => { });
+            view.Arrange(safe.sizeDelta.x, safe.sizeDelta.y);
+        }
+
+        [Test]
+        public void GuestCanReceiveOnlyTheFinishedOrderOnceAcrossRestarts()
+        {
+            var paper = new PaperContrast();
+            Assert.That(Find("First guest").interactable, Is.False);
+            Assert.That(Message, Does.Contain("치즈빵"));
+            Press("밀가루");
+            Assert.That(Message, Does.Contain("우유"));
+            CheckLettering(paper);
+            Press("우유");
+            Press("Oven");
+            To(3000);
+            Assert.That(Picture("Heat").fillAmount, Is.EqualTo(.5f).Within(.001));
+            Assert.That(Picture("Baker pose").sprite.name, Is.EqualTo("pose_oven"));
+            Assert.That(Visible("Next action"), Is.False);
+            To(5999);
+            Reopen();
+            Assert.That(Find("First guest").interactable, Is.False);
+            To(6000);
+            Reopen();
+            Assert.That(Find("First guest").image.raycastTarget, Is.True);
+            Assert.That(Picture("Baker pose").sprite.name, Is.EqualTo("pose_joy"));
+            Assert.That(Picture("Next action").raycastTarget, Is.False);
+            Assert.That(Message, Does.Contain("손님"));
+            CheckLettering(paper);
+            Press("First guest");
+            Assert.That(Visible("Thanks"), Is.True);
+            Assert.That(Find("First guest").interactable, Is.False);
+            Find("First guest").onClick.Invoke();
+            Assert.That(loop.Ingredients.Matches(default) && loop.Gold == 0, Is.True);
+            To(7900);
+            Assert.That(Visible("Thanks") || Visible("First guest"), Is.False);
+            Reopen();
+            Assert.That(Visible("First guest") || Visible("Next action"), Is.False);
+            Assert.That(Message, Does.Contain("계산대"));
+            // The last two cold starts restore checkpoints. Away time cannot count as live till ticks.
+            To(7900 + 3 * BakeryLoop.TickMs);
+            Assert.That(Visible("Next action"), Is.True);
+            Assert.That(loop.Gold, Is.EqualTo(3));
+            Press("Goal");
+            Press("Goal");
+            Press("Goal");
+            Reopen();
+            Assert.That(Message, Does.Contain("투자"));
+            Assert.That(loop.Gold, Is.EqualTo(33));
+            Press("Goal");
+            Press("Select");
+            Reopen();
+            Assert.That(Visible("Next action") || Visible("First guest"), Is.False);
+            Assert.That(loop.CounterUp && loop.Gold == 3, Is.True);
+        }
+
+        [Test]
+        public void PuddingCannotBeGivenToTheStudentAsCheeseBread()
+        {
+            Press("우유");
+            Press("달걀");
+            Press("Oven");
+            To(6000);
+            Assert.That(Find("First guest").interactable, Is.False);
+            Assert.That(Message, Does.Contain("달콤한 발견"));
+            Press("Oven");
+            Assert.That(Visible("Thanks"), Is.False);
+            To(9000);
+            Assert.That(Message, Does.Contain("치즈빵"));
+            Assert.That(Visible("First guest") && !Visible("Practice"), Is.True);
+        }
+
         [Test]
         public void GuestVisitUsesSceneArtAndRealButtonHandlers()
         {
@@ -164,6 +245,8 @@ namespace CheeseCat.Tests
             Press("Close");
             Press("Oven");
             Press("Oven");
+            To(3000);
+            AssertLayout(44 * scale);
             To(6000);
             AssertLayout(44 * scale);
             Press("Oven");
