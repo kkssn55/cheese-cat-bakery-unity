@@ -1,70 +1,52 @@
 # 치즈냥 베이커리 (Unity)
 
-웹/Three.js로 만들던 치즈냥 베이커리를 Unity 2022.3 LTS로 옮기는 저장소입니다.
-기존 웹 저장소 `kkssn55/cheese-cat-bakery` 는 삭제하지 않고 동결해 두고, 아트 원본·문서·웹 데모의 출처로만 씁니다.
+치즈와 함께 빵을 굽고 계산대 수입을 다시 가게에 투자하는 모바일 프로토타입입니다. 기존 [웹 저장소](https://github.com/kkssn55/cheese-cat-bakery)는 이관 원본으로만 사용합니다.
 
-## 지금 상태
+## 실행
 
-- 저장소 공개 생성: 2026-12-17
-- 들어 있는 것: GameCI 워크플로 2개, `.gitignore`, 아트 이관 목록(`manifest/`)
-- 아직 없는 것: Unity 프로젝트 본체(`Assets/`, `Packages/`, `ProjectSettings/`).
-  프로젝트가 올라오면 `ci.yml`의 `detect` 잡이 이를 감지해 테스트·빌드 잡이 자동으로 켜집니다.
-  그전까지는 Unity 잡이 건너뛰어져 CI가 초록으로 유지됩니다.
+1. Git LFS를 설치한 뒤 이 저장소에서 `git lfs pull`과 `python3 Tools/CI/verify_project.py`를 실행합니다. 모델 331개가 실제 바이너리로 복원돼야 합니다.
+2. [Unity Hub 준비](docs/unity-license.md)에 따라 Unity **2022.3.62f1** (`4af31df58517`)에서 이 저장소의 루트를 엽니다. 기존 프로젝트의 `Assets`, `Packages`, `ProjectSettings`를 그대로 사용합니다.
+3. [Main.unity](Assets/Scenes/Main.unity)를 열고 가로 화면에서 Play를 누릅니다. 첫 임포트에는 glTFast가 GLB를 변환하는 시간이 걸립니다. 별도 부팅 씬이나 새 프로젝트 생성은 필요 없습니다.
+4. **빵집 문 열기**를 누릅니다. [플레이 흐름과 저장 범위](docs/bakery-loop.md)를 참고하세요. 비공개 테스트 설치가 기존 앱을 덮어쓰지 않도록 앱 ID 끝에 `.unitypilot`을 붙였습니다.
 
-## 1. 엔진과 버전
+## 에셋 이관
 
-- Unity **2022.3.62f1** (2022.3 LTS, 2025-05-07 릴리스)
-- GameCI 도커 이미지: `unityci/editor:2022.3.62f1-base-4`, `-android-4`, `-ios-4`
-- 빌더: `game-ci/unity-builder@v6` (`unityVersion: auto`, 이미지 버전 자동 선택)
-  - `@v4`는 기본 이미지 버전이 `3`으로 고정돼 있어 2022.3.62f1 이미지(`-4`)를 찾지 못합니다.
-- 테스트 러너: `game-ci/unity-test-runner@v4` (v4.4.1)
+[기존 목록](manifest/files.txt) 2,953개를 웹 [00be305](https://github.com/kkssn55/cheese-cat-bakery/commit/00be305ac16c30a72bacf6b056737e0c92be4d76)에 대조했습니다. [파일별 대조표](manifest/migration.tsv)에 원본 경로와 Git 객체, 원본 용량, 용도, Unity 경로, 결과 SHA-256과 이미지 크기가 있습니다.
 
-## 2. 라이선스
+| 분류 | 처리 |
+| --- | --- |
+| 런타임 이미지 811개, 데이터 9개 | `Assets/Art/Interface`에 PNG와 JSON으로 이관했습니다. 디코딩한 RGBA와 해상도를 비교하고 이미지 경로를 바꿨습니다. |
+| 기본 GLB 331개, 데이터 2개 | `Assets/Models`에 모델 원본을 Git LFS로 보관합니다. [패키지](Packages/manifest.json)에 Unity 2022.3 호환 glTFast 6.18.0을 고정했습니다. |
+| 웹 경량본·분할본 등 633개 | 동일 모델의 브라우저 변형은 대조표에서 추적합니다. |
+| 아트 원본 241개, 참고 자료 31개, 문서 895개 | 동결한 원본에서 참조합니다. |
+| 목록 외 한글 폰트와 고지 2개 | `Assets/Fonts`의 Jua와 OFL입니다. |
 
-[Unity Hub 라이선스와 GameCI 준비](docs/unity-license.md)에 PC 활성화, 운영체제별 위치, Actions 등록 및 오류 구분 절차를 정리했습니다. 기존 Personal CI의 세 시크릿 `UNITY_LICENSE`, `UNITY_EMAIL`, `UNITY_PASSWORD`가 모두 필요합니다. 값은 권한 있는 관리자가 Actions에만 입력합니다. Personal 활성화는 Hub 로그인으로 진행합니다.
+원본 목록 중 1,153개와 폰트 관련 2개를 합쳐 **1,155개**를 옮겼습니다. 모든 파일이 시작 씬이나 모바일 패키지에 포함되지는 않습니다. 캐릭터 리깅과 마을 배치 검수는 별도입니다. 공개 저장소에는 Live2D Cubism SDK를 포함하지 않습니다.
 
-## 3. 워크플로
+재현 검사는 Node 22.12 이상, Git, 위 원본 커밋이 있는 별도 체크아웃에서 진행합니다. 아래 `--check`는 원본을 변경하지 않고 결과를 비교합니다.
 
-| 파일 | 하는 일 | 트리거 |
-| --- | --- | --- |
-| `.github/workflows/ci.yml` | EditMode 테스트 → Android AAB/APK, iOS Xcode 프로젝트 아티팩트 | push/PR(main), 수동 |
-| `.github/workflows/unity-activate.yml` | `.alf` 생성(레거시용) | 수동 |
+```sh
+npm ci --prefix Tools/Migration
+node Tools/Migration/import.cjs ../cheese-cat-bakery --check
+python3 Tools/CI/verify_project.py
+python3 -m unittest discover -s Tools/CI
+dotnet run --project Tools/CoreTests/CoreTests.csproj -c Release -- --noresult --workers=0
+```
 
-- Personal 라이선스는 동시 세션 1개라서 빌드 잡은 `concurrency`로 직렬화합니다.
-- `.ipa` 생성과 TestFlight 업로드는 아직 없습니다. Xcode 아카이브·서명(`xcodebuild -exportArchive`)에
-  배포 인증서와 프로비저닝 프로파일이 필요해서, macOS 러너에서 따로 붙여야 합니다.
-  준비물: `IOS_CERTIFICATE_P12`(base64), `IOS_CERTIFICATE_PASSWORD`, `IOS_PROVISIONING_PROFILE`(base64),
-  `IOS_TEAM_ID`, `APPSTORE_ISSUER_ID`, `APPSTORE_KEY_ID`, `APPSTORE_PRIVATE_KEY`
-- `unity-activate.yml`이 만드는 `.alf`는 Personal 라이선스로는 `.ulf`로 바꿀 수 없습니다.
-  Actions·도커 파이프라인이 도는지 확인하는 용도이고, 나중에 Enterprise/시리얼 라인이 필요할 때를 위해 남겨 둡니다.
+## CI와 라이선스
 
-## 4. 에셋 이관
+[워크플로](.github/workflows/ci.yml)는 main 대상 PR, main 푸시, 수동 실행에서 동작합니다. 프로젝트·이관 검사와 엔진 독립 C# 검사를 병렬로 수행합니다. 이어서 계정 시크릿 존재 확인 → Unity EditMode → Android APK → Android AAB → iOS Xcode 프로젝트 순서로 한 번에 한 작업씩 실행합니다. 각 빌드는 실제 출력을 검증한 뒤 3일간 보관합니다.
 
-`manifest/assets.csv`, `manifest/files.txt` 는 기존 웹 저장소에서 옮길 파일 목록입니다(2,953개).
+- GameCI 테스트 러너 4.4.1, 빌더 6.0.1, CLI 0.1.82를 고정했습니다. [라이선스와 실패 구분](docs/unity-license.md)에 관리자 절차가 있습니다.
+- 외부 스토어 제출, iOS 배포 서명, IPA 생성, TestFlight 업로드는 포함하지 않습니다. Xcode 프로젝트는 기기 설치용 빌드와 구분합니다.
+- [레거시 활성화 워크플로](.github/workflows/unity-activate.yml)는 수동 실행 전용입니다. 현재 Personal CI는 해당 요청 파일을 쓰지 않습니다.
 
-| 그룹 | 파일 수 | 용량 |
-| --- | --- | --- |
-| `Art/Interface` (UI 슬라이스) | 820 | 20.7 MB |
-| `Art/Source` (art/gpt 원화) | 236 | 104.0 MB |
-| `Art/Source` (tripo) | 21 | 19.1 MB |
-| `Art/Source` (polish·reference) | 15 | 2.2 MB |
-| `Models` (GLB) | 966 | 243.6 MB |
-| `Docs` | 895 | 333.2 MB |
+## 검수 범위
 
-- Unity는 `.glb`를 기본 임포트하지 못합니다. 공식 임포터 `com.unity.cloud.gltfast`를 쓰는 쪽을 권장하고,
-  안 되면 Blender headless로 GLB→FBX 일괄 변환합니다.
-- 큰 바이너리는 Git LFS(`.gitattributes`)로 올립니다. 무료 LFS는 저장 1 GB·전송 1 GB/월이라
-  빌드가 잦아지면 모델을 릴리스 에셋으로 옮기고 CI에서 내려받는 편이 낫습니다.
-- Live2D Cubism SDK for Unity는 재배포가 금지되어 있습니다. 공개 저장소에 커밋하지 말고
-  `.gitignore`에 넣은 뒤 CI에서 비공개 아카이브로 내려받습니다.
+자동 검사는 파일 해시, GUID, 에디터의 스프라이트·모델 임포트, 실제 씬의 버튼 동선, 저장 복원, 가로 화면 터치 영역을 다룹니다. CI 결과는 커밋별 [Actions](https://github.com/kkssn55/cheese-cat-bakery-unity/actions)에서 확인합니다.
 
-## 5. QA 흐름
+실기기에서는 640·852 가로 화면, 좌우 노치와 홈 인디케이터, 글자 대비 4.5:1 이상, 최소 터치 44pt, 겹침·잘림 0건, 원화 일관성, 첫 실행과 복귀, 조작감과 재미를 확인해야 합니다. 본문은 1080p 환산 10px 이상을 유지하고 시스템 이모지와 도형 대체 이미지를 쓰지 않습니다. 자동 검사만으로 실기기 QA를 통과 처리하지 않습니다.
 
-- 자동: `dotnet` 컴파일 + EditMode/PlayMode 테스트, 에셋 누락·깨진 참조 검사(`AssetDatabase.GetDependencies` 기반 커스텀 테스트)
-- 수동: GameCI가 만든 APK(내부 테스트 트랙)·TestFlight 빌드를 실기기에서 확인
-- UI 기준은 웹에서 쓰던 값을 그대로 가져옵니다: 대비 4.5:1 이상, 본문 10px(1080p 환산), 터치 44pt, 겹침·잘림 0, 코드 도형·시스템 이모지 0
+## 운영 기준
 
-## 6. BM 정본 (변경 없이 이관)
-
-스타터팩 2,200원 / 월간 패스 4,900원 / 시즌 패스 10,900원 / 유료 가챠·랜덤박스 전면 제외 /
-리뷰 팝업 평생 2회 / 오프라인 보상 30분 이상만 팝업
+스타터 팩 2,200원, 월간 패스 4,900원, 시즌 패스 10,900원, 확정 구성 상품만 허용, 리뷰 요청은 평생 최대 두 번입니다. 이 프로토타입에는 실제 결제나 리뷰 요청을 연결하지 않았습니다. 부재 30분부터 수입 내역을 보여 줍니다.

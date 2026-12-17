@@ -12,20 +12,24 @@
 
 ## 2. CI 관리자만 할 일
 
-[GameCI 활성화 안내](https://game.ci/docs/github/activation/)에 따른 이 저장소의 Personal 구성은 아래 **세 항목 모두**를 전제로 한다. 로컬에서 프로젝트가 열린 것만으로 GitHub에 자격 정보가 전달되지는 않는다.
+이 브랜치의 CI는 계정 기반 Personal 활성화를 사용한다. [CI](../.github/workflows/ci.yml) 사전 검사는 두 시크릿의 존재 여부만 비교한다. EditMode와 각 빌드에서 고정한 GameCI 액션 단계에만 두 환경 변수를 전달한다.
 
-| 저장소 Actions 시크릿 이름 | 등록 대상 |
+| 저장소 Actions 시크릿 이름 | 용도 |
 | --- | --- |
-| `UNITY_LICENSE` | Hub가 해당 계정에 발급한 `Unity_lic.ulf`의 전체 내용. 경로를 입력하지 않는다. |
-| `UNITY_EMAIL` | 같은 Unity 계정의 로그인 이메일 |
-| `UNITY_PASSWORD` | 같은 계정의 비밀번호 |
+| `UNITY_EMAIL` | Unity ID 로그인 |
+| `UNITY_PASSWORD` | 같은 계정 인증 |
 
-- Windows 기본 위치는 `C:\ProgramData\Unity\Unity_lic.ulf`, macOS는 `/Library/Application Support/Unity/Unity_lic.ulf`, Linux는 `~/.local/share/unity3d/Unity/Unity_lic.ulf`다.
-- 활성 상태인데 파일이 없다면 숨김 파일 표시와 로그인 계정을 확인하고 Hub의 **Licenses → Add**에서 가능한 Personal 발급 절차를 확인한다. 그래도 파일이 없다면 Hub 버전과 계정 정책을 Unity 지원팀에 확인한다. 임의로 만든 파일, 다른 사람의 라이선스, 레거시 활성화 요청 파일은 사용하지 않는다.
-- 권한 있는 관리자가 [해당 저장소의 Actions secrets](https://github.com/kkssn55/cheese-cat-bakery-unity/settings/secrets/actions)에서 **New repository secret** 또는 기존 항목의 **Update**로 직접 등록한다. 저장소 변수, 명령 인수, 셸 기록, 로그, 캡처, 아티팩트에 값을 남기지 않는다. 인증 편의를 위해 계정 보안 설정을 약화하지 않는다.
-- 로컬 사용을 마친 후 좌석 반납이 필요하면 에디터를 닫고 Hub에서 로그아웃한다. 동시 활성화는 계정의 실제 이용 조건을 따른다. 조직용 라이선스는 이 Personal 구성과 분리하여 관리자와 검토한다.
+- [GameCI Personal 표준 안내](https://game.ci/docs/github/activation/)는 Hub 발급 파일도 요구한다. 우리가 고정한 [GameCI CLI v0.1.82의 선택 로직](https://github.com/game-ci/cli/blob/v0.1.82/dist/platforms/ubuntu/steps/licensing_method.sh#L54-L71)은 계정 정보 두 개만 있으면 [Personal 활성화](https://github.com/game-ci/cli/blob/v0.1.82/dist/platforms/ubuntu/steps/activate.sh#L276-L304)를 선택한다. 현재 워크플로에서는 `UNITY_LICENSE`를 검사하거나 주입하지 않는다. 저장소에 이미 등록된 시크릿을 삭제하지 않는다. 액션이 사전 조건에서 중단되면 계정 검증이나 에디터 테스트도 성공으로 간주할 수 없다.
+- 권한 있는 관리자가 [저장소 Actions secrets](https://github.com/kkssn55/cheese-cat-bakery-unity/settings/secrets/actions)에서 직접 등록한다. 계정 값을 저장소 변수, 명령 인수, 셸 기록, 로그, 캡처, 아티팩트에 남기지 않는다. 계정 보안 설정을 약화하지 않는다.
+- 좌석 반납이 필요하면 에디터 종료 후 Hub에서 로그아웃한다. 동시 활성화는 계정의 이용 조건을 따른다. 조직용 좌석은 관리자와 검토한다.
 
 ## 3. 검증과 실패 구분
+
+| 실행 | 확인한 단계 |
+| --- | --- |
+| [#13 · 763abec](https://github.com/kkssn55/cheese-cat-bakery-unity/actions/runs/49999882231/job/154124044604) | 파일을 함께 전달한 실행에서 `TimeStamp validation failed`가 5회 기록됐다. |
+| [#14 · ed3398f](https://github.com/kkssn55/cheese-cat-bakery-unity/actions/runs/50001070473/job/154128041043) | 계정 방식 선택과 `Activation complete.`를 확인했다. 이후 에디터 테스트 코드의 CS0117로 중단됐고 좌석 반납이 기록됐다. |
+| [#15 · b811232](https://github.com/kkssn55/cheese-cat-bakery-unity/actions/runs/50001953841/job/154130292950) | 같은 두 시크릿 방식으로 활성화하고 `EditMode passed 11`을 확인했다. |
 
 - [CI 실행 목록](https://github.com/kkssn55/cheese-cat-bakery-unity/actions/workflows/ci.yml)에서 대상 커밋 SHA를 먼저 확인한다. 신뢰한 브랜치에서 프로젝트 사전 검사, EditMode, Android APK, Android AAB, iOS Xcode 프로젝트 결과를 각각 확인한다. 프로젝트 감지만 통과하거나 작업이 생략된 실행은 빌드 성공으로 기록하지 않는다.
 - 인증 정보가 없거나 포크 PR에 제공되지 않는 경우에는 Unity 검증을 보류한다. 포크의 코드를 비밀 값이 제공되는 환경으로 복사해 실행하지 않는다. 자격 확인과 에디터 실행 결과를 구분한다.
