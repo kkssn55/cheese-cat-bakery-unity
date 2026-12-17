@@ -6,7 +6,7 @@ namespace CheeseCat
         public const double MinTextContrast = 4.5;
         public const int MinTouchPoints = 44;
         public const int ReferenceHeight = 1080;
-        public const int MinTextPixels = 10;
+        public const int MinTextPixels = 30;
         public const int MaxLayoutViolations = 0;
         public const int MaxHeadingErrorDegrees = 45;
         public const float MaxArrivalErrorExclusive = .01f;

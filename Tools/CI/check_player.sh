@@ -3,7 +3,11 @@ set -euo pipefail
 mapfile -t paths < <(find build/StandaloneLinux64 -type f -name 'CheeseCatBakery.x86_64')
 test "${#paths[@]}" -eq 1
 player="${paths[0]}"
-test -x "$player" || chmod +x "$player"
+# GameCI exports the binary under the container's UID. Elevate only the mode change.
+if [[ ! -x "$player" ]]; then
+    sudo chmod +x "$player"
+fi
+test -x "$player"
 # Verify the exported files independently of the in-game acceptance checks.
 readonly compact=640x360 wide=852x393 views=12
 for size in "$compact" "$wide"; do

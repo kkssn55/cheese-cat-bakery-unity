@@ -6,14 +6,24 @@ namespace CheeseCat.Tests
     {
         // External requirements stay literal here so changing both validator and layout cannot mask drift.
         [Test]
-        public void ContrastAndTypeIncludeTheBoundary()
+        public void ContrastIncludesTheBoundary()
         {
             Assert.That(Acceptance.Readable(4.4999), Is.False);
             Assert.That(Acceptance.Readable(4.5), Is.True);
-            Assert.That(Acceptance.FitsText(9.99f, 1080), Is.False);
-            Assert.That(Acceptance.FitsText(10, 1080), Is.True);
-            Assert.That(Acceptance.FitsText(20, 2160), Is.True);
-            Assert.That(Acceptance.FitsText(1, 0), Is.False);
+        }
+
+        [TestCase(360, 10)]
+        [TestCase(393, 11)]
+        [TestCase(720, 20)]
+        [TestCase(1080, 30)]
+        [TestCase(2160, 60)]
+        public void TextRequiresThirtyPixelsAtReferenceHeight(int height, int minimumWholePixels)
+        {
+            Assert.That(Acceptance.MinTextPixels, Is.EqualTo(30));
+            Assert.That(Acceptance.FitsText(minimumWholePixels - 1, height), Is.False);
+            Assert.That(Acceptance.FitsText(minimumWholePixels, height), Is.True);
+            Assert.That(Acceptance.FitsText(29.99f, 1080), Is.False);
+            Assert.That(Acceptance.FitsText(30, 0), Is.False);
         }
 
         [Test]

@@ -25,7 +25,7 @@
 
 | 기준 | 적용 위치 | 판정 |
 |---|---|---|
-| 글자와 터치 | [공통 상수](../Assets/Scripts/Core/Acceptance.cs) · [원화 대조](../Assets/Tests/EditMode/PaperContrast.cs) | 대비 4.5 이상, 터치 44pt 이상, 1080p 환산 10px 이상, 겹침·잘림 0건 |
+| 글자와 터치 | [공통 상수](../Assets/Scripts/Core/Acceptance.cs) · [원화 대조](../Assets/Tests/EditMode/PaperContrast.cs) | 대비 4.5 이상, 터치 44pt 이상, 1080p 환산 30px 이상, 겹침·잘림 0건 |
 | 이동 | [이동 경로](../Assets/Scripts/Core/BakerPath.cs) · [회귀 검사](../Assets/Tests/EditMode/BakerPathCoreTests.cs) | 24·30·60·120Hz에서 방향 오차 45° 이내, 가구 통과와 중복 도착 0건 |
 | 치즈 | [Unity 임포트](../Assets/Tests/EditMode/CheeseRigTests.cs) · [영상 대조](../Tools/CI/verify_cheese.py) | 스킨 메시 3개, 관절 27개, 8클립 각 12구간, 길이 0.45초 초과, 관절 이동 0.01 초과. MP4는 1280×720, 60fps, 32.2초 |
 | 플레이어 | [실행 스크립트](../Tools/CI/check_player.sh) · [플레이 동선](../Assets/Scripts/Atelier/WorkshopCheck.cs) | 640×360 및 852×393, 양옆 44 또는 59, 하단 21의 모의 안전 영역. 각 12개 장면과 다음 날 시작 확인 |
