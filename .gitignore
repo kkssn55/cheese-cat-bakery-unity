@@ -1,0 +1,46 @@
+# Unity .gitignore (요약판)
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+[Uu]ser[Ss]ettings/
+[Mm]emoryCaptures/
+[Rr]ecordings/
+*.csproj
+*.unityproj
+*.sln
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+.vs/
+.idea/
+.vscode/
+*.apk
+*.aab
+*.ipa
+Assets/Live2D/CubismSDK/
+
+# 라이선스 파일은 절대 커밋하지 않습니다 (깃허브 시크릿으로만)
+*.ulf
+*.alf
+alf/
+
+# 서명 키
+*.keystore
+*.jks
+
+.DS_Store
+Assets/StreamingAssets/aa/
+Assets/**/google-services.json
+Assets/Plugins/iOS/GoogleService-Info.plist
+crashlytics-build.properties
+sysinfo.txt
