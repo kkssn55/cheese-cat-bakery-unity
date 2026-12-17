@@ -44,3 +44,21 @@ Assets/**/google-services.json
 Assets/Plugins/iOS/GoogleService-Info.plist
 crashlytics-build.properties
 sysinfo.txt
+
+# Local import tools and GameCI outputs
+node_modules/
+test-results/
+coverage/
+artifacts/
+*.p12
+*.mobileprovision
+.env
+.env.*
+
+__pycache__/
+*.pyc
+
+# Small .NET runner for the same engine-independent EditMode cases
+!Tools/CoreTests/CoreTests.csproj
+Tools/CoreTests/bin/
+TestResult.xml

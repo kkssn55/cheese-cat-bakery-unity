@@ -1,0 +1,6 @@
+{
+  "name": "CheeseCat.Runtime",
+  "rootNamespace": "CheeseCat",
+  "references": [],
+  "autoReferenced": true
+}

@@ -1,0 +1,8 @@
+{
+  "name": "CheeseCat.Presentation",
+  "references": [
+    "CheeseCat.Runtime",
+    "UnityEngine.UI"
+  ],
+  "autoReferenced": true
+}

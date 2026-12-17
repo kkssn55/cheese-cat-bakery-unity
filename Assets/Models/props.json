@@ -1,0 +1,28 @@
+{
+  "_doc": "3D 소품(GLB) 매니페스트. id 가 있으면 해당 2D 그림 대신 GLB 를 구워서 쓴다. docs/3D_PROPS.md 참고.",
+  "props": {
+    "cattower": {"file": "cattower.glb", "height": 215, "yaw": -22, "pitch": 14, "outline": true, "perch": {"up": 0.93, "side": -0.12}},
+    "pet_cat": {"file": "pet_cat.glb", "bones": {"head": "mixamorig:Head"}, "face": {"eyes": [[-0.408, 0.212, 0.74], [0.362, 0.215, 0.74]], "nose": [-0.031, 0.153, 0.859]}, "live": {"ears": [{"side": -1, "base": [[-0.36, 3.09], [-0.9, 2.85]], "z": [0, 0.44]}, {"side": 1, "base": [[0.3, 3.09], [0.86, 2.85]], "z": [0, 0.44]}], "tail": {"path": [[0.04, 0.64, -0.46], [0.38, 0.46, -0.74], [0.76, 0.44, -1.0], [1.02, 0.62, -0.86]], "r": 0.22}}},
+    "pet_cat_grey": {"file": "pet_cat_grey.glb", "bones": {"head": "mixamorig:Head"}, "chestOffset": [0, 0.35, 0], "face": {"eyes": [[-0.354, 0.579, 0.869], [0.35, 0.577, 0.87]], "nose": [-0.018, 0.539, 1.001]}, "live": {"ears": [{"side": -1, "base": [[-0.38, 3.17], [-0.88, 2.8]], "z": [0.14, 0.48]}, {"side": 1, "base": [[0.38, 3.17], [0.88, 2.8]], "z": [0.14, 0.48]}], "tail": {"path": [[0.01, 0.6, -0.56], [0.31, 0.58, -0.99], [0.77, 0.47, -1.05], [1.2, 0.68, -1.18]], "r": 0.24}}},
+    "decor_register": {"file": "decor_register.glb", "height": 66, "yaw": -18, "pitch": 14, "outline": true},
+    "decor_jar": {"file": "decor_cookie_jar.glb", "height": 60, "yaw": -18, "pitch": 14, "outline": true},
+    "decor_donut": {"file": "decor_donut_tower.glb", "height": 72, "yaw": -18, "pitch": 14, "outline": true},
+    "decor_dome": {"file": "decor_pastry_dome.glb", "height": 40, "yaw": -18, "pitch": 14, "outline": true},
+    "decor_cake": {"file": "decor_birthday_cake.glb", "height": 46, "yaw": -18, "pitch": 14, "outline": true},
+    "decor_pin": {"file": "decor_rolling_pin.glb", "height": 50, "yaw": -18, "pitch": 14, "outline": true},
+    "decor_chalk": {"file": "decor_chalkboard.glb", "height": 112, "yaw": -18, "pitch": 14, "outline": true},
+    "decor_jam": {"file": "decor_jam_shelf.glb", "height": 104, "yaw": -18, "pitch": 14, "outline": true},
+    "decor_tray": {"file": "decor_croissant_tray.glb", "height": 24, "yaw": -18, "pitch": 14, "outline": true},
+    "decor_bowl": {"file": "decor_mixing_bowl.glb", "height": 50, "yaw": -18, "pitch": 14, "outline": true},
+    "decor_stand": {"file": "decor_cake_stand.glb", "height": 60, "yaw": -18, "pitch": 14, "outline": true},
+    "decor_eggs": {"file": "decor_egg_basket.glb", "height": 50, "yaw": -18, "pitch": 14, "outline": true}
+  },
+  "_slots": {
+    "pantry | oven | shelf | counter": "설비 본체를 GLB 로 교체 (말풍선·빵·배지는 2D 로 위에 그려짐)",
+    "cattower": "캣타워",
+    "cat_cheese | cat_milk | cat_choco | cat_calico": "고양이 스프라이트를 GLB 로 교체 (kind: actor)",
+    "pet_cat | pet_cat_milk | pet_cat_calico | pet_cat_choco | pet_cat_grey": "교감 탭 3D 고양이 (털색별: 치즈 · 흰색 · 삼색 · 검은색 · 회색 태비). 없으면 폴백 (data/coats.js, docs/3D_PROPS.md)",
+    "intro": "타이틀 인트로 3D (파일 intro_cat.glb). 없거나 못 읽으면 2.5D 인트로 (ui/intro.js, docs/3D_PROPS.md)",
+    "decor_register | decor_jar | decor_donut | decor_dome | decor_cake | decor_pin | decor_chalk | decor_jam | decor_tray | decor_bowl | decor_stand | decor_eggs": "가게 꾸미기 3D 소품(data/decor.js glb: true, 자리는 game/layout.js DECOR_POS). Drive cheese-cat tripo HD 를 4,000 삼각형 · 512 jpeg · 무광으로 경량화(meshopt 없음 — props3d 로더)"
+  }
+}

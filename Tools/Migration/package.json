@@ -1,0 +1,8 @@
+{
+  "name": "cheese-cat-source-import",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Read-only snapshot to Unity image and model importer",
+  "engines": { "node": ">=22.12.0" },
+  "dependencies": { "sharp": "0.35.6" }
+}

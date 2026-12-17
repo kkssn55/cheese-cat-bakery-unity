@@ -1,0 +1,682 @@
+{
+  "_doc": "자동 생성: python3 tools/mycat_parts_import.py (원본 art/gpt/sheet_*.webp). 손으로 고치지 말고 도구를 다시 돌린다. 형식: www/js/data/mycat_manifest.js · docs/MY_CAT_PARTS.md",
+  "ready": [
+    "body/cheese",
+    "body/cream",
+    "body/grey",
+    "body/tuxedo",
+    "body/calico",
+    "body/milktea",
+    "ears/point",
+    "ears/fold",
+    "ears/round",
+    "ears/tuft",
+    "ears/half_fold",
+    "ears/small",
+    "tail/ring",
+    "tail/fluffy",
+    "tail/short",
+    "tail/long",
+    "tail/tip",
+    "tail/curl",
+    "face/open",
+    "face/smile",
+    "face/wink",
+    "face/surprised",
+    "face/sleepy",
+    "face/worried",
+    "face/heart",
+    "face/tongue",
+    "face/calm",
+    "head/ribbon",
+    "head/red_ribbon",
+    "glasses/round",
+    "glasses/star",
+    "head/chef",
+    "head/beret",
+    "neck/scarf",
+    "neck/bell"
+  ],
+  "anchors": {},
+  "parts": {
+    "body/cheese": {
+      "file": "body/cheese.png",
+      "at": [
+        560,
+        980
+      ],
+      "pivot": [
+        0.5299,
+        0.9927
+      ],
+      "w": 627,
+      "anchors": {
+        "face": {
+          "at": [
+            560,
+            560.8
+          ]
+        },
+        "glasses": {
+          "at": [
+            560,
+            560.8
+          ]
+        },
+        "ears": {
+          "at": [
+            539,
+            560
+          ]
+        },
+        "tail": {
+          "at": [
+            319.4,
+            801.7
+          ]
+        },
+        "neck": {
+          "at": [
+            560,
+            705.1
+          ]
+        },
+        "head": {
+          "at": [
+            560,
+            369.5
+          ]
+        }
+      }
+    },
+    "body/cream": {
+      "file": "body/cream.png",
+      "at": [
+        560,
+        980
+      ],
+      "pivot": [
+        0.5283,
+        0.9927
+      ],
+      "w": 622.5,
+      "anchors": {
+        "face": {
+          "at": [
+            560,
+            560.8
+          ]
+        },
+        "glasses": {
+          "at": [
+            560,
+            560.8
+          ]
+        },
+        "ears": {
+          "at": [
+            539.4,
+            560
+          ]
+        },
+        "tail": {
+          "at": [
+            322.1,
+            802.4
+          ]
+        },
+        "neck": {
+          "at": [
+            560,
+            707.2
+          ]
+        },
+        "head": {
+          "at": [
+            560,
+            369.5
+          ]
+        }
+      }
+    },
+    "body/grey": {
+      "file": "body/grey.png",
+      "at": [
+        560,
+        980
+      ],
+      "pivot": [
+        0.5241,
+        0.9927
+      ],
+      "w": 622.5,
+      "anchors": {
+        "face": {
+          "at": [
+            560,
+            561.1
+          ]
+        },
+        "glasses": {
+          "at": [
+            560,
+            561.1
+          ]
+        },
+        "ears": {
+          "at": [
+            541.2,
+            560
+          ]
+        },
+        "tail": {
+          "at": [
+            323.8,
+            803.8
+          ]
+        },
+        "neck": {
+          "at": [
+            560,
+            707.9
+          ]
+        },
+        "head": {
+          "at": [
+            560,
+            372.5
+          ]
+        }
+      }
+    },
+    "body/tuxedo": {
+      "file": "body/tuxedo.png",
+      "at": [
+        560,
+        980
+      ],
+      "pivot": [
+        0.5321,
+        0.9928
+      ],
+      "w": 630,
+      "anchors": {
+        "face": {
+          "at": [
+            560,
+            559.2
+          ]
+        },
+        "glasses": {
+          "at": [
+            560,
+            559.2
+          ]
+        },
+        "ears": {
+          "at": [
+            538.2,
+            558.5
+          ]
+        },
+        "tail": {
+          "at": [
+            318,
+            803.1
+          ]
+        },
+        "neck": {
+          "at": [
+            560,
+            703.9
+          ]
+        },
+        "head": {
+          "at": [
+            560,
+            366.5
+          ]
+        }
+      }
+    },
+    "body/calico": {
+      "file": "body/calico.png",
+      "at": [
+        560,
+        980
+      ],
+      "pivot": [
+        0.5282,
+        0.9928
+      ],
+      "w": 624,
+      "anchors": {
+        "face": {
+          "at": [
+            560,
+            559.6
+          ]
+        },
+        "glasses": {
+          "at": [
+            560,
+            559.6
+          ]
+        },
+        "ears": {
+          "at": [
+            539.4,
+            558.5
+          ]
+        },
+        "tail": {
+          "at": [
+            320.2,
+            802.2
+          ]
+        },
+        "neck": {
+          "at": [
+            560,
+            704.8
+          ]
+        },
+        "head": {
+          "at": [
+            560,
+            366.5
+          ]
+        }
+      }
+    },
+    "body/milktea": {
+      "file": "body/milktea.png",
+      "at": [
+        560,
+        980
+      ],
+      "pivot": [
+        0.5286,
+        0.9928
+      ],
+      "w": 628.5,
+      "anchors": {
+        "face": {
+          "at": [
+            560,
+            559.6
+          ]
+        },
+        "glasses": {
+          "at": [
+            560,
+            559.6
+          ]
+        },
+        "ears": {
+          "at": [
+            539.8,
+            558.5
+          ]
+        },
+        "tail": {
+          "at": [
+            320.6,
+            801.2
+          ]
+        },
+        "neck": {
+          "at": [
+            560,
+            704
+          ]
+        },
+        "head": {
+          "at": [
+            560,
+            366.5
+          ]
+        }
+      }
+    },
+    "ears/point": {
+      "file": "ears/point_{body}.png",
+      "pivot": [
+        0.5,
+        0.8917
+      ],
+      "w": 816
+    },
+    "ears/fold": {
+      "file": "ears/fold_{body}.png",
+      "pivot": [
+        0.5,
+        0.8917
+      ],
+      "w": 816
+    },
+    "ears/round": {
+      "file": "ears/round_{body}.png",
+      "pivot": [
+        0.5,
+        0.8917
+      ],
+      "w": 816
+    },
+    "ears/tuft": {
+      "file": "ears/tuft_{body}.png",
+      "pivot": [
+        0.5,
+        0.8917
+      ],
+      "w": 816
+    },
+    "ears/half_fold": {
+      "file": "ears/half_fold_{body}.png",
+      "pivot": [
+        0.5,
+        0.8917
+      ],
+      "w": 816
+    },
+    "ears/small": {
+      "file": "ears/small_{body}.png",
+      "pivot": [
+        0.5,
+        0.8917
+      ],
+      "w": 816
+    },
+    "tail/ring": {
+      "file": "tail/ring_{body}.png",
+      "pivot": [
+        0.7895,
+        0.8235
+      ],
+      "w": 570
+    },
+    "tail/fluffy": {
+      "file": "tail/fluffy_{body}.png",
+      "pivot": [
+        0.7895,
+        0.8235
+      ],
+      "w": 570
+    },
+    "tail/short": {
+      "file": "tail/short_{body}.png",
+      "pivot": [
+        0.7895,
+        0.8235
+      ],
+      "w": 570
+    },
+    "tail/long": {
+      "file": "tail/long_{body}.png",
+      "pivot": [
+        0.7895,
+        0.8235
+      ],
+      "w": 570
+    },
+    "tail/tip": {
+      "file": "tail/tip_{body}.png",
+      "pivot": [
+        0.7895,
+        0.8235
+      ],
+      "w": 570
+    },
+    "tail/curl": {
+      "file": "tail/curl_{body}.png",
+      "pivot": [
+        0.7895,
+        0.8235
+      ],
+      "w": 570
+    },
+    "face/open": {
+      "file": "face/open.png",
+      "pivot": [
+        0.5,
+        0.6408
+      ],
+      "w": 739,
+      "eyes": [
+        [
+          -89.1,
+          0,
+          13.2
+        ],
+        [
+          89.1,
+          0,
+          13.2
+        ]
+      ]
+    },
+    "face/smile": {
+      "file": "face/smile.png",
+      "pivot": [
+        0.5,
+        0.6408
+      ],
+      "w": 739,
+      "blink": false
+    },
+    "face/wink": {
+      "file": "face/wink.png",
+      "pivot": [
+        0.5,
+        0.6408
+      ],
+      "w": 739,
+      "blink": false
+    },
+    "face/surprised": {
+      "file": "face/surprised.png",
+      "pivot": [
+        0.5,
+        0.6408
+      ],
+      "w": 739,
+      "eyes": [
+        [
+          -88.3,
+          0,
+          13.2
+        ],
+        [
+          88.3,
+          0,
+          13.2
+        ]
+      ]
+    },
+    "face/sleepy": {
+      "file": "face/sleepy.png",
+      "pivot": [
+        0.5,
+        0.6408
+      ],
+      "w": 739,
+      "blink": false
+    },
+    "face/worried": {
+      "file": "face/worried.png",
+      "pivot": [
+        0.5,
+        0.6408
+      ],
+      "w": 739,
+      "eyes": [
+        [
+          -89.8,
+          0,
+          13.2
+        ],
+        [
+          89.8,
+          0,
+          13.2
+        ]
+      ]
+    },
+    "face/heart": {
+      "file": "face/heart.png",
+      "pivot": [
+        0.5,
+        0.6408
+      ],
+      "w": 739,
+      "eyes": [
+        [
+          -89.1,
+          0,
+          13.2
+        ],
+        [
+          89.1,
+          0,
+          13.2
+        ]
+      ]
+    },
+    "face/tongue": {
+      "file": "face/tongue.png",
+      "pivot": [
+        0.5,
+        0.6408
+      ],
+      "w": 739,
+      "eyes": [
+        [
+          -91.3,
+          0,
+          13.2
+        ],
+        [
+          91.3,
+          0,
+          13.2
+        ]
+      ]
+    },
+    "face/calm": {
+      "file": "face/calm.png",
+      "pivot": [
+        0.5,
+        0.6408
+      ],
+      "w": 739,
+      "eyes": [
+        [
+          -90.2,
+          -0.4,
+          13.2
+        ],
+        [
+          90.2,
+          0.4,
+          13.2
+        ]
+      ]
+    },
+    "head/ribbon": {
+      "file": "acc/ribbon.png",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "w": 156,
+      "off": [
+        177,
+        36
+      ],
+      "rot": 14
+    },
+    "head/red_ribbon": {
+      "file": "acc/red_ribbon.png",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "w": 156,
+      "off": [
+        177,
+        36
+      ],
+      "rot": 14
+    },
+    "glasses/round": {
+      "file": "acc/round.png",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "w": 354
+    },
+    "glasses/star": {
+      "file": "acc/star.png",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "w": 369,
+      "off": [
+        0,
+        -3
+      ]
+    },
+    "head/chef": {
+      "file": "acc/chef.png",
+      "pivot": [
+        0.5,
+        0.95
+      ],
+      "w": 321,
+      "off": [
+        0,
+        33
+      ],
+      "rot": -4
+    },
+    "head/beret": {
+      "file": "acc/beret.png",
+      "pivot": [
+        0.5,
+        0.82
+      ],
+      "w": 354,
+      "off": [
+        -9,
+        45
+      ],
+      "rot": -8
+    },
+    "neck/scarf": {
+      "file": "acc/scarf.png",
+      "pivot": [
+        0.5,
+        0.2
+      ],
+      "w": 405,
+      "off": [
+        12,
+        0
+      ]
+    },
+    "neck/bell": {
+      "file": "acc/bell.png",
+      "pivot": [
+        0.5,
+        0.25
+      ],
+      "w": 387,
+      "off": [
+        0,
+        -6
+      ]
+    }
+  }
+}

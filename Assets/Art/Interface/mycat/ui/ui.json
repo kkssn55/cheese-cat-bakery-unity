@@ -1,0 +1,339 @@
+{
+  "_doc": "자동 생성: python3 tools/mycat_ui_import.py (원본 art/gpt/). 손으로 고치지 말고 도구를 다시 돌린다. 문서: docs/MY_CAT_UI.md",
+  "parts": {
+    "bg_room": {
+      "file": "ui/bg_room.png",
+      "w": 1600,
+      "h": 900
+    },
+    "pill_pink": {
+      "file": "ui/pill_pink.png",
+      "w": 323,
+      "h": 101,
+      "text": [
+        49,
+        306
+      ]
+    },
+    "pill_pink_long": {
+      "file": "ui/pill_pink_long.png",
+      "w": 545,
+      "h": 101,
+      "text": [
+        49,
+        528
+      ]
+    },
+    "pill_yellow": {
+      "file": "ui/pill_yellow.png",
+      "w": 326,
+      "h": 102,
+      "text": [
+        49,
+        309
+      ]
+    },
+    "pill_yellow_long": {
+      "file": "ui/pill_yellow_long.png",
+      "w": 551,
+      "h": 102,
+      "text": [
+        49,
+        534
+      ]
+    },
+    "pill_green": {
+      "file": "ui/pill_green.png",
+      "w": 317,
+      "h": 99,
+      "text": [
+        48,
+        300
+      ]
+    },
+    "pill_green_long": {
+      "file": "ui/pill_green_long.png",
+      "w": 535,
+      "h": 99,
+      "text": [
+        48,
+        518
+      ]
+    },
+    "pill_purple": {
+      "file": "ui/pill_purple.png",
+      "w": 333,
+      "h": 104,
+      "text": [
+        49,
+        316
+      ]
+    },
+    "pill_purple_long": {
+      "file": "ui/pill_purple_long.png",
+      "w": 562,
+      "h": 104,
+      "text": [
+        49,
+        545
+      ]
+    },
+    "tag_yellow": {
+      "file": "ui/tag_yellow.png",
+      "w": 453,
+      "h": 132,
+      "text": [
+        91,
+        362
+      ]
+    },
+    "tag_pink": {
+      "file": "ui/tag_pink.png",
+      "w": 462,
+      "h": 133,
+      "text": [
+        92,
+        370
+      ]
+    },
+    "bubble": {
+      "file": "ui/bubble.png",
+      "w": 226,
+      "h": 162,
+      "text": [
+        0.12,
+        0.1,
+        0.88,
+        0.72
+      ],
+      "tail": [
+        0.12,
+        0.98
+      ]
+    },
+    "icon_home": {
+      "file": "ui/icon_home.png",
+      "w": 344,
+      "h": 352
+    },
+    "icon_mail": {
+      "file": "ui/icon_mail.png",
+      "w": 352,
+      "h": 352
+    },
+    "icon_gift": {
+      "file": "ui/icon_gift.png",
+      "w": 352,
+      "h": 352
+    },
+    "icon_check": {
+      "file": "ui/icon_check.png",
+      "w": 348,
+      "h": 352
+    },
+    "icon_star": {
+      "file": "ui/icon_star.png",
+      "w": 348,
+      "h": 348
+    },
+    "slot": {
+      "file": "ui/slot.png",
+      "w": 348,
+      "h": 348,
+      "inner": [
+        0.5,
+        0.555,
+        0.3
+      ]
+    },
+    "slot_jelly": {
+      "file": "ui/slot_jelly.png",
+      "w": 248,
+      "h": 244,
+      "inner": [
+        0.5,
+        0.45,
+        0.25
+      ]
+    },
+    "paw_body": {
+      "file": "ui/paw_body.png",
+      "w": 227,
+      "h": 208
+    },
+    "paw_ears": {
+      "file": "ui/paw_ears.png",
+      "w": 229,
+      "h": 192
+    },
+    "paw_tail": {
+      "file": "ui/paw_tail.png",
+      "w": 229,
+      "h": 198
+    },
+    "paw_face": {
+      "file": "ui/paw_face.png",
+      "w": 227,
+      "h": 192
+    },
+    "paw_head": {
+      "file": "ui/paw_head.png",
+      "w": 238,
+      "h": 222
+    },
+    "paw_glasses": {
+      "file": "ui/paw_glasses.png",
+      "w": 228,
+      "h": 197
+    },
+    "paw_neck": {
+      "file": "ui/paw_neck.png",
+      "w": 234,
+      "h": 201
+    },
+    "paw_held": {
+      "file": "ui/paw_held.png",
+      "w": 231,
+      "h": 195
+    },
+    "frame_cream": {
+      "file": "ui/frame_cream.png",
+      "w": 473,
+      "h": 473,
+      "inner": [
+        40,
+        106,
+        440,
+        446
+      ],
+      "kind": "awning",
+      "jelly": false
+    },
+    "frame_strawberry": {
+      "file": "ui/frame_strawberry.png",
+      "w": 467,
+      "h": 467,
+      "inner": [
+        34,
+        92,
+        438,
+        436
+      ],
+      "kind": "ribbon",
+      "jelly": false
+    },
+    "frame_mint": {
+      "file": "ui/frame_mint.png",
+      "w": 467,
+      "h": 467,
+      "inner": [
+        34,
+        92,
+        438,
+        436
+      ],
+      "kind": "ribbon",
+      "jelly": false
+    },
+    "frame_sky": {
+      "file": "ui/frame_sky.png",
+      "w": 467,
+      "h": 467,
+      "inner": [
+        34,
+        92,
+        438,
+        436
+      ],
+      "kind": "ribbon",
+      "jelly": false
+    },
+    "frame_stamp": {
+      "file": "ui/frame_stamp.png",
+      "w": 473,
+      "h": 473,
+      "inner": [
+        40,
+        106,
+        440,
+        446
+      ],
+      "kind": "awning",
+      "jelly": false
+    },
+    "frame_friend": {
+      "file": "ui/frame_friend.png",
+      "w": 467,
+      "h": 467,
+      "inner": [
+        34,
+        92,
+        438,
+        436
+      ],
+      "kind": "ribbon",
+      "jelly": false
+    },
+    "frame_sakura": {
+      "file": "ui/frame_sakura.png",
+      "w": 506,
+      "h": 506,
+      "inner": [
+        50,
+        186,
+        458,
+        434
+      ],
+      "kind": "recipe",
+      "jelly": true
+    },
+    "frame_bakery": {
+      "file": "ui/frame_bakery.png",
+      "w": 502,
+      "h": 502,
+      "inner": [
+        50,
+        187,
+        458,
+        436
+      ],
+      "kind": "recipe",
+      "jelly": true
+    },
+    "frame_starry": {
+      "file": "ui/frame_starry.png",
+      "w": 506,
+      "h": 506,
+      "inner": [
+        50,
+        186,
+        458,
+        434
+      ],
+      "kind": "recipe",
+      "jelly": true
+    },
+    "dialog": {
+      "file": "ui/dialog.png",
+      "w": 467,
+      "h": 322,
+      "inner": [
+        34,
+        85,
+        438,
+        293
+      ]
+    },
+    "tray": {
+      "file": "ui/tray.png",
+      "w": 1249,
+      "h": 283,
+      "inner": [
+        40,
+        108,
+        1216,
+        256
+      ]
+    }
+  }
+}

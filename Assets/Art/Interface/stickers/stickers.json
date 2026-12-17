@@ -1,0 +1,1019 @@
+{
+  "_doc": "tools/slice_stickers.py 가 만든다(손으로 고치지 않음). 이름 → group(쓰는 곳) · sheet(Tripo 이미지 번호) · w · h(px)",
+  "items": {
+    "cafe_table_set": {
+      "group": "shop",
+      "sheet": 110,
+      "w": 320,
+      "h": 228
+    },
+    "cat_chair": {
+      "group": "shop",
+      "sheet": 110,
+      "w": 224,
+      "h": 299
+    },
+    "bread_shelf": {
+      "group": "shop",
+      "sheet": 110,
+      "w": 248,
+      "h": 320
+    },
+    "pastry_counter": {
+      "group": "shop",
+      "sheet": 110,
+      "w": 320,
+      "h": 224
+    },
+    "cat_pendant_lamp": {
+      "group": "shop",
+      "sheet": 110,
+      "w": 178,
+      "h": 269
+    },
+    "cat_face_pot": {
+      "group": "shop",
+      "sheet": 110,
+      "w": 216,
+      "h": 217
+    },
+    "leafy_cat_pot": {
+      "group": "shop",
+      "sheet": 110,
+      "w": 242,
+      "h": 239
+    },
+    "chalk_easel": {
+      "group": "shop",
+      "sheet": 110,
+      "w": 209,
+      "h": 260
+    },
+    "oval_rug": {
+      "group": "shop",
+      "sheet": 110,
+      "w": 320,
+      "h": 200
+    },
+    "chef_cat_orange": {
+      "group": "guest",
+      "sheet": 113,
+      "w": 216,
+      "h": 320,
+      "face": -1
+    },
+    "chef_cat_white": {
+      "group": "guest",
+      "sheet": 113,
+      "w": 223,
+      "h": 320,
+      "face": -1
+    },
+    "chef_cat_black": {
+      "group": "guest",
+      "sheet": 113,
+      "w": 218,
+      "h": 320,
+      "face": -1
+    },
+    "chef_cat_calico": {
+      "group": "guest",
+      "sheet": 113,
+      "w": 217,
+      "h": 320,
+      "face": -1
+    },
+    "cream_sofa": {
+      "group": "room",
+      "sheet": 131,
+      "w": 320,
+      "h": 251
+    },
+    "cat_bookshelf": {
+      "group": "room",
+      "sheet": 131,
+      "w": 235,
+      "h": 320
+    },
+    "cat_wall_clock": {
+      "group": "room",
+      "sheet": 131,
+      "w": 203,
+      "h": 233
+    },
+    "cat_curtain_window": {
+      "group": "room",
+      "sheet": 131,
+      "w": 284,
+      "h": 267
+    },
+    "wood_stairs": {
+      "group": "room",
+      "sheet": 131,
+      "w": 276,
+      "h": 263
+    },
+    "brick_fireplace_tall": {
+      "group": "room",
+      "sheet": 131,
+      "w": 224,
+      "h": 296
+    },
+    "paw_runner_rug": {
+      "group": "room",
+      "sheet": 131,
+      "w": 320,
+      "h": 242
+    },
+    "brick_fireplace": {
+      "group": "room",
+      "sheet": 131,
+      "w": 267,
+      "h": 290
+    },
+    "rocking_chair": {
+      "group": "room",
+      "sheet": 131,
+      "w": 229,
+      "h": 272
+    },
+    "tabby_cat_grey": {
+      "group": "guest",
+      "sheet": 133,
+      "w": 221,
+      "h": 269,
+      "face": 1
+    },
+    "cream_cat_apron": {
+      "group": "guest",
+      "sheet": 133,
+      "w": 222,
+      "h": 261,
+      "face": 1
+    },
+    "brown_cat_gingham": {
+      "group": "guest",
+      "sheet": 133,
+      "w": 223,
+      "h": 261,
+      "face": -1
+    },
+    "white_cat_bow": {
+      "group": "guest",
+      "sheet": 133,
+      "w": 226,
+      "h": 264,
+      "face": -1
+    },
+    "red_roof_cottage": {
+      "group": "town",
+      "sheet": 134,
+      "w": 320,
+      "h": 293
+    },
+    "cat_bakery_house": {
+      "group": "town",
+      "sheet": 134,
+      "w": 320,
+      "h": 280
+    },
+    "wood_sign": {
+      "group": "town",
+      "sheet": 134,
+      "w": 223,
+      "h": 254
+    },
+    "cat_street_lamp": {
+      "group": "town",
+      "sheet": 134,
+      "w": 174,
+      "h": 285
+    },
+    "red_mailbox": {
+      "group": "town",
+      "sheet": 134,
+      "w": 145,
+      "h": 200
+    },
+    "red_mailbox_flag": {
+      "group": "town",
+      "sheet": 134,
+      "w": 195,
+      "h": 207
+    },
+    "park_bench": {
+      "group": "town",
+      "sheet": 134,
+      "w": 290,
+      "h": 188
+    },
+    "cat_fountain": {
+      "group": "town",
+      "sheet": 134,
+      "w": 238,
+      "h": 229
+    },
+    "picket_fence": {
+      "group": "town",
+      "sheet": 134,
+      "w": 306,
+      "h": 164
+    },
+    "tuxedo_cat": {
+      "group": "guest",
+      "sheet": 140,
+      "w": 208,
+      "h": 288,
+      "face": 1
+    },
+    "siamese_cat": {
+      "group": "guest",
+      "sheet": 140,
+      "w": 208,
+      "h": 288,
+      "face": -1
+    },
+    "odd_eye_white_cat": {
+      "group": "guest",
+      "sheet": 140,
+      "w": 230,
+      "h": 285,
+      "face": -1
+    },
+    "fluffy_cream_cat": {
+      "group": "guest",
+      "sheet": 140,
+      "w": 240,
+      "h": 287,
+      "face": -1
+    },
+    "cat_pretzel": {
+      "group": "food",
+      "sheet": 147,
+      "w": 285,
+      "h": 248
+    },
+    "strawberry_cream_cake": {
+      "group": "food",
+      "sheet": 147,
+      "w": 251,
+      "h": 266
+    },
+    "mont_blanc": {
+      "group": "food",
+      "sheet": 147,
+      "w": 240,
+      "h": 251
+    },
+    "tiramisu_cup": {
+      "group": "food",
+      "sheet": 147,
+      "w": 240,
+      "h": 278
+    },
+    "fruit_parfait": {
+      "group": "food",
+      "sheet": 147,
+      "w": 204,
+      "h": 320
+    },
+    "cat_dango": {
+      "group": "food",
+      "sheet": 147,
+      "w": 306,
+      "h": 197
+    },
+    "cat_daifuku": {
+      "group": "food",
+      "sheet": 147,
+      "w": 280,
+      "h": 198
+    },
+    "cat_cookie": {
+      "group": "food",
+      "sheet": 147,
+      "w": 233,
+      "h": 218
+    },
+    "taiyaki": {
+      "group": "food",
+      "sheet": 147,
+      "w": 295,
+      "h": 209
+    },
+    "cat_piano": {
+      "group": "room",
+      "sheet": 149,
+      "w": 320,
+      "h": 307
+    },
+    "cat_study_desk": {
+      "group": "room",
+      "sheet": 149,
+      "w": 320,
+      "h": 204
+    },
+    "retro_tv": {
+      "group": "room",
+      "sheet": 149,
+      "w": 277,
+      "h": 281
+    },
+    "floor_lamp": {
+      "group": "room",
+      "sheet": 149,
+      "w": 113,
+      "h": 258
+    },
+    "cushion_stack": {
+      "group": "room",
+      "sheet": 149,
+      "w": 314,
+      "h": 319
+    },
+    "bread_basket": {
+      "group": "room",
+      "sheet": 149,
+      "w": 275,
+      "h": 211
+    },
+    "display_ladder": {
+      "group": "room",
+      "sheet": 149,
+      "w": 272,
+      "h": 316
+    },
+    "pose_napping": {
+      "group": "pose",
+      "sheet": 151,
+      "w": 320,
+      "h": 220
+    },
+    "pose_kneading": {
+      "group": "pose",
+      "sheet": 151,
+      "w": 320,
+      "h": 291
+    },
+    "pose_backpack": {
+      "group": "pose",
+      "sheet": 151,
+      "w": 320,
+      "h": 287
+    },
+    "pose_sweeping": {
+      "group": "pose",
+      "sheet": 151,
+      "w": 320,
+      "h": 304
+    },
+    "cherry_blossom_tree": {
+      "group": "town",
+      "sheet": 155,
+      "w": 262,
+      "h": 307
+    },
+    "snowy_pine": {
+      "group": "town",
+      "sheet": 155,
+      "w": 236,
+      "h": 294
+    },
+    "apple_tree": {
+      "group": "town",
+      "sheet": 155,
+      "w": 269,
+      "h": 296
+    },
+    "bamboo": {
+      "group": "town",
+      "sheet": 155,
+      "w": 183,
+      "h": 304
+    },
+    "sunflower_bed": {
+      "group": "town",
+      "sheet": 155,
+      "w": 315,
+      "h": 260
+    },
+    "stone_bridge": {
+      "group": "town",
+      "sheet": 155,
+      "w": 320,
+      "h": 218
+    },
+    "waterfall_rock": {
+      "group": "town",
+      "sheet": 155,
+      "w": 291,
+      "h": 259
+    },
+    "cat_moon": {
+      "group": "town",
+      "sheet": 155,
+      "w": 198,
+      "h": 204
+    },
+    "twin_stars": {
+      "group": "town",
+      "sheet": 155,
+      "w": 67,
+      "h": 70
+    },
+    "star_plain": {
+      "group": "town",
+      "sheet": 155,
+      "w": 136,
+      "h": 131
+    },
+    "star_smile": {
+      "group": "town",
+      "sheet": 155,
+      "w": 151,
+      "h": 147
+    },
+    "star_smile_glow": {
+      "group": "town",
+      "sheet": 155,
+      "w": 151,
+      "h": 146
+    },
+    "star_cluster": {
+      "group": "town",
+      "sheet": 155,
+      "w": 168,
+      "h": 146
+    },
+    "hammock_swing": {
+      "group": "room",
+      "sheet": 157,
+      "w": 320,
+      "h": 294
+    },
+    "knit_armchair": {
+      "group": "room",
+      "sheet": 157,
+      "w": 320,
+      "h": 245
+    },
+    "coat_tree": {
+      "group": "room",
+      "sheet": 157,
+      "w": 65,
+      "h": 320
+    },
+    "cat_drawer": {
+      "group": "room",
+      "sheet": 157,
+      "w": 183,
+      "h": 206
+    },
+    "shoe_bench": {
+      "group": "room",
+      "sheet": 157,
+      "w": 287,
+      "h": 204
+    },
+    "plant_stand": {
+      "group": "room",
+      "sheet": 157,
+      "w": 218,
+      "h": 320
+    },
+    "cat_stool": {
+      "group": "room",
+      "sheet": 157,
+      "w": 192,
+      "h": 225
+    },
+    "folded_blankets": {
+      "group": "room",
+      "sheet": 157,
+      "w": 320,
+      "h": 267
+    },
+    "fold_cat_pretzel": {
+      "group": "guest",
+      "sheet": 164,
+      "w": 221,
+      "h": 243,
+      "face": 1
+    },
+    "ginger_cat_whisk": {
+      "group": "guest",
+      "sheet": 164,
+      "w": 267,
+      "h": 245,
+      "face": -1
+    },
+    "grey_cat_bowtie": {
+      "group": "guest",
+      "sheet": 164,
+      "w": 215,
+      "h": 271,
+      "face": -1
+    },
+    "bengal_cat_croissant": {
+      "group": "guest",
+      "sheet": 164,
+      "w": 248,
+      "h": 250,
+      "face": -1
+    },
+    "silver_tabby_cookie": {
+      "group": "guest",
+      "sheet": 164,
+      "w": 220,
+      "h": 248,
+      "face": -1
+    },
+    "persian_white": {
+      "group": "guest",
+      "sheet": 164,
+      "w": 257,
+      "h": 229,
+      "face": -1
+    },
+    "ragdoll_grey": {
+      "group": "guest",
+      "sheet": 164,
+      "w": 196,
+      "h": 260,
+      "face": -1
+    },
+    "blue_bicolor_cat": {
+      "group": "guest",
+      "sheet": 164,
+      "w": 248,
+      "h": 258,
+      "face": 1
+    },
+    "longhair_tabby": {
+      "group": "guest",
+      "sheet": 164,
+      "w": 295,
+      "h": 280,
+      "face": -1
+    },
+    "blue_roof_house": {
+      "group": "town",
+      "sheet": 165,
+      "w": 259,
+      "h": 232
+    },
+    "tiny_street_row": {
+      "group": "town",
+      "sheet": 165,
+      "w": 320,
+      "h": 121
+    },
+    "cat_clinic": {
+      "group": "town",
+      "sheet": 165,
+      "w": 193,
+      "h": 183
+    },
+    "barber_shop": {
+      "group": "town",
+      "sheet": 165,
+      "w": 217,
+      "h": 215
+    },
+    "camera_shop": {
+      "group": "town",
+      "sheet": 165,
+      "w": 208,
+      "h": 203
+    },
+    "stationery_shop": {
+      "group": "town",
+      "sheet": 165,
+      "w": 196,
+      "h": 225
+    },
+    "ice_cream_shop": {
+      "group": "town",
+      "sheet": 165,
+      "w": 217,
+      "h": 219
+    },
+    "rice_soup_bowl": {
+      "group": "season",
+      "sheet": 166,
+      "w": 277,
+      "h": 236
+    },
+    "dumpling_plate": {
+      "group": "season",
+      "sheet": 166,
+      "w": 307,
+      "h": 190
+    },
+    "holiday_wreath": {
+      "group": "season",
+      "sheet": 166,
+      "w": 289,
+      "h": 287
+    },
+    "pumpkin_candy_basket": {
+      "group": "season",
+      "sheet": 166,
+      "w": 260,
+      "h": 285
+    },
+    "balloon_arch": {
+      "group": "season",
+      "sheet": 166,
+      "w": 320,
+      "h": 295
+    },
+    "swim_ring": {
+      "group": "season",
+      "sheet": 166,
+      "w": 278,
+      "h": 212
+    },
+    "swim_ring_paw": {
+      "group": "season",
+      "sheet": 166,
+      "w": 304,
+      "h": 229
+    },
+    "knit_mittens": {
+      "group": "season",
+      "sheet": 166,
+      "w": 315,
+      "h": 262
+    },
+    "flower_bouquet": {
+      "group": "season",
+      "sheet": 166,
+      "w": 254,
+      "h": 315
+    },
+    "flour_sifter": {
+      "group": "shop",
+      "sheet": 169,
+      "w": 320,
+      "h": 264
+    },
+    "wood_ladle": {
+      "group": "shop",
+      "sheet": 169,
+      "w": 237,
+      "h": 303
+    },
+    "bread_tongs": {
+      "group": "shop",
+      "sheet": 169,
+      "w": 316,
+      "h": 267
+    },
+    "cutting_board": {
+      "group": "shop",
+      "sheet": 169,
+      "w": 320,
+      "h": 245
+    },
+    "plate_stack": {
+      "group": "shop",
+      "sheet": 169,
+      "w": 223,
+      "h": 217
+    },
+    "cup_stack": {
+      "group": "shop",
+      "sheet": 169,
+      "w": 202,
+      "h": 317
+    },
+    "wood_tray": {
+      "group": "shop",
+      "sheet": 169,
+      "w": 320,
+      "h": 222
+    },
+    "measuring_cup": {
+      "group": "shop",
+      "sheet": 169,
+      "w": 251,
+      "h": 236
+    },
+    "milk_bottle": {
+      "group": "drink",
+      "sheet": 170,
+      "w": 162,
+      "h": 320
+    },
+    "choco_milk_bottle": {
+      "group": "drink",
+      "sheet": 170,
+      "w": 135,
+      "h": 320
+    },
+    "coffee_milk_bottle": {
+      "group": "drink",
+      "sheet": 170,
+      "w": 162,
+      "h": 320
+    },
+    "melon_soda": {
+      "group": "drink",
+      "sheet": 170,
+      "w": 193,
+      "h": 298
+    },
+    "lemon_soda": {
+      "group": "drink",
+      "sheet": 170,
+      "w": 192,
+      "h": 287
+    },
+    "blue_soda": {
+      "group": "drink",
+      "sheet": 170,
+      "w": 197,
+      "h": 310
+    },
+    "green_tea_soda": {
+      "group": "drink",
+      "sheet": 170,
+      "w": 186,
+      "h": 289
+    },
+    "grapefruit_ade": {
+      "group": "drink",
+      "sheet": 170,
+      "w": 192,
+      "h": 313
+    },
+    "strawberry_ade": {
+      "group": "drink",
+      "sheet": 170,
+      "w": 185,
+      "h": 295
+    },
+    "apple": {
+      "group": "food",
+      "sheet": 176,
+      "w": 243,
+      "h": 257
+    },
+    "pear": {
+      "group": "food",
+      "sheet": 176,
+      "w": 231,
+      "h": 284
+    },
+    "cherry": {
+      "group": "food",
+      "sheet": 176,
+      "w": 218,
+      "h": 226
+    },
+    "grape": {
+      "group": "food",
+      "sheet": 176,
+      "w": 244,
+      "h": 291
+    },
+    "peach": {
+      "group": "food",
+      "sheet": 176,
+      "w": 250,
+      "h": 247
+    },
+    "lemon": {
+      "group": "food",
+      "sheet": 176,
+      "w": 253,
+      "h": 301
+    },
+    "carrot": {
+      "group": "food",
+      "sheet": 176,
+      "w": 239,
+      "h": 281
+    },
+    "pumpkin": {
+      "group": "food",
+      "sheet": 176,
+      "w": 257,
+      "h": 233
+    },
+    "bunny": {
+      "group": "guest",
+      "sheet": 177,
+      "w": 209,
+      "h": 320,
+      "face": 1
+    },
+    "puppy": {
+      "group": "guest",
+      "sheet": 177,
+      "w": 240,
+      "h": 319,
+      "face": -1
+    },
+    "chick": {
+      "group": "guest",
+      "sheet": 177,
+      "w": 243,
+      "h": 256,
+      "face": -1
+    },
+    "piglet": {
+      "group": "guest",
+      "sheet": 177,
+      "w": 231,
+      "h": 291,
+      "face": 1
+    },
+    "hamster": {
+      "group": "guest",
+      "sheet": 177,
+      "w": 188,
+      "h": 266,
+      "face": 1
+    },
+    "squirrel": {
+      "group": "guest",
+      "sheet": 177,
+      "w": 314,
+      "h": 280,
+      "face": -1
+    },
+    "chipmunk": {
+      "group": "guest",
+      "sheet": 177,
+      "w": 273,
+      "h": 276,
+      "face": 1
+    },
+    "penguin": {
+      "group": "guest",
+      "sheet": 177,
+      "w": 290,
+      "h": 299,
+      "face": 1
+    },
+    "duckling": {
+      "group": "guest",
+      "sheet": 177,
+      "w": 207,
+      "h": 275,
+      "face": -1
+    },
+    "cat_wall_shelf": {
+      "group": "room",
+      "sheet": 184,
+      "w": 320,
+      "h": 153
+    },
+    "clothes_rack": {
+      "group": "room",
+      "sheet": 184,
+      "w": 320,
+      "h": 245
+    },
+    "cat_armchair": {
+      "group": "room",
+      "sheet": 184,
+      "w": 320,
+      "h": 299
+    },
+    "low_bookcase": {
+      "group": "room",
+      "sheet": 184,
+      "w": 274,
+      "h": 304
+    },
+    "cat_bed": {
+      "group": "room",
+      "sheet": 184,
+      "w": 262,
+      "h": 166
+    },
+    "storage_boxes": {
+      "group": "room",
+      "sheet": 184,
+      "w": 227,
+      "h": 320
+    },
+    "folding_table": {
+      "group": "room",
+      "sheet": 184,
+      "w": 268,
+      "h": 202
+    },
+    "cat_tower": {
+      "group": "room",
+      "sheet": 184,
+      "w": 290,
+      "h": 320
+    },
+    "pose_yawn": {
+      "group": "pose",
+      "sheet": 189,
+      "w": 239,
+      "h": 282
+    },
+    "pose_stretch": {
+      "group": "pose",
+      "sheet": 189,
+      "w": 305,
+      "h": 304
+    },
+    "pose_lick_paw": {
+      "group": "pose",
+      "sheet": 189,
+      "w": 244,
+      "h": 257
+    },
+    "pose_pounce": {
+      "group": "pose",
+      "sheet": 189,
+      "w": 320,
+      "h": 249
+    },
+    "pose_box_peek": {
+      "group": "pose",
+      "sheet": 189,
+      "w": 320,
+      "h": 227
+    },
+    "pose_window_watch": {
+      "group": "pose",
+      "sheet": 189,
+      "w": 290,
+      "h": 320
+    },
+    "pose_milk_bowl": {
+      "group": "pose",
+      "sheet": 189,
+      "w": 280,
+      "h": 229
+    },
+    "pose_yarn_play": {
+      "group": "pose",
+      "sheet": 189,
+      "w": 251,
+      "h": 272
+    },
+    "park_gate": {
+      "group": "town",
+      "sheet": 192,
+      "w": 320,
+      "h": 243
+    },
+    "signpost": {
+      "group": "town",
+      "sheet": 192,
+      "w": 145,
+      "h": 290
+    },
+    "twin_trees": {
+      "group": "town",
+      "sheet": 192,
+      "w": 270,
+      "h": 313
+    },
+    "playground_slide": {
+      "group": "town",
+      "sheet": 192,
+      "w": 320,
+      "h": 223
+    },
+    "seesaw": {
+      "group": "town",
+      "sheet": 192,
+      "w": 291,
+      "h": 160
+    },
+    "sandbox": {
+      "group": "town",
+      "sheet": 192,
+      "w": 320,
+      "h": 157
+    },
+    "gazebo": {
+      "group": "town",
+      "sheet": 192,
+      "w": 265,
+      "h": 304
+    },
+    "carousel": {
+      "group": "town",
+      "sheet": 192,
+      "w": 250,
+      "h": 320
+    },
+    "water_wheel": {
+      "group": "town",
+      "sheet": 192,
+      "w": 250,
+      "h": 216
+    }
+  }
+}
