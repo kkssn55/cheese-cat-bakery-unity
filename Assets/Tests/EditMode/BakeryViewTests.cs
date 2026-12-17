@@ -26,7 +26,7 @@ namespace CheeseCat.Tests
         public void OpenCounter()
         {
             now = Start;
-            string path = EditorBuildSettings.scenes[0].path;
+            const string path = "Assets/Tests/Fixtures/CounterStudy.unity";
             scene = SceneManager.GetSceneByPath(path);
             closeScene = !scene.isLoaded;
             if (closeScene) scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);

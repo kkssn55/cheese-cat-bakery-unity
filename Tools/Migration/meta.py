@@ -76,7 +76,8 @@ def metadata(path):
         extra = '  serializedVersion: 2\n  defaultReferences: []\n  executionOrder: 0\n  icon: {instanceID: 0}\n'
     else:
         importer = {'.json': 'TextScriptImporter', '.txt': 'TextScriptImporter',
-                    '.asmdef': 'AssemblyDefinitionImporter', '.unity': 'DefaultImporter'}[path.suffix]
+                    '.shader': 'ShaderImporter', '.asmdef': 'AssemblyDefinitionImporter',
+                    '.unity': 'DefaultImporter'}[path.suffix]
     return (head + importer + ':\n  externalObjects: {}\n' + extra +
             '  userData:\n  assetBundleName:\n  assetBundleVariant:\n')
 

@@ -28,9 +28,9 @@ namespace CheeseCat.Tests
         }
 
         [Test]
-        public void MainSceneHasOneLinkedBakery()
+        public void CounterStudyHasOneLinkedBakery()
         {
-            string path = EditorBuildSettings.scenes[0].path;
+            const string path = "Assets/Tests/Fixtures/CounterStudy.unity";
             var scene = SceneManager.GetSceneByPath(path);
             bool openForTest = !scene.isLoaded;
             if (openForTest) scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);

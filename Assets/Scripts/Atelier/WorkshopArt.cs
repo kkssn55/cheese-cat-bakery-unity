@@ -1,0 +1,61 @@
+using System;
+using UnityEngine;
+#if UNITY_EDITOR
+using System.Linq;
+using UnityEditor;
+#endif
+
+namespace CheeseCat.Atelier
+{
+    // A build copy of Main gets explicit references to this small subset of the library.
+    // No runtime AssetDatabase, StreamingAssets, network import or Resources scan.
+    [Serializable]
+    public sealed class WorkshopArt
+    {
+        public GameObject shop, cheese, bakingTools;
+        public AnimationClip[] clips;
+        public GameObject[] visitors, furniture;
+        public Shader biscuit;
+        public Texture2D lettering;
+        public Sprite door, down, paper, honey, mint, speech, paw, home, heart, coin, bar, fill, ribbon;
+        public Font jua;
+
+#if UNITY_EDITOR
+        static T Read<T>(string path) where T : UnityEngine.Object
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<T>("Assets/" + path);
+            if (!asset) throw new InvalidOperationException("Missing workshop asset " + path);
+            return asset;
+        }
+
+        static GameObject Model(string name) => Read<GameObject>("Models/" + name + ".glb");
+        static Sprite Picture(string name) => Read<Sprite>("Art/Interface/" + name + ".png");
+
+        public static WorkshopArt Load()
+        {
+            return new WorkshopArt
+            {
+                shop = Model("Atelier/Bakehouse"), cheese = Model("Atelier/Cheese"),
+                bakingTools = Model("Atelier/Pastries"),
+                clips = AssetDatabase.LoadAllAssetsAtPath("Assets/Models/Atelier/Cheese.glb")
+                    .OfType<AnimationClip>().ToArray(),
+                visitors = new[] { Model("town_hamlet_cat_calico_plump"), Model("town_hamlet_cat_white"),
+                    Model("town_hamlet_cat_black") },
+                furniture = new[] { Model("decor_register"), Model("decor_pastry_dome"),
+                    Model("decor_cookie_jar"), Model("decor_jam_shelf"), Model("town_farm_flour_sacks"),
+                    Model("town_ground_milk_crate") },
+                biscuit = Read<Shader>("Art/Atelier/Biscuit.shader"),
+                lettering = Read<Texture2D>("Art/Interface/logo/logo_vertical.png"),
+                jua = Read<Font>("Fonts/Jua-Regular.ttf"),
+                door = Picture("interface/button_honey"), down = Picture("interface/button_honey_press"),
+                honey = Picture("mycat/ui/pill_yellow"), mint = Picture("mycat/ui/pill_green"),
+                speech = Picture("interface/speech"), home = Picture("mycat/ui/icon_home"),
+                paw = Picture("interface/pin_paw"), paper = Picture("interface/panel"),
+                bar = Picture("interface/oven_track"), fill = Picture("interface/oven_fill"),
+                heart = Picture("icons/heart"), coin = Picture("icons/coin"),
+                ribbon = Picture("mycat/ui/pill_yellow_long")
+            };
+        }
+#endif
+    }
+}

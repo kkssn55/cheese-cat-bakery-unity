@@ -1,3 +1,4 @@
+#if UNITY_EDITOR // Preserved only for the CounterStudy regression fixture.
 using System;
 using UnityEngine;
 using UnityEngine.UI;
@@ -66,3 +67,4 @@ internal sealed class BakeryWidgets
         return button;
     }
 }
+#endif

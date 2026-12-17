@@ -1,3 +1,4 @@
+#if UNITY_EDITOR // Preserved only for the CounterStudy regression fixture.
 using System;
 using CheeseCat;
 using UnityEngine;
@@ -170,3 +171,4 @@ public sealed class BakeryEntry : MonoBehaviour
         rect.sizeDelta = new Vector2(width, height);
     }
 }
+#endif
