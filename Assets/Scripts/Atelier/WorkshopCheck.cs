@@ -16,6 +16,7 @@ namespace CheeseCat.Atelier
     {
         string captures;
         int shotCount, movieFrame, movingFrames;
+        int lastHandoff = -1;
         bool fanCaptured, warningChecked;
         float maxHeading, maxVisualHeading;
         float minTouch = float.PositiveInfinity, minText1080 = float.PositiveInfinity;
@@ -192,7 +193,9 @@ namespace CheeseCat.Atelier
             // available fan stroke and the last half-second on this same order.
             bool fan = !fanCaptured && day.Order == 0 && day.CanFan && day.Elapsed >= day.BakeMs/2;
             bool warning = !warningChecked && day.Order == 0 && day.Phase == Service.Baking && day.RemainingMs <= 500;
-            if (label == null && !film && !fan && !warning) return;
+            // Once the tray reaches the counter, keep one unobscured view per recipe.
+            bool handoff = day.Phase == Service.Serving && day.Elapsed >= 820 && day.Order != lastHandoff;
+            if (label == null && !film && !fan && !warning && !handoff) return;
             frame.ReadPixels(new Rect(0,0,Screen.width,Screen.height),0,0,false);
             frame.Apply(false);
             if (film)
@@ -205,6 +208,15 @@ namespace CheeseCat.Atelier
                 CheckOven(fan ? "fan-ready" : "heat-warning",frame.GetPixels32());
                 fanCaptured |= fan;
                 warningChecked |= warning;
+            }
+            // Lossless evidence for the narrow stitches and pastry details, separate
+            // from the numbered regression sequence and the existing review JPEGs.
+            if (fan || warning || handoff)
+            {
+                var detail = Directory.CreateDirectory(Path.Combine(captures,"detail"));
+                var sample = handoff ? "serve-" + day.Ticket.Id : fan ? "fan-ready" : "heat-warning";
+                File.WriteAllBytes(Path.Combine(detail.FullName,sample+".png"),frame.EncodeToPNG());
+                if (handoff) lastHandoff = day.Order;
             }
             // Welcome is before Open is clicked. Wait for the customer at the counter.
             if (label == "02-order") CheckFirstOrder();

@@ -39,9 +39,12 @@ views = int(sys.argv[3])
 shots = sorted(folder.glob('*.png'))
 if [s.name[:2] for s in shots] != [f'{n:02}' for n in range(1, views + 1)]:
     raise ValueError('Missing game screen')
-for shot in shots:
-    if struct.unpack_from('>II', shot.read_bytes(), 16) != expected:
-        raise ValueError(f'Unexpected resolution for {shot}')
+details = [folder / 'detail' / f'{name}.png' for name in
+           ('fan-ready', 'heat-warning', 'serve-Cheese', 'serve-Croissant', 'serve-Cake')]
+for shot in shots + details:
+    data = shot.read_bytes()
+    if not data.startswith(b'\x89PNG\r\n\x1a\n') or struct.unpack_from('>II', data, 16) != expected:
+        raise ValueError(f'Invalid player PNG or resolution: {shot}')
 
 reviews = [folder / 'docs' / 'renders' / f'shop-{name}.jpg' for name in ('open', 'baking', 'settle')]
 if sys.argv[1] != sys.argv[2]:

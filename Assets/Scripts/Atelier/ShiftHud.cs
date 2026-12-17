@@ -69,7 +69,8 @@ namespace CheeseCat.Atelier
         {
             var band = Box(meter.transform,name).gameObject.AddComponent<RawImage>();
             band.texture = art.bar.texture;
-            band.uvRect = new Rect(.38f,.26f,.5f,.29f);
+            // Keep both rows of stitches on oven_track, clear of the badge and curved end.
+            band.uvRect = new Rect(.38f,.195f,.434f,.43f);
             band.raycastTarget = false;
             band.color = color;
             Place(band.transform,0,0,left+width*.5f,RailY,width,RailHeight);

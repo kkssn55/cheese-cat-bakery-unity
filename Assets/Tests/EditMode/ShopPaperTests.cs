@@ -54,7 +54,7 @@ namespace CheeseCat.Tests
                     foreach (var segment in new[] { meter.Find("Remainder").GetComponent<RawImage>(), band })
                     {
                         Assert.That(segment.texture, Is.SameAs(art.bar.texture), segment.name);
-                        Assert.That(segment.uvRect, Is.EqualTo(new Rect(.38f,.26f,.5f,.29f)), segment.name);
+                        Assert.That(segment.uvRect, Is.EqualTo(new Rect(.38f,.195f,.434f,.43f)), segment.name);
                     }
                     Assert.That(heat.sprite.texture, Is.SameAs(art.fill.texture));
                     Assert.That(heat.type, Is.EqualTo(Image.Type.Filled));
