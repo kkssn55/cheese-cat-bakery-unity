@@ -48,6 +48,14 @@ namespace CheeseCat.Tests
                     var band = meter.Find("Perfect interval").GetComponent<RawImage>();
                     var shade = hud.Safe.parent.Find("Receipt shade").GetComponent<Image>();
                     Assert.That(meter.GetComponent<Image>().sprite, Is.SameAs(art.bar));
+                    const string paperPath = "Assets/Art/Interface/interface/";
+                    Assert.That(UnityEditor.AssetDatabase.GetAssetPath(art.bar.texture), Is.EqualTo(paperPath+"oven_track.png"));
+                    Assert.That(UnityEditor.AssetDatabase.GetAssetPath(art.fill.texture), Is.EqualTo(paperPath+"oven_fill.png"));
+                    foreach (var segment in new[] { meter.Find("Remainder").GetComponent<RawImage>(), band })
+                    {
+                        Assert.That(segment.texture, Is.SameAs(art.bar.texture), segment.name);
+                        Assert.That(segment.uvRect, Is.EqualTo(new Rect(.38f,.26f,.5f,.29f)), segment.name);
+                    }
                     Assert.That(heat.sprite.texture, Is.SameAs(art.fill.texture));
                     Assert.That(heat.type, Is.EqualTo(Image.Type.Filled));
                     Assert.That(heat.fillMethod, Is.EqualTo(Image.FillMethod.Horizontal));

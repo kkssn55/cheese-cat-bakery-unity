@@ -118,6 +118,20 @@ namespace CheeseCat.Atelier
             }
         }
 
+        void CheckFirstOrder()
+        {
+            Need(inside && day.Order == 0 && day.Phase == Service.Order, "Expected the first order after opening");
+            Need(view.Visitor != null && view.Visitor.gameObject.activeInHierarchy, "Missing first guest");
+            var guest = view.Visitor.GetComponentsInChildren<Renderer>().FirstOrDefault(r => r.isVisible);
+            Need(guest != null, "First guest is not rendered");
+            var centre = lens.WorldToScreenPoint(guest.bounds.center);
+            Need(centre.z > 0 && Safe.Contains(centre), "First guest outside safe area");
+            var ticket = hud.Safe.Find("Shift/Ticket").GetComponentInChildren<Text>();
+            Need(ticket != null && ticket.gameObject.activeInHierarchy && ticket.text.Contains(day.Ticket.Name),
+                "Missing first order bubble");
+            Debug.Log($"Bakery opening {Screen.width} guest={day.Guest} x={centre.x:F1} y={centre.y:F1}");
+        }
+
         void CheckOven(string label, Color32[] pixels)
         {
             var meter = hud.Safe.Find("Shift/Oven timer");
@@ -192,16 +206,20 @@ namespace CheeseCat.Atelier
                 fanCaptured |= fan;
                 warningChecked |= warning;
             }
-            if (Screen.width == Acceptance.WideWidth)
+            // Welcome is before Open is clicked. Wait for the customer at the counter.
+            if (label == "02-order") CheckFirstOrder();
+            bool compact = Screen.width == Acceptance.CompactWidth;
+            // Show the early fill on the small display, and the available action on the wide one.
+            // Both timings are also available at both resolutions via 06-oven.png and fan-ready.
+            bool baking = compact ? label == "06-oven" : fan;
+            string name = label == "02-order" ? "shop-open" : baking ? "shop-baking" :
+                label == "11-receipt" ? "shop-settle" : null;
+            if (name != null)
             {
-                string name = label == "01-welcome" ? "shop-open" : fan ? "shop-baking" :
-                    label == "11-receipt" ? "shop-settle" : null;
-                if (name != null)
-                {
-                    var folder = Directory.CreateDirectory(Path.Combine(captures,"docs","renders"));
-                    File.WriteAllBytes(Path.Combine(folder.FullName,name+".jpg"),frame.EncodeToJPG(80));
-                }
+                var folder = Directory.CreateDirectory(Path.Combine(captures,"docs","renders"));
+                File.WriteAllBytes(Path.Combine(folder.FullName,name+".jpg"),frame.EncodeToJPG(80));
             }
+            if (compact && fan) File.WriteAllBytes(Path.Combine(captures,"fan-ready.jpg"),frame.EncodeToJPG(80));
             if (label == null) return;
             File.WriteAllBytes(Path.Combine(captures,label + ".png"),frame.EncodeToPNG());
             shotCount++;
@@ -209,7 +227,7 @@ namespace CheeseCat.Atelier
             Need(pixels.Count(c => c.r > 248 && c.b > 248 && c.g < 10) <= Acceptance.MaxMissingShaderPixels, "Missing shader " + label);
             Need(pixels.Where((c,i) => i%149==0).Select(c => c.r).Distinct().Count() >= Acceptance.MinRedLevels,"Empty frame " + label);
             CheckLayout();
-            if (label == "01-welcome" || label == "06-oven") CheckFraming();
+            if (label == "01-welcome" || label == "02-order" || label == "06-oven") CheckFraming();
             CheckOven(label,pixels);
             Debug.Log($"Bakery view {Screen.width} {label} {day.Phase} {day.Sales} {view.Pose.Action} " +
                       $"xz=({path.X:F3},{path.Z:F3}) yaw={path.Yaw:F2}");
