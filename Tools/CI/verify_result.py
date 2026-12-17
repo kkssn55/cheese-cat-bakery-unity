@@ -1,0 +1,55 @@
+"""Check real GameCI outputs. Never publish a build on an empty glob."""
+from pathlib import Path
+from xml.etree import ElementTree
+from zipfile import ZipFile
+import sys
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def tests(folder):
+    paths = list(folder.rglob("*-results.xml"))
+    require(len(paths) == 1, "Expected a single EditMode result")
+    report = ElementTree.parse(paths[0]).getroot()
+    cases = list(report.iter("test-case"))
+    require(report.get("result") == "Passed" and len(cases) > 0, "No passing EditMode run")
+    require(int(report.get("total", "0")) == len(cases) == int(report.get("passed", "0")),
+            "Missing, failed, or skipped tests")
+    require(all(case.get("result") == "Passed" for case in cases), "Non-passing test case")
+    require(any("CheeseCat" in case.get("fullname", "") for case in cases),
+            "CheeseCat tests missing")
+    return len(cases)
+
+
+def android(folder, kind):
+    require(kind in ("apk", "aab"), "Invalid Android output")
+    paths = list(folder.glob("*." + kind))
+    require(len(paths) == 1, "Expected one Android " + kind)
+    with ZipFile(paths[0]) as archive:
+        manifest = "AndroidManifest.xml" if kind == "apk" else "base/manifest/AndroidManifest.xml"
+        require(archive.getinfo(manifest).file_size > 0, "Missing Android manifest")
+        require(any(entry.filename.endswith("/libunity.so") and entry.file_size > 0
+                    for entry in archive.infolist()), "Unity player missing")
+        require(archive.testzip() is None, "Invalid archive")
+    return paths[0].stat().st_size
+
+
+def ios(folder):
+    project = folder / "Unity-iPhone.xcodeproj/project.pbxproj"
+    require(project.is_file() and project.stat().st_size > 0, "Missing iOS Xcode project")
+    return project.stat().st_size
+
+
+if __name__ == "__main__":
+    target = sys.argv[1]
+    if target == "tests":
+        print("EditMode passed", tests(Path("test-results")))
+    elif target in ("apk", "aab"):
+        print(target, "bytes", android(Path("build/Android"), target))
+    elif target == "ios":
+        print("Xcode project file bytes", ios(Path("build/iOS")))
+    else:
+        sys.exit("Expected tests, apk, aab or ios")
