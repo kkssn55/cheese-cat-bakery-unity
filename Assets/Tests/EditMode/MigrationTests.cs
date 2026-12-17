@@ -12,7 +12,7 @@ namespace CheeseCat.Tests
         public void EntrySceneIsEnabledAndAvailable()
         {
             var scenes = EditorBuildSettings.scenes;
-            Assert.That(scenes.Length, Is.GreaterThan(0));
+            Assert.That(scenes.Length, Is.EqualTo(1));
             Assert.That(scenes[0].enabled, Is.True);
             Assert.That(scenes[0].path, Is.EqualTo("Assets/Scenes/Main.unity"));
             Assert.That(AssetDatabase.LoadAssetAtPath<SceneAsset>(scenes[0].path), Is.Not.Null);
@@ -38,6 +38,12 @@ namespace CheeseCat.Tests
                         var fields = new SerializedObject(behaviour);
                         foreach (string field in new[] { "title", "wordmark", "bakery", "cheese", "open", "pressed", "jua" })
                             Assert.That(fields.FindProperty(field).objectReferenceValue, Is.Not.Null, field);
+                        foreach (var sprite in typeof(BakeryArt).GetFields())
+                        {
+                            var asset = fields.FindProperty("counter." + sprite.Name).objectReferenceValue;
+                            Assert.That(asset, Is.InstanceOf<Sprite>(), sprite.Name);
+                            Assert.That(AssetDatabase.GetAssetPath(asset), Does.Not.Contain("/breads/"));
+                        }
                     }
                 }
                 Assert.That(count, Is.EqualTo(1));

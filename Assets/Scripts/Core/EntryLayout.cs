@@ -5,7 +5,7 @@ namespace CheeseCat
     // All coordinates are relative to the usable rectangle, in screen pixels.
     public readonly struct EntryLayout
     {
-        public readonly float LogoWidth, LogoHeight, Inset, ButtonWidth, ButtonHeight, CatHeight;
+        public readonly float LogoWidth, LogoHeight, Inset, ButtonWidth, ButtonHeight;
 
         public EntryLayout(float width, float height, float density)
         {
@@ -19,7 +19,6 @@ namespace CheeseCat
             float minTouch = 44f * Math.Max(1f, density);
             ButtonHeight = Math.Min(height - 2f * Inset, Math.Max(minTouch, 67f * scale));
             ButtonWidth = Math.Min(width - 2f * Inset, Math.Max(minTouch, 150f * scale));
-            CatHeight = 128f * scale;
         }
 
         // Cover the viewport without stretching. UV coordinates start in the lower left.

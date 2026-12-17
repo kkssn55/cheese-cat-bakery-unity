@@ -105,3 +105,27 @@ MonoBehaviour:
   open: {fileID: 21300000, guid: b138a061fdb8389e492ebf0089058e86, type: 3}
   pressed: {fileID: 21300000, guid: 502fffffbb19b4f5aac3e71654fcb81d, type: 3}
   jua: {fileID: 12800000, guid: 0628681f33a42e41ecc9261d5bd37b4f, type: 3}
+  counter:
+    home: {fileID: 21300000, guid: ff68f04b8620fcca5a25dae54589a925, type: 3}
+    coin: {fileID: 21300000, guid: 250003acd71958443f64d1804a176243, type: 3}
+    plant: {fileID: 21300000, guid: 57aac99d264b2594c4439ab095fd7235, type: 3}
+    hint: {fileID: 21300000, guid: c89bdff1d5e2d952dcb9e1bba84fb167, type: 3}
+    tray: {fileID: 21300000, guid: 50222205e6ad1c5790fa0e3536ca0c09, type: 3}
+    slot: {fileID: 21300000, guid: 46b540ab9084628ed0f21edaa3575d9d, type: 3}
+    panel: {fileID: 21300000, guid: 49f148edd4a06014876b80768a83621f, type: 3}
+    close: {fileID: 21300000, guid: b282a1ce7caa6358f8681b0d26396abc, type: 3}
+    gold: {fileID: 21300000, guid: 1f31edeeaa14a396cf4bad0a92d13412, type: 3}
+    mint: {fileID: 21300000, guid: 5525d64e95dedf999f6c1690739665be, type: 3}
+    pink: {fileID: 21300000, guid: e1d7741b8fdffeafb4702e75a011d753, type: 3}
+    guide: {fileID: 21300000, guid: cf1b4c8f1d857263481add74d752ebdd, type: 3}
+    flour: {fileID: 21300000, guid: e6b45242abaf0f5c151a25798d0eb98f, type: 3}
+    milk: {fileID: 21300000, guid: 5d3e5c563a732b709b03f0e8b6383470, type: 3}
+    egg: {fileID: 21300000, guid: 34afc970bcbde33088fcb9cbeb9af91b, type: 3}
+    cheese: {fileID: 21300000, guid: 7c08e8f0e1956be2478abc0594d87786, type: 3}
+    croissant: {fileID: 21300000, guid: 27e42fbda44cf74ac5eb59cd08f94924, type: 3}
+    melon: {fileID: 21300000, guid: caff0097c2171ab57f1e3c28eeb94ab7, type: 3}
+    baguette: {fileID: 21300000, guid: c42130379dce1075e0c03d503aeb2b5b, type: 3}
+    donut: {fileID: 21300000, guid: e1f5c214ba35c6eafce664bef2231df0, type: 3}
+    cake: {fileID: 21300000, guid: 5d2622d0ff093a88fce8a79ae334840e, type: 3}
+    pudding: {fileID: 21300000, guid: bbb326cd1181aab37ca519af846e2053, type: 3}
+    cookie: {fileID: 21300000, guid: de7d134b07f248f38049f5ffe384d747, type: 3}

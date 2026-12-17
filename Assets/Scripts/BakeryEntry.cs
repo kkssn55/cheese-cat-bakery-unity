@@ -1,9 +1,10 @@
+using System;
 using CheeseCat;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-// The scene holds hard references only to the opening art, not the full migration library.
+// The scene holds hard references only to the first playable loop, not the full migration library.
 public sealed class BakeryEntry : MonoBehaviour
 {
     [SerializeField] Texture2D title;
@@ -14,13 +15,17 @@ public sealed class BakeryEntry : MonoBehaviour
     [SerializeField] Sprite pressed;
     [SerializeField] Font jua;
 
-    RawImage backdrop, logo, cat;
+    [SerializeField] BakeryArt counter;
+    BakeryGuest guest;
+    BakeryPanel panel;
+    RawImage backdrop, logo;
     Button startButton;
     Text label;
     RectTransform safe;
     Rect lastSafe;
     int lastWidth, lastHeight;
-    bool inside;
+    bool inside, paused;
+    static long Now() => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
 
     static RectTransform Child(string name, Transform parent)
     {
@@ -57,7 +62,6 @@ public sealed class BakeryEntry : MonoBehaviour
         logo = Picture("치즈냥 베이커리", safe, wordmark);
         // The bottom 165 rows of the approved 800 x 728 texture contain only the Korean lettering.
         logo.uvRect = new Rect(0, 0, 1, 165f / wordmark.height);
-        cat = Picture("치즈", safe, cheese);
         var image = Child("Open", safe).gameObject.AddComponent<Image>();
         image.sprite = open;
         startButton = image.gameObject.AddComponent<Button>();
@@ -79,22 +83,63 @@ public sealed class BakeryEntry : MonoBehaviour
         Show(false);
     }
 
+    public BakeryPanel CreateCounter(Transform area, BakeryLoop loop, Func<long> clock, Action persist, Action home) =>
+        new BakeryPanel(area, counter, cheese, jua, loop, clock, persist, home);
+
     void Show(bool openBakery)
     {
+        if (openBakery && !inside)
+        {
+            if (guest == null)
+            {
+                guest = new BakeryGuest(Now());
+                panel = CreateCounter(safe, guest.Loop, Now, guest.Save, () => Show(false));
+            }
+            else
+            {
+                panel.SetVisible(true);
+                panel.Resume(Now());
+            }
+        }
+        else if (!openBakery && inside)
+        {
+            Checkpoint();
+            panel.SetVisible(false);
+        }
         inside = openBakery;
         backdrop.texture = inside ? bakery : title;
         logo.gameObject.SetActive(!inside);
         startButton.gameObject.SetActive(!inside);
-        cat.gameObject.SetActive(inside);
         Arrange();
     }
 
     void Update()
     {
-        if (inside && Input.GetKeyDown(KeyCode.Escape)) Show(false);
+        if (inside && !paused)
+        {
+            panel.Update(Now());
+            if (Input.GetKeyDown(KeyCode.Escape) && !panel.Back()) Show(false);
+        }
         if (Screen.width != lastWidth || Screen.height != lastHeight || lastSafe != Screen.safeArea)
             Arrange();
     }
+
+    void Checkpoint()
+    {
+        if (!inside || paused) return;
+        guest.Loop.Advance(Now());
+        guest.Save();
+    }
+
+    void OnApplicationPause(bool pause)
+    {
+        if (paused == pause) return;
+        if (pause) Checkpoint();
+        paused = pause;
+        if (!paused && inside) panel.Resume(Now());
+    }
+
+    void OnApplicationQuit() => Checkpoint();
 
     void Arrange()
     {
@@ -113,8 +158,7 @@ public sealed class BakeryEntry : MonoBehaviour
         Place(logo.rectTransform, 1f, -frame.Inset, frame.LogoWidth, frame.LogoHeight);
         Place(startButton.GetComponent<RectTransform>(), 0, frame.Inset, frame.ButtonWidth, frame.ButtonHeight);
         label.fontSize = Mathf.RoundToInt(Mathf.Min(frame.ButtonWidth / 8.7f, frame.ButtonHeight * .31f));
-        Place(cat.rectTransform, 0, lastSafe.height * .105f,
-              frame.CatHeight * cheese.width / cheese.height, frame.CatHeight);
+        panel?.Arrange(lastSafe.width, lastSafe.height);
     }
 
     static void Place(RectTransform rect, float edge, float y, float width, float height)

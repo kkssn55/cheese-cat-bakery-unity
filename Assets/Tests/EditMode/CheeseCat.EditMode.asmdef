@@ -2,7 +2,9 @@
   "name": "CheeseCat.EditMode",
   "rootNamespace": "CheeseCat.Tests",
   "references": [
-    "CheeseCat.Runtime"
+    "CheeseCat.Runtime",
+    "CheeseCat.Presentation",
+    "UnityEngine.UI"
   ],
   "includePlatforms": [
     "Editor"
