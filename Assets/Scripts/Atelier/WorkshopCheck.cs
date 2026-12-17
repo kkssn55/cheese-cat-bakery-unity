@@ -15,7 +15,9 @@ namespace CheeseCat.Atelier
     public sealed partial class WorkshopEntry
     {
         string captures;
-        int shotCount, movieFrame;
+        int shotCount, movieFrame, movingFrames;
+        float maxHeading, maxVisualHeading;
+        float minTouch = float.PositiveInfinity, minText1080 = float.PositiveInfinity;
         Texture2D frame;
         const float Step = 1f/30;
 
@@ -71,7 +73,9 @@ namespace CheeseCat.Atelier
             foreach (var button in hud.Safe.GetComponentsInChildren<Button>())
             {
                 var r = BoundsOf(button);
-                Need(Acceptance.FitsTouch(Mathf.Min(r.width,r.height),1), "Small target " + button.name);
+                float target = Mathf.Min(r.width,r.height);
+                minTouch = Mathf.Min(minTouch,target);
+                Need(Acceptance.FitsTouch(target,1), $"Small target {button.name} {target:F2}");
                 Need(r.xMin >= Safe.xMin && r.xMax <= Safe.xMax && r.yMin >= Safe.yMin && r.yMax <= Safe.yMax,
                     "Unsafe target " + button.name);
                 overlaps += rects.Count(other => other.Overlaps(r));
@@ -86,8 +90,11 @@ namespace CheeseCat.Atelier
                     "Text outside safe area " + t.transform.parent.name);
                 Need(gen.characterCountVisible >= t.text.Count(x => x != '\n') &&
                     gen.lineCount <= t.text.Count(x => x == '\n')+1, "Text cut off or wrapped " + t.transform.parent.name);
-                Need(Acceptance.FitsText(gen.fontSizeUsedForBestFit,Screen.height),
-                    "Small text " + t.transform.parent.name);
+                int size = gen.fontSizeUsedForBestFit;
+                float reference = (float)size * Acceptance.ReferenceHeight / Screen.height;
+                minText1080 = Mathf.Min(minText1080,reference);
+                Need(Acceptance.FitsText(size,Screen.height),
+                    $"Small text {t.transform.parent.name} {size}px ({reference:F2}px at 1080p)");
             }
         }
 
@@ -107,17 +114,30 @@ namespace CheeseCat.Atelier
             Need(pixels.Count(c => c.r > 248 && c.b > 248 && c.g < 10) <= Acceptance.MaxMissingShaderPixels, "Missing shader " + label);
             Need(pixels.Where((c,i) => i%149==0).Select(c => c.r).Distinct().Count() >= Acceptance.MinRedLevels,"Empty frame " + label);
             CheckLayout();
-            Debug.Log($"Bakery view {Screen.width} {label} {day.Phase} {day.Sales} {view.Pose.Action}");
+            Debug.Log($"Bakery view {Screen.width} {label} {day.Phase} {day.Sales} {view.Pose.Action} " +
+                      $"xz=({path.X:F3},{path.Z:F3}) yaw={path.Yaw:F2}");
         }
 
         void Simulate()
         {
             float x = path.X, z = path.Z;
+            Vector3 previous = view.Baker.position;
             Tick(Step,Vector2.zero);
             if (!path.Moving) return;
-            float delta = BakerPath.Delta(path.Yaw,BakerPath.Heading(path.X-x,path.Z-z));
-            Need(Acceptance.HeadingMatches(delta) && BakerPath.Inside(path.X,path.Z),
-                "Walking away from movement or inside furniture");
+
+            // Check both the plan and the actual Unity root after glTF's X reflection.
+            // Ignore the small height change as the paws move onto the rug.
+            float delta = Mathf.Abs(BakerPath.Delta(path.Yaw,BakerPath.Heading(path.X-x,path.Z-z)));
+            var step = view.Baker.position - previous;
+            step.y = 0;
+            float visual = Vector3.Angle(step,view.Baker.forward);
+            Need(step.sqrMagnitude > 0 && Acceptance.HeadingMatches(delta) && Acceptance.HeadingMatches(visual),
+                $"Heading error at ({x:F3},{z:F3}) path={delta:F3} root={visual:F3}");
+            Need(BakerPath.Inside(path.X,path.Z) && BakerPath.Inside((x+path.X)*.5f,(z+path.Z)*.5f),
+                $"Outside walkable floor ({x:F3},{z:F3}) to ({path.X:F3},{path.Z:F3})");
+            movingFrames++;
+            maxHeading = Mathf.Max(maxHeading,delta);
+            maxVisualHeading = Mathf.Max(maxVisualHeading,visual);
         }
 
         IEnumerable<string> Round()
@@ -184,6 +204,10 @@ namespace CheeseCat.Atelier
             for (int i = 0; i < 50; i++) Simulate();
             Need(day.Day == 2 && day.Sales == 0 && day.Order == 0, "Did not open tomorrow");
             yield return "12-tomorrow";
+            Need(movingFrames > 0 && !float.IsInfinity(minText1080) && !float.IsInfinity(minTouch),
+                "Missing movement or UI measurements");
+            Debug.Log($"Bakery measurements {Screen.width} steps={movingFrames} maxPathDeg={maxHeading:F3} " +
+                      $"maxRootDeg={maxVisualHeading:F3} minText1080={minText1080:F2} minTouch={minTouch:F2}");
         }
 
         IEnumerator Start()

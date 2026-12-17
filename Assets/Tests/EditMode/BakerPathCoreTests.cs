@@ -41,6 +41,47 @@ namespace CheeseCat.Tests
         }
 
         [Test]
+        public void ReroutingFromVariedPositionsStillArrivesOnce()
+        {
+            const int seed = 1017, routes = 5000, stepBudget = 1000;
+            var sample = new Random(seed);
+            var path = new BakerPath();
+            float maxAngle = 0, longest = 0;
+            int movingSteps = 0;
+            var goals = new[] { Station.Board, Station.Hearth, Station.Counter };
+            for (int i = 0; i < routes; i++)
+            {
+                var target = goals[i % goals.Length];
+                path.Restore((float)(sample.NextDouble() - .5) * 6, (float)sample.NextDouble()*4 - .9f,
+                    sample.Next(-180,181));
+                path.Approach(target);
+                float duration = 0;
+                Station arrived = Station.None;
+                for (int k = 0; k < stepBudget && path.Travelling; k++)
+                {
+                    float dt = 1f / sample.Next(24,121);
+                    float x = path.X, z = path.Z;
+                    duration += dt;
+                    arrived = path.Advance(dt);
+                    if (!BakerPath.Inside(path.X,path.Z) || !BakerPath.Inside((x+path.X)*.5f,(z+path.Z)*.5f))
+                        Assert.Fail($"Left the walkable floor at route {i}, step {k}");
+                    if (!path.Moving) continue;
+                    movingSteps++;
+                    float error = Math.Abs(BakerPath.Delta(path.Yaw,BakerPath.Heading(path.X-x,path.Z-z)));
+                    if (!Acceptance.HeadingMatches(error))
+                        Assert.Fail($"Route {i}, step {k}, {error} degrees");
+                    maxAngle = Math.Max(maxAngle,error);
+                }
+                if (path.Travelling || arrived != target || path.Advance(1f/60) != Station.None)
+                    Assert.Fail($"Missing or repeated arrival on route {i} to {target}");
+                longest = Math.Max(longest,duration);
+            }
+            Assert.That(movingSteps, Is.Positive);
+            TestContext.WriteLine($"Bakery routes seed={seed} routes={routes} movingSteps={movingSteps} " +
+                                  $"maxDeg={maxAngle:F5} maxSeconds={longest:F3}");
+        }
+
+        [Test]
         public void DragOrKeySupersedesOldStationAndCannotExitShop()
         {
             var path = new BakerPath();
