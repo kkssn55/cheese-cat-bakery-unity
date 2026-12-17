@@ -19,6 +19,7 @@ namespace CheeseCat.Atelier
         float clock, opening, partialMs;
         bool inside, paused, audible;
         bool isolated = false;
+        Rect testSafe;
 
 #if UNITY_EDITOR
         public void BindArt() => art = WorkshopArt.Load();
@@ -27,6 +28,7 @@ namespace CheeseCat.Atelier
         {
             get
             {
+                if (isolated) return testSafe;
                 var safe = Screen.safeArea;
                 return safe.width > 0 && safe.height > 0 ? safe : new Rect(0,0,Screen.width,Screen.height);
             }
@@ -48,8 +50,8 @@ namespace CheeseCat.Atelier
             input = new ShopControls(view,path,Request);
             hud = new ShopHud(transform,art,() => SetOpen(true),() => SetOpen(false));
             hud.Connect(Act,Tomorrow,ToggleSound);
-            hud.Fit(Safe,Screen.width,Screen.height,Screen.dpi / 160);
             ConfigureCheck();
+            hud.Fit(Safe,Screen.width,Screen.height,Screen.dpi / 160);
             day = LoadDay();
             audible = !isolated && PlayerPrefs.GetInt(Key + ".audio",1) == 1;
             hud.SoundLabel(audible);
