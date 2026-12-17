@@ -27,9 +27,26 @@ jobs:
       - run: python3 Tools/CI/verify_project.py --allow-lfs-pointers
       - run: python3 -m unittest discover -s Tools/CI -p 'test_*.py' -v
 
+  core:
+    name: Guest bakery loop (.NET)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            Assets/Scripts/Core
+            Assets/Tests/EditMode
+            Tools/CoreTests
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          dotnet-version: '8.0.x'
+      - run: dotnet run --project Tools/CoreTests/CoreTests.csproj -c Release -- --noresult --workers=0
+
   license:
     name: Check GameCI prerequisites
-    needs: detect
+    needs: [detect, core]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
