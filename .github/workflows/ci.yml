@@ -72,13 +72,15 @@ jobs:
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: .git/lfs/objects
-          key: models-${{ hashFiles('manifest/migration.tsv') }}
+          key: models-${{ hashFiles('manifest/migration.tsv') }}-${{ hashFiles('Assets/Models/Atelier/*.glb', 'docs/renders/*.mp4') }}
+          restore-keys: models-${{ hashFiles('manifest/migration.tsv') }}
       - name: Resolve and check model bytes
         run: |
           git lfs install --local
-          git lfs pull --include="Assets/Models/**"
+          git lfs pull --include="Assets/Models/**,docs/renders/*.mp4"
           git lfs fsck --objects HEAD
           python3 Tools/CI/verify_project.py
+          python3 Tools/CI/verify_cheese.py
       - name: Cache Unity Library
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
@@ -116,11 +118,12 @@ jobs:
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: .git/lfs/objects
-          key: models-${{ hashFiles('manifest/migration.tsv') }}
+          key: models-${{ hashFiles('manifest/migration.tsv') }}-${{ hashFiles('Assets/Models/Atelier/*.glb', 'docs/renders/*.mp4') }}
+          restore-keys: models-${{ hashFiles('manifest/migration.tsv') }}
       - name: Resolve and check model bytes
         run: |
           git lfs install --local
-          git lfs pull --include="Assets/Models/**"
+          git lfs pull --include="Assets/Models/**,docs/renders/*.mp4"
           git lfs fsck --objects HEAD
           python3 Tools/CI/verify_project.py
       - name: Cache Unity Library
@@ -166,11 +169,12 @@ jobs:
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: .git/lfs/objects
-          key: models-${{ hashFiles('manifest/migration.tsv') }}
+          key: models-${{ hashFiles('manifest/migration.tsv') }}-${{ hashFiles('Assets/Models/Atelier/*.glb', 'docs/renders/*.mp4') }}
+          restore-keys: models-${{ hashFiles('manifest/migration.tsv') }}
       - name: Resolve and check model bytes
         run: |
           git lfs install --local
-          git lfs pull --include="Assets/Models/**"
+          git lfs pull --include="Assets/Models/**,docs/renders/*.mp4"
           git lfs fsck --objects HEAD
           python3 Tools/CI/verify_project.py
       - name: Cache Unity Library
@@ -220,11 +224,12 @@ jobs:
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: .git/lfs/objects
-          key: models-${{ hashFiles('manifest/migration.tsv') }}
+          key: models-${{ hashFiles('manifest/migration.tsv') }}-${{ hashFiles('Assets/Models/Atelier/*.glb', 'docs/renders/*.mp4') }}
+          restore-keys: models-${{ hashFiles('manifest/migration.tsv') }}
       - name: Resolve and check model bytes
         run: |
           git lfs install --local
-          git lfs pull --include="Assets/Models/**"
+          git lfs pull --include="Assets/Models/**,docs/renders/*.mp4"
           git lfs fsck --objects HEAD
           python3 Tools/CI/verify_project.py
       - name: Cache Unity Library
