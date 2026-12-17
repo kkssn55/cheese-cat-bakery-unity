@@ -19,28 +19,9 @@
   - `@v4`는 기본 이미지 버전이 `3`으로 고정돼 있어 2022.3.62f1 이미지(`-4`)를 찾지 못합니다.
 - 테스트 러너: `game-ci/unity-test-runner@v4` (v4.4.1)
 
-## 2. 라이선스 (2023년 이후 바뀐 부분)
+## 2. 라이선스
 
-Unity Personal은 `.alf` → `.ulf` 수동 활성화가 **없어졌습니다.**
-`license.unity3d.com/manual` 은 Enterprise/Industry 지정석과 레거시 시리얼 키만 받고, Personal은 Unity Hub 로그인으로만 활성화·반납됩니다.
-(Unity 공식 문서 「License activation methods」, GameCI 문서 「Activation」도 같은 내용입니다.)
-
-1. PC(Windows/Mac/Linux)에 [Unity Hub](https://unity.com/download) 설치, Unity 계정 로그인
-2. Hub → Preferences → Licenses → **Add** → *Get a free personal license*
-   (라이선스가 이미 보여도 Add를 한 번 더 눌러야 `.ulf` 파일이 새로 만들어집니다.)
-3. `.ulf` 파일 위치
-   - Windows `C:\ProgramData\Unity\Unity_lic.ulf`
-   - Mac `/Library/Application Support/Unity/Unity_lic.ulf`
-   - Linux `~/.local/share/unity3d/Unity/Unity_lic.ulf`
-4. 저장소 → Settings → Secrets and variables → Actions
-   - `UNITY_LICENSE` : `.ulf` 파일 내용 전체
-   - `UNITY_EMAIL` : Unity 계정 이메일
-   - `UNITY_PASSWORD` : Unity 계정 비밀번호 (특수문자가 있으면 실패 사례가 있어 영문·숫자 위주가 안전)
-5. Hub에서 로그아웃해 Personal 좌석을 반납 (동시 사용 1석)
-
-`.ulf`는 발급한 PC의 machine ID에 묶입니다. GitHub Actions 컨테이너는 ID가 달라서
-`.ulf` 검증이 실패하고 `UNITY_EMAIL`/`UNITY_PASSWORD` 계정 인증으로 넘어가는 사례가 GameCI v6에서 보고됩니다.
-그래서 시크릿 3개를 모두 넣습니다.
+[Unity Hub 라이선스와 GameCI 준비](docs/unity-license.md)에 PC 활성화, 운영체제별 위치, Actions 등록 및 오류 구분 절차를 정리했습니다. 기존 Personal CI의 세 시크릿 `UNITY_LICENSE`, `UNITY_EMAIL`, `UNITY_PASSWORD`가 모두 필요합니다. 값은 권한 있는 관리자가 Actions에만 입력합니다. Personal 활성화는 Hub 로그인으로 진행합니다.
 
 ## 3. 워크플로
 
