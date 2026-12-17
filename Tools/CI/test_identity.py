@@ -11,7 +11,7 @@ class IdentityTests(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        self.root = Path(tmp.name)
+        self.root = Path(tmp.name) / "build/iOS"
 
     def export(self, debug_id=APP_ID, release_id=APP_ID, plist_id="$(PRODUCT_BUNDLE_IDENTIFIER)"):
         path = self.root / "CheeseCatBakery/Unity-iPhone.xcodeproj/project.pbxproj"
@@ -39,6 +39,26 @@ class IdentityTests(unittest.TestCase):
     def test_check_all_app_configurations_without_framework(self):
         self.export()
         self.assertGreater(ios(self.root), 0)
+
+    def test_flat_export_still_supported(self):
+        self.export()
+        for path in (self.root / "CheeseCatBakery").iterdir():
+            path.rename(self.root / path.name)
+        self.assertGreater(ios(self.root), 0)
+
+    def test_multiple_exports_are_rejected(self):
+        self.export()
+        extra = self.root / "Unity-iPhone.xcodeproj/project.pbxproj"
+        extra.parent.mkdir()
+        extra.write_text("stale")
+        with self.assertRaisesRegex(ValueError, "Expected one Unity-iPhone project"):
+            ios(self.root)
+
+    def test_empty_nested_export_is_rejected(self):
+        self.export()
+        next(self.root.rglob("project.pbxproj")).write_bytes(b"")
+        with self.assertRaisesRegex(ValueError, "Missing iOS Xcode project"):
+            ios(self.root)
 
     def test_one_bad_configuration_fails_entire_export(self):
         self.export(release_id="org.example.other")

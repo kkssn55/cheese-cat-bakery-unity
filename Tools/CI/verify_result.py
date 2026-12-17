@@ -39,10 +39,12 @@ def android(folder, kind):
 
 
 def ios(folder):
+    # GameCI uses build/iOS/CheeseCatBakery/ with buildName and build/iOS/ for a flat export.
     paths = list(folder.rglob("Unity-iPhone.xcodeproj/project.pbxproj"))
     require(len(paths) == 1, "Expected one Unity-iPhone project")
     project = paths[0]
     require(project.is_file() and project.stat().st_size > 0, "Missing iOS Xcode project")
+    print("Xcode project", project.as_posix())
     verify_identity.xcode(project)
     return project.stat().st_size
 

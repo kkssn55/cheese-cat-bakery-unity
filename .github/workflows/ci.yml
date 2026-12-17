@@ -239,8 +239,11 @@ jobs:
           targetPlatform: iOS
           buildName: CheeseCatBakery
           versioning: None
-      - run: python3 Tools/CI/verify_result.py ios
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - name: Verify iOS Xcode export and bundle identifier
+        run: python3 Tools/CI/verify_result.py ios
+      - name: Keep the iOS export even when validation fails
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: ios-xcode
           path: build/iOS
