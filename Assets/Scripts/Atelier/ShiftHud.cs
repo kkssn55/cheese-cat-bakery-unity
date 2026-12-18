@@ -190,9 +190,9 @@ namespace CheeseCat.Atelier
             if (oven)
             {
                 // Sit beside the mantel clock on the chimney, level with it, instead of over it.
-                var clock = view.ClockRect();
-                float y = Mathf.Max(8+GaugeHeight*.5f,(last.yMax-clock.center.y)/scale);
-                float x = Mathf.Min((clock.xMax-last.xMin)/scale+ClockGap+GaugeWidth*.5f,
+                var dial = view.ClockRect();
+                float y = Mathf.Max(8+GaugeHeight*.5f,(last.yMax-dial.center.y)/scale);
+                float x = Mathf.Min((dial.xMax-last.xMin)/scale+ClockGap+GaugeWidth*.5f,
                     last.width/scale-GaugeWidth*.5f-5);
                 Place(meter.transform,0,1,x,-y,GaugeWidth,GaugeHeight);
                 heat.fillAmount = Mathf.Clamp01((float)day.Elapsed/day.BakeMs);

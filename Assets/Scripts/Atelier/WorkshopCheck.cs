@@ -239,12 +239,12 @@ namespace CheeseCat.Atelier
             var box = BoundsOf(meter);
             var arch = view.WindowPoint(BakerPath.HearthX,1.52f,-1.02f);
             // The gauge stays above the oven mouth, beside the mantel clock, and never covers it.
-            var clock = view.ClockRect();
+            var dial = view.ClockRect();
             Need(box.xMin >= Safe.xMin && box.xMax <= Safe.xMax && box.yMax <= Safe.yMax &&
                 box.yMin > arch.y, "Gauge off the oven");
-            Need(!box.Overlaps(clock), $"Gauge covers the clock {box} {clock}");
-            Need(box.xMin >= clock.xMax && box.xMin - clock.xMax <= 12 &&
-                box.center.y >= clock.yMin && box.center.y <= clock.yMax, $"Gauge away from the clock {box} {clock}");
+            Need(!box.Overlaps(dial), $"Gauge covers the clock {box} {dial}");
+            Need(box.xMin >= dial.xMax && box.xMin - dial.xMax <= 12 &&
+                box.center.y >= dial.yMin && box.center.y <= dial.yMax, $"Gauge away from the clock {box} {dial}");
             foreach (string name in new[] { "Sales","Today","Ticket" })
                 Need(!box.Overlaps(BoundsOf(hud.Safe.Find("Shift/"+name))),"Gauge covers " + name);
             int seconds = Mathf.CeilToInt(day.RemainingMs/1000f);
@@ -276,7 +276,7 @@ namespace CheeseCat.Atelier
                 else if (Grey(p)) grey++;
             }
             float minArea = band.width * band.height * .25f;
-            Debug.Log($"Bakery gauge {Screen.width} {label} box={box} clock={clock} ms={day.Elapsed} fill={heat.fillAmount:F3} " +
+            Debug.Log($"Bakery gauge {Screen.width} {label} box={box} clock={dial} ms={day.Elapsed} fill={heat.fillAmount:F3} " +
                       $"grey={grey} yellow={yellow} green={green} red={red} seconds={seconds} minArea={minArea:F4}");
             Need(green >= minArea, "Missing perfect interval");
             if (label == "oven-burnt")
