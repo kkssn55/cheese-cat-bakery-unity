@@ -464,6 +464,10 @@ namespace CheeseCat.Atelier
             int paid = day.Gold;
             Click(hud.Tomorrow);
             Need(day.Round == 2 && day.Gold == paid, "Did not start round two");
+            // A control enabled this frame has no canvas depth yet, so the UI raycast
+            // cannot hit it until it has been drawn once. Let one frame render.
+            Simulate();
+            yield return null;
 
             // Rounds 2 and 3 by button only. Burn exactly one tray in round 2 for the red sample.
             n = 0;
@@ -475,6 +479,8 @@ namespace CheeseCat.Atelier
                     Need(day.Gold == paid + day.RoundTally.gold, "Round paid twice or not at all");
                     paid = day.Gold;
                     Click(hud.Tomorrow);
+                    Simulate();
+                    yield return null;
                     continue;
                 }
                 var before = day.Phase;
