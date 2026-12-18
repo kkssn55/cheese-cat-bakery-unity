@@ -3,18 +3,31 @@ using UnityEngine;
 namespace CheeseCat.Atelier
 {
     // A short, original bell tone, reused at different pitches. No audio bundle at startup.
-    sealed class ShopSound
+    // Until licensed clips arrive (docs/design-direction.md 8-1), every feedback cue is this bell
+    // at the cue's pitch and volume. Platform haptics wait for the native bridge (gap A), so a
+    // pulse is accepted and dropped here; FeedbackRouter already honours the haptics setting.
+    sealed class ShopSound : IFeedbackOutput
     {
         const int Rate = 24000;
-        readonly AudioSource source;
+        // Pitch belongs to the source, so cues raised in the same frame (a sale that ends the
+        // round) each take their own voice instead of retuning the one still ringing.
+        readonly AudioSource[] voices = new AudioSource[3];
+        int next;
         AudioClip bell;
 
         public ShopSound(GameObject host)
         {
-            source = host.AddComponent<AudioSource>();
-            source.playOnAwake = false;
-            source.spatialBlend = 0;
+            for (int i = 0; i < voices.Length; i++)
+            {
+                var source = host.AddComponent<AudioSource>();
+                source.playOnAwake = false;
+                source.spatialBlend = 0;
+                voices[i] = source;
+            }
         }
+
+        void IFeedbackOutput.Sound(CueStyle style) => Play(style.Pitch, style.Volume);
+        void IFeedbackOutput.Haptic(Pulse pulse) { }
 
         public void Play(float pitch, float volume = .28f)
         {
@@ -32,6 +45,8 @@ namespace CheeseCat.Atelier
                 bell = AudioClip.Create("Porcelain",pcm.Length,1,Rate,false);
                 bell.SetData(pcm,0);
             }
+            var source = voices[next];
+            next = (next + 1) % voices.Length;
             source.pitch = pitch;
             source.PlayOneShot(bell,volume);
         }

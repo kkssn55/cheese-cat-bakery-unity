@@ -44,6 +44,18 @@ namespace CheeseCat
         public static bool OnMenu(Bread bread) => Array.IndexOf(Menu, bread) >= 0;
 
         readonly List<Guest> queue = new List<Guest>();
+        // Cues raised since the last drain. Not saved: a reload never replays feedback.
+        readonly List<Cue> cues = new List<Cue>();
+        public IReadOnlyList<Cue> PendingCues => cues;
+
+        // Hands over the cues raised so far, in order, and clears them.
+        public List<Cue> DrainCues()
+        {
+            var taken = new List<Cue>(cues);
+            cues.Clear();
+            return taken;
+        }
+
         int nextFan, nextGuest, arrivals;
         uint dice;
         Bread last = Bread.Cheese;
@@ -150,6 +162,7 @@ namespace CheeseCat
                     else
                     {
                         Grade = grade;
+                        cues.Add(Feedback.Take(grade));
                         Start(Service.Bread);
                     }
                     break;
@@ -272,6 +285,7 @@ namespace CheeseCat
         {
             // A burnt tray is thrown away with its ingredients, and the combo resets.
             Combo = 0;
+            cues.Add(Cue.Burnt);
             RoundTally.burnt++;
             DayTally.burnt++;
             if (Closing)
@@ -298,6 +312,7 @@ namespace CheeseCat
                 tip = recipe.Price * count * TipPercent * (100 + bonus) / 10000;
             }
             int sale = recipe.Price * count * percent / 100;
+            cues.Add(Cue.Sale);
             int score = ServePoints * count * percent / 100 + OrderPoints;
             foreach (var t in new[] { RoundTally, DayTally })
             {
@@ -319,6 +334,7 @@ namespace CheeseCat
             Gold = (int)Math.Min(MaxGold, (long)Gold + RoundTally.gold);
             queue.Clear();
             nextGuest = -2;
+            cues.Add(Round < Rounds ? Cue.RoundEnd : Cue.DayEnd);
             if (Round < Rounds) Start(Service.Recess);
             else
             {
