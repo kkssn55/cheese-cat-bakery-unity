@@ -1,0 +1,204 @@
+name: iOS TestFlight
+
+# CI가 만든 Unity iOS Xcode 내보내기(ios-xcode 아티팩트)를 macOS에서 아카이브하고 TestFlight에 올린다.
+# Unity를 다시 빌드하지 않으므로 Unity 좌석과 ci.yml 대기열을 쓰지 않는다.
+# 스토어 심사 제출 단계는 없다. 업로드를 끄면 서명 없는 아카이브까지만 하고 App Store Connect에 접속하지 않는다.
+# 절차와 필요한 시크릿: docs/ios-testflight.md
+on:
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: 'TestFlight에 업로드 (끄면 빌드만, App Store Connect 접속 없음)'
+        type: boolean
+        default: true
+      ci_run:
+        description: 'ios-xcode를 가져올 CI 실행 번호 (비우면 이 브랜치의 최근 성공 실행, 아티팩트는 3일 보관)'
+        type: string
+        default: ''
+      version:
+        description: '표시 버전 (비우면 ProjectSettings의 bundleVersion)'
+        type: string
+        default: ''
+
+concurrency:
+  group: ios-testflight-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  testflight:
+    name: Archive and upload
+    # 웹 저장소에서 TestFlight 업로드에 성공한 Xcode 27 러너. 다른 러너는 저장소 변수 IOS_RUNNER로 바꾼다.
+    runs-on: ${{ vars.IOS_RUNNER || 'xcode-27' }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Choose the CI export
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.ref_name }}
+          INPUT_RUN: ${{ inputs.ci_run }}
+          HEAD: ${{ github.sha }}
+        run: |
+          RUN="$INPUT_RUN"
+          if [ -z "$RUN" ]; then
+            RUN=$(gh api -X GET "repos/$REPO/actions/workflows/ci.yml/runs" -f branch="$BRANCH" -f status=success -f per_page=1 --jq '.workflow_runs[0].id // empty')
+          fi
+          if ! [[ "$RUN" =~ ^[0-9]+$ ]]; then
+            echo "::error::ios-xcode를 가져올 CI 실행이 없습니다. 이 브랜치에서 CI가 성공한 뒤 다시 실행하거나 ci_run을 지정하세요."
+            exit 1
+          fi
+          SHA=$(gh api "repos/$REPO/actions/runs/$RUN" --jq '.head_sha')
+          echo "run=$RUN" >> "$GITHUB_OUTPUT"
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+          echo "CI 실행 $RUN (커밋 $SHA)"
+          if [ "$SHA" != "$HEAD" ]; then
+            echo "::warning::내보내기 커밋 $SHA 가 이 실행의 커밋 $HEAD 와 다릅니다. 올라가는 앱은 $SHA 기준입니다."
+          fi
+          gh run download "$RUN" -R "$REPO" -n ios-xcode -D "$RUNNER_TEMP/unity"
+
+      - name: Upload or build only
+        id: mode
+        env:
+          UPLOAD: ${{ inputs.upload }}
+        run: |
+          if [ "$UPLOAD" = true ]; then
+            echo "upload=true" >> "$GITHUB_OUTPUT"
+            echo "ICON_FLAG=--require-icon" >> "$GITHUB_ENV"
+            echo "TestFlight 업로드까지 진행"
+          else
+            echo "upload=false" >> "$GITHUB_OUTPUT"
+            echo "빌드만 (App Store Connect 접속 · 서명 · 업로드 없음)"
+          fi
+
+      - name: Select the latest stable Xcode
+        run: |
+          XCODE=$(ls -d /Applications/Xcode*.app | grep -vi beta | sort -V | tail -1)
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+          xcodebuild -showsdks | grep -i iphoneos
+
+      - name: Prepare the export (identity, icon, version, executable bits)
+        id: prep
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          BUILD=$(date -u +%Y%m%d%H%M)
+          python3 Tools/CI/prepare_ios_upload.py "$RUNNER_TEMP/unity" --build "$BUILD" ${VERSION:+--version "$VERSION"} $ICON_FLAG
+
+      - name: Check the App Store Connect key, bundle and team
+        id: asc
+        if: steps.mode.outputs.upload == 'true'
+        env:
+          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+          APP_STORE_CONNECT_PRIVATE_KEY_BASE64: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY_BASE64 }}
+          IOS_BUNDLE_ID: ${{ vars.IOS_BUNDLE_ID || 'com.studioashbell.cheesecatbakery' }}
+          APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+        run: node Tools/CI/asc_resolve.mjs
+
+      # 서명 없이 아카이브하고, 내보낼 때 배포 서명을 한다. 등록된 기기나 개발용 프로파일이 필요 없다.
+      - name: Archive
+        env:
+          PROJECT: ${{ steps.prep.outputs.project }}
+          TEAM: ${{ steps.asc.outputs.team_id }}
+          VERSION: ${{ steps.prep.outputs.version }}
+          BUILD: ${{ steps.prep.outputs.build }}
+        run: |
+          set -o pipefail
+          xcodebuild archive \
+            -project "$PROJECT" -scheme Unity-iPhone -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            ${TEAM:+DEVELOPMENT_TEAM="$TEAM"} \
+            MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$BUILD" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            > "$RUNNER_TEMP/archive.log" 2>&1 || { grep -E "error:|\*\* ARCHIVE" "$RUNNER_TEMP/archive.log" | tail -40; exit 1; }
+          grep -E "\*\* ARCHIVE" "$RUNNER_TEMP/archive.log"
+          ls -d "$RUNNER_TEMP"/App.xcarchive/Products/Applications/*.app
+
+      - name: Prepare temporary distribution signing
+        if: steps.mode.outputs.upload == 'true'
+        env:
+          ASC_KEY_ID: ${{ steps.asc.outputs.key_id }}
+          ASC_ISSUER_ID: ${{ steps.asc.outputs.issuer_id }}
+          ASC_KEY_PATH: ${{ steps.asc.outputs.key_path }}
+          BUNDLE_ID: ${{ steps.asc.outputs.bundle_id }}
+          TEAM_ID: ${{ steps.asc.outputs.team_id }}
+        run: node Tools/CI/asc_signing.mjs setup
+
+      - name: Sign and upload to TestFlight
+        if: steps.mode.outputs.upload == 'true'
+        env:
+          ASC_KEY_ID: ${{ steps.asc.outputs.key_id }}
+          ASC_ISSUER_ID: ${{ steps.asc.outputs.issuer_id }}
+          ASC_KEY_PATH: ${{ steps.asc.outputs.key_path }}
+        run: |
+          set -o pipefail
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/export.plist" \
+            -exportPath "$RUNNER_TEMP/export" \
+            -authenticationKeyPath "$ASC_KEY_PATH" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            2>&1 | tee "$RUNNER_TEMP/export.log"
+          grep -q "EXPORT SUCCEEDED" "$RUNNER_TEMP/export.log"
+
+      - name: Remove the temporary certificate and profile
+        if: always() && steps.mode.outputs.upload == 'true' && steps.asc.outputs.key_path != ''
+        env:
+          ASC_KEY_ID: ${{ steps.asc.outputs.key_id }}
+          ASC_ISSUER_ID: ${{ steps.asc.outputs.issuer_id }}
+          ASC_KEY_PATH: ${{ steps.asc.outputs.key_path }}
+          BUNDLE_ID: ${{ steps.asc.outputs.bundle_id }}
+          TEAM_ID: ${{ steps.asc.outputs.team_id }}
+        run: node Tools/CI/asc_signing.mjs cleanup
+
+      - name: Summary
+        if: success()
+        env:
+          UPLOAD: ${{ steps.mode.outputs.upload }}
+          RUN: ${{ steps.source.outputs.run }}
+          SHA: ${{ steps.source.outputs.sha }}
+          VERSION: ${{ steps.prep.outputs.version }}
+          BUILD: ${{ steps.prep.outputs.build }}
+          ICON: ${{ steps.prep.outputs.icon }}
+          BUNDLE: ${{ steps.asc.outputs.bundle_id }}
+        run: |
+          {
+            if [ "$UPLOAD" = true ]; then
+              echo "### TestFlight 업로드 완료"
+              echo "- 앱 \`$BUNDLE\` · 버전 $VERSION (빌드 $BUILD)"
+              echo "- App Store Connect 처리(보통 5~20분)가 끝나면 TestFlight에 나타납니다. 심사 제출은 하지 않았습니다."
+            else
+              echo "### iOS 빌드 성공 (업로드 안 함)"
+              echo "- 버전 $VERSION (빌드 $BUILD) · 서명 없는 Release 아카이브 · 스토어 아이콘 $ICON"
+            fi
+            echo "- Unity 내보내기: CI 실행 $RUN, 커밋 \`$SHA\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep logs on failure
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ios-testflight-logs
+          path: |
+            ${{ runner.temp }}/archive.log
+            ${{ runner.temp }}/export.log
+            ${{ runner.temp }}/export/*.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Delete the key file
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/asc"

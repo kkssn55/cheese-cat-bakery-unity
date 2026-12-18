@@ -35,6 +35,6 @@
 - 인증 정보가 없거나 포크 PR에 제공되지 않는 경우에는 Unity 검증을 보류한다. 포크의 코드를 비밀 값이 제공되는 환경으로 복사해 실행하지 않는다. 자격 확인과 에디터 실행 결과를 구분한다.
 - 활성화 오류가 나면 계정 일치 여부, 라이선스 상태, 동시 사용 여부를 확인하고 관리자만 시크릿을 갱신한다. 오류 공유 시 작업 링크와 오류 종류만 전달한다. 원문 로그는 공개하지 않는다.
 - [레거시 요청 워크플로](../.github/workflows/unity-activate.yml)는 수동 실행용이다. 여기서 생성하는 `.alf`는 Personal 활성화도, CI 빌드 검증도 대신하지 않는다. 이 절차에서는 실행하지 않는다.
-- APK는 테스트 기기 확인용이다. iOS 산출물은 Xcode 프로젝트까지다. 스토어 제출, 결제, TestFlight 업로드는 이 절차에 포함되지 않는다.
+- APK는 테스트 기기 확인용이다. 이 CI의 iOS 산출물은 Xcode 프로젝트까지다. 스토어 제출과 결제는 포함하지 않는다. TestFlight 업로드는 Unity 좌석을 쓰지 않는 [별도 수동 워크플로](ios-testflight.md)가 맡는다.
 
 참고 문서 · [Unity 공식 활성화 방법](https://support.unity.com/hc/en-us/articles/211438683-How-do-I-activate-my-license) · [GameCI 테스트](https://game.ci/docs/github/test-runner/) · [GameCI 빌드](https://game.ci/docs/github/builder/)
