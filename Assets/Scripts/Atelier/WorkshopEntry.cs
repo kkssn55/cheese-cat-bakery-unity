@@ -165,6 +165,8 @@ namespace CheeseCat.Atelier
                     var arrived = path.Advance(dt,axes.x,axes.y);
                     used = arrived != Station.None && day.Use(arrived);
                 }
+                // A round can end mid-walk. Stop there instead of freezing in a stride.
+                else if (day.Settling && (path.Moving || path.Travelling)) path.Stop();
                 if (used || before != day.Phase)
                 {
                     if (day.Busy) input.Release();
