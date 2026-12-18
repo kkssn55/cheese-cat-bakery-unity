@@ -51,7 +51,7 @@ namespace CheeseCat.Atelier
 
         void Visitor(OvenDay d, float clock, float dt)
         {
-            if (d.Closed)
+            if (d.Guest < 0)
             {
                 if (view.Visitor) view.Guest(-1);
                 visitor = -1;
@@ -85,7 +85,7 @@ namespace CheeseCat.Atelier
             float elapsed = .001f*d.Elapsed;
             bool knead = d.Phase == Service.Kneading, give = d.Phase == Service.Serving;
             bool cheer = d.Phase == Service.Thanks;
-            bool heat = d.Phase == Service.Baking, ready = d.Phase == Service.Baked;
+            bool heat = d.Phase == Service.Baking, ready = d.CanTake && d.Heat == BakeGrade.Perfect;
             var actor = view.Baker;
             string action = knead ? "Knead" : give ? "Serve" : cheer ? "Cheer" :
                 path.Moving ? d.Carrying ? "CarryWalk" : "Walk" : d.Carrying ? "Carry" : "Idle";

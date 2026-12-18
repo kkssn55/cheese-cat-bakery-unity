@@ -10,16 +10,17 @@ namespace CheeseCat.Atelier
         public Button Tomorrow { get; private set; }
         public Button Sound { get; private set; }
         Image wallet, progress, order, stamp, report, meter, heat;
-        Text money, count, request, next, summary, score, soundLabel, seconds;
+        Text money, count, request, next, summary, score, soundLabel, seconds, nextLabel;
         const float GaugeWidth = 155, GaugeHeight = 52;
         const float RailLeft = 56, RailWidth = 42, RailHeight = 16, RailY = 21;
-        const int WarningMs = OvenDay.GoldenMs / 4;
+        // The fill follows the grade zone (issue #4 §2): yellow up to the end of the
+        // perfect window, orange while over-baked, and red only once the bread is burnt.
         static readonly Color32 BakingYellow = new Color32(255,215,64,255);
+        static readonly Color32 OverOrange = new Color32(255,158,44,255);
         static readonly Color32 AlertRed = new Color32(241,64,50,255);
         Sprite stripes;
         int lastSeconds = -1;
-        bool cachedReady;
-        int cachedOrder = -1, cachedSales = -1, cachedServed = -1, cachedDay = -1;
+        string cachedBadge, cachedRequest, cachedMoney, cachedReport;
 
         public void Connect(UnityAction act, UnityAction tomorrow, UnityAction sound)
         {
@@ -57,12 +58,12 @@ namespace CheeseCat.Atelier
             soundLabel = Caption(Sound.transform,"",15,.24f,.23f,.89f,.74f);
 
             report = Picture(shop,"Till receipt",art.paper);
-            Place(report.transform,.5f,.5f,0,0,368,231);
-            summary = Caption(report.transform,"",27,.125f,.635f,.875f,.795f);
-            score = Caption(report.transform,"",18,.1f,.394f,.9f,.635f);
+            Place(report.transform,.5f,.5f,0,0,420,268);
+            summary = Caption(report.transform,"",25,.125f,.68f,.875f,.815f);
+            score = Caption(report.transform,"",17,.1f,.335f,.9f,.68f);
             Tomorrow = Press(report.transform,"Next day",art.honey,tomorrow);
             Place(Tomorrow.transform,.5f,0,0,58,187,56);
-            Caption(Tomorrow.transform,"내일 문 열기",19,.24f,.23f,.89f,.74f);
+            nextLabel = Caption(Tomorrow.transform,"내일 문 열기",19,.24f,.23f,.89f,.74f);
         }
 
         void StitchedPaper(string name, Sprite paper, float left, float width)
@@ -109,50 +110,74 @@ namespace CheeseCat.Atelier
             Place(image.transform,0,0,x,y,w,h);
         }
 
-        static string Verb(Service step)
+        static string Verb(OvenDay day)
         {
-            switch (step)
+            switch (day.Phase)
             {
                 case Service.Order: return "반죽하기";
                 case Service.Dough: return "오븐에 쏙";
-                case Service.Baking: return "부채질";
-                case Service.Baked: return "빵 꺼내기";
+                case Service.Baking:
+                    return day.CanFan ? "부채질" : day.Heat == BakeGrade.Burnt ? "버리기" : "빵 꺼내기";
                 case Service.Bread: return "건네기";
                 default: return string.Empty;
             }
         }
 
+        public static Color32 FillColour(BakeGrade heat) =>
+            heat == BakeGrade.Burnt ? AlertRed : heat == BakeGrade.Over ? OverOrange : BakingYellow;
+
+        public static string Request(OvenDay day) =>
+            day.Count > 1 ? $"{day.Ticket.Name} {day.Count}개" : day.Ticket.Name + " 주세요";
+
+        // One card for both the 60-second round and the three-round day (issue #4 §4).
+        public static string Receipt(OvenDay day, out string title, out string button)
+        {
+            var t = day.Closed ? day.DayTally : day.RoundTally;
+            title = day.Closed ? $"{day.Day}일째 영업 끝" : $"{day.Round}판 정산";
+            button = day.Closed ? "내일 문 열기" : "다음 판 시작";
+            var pick = day.Candidate;
+            string invest = pick != null ? $"다음 투자  {pick.Name} {pick.UnlockCost}골드"
+                : day.Goal != null ? $"다음 목표  {day.Goal.Name} {day.Goal.UnlockCost}골드" : "모든 메뉴를 열었어요";
+            return $"빵 {t.served}개 · 최고 콤보 {t.bestCombo} · 평판 {t.reputation}\n" +
+                   $"완벽 {t.perfect} · 보통 {t.normal} · 날빵 {t.raw} · 탐 {t.burnt}\n" +
+                   $"골드 +{t.gold} (팁 {t.tips})  지갑 {day.Gold}\n" + invest;
+        }
+
         public void Display(OvenDay day, BakehouseView view, float clock)
         {
-            report.gameObject.SetActive(day.Closed);
-            shade.gameObject.SetActive(day.Closed && shop.gameObject.activeSelf);
-            if (day.Closed)
+            bool settling = day.Settling;
+            report.gameObject.SetActive(settling);
+            shade.gameObject.SetActive(settling && shop.gameObject.activeSelf);
+            if (settling)
             {
-                summary.text = day.Day + "일째 영업 끝";
-                score.text = $"오늘 매출  {day.Sales}골드\n노릇하게 구운 빵  {day.Hearts}개";
+                string body = Receipt(day,out var title,out var button);
+                if (body != cachedReport)
+                {
+                    cachedReport = body;
+                    summary.text = title;
+                    score.text = body;
+                    nextLabel.text = button;
+                }
             }
-            bool ready = day.Phase == Service.Baked;
-            if (ready != cachedReady || day.Day != cachedDay || day.Order != cachedOrder ||
-                day.Served != cachedServed || day.Sales != cachedSales)
-            {
-                cachedReady = ready;
-                cachedDay = day.Day;
-                cachedServed = day.Served;
-                cachedSales = day.Sales;
-                cachedOrder = day.Order;
-                money.text = day.Sales.ToString();
-                count.text = $"손님 {day.Order+1}/{OvenDay.Orders}";
-                request.text = ready ? day.Ticket.Grade + " 완성" : day.Ticket.Name + " 주세요";
-            }
-            bool serving = !day.Closed;
+            // The wallet shows this round's takings at once. They are paid out only once, at settlement.
+            string wealth = (settling ? day.Gold : day.Gold + day.RoundTally.gold).ToString();
+            if (wealth != cachedMoney) money.text = cachedMoney = wealth;
+            string badge = $"{day.Round}판 {(day.RoundLeftMs+999)/1000}초";
+            if (badge != cachedBadge) count.text = cachedBadge = badge;
+            bool serving = !settling;
             Home.gameObject.SetActive(serving);
             wallet.gameObject.SetActive(serving);
             progress.gameObject.SetActive(serving);
             Sound.gameObject.SetActive(serving);
-            bool showRequest = serving && day.Phase != Service.Thanks && day.Phase != Service.Serving && day.Phase != Service.Bread;
+            bool showRequest = serving && day.Present && day.Phase != Service.Thanks &&
+                day.Phase != Service.Serving && day.Phase != Service.Bread;
             order.gameObject.SetActive(showRequest);
             if (showRequest)
+            {
+                string wish = Request(day);
+                if (wish != cachedRequest) request.text = cachedRequest = wish;
                 Float(order,view.WindowPoint(3.68f,1.45f,.52f),158,64,36);
+            }
             bool oven = day.Phase == Service.Baking;
             meter.gameObject.SetActive(oven);
             if (oven)
@@ -161,7 +186,7 @@ namespace CheeseCat.Atelier
                 float y = Mathf.Max(8+GaugeHeight*.5f,(last.yMax-arch.y)/scale-GaugeHeight*.5f-14);
                 Place(meter.transform,0,1,(arch.x-last.xMin)/scale,-y,GaugeWidth,GaugeHeight);
                 heat.fillAmount = Mathf.Clamp01((float)day.Elapsed/day.BakeMs);
-                heat.color = day.RemainingMs <= WarningMs ? AlertRed : BakingYellow;
+                heat.color = FillColour(day.Heat);
                 int remaining = (day.RemainingMs+999)/1000;
                 if (remaining != lastSeconds)
                 {
@@ -170,27 +195,27 @@ namespace CheeseCat.Atelier
                 }
             }
 
-            // Reuse the same control and handler. During the cooldown there is no
+            // Reuse the same control and handler. During the fan cooldown there is no
             // empty paper, stale label or invisible input target over the floor.
-            bool available = day.Target != Station.None && (!oven || day.CanFan);
+            bool available = serving && day.Target != Station.None && (!oven || day.CanFan || day.CanTake);
             Action.interactable = available;
             Action.gameObject.SetActive(available);
-            next.text = available ? Verb(day.Phase) : string.Empty;
-            // Baking ends when the tray is ready. From then on only the pickup
-            // controls show the two-second heart window and its final warning.
-            bool urgent = ready && day.Elapsed >= OvenDay.GoldenMs-WarningMs;
+            next.text = available ? Verb(day) : string.Empty;
+            bool take = oven && day.CanTake;
+            bool perfect = take && day.Heat == BakeGrade.Perfect;
+            bool urgent = take && day.Heat >= BakeGrade.Over;
             if (available)
             {
-                if (oven || ready) Place(Action.transform,.5f,0,0,44,154,60);
+                if (oven) Place(Action.transform,.5f,0,0,44,154,60);
                 else Place(Action.transform,1,0,-99,44,174,63);
-                Action.image.sprite = ready && !urgent ? art.mint : art.honey;
+                Action.image.sprite = perfect ? art.mint : art.honey;
                 Action.image.color = urgent ? new Color(1,.69f,.65f,1) : Color.white;
             }
             bool guide = available && !oven;
             stamp.gameObject.SetActive(guide);
             if (guide)
             {
-                stamp.color = urgent ? (Color)AlertRed : Color.white;
+                stamp.color = Color.white;
                 Vector3 at = day.Target == Station.Board ? view.WindowPoint(-2.11f,.82f,.45f)
                     : day.Target == Station.Hearth ? view.WindowPoint(BakerPath.HearthX,1.52f,-1.02f)
                     : view.WindowPoint(2.05f,1.08f,.58f);

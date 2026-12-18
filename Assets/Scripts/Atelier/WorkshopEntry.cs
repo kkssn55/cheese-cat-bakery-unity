@@ -109,19 +109,20 @@ namespace CheeseCat.Atelier
 
         void Request(Station station)
         {
-            if (inside && !paused && !day.Busy && !day.Closed && station != Station.None)
+            if (inside && !paused && !day.Busy && !day.Settling && station != Station.None)
                 path.Approach(station);
         }
 
         void Act()
         {
-            if (day.Phase == Service.Baking && !day.CanFan) return;
+            if (day.Phase == Service.Baking && !day.CanFan && !day.CanTake) return;
             Request(day.Target);
         }
 
+        // The receipt button starts the next 60-second round, or the next day after round three.
         void Tomorrow()
         {
-            if (!inside || !day.Tomorrow()) return;
+            if (!inside || !(day.Phase == Service.Recess ? day.NextRound() : day.Tomorrow())) return;
             path.Restore(0,1.22f,0);
             partialMs = 0;
             Save();
@@ -136,11 +137,11 @@ namespace CheeseCat.Atelier
             else if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return))
             {
                 if (!inside) SetOpen(true);
-                else if (day.Closed) Tomorrow();
+                else if (day.Settling) Tomorrow();
                 else Act();
             }
             var axes = Vector2.zero;
-            if (inside && !day.Busy && !day.Closed) axes = input.Read(Safe,hud.Contains);
+            if (inside && !day.Busy && !day.Settling) axes = input.Read(Safe,hud.Contains);
             else input.Release();
             Tick(Mathf.Min(.05f,Time.deltaTime),axes);
         }
@@ -159,7 +160,7 @@ namespace CheeseCat.Atelier
                 partialMs -= ms;
                 day.Advance(ms);
                 bool used = false;
-                if (!day.Busy && !day.Closed)
+                if (!day.Busy && !day.Settling)
                 {
                     var arrived = path.Advance(dt,axes.x,axes.y);
                     used = arrived != Station.None && day.Use(arrived);
@@ -167,7 +168,7 @@ namespace CheeseCat.Atelier
                 if (used || before != day.Phase)
                 {
                     if (day.Busy) input.Release();
-                    Tone(day.Phase == Service.Thanks ? 2f : day.Phase == Service.Baked ? 1.68f :
+                    Tone(day.Phase == Service.Thanks ? 2f : day.Phase == Service.Bread ? 1.68f :
                          day.Phase == Service.Baking ? .75f : used ? 1.12f : 1.33f);
                     Save();
                 }
