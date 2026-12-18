@@ -273,6 +273,14 @@ namespace CheeseCat.Atelier
                 Need(red >= minArea && yellow == 0, "Missing red burnt fill");
                 return;
             }
+            if (label == "07-golden")
+            {
+                // New with issue #4: the tray now waits in the oven at 0.95T, so only
+                // 5% of the rail is grey. Require the perfect grade, yellow fill and the band.
+                Need(day.Heat == BakeGrade.Perfect && heat.fillAmount >= .95f && yellow >= minArea && red == 0,
+                    "Missing perfect oven state");
+                return;
+            }
             Need(grey >= minArea && yellow >= minArea, "Missing grey or yellow oven pixels");
             CheckGaugeCells(label,pixels,rail,band,heat.fillAmount,day.Elapsed);
         }
