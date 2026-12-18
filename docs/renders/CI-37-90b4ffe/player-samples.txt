@@ -1,0 +1,46 @@
+Bakery opening 640 guest=0 x=498.5 y=153.3
+Bakery gauge 640 06-oven ms=733 fill=0.122 grey=510 yellow=60 green=120 red=0 seconds=6 minArea=35.4695
+Bakery cell 640 06-oven yellow x=289..293 y=47..61 hit=75/75 wrong=0 unknown=0
+Bakery cell 640 06-oven grey x=294..328 y=47..61 hit=525/525 wrong=0 unknown=0
+Bakery texture 640 06-oven grey full=15.834 peaks=48,61 stitches=26.277,16.012 inside=5.943 median=5.721
+Bakery cell 640 06-oven green x=329..337 y=47..61 hit=135/135 wrong=0 unknown=0
+Bakery texture 640 06-oven green full=13.158 peaks=48,61 stitches=12.321,12.156 inside=5.416 median=4.960
+Bakery gauge 640 fan-ready ms=3733 fill=0.622 grey=210 yellow=360 green=120 red=0 seconds=3 minArea=35.4695
+Bakery cell 640 fan-ready yellow x=289..313 y=47..61 hit=375/375 wrong=0 unknown=0
+Bakery cell 640 fan-ready grey x=314..328 y=47..61 hit=225/225 wrong=0 unknown=0
+Bakery texture 640 fan-ready grey full=15.334 peaks=48,61 stitches=20.434,16.948 inside=5.993 median=5.798
+Bakery cell 640 fan-ready green x=329..337 y=47..61 hit=135/135 wrong=0 unknown=0
+Bakery texture 640 fan-ready green full=13.158 peaks=48,61 stitches=12.321,12.156 inside=5.416 median=4.960
+Bakery gauge 640 heat-warning ms=5500 fill=0.917 grey=45 yellow=0 green=120 red=540 seconds=1 minArea=35.4695
+Bakery cell 640 heat-warning red x=289..325 y=47..61 hit=555/555 wrong=0 unknown=0
+Bakery cell 640 heat-warning grey x=326..328 y=47..61 hit=45/45 wrong=0 unknown=0
+Bakery texture 640 heat-warning grey full=16.906 peaks=48,61 stitches=22.093,8.605 inside=5.216 median=5.100
+Bakery cell 640 heat-warning green x=329..337 y=47..61 hit=135/135 wrong=0 unknown=0
+Bakery texture 640 heat-warning green full=13.158 peaks=48,61 stitches=12.321,12.156 inside=5.416 median=4.960
+Bakery measurements 640 steps=359 maxPathDeg=40.554 maxRootDeg=40.554 minText1080=42.00 minTouch=47.08
+Bakery sequence 640 frames=90
+Bakery complete 640 shots 12 film 0
+Bakery oven sequence 640x360 count=90 from=0 to=5966
+Bakery opening 852 guest=0 x=657.6 y=158.7
+Bakery gauge 852 06-oven ms=733 fill=0.122 grey=608 yellow=80 green=160 red=0 seconds=6 minArea=42.7110
+Bakery cell 852 06-oven yellow x=390..395 y=36..51 hit=96/96 wrong=0 unknown=0
+Bakery cell 852 06-oven grey x=396..433 y=36..51 hit=608/608 wrong=0 unknown=0
+Bakery texture 852 06-oven grey full=11.373 peaks=36,51 stitches=18.040,11.789 inside=6.136 median=5.827
+Bakery cell 852 06-oven green x=434..443 y=36..51 hit=160/160 wrong=0 unknown=0
+Bakery texture 852 06-oven green full=10.376 peaks=36,51 stitches=11.214,11.083 inside=5.606 median=5.312
+Bakery gauge 852 fan-ready ms=3733 fill=0.622 grey=256 yellow=416 green=160 red=0 seconds=3 minArea=42.7110
+Bakery cell 852 fan-ready yellow x=390..416 y=36..51 hit=432/432 wrong=0 unknown=0
+Bakery cell 852 fan-ready grey x=417..433 y=36..51 hit=272/272 wrong=0 unknown=0
+Bakery texture 852 fan-ready grey full=11.589 peaks=36,51 stitches=18.037,13.444 inside=6.185 median=5.683
+Bakery cell 852 fan-ready green x=434..443 y=36..51 hit=160/160 wrong=0 unknown=0
+Bakery texture 852 fan-ready green full=10.376 peaks=36,51 stitches=11.214,11.083 inside=5.606 median=5.312
+Bakery gauge 852 heat-warning ms=5500 fill=0.917 grey=48 yellow=0 green=160 red=624 seconds=1 minArea=42.7110
+Bakery cell 852 heat-warning red x=390..429 y=36..51 hit=640/640 wrong=0 unknown=0
+Bakery cell 852 heat-warning grey x=430..433 y=36..51 hit=64/64 wrong=0 unknown=0
+Bakery texture 852 heat-warning grey full=12.517 peaks=36,51 stitches=20.486,15.217 inside=5.353 median=5.164
+Bakery cell 852 heat-warning green x=434..443 y=36..51 hit=160/160 wrong=0 unknown=0
+Bakery texture 852 heat-warning green full=10.376 peaks=36,51 stitches=11.214,11.083 inside=5.606 median=5.312
+Bakery measurements 852 steps=359 maxPathDeg=40.554 maxRootDeg=40.554 minText1080=41.22 minTouch=51.67
+Bakery sequence 852 frames=90
+Bakery complete 852 shots 12 film 511
+Bakery oven sequence 852x393 count=90 from=0 to=5966

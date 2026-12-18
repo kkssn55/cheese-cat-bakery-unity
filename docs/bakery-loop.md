@@ -52,11 +52,23 @@
 | 852×393 | [삼색 손님과 주문](renders/shop-open.jpg) | [3초 남음 · 부채질](renders/shop-baking.jpg) | [매출 148골드](renders/shop-settle.jpg) |
 | 640×360 | [삼색 손님과 주문](renders/640x360/shop-open.jpg) | [6초 남음 · 버튼 대기](renders/640x360/shop-baking.jpg) | [매출 148골드](renders/640x360/shop-settle.jpg) |
 
-여섯 장은 [main CI #31](https://github.com/kkssn55/cheese-cat-bakery-unity/actions/runs/50079284093)의 Linux 플레이어 실촬영본이다. 각 해상도의 원본을 그대로 쓰거나 크기와 구도를 유지한 채 JPEG 품질 80으로 저장했다. `01-welcome`은 문을 열기 전 장면이다. 개점 컷은 문을 열고 1.7초 뒤 첫 손님이 카운터에서 치즈빵을 주문하는 `02-order`를 쓴다. [플레이어 검사](../Assets/Scripts/Atelier/WorkshopCheck.cs)는 이때 손님이 카메라에 보이는지, 중심이 안전 영역 안에 있는지, 주문 문구가 표시되는지 확인한다.
+[CI #37](https://github.com/kkssn55/cheese-cat-bakery-unity/actions/runs/50184967343)의 Unity Linux 플레이어가 두 해상도에서 개점·굽기·정산을 직접 촬영했다. 위 JPEG 6장은 촬영 해상도와 구도를 유지한 품질 80이다. `01-welcome`은 문을 열기 전이다. 개점은 문을 연 뒤 1.7초에 첫 손님이 카운터에서 치즈빵을 주문하는 `02-order`다. [플레이어 검사](../Assets/Scripts/Atelier/WorkshopCheck.cs)는 손님이 카메라에 보이는지, 중심이 안전 영역에 있는지, 주문이 표시되는지 확인한다.
 
-후속 CI의 `workshop-frames`에서 각 해상도 폴더의 `docs/renders/`를 열면 같은 파일명으로 대조할 수 있다. 두 해상도 모두 굽기 733ms 장면은 `06-oven.png`에 있다. 3,733ms 장면은 852의 `docs/renders/shop-baking.jpg`와 640의 `fan-ready.jpg`에 있다.
+#### 굽기 게이지 G1~G7과 정산 배경
 
-회색 잔여 칸과 초록 완벽 구간은 [oven_track.png](../Assets/Art/Interface/interface/oven_track.png)의 종이 부분을 공유한다. [ShiftHud.Band](../Assets/Scripts/Atelier/ShiftHud.cs)가 같은 원본에 두 색을 입힌다. 노랑과 빨강은 [oven_fill.png](../Assets/Art/Interface/interface/oven_fill.png)의 줄무늬를 쓴다. [에디터 검사](../Assets/Tests/EditMode/ShopPaperTests.cs)로 두 원본의 경로와 실제 연결을 확인한다.
+[검수표와 원본 8장](renders/CI-37-90b4ffe/README.md) · [두 해상도 전후 확대](renders/shop-gauge.png) · [이전 검사 기록](https://github.com/kkssn55/cheese-cat-bakery-unity/blob/90201e0a261b8334a86fd7c0ce37b4697b1782ef/docs/bakery-loop.md#L57-L74)
+
+위 표의 굽기 JPEG 두 장은 서로 다른 시점이다. 같은 시각의 게이지 비교에는 `06-oven.png`(733ms), `detail/fan-ready.png`(3,733ms), `detail/heat-warning.png`(5,500ms)를 쓴다.
+
+[회색 잔여 칸](../Assets/Art/Atelier/OvenRemainder.png)과 [초록 완벽 칸](../Assets/Art/Atelier/OvenPerfect.png)은 [원화 변환 도구](../Tools/Migration/derive_oven.cjs)로 미리 만든다. 원본 `oven_track.png`의 바늘땀 행·알파와 표시 UV `(.38, .195, .434, .43)`는 그대로 둔다. 폭 9~10px인 초록 칸에는 원본의 x=181~232 구간에서 가져온 땀을 쓴다. `oven_fill.png`에서 모자를 제외한 줄무늬를 흑백으로 바꿔 평균을 뺀 밝기 변화만 더한다. 노랑과 빨강 진행부는 원본을 사용한다. [정산 배경](../Assets/Art/Atelier/ReceiptPaper.png)은 `panel.png` 안쪽 종이에서 가져와 불투명도 0.35로 표시한다.
+
+[편집기 검사](../Assets/Tests/EditMode/ShopPaperTests.cs)는 세 이미지 연결과 원본 경로·UV·색차·정산 표시 순서를 확인한다. [플레이어 검사](../Assets/Scripts/Atelier/WorkshopCheck.cs)는 기존 공통 면적 하한 25%를 유지하고, 보이는 각 칸의 분류율 80%와 양쪽 바늘땀 및 안쪽의 밝기 편차를 별도로 검사한다. 첫 주문은 두 해상도의 `oven/`에서 164×55 PNG 90장씩 비교한다. 852 화면의 첫 주문 전체 JPEG 511장도 유지한다. 실기기와 최종 눈 검사는 별도다.
+
+#### 서빙 모델
+
+[Unity 서빙 장면 6컷](renders/shop-serving.png)은 두 해상도의 `detail/serve-Cheese.png`, `serve-Croissant.png`, `serve-Cake.png`에서 카운터를 잘라 2배 확대했다. [로컬 모델 4방향 보기](renders/pastries-views.jpg)는 [Pastries.glb](../Assets/Models/Atelier/Pastries.glb)의 정점색을 사용한 별도 렌더다. [부품별 검수 기록](https://github.com/kkssn55/cheese-cat-bakery-unity/pull/6#issuecomment-7812281596)에 제품 대응과 메시 수를 남겼다.
+
+#### 이전 렌더와 비교 및 재촬영
 
 [CI #30](https://github.com/kkssn55/cheese-cat-bakery-unity/actions/runs/50071042027)은 `6ba6ceb`에서 8개 작업을 통과했다. 당시 커밋의 세 장은 로컬 OpenGL 렌더였고 Unity 실촬영본은 CI에만 있었다. 852×393의 동일 시점 두 렌더를 비교한 RGB 채널별 평균 절대 차이는 255 기준으로 문 열기 전 6.26, 굽기 6.84, 정산 21.74였다. 특히 로컬 정산 화면의 배경이 더 어둡게 보였다. 화면 검수 기준은 Unity 플레이어 실촬영본이다.
 

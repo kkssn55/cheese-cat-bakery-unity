@@ -41,12 +41,12 @@ namespace CheeseCat.Atelier
             var source = art.fill.texture;
             var crop = new Rect(.38f*source.width,.24f*source.height,.5f*source.width,.34f*source.height);
             stripes = Sprite.Create(source,crop,new Vector2(.5f,.5f),100,0,SpriteMeshType.FullRect);
-            Band("Remainder",RailLeft,RailWidth,new Color32(103,106,124,255));
+            StitchedPaper("Remainder",art.remainder,RailLeft,RailWidth);
             heat = Picture(meter.transform,"Heat",stripes);
             Place(heat.transform,0,0,RailLeft+RailWidth*.5f,RailY,RailWidth,RailHeight);
             heat.type = Image.Type.Filled;
             heat.fillMethod = Image.FillMethod.Horizontal;
-            Band("Perfect interval",RailLeft+RailWidth,10,new Color32(55,195,111,255));
+            StitchedPaper("Perfect interval",art.perfect,RailLeft+RailWidth,10);
             seconds = Caption(meter.transform,"",15,.71f,.25f,.91f,.56f);
             meter.gameObject.SetActive(false);
             Action = Press(shop,"Work",art.honey,act);
@@ -65,13 +65,14 @@ namespace CheeseCat.Atelier
             Caption(Tomorrow.transform,"내일 문 열기",19,.24f,.23f,.89f,.74f);
         }
 
-        void Band(string name, float left, float width, Color32 color)
+        void StitchedPaper(string name, Sprite paper, float left, float width)
         {
             var band = Box(meter.transform,name).gameObject.AddComponent<RawImage>();
-            band.texture = art.bar.texture;
-            band.uvRect = new Rect(.38f,.26f,.5f,.29f);
+            // Both sheets keep oven_track's native size and stitches. The palette
+            // and monochrome weave are in the art, with no runtime colour wash.
+            band.texture = paper.texture;
+            band.uvRect = new Rect(.38f,.195f,.434f,.43f);
             band.raycastTarget = false;
-            band.color = color;
             Place(band.transform,0,0,left+width*.5f,RailY,width,RailHeight);
         }
 
