@@ -1,12 +1,31 @@
 import json
 import os
 import plistlib
+import struct
 import tempfile
 import unittest
 from pathlib import Path
 
-from prepare_ios_upload import has_store_icon, prepare, project_version
+from prepare_ios_upload import has_store_icon, png_shape, prepare, project_version
 from verify_identity import APP_ID
+
+
+def png(width=1024, height=1024, colour=2, trns=False):
+    """Just enough of a PNG for header checks: signature, IHDR, optional tRNS, IDAT, IEND."""
+    def chunk(kind, body=b""):
+        return struct.pack(">I", len(body)) + kind + body + b"\0\0\0\0"
+    head = struct.pack(">IIBBBBB", width, height, 8, colour, 0, 0, 0)
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", head) + (chunk(b"tRNS", b"\0\0") if trns else b"")
+            + chunk(b"IDAT", b"x") + chunk(b"IEND"))
+
+
+def add_icon(export, **kwargs):
+    folder = export / "Unity-iPhone/Images.xcassets/AppIcon.appiconset"
+    folder.mkdir(parents=True)
+    (folder / "Contents.json").write_text(json.dumps({"images": [
+        {"idiom": "iphone", "size": "60x60", "scale": "3x"},
+        {"idiom": "ios-marketing", "size": "1024x1024", "scale": "1x", "filename": "Icon-1024.png"}]}))
+    (folder / "Icon-1024.png").write_bytes(png(**kwargs))
 
 
 class IosUploadTests(unittest.TestCase):
@@ -40,7 +59,7 @@ class IosUploadTests(unittest.TestCase):
             {"idiom": "iphone", "size": "60x60", "scale": "3x"},
             {"idiom": idiom, "size": size, "scale": "1x", "filename": "Icon-1024.png"}]}))
         if file:
-            (folder / "Icon-1024.png").write_bytes(b"png")
+            (folder / "Icon-1024.png").write_bytes(png())
 
     def test_stamps_version_and_restores_only_scripts_and_binaries(self):
         result = prepare(self.root, "202612181240", "0.1.0")
@@ -79,6 +98,20 @@ class IosUploadTests(unittest.TestCase):
         pbx.write_text(pbx.read_text().replace(APP_ID, APP_ID + ".dev"))
         with self.assertRaises(ValueError):
             prepare(self.root, "7")
+
+    def test_icon_pixels_must_be_1024_and_opaque(self):
+        for kwargs, ok in (({}, True), ({"width": 512, "height": 512}, False),
+                           ({"width": 1024, "height": 1023}, False), ({"colour": 6}, False),
+                           ({"colour": 4}, False), ({"colour": 2, "trns": True}, False),
+                           ({"colour": 0}, True)):
+            with self.subTest(**kwargs):
+                self.setUp()
+                add_icon(self.export, **kwargs)
+                self.assertEqual(has_store_icon(self.export), ok)
+
+    def test_shipped_icon_source_is_opaque_1024(self):
+        source = Path(__file__).resolve().parents[2] / "Assets/Art/AppIcon/app_icon_1024.png"
+        self.assertEqual(png_shape(source), (1024, 1024, False))
 
     def test_needs_exactly_one_project(self):
         (self.root / "copy/Unity-iPhone.xcodeproj").mkdir(parents=True)

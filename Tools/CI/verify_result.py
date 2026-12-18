@@ -3,6 +3,7 @@ from pathlib import Path
 from xml.etree import ElementTree
 from zipfile import ZipFile
 import sys
+import prepare_ios_upload
 import verify_identity
 
 
@@ -46,6 +47,11 @@ def ios(folder):
     require(project.is_file() and project.stat().st_size > 0, "Missing iOS Xcode project")
     print("Xcode project", project.as_posix())
     verify_identity.xcode(project)
+    icon = prepare_ios_upload.store_icon(project.parent.parent)
+    require(icon is not None, "Missing 1024x1024 App Store icon in AppIcon.appiconset")
+    width, height, alpha = prepare_ios_upload.png_shape(icon)
+    print("App Store icon", icon.name, f"{width}x{height}", "alpha" if alpha else "opaque")
+    require((width, height) == (1024, 1024) and not alpha, "App Store icon must be opaque 1024x1024")
     return project.stat().st_size
 
 

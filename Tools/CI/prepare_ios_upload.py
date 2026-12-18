@@ -16,6 +16,7 @@ import os
 import plistlib
 import re
 import stat
+import struct
 import sys
 from pathlib import Path
 
@@ -55,17 +56,34 @@ def restore_executables(folder):
     return count
 
 
-def has_store_icon(export):
-    # App Store Connect rejects an upload without the 1024 px marketing icon.
-    for contents in export.rglob("AppIcon.appiconset/Contents.json"):
-        images = json.loads(contents.read_text()).get("images", [])
-        for image in images:
+def png_shape(path):
+    """Width, height and whether the PNG can carry alpha (colour type 4/6 or a tRNS chunk)."""
+    data = Path(path).read_bytes()
+    if not data.startswith(b"\x89PNG\r\n\x1a\n") or data[12:16] != b"IHDR":
+        raise ValueError(f"Not a PNG: {path}")
+    width, height = struct.unpack_from(">II", data, 16)
+    alpha = data[25] in (4, 6) or b"tRNS" in data[:data.find(b"IDAT")]
+    return width, height, alpha
+
+
+def store_icon(export):
+    # App Store Connect rejects an upload without an opaque 1024x1024 marketing icon.
+    for contents in sorted(export.rglob("AppIcon.appiconset/Contents.json")):
+        for image in json.loads(contents.read_text()).get("images", []):
             name = image.get("filename")
             if (name and image.get("size") == "1024x1024"
                     and image.get("idiom") in ("ios-marketing", "universal")
                     and (contents.parent / name).is_file()):
-                return True
-    return False
+                return contents.parent / name
+    return None
+
+
+def has_store_icon(export):
+    icon = store_icon(export)
+    if icon is None:
+        return False
+    width, height, alpha = png_shape(icon)
+    return (width, height) == (1024, 1024) and not alpha
 
 
 def stamp(export, version, build):
@@ -89,8 +107,8 @@ def prepare(folder, build, version=None, require_icon=False):
     executables = restore_executables(export)
     icon = has_store_icon(export)
     if require_icon and not icon:
-        raise ValueError("The export has no 1024x1024 App Store icon. Set the iOS app icon in Unity "
-                         "Player Settings before uploading. See docs/ios-testflight.md")
+        raise ValueError("The export has no opaque 1024x1024 App Store icon. "
+                         "See Assets/Editor/IosAppIcon.cs and docs/ios-testflight.md")
     version = version or project_version()
     stamp(export, version, build)
     return {"project": str(project), "version": version, "build": build,

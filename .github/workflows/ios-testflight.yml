@@ -19,6 +19,13 @@ on:
         description: '표시 버전 (비우면 ProjectSettings의 bundleVersion)'
         type: string
         default: ''
+  # 이 워크플로·서명 스크립트를 바꾸는 PR에서는 시크릿 등록 여부(이름만)만 확인한다. 빌드·업로드는 하지 않는다.
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/ios-testflight.yml'
+      - 'Tools/CI/asc_*.mjs'
+      - 'Tools/CI/prepare_ios_upload.py'
 
 concurrency:
   group: ios-testflight-${{ github.ref }}
@@ -29,8 +36,43 @@ permissions:
   actions: read
 
 jobs:
+  secrets:
+    name: App Store Connect secret names
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      # 값은 다루지 않는다. 비어 있는지만 true/false로 받아 이름과 함께 기록한다.
+      - name: Report which secrets are registered
+        env:
+          KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID != '' }}
+          ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID != '' }}
+          PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY != '' }}
+          PRIVATE_KEY_BASE64: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY_BASE64 != '' }}
+        run: |
+          state() { [ "$1" = true ] && echo "등록됨" || echo "없음"; }
+          {
+            echo "### App Store Connect 시크릿 (이름만)"
+            echo "| 이름 | 상태 |"
+            echo "|---|---|"
+            echo "| APP_STORE_CONNECT_KEY_ID | $(state "$KEY_ID") |"
+            echo "| APP_STORE_CONNECT_ISSUER_ID | $(state "$ISSUER_ID") |"
+            echo "| APP_STORE_CONNECT_PRIVATE_KEY | $(state "$PRIVATE_KEY") |"
+            echo "| APP_STORE_CONNECT_PRIVATE_KEY_BASE64 (대안) | $(state "$PRIVATE_KEY_BASE64") |"
+          } >> "$GITHUB_STEP_SUMMARY"
+          for pair in "APP_STORE_CONNECT_KEY_ID=$KEY_ID" "APP_STORE_CONNECT_ISSUER_ID=$ISSUER_ID" \
+                      "APP_STORE_CONNECT_PRIVATE_KEY=$PRIVATE_KEY" "APP_STORE_CONNECT_PRIVATE_KEY_BASE64=$PRIVATE_KEY_BASE64"; do
+            echo "::notice title=secret ${pair%%=*}::$(state "${pair#*=}")"
+          done
+          if [ "$KEY_ID" = true ] && [ "$ISSUER_ID" = true ] && { [ "$PRIVATE_KEY" = true ] || [ "$PRIVATE_KEY_BASE64" = true ]; }; then
+            echo "::notice title=TestFlight secrets::업로드에 필요한 시크릿 3개가 모두 등록돼 있습니다"
+          else
+            echo "::notice title=TestFlight secrets::업로드에 필요한 시크릿이 아직 모두 등록되지 않았습니다 (빌드만은 가능)"
+          fi
+
   testflight:
     name: Archive and upload
+    if: github.event_name == 'workflow_dispatch'
     # 웹 저장소에서 TestFlight 업로드에 성공한 Xcode 27 러너. 다른 러너는 저장소 변수 IOS_RUNNER로 바꾼다.
     runs-on: ${{ vars.IOS_RUNNER || 'xcode-27' }}
     timeout-minutes: 90

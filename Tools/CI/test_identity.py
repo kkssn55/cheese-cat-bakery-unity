@@ -5,6 +5,7 @@ from pathlib import Path
 
 from verify_identity import APP_ID, check, project
 from verify_result import ios
+from test_ios_upload import add_icon
 
 
 class IdentityTests(unittest.TestCase):
@@ -13,7 +14,8 @@ class IdentityTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name) / "build/iOS"
 
-    def export(self, debug_id=APP_ID, release_id=APP_ID, plist_id="$(PRODUCT_BUNDLE_IDENTIFIER)"):
+    def export(self, debug_id=APP_ID, release_id=APP_ID, plist_id="$(PRODUCT_BUNDLE_IDENTIFIER)",
+               icon={}):
         path = self.root / "CheeseCatBakery/Unity-iPhone.xcodeproj/project.pbxproj"
         path.parent.mkdir(parents=True)
         (path.parent.parent / "Info.plist").write_bytes(plistlib.dumps({"CFBundleIdentifier": plist_id}))
@@ -25,6 +27,8 @@ class IdentityTests(unittest.TestCase):
         path.write_text(config("Info.plist", debug_id, "Debug") +
                         config("$(SRCROOT)/Info.plist", release_id, "Release") +
                         config("UnityFramework/Info.plist", "com.unity3d.framework", "Release"))
+        if icon is not None:
+            add_icon(path.parent.parent, **icon)
 
     def test_correct_project_settings(self):
         project(Path(__file__).resolve().parents[2])
@@ -69,6 +73,14 @@ class IdentityTests(unittest.TestCase):
         self.export(plist_id="org.example.other")
         with self.assertRaises(ValueError):
             ios(self.root)
+
+    def test_missing_or_transparent_store_icon_fails(self):
+        for icon in (None, {"colour": 6}, {"width": 512, "height": 512}):
+            with self.subTest(icon=icon):
+                self.setUp()
+                self.export(icon=icon)
+                with self.assertRaises(ValueError):
+                    ios(self.root)
 
     def test_no_app_configurations_fails(self):
         self.export()
