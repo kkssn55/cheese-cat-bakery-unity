@@ -163,10 +163,11 @@ namespace CheeseCat.Atelier
             // Registered after the gauge moved beside the mantel clock (PR #7 review). The rail
             // keeps its size and offsets inside the gauge; only the gauge origin changed.
             Debug.Log($"Bakery rail {Screen.width} {label} x0={x0} split={split} start={start} end={end} top={top} bottom={bottom}");
-            int expected = small ? (early ? 393 : fan ? 413 : 425) : (early ? 396 : fan ? 417 : 430);
+            // 640: +99,-5 px from the old oven-centred spot; 852: +112,0 px. Same sub-pixel phase.
+            int expected = small ? (early ? 393 : fan ? 413 : 425) : (early ? 508 : fan ? 529 : 542);
             Need(split == expected && (small
-                ? x0 == 388 && start == 428 && end == 437 && top == 53 && bottom == 68
-                : x0 == 390 && start == 434 && end == 444 && top == 36 && bottom == 52),
+                ? x0 == 388 && start == 428 && end == 437 && top == 52 && bottom == 67
+                : x0 == 502 && start == 546 && end == 556 && top == 36 && bottom == 52),
                 "Oven region moved " + label);
 
             void Cell(int left, int right, string colour, Func<Color32,bool> matches, bool paper)

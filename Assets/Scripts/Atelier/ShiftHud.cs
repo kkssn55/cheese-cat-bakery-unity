@@ -190,11 +190,16 @@ namespace CheeseCat.Atelier
             if (oven)
             {
                 // Sit beside the mantel clock on the chimney, level with it, instead of over it.
+                // Move from the oven anchor by whole pixels only, so the stitched rail keeps the
+                // pixel phase its rendering checks were registered with (no blurred stitches).
+                var arch = view.WindowPoint(BakerPath.HearthX,2.21f,-1.35f);
+                float ox = arch.x;
+                float oy = last.yMax - Mathf.Max(8+GaugeHeight*.5f,(last.yMax-arch.y)/scale-GaugeHeight*.5f-14)*scale;
                 var dial = view.ClockRect();
-                float y = Mathf.Max(8+GaugeHeight*.5f,(last.yMax-dial.center.y)/scale);
-                float x = Mathf.Min((dial.xMax-last.xMin)/scale+ClockGap+GaugeWidth*.5f,
-                    last.width/scale-GaugeWidth*.5f-5);
-                Place(meter.transform,0,1,x,-y,GaugeWidth,GaugeHeight);
+                float tx = Mathf.Min(dial.xMax+(ClockGap+GaugeWidth*.5f)*scale, last.xMax-(GaugeWidth*.5f+5)*scale);
+                float ty = Mathf.Min(last.yMax-(8+GaugeHeight*.5f)*scale, dial.center.y);
+                float cx = ox + Mathf.Round(tx-ox), cy = oy + Mathf.Round(ty-oy);
+                Place(meter.transform,0,1,(cx-last.xMin)/scale,-(last.yMax-cy)/scale,GaugeWidth,GaugeHeight);
                 heat.fillAmount = Mathf.Clamp01((float)day.Elapsed/day.BakeMs);
                 heat.color = FillColour(day.Heat);
                 int remaining = (day.RemainingMs+999)/1000;
