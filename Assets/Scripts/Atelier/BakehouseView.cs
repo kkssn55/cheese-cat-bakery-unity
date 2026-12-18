@@ -29,6 +29,17 @@ namespace CheeseCat.Atelier
         public Transform Visitor { get; private set; }
         public Vector3 WindowPoint(float x, float y, float z) => Camera.WorldToScreenPoint(World(x, y, z));
 
+        // The mantel clock is part of the Hearth mesh. Its face ring spans these layout
+        // coordinates (read from the glTF vertices), so HUD can keep clear of it.
+        public const float ClockLeft = -.62f, ClockRight = .13f, ClockBottom = 2.45f, ClockTop = 3.15f, ClockZ = -1.52f;
+
+        public Rect ClockRect()
+        {
+            var a = WindowPoint(ClockLeft, ClockBottom, ClockZ);
+            var b = WindowPoint(ClockRight, ClockTop, ClockZ);
+            return Rect.MinMaxRect(Mathf.Min(a.x, b.x), Mathf.Min(a.y, b.y), Mathf.Max(a.x, b.x), Mathf.Max(a.y, b.y));
+        }
+
         public BakehouseView(WorkshopArt art, Transform parent, Camera camera)
         {
             Root = Anchor("Boulangerie", parent);

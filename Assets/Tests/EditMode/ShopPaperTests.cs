@@ -175,7 +175,7 @@ namespace CheeseCat.Tests
                     day.Advance(day.RoundLeftMs);
                     Assert.That(day.Phase, Is.EqualTo(Service.Recess));
                     Settled("1판 정산","다음 판 시작");
-                    Assert.That(ShopHud.Receipt(day,out _,out _), Does.StartWith("빵 1개 · 최고 콤보 1 · 평판 0\n완벽 1 · 보통 0"));
+                    Assert.That(ShopHud.Receipt(day,out _,out _), Does.StartWith("빵 1개 · 최고 콤보 1 · 평판 그대로\n완벽 1 · 보통 0 · 덜 익음 0 · 타 버림 0\n"));
                     Assert.That(hud.Safe.Find("Shift/Sales").gameObject.activeInHierarchy, Is.False);
                     hud.Show(false);
                     Assert.That(shade.gameObject.activeInHierarchy, Is.False);
@@ -189,6 +189,13 @@ namespace CheeseCat.Tests
                         else day.Advance(1000);
                     }
                     Settled("1일째 영업 끝","내일 문 열기");
+                    // Unattended rounds lose guests: the card names the change and who left,
+                    // spells grades out and keeps single spaces between items.
+                    string card = ShopHud.Receipt(day,out _,out _);
+                    Assert.That(day.DayTally.left, Is.GreaterThan(0));
+                    Assert.That(card, Does.Contain($"평판 {day.DayTally.reputation} (떠난 손님 {day.DayTally.left}명)"));
+                    Assert.That(card, Does.Not.Contain("  "));
+                    Assert.That(card, Does.Not.Contain("날빵").And.Not.Contain(" 탐 "));
                     Assert.That(day.Tomorrow());
                     CheckStep("반죽하기");
                     paper.Report();

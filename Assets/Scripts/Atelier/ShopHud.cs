@@ -16,7 +16,7 @@ namespace CheeseCat.Atelier
         readonly WorkshopArt art;
         readonly RawImage logo;
         readonly RectTransform welcome, shop;
-        Rect last;
+        Rect last, given;
         int width, height;
         float scale;
 
@@ -129,19 +129,27 @@ namespace CheeseCat.Atelier
         public bool Contains(Vector2 pixel) =>
             shop.gameObject.activeSelf && OnShopUI(pixel);
 
+        // Side clearance for every HUD control, in points: the deepest landscape cutout we
+        // test (59pt). A phone that reports a shallower inset still keeps the HUD this far in.
+        public static float EdgeGuide(float density) => Acceptance.WideCutout * Mathf.Max(1,density);
+
         public void Fit(Rect safe, int screenWidth, int screenHeight, float density)
         {
-            if (safe == last && screenWidth == width && screenHeight == height) return;
-            last = safe;
+            if (safe == given && screenWidth == width && screenHeight == height) return;
+            given = safe;
             width = screenWidth;
             height = screenHeight;
             scale = Mathf.Min(safe.width / 562f, safe.height / Acceptance.CompactHeight);
             float touch = Mathf.Max(1,density) * Acceptance.MinTouchPoints / 50f;
             canvas.scaleFactor = scale = Mathf.Max(scale, Mathf.Min(touch, safe.width / 494, safe.height / 297));
+            // Sizes follow the reported safe area. Only the HUD's left and right edges move in.
+            float guide = EdgeGuide(density);
+            last = Rect.MinMaxRect(Mathf.Max(safe.xMin,guide), safe.yMin,
+                Mathf.Min(safe.xMax,screenWidth-guide), safe.yMax);
             Safe.anchorMin = Safe.anchorMax = Vector2.zero;
             Safe.pivot = Vector2.zero;
-            Safe.anchoredPosition = safe.min / scale;
-            Safe.sizeDelta = safe.size / scale;
+            Safe.anchoredPosition = last.min / scale;
+            Safe.sizeDelta = last.size / scale;
             if (progress != null) FitBadges();
             Place(logo.transform,.5f,1,0,-32,233,233*165f/800);
             Place(Open.transform,.5f,0,0,42,164,70);
