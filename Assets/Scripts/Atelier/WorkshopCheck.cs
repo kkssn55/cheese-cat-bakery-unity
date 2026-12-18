@@ -60,7 +60,8 @@ namespace CheeseCat.Atelier
             var click = new PointerEventData(EventSystem.current) { position = point };
             var hits = new List<RaycastResult>();
             EventSystem.current.RaycastAll(click,hits);
-            Need(hits.Count > 0 && hits[0].gameObject == button.gameObject, "Covered control " + button.name);
+            Need(hits.Count > 0 && hits[0].gameObject == button.gameObject, "Covered control " + button.name + " by " +
+                (hits.Count > 0 ? hits[0].gameObject.name : "nothing") + " in " + day.Phase);
             ExecuteEvents.Execute(button.gameObject, click, ExecuteEvents.pointerClickHandler);
         }
 

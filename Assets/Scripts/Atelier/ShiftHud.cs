@@ -11,7 +11,7 @@ namespace CheeseCat.Atelier
         public Button Sound { get; private set; }
         Image wallet, progress, order, stamp, report, meter, heat;
         Text money, count, request, next, summary, score, soundLabel, seconds, nextLabel;
-        const float GaugeWidth = 155, GaugeHeight = 52;
+        const float GaugeWidth = 155, GaugeHeight = 52, ActionClearance = 80;
         const float RailLeft = 56, RailWidth = 42, RailHeight = 16, RailY = 21;
         // The fill follows the grade zone (issue #4 §2): yellow up to the end of the
         // perfect window, orange while over-baked, and red only once the bread is burnt.
@@ -106,7 +106,8 @@ namespace CheeseCat.Atelier
         void Float(Image image, Vector3 point, float w, float h, float lift)
         {
             float x = Mathf.Clamp((point.x - last.xMin)/scale, w*.5f+5, last.width/scale-w*.5f-5);
-            float y = Mathf.Clamp((point.y - last.yMin)/scale+lift, h*.5f+72, last.height/scale-h*.5f-62);
+            // Keep floating guides above the bottom action button (top edge 44+63/2 = 75.5).
+            float y = Mathf.Clamp((point.y - last.yMin)/scale+lift, h*.5f+ActionClearance, last.height/scale-h*.5f-62);
             Place(image.transform,0,0,x,y,w,h);
         }
 
