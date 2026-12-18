@@ -72,7 +72,7 @@
 | 852×393 | [1판 59초 · 치즈빵 주세요](renders/shop-open.jpg) | [3초 남음 · 부채질](renders/shop-baking.jpg) | [1일째 영업 끝 · 골드 +1071](renders/shop-settle.jpg) |
 | 640×360 | [1판 59초 · 치즈빵 주세요](renders/640x360/shop-open.jpg) | [6초 남음 · 버튼 대기](renders/640x360/shop-baking.jpg) | [1일째 영업 끝 · 골드 +1071](renders/640x360/shop-settle.jpg) |
 
-[CI 실행 50277798107](https://github.com/kkssn55/cheese-cat-bakery-unity/actions/runs/50277798107)(`411c056`)의 Unity Linux 플레이어가 두 해상도에서 개점·굽기·정산을 직접 촬영했다. 정산은 3판(180초)을 마친 일 카드다: 빵 15개, 최고 콤보 8, 완벽 9·탐 1, 골드 +1071(팁 126), 다음 투자 멜론빵 300골드. 위 JPEG 6장은 촬영 해상도와 구도를 유지한 품질 80이다. `01-welcome`은 문을 열기 전이다. 개점은 문을 연 뒤 1.7초에 첫 손님이 카운터에서 치즈빵을 주문하는 `02-order`다. [플레이어 검사](../Assets/Scripts/Atelier/WorkshopCheck.cs)는 손님이 카메라에 보이는지, 중심이 안전 영역에 있는지, 주문이 표시되는지 확인한다.
+[CI 실행 50376903428](https://github.com/kkssn55/cheese-cat-bakery-unity/actions/runs/50376903428)(`5f73dcc`)의 Unity Linux 플레이어가 두 해상도에서 개점·굽기·정산을 직접 촬영했다. 정산은 3판(180초)을 마친 일 카드다: 빵 15개, 최고 콤보 8, 평판 그대로, 완벽 9·타 버림 1, 골드 +1071(팁 126), 다음 투자 멜론빵 300골드. 굽기 게이지는 벽난로 위 시계 오른쪽에 있다. 이전 촬영(CI 50277798107, `411c056`)과의 비교는 PR #7 댓글에 있다. 위 JPEG 6장은 촬영 해상도와 구도를 유지한 품질 80이다. `01-welcome`은 문을 열기 전이다. 개점은 문을 연 뒤 1.7초에 첫 손님이 카운터에서 치즈빵을 주문하는 `02-order`다. [플레이어 검사](../Assets/Scripts/Atelier/WorkshopCheck.cs)는 손님이 카메라에 보이는지, 중심이 안전 영역에 있는지, 주문이 표시되는지 확인한다.
 
 #### 굽기 게이지 G1~G7과 정산 배경
 
