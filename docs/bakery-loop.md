@@ -82,7 +82,7 @@
 
 [회색 잔여 칸](../Assets/Art/Atelier/OvenRemainder.png)과 [초록 완벽 칸](../Assets/Art/Atelier/OvenPerfect.png)은 [원화 변환 도구](../Tools/Migration/derive_oven.cjs)로 미리 만든다. 원본 `oven_track.png`의 바늘땀 행·알파와 표시 UV `(.38, .195, .434, .43)`는 그대로 둔다. 폭 9~10px인 초록 칸에는 원본의 x=181~232 구간에서 가져온 땀을 쓴다. `oven_fill.png`에서 모자를 제외한 줄무늬를 흑백으로 바꿔 평균을 뺀 밝기 변화만 더한다. 노랑과 빨강 진행부는 원본을 사용한다. [정산 배경](../Assets/Art/Atelier/ReceiptPaper.png)은 `panel.png` 안쪽 종이에서 가져와 불투명도 0.35로 표시한다.
 
-[편집기 검사](../Assets/Tests/EditMode/ShopPaperTests.cs)는 세 이미지 연결과 원본 경로·UV·색차·정산 표시 순서를 확인한다. [플레이어 검사](../Assets/Scripts/Atelier/WorkshopCheck.cs)는 기존 공통 면적 하한 25%를 유지하고, 보이는 각 칸의 분류율 80%와 양쪽 바늘땀 및 안쪽의 밝기 편차를 별도로 검사한다. 첫 주문은 두 해상도의 `oven/`에서 164×55 PNG를 비교한다. 장 수는 플레이어 기록의 `frames=`와 같아야 하고 90장 이상이며, 733·3,733·5,500ms를 포함하고 마지막 장은 6,000~6,300ms다. 852 화면의 첫 주문 전체 JPEG 511장도 유지한다. 실기기와 최종 눈 검사는 별도다.
+[편집기 검사](../Assets/Tests/EditMode/ShopPaperTests.cs)는 세 이미지 연결과 원본 경로·UV·색차·정산 표시 순서를 확인한다. [플레이어 검사](../Assets/Scripts/Atelier/WorkshopCheck.cs)는 기존 공통 면적 하한 25%를 유지하고, 보이는 각 칸의 분류율 80%와 양쪽 바늘땀 및 안쪽의 밝기 편차를 별도로 검사한다. 첫 주문은 두 해상도의 `oven/`에서 164×55 PNG를 비교한다. 장 수는 플레이어 기록의 `frames=`와 같아야 하고 90장 이상이며, 733·3,733·5,500ms를 포함하고 마지막 장은 6,000~6,300ms다. 852 화면의 첫 주문 전체 JPEG 463장도 유지한다. 실기기와 최종 눈 검사는 별도다.
 
 #### 서빙 모델
 
