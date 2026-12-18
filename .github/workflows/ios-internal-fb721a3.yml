@@ -1,0 +1,45 @@
+name: Unity iOS internal testing (fb721a3)
+on:
+  push:
+    branches: [codex/testflight-internal-fb721a3]
+    paths:
+      - '.github/workflows/ios-internal-fb721a3.yml'
+      - 'Tools/TestFlight/**'
+
+# A dedicated release branch, never a pull_request or a push to main.
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: unity-internal-fb721a3
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    name: Confirm the signed-in app and validated Unity export
+    if: github.repository == 'kkssn55/cheese-cat-bakery-unity' && github.ref == 'refs/heads/codex/testflight-internal-fb721a3' && !github.event.deleted
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify the pinned main run and artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          run=$(gh api repos/$GITHUB_REPOSITORY/actions/runs/50197190988)
+          jq -e '.head_sha == "fb721a391957b6198e50998feb13b01a5bd1fe52" and .head_branch == "main" and .event == "push" and .conclusion == "success"' <<<"$run" >/dev/null
+          artifact=$(gh api repos/$GITHUB_REPOSITORY/actions/artifacts/17184597823)
+          jq -e '.workflow_run.id == 50197190988 and .name == "ios-xcode" and .expired == false and .digest == "sha256:7861f1d9f51f32b63b6a9b1e5cdac32db0f6f355cf41c7ee5836286dc23645d5"' <<<"$artifact" >/dev/null
+          echo "Unity main fb721a3 / CI 39 / Xcode artifact verified"
+      - name: Check TestFlight signing prerequisites
+        env:
+          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID || secrets.APP_STORE_CONNECT_API_KEY_ID || secrets.ASC_KEY_ID || secrets.ASC_API_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID || secrets.APP_STORE_CONNECT_API_ISSUER_ID || secrets.APP_STORE_CONNECT_ISSUER || secrets.APP_STORE_CONNECT_API_ISSUER || secrets.ASC_ISSUER_ID || secrets.ASC_API_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY || secrets.APP_STORE_CONNECT_API_PRIVATE_KEY || secrets.APP_STORE_CONNECT_API_KEY || secrets.APP_STORE_CONNECT_KEY || secrets.APP_STORE_CONNECT_KEY_CONTENT || secrets.APP_STORE_CONNECT_API_KEY_CONTENT || secrets.APP_STORE_CONNECT_P8 || secrets.APP_STORE_CONNECT_KEY_P8 || secrets.APP_STORE_CONNECT_PRIVATE_KEY_BASE64 || secrets.APP_STORE_CONNECT_API_KEY_BASE64 || secrets.APP_STORE_CONNECT_KEY_BASE64 || secrets.APP_STORE_CONNECT_P8_BASE64 || secrets.ASC_PRIVATE_KEY || secrets.ASC_API_KEY_P8 || secrets.ASC_KEY_P8 || secrets.ASC_KEY_CONTENT || secrets.ASC_PRIVATE_KEY_BASE64 }}
+        run: |
+          set -euo pipefail
+          failed=0
+          if [[ -z "$ASC_KEY_ID" ]]; then echo "::error::Missing App Store Connect Key ID"; failed=1; fi
+          if [[ -z "$ASC_ISSUER_ID" ]]; then echo "::error::Missing App Store Connect Issuer ID"; failed=1; fi
+          if [[ -z "$ASC_PRIVATE_KEY" ]]; then echo "::error::Missing App Store Connect private key (.p8)"; failed=1; fi
+          exit "$failed"
