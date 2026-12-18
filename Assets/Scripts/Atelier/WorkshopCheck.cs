@@ -160,9 +160,12 @@ namespace CheeseCat.Atelier
             int x0 = Edge(rail.xMin), split = Edge(rail.xMin + rail.width*fill);
             int start = Edge(band.xMin), end = Edge(band.xMax);
             int top = Screen.height - Edge(rail.yMax), bottom = Screen.height - Edge(rail.yMin);
-            int expected = small ? (early ? 294 : fan ? 314 : 326) : (early ? 396 : fan ? 417 : 430);
+            // Registered after the gauge moved beside the mantel clock (PR #7 review). The rail
+            // keeps its size and offsets inside the gauge; only the gauge origin changed.
+            Debug.Log($"Bakery rail {Screen.width} {label} x0={x0} split={split} start={start} end={end} top={top} bottom={bottom}");
+            int expected = small ? (early ? 393 : fan ? 413 : 425) : (early ? 396 : fan ? 417 : 430);
             Need(split == expected && (small
-                ? x0 == 289 && start == 329 && end == 338 && top == 47 && bottom == 62
+                ? x0 == 388 && start == 428 && end == 437 && top == 53 && bottom == 68
                 : x0 == 390 && start == 434 && end == 444 && top == 36 && bottom == 52),
                 "Oven region moved " + label);
 
