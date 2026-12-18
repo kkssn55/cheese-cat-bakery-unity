@@ -17,7 +17,7 @@ concurrency:
 jobs:
   archive:
     name: Archive the verified Unity build on iOS
-    if: github.repository == 'kkssn55/cheese-cat-bakery-unity' && github.ref == 'refs/heads/codex/testflight-internal-fb721a3' && !github.event.deleted
+    if: github.repository == 'kkssn55/cheese-cat-bakery-unity' && github.ref == 'refs/heads/codex/testflight-internal-fb721a3' && github.actor == github.repository_owner && !github.event.deleted && startsWith(github.event.head_commit.message, 'Archive Unity fb721a3 again')
     runs-on: macos-latest
     timeout-minutes: 45
     steps:
@@ -46,3 +46,62 @@ jobs:
           compression-level: 0
           if-no-files-found: error
           retention-days: 3
+
+  internal:
+    name: TestFlight internal upload and Apple processing
+    if: github.repository == 'kkssn55/cheese-cat-bakery-unity' && github.ref == 'refs/heads/codex/testflight-internal-fb721a3' && github.actor == github.repository_owner && !github.event.deleted && startsWith(github.event.head_commit.message, 'Upload Unity fb721a3 to internal TestFlight only (202612180221)')
+    runs-on: macos-latest
+    timeout-minutes: 65
+    steps:
+      - name: Check TestFlight signing prerequisites
+        env:
+          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID || secrets.APP_STORE_CONNECT_API_KEY_ID || secrets.ASC_KEY_ID || secrets.ASC_API_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID || secrets.APP_STORE_CONNECT_API_ISSUER_ID || secrets.APP_STORE_CONNECT_ISSUER || secrets.APP_STORE_CONNECT_API_ISSUER || secrets.ASC_ISSUER_ID || secrets.ASC_API_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY || secrets.APP_STORE_CONNECT_API_PRIVATE_KEY || secrets.APP_STORE_CONNECT_API_KEY || secrets.APP_STORE_CONNECT_KEY || secrets.APP_STORE_CONNECT_KEY_CONTENT || secrets.APP_STORE_CONNECT_API_KEY_CONTENT || secrets.APP_STORE_CONNECT_P8 || secrets.APP_STORE_CONNECT_KEY_P8 || secrets.APP_STORE_CONNECT_PRIVATE_KEY_BASE64 || secrets.APP_STORE_CONNECT_API_KEY_BASE64 || secrets.APP_STORE_CONNECT_KEY_BASE64 || secrets.APP_STORE_CONNECT_P8_BASE64 || secrets.ASC_PRIVATE_KEY || secrets.ASC_API_KEY_P8 || secrets.ASC_KEY_P8 || secrets.ASC_KEY_CONTENT || secrets.ASC_PRIVATE_KEY_BASE64 }}
+        run: |
+          set -euo pipefail
+          failed=0
+          if [[ -z "$ASC_KEY_ID" ]]; then echo "::error::Missing App Store Connect Key ID"; failed=1; fi
+          if [[ -z "$ASC_ISSUER_ID" ]]; then echo "::error::Missing App Store Connect Issuer ID"; failed=1; fi
+          if [[ -z "$ASC_PRIVATE_KEY" ]]; then echo "::error::Missing App Store Connect private key (.p8)"; failed=1; fi
+          exit "$failed"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: Tools/TestFlight
+      - name: Fetch only the verified device archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          run=$(gh api repos/$GITHUB_REPOSITORY/actions/runs/50208580152)
+          jq -e '.head_sha == "f3cb41a3b2daf87fcfe5455ed0f69ef501c66168" and .conclusion == "success"' <<<"$run" >/dev/null
+          meta=$(gh api repos/$GITHUB_REPOSITORY/actions/artifacts/17186893145)
+          jq -e '.workflow_run.id == 50208580152 and .name == "Unity39-xcarchive" and .expired == false and .digest == "sha256:08ed3ae5d31db078e720c00cb153720da924418c3fc367f396697756980faa6a"' <<<"$meta" >/dev/null
+          cd "$RUNNER_TEMP"
+          gh api repos/$GITHUB_REPOSITORY/actions/artifacts/17186893145/zip > internal.zip
+          echo "08ed3ae5d31db078e720c00cb153720da924418c3fc367f396697756980faa6a  internal.zip" | shasum -a 256 -c -
+          unzip -q internal.zip Unity39.xcarchive.tar.gz
+          echo "ee2b9b612155ff6dcc0c46a0caa7086c17313163fb7862af136300f092be8f1c  Unity39.xcarchive.tar.gz" | shasum -a 256 -c -
+          tar -xzf Unity39.xcarchive.tar.gz
+      - name: Select the same stable Xcode
+        run: |
+          set -euo pipefail
+          for path in /Applications/Xcode*.app; do
+            if [[ "$path" == *[Bb]eta* ]]; then continue; fi
+            export DEVELOPER_DIR="$path/Contents/Developer"
+            if [[ "$(xcodebuild -version | head -1)" == "Xcode 26.6" ]]; then
+              echo "DEVELOPER_DIR=$DEVELOPER_DIR" >> "$GITHUB_ENV"
+              xcodebuild -version
+              exit 0
+            fi
+          done
+          echo "::error::Cannot find the archive Xcode version"; exit 1
+      - name: Sign only for internal testing and check the exact build
+        env:
+          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID || secrets.APP_STORE_CONNECT_API_KEY_ID || secrets.ASC_KEY_ID || secrets.ASC_API_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID || secrets.APP_STORE_CONNECT_API_ISSUER_ID || secrets.APP_STORE_CONNECT_ISSUER || secrets.APP_STORE_CONNECT_API_ISSUER || secrets.ASC_ISSUER_ID || secrets.ASC_API_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY || secrets.APP_STORE_CONNECT_API_PRIVATE_KEY || secrets.APP_STORE_CONNECT_API_KEY || secrets.APP_STORE_CONNECT_KEY || secrets.APP_STORE_CONNECT_KEY_CONTENT || secrets.APP_STORE_CONNECT_API_KEY_CONTENT || secrets.APP_STORE_CONNECT_P8 || secrets.APP_STORE_CONNECT_KEY_P8 || secrets.APP_STORE_CONNECT_PRIVATE_KEY_BASE64 || secrets.APP_STORE_CONNECT_API_KEY_BASE64 || secrets.APP_STORE_CONNECT_KEY_BASE64 || secrets.APP_STORE_CONNECT_P8_BASE64 || secrets.ASC_PRIVATE_KEY || secrets.ASC_API_KEY_P8 || secrets.ASC_KEY_P8 || secrets.ASC_KEY_CONTENT || secrets.ASC_PRIVATE_KEY_BASE64 }}
+          APPLE_TEAM_ID: ${{ secrets.APP_STORE_CONNECT_TEAM_ID || secrets.APPLE_TEAM_ID || vars.APPLE_TEAM_ID }}
+          VERIFIED_BUILD: '202612180221'
+        run: node Tools/TestFlight/ship.mjs "$RUNNER_TEMP/CheeseCatBakery.xcarchive"
