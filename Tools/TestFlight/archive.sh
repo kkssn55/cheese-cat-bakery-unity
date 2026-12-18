@@ -40,7 +40,14 @@ test "$(read_info CFBundleIdentifier)" = com.studioashbell.cheesecatbakery
 test "$(read_info CFBundleVersion)" = "$build"
 test "$(read_info CFBundleShortVersionString)" = 0.1.0
 exe="$app/$(read_info CFBundleExecutable)"
-lipo -verify_arch arm64 "$exe"
+lipo -archs "$exe"
+lipo "$exe" -verify_arch arm64
+# The upload step separately requires explicit internal-only support.
+if xcodebuild -help > "$root/xcode-help.txt" 2>&1 && grep -qF testFlightInternalTestingOnly "$root/xcode-help.txt"; then
+  echo 'Internal-only export supported'
+else
+  echo '::warning::Verify Xcode internal-only support before signing'
+fi
 echo "Unsigned Unity archive ready: 0.1.0 ($build) arm64"
 COPYFILE_DISABLE=1 tar -czf "$RUNNER_TEMP/Unity39.xcarchive.tar.gz" CheeseCatBakery.xcarchive
 shasum -a 256 "$RUNNER_TEMP/Unity39.xcarchive.tar.gz"
