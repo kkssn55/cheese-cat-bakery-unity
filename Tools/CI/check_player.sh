@@ -19,7 +19,7 @@ for size in "$compact" "$wide"; do
         "$player" -force-glcore -screen-fullscreen 0 -screen-width "${size%x*}" -screen-height "${size#*x}" \
         -logFile "$log" -bakery-check || status=$?
     # Only show test lines and runtime diagnostics. The raw log is not uploaded.
-    grep -E '^(Bakery (view|opening|gauge|rail|cell|texture|sequence|day|measurements|lesson|lessons|complete|check failed)|[A-Za-z]+Exception:|Shader error|Error:)' "$log" || true
+    grep -E '^(Bakery (view|opening|gauge|rail|cell|texture|sequence|day|measurements|lesson|lessons|queue|complete|check failed)|[A-Za-z]+Exception:|Shader error|Error:)' "$log" || true
     test "$status" -eq 0
     grep -q "^Bakery opening ${size%x*} guest=0 " "$log"
     for sample in 06-oven fan-ready heat-warning; do
@@ -40,6 +40,11 @@ for size in "$compact" "$wide"; do
     grep -q "^Bakery lesson pot ${size%x*} .* shown start=" "$log"
     grep -q "^Bakery lesson pot-play ${size%x*} " "$log"
     grep -q "^Bakery lessons ${size%x*} shots=11 " "$log"
+    # Issue #14: the second and third guests in line, before the onboarding pass.
+    for sample in queue-2 queue-3 queue-oven queue-advance; do
+        grep -q "^Bakery queue shot ${size%x*} $sample " "$log"
+    done
+    grep -q "^Bakery queue ${size%x*} complete shots=4 " "$log"
     grep -q "^Bakery complete ${size%x*} shots $views " "$log"
     python3 - "$size" "$wide" "$views" <<'PY'
 import os
@@ -104,6 +109,21 @@ for name in lessons:
     if (not data.startswith(b'\xff\xd8') or not data.endswith(b'\xff\xd9') or sof < 0
             or struct.unpack_from('>HH', data, sof+5) != expected[::-1]):
         raise ValueError(f'Invalid onboarding JPEG: {name}')
+# Issue #14 waiting line: four lossless shots and their review JPEGs.
+queue = ['queue-2', 'queue-3', 'queue-oven', 'queue-advance']
+if sorted(p.stem for p in (folder/'queue').glob('queue-*.png')) != sorted(queue):
+    raise ValueError('Missing waiting-line shot')
+for name in queue:
+    png = (folder/'queue'/f'{name}.png').read_bytes()
+    if not png.startswith(b'\x89PNG\r\n\x1a\n') or struct.unpack_from('>II', png, 16) != expected:
+        raise ValueError(f'Invalid waiting-line PNG: {name}')
+    data = (folder/'docs'/'renders'/'queue'/f'{name}.jpg').read_bytes()
+    sof = data.find(b'\xff\xc0')
+    if (not data.startswith(b'\xff\xd8') or not data.endswith(b'\xff\xd9') or sof < 0
+            or struct.unpack_from('>HH', data, sof+5) != expected[::-1]):
+        raise ValueError(f'Invalid waiting-line JPEG: {name}')
+print(f'Bakery queue files {sys.argv[1]} shots={len(queue)}')
+
 card = (folder/'lessons'/'first-shift.png').read_bytes()
 if not card.startswith(b'\x89PNG\r\n\x1a\n') or not 200 <= struct.unpack_from('>I', card, 16)[0] <= expected[0]:
     raise ValueError('Invalid share card')
@@ -116,4 +136,11 @@ if sys.argv[1] == sys.argv[2]:
     if frame_count == 0 or frames != [f'f{n:04}.jpg' for n in range(frame_count)]:
         raise ValueError('Missing motion review frames')
 PY
+done
+# The review JPEGs of the waiting line, in the log as base64, so they can be committed to
+# docs/renders/queue without downloading the artifact.
+for size in "$compact" "$wide"; do
+    for shot in player-check/"$size"/docs/renders/queue/*.jpg; do
+        base64 -w 0 "$shot" | fold -w 6000 | sed "s|^|QUEUEJPG $size $(basename "$shot") |"
+    done
 done

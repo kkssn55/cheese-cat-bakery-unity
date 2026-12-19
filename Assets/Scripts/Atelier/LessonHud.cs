@@ -11,7 +11,7 @@ namespace CheeseCat.Atelier
         public const string SkipWords = "건너뛰기", PaydayWords = "첫 선물 받기";
         // Bottom row in points: the sound button ends at 116+97/2, the action button starts 99+174/2
         // from the right edge, and the baking action is 154 wide at the centre.
-        const float SoundRight = 164.5f, ActionReach = 186, ActionHalf = 77, CoachWidth = 190;
+        const float ActionHalf = 77, CoachWidth = 190;
         public Button SkipWelcome { get; private set; }
         public Button SkipShift { get; private set; }
         public Button Go { get; private set; }
@@ -179,11 +179,10 @@ namespace CheeseCat.Atelier
             if (line.Length > 0)
             {
                 if (line != cachedCoach) coachLine.text = cachedCoach = line;
-                // In the free gap of the bottom row: between the sound button and the action button,
-                // or right of the centred oven action while baking. The width follows the layer.
+                // In the free gap of the bottom row, right of the centred action button (always centred
+                // since issue #14 put the waiting line right of the counter). The width follows the layer.
                 float width = Safe.sizeDelta.x, gap = 7;
-                float left = day.Phase == Service.Baking ? width*.5f + ActionHalf + gap : SoundRight + gap;
-                float right = day.Phase == Service.Baking ? width - 8 : width - ActionReach - gap;
+                float left = width*.5f + ActionHalf + gap, right = width - 8;
                 float w = Mathf.Min(CoachWidth,right - left);
                 Place(coach.transform,0,0,left + w*.5f,35,w,36);
             }
