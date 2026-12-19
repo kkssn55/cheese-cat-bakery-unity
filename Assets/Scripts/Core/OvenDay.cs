@@ -1,57 +1,93 @@
 using System;
+using System.Collections.Generic;
 
 namespace CheeseCat
 {
-    public enum Service { Order, Kneading, Dough, Baking, Baked, Bread, Serving, Thanks, Closed }
+    // Persisted as integers. Append new states without renumbering. Baked is no longer entered:
+    // the tray now stays in the oven until the baker takes it out (issue #4 §2).
+    public enum Service { Order, Kneading, Dough, Baking, Baked, Bread, Serving, Thanks, Closed, Idle, Recess }
 
     [Serializable]
     public sealed class DaySave
     {
-        public int version = 1;
-        public int day = 1;
-        public int order, hearts, best;
-        public Service phase;
-        public int elapsed, nextFan;
-        public bool golden;
+        public int version = OvenDay.SaveVersion;
+        public int day = 1, round = 1;
+        public int order = 1, hearts, best;
+        public Service phase = Service.Idle;
+        public int elapsed, nextFan, grade;
+        public int clock, nextGuest = -1, dice = 1, arrivals, combo, gold;
+        public Guest[] queue = new Guest[0];
+        public Tally roundTally = new Tally(), dayTally = new Tally();
         public float x, z = 1.22f, yaw;
     }
 
-    // One short shift. Only the exact hand-off can book a sale. The paper study's
-    // wallet and unlocks live under a different key and are never changed here.
+    // One business day: three 60-second rounds at a single oven (issue #4 §1–§4). Guests queue at
+    // the counter, the baker takes one order at a time, and each round ends with a settlement card.
+    // Gold reaches the wallet once, when a round is settled. Nothing here touches the paper study's save.
     public sealed class OvenDay
     {
-        public const int KneadMs = 2400, ServeMs = 1300, CheerMs = 1650;
-        public const int GoldenMs = 2000, FanGapMs = 1100;
+        public const int SaveVersion = 2;
+        public const int KneadMs = 2400, ServeMs = 1300, CheerMs = 1650, FanGapMs = 1100;
+        // A burnt tray keeps showing red for this long before it is thrown away automatically.
+        public const int DiscardMs = 3000;
+        public const int RoundMs = 60000, Rounds = 3, MaxQueue = 3;
+        public const int ArriveMinMs = 8000, ArriveMaxMs = 14000, PatienceMinMs = 30000, PatienceMaxMs = 40000;
+        public const int MaxCount = 3, WalkMarginMs = 4000;
+        // Tips are not quantified in the issue. Proposed: 20% of the order's base price, raised by
+        // 10% for every 5 combo, up to +50%.
+        public const int TipPercent = 20, ComboStep = 5, ComboTipPercent = 10, MaxComboTipPercent = 50;
+        public const int ServePoints = 10, OrderPoints = 5;
+        public const int MaxGold = 999999999;
         static readonly Bread[] Menu = { Bread.Cheese, Bread.Croissant, Bread.Cake };
 
         public static int Orders => Menu.Length;
+        public static bool OnMenu(Bread bread) => Array.IndexOf(Menu, bread) >= 0;
+
+        readonly List<Guest> queue = new List<Guest>();
+        int nextFan, nextGuest, arrivals;
+        uint dice;
+        Bread last = Bread.Cheese;
+
         public int Day { get; private set; } = 1;
-        public int Order { get; private set; }
-        public int Hearts { get; private set; }
-        public int Best { get; private set; }
-        public int Elapsed { get; private set; }
-        public bool Golden { get; private set; }
+        public int Round { get; private set; } = 1;
         public Service Phase { get; private set; }
+        public int Elapsed { get; private set; }
+        public int Clock { get; private set; }
+        public int Combo { get; private set; }
+        public int Gold { get; private set; }
+        public int Best { get; private set; }
+        public BakeGrade Grade { get; private set; }
+        public Tally RoundTally { get; private set; } = new Tally();
+        public Tally DayTally { get; private set; } = new Tally();
+
         public bool Busy => Phase == Service.Kneading || Phase == Service.Serving || Phase == Service.Thanks;
         public bool Closed => Phase == Service.Closed;
+        public bool Settling => Phase == Service.Recess || Phase == Service.Closed;
         public bool Carrying => Phase == Service.Dough || Phase == Service.Bread;
-        public int Served => Order + (Phase == Service.Thanks || Closed ? 1 : 0);
-        public int Guest => (Order + Day - 1) % Orders;
-        public Recipe Ticket => Product(Order);
+        public bool Closing => Clock >= RoundMs;
+        public int RoundLeftMs => Math.Max(0, RoundMs - Clock);
+        public int Waiting => queue.Count;
+        public int Arrivals => arrivals;
+        // Round time of the next arrival attempt, or negative when no more guests come this round.
+        public int NextArrival => nextGuest;
+        Guest Head => queue.Count > 0 ? queue[0] : null;
+        public bool Present => Head != null && !Settling && Phase != Service.Idle;
+        // Visitor model 0-2, or -1 when nobody is at the counter.
+        public int Guest => Present ? Head.look : -1;
+        public int Count => Head != null ? Head.count : 1;
+        public int Patience => Head != null && !Head.taken ? Head.patience : 0;
+        public Recipe Ticket => Recipe.Get(Head != null ? (Bread)Head.bread : last);
         public int BakeMs => Ticket.Seconds * 1000;
-        public int RemainingMs => Phase == Service.Baking ? BakeMs - Elapsed : 0;
-        public bool CanFan => Phase == Service.Baking && Elapsed >= nextFan;
-        public int Sales
-        {
-            get
-            {
-                int sum = 0;
-                for (int i = 0; i < Served; i++) sum += Product(i).Price;
-                return sum;
-            }
-        }
-        int nextFan;
-        Recipe Product(int index) => Recipe.Get(Menu[(index + Day - 1) % Orders]);
+        public int UnderMs => Ticket.Seconds * Grading.UnderStart;
+        public int BurnMs => Ticket.Seconds * Grading.BurnStart;
+        public BakeGrade Heat => Grading.Of(Elapsed, Ticket.Seconds);
+        public int RemainingMs => Phase != Service.Baking ? 0 : Elapsed < BakeMs ? BakeMs - Elapsed :
+            Math.Max(0, BurnMs - Elapsed);
+        public bool CanFan => Phase == Service.Baking && Elapsed >= nextFan && Elapsed < UnderMs;
+        public bool CanTake => Phase == Service.Baking && Elapsed >= UnderMs;
+        public int Sales => DayTally.gold;
+        public int Hearts => DayTally.perfect;
+        public int Served => DayTally.orders;
 
         public Station Target
         {
@@ -61,12 +97,29 @@ namespace CheeseCat
                 {
                     case Service.Order: return Station.Board;
                     case Service.Dough:
-                    case Service.Baking:
-                    case Service.Baked: return Station.Hearth;
+                    case Service.Baking: return Station.Hearth;
                     case Service.Bread: return Station.Counter;
                     default: return Station.None;
                 }
             }
+        }
+
+        public OvenDay() => StartRound();
+
+        // Cheapest menu expansion the wallet can pay for now, or null.
+        public Recipe Candidate => Next(true);
+        // Cheapest expansion still out of reach, for the settlement card when nothing is affordable.
+        public Recipe Goal => Next(false);
+
+        Recipe Next(bool affordable)
+        {
+            Recipe pick = null;
+            foreach (var r in Recipe.All)
+            {
+                if (r.Hidden || OnMenu(r.Id) || (r.UnlockCost <= Gold) != affordable) continue;
+                if (pick == null || r.UnlockCost < pick.UnlockCost) pick = r;
+            }
+            return pick;
         }
 
         public bool Use(Station station)
@@ -75,6 +128,7 @@ namespace CheeseCat
             switch (Phase)
             {
                 case Service.Order:
+                    Head.taken = true;
                     Start(Service.Kneading);
                     break;
                 case Service.Dough:
@@ -82,21 +136,29 @@ namespace CheeseCat
                     nextFan = FanGapMs;
                     break;
                 case Service.Baking:
-                    if (!CanFan) return false;
-                    // A deliberate fan stroke advances heat by one quarter of this recipe.
-                    Elapsed = Math.Min(BakeMs, Elapsed + BakeMs / 4);
-                    nextFan = Elapsed + FanGapMs;
-                    if (Elapsed == BakeMs) Start(Service.Baked);
-                    break;
-                case Service.Baked:
-                    Golden = Elapsed <= GoldenMs;
-                    Start(Service.Bread);
+                    if (CanFan)
+                    {
+                        // A fan stroke advances heat by a quarter of T. Fanning stops at 0.7T,
+                        // so a stroke can never push the tray past 0.95T.
+                        Elapsed += BakeMs / 4;
+                        nextFan = Elapsed + FanGapMs;
+                        break;
+                    }
+                    if (!CanTake) return false;
+                    var grade = Heat;
+                    if (grade == BakeGrade.Burnt) Burn();
+                    else
+                    {
+                        Grade = grade;
+                        Start(Service.Bread);
+                    }
                     break;
                 case Service.Bread:
                     Start(Service.Serving);
                     break;
                 default: return false;
             }
+            Advance(0);
             return true;
         }
 
@@ -111,7 +173,7 @@ namespace CheeseCat
             switch (phase)
             {
                 case Service.Kneading: return KneadMs;
-                case Service.Baking: return BakeMs;
+                case Service.Baking: return BurnMs + DiscardMs;
                 case Service.Serving: return ServeMs;
                 case Service.Thanks: return CheerMs;
                 default: return 0;
@@ -120,76 +182,315 @@ namespace CheeseCat
 
         public void Advance(int ms)
         {
-            while (ms > 0 && !Closed)
+            for (int guard = 0; ms >= 0 && !Settling && guard < 100000; guard++)
             {
-                int limit = Limit(Phase);
-                if (limit == 0)
+                int dt = ms, limit = Limit(Phase);
+                if (limit > 0) dt = Math.Min(dt, limit - Elapsed);
+                if (!Closing)
                 {
-                    if (Phase == Service.Baked)
-                        Elapsed = (int)Math.Min(GoldenMs + 1L, Elapsed + (long)ms);
-                    return;
+                    dt = Math.Min(dt, RoundMs - Clock);
+                    if (nextGuest >= 0) dt = Math.Min(dt, Math.Max(0, nextGuest - Clock));
                 }
-                int dt = Math.Min(ms, limit - Elapsed);
-                Elapsed += dt;
+                foreach (var g in queue)
+                    if (!g.taken) dt = Math.Min(dt, g.patience);
+                dt = Math.Max(0, dt);
+                if (limit > 0) Elapsed += dt;
+                Clock = (int)Math.Min(int.MaxValue / 2, (long)Clock + dt);
+                foreach (var g in queue)
+                    if (!g.taken) g.patience -= dt;
                 ms -= dt;
-                if (Elapsed < limit) return;
-                switch (Phase)
+
+                bool changed = false;
+                if (limit > 0 && Elapsed >= limit)
                 {
-                    case Service.Kneading: Start(Service.Dough); break;
-                    case Service.Baking: Start(Service.Baked); break;
-                    case Service.Serving:
-                        if (Golden) Hearts++;
-                        Start(Service.Thanks);
-                        break;
-                    case Service.Thanks:
-                        Golden = false;
-                        if (Order == Orders - 1)
-                        {
-                            Best = Math.Max(Best, Hearts);
-                            Start(Service.Closed);
-                        }
-                        else
-                        {
-                            Order++;
-                            Start(Service.Order);
-                        }
-                        break;
+                    Complete();
+                    changed = true;
                 }
+                for (int i = queue.Count - 1; i >= 0; i--)
+                {
+                    if (queue[i].taken || queue[i].patience > 0) continue;
+                    // Departure: reputation -1 and the combo resets (§3).
+                    queue.RemoveAt(i);
+                    Leave();
+                    changed = true;
+                }
+                if (!Closing && nextGuest >= 0 && Clock >= nextGuest)
+                {
+                    Arrive();
+                    changed = true;
+                }
+                if (Closing && nextGuest != -2)
+                {
+                    // The shop closes. Waiting guests go home without a penalty. An order already
+                    // taken may still be finished.
+                    nextGuest = -2;
+                    queue.RemoveAll(g => !g.taken);
+                    changed = true;
+                }
+                changed |= Refresh();
+                if (ms == 0 && !changed) return;
             }
+        }
+
+        void Leave()
+        {
+            Combo = 0;
+            RoundTally.left++;
+            RoundTally.reputation--;
+            DayTally.left++;
+            DayTally.reputation--;
+        }
+
+        bool Refresh()
+        {
+            if (Phase == Service.Order && Head == null) Start(Service.Idle);
+            else if (Phase == Service.Idle && Head != null) Start(Service.Order);
+            else if (Closing && Phase == Service.Idle) Settle();
+            else return false;
+            return true;
+        }
+
+        void Complete()
+        {
+            switch (Phase)
+            {
+                case Service.Kneading: Start(Service.Dough); break;
+                case Service.Baking: Burn(); break;
+                case Service.Serving:
+                    Serve();
+                    Start(Service.Thanks);
+                    break;
+                case Service.Thanks:
+                    last = (Bread)Head.bread;
+                    queue.RemoveAt(0);
+                    Start(Head != null ? Service.Order : Service.Idle);
+                    break;
+            }
+        }
+
+        void Burn()
+        {
+            // A burnt tray is thrown away with its ingredients, and the combo resets.
+            Combo = 0;
+            RoundTally.burnt++;
+            DayTally.burnt++;
+            if (Closing)
+            {
+                // No time to remake it after closing: the guest leaves.
+                last = (Bread)Head.bread;
+                queue.RemoveAt(0);
+                Leave();
+                Start(Service.Idle);
+            }
+            else Start(Service.Order);
+        }
+
+        void Serve()
+        {
+            var recipe = Ticket;
+            int count = Head.count, percent = Grading.Percent(Grade);
+            if (Grade == BakeGrade.Perfect) Combo++;
+            else if (Grade == BakeGrade.Raw) Combo = 0;
+            int tip = 0;
+            if (Grading.Tipped(Grade))
+            {
+                int bonus = Math.Min(MaxComboTipPercent, ComboTipPercent * (Combo / ComboStep));
+                tip = recipe.Price * count * TipPercent * (100 + bonus) / 10000;
+            }
+            int sale = recipe.Price * count * percent / 100;
+            int score = ServePoints * count * percent / 100 + OrderPoints;
+            foreach (var t in new[] { RoundTally, DayTally })
+            {
+                t.served += count;
+                t.orders++;
+                if (Grade == BakeGrade.Perfect) t.perfect++;
+                else if (Grade == BakeGrade.Raw) t.raw++;
+                else t.normal++;
+                t.tips += tip;
+                t.gold += sale + tip;
+                t.score += score;
+                t.bestCombo = Math.Max(t.bestCombo, Combo);
+            }
+        }
+
+        void Settle()
+        {
+            // The only place gold reaches the wallet. Reloading a settled card adds nothing.
+            Gold = (int)Math.Min(MaxGold, (long)Gold + RoundTally.gold);
+            queue.Clear();
+            nextGuest = -2;
+            if (Round < Rounds) Start(Service.Recess);
+            else
+            {
+                Best = Math.Max(Best, DayTally.gold);
+                Start(Service.Closed);
+            }
+        }
+
+        uint Roll()
+        {
+            dice ^= dice << 13;
+            dice ^= dice >> 17;
+            dice ^= dice << 5;
+            return dice;
+        }
+
+        int Range(int min, int max) => min + (int)(Roll() % (uint)(max - min + 1));
+
+        void Arrive()
+        {
+            bool opening = Day == 1 && Round == 1;
+            // The very first round has exactly one guest (§3).
+            nextGuest = opening ? -1 : Clock + Range(ArriveMinMs, ArriveMaxMs);
+            if (queue.Count >= MaxQueue) return;
+            // Never invite an order that cannot be finished before closing (§1).
+            var options = new List<Bread>();
+            foreach (var bread in Menu)
+                if (KneadMs + Recipe.Get(bread).Seconds * 1000 + ServeMs + WalkMarginMs <= RoundLeftMs)
+                    options.Add(bread);
+            if (options.Count == 0) return;
+            var guest = new Guest { look = (arrivals + Day - 1) % Orders };
+            if (opening)
+            {
+                // The first guest of the game orders one cheese bread (§5).
+                guest.bread = (int)Bread.Cheese;
+                guest.count = 1;
+                guest.patience = PatienceMaxMs;
+            }
+            else
+            {
+                guest.bread = (int)options[Range(0, options.Count - 1)];
+                guest.count = Range(1, MaxCount);
+                guest.patience = Range(PatienceMinMs, PatienceMaxMs);
+            }
+            arrivals++;
+            queue.Add(guest);
+        }
+
+        void StartRound()
+        {
+            RoundTally = new Tally();
+            queue.Clear();
+            Clock = 0;
+            dice = (uint)(Day * 7919 + Round * 104729) | 1u;
+            nextGuest = 0;
+            Start(Service.Idle);
+            Advance(0);
+        }
+
+        public bool NextRound()
+        {
+            if (Phase != Service.Recess) return false;
+            Round++;
+            StartRound();
+            return true;
         }
 
         public bool Tomorrow()
         {
             if (!Closed) return false;
             Day = Math.Min(Day + 1, 9999);
-            Hearts = Order = 0;
-            Start(Service.Order);
+            Round = 1;
+            Combo = 0;
+            DayTally = new Tally();
+            StartRound();
             return true;
         }
 
-        public DaySave Snapshot(BakerPath path) => new DaySave
+        public DaySave Snapshot(BakerPath path)
         {
-            day = Day, phase = Phase, order = Order, hearts = Hearts, best = Best,
-            elapsed = Elapsed, golden = Golden, nextFan = nextFan,
-            x = path.X, z = path.Z, yaw = path.Yaw
-        };
+            var copy = new Guest[queue.Count];
+            for (int i = 0; i < copy.Length; i++)
+                copy[i] = new Guest { bread = queue[i].bread, count = queue[i].count, patience = queue[i].patience,
+                    look = queue[i].look, taken = queue[i].taken };
+            return new DaySave
+            {
+                day = Day, round = Round, phase = Phase, order = (int)last, hearts = Hearts, best = Best,
+                elapsed = Elapsed, nextFan = nextFan, grade = (int)Grade, clock = Clock, nextGuest = nextGuest,
+                dice = unchecked((int)dice), arrivals = arrivals, combo = Combo, gold = Gold, queue = copy,
+                roundTally = RoundTally.Copy(), dayTally = DayTally.Copy(),
+                x = path.X, z = path.Z, yaw = path.Yaw
+            };
+        }
 
         public static OvenDay Restore(DaySave saved, BakerPath path)
         {
-            if (saved == null || saved.version != 1 || saved.day < 1 || saved.day > 9999 ||
-                saved.order < 0 || saved.order >= Orders || saved.hearts < 0 ||
-                saved.best < 0 || saved.best > Orders || saved.elapsed < 0 ||
-                !Enum.IsDefined(typeof(Service), saved.phase)) return new OvenDay();
-            var d = new OvenDay { Day = saved.day, Order = saved.order, Hearts = saved.hearts, Best = saved.best,
-                Elapsed = saved.elapsed, Phase = saved.phase, Golden = saved.golden, nextFan = saved.nextFan };
-            int limit = d.Limit(d.Phase);
-            if (d.Hearts > d.Served || (d.Closed && (d.Served != Orders || d.Best < d.Hearts)) ||
-                d.Elapsed > (limit > 0 ? limit - 1 : d.Phase == Service.Baked ? GoldenMs + 1 : 0) ||
-                (d.Golden && d.Phase != Service.Bread && d.Phase != Service.Serving && d.Phase != Service.Thanks) ||
-                (d.Phase == Service.Baking ? d.nextFan < FanGapMs || d.nextFan > d.Elapsed + FanGapMs : d.nextFan != 0))
-                return new OvenDay();
+            var d = new OvenDay();
+            if (saved == null || saved.version != SaveVersion) return d;
+            if (!Valid(saved))
+            {
+                // Keep the wallet of an otherwise unreadable save. Gold that was paid is never taken back.
+                if (saved.gold > 0 && saved.gold <= MaxGold) d.Gold = saved.gold;
+                return d;
+            }
+            d.Day = saved.day;
+            d.Round = saved.round;
+            d.Phase = saved.phase;
+            d.Elapsed = saved.elapsed;
+            d.nextFan = saved.nextFan;
+            d.Grade = (BakeGrade)saved.grade;
+            d.Clock = saved.clock;
+            d.nextGuest = saved.nextGuest;
+            d.dice = unchecked((uint)saved.dice);
+            d.arrivals = saved.arrivals;
+            d.Combo = saved.combo;
+            d.Gold = saved.gold;
+            d.Best = saved.best;
+            d.last = (Bread)saved.order;
+            d.RoundTally = saved.roundTally.Copy();
+            d.DayTally = saved.dayTally.Copy();
+            d.queue.Clear();
+            foreach (var g in saved.queue)
+                d.queue.Add(new Guest { bread = g.bread, count = g.count, patience = g.patience, look = g.look, taken = g.taken });
             path.Restore(saved.x, saved.z, saved.yaw);
             return d;
+        }
+
+        static bool Valid(DaySave s)
+        {
+            if (s.day < 1 || s.day > 9999 || s.round < 1 || s.round > Rounds || !Enum.IsDefined(typeof(Service), s.phase) ||
+                s.phase == Service.Baked || s.grade < 0 || s.grade > (int)BakeGrade.Burnt || s.queue == null ||
+                s.queue.Length > MaxQueue || s.roundTally == null || s.dayTally == null || !s.roundTally.Valid ||
+                !s.dayTally.Valid || !s.roundTally.Within(s.dayTally) || s.gold < 0 || s.gold > MaxGold ||
+                s.best < 0 || s.combo < 0 || s.combo > s.dayTally.perfect || s.arrivals < 0 || s.dice == 0 ||
+                s.clock < 0 || s.clock > RoundMs * 10 || !OnMenu((Bread)s.order) || s.elapsed < 0)
+                return false;
+            if (s.nextGuest != -1 && s.nextGuest != -2 && (s.nextGuest < s.clock || s.nextGuest > s.clock + ArriveMaxMs)) return false;
+            if (s.nextGuest == -2 && s.clock < RoundMs && s.phase != Service.Recess && s.phase != Service.Closed) return false;
+            for (int i = 0; i < s.queue.Length; i++)
+            {
+                var g = s.queue[i];
+                if (g == null || !OnMenu((Bread)g.bread) || g.count < 1 || g.count > MaxCount || g.look < 0 ||
+                    g.look >= Orders || g.patience < 0 || g.patience > PatienceMaxMs || (g.taken && i != 0))
+                    return false;
+            }
+            bool taken = s.queue.Length > 0 && s.queue[0].taken;
+            int ideal = s.queue.Length > 0 ? Recipe.Get((Bread)s.queue[0].bread).Seconds : 0;
+            switch (s.phase)
+            {
+                case Service.Idle:
+                    return s.queue.Length == 0 && s.elapsed == 0 && s.nextFan == 0 && s.clock < RoundMs;
+                case Service.Recess:
+                case Service.Closed:
+                    return s.queue.Length == 0 && s.elapsed == 0 && s.nextFan == 0 &&
+                        (s.phase == Service.Closed) == (s.round == Rounds);
+                case Service.Order:
+                    return s.queue.Length > 0 && s.elapsed == 0 && s.nextFan == 0;
+                case Service.Kneading:
+                    return taken && s.elapsed < KneadMs && s.nextFan == 0;
+                case Service.Dough:
+                case Service.Bread:
+                    return taken && s.elapsed == 0 && s.nextFan == 0;
+                case Service.Baking:
+                    return taken && s.elapsed < ideal * Grading.BurnStart + DiscardMs &&
+                        s.nextFan >= FanGapMs && s.nextFan <= s.elapsed + FanGapMs;
+                case Service.Serving:
+                    return taken && s.elapsed < ServeMs && s.nextFan == 0 && s.grade != (int)BakeGrade.Burnt;
+                case Service.Thanks:
+                    return taken && s.elapsed < CheerMs && s.nextFan == 0;
+                default:
+                    return false;
+            }
         }
     }
 }
