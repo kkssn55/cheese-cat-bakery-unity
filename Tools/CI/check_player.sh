@@ -19,7 +19,7 @@ for size in "$compact" "$wide"; do
         "$player" -force-glcore -screen-fullscreen 0 -screen-width "${size%x*}" -screen-height "${size#*x}" \
         -logFile "$log" -bakery-check || status=$?
     # Only show test lines and runtime diagnostics. The raw log is not uploaded.
-    grep -E '^(Bakery (view|opening|gauge|rail|cell|texture|sequence|day|measurements|lesson|lessons|queue|complete|check failed)|[A-Za-z]+Exception:|Shader error|Error:)' "$log" || true
+    grep -E '^(Bakery (view|opening|gauge|rail|cell|texture|sequence|day|measurements|lesson|lessons|queue|invest|complete|check failed)|[A-Za-z]+Exception:|Shader error|Error:)' "$log" || true
     test "$status" -eq 0
     grep -q "^Bakery opening ${size%x*} guest=0 " "$log"
     for sample in 06-oven fan-ready heat-warning; do
@@ -45,6 +45,13 @@ for size in "$compact" "$wide"; do
         grep -q "^Bakery queue shot ${size%x*} $sample " "$log"
     done
     grep -q "^Bakery queue ${size%x*} complete shots=4 " "$log"
+    # Issue #14: a bread bought on the settlement card and served in the next round, after the
+    # onboarding pass.
+    for sample in invest-receipt invest-shelf invest-bought invest-settled invest-order invest-serve; do
+        grep -q "^Bakery invest shot ${size%x*} $sample " "$log"
+    done
+    grep -q "^Bakery invest shot ${size%x*} invest-serve .* picture=.* shown=" "$log"
+    grep -q "^Bakery invest ${size%x*} complete shots=6 bought=Melon " "$log"
     grep -q "^Bakery complete ${size%x*} shots $views " "$log"
     python3 - "$size" "$wide" "$views" <<'PY'
 import os
@@ -123,6 +130,20 @@ for name in queue:
             or struct.unpack_from('>HH', data, sof+5) != expected[::-1]):
         raise ValueError(f'Invalid waiting-line JPEG: {name}')
 print(f'Bakery queue files {sys.argv[1]} shots={len(queue)}')
+# Issue #14 investments: six lossless shots and their review JPEGs.
+invest = ['invest-receipt', 'invest-shelf', 'invest-bought', 'invest-settled', 'invest-order', 'invest-serve']
+if sorted(p.stem for p in (folder/'invest').glob('invest-*.png')) != sorted(invest):
+    raise ValueError('Missing investment shot')
+for name in invest:
+    png = (folder/'invest'/f'{name}.png').read_bytes()
+    if not png.startswith(b'\x89PNG\r\n\x1a\n') or struct.unpack_from('>II', png, 16) != expected:
+        raise ValueError(f'Invalid investment PNG: {name}')
+    data = (folder/'docs'/'renders'/'invest'/f'{name}.jpg').read_bytes()
+    sof = data.find(b'\xff\xc0')
+    if (not data.startswith(b'\xff\xd8') or not data.endswith(b'\xff\xd9') or sof < 0
+            or struct.unpack_from('>HH', data, sof+5) != expected[::-1]):
+        raise ValueError(f'Invalid investment JPEG: {name}')
+print(f'Bakery invest files {sys.argv[1]} shots={len(invest)}')
 
 card = (folder/'lessons'/'first-shift.png').read_bytes()
 if not card.startswith(b'\x89PNG\r\n\x1a\n') or not 200 <= struct.unpack_from('>I', card, 16)[0] <= expected[0]:
@@ -142,6 +163,15 @@ done
 for size in "$compact" "$wide"; do
     for shot in player-check/"$size"/docs/renders/queue/*.jpg; do
         base64 -w 0 "$shot" | fold -w 6000 | sed "s|^|QUEUEJPG $size $(basename "$shot") |"
+    done
+done
+
+# The review JPEGs of the investment pass, in the log as base64, to commit under docs/renders. The
+# day's settlement card and the onboarding's last card show the new investment button, so they follow.
+for size in "$compact" "$wide"; do
+    renders="player-check/$size/docs/renders"
+    for shot in "$renders"/invest/*.jpg "$renders"/shop-settle.jpg "$renders"/onboarding/lesson-11-free.jpg; do
+        base64 -w 6000 "$shot" | sed "s|^|INVESTJPG $size ${shot#"$renders"/} |"
     done
 done
 

@@ -19,6 +19,10 @@ namespace CheeseCat
         public Guest[] queue = new Guest[0];
         public Tally roundTally = new Tally(), dayTally = new Tally();
         public float x, z = 1.22f, yaw;
+        // Appended for the shop investments (issue #14). A save written before them reads as 0:
+        // nothing bought. Both have one bit per bread id: `learned` is everything bought, `fresh`
+        // what was bought on the settlement card that is still open.
+        public int learned, fresh;
     }
 
     // One business day: three 60-second rounds at a single oven (issue #4 §1–§4). Guests queue at
@@ -37,12 +41,47 @@ namespace CheeseCat
         // 10% for every 5 combo, up to +50%.
         public const int TipPercent = 20, ComboStep = 5, ComboTipPercent = 10, MaxComboTipPercent = 50;
         public const int ServePoints = 10, OrderPoints = 5;
+        // Every bread bought raises what all breads sell for, tips included. The original web game and
+        // the 2D study pay +15% income for each recipe learned (core/idle.js levelMult,
+        // docs/counter-study.md); here the income is the round's sales. Without it the first purchase
+        // loses money: the 30-gold melon bread takes orders away from the 120-gold cake.
+        public const int MenuBonusPercent = 15;
         public const int MaxGold = 999999999;
         public const int MaxAssistMs = 1000;
+        // The opening menu. Every shop sells these from the first day.
         static readonly Bread[] Menu = { Bread.Cheese, Bread.Croissant, Bread.Cake };
+        // Visitor models. Independent of how many breads are sold.
+        public const int Looks = 3;
 
-        public static int Orders => Menu.Length;
         public static bool OnMenu(Bread bread) => Array.IndexOf(Menu, bread) >= 0;
+
+        // Shop investments (issue #14): the recipes that are not on the opening menu, cheapest first.
+        // Buying one on a settlement card puts it on the menu from the next round.
+        public static readonly System.Collections.ObjectModel.ReadOnlyCollection<Recipe> Investments = Shelf();
+
+        static System.Collections.ObjectModel.ReadOnlyCollection<Recipe> Shelf()
+        {
+            var shelf = new List<Recipe>();
+            foreach (var r in Recipe.All)
+                if (!r.Hidden && !OnMenu(r.Id) && r.UnlockCost > 0) shelf.Add(r);
+            shelf.Sort((a, b) => a.UnlockCost.CompareTo(b.UnlockCost));
+            return shelf.AsReadOnly();
+        }
+
+        static int Bit(Bread bread) => 1 << (int)bread;
+
+        static int Learnable
+        {
+            get
+            {
+                int mask = 0;
+                foreach (var r in Investments) mask |= Bit(r.Id);
+                return mask;
+            }
+        }
+
+        static bool Sold(int learned, Bread bread) =>
+            OnMenu(bread) || ((int)bread > 0 && (int)bread < 31 && (learned & Learnable & Bit(bread)) != 0);
 
         readonly List<Guest> queue = new List<Guest>();
         // Cues raised since the last drain. Not saved: a reload never replays feedback.
@@ -58,6 +97,8 @@ namespace CheeseCat
         }
 
         int nextFan, nextGuest, arrivals;
+        // Bought breads, one bit per id, and those bought on the settlement card still open.
+        int learned, fresh;
         uint dice;
         Bread last = Bread.Cheese;
 
@@ -131,12 +172,64 @@ namespace CheeseCat
         Recipe Next(bool affordable)
         {
             Recipe pick = null;
-            foreach (var r in Recipe.All)
+            foreach (var r in Investments)
             {
-                if (r.Hidden || OnMenu(r.Id) || (r.UnlockCost <= Gold) != affordable) continue;
+                if (Owns(r.Id) || (r.UnlockCost <= Gold) != affordable) continue;
                 if (pick == null || r.UnlockCost < pick.UnlockCost) pick = r;
             }
             return pick;
+        }
+
+        // Bought with gold on a settlement card.
+        public bool Owns(Bread bread) => !OnMenu(bread) && Sold(learned, bread);
+        // Guests may order it: the opening menu and everything bought.
+        public bool Sells(Bread bread) => Sold(learned, bread);
+        // Anything left to buy, affordable or not.
+        public bool HasOffers => Candidate != null || Goal != null;
+        // Bought on the settlement card that is open now. Guests order it from the next round.
+        public bool Fresh(Bread bread) => Sold(fresh, bread) && !OnMenu(bread);
+
+        // Everything bought on the open settlement card, cheapest first.
+        public List<Recipe> FreshMenu
+        {
+            get
+            {
+                var menu = new List<Recipe>();
+                foreach (var r in Investments)
+                    if (Fresh(r.Id)) menu.Add(r);
+                return menu;
+            }
+        }
+
+        // Added to every sale and tip, in percent: MenuBonusPercent for each bread bought.
+        public int BonusPercent => MenuBonusPercent * (MenuSize - Menu.Length);
+
+        public int MenuSize
+        {
+            get
+            {
+                int size = Menu.Length;
+                foreach (var r in Investments)
+                    if (Owns(r.Id)) size++;
+                return size;
+            }
+        }
+
+        // Only between rounds, only once, and only what the wallet holds.
+        public bool CanInvest(Bread bread)
+        {
+            var r = Recipe.Get(bread);
+            return Settling && r != null && Investments.Contains(r) && !Owns(bread) && r.UnlockCost <= Gold;
+        }
+
+        // Pays the whole price and puts the bread on the menu. The round on the card is over, so the
+        // first guest who can order it comes in the next round.
+        public bool Invest(Bread bread)
+        {
+            if (!CanInvest(bread) || !Spend(Recipe.Get(bread).UnlockCost)) return false;
+            learned |= Bit(bread);
+            fresh |= Bit(bread);
+            return true;
         }
 
         public bool Use(Station station)
@@ -311,12 +404,14 @@ namespace CheeseCat
             if (Grade == BakeGrade.Perfect) Combo++;
             else if (Grade == BakeGrade.Raw) Combo = 0;
             int tip = 0;
+            // With nothing bought the factor is 100 and both amounts are what they were before.
+            long menu = 100 + BonusPercent;
             if (Grading.Tipped(Grade))
             {
                 int bonus = Math.Min(MaxComboTipPercent, ComboTipPercent * (Combo / ComboStep));
-                tip = recipe.Price * count * TipPercent * (100 + bonus) / 10000;
+                tip = (int)(recipe.Price * count * TipPercent * (100 + bonus) * menu / 1000000);
             }
-            int sale = recipe.Price * count * percent / 100;
+            int sale = (int)(recipe.Price * count * percent * menu / 10000);
             cues.Add(Cue.Sale);
             int score = ServePoints * count * percent / 100 + OrderPoints;
             foreach (var t in new[] { RoundTally, DayTally })
@@ -367,10 +462,13 @@ namespace CheeseCat
             // Never invite an order that cannot be finished before closing (§1).
             var options = new List<Bread>();
             foreach (var bread in Menu)
-                if (KneadMs + Recipe.Get(bread).Seconds * 1000 + ServeMs + WalkMarginMs <= RoundLeftMs)
-                    options.Add(bread);
+                if (Fits(bread)) options.Add(bread);
+            // Bought breads follow the opening menu, so a shop that has bought nothing draws the
+            // same orders from the same dice as before.
+            foreach (var r in Investments)
+                if (Owns(r.Id) && Fits(r.Id)) options.Add(r.Id);
             if (options.Count == 0) return;
-            var guest = new Guest { look = (arrivals + Day - 1) % Orders };
+            var guest = new Guest { look = (arrivals + Day - 1) % Looks };
             if (opening)
             {
                 // The first guest of the game orders one cheese bread (§5).
@@ -388,9 +486,13 @@ namespace CheeseCat
             queue.Add(guest);
         }
 
+        bool Fits(Bread bread) =>
+            KneadMs + Recipe.Get(bread).Seconds * 1000 + ServeMs + WalkMarginMs <= RoundLeftMs;
+
         void StartRound()
         {
             RoundTally = new Tally();
+            fresh = 0;
             queue.Clear();
             // Defensive: the screen drains cues every frame, so none should be left here. If a
             // caller skipped a drain, the previous round's cues must not play in the new one.
@@ -449,7 +551,7 @@ namespace CheeseCat
                 elapsed = Elapsed, nextFan = nextFan, grade = (int)Grade, clock = Clock, nextGuest = nextGuest,
                 dice = unchecked((int)dice), arrivals = arrivals, combo = Combo, gold = Gold, queue = copy,
                 roundTally = RoundTally.Copy(), dayTally = DayTally.Copy(),
-                x = path.X, z = path.Z, yaw = path.Yaw
+                x = path.X, z = path.Z, yaw = path.Yaw, learned = learned, fresh = fresh
             };
         }
 
@@ -461,6 +563,8 @@ namespace CheeseCat
             {
                 // Keep the wallet of an otherwise unreadable save. Gold that was paid is never taken back.
                 if (saved.gold > 0 && saved.gold <= MaxGold) d.Gold = saved.gold;
+                // Nor is a bread that was paid for.
+                if ((saved.learned & ~Learnable) == 0) d.learned = saved.learned;
                 return d;
             }
             d.Day = saved.day;
@@ -477,6 +581,8 @@ namespace CheeseCat
             d.Gold = saved.gold;
             d.Best = saved.best;
             d.last = (Bread)saved.order;
+            d.learned = saved.learned;
+            d.fresh = saved.fresh;
             d.RoundTally = saved.roundTally.Copy();
             d.DayTally = saved.dayTally.Copy();
             d.queue.Clear();
@@ -493,15 +599,19 @@ namespace CheeseCat
                 s.queue.Length > MaxQueue || s.roundTally == null || s.dayTally == null || !s.roundTally.Valid ||
                 !s.dayTally.Valid || !s.roundTally.Within(s.dayTally) || s.gold < 0 || s.gold > MaxGold ||
                 s.best < 0 || s.combo < 0 || s.combo > s.dayTally.perfect || s.arrivals < 0 || s.dice == 0 ||
-                s.clock < 0 || s.clock > RoundMs * 10 || !OnMenu((Bread)s.order) || s.elapsed < 0)
+                s.clock < 0 || s.clock > RoundMs * 10 || !Sold(s.learned, (Bread)s.order) || s.elapsed < 0)
                 return false;
+            // Only breads that can be bought, and a fresh purchase only on the card it was made on.
+            if ((s.learned & ~Learnable) != 0) return false;
+            if (s.fresh != 0 && ((s.fresh & ~s.learned) != 0 ||
+                (s.phase != Service.Recess && s.phase != Service.Closed))) return false;
             if (s.nextGuest != -1 && s.nextGuest != -2 && (s.nextGuest < s.clock || s.nextGuest > s.clock + ArriveMaxMs)) return false;
             if (s.nextGuest == -2 && s.clock < RoundMs && s.phase != Service.Recess && s.phase != Service.Closed) return false;
             for (int i = 0; i < s.queue.Length; i++)
             {
                 var g = s.queue[i];
-                if (g == null || !OnMenu((Bread)g.bread) || g.count < 1 || g.count > MaxCount || g.look < 0 ||
-                    g.look >= Orders || g.patience < 0 || g.patience > PatienceMaxMs || (g.taken && i != 0))
+                if (g == null || !Sold(s.learned, (Bread)g.bread) || g.count < 1 || g.count > MaxCount || g.look < 0 ||
+                    g.look >= Looks || g.patience < 0 || g.patience > PatienceMaxMs || (g.taken && i != 0))
                     return false;
             }
             bool taken = s.queue.Length > 0 && s.queue[0].taken;

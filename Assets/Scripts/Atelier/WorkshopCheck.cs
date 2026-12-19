@@ -334,6 +334,12 @@ namespace CheeseCat.Atelier
                 QueueShot(label);
                 return;
             }
+            // And the investment pass (WorkshopInvestCheck.cs).
+            if (investRun)
+            {
+                InvestShot(label);
+                return;
+            }
             RecordOven();
             // Keep the original 730 ms regression shot. Separately sample the next
             // available fan stroke and the last half-second on this same order.
@@ -562,6 +568,8 @@ namespace CheeseCat.Atelier
             // a new guest, on a fresh day.
             foreach (var label in QueueRound()) yield return label;
             foreach (var label in LessonRound()) yield return label;
+            // Issue #14: a bread bought on the settlement card, and the round after it.
+            foreach (var label in InvestRound()) yield return label;
         }
 
         IEnumerator Start()

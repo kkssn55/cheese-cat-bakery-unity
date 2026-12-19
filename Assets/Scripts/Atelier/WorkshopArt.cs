@@ -23,6 +23,9 @@ namespace CheeseCat.Atelier
         public Texture2D lettering;
         public Sprite door, down, paper, honey, mint, speech, paw, home, heart, coin, bar, fill, ribbon;
         public Sprite remainder, perfect, receiptPaper;
+        // Issue #14 investments: the reviewed pictures of the breads that can be bought, in the order of
+        // OvenDay.Investments. None of them has a face.
+        public Sprite[] loaves;
         public Font jua;
 
 #if UNITY_EDITOR
@@ -35,6 +38,18 @@ namespace CheeseCat.Atelier
 
         static GameObject Model(string name) => Read<GameObject>("Models/" + name + ".glb");
         static Sprite Picture(string name) => Read<Sprite>("Art/Interface/" + name + ".png");
+
+        // The picture of a bread that can be bought. Cheese bread, croissant and cake are 3D models.
+        public static string LoafPicture(Bread bread)
+        {
+            switch (bread)
+            {
+                case Bread.Melon: return "breads/melon_pan";
+                case Bread.Baguette: return "breads/baguette";
+                case Bread.Donut: return "breads/choco_donut";
+                default: throw new InvalidOperationException("No reviewed picture for " + bread);
+            }
+        }
 
         public static WorkshopArt Load()
         {
@@ -64,7 +79,8 @@ namespace CheeseCat.Atelier
                 ribbon = Picture("mycat/ui/pill_yellow_long"),
                 coats = new[] { Picture("coats/coat_cheese"), Picture("coats/coat_calico"), Picture("coats/coat_choco"),
                     Picture("coats/coat_grey"), Picture("coats/coat_milk") },
-                tick = Picture("interface/checked"), pot = Model("town_hamlet_topiary_pots")
+                tick = Picture("interface/checked"), pot = Model("town_hamlet_topiary_pots"),
+                loaves = OvenDay.Investments.Select(recipe => Picture(LoafPicture(recipe.Id))).ToArray()
             };
         }
 #endif

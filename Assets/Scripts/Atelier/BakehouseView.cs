@@ -33,6 +33,8 @@ namespace CheeseCat.Atelier
         readonly Dictionary<string, Transform> pastry = new Dictionary<string, Transform>();
         readonly Dictionary<(Texture, bool, string), Material> materials = new Dictionary<(Texture, bool, string), Material>();
         readonly Shader shader;
+        // One sprite material for the bread pictures that stand in for missing 3D models (issue #14).
+        Material picture;
         readonly MaterialPropertyBlock lights = new MaterialPropertyBlock();
         readonly List<Renderer> floor = new List<Renderer>();
         static readonly int ClockId = Shader.PropertyToID("_Clock");
@@ -96,6 +98,26 @@ namespace CheeseCat.Atelier
         {
             var item = Object.Instantiate(pastry[name], Root, false);
             item.name = name;
+            return item;
+        }
+
+        // A bread that can be bought has no 3D model yet (issue #14). Its reviewed picture stands on the
+        // tray instead, facing the camera. The picture is the art as drawn; nothing is generated here.
+        public Transform Flat(Sprite art, string name)
+        {
+            var item = Anchor(name, Root);
+            var sprite = item.gameObject.AddComponent<SpriteRenderer>();
+            sprite.sprite = art;
+            sprite.shadowCastingMode = ShadowCastingMode.Off;
+            sprite.receiveShadows = false;
+            // Unity's own sprite shader is always included in a build. Name it, so a build that had
+            // dropped it would show at once in the player check instead of on a device.
+            if (picture == null)
+            {
+                var plain = Shader.Find("Sprites/Default");
+                if (plain != null) picture = new Material(plain) { name = "Bread picture" };
+            }
+            if (picture != null) sprite.sharedMaterial = picture;
             return item;
         }
 
@@ -206,6 +228,7 @@ namespace CheeseCat.Atelier
         public void Dispose()
         {
             foreach (var material in materials.Values) Release(material);
+            if (picture) Release(picture);
             if (Root) Release(Root.gameObject);
         }
 

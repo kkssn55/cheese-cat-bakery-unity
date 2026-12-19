@@ -219,6 +219,8 @@ namespace CheeseCat.Atelier
                 Receipt(day,out _,out var button);
                 nextLabel.text = button;
             }
+            // No investment button until the first three minutes are over.
+            GuideOffers(day,active);
         }
 
         public bool Carding => lesson != null && lesson.gameObject.activeInHierarchy;
