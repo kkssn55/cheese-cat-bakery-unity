@@ -434,6 +434,16 @@ namespace CheeseCat.Atelier
                 Simulate();
                 yield return i == 50 ? "02-order" : null;
             }
+            // The haptics toggle is reachable, flips only the haptics channel and names its state.
+            // The check starts with both channels off and never writes PlayerPrefs.
+            foreach (bool expected in new[] { true, false })
+            {
+                Click(hud.Haptics);
+                Need(buzzing == expected && feedback.Haptics == expected && !feedback.Sound,
+                    "Haptics toggle did not switch to " + expected);
+                Need(hud.Haptics.GetComponentInChildren<Text>().text == FeedbackSettings.HapticsLabel(expected),
+                    "Haptics label does not show " + expected);
+            }
 
             // Day 1, round 1: one cheese guest, served by tapping the 3D stations and
             // taking the tray out inside the perfect window.

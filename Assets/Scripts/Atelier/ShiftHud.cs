@@ -9,8 +9,9 @@ namespace CheeseCat.Atelier
         public Button Action { get; private set; }
         public Button Tomorrow { get; private set; }
         public Button Sound { get; private set; }
+        public Button Haptics { get; private set; }
         Image wallet, progress, order, stamp, report, meter, heat;
-        Text money, count, request, next, summary, score, soundLabel, seconds, nextLabel;
+        Text money, count, request, next, summary, score, soundLabel, hapticsLabel, seconds, nextLabel;
         const float GaugeWidth = 155, GaugeHeight = 52, ActionClearance = 80, ClockGap = 6;
         const float RailLeft = 56, RailWidth = 42, RailHeight = 16, RailY = 21;
         // The fill follows the grade zone (issue #4 §2): yellow up to the end of the
@@ -22,7 +23,7 @@ namespace CheeseCat.Atelier
         int lastSeconds = -1;
         string cachedBadge, cachedRequest, cachedMoney, cachedReport;
 
-        public void Connect(UnityAction act, UnityAction tomorrow, UnityAction sound)
+        public void Connect(UnityAction act, UnityAction tomorrow, UnityAction sound, UnityAction haptics)
         {
             wallet = Picture(shop,"Sales",art.honey);
             Place(wallet.transform,0,1,60,-31,104,42);
@@ -56,6 +57,11 @@ namespace CheeseCat.Atelier
             Sound = Press(shop,"Sound",art.mint,sound);
             Place(Sound.transform,0,0,116,35,97,50);
             soundLabel = Caption(Sound.transform,"",15,.24f,.23f,.89f,.74f);
+            // Same paper, size and label as the sound toggle, stacked above it. Beside it there is
+            // no room at 640 wide: only 36pt remain between it and the centred oven action.
+            Haptics = Press(shop,"Haptics",art.mint,haptics);
+            Place(Haptics.transform,0,0,116,91,97,50);
+            hapticsLabel = Caption(Haptics.transform,"",15,.24f,.23f,.89f,.74f);
 
             report = Picture(shop,"Till receipt",art.paper);
             Place(report.transform,.5f,.5f,0,0,420,268);
@@ -95,13 +101,14 @@ namespace CheeseCat.Atelier
             Place(progress.transform,0,1,stack ? 63 : 175,stack ? -78 : -31,110,42);
         }
 
-        public void SoundLabel(bool audible) => soundLabel.text = audible ? "소리 켜짐" : "소리 꺼짐";
+        public void SoundLabel(bool audible) => soundLabel.text = FeedbackSettings.SoundLabel(audible);
+        public void HapticsLabel(bool on) => hapticsLabel.text = FeedbackSettings.HapticsLabel(on);
 
         static bool Over(Component t, Vector2 point) => t != null && t.gameObject.activeInHierarchy &&
             RectTransformUtility.RectangleContainsScreenPoint((RectTransform)t.transform,point);
 
         bool OnShopUI(Vector2 point) => Over(Home,point) || Over(stamp,point) || Over(Action,point) || Over(Tomorrow,point)
-            || Over(Sound,point) || Over(progress,point) || Over(wallet,point) || Over(report,point) || Over(meter,point)
+            || Over(Sound,point) || Over(Haptics,point) || Over(progress,point) || Over(wallet,point) || Over(report,point) || Over(meter,point)
             || OverLessons(point);
 
         void Float(Image image, Vector3 point, float w, float h, float lift)
@@ -177,6 +184,7 @@ namespace CheeseCat.Atelier
             wallet.gameObject.SetActive(serving);
             progress.gameObject.SetActive(serving);
             Sound.gameObject.SetActive(serving);
+            Haptics.gameObject.SetActive(serving);
             bool showRequest = serving && day.Present && day.Phase != Service.Thanks &&
                 day.Phase != Service.Serving && day.Phase != Service.Bread;
             order.gameObject.SetActive(showRequest);

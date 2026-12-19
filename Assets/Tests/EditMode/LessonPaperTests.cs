@@ -32,11 +32,12 @@ namespace CheeseCat.Tests
                 using (var view = new BakehouseView(art, parent.transform, camera))
                 {
                     using var hud = new ShopHud(parent.transform, art, () => { }, () => { });
-                    hud.Connect(() => { }, () => { }, () => { });
+                    hud.Connect(() => { }, () => { }, () => { }, () => { });
                     hud.ConnectLessons(() => { }, () => { }, () => { });
                     hud.Fit(new Rect(0,0,Acceptance.CompactWidth,Acceptance.CompactHeight),
                         Acceptance.CompactWidth,Acceptance.CompactHeight,1);
                     hud.SoundLabel(true);
+                    hud.HapticsLabel(true);
                     var lessons = new Onboarding();
                     var day = new OvenDay();
                     var parts = new[] { "Profile card", "Skip lessons", "Coach", "Skip", "Lesson card" };

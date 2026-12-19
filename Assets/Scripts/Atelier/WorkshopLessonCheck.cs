@@ -155,7 +155,7 @@ namespace CheeseCat.Atelier
         {
             var pot = PotRect();
             var clear = new List<string>();
-            foreach (var control in new[] { "Sales", "Today", "Ticket", "Goal", "Oven timer", "Work", "Sound", "Home", "Coach", "Skip" })
+            foreach (var control in new[] { "Sales", "Today", "Ticket", "Goal", "Oven timer", "Work", "Sound", "Haptics", "Home", "Coach", "Skip" })
             {
                 var part = hud.Safe.Find("Shift/" + control);
                 if (part == null || !part.gameObject.activeInHierarchy) continue;
