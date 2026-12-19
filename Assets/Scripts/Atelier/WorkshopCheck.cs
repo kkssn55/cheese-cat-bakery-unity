@@ -23,6 +23,7 @@ namespace CheeseCat.Atelier
         bool First => day.Day == 1 && day.Round == 1 && day.Waiting > 0;
         float maxHeading, maxVisualHeading;
         float minTouch = float.PositiveInfinity, minText1080 = float.PositiveInfinity;
+        float edgeLeft = float.PositiveInfinity, edgeRight = float.NegativeInfinity;
         Texture2D frame, ovenFrame;
         int ovenFrames;
         const float Step = 1f/30;
@@ -77,6 +78,7 @@ namespace CheeseCat.Atelier
         {
             var rects = new List<Rect>();
             int overlaps = 0;
+            float guide = ShopHud.EdgeGuide(Screen.dpi/160);
             foreach (var button in hud.Safe.GetComponentsInChildren<Button>())
             {
                 var r = BoundsOf(button);
@@ -85,6 +87,9 @@ namespace CheeseCat.Atelier
                 Need(Acceptance.FitsTouch(target,1), $"Small target {button.name} {target:F2}");
                 Need(r.xMin >= Safe.xMin && r.xMax <= Safe.xMax && r.yMin >= Safe.yMin && r.yMax <= Safe.yMax,
                     "Unsafe target " + button.name);
+                Need(r.xMin >= guide && r.xMax <= Screen.width-guide, $"Target past the {guide}pt edge guide {button.name} {r}");
+                edgeLeft = Mathf.Min(edgeLeft,r.xMin);
+                edgeRight = Mathf.Max(edgeRight,r.xMax);
                 overlaps += rects.Count(other => other.Overlaps(r));
                 rects.Add(r);
             }
@@ -95,6 +100,7 @@ namespace CheeseCat.Atelier
                 var gen = t.cachedTextGenerator;
                 Need(box.xMin >= Safe.xMin && box.xMax <= Safe.xMax && box.yMin >= Safe.yMin && box.yMax <= Safe.yMax,
                     "Text outside safe area " + t.transform.parent.name);
+                Need(box.xMin >= guide && box.xMax <= Screen.width-guide, $"Text past the {guide}pt edge guide {t.transform.parent.name}");
                 Need(gen.characterCountVisible >= t.text.Count(x => x != '\n') &&
                     gen.lineCount <= t.text.Count(x => x == '\n')+1, "Text cut off or wrapped " + t.transform.parent.name);
                 int size = gen.fontSizeUsedForBestFit;
@@ -154,10 +160,14 @@ namespace CheeseCat.Atelier
             int x0 = Edge(rail.xMin), split = Edge(rail.xMin + rail.width*fill);
             int start = Edge(band.xMin), end = Edge(band.xMax);
             int top = Screen.height - Edge(rail.yMax), bottom = Screen.height - Edge(rail.yMin);
-            int expected = small ? (early ? 294 : fan ? 314 : 326) : (early ? 396 : fan ? 417 : 430);
+            // Registered after the gauge moved beside the mantel clock (PR #7 review). The rail
+            // keeps its size and offsets inside the gauge; only the gauge origin changed.
+            Debug.Log($"Bakery rail {Screen.width} {label} x0={x0} split={split} start={start} end={end} top={top} bottom={bottom}");
+            // 640: +99,-5 px from the old oven-centred spot; 852: +112,0 px. Same sub-pixel phase.
+            int expected = small ? (early ? 393 : fan ? 413 : 425) : (early ? 508 : fan ? 529 : 542);
             Need(split == expected && (small
-                ? x0 == 289 && start == 329 && end == 338 && top == 47 && bottom == 62
-                : x0 == 390 && start == 434 && end == 444 && top == 36 && bottom == 52),
+                ? x0 == 388 && start == 428 && end == 437 && top == 52 && bottom == 67
+                : x0 == 502 && start == 546 && end == 556 && top == 36 && bottom == 52),
                 "Oven region moved " + label);
 
             void Cell(int left, int right, string colour, Func<Color32,bool> matches, bool paper)
@@ -232,8 +242,13 @@ namespace CheeseCat.Atelier
             if (!baking) return;
             var box = BoundsOf(meter);
             var arch = view.WindowPoint(BakerPath.HearthX,1.52f,-1.02f);
+            // The gauge stays above the oven mouth, beside the mantel clock, and never covers it.
+            var dial = view.ClockRect();
             Need(box.xMin >= Safe.xMin && box.xMax <= Safe.xMax && box.yMax <= Safe.yMax &&
-                box.yMin > arch.y && Mathf.Abs(box.center.x-arch.x) <= 3, "Gauge off the oven");
+                box.yMin > arch.y, "Gauge off the oven");
+            Need(!box.Overlaps(dial), $"Gauge covers the clock {box} {dial}");
+            Need(box.xMin >= dial.xMax && box.xMin - dial.xMax <= 12 &&
+                box.center.y >= dial.yMin && box.center.y <= dial.yMax, $"Gauge away from the clock {box} {dial}");
             foreach (string name in new[] { "Sales","Today","Ticket" })
                 Need(!box.Overlaps(BoundsOf(hud.Safe.Find("Shift/"+name))),"Gauge covers " + name);
             int seconds = Mathf.CeilToInt(day.RemainingMs/1000f);
@@ -265,7 +280,7 @@ namespace CheeseCat.Atelier
                 else if (Grey(p)) grey++;
             }
             float minArea = band.width * band.height * .25f;
-            Debug.Log($"Bakery gauge {Screen.width} {label} ms={day.Elapsed} fill={heat.fillAmount:F3} " +
+            Debug.Log($"Bakery gauge {Screen.width} {label} box={box} clock={dial} ms={day.Elapsed} fill={heat.fillAmount:F3} " +
                       $"grey={grey} yellow={yellow} green={green} red={red} seconds={seconds} minArea={minArea:F4}");
             Need(green >= minArea, "Missing perfect interval");
             if (label == "oven-burnt")
@@ -519,7 +534,8 @@ namespace CheeseCat.Atelier
             Need(movingFrames > 0 && !float.IsInfinity(minText1080) && !float.IsInfinity(minTouch),
                 "Missing movement or UI measurements");
             Debug.Log($"Bakery measurements {Screen.width} steps={movingFrames} maxPathDeg={maxHeading:F3} " +
-                      $"maxRootDeg={maxVisualHeading:F3} minText1080={minText1080:F2} minTouch={minTouch:F2}");
+                      $"maxRootDeg={maxVisualHeading:F3} minText1080={minText1080:F2} minTouch={minTouch:F2} " +
+                      $"edgeLeft={edgeLeft:F1} edgeRight={Screen.width-edgeRight:F1}");
         }
 
         IEnumerator Start()

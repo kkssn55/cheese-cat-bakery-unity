@@ -37,15 +37,16 @@ namespace CheeseCat
 
         public static bool Tipped(BakeGrade grade) => grade == BakeGrade.Perfect;
 
+        // Words shown to the player. The rules and docs keep the short names 날빵 and 탐.
         public static string Label(BakeGrade grade)
         {
             switch (grade)
             {
-                case BakeGrade.Raw: return "날빵";
+                case BakeGrade.Raw: return "덜 익음";
                 case BakeGrade.Under:
                 case BakeGrade.Over: return "보통";
                 case BakeGrade.Perfect: return "완벽";
-                case BakeGrade.Burnt: return "탐";
+                case BakeGrade.Burnt: return "타 버림";
                 default: throw new ArgumentOutOfRangeException(nameof(grade));
             }
         }

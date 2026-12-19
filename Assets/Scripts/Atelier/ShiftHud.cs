@@ -11,7 +11,7 @@ namespace CheeseCat.Atelier
         public Button Sound { get; private set; }
         Image wallet, progress, order, stamp, report, meter, heat;
         Text money, count, request, next, summary, score, soundLabel, seconds, nextLabel;
-        const float GaugeWidth = 155, GaugeHeight = 52, ActionClearance = 80;
+        const float GaugeWidth = 155, GaugeHeight = 52, ActionClearance = 80, ClockGap = 6;
         const float RailLeft = 56, RailWidth = 42, RailHeight = 16, RailY = 21;
         // The fill follows the grade zone (issue #4 §2): yellow up to the end of the
         // perfect window, orange while over-baked, and red only once the bread is burnt.
@@ -95,7 +95,7 @@ namespace CheeseCat.Atelier
             Place(progress.transform,0,1,stack ? 63 : 175,stack ? -78 : -31,110,42);
         }
 
-        public void SoundLabel(bool audible) => soundLabel.text = audible ? "소리 켬" : "소리 끔";
+        public void SoundLabel(bool audible) => soundLabel.text = audible ? "소리 켜짐" : "소리 꺼짐";
 
         static bool Over(Component t, Vector2 point) => t != null && t.gameObject.activeInHierarchy &&
             RectTransformUtility.RectangleContainsScreenPoint((RectTransform)t.transform,point);
@@ -137,12 +137,18 @@ namespace CheeseCat.Atelier
             title = day.Closed ? $"{day.Day}일째 영업 끝" : $"{day.Round}판 정산";
             button = day.Closed ? "내일 문 열기" : "다음 판 시작";
             var pick = day.Candidate;
-            string invest = pick != null ? $"다음 투자  {pick.Name} {pick.UnlockCost}골드"
-                : day.Goal != null ? $"다음 목표  {day.Goal.Name} {day.Goal.UnlockCost}골드" : "모든 메뉴를 열었어요";
-            return $"빵 {t.served}개 · 최고 콤보 {t.bestCombo} · 평판 {t.reputation}\n" +
-                   $"완벽 {t.perfect} · 보통 {t.normal} · 날빵 {t.raw} · 탐 {t.burnt}\n" +
-                   $"골드 +{t.gold} (팁 {t.tips})  지갑 {day.Gold}\n" + invest;
+            string invest = pick != null ? $"다음 투자: {pick.Name} {pick.UnlockCost}골드"
+                : day.Goal != null ? $"다음 목표: {day.Goal.Name} {day.Goal.UnlockCost}골드" : "모든 메뉴를 열었어요";
+            return $"빵 {t.served}개 · 최고 콤보 {t.bestCombo} · {Standing(t)}\n" +
+                   $"{Grading.Label(BakeGrade.Perfect)} {t.perfect} · 보통 {t.normal} · " +
+                   $"{Grading.Label(BakeGrade.Raw)} {t.raw} · {Grading.Label(BakeGrade.Burnt)} {t.burnt}\n" +
+                   $"골드 +{t.gold} (팁 {t.tips}) · 지갑 {day.Gold}\n" + invest;
         }
+
+        // Reputation only falls, when a guest gives up (issue #4 §3). Show the change,
+        // so a good round reads as "unchanged" instead of a flat score of zero.
+        public static string Standing(Tally t) =>
+            t.reputation == 0 ? "평판 그대로" : $"평판 {t.reputation} (떠난 손님 {t.left}명)";
 
         public void Display(OvenDay day, BakehouseView view, float clock)
         {
@@ -183,9 +189,17 @@ namespace CheeseCat.Atelier
             meter.gameObject.SetActive(oven);
             if (oven)
             {
+                // Sit beside the mantel clock on the chimney, level with it, instead of over it.
+                // Move from the oven anchor by whole pixels only, so the stitched rail keeps the
+                // pixel phase its rendering checks were registered with (no blurred stitches).
                 var arch = view.WindowPoint(BakerPath.HearthX,2.21f,-1.35f);
-                float y = Mathf.Max(8+GaugeHeight*.5f,(last.yMax-arch.y)/scale-GaugeHeight*.5f-14);
-                Place(meter.transform,0,1,(arch.x-last.xMin)/scale,-y,GaugeWidth,GaugeHeight);
+                float ox = arch.x;
+                float oy = last.yMax - Mathf.Max(8+GaugeHeight*.5f,(last.yMax-arch.y)/scale-GaugeHeight*.5f-14)*scale;
+                var dial = view.ClockRect();
+                float tx = Mathf.Min(dial.xMax+(ClockGap+GaugeWidth*.5f)*scale, last.xMax-(GaugeWidth*.5f+5)*scale);
+                float ty = Mathf.Min(last.yMax-(8+GaugeHeight*.5f)*scale, dial.center.y);
+                float cx = ox + Mathf.Round(tx-ox), cy = oy + Mathf.Round(ty-oy);
+                Place(meter.transform,0,1,(cx-last.xMin)/scale,-(last.yMax-cy)/scale,GaugeWidth,GaugeHeight);
                 heat.fillAmount = Mathf.Clamp01((float)day.Elapsed/day.BakeMs);
                 heat.color = FillColour(day.Heat);
                 int remaining = (day.RemainingMs+999)/1000;
