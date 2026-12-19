@@ -37,7 +37,8 @@ for size in "$compact" "$wide"; do
     grep -q "^Bakery day ${size%x*} " "$log"
     grep -q "^Bakery measurements ${size%x*} " "$log"
     # Issue #14: the onboarding pass after the regular day.
-    grep -q "^Bakery lesson pot ${size%x*} " "$log"
+    grep -q "^Bakery lesson pot ${size%x*} .* shown start=" "$log"
+    grep -q "^Bakery lesson pot-play ${size%x*} " "$log"
     grep -q "^Bakery lessons ${size%x*} shots=11 " "$log"
     grep -q "^Bakery complete ${size%x*} shots $views " "$log"
     python3 - "$size" "$wide" "$views" <<'PY'

@@ -57,10 +57,83 @@ namespace CheeseCat.Atelier
             }
         }
 
-        void CheckPot()
+        const int PotLayer = 30;
+        // Share of its own pixels the pot must keep with the baker at any station or a guest waiting.
+        const float MinPotShown = .9f;
+
+        static bool Backdrop(Color32 c) => c.r > 250 && c.g < 5 && c.b > 250;
+        static bool Same(Color32 a, Color32 b) => Mathf.Abs(a.r - b.r) + Mathf.Abs(a.g - b.g) + Mathf.Abs(a.b - b.b) <= 3;
+
+        Color32[] Grab(RenderTexture target, Texture2D read)
         {
-            var card = hud.Safe.Find("Shift/Lesson card");
-            var cardRect = BoundsOf(card);
+            lens.Render();
+            RenderTexture.active = target;
+            read.ReadPixels(new Rect(0,0,target.width,target.height),0,0,false);
+            read.Apply(false);
+            RenderTexture.active = null;
+            return read.GetPixels32();
+        }
+
+        // The pot drawn alone on magenta gives its outline. The scene drawn with and without it shows
+        // which of those pixels the pot still owns, so anything in front of it counts against it.
+        float PotShown(RenderTexture target, Texture2D read)
+        {
+            var parts = view.Pot.GetComponentsInChildren<Renderer>();
+            var layers = parts.Select(r => r.gameObject.layer).ToArray();
+            int mask = lens.cullingMask;
+            var clear = lens.clearFlags;
+            var backdrop = lens.backgroundColor;
+            Color32[] alone;
+            try
+            {
+                foreach (var r in parts) r.gameObject.layer = PotLayer;
+                lens.cullingMask = 1 << PotLayer;
+                lens.clearFlags = CameraClearFlags.SolidColor;
+                lens.backgroundColor = Color.magenta;
+                alone = Grab(target,read);
+            }
+            finally
+            {
+                for (int i = 0; i < parts.Length; i++) parts[i].gameObject.layer = layers[i];
+                lens.cullingMask = mask;
+                lens.clearFlags = clear;
+                lens.backgroundColor = backdrop;
+            }
+            var full = Grab(target,read);
+            view.Pot.gameObject.SetActive(false);
+            var bare = Grab(target,read);
+            view.Pot.gameObject.SetActive(true);
+            int own = 0, shown = 0;
+            for (int i = 0; i < alone.Length; i++)
+            {
+                if (Backdrop(alone[i])) continue;
+                own++;
+                if (!Same(full[i],bare[i])) shown++;
+            }
+            Need(own > 0, "The pot draws no pixels");
+            return (float)shown / own;
+        }
+
+        // Plan-view radius that holds a model at any heading: the farthest corner of its upright bounds.
+        static float Reach(Transform model)
+        {
+            var turn = model.rotation;
+            model.rotation = Quaternion.identity;
+            var centre = model.position;
+            float x = 0, z = 0;
+            foreach (var r in model.GetComponentsInChildren<Renderer>())
+            {
+                var box = r.bounds;
+                x = Mathf.Max(x, Mathf.Abs(box.min.x - centre.x), Mathf.Abs(box.max.x - centre.x));
+                z = Mathf.Max(z, Mathf.Abs(box.min.z - centre.z), Mathf.Abs(box.max.z - centre.z));
+            }
+            model.rotation = turn;
+            return new Vector2(x,z).magnitude;
+        }
+
+        // Screen box of the pot's bounds, which must sit whole inside the safe area.
+        Rect PotRect()
+        {
             var shape = view.Pot.GetComponentInChildren<Renderer>();
             Need(view.Pot.gameObject.activeInHierarchy && shape.isVisible, "Pot is not shown");
             var box = shape.bounds;
@@ -74,11 +147,90 @@ namespace CheeseCat.Atelier
                 xMin = Mathf.Min(xMin,pixel.x); xMax = Mathf.Max(xMax,pixel.x);
                 yMin = Mathf.Min(yMin,pixel.y); yMax = Mathf.Max(yMax,pixel.y);
             }
-            var pot = Rect.MinMaxRect(xMin,yMin,xMax,yMax);
+            return Rect.MinMaxRect(xMin,yMin,xMax,yMax);
+        }
+
+        // In regular play the pot stays clear of every control, the coach and the guest's order.
+        void CheckPotInPlay()
+        {
+            var pot = PotRect();
+            var clear = new List<string>();
+            foreach (var control in new[] { "Sales", "Today", "Ticket", "Goal", "Oven timer", "Work", "Sound", "Home", "Coach", "Skip" })
+            {
+                var part = hud.Safe.Find("Shift/" + control);
+                if (part == null || !part.gameObject.activeInHierarchy) continue;
+                Need(!pot.Overlaps(BoundsOf(part)), $"{control} covers the pot {pot} {BoundsOf(part)}");
+                clear.Add(control);
+            }
+            Need(clear.Contains("Ticket") && clear.Contains("Work"), "Expected the order and the work button in play");
+            Debug.Log($"Bakery lesson pot-play {Screen.width} {day.Phase} x={pot.xMin:F1}..{pot.xMax:F1} clear of {string.Join(",",clear)}");
+        }
+
+        void CheckPot()
+        {
+            var card = hud.Safe.Find("Shift/Lesson card");
+            var cardRect = BoundsOf(card);
+            var pot = PotRect();
             Need(!pot.Overlaps(cardRect), $"Card covers the pot {pot} {cardRect}");
-            Need(!BakerPath.Inside(1.38f,-1.42f), "Pot stands on the walkable floor");
+            Need(!BakerPath.Inside(BakehouseView.PotX,BakehouseView.PotZ), "Pot stands on the walkable floor");
+            Need(view.Visitor == null, "A guest is in the shop during the decoration card");
+
+            // Nothing may stand in front of it: the baker at each station, then each guest at the counter.
+            var stations = new (string name, float x, float z)[]
+            {
+                ("start", 0, 1.22f), ("board", BakerPath.BoardX, BakerPath.BoardZ),
+                ("oven", BakerPath.OvenX, BakerPath.OvenZ), ("tray", BakerPath.HearthX, BakerPath.TrayZ),
+                ("counter", BakerPath.CounterX, BakerPath.CounterZ)
+            };
+            var target = new RenderTexture(Screen.width,Screen.height,24,RenderTextureFormat.ARGB32);
+            var read = new Texture2D(Screen.width,Screen.height,TextureFormat.RGB24,false);
+            var lensTarget = lens.targetTexture;
+            var stand = view.Baker.position;
+            var shown = new List<string>();
+            float guestReach = 0;
+            try
+            {
+                lens.targetTexture = target;
+                foreach (var s in stations)
+                {
+                    view.Baker.position = BakehouseView.World(s.x,stand.y,s.z);
+                    float share = PotShown(target,read);
+                    shown.Add($"{s.name}={share:F2}");
+                    Need(share >= MinPotShown, $"Pot hidden with the baker at the {s.name}: {share:F2}");
+                }
+                view.Baker.position = BakehouseView.World(BakerPath.CounterX,stand.y,BakerPath.CounterZ);
+                for (int i = 0; i < art.visitors.Length; i++)
+                {
+                    view.Guest(i);
+                    // Standing at the counter: CounterScene turns a still guest to 54 degrees.
+                    view.Visitor.SetPositionAndRotation(BakehouseView.World(CounterScene.WaitX,0,CounterScene.WaitZ),
+                        Quaternion.Euler(0,54,0));
+                    guestReach = Mathf.Max(guestReach, Reach(view.Visitor));
+                    float share = PotShown(target,read);
+                    shown.Add($"guest{i}={share:F2}");
+                    Need(share >= MinPotShown, $"Pot hidden by guest {i} at the counter: {share:F2}");
+                }
+            }
+            finally
+            {
+                view.Guest(-1);
+                view.Baker.position = stand;
+                lens.targetTexture = lensTarget;
+                RenderTexture.active = null;
+                Destroy(target);
+                Destroy(read);
+            }
+
+            // The guest walks from the counter to the door. Their footprints never meet at any heading.
+            var wait = new Vector2(CounterScene.WaitX,CounterScene.WaitZ);
+            var door = new Vector2(CounterScene.DoorX,CounterScene.DoorZ);
+            var spot = new Vector2(BakehouseView.PotX,BakehouseView.PotZ);
+            float along = Mathf.Clamp01(Vector2.Dot(spot - wait,door - wait) / (door - wait).sqrMagnitude);
+            float gap = Vector2.Distance(spot,wait + along * (door - wait)), potReach = Reach(view.Pot);
+            Need(gap >= guestReach + potReach, $"Pot stands in the guest's way: gap {gap:F3} < {guestReach:F3} + {potReach:F3}");
             Debug.Log($"Bakery lesson pot {Screen.width} x={pot.xMin:F1}..{pot.xMax:F1} y={pot.yMin:F1}..{pot.yMax:F1} " +
-                      $"card={cardRect.xMin:F1}..{cardRect.xMax:F1}");
+                      $"card={cardRect.xMin:F1}..{cardRect.xMax:F1} shown {string.Join(" ",shown)} " +
+                      $"path gap={gap:F3} reach={guestReach:F3}+{potReach:F3}");
         }
 
         void LessonShot(string label)
@@ -261,6 +413,10 @@ namespace CheeseCat.Atelier
             Simulate();
             Need(day.Round == 2 && day.AssistMs == 0 && view.Pot.gameObject.activeSelf && day.Gold == round + Onboarding.DecorReward &&
                 !hud.SkipShift.gameObject.activeInHierarchy, "Round two did not start after the lessons");
+            for (int i = 0; i < 53; i++) Simulate();
+            yield return null;
+            Need(day.Phase == Service.Order && day.Guest >= 0, "Round two has no waiting guest");
+            CheckPotInPlay();
             Need(lessonShots == LessonShots.Length, "Missing lesson shots");
             Debug.Log($"Bakery lessons {Screen.width} shots={lessonShots} take={takenAt} round={round} " +
                       $"gift={Onboarding.OpeningGift} pot={Onboarding.PotCost} decor={Onboarding.DecorReward} gold={day.Gold} " +
