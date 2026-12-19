@@ -54,6 +54,21 @@ namespace CheeseCat
             grade == BakeGrade.Burnt ? Cue.Burnt : Cue.TakeGood;
     }
 
+    // Player settings for the two feedback channels. Both default to on and are kept beside the
+    // shop save (PlayerPrefs ints, 1 = on), so clearing the day does not reset them.
+    public static class FeedbackSettings
+    {
+        public const string SoundKey = "cheesecat.atelier.v1.audio";
+        public const string HapticsKey = "cheesecat.atelier.v1.haptics";
+
+        public static bool Read(int stored) => stored == 1;
+        public static int Store(bool on) => on ? 1 : 0;
+
+        // Each toggle names its current state, like the sound button (docs/bakery-loop.md).
+        public static string SoundLabel(bool on) => on ? "소리 켜짐" : "소리 꺼짐";
+        public static string HapticsLabel(bool on) => on ? "진동 켜짐" : "진동 꺼짐";
+    }
+
     // Plays queued cues through the player's sound and haptic settings.
     public sealed class FeedbackRouter
     {

@@ -23,10 +23,11 @@ namespace CheeseCat.Tests
                 {
                     var day = new OvenDay();
                     using var hud = new ShopHud(parent.transform, art, () => { }, () => { });
-                    hud.Connect(() => { }, () => { }, () => { });
+                    hud.Connect(() => { }, () => { }, () => { }, () => { });
                     hud.Fit(new Rect(0,0,Acceptance.CompactWidth, Acceptance.CompactHeight),
                         Acceptance.CompactWidth, Acceptance.CompactHeight,1);
                     hud.SoundLabel(true);
+                    hud.HapticsLabel(true);
                     void Check()
                     {
                         Canvas.ForceUpdateCanvases();
@@ -199,6 +200,90 @@ namespace CheeseCat.Tests
                     Assert.That(day.Tomorrow());
                     CheckStep("반죽하기");
                     paper.Report();
+                }
+            }
+            finally { Object.DestroyImmediate(parent); }
+        }
+
+        [TestCase(Acceptance.CompactWidth, Acceptance.CompactHeight)]
+        [TestCase(Acceptance.WideWidth, Acceptance.WideHeight)]
+        public void HapticsToggleFollowsTheSoundToggle(int width, int height)
+        {
+            var parent = new GameObject("Haptics review");
+            var camera = parent.AddComponent<Camera>();
+            camera.enabled = false;
+            var art = WorkshopArt.Load();
+            try
+            {
+                using (var view = new BakehouseView(art, parent.transform, camera))
+                {
+                    int sounds = 0, pulses = 0;
+                    using var hud = new ShopHud(parent.transform, art, () => { }, () => { });
+                    hud.Connect(() => { }, () => { }, () => sounds++, () => pulses++);
+                    hud.Fit(new Rect(0,0,width,height),width,height,1);
+                    hud.Show(true);
+
+                    // Same paper and size as the sound toggle; the label names the current state.
+                    Assert.That(hud.Haptics.name, Is.EqualTo("Haptics"));
+                    Assert.That(hud.Haptics.image.sprite, Is.SameAs(hud.Sound.image.sprite));
+                    Assert.That(hud.Haptics.image.rectTransform.sizeDelta, Is.EqualTo(hud.Sound.image.rectTransform.sizeDelta));
+                    var label = hud.Haptics.GetComponentInChildren<Text>(true);
+                    hud.HapticsLabel(true);
+                    Assert.That(label.text, Is.EqualTo("진동 켜짐"));
+                    hud.HapticsLabel(false);
+                    Assert.That(label.text, Is.EqualTo("진동 꺼짐"));
+                    hud.SoundLabel(true);
+                    Assert.That(hud.Sound.GetComponentInChildren<Text>(true).text, Is.EqualTo("소리 켜짐"));
+
+                    // Its own handler, not the sound one.
+                    hud.Haptics.onClick.Invoke();
+                    Assert.That((sounds, pulses), Is.EqualTo((0, 1)));
+                    hud.Sound.onClick.Invoke();
+                    Assert.That((sounds, pulses), Is.EqualTo((1, 1)));
+
+                    static Rect Bounds(Component c)
+                    {
+                        var v = new Vector3[4];
+                        ((RectTransform)c.transform).GetWorldCorners(v);
+                        return Rect.MinMaxRect(v[0].x,v[0].y,v[2].x,v[2].y);
+                    }
+                    var day = new OvenDay();
+                    void NoOverlap()
+                    {
+                        hud.Display(day,view,0);
+                        Canvas.ForceUpdateCanvases();
+                        Assert.That(hud.Haptics.gameObject.activeInHierarchy, Is.True, day.Phase.ToString());
+                        var mine = Bounds(hud.Haptics);
+                        Assert.That(Mathf.Min(mine.width,mine.height), Is.GreaterThanOrEqualTo(Acceptance.MinTouchPoints));
+                        // Fixed-anchor neighbours only. The paw guide follows the 3D camera, which is not
+                        // framed here; the player check counts overlaps of every button on real frames.
+                        foreach (var other in new[] { hud.Home, hud.Sound, hud.Action })
+                            if (other.gameObject.activeInHierarchy)
+                                Assert.That(mine.Overlaps(Bounds(other)), Is.False, other.name + " in " + day.Phase);
+                    }
+                    NoOverlap();
+                    Assert.That(day.Use(Station.Board));
+                    day.Advance(OvenDay.KneadMs);
+                    NoOverlap();
+                    Assert.That(day.Use(Station.Hearth));
+                    // Fan-ready (3,733ms, as in the player's fan-ready shot): the centred oven action
+                    // is the closest neighbour at 640 wide.
+                    day.Advance(3733);
+                    Assert.That(day.CanFan);
+                    hud.Display(day,view,0);
+                    Assert.That(hud.Action.gameObject.activeInHierarchy);
+                    NoOverlap();
+
+                    // Like the sound toggle, it leaves the settlement card with only its button.
+                    var idle = new OvenDay();
+                    for (int s = 0; !idle.Settling; s++)
+                    {
+                        Assert.That(s, Is.LessThan(120));
+                        idle.Advance(1000);
+                    }
+                    hud.Display(idle,view,0);
+                    Assert.That(hud.Haptics.gameObject.activeInHierarchy, Is.False);
+                    Assert.That(hud.Sound.gameObject.activeInHierarchy, Is.False);
                 }
             }
             finally { Object.DestroyImmediate(parent); }

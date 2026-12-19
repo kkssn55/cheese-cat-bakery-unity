@@ -104,6 +104,66 @@ namespace CheeseCat.Tests
         }
 
         [Test]
+        public void ANewRoundOrDayStartsWithNoLeftoverCues()
+        {
+            // Settle round one and skip the drain the screen normally does every frame.
+            var d = new OvenDay();
+            TakeAt(d, 6000);
+            Assert.That(d.Use(Station.Counter));
+            d.Advance(OvenDay.ServeMs);
+            d.Advance(d.RoundLeftMs);
+            Assert.That(d.Phase, Is.EqualTo(Service.Recess));
+            Assert.That(d.PendingCues, Is.EqualTo(new[] { Cue.Sale, Cue.RoundEnd }));
+            Assert.That(d.NextRound());
+            Assert.That(d.PendingCues, Is.Empty, "Round two must not replay round one's cues");
+
+            while (!d.Closed)
+            {
+                if (d.Phase == Service.Recess) Assert.That(d.NextRound());
+                else d.Advance(1000);
+            }
+            Assert.That(d.PendingCues.Last(), Is.EqualTo(Cue.DayEnd));
+            Assert.That(d.Tomorrow());
+            Assert.That(d.PendingCues, Is.Empty, "The next day must not replay the day's end");
+
+            // Clearing does not swallow the new round's own cues.
+            d.Advance(d.RoundLeftMs);
+            Assert.That(d.DrainCues(), Is.EqualTo(new[] { Cue.RoundEnd }));
+        }
+
+        [Test]
+        public void SettingsUseTheShopKeysAndNameTheirState()
+        {
+            Assert.That(FeedbackSettings.SoundKey, Is.EqualTo("cheesecat.atelier.v1.audio"));
+            Assert.That(FeedbackSettings.HapticsKey, Is.EqualTo("cheesecat.atelier.v1.haptics"));
+            // Default on (1); any other stored value is off, and toggling round-trips.
+            Assert.That(FeedbackSettings.Read(1), Is.True);
+            Assert.That(FeedbackSettings.Read(0), Is.False);
+            Assert.That(FeedbackSettings.Read(2), Is.False);
+            foreach (bool on in new[] { true, false })
+                Assert.That(FeedbackSettings.Read(FeedbackSettings.Store(on)), Is.EqualTo(on));
+            Assert.That(FeedbackSettings.SoundLabel(true), Is.EqualTo("소리 켜짐"));
+            Assert.That(FeedbackSettings.SoundLabel(false), Is.EqualTo("소리 꺼짐"));
+            Assert.That(FeedbackSettings.HapticsLabel(true), Is.EqualTo("진동 켜짐"));
+            Assert.That(FeedbackSettings.HapticsLabel(false), Is.EqualTo("진동 꺼짐"));
+        }
+
+        [Test]
+        public void TurningHapticsOffMidShiftSilencesOnlyPulses()
+        {
+            var output = new Recorder();
+            var router = new FeedbackRouter();
+            var perfect = new[] { Cue.TakePerfect };
+            router.Play(perfect, output);
+            router.Haptics = false;
+            router.Play(perfect, output);
+            router.Haptics = true;
+            router.Play(perfect, output);
+            Assert.That(output.Sounds.Count, Is.EqualTo(3));
+            Assert.That(output.Pulses, Is.EqualTo(new[] { Pulse.Double, Pulse.Double }));
+        }
+
+        [Test]
         public void EveryCueHasASoundAndKnownHaptic()
         {
             foreach (Cue cue in Enum.GetValues(typeof(Cue)))

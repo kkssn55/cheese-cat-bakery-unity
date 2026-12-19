@@ -18,7 +18,7 @@ namespace CheeseCat.Atelier
         ShopSound sound;
         readonly FeedbackRouter feedback = new FeedbackRouter();
         float clock, opening, partialMs;
-        bool inside, paused, audible;
+        bool inside, paused, audible, buzzing;
         bool isolated = false;
         Rect testSafe;
 
@@ -50,14 +50,16 @@ namespace CheeseCat.Atelier
             sound = new ShopSound(gameObject);
             input = new ShopControls(view,path,Request);
             hud = new ShopHud(transform,art,() => SetOpen(true),() => SetOpen(false));
-            hud.Connect(Act,Tomorrow,ToggleSound);
+            hud.Connect(Act,Tomorrow,ToggleSound,ToggleHaptics);
             ConfigureCheck();
             hud.Fit(Safe,Screen.width,Screen.height,Screen.dpi / 160);
             day = LoadDay();
-            audible = !isolated && PlayerPrefs.GetInt(Key + ".audio",1) == 1;
+            audible = !isolated && FeedbackSettings.Read(PlayerPrefs.GetInt(FeedbackSettings.SoundKey,1));
+            buzzing = !isolated && FeedbackSettings.Read(PlayerPrefs.GetInt(FeedbackSettings.HapticsKey,1));
             feedback.Sound = audible;
-            feedback.Haptics = !isolated && PlayerPrefs.GetInt(Key + ".haptics",1) == 1;
+            feedback.Haptics = buzzing;
             hud.SoundLabel(audible);
+            hud.HapticsLabel(buzzing);
         }
 
         // Compiled only into the standalone verification player.
@@ -88,10 +90,25 @@ namespace CheeseCat.Atelier
             feedback.Sound = audible;
             if (!isolated)
             {
-                PlayerPrefs.SetInt(Key + ".audio",audible ? 1 : 0);
+                PlayerPrefs.SetInt(FeedbackSettings.SoundKey,FeedbackSettings.Store(audible));
                 PlayerPrefs.Save();
             }
             hud.SoundLabel(audible);
+            Tone(1.26f);
+        }
+
+        // Mirrors the sound toggle. The tap answers with the same tone; device pulses stay
+        // silent until the native bridge (gap A) exists, as ShopSound documents.
+        void ToggleHaptics()
+        {
+            buzzing = !buzzing;
+            feedback.Haptics = buzzing;
+            if (!isolated)
+            {
+                PlayerPrefs.SetInt(FeedbackSettings.HapticsKey,FeedbackSettings.Store(buzzing));
+                PlayerPrefs.Save();
+            }
+            hud.HapticsLabel(buzzing);
             Tone(1.26f);
         }
 

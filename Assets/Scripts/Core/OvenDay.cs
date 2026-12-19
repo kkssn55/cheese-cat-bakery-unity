@@ -387,6 +387,9 @@ namespace CheeseCat
         {
             RoundTally = new Tally();
             queue.Clear();
+            // Defensive: the screen drains cues every frame, so none should be left here. If a
+            // caller skipped a drain, the previous round's cues must not play in the new one.
+            cues.Clear();
             Clock = 0;
             dice = (uint)(Day * 7919 + Round * 104729) | 1u;
             nextGuest = 0;
