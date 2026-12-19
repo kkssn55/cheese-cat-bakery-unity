@@ -41,6 +41,14 @@
 
 레시피 표시 등급(폭신한·달콤한·반짝이는 빵)은 메뉴 분류이고, 위의 굽기 등급과는 별개다.
 
+## 피드백 신호 (설계 큐 Q1 · `docs/design-direction.md`, PR #8)
+
+- [영업 상태](../Assets/Scripts/Core/OvenDay.cs)는 상태를 바꾼 바로 그 호출에서 [신호](../Assets/Scripts/Core/Feedback.cs)를 하나 쌓는다. 꺼내기는 등급별로 완벽 `TakePerfect`, 덜·더 익음 `TakeGood`, 날것 `TakeRaw`이고, 탄 빵 버리기(수동·자동)는 `Burnt`, 판매는 `Sale`, 판 정산은 1·2판 `RoundEnd`, 3판 `DayEnd`이다.
+- 신호는 저장하지 않는다. 다시 열었을 때 소리·진동이 반복되지 않는다.
+- [작업장](../Assets/Scripts/Atelier/WorkshopEntry.cs)은 같은 프레임에 신호를 비워 재생하고, 그 프레임의 일반 단계음은 내지 않는다. 소리를 끄면 소리 0회, 진동 설정(`cheesecat.atelier.v1.haptics`, 기본 켬, 화면 토글은 아직 없음)을 끄면 진동 0회다.
+- 정식 효과음(설계 8-1의 `sfx_*`)이 들어오기 전까지는 기존 합성 벨을 신호별 음높이·크기로 낸다. 한 프레임에 두 신호가 나면 각자 다른 음원으로 울린다. 기기 진동은 네이티브 연결(설계 추가 공백 A) 전이라 인터페이스만 있고 실제로 울리지 않는다.
+- [신호 검사](../Assets/Tests/EditMode/FeedbackCoreTests.cs)는 등급 경계 7곳의 꺼내기, 자동 버리기, 판매, 판·일 정산이 각각 정확히 한 번인지, 재개 후 신호가 없는지, 설정 조합 4가지에서 소리·진동 횟수를 확인한다.
+
 ## 이동 판단과 근거
 
 - 작업대를 누르는 동선은 자동 접근을 쓴다. 목표가 바닥일 때는 누르거나 끌 수 있고, 키나 새 목적지를 입력하면 이전 예약 동작을 취소한다. [입력 처리](../Assets/Scripts/Atelier/ShopControls.cs)와 [경로 검사](../Assets/Tests/EditMode/BakerPathCoreTests.cs)에서 이전 작업대에 뒤늦게 도착해 반죽·판매하는 상황을 확인한다.
