@@ -12,7 +12,7 @@ namespace CheeseCat.Atelier
         public Button Haptics { get; private set; }
         Image wallet, progress, order, stamp, report, meter, heat;
         Text money, count, request, next, summary, score, soundLabel, hapticsLabel, seconds, nextLabel;
-        const float GaugeWidth = 155, GaugeHeight = 52, ActionClearance = 80, ClockGap = 6;
+        const float GaugeWidth = 155, GaugeHeight = 52, ActionClearance = 80, ClockGap = 6, QueueLift = 52;
         const float RailLeft = 56, RailWidth = 42, RailHeight = 16, RailY = 21;
         // The fill follows the grade zone (issue #4 §2): yellow up to the end of the
         // perfect window, orange while over-baked, and red only once the bread is burnt.
@@ -192,7 +192,9 @@ namespace CheeseCat.Atelier
             {
                 string wish = Request(day);
                 if (wish != cachedRequest) request.text = cachedRequest = wish;
-                Float(order,view.WindowPoint(3.68f,1.45f,.52f),158,64,36);
+                // With guests in line beside the one who ordered, lift it clear of their ears. The
+                // tail still points down at the guest at the counter, and it stays below the oven gauge.
+                Float(order,view.WindowPoint(3.68f,1.45f,.52f),158,64,view.Queued ? QueueLift : 36);
             }
             bool oven = day.Phase == Service.Baking;
             meter.gameObject.SetActive(oven);
@@ -230,8 +232,8 @@ namespace CheeseCat.Atelier
             bool urgent = take && day.Heat >= BakeGrade.Over;
             if (available)
             {
-                if (oven) Place(Action.transform,.5f,0,0,44,154,60);
-                else Place(Action.transform,1,0,-99,44,174,63);
+                // Always centred (issue #14): the floor right of the counter is where the line waits.
+                Place(Action.transform,.5f,0,0,44,154,60);
                 Action.image.sprite = perfect ? art.mint : art.honey;
                 Action.image.color = urgent ? new Color(1,.69f,.65f,1) : Color.white;
             }

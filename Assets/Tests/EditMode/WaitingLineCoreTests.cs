@@ -1,0 +1,203 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using NUnit.Framework;
+
+namespace CheeseCat.Tests
+{
+    // Issue #14: the second and third guests of the queue are drawn in the shop.
+    public sealed class WaitingLineCoreTests
+    {
+        static Guest G(int look, int bread = 1, int count = 1) => new Guest { look = look, bread = bread, count = count };
+
+        static float Gap(int a, int b) => (float)Math.Sqrt(Math.Pow(WaitingLine.PlaceX[a] - WaitingLine.PlaceX[b], 2) +
+            Math.Pow(WaitingLine.PlaceZ[a] - WaitingLine.PlaceZ[b], 2));
+
+        // Distance from a point to the straight walk between two places.
+        static float FromWalk(float px, float pz, float ax, float az, float bx, float bz)
+        {
+            float dx = bx - ax, dz = bz - az;
+            float t = Math.Max(0, Math.Min(1, ((px - ax) * dx + (pz - az) * dz) / (dx * dx + dz * dz)));
+            float x = ax + t * dx - px, z = az + t * dz - pz;
+            return (float)Math.Sqrt(x * x + z * z);
+        }
+
+        static void Settle(WaitingLine line, int frames = 400)
+        {
+            for (int i = 0; i < frames; i++) line.Advance(1f / 30);
+        }
+
+        [Test]
+        public void PlacesKeepTheirDistance()
+        {
+            Assert.That(WaitingLine.Places, Is.EqualTo(OvenDay.MaxQueue));
+            Assert.That((WaitingLine.PlaceX[0], WaitingLine.PlaceZ[0]), Is.EqualTo((WaitingLine.CounterX, WaitingLine.CounterZ)));
+            for (int a = 0; a < WaitingLine.Places; a++)
+            {
+                // Off the baker's floor, which ends at the counter.
+                Assert.That(BakerPath.Inside(WaitingLine.PlaceX[a], WaitingLine.PlaceZ[a]), Is.False, "place " + a);
+                for (int b = a + 1; b < WaitingLine.Places; b++)
+                    Assert.That(Gap(a, b), Is.GreaterThanOrEqualTo(WaitingLine.Spacing), $"places {a} and {b}");
+            }
+            // The served guest walks from the counter to the door past the line, and the next guest walks
+            // from place 1 to the counter past place 2.
+            Assert.That(FromWalk(WaitingLine.PlaceX[1], WaitingLine.PlaceZ[1], WaitingLine.PlaceX[0], WaitingLine.PlaceZ[0],
+                WaitingLine.DoorX, WaitingLine.DoorZ), Is.GreaterThanOrEqualTo(WaitingLine.Spacing));
+            Assert.That(FromWalk(WaitingLine.PlaceX[2], WaitingLine.PlaceZ[2], WaitingLine.PlaceX[0], WaitingLine.PlaceZ[0],
+                WaitingLine.DoorX, WaitingLine.DoorZ), Is.GreaterThanOrEqualTo(.95f * WaitingLine.Spacing));
+            // A new third guest comes in from the door to place 2 while place 1 waits.
+            Assert.That(FromWalk(WaitingLine.PlaceX[1], WaitingLine.PlaceZ[1], WaitingLine.DoorX, WaitingLine.DoorZ,
+                WaitingLine.PlaceX[2], WaitingLine.PlaceZ[2]), Is.GreaterThanOrEqualTo(WaitingLine.Spacing));
+        }
+
+        [Test]
+        public void NewGuestsWalkInAndFaceTheCounter()
+        {
+            var line = new WaitingLine();
+            line.Sync(new[] { G(0) });
+            Assert.That(line.HeadFromDoor);
+            Assert.That(line.Walkers, Is.Empty);
+            line.Sync(new[] { G(0), G(1) });
+            Assert.That(line.HeadFromDoor, Is.False);
+            var w = line.Walkers.Single();
+            Assert.That((w.Place, w.Look, w.X, w.Z), Is.EqualTo((1, 1, WaitingLine.DoorX, WaitingLine.DoorZ)));
+            float maxError = 0;
+            for (int i = 0; i < 600; i++)
+            {
+                float x = w.X, z = w.Z;
+                line.Advance(1f / 30);
+                if (!w.Moving) continue;
+                float step = BakerPath.Heading(w.X - x, w.Z - z);
+                maxError = Math.Max(maxError, Math.Abs(BakerPath.Delta(w.Yaw, step)));
+            }
+            Assert.That(maxError, Is.LessThanOrEqualTo(Acceptance.MaxHeadingErrorDegrees));
+            Assert.That((w.X, w.Z), Is.EqualTo((WaitingLine.PlaceX[1], WaitingLine.PlaceZ[1])));
+            Assert.That(w.Moving, Is.False);
+            Assert.That(w.Yaw, Is.EqualTo(WaitingLine.StandYaw).Within(.01f));
+        }
+
+        [Test]
+        public void TheNextGuestWalksToTheCounterAndTheLineMovesUp()
+        {
+            var line = new WaitingLine();
+            line.Sync(new[] { G(0) });
+            line.Sync(new[] { G(0), G(1) });
+            line.Sync(new[] { G(0), G(1), G(2) });
+            Settle(line);
+            int version = line.HeadVersion;
+            var second = line.Walkers.Single(w => w.Look == 1);
+            var third = line.Walkers.Single(w => w.Look == 2);
+            Assert.That((second.Place, third.Place), Is.EqualTo((1, 2)));
+
+            // The first guest is served and leaves.
+            line.Sync(new[] { G(1), G(2) });
+            Assert.That(line.HeadVersion, Is.EqualTo(version + 1));
+            Assert.That(line.HeadFromDoor, Is.False);
+            Assert.That(line.HeadWalking);
+            Assert.That((second.Place, third.Place), Is.EqualTo((0, 1)));
+            Assert.That((second.X, second.Z), Is.EqualTo((WaitingLine.PlaceX[1], WaitingLine.PlaceZ[1])));
+            Assert.That(second.Via && third.Hold);
+            // A sync in the middle of the walk keeps it going. The guest behind waits until the counter
+            // guest has arrived, so the two never come close.
+            line.Advance(.2f);
+            line.Sync(new[] { G(1), G(2) });
+            Assert.That(line.HeadWalking);
+            Assert.That(line.HeadVersion, Is.EqualTo(version + 1));
+            Assert.That((third.X, third.Z), Is.EqualTo((WaitingLine.PlaceX[2], WaitingLine.PlaceZ[2])));
+            float closest = float.MaxValue;
+            for (int i = 0; i < 400; i++)
+            {
+                line.Advance(1f / 30);
+                if (line.HeadWalking)
+                    closest = Math.Min(closest, (float)Math.Sqrt(Math.Pow(second.X - third.X, 2) + Math.Pow(second.Z - third.Z, 2)));
+                else
+                    closest = Math.Min(closest, (float)Math.Sqrt(Math.Pow(WaitingLine.CounterX - third.X, 2) +
+                        Math.Pow(WaitingLine.CounterZ - third.Z, 2)));
+            }
+            Assert.That(closest, Is.GreaterThanOrEqualTo(.95f * WaitingLine.Spacing));
+            Assert.That(line.HeadWalking, Is.False);
+            Assert.That(line.Walkers.Single(), Is.SameAs(third));
+            Assert.That((third.X, third.Z), Is.EqualTo((WaitingLine.PlaceX[1], WaitingLine.PlaceZ[1])));
+        }
+
+        [Test]
+        public void ArrivalsKeepClearOfTheGuestAtTheCounter()
+        {
+            // The walk to place 1 comes round by the right wall; the walk to place 2 goes straight.
+            foreach (int place in new[] { 1, 2 })
+            {
+                var line = new WaitingLine();
+                var queue = new List<Guest> { G(0) };
+                line.Sync(queue);
+                for (int p = 1; p <= place; p++)
+                {
+                    queue.Add(G(p));
+                    line.Sync(queue.ToArray());
+                    if (p < place) Settle(line);
+                }
+                var w = line.Walkers.Single(x => x.Place == place);
+                float closest = float.MaxValue;
+                for (int i = 0; i < 600; i++)
+                {
+                    line.Advance(1f / 30);
+                    closest = Math.Min(closest, (float)Math.Sqrt(Math.Pow(WaitingLine.CounterX - w.X, 2) +
+                        Math.Pow(WaitingLine.CounterZ - w.Z, 2)));
+                    foreach (var other in line.Walkers)
+                        if (other != w)
+                            closest = Math.Min(closest, (float)Math.Sqrt(Math.Pow(other.X - w.X, 2) + Math.Pow(other.Z - w.Z, 2)));
+                }
+                Assert.That(closest, Is.GreaterThanOrEqualTo(.95f * WaitingLine.Spacing), "place " + place);
+                Assert.That((w.X, w.Z, w.Moving), Is.EqualTo((WaitingLine.PlaceX[place], WaitingLine.PlaceZ[place], false)));
+            }
+        }
+
+        [Test]
+        public void AGuestWhoGivesUpLeavesTheLine()
+        {
+            var line = new WaitingLine();
+            line.Sync(new[] { G(0) });
+            line.Sync(new[] { G(0), G(1, 2) });
+            line.Sync(new[] { G(0), G(1, 2), G(2, 3) });
+            Settle(line);
+            int version = line.HeadVersion;
+            var third = line.Walkers.Single(w => w.Look == 2);
+            line.Sync(new[] { G(0), G(2, 3) });
+            Assert.That(line.HeadVersion, Is.EqualTo(version));
+            Assert.That(line.Walkers.Single(), Is.SameAs(third));
+            Assert.That(third.Place, Is.EqualTo(1));
+            // Same look, different order: a new guest, not the one who left.
+            line.Sync(new[] { G(0), G(2, 3), G(1, 1) });
+            Assert.That(line.Walkers.Count, Is.EqualTo(2));
+            Assert.That(line.Walkers[1].X, Is.EqualTo(WaitingLine.DoorX));
+        }
+
+        [Test]
+        public void ANewRoundEmptiesTheLine()
+        {
+            var line = new WaitingLine();
+            line.Sync(new[] { G(0), G(1), G(2) });
+            Assert.That(line.Walkers.Count, Is.EqualTo(2));
+            int version = line.HeadVersion;
+            line.Sync(new List<Guest>());
+            Assert.That(line.Walkers, Is.Empty);
+            Assert.That(line.HeadVersion, Is.EqualTo(version + 1));
+            line.Sync(new[] { G(1) });
+            Assert.That(line.HeadFromDoor);
+            Assert.That(line.HeadVersion, Is.EqualTo(version + 2));
+        }
+
+        [Test]
+        public void IgnoresBadSteps()
+        {
+            var line = new WaitingLine();
+            line.Sync(new[] { G(0), G(1) });
+            var w = line.Walkers.Single();
+            line.Advance(float.NaN);
+            line.Advance(-1);
+            line.Advance(0);
+            Assert.That((w.X, w.Z), Is.EqualTo((WaitingLine.DoorX, WaitingLine.DoorZ)));
+            line.Sync(null);
+            Assert.That(line.Walkers, Is.Empty);
+        }
+    }
+}
