@@ -10,15 +10,29 @@ namespace CheeseCat
         // Thousandths of the recipe's ideal time T. Perfect includes both ends, burnt starts at 1.15T.
         public const int UnderStart = 700, PerfectStart = 950, PerfectEnd = 1050, BurnStart = 1150;
 
-        public static BakeGrade Of(int elapsedMs, int idealSeconds)
+        public static BakeGrade Of(int elapsedMs, int idealSeconds) => Of(elapsedMs, idealSeconds, 0);
+
+        // Issue #4 §5: the very first take of the game widens the perfect window by assistMs on both
+        // sides (±0.8 s). Raw still ends at 0.7T. When the late edge passes 1.15T, burning starts right
+        // after it, so the assisted tray has no "over" zone.
+        public static BakeGrade Of(int elapsedMs, int idealSeconds, int assistMs)
         {
             if (idealSeconds <= 0) throw new ArgumentOutOfRangeException(nameof(idealSeconds));
+            if (assistMs < 0) throw new ArgumentOutOfRangeException(nameof(assistMs));
             long ms = elapsedMs, t = idealSeconds;
             if (ms < UnderStart * t) return BakeGrade.Raw;
-            if (ms < PerfectStart * t) return BakeGrade.Under;
-            if (ms <= PerfectEnd * t) return BakeGrade.Perfect;
-            if (ms < BurnStart * t) return BakeGrade.Over;
+            if (ms < PerfectStart * t - assistMs) return BakeGrade.Under;
+            if (ms <= PerfectEnd * t + assistMs) return BakeGrade.Perfect;
+            if (ms < BurnAt(idealSeconds, assistMs)) return BakeGrade.Over;
             return BakeGrade.Burnt;
+        }
+
+        // First burnt millisecond.
+        public static int BurnAt(int idealSeconds, int assistMs = 0)
+        {
+            long t = idealSeconds, burn = BurnStart * t;
+            if (assistMs > 0) burn = Math.Max(burn, PerfectEnd * t + assistMs + 1);
+            return (int)burn;
         }
 
         // Price multiplier in percent: ×0.4, ×1.0, ×1.5, ×1.0 and 0 (discarded).

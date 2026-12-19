@@ -322,6 +322,12 @@ namespace CheeseCat.Atelier
 
         void Capture(string label, bool film)
         {
+            // The onboarding pass (WorkshopLessonCheck.cs) keeps its own folder and counts.
+            if (lessonRun)
+            {
+                LessonShot(label);
+                return;
+            }
             RecordOven();
             // Keep the original 730 ms regression shot. Separately sample the next
             // available fan stroke and the last half-second on this same order.
@@ -546,6 +552,8 @@ namespace CheeseCat.Atelier
             Debug.Log($"Bakery measurements {Screen.width} steps={movingFrames} maxPathDeg={maxHeading:F3} " +
                       $"maxRootDeg={maxVisualHeading:F3} minText1080={minText1080:F2} minTouch={minTouch:F2} " +
                       $"edgeLeft={edgeLeft:F1} edgeRight={Screen.width-edgeRight:F1}");
+            // Issue #14: then the first three minutes of a new guest, on a fresh day.
+            foreach (var label in LessonRound()) yield return label;
         }
 
         IEnumerator Start()

@@ -14,6 +14,11 @@ namespace CheeseCat.Atelier
         const float DisplayWidth = 10.36f;
         public static Vector3 World(float x, float y, float z) => new Vector3(-x, y, z);
         public readonly Transform Root, Baker;
+        // The onboarding's first decoration (issue #14): open floor right of the counter, beside the
+        // door. Outside the walkable floor and the guest's path, in view of the baker at every station.
+        // Hidden until it is placed.
+        public const float PotX = 4.75f, PotZ = -.8f, PotLength = .62f;
+        public readonly Transform Pot;
         public readonly BakerPose Pose;
         public readonly Camera Camera;
         readonly Transform[] visitors;
@@ -51,6 +56,8 @@ namespace CheeseCat.Atelier
             shader = art.biscuit;
             Place(art.shop, Root);
             Furnish(art.furniture);
+            Pot = Prop(art.pot, PotX, 0, PotZ, PotLength, 0);
+            Pot.gameObject.SetActive(false);
             Baker = Anchor("Baker", Root);
             var model = Place(art.cheese, Baker);
             model.transform.localScale = Vector3.one * HeightScale;
