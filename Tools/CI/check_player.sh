@@ -193,6 +193,6 @@ done
 # The town review JPEGs in the log as base64, to commit under docs/renders/town.
 for size in "$compact" "$wide"; do
     for shot in player-check/town-"$size"/docs/renders/town/*.jpg; do
-        base64 -w 0 "$shot" | fold -w 6000 | sed "s|^|TOWNJPG $size $(basename "$shot") |"
+        base64 -w 6000 "$shot" | sed "s|^|TOWNJPG $size $(basename "$shot") |"
     done
 done
