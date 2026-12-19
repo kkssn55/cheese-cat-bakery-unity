@@ -10,7 +10,11 @@ namespace CheeseCat.Atelier
         public readonly Camera Camera;
         public readonly Transform Ground;
         readonly Material[] materials = new Material[TownPlan.ModelCount];
+        readonly MeshFilter[] shapes = new MeshFilter[TownPlan.PieceCount];
+        readonly int[] levels = new int[TownPlan.PieceCount];
         readonly TownArt art;
+        float detailed = -1;
+        bool full;
         const float Distance = 150;
         static readonly int IsleId = Shader.PropertyToID("_TownIsle");
         static readonly int AxesId = Shader.PropertyToID("_TownAxes");
@@ -22,7 +26,22 @@ namespace CheeseCat.Atelier
         static readonly int CullId = Shader.PropertyToID("_Cull");
 
         public int Pieces { get; }
+        // Triangles of the full meshes.
         public int Triangles { get; }
+        // Triangles of the meshes in use, and how many pieces use a lighter one (checklist 4-8).
+        public int Shown { get; private set; }
+        public int Lightened { get; private set; }
+        // Full meshes whatever the screen: what the lighter ones are measured against.
+        public bool Full
+        {
+            get => full;
+            set
+            {
+                if (full == value) return;
+                full = value;
+                detailed = -1;
+            }
+        }
         public float Night { get; private set; }
         public static Color FogDay => Tone(TownPlan.FogDay);
         public static Color FogNight => Tone(TownPlan.FogNight);
@@ -72,10 +91,11 @@ namespace CheeseCat.Atelier
                 item.SetPositionAndRotation(new Vector3(piece.SceneX, piece.Y, piece.Z),
                     Quaternion.Euler(piece.SceneTiltDegrees, piece.SceneYawDegrees, 0));
                 item.localScale = new Vector3(piece.ScaleX, piece.ScaleY, piece.ScaleZ);
+                shapes[i] = item.GetComponent<MeshFilter>();
                 triangles += model.Triangles;
             }
             Pieces = TownPlan.PieceCount;
-            Triangles = triangles;
+            Triangles = Shown = triangles;
 
             camera.orthographic = true;
             camera.nearClipPlane = 1;
@@ -135,6 +155,34 @@ namespace CheeseCat.Atelier
             focus += q * delta / scale;
             Camera.orthographicSize = height * .5f / scale;
             Camera.transform.SetPositionAndRotation(focus + q * Vector3.back * Distance, q);
+            Detail(scale);
+        }
+
+        // Give every piece the mesh that its size on this screen calls for (TownDetail). True when a
+        // piece changed its mesh.
+        public bool Detail(float pixelsPerUnit)
+        {
+            if (pixelsPerUnit == detailed) return false;
+            detailed = pixelsPerUnit;
+            bool lightened = art.Lightened && !full, changed = false;
+            int shown = TownPlan.Model(TownPlan.GroundModel).Triangles, light = 0;
+            for (int i = 0; i < shapes.Length; i++)
+            {
+                var piece = TownPlan.Piece(i);
+                int level = lightened ? TownDetail.Level(piece, pixelsPerUnit) : 0;
+                if (level != levels[i])
+                {
+                    levels[i] = level;
+                    shapes[i].sharedMesh = level == 0 ? art.meshes[piece.Model]
+                        : art.lighter[piece.Model * TownDetail.Levels + level - 1];
+                    changed = true;
+                }
+                shown += TownDetail.Triangles(piece.Model, level);
+                if (level > 0) light++;
+            }
+            Shown = shown;
+            Lightened = light;
+            return changed;
         }
 
         public void Dispose()

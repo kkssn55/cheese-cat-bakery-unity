@@ -6,6 +6,9 @@ import sys
 import verify_identity
 
 
+MOTION_BRIDGE = "CheeseCatMotion.mm"
+
+
 def require(condition, message):
     if not condition:
         raise ValueError(message)
@@ -46,6 +49,13 @@ def ios(folder):
     require(project.is_file() and project.stat().st_size > 0, "Missing iOS Xcode project")
     print("Xcode project", project.as_posix())
     verify_identity.xcode(project)
+    # Checklist 4-9: the Reduce Motion bridge of Assets/Plugins/iOS is exported and compiled.
+    # Without it the app does not link.
+    bridge = list(project.parent.parent.rglob(MOTION_BRIDGE))
+    require(len(bridge) == 1 and "UIAccessibilityIsReduceMotionEnabled" in bridge[0].read_text(errors="replace"),
+            "Reduce Motion bridge missing from the iOS export")
+    require(MOTION_BRIDGE + " in Sources" in project.read_text(errors="replace"),
+            "Reduce Motion bridge is not compiled")
     return project.stat().st_size
 
 

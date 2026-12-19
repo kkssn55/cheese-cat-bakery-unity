@@ -104,11 +104,41 @@ def metadata(path):
         importer = 'ScriptedImporter'
         extra = '  internalIDToNameTable: []\n  serializedVersion: 2\n'
         extra += '  script: {fileID: 11500000, guid: ' + GLTFAST + ', type: 3}\n'
+    elif path.suffix == '.mm':
+        # Native code under Assets/Plugins/iOS: built into the iOS player only.
+        importer = 'PluginImporter'
+        extra = '''  serializedVersion: 2
+  iconMap: {}
+  executionOrder: {}
+  defineConstraints: []
+  isPreloaded: 0
+  isOverridable: 0
+  isExplicitlyReferenced: 0
+  validateReferences: 1
+  platformData:
+  - first:
+      Any: 
+    second:
+      enabled: 0
+      settings: {}
+  - first:
+      Editor: Editor
+    second:
+      enabled: 0
+      settings:
+        DefaultValueInitialized: true
+  - first:
+      iPhone: iOS
+    second:
+      enabled: 1
+      settings:
+        AddToEmbeddedBinaries: false
+'''
     elif path.suffix == '.cs':
         importer = 'MonoImporter'
         extra = '  serializedVersion: 2\n  defaultReferences: []\n  executionOrder: 0\n  icon: {instanceID: 0}\n'
     else:
-        importer = {'.json': 'TextScriptImporter', '.txt': 'TextScriptImporter',
+        importer = {'.json': 'TextScriptImporter', '.txt': 'TextScriptImporter', '.bytes': 'TextScriptImporter',
                     '.shader': 'ShaderImporter', '.asmdef': 'AssemblyDefinitionImporter',
                     '.unity': 'DefaultImporter'}[path.suffix]
     return (head + importer + ':\n  externalObjects: {}\n' + extra +

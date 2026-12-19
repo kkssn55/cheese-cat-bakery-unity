@@ -24,7 +24,11 @@ class IdentityTests(unittest.TestCase):
 
         path.write_text(config("Info.plist", debug_id, "Debug") +
                         config("$(SRCROOT)/Info.plist", release_id, "Release") +
-                        config("UnityFramework/Info.plist", "com.unity3d.framework", "Release"))
+                        config("UnityFramework/Info.plist", "com.unity3d.framework", "Release") +
+                        "/* CheeseCatMotion.mm in Sources */\n")
+        bridge = path.parent.parent / "Libraries/Plugins/iOS/CheeseCatMotion.mm"
+        bridge.parent.mkdir(parents=True)
+        bridge.write_text("int CheeseCatReduceMotion(void) { return UIAccessibilityIsReduceMotionEnabled(); }\n")
 
     def test_correct_project_settings(self):
         project(Path(__file__).resolve().parents[2])
@@ -68,6 +72,23 @@ class IdentityTests(unittest.TestCase):
     def test_incorrect_literal_plist_fails(self):
         self.export(plist_id="org.example.other")
         with self.assertRaises(ValueError):
+            ios(self.root)
+
+    def test_export_without_the_reduce_motion_bridge_fails(self):
+        self.export()
+        bridge = next(self.root.rglob("CheeseCatMotion.mm"))
+        text = bridge.read_text()
+        bridge.unlink()
+        with self.assertRaisesRegex(ValueError, "Reduce Motion bridge missing"):
+            ios(self.root)
+        bridge.write_text("// empty\n")
+        with self.assertRaisesRegex(ValueError, "Reduce Motion bridge missing"):
+            ios(self.root)
+        bridge.write_text(text)
+        self.assertGreater(ios(self.root), 0)
+        f = next(self.root.rglob("project.pbxproj"))
+        f.write_text(f.read_text().replace("CheeseCatMotion.mm in Sources", "CheeseCatMotion.mm"))
+        with self.assertRaisesRegex(ValueError, "Reduce Motion bridge is not compiled"):
             ios(self.root)
 
     def test_no_app_configurations_fails(self):

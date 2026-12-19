@@ -16,6 +16,10 @@ namespace CheeseCat.Atelier
         const string Flag = "-town-check";
         public const int Shots = 8;
         const float Step = 1f / 30;
+        // Checklist 4-8: against the full meshes, the lighter ones may move a colour by more than
+        // DetailStep of 255 on no more than DetailShare of the screen.
+        const int DetailStep = 32;
+        const float DetailShare = .12f;
         string captures;
         int shotCount;
         Texture2D frame, bare;
@@ -266,6 +270,31 @@ namespace CheeseCat.Atelier
             if (label.EndsWith("home") || label.EndsWith("zoom-in")) Need(clear == plain.Length, $"{label}: fog over the middle of the town");
             Need(agreed >= sampled * .8f, $"{label}: clear mask follows the outline on only {agreed} of {sampled} samples");
 
+            // Checklist 4-8: the same view once more with the full meshes, without the fog. The lighter
+            // meshes of the shot must be the ones the Core rule picks, and must not show as a change.
+            int light = stage.Lightened, drawn = stage.Shown;
+            Need(drawn == TownDetail.Shown(view.PixelsPerUnit), $"{label}: {drawn} triangles drawn, the rule says {TownDetail.Shown(view.PixelsPerUnit)}");
+            if (label.EndsWith("zoom-out")) Need(light > TownPlan.PieceCount / 2, $"{label}: only {light} pieces are lighter in the widest view");
+            stage.Full = true;
+            Show();
+            Need(stage.Lightened == 0 && stage.Shown == stage.Triangles, $"{label}: full meshes were not restored");
+            var whole = Draw(false);
+            stage.Full = false;
+            Show();
+            haze.Touch();
+            Need(stage.Lightened == light && stage.Shown == drawn, $"{label}: lighter meshes did not return");
+            Need(whole.Length == plain.Length, "Capture sizes differ");
+            int strayed = 0;
+            long drift = 0;
+            for (int i = 0; i < plain.Length; i++)
+            {
+                Color32 p = plain[i], w = whole[i];
+                int differ = Mathf.Max(Mathf.Abs(p.r - w.r), Mathf.Max(Mathf.Abs(p.g - w.g), Mathf.Abs(p.b - w.b)));
+                drift += differ;
+                if (differ > DetailStep) strayed++;
+            }
+            Need(strayed <= plain.Length * DetailShare, $"{label}: lighter meshes change {strayed} pixels");
+
             var folder = Directory.CreateDirectory(Path.Combine(captures, "town"));
             var review = Directory.CreateDirectory(Path.Combine(captures, "docs", "renders", "town"));
             File.WriteAllBytes(Path.Combine(folder.FullName, label + ".png"), frame.EncodeToPNG());
@@ -274,7 +303,8 @@ namespace CheeseCat.Atelier
             float all = plain.Length * .01f;
             Debug.Log($"Town view {width} {label} focus=({view.FocusX:F2},{view.FocusZ:F2}) zoom={view.Zoom:F2} over={view.Over:F3} " +
                 $"clear={clear / all:F1}% band={band / all:F1}% thick={thick / all:F1}% changed={changed} steps={rough} worst={roughest} " +
-                $"outline={agreed * 100f / sampled:F1}%");
+                $"outline={agreed * 100f / sampled:F1}% lighter={light}/{stage.Pieces} drawn={drawn} strayed={strayed / all:F2}% " +
+                $"drift={drift / (float)plain.Length:F2}");
         }
 
         IEnumerator Start()
@@ -342,7 +372,7 @@ namespace CheeseCat.Atelier
                 yield break;
             }
             Debug.Log($"Town measurements {Screen.width} pieces={stage.Pieces} triangles={stage.Triangles} lens={worstLens:F3}px " +
-                $"blur-at-rest={still} blur-moving={drawn}/{moving} software-frame-ms={ms:F0}");
+                $"blur-at-rest={still} blur-moving={drawn}/{moving} software-frame-ms={ms:F0} drawn-at-home={stage.Shown}");
             Debug.Log($"Town complete {Screen.width} shots {shotCount}");
             Application.Quit(shotCount == Shots ? 0 : 1);
         }
