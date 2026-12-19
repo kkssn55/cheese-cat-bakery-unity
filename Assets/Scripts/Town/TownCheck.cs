@@ -17,9 +17,10 @@ namespace CheeseCat.Atelier
         public const int Shots = 8;
         const float Step = 1f / 30;
         // Checklist 4-8: against the full meshes, the lighter ones may move a colour by more than
-        // DetailStep of 255 on no more than DetailShare of the screen.
+        // DetailStep of 255 on no more than DetailShare of the screen. The first run measured at most
+        // 1.6 % at 640x360, where the pieces are smallest.
         const int DetailStep = 32;
-        const float DetailShare = .12f;
+        const float DetailShare = .05f;
         string captures;
         int shotCount;
         Texture2D frame, bare;
@@ -279,9 +280,9 @@ namespace CheeseCat.Atelier
             Show();
             Need(stage.Lightened == 0 && stage.Shown == stage.Triangles, $"{label}: full meshes were not restored");
             var whole = Draw(false);
+            // The same meshes are back at the same camera, so the kept blur still holds.
             stage.Full = false;
             Show();
-            haze.Touch();
             Need(stage.Lightened == light && stage.Shown == drawn, $"{label}: lighter meshes did not return");
             Need(whole.Length == plain.Length, "Capture sizes differ");
             int strayed = 0;
