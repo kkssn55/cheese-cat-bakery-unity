@@ -2,8 +2,8 @@
 
 [PR #15](https://github.com/kkssn55/cheese-cat-bakery-unity/pull/15)에서 후속으로 남긴 대표 컷이다. [안내 문서](../../bakery-loop.md)의 "첫 3분 안내" 절에 대응한다.
 
-- 출처: [CI 실행 50469983617](https://github.com/kkssn55/cheese-cat-bakery-unity/actions/runs/50469983617)의 3D player smoke. Unity Linux 플레이어가 [안내 동선](../../../Assets/Scripts/Atelier/WorkshopLessonCheck.cs)을 따라 직접 찍었다.
-- 게임 상태: main `06ad436`(PR #15, #16 병합 후)과 같다. 이 실행의 커밋은 여기에 문서와 로그 출력만 더한 것이다.
+- 출처: [CI 실행 50476515165](https://github.com/kkssn55/cheese-cat-bakery-unity/actions/runs/50476515165)의 3D player smoke. Unity Linux 플레이어가 [안내 동선](../../../Assets/Scripts/Atelier/WorkshopLessonCheck.cs)을 따라 직접 찍었다.
+- 게임 상태: main `cdd8b32`(PR #17 병합 후)과 같다. 화분은 계산대 앞 끝에 있고 행동 버튼은 아래 가운데에 있다. 이 실행의 커밋은 여기에 문서와 로그 출력만 더한 것이다.
 - 형식: 검사가 쓰는 검수용 JPEG(품질 80) 그대로다. 다시 인코딩하지 않았다. 무손실 PNG는 CI의 `workshop-frames` 아티팩트에 있다.
 - 공유 카드 `first-shift.png`는 **공유하기**를 눌렀을 때 저장되는 파일 그대로다.
 - 파일 해시는 [SHA256SUMS](SHA256SUMS)에 있다.
@@ -26,5 +26,5 @@
 
 ## 다시 찍어야 하는 경우
 
-- [PR #17](https://github.com/kkssn55/cheese-cat-bakery-unity/pull/17)이 병합되면 화분 자리와 행동 버튼 자리가 바뀐다. 화분, 행동 버튼, 안내 띠가 보이는 컷(`lesson-02`~`06`, `lesson-09`~`11`)을 다시 찍어야 한다.
+- 화분 자리, 행동 버튼 자리, 안내 띠 자리가 바뀌면 `lesson-02`~`06`과 `lesson-09`~`11`을 다시 찍어야 한다. PR #17 병합 때 한 번 다시 찍었다.
 - [공유 라벨 결정](../../share-label-decision.md)에 따라 버튼 문구가 바뀌면 `lesson-10-share`를 다시 찍어야 한다.
