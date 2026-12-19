@@ -14,14 +14,22 @@ namespace CheeseCat.Atelier
         const float DisplayWidth = 10.36f;
         public static Vector3 World(float x, float y, float z) => new Vector3(-x, y, z);
         public readonly Transform Root, Baker;
-        // The onboarding's first decoration (issue #14): open floor right of the counter, beside the
-        // door. Outside the walkable floor and the guest's path, in view of the baker at every station.
-        // Hidden until it is placed.
-        public const float PotX = 4.75f, PotZ = -.8f, PotLength = .62f;
+        // The onboarding's first decoration (issue #14): open floor in front of the counter's right
+        // corner. Outside the walkable floor, the guest's path and the waiting line, in view of the baker
+        // at every station. Hidden until it is placed. It stood beside the door until the line of waiting
+        // guests took the floor right of the counter.
+        public const float PotX = 3f, PotZ = 1.65f, PotLength = .62f;
         public readonly Transform Pot;
         public readonly BakerPose Pose;
         public readonly Camera Camera;
         readonly Transform[] visitors;
+        // Issue #14: the guests waiting behind the one at the counter, one set per look, as many as can
+        // be drawn at once (two places and a guest still walking to the counter).
+        readonly Transform[,] waiters;
+        public const int WaiterCopies = WaitingLine.Places;
+        // Set by the counter scene while anyone waits in line. The order bubble then sits a little
+        // higher, clear of the guests standing beside the one who ordered.
+        public bool Queued { get; set; }
         readonly Dictionary<string, Transform> pastry = new Dictionary<string, Transform>();
         readonly Dictionary<(Texture, bool, string), Material> materials = new Dictionary<(Texture, bool, string), Material>();
         readonly Shader shader;
@@ -69,6 +77,14 @@ namespace CheeseCat.Atelier
             {
                 visitors[i] = Prop(art.visitors[i], 3.37f, 0, .34f, 1.42f, -48);
                 visitors[i].gameObject.SetActive(false);
+            }
+            waiters = new Transform[visitors.Length, WaiterCopies];
+            for (int i = 0; i < visitors.Length; i++)
+            for (int k = 0; k < WaiterCopies; k++)
+            {
+                waiters[i,k] = Prop(art.visitors[i], WaitingLine.DoorX, 0, WaitingLine.DoorZ, 1.42f, -48);
+                waiters[i,k].name = art.visitors[i].name + " waiting " + k;
+                waiters[i,k].gameObject.SetActive(false);
             }
             var props = Place(art.bakingTools, Root);
             foreach (var part in props.GetComponentsInChildren<MeshFilter>())
@@ -150,6 +166,9 @@ namespace CheeseCat.Atelier
             Visitor = which < 0 ? null : visitors[which % visitors.Length];
             if (Visitor) Visitor.gameObject.SetActive(true);
         }
+
+        public int Looks => visitors.Length;
+        public Transform Waiter(int look, int copy) => waiters[look % visitors.Length, copy];
 
         public void Illuminate(float seconds, bool baking)
         {
