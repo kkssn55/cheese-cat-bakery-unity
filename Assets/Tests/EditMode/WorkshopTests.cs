@@ -41,7 +41,8 @@ namespace CheeseCat.Tests
         [Test]
         public void MainIsOneThreeDimensionalShopWithItsOwnCamera()
         {
-            var path = EditorBuildSettings.scenes.Single(s => s.enabled).path;
+            var path = EditorBuildSettings.scenes.First(s => s.enabled).path;
+            Assert.That(path, Is.EqualTo("Assets/Scenes/Main.unity"));
             var scene = SceneManager.GetSceneByPath(path);
             bool opened = !scene.isLoaded;
             if (opened) scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);

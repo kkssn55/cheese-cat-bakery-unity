@@ -144,3 +144,55 @@ for size in "$compact" "$wide"; do
         base64 -w 0 "$shot" | fold -w 6000 | sed "s|^|QUEUEJPG $size $(basename "$shot") |"
     done
 done
+
+# Town P1 (docs/town-camera-p1.md): the top view, the camera boundary and the fog beyond the
+# island, in the same player at the same two widths. The shop runs above are untouched.
+readonly town_views=8
+for size in "$compact" "$wide"; do
+    export TOWN_FRAMES="$PWD/player-check/town-$size"
+    mkdir -p "$TOWN_FRAMES"
+    log="$TOWN_FRAMES/player.log"
+    status=0
+    LIBGL_ALWAYS_SOFTWARE=1 timeout 360s xvfb-run -a -s "-screen 0 1440x900x24" \
+        "$player" -force-glcore -screen-fullscreen 0 -screen-width "${size%x*}" -screen-height "${size#*x}" \
+        -logFile "$log" -town-check || status=$?
+    grep -E '^(Town (view|measurements|complete|check failed)|[A-Za-z]+Exception:|Shader error|Error:)' "$log" || true
+    test "$status" -eq 0
+    for shot in 01-home 02-zoom-out 03-zoom-in 04-edge-pull 05-edge-rest 06-top-rest 07-night-home 08-night-edge; do
+        grep -q "^Town view ${size%x*} $shot " "$log"
+    done
+    # The middle of the town is never fogged, and no shot has fog on a clear pixel or a hard step in the fog.
+    test "$(grep -c "^Town view ${size%x*} .* changed=0 steps=0 " "$log")" -eq "$town_views"
+    grep -q "^Town view ${size%x*} 01-home .* clear=100.0% " "$log"
+    grep -q "^Town view ${size%x*} 05-edge-rest .* over=0.000 " "$log"
+    grep -q "^Town measurements ${size%x*} pieces=162 " "$log"
+    grep -q "^Town complete ${size%x*} shots $town_views\$" "$log"
+    python3 - "$size" "$town_views" <<'PY'
+import os
+from pathlib import Path
+import struct
+import sys
+
+folder = Path(os.environ['TOWN_FRAMES'])
+expected = tuple(map(int, sys.argv[1].split('x')))
+shots = sorted((folder/'town').glob('*.png'))
+if [s.name[:2] for s in shots] != [f'{n:02}' for n in range(1, int(sys.argv[2]) + 1)]:
+    raise ValueError('Missing town screen')
+for shot in shots:
+    png = shot.read_bytes()
+    if not png.startswith(b'\x89PNG\r\n\x1a\n') or struct.unpack_from('>II', png, 16) != expected:
+        raise ValueError(f'Invalid town PNG or resolution: {shot}')
+    data = (folder/'docs'/'renders'/'town'/f'town-{shot.stem}.jpg').read_bytes()
+    sof = data.find(b'\xff\xc0')  # EncodeToJPG writes a baseline JPEG, height before width.
+    if (not data.startswith(b'\xff\xd8') or not data.endswith(b'\xff\xd9') or sof < 0
+            or struct.unpack_from('>HH', data, sof+5) != expected[::-1]):
+        raise ValueError(f'Invalid town JPEG or resolution: {shot.stem}')
+print(f'Town files {sys.argv[1]} shots={len(shots)}')
+PY
+done
+# The town review JPEGs in the log as base64, to commit under docs/renders/town.
+for size in "$compact" "$wide"; do
+    for shot in player-check/town-"$size"/docs/renders/town/*.jpg; do
+        base64 -w 6000 "$shot" | sed "s|^|TOWNJPG $size $(basename "$shot") |"
+    done
+done

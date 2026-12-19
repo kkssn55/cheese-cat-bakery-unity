@@ -53,6 +53,39 @@ def metadata(path):
     compressionQuality: 65
     overridden: 0
 '''
+    elif path.suffix == '.jpg':
+        # Model paints (Assets/Art/Town): repeated, with mip levels, compressed per platform.
+        importer = 'TextureImporter'
+        extra = '''  internalIDToNameTable: []
+  serializedVersion: 12
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 1
+    sRGBTexture: 1
+  isReadable: 0
+  maxTextureSize: 512
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    wrapU: 0
+    wrapV: 0
+    wrapW: 0
+  nPOTScale: 1
+  spriteMode: 0
+  alphaUsage: 0
+  alphaIsTransparency: 0
+  textureType: 0
+  textureShape: 1
+  platformSettings:
+  - serializedVersion: 3
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 512
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    overridden: 0
+'''
     elif path.suffix == '.ttf':
         importer = 'TrueTypeFontImporter'
         extra = '''  serializedVersion: 4

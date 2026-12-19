@@ -20,8 +20,9 @@ namespace CheeseCat.Tests
         [Test]
         public void EntrySceneIsEnabledAndAvailable()
         {
+            // The shop stays the entry scene. The town (TownTests) is the only other one.
             var scenes = EditorBuildSettings.scenes;
-            Assert.That(scenes.Length, Is.EqualTo(1));
+            Assert.That(scenes.Length, Is.EqualTo(2));
             Assert.That(scenes[0].enabled, Is.True);
             Assert.That(scenes[0].path, Is.EqualTo("Assets/Scenes/Main.unity"));
             Assert.That(AssetDatabase.LoadAssetAtPath<SceneAsset>(scenes[0].path), Is.Not.Null);
