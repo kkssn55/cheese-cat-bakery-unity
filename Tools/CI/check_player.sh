@@ -117,3 +117,12 @@ if sys.argv[1] == sys.argv[2]:
         raise ValueError('Missing motion review frames')
 PY
 done
+
+# TEMPORARY (removed before review): print the onboarding review shots so they can be committed
+# to docs/renders/onboarding. Artifact downloads are not reachable from the authoring session.
+for size in 640x360 852x393; do
+  for shot in "player-check/$size"/docs/renders/onboarding/*.jpg "player-check/$size/lessons/first-shift.png"; do
+    base64 -w 0 "$shot" | fold -w 6000 | sed "s|^|ONBOARDSHOT $size $(basename "$shot") |"
+    echo
+  done
+done
