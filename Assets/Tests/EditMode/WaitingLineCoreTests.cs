@@ -39,15 +39,33 @@ namespace CheeseCat.Tests
                 for (int b = a + 1; b < WaitingLine.Places; b++)
                     Assert.That(Gap(a, b), Is.GreaterThanOrEqualTo(WaitingLine.Spacing), $"places {a} and {b}");
             }
-            // The served guest walks from the counter to the door past the line, and the next guest walks
-            // from place 1 to the counter past place 2.
-            Assert.That(FromWalk(WaitingLine.PlaceX[1], WaitingLine.PlaceZ[1], WaitingLine.PlaceX[0], WaitingLine.PlaceZ[0],
-                WaitingLine.DoorX, WaitingLine.DoorZ), Is.GreaterThanOrEqualTo(WaitingLine.Spacing));
-            Assert.That(FromWalk(WaitingLine.PlaceX[2], WaitingLine.PlaceZ[2], WaitingLine.PlaceX[0], WaitingLine.PlaceZ[0],
-                WaitingLine.DoorX, WaitingLine.DoorZ), Is.GreaterThanOrEqualTo(.95f * WaitingLine.Spacing));
             // A new third guest comes in from the door to place 2 while place 1 waits.
             Assert.That(FromWalk(WaitingLine.PlaceX[1], WaitingLine.PlaceZ[1], WaitingLine.DoorX, WaitingLine.DoorZ,
                 WaitingLine.PlaceX[2], WaitingLine.PlaceZ[2]), Is.GreaterThanOrEqualTo(WaitingLine.Spacing));
+        }
+
+        [Test]
+        public void TheServedGuestLeavesClearOfTheLine()
+        {
+            WaitingLine.Leave(0, out float x, out float z);
+            Assert.That((x, z), Is.EqualTo((WaitingLine.CounterX, WaitingLine.CounterZ)));
+            WaitingLine.Leave(1, out x, out z);
+            Assert.That((x, z), Is.EqualTo((WaitingLine.DoorX, WaitingLine.DoorZ)));
+            WaitingLine.Leave(float.NaN, out x, out z);
+            Assert.That(float.IsNaN(x) || float.IsNaN(z), Is.False);
+            float closest = float.MaxValue, lastZ = WaitingLine.CounterZ;
+            for (int i = 1; i <= 1000; i++)
+            {
+                WaitingLine.Leave(i / 1000f, out x, out z);
+                // Always away from the viewer, towards the door, and never through the counter.
+                Assert.That(z, Is.LessThan(lastZ));
+                Assert.That(BakerPath.Inside(x, z), Is.False);
+                lastZ = z;
+                for (int place = 1; place < WaitingLine.Places; place++)
+                    closest = Math.Min(closest, (float)Math.Sqrt(Math.Pow(WaitingLine.PlaceX[place] - x, 2) +
+                        Math.Pow(WaitingLine.PlaceZ[place] - z, 2)));
+            }
+            Assert.That(closest, Is.GreaterThanOrEqualTo(.95f * WaitingLine.Spacing));
         }
 
         [Test]
@@ -73,7 +91,8 @@ namespace CheeseCat.Tests
             Assert.That(maxError, Is.LessThanOrEqualTo(Acceptance.MaxHeadingErrorDegrees));
             Assert.That((w.X, w.Z), Is.EqualTo((WaitingLine.PlaceX[1], WaitingLine.PlaceZ[1])));
             Assert.That(w.Moving, Is.False);
-            Assert.That(w.Yaw, Is.EqualTo(WaitingLine.StandYaw).Within(.01f));
+            Assert.That(w.Standing);
+            Assert.That(w.Yaw, Is.EqualTo(WaitingLine.StandYaw));
         }
 
         [Test]
@@ -96,7 +115,7 @@ namespace CheeseCat.Tests
             Assert.That(line.HeadWalking);
             Assert.That((second.Place, third.Place), Is.EqualTo((0, 1)));
             Assert.That((second.X, second.Z), Is.EqualTo((WaitingLine.PlaceX[1], WaitingLine.PlaceZ[1])));
-            Assert.That(second.Via && third.Hold);
+            Assert.That(second.Standing || third.Standing, Is.False);
             // A sync in the middle of the walk keeps it going. The guest behind waits until the counter
             // guest has arrived, so the two never come close.
             line.Advance(.2f);
@@ -117,13 +136,45 @@ namespace CheeseCat.Tests
             Assert.That(closest, Is.GreaterThanOrEqualTo(.95f * WaitingLine.Spacing));
             Assert.That(line.HeadWalking, Is.False);
             Assert.That(line.Walkers.Single(), Is.SameAs(third));
-            Assert.That((third.X, third.Z), Is.EqualTo((WaitingLine.PlaceX[1], WaitingLine.PlaceZ[1])));
+            Assert.That((third.X, third.Z, third.Standing), Is.EqualTo((WaitingLine.PlaceX[1], WaitingLine.PlaceZ[1], true)));
+        }
+
+        [Test]
+        public void AGuestWhoArrivesDuringTheHandOverWaitsTheirTurn()
+        {
+            var line = new WaitingLine();
+            line.Sync(new[] { G(0) });
+            line.Sync(new[] { G(0), G(1) });
+            line.Sync(new[] { G(0), G(1), G(2) });
+            Settle(line);
+            // The first guest leaves and a fourth walks in at the same moment.
+            line.Sync(new[] { G(1), G(2), G(0, 2) });
+            var late = line.Walkers.Single(w => w.Bread == 2);
+            Assert.That((late.Place, late.X, late.Z), Is.EqualTo((2, WaitingLine.DoorX, WaitingLine.DoorZ)));
+            float closest = float.MaxValue;
+            int walking = 0;
+            for (int i = 0; i < 900; i++)
+            {
+                line.Advance(1f / 30);
+                walking = Math.Max(walking, line.Walkers.Count(w => w.Moving));
+                var all = line.Walkers.Select(w => (w.X, w.Z)).ToList();
+                if (!line.HeadWalking) all.Add((WaitingLine.CounterX, WaitingLine.CounterZ));
+                for (int a = 0; a < all.Count; a++)
+                    for (int b = a + 1; b < all.Count; b++)
+                        closest = Math.Min(closest, (float)Math.Sqrt(Math.Pow(all[a].X - all[b].X, 2) + Math.Pow(all[a].Z - all[b].Z, 2)));
+            }
+            Assert.That(walking, Is.EqualTo(1));
+            Assert.That(closest, Is.GreaterThanOrEqualTo(.95f * WaitingLine.Spacing));
+            Assert.That(line.Walkers.Count, Is.EqualTo(2));
+            Assert.That(line.Walkers.All(w => w.Standing));
+            Assert.That((late.X, late.Z), Is.EqualTo((WaitingLine.PlaceX[2], WaitingLine.PlaceZ[2])));
         }
 
         [Test]
         public void ArrivalsKeepClearOfTheGuestAtTheCounter()
         {
             // The walk to place 1 comes round by the right wall; the walk to place 2 goes straight.
+            Assert.That(WaitingLine.EntryZ, Is.GreaterThan(WaitingLine.PlaceZ[2]).And.LessThan(WaitingLine.PlaceZ[1]));
             foreach (int place in new[] { 1, 2 })
             {
                 var line = new WaitingLine();

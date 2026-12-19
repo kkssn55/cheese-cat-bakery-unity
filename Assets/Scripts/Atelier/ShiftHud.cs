@@ -12,7 +12,7 @@ namespace CheeseCat.Atelier
         public Button Haptics { get; private set; }
         Image wallet, progress, order, stamp, report, meter, heat;
         Text money, count, request, next, summary, score, soundLabel, hapticsLabel, seconds, nextLabel;
-        const float GaugeWidth = 155, GaugeHeight = 52, ActionClearance = 80, ClockGap = 6, QueueLift = 52;
+        const float GaugeWidth = 155, GaugeHeight = 52, ActionClearance = 80, ClockGap = 6, QueueGap = 1;
         const float RailLeft = 56, RailWidth = 42, RailHeight = 16, RailY = 21;
         // The fill follows the grade zone (issue #4 §2): yellow up to the end of the
         // perfect window, orange while over-baked, and red only once the bread is burnt.
@@ -192,9 +192,20 @@ namespace CheeseCat.Atelier
             {
                 string wish = Request(day);
                 if (wish != cachedRequest) request.text = cachedRequest = wish;
-                // With guests in line beside the one who ordered, lift it clear of their ears. The
-                // tail still points down at the guest at the counter, and it stays below the oven gauge.
-                Float(order,view.WindowPoint(3.68f,1.45f,.52f),158,64,view.Queued ? QueueLift : 36);
+                // With guests in line beside the one who ordered, rest it on top of the bounds of the
+                // guest furthest back, measured in the scene so it holds at every zoom. The tail still
+                // points down at the guest at the counter, and it stays below the oven gauge.
+                var guest = view.WindowPoint(3.68f,1.45f,.52f);
+                float lift = 36;
+                if (view.Queued)
+                {
+                    float top = 0;
+                    for (int place = 1; place < WaitingLine.Places; place++)
+                        top = Mathf.Max(top, view.WindowPoint(WaitingLine.PlaceX[place]-WaitingLine.Reach,
+                            WaitingLine.Top, WaitingLine.PlaceZ[place]-WaitingLine.Reach).y);
+                    lift = Mathf.Max(lift, (top-guest.y)/scale + 32 + QueueGap);
+                }
+                Float(order,guest,158,64,lift);
             }
             bool oven = day.Phase == Service.Baking;
             meter.gameObject.SetActive(oven);

@@ -105,7 +105,7 @@ namespace CheeseCat.Atelier
         List<(WaitingLine.Walker walker, Transform model)> InLine() =>
             counter.Line.Walkers.Select(w => (w, counter.DrawnFor(w))).ToList();
 
-        bool Settled => counter.Line.Walkers.All(w => !w.Moving && w.Place > 0) &&
+        bool Settled => counter.Line.Walkers.All(w => w.Standing && w.Place > 0) &&
             counter.Line.Walkers.Count == Math.Max(0, day.Waiting - 1);
 
         // Each walking guest faces where they go, within the same 45 degrees as the baker.
@@ -152,6 +152,9 @@ namespace CheeseCat.Atelier
                 foreach (var (w, model) in line)
                 {
                     string name = $"guest in place {w.Place}";
+                    // Standing side on to the screen, looking at the counter.
+                    Need(!w.Standing || Mathf.Abs(Mathf.DeltaAngle(model.eulerAngles.y,-WaitingLine.StandYaw)) < .1f,
+                        $"{name} faces {model.eulerAngles.y:F1}");
                     var box = ScreenBox(model,name);
                     foreach (var c in controls)
                         Need(!box.Overlaps(BoundsOf(c)), $"{c.name} covers the {name} {box} {BoundsOf(c)}");
@@ -295,13 +298,15 @@ namespace CheeseCat.Atelier
             // The guest leaves; the next walks from place 1 to the counter and the line moves up.
             bool walked = false;
             int version = counter.Line.HeadVersion;
+            float from = -1;
             for (n = 0; !walked || counter.Line.HeadWalking || !Settled; n++)
             {
                 Need(n <= 600 && !day.Settling, "Line did not move up");
                 Simulate();
                 CheckLineSteps(before);
                 var promoted = counter.Line.Walkers.FirstOrDefault(w => w.Place == 0);
-                if (!walked && promoted != null && promoted.Distance > .45f)
+                if (promoted != null && from < 0) from = promoted.Distance;
+                if (!walked && promoted != null && promoted.Distance - from > .45f)
                 {
                     walked = true;
                     Need(counter.Line.HeadVersion == version + 1 && !counter.Line.HeadFromDoor, "Next guest came from the door");

@@ -9,7 +9,7 @@ namespace CheeseCat.Atelier
         readonly Transform[] pastries, sparks;
         readonly Transform[] embers = new Transform[8];
         const float Scale = BakehouseView.HeightScale;
-        // A guest waits at the counter and walks out to the door in a straight line.
+        // A guest waits at the counter and walks out to the door, bending round the line (WaitingLine.Leave).
         public const float WaitX = WaitingLine.CounterX, WaitZ = WaitingLine.CounterZ,
             DoorX = WaitingLine.DoorX, DoorZ = WaitingLine.DoorZ;
         static readonly Vector3 Pass = BakehouseView.World(2.05f,.54f,.695f);
@@ -142,9 +142,9 @@ namespace CheeseCat.Atelier
             float walk = Mathf.Clamp01(Mathf.Sin(progress * Mathf.PI) * 3);
             float gait = progress * 27;
             float bounce = Mathf.Max(0, Mathf.Sin(farewell*Mathf.PI*4)) * .12f;
-            Vector3 door = BakehouseView.World(DoorX,0,DoorZ);
-            Vector3 counter = BakehouseView.World(WaitX,0,WaitZ);
-            view.Visitor.position = Vector3.Lerp(counter,door,progress)
+            // Round the back of the line rather than straight through the guest in place 2.
+            WaitingLine.Leave(progress,out float x,out float z);
+            view.Visitor.position = BakehouseView.World(x,0,z)
                 + Vector3.up * (walk * Mathf.Abs(Mathf.Sin(gait))*.064f + bounce);
             float turn = farewell > .24f ? Mathf.Lerp(54,195,Ease((farewell-.24f)*6)) :
                 Mathf.Lerp(54,12,walk);
