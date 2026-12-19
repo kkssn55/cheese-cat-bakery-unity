@@ -7,6 +7,12 @@ namespace CheeseCat.Atelier
         readonly BakehouseView view;
         readonly Transform tray, pin, dough, heart;
         readonly Transform[] pastries, sparks;
+        // Issue #14: the breads that can be bought, in the order of OvenDay.Investments. They have no
+        // 3D model yet, so their reviewed pictures stand on the tray.
+        readonly Transform[] flats;
+        readonly Vector2[] flatSizes;
+        // The room a 3D pastry takes on the tray, in baker-scale units: width and height.
+        const float FlatWidth = .31f, FlatHeight = .23f;
         readonly Transform[] embers = new Transform[8];
         const float Scale = BakehouseView.HeightScale;
         // A guest waits at the counter and walks out to the door, bending round the line (WaitingLine.Leave).
@@ -25,9 +31,17 @@ namespace CheeseCat.Atelier
         // The model drawn for a guest in line this frame, or null.
         public Transform DrawnFor(WaitingLine.Walker w) => drawn.TryGetValue(w,out var t) ? t : null;
 
-        public CounterScene(BakehouseView view)
+        public CounterScene(BakehouseView view, Sprite[] loaves = null)
         {
             this.view = view;
+            int bought = loaves != null ? loaves.Length : 0;
+            flats = new Transform[bought];
+            flatSizes = new Vector2[bought];
+            for (int i = 0; i < bought; i++)
+            {
+                flats[i] = view.Flat(loaves[i],"Picture " + OvenDay.Investments[i].Id);
+                flatSizes[i] = loaves[i].bounds.size;
+            }
             tray = view.Item("Tray");
             pin = view.Item("Pin");
             dough = view.Item("Dough");
@@ -47,6 +61,7 @@ namespace CheeseCat.Atelier
             lineDay = null;
             HideLine();
             foreach (var t in pastries) t.gameObject.SetActive(false);
+            foreach (var t in flats) t.gameObject.SetActive(false);
             foreach (var t in sparks) t.gameObject.SetActive(false);
             foreach (var t in embers) t.gameObject.SetActive(false);
             heart.gameObject.SetActive(false);
@@ -152,6 +167,21 @@ namespace CheeseCat.Atelier
                 Mathf.Sin(clock*2.45f)*1.8f + 5*walk*Mathf.Sin(gait));
         }
 
+        // Index of a bought bread's picture, or -1.
+        int Flat(Bread bread)
+        {
+            for (int i = 0; i < flats.Length && i < OvenDay.Investments.Count; i++)
+                if (OvenDay.Investments[i].Id == bread) return i;
+            return -1;
+        }
+
+        // The picture drawn for a bought bread this frame, or null.
+        public Transform PictureFor(Bread bread)
+        {
+            int i = Flat(bread);
+            return i >= 0 && flats[i].gameObject.activeSelf ? flats[i] : null;
+        }
+
         public void Draw(OvenDay d, BakerPath path, float clock, float dt)
         {
             Follow(d,path);
@@ -210,15 +240,28 @@ namespace CheeseCat.Atelier
                 if (d.Phase == Service.Dough) Show(dough,center + Vector3.up * .078f,orientation,Scale);
                 else dough.gameObject.SetActive(false);
             }
-            int kind = d.Ticket.Id == Bread.Cheese ? 0 : d.Ticket.Id == Bread.Croissant ? 1 : 2;
+            var bread = d.Ticket.Id;
+            int kind = bread == Bread.Cheese ? 0 : bread == Bread.Croissant ? 1 : bread == Bread.Cake ? 2 : -1;
+            bool plated = serving && d.Phase != Service.Dough;
+            float rise = heat ? Mathf.Lerp(.42f,1, (float)d.Elapsed / d.BakeMs) : 1;
             for (int i = 0; i < pastries.Length; i++)
             {
-                if (i == kind && serving && d.Phase != Service.Dough)
-                {
-                    float size = heat ? Mathf.Lerp(.42f,1, (float)d.Elapsed / d.BakeMs) : 1;
-                    Show(pastries[i],center + Vector3.up * .059f,orientation,Scale*size);
-                }
+                if (i == kind && plated) Show(pastries[i],center + Vector3.up * .059f,orientation,Scale*rise);
                 else pastries[i].gameObject.SetActive(false);
+            }
+            // A bought bread: its picture stands on the tray and faces the camera.
+            int flat = kind < 0 ? Flat(bread) : -1;
+            for (int i = 0; i < flats.Length; i++)
+            {
+                if (i == flat && plated)
+                {
+                    var lens = view.Camera.transform;
+                    float fit = Scale * rise * Mathf.Min(FlatWidth/flatSizes[i].x, FlatHeight/flatSizes[i].y);
+                    // Its lower edge rests just inside the tray's rim.
+                    var foot = center + Vector3.up * .059f;
+                    Show(flats[i],foot + lens.up * (flatSizes[i].y * fit * .43f),lens.rotation,fit);
+                }
+                else flats[i].gameObject.SetActive(false);
             }
 
             if (cheer && view.Visitor) Show(heart,view.Visitor.position + Vector3.up*(1.55f+elapsed*.26f), Quaternion.identity,

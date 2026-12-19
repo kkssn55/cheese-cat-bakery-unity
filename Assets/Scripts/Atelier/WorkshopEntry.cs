@@ -43,7 +43,7 @@ namespace CheeseCat.Atelier
             Application.targetFrameRate = 60;
             QualitySettings.antiAliasing = 2;
             view = new BakehouseView(art,transform,lens);
-            counter = new CounterScene(view);
+            counter = new CounterScene(view,art.loaves);
             view.Frame(0, Safe, Screen.width, Screen.height);
             view.Pose.Play("Wave",0,0);
             view.Illuminate(0,false);
@@ -55,6 +55,7 @@ namespace CheeseCat.Atelier
             hud.Fit(Safe,Screen.width,Screen.height,Screen.dpi / 160);
             day = LoadDay();
             PrepareLessons();
+            PrepareInvest();
             audible = !isolated && FeedbackSettings.Read(PlayerPrefs.GetInt(FeedbackSettings.SoundKey,1));
             buzzing = !isolated && FeedbackSettings.Read(PlayerPrefs.GetInt(FeedbackSettings.HapticsKey,1));
             feedback.Sound = audible;
@@ -118,6 +119,7 @@ namespace CheeseCat.Atelier
         {
             if (inside == value) return;
             if (!value) Save();
+            hud.CloseInvest();
             inside = value;
             path.Stop();
             input.Release();
@@ -146,7 +148,8 @@ namespace CheeseCat.Atelier
         // During the first settlement it opens the onboarding cards instead.
         void Tomorrow()
         {
-            if (!inside || HoldLessons() || !(day.Phase == Service.Recess ? day.NextRound() : day.Tomorrow())) return;
+            if (!inside || hud.Investing || HoldLessons() ||
+                !(day.Phase == Service.Recess ? day.NextRound() : day.Tomorrow())) return;
             path.Restore(0,1.22f,0);
             partialMs = 0;
             Save();
@@ -157,7 +160,12 @@ namespace CheeseCat.Atelier
         void Update()
         {
             if (paused || isolated) return;
-            if (Input.GetKeyDown(KeyCode.Escape) && inside) SetOpen(false);
+            if (Input.GetKeyDown(KeyCode.Escape) && inside)
+            {
+                // Esc leaves the investment card first, then the shop.
+                if (hud.Investing) CloseInvest();
+                else SetOpen(false);
+            }
             else if (!hud.Typing && (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return)))
             {
                 if (!inside) SetOpen(true);

@@ -109,7 +109,7 @@ namespace CheeseCat.Atelier
 
         bool OnShopUI(Vector2 point) => Over(Home,point) || Over(stamp,point) || Over(Action,point) || Over(Tomorrow,point)
             || Over(Sound,point) || Over(Haptics,point) || Over(progress,point) || Over(wallet,point) || Over(report,point) || Over(meter,point)
-            || OverLessons(point);
+            || OverLessons(point) || OverInvest(point);
 
         void Float(Image image, Vector3 point, float w, float h, float lift)
         {
@@ -145,7 +145,11 @@ namespace CheeseCat.Atelier
             title = day.Closed ? $"{day.Day}일째 영업 끝" : $"{day.Round}판 정산";
             button = day.Closed ? "내일 문 열기" : "다음 판 시작";
             var pick = day.Candidate;
-            string invest = pick != null ? $"다음 투자: {pick.Name} {pick.UnlockCost}골드"
+            // What was bought on this card comes first: it is on the menu from the next round.
+            var fresh = day.FreshMenu;
+            string invest = fresh.Count == 1 ? $"새 메뉴: {fresh[0].Name} · 판매가 +{day.BonusPercent}%"
+                : fresh.Count > 1 ? $"새 메뉴 {fresh.Count}종 · 판매가 +{day.BonusPercent}%"
+                : pick != null ? $"다음 투자: {pick.Name} {pick.UnlockCost}골드"
                 : day.Goal != null ? $"다음 목표: {day.Goal.Name} {day.Goal.UnlockCost}골드" : "모든 메뉴를 열었어요";
             return $"빵 {t.served}개 · 최고 콤보 {t.bestCombo} · {Standing(t)}\n" +
                    $"{Grading.Label(BakeGrade.Perfect)} {t.perfect} · 보통 {t.normal} · " +
@@ -174,6 +178,8 @@ namespace CheeseCat.Atelier
                     nextLabel.text = button;
                 }
             }
+            // The investment card (issue #14) takes the settlement card's place while it is open.
+            ShowOffers(day);
             // The wallet shows this round's takings at once. They are paid out only once, at settlement.
             string wealth = (settling ? day.Gold : day.Gold + day.RoundTally.gold).ToString();
             if (wealth != cachedMoney) money.text = cachedMoney = wealth;
