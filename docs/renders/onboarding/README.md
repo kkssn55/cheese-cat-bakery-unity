@@ -6,6 +6,7 @@
 - 게임 상태: main `cdd8b32`(PR #17 병합 후)과 같다. 화분은 계산대 앞 끝에 있고 행동 버튼은 아래 가운데에 있다. 이 실행의 커밋은 여기에 문서와 로그 출력만 더한 것이다.
 - 형식: 검사가 쓰는 검수용 JPEG(품질 80) 그대로다. 다시 인코딩하지 않았다. 무손실 PNG는 CI의 `workshop-frames` 아티팩트에 있다.
 - 공유 카드 `first-shift.png`는 **공유하기**를 눌렀을 때 저장되는 파일 그대로다.
+- `lesson-11-free`는 정산 카드에 **가게 투자** 버튼([투자 화면](../../bakery-loop.md#가게-투자-이슈-14))이 생겨 [CI 실행 50542756364](https://github.com/kkssn55/cheese-cat-bakery-unity/actions/runs/50542756364)에서 다시 찍었다. 나머지는 그대로다.
 - 파일 해시는 [SHA256SUMS](SHA256SUMS)에 있다.
 - 실기기에서 찍은 화면이 아니다.
 
@@ -21,7 +22,7 @@
 | 1:20 | 첫 영업 선물 40골드와 **화분 놓기**. 화분은 아직 없음 | [lesson-08-pot](640x360/lesson-08-pot.jpg) | [lesson-08-pot](852x393/lesson-08-pot.jpg) |
 | 2:00 | 화분이 놓인 뒤 꾸미기 보상 30골드 | [lesson-09-decor](640x360/lesson-09-decor.jpg) | [lesson-09-decor](852x393/lesson-09-decor.jpg) |
 | 2:20 | 첫 영업 카드. **공유하기**와 **다음에** | [lesson-10-share](640x360/lesson-10-share.jpg) | [lesson-10-share](852x393/lesson-10-share.jpg) |
-| 3:00 | 일반 정산 카드로 복귀. **다음 판 시작** | [lesson-11-free](640x360/lesson-11-free.jpg) | [lesson-11-free](852x393/lesson-11-free.jpg) |
+| 3:00 | 일반 정산 카드로 복귀. **가게 투자**와 **다음 판 시작** | [lesson-11-free](640x360/lesson-11-free.jpg) | [lesson-11-free](852x393/lesson-11-free.jpg) |
 | 2:20 | 저장되는 공유 카드 | [first-shift](640x360/first-shift.png) (282×188) | [first-shift](852x393/first-shift.png) (310×207) |
 
 ## 다시 찍어야 하는 경우

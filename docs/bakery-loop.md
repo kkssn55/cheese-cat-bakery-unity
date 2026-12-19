@@ -65,6 +65,28 @@
 
 [규칙 검사](../Assets/Tests/EditMode/InvestCoreTests.cs)는 같은 방식으로 60일을 돌려, 투자마다 하루 수입이 늘고 열흘 안에 본전이 되는지 확인한다. 완벽한 치즈빵 1개는 산 빵이 0·1·2·3개일 때 17·19·21·23골드다.
 
+### 대표 렌더
+
+[CI 실행 50542756364](https://github.com/kkssn55/cheese-cat-bakery-unity/actions/runs/50542756364)의 3D player smoke에서 Unity Linux 플레이어가 [투자 동선](../Assets/Scripts/Atelier/WorkshopInvestCheck.cs)을 따라 직접 찍은 검수용 JPEG(품질 80) 그대로다. 해시는 [SHA256SUMS](renders/invest/SHA256SUMS)에 있다. 실기기에서 찍은 화면이 아니다.
+
+| 장면 | 화면 | 640×360 | 852×393 |
+|---|---|---|---|
+| 정산 카드 | 2판 정산. **가게 투자**와 **다음 판 시작**이 나란히 있고 지갑은 2,272골드 | [invest-receipt](renders/invest/640x360/invest-receipt.jpg) | [invest-receipt](renders/invest/852x393/invest-receipt.jpg) |
+| 투자 화면 | 멜론빵에 체크, **300골드로 투자**. 바게트와 초코 도넛은 값이 보인다 | [invest-shelf](renders/invest/640x360/invest-shelf.jpg) | [invest-shelf](renders/invest/852x393/invest-shelf.jpg) |
+| 구매 직후 | 지갑 1,972골드, 멜론빵 아래 **투자 완료**, 버튼은 눌리지 않는다 | [invest-bought](renders/invest/640x360/invest-bought.jpg) | [invest-bought](renders/invest/852x393/invest-bought.jpg) |
+| 구매 후 정산 카드 | 마지막 줄이 `새 메뉴: 멜론빵 · 판매가 +15%` | [invest-settled](renders/invest/640x360/invest-settled.jpg) | [invest-settled](renders/invest/852x393/invest-settled.jpg) |
+| 다음 판 주문 | 3판에서 손님 말풍선이 "멜론빵 주세요" | [invest-order](renders/invest/640x360/invest-order.jpg) | [invest-order](renders/invest/852x393/invest-order.jpg) |
+| 다음 판 건네기 | 쟁반 위에 멜론빵 원화. 이 주문은 51골드와 팁 7골드(보너스가 없으면 45와 6) | [invest-serve](renders/invest/640x360/invest-serve.jpg) | [invest-serve](renders/invest/852x393/invest-serve.jpg) |
+
+이 실행에서 잰 값은 아래와 같다.
+
+| 크기 | 가장 작은 글자(1080 기준) | 가장 작은 버튼 | 쟁반 위 원화 | 원화가 보이는 비율 |
+|---|---:|---:|---|---:|
+| 640×360 | 39.0px | 47.1 | 24×20px | 98% |
+| 852×393 | 38.5px | 51.7 | 30×27px | 94% |
+
+일 정산 카드([852](renders/shop-settle.jpg) · [640](renders/640x360/shop-settle.jpg))와 첫 3분 안내의 마지막 카드([lesson-11-free](renders/onboarding/README.md))에도 **가게 투자** 버튼이 생겨 같은 실행에서 다시 찍었다.
+
 - **그림**: 투자 화면의 빵은 [저장소에 있던 원화](../Assets/Art/Interface/breads) `melon_pan.png`, `baguette.png`, `choco_donut.png`이고 셋 다 얼굴이 없다. 패널, 알약 버튼, 체크 표시는 기존 종이 원화다. 코드로 그린 도형과 시스템 이모지는 없다.
 - **쟁반 위의 빵**: 멜론빵, 바게트, 초코 도넛은 3D 모델이 없다([Pastries.glb](../Assets/Models/Atelier/Pastries.glb)에는 치즈빵·크루아상·딸기 케이크만 있다). 그래서 굽는 동안과 건넬 때 같은 원화를 쟁반 위에 카메라를 보도록 세운다. 새 그림이나 모델은 만들지 않았다. 3D 모델이 생기면 [CounterScene](../Assets/Scripts/Atelier/CounterScene.cs)에서 그림 대신 쓰면 된다.
 - **저장**: 영업 저장(형식 2)에 산 빵(`learned`)과 지금 열린 정산 카드에서 산 빵(`fresh`)을 뒤에 덧붙였다. 투자 이전의 저장은 둘 다 0으로 읽혀 그대로 이어진다. 앞뒤가 맞지 않는 저장은 새 날로 시작하되 지갑과 산 빵은 지킨다. 살 수 없는 빵이 들어 있는 값은 받지 않는다.
