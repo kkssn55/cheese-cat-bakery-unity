@@ -37,6 +37,7 @@ namespace CheeseCat.Tests
                     hud.Fit(new Rect(0,0,Acceptance.CompactWidth,Acceptance.CompactHeight),
                         Acceptance.CompactWidth,Acceptance.CompactHeight,1);
                     hud.SoundLabel(true);
+                    hud.HapticsLabel(true);
                     var lessons = new Onboarding();
                     var day = new OvenDay();
                     var parts = new[] { "Profile card", "Skip lessons", "Coach", "Skip", "Lesson card" };
