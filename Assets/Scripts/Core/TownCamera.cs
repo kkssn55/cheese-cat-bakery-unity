@@ -71,8 +71,28 @@ namespace CheeseCat
             return -Soft * (float)Math.Log(1 - share);
         }
 
+        // Onto the boundary itself. Rounding differs between runtimes, so the point is stepped in
+        // until it measures as a hair inside: a camera resting at the boundary reports no overshoot at all.
+        static void Onto(ref float a, ref float b)
+        {
+            float reach = TownMap.Reach(a, b, RadiusA, RadiusB);
+            if (reach <= 1) return;
+            a /= reach;
+            b /= reach;
+            for (int i = 0; i < 64 && TownMap.Reach(a, b, RadiusA, RadiusB) > .9999995f; i++)
+            {
+                a *= .999999f;
+                b *= .999999f;
+            }
+        }
+
         static void Along(ref float a, ref float b, float past)
         {
+            if (past <= 0)
+            {
+                Onto(ref a, ref b);
+                return;
+            }
             float length = Length(a, b), now = Past(a, b);
             if (length <= 0) return;
             float k = (length - now + past) / length;
