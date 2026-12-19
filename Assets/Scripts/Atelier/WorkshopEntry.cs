@@ -16,6 +16,7 @@ namespace CheeseCat.Atelier
         ShopControls input;
         ShopHud hud;
         ShopSound sound;
+        readonly FeedbackRouter feedback = new FeedbackRouter();
         float clock, opening, partialMs;
         bool inside, paused, audible;
         bool isolated = false;
@@ -55,6 +56,8 @@ namespace CheeseCat.Atelier
             day = LoadDay();
             PrepareLessons();
             audible = !isolated && PlayerPrefs.GetInt(Key + ".audio",1) == 1;
+            feedback.Sound = audible;
+            feedback.Haptics = !isolated && PlayerPrefs.GetInt(Key + ".haptics",1) == 1;
             hud.SoundLabel(audible);
         }
 
@@ -84,6 +87,7 @@ namespace CheeseCat.Atelier
         void ToggleSound()
         {
             audible = !audible;
+            feedback.Sound = audible;
             if (!isolated)
             {
                 PlayerPrefs.SetInt(Key + ".audio",audible ? 1 : 0);
@@ -170,11 +174,16 @@ namespace CheeseCat.Atelier
                 }
                 // A round can end mid-walk. Stop there instead of freezing in a stride.
                 else if (day.Settling && (path.Moving || path.Travelling)) path.Stop();
+                // Grade, sale and round-end cues are raised by the same call that changed the day,
+                // and played in this frame. They replace the generic step tone for that frame.
+                bool cued = day.PendingCues.Count > 0;
+                if (cued) feedback.Play(day.DrainCues(),sound);
                 if (used || before != day.Phase)
                 {
                     if (day.Busy) input.Release();
-                    Tone(day.Phase == Service.Thanks ? 2f : day.Phase == Service.Bread ? 1.68f :
-                         day.Phase == Service.Baking ? .75f : used ? 1.12f : 1.33f);
+                    if (!cued)
+                        Tone(day.Phase == Service.Thanks ? 2f : day.Phase == Service.Bread ? 1.68f :
+                             day.Phase == Service.Baking ? .75f : used ? 1.12f : 1.33f);
                     Save();
                 }
                 Draw(dt);
