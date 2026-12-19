@@ -46,7 +46,7 @@ dotnet run --project Tools/CoreTests/CoreTests.csproj -c Release -- --noresult -
 [워크플로](.github/workflows/ci.yml)는 main 대상 PR, main 푸시, 수동 실행에서 동작합니다. 프로젝트·이관 검사와 엔진 독립 C# 검사를 병렬로 수행합니다. 이어서 계정 시크릿 존재 확인 → Unity EditMode → Linux 플레이어 화면 검증(매장, 이어서 `-town-check` 마을) → Android APK → Android AAB → iOS Xcode 프로젝트 순서로 한 번에 한 작업씩 실행합니다. 각 빌드는 실제 출력을 검증한 뒤 3일간 보관합니다.
 
 - GameCI 테스트 러너 4.4.1, 빌더 6.0.1, CLI 0.1.82를 고정했습니다. [라이선스와 실패 구분](docs/unity-license.md)에 관리자 절차가 있습니다.
-- 외부 스토어 제출, iOS 배포 서명, IPA 생성, TestFlight 업로드는 포함하지 않습니다. Xcode 프로젝트는 기기 설치용 빌드와 구분합니다.
+- 외부 스토어 제출은 포함하지 않습니다. Xcode 프로젝트는 기기 설치용 빌드와 구분합니다. TestFlight 업로드는 별도 [수동 워크플로](.github/workflows/ios-testflight.yml)가 CI의 Xcode 내보내기를 받아 macOS에서 서명·업로드합니다([절차](docs/ios-testflight.md)).
 - [레거시 활성화 워크플로](.github/workflows/unity-activate.yml)는 수동 실행 전용입니다. 현재 Personal CI는 해당 요청 파일을 쓰지 않습니다.
 
 ## 검수 범위
