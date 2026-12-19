@@ -165,7 +165,7 @@ for size in "$compact" "$wide"; do
     test "$(grep -c "^Town view ${size%x*} .* changed=0 steps=0 " "$log")" -eq "$town_views"
     grep -q "^Town view ${size%x*} 01-home .* clear=100.0% " "$log"
     grep -q "^Town view ${size%x*} 05-edge-rest .* over=0.000 " "$log"
-    grep -q "^Town measurements ${size%x*} pieces=162 " "$log"
+    grep -q "^Town measurements ${size%x*} pieces=161 " "$log"
     grep -q "^Town complete ${size%x*} shots $town_views\$" "$log"
     python3 - "$size" "$town_views" <<'PY'
 import os
@@ -190,6 +190,25 @@ for shot in shots:
 print(f'Town files {sys.argv[1]} shots={len(shots)}')
 PY
 done
+# Checklist 4-8: the frame-time tour (-town-pace) runs to its end in the same player: three zooms,
+# each as played, with the full meshes and without the fog pass. These times are software
+# rendering on the CI machine. They are not a device measurement and pass nothing.
+pace="$PWD/player-check/town-pace"
+mkdir -p "$pace"
+status=0
+LIBGL_ALWAYS_SOFTWARE=1 timeout 360s xvfb-run -a -s "-screen 0 1440x900x24" \
+    "$player" -force-glcore -screen-fullscreen 0 -screen-width "${wide%x*}" -screen-height "${wide#*x}" \
+    -logFile "$pace/player.log" -town-pace-once || status=$?
+grep -E '^(Town pace|[A-Za-z]+Exception:|Shader error|Error:)' "$pace/player.log" || true
+test "$status" -eq 0
+test "$(grep -c "^Town pace $wide zoom=" "$pace/player.log")" -eq 9
+for zoom in 0.80 1.00 2.60; do
+    grep -q "^Town pace $wide zoom=$zoom meshes=lighter fog=on " "$pace/player.log"
+    grep -q "^Town pace $wide zoom=$zoom meshes=full fog=on town-triangles=1163713 lighter-pieces=0 " "$pace/player.log"
+    grep -q "^Town pace $wide zoom=$zoom meshes=lighter fog=off " "$pace/player.log"
+done
+grep -q "^Town pace complete $wide stretches 9 " "$pace/player.log"
+
 # The town review JPEGs in the log as base64, to commit under docs/renders/town.
 for size in "$compact" "$wide"; do
     for shot in player-check/town-"$size"/docs/renders/town/*.jpg; do

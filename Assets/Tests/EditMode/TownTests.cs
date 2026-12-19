@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using CheeseCat.Atelier;
 using NUnit.Framework;
@@ -45,6 +46,11 @@ namespace CheeseCat.Tests
                     Assert.That(meshes.GetArrayElementAtIndex(i).objectReferenceValue, Is.Not.Null, model.Name);
                     Assert.That(paints.GetArrayElementAtIndex(i).objectReferenceValue != null, Is.EqualTo(model.Painted), model.Name);
                 }
+                // Checklist 4-8: the lighter meshes are bound with the rest.
+                var lighter = field.FindPropertyRelative("lighter");
+                Assert.That(lighter.arraySize, Is.EqualTo(TownPlan.ModelCount * TownDetail.Levels));
+                for (int i = 0; i < lighter.arraySize; i++)
+                    Assert.That(lighter.GetArrayElementAtIndex(i).objectReferenceValue, Is.Not.Null, i.ToString());
             }
             finally { if (opened) EditorSceneManager.CloseScene(scene, true); }
         }
@@ -78,6 +84,131 @@ namespace CheeseCat.Tests
             Assert.That(art.paint.name, Is.EqualTo("CheeseCat/TownPaint"));
             Assert.That(art.haze.name, Is.EqualTo("Hidden/CheeseCat/TownHaze"));
             Assert.That(art.paint.isSupported && art.haze.isSupported);
+        }
+
+        // The share of triangles that face the way the normals of their corners point.
+        static float Facing(Vector3[] points, Vector3[] normals, int[] list)
+        {
+            int agree = 0, counted = 0;
+            for (int i = 0; i < list.Length; i += 3)
+            {
+                Vector3 a = points[list[i]], b = points[list[i + 1]], c = points[list[i + 2]];
+                var face = Vector3.Cross(b - a, c - a);
+                if (face.sqrMagnitude < 1e-16f) continue;
+                counted++;
+                if (Vector3.Dot(face, normals[list[i]] + normals[list[i + 1]] + normals[list[i + 2]]) > 0) agree++;
+            }
+            return counted == 0 ? .5f : agree / (float)counted;
+        }
+
+        // Checklist 4-8: a lighter mesh joins corners of the imported model anew. No corner moves, none
+        // is made up, and the mesh faces the way the model does.
+        [Test]
+        public void LighterMeshesAreCutFromTheImportedModels()
+        {
+            var art = TownArt.Load();
+            art.Require();
+            Assert.That(art.Lightened);
+            var corners = new HashSet<(Vector3, Vector3, Vector2)>();
+            for (int i = 0; i < TownPlan.ModelCount; i++)
+            {
+                var model = TownPlan.Model(i);
+                var full = art.meshes[i];
+                Vector3[] points = full.vertices, normals = full.normals;
+                Vector2[] coords = full.uv;
+                corners.Clear();
+                for (int v = 0; v < points.Length; v++) corners.Add((points[v], normals[v], coords[v]));
+                bool outward = Facing(points, normals, full.triangles) > .5f;
+                var reach = full.bounds;
+                reach.Expand(1e-3f);
+                for (int level = 1; level <= TownDetail.Levels; level++)
+                {
+                    string name = model.Name + " level " + level;
+                    var mesh = art.lighter[i * TownDetail.Levels + level - 1];
+                    Assert.That(mesh.subMeshCount, Is.EqualTo(1), name);
+                    Assert.That((int)mesh.GetIndexCount(0) / 3, Is.EqualTo(TownDetail.Triangles(i, level)), name);
+                    Vector3[] p = mesh.vertices, n = mesh.normals;
+                    Vector2[] c = mesh.uv;
+                    int[] list = mesh.triangles;
+                    Assert.That(p.Length, Is.InRange(3, points.Length), name);
+                    Assert.That(n.Length, Is.EqualTo(p.Length), name);
+                    Assert.That(c.Length, Is.EqualTo(p.Length), name);
+                    var used = new bool[p.Length];
+                    foreach (int corner in list) used[corner] = true;
+                    int strangers = 0, idle = 0;
+                    for (int v = 0; v < p.Length; v++)
+                    {
+                        if (!used[v]) idle++;
+                        if (!corners.Contains((p[v], n[v], c[v]))) strangers++;
+                    }
+                    Assert.That(idle, Is.Zero, name);
+                    Assert.That(strangers, Is.Zero, name);
+                    Assert.That(reach.Contains(mesh.bounds.min) && reach.Contains(mesh.bounds.max), name);
+                    Assert.That(Facing(p, n, list) > .5f, Is.EqualTo(outward), name);
+                }
+            }
+        }
+
+        [Test]
+        public void StageGivesEveryPieceTheMeshItsSizeOnTheScreenCallsFor()
+        {
+            var art = TownArt.Load();
+            var holder = new GameObject("Town test");
+            var lens = new GameObject("Town test lens").AddComponent<Camera>();
+            TownStage stage = null;
+            try
+            {
+                stage = new TownStage(art, holder.transform, lens);
+                Assert.That(stage.Shown, Is.EqualTo(TownPlan.Triangles));
+                Assert.That(stage.Lightened, Is.Zero);
+                // Pixels per ground unit, from the compact check screen zoomed out to a tablet zoomed in.
+                foreach (float pixels in new[] { 13f, 16.4f, 40f, 49f, 128f, 400f })
+                {
+                    stage.Detail(pixels);
+                    Assert.That(stage.Shown, Is.EqualTo(TownDetail.Shown(pixels)));
+                    int light = 0;
+                    for (int i = 0; i < TownPlan.PieceCount; i++)
+                    {
+                        var piece = TownPlan.Piece(i);
+                        int level = TownDetail.Level(piece, pixels);
+                        var mesh = stage.Root.GetChild(i + 1).GetComponent<MeshFilter>().sharedMesh;
+                        Assert.That(mesh, Is.SameAs(level == 0 ? art.meshes[piece.Model]
+                            : art.lighter[piece.Model * TownDetail.Levels + level - 1]), i.ToString());
+                        if (level > 0) light++;
+                    }
+                    Assert.That(stage.Lightened, Is.EqualTo(light));
+                    // The ground is laid across the whole island and always keeps its full mesh.
+                    Assert.That(stage.Ground.GetComponent<MeshFilter>().sharedMesh, Is.SameAs(art.meshes[TownPlan.GroundModel]));
+                }
+                Assert.That(stage.Lightened, Is.Zero);
+                stage.Detail(13f);
+                Assert.That(stage.Lightened, Is.GreaterThan(TownPlan.PieceCount / 2));
+                Assert.That(stage.Detail(13f), Is.False);
+                stage.Full = true;
+                Assert.That(stage.Detail(13f), Is.True);
+                Assert.That(stage.Lightened, Is.Zero);
+                Assert.That(stage.Shown, Is.EqualTo(TownPlan.Triangles));
+                stage.Full = false;
+                Assert.That(stage.Detail(13f), Is.True);
+                Assert.That(stage.Shown, Is.EqualTo(TownDetail.Shown(13f)));
+            }
+            finally
+            {
+                stage?.Dispose();
+                Object.DestroyImmediate(lens.gameObject);
+                Object.DestroyImmediate(holder);
+            }
+        }
+
+        // Checklist 4-9: the Editor has no device setting to follow; the player's own switch still counts.
+        [Test]
+        public void ReduceMotionFollowsTheDeviceOrThePlayersOwnSwitch()
+        {
+            Assert.That(SystemMotion.Reduced(), Is.False);
+            Assert.That(SystemMotion.Wanted(false, false), Is.False);
+            Assert.That(SystemMotion.Wanted(true, false));
+            Assert.That(SystemMotion.Wanted(false, true));
+            Assert.That(SystemMotion.Wanted(true, true));
         }
 
         [Test]

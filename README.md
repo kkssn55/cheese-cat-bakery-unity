@@ -13,6 +13,8 @@
 
 [Town.unity](Assets/Scenes/Town.unity)는 탑뷰 3D 마을의 골격입니다. 드래그·핀치 카메라, 화면 축 타원 경계의 고무줄, 섬 밖 안개·블러가 들어 있고 매장에서 가는 버튼은 아직 없습니다. 에디터에서 씬을 열어 Play를 누르면 볼 수 있습니다. 결정과 검사 범위, 남은 일은 [마을 씬·카메라 P1](docs/town-camera-p1.md)에 있습니다. 실기기 QA는 하지 않았습니다.
 
+작게 보이는 조각은 같은 모델의 가벼운 메시로 그리고, 동작 줄이기는 기기의 접근성 설정을 따릅니다. 실기기 프레임 시간은 `-town-pace` 실행으로 잽니다. 방법은 [같은 문서 9절](docs/town-camera-p1.md#9-후속-4-8-성능-등대-os-동작-줄이기)에 있습니다. 체크리스트 4-8(성능)은 실기기 측정 전이라 아직 통과가 아닙니다.
+
 ## 에셋 이관
 
 [기존 목록](manifest/files.txt) 2,953개를 웹 [00be305](https://github.com/kkssn55/cheese-cat-bakery/commit/00be305ac16c30a72bacf6b056737e0c92be4d76)에 대조했습니다. 이후 [웹 #187의 화면 배치 1](https://github.com/kkssn55/cheese-cat-bakery/commit/6001496a9598f392dc586c6b424e5f012090e29e)에서 교체한 [UI 21장](manifest/ui-b1.txt)만 다시 가져왔습니다. [파일별 대조표](manifest/migration.tsv)에 원본 경로와 Git 객체, 원본 용량, 용도, Unity 경로, 결과 SHA-256과 이미지 크기가 있습니다.
@@ -43,7 +45,7 @@ dotnet run --project Tools/CoreTests/CoreTests.csproj -c Release -- --noresult -
 
 ## CI와 라이선스
 
-[워크플로](.github/workflows/ci.yml)는 main 대상 PR, main 푸시, 수동 실행에서 동작합니다. 프로젝트·이관 검사와 엔진 독립 C# 검사를 병렬로 수행합니다. 이어서 계정 시크릿 존재 확인 → Unity EditMode → Linux 플레이어 화면 검증(매장, 이어서 `-town-check` 마을) → Android APK → Android AAB → iOS Xcode 프로젝트 순서로 한 번에 한 작업씩 실행합니다. 각 빌드는 실제 출력을 검증한 뒤 3일간 보관합니다.
+[워크플로](.github/workflows/ci.yml)는 main 대상 PR, main 푸시, 수동 실행에서 동작합니다. 프로젝트·이관 검사와 엔진 독립 C# 검사를 병렬로 수행합니다. 이어서 계정 시크릿 존재 확인 → Unity EditMode → Linux 플레이어 화면 검증(매장, 이어서 `-town-check` 마을과 `-town-pace-once` 프레임 측정 투어) → Android APK → Android AAB → iOS Xcode 프로젝트 순서로 한 번에 한 작업씩 실행합니다. 각 빌드는 실제 출력을 검증한 뒤 3일간 보관합니다.
 
 - GameCI 테스트 러너 4.4.1, 빌더 6.0.1, CLI 0.1.82를 고정했습니다. [라이선스와 실패 구분](docs/unity-license.md)에 관리자 절차가 있습니다.
 - 외부 스토어 제출, iOS 배포 서명, IPA 생성, TestFlight 업로드는 포함하지 않습니다. Xcode 프로젝트는 기기 설치용 빌드와 구분합니다.

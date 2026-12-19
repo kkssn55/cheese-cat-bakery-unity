@@ -8,7 +8,8 @@ namespace CheeseCat.Atelier
     public sealed partial class TownEntry : MonoBehaviour
     {
         public const string SceneName = "Town";
-        // Until a native bridge reads the OS setting (the same gap as haptics), reduce motion is this key.
+        // Reduce motion follows the device's own setting (SystemMotion). This key is the player's own
+        // switch on top of it, for when a settings screen exists.
         public const string ReducedKey = "cheesecat.motion.reduced";
         [SerializeField] Camera lens;
         [SerializeField, HideInInspector] TownArt art;
@@ -48,10 +49,22 @@ namespace CheeseCat.Atelier
             haze.Use(art.haze, art.day, art.night);
             input = new TownControls(view);
             ConfigureCheck();
-            view.Motion(!isolated && PlayerPrefs.GetInt(ReducedKey, 0) != 0);
+            Calm();
             Fit();
             view.Home();
             Show();
+            if (paceAsked) BeginPace();
+        }
+
+        // The device's setting can change while the game is away, so it is asked again on every return.
+        void Calm()
+        {
+            view.Motion(!isolated && SystemMotion.Wanted(SystemMotion.Reduced(), PlayerPrefs.GetInt(ReducedKey, 0) != 0));
+        }
+
+        void OnApplicationFocus(bool focus)
+        {
+            if (focus && stage != null && !isolated) Calm();
         }
 
         // Compiled only into the standalone verification player.
