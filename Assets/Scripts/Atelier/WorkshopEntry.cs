@@ -53,6 +53,7 @@ namespace CheeseCat.Atelier
             ConfigureCheck();
             hud.Fit(Safe,Screen.width,Screen.height,Screen.dpi / 160);
             day = LoadDay();
+            PrepareLessons();
             audible = !isolated && PlayerPrefs.GetInt(Key + ".audio",1) == 1;
             hud.SoundLabel(audible);
         }
@@ -71,6 +72,7 @@ namespace CheeseCat.Atelier
         {
             if (!inside || isolated || day == null) return;
             PlayerPrefs.SetString(Key,JsonUtility.ToJson(day.Snapshot(path)));
+            SaveLessons();
             PlayerPrefs.Save();
         }
 
@@ -120,9 +122,10 @@ namespace CheeseCat.Atelier
         }
 
         // The receipt button starts the next 60-second round, or the next day after round three.
+        // During the first settlement it opens the onboarding cards instead.
         void Tomorrow()
         {
-            if (!inside || !(day.Phase == Service.Recess ? day.NextRound() : day.Tomorrow())) return;
+            if (!inside || HoldLessons() || !(day.Phase == Service.Recess ? day.NextRound() : day.Tomorrow())) return;
             path.Restore(0,1.22f,0);
             partialMs = 0;
             Save();
@@ -134,7 +137,7 @@ namespace CheeseCat.Atelier
         {
             if (paused || isolated) return;
             if (Input.GetKeyDown(KeyCode.Escape) && inside) SetOpen(false);
-            else if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return))
+            else if (!hud.Typing && (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return)))
             {
                 if (!inside) SetOpen(true);
                 else if (day.Settling) Tomorrow();
@@ -182,6 +185,7 @@ namespace CheeseCat.Atelier
                 view.Baker.SetPositionAndRotation(BakehouseView.World(0,.006f,1.22f),Quaternion.Euler(0,7,0));
                 view.Pose.Play(second < 2 ? "Wave" : "Idle",second < 2 ? second : second-2,dt);
                 view.Illuminate(clock,false);
+                ShowLessons();
             }
         }
 
@@ -191,6 +195,7 @@ namespace CheeseCat.Atelier
             view.Baker.SetPositionAndRotation(BakehouseView.World(path.X,y,path.Z),Quaternion.Euler(0,-path.Yaw,0));
             counter.Draw(day,path,clock,dt);
             hud.Display(day,view,clock);
+            Lessons();
         }
 
         void OnApplicationPause(bool background)

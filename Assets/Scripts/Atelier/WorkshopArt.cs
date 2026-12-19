@@ -15,6 +15,10 @@ namespace CheeseCat.Atelier
         public GameObject shop, cheese, bakingTools;
         public AnimationClip[] clips;
         public GameObject[] visitors, furniture;
+        // Issue #14 onboarding: the five coat portraits (Coat order), the chosen tick and the first pot.
+        public Sprite[] coats;
+        public Sprite tick;
+        public GameObject pot;
         public Shader biscuit;
         public Texture2D lettering;
         public Sprite door, down, paper, honey, mint, speech, paw, home, heart, coin, bar, fill, ribbon;
@@ -57,7 +61,10 @@ namespace CheeseCat.Atelier
                 perfect = Read<Sprite>("Art/Atelier/OvenPerfect.png"),
                 receiptPaper = Read<Sprite>("Art/Atelier/ReceiptPaper.png"),
                 heart = Picture("icons/heart"), coin = Picture("icons/coin"),
-                ribbon = Picture("mycat/ui/pill_yellow_long")
+                ribbon = Picture("mycat/ui/pill_yellow_long"),
+                coats = new[] { Picture("coats/coat_cheese"), Picture("coats/coat_calico"), Picture("coats/coat_choco"),
+                    Picture("coats/coat_grey"), Picture("coats/coat_milk") },
+                tick = Picture("interface/checked"), pot = Model("town_hamlet_topiary_pots")
             };
         }
 #endif
