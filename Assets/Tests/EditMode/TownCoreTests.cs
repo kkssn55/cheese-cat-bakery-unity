@@ -62,8 +62,8 @@ namespace CheeseCat.Tests
         [Test]
         public void PlanKeepsTheWebTownAndLeavesFacedFoodOut()
         {
-            Assert.That(TownPlan.PieceCount, Is.EqualTo(162));
-            Assert.That(TownPlan.ModelCount, Is.EqualTo(121));
+            Assert.That(TownPlan.PieceCount, Is.EqualTo(161));
+            Assert.That(TownPlan.ModelCount, Is.EqualTo(120));
             var kinds = new Dictionary<TownPieceKind, int>();
             for (int i = 0; i < TownPlan.PieceCount; i++)
             {
@@ -76,7 +76,7 @@ namespace CheeseCat.Tests
                 // The fit keeps one scale; only the far hills are stretched, and those are never tilted.
                 if (piece.Tilt != 0) Assert.That(piece.ScaleX == piece.ScaleY && piece.ScaleY == piece.ScaleZ);
             }
-            Assert.That(kinds[TownPieceKind.Plot], Is.EqualTo(49));
+            Assert.That(kinds[TownPieceKind.Plot], Is.EqualTo(48));
             Assert.That(kinds[TownPieceKind.Sticker], Is.EqualTo(24));
             Assert.That(kinds[TownPieceKind.Base], Is.EqualTo(2));
             Assert.That(kinds[TownPieceKind.Prop], Is.EqualTo(66));
@@ -90,13 +90,17 @@ namespace CheeseCat.Tests
                 // "얼굴 있는 빵은 빼줘": the three faced foods of the web hamlet set never stand in the town.
                 foreach (var faced in new[] { "macaron_ferris_wheel", "pudding_trampoline", "caramel_pudding" })
                     Assert.That(model.Name, Does.Not.Contain(faced));
+                // The web's render review failed the cat lighthouse: it has no picture and shows as bare
+                // white clay. No model stands in the town without a picture of its own.
+                Assert.That(model.Name, Does.Not.Contain("cat_lighthouse"));
+                Assert.That(model.Painted, model.Name);
                 Assert.That(model.Triangles, Is.InRange(1, 20000));
                 Assert.That(model.MaxX > model.MinX && model.MaxY > model.MinY && model.MaxZ > model.MinZ);
                 Assert.That(Math.Min(model.TintR, Math.Min(model.TintG, model.TintB)), Is.GreaterThan(.5f));
             }
             Assert.That(TownPlan.Model(TownPlan.GroundModel).Name, Is.EqualTo("town_ground_hill_mound"));
             Assert.That(TownPlan.Model(TownPlan.GroundModel).Painted);
-            Assert.That(TownPlan.Triangles, Is.EqualTo(1163024 + TownPlan.Model(TownPlan.GroundModel).Triangles));
+            Assert.That(TownPlan.Triangles, Is.EqualTo(1158025 + TownPlan.Model(TownPlan.GroundModel).Triangles));
         }
 
         [Test]

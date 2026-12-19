@@ -40,6 +40,9 @@ const models = path.join(root, 'Assets/Models');
 const has = new Set(fs.readdirSync(models).filter((f) => /^town_.*\.glb$/.test(f)).map((f) => f.slice(5, -4)));
 // "얼굴 있는 빵은 빼줘" (web data/town_ground.js HAMLET_FACE_FOODS): never placed.
 const faces = new Set(ground.HAMLET_FACE_FOODS);
+// Models that failed the web's own render review (data/town_deco.js QA_FAIL), such as the cat lighthouse
+// that has no picture and renders white: not placed until an approved picture exists.
+const failed = new Set(Object.keys(deco.QA_FAIL));
 
 // ───────── model geometry ─────────
 function readGlb(id) {
@@ -108,9 +111,11 @@ function fit(id, def) {
 const pieces = [];
 /** One placed piece. wide/high stretch the fitted model about its own origin (the outskirt hills). */
 function place(kind, zone, id, x, z, rot, def, { y = 0, wide = 1, high = 1 } = {}) {
-  if (faces.has(id)) return false;
+  if (faces.has(id) || failed.has(id)) return false;
   if (!has.has(id)) return false;
   const f = fit(id, def), g = glb(id);
+  // Every model that stands in the town wears its own picture. One bare clay colour is not approved art.
+  if (!g.image) throw new Error(`${id}: no picture of its own`);
   if (f.tilt && (wide !== 1 || high !== 1)) throw new Error(`${id}: tilt with stretch`);
   // World = T(x,y,z) Ry(rot) S(wide,high,1) T(offset) S(k) Rx(tilt) T(move) S(node) · mesh
   const c = Math.cos(f.tilt), s = Math.sin(f.tilt);

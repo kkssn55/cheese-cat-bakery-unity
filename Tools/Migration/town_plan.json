@@ -24244,27 +24244,6 @@
    "twoSided": false
   },
   {
-   "id": "hamlet_cat_lighthouse",
-   "min": [
-    -0.56319,
-    -1,
-    -0.56319
-   ],
-   "max": [
-    0.56319,
-    1,
-    0.56319
-   ],
-   "triangles": 4999,
-   "painted": false,
-   "tint": [
-    0.982,
-    0.969,
-    0.936
-   ],
-   "twoSided": true
-  },
-  {
    "id": "hamlet_cheese_slide",
    "min": [
     -1,
@@ -26913,32 +26892,6 @@
     1.642
    ],
    "height": 0.24
-  },
-  {
-   "kind": "plot",
-   "zone": "homes",
-   "id": "hamlet_cat_lighthouse",
-   "at": [
-    20.6,
-    2.15,
-    19.4
-   ],
-   "yaw": 0,
-   "tilt": 0,
-   "scale": [
-    2.15,
-    2.15,
-    2.15
-   ],
-   "spot": [
-    20.6,
-    19.4
-   ],
-   "foot": [
-    2.422,
-    2.422
-   ],
-   "height": 4.3
   },
   {
    "kind": "plot",

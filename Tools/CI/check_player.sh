@@ -165,7 +165,7 @@ for size in "$compact" "$wide"; do
     test "$(grep -c "^Town view ${size%x*} .* changed=0 steps=0 " "$log")" -eq "$town_views"
     grep -q "^Town view ${size%x*} 01-home .* clear=100.0% " "$log"
     grep -q "^Town view ${size%x*} 05-edge-rest .* over=0.000 " "$log"
-    grep -q "^Town measurements ${size%x*} pieces=162 " "$log"
+    grep -q "^Town measurements ${size%x*} pieces=161 " "$log"
     grep -q "^Town complete ${size%x*} shots $town_views\$" "$log"
     python3 - "$size" "$town_views" <<'PY'
 import os
