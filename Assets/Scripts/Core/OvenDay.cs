@@ -38,6 +38,7 @@ namespace CheeseCat
         public const int TipPercent = 20, ComboStep = 5, ComboTipPercent = 10, MaxComboTipPercent = 50;
         public const int ServePoints = 10, OrderPoints = 5;
         public const int MaxGold = 999999999;
+        public const int MaxAssistMs = 1000;
         static readonly Bread[] Menu = { Bread.Cheese, Bread.Croissant, Bread.Cake };
 
         public static int Orders => Menu.Length;
@@ -69,6 +70,10 @@ namespace CheeseCat
         public int Gold { get; private set; }
         public int Best { get; private set; }
         public BakeGrade Grade { get; private set; }
+        // Extra perfect window for the current tray (issue #4 §5). The onboarding sets it for the
+        // first take of the game only; it is not saved.
+        public int AssistMs { get => assist; set => assist = Math.Max(0, Math.Min(MaxAssistMs, value)); }
+        int assist;
         public Tally RoundTally { get; private set; } = new Tally();
         public Tally DayTally { get; private set; } = new Tally();
 
@@ -91,8 +96,8 @@ namespace CheeseCat
         public Recipe Ticket => Recipe.Get(Head != null ? (Bread)Head.bread : last);
         public int BakeMs => Ticket.Seconds * 1000;
         public int UnderMs => Ticket.Seconds * Grading.UnderStart;
-        public int BurnMs => Ticket.Seconds * Grading.BurnStart;
-        public BakeGrade Heat => Grading.Of(Elapsed, Ticket.Seconds);
+        public int BurnMs => Grading.BurnAt(Ticket.Seconds, AssistMs);
+        public BakeGrade Heat => Grading.Of(Elapsed, Ticket.Seconds, AssistMs);
         public int RemainingMs => Phase != Service.Baking ? 0 : Elapsed < BakeMs ? BakeMs - Elapsed :
             Math.Max(0, BurnMs - Elapsed);
         public bool CanFan => Phase == Service.Baking && Elapsed >= nextFan && Elapsed < UnderMs;
@@ -413,6 +418,22 @@ namespace CheeseCat
             return true;
         }
 
+        // Wallet changes outside a settlement: onboarding gifts and purchases. Never below 0 or above
+        // MaxGold; a payment that does not fit is refused whole.
+        public bool Spend(int gold)
+        {
+            if (gold <= 0 || gold > Gold) return false;
+            Gold -= gold;
+            return true;
+        }
+
+        public bool Earn(int gold)
+        {
+            if (gold <= 0 || (long)Gold + gold > MaxGold) return false;
+            Gold += gold;
+            return true;
+        }
+
         public DaySave Snapshot(BakerPath path)
         {
             var copy = new Guest[queue.Count];
@@ -498,7 +519,7 @@ namespace CheeseCat
                 case Service.Bread:
                     return taken && s.elapsed == 0 && s.nextFan == 0;
                 case Service.Baking:
-                    return taken && s.elapsed < ideal * Grading.BurnStart + DiscardMs &&
+                    return taken && s.elapsed < Grading.BurnAt(ideal, MaxAssistMs) + DiscardMs &&
                         s.nextFan >= FanGapMs && s.nextFan <= s.elapsed + FanGapMs;
                 case Service.Serving:
                     return taken && s.elapsed < ServeMs && s.nextFan == 0 && s.grade != (int)BakeGrade.Burnt;

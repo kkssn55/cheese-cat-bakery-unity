@@ -101,7 +101,8 @@ namespace CheeseCat.Atelier
             RectTransformUtility.RectangleContainsScreenPoint((RectTransform)t.transform,point);
 
         bool OnShopUI(Vector2 point) => Over(Home,point) || Over(stamp,point) || Over(Action,point) || Over(Tomorrow,point)
-            || Over(Sound,point) || Over(progress,point) || Over(wallet,point) || Over(report,point) || Over(meter,point);
+            || Over(Sound,point) || Over(progress,point) || Over(wallet,point) || Over(report,point) || Over(meter,point)
+            || OverLessons(point);
 
         void Float(Image image, Vector3 point, float w, float h, float lift)
         {

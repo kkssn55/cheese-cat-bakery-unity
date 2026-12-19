@@ -19,7 +19,7 @@ for size in "$compact" "$wide"; do
         "$player" -force-glcore -screen-fullscreen 0 -screen-width "${size%x*}" -screen-height "${size#*x}" \
         -logFile "$log" -bakery-check || status=$?
     # Only show test lines and runtime diagnostics. The raw log is not uploaded.
-    grep -E '^(Bakery (view|opening|gauge|rail|cell|texture|sequence|day|measurements|complete|check failed)|[A-Za-z]+Exception:|Shader error|Error:)' "$log" || true
+    grep -E '^(Bakery (view|opening|gauge|rail|cell|texture|sequence|day|measurements|lesson|lessons|complete|check failed)|[A-Za-z]+Exception:|Shader error|Error:)' "$log" || true
     test "$status" -eq 0
     grep -q "^Bakery opening ${size%x*} guest=0 " "$log"
     for sample in 06-oven fan-ready heat-warning; do
@@ -36,6 +36,10 @@ for size in "$compact" "$wide"; do
     grep -q "^Bakery gauge ${size%x*} oven-burnt " "$log"
     grep -q "^Bakery day ${size%x*} " "$log"
     grep -q "^Bakery measurements ${size%x*} " "$log"
+    # Issue #14: the onboarding pass after the regular day.
+    grep -q "^Bakery lesson pot ${size%x*} .* shown start=" "$log"
+    grep -q "^Bakery lesson pot-play ${size%x*} " "$log"
+    grep -q "^Bakery lessons ${size%x*} shots=11 " "$log"
     grep -q "^Bakery complete ${size%x*} shots $views " "$log"
     python3 - "$size" "$wide" "$views" <<'PY'
 import os
@@ -84,6 +88,26 @@ for review in reviews:
     if (not data.startswith(b'\xff\xd8') or not data.endswith(b'\xff\xd9') or sof < 0
             or struct.unpack_from('>HH', data, sof+5) != expected[::-1]):
         raise ValueError(f'Invalid player JPEG or resolution: {review}')
+
+# Issue #14 onboarding: eleven lossless shots, their review JPEGs and the share card.
+lessons = ['lesson-01-profile', 'lesson-02-order', 'lesson-03-oven', 'lesson-04-assist', 'lesson-05-serve',
+           'lesson-06-payday', 'lesson-07-receipt', 'lesson-08-pot', 'lesson-09-decor', 'lesson-10-share',
+           'lesson-11-free']
+if sorted(p.stem for p in (folder/'lessons').glob('lesson-*.png')) != lessons:
+    raise ValueError('Missing onboarding shot')
+for name in lessons:
+    png = (folder/'lessons'/f'{name}.png').read_bytes()
+    if not png.startswith(b'\x89PNG\r\n\x1a\n') or struct.unpack_from('>II', png, 16) != expected:
+        raise ValueError(f'Invalid onboarding PNG: {name}')
+    data = (folder/'docs'/'renders'/'onboarding'/f'{name}.jpg').read_bytes()
+    sof = data.find(b'\xff\xc0')
+    if (not data.startswith(b'\xff\xd8') or not data.endswith(b'\xff\xd9') or sof < 0
+            or struct.unpack_from('>HH', data, sof+5) != expected[::-1]):
+        raise ValueError(f'Invalid onboarding JPEG: {name}')
+card = (folder/'lessons'/'first-shift.png').read_bytes()
+if not card.startswith(b'\x89PNG\r\n\x1a\n') or not 200 <= struct.unpack_from('>I', card, 16)[0] <= expected[0]:
+    raise ValueError('Invalid share card')
+print(f'Bakery onboarding {sys.argv[1]} shots={len(lessons)} card={struct.unpack_from(">II", card, 16)}')
 
 if sys.argv[1] == sys.argv[2]:
     lines = (folder/'player.log').read_text(errors='replace').splitlines()
