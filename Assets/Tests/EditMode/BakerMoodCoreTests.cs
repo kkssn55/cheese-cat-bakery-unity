@@ -124,25 +124,59 @@ namespace CheeseCat.Tests
         [Test]
         public void ThereIsNoDozeOnTheFirstDayAndAtMostOnePerRound()
         {
-            // Check 2, over many seeds: an empty shop all round long, helped awake every time.
+            // Check 2, over many seeds. Each round has nine separate empty spells of six seconds, so
+            // without the limit most rounds would doze more than once. Helped awake every time.
+            int roundsWithADoze = 0;
             for (int day = 1; day <= 400; day++)
                 for (int round = 1; round <= OvenDay.Rounds; round++)
                 {
                     var mood = new BakerMood();
                     int dozes = 0;
-                    for (int ms = 0; ms < OvenDay.RoundMs; ms += 100)
+                    for (int spell = 0; spell < 9; spell++)
                     {
-                        mood.Observe(day, round, Service.Idle, 100, false, None);
-                        if (mood.Current == Mood.Doze)
+                        for (int ms = 0; ms < BakerMood.DozeIdleMs; ms += 100)
                         {
-                            dozes++;
-                            Assert.That(mood.Help(), Is.EqualTo(Reaction.Stretch));
+                            mood.Observe(day, round, Service.Idle, 100, false, None);
+                            if (mood.Current == Mood.Doze)
+                            {
+                                dozes++;
+                                Assert.That(mood.Help(), Is.EqualTo(Reaction.Stretch));
+                            }
                         }
+                        mood.Observe(day, round, Service.Order, 100, false, None);
                     }
                     Assert.That(dozes, Is.LessThanOrEqualTo(day < BakerMood.DozeFromDay ? 0 : BakerMood.DozesPerRound),
                         $"day {day} round {round}");
                     Assert.That(mood.Dozes, Is.EqualTo(dozes));
+                    if (dozes > 0) roundsWithADoze++;
                 }
+            // Nine rolls at DozePercent: nearly every round from day 2 dozes once.
+            Assert.That(roundsWithADoze, Is.GreaterThan(399 * OvenDay.Rounds * 9 / 10));
+        }
+
+        [Test]
+        public void OneEmptySpellGivesOneRoll()
+        {
+            // A spell whose roll failed stays awake however long it lasts; the next spell rolls again.
+            int failed = 0, dozedLater = 0;
+            for (int day = 2; day <= 400; day++)
+            {
+                var mood = new BakerMood();
+                mood.Observe(day, 1, Service.Idle, BakerMood.DozeIdleMs, false, None);
+                if (mood.Current == Mood.Doze) continue;
+                failed++;
+                for (int ms = 0; ms < 40000; ms += 100)
+                    mood.Observe(day, 1, Service.Idle, 100, false, None);
+                Assert.That(mood.Current, Is.EqualTo(Mood.None), $"day {day}");
+                for (int spell = 0; spell < 20 && mood.Current != Mood.Doze; spell++)
+                {
+                    mood.Observe(day, 1, Service.Order, 100, false, None);
+                    mood.Observe(day, 1, Service.Idle, BakerMood.DozeIdleMs, false, None);
+                }
+                if (mood.Current == Mood.Doze) dozedLater++;
+            }
+            Assert.That(failed, Is.GreaterThan(200));
+            Assert.That(dozedLater, Is.GreaterThan(failed * 9 / 10));
         }
 
         [Test]
@@ -212,6 +246,27 @@ namespace CheeseCat.Tests
         }
 
         [Test]
+        public void AKneadCoveredByOneLongTickStillRollsForFlour()
+        {
+            // A slow frame can take the day from Order straight to Dough; the knead still happened.
+            int kneads = 0, flour = 0;
+            for (int day = 1; day <= 1000; day++)
+                for (int round = 1; round <= OvenDay.Rounds; round++)
+                {
+                    var mood = new BakerMood();
+                    mood.Observe(day, round, Service.Order, 100, false, None);
+                    mood.Observe(day, round, Service.Dough, OvenDay.KneadMs, false, None);
+                    kneads++;
+                    if (mood.Current == Mood.Flour) flour++;
+                    // Staying in Dough is not another knead.
+                    mood.Help();
+                    mood.Observe(day, round, Service.Dough, 100, false, None);
+                    Assert.That(mood.Current, Is.EqualTo(Mood.None));
+                }
+            Assert.That((double)flour / kneads, Is.InRange(.12, .18), $"{flour} of {kneads}");
+        }
+
+        [Test]
         public void MoodsEndWithTheRound()
         {
             var mood = new BakerMood();
@@ -262,6 +317,38 @@ namespace CheeseCat.Tests
             Assert.That(whole.Count, Is.GreaterThan(5));
         }
 
+        [Test]
+        public void DozesAlsoComeAtTheSameMomentsAfterAReload()
+        {
+            // Check 4 with dozes: the play above has none, so this script has long empty spells.
+            List<string> Run(bool reload)
+            {
+                var mood = new BakerMood();
+                var seen = new List<string>();
+                int ticks = 0;
+                for (int day = 2; day <= 40; day++)
+                    for (int round = 1; round <= OvenDay.Rounds; round++)
+                        for (int t = 0; t < 600; t++)
+                        {
+                            // 20 s cycles: 9 s empty, a 2.4 s knead, dough, a bake, now and then burnt.
+                            int c = t % 200;
+                            var phase = c < 90 ? Service.Idle : c < 94 ? Service.Order : c < 118 ? Service.Kneading :
+                                c < 124 ? Service.Dough : c < 180 ? Service.Baking : Service.Serving;
+                            var cues = c == 180 && (t + day + round) % 5 == 0 ? new[] { Cue.Burnt } : None;
+                            var started = mood.Observe(day, round, phase, 100, false, cues);
+                            if (started != Mood.None) seen.Add($"{day}.{round}@{t}:{started}");
+                            // Help only now and then, so moods also sit through saves.
+                            if (mood.Current != Mood.None && t % 7 == 0) mood.Help();
+                            if (reload && ++ticks % 37 == 0) mood = BakerMood.Restore(Copy(mood.Snapshot()));
+                        }
+                return seen;
+            }
+            var whole = Run(false);
+            Assert.That(Run(true), Is.EqualTo(whole));
+            foreach (var kind in new[] { "Doze", "Flour", "Panic" })
+                Assert.That(whole.Count(s => s.EndsWith(kind)), Is.GreaterThan(10), kind);
+        }
+
         static MoodSave Copy(MoodSave s) => new MoodSave
         {
             version = s.version, day = s.day, round = s.round, mood = s.mood, last = s.last, dice = s.dice,
@@ -282,6 +369,10 @@ namespace CheeseCat.Tests
                 s => s.last = (Service)99, s => s.dice = 0, s => s.dozes = 2, s => s.idle = -1,
                 s => { s.mood = Mood.Doze; s.dozes = 0; },
                 s => { s.mood = Mood.Doze; s.dozes = 1; s.day = 1; },
+                s => s.last = Service.Recess,
+                s => { s.idle = 100; s.last = Service.Order; },
+                s => { s.rolled = true; s.idle = BakerMood.DozeIdleMs - 1; },
+                s => { s.mood = Mood.Doze; s.dozes = 1; s.last = Service.Baking; s.idle = 0; },
             };
             foreach (var breakIt in broken)
             {
@@ -296,18 +387,34 @@ namespace CheeseCat.Tests
         [Test]
         public void TheMoodKeepsItsOwnDice()
         {
-            // The day's orders come from the day's dice; the mood's rolls must not shift them.
+            // The day's orders come from the day's dice; the mood's rolls must not shift them. Two
+            // identical plays in lock step over three days, one watched (and rolling) every tick.
             var plain = new OvenDay();
             var watched = new OvenDay();
             var mood = new BakerMood();
-            for (int i = 0; i < 3000; i++)
+            int rolls = 0, ticks = 0;
+            for (int guard = 0; guard < 400000 && watched.Day <= 3; guard++)
             {
-                plain.Advance(100);
-                watched.Advance(100);
+                foreach (var d in new[] { plain, watched })
+                {
+                    if (d.Phase == Service.Closed) d.Tomorrow();
+                    else if (d.Phase == Service.Recess) d.NextRound();
+                    else if (d.Phase == Service.Order) d.Use(Station.Board);
+                    else if (d.Phase == Service.Dough) d.Use(Station.Hearth);
+                    else if (d.Phase == Service.Baking && d.Elapsed >= d.BakeMs) d.Use(Station.Hearth);
+                    else if (d.Phase == Service.Bread) d.Use(Station.Counter);
+                    d.Advance(100);
+                }
+                plain.DrainCues();
+                var before = mood.Snapshot().dice;
                 mood.Observe(watched.Day, watched.Round, watched.Phase, 100, false, watched.DrainCues());
-                Assert.That(watched.NextArrival, Is.EqualTo(plain.NextArrival));
-                Assert.That(watched.Waiting, Is.EqualTo(plain.Waiting));
+                if (mood.Snapshot().dice != before && mood.Day == watched.Day && mood.Round == watched.Round) rolls++;
+                ticks++;
+                Assert.That((watched.Day, watched.Round, watched.Phase, watched.NextArrival, watched.Waiting, watched.Gold),
+                    Is.EqualTo((plain.Day, plain.Round, plain.Phase, plain.NextArrival, plain.Waiting, plain.Gold)));
             }
+            Assert.That(watched.Day, Is.EqualTo(4));
+            Assert.That(rolls, Is.GreaterThan(20), $"the mood rolled its dice {rolls} times in {ticks} ticks");
         }
     }
 }

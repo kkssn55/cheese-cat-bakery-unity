@@ -74,18 +74,20 @@ namespace CheeseCat
             }
 
             var before = Current;
+            // Kneading always ends in Dough, so a first Dough means a knead just finished, even when one
+            // long tick covered the whole knead. (Baking straight after Kneading: the dough already went
+            // in during the same tick.)
+            bool kneaded = (phase == Service.Dough && last != Service.Dough) ||
+                (phase == Service.Baking && last == Service.Kneading);
+            // 2-1: flour on the face after kneading, 15%. The roll is made even while another mood is
+            // showing, so the dice move the same way.
+            bool flour = kneaded && Roll() % 100 < FlourPercent;
             if (burnt)
             {
                 // 2-1: a burnt tray always sets off Panic. It takes over any other mood (assumption).
                 Current = Mood.Panic;
             }
-            else if (last == Service.Kneading && (phase == Service.Dough || phase == Service.Baking))
-            {
-                // 2-1: flour on the face after kneading, 15%. (Baking: the dough already went in
-                // during the same tick.) The roll is made even while another mood is showing.
-                bool flour = Roll() % 100 < FlourPercent;
-                if (flour && Current == Mood.None) Current = Mood.Flour;
-            }
+            else if (flour && Current == Mood.None) Current = Mood.Flour;
 
             // A doze ends by itself when work arrives, so it never holds up an order (2-1 check 1).
             if (Current == Mood.Doze && phase != Service.Idle) Current = Mood.None;
@@ -166,10 +168,20 @@ namespace CheeseCat
             return m;
         }
 
-        static bool Valid(MoodSave s) =>
-            s.day >= 1 && s.day <= 9999 && s.round >= 1 && s.round <= OvenDay.Rounds &&
-            Enum.IsDefined(typeof(Mood), s.mood) && Enum.IsDefined(typeof(Service), s.last) && s.dice != 0 &&
-            s.dozes >= 0 && s.dozes <= DozesPerRound && s.idle >= 0 &&
-            (s.mood != Mood.Doze || s.dozes >= 1) && (s.mood != Mood.Doze || s.day >= DozeFromDay);
+        static bool Valid(MoodSave s)
+        {
+            if (s.day < 1 || s.day > 9999 || s.round < 1 || s.round > OvenDay.Rounds ||
+                !Enum.IsDefined(typeof(Mood), s.mood) || !Enum.IsDefined(typeof(Service), s.last) || s.dice == 0 ||
+                s.dozes < 0 || s.dozes > DozesPerRound || s.idle < 0)
+                return false;
+            bool settling = s.last == Service.Recess || s.last == Service.Closed;
+            // A mood ends with the round; idle time is only counted in an empty shop, and a roll only
+            // happens after DozeIdleMs of it.
+            if (settling && s.mood != Mood.None) return false;
+            if (s.idle > 0 && s.last != Service.Idle) return false;
+            if (s.rolled && s.idle < DozeIdleMs) return false;
+            if (s.mood == Mood.Doze && (s.dozes < 1 || s.day < DozeFromDay || s.last != Service.Idle)) return false;
+            return true;
+        }
     }
 }
