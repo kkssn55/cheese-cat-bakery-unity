@@ -51,6 +51,21 @@ class IdentityTests(unittest.TestCase):
     def test_correct_project_settings(self):
         project(Path(__file__).resolve().parents[2])
 
+    def test_ios_settings_cannot_silently_revert_to_the_editor_defaults(self):
+        source = Path(__file__).resolve().parents[2]
+        for name in ("Assets/Editor/ProjectSetup.cs", "ProjectSettings/ProjectSettings.asset"):
+            copy = self.root / name
+            copy.parent.mkdir(parents=True, exist_ok=True)
+            copy.write_bytes((source / name).read_bytes())
+        project(self.root)
+        settings = self.root / "ProjectSettings/ProjectSettings.asset"
+        original = settings.read_text()
+        for key, message in (("iOSTargetOSVersionString", "target version"), ("buildNumber", "build number")):
+            with self.subTest(key=key):
+                settings.write_text(original.replace(key + ":", "unrecognized:"))
+                with self.assertRaisesRegex(ValueError, message):
+                    project(self.root)
+
     def test_exact_android_package_including_suffix(self):
         for kind in ("apk", "aab"):
             check(kind, APP_ID)

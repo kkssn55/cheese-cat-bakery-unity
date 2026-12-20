@@ -24,6 +24,15 @@ def project(root):
     setup = (root / "Assets/Editor/ProjectSetup.cs").read_text()
     if f'const string BundleId = "{APP_ID}";' not in setup:
         raise ValueError("Mobile settings would override the application identifier")
+    # GameCI builds directly from the serialized Unity settings. The editor's setup
+    # menu does not run in that path. A misspelled key silently selects Unity defaults.
+    target = re.search(r"^  iOSTargetOSVersionString: (\d+\.\d+)$", yaml, re.M)
+    builds = re.search(r"^  buildNumber:\n((?:    .+\n)+)", yaml, re.M)
+    build = builds and re.search(r"^    iPhone: ([1-9]\d*)$", builds[1], re.M)
+    if not target or f'PlayerSettings.iOS.targetOSVersionString = "{target[1]}";' not in setup:
+        raise ValueError("iOS target version differs from ProjectSetup")
+    if not build or f'PlayerSettings.iOS.buildNumber = "{build[1]}";' not in setup:
+        raise ValueError("iOS build number differs from ProjectSetup")
 
 
 def xcode(project_file):
