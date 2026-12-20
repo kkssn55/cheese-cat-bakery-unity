@@ -16,5 +16,6 @@ public sealed class TownBuild : IProcessSceneWithReport
         var entry = scene.GetRootGameObjects()
             .SelectMany(root => root.GetComponentsInChildren<TownEntry>(true)).Single();
         entry.BindArt();
+        UnityEngine.Debug.Log("Bakery build: art bound in " + scene.path);
     }
 }
