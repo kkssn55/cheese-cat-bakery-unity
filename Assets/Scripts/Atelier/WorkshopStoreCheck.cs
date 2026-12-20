@@ -114,24 +114,43 @@ namespace CheeseCat.Atelier
 
         void VerifyFloorContact()
         {
-            // A long straight aisle gives both hind paws clean strides at cruising speed.
+            // Turning in place changes the starting phase even on the same straight.
+            // Sweep both ways, including the straight baseline and the 105° carry regression.
+            float worst=0;
+            int routes=0;
+            foreach (bool laden in new[] { false, true })
+            for (int turn=-180; turn<=180; turn+=5)
+            {
+                worst=Mathf.Max(worst,CheckAisle(turn,laden));
+                routes++;
+            }
+            Debug.Log($"Bakery feet {Screen.width} routes={routes} paws={2*routes} maxSlip={worst:F6}");
+            TickBakery(0);
+        }
+
+        float CheckAisle(int turn,bool laden)
+        {
             var sample = new ShopRun(new BakeryBusiness());
+            if (laden) Need(sample.Store.Add(Ingredient.Flour),"Cannot carry flour for gait check");
             var cook = sample.Cook;
-            cook.Place(ShopFloor.Right,ShopFloor.Back,-90);
+            cook.Place(ShopFloor.Right,ShopFloor.Back,-90+turn);
             cook.Walk(ShopFloor.Left,ShopFloor.Back);
             var motion=new ShopMotion(bakery);
             var paws=new[] { bakery.Pose.Bone("Foot_L"), bakery.Pose.Bone("Foot_R") };
             int n=Acceptance.WalkSamplesPerStep;
             var samples=new Vector3[paws.Length,n*3];
             float dt=ShopFloor.Stride / (ShopFloor.Pace*n);
-            for (int i=-2*n; i<n*3; i++)
+            // Keep the original lead-in for a straight walk. Allow time to pivot for other starts.
+            int lead=(turn==0 ? 2 : 3)*n;
+            for (int i=-lead; i<n*3; i++)
             {
                 sample.Tick(dt);
-                motion.Draw(sample,(i+2*n)*dt,dt);
+                motion.Draw(sample,(i+lead)*dt,dt);
                 if (i<0) continue;
                 Need(cook.PaceRatio>.99f,"Cook failed to reach cruising speed");
                 for(int j=0;j<paws.Length;j++) samples[j,i]=paws[j].position;
             }
+            float worst=0;
             for(int j=0;j<paws.Length;j++)
             {
                 float low=float.MaxValue;
@@ -151,10 +170,13 @@ namespace CheeseCat.Atelier
                     }
                     planted++;
                 }
-                Debug.Log($"Bakery store {Screen.width} {paws[j].name} slip={slip:F4} planted={planted}/{3*n} stances={stances}");
-                Need(planted>=6 && stances>=3 && slip<=Acceptance.MaxFootSlip,"Sliding paw "+paws[j].name+" "+slip);
+                if (turn==0 && !laden)
+                    Debug.Log($"Bakery store {Screen.width} {paws[j].name} slip={slip:F4} planted={planted}/{3*n} stances={stances}");
+                Need(planted>=6 && stances>=3 && slip<=Acceptance.MaxFootSlip,
+                    $"Sliding paw {paws[j].name} turn={turn} carry={laden} slip={slip:F6} planted={planted} stances={stances}");
+                worst=Mathf.Max(worst,slip);
             }
-            TickBakery(0);
+            return worst;
         }
 
         void CheckStations()
