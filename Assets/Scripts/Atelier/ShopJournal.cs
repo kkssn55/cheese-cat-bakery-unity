@@ -152,7 +152,7 @@ namespace CheeseCat.Atelier
                 return;
             }
             int looking=Store.Demand(r.Id);
-            InkAt(Leaf,looking>0 ? $"이 가격에 살 손님  {Store.Demand(r.Id,true)}명 / {looking}명" :
+            InkAt(Leaf,looking>0 ? $"이 가격에 살 손님  {looking}명 중 {Store.Demand(r.Id,true)}명" :
                 "이 빵을 찾는 손님이 없어요",15,39,-3,307,21);
             InkAt(Leaf,"판매가",16,-170,-39,68,24);
             for(int i=-1;i<=1;i++)
@@ -335,7 +335,7 @@ namespace CheeseCat.Atelier
             InkAt(Leaf,Name(id)+" 주세요",20,41,60,258,28);
             InkAt(Leaf,$"예산 {Store.Limit}골드   ·   판매가 {Store.Price(id)}골드",16,41,31,286,26);
             bool stocked=Store.Stock(id)>0;
-            int tier=Store.Limit>=BakeryBusiness.Quote(id,0) ? 0 : -1;
+            int tier=BakeryBusiness.BudgetTier(id,Store.Limit);
             if (stocked)
                 Choice("Match budget",BakeryBusiness.Quote(id,tier)+"골드로 가격 바꾸기",0,-23,243,()=>
                 {

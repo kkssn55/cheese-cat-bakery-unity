@@ -71,6 +71,22 @@ namespace CheeseCat.Tests
         }
 
         [Test]
+        public void MatchingABudgetPicksTheHighestPriceItCovers()
+        {
+            // The counter's "match the budget" button (PR #27 review): a budget at the high price
+            // must be charged the high price, not the middle one.
+            foreach (var r in Recipe.All)
+            {
+                for (int tier = -1; tier <= 1; tier++)
+                    Assert.That(BakeryBusiness.BudgetTier(r.Id, BakeryBusiness.Quote(r.Id, tier)), Is.EqualTo(tier), r.Name);
+                Assert.That(BakeryBusiness.BudgetTier(r.Id, BakeryBusiness.Quote(r.Id, 1) - 1), Is.EqualTo(0), r.Name);
+                Assert.That(BakeryBusiness.BudgetTier(r.Id, BakeryBusiness.Quote(r.Id, 0) - 1), Is.EqualTo(-1), r.Name);
+                Assert.That(BakeryBusiness.BudgetTier(r.Id, 0), Is.EqualTo(-1), r.Name);
+                Assert.That(BakeryBusiness.BudgetTier(r.Id, int.MaxValue), Is.EqualTo(1), r.Name);
+            }
+        }
+
+        [Test]
         public void InvalidAndUnlearnedMixNeverSpendOrLoseIngredients()
         {
             var s = new BakeryBusiness();
