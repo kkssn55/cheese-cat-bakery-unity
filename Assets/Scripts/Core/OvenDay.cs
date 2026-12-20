@@ -68,6 +68,18 @@ namespace CheeseCat
             return shelf.AsReadOnly();
         }
 
+        // Every bread a guest can order: the opening menu, then the investments. The order bubble
+        // shows the picture of each of them.
+        public static readonly System.Collections.ObjectModel.ReadOnlyCollection<Recipe> Orderable = Counter();
+
+        static System.Collections.ObjectModel.ReadOnlyCollection<Recipe> Counter()
+        {
+            var all = new List<Recipe>();
+            foreach (var bread in Menu) all.Add(Recipe.Get(bread));
+            all.AddRange(Investments);
+            return all.AsReadOnly();
+        }
+
         static int Bit(Bread bread) => 1 << (int)bread;
 
         static int Learnable

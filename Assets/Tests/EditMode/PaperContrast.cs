@@ -79,7 +79,8 @@ namespace CheeseCat.Tests
             }
             Vector2 low = ((Vector2)rc.InverseTransformPoint(corners[0]) - bounds.min) / bounds.size;
             Vector2 high = ((Vector2)rc.InverseTransformPoint(corners[2]) - bounds.min) / bounds.size;
-            Rect uv = Rect.MinMaxRect(low.x, low.y, high.x, high.y);
+            // A sliced paper keeps its ends at their own size: look at the pixels that are under the lettering.
+            Rect uv = PaperBox.Under(background, Rect.MinMaxRect(low.x, low.y, high.x, high.y));
             Check(background.sprite, uv, label.color, Color.white);
             var button = background.GetComponent<Button>();
             if (button != null)

@@ -26,7 +26,18 @@ namespace CheeseCat.Atelier
         // Issue #14 investments: the reviewed pictures of the breads that can be bought, in the order of
         // OvenDay.Investments. None of them has a face.
         public Sprite[] loaves;
+        // The reviewed picture of every bread a guest can order, in the order of OvenDay.Orderable. The
+        // guest's order bubble shows it beside the lettering. None of them has a face.
+        public Sprite[] orders;
         public Font jua;
+
+        // The picture for an order of this bread, or nothing for a bread no guest can order.
+        public Sprite OrderPicture(Bread bread)
+        {
+            for (int i = 0; i < OvenDay.Orderable.Count && orders != null && i < orders.Length; i++)
+                if (OvenDay.Orderable[i].Id == bread) return orders[i];
+            return null;
+        }
 
 #if UNITY_EDITOR
         static T Read<T>(string path) where T : UnityEngine.Object
@@ -48,6 +59,18 @@ namespace CheeseCat.Atelier
                 case Bread.Baguette: return "breads/baguette";
                 case Bread.Donut: return "breads/choco_donut";
                 default: throw new InvalidOperationException("No reviewed picture for " + bread);
+            }
+        }
+
+        // The picture of a bread in the order bubble. The opening menu has pictures beside its 3D models.
+        public static string OrderFile(Bread bread)
+        {
+            switch (bread)
+            {
+                case Bread.Cheese: return "breads/cheese_bread";
+                case Bread.Croissant: return "breads/croissant";
+                case Bread.Cake: return "breads/strawberry_cake";
+                default: return LoafPicture(bread);
             }
         }
 
@@ -80,7 +103,8 @@ namespace CheeseCat.Atelier
                 coats = new[] { Picture("coats/coat_cheese"), Picture("coats/coat_calico"), Picture("coats/coat_choco"),
                     Picture("coats/coat_grey"), Picture("coats/coat_milk") },
                 tick = Picture("interface/checked"), pot = Model("town_hamlet_topiary_pots"),
-                loaves = OvenDay.Investments.Select(recipe => Picture(LoafPicture(recipe.Id))).ToArray()
+                loaves = OvenDay.Investments.Select(recipe => Picture(LoafPicture(recipe.Id))).ToArray(),
+                orders = OvenDay.Orderable.Select(recipe => Picture(OrderFile(recipe.Id))).ToArray()
             };
         }
 #endif
