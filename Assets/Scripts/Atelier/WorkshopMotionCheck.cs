@@ -46,8 +46,8 @@ namespace CheeseCat.Atelier
         static void Paste(Texture2D sheet, int column, Color32[] pixels) =>
             sheet.SetPixels32(column*StudioSide,0,StudioSide,StudioSide,pixels);
 
-        // The pose as it is now, from the four directions, side by side.
-        void StudioSheet(string name, RenderTexture target, Texture2D read, string folder)
+        // The pose the baker was drawn in last, from the four directions, side by side. Answers the front.
+        Color32[] StudioSheet(string name, RenderTexture target, Texture2D read, string folder)
         {
             var sheet = new Texture2D(StudioSide*Turns.Length,StudioSide,TextureFormat.RGB24,false);
             try
@@ -62,9 +62,14 @@ namespace CheeseCat.Atelier
                     Paste(sheet,i,pixels);
                 }
                 File.WriteAllBytes(Path.Combine(folder,name+".jpg"),sheet.EncodeToJPG(90));
+                return front;
             }
             finally { Destroy(sheet); }
         }
+
+        // Two pictures that should show different poses do.
+        static void Differ(Color32[] a, Color32[] b, string what) =>
+            Need(Changed(a,b) >= Acceptance.MinMovingPixelShare * a.Length, $"{what} show one pose: {Changed(a,b)} pixels differ");
 
         static int Changed(Color32[] a, Color32[] b)
         {
@@ -115,7 +120,9 @@ namespace CheeseCat.Atelier
             return slip;
         }
 
-        void SignMotion(RenderTexture target, Texture2D read)
+        // The joints are read as soon as they are posed. A skinned mesh takes its pose once a frame,
+        // so every pose that is drawn waits for the frame first: pose, yield, then draw.
+        IEnumerable<string> SignMotion(RenderTexture target, Texture2D read)
         {
             var pose = view.Pose;
             Transform arm = pose.Bone("Arm_R"), elbow = pose.Bone("Elbow_R"), paw = pose.Bone("Paw_R");
@@ -170,9 +177,12 @@ namespace CheeseCat.Atelier
 
             // Four directions of the wave at its greatest bend and at the other end of the swing.
             pose.Play("Wave",most / (float)rate,1);
-            StudioSheet("wave-bent",target,read,folder);
+            yield return null;
+            var bent = StudioSheet("wave-bent",target,read,folder);
             pose.Play("Wave",least / (float)rate,1);
-            StudioSheet("wave-open",target,read,folder);
+            yield return null;
+            var open = StudioSheet("wave-open",target,read,folder);
+            Differ(bent,open,"The two stills of the wave");
 
             // The walk: how far a planted paw drifts, and one stride from the four directions.
             view.Baker.rotation = Quaternion.identity;
@@ -190,7 +200,8 @@ namespace CheeseCat.Atelier
                 stride = i;
             }
             pose.Play("Walk",stride * BakerPath.WalkPeriod / Acceptance.WalkSamplesPerStep,1);
-            StudioSheet("walk-stride",target,read,folder);
+            yield return null;
+            Differ(open,StudioSheet("walk-stride",target,read,folder),"The wave and the walk");
 
             // The film, as the welcome screen plays it: idle, the wave with its blend in, idle again.
             // Front and three quarters from the waving side. The picture must keep changing while the
@@ -212,6 +223,7 @@ namespace CheeseCat.Atelier
                     float t = f / (float)FilmRate - FilmLead;
                     bool waving = t >= 0 && t < WaveArm.Seconds;
                     pose.Play(waving ? "Wave" : "Idle",waving ? t : t < 0 ? t + FilmLead : t - WaveArm.Seconds,1f/FilmRate);
+                    yield return null;
                     var front = StudioView(0,target,read,"film");
                     Paste(pair,0,front);
                     Paste(pair,1,StudioView(side,target,read,"film"));
@@ -266,7 +278,7 @@ namespace CheeseCat.Atelier
                 var q = Quaternion.Euler(StudioPitch,180,0);
                 lens.orthographicSize = StudioHalf;
                 lens.transform.SetPositionAndRotation(view.Baker.position + Vector3.up * StudioCentre + q * Vector3.back * 16,q);
-                SignMotion(target,read);
+                foreach (var step in SignMotion(target,read)) yield return step;
             }
             finally
             {
