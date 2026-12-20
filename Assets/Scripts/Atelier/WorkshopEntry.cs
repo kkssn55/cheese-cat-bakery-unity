@@ -216,7 +216,16 @@ namespace CheeseCat.Atelier
             else
             {
                 float second = clock % 8;
-                view.Baker.SetPositionAndRotation(BakehouseView.World(0,.006f,1.22f),Quaternion.Euler(0,7,0));
+                // Only the welcome pose moves. Keep the baker's face beside the name card and
+                // stand in front of the counter, without changing the saved route in the shop.
+                float x = 0;
+                if (hud.ProfileRight > 0)
+                {
+                    float pixelsPerUnit = Screen.height / (2 * lens.orthographicSize);
+                    x = Mathf.Max(0, (hud.ProfileRight - Safe.center.x) / pixelsPerUnit + 1.1f);
+                }
+                float z = 1.22f + .55f * Mathf.Clamp01(x);
+                view.Baker.SetPositionAndRotation(BakehouseView.World(x,.006f,z),Quaternion.Euler(0,7,0));
                 view.Pose.Play(second < 2 ? "Wave" : "Idle",second < 2 ? second : second-2,dt);
                 view.Illuminate(clock,false);
                 ShowLessons();

@@ -34,7 +34,7 @@ namespace CheeseCat.Atelier
             Caption(profile.transform,"내 고양이",20,.1f,.72f,.9f,.85f);
             var field = Picture(profile.transform,"Name",art.ribbon);
             field.raycastTarget = true;
-            Place(field.transform,.5f,0,0,110,210,44);
+            Place(field.transform,.5f,0,0,109,210,50);
             var typed = Caption(field.transform,Onboarding.DefaultName,17,.15f,.23f,.92f,.74f);
             typed.resizeTextForBestFit = false;
             typed.horizontalOverflow = HorizontalWrapMode.Overflow;
@@ -60,7 +60,7 @@ namespace CheeseCat.Atelier
                 var coat = (Coat)i;
                 Coats[i] = Press(profile.transform,"Coat " + coat,art.coats[i],() => Choose(coat));
                 Coats[i].image.preserveAspect = true;
-                Place(Coats[i].transform,.5f,0,(i-2)*54,50,48,48);
+                Place(Coats[i].transform,.5f,0,(i-2)*54,50,50,50);
                 ticks[i] = Picture(Coats[i].transform,"Chosen",art.tick);
                 Place(ticks[i].transform,1,0,-6,6,20,20);
             }
@@ -223,6 +223,11 @@ namespace CheeseCat.Atelier
             GuideOffers(day,active);
         }
 
+        // The profile is wider than half the usable screen on compact devices.
+        public float ProfileRight => profile.gameObject.activeInHierarchy
+            ? profile.rectTransform.TransformPoint(new Vector3(profile.rectTransform.rect.xMax,0,0)).x
+            : 0;
+
         public bool Carding => lesson != null && lesson.gameObject.activeInHierarchy;
 
         // Screen pixels of the card, for the share image.
@@ -233,8 +238,9 @@ namespace CheeseCat.Atelier
             return Rect.MinMaxRect(v[0].x,v[0].y,v[2].x,v[2].y);
         }
 
-        public void CardButtons(bool shown)
+        public void CardButtons(bool shown, bool retry = false)
         {
+            if (retry) goLabel.text = "다시 저장";
             Go.gameObject.SetActive(shown);
             Later.gameObject.SetActive(shown);
         }
