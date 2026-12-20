@@ -36,6 +36,11 @@ namespace CheeseCat.Atelier
         public Sprite[] orders;
         public Font jua;
 
+        // The brush samples only the albedo. Keep import and runtime on the same slot:
+        // glTFast's shader names it baseColorTexture, our compact materials use _MainTex.
+        internal static Texture Paint(Material source) => source != null && source.HasProperty("baseColorTexture")
+            ? source.GetTexture("baseColorTexture") : (source == null ? null : source.mainTexture);
+
         // Names of uploaded sprites, kept independent of the order of the packing list.
         public Sprite Tool(string name)
         {
@@ -94,20 +99,54 @@ namespace CheeseCat.Atelier
             }
         }
 
-        public static WorkshopArt Load()
+        // In a build, referencing a glTF prefab directly also retains the normal and
+        // metallic/roughness maps of its source material. Keep the actual mesh, UVs,
+        // hierarchy and colour texture, but leave those unused images out of Main.
+        // The disabled parent is in the build copy only. Instantiating a child into
+        // the shop keeps its original activeSelf and does not enable the templates.
+        static GameObject Pack(GameObject model, Transform stock, Shader brush)
         {
+            var copy = UnityEngine.Object.Instantiate(model, stock, false);
+            copy.name = model.name;
+            foreach (var part in copy.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                if (part.sharedMaterials.Length != 1)
+                    throw new InvalidOperationException("Expected one surface per prop: " + model.name);
+                var paint = Paint(part.sharedMaterial);
+                part.sharedMaterial = new Material(brush) { name = model.name, mainTexture = paint };
+            }
+            return copy;
+        }
+
+        public static WorkshopArt Load(Transform packUnder = null)
+        {
+            var brush = Read<Shader>("Art/Atelier/Biscuit.shader");
+            Transform stock = null;
+            if (packUnder)
+            {
+                var sources = new GameObject("Workshop sources");
+                sources.SetActive(false);
+                stock = sources.transform;
+                stock.SetParent(packUnder, false);
+            }
+            GameObject Prop(string name)
+            {
+                var model = Model(name);
+                return stock ? Pack(model, stock, brush) : model;
+            }
+
             return new WorkshopArt
             {
                 shop = Model("Atelier/Bakehouse"), cheese = Model("Atelier/Cheese"),
                 bakingTools = Model("Atelier/Pastries"),
                 clips = AssetDatabase.LoadAllAssetsAtPath("Assets/Models/Atelier/Cheese.glb")
                     .OfType<AnimationClip>().ToArray(),
-                visitors = new[] { Model("town_hamlet_cat_calico_plump"), Model("town_hamlet_cat_white"),
-                    Model("town_hamlet_cat_black") },
-                furniture = new[] { Model("decor_register"), Model("decor_pastry_dome"),
-                    Model("decor_cookie_jar"), Model("decor_jam_shelf"), Model("town_farm_flour_sacks"),
-                    Model("town_ground_milk_crate") },
-                biscuit = Read<Shader>("Art/Atelier/Biscuit.shader"),
+                visitors = new[] { Prop("town_hamlet_cat_calico_plump"), Prop("town_hamlet_cat_white"),
+                    Prop("town_hamlet_cat_black") },
+                furniture = new[] { Prop("decor_register"), Prop("decor_pastry_dome"),
+                    Prop("decor_cookie_jar"), Prop("decor_jam_shelf"), Prop("town_farm_flour_sacks"),
+                    Prop("town_ground_milk_crate") },
+                biscuit = brush,
                 lettering = Read<Texture2D>("Art/Interface/logo/logo_vertical.png"),
                 jua = Read<Font>("Fonts/Jua-Regular.ttf"),
                 door = Picture("interface/button_honey"), down = Picture("interface/button_honey_press"),
@@ -131,21 +170,21 @@ namespace CheeseCat.Atelier
                     Picture("ingredients/egg"), Picture("desserts/pudding"), Picture("desserts/cookie"),
                     Picture("interface/tab"), Picture("interface/tab_on")
                 },
-                mixingBowl = Model("decor_mixing_bowl"),
-                chalkboard = Model("decor_chalkboard"),
-                sunflowers = Model("town_hamlet_sunflowers"),
-                bakeryPost = Model("town_shops_baguette_sign"),
-                cherryTree = Model("town_ground_cherry_tree"),
-                appleTree = Model("town_ground_apple_tree"),
-                flowerHedge = Model("town_hamlet_flower_hedge"),
-                whiteFence = Model("town_hamlet_white_fence"),
-                roseBush = Model("town_ground_rose_bush"),
-                cobble = Model("town_ground_cobble_square"),
-                gardenLight = Model("town_hamlet_street_lamp"),
-                topiary = Model("town_hamlet_blossom_topiary"),
-                flowerBed = Model("town_ground_flower_bed"),
-                vegetables = Model("town_hamlet_veg_garden"),
-                tick = Picture("interface/checked"), pot = Model("town_hamlet_topiary_pots"),
+                mixingBowl = Prop("decor_mixing_bowl"),
+                chalkboard = Prop("decor_chalkboard"),
+                sunflowers = Prop("town_hamlet_sunflowers"),
+                bakeryPost = Prop("town_shops_baguette_sign"),
+                cherryTree = Prop("town_ground_cherry_tree"),
+                appleTree = Prop("town_ground_apple_tree"),
+                flowerHedge = Prop("town_hamlet_flower_hedge"),
+                whiteFence = Prop("town_hamlet_white_fence"),
+                roseBush = Prop("town_ground_rose_bush"),
+                cobble = Prop("town_ground_cobble_square"),
+                gardenLight = Prop("town_hamlet_street_lamp"),
+                topiary = Prop("town_hamlet_blossom_topiary"),
+                flowerBed = Prop("town_ground_flower_bed"),
+                vegetables = Prop("town_hamlet_veg_garden"),
+                tick = Picture("interface/checked"), pot = Prop("town_hamlet_topiary_pots"),
                 loaves = OvenDay.Investments.Select(recipe => Read<Sprite>("Art/" + LoafPicture(recipe.Id) + ".png")).ToArray(),
                 orders = OvenDay.Orderable.Select(recipe => Read<Sprite>("Art/" + OrderFile(recipe.Id) + ".png")).ToArray()
             };

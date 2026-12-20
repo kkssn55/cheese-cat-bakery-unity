@@ -23,7 +23,7 @@ namespace CheeseCat.Atelier
         Rect testSafe;
 
 #if UNITY_EDITOR
-        public void BindArt() => art = WorkshopArt.Load();
+        public void BindArt(bool forBuild = false) => art = WorkshopArt.Load(forBuild ? transform : null);
 #endif
         public Rect Safe
         {

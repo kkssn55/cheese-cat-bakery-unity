@@ -121,7 +121,9 @@ namespace CheeseCat.Atelier
             float top = float.PositiveInfinity, left = top, right = top, bottom = top;
             foreach (var prop in art.furniture)
             {
-                var mesh = prop.GetComponentInChildren<MeshFilter>().sharedMesh;
+                // Find the source mesh inside the inactive template library. The
+                // projected renderer below must still be a live, visible instance.
+                var mesh = prop.GetComponentInChildren<MeshFilter>(true).sharedMesh;
                 var instance = scene.Single(part => part.sharedMesh == mesh);
                 var box = instance.GetComponent<Renderer>().bounds;
                 for (int i = 0; i < 8; i++)

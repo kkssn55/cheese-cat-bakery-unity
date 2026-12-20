@@ -141,9 +141,7 @@ namespace CheeseCat.Atelier
                 var skin = part as SkinnedMeshRenderer;
                 var mesh = skin ? skin.sharedMesh : part.GetComponent<MeshFilter>().sharedMesh;
                 var painted = mesh.HasVertexAttribute(VertexAttribute.Color);
-                var source = part.sharedMaterial;
-                Texture texture = source != null && source.HasProperty("baseColorTexture") ?
-                    source.GetTexture("baseColorTexture") : (source == null ? null : source.mainTexture);
+                Texture texture = WorkshopArt.Paint(part.sharedMaterial);
                 var type = part.name == "Fire" ? "fire" :
                     part.name == "Floorboards" || part.name == "Saffron" ? "floor" : "clay";
                 if (!materials.TryGetValue((texture, painted, type), out var material))

@@ -14,7 +14,7 @@ public sealed class WorkshopBuild : IProcessSceneWithReport
         // Fill only the build copy. AssetDatabase lookups never reach the player.
         var entry = scene.GetRootGameObjects()
             .SelectMany(root => root.GetComponentsInChildren<WorkshopEntry>(true)).Single();
-        entry.BindArt();
+        entry.BindArt(forBuild: true);
         // In the build log, so a build that skipped this (reused player data) can be told apart.
         UnityEngine.Debug.Log("Bakery build: art bound in " + scene.path);
     }
