@@ -11,6 +11,14 @@ namespace CheeseCat.Atelier
 {
     public sealed partial class ShopHud
     {
+        internal bool ShowsPuddingClue(bool filled)
+        {
+            string ratio=filled ? "1/1" : "0/1";
+            return recipeLabel.text=="숨은 조합" && breadImage.sprite==art.Tool("pin_star") &&
+                ratios[0].text=="0" && ratios[1].text==ratio && ratios[2].text==ratio &&
+                !guidance.text.Contains(Recipe.Get(Bread.Pudding).Name);
+        }
+
         internal void InspectBusiness(ShopRun fixture)
         {
             run=fixture;
@@ -313,6 +321,10 @@ namespace CheeseCat.Atelier
             foreach (var v in Shot("27-secret")) yield return v;
             ShopClick("Try recipe");
             yield return null;
+            foreach (var v in Shot("41-clue")) yield return v;
+            Need(s.Trial?.Id==Bread.Pudding && !s.Known(Bread.Pudding) &&
+                owner.Suggest()==WorkPlace.Milk && hud.ShowsPuddingClue(false),"Lost recipe hint on return");
+            RoundTrip();
             ShopClick("Batch");
             foreach (var v in Shot("18-quantity")) yield return v;
             ShopClick("Quantity 1");
@@ -320,6 +332,9 @@ namespace CheeseCat.Atelier
             Reach(WorkPlace.Milk);
             Reach(WorkPlace.Egg);
             foreach (var v in ShopWait(250,()=>s.InBowl==2)) yield return v;
+            foreach (var v in Shot("42-clue-bowl")) yield return v;
+            Need(hud.ShowsPuddingClue(true) && owner.Suggest()==WorkPlace.Board &&
+                !s.Known(Bread.Pudding),"Revealed hidden menu before kneading");
             Reach(WorkPlace.Board);
             foreach (var v in ShopWait(150,()=>s.Step==BakeStep.Kneading)) yield return v;
             Need(s.Batch.Id==Bread.Pudding && s.Known(Bread.Pudding),"Discovery missing");
@@ -358,7 +373,7 @@ namespace CheeseCat.Atelier
             Need(!managing && !inside && hud.Open.isActiveAndEnabled,"Challenge inaccessible after playing");
             Need(walkingIn>0 && walkingOut>0,"Missing customer movement");
             Debug.Log($"Bakery traffic {Screen.width} arrival={walkingIn} departure={walkingOut} error={guestAngle:F2}");
-            Need(storeViews>=40 && inkFrames==storeViews && shopSteps>0 && Acceptance.Readable(storeContrast),
+            Need(storeViews>=42 && inkFrames==storeViews && shopSteps>0 && Acceptance.Readable(storeContrast),
                 "Incomplete bakery review");
             Debug.Log($"Bakery store {Screen.width} complete shots={storeViews} visits=5 sales=62 profit=33 " +
                 $"angles={shopAngle:F2} moving={shopSteps} minTouch={shopMinTouch:F2} minText={shopMinText:F2} contrast={storeContrast:F2}");

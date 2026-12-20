@@ -53,7 +53,9 @@ namespace CheeseCat
             get
             {
                 var held=Plan;
-                if (Fits(held,Store.Pinned.Ingredients)) return Store.Pinned;
+                var target=Store.Target;
+                if (Fits(held,target.Ingredients)) return target;
+                if (Store.Trial!=null) return null;
                 var match=Recipe.Match(held);
                 if (match!=null) return match;
                 for(int i=0; i<Recipe.All.Count; i++)
@@ -73,7 +75,7 @@ namespace CheeseCat
             if (b.Step == BakeStep.OnTray) return Star = WorkPlace.Display;
             if (b.Step == BakeStep.Dough || b.Step == BakeStep.Ready) return Star = WorkPlace.Oven;
             if (!b.Serving || b.OnDisplay + b.Count >= b.Capacity ||
-                b.InBowl==0 && Pending==0 && b.NextBake()==null) return Star;
+                b.InBowl==0 && Pending==0 && b.Trial==null && b.NextBake()==null) return Star;
             var goal=Guide;
             if (goal==null) return Star;
             var chosen=Plan;
@@ -132,12 +134,12 @@ namespace CheeseCat
         }
 
         // Only the ingredient under the finger, up to the visible recipe.
-        // Include scheduled pickups in the measure and never reveal a hidden recipe.
+        // A selected clue lists its ingredients. Never infer the ratios of unselected secrets.
         public int Missing(WorkPlace bin)
         {
             if (!Pantry(bin) || !Store.CanMix) return 0;
             var recipe = Guide;
-            if (recipe==null || !Store.Known(recipe.Id)) return 0;
+            if (recipe==null || (recipe!=Store.Trial && !Store.Known(recipe.Id))) return 0;
             var ingredient = Type(bin);
             return Math.Max(0, Measure(recipe.Ingredients,ingredient) - Measure(Plan,ingredient));
         }
@@ -173,6 +175,8 @@ namespace CheeseCat
                 if (!Store.Serving) return Deny("오늘 주문은 모두 마쳤어요");
                 if (Store.Step != BakeStep.Empty) return Deny("화덕의 빵부터 진열해요");
                 if (pending.Contains(WorkPlace.Board)) return false;
+                if (Store.Trial!=null && !Store.Trial.Ingredients.Matches(Plan))
+                    return Deny("숨은 조합의 재료를 확인해요");
                 if (Recipe.Match(Plan) == null) return Deny("레시피 노트에서 재료를 확인해요");
             }
             else if (job == WorkPlace.Oven)

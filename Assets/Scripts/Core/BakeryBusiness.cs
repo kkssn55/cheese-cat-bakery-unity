@@ -23,6 +23,8 @@ namespace CheeseCat
         public BakeStep step;
         public Mix bowl;
         public Bread featured = Bread.Cheese, pinned = Bread.Cheese, batch, lastSale;
+        // Optional, so older ledgers keep their pinned bread. A clue is not an unlock.
+        public Bread hint;
         public int portions = 3, count, remaining, batchTime, visitTime, lastPrice;
         public bool assisted;
 
@@ -70,6 +72,8 @@ namespace CheeseCat
         public int InBowl => Bowl.flour + Bowl.milk + Bowl.egg;
         public Recipe MixResult => Recipe.Match(Bowl);
         public Recipe Pinned => Recipe.Get(book.pinned);
+        public Recipe Trial => Recipe.Get(book.hint);
+        public Recipe Target => Trial ?? Pinned;
         public Recipe Featured => Recipe.Get(book.featured);
         public Recipe Batch => Recipe.Get(book.batch);
         public int Remaining => book.remaining;
@@ -134,9 +138,21 @@ namespace CheeseCat
                 (book.unlocked & Bit(r.Menu)) != 0);
         }
         public bool Known(Bread id) => Available(id) && (!Recipe.Get(id).Hidden || (book.known & Bit(id)) != 0);
+        bool Undiscovered(Bread id) => Available(id) && Recipe.Get(id).Hidden && !Known(id);
+
+        // Start with a single portion. Keep the contents of the bowl and any earlier sales.
+        public bool FollowHint(Bread id)
+        {
+            if (!CanMix || !Undiscovered(id)) return false;
+            if (book.hint != id) book.portions = 1;
+            book.hint = id;
+            return true;
+        }
+
         public bool Mark(Bread bread)
         {
             if (Hours == ShopHours.Closed || !Known(bread)) return false;
+            book.hint = Bread.None;
             book.pinned = bread;
             return true;
         }
@@ -243,7 +259,7 @@ namespace CheeseCat
             get
             {
                 if (Step != BakeStep.Empty || !Serving) return BakeProblem.Busy;
-                if (MixResult == null) return BakeProblem.NoRecipe;
+                if (MixResult == null || (Trial != null && MixResult != Trial)) return BakeProblem.NoRecipe;
                 if (!Available(MixResult.Id)) return BakeProblem.Locked;
                 if (OnDisplay + Portions > Capacity) return BakeProblem.Full;
                 if (Bill > Cash) return BakeProblem.Funds;
@@ -260,6 +276,7 @@ namespace CheeseCat
             book.materials += cost;
             book.batch = recipe.Id;
             book.known |= Bit(recipe.Id);
+            book.hint = Bread.None;
             book.bowl = default;
             book.count = Portions;
             book.step = BakeStep.Kneading;
@@ -375,6 +392,7 @@ namespace CheeseCat
         {
             if (!CanClose) return false;
             book.hours = ShopHours.Closed;
+            book.hint = Bread.None;
             book.bowl = default;
             return true;
         }
@@ -435,6 +453,8 @@ namespace CheeseCat
                 (uint)record.hours > (uint)ShopHours.Closed || (uint)record.step > (uint)BakeStep.OnTray)
                 return false;
             var store = new BakeryBusiness(record);
+            if (record.hint != Bread.None &&
+                (record.hours == ShopHours.Closed || !store.Undiscovered(record.hint))) return false;
             if (!store.Known(record.featured) || !store.Known(record.pinned) ||
                 record.portions < 1 || record.portions > store.BatchLimit ||
                 record.cash < 0 || record.cash > MaxCash || record.opening < 0 || record.opening > MaxCash ||

@@ -93,12 +93,12 @@ namespace CheeseCat.Atelier
                 float y=26-96*(i/4);
                 bool hidden=r.Hidden && !Store.Known(r.Id);
                 bool available=Store.Available(r.Id);
-                var cell=Paper(Leaf,"Recipe "+r.Id,art.Tool(r.Id==Store.Pinned.Id ? "tab_on" : "tab"),
+                var cell=Paper(Leaf,"Recipe "+r.Id,art.Tool(r.Id==Store.Target.Id ? "tab_on" : "tab"),
                     ()=>Select(r.Id),x,y,96,85);
                 Art(cell.transform,hidden ? art.Tool("pin_star") : art.MenuPicture(r.Id),0,6,50,43);
                 InkAt(cell.transform,hidden ? "숨은 레시피" : r.Name,15,0,-24,82,22);
                 if (!available) Art(cell.transform,art.coin,32,26,21,21);
-                if (r.Id==Store.Pinned.Id) Art(cell.transform,art.Tool("check"),-31,26,23,23);
+                if (r.Id==Store.Target.Id) Art(cell.transform,art.Tool("check"),-31,26,23,23);
             }
         }
 
@@ -112,7 +112,14 @@ namespace CheeseCat.Atelier
                 Art(Leaf,art.Tool("pin_star"),0,44,56,56);
                 Line(r.Hint,-6,19);
                 Line("이대로 담아 반죽대에서 섞어 보세요.",-38,16);
-                Choice("Try recipe","직접 담기",0,-87,145,()=>ShowPage(Page.Floor));
+                var follow=Choice("Try recipe", Store.CanMix ? "직접 담기" : "지금은 담을 수 없어요",0,-87,205,()=>
+                {
+                    if (!Store.FollowHint(r.Id)) return;
+                    noticeLeft=0;
+                    Post();
+                    ShowPage(Page.Floor);
+                });
+                follow.interactable=Store.CanMix;
                 return;
             }
             Art(Leaf,art.MenuPicture(r.Id),-157,39,89,71);
@@ -183,8 +190,8 @@ namespace CheeseCat.Atelier
             var r=run.Guide;
             Title("한 번에 구울 수량");
             int space=Store.Capacity-Store.OnDisplay-Store.Count;
-            Line(r==null ? "아직 맞는 조합이 없어요. 재료를 바꿔 보세요." :
-                $"{r.Name}    ·    진열대 빈자리 {space}칸    ·    보유 {Gold(Store.Cash)}골드",55);
+            Line(r==null ? (Store.Trial?.Hint ?? "아직 맞는 조합이 없어요. 재료를 바꿔 보세요.") :
+                $"{BowlName(r)}    ·    진열대 빈자리 {space}칸    ·    보유 {Gold(Store.Cash)}골드",55);
             for(int i=1;i<=Store.BatchLimit;i++)
             {
                 int n=i;

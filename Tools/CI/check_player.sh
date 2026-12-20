@@ -22,7 +22,7 @@ for size in "$compact" "$wide"; do
     grep -E '^(Bakery (traffic|store|view|opening|gauge|rail|cell|texture|sequence|day|measurements|lesson|lessons|queue|invest|bubble|framing|motion|complete|check failed)|[A-Za-z]+Exception:|Shader error|Error:)' "$log" || true
     test "$status" -eq 0
     grep -q "^Bakery traffic ${size%x*} arrival=[1-9].* departure=[1-9]" "$log"
-    grep -q "^Bakery store ${size%x*} complete shots=40 visits=5 sales=62 profit=33 " "$log"
+    grep -q "^Bakery store ${size%x*} complete shots=42 visits=5 sales=62 profit=33 " "$log"
     grep -q "^Bakery opening ${size%x*} guest=0 " "$log"
     for sample in 06-oven fan-ready heat-warning; do
         grep -q "^Bakery gauge ${size%x*} $sample " "$log"
@@ -80,7 +80,7 @@ folder = Path(os.environ['BAKERY_FRAMES'])
 expected = tuple(map(int, sys.argv[1].split('x')))
 views = int(sys.argv[3])
 service = sorted((folder/'bakery').glob('*.png'))
-if [path.name[:2] for path in service] != [f'{index:02}' for index in range(1, 41)]:
+if [path.name[:2] for path in service] != [f'{index:02}' for index in range(1, 43)]:
     raise ValueError('Missing bakery screen')
 for screen in service:
     data = screen.read_bytes()

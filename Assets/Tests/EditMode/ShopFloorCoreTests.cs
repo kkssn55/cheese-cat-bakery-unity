@@ -159,6 +159,74 @@ namespace CheeseCat.Tests
             Assert.That(run.Pending,Is.EqualTo(2));
         }
 
+        [TestCase(Bread.Pudding,WorkPlace.Milk)]
+        [TestCase(Bread.Cookie,WorkPlace.Flour)]
+        public void ChosenClueFollowsTheBowlButOnlyKneadingEarnsTheRecipe(Bread id,WorkPlace first)
+        {
+            var store=new BakeryBusiness();
+            var recipe=Recipe.Get(id);
+            Assert.That(store.FollowHint(id));
+            Assert.That(store.Portions,Is.EqualTo(1));
+            Assert.That(!store.Known(id) && !store.SetPlan(id) && !store.Promote(id));
+            var run=new ShopRun(store);
+            Assert.That(run.Suggest(),Is.EqualTo(first));
+            Assert.That(run.MeasureBin(first));
+            Assert.That(run.Pending,Is.EqualTo(ShopRun.Measure(recipe.Ingredients,ShopRun.Type(first))));
+            for(int i=0; i<400 && run.Pending>0; i++) run.Tick(.033f);
+            Assert.That(run.Pending,Is.Zero);
+            Assert.That(BakeryBusiness.TryRestore(store.Snapshot(),out var saved));
+            run=new ShopRun(saved);
+            Assert.That(run.Guide,Is.SameAs(recipe));
+            Assert.That(run.Suggest(),Is.EqualTo(WorkPlace.Egg));
+            Assert.That(run.MeasureBin(WorkPlace.Egg));
+            Assert.That(!run.MeasureBin(WorkPlace.Egg));
+            for(int i=0; i<400 && run.Pending>0; i++) run.Tick(.033f);
+            Assert.That(run.Suggest(),Is.EqualTo(WorkPlace.Board));
+            Assert.That(!saved.Known(id) && saved.Materials==0 && saved.Bowl.Matches(recipe.Ingredients));
+            Assert.That(saved.Knead());
+            Assert.That(saved.Trial,Is.Null);
+            Assert.That(saved.Materials,Is.EqualTo(saved.Cost(recipe)));
+            Assert.That(saved.Known(id) && !saved.FollowHint(id));
+            Assert.That(BakeryBusiness.TryRestore(saved.Snapshot(),out var learned) && learned.Known(id));
+        }
+
+        [Test]
+        public void ChoosingAClueNeverDiscardsOrBuysThePreviousRecipe()
+        {
+            var store=new BakeryBusiness();
+            Assert.That(store.Add(Ingredient.Flour) && store.Add(Ingredient.Milk));
+            Assert.That(store.FollowHint(Bread.Pudding));
+            var run=new ShopRun(store);
+            Assert.That(run.Guide,Is.Null);
+            Assert.That(!run.Queue(WorkPlace.Board) && !store.Knead());
+            Assert.That(store.InBowl==2 && store.Materials==0);
+            Assert.That(run.PutBack(Ingredient.Flour));
+            Assert.That(run.Suggest(),Is.EqualTo(WorkPlace.Egg));
+            Assert.That(store.SetPlan(Bread.Croissant));
+            Assert.That(store.Trial,Is.Null);
+            Assert.That(run.Guide.Id,Is.EqualTo(Bread.Croissant));
+            Assert.That(store.InBowl==1 && store.Materials==0 && !store.Known(Bread.Pudding));
+        }
+
+        [Test]
+        public void AClueCannotMarkAnUnknownBreadAsLearnedOrReplaceAValidPin()
+        {
+            var legacy=new ShopBook { pinned=Bread.Croissant };
+            Assert.That(BakeryBusiness.TryRestore(legacy,out var s));
+            Assert.That(s.Target.Id,Is.EqualTo(Bread.Croissant));
+            Assert.That(!s.FollowHint(Bread.Cake) && !s.FollowHint(Bread.Cheese));
+            Assert.That(s.FollowHint(Bread.Cookie));
+            Assert.That(s.Pinned.Id,Is.EqualTo(Bread.Croissant));
+            var saved=s.Snapshot();
+            saved.hint=Bread.Melon;
+            Assert.That(!BakeryBusiness.TryRestore(saved,out _));
+            saved.hint=(Bread)999;
+            Assert.That(!BakeryBusiness.TryRestore(saved,out _));
+            saved.hint=Bread.Cookie;
+            saved.pinned=Bread.Cookie;
+            Assert.That(!BakeryBusiness.TryRestore(saved,out _));
+        }
+
         [Test]
         public void NoPickupUntilArrivalAndTouchingFloorCancelsPlan()
         {
