@@ -77,15 +77,8 @@ namespace CheeseCat.Atelier
             }
         }
 
-        // Two boxes that only share an edge cover no pixel together: the edge comes out of the
-        // layout as two floats that can differ in their last digits.
-        const float SharedEdge = .01f;
-
-        static bool Covers(Rect a, Rect b) =>
-            Mathf.Min(a.xMax,b.xMax) - Mathf.Max(a.xMin,b.xMin) > SharedEdge &&
-            Mathf.Min(a.yMax,b.yMax) - Mathf.Max(a.yMin,b.yMin) > SharedEdge;
-
-        // No lettering sits on another lettering, a button or a picture of the same card.
+        // No lettering sits on another lettering, a button or a picture of the same card. The rule for
+        // an overlap is the shared one (PaperBox), the same as in InvestPaperTests.
         void Apart(Transform card, string name)
         {
             var texts = card.GetComponentsInChildren<Text>().Where(t => t.transform.parent == card).ToList();
@@ -94,10 +87,10 @@ namespace CheeseCat.Atelier
             {
                 var box = BoundsOf(texts[a]);
                 for (int b = a+1; b < texts.Count; b++)
-                    Need(!Covers(box,BoundsOf(texts[b])),
+                    Need(!PaperBox.Overlap(box,BoundsOf(texts[b])),
                         $"Lettering overlaps on the {name}: {texts[a].text} / {texts[b].text} {box} {BoundsOf(texts[b])}");
                 foreach (var button in buttons)
-                    Need(!Covers(box,BoundsOf(button)),
+                    Need(!PaperBox.Overlap(box,BoundsOf(button)),
                         $"Lettering under a button on the {name}: {texts[a].text} / {button.name} {box} {BoundsOf(button)}");
             }
         }
