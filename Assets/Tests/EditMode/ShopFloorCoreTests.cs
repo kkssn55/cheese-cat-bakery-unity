@@ -54,6 +54,60 @@ namespace CheeseCat.Tests
         }
 
         [Test]
+        public void FixJustOneWrongIngredientBeforeOrAfterThePickup()
+        {
+            var s=new BakeryBusiness();
+            var run=new ShopRun(s);
+            Assert.That(run.Queue(WorkPlace.Egg));
+            Assert.That(run.Queue(WorkPlace.Flour) && run.Queue(WorkPlace.Flour));
+            Assert.That(run.Queue(WorkPlace.Board) && run.Queue(WorkPlace.Oven));
+            run.Tick(.01f);
+            Assert.That(run.PutBack(Ingredient.Egg));
+            Assert.That(!run.PutBack(Ingredient.Egg) && run.Pending==2);
+            Assert.That(run.Queue(WorkPlace.Milk));
+            for(int i=0;i<600 && run.Pending!=0;i++) run.Tick(1f/60);
+            Assert.That(s.MixResult.Id,Is.EqualTo(Bread.Croissant));
+            Assert.That(run.PutBack(Ingredient.Flour));
+            Assert.That(s.MixResult.Id,Is.EqualTo(Bread.Cheese));
+            Assert.That(!run.PutBack((Ingredient)42));
+            Assert.That(s.Cash==s.Opening && s.Knead());
+            Assert.That(!run.PutBack(Ingredient.Milk) && s.Count==3);
+        }
+
+        [Test]
+        public void PlannedRecipeNeverPricesAnImpossibleMixAndDoesNotSpoilSecrets()
+        {
+            var run = new ShopRun(new BakeryBusiness());
+            Assert.That(run.Queue(WorkPlace.Egg));
+            Assert.That(run.Guide,Is.Null);
+            Assert.That(run.Queue(WorkPlace.Milk));
+            Assert.That(run.Guide.Id, Is.EqualTo(Bread.Pudding));
+            Assert.That(!run.Store.Known(Bread.Pudding));
+            Assert.That(run.Queue(WorkPlace.Flour));
+            Assert.That(run.Guide,Is.Null);
+            Assert.That(run.Suggest(),Is.EqualTo(WorkPlace.Floor));
+            Assert.That(!run.Queue(WorkPlace.Board));
+            Assert.That(run.PutBack(Ingredient.Egg));
+            Assert.That(run.Guide.Id, Is.EqualTo(Bread.Cheese));
+            Assert.That(run.Store.SetPlan(Bread.Croissant));
+            Assert.That(run.Guide.Id, Is.EqualTo(Bread.Croissant));
+            Assert.That(run.Suggest(),Is.EqualTo(WorkPlace.Flour));
+            Assert.That(run.Store.Cash, Is.EqualTo(run.Store.Opening));
+        }
+
+        [Test]
+        public void ACompleteMixShowsKneadImmediatelyOnLastPickup()
+        {
+            var run=new ShopRun(new BakeryBusiness());
+            Assert.That(run.Queue(WorkPlace.Flour)&&run.Queue(WorkPlace.Milk));
+            for (int i=0;i<180 && run.Store.InBowl<2;i++) run.Tick(1f/30);
+            Assert.That(run.ReachTime,Is.GreaterThan(0));
+            Assert.That(run.Suggest(),Is.EqualTo(WorkPlace.Board));
+            Assert.That(run.Queue(WorkPlace.Board));
+            Assert.That(run.Store.Materials,Is.Zero);
+        }
+
+        [Test]
         public void NoPickupUntilArrivalAndTouchingFloorCancelsPlan()
         {
             var run=new ShopRun(new BakeryBusiness());

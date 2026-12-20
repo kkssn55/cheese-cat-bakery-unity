@@ -38,7 +38,7 @@ namespace CheeseCat
     public sealed class BakeryBusiness
     {
         public const int KneadTime = 1500, Arrival = 1920, Inspect = 1080, Exit = 2120;
-        public const int Visit = Arrival + Inspect;
+        public const int Visit = Arrival + Inspect, Restock = 360;
         const int MaxCash = 999999999;
         readonly ShopBook book;
         public BakeryBusiness() : this(new ShopBook()) {}
@@ -134,6 +134,7 @@ namespace CheeseCat
         {
             if (Hours != ShopHours.Preparing || !Known(id)) return false;
             book.featured = id;
+            if (Step == BakeStep.Empty && InBowl == 0) SetPlan(id);
             return true;
         }
         public bool SetPrice(Bread id, int tier)
@@ -151,11 +152,12 @@ namespace CheeseCat
             if (index == 0 || index == Guests - 1) return book.featured;
             if (Day == 1) return index == 2 ? Bread.Cheese : Bread.Croissant;
             int count = 0;
-            foreach (var r in Recipe.All)
-                if (!r.Hidden && Available(r.Id)) count++;
+            var menu = Recipe.All;
+            for (int j = 0; j < menu.Count; j++)
+                if (!menu[j].Hidden && Available(menu[j].Id)) count++;
             int slot = (Day * 3 + index - 1) % count;
-            foreach (var r in Recipe.All)
-                if (!r.Hidden && Available(r.Id) && slot-- == 0) return r.Id;
+            for (int j = 0; j < menu.Count; j++)
+                if (!menu[j].Hidden && Available(menu[j].Id) && slot-- == 0) return menu[j].Id;
             return Bread.Cheese;
         }
 
@@ -175,6 +177,8 @@ namespace CheeseCat
             return result;
         }
 
+        public int Reserved(Bread id) => Stock(id) + (book.batch == id ? Count : 0);
+
         // Prefer an unsupplied ticket over a repeat of the last recipe. Use the marked recipe
         // for a custom batch. An unfamiliar recipe never auto-replaces the player's mix.
         public Recipe NextBake()
@@ -182,7 +186,7 @@ namespace CheeseCat
             for (int i = Completed; i < Guests; i++)
             {
                 Bread request = Request(i);
-                if (Demand(request) > Stock(request)) return Recipe.Get(request);
+                if (Demand(request) > Reserved(request)) return Recipe.Get(request);
             }
             return null;
         }
@@ -190,7 +194,7 @@ namespace CheeseCat
         public bool SetPlan(Bread id)
         {
             if (!Mark(id)) return false;
-            int need = Demand(id) - Stock(id);
+            int need = Demand(id) - Reserved(id);
             int space = Capacity - OnDisplay - Count;
             int affordable = Cash / Cost(Pinned);
             int target = Math.Min(need > 0 ? need : 1, Math.Min(space, affordable));
@@ -202,6 +206,9 @@ namespace CheeseCat
             if (!CanMix) return false;
             return book.bowl.Change(type, 1);
         }
+        public bool ReturnOne(Ingredient type) =>
+            Hours != ShopHours.Closed && book.bowl.Change(type,-1);
+
         public bool ReturnIngredients()
         {
             if (Hours == ShopHours.Closed || InBowl == 0) return false;
@@ -255,6 +262,10 @@ namespace CheeseCat
             {
                 book.step = BakeStep.InOven;
                 book.remaining = book.batchTime = Seconds(Batch) * 1000;
+                // The tray now belongs to the oven. Guide the next bowl using planned
+                // inventory, without charging or counting unbaked bread as sellable.
+                var next = NextBake();
+                if (next != null && InBowl == 0) SetPlan(next.Id);
             }
             else if (Step == BakeStep.Ready) book.step = BakeStep.OnTray;
             else return false;
@@ -263,12 +274,15 @@ namespace CheeseCat
         public bool Display()
         {
             if (Step != BakeStep.OnTray) return false;
+            // Give the tray time to land before a waiting customer takes a loaf.
+            // Persist this short look at the fresh batch just like any other visit.
+            if (Wanted==book.batch && Stock(Wanted)==0 && VisitTime>Visit-Restock)
+                book.visitTime = Visit-Restock;
             book.stock[(int)book.batch] += Count;
             book.made[(int)book.batch] += Count;
             book.batch = Bread.None;
             book.count = book.batchTime = 0;
             book.step = BakeStep.Empty;
-            if (Serving && InBowl == 0) SetPlan((NextBake() ?? Pinned).Id);
             return true;
         }
 
@@ -382,6 +396,7 @@ namespace CheeseCat
             book.equipment |= 1 << (int)item;
             book.cash -= UpgradePrice(item);
             book.purchases += UpgradePrice(item);
+            if (Sample && InBowl==0) SetPlan(Bread.Cheese);
             return true;
         }
         public bool Learn(Bread id)
@@ -391,6 +406,7 @@ namespace CheeseCat
             book.unlocked |= Bit(id);
             book.cash -= r.UnlockCost;
             book.purchases += r.UnlockCost;
+            if (Sample && InBowl==0) SetPlan(Bread.Cheese);
             return true;
         }
 

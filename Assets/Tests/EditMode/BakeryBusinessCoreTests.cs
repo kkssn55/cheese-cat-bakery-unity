@@ -162,6 +162,49 @@ namespace CheeseCat.Tests
         }
 
         [Test]
+        public void PlanNextBowlWhileBreadBakesWithoutSellingItOrChangingMyChosenQuantity()
+        {
+            var s = new BakeryBusiness();
+            Fill(s,Bread.Cheese);
+            Assert.That(s.Knead());
+            s.Advance(BakeryBusiness.KneadTime);
+            Assert.That(s.UseOven());
+            Assert.That(s.Pinned.Id,Is.EqualTo(Bread.Croissant));
+            Assert.That(s.Portions,Is.EqualTo(2));
+            Assert.That(s.Reserved(Bread.Cheese),Is.EqualTo(3));
+            Assert.That(s.OnDisplay,Is.Zero);
+            Assert.That(!s.Open());
+            Assert.That(s.SetPortions(1));
+            Fill(s,Bread.Croissant);
+            s=Reload(s);
+            s.Advance(s.Remaining);
+            Assert.That(s.UseOven() && s.Display());
+            Assert.That(s.OnDisplay,Is.EqualTo(3));
+            Assert.That(s.Portions,Is.EqualTo(1));
+            Assert.That(s.MixResult.Id,Is.EqualTo(Bread.Croissant));
+            Assert.That(s.Cash,Is.EqualTo(s.Opening - 15));
+            Assert.That(s.Knead() && s.Count==1);
+        }
+
+        [Test]
+        public void PartialTrayStillHasDemandAndFinalSaleDoesNotRecommendOverproduction()
+        {
+            var s = new BakeryBusiness();
+            Stock(s,Bread.Cheese,1);
+            Assert.That(s.NextBake().Id,Is.EqualTo(Bread.Cheese));
+            Assert.That(s.Portions,Is.EqualTo(2));
+            Stock(s,Bread.Cheese,2);
+            Fill(s,Bread.Croissant);
+            Assert.That(s.Knead());
+            s.Advance(BakeryBusiness.KneadTime);
+            Assert.That(s.UseOven());
+            Assert.That(s.NextBake(),Is.Null);
+            Assert.That(s.Demand(Bread.Croissant,true),Is.EqualTo(1));
+            Assert.That(s.SetPrice(Bread.Croissant,-1));
+            Assert.That(s.Demand(Bread.Croissant,true),Is.EqualTo(2));
+        }
+
+        [Test]
         public void NeverOverstockAndReserveSpaceForTrayWhileMixingAhead()
         {
             var s = new BakeryBusiness();
@@ -181,6 +224,40 @@ namespace CheeseCat.Tests
             s.Advance(BakeryBusiness.Visit);
             Assert.That(s.Knead());
             Assert.That(Reload(s).Count, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void ACustomerCanOnlyTakeARealLoafOnceItIsSetDown()
+        {
+            var s=new BakeryBusiness();
+            Stock(s,Bread.Cheese,1);
+            Assert.That(s.Open());
+            s.Advance(30000);
+            Assert.That(s.Customer, Is.EqualTo(BuyerStep.Waiting));
+            Assert.That(s.Wanted, Is.EqualTo(Bread.Croissant));
+            Stock(s,Bread.Croissant,2);
+            Assert.That(s.Customer, Is.EqualTo(BuyerStep.Looking));
+            s.Advance(BakeryBusiness.Restock-1);
+            Assert.That(s.Sales, Is.EqualTo(10));
+            Assert.That(!s.Offer(Bread.Croissant));
+            s=Reload(s);
+            s.Advance(1);
+            Assert.That(s.Sales, Is.EqualTo(28));
+            Assert.That(s.Stock(Bread.Croissant), Is.EqualTo(1));
+            Reload(s).Advance(1);
+            Assert.That(Reload(s).Completed, Is.EqualTo(2));
+        }
+
+        [Test]
+        public void AnEmptyTillAfterInvestingPointsToAnAffordableFirstTray()
+        {
+            int price=BakeryBusiness.UpgradePrice(FitOut.Showcase);
+            var record = new ShopBook { cash=price, opening=price };
+            Assert.That(BakeryBusiness.TryRestore(record,out var s));
+            Assert.That(s.SetPlan(Bread.Croissant)&&s.Improve(FitOut.Showcase));
+            Assert.That(s.Sample && s.Pinned.Id==Bread.Cheese && s.Portions==1);
+            Fill(s,s.Pinned.Id);
+            Assert.That(s.Knead() && s.Materials==0);
         }
 
         [Test]

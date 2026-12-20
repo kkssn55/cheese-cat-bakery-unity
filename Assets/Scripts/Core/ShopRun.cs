@@ -39,25 +39,78 @@ namespace CheeseCat
             }
         }
 
+        static bool Fits(Mix held,Mix goal) => held.flour<=goal.flour &&
+            held.milk<=goal.milk && held.egg<=goal.egg;
+
+        // Respect the owner's chosen recipe (a croissant can begin like a cheese roll).
+        // After a detour only guide to a compatible, known recipe. Do not expose a
+        // secret from one ingredient, or price an impossible mixture as a cheese roll.
+        public Recipe Guide
+        {
+            get
+            {
+                var held=Plan;
+                if (Fits(held,Store.Pinned.Ingredients)) return Store.Pinned;
+                var match=Recipe.Match(held);
+                if (match!=null) return match;
+                for(int i=0; i<Recipe.All.Count; i++)
+                {
+                    var r=Recipe.All[i];
+                    if (Store.Known(r.Id) && Fits(held,r.Ingredients)) return r;
+                }
+                return null;
+            }
+        }
+
         public WorkPlace Suggest()
         {
             Star = WorkPlace.Floor;
-            if (!CanRoute || IsWorking || Store.OnDisplay == Store.Capacity) return Star;
+            if (!CanRoute || Store.Step==BakeStep.Kneading || Store.OnDisplay==Store.Capacity) return Star;
             var b = Store;
             if (b.Step == BakeStep.OnTray) return Star = WorkPlace.Display;
             if (b.Step == BakeStep.Dough || b.Step == BakeStep.Ready) return Star = WorkPlace.Oven;
-            if (!b.Serving || b.NextBake() == null || b.Count > 0 && b.OnDisplay + b.Count >= b.Capacity)
-                return Star;
-            var chosen = Plan;
-            var match = Recipe.Match(chosen);
-            Mix recipe = b.Pinned.Ingredients;
-            if (match != null && (recipe.Matches(chosen) || chosen.flour > recipe.flour ||
-                chosen.egg > recipe.egg || chosen.milk > recipe.milk))
+            if (!b.Serving || b.OnDisplay + b.Count >= b.Capacity ||
+                b.InBowl==0 && Pending==0 && b.NextBake()==null) return Star;
+            var goal=Guide;
+            if (goal==null) return Star;
+            var chosen=Plan;
+            Mix recipe=goal.Ingredients;
+            if (recipe.Matches(chosen))
                 return Star = b.Step == BakeStep.Empty ? WorkPlace.Board : WorkPlace.Floor;
             if (chosen.flour < recipe.flour) return Star = WorkPlace.Flour;
             if (chosen.milk < recipe.milk) return Star = WorkPlace.Milk;
             if (chosen.egg < recipe.egg) return Star = WorkPlace.Egg;
             return Star;
+        }
+
+        // Return a planned pickup first, or an unpaid ingredient already in the bowl.
+        // An edit invalidates any kneading instruction for that mixture. A baking
+        // tray and the hops needed to take it to the counter are independent.
+        public bool PutBack(Ingredient type)
+        {
+            if ((uint)type > 2 || Measure(Plan,type)==0) return false;
+            int skip=-1, i=0;
+            foreach (var job in pending)
+            {
+                if (Pantry(job) && Type(job)==type) skip=i;
+                i++;
+            }
+            if (skip<0 && !Store.ReturnOne(type)) return false;
+            bool mixing=pending.Contains(WorkPlace.Board);
+            var prior=Current;
+            int size=Pending;
+            for (i=0;i<size;i++)
+            {
+                var job=pending.Dequeue();
+                if (i!=skip && (!mixing || Pantry(job))) pending.Enqueue(job);
+            }
+            if (Current!=prior)
+            {
+                Cook.Stop();
+                waiting=false;
+            }
+            Suggest();
+            return true;
         }
 
         public void Cancel()
@@ -81,8 +134,10 @@ namespace CheeseCat
             if (!CanRoute || job == WorkPlace.Floor || pending.Count >= 11) return false;
             if (Pantry(job))
             {
-                if (waiting) Cancel();
-                if (!Store.CanMix) return Deny("먼저 손에 든 쟁반을 놓아요");
+                if (waiting || Store.Step == BakeStep.InOven && pending.Contains(WorkPlace.Oven)
+                    && !pending.Contains(WorkPlace.Display)) Cancel();
+                if (!Store.CanMix) return Deny(Store.Step==BakeStep.Kneading ? "반죽하는 중이에요" :
+                    Store.Step==BakeStep.Dough ? "반죽을 화덕에 넣어요" : "먼저 빵을 진열해요");
                 var mix = Plan;
                 if (!mix.Change(Type(job),1)) return Deny("이 재료는 충분해요");
                 if (pending.Contains(WorkPlace.Board)) return Deny("반죽부터 마칠게요");

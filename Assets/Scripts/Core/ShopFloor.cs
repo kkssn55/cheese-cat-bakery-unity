@@ -10,9 +10,9 @@ namespace CheeseCat
     {
         public const float Flour = -4.86f, Milk = -3.34f, Egg = -1.82f, Bins = -1.91f;
         public const float Board = -3.34f, BoardZ = 1.29f, Hearth = .28f, Counter = 2.10f;
-        public const float Left = -5.34f, Right = 1.22f, Back = -.97f, Front = 2.93f;
+        public const float Left = -5.34f, Right = 1.22f, Back = -.97f, Front = 2.74f;
         public const float West = -4.75f, East = -1.92f, North = .20f, South = 2.38f;
-        public const float Pace = 2.30f, Stride = .83f;
+        public const float Pace = 2.30f, Stride = .75f;
         const float Brake = 9f, TurnRate = 520f;
         const int Vertices = 6;
 
@@ -29,7 +29,7 @@ namespace CheeseCat
         readonly int[] previous = new int[Vertices];
         readonly Point[] route = new Point[Vertices];
         int left;
-        float final, speed;
+        float final, speed, angularSpeed;
         public float X { get; private set; } = -.55f;
         public float Z { get; private set; } = 1.06f;
         public float Yaw { get; private set; } = -12;
@@ -88,7 +88,7 @@ namespace CheeseCat
 
         public void Stop()
         {
-            left=0; Target=WorkPlace.Floor; speed=Turn=0;
+            left=0; Target=WorkPlace.Floor; speed=Turn=angularSpeed=0;
         }
 
         public void Walk(float x,float z)
@@ -145,10 +145,16 @@ namespace CheeseCat
 
         bool Face(float angle,float dt)
         {
-            float limit=TurnRate*dt;
             float delta=BakerPath.Delta(Yaw,angle);
-            Turn=Clip(delta/limit,-1,1);
-            Yaw=BakerPath.Delta(0,Yaw+Turn*limit);
+            // Accelerate into a pivot and brake for the last few degrees. A new tap may
+            // reverse a turn. Never keep swinging in the direction of the previous tap.
+            const float torque=4700f;
+            if (delta*angularSpeed<0) angularSpeed=0;
+            float limit=Math.Min(TurnRate,Math.Abs(angularSpeed)+torque*dt);
+            limit=Math.Min(limit,(float)Math.Sqrt(2*torque*Math.Abs(delta)));
+            angularSpeed=Clip(delta/dt,-limit,limit);
+            Turn=angularSpeed/TurnRate;
+            Yaw=BakerPath.Delta(0,Yaw+angularSpeed*dt);
             return Math.Abs(BakerPath.Delta(Yaw,angle))<.005f;
         }
 
