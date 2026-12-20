@@ -118,8 +118,8 @@ namespace CheeseCat.Atelier
         void SignMotion(RenderTexture target, Texture2D read)
         {
             var pose = view.Pose;
-            Transform arm = pose.Joint("Arm_R"), elbow = pose.Joint("Elbow_R"), paw = pose.Joint("Paw_R");
-            Transform footL = pose.Joint("Foot_L"), footR = pose.Joint("Foot_R");
+            Transform arm = pose.Bone("Arm_R"), elbow = pose.Bone("Elbow_R"), paw = pose.Bone("Paw_R");
+            Transform footL = pose.Bone("Foot_L"), footR = pose.Bone("Foot_R");
             Need(arm && elbow && paw && footL && footR, "Missing a joint of the rig");
             var folder = Directory.CreateDirectory(Path.Combine(captures,"docs","renders","motion")).FullName;
             bool wide = Screen.width == Acceptance.WideWidth;

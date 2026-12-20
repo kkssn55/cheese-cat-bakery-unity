@@ -81,8 +81,8 @@ namespace CheeseCat.Tests
             try
             {
                 var pose = new BakerPose(model, clips);
-                Transform arm = pose.Joint("Arm_R"), elbow = pose.Joint("Elbow_R"), paw = pose.Joint("Paw_R");
-                Transform otherElbow = pose.Joint("Elbow_L"), head = pose.Joint("Head");
+                Transform arm = pose.Bone("Arm_R"), elbow = pose.Bone("Elbow_R"), paw = pose.Bone("Paw_R");
+                Transform otherElbow = pose.Bone("Elbow_L"), head = pose.Bone("Head");
                 Assert.That(new[] { arm, elbow, paw, otherElbow, head }.All(j => j != null), Is.True);
                 int rate = Acceptance.MotionSamplesPerSecond, count = Mathf.RoundToInt(WaveArm.Seconds * rate);
                 var clipOnly = new List<float>();
@@ -144,7 +144,7 @@ namespace CheeseCat.Tests
                             clip.SampleAnimation(plain, t);
                             pose.Play(clip.name, t, 1);
                             for (int j = 0; j < bare.Length; j++)
-                                Assert.That(Quaternion.Angle(pose.Joint(names[j]).localRotation, bare[j].localRotation),
+                                Assert.That(Quaternion.Angle(pose.Bone(names[j]).localRotation, bare[j].localRotation),
                                     Is.LessThan(.01f), $"{clip.name} {names[j]} at {t}");
                         }
                     }

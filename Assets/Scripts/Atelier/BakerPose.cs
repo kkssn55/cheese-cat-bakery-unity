@@ -86,7 +86,7 @@ namespace CheeseCat.Atelier
 
         // For the motion checks: a joint by its name in the rig, as it is posed now, and which way
         // round its Z axis the forearm bends towards the upper arm.
-        public Transform Joint(string name) => Array.Find(bones, b => b.name == name);
+        public Transform Bone(string name) => Array.Find(bones, b => b.name == name);
         public float BendSign => lift;
 
         public void Play(string action, float elapsed, float dt)
