@@ -1,0 +1,61 @@
+name: CheeseCat iOS archive (256bc41)
+on:
+  push:
+    branches: [codex/testflight-internal-256bc41]
+    paths: ['.github/workflows/ios-internal-256bc41.yml', 'Tools/TestFlight/**']
+
+# Ephemeral branch. No triggers on PRs or main and no Apple credentials in the archive job.
+permissions:
+  actions: read
+  contents: read
+concurrency:
+  group: cheese-cat-internal-256bc41
+  cancel-in-progress: false
+
+jobs:
+  archive:
+    name: Verify both CI runs and archive iOS 256bc41
+    if: github.repository == 'kkssn55/cheese-cat-bakery-unity' && github.ref == 'refs/heads/codex/testflight-internal-256bc41' && github.actor == github.repository_owner && !github.event.deleted && startsWith(github.event.head_commit.message, 'Archive Unity 256bc41 for internal QA')
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - name: Require both complete CI suites and the same project revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo="repos/$GITHUB_REPOSITORY"
+          check_run() {
+            gh api "$repo/actions/runs/$1" | jq -e --arg sha "$2" --arg ref "$3" '
+              .head_sha == $sha and .head_branch == $ref and .path == ".github/workflows/ci.yml" and
+              .event == "workflow_dispatch" and .conclusion == "success"' >/dev/null
+            gh api "$repo/actions/runs/$1/jobs?per_page=100" | jq -e '
+              .total_count == 8 and (.jobs|length)==8 and all(.jobs[]; .conclusion=="success")' >/dev/null
+          }
+          test "$(gh api "$repo/commits/main" --jq .sha)" = "0079e08eaf71c28e98b492527d429ca1bdcafc8f"
+          test "$(gh api "$repo/commits/codex/ios-qa-0079e08" --jq .sha)" = "256bc411d5eec24fc6b5a6674b652a41f55d53db"
+          check_run 50619330648 0079e08eaf71c28e98b492527d429ca1bdcafc8f main
+          check_run 50621448345 256bc411d5eec24fc6b5a6674b652a41f55d53db codex/ios-qa-0079e08
+          echo "Main 0079e08 and internal candidate 256bc41 verified, 8/8 each"
+          gh api "$repo/actions/artifacts/17366457252" | jq -e '
+            .workflow_run.id == 50621448345 and .name == "ios-xcode" and
+            .expired == false and .digest == "sha256:09fc9792edf5de7770f52f3e20a536c5909f5886ee3caf144ccdb0ba45b3f783"' >/dev/null
+          gh api "$repo/actions/artifacts/17366457252/zip" > "$RUNNER_TEMP/ios-xcode.zip"
+          echo "09fc9792edf5de7770f52f3e20a536c5909f5886ee3caf144ccdb0ba45b3f783  $RUNNER_TEMP/ios-xcode.zip" | shasum -a 256 -c -
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            ProjectSettings
+            Tools/CI
+            Tools/TestFlight
+      - name: Archive unsigned, check AppIcon, ARM64, app identity and internal-only support
+        run: bash Tools/TestFlight/archive.sh
+      - name: Keep the unsigned archive for internal signing
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Unity-256bc41-xcarchive
+          path: ${{ runner.temp }}/Unity.xcarchive.tar.gz
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
