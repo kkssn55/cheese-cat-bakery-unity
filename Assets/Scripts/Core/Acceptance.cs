@@ -8,6 +8,10 @@ namespace CheeseCat
         public const int ReferenceHeight = 1080;
         public const int MinTextPixels = 30;
         public const int MaxLayoutViolations = 0;
+        // "Overlap 0": two boxes overlap when they share more than this much in both directions,
+        // in pixels. Boxes laid out edge to edge come out of the layout as floats that can differ
+        // in their last digits; they cover no pixel together and are not an overlap.
+        public const float SharedEdgePixels = .01f;
         public const int MaxHeadingErrorDegrees = 45;
         public const float MaxArrivalErrorExclusive = .01f;
 
@@ -49,5 +53,10 @@ namespace CheeseCat
             density >= 1 && pixels >= density * MinTouchPoints;
         public static bool FitsText(float pixels, float height) =>
             height > 0 && pixels * ReferenceHeight >= MinTextPixels * height;
+        // One rule for every check that asks whether two boxes of the paper overlap.
+        public static bool Overlap(float left, float bottom, float right, float top,
+            float otherLeft, float otherBottom, float otherRight, float otherTop) =>
+            System.Math.Min(right, otherRight) - System.Math.Max(left, otherLeft) > SharedEdgePixels &&
+            System.Math.Min(top, otherTop) - System.Math.Max(bottom, otherBottom) > SharedEdgePixels;
     }
 }

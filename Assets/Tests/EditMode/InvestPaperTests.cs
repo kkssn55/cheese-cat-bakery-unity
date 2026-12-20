@@ -81,10 +81,11 @@ namespace CheeseCat.Tests
                         {
                             var r = Bounds(b);
                             Assert.That(Acceptance.FitsTouch(Mathf.Min(r.width,r.height),1), Is.True, b.name);
-                            foreach (var other in boxes) Assert.That(r.Overlaps(other), Is.False, b.name);
+                            foreach (var other in boxes) Assert.That(PaperBox.Overlap(r,other), Is.False, b.name);
                             boxes.Add(r);
                         }
-                        // Nothing leaves the card, and no lettering sits on other lettering or a button.
+                        // Nothing leaves the card, and no lettering sits on other lettering or a button. The
+                        // rule for an overlap is the shared one (PaperBox), the same as in the player check.
                         var sheet = Bounds(card);
                         foreach (var g in card.GetComponentsInChildren<Graphic>())
                         {
@@ -98,9 +99,9 @@ namespace CheeseCat.Tests
                         {
                             var r = Bounds(texts[a]);
                             for (int b = a+1; b < texts.Count; b++)
-                                Assert.That(r.Overlaps(Bounds(texts[b])), Is.False, texts[a].text + " / " + texts[b].text);
+                                Assert.That(PaperBox.Overlap(r,Bounds(texts[b])), Is.False, texts[a].text + " / " + texts[b].text);
                             foreach (var b in buttons)
-                                Assert.That(r.Overlaps(Bounds(b)), Is.False, texts[a].text + " / " + b.name);
+                                Assert.That(PaperBox.Overlap(r,Bounds(b)), Is.False, texts[a].text + " / " + b.name);
                         }
                         foreach (var image in hud.Safe.parent.GetComponentsInChildren<Image>(true))
                             Assert.That(image.sprite, Is.Not.Null, image.name);
