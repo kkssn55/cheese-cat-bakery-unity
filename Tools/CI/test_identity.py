@@ -5,6 +5,7 @@ from pathlib import Path
 
 from verify_identity import APP_ID, check, project
 from verify_result import ios
+from test_ios_upload import add_icon, png
 
 
 class IdentityTests(unittest.TestCase):
@@ -13,7 +14,8 @@ class IdentityTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name) / "build/iOS"
 
-    def export(self, debug_id=APP_ID, release_id=APP_ID, plist_id="$(PRODUCT_BUNDLE_IDENTIFIER)"):
+    def export(self, debug_id=APP_ID, release_id=APP_ID, plist_id="$(PRODUCT_BUNDLE_IDENTIFIER)",
+               icon=True):
         path = self.root / "CheeseCatBakery/Unity-iPhone.xcodeproj/project.pbxproj"
         path.parent.mkdir(parents=True)
         (path.parent.parent / "Info.plist").write_bytes(plistlib.dumps({"CFBundleIdentifier": plist_id}))
@@ -29,6 +31,22 @@ class IdentityTests(unittest.TestCase):
         bridge = path.parent.parent / "Libraries/Plugins/iOS/CheeseCatMotion.mm"
         bridge.parent.mkdir(parents=True)
         bridge.write_text("int CheeseCatReduceMotion(void) { return UIAccessibilityIsReduceMotionEnabled(); }\n")
+
+        if icon:
+            add_icon(path.parent.parent)
+
+    def test_missing_or_transparent_store_icon_fails(self):
+        self.export(icon=False)
+        export = self.root / "CheeseCatBakery"
+        with self.assertRaisesRegex(ValueError, "Missing 1024x1024"):
+            ios(self.root)
+        add_icon(export)
+        icon = export / "Unity-iPhone/Images.xcassets/AppIcon.appiconset/Icon-1024.png"
+        for options in ({"colour": 6}, {"trns": True}, {"width": 512, "height": 512}):
+            with self.subTest(**options):
+                icon.write_bytes(png(**options))
+                with self.assertRaisesRegex(ValueError, "must be opaque"):
+                    ios(self.root)
 
     def test_correct_project_settings(self):
         project(Path(__file__).resolve().parents[2])
