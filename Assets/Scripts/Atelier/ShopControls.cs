@@ -17,6 +17,8 @@ namespace CheeseCat.Atelier
         int finger = -1;
         bool pressed, dragging;
         Vector2 origin;
+        float pressedAt;
+        public bool Held => pressed && !dragging && Time.unscaledTime-pressedAt >= PantryButton.HoldSeconds;
 
         public ShopControls(BakehouseView view, BakerPath path, Action<Station> request)
         {
@@ -74,6 +76,7 @@ namespace CheeseCat.Atelier
             {
                 pressed = safe.Contains(point) && !onUI(point);
                 origin = point;
+                pressedAt = Time.unscaledTime;
                 dragging = false;
             }
             if (!pressed) return;

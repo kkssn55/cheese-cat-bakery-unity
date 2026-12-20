@@ -7,7 +7,10 @@ namespace CheeseCat
     // A floor tap replaces unstarted stops. A queued pickup is a plan, not paid stock.
     public sealed class ShopRun
     {
-        readonly Queue<WorkPlace> pending = new Queue<WorkPlace>(12);
+        // Four flour, three milk and three eggs may be ordered before the first step.
+        // Leave room to tap the board and oven during that walk.
+        const int MaxStops = 4 + 3 + 3 + 2;
+        readonly Queue<WorkPlace> pending = new Queue<WorkPlace>(MaxStops);
         public readonly BakeryBusiness Store;
         public readonly ShopFloor Cook = new ShopFloor();
         public WorkPlace Reached { get; private set; }
@@ -128,10 +131,33 @@ namespace CheeseCat
             Cook.Walk(x,z);
         }
 
+        // Only the ingredient under the finger, up to the visible recipe.
+        // Include scheduled pickups in the measure and never reveal a hidden recipe.
+        public int Missing(WorkPlace bin)
+        {
+            if (!Pantry(bin) || !Store.CanMix) return 0;
+            var recipe = Guide;
+            if (recipe==null || !Store.Known(recipe.Id)) return 0;
+            var ingredient = Type(bin);
+            return Math.Max(0, Measure(recipe.Ingredients,ingredient) - Measure(Plan,ingredient));
+        }
+
+        public bool MeasureBin(WorkPlace bin)
+        {
+            if (!Pantry(bin) || !CanRoute) return false;
+            if (!Store.CanMix) return Queue(bin); // Reuse the current oven or tray prompt.
+            int amount = Missing(bin);
+            if (amount==0) return Deny("다른 조합은 짧게 눌러요");
+            if (Pending+amount>MaxStops) return Deny("가는 길에 다시 담아요");
+            for (int i=0; i<amount; i++)
+                if (!Queue(bin)) return false;
+            return true;
+        }
+
         public bool Queue(WorkPlace job)
         {
             Notice = null;
-            if (!CanRoute || job == WorkPlace.Floor || pending.Count >= 11) return false;
+            if (!CanRoute || job == WorkPlace.Floor || pending.Count >= MaxStops) return false;
             if (Pantry(job))
             {
                 if (waiting || Store.Step == BakeStep.InOven && pending.Contains(WorkPlace.Oven)

@@ -108,6 +108,58 @@ namespace CheeseCat.Tests
         }
 
         [Test]
+        public void OneHoldMeasuresOnlyTheMissingPartAndDoesNotChargeAhead()
+        {
+            var snapshot=new ShopBook {cash=14000,opening=14000};
+            Assert.That(BakeryBusiness.TryRestore(snapshot,out var s));
+            Assert.That(s.Learn(Bread.Cake) && s.SetPlan(Bread.Cake));
+            var run=new ShopRun(s);
+            Assert.That(!run.MeasureBin(WorkPlace.Board));
+            Assert.That(run.Queue(WorkPlace.Flour)); // A scoop is already on the way.
+            Assert.That(run.Missing(WorkPlace.Flour),Is.EqualTo(3));
+            Assert.That(run.MeasureBin(WorkPlace.Flour) && !run.MeasureBin(WorkPlace.Flour));
+            Assert.That(run.Pending,Is.EqualTo(4));
+            Assert.That(run.PutBack(Ingredient.Flour) && run.MeasureBin(WorkPlace.Flour));
+            Assert.That(run.MeasureBin(WorkPlace.Milk) && run.MeasureBin(WorkPlace.Egg));
+            Assert.That(run.Plan.Matches(Recipe.Get(Bread.Cake).Ingredients));
+            Assert.That(run.Pending,Is.EqualTo(10));
+            Assert.That(s.InBowl+s.Materials,Is.Zero);
+            Assert.That(run.Queue(WorkPlace.Board) && run.Queue(WorkPlace.Oven));
+            Assert.That(run.Pending,Is.EqualTo(12));
+            for(int i=0;i<450 && s.InBowl<10;i++) run.Tick(1f/30);
+            Assert.That(s.InBowl,Is.EqualTo(10));
+            Assert.That(s.Materials,Is.Zero);
+            for(int i=0;i<150 && s.Step==BakeStep.Empty;i++) run.Tick(1f/30);
+            Assert.That(s.Materials,Is.EqualTo(29));
+            Assert.That(s.Step,Is.EqualTo(BakeStep.Kneading));
+            for(int i=0;i<250 && s.Step!=BakeStep.InOven;i++)
+            {
+                s.Advance(33);
+                run.Tick(.033f);
+            }
+            Assert.That(s.Step,Is.EqualTo(BakeStep.InOven));
+            Assert.That(run.Pending,Is.Zero);
+            Assert.That(s.Materials,Is.EqualTo(29));
+        }
+
+        [Test]
+        public void ALongPressCannotInferHiddenMixesOrBypassCancellations()
+        {
+            var run=new ShopRun(new BakeryBusiness());
+            Assert.That(run.Store.SetPlan(Bread.Croissant));
+            Assert.That(run.MeasureBin(WorkPlace.Flour));
+            Assert.That(run.Pending,Is.EqualTo(2));
+            run.Walk(0,1);
+            Assert.That(run.Pending,Is.Zero);
+            Assert.That(!run.MeasureBin(WorkPlace.Egg));
+            Assert.That(run.Queue(WorkPlace.Egg) && run.Queue(WorkPlace.Milk));
+            Assert.That(run.Plan.Matches(Recipe.Get(Bread.Pudding).Ingredients));
+            Assert.That(!run.MeasureBin(WorkPlace.Egg));
+            Assert.That(!run.Store.Known(Bread.Pudding));
+            Assert.That(run.Pending,Is.EqualTo(2));
+        }
+
+        [Test]
         public void NoPickupUntilArrivalAndTouchingFloorCancelsPlan()
         {
             var run=new ShopRun(new BakeryBusiness());

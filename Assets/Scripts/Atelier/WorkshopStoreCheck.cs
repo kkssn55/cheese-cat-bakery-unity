@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 
 namespace CheeseCat.Atelier
 {
@@ -182,6 +183,8 @@ namespace CheeseCat.Atelier
             ShopClick("Ledger recipes");
             foreach (var v in Shot("03-recipes")) yield return v;
             ShopClick("Recipe Cheese");
+            var sign=hud.Safe.GetComponentsInChildren<Button>().Single(b=>b.name=="Promote");
+            Need(!sign.interactable && sign.colors.fadeDuration==0,"Today's loaf must appear in its final state");
             foreach (var v in Shot("04-mix")) yield return v;
             ShopClick("Price 1");
             yield return null;
@@ -355,7 +358,7 @@ namespace CheeseCat.Atelier
             Need(!managing && !inside && hud.Open.isActiveAndEnabled,"Challenge inaccessible after playing");
             Need(walkingIn>0 && walkingOut>0,"Missing customer movement");
             Debug.Log($"Bakery traffic {Screen.width} arrival={walkingIn} departure={walkingOut} error={guestAngle:F2}");
-            Need(storeViews>=38 && inkFrames==storeViews && shopSteps>0 && Acceptance.Readable(storeContrast),
+            Need(storeViews>=40 && inkFrames==storeViews && shopSteps>0 && Acceptance.Readable(storeContrast),
                 "Incomplete bakery review");
             Debug.Log($"Bakery store {Screen.width} complete shots={storeViews} visits=5 sales=62 profit=33 " +
                 $"angles={shopAngle:F2} moving={shopSteps} minTouch={shopMinTouch:F2} minText={shopMinText:F2} contrast={storeContrast:F2}");
@@ -409,6 +412,47 @@ namespace CheeseCat.Atelier
             foreach (var v in Shot("37-full-book")) yield return v;
             ShopClick("Close page");
             yield return null;
+
+            ShopClick("Shop door");
+            foreach (var v in ShopWait(145,()=>s.Served==1)) yield return v;
+            Need(s.OnDisplay==9 && s.Pinned.Id==Bread.Cake,"Cake did not free a space");
+            int paid=s.Materials;
+            foreach (var v in Shot("39-measure")) yield return v;
+            foreach (var v in HoldBin(WorkPlace.Flour,true)) yield return v;
+            Need(owner.Pending==4,"Flour did not measure four");
+            foreach (var v in HoldBin(WorkPlace.Milk,false)) yield return v;
+            foreach (var v in HoldBin(WorkPlace.Egg,true)) yield return v;
+            Need(owner.Pending==10 && s.InBowl==0 && owner.Plan.Matches(s.Pinned.Ingredients),
+                "A long press must only plan that ingredient");
+            foreach (var v in ShopWait(400,()=>s.InBowl==10)) yield return v;
+            Need(s.MixResult.Id==Bread.Cake && paid==s.Materials,"Wrong cake amount or charged before kneading");
+            RoundTrip();
+            foreach (var v in Shot("40-measured")) yield return v;
+        }
+
+        // Drive a real pointer down and up on both the tray and the 3D counter.
+        // Leave the shop clock stopped so late-game sales cannot race this input check.
+        IEnumerable<string> HoldBin(WorkPlace place,bool tray)
+        {
+            var button=tray ? hud.Safe.GetComponentsInChildren<PantryButton>().Single(b=>b.name=="Bin "+place) : null;
+            Vector2 point=tray ? BoundsOf(button).center : (Vector2)lens.WorldToScreenPoint(BakehouseView.Centre(place));
+            var press=new PointerEventData(EventSystem.current) { position=point };
+            if (tray)
+            {
+                var hits=new List<RaycastResult>();
+                EventSystem.current.RaycastAll(press,hits);
+                Need(hits.Count>0 && hits[0].gameObject==button.gameObject,"Covered ingredient "+place);
+                ExecuteEvents.Execute(button.gameObject,press,ExecuteEvents.pointerDownHandler);
+            }
+            else bakeryInput.Pointer(point,true,false,Safe,HitsHud);
+            float began=Time.unscaledTime;
+            while (Time.unscaledTime-began<PantryButton.HoldSeconds+.04f) yield return null;
+            if (tray)
+            {
+                ExecuteEvents.Execute(button.gameObject,press,ExecuteEvents.pointerUpHandler);
+                ExecuteEvents.Execute(button.gameObject,press,ExecuteEvents.pointerClickHandler);
+            }
+            else bakeryInput.Pointer(point,false,true,Safe,HitsHud);
         }
 
         Color32[] printed;

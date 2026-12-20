@@ -176,7 +176,7 @@ namespace CheeseCat.Atelier
                     return;
                 }
                 var stop=CounterAt(pixel);
-                if (stop!=WorkPlace.Floor) { hud.Order(stop); return; }
+                if (stop!=WorkPlace.Floor) { hud.Order(stop,ShopRun.Pantry(stop) && bakeryInput.Held); return; }
             }
             var ray=lens.ScreenPointToRay(pixel);
             if (!ShopGround.Raycast(ray,out float hit)) return;

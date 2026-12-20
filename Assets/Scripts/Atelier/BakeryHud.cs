@@ -64,6 +64,11 @@ namespace CheeseCat.Atelier
             string text=null,int size=17)
         {
             var hit=Press(parent,id,sprite,call);
+            // A newly bound row may already be sold out or selected. Apply its state
+            // on the first frame instead of fading the paper under static lettering.
+            var palette=hit.colors;
+            palette.fadeDuration=0;
+            hit.colors=palette;
             Place(hit.transform,.5f,.5f,x,y,w,h);
             if (text!=null) Caption(hit.transform,text,size,.18f,.20f,.90f,.75f);
             return hit;
@@ -107,7 +112,10 @@ namespace CheeseCat.Atelier
             {
                 var item=(WorkPlace)(k+1);
                 float x=-45+63*k;
-                var tap=bins[k]=Paper(rail.transform,"Bin "+item,art.Tool("tab"),()=>Order(item),x,2,59,55);
+                var tap=Press<PantryButton>(rail.transform,"Bin "+item,art.Tool("tab"),()=>Order(item));
+                tap.Measure=()=>Order(item,true);
+                Place(tap.transform,.5f,.5f,x,2,59,55);
+                bins[k]=tap;
                 supplies[k]=Art(tap.transform,art.Tool(new[] { "flour","milk","egg" }[k]),0,7,32,29);
                 ratios[k]=InkAt(tap.transform,"",16,0,-14,43,19);
                 checks[k]=Art(tap.transform,art.Tool("check"),18,14,18,18);
@@ -161,7 +169,7 @@ namespace CheeseCat.Atelier
             chime(tone);
             persist();
         }
-        public void Order(WorkPlace target)
+        public void Order(WorkPlace target,bool measured=false)
         {
             if (Blocked) return;
             noticeLeft=0;
@@ -180,7 +188,7 @@ namespace CheeseCat.Atelier
                 }
                 if (Store.Problem==BakeProblem.Locked) { Select(Store.MixResult.Id); return; }
             }
-            if (run.Queue(target)) chime(1+run.Pending*.069f);
+            if (measured ? run.MeasureBin(target) : run.Queue(target)) chime(1+run.Pending*.069f);
             else if (run.Notice!=null) Notify(run.Notice);
             savedStep=-1;
         }
@@ -253,6 +261,8 @@ namespace CheeseCat.Atelier
             }
             if (ShopRun.Pantry(direction))
             {
+                int missing=run.Missing(direction);
+                if (missing>1) return IngredientName(ShopRun.Type(direction))+" 꾹 누르면 "+missing+"개";
                 if (direction==WorkPlace.Flour) return "밀가루 자루를 눌러요";
                 if (direction==WorkPlace.Milk) return "우유를 더해요";
                 return "달걀을 담아요";
