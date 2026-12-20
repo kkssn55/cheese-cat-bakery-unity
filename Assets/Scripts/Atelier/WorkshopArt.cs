@@ -51,27 +51,30 @@ namespace CheeseCat.Atelier
         static GameObject Model(string name) => Read<GameObject>("Models/" + name + ".glb");
         static Sprite Picture(string name) => Read<Sprite>("Art/Interface/" + name + ".png");
 
-        // The picture of a bread that can be bought. Cheese bread, croissant and cake are 3D models.
+        // The picture of a bread that can be bought, under Assets/Art. Cheese bread, croissant and cake
+        // are 3D models.
         public static string LoafPicture(Bread bread)
         {
             switch (bread)
             {
-                // The reviewed melon_pan.png, deepened by Tools/Art/tone_picture.py (PictureTone).
-                case Bread.Melon: return "breads/melon_pan_toned";
-                case Bread.Baguette: return "breads/baguette";
-                case Bread.Donut: return "breads/choco_donut";
+                // The reviewed Interface/breads/melon_pan.png, deepened by Tools/Art/tone_picture.py
+                // (PictureTone). It lies with the other pictures made from reviewed art.
+                case Bread.Melon: return "Atelier/MelonPanDeep";
+                case Bread.Baguette: return "Interface/breads/baguette";
+                case Bread.Donut: return "Interface/breads/choco_donut";
                 default: throw new InvalidOperationException("No reviewed picture for " + bread);
             }
         }
 
-        // The picture of a bread in the order bubble. The opening menu has pictures beside its 3D models.
+        // The picture of a bread in the order bubble, under Assets/Art. The opening menu has pictures
+        // beside its 3D models.
         public static string OrderFile(Bread bread)
         {
             switch (bread)
             {
-                case Bread.Cheese: return "breads/cheese_bread";
-                case Bread.Croissant: return "breads/croissant";
-                case Bread.Cake: return "breads/strawberry_cake";
+                case Bread.Cheese: return "Interface/breads/cheese_bread";
+                case Bread.Croissant: return "Interface/breads/croissant";
+                case Bread.Cake: return "Interface/breads/strawberry_cake";
                 default: return LoafPicture(bread);
             }
         }
@@ -105,8 +108,8 @@ namespace CheeseCat.Atelier
                 coats = new[] { Picture("coats/coat_cheese"), Picture("coats/coat_calico"), Picture("coats/coat_choco"),
                     Picture("coats/coat_grey"), Picture("coats/coat_milk") },
                 tick = Picture("interface/checked"), pot = Model("town_hamlet_topiary_pots"),
-                loaves = OvenDay.Investments.Select(recipe => Picture(LoafPicture(recipe.Id))).ToArray(),
-                orders = OvenDay.Orderable.Select(recipe => Picture(OrderFile(recipe.Id))).ToArray()
+                loaves = OvenDay.Investments.Select(recipe => Read<Sprite>("Art/" + LoafPicture(recipe.Id) + ".png")).ToArray(),
+                orders = OvenDay.Orderable.Select(recipe => Read<Sprite>("Art/" + OrderFile(recipe.Id) + ".png")).ToArray()
             };
         }
 #endif

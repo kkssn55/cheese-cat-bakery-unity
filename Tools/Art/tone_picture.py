@@ -2,7 +2,7 @@
 """Write the deepened copy of a reviewed picture that is too pale for the paper it lies on.
 
     python3 Tools/Art/tone_picture.py Assets/Art/Interface/breads/melon_pan.png \\
-        Assets/Art/Interface/breads/melon_pan_toned.png
+        Assets/Art/Atelier/MelonPanDeep.png
 
 The rule is Assets/Scripts/Core/PictureTone.cs: every pixel keeps its place and its transparency, and
 its colour is raised to a power between Fill (pale filling) and Line (drawn lines) chosen by the pixel's

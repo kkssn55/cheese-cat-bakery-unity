@@ -146,14 +146,14 @@ namespace CheeseCat.Tests
                     Assert.That(receipt.gameObject.activeSelf, Is.False);
                     Assert.That(hud.Shelf.Length, Is.EqualTo(3));
                     Assert.That(art.loaves.Length, Is.EqualTo(3));
-                    string[] pictures = { "melon_pan_toned", "baguette", "choco_donut" };
+                    string[] pictures = { "Atelier/MelonPanDeep", "Interface/breads/baguette", "Interface/breads/choco_donut" };
                     for (int i = 0; i < hud.Shelf.Length; i++)
                     {
                         Assert.That(hud.Shelf[i].image.sprite, Is.SameAs(art.loaves[i]));
                         Assert.That(hud.Shelf[i].image.preserveAspect);
                         Assert.That(hud.Shelf[i].image.color, Is.EqualTo(Color.white));
                         Assert.That(UnityEditor.AssetDatabase.GetAssetPath(art.loaves[i]),
-                            Is.EqualTo("Assets/Art/Interface/breads/" + pictures[i] + ".png"));
+                            Is.EqualTo("Assets/Art/" + pictures[i] + ".png"));
                         Assert.That(hud.Shelf[i].transform.Find("Chosen").GetComponent<Image>().sprite, Is.SameAs(art.tick));
                     }
                     bool[] Ticks() => hud.Shelf.Select(s => s.transform.Find("Chosen").gameObject.activeSelf).ToArray();

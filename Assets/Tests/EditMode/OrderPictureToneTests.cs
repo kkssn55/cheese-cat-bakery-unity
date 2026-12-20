@@ -14,7 +14,7 @@ namespace CheeseCat.Tests
     public sealed class OrderPictureToneTests
     {
         const string Reviewed = "Assets/Art/Interface/breads/melon_pan.png";
-        const string Shown = "Assets/Art/Interface/breads/melon_pan_toned.png";
+        const string Shown = "Assets/Art/Atelier/MelonPanDeep.png";
         const string ReviewedDigest = "9ecc65a01a5e592ece30c039a3d55f43b5f5ac0d001665ba4e3680a26010d906";
 
         static Color32[] Pixels(string path, out int width, out int height)
@@ -121,7 +121,7 @@ namespace CheeseCat.Tests
             Assert.That(art.OrderPicture(Bread.Melon), Is.SameAs(art.orders[order]));
             // No other bread is deepened: each of the others is its reviewed file itself.
             foreach (var sprite in art.orders.Where((_, i) => i != order))
-                Assert.That(AssetDatabase.GetAssetPath(sprite), Does.Not.Contain("_toned"));
+                Assert.That(AssetDatabase.GetAssetPath(sprite), Does.StartWith("Assets/Art/Interface/breads/"));
         }
     }
 }
