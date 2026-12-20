@@ -20,7 +20,9 @@ namespace CheeseCat.Tests
         public void EveryPropIsWholeInsideTheSafeAreaFromWelcomeToOpen(int width, int height, int cutout)
         {
             var parent = new GameObject("Framing review");
-            var camera = parent.AddComponent<Camera>();
+            // The camera stands beside the room, as in the game: Frame moves it, and the room stays.
+            var eye = new GameObject("Framing camera");
+            var camera = eye.AddComponent<Camera>();
             camera.enabled = false;
             var art = WorkshopArt.Load();
             try
@@ -63,7 +65,11 @@ namespace CheeseCat.Tests
                     }
                 }
             }
-            finally { Object.DestroyImmediate(parent); }
+            finally
+            {
+                Object.DestroyImmediate(parent);
+                Object.DestroyImmediate(eye);
+            }
         }
     }
 }
