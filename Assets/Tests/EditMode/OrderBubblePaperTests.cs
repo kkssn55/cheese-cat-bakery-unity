@@ -32,22 +32,23 @@ namespace CheeseCat.Tests
         public void EveryOrderHasAReviewedPictureWithoutAFace()
         {
             var art = WorkshopArt.Load();
-            // The six reviewed files, unchanged. None of them has a face.
+            // The six reviewed files, unchanged. None of them has a face. The melon bread is shown as the
+            // deepened copy of its reviewed file; OrderPictureToneTests ties that copy to the original.
             (Bread bread, string file, string digest)[] reviewed =
             {
-                (Bread.Cheese, "cheese_bread", "f60cf6e63c53d6aa58387f3effab29e640f84325a9eb921530c7793fe2a669a1"),
-                (Bread.Croissant, "croissant", "8b38e44268197244c5e25917aa106dd6b5d7e58c73cdc1b3e3f5604c05f377f5"),
-                (Bread.Cake, "strawberry_cake", "0f449e2152c7bb9e7abaf7f448e6d2c8a4a1618845176d792e325620334e67bd"),
-                (Bread.Melon, "melon_pan", "9ecc65a01a5e592ece30c039a3d55f43b5f5ac0d001665ba4e3680a26010d906"),
-                (Bread.Baguette, "baguette", "569ebbb7e831421750516479c6ebe52867382c5b8a1403cee7ab2e1848399ca3"),
-                (Bread.Donut, "choco_donut", "dd107700abcad9523ad70638fca36a2d88bf9578b1482f7d2e2d61c69c09be15")
+                (Bread.Cheese, "Interface/breads/cheese_bread", "f60cf6e63c53d6aa58387f3effab29e640f84325a9eb921530c7793fe2a669a1"),
+                (Bread.Croissant, "Interface/breads/croissant", "8b38e44268197244c5e25917aa106dd6b5d7e58c73cdc1b3e3f5604c05f377f5"),
+                (Bread.Cake, "Interface/breads/strawberry_cake", "0f449e2152c7bb9e7abaf7f448e6d2c8a4a1618845176d792e325620334e67bd"),
+                (Bread.Melon, "Atelier/MelonPanDeep", "0e13da730064deb9c130a9680f269e14ddf547d9308b8d3aacd6fee468a227cb"),
+                (Bread.Baguette, "Interface/breads/baguette", "569ebbb7e831421750516479c6ebe52867382c5b8a1403cee7ab2e1848399ca3"),
+                (Bread.Donut, "Interface/breads/choco_donut", "dd107700abcad9523ad70638fca36a2d88bf9578b1482f7d2e2d61c69c09be15")
             };
             Assert.That(OvenDay.Orderable.Select(r => r.Id), Is.EqualTo(reviewed.Select(r => r.bread)));
             Assert.That(art.orders.Length, Is.EqualTo(reviewed.Length));
             for (int i = 0; i < reviewed.Length; i++)
             {
                 string file = UnityEditor.AssetDatabase.GetAssetPath(art.orders[i]);
-                Assert.That(file, Is.EqualTo("Assets/Art/Interface/breads/" + reviewed[i].file + ".png"));
+                Assert.That(file, Is.EqualTo("Assets/Art/" + reviewed[i].file + ".png"));
                 using var sha = System.Security.Cryptography.SHA256.Create();
                 string hash = System.BitConverter.ToString(sha.ComputeHash(System.IO.File.ReadAllBytes(file)));
                 Assert.That(hash.Replace("-","").ToLowerInvariant(), Is.EqualTo(reviewed[i].digest), file);

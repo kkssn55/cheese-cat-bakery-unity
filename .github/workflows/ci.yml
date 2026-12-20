@@ -132,6 +132,13 @@ jobs:
           path: Library
           key: Library-player-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-${{ hashFiles('Assets/Scripts/**', 'Assets/Tests/**', 'Assets/Scenes/**', 'Assets/Models/Atelier/**', 'Assets/Art/Atelier/**', 'Assets/Editor/**', 'ProjectSettings/*.asset', 'manifest/migration.tsv') }}
           restore-keys: Library-player-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-
+      # The scene callbacks (Assets/Editor/WorkshopBuild.cs, TownBuild.cs) fill the art references of
+      # the build's copy of each scene. Unity cannot see what they read, so with a restored Library an
+      # incremental build reuses the player data of an earlier build and its references
+      # ("player data was not rebuilt"). Start every build without it.
+      - name: Drop the earlier build's player data
+        shell: bash
+        run: rm -rf Library/PlayerDataCache
       - uses: game-ci/unity-builder@0f5bb589bc44895b88a5ce023182e4271420cf54 # v6.0.1
         env:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
@@ -182,6 +189,13 @@ jobs:
           path: Library
           key: Library-android-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-${{ hashFiles('Assets/Scripts/**', 'Assets/Tests/**', 'Assets/Scenes/**', 'Assets/Models/Atelier/**', 'Assets/Art/Atelier/**', 'Assets/Editor/**', 'ProjectSettings/*.asset', 'manifest/migration.tsv') }}
           restore-keys: Library-android-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-
+      # The scene callbacks (Assets/Editor/WorkshopBuild.cs, TownBuild.cs) fill the art references of
+      # the build's copy of each scene. Unity cannot see what they read, so with a restored Library an
+      # incremental build reuses the player data of an earlier build and its references
+      # ("player data was not rebuilt"). Start every build without it.
+      - name: Drop the earlier build's player data
+        shell: bash
+        run: rm -rf Library/PlayerDataCache
       - uses: game-ci/unity-builder@0f5bb589bc44895b88a5ce023182e4271420cf54 # v6.0.1
         env:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
@@ -233,6 +247,13 @@ jobs:
           path: Library
           key: Library-android-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-${{ hashFiles('Assets/Scripts/**', 'Assets/Tests/**', 'Assets/Scenes/**', 'Assets/Models/Atelier/**', 'Assets/Art/Atelier/**', 'Assets/Editor/**', 'ProjectSettings/*.asset', 'manifest/migration.tsv') }}
           restore-keys: Library-android-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-
+      # The scene callbacks (Assets/Editor/WorkshopBuild.cs, TownBuild.cs) fill the art references of
+      # the build's copy of each scene. Unity cannot see what they read, so with a restored Library an
+      # incremental build reuses the player data of an earlier build and its references
+      # ("player data was not rebuilt"). Start every build without it.
+      - name: Drop the earlier build's player data
+        shell: bash
+        run: rm -rf Library/PlayerDataCache
       - uses: game-ci/unity-builder@0f5bb589bc44895b88a5ce023182e4271420cf54 # v6.0.1
         env:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
@@ -288,6 +309,13 @@ jobs:
           path: Library
           key: Library-ios-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-${{ hashFiles('Assets/Scripts/**', 'Assets/Tests/**', 'Assets/Scenes/**', 'Assets/Models/Atelier/**', 'Assets/Art/Atelier/**', 'Assets/Editor/**', 'ProjectSettings/*.asset', 'manifest/migration.tsv') }}
           restore-keys: Library-ios-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-
+      # The scene callbacks (Assets/Editor/WorkshopBuild.cs, TownBuild.cs) fill the art references of
+      # the build's copy of each scene. Unity cannot see what they read, so with a restored Library an
+      # incremental build reuses the player data of an earlier build and its references
+      # ("player data was not rebuilt"). Start every build without it.
+      - name: Drop the earlier build's player data
+        shell: bash
+        run: rm -rf Library/PlayerDataCache
       - uses: game-ci/unity-builder@0f5bb589bc44895b88a5ce023182e4271420cf54 # v6.0.1
         env:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}

@@ -60,6 +60,14 @@ namespace CheeseCat
         // of that side of the box if that is more. A picture cut off on one side leaves a wider gap.
         public const int OrderPictureEdgePixels = 2;
         public const float OrderPictureEdgeShare = .05f;
+        // How strongly the picture stands out from the paper: the mean change of the pixels counted
+        // above (OrderPictureContrast..765). The palest picture that reads well, the cheese bread, is at
+        // about 200; the melon bread's pale original was at 125 and read as a faint stain.
+        public const int MinOrderPictureStrength = 180;
+        // Contrast a part of a picture needs against what is next to it to count as an outline
+        // (WCAG 2.1 non-text contrast). Reported for every order picture, not a pass mark: the cheese
+        // bread's own outline is orange and reaches it on only a few pixels.
+        public const double GraphicContrast = 3;
 
         public static bool FitsOrderPicture(float width, float height, float screenHeight) =>
             screenHeight > 0 &&
@@ -67,6 +75,7 @@ namespace CheeseCat
             System.Math.Min(width, height) * ReferenceHeight >= MinOrderPictureShort * screenHeight;
         public static bool ReachesEdge(float gap, float side) =>
             gap <= System.Math.Max(OrderPictureEdgePixels, side * OrderPictureEdgeShare);
+        public static bool StandsOut(float strength) => strength >= MinOrderPictureStrength;
         // Where a sliced paper keeps its ends at their own size and stretches only its middle: the
         // paper's own column (in its pixels) under a point `at` along a width of `width`, both in the
         // same unit, with ends of `left` and `right` pixels drawn `perUnit` pixels to the unit.

@@ -76,7 +76,7 @@
 | 구매 직후 | 지갑 1,972골드, 멜론빵 아래 **투자 완료**, 버튼은 눌리지 않는다 | [invest-bought](renders/invest/640x360/invest-bought.jpg) | [invest-bought](renders/invest/852x393/invest-bought.jpg) |
 | 구매 후 정산 카드 | 마지막 줄이 `새 메뉴: 멜론빵 · 판매가 +15%` | [invest-settled](renders/invest/640x360/invest-settled.jpg) | [invest-settled](renders/invest/852x393/invest-settled.jpg) |
 | 다음 판 주문 | 3판에서 손님 말풍선에 멜론빵 그림과 "멜론빵 주세요" | [invest-order](renders/invest/640x360/invest-order.jpg) | [invest-order](renders/invest/852x393/invest-order.jpg) |
-| 다음 판 건네기 | 쟁반 위에 멜론빵 원화. 이 주문은 51골드와 팁 7골드(보너스가 없으면 45와 6) | [invest-serve](renders/invest/640x360/invest-serve.jpg) | [invest-serve](renders/invest/852x393/invest-serve.jpg) |
+| 다음 판 건네기 | 쟁반 위에 멜론빵 그림. 이 주문은 51골드와 팁 7골드(보너스가 없으면 45와 6) | [invest-serve](renders/invest/640x360/invest-serve.jpg) | [invest-serve](renders/invest/852x393/invest-serve.jpg) |
 
 이 실행에서 잰 값은 아래와 같다.
 
@@ -85,11 +85,11 @@
 | 640×360 | 39.0px | 47.1 | 24×20px | 98% |
 | 852×393 | 38.5px | 51.7 | 30×27px | 94% |
 
-`invest-order` 두 장은 주문 말풍선에 빵 그림이 생겨 [CI 실행 50580528316](https://github.com/kkssn55/cheese-cat-bakery-unity/actions/runs/50580528316)에서 다시 찍었다. 나머지 열 장은 그대로다.
+`invest-shelf`·`invest-bought`·`invest-order`·`invest-serve` 여덟 장은 멜론빵을 [색을 깊게 한 사본](#멜론빵-색-보정과-작은-화면-qa)으로 보여 주게 되어 [CI 실행 50628633561](https://github.com/kkssn55/cheese-cat-bakery-unity/actions/runs/50628633561)(`aa2db0f`)에서 다시 찍었다. 이전 장면과 달라진 곳은 멜론빵 그림뿐이다. `invest-receipt`·`invest-settled` 네 장은 그대로다.
 
 일 정산 카드([852](renders/shop-settle.jpg) · [640](renders/640x360/shop-settle.jpg))와 첫 3분 안내의 마지막 카드([lesson-11-free](renders/onboarding/README.md))에도 **가게 투자** 버튼이 생겨 같은 실행에서 다시 찍었다.
 
-- **그림**: 투자 화면의 빵은 [저장소에 있던 원화](../Assets/Art/Interface/breads) `melon_pan.png`, `baguette.png`, `choco_donut.png`이고 셋 다 얼굴이 없다. 패널, 알약 버튼, 체크 표시는 기존 종이 원화다. 코드로 그린 도형과 시스템 이모지는 없다.
+- **그림**: 투자 화면의 빵은 [저장소에 있던 원화](../Assets/Art/Interface/breads) `melon_pan.png`, `baguette.png`, `choco_donut.png`이고 셋 다 얼굴이 없다. 멜론빵은 원화의 색만 깊게 한 사본 [`MelonPanDeep.png`](../Assets/Art/Atelier/MelonPanDeep.png)으로 보여 준다([멜론빵 색 보정](#멜론빵-색-보정과-작은-화면-qa)). 패널, 알약 버튼, 체크 표시는 기존 종이 원화다. 코드로 그린 도형과 시스템 이모지는 없다.
 - **쟁반 위의 빵**: 멜론빵, 바게트, 초코 도넛은 3D 모델이 없다([Pastries.glb](../Assets/Models/Atelier/Pastries.glb)에는 치즈빵·크루아상·딸기 케이크만 있다). 그래서 굽는 동안과 건넬 때 같은 원화를 쟁반 위에 카메라를 보도록 세운다. 새 그림이나 모델은 만들지 않았다. 3D 모델이 생기면 [CounterScene](../Assets/Scripts/Atelier/CounterScene.cs)에서 그림 대신 쓰면 된다.
 - **저장**: 영업 저장(형식 2)에 산 빵(`learned`)과 지금 열린 정산 카드에서 산 빵(`fresh`)을 뒤에 덧붙였다. 투자 이전의 저장은 둘 다 0으로 읽혀 그대로 이어진다. 앞뒤가 맞지 않는 저장은 새 날로 시작하되 지갑과 산 빵은 지킨다. 살 수 없는 빵이 들어 있는 값은 받지 않는다.
 - 결정된 것(2026-12-20, 범준님):
@@ -103,7 +103,7 @@
 
 손님의 주문 말풍선은 주문한 빵의 그림을 왼쪽에, 주문을 글자로 오른쪽에 보여 준다. 손님이 주문할 수 있는 빵 여섯 가지(처음 메뉴의 치즈빵·크루아상·딸기 케이크, 투자로 사는 멜론빵·바게트·초코 도넛, [`OvenDay.Orderable`](../Assets/Scripts/Core/OvenDay.cs)) 모두 그림이 있다.
 
-- **그림**: [저장소에 있던 원화](../Assets/Art/Interface/breads) `cheese_bread.png`, `croissant.png`, `strawberry_cake.png`, `melon_pan.png`, `baguette.png`, `choco_donut.png`를 그대로 쓴다. 여섯 장 모두 얼굴이 없다. 비율을 지켜 줄이기만 하고 색을 입히지 않는다. 코드로 그린 도형과 시스템 이모지는 없다. 산 빵 세 가지는 투자 화면, 쟁반, 말풍선이 같은 그림을 쓴다.
+- **그림**: [저장소에 있던 원화](../Assets/Art/Interface/breads) `cheese_bread.png`, `croissant.png`, `strawberry_cake.png`, `melon_pan.png`, `baguette.png`, `choco_donut.png`를 쓴다. 여섯 장 모두 얼굴이 없다. 멜론빵만 원화의 색을 깊게 한 사본 [`MelonPanDeep.png`](../Assets/Art/Atelier/MelonPanDeep.png)으로 보여 주고([아래](#멜론빵-색-보정과-작은-화면-qa)), 나머지 다섯 장은 원화 파일 그대로다. 비율을 지켜 줄이기만 하고, 화면에서 색을 입히지 않는다. 코드로 그린 도형과 시스템 이모지는 없다. 산 빵 세 가지는 투자 화면, 쟁반, 말풍선이 같은 그림을 쓴다.
 - **자리**: 말풍선은 182×64단위다. 그림 칸은 왼쪽에서 11~46단위, 글자 칸은 50~151단위이고, 둘 다 종이의 바느질 선 안쪽에 있다. 글자 칸은 오른쪽 위 발바닥 장식이 시작되는 곳(152단위) 앞에서 끝난다.
 - **말풍선 종이**: 가장 긴 주문("딸기 케이크 주세요")이 그림 옆에서 발바닥 장식에 닿지 않도록 너비를 158에서 182단위로 넓혔다. 높이는 그대로다(640 화면에서 말풍선 위쪽과 오븐 게이지 사이에 여유가 몇 픽셀뿐이다). 종이를 통째로 늘리면 발바닥 장식이 옆으로 퍼지므로 [`speech.png`](../Assets/Art/Interface/interface/speech.png)의 양 끝 146px을 테두리로 지정해 9분할로 그린다. 둥근 모서리와 발바닥 장식은 제 모양을 지키고 가운데 민무늬 부분만 늘어난다. 양 끝의 폭이 같아 꼬리는 말풍선 가운데 아래에 그대로 있다. 그림 파일은 바꾸지 않았다.
 - **판정**: 그림이 있는 프레임과 같은 순간 그림만 뺀 프레임을 비교해, 그림 자신의 픽셀로 본다. 값과 기준은 [대표 렌더](renders/bubble/README.md)에 있다.
@@ -119,9 +119,42 @@
 | 초코 도넛 주세요 | [화면](renders/bubble/640x360/bubble-donut.jpg) · [말풍선만](renders/bubble/640x360/bubble-donut-close.png) | [화면](renders/bubble/852x393/bubble-donut.jpg) · [말풍선만](renders/bubble/852x393/bubble-donut-close.png) |
 
 - 알아 둘 점:
-  - 멜론빵 원화는 연한 노랑이라 크림색 종이 위에서 다른 빵보다 옅게 보인다(평균 색 차이 125, 다른 빵은 197~319). 윤곽선은 보인다. 더 또렷하게 하려면 원화를 바꿔야 한다.
+  - 멜론빵은 원화가 연한 노랑이라 크림색 종이 위에서 옅게 보였다(평균 색 차이 125, 다른 빵은 197~319). 지금은 색을 깊게 한 사본으로 보여 준다(평균 색 차이 200, [아래](#멜론빵-색-보정과-작은-화면-qa)).
   - "딸기 케이크 주세요"는 가장 긴 주문이라 글자가 한 단계 작다(640에서 13px, 1080 기준 39px. 기준 30px 이상).
   - 실기기에서 본 화면이 아니다.
+
+### 멜론빵 색 보정과 작은 화면 QA
+
+**무엇이 문제였나.** 멜론빵 원화 [`melon_pan.png`](../Assets/Art/Interface/breads/melon_pan.png)는 속도 테두리도 연한 노랑이다. 테두리 띠의 말풍선 종이와의 대비가 2.0~2.6:1쯤이라(크루아상·바게트·초코 도넛의 테두리는 4~7:1) 말풍선에서 윤곽이 흐렸다.
+
+**어떻게 고쳤나.** 원화를 다시 그리지 않고 색만 깊게 한 사본 [`MelonPanDeep.png`](../Assets/Art/Atelier/MelonPanDeep.png)을 만들어 말풍선, 투자 화면, 쟁반에서 쓴다. 원화 파일은 그대로 남아 있다.
+
+- 규칙은 [`PictureTone`](../Assets/Scripts/Core/PictureTone.cs)이다. 픽셀마다 자리와 투명도는 그대로 두고, 색의 세 채널을 같은 지수로 거듭제곱한다. 지수는 그 픽셀의 밝기로 정한다. 밝은 속(상대 휘도 0.8 이상)은 1.5, 작가가 그은 선(0.45 이하)은 3.5, 그 사이는 부드럽게 잇는다. 흰색은 흰색으로 남고, 어떤 픽셀도 더 밝아지지 않는다. 도형이나 선을 새로 그리지 않는다.
+- 사본은 [`Tools/Art/tone_picture.py`](../Tools/Art/tone_picture.py)가 만든다. [편집기 검사](../Assets/Tests/EditMode/OrderPictureToneTests.cs)가 사본을 원화와 픽셀 단위로 비교한다: 크기와 투명도가 같을 것, 색이 `PictureTone`을 적용한 값과 한 단계 안에서 같을 것, 원화보다 밝은 채널이 없을 것, 원화 파일의 SHA-256이 그대로일 것. 다른 방법으로 만든 사본은 CI에서 떨어진다.
+- 사본은 이전해 온 원화가 아니므로 `Assets/Art/Interface`(이전한 그림 811장)가 아니라 원화로 만든 다른 그림들이 있는 `Assets/Art/Atelier`에 둔다.
+- 알아 둘 점: 원화와 색이 다르다. 채널마다 거듭제곱하므로 선이 진해지면서 붉은 쪽으로 간다. 테두리는 연한 황토색에서 짙은 적갈색이 되고(다른 빵의 테두리보다 진하다), 격자 선은 주황이 된다. 원화 크기로 보면 격자 선 가장자리가 조금 거칠다. 게임에 나오는 크기(말풍선, 투자 화면, 쟁반)에서는 얼룩이 보이지 않았다. 검수를 받은 원화가 아니라 원화에서 만든 그림이므로 **범준님이 직접 보고 쓸지 정해야 한다**([원화](../Assets/Art/Interface/breads/melon_pan.png) · [사본](../Assets/Art/Atelier/MelonPanDeep.png) · [말풍선 모음](renders/bubble/sheet-640x360.png)). 원화와 다른 색이 싫다면 `WorkshopArt.LoafPicture`의 한 줄을 원화로 되돌리면 된다. 그러면 아래 또렷함 하한 검사가 멜론빵에서 떨어진다.
+- 살펴본 다른 방법: 저장소의 다른 멜론빵 그림 [`interface/melon_pan.png`](../Assets/Art/Interface/interface/melon_pan.png)은 잎과 꽃 장식이 있어 같은 칸에서 빵이 더 작아지고 속 색도 여전히 옅다. 그림을 줄일 때 밉맵을 쓰면 테두리가 뭉개져 오히려 옅어진다. 둘 다 쓰지 않았다.
+
+**새 검사.** 주문 그림은 플레이 화면에서 평균 색 차이가 180 이상이어야 한다([`Acceptance.MinOrderPictureStrength`](../Assets/Scripts/Core/Acceptance.cs)). 보정 전 멜론빵은 125로 여기에 못 미친다. 180은 표준에서 온 값이 아니라, 옅어서 문제가 된 그림(125)과 잘 읽히는 그림 가운데 가장 낮은 값(치즈빵 197) 사이에 둔 회귀 방지용 하한이다. 세 색 채널의 합이라 노란 빵은 파란 채널의 차이가 크게 잡힌다. 따뜻한 색 화면이나 야간 모드에서의 가독성까지 말해 주지는 않는다. 그림 픽셀 가운데 종이와의 대비가 3:1(그래픽 요소의 대비 기준, WCAG 2.1 1.4.11) 이상인 비율도 함께 잰다. 이 비율은 판정 기준이 아니라 참고값이다. 기존 기준은 바꾸지 않았다.
+
+**작은 화면 기준 QA.** 가장 작은 검사 크기인 640×360으로 본다. 16:9 화면이고, 4.7인치 휴대폰(667×375pt)과 화면 비율과 크기가 거의 같다. 852×393은 6.1인치 휴대폰(852×393pt)과 같다. [CI 실행 50628633561](https://github.com/kkssn55/cheese-cat-bakery-unity/actions/runs/50628633561)(`aa2db0f`)의 플레이 화면에서 잰 값이다.
+
+| 빵 | 그림 크기(640×360) | 1080 높이로 환산 | 평균 색 차이(640 · 852) | 대비 3:1 이상 픽셀(640 · 852) | 그림 픽셀 비율(640 · 852) |
+|---|---|---|---:|---:|---:|
+| 치즈빵 | 33.0×26.9px | 99×81px | 197 · 198 | 5% · 6% | 71% · 71% |
+| 크루아상 | 33.0×23.7px | 99×71px | 253 · 255 | 21% · 20% | 67% · 68% |
+| 딸기 케이크 | 30.5×30.1px | 92×90px | 225 · 228 | 23% · 24% | 53% · 53% |
+| 멜론빵 | 33.0×26.0px | 99×78px | 200 · 200 | 10% · 10% | 72% · 72% |
+| 바게트 | 31.5×30.1px | 95×90px | 227 · 228 | 18% · 18% | 54% · 54% |
+| 초코 도넛 | 33.0×28.6px | 99×86px | 319 · 319 | 63% · 62% | 73% · 73% |
+
+- **크기**: 1080 높이 기준으로 긴 변은 가장 짧은 것이 91.5px(640)·92.0px(852, 딸기 케이크), 짧은 변은 가장 짧은 것이 71.1px(640)·71.4px(852, 크루아상)이다. 기준은 긴 변 72px, 짧은 변 48px 이상이다. 640×360에서 그림은 가로 약 31~33px, 4.7인치 휴대폰에서는 약 5mm다. 그림 칸은 말풍선 높이의 절반(바느질 선 사이)을 다 쓰고 있어, 말풍선 높이를 그대로 두는 한 더 키울 자리가 없다. 말풍선 높이는 위쪽 오븐 게이지와의 여유가 640에서 몇 픽셀뿐이라 그대로 두었다.
+- **또렷함**: 여섯 장 모두 평균 색 차이 180을 넘는다(가장 낮은 값 197, 치즈빵). 멜론빵은 125에서 200(640)·200(852)이 됐다.
+- **테두리**: 대비 3:1 이상인 픽셀 비율은 치즈빵이 가장 낮다. 치즈빵 원화의 테두리가 주황이기 때문이다. 멜론빵을 고친 지금은 치즈빵이 여섯 장 가운데 가장 연하다. 속의 주황과 초록 고명으로 읽히고 평균 색 차이도 기준을 넘어 바꾸지 않았다. 흑백으로 보면 가장 흐린 그림이다.
+- **그림을 줄이는 방식**: 원화(가로 160~200px)를 밉맵 없이 줄인다. 640×360에서는 6분의 1로 줄어 픽셀이 조금 거칠지만 테두리가 진하게 남는다. 높이 750px 이상인 실제 휴대폰에서는 3분의 1 이하로만 줄어든다.
+- **한계**: 실기기에서 본 화면이 아니다. 위 값은 CI의 Linux 플레이어가 그린 640×360과 852×393 프레임에서 쟀다. 휴대폰 화면의 밝기와 색, 야외 가독성, 손에 든 거리에서의 크기는 확인하지 못했다.
+
+**함께 고친 것(빌드).** 이 그림을 바꾼 첫 CI에서 편집기 검사는 새 그림을 봤는데 플레이 화면에는 예전 그림이 나왔다(새 하한 검사가 멜론빵 125로 잡았다). 그림 연결은 빌드할 때 장면 사본에 채우는데([`WorkshopBuild`](../Assets/Editor/WorkshopBuild.cs)), 저장해 둔 `Library`로 증분 빌드를 하면 Unity가 장면이 그대로라고 보고 예전 빌드의 플레이어 데이터를 다시 써서 이 단계가 돌지 않았다(빌드 보고서의 "player data was not rebuilt"). 그림 파일만 바꾸는 변경은 스토어용 빌드에도 반영되지 않을 수 있었다. 이제 빌드마다 예전 플레이어 데이터(`Library/PlayerDataCache`)를 지우고 시작한다: 프로젝트의 [`FreshPlayerData`](../Assets/Editor/FreshPlayerData.cs)와 CI의 빌드 네 곳 앞 단계. 장면 사본에 그림을 채우면 빌드 로그에 `Bakery build: art bound in …` 줄이 남는다. CI에서는 앞 단계가 먼저 지우므로 프로젝트 쪽 코드가 실제로 지우는 경우(편집기에서 직접 빌드할 때)는 CI로 확인하지 못했다.
 
 ## 손님·등급·콤보 ([이슈 #4](https://github.com/kkssn55/cheese-cat-bakery-unity/issues/4))
 
@@ -185,7 +218,7 @@
 | 첫 3분 안내 | [안내 동선](../Assets/Scripts/Atelier/WorkshopLessonCheck.cs) · [규칙 검사](../Assets/Tests/EditMode/OnboardingCoreTests.cs) · [종이 검사](../Assets/Tests/EditMode/LessonPaperTests.cs) | 12개 장면 뒤에 새 날에서 안내를 처음부터 끝까지 진행한다. 두 크기에서 `lessons/lesson-01`~`11`, 공유 카드, 화분 위치를 확인한다. 화분은 안내 카드와 겹치지 않아야 한다. 제빵사가 어느 작업대에 서 있어도, 손님 3종이 계산대에 서 있어도 화분 픽셀의 90% 이상이 보여야 한다. 다음 판에서는 주문 말풍선과 버튼에 가리지 않아야 한다. 손님이 문으로 나가는 길과도 어떤 방향에서든 닿지 않아야 한다. 안내 요소와 다른 화면 요소의 겹침은 0건이어야 한다. 첫 꺼내기는 4.9초 이상 5.5초 미만에서 완벽이어야 한다. 이 구간은 보정이 없으면 보통이다. |
 | 줄 선 손님 | [줄 동선](../Assets/Scripts/Atelier/WorkshopQueueCheck.cs) · [규칙 검사](../Assets/Tests/EditMode/WaitingLineCoreTests.cs) | 2일째 1판에서 두 크기마다 `queue/queue-2`·`queue-3`·`queue-oven`·`queue-advance`를 찍는다. 줄 선 손님은 경계 상자의 여덟 모서리가 모두 안전 영역과 가장자리 가이드 안에 있어야 하고, 화면 요소와 겹침 0건, 실루엣 35% 이상, 계산대 손님 90% 이상, 화분 기준 이상이 보여야 한다. 서로 0.95칸 이상 떨어지고 화분과 닿지 않아야 한다. 올린 말풍선은 오븐 게이지와 겹치지 않고 계산대 손님 위에 있어야 한다. 걷는 동안 방향 오차는 45° 이내다. |
 | 가게 투자 | [투자 동선](../Assets/Scripts/Atelier/WorkshopInvestCheck.cs) · [규칙 검사](../Assets/Tests/EditMode/InvestCoreTests.cs) · [종이 검사](../Assets/Tests/EditMode/InvestPaperTests.cs) | 안내 동선 뒤에 1일째 2판 정산에서 시작한다(1·2판은 같은 규칙으로 화면 없이 진행, 지갑에 1,500골드). 두 크기에서 `invest/invest-receipt`·`invest-shelf`·`invest-bought`·`invest-settled`·`invest-order`·`invest-serve`를 찍는다. 정산 카드에 **가게 투자**와 **다음 판 시작**이 나란히 있어야 한다. 투자 화면은 원화 세 장, 체크 하나, 지갑, 가격, 설명 두 줄이 맞아야 하고, 모자란 빵은 버튼이 눌리지 않아야 한다. 투자 화면이 열린 동안 판이 시작되지 않아야 한다. 구매는 실제 클릭 한 번으로 300골드가 한 번만 빠져야 한다. 3판에서 멜론빵 주문이 말풍선에 나오고, 건넬 때 쟁반 위 원화가 자기 픽셀의 60% 이상 보여야 하며 3D 빵 모델은 함께 그려지지 않아야 한다. 그 주문의 골드가 +15% 계산과 같아야 한다. 글자·터치·겹침·잘림은 다른 화면과 같은 기준이고, 카드 안 글자가 다른 글자·버튼과 겹치거나 카드 밖으로 나가면 안 된다. |
-| 주문 말풍선 빵 그림 | [말풍선 동선](../Assets/Scripts/Atelier/WorkshopBubbleCheck.cs) · [규칙 검사](../Assets/Tests/EditMode/OrderBubbleCoreTests.cs) · [종이 검사](../Assets/Tests/EditMode/OrderBubblePaperTests.cs) | 투자 동선 뒤에 빵을 모두 산 가게에서 손님이 여섯 빵을 차례로 주문한다. 두 크기에서 `bubble/bubble-cheese`·`croissant`·`cake`·`melon`·`baguette`·`donut`과 말풍선만 자른 `-close.png`를 찍는다. 그림이 있는 프레임과 같은 순간 그림만 뺀 프레임을 비교해, 세 색 채널 차이의 합이 60 이상인 픽셀이 그림 칸의 40% 이상이어야 하고(또렷함), 그 픽셀이 칸의 네 변에서 2px(또는 변 길이의 5%) 안까지 닿아야 하며(잘림 0), 칸에서 2px 넘게 떨어진 곳은 바뀌지 않아야 한다(번짐 0). 그림은 1080 기준 긴 변 72px, 짧은 변 48px 이상이다. 배치 검사는 주문이 보이는 모든 플레이 화면에서 함께 돈다: 검수된 종이와 검수된 그림 파일일 것, 색을 입히지 않을 것, 말풍선이 안전 영역 안일 것, 그림과 글자가 겹치지 않고 바느질 선 안쪽이며 발바닥 장식 앞에서 끝날 것, 말풍선의 글자가 주문과 같을 것. 편집기에서는 그림 파일 여섯 장의 SHA-256, 빵 6종×1~3개×두 크기의 배치, 글자 아래 실제 종이에서의 대비 4.5를 본다. |
+| 주문 말풍선 빵 그림 | [말풍선 동선](../Assets/Scripts/Atelier/WorkshopBubbleCheck.cs) · [규칙 검사](../Assets/Tests/EditMode/OrderBubbleCoreTests.cs) · [종이 검사](../Assets/Tests/EditMode/OrderBubblePaperTests.cs) | 투자 동선 뒤에 빵을 모두 산 가게에서 손님이 여섯 빵을 차례로 주문한다. 두 크기에서 `bubble/bubble-cheese`·`croissant`·`cake`·`melon`·`baguette`·`donut`과 말풍선만 자른 `-close.png`를 찍는다. 그림이 있는 프레임과 같은 순간 그림만 뺀 프레임을 비교해, 세 색 채널 차이의 합이 60 이상인 픽셀이 그림 칸의 40% 이상이어야 하고(또렷함), 그 픽셀이 칸의 네 변에서 2px(또는 변 길이의 5%) 안까지 닿아야 하며(잘림 0), 칸에서 2px 넘게 떨어진 곳은 바뀌지 않아야 한다(번짐 0). 그 픽셀들의 평균 색 차이는 180 이상이어야 한다(옅은 그림 0). 그림은 1080 기준 긴 변 72px, 짧은 변 48px 이상이다. 배치 검사는 주문이 보이는 모든 플레이 화면에서 함께 돈다: 검수된 종이와 검수된 그림 파일일 것, 색을 입히지 않을 것, 말풍선이 안전 영역 안일 것, 그림과 글자가 겹치지 않고 바느질 선 안쪽이며 발바닥 장식 앞에서 끝날 것, 말풍선의 글자가 주문과 같을 것. 편집기에서는 그림 파일 여섯 장의 SHA-256, 빵 6종×1~3개×두 크기의 배치, 글자 아래 실제 종이에서의 대비 4.5를 보고, [멜론빵 사본](../Assets/Tests/EditMode/OrderPictureToneTests.cs)이 원화에 색 규칙([규칙 검사](../Assets/Tests/EditMode/PictureToneCoreTests.cs))만 적용한 것인지 픽셀 단위로 본다. |
 | 소품 잘림 | [장면 검사](../Assets/Scripts/Atelier/WorkshopCheck.cs) · [화면 틀 검사](../Assets/Tests/EditMode/ShopFramingTests.cs) | 이슈 #4 §8의 상단 잘림 기준은 소품이다. 가구 6개(계산대, 빵 덮개, 쿠키 병, 잼 선반, 밀가루 자루, 우유 상자)와 방 모델의 소품 5개(뒤 진열장, 반죽대, 장바구니, 카운터, 러그)는 첫 화면에서 가게 화면으로 카메라가 움직이는 9단계 모두에서 정점 하나도 안전 영역 밖으로 나가면 안 된다(두 크기, EditMode). 플레이어는 `01-welcome`·`02-order`·`06-oven`에서 가구 경계 상자의 여덟 모서리를 확인하고 네 변의 남은 여백을 `Bakery framing` 줄로 남긴다. 벽, 굴뚝, 창틀과 문틀, 전등 줄은 방의 껍데기라 화면 위로 이어지며 이 기준의 대상이 아니다. |
 | 손 인사와 모션 서명 | [모션 동선](../Assets/Scripts/Atelier/WorkshopMotionCheck.cs) · [각도 규칙](../Assets/Scripts/Core/WaveArm.cs) · [규칙 검사](../Assets/Tests/EditMode/WaveArmCoreTests.cs) · [Unity 임포트](../Assets/Tests/EditMode/CheeseRigTests.cs) | 이슈 #4 §8. 정지 화면이 아니라 움직이는 관절로 판정한다. 손 인사 2초를 초당 30번 재서 팔꿈치 굽힘 폭 45° 이상, 앞발이 올라가 있는 동안 팔뚝이 3번 이상 방향을 바꾸고, 손목 폭 15° 이상, 2° 안에 머무는 시간 0.2초 이하여야 한다. 치즈만 따로 그린 화면도 앞발이 올라가 있는 동안 0.2초마다 0.2% 이상 바뀌어야 한다. 걷기는 한 걸음을 36번 재서 디딘 뒷발이 바닥에서 밀리는 거리가 0.1 이하여야 한다(디딤 기준: 가장 낮은 높이에서 0.006 이내). 두 크기에서 관절 각도 표 21줄(`Bakery motion wave`)과 요약(`Bakery motion … complete`)을 남기고, 4방향 정지 화면 3장(`docs/renders/motion/wave-bent`·`wave-open`·`walk-stride`)과 852 실행의 3초 영상 60프레임(`motion-wave/`)을 찍는다. 모델 파일의 `Wave` 클립은 그대로이고 팔꿈치 굽힘은 재생할 때 더한다. |
 | 화덕과 진열대 | [장면 검사](../Assets/Scripts/Atelier/WorkshopCheck.cs) | 개점과 굽기에서 진열 소품의 경계를 확인한다. 굽기 730ms 직후인 `06-oven`과 부채질이 가능한 `fan-ready`에서 회색·노랑·초록과 남은 초를 확인한다. `heat-warning`(5,500ms = 0.917T)은 덜 구운 구간이라 노랑·회색·초록을 검사한다. 빨강은 2판에서 일부러 태운 `oven-burnt`에서 확인한다. `07-golden`은 완벽 구간에서 꺼내기 버튼이 보여야 한다. |

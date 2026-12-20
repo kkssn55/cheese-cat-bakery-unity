@@ -56,9 +56,9 @@ for size in "$compact" "$wide"; do
     # order: there, whole, standing out from the paper and nowhere outside its box (the frame with the
     # picture against the same frame without it).
     for sample in cheese croissant cake melon baguette donut; do
-        grep -q "^Bakery bubble shot ${size%x*} bubble-$sample words=.* picture=.* shown=.* gaps=.* spill=0\$" "$log"
+        grep -q "^Bakery bubble shot ${size%x*} bubble-$sample words=.* picture=.* shown=.* strength=.* outline=.* gaps=.* spill=0\$" "$log"
     done
-    grep -q "^Bakery bubble ${size%x*} complete shots=6 seen=" "$log"
+    grep -q "^Bakery bubble ${size%x*} complete shots=6 seen=.* minStrength=.* minOutline=" "$log"
     # Issue #4 section 8: the props keep clear of every edge of the safe area on the first screen and
     # in the shop, and the wave and the walk are signed off on joints that move (21 rows of the
     # joint-angle table, then the summary with the foot slip).
@@ -227,11 +227,11 @@ for size in "$compact" "$wide"; do
 done
 
 # Issue #14 order bubble: the six orders and their close-ups, and every other review picture that
-# shows an order bubble (the waiting line and the investment pass are already above), in the log as
-# base64, to commit under docs/renders.
+# shows an order bubble (the waiting line and the investment pass are already above; of the lessons,
+# the second to the fourth), in the log as base64, to commit under docs/renders.
 for size in "$compact" "$wide"; do
     renders="player-check/$size/docs/renders"
-    for shot in "$renders"/bubble/*.jpg "$renders"/bubble/*-close.png "$renders"/onboarding/*.jpg; do
+    for shot in "$renders"/bubble/*.jpg "$renders"/bubble/*-close.png "$renders"/onboarding/lesson-0[234]-*.jpg; do
         base64 -w 6000 "$shot" | sed "s|^|BUBBLEIMG $size ${shot#"$renders"/} |"
     done
 done
