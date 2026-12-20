@@ -190,7 +190,7 @@ namespace CheeseCat.Atelier
             if (settling)
             {
                 string body = Receipt(day,out var title,out var button);
-                if (body != cachedReport)
+                if (body != cachedReport || title != summary.text)
                 {
                     cachedReport = body;
                     summary.text = title;

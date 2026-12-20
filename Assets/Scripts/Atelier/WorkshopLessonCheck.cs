@@ -277,6 +277,10 @@ namespace CheeseCat.Atelier
             Need(hud.Chosen == Coat.Calico, "Coat was not chosen");
             Reachable(hud.SkipWelcome);
             Simulate();
+            float faceMargin = lens.WorldToScreenPoint(view.Baker.position).x - hud.ProfileRight;
+            Need(faceMargin >= Screen.height / (2 * lens.orthographicSize),
+                "Profile covers the baker");
+            Debug.Log($"Bakery lesson profile {Screen.width} faceMargin={faceMargin:F2} nameHeight={BoundsOf(hud.NameField).height:F2}");
             yield return "lesson-01-profile";
 
             // 0:15 the first guest orders one cheese bread. Opening stays an explicit button.
@@ -395,6 +399,25 @@ namespace CheeseCat.Atelier
                 "Share card cannot be declined");
             Reachable(hud.Later);
             yield return "lesson-10-share";
+            // Force a real write failure without touching the user's save. The player must be
+            // able to try again or decline, without a false completion or another reward.
+            string target = cardFolder;
+            cardFolder = Path.GetTempFileName();
+            try
+            {
+                Click(hud.Go);
+                for (int i = 0; i < 4; i++) yield return null;
+                Need(!sharing && !lessons.Shared && lessons.Step == Lesson.Share && day.Gold == round + Onboarding.DecorReward,
+                    "Failed card save advanced the lesson");
+                Need(Words(hud.Go).text == "다시 저장", "No retry offered");
+                Reachable(hud.Go);
+                Reachable(hud.Later);
+            }
+            finally
+            {
+                File.Delete(cardFolder);
+                cardFolder = target;
+            }
             Click(hud.Go);
             for (int i = 0; i < 4; i++)
             {

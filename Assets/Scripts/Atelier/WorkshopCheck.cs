@@ -79,7 +79,7 @@ namespace CheeseCat.Atelier
             var rects = new List<Rect>();
             int overlaps = 0;
             float guide = ShopHud.EdgeGuide(Screen.dpi/160);
-            foreach (var button in hud.Safe.GetComponentsInChildren<Button>())
+            foreach (var button in hud.Safe.GetComponentsInChildren<Selectable>())
             {
                 var r = BoundsOf(button);
                 float target = Mathf.Min(r.width,r.height);

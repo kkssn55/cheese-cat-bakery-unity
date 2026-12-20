@@ -367,6 +367,71 @@ namespace CheeseCat.Tests
             }
         }
 
+        [TestCase(599999)]
+        [TestCase(600000)]
+        [TestCase(600001)]
+        [TestCase(3600000)]
+        public void FinishingALateOrderSurvivesSaveAndPaysOnce(int elapsed)
+        {
+            var d = Oven(new OvenDay(), 6000);
+            Assert.That(d.Use(Station.Hearth));
+            Hand(d);
+            d.Advance(d.RoundLeftMs);
+            Assert.That(d.NextRound());
+            Assert.That(d.Use(Station.Board));
+            d.Advance(elapsed);
+            Assert.That(d.Closing);
+            Assert.That(d.Phase, Is.EqualTo(Service.Dough));
+            Assert.That(d.Waiting, Is.EqualTo(1));
+            d = Reload(d);
+            Assert.That(d.Round, Is.EqualTo(2));
+            Assert.That(d.DayTally.orders, Is.EqualTo(1));
+            int wallet = d.Gold;
+            Assert.That(d.Use(Station.Hearth));
+            d.Advance(d.BakeMs);
+            Assert.That(d.Use(Station.Hearth));
+            Hand(d);
+            Assert.That(d.Phase, Is.EqualTo(Service.Recess));
+            Assert.That(d.DayTally.orders, Is.EqualTo(2));
+            int paid = wallet + d.RoundTally.gold;
+            Assert.That(paid, Is.GreaterThan(wallet));
+            d = Reload(d);
+            d.Advance(elapsed);
+            Assert.That(d.Gold, Is.EqualTo(paid));
+            Assert.That(d.NextRound());
+            Assert.That(Reload(d).Gold, Is.EqualTo(paid));
+        }
+
+        [Test]
+        public void OldOvertimeSavesRequireAClosedDoorAndARealOrderOrReceipt()
+        {
+            var path = new BakerPath();
+            var d = new OvenDay();
+            Assert.That(d.Use(Station.Board));
+            d.Advance(OvenDay.RoundMs);
+            var late = d.Snapshot(path);
+            late.clock = 600001;
+            Assert.That(OvenDay.Restore(late, path).Phase, Is.EqualTo(Service.Dough));
+            late.nextGuest = -1;
+            Assert.That(OvenDay.Restore(late, path).Phase, Is.EqualTo(Service.Order));
+            late.nextGuest = -2;
+            late.queue[0].taken = false;
+            Assert.That(OvenDay.Restore(late, path).Phase, Is.EqualTo(Service.Order));
+            Assert.That(d.Use(Station.Hearth));
+            d.Advance(d.BakeMs);
+            Assert.That(d.Use(Station.Hearth));
+            Hand(d);
+            var paid = d.Snapshot(path);
+            paid.clock = 630951;
+            var restored = OvenDay.Restore(paid, path);
+            Assert.That(restored.Phase, Is.EqualTo(Service.Recess));
+            Assert.That(restored.Gold, Is.EqualTo(d.Gold));
+            Assert.That(restored.DayTally.orders, Is.EqualTo(1));
+            Assert.That(restored.RoundLeftMs, Is.Zero);
+            paid.clock = int.MaxValue;
+            Assert.That(OvenDay.Restore(paid, path).Phase, Is.EqualTo(Service.Order));
+        }
+
         [Test]
         public void CorruptOrForeignSavesCannotAwardSales()
         {

@@ -199,6 +199,16 @@ namespace CheeseCat.Tests
                     Assert.That(card, Does.Not.Contain("날빵").And.Not.Contain(" 탐 "));
                     Assert.That(day.Tomorrow());
                     CheckStep("반죽하기");
+
+                    // Two cards can have exactly the same totals. Still update the heading and action.
+                    for (int n = 1; n <= OvenDay.Rounds; n++)
+                    {
+                        var saved = new DaySave { round = n, phase = n == OvenDay.Rounds ? Service.Closed : Service.Recess,
+                            clock = OvenDay.RoundMs, nextGuest = -2 };
+                        day = OvenDay.Restore(saved, new BakerPath());
+                        Settled(n == OvenDay.Rounds ? "1일째 영업 끝" : n + "판 정산",
+                            n == OvenDay.Rounds ? "내일 문 열기" : "다음 판 시작");
+                    }
                     paper.Report();
                 }
             }

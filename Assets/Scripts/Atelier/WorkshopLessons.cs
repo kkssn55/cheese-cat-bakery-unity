@@ -130,6 +130,7 @@ namespace CheeseCat.Atelier
             sharing = true;
             hud.CardButtons(false);
             yield return new WaitForEndOfFrame();
+            bool written = false;
             try
             {
                 var area = hud.CardPixels();
@@ -143,15 +144,23 @@ namespace CheeseCat.Atelier
                     image.ReadPixels(new Rect(x,y,w,h),0,0,false);
                     image.Apply(false);
                     var folder = Directory.CreateDirectory(cardFolder ?? Path.Combine(Application.persistentDataPath,"cards"));
-                    File.WriteAllBytes(Path.Combine(folder.FullName,"first-shift.png"),image.EncodeToPNG());
+                    byte[] png = image.EncodeToPNG();
+                    if (png == null || png.Length == 0) throw new IOException("Empty card");
+                    File.WriteAllBytes(Path.Combine(folder.FullName,"first-shift.png"),png);
+                    written = true;
                 }
                 finally { Destroy(image); }
             }
-            catch (IOException e) { Debug.LogWarning("Share card not written: " + e.Message); }
-            catch (UnauthorizedAccessException e) { Debug.LogWarning("Share card not written: " + e.Message); }
-            hud.CardButtons(true);
-            sharing = false;
-            if (lessons.Share(true))
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException || e is UnityException)
+            {
+                Debug.LogWarning("Card save failed: " + e.GetType().Name);
+            }
+            finally
+            {
+                sharing = false;
+                hud.CardButtons(true, !written);
+            }
+            if (written && lessons.Share(true))
             {
                 Save();
                 Tone(1.68f);
