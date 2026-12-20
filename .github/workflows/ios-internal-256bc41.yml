@@ -62,7 +62,7 @@ jobs:
 
   upload:
     name: TestFlight internal only, build 202612201249
-    if: github.repository == 'kkssn55/cheese-cat-bakery-unity' && github.ref == 'refs/heads/codex/testflight-internal-256bc41' && github.actor == github.repository_owner && !github.event.deleted && github.run_attempt == 1 && github.event.before == '80153fedbf64a216c0cdf08541864a06a8ee5fdd' && startsWith(github.event.head_commit.message, 'Upload internal TestFlight 256bc41 build 202612201249 only')
+    if: github.repository == 'kkssn55/cheese-cat-bakery-unity' && github.ref == 'refs/heads/codex/testflight-internal-256bc41' && github.actor == github.repository_owner && !github.event.deleted && github.run_attempt == 1 && github.event.before == '96067cb1916ba53d3215e1741a3a0060ecf21a78' && startsWith(github.event.head_commit.message, 'Use temporary signing for internal TestFlight 256bc41 build 202612201249 only')
     runs-on: macos-latest
     timeout-minutes: 65
     steps:
@@ -97,7 +97,8 @@ jobs:
           gh api "$repo/actions/artifacts/17367070670" | jq -e '
             .workflow_run.id == 50627218182 and .name == "Unity-256bc41-xcarchive" and
             .expired == false and .digest == "sha256:dab2aba431bb2a299bb3c8a17fa68e5d6bcdcb535646b976ff26c0b2c491fdd1"' >/dev/null
-          echo "118488db8850c14b38d94b56abb6dd83b34f68e1db0c95e6f666bd88b9aa2744  Tools/TestFlight/ship.mjs" | shasum -a 256 -c -
+          echo "276be1e275c8eadc9e7312de967027dd924f8d0bb5dea322763ef05b5b0ed13c  Tools/TestFlight/ship.mjs" | shasum -a 256 -c -
+          echo "4cc0069edd3f3e46c1016b2ca9d2b777d77d30091299f6595a24ddca82e65531  Tools/TestFlight/temporary.mjs" | shasum -a 256 -c -
           cd "$RUNNER_TEMP"
           gh api "$repo/actions/artifacts/17367070670/zip" > internal.zip
           echo "dab2aba431bb2a299bb3c8a17fa68e5d6bcdcb535646b976ff26c0b2c491fdd1  internal.zip" | shasum -a 256 -c -
@@ -117,10 +118,23 @@ jobs:
             fi
           done
           echo "::error::Cannot find archive Xcode"; exit 1
-      - name: Sign for internal testing only and verify this build in App Store Connect
+      - name: Use an isolated temporary signer for internal TestFlight and check processing
+        id: internal
         env:
           ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
           ASC_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
           VERIFIED_BUILD: '202612201249'
         run: node Tools/TestFlight/ship.mjs "$RUNNER_TEMP/CheeseCatBakery.xcarchive"
+      - name: Clean up only temporary signing resources created in this run
+        if: always() && (steps.internal.outcome == 'failure' || steps.internal.outcome == 'cancelled')
+        env:
+          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+          CLEANUP_ONLY: 'true'
+        run: |
+          set -eu
+          if test -f "$RUNNER_TEMP/cheese-temporary-signing/created.json"; then
+            node Tools/TestFlight/ship.mjs
+          fi

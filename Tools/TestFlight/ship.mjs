@@ -3,6 +3,7 @@ import { createPrivateKey, sign } from 'node:crypto';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { cleanup, withDistribution } from './temporary.mjs';
 import { setTimeout as pause } from 'node:timers/promises';
 
 const bundle = 'com.studioashbell.cheesecatbakery';
@@ -65,11 +66,13 @@ function identify(archive) {
   return build;
 }
 
-function send(archive, keyInfo, team) {
+async function send(archive, keyInfo, record) {
+  const team=record.attributes.seedId;
   if (typeof team !== 'string' || !/^[A-Z0-9]{10}$/.test(team)) fail('Apple team ID required');
   const help = spawnSync('xcodebuild',['-help'],{encoding:'utf8'});
   if (!((help.stdout||'')+(help.stderr||'')).includes('testFlightInternalTestingOnly'))
     fail('This Xcode does not support internal-only TestFlight distribution');
+  return withDistribution(keyInfo,record,({identity,uuid})=> {
   const tmp=mkdtempSync(path.join(process.env.RUNNER_TEMP,'internal-sign-'));
   try {
     const file=path.join(tmp,'AuthKey_'+keyInfo.id+'.p8');
@@ -79,13 +82,15 @@ function send(archive, keyInfo, team) {
       '<key>method</key><string>app-store-connect</string>'+
       '<key>destination</key><string>upload</string>'+
       '<key>teamID</key><string>'+team+'</string>'+
-      '<key>signingStyle</key><string>automatic</string>'+
+      '<key>signingStyle</key><string>manual</string>'+
+      '<key>signingCertificate</key><string>'+identity+'</string>'+
+      '<key>provisioningProfiles</key><dict><key>'+bundle+'</key><string>'+uuid+'</string></dict>'+
       '<key>testFlightInternalTestingOnly</key><true/>'+
       '<key>manageAppVersionAndBuildNumber</key><false/>'+
       '<key>uploadSymbols</key><true/></dict></plist>',{mode:0o600});
     console.log('TestFlight internal-only distribution requested');
     const r=spawnSync('xcodebuild', ['-exportArchive','-archivePath',archive,'-exportPath',path.join(tmp,'upload'),
-        '-exportOptionsPlist',plist,'-allowProvisioningUpdates','-authenticationKeyPath',file,
+        '-exportOptionsPlist',plist,'-authenticationKeyPath',file,
         '-authenticationKeyID',keyInfo.id,'-authenticationKeyIssuerID',keyInfo.issuer],
         {encoding:'utf8',maxBuffer:16*1024*1024,timeout:25*60*1000});
     const log=(r.stdout||'')+(r.stderr||'');
@@ -101,6 +106,12 @@ function send(archive, keyInfo, team) {
         [/already been uploaded|duplicate binary|previously used/i,'build already submitted'],
         [/not signed|no signing identity|distribution certificate/i,'check distribution signing'],
         [/Invalid Bundle/i,'invalid bundle'],
+        [/does(n.t| not) include signing certificate/i,'profile and signing identity do not match'],
+        [/requires a provisioning profile/i,'profile missing from this runner'],
+        [/invalid.*icon/i,'invalid icon'],
+        [/must be higher|must be greater/i,'version or build number is too low'],
+        [/Asset validation failed/i,'asset validation failed'],
+        [/non-zero exit code|errSecInternalComponent/i,'codesign error'],
         [/requires a development team|select a development team/i,'team missing on archive'],
         [/No Accounts|account.*missing/i,'account not available'],
         [/certificates?.*(limit|maximum)|maximum.*certificates?/i,'certificate limit'],
@@ -114,10 +125,12 @@ function send(archive, keyInfo, team) {
     }
     console.log('Xcode completed the TestFlight upload');
   } finally { rmSync(tmp,{recursive:true,force:true}); }
+  });
 }
 
 async function main(){
   const credentials=teamKey();
+  if(process.env.CLEANUP_ONLY==='true')return cleanup(credentials);
   const get=appleClient(credentials);
   const archive=path.resolve(process.argv[2]);
   const build=identify(archive);
@@ -149,7 +162,7 @@ async function main(){
     const ids=await get('bundleIds',{'filter[identifier]':bundle,'fields[bundleIds]':'identifier,seedId'});
     const record=ids.find(v=>v.attributes.identifier===bundle);
     if(!record)fail('Bundle ID not available to team key');
-    send(archive,credentials,record.attributes.seedId);
+    await send(archive,credentials,record);
   } else console.log('Existing build detected. Skipping upload.');
   for(let i=0;i<60;i++) {
     if(!entry||i>0) entry=await find();
@@ -186,7 +199,7 @@ async function main(){
 main().catch(err=>{
   const reason=err.message||'';
   // Never print API responses, Xcode logs, paths, tokens or exception stacks.
-  const safe=/^(Missing App Store Connect|Invalid team key|Invalid App Store Connect|App Store Connect returned HTTP|This Xcode|Archive |Apple |Export or upload|Exact App|More than one|Version details|Test build|Build not visible|Bundle ID not|Unexpected Apple|Unknown internal|Check processing)/;
+  const safe=/^(Temporary signing:|Missing App Store Connect|Invalid team key|Invalid App Store Connect|App Store Connect returned HTTP|This Xcode|Archive |Apple |Export or upload|Exact App|More than one|Version details|Test build|Build not visible|Bundle ID not|Unexpected Apple|Unknown internal|Check processing)/;
   console.error('::error::'+(safe.test(reason)?reason:'TestFlight step interrupted. Check the network and archive metadata.'));
   process.exitCode=1;
 });
