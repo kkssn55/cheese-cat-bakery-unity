@@ -9,7 +9,7 @@ namespace CheeseCat.Atelier
     {
         readonly BakehouseView room;
         readonly Transform head, chest, left, right, earL, earR, cap, tip, tail1, tail2, tail3;
-        float headTurn, lean, swivel, stride, ear, focus, hand;
+        float headTurn, lean, swivel, pivotOffset, ear, focus, hand;
         WorkPlace last;
         public ShopMotion(BakehouseView view)
         {
@@ -48,7 +48,11 @@ namespace CheeseCat.Atelier
             bool mix = store.Step == BakeStep.Kneading;
             bool turning = !cook.Moving && cook.Active && Mathf.Abs(cook.Turn) > .02f;
             bool reaching = run.ReachTime > 0 && !mix;
-            float theta = 2*Mathf.PI*cook.Travel/ShopFloor.Stride;
+            // Turning steps advance the feet without advancing Travel. Keep the body,
+            // hat and bell on the same cycle as both hips after a change of direction.
+            if (turning) pivotOffset = Mathf.Repeat(pivotOffset + dt*1.25f, 1);
+            float phase = Mathf.Repeat(cook.Travel/ShopFloor.Stride + pivotOffset, 1);
+            float theta = 2*Mathf.PI*phase;
             float speed = cook.PaceRatio;
             float weight = Mathf.Abs(Mathf.Sin(theta-.433f*2*Mathf.PI));
             float turn = -cook.Turn;
@@ -62,11 +66,7 @@ namespace CheeseCat.Atelier
             string clip = mix ? "Knead" : cook.Moving || turning ? holding ? "CarryWalk" : "Walk" :
                 reaching ? "Serve" : holding ? "Carry" : "Idle";
             float elapsed = time;
-            if (cook.Moving || turning)
-            {
-                if (turning) stride += dt*1.25f;
-                elapsed = (cook.Travel/ShopFloor.Stride + stride)*BakerPath.WalkPeriod;
-            }
+            if (cook.Moving || turning) elapsed = phase*BakerPath.WalkPeriod;
             else if (mix) elapsed = (BakeryBusiness.KneadTime-store.Remaining)*.001f;
             else if (reaching) elapsed = .18f + hand*.49f;
 
@@ -74,9 +74,8 @@ namespace CheeseCat.Atelier
             focus = Follow(focus,mix || reaching ? 0 : holding ? 3 : cook.Moving ? 7 : 17,9,dt);
             if (cook.Moving)
             {
-                float cycle = Mathf.Repeat(elapsed/BakerPath.WalkPeriod,1);
-                Step(left,cycle,speed);
-                Step(right,cycle+.5f,speed);
+                Step(left,phase,speed);
+                Step(right,phase+.5f,speed);
             }
             float flick = Mathf.Pow(Mathf.Max(0,Mathf.Sin(time*1.71f)),25);
             chest.localRotation *= Quaternion.Euler(lean+hand*9,0,swivel*4);
