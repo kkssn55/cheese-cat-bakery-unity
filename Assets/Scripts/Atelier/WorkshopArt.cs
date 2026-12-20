@@ -34,6 +34,17 @@ namespace CheeseCat.Atelier
         public Sprite[] orders;
         public Font jua;
 
+        // Names of uploaded sprites, kept independent of the order of the packing list.
+        public Sprite Tool(string name)
+        {
+            foreach (var sprite in tools)
+                if (sprite.name == name) return sprite;
+            throw new InvalidOperationException("Missing bakery art " + name);
+        }
+
+        public Sprite MenuPicture(Bread id) => id == Bread.Cookie ? Tool("cookie") :
+            id == Bread.Pudding ? Tool("pudding") : OrderPicture(id);
+
         // The picture for an order of this bread, or nothing for a bread no guest can order.
         public Sprite OrderPicture(Bread bread)
         {
@@ -109,8 +120,8 @@ namespace CheeseCat.Atelier
                 ribbon = Picture("mycat/ui/pill_yellow_long"),
                 coats = new[] { Picture("coats/coat_cheese"), Picture("coats/coat_calico"), Picture("coats/coat_choco"),
                     Picture("coats/coat_grey"), Picture("coats/coat_milk") },
-                tools = new[] { Picture("icons/gear"), Picture("icons/bell"), Picture("icons/star"), Picture("icons/bag"), Picture("icons/check"), Picture("icons/gift"), Picture("interface/pin_bread"), Picture("interface/pin_star"), Picture("interface/ticket"), Picture("interface/tray"), Picture("interface/close"), Picture("interface/hint"), Picture("interface/on"), Picture("interface/off"), Picture("interface/star_track"), Picture("interface/star_fill"), Picture("mycat/ui/pill_pink"), Picture("mycat/ui/pill_purple"), Picture("mycat/ui/pill_green_long"), Picture("mycat/ui/pill_pink_long"), Picture("mycat/ui/pill_purple_long"), Picture("mycat/ui/tag_pink"), Picture("mycat/ui/tag_yellow"), Picture("mycat/ui/tray"), Picture("ingredients/flour"), Picture("ingredients/milk"), Picture("ingredients/egg"), Picture("ingredients/butter"), Picture("ingredients/cheese"), Picture("ingredients/strawberry"), Picture("ingredients/sugar"), Picture("ingredients/cream"), Picture("ingredients/honey"), Picture("interface/button_peach"), Picture("interface/button_mint"), Picture("interface/flower"), Picture("interface/love_track"), Picture("interface/love_fill"), Picture("interface/tutorial"), Picture("interface/dialogue"), Picture("interface/dialog"), Picture("interface/slot"), Picture("interface/slot_mint"), Picture("interface/slot_blue"), Picture("interface/profile") },
-                stock = new[] { Model("decor_egg_basket"), Model("decor_mixing_bowl"), Model("decor_chalkboard"), Model("decor_croissant_tray"), Model("decor_cake_stand"), Model("decor_rolling_pin"), Model("decor_donut_tower"), Model("town_hamlet_teacup_planter"), Model("town_hamlet_sunflowers"), Model("town_shops_baguette_sign") },
+                tools = new[] { Picture("icons/gear"), Picture("icons/bell"), Picture("icons/star"), Picture("icons/bag"), Picture("icons/check"), Picture("icons/gift"), Picture("interface/pin_bread"), Picture("interface/pin_star"), Picture("interface/ticket"), Picture("interface/tray"), Picture("interface/close"), Picture("interface/hint"), Picture("interface/on"), Picture("interface/off"), Picture("interface/star_track"), Picture("interface/star_fill"), Picture("mycat/ui/pill_pink"), Picture("mycat/ui/pill_purple"), Picture("mycat/ui/pill_green_long"), Picture("mycat/ui/pill_pink_long"), Picture("mycat/ui/pill_purple_long"), Picture("mycat/ui/tag_pink"), Picture("mycat/ui/tag_yellow"), Picture("mycat/ui/tray"), Picture("ingredients/flour"), Picture("ingredients/milk"), Picture("ingredients/egg"), Picture("ingredients/butter"), Picture("ingredients/cheese"), Picture("ingredients/strawberry"), Picture("ingredients/sugar"), Picture("ingredients/cream"), Picture("ingredients/honey"), Picture("interface/button_peach"), Picture("interface/button_mint"), Picture("interface/flower"), Picture("interface/love_track"), Picture("interface/love_fill"), Picture("interface/tutorial"), Picture("interface/dialogue"), Picture("interface/dialog"), Picture("interface/slot"), Picture("interface/slot_mint"), Picture("interface/slot_blue"), Picture("interface/profile"), Picture("desserts/pudding"), Picture("desserts/cookie"), Picture("icons/calendar"), Picture("icons/search"), Picture("interface/tab"), Picture("interface/tab_on"), Picture("interface/rank_row"), Picture("interface/gold"), Picture("interface/panel"), Picture("mycat/ui/bubble") },
+                stock = new[] { Model("decor_egg_basket"), Model("decor_mixing_bowl"), Model("decor_chalkboard"), Model("decor_croissant_tray"), Model("decor_cake_stand"), Model("decor_rolling_pin"), Model("decor_donut_tower"), Model("town_hamlet_teacup_planter"), Model("town_hamlet_sunflowers"), Model("town_shops_baguette_sign"), Model("town_ground_cherry_tree"), Model("town_ground_apple_tree"), Model("town_hamlet_flower_hedge"), Model("town_hamlet_white_fence"), Model("town_ground_meadow"), Model("town_ground_rose_bush"), Model("town_ground_cobble_square"), Model("town_hamlet_street_lamp"), Model("town_hamlet_blossom_topiary"), Model("town_ground_flower_bed"), Model("town_hamlet_bread_bicycle"), Model("town_hamlet_bakery_sign"), Model("town_hamlet_veg_garden"), Model("town_hamlet_cat_cream_clay"), Model("town_hamlet_cat_grey_apron"), Model("town_hamlet_cat_black_bow") },
                 tick = Picture("interface/checked"), pot = Model("town_hamlet_topiary_pots"),
                 loaves = OvenDay.Investments.Select(recipe => Read<Sprite>("Art/" + LoafPicture(recipe.Id) + ".png")).ToArray(),
                 orders = OvenDay.Orderable.Select(recipe => Read<Sprite>("Art/" + OrderFile(recipe.Id) + ".png")).ToArray()
