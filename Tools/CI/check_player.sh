@@ -19,7 +19,7 @@ for size in "$compact" "$wide"; do
         "$player" -force-glcore -screen-fullscreen 0 -screen-width "${size%x*}" -screen-height "${size#*x}" \
         -logFile "$log" -bakery-check || status=$?
     # Only show test lines and runtime diagnostics. The raw log is not uploaded.
-    grep -E '^(Bakery (view|opening|gauge|rail|cell|texture|sequence|day|measurements|lesson|lessons|queue|invest|complete|check failed)|[A-Za-z]+Exception:|Shader error|Error:)' "$log" || true
+    grep -E '^(Bakery (view|opening|gauge|rail|cell|texture|sequence|day|measurements|lesson|lessons|queue|invest|framing|motion|complete|check failed)|[A-Za-z]+Exception:|Shader error|Error:)' "$log" || true
     test "$status" -eq 0
     grep -q "^Bakery opening ${size%x*} guest=0 " "$log"
     for sample in 06-oven fan-ready heat-warning; do
@@ -52,6 +52,14 @@ for size in "$compact" "$wide"; do
     done
     grep -q "^Bakery invest shot ${size%x*} invest-serve .* picture=.* shown=" "$log"
     grep -q "^Bakery invest ${size%x*} complete shots=6 bought=Melon " "$log"
+    # Issue #4 section 8: the props keep clear of every edge of the safe area on the first screen and
+    # in the shop, and the wave and the walk are signed off on joints that move (21 rows of the
+    # joint-angle table, then the summary with the foot slip).
+    for sample in 01-welcome 02-order 06-oven; do
+        grep -q "^Bakery framing ${size%x*} $sample props=6 top=" "$log"
+    done
+    test "$(grep -c "^Bakery motion wave ${size%x*} t=" "$log")" -eq 21
+    grep -q "^Bakery motion ${size%x*} complete elbow=.* turns=.* slip=.* stills=3 " "$log"
     grep -q "^Bakery complete ${size%x*} shots $views " "$log"
     python3 - "$size" "$wide" "$views" <<'PY'
 import os
@@ -91,7 +99,7 @@ for shot in sequence:
         raise ValueError(f'Invalid oven crop: {shot}')
 print(f'Bakery oven sequence {sys.argv[1]} count={len(times)} from={times[0]} to={times[-1]}')
 
-reviews = [folder / 'docs' / 'renders' / f'shop-{name}.jpg' for name in ('open', 'baking', 'settle')]
+reviews = [folder / 'docs' / 'renders' / f'shop-{name}.jpg' for name in ('welcome', 'open', 'baking', 'settle')]
 if sys.argv[1] != sys.argv[2]:
     reviews.append(folder / 'fan-ready.jpg')
 for review in reviews:
@@ -145,6 +153,23 @@ for name in invest:
         raise ValueError(f'Invalid investment JPEG: {name}')
 print(f'Bakery invest files {sys.argv[1]} shots={len(invest)}')
 
+# Issue #4 section 8: the motion sign-off's stills, four directions side by side, and at the wide
+# width the 3 s film of the wave from two angles.
+def jpeg(path, size):
+    data = path.read_bytes()
+    sof = data.find(b'\xff\xc0')
+    if (not data.startswith(b'\xff\xd8') or not data.endswith(b'\xff\xd9') or sof < 0
+            or struct.unpack_from('>HH', data, sof+5) != size[::-1]):
+        raise ValueError(f'Invalid motion JPEG: {path}')
+for name in ('wave-bent', 'wave-open', 'walk-stride'):
+    jpeg(folder/'docs'/'renders'/'motion'/f'{name}.jpg', (1200, 300))
+wave = sorted(path.name for path in (folder/'motion-wave').glob('*.jpg'))
+if wave != ([f'w{n:03}.jpg' for n in range(60)] if sys.argv[1] == sys.argv[2] else []):
+    raise ValueError('Unexpected wave film frames')
+for name in wave:
+    jpeg(folder/'motion-wave'/name, (600, 300))
+print(f'Bakery motion files {sys.argv[1]} stills=3 film={len(wave)}')
+
 card = (folder/'lessons'/'first-shift.png').read_bytes()
 if not card.startswith(b'\x89PNG\r\n\x1a\n') or not 200 <= struct.unpack_from('>I', card, 16)[0] <= expected[0]:
     raise ValueError('Invalid share card')
@@ -173,6 +198,22 @@ for size in "$compact" "$wide"; do
     for shot in "$renders"/invest/*.jpg "$renders"/shop-settle.jpg "$renders"/onboarding/lesson-11-free.jpg; do
         base64 -w 6000 "$shot" | sed "s|^|INVESTJPG $size ${shot#"$renders"/} |"
     done
+done
+
+# Issue #4 section 8: the first screen, the oven and the settlement at both widths, the motion
+# stills and the wave film, in the log as base64, to commit under docs/renders.
+for size in "$compact" "$wide"; do
+    renders="player-check/$size/docs/renders"
+    for shot in "$renders"/shop-welcome.jpg "$renders"/shop-open.jpg "$renders"/shop-baking.jpg "$renders"/shop-settle.jpg; do
+        base64 -w 6000 "$shot" | sed "s|^|MOTIONJPG $size ${shot#"$renders"/} |"
+    done
+done
+# The studio views do not depend on the window, so one width is enough.
+for shot in player-check/"$wide"/docs/renders/motion/*.jpg; do
+    base64 -w 6000 "$shot" | sed "s|^|MOTIONJPG $wide motion/$(basename "$shot") |"
+done
+for shot in player-check/"$wide"/motion-wave/*.jpg; do
+    base64 -w 6000 "$shot" | sed "s|^|WAVEJPG $(basename "$shot") |"
 done
 
 # Town P1 (docs/town-camera-p1.md): the top view, the camera boundary and the fog beyond the

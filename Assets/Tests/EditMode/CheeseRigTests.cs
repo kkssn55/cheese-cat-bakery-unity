@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using System.Linq;
+using CheeseCat.Atelier;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -59,6 +61,95 @@ namespace CheeseCat.Tests
                     }
                     Assert.That(distance, Is.GreaterThan(Acceptance.MinJointTravelExclusive), clip.name);
                 }
+            }
+            finally { Object.DestroyImmediate(model); }
+        }
+
+        static float Bend(Transform arm, Transform elbow, Transform paw) =>
+            Vector3.Angle(elbow.position - arm.position, paw.position - elbow.position);
+
+        // Issue #4 section 8. Signed off on the joints of the imported rig over the whole clip,
+        // sampled 30 times a second: the forearm swings from the elbow and turns round, the paw
+        // swings about the wrist, and nothing holds still while the paw is up.
+        [Test]
+        public void TheWaveSwingsTheForearmFromTheElbow()
+        {
+            var clips = AssetDatabase.LoadAllAssetsAtPath(Path).OfType<AnimationClip>().ToArray();
+            var wave = clips.Single(c => c.name == "Wave");
+            Assert.That(wave.length, Is.EqualTo(WaveArm.Seconds).Within(.001f));
+            var model = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(Path));
+            try
+            {
+                var pose = new BakerPose(model, clips);
+                Transform arm = pose.Bone("Arm_R"), elbow = pose.Bone("Elbow_R"), paw = pose.Bone("Paw_R");
+                Transform otherElbow = pose.Bone("Elbow_L"), head = pose.Bone("Head");
+                Assert.That(new[] { arm, elbow, paw, otherElbow, head }.All(j => j != null), Is.True);
+                int rate = Acceptance.MotionSamplesPerSecond, count = Mathf.RoundToInt(WaveArm.Seconds * rate);
+                var clipOnly = new List<float>();
+                var bent = new List<float>();
+                var waving = new List<float>();
+                var flick = new List<float>();
+                float highest = float.NegativeInfinity;
+                for (int i = 0; i <= count; i++)
+                {
+                    float t = i / (float)rate;
+                    // The clip as imported: a straight arm swung from the shoulder.
+                    wave.SampleAnimation(model, t);
+                    clipOnly.Add(Bend(arm, elbow, paw));
+                    var left = otherElbow.localRotation;
+                    var look = head.localRotation;
+                    // The same moment as the baker plays it.
+                    pose.Play("Wave", t, 0);
+                    float angle = Bend(arm, elbow, paw);
+                    bent.Add(angle);
+                    float swing = Mathf.DeltaAngle(0, paw.localEulerAngles.z);
+                    if (t >= WaveArm.RaiseEnd && t <= WaveArm.LowerStart)
+                    {
+                        waving.Add(angle);
+                        flick.Add(swing);
+                        highest = Mathf.Max(highest, Vector3.Dot(paw.position - elbow.position, model.transform.up));
+                    }
+                    // Only the right forepaw changes.
+                    Assert.That(Quaternion.Angle(otherElbow.localRotation, left), Is.LessThan(.01f), "left elbow at " + t);
+                    Assert.That(Quaternion.Angle(head.localRotation, look), Is.LessThan(.01f), "head at " + t);
+                }
+                Assert.That(MotionTrace.Range(clipOnly), Is.LessThan(20), "the imported clip alone");
+                Assert.That(MotionTrace.Range(bent), Is.GreaterThanOrEqualTo(Acceptance.MinWaveElbowSwing));
+                Assert.That(MotionTrace.Reversals(waving, Acceptance.MotionSlackDegrees),
+                    Is.GreaterThanOrEqualTo(Acceptance.MinWaveReversals));
+                Assert.That(MotionTrace.Range(flick), Is.GreaterThanOrEqualTo(Acceptance.MinWavePawSwing));
+                int still = Mathf.FloorToInt(Acceptance.MaxWaveStillSeconds * rate);
+                Assert.That(MotionTrace.LongestStill(waving, Acceptance.MotionSlackDegrees), Is.LessThanOrEqualTo(still));
+                Assert.That(MotionTrace.LongestStill(flick, Acceptance.MotionSlackDegrees), Is.LessThanOrEqualTo(still));
+                // The bend lifts the paw above the elbow, on whichever side the importer put the arm.
+                Assert.That(highest, Is.GreaterThan(0));
+                // The clip starts and ends as before, so it still loops and blends into the next action.
+                Assert.That(bent[0], Is.EqualTo(clipOnly[0]).Within(.01f));
+                Assert.That(bent[count], Is.EqualTo(clipOnly[count]).Within(.5f));
+
+                // No other action is touched: the right forepaw is posed exactly as its clip says.
+                var plain = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(Path));
+                try
+                {
+                    var joints = plain.GetComponentInChildren<SkinnedMeshRenderer>().bones;
+                    var names = new[] { "Arm_R", "Elbow_R", "Paw_R" };
+                    var bare = names.Select(n => joints.Single(j => j.name == n)).ToArray();
+                    var rest = bare.Select(j => j.localRotation).ToArray();
+                    foreach (var clip in clips.Where(c => c.name != "Wave"))
+                    {
+                        for (int i = 0; i <= Acceptance.SamplesPerClip; i++)
+                        {
+                            float t = i * clip.length / Acceptance.SamplesPerClip * .999f;
+                            for (int j = 0; j < bare.Length; j++) bare[j].localRotation = rest[j];
+                            clip.SampleAnimation(plain, t);
+                            pose.Play(clip.name, t, 1);
+                            for (int j = 0; j < bare.Length; j++)
+                                Assert.That(Quaternion.Angle(pose.Bone(names[j]).localRotation, bare[j].localRotation),
+                                    Is.LessThan(.01f), $"{clip.name} {names[j]} at {t}");
+                        }
+                    }
+                }
+                finally { Object.DestroyImmediate(plain); }
             }
             finally { Object.DestroyImmediate(model); }
         }

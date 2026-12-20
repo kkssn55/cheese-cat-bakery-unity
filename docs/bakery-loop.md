@@ -157,16 +157,29 @@
 | 첫 3분 안내 | [안내 동선](../Assets/Scripts/Atelier/WorkshopLessonCheck.cs) · [규칙 검사](../Assets/Tests/EditMode/OnboardingCoreTests.cs) · [종이 검사](../Assets/Tests/EditMode/LessonPaperTests.cs) | 12개 장면 뒤에 새 날에서 안내를 처음부터 끝까지 진행한다. 두 크기에서 `lessons/lesson-01`~`11`, 공유 카드, 화분 위치를 확인한다. 화분은 안내 카드와 겹치지 않아야 한다. 제빵사가 어느 작업대에 서 있어도, 손님 3종이 계산대에 서 있어도 화분 픽셀의 90% 이상이 보여야 한다. 다음 판에서는 주문 말풍선과 버튼에 가리지 않아야 한다. 손님이 문으로 나가는 길과도 어떤 방향에서든 닿지 않아야 한다. 안내 요소와 다른 화면 요소의 겹침은 0건이어야 한다. 첫 꺼내기는 4.9초 이상 5.5초 미만에서 완벽이어야 한다. 이 구간은 보정이 없으면 보통이다. |
 | 줄 선 손님 | [줄 동선](../Assets/Scripts/Atelier/WorkshopQueueCheck.cs) · [규칙 검사](../Assets/Tests/EditMode/WaitingLineCoreTests.cs) | 2일째 1판에서 두 크기마다 `queue/queue-2`·`queue-3`·`queue-oven`·`queue-advance`를 찍는다. 줄 선 손님은 경계 상자의 여덟 모서리가 모두 안전 영역과 가장자리 가이드 안에 있어야 하고, 화면 요소와 겹침 0건, 실루엣 35% 이상, 계산대 손님 90% 이상, 화분 기준 이상이 보여야 한다. 서로 0.95칸 이상 떨어지고 화분과 닿지 않아야 한다. 올린 말풍선은 오븐 게이지와 겹치지 않고 계산대 손님 위에 있어야 한다. 걷는 동안 방향 오차는 45° 이내다. |
 | 가게 투자 | [투자 동선](../Assets/Scripts/Atelier/WorkshopInvestCheck.cs) · [규칙 검사](../Assets/Tests/EditMode/InvestCoreTests.cs) · [종이 검사](../Assets/Tests/EditMode/InvestPaperTests.cs) | 안내 동선 뒤에 1일째 2판 정산에서 시작한다(1·2판은 같은 규칙으로 화면 없이 진행, 지갑에 1,500골드). 두 크기에서 `invest/invest-receipt`·`invest-shelf`·`invest-bought`·`invest-settled`·`invest-order`·`invest-serve`를 찍는다. 정산 카드에 **가게 투자**와 **다음 판 시작**이 나란히 있어야 한다. 투자 화면은 원화 세 장, 체크 하나, 지갑, 가격, 설명 두 줄이 맞아야 하고, 모자란 빵은 버튼이 눌리지 않아야 한다. 투자 화면이 열린 동안 판이 시작되지 않아야 한다. 구매는 실제 클릭 한 번으로 300골드가 한 번만 빠져야 한다. 3판에서 멜론빵 주문이 말풍선에 나오고, 건넬 때 쟁반 위 원화가 자기 픽셀의 60% 이상 보여야 하며 3D 빵 모델은 함께 그려지지 않아야 한다. 그 주문의 골드가 +15% 계산과 같아야 한다. 글자·터치·겹침·잘림은 다른 화면과 같은 기준이고, 카드 안 글자가 다른 글자·버튼과 겹치거나 카드 밖으로 나가면 안 된다. |
+| 소품 잘림 | [장면 검사](../Assets/Scripts/Atelier/WorkshopCheck.cs) · [화면 틀 검사](../Assets/Tests/EditMode/ShopFramingTests.cs) | 이슈 #4 §8의 상단 잘림 기준은 소품이다. 가구 6개(계산대, 빵 덮개, 쿠키 병, 잼 선반, 밀가루 자루, 우유 상자)와 방 모델의 소품 5개(뒤 진열장, 반죽대, 장바구니, 카운터, 러그)는 첫 화면에서 가게 화면으로 카메라가 움직이는 9단계 모두에서 정점 하나도 안전 영역 밖으로 나가면 안 된다(두 크기, EditMode). 플레이어는 `01-welcome`·`02-order`·`06-oven`에서 가구 경계 상자의 여덟 모서리를 확인하고 네 변의 남은 여백을 `Bakery framing` 줄로 남긴다. 벽, 굴뚝, 창틀과 문틀, 전등 줄은 방의 껍데기라 화면 위로 이어지며 이 기준의 대상이 아니다. |
+| 손 인사와 모션 서명 | [모션 동선](../Assets/Scripts/Atelier/WorkshopMotionCheck.cs) · [각도 규칙](../Assets/Scripts/Core/WaveArm.cs) · [규칙 검사](../Assets/Tests/EditMode/WaveArmCoreTests.cs) · [Unity 임포트](../Assets/Tests/EditMode/CheeseRigTests.cs) | 이슈 #4 §8. 정지 화면이 아니라 움직이는 관절로 판정한다. 손 인사 2초를 초당 30번 재서 팔꿈치 굽힘 폭 45° 이상, 앞발이 올라가 있는 동안 팔뚝이 3번 이상 방향을 바꾸고, 손목 폭 15° 이상, 2° 안에 머무는 시간 0.2초 이하여야 한다. 치즈만 따로 그린 화면도 앞발이 올라가 있는 동안 0.2초마다 0.2% 이상 바뀌어야 한다. 걷기는 한 걸음을 36번 재서 디딘 뒷발이 바닥에서 밀리는 거리가 0.1 이하여야 한다(디딤 기준: 가장 낮은 높이에서 0.006 이내). 두 크기에서 관절 각도 표 21줄(`Bakery motion wave`)과 요약(`Bakery motion … complete`)을 남기고, 4방향 정지 화면 3장(`docs/renders/motion/wave-bent`·`wave-open`·`walk-stride`)과 852 실행의 3초 영상 60프레임(`motion-wave/`)을 찍는다. 모델 파일의 `Wave` 클립은 그대로이고 팔꿈치 굽힘은 재생할 때 더한다. |
 | 화덕과 진열대 | [장면 검사](../Assets/Scripts/Atelier/WorkshopCheck.cs) | 개점과 굽기에서 진열 소품의 경계를 확인한다. 굽기 730ms 직후인 `06-oven`과 부채질이 가능한 `fan-ready`에서 회색·노랑·초록과 남은 초를 확인한다. `heat-warning`(5,500ms = 0.917T)은 덜 구운 구간이라 노랑·회색·초록을 검사한다. 빨강은 2판에서 일부러 태운 `oven-burnt`에서 확인한다. `07-golden`은 완벽 구간에서 꺼내기 버튼이 보여야 한다. |
 
 ### 매장 검수용 화면
 
-| Unity 플레이어 | 문을 연 뒤 첫 주문 | 굽기 | 정산 |
-|---|---|---|---|
-| 852×393 | [1판 59초 · 치즈빵 주세요](renders/shop-open.jpg) | [3초 남음 · 부채질](renders/shop-baking.jpg) | [1일째 영업 끝 · 골드 +1071](renders/shop-settle.jpg) |
-| 640×360 | [1판 59초 · 치즈빵 주세요](renders/640x360/shop-open.jpg) | [6초 남음 · 버튼 대기](renders/640x360/shop-baking.jpg) | [1일째 영업 끝 · 골드 +1071](renders/640x360/shop-settle.jpg) |
+| Unity 플레이어 | 첫 화면 | 문을 연 뒤 첫 주문 | 굽기 | 정산 |
+|---|---|---|---|---|
+| 852×393 | [손 인사 · 빵집 문 열기](renders/shop-welcome.jpg) | [1판 59초 · 치즈빵 주세요](renders/shop-open.jpg) | [3초 남음 · 부채질](renders/shop-baking.jpg) | [1일째 영업 끝 · 골드 +1071](renders/shop-settle.jpg) |
+| 640×360 | [손 인사 · 빵집 문 열기](renders/640x360/shop-welcome.jpg) | [1판 59초 · 치즈빵 주세요](renders/640x360/shop-open.jpg) | [6초 남음 · 버튼 대기](renders/640x360/shop-baking.jpg) | [1일째 영업 끝 · 골드 +1071](renders/640x360/shop-settle.jpg) |
 
-[CI 실행 50376903428](https://github.com/kkssn55/cheese-cat-bakery-unity/actions/runs/50376903428)(`5f73dcc`)의 Unity Linux 플레이어가 두 해상도에서 개점·굽기·정산을 직접 촬영했다. 정산은 3판(180초)을 마친 일 카드다: 빵 15개, 최고 콤보 8, 평판 그대로, 완벽 9·타 버림 1, 골드 +1071(팁 126), 다음 투자 멜론빵 300골드. 굽기 게이지는 벽난로 위 시계 오른쪽에 있다. 이전 촬영(CI 50277798107, `411c056`)과의 비교는 PR #7 댓글에 있다. 위 JPEG 6장은 촬영 해상도와 구도를 유지한 품질 80이다. `01-welcome`은 문을 열기 전이다. 개점은 문을 연 뒤 1.7초에 첫 손님이 카운터에서 치즈빵을 주문하는 `02-order`다. [플레이어 검사](../Assets/Scripts/Atelier/WorkshopCheck.cs)는 손님이 카메라에 보이는지, 중심이 안전 영역에 있는지, 주문이 표시되는지 확인한다.
+첫 화면, 첫 주문, 굽기 6장은 [CI 실행 50565834074](https://github.com/kkssn55/cheese-cat-bakery-unity/actions/runs/50565834074)(`a408083`)에서 다시 찍었다(이슈 #4 §8). 첫 화면은 이번에 처음 넣었고, 치즈가 팔꿈치를 접어 손 인사를 한다. 정산 2장은 같은 실행에서도 바이트까지 같아 그대로 두었다. 이 실행의 가구 여백(`Bakery framing`, 안전 영역 기준 픽셀)은 아래와 같다. 소품 잘림 기준과 방 모델 소품 5개의 검사는 위 표의 "소품 잘림" 줄에 있고, 손 인사와 걷기의 수치와 영상은 [모션 서명](renders/motion/README.md)에 있다.
+
+| 크기 | 장면 | 위 | 왼쪽 | 오른쪽 | 아래 |
+|---|---|---:|---:|---:|---:|
+| 852×393 | 첫 화면 | 100.1 | 5.8 | 208.2 | 76.5 |
+| 852×393 | 첫 주문·굽기 | 101.2 | 13.6 | 211.0 | 65.2 |
+| 640×360 | 첫 화면 | 111.6 | 4.4 | 156.6 | 71.1 |
+| 640×360 | 첫 주문·굽기 | 104.2 | 3.7 | 155.8 | 76.4 |
+
+여백은 가구 6개의 경계 상자 여덟 모서리 기준이라 실제 정점보다 조금 작게 나온다.
+
+[CI 실행 50376903428](https://github.com/kkssn55/cheese-cat-bakery-unity/actions/runs/50376903428)(`5f73dcc`)의 Unity Linux 플레이어가 두 해상도에서 개점·굽기·정산을 직접 촬영했다(개점·굽기는 위 실행에서 다시 찍기 전의 기록이다). 정산은 3판(180초)을 마친 일 카드다: 빵 15개, 최고 콤보 8, 평판 그대로, 완벽 9·타 버림 1, 골드 +1071(팁 126), 다음 투자 멜론빵 300골드. 굽기 게이지는 벽난로 위 시계 오른쪽에 있다. 이전 촬영(CI 50277798107, `411c056`)과의 비교는 PR #7 댓글에 있다. 위 JPEG 6장은 촬영 해상도와 구도를 유지한 품질 80이다. `01-welcome`은 문을 열기 전이다. 개점은 문을 연 뒤 1.7초에 첫 손님이 카운터에서 치즈빵을 주문하는 `02-order`다. [플레이어 검사](../Assets/Scripts/Atelier/WorkshopCheck.cs)는 손님이 카메라에 보이는지, 중심이 안전 영역에 있는지, 주문이 표시되는지 확인한다.
 
 #### 굽기 게이지 G1~G7과 정산 배경
 

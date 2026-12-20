@@ -37,6 +37,13 @@ Unity 플레이 화면과 기기 성능은 별도로 확인한다.
 `Walk`와 `CarryWalk`는 제자리 보행으로 제작했다. 씬 이동은 캐릭터의 바깥 트랜스폼이 담당한다.
 `Serve`는 건네기 전후의 손 위치가 달라 한 번씩 재생한다.
 
+## 손 인사의 팔꿈치 (이슈 #4 §8)
+
+`Wave` 클립은 오른쪽 앞발을 곧게 편 채 어깨로 흔든다. 팔꿈치는 2초 동안 7~17°만 움직인다.
+게임에서는 이 클립을 재생할 때 [`WaveArm`](../Assets/Scripts/Core/WaveArm.cs)이 오른쪽 앞발 세 관절만 고친다.
+어깨 들림의 70%를 남기고, 팔꿈치를 58° ± 30°로 0.62초에 한 번 왕복하게 접고, 앞발은 손목에서 ±20°로 팔뚝보다 늦게 흔든다.
+모델 파일과 위 영상은 그대로다. 게임에서 재생되는 동작의 영상, 4방향 정지 화면, 관절 각도 표, 걷기 발 미끄러짐 수치는 [모션 서명](renders/motion/README.md)에 있다.
+
 ## 관절표
 
 스킨 1개가 메시 3개를 움직인다. 번호는 glTF의 `skins[0].joints`에 저장된 0부터 시작하는 인덱스다.
@@ -77,4 +84,4 @@ Unity 플레이 화면과 기기 성능은 별도로 확인한다.
 
 1. Git LFS로 `Assets/Models/Atelier/Cheese.glb`와 `docs/renders/cheese-motion.mp4`를 받는다.
 2. 저장소 루트에서 `python3 Tools/CI/verify_cheese.py`로 표와 GLB를 대조한다.
-3. Unity Test Runner에서 EditMode의 `CheeseRigTests` 두 건으로 메시 세 개의 관절 참조와 8개 클립의 실제 자세 변화를 확인한다.
+3. Unity Test Runner에서 EditMode의 `CheeseRigTests` 세 건으로 메시 세 개의 관절 참조, 8개 클립의 실제 자세 변화, 손 인사의 팔꿈치 굽힘을 확인한다.
