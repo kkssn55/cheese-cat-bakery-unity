@@ -6,7 +6,7 @@ using Object = UnityEngine.Object;
 
 namespace CheeseCat.Atelier
 {
-    public sealed class BakehouseView : IDisposable
+    public sealed partial class BakehouseView : IDisposable
     {
         // Layout coordinates match the artist's glTF file. glTFast mirrors X on import.
         public const float HeightScale = 1.47f;
@@ -55,7 +55,7 @@ namespace CheeseCat.Atelier
             return Rect.MinMaxRect(Mathf.Min(a.x, b.x), Mathf.Min(a.y, b.y), Mathf.Max(a.x, b.x), Mathf.Max(a.y, b.y));
         }
 
-        public BakehouseView(WorkshopArt art, Transform parent, Camera camera)
+        public BakehouseView(WorkshopArt art, Transform parent, Camera camera, bool overhead = false)
         {
             Root = Anchor("Boulangerie", parent);
             Camera = camera;
@@ -64,8 +64,14 @@ namespace CheeseCat.Atelier
             Camera.nearClipPlane = .1f;
             Camera.farClipPlane = 42;
             shader = art.biscuit;
-            Place(art.shop, Root);
-            Furnish(art.furniture);
+            this.overhead = overhead;
+            var props = Place(art.bakingTools, Root);
+            foreach (var part in props.GetComponentsInChildren<MeshFilter>())
+                pastry.Add(part.name, part.transform);
+            props.SetActive(false);
+            var shell = Place(art.shop, Root);
+            if (overhead) Kitchen(art,shell);
+            else Furnish(art.furniture);
             Pot = Prop(art.pot, PotX, 0, PotZ, PotLength, 0);
             Pot.gameObject.SetActive(false);
             Baker = Anchor("Baker", Root);
@@ -75,23 +81,21 @@ namespace CheeseCat.Atelier
             Baker.position = World(0, .006f, 1.22f);
 
             visitors = new Transform[art.visitors.Length];
+            if (overhead) guestMotion = new VisitorRig[visitors.Length];
             for (int i = 0; i < visitors.Length; i++)
             {
-                visitors[i] = Prop(art.visitors[i], 3.37f, 0, .34f, 1.42f, -48);
+                visitors[i] = Prop(art.visitors[i], 3.37f, 0, .34f, overhead ? 1.17f : 1.42f, -48);
+                if (overhead) guestMotion[i] = new VisitorRig(this,visitors[i]);
                 visitors[i].gameObject.SetActive(false);
             }
-            waiters = new Transform[visitors.Length, WaiterCopies];
+            waiters = new Transform[visitors.Length,overhead ? 0 : WaiterCopies];
             for (int i = 0; i < visitors.Length; i++)
-            for (int k = 0; k < WaiterCopies; k++)
+            for (int k = 0; k < waiters.GetLength(1); k++)
             {
                 waiters[i,k] = Prop(art.visitors[i], WaitingLine.DoorX, 0, WaitingLine.DoorZ, 1.42f, -48);
                 waiters[i,k].name = art.visitors[i].name + " waiting " + k;
                 waiters[i,k].gameObject.SetActive(false);
             }
-            var props = Place(art.bakingTools, Root);
-            foreach (var part in props.GetComponentsInChildren<MeshFilter>())
-                pastry.Add(part.name, part.transform);
-            props.SetActive(false);
         }
 
         public Transform Item(string name)
@@ -137,9 +141,7 @@ namespace CheeseCat.Atelier
                 var skin = part as SkinnedMeshRenderer;
                 var mesh = skin ? skin.sharedMesh : part.GetComponent<MeshFilter>().sharedMesh;
                 var painted = mesh.HasVertexAttribute(VertexAttribute.Color);
-                var source = part.sharedMaterial;
-                Texture texture = source != null && source.HasProperty("baseColorTexture") ?
-                    source.GetTexture("baseColorTexture") : (source == null ? null : source.mainTexture);
+                Texture texture = WorkshopArt.Paint(part.sharedMaterial);
                 var type = part.name == "Fire" ? "fire" :
                     part.name == "Floorboards" || part.name == "Saffron" ? "floor" : "clay";
                 if (!materials.TryGetValue((texture, painted, type), out var material))
@@ -197,7 +199,7 @@ namespace CheeseCat.Atelier
             foreach (var material in materials.Values)
             {
                 material.SetFloat(ClockId, seconds);
-                material.SetVector(WorkId, new Vector4(baking ? 1 : 0, 0, 0, 0));
+                material.SetVector(WorkId, new Vector4(baking ? 1 : 0, overhead ? 1 : 0, 0, 0));
             }
             var p = Baker.position;
             lights.SetVector(BakerId, new Vector4(p.x, p.z, 0, 1));
@@ -229,6 +231,8 @@ namespace CheeseCat.Atelier
         {
             foreach (var material in materials.Values) Release(material);
             if (picture) Release(picture);
+            if (sunlight) { sunlight.Release(); Release(sunlight); }
+            foreach (var m in fitted) Release(m);
             if (Root) Release(Root.gameObject);
         }
 

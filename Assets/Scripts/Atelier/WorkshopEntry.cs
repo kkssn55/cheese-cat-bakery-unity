@@ -23,7 +23,7 @@ namespace CheeseCat.Atelier
         Rect testSafe;
 
 #if UNITY_EDITOR
-        public void BindArt() => art = WorkshopArt.Load();
+        public void BindArt(bool forBuild = false) => art = WorkshopArt.Load(forBuild ? transform : null);
 #endif
         public Rect Safe
         {
@@ -42,13 +42,7 @@ namespace CheeseCat.Atelier
 #endif
             Application.targetFrameRate = 60;
             QualitySettings.antiAliasing = 2;
-            view = new BakehouseView(art,transform,lens);
-            counter = new CounterScene(view,art.loaves);
-            view.Frame(0, Safe, Screen.width, Screen.height);
-            view.Pose.Play("Wave",0,0);
-            view.Illuminate(0,false);
             sound = new ShopSound(gameObject);
-            input = new ShopControls(view,path,Request);
             hud = new ShopHud(transform,art,() => SetOpen(true),() => SetOpen(false));
             hud.Connect(Act,Tomorrow,ToggleSound,ToggleHaptics);
             ConfigureCheck();
@@ -62,6 +56,7 @@ namespace CheeseCat.Atelier
             feedback.Haptics = buzzing;
             hud.SoundLabel(audible);
             hud.HapticsLabel(buzzing);
+            PrepareBakery();
         }
 
         // Compiled only into the standalone verification player.
@@ -160,6 +155,7 @@ namespace CheeseCat.Atelier
         void Update()
         {
             if (paused || isolated) return;
+            if (managing) { PlayBakery(Time.deltaTime); return; }
             if (Input.GetKeyDown(KeyCode.Escape) && inside)
             {
                 // Esc leaves the investment card first, then the shop.
@@ -216,7 +212,16 @@ namespace CheeseCat.Atelier
             else
             {
                 float second = clock % 8;
-                view.Baker.SetPositionAndRotation(BakehouseView.World(0,.006f,1.22f),Quaternion.Euler(0,7,0));
+                // Only the welcome pose moves. Keep the baker's face beside the name card and
+                // stand in front of the counter, without changing the saved route in the shop.
+                float x = 0;
+                if (hud.ProfileRight > 0)
+                {
+                    float pixelsPerUnit = Screen.height / (2 * lens.orthographicSize);
+                    x = Mathf.Max(0, (hud.ProfileRight - Safe.center.x) / pixelsPerUnit + 1.1f);
+                }
+                float z = 1.22f + .55f * Mathf.Clamp01(x);
+                view.Baker.SetPositionAndRotation(BakehouseView.World(x,.006f,z),Quaternion.Euler(0,7,0));
                 view.Pose.Play(second < 2 ? "Wave" : "Idle",second < 2 ? second : second-2,dt);
                 view.Illuminate(clock,false);
                 ShowLessons();
@@ -237,18 +242,25 @@ namespace CheeseCat.Atelier
             paused = background;
             if (background)
             {
+                bakeryInput?.Release();
                 input?.Release();
-                Save();
+                if (managing) StoreShop();
+                else Save();
             }
         }
 
-        void OnApplicationQuit() => Save();
+        void OnApplicationQuit()
+        {
+            if (managing) StoreShop();
+            else Save();
+        }
 
         void OnDestroy()
         {
             hud?.Dispose();
             sound?.Dispose();
             view?.Dispose();
+            bakery?.Dispose();
         }
     }
 }

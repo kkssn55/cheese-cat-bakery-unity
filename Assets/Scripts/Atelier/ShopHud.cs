@@ -91,11 +91,14 @@ namespace CheeseCat.Atelier
             return image;
         }
 
-        static Button Press(Transform parent, string name, Sprite sprite, UnityAction action)
+        static Button Press(Transform parent, string name, Sprite sprite, UnityAction action) =>
+            Press<Button>(parent,name,sprite,action);
+
+        static T Press<T>(Transform parent, string name, Sprite sprite, UnityAction action) where T : Button
         {
             var image = Picture(parent,name,sprite);
             image.raycastTarget = true;
-            var button = image.gameObject.AddComponent<Button>();
+            var button = image.gameObject.AddComponent<T>();
             button.targetGraphic = image;
             button.navigation = new Navigation { mode = Navigation.Mode.None };
             var palette = button.colors;

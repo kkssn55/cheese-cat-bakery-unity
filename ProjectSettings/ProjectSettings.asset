@@ -26,7 +26,9 @@ PlayerSettings:
   AndroidTargetSdkVersion: 0
   AndroidTargetArchitectures: 3
   AndroidUseCustomKeystore: 0
-  iPhoneTargetOSVersionString: 13.0
+  buildNumber:
+    iPhone: 1
+  iOSTargetOSVersionString: 13.0
   iOSRequiresFullScreen: 1
   scriptingBackend:
     Android: 1

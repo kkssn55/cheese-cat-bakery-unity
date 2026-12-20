@@ -1,0 +1,233 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.EventSystems;
+
+namespace CheeseCat.Atelier
+{
+    public sealed partial class WorkshopEntry
+    {
+        const string StoreKey = "cheesecat.bakery.business.v1";
+        const string StoreBackup = StoreKey + ".backup";
+        [Serializable]
+        sealed class ShopSave
+        {
+            public ShopBook book;
+            public float x,z,yaw;
+        }
+        BakehouseView bakery;
+        SellingFloor floor;
+        ShopControls bakeryInput;
+        ShopRun owner;
+        bool managing, readOnlyBook;
+        string lastGood;
+        float shopTime, shopPartial;
+        readonly List<RaycastResult> touchHits = new List<RaycastResult>(6);
+
+        static string Serialize(ShopRun run)
+        {
+            var floor = run.Cook;
+            var data = new ShopSave { book=run.Store.Snapshot(), x=floor.X, z=floor.Z, yaw=floor.Yaw };
+            return JsonUtility.ToJson(data);
+        }
+
+        // Resume what was physically in hand/sold, never replay outstanding taps after a reload.
+        static ShopRun ReadShop(string raw, out bool future)
+        {
+            future = false;
+            if (string.IsNullOrEmpty(raw)) return null;
+            try
+            {
+                var data = JsonUtility.FromJson<ShopSave>(raw);
+                if (data?.book == null) return null;
+                future = data.book.version > 1;
+                if (!BakeryBusiness.TryRestore(data.book,out var store)) return null;
+                var run = new ShopRun(store);
+                run.Cook.Place(data.x,data.z,data.yaw);
+                if (store.Step == BakeStep.Kneading)
+                    run.Cook.Place(ShopFloor.East,ShopFloor.BoardZ,-90);
+                return run;
+            }
+            catch (ArgumentException) { return null; }
+        }
+
+        ShopRun LoadShop()
+        {
+            if (!isolated && (PlayerPrefs.HasKey(StoreKey) || PlayerPrefs.HasKey(StoreBackup)))
+            {
+                foreach (string key in new[] { StoreKey, StoreBackup })
+                {
+                    var text = PlayerPrefs.GetString(key);
+                    var run = ReadShop(text,out bool future);
+                    if (future) break;
+                    if (run == null) continue;
+                    lastGood = text;
+                    return run;
+                }
+                readOnlyBook = true;
+            }
+            return new ShopRun(new BakeryBusiness());
+        }
+
+        void StoreShop()
+        {
+            if (isolated || readOnlyBook || owner == null) return;
+            var current = Serialize(owner);
+            if (current == lastGood) return;
+            PlayerPrefs.SetString(StoreBackup,lastGood ?? current);
+            PlayerPrefs.SetString(StoreKey,current);
+            PlayerPrefs.Save();
+            lastGood = current;
+        }
+
+        void PrepareBakery()
+        {
+            owner = LoadShop();
+            bakery = new BakehouseView(art,transform,lens,true);
+            floor = new SellingFloor(bakery,art);
+            bakeryInput = new ShopControls(AimShop);
+            hud.ConnectBakery(owner,StoreShop,Tone,StartChallenge,ReturnToBakery,ToggleSound);
+            ReturnToBakery();
+        }
+
+        void ReturnToBakery()
+        {
+            if (inside) SetOpen(false);
+            if (view != null)
+            {
+                view.Root.gameObject.SetActive(false);
+                input.Release();
+            }
+            managing = true;
+            bakery.Root.gameObject.SetActive(true);
+            bakeryInput.Release();
+            hud.MainStore(readOnlyBook);
+            TickBakery(0);
+        }
+
+        void StartChallenge()
+        {
+            StoreShop();
+            managing = false;
+            bakeryInput.Release();
+            bakery.Root.gameObject.SetActive(false);
+            if (view == null)
+            {
+                view = new BakehouseView(art,transform,lens);
+                counter = new CounterScene(view,art.loaves);
+                input = new ShopControls(view,path,Request);
+            }
+            view.Root.gameObject.SetActive(true);
+            view.Frame(0,Safe,Screen.width,Screen.height);
+            view.Pose.Play("Wave",0,0);
+            view.Illuminate(0,false);
+            clock=opening=0;
+            hud.Challenge();
+            ShowLessons();
+        }
+
+        bool HitsHud(Vector2 pixel)
+        {
+            if (hud.Blocked) return true;
+            touchHits.Clear();
+            EventSystem.current.RaycastAll(new PointerEventData(EventSystem.current) { position=pixel },touchHits);
+            return touchHits.Count!=0;
+        }
+
+        // Each pickup owns a thumb-sized projected region even where the model is narrow.
+        // A single tap selects the closest prop. A drag is never interpreted as a purchase.
+        static readonly Plane ShopGround = new Plane(Vector3.up,Vector3.zero);
+        WorkPlace CounterAt(Vector2 pixel)
+        {
+            var selected = WorkPlace.Floor;
+            float best=1;
+            float unit=Screen.height/(2*lens.orthographicSize);
+            float finger=Mathf.Max(1,Screen.dpi/160)*Acceptance.MinTouchPoints*.5f;
+            for (var i=WorkPlace.Flour;i<=WorkPlace.Display;i++)
+            {
+                Vector2 centre=lens.WorldToScreenPoint(BakehouseView.Centre(i));
+                float dx=i==WorkPlace.Board ? 1.08f : i==WorkPlace.Oven ? 1.25f : .73f;
+                float dz=i==WorkPlace.Display ? 1.68f : i==WorkPlace.Oven ? 1.24f :
+                    i==WorkPlace.Board ? .94f : .81f;
+                float d=Mathf.Max(Mathf.Abs(centre.x-pixel.x)/Mathf.Max(finger,unit*dx),
+                    Mathf.Abs(centre.y-pixel.y)/Mathf.Max(finger,unit*dz));
+                if (d>=best) continue;
+                selected=i;
+                best=d;
+            }
+            return selected==WorkPlace.Floor ? hud.MarkerAt(pixel) : selected;
+        }
+
+        void AimShop(Vector2 pixel,bool drag)
+        {
+            if (!managing || hud.Blocked || !Safe.Contains(pixel)) return;
+            if (!drag)
+            {
+                if (bakery.Visitor && owner.Store.Wanted!=Bread.None)
+                {
+                    var guest = (Vector2)lens.WorldToScreenPoint(bakery.Visitor.position+Vector3.up*.45f);
+                    if ((guest-pixel).magnitude < .094f*Safe.height) { hud.CustomerPage(); return; }
+                }
+                var slate=(Vector2)bakery.WindowPoint(2.04f,.526f,-1.935f);
+                float finger=Mathf.Max(1,Screen.dpi/160)*Acceptance.MinTouchPoints*.5f;
+                if (Mathf.Abs(pixel.x-slate.x)<=finger && Mathf.Abs(pixel.y-slate.y)<=finger)
+                {
+                    hud.Today();
+                    return;
+                }
+                var stop=CounterAt(pixel);
+                if (stop!=WorkPlace.Floor) { hud.Order(stop,ShopRun.Pantry(stop) && bakeryInput.Held); return; }
+            }
+            var ray=lens.ScreenPointToRay(pixel);
+            if (!ShopGround.Raycast(ray,out float hit)) return;
+            var ground=ray.GetPoint(hit);
+            if (!drag && (-ground.x>ShopFloor.Right+.36f || ground.z<ShopFloor.Back-.32f)) return;
+            owner.Walk(-ground.x,ground.z);
+        }
+
+        void PlayBakery(float dt)
+        {
+            if (Input.GetKeyDown(KeyCode.Escape)) hud.BackPage();
+            if (hud.Blocked) bakeryInput.Release();
+            else
+            {
+                Vector2 axis=bakeryInput.Read(Safe,HitsHud);
+                if (axis.sqrMagnitude>0)
+                {
+                    var c=owner.Cook;
+                    owner.Walk(c.X+axis.x*.75f,c.Z+axis.y*.75f);
+                }
+            }
+            // A slow foreground frame must not turn six seconds at the oven into
+            // twelve. Unity bounds deltaTime on resume. Keep each steering step short.
+            int steps=Mathf.Max(1,Mathf.CeilToInt(dt/.05f));
+            for (int i=0;i<steps;i++) TickBakery(dt/steps);
+        }
+
+        void TickBakery(float dt)
+        {
+            hud.Fit(Safe,Screen.width,Screen.height,Screen.dpi/160);
+            var store=owner.Store;
+            bakery.FitKitchen(store,Safe,Screen.width,Screen.height);
+            if (hud.Blocked) dt=0;
+            shopTime+=dt;
+            shopPartial+=dt*1000;
+            int ms=(int)shopPartial;
+            shopPartial-=ms;
+            var previous=store.Step;
+            int sales=store.Sales;
+            bool changed=store.Advance(ms);
+            owner.Tick(dt);
+            if (changed || owner.Reached!=WorkPlace.Floor)
+            {
+                if (sales!=store.Sales) Tone(1.75f);
+                else if (previous!=BakeStep.Ready && store.Step==BakeStep.Ready) Tone(1.54f);
+                else if (owner.Reached!=WorkPlace.Floor) Tone(ShopRun.Pantry(owner.Reached) ? 1.12f : .86f);
+                StoreShop();
+            }
+            if (owner.Notice!=null) hud.Notify(owner.Notice);
+            floor.Draw(owner,shopTime,dt);
+            hud.DrawBakery(bakery,shopTime,dt,audible);
+        }
+    }
+}

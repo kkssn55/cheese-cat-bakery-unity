@@ -57,11 +57,18 @@ namespace CheeseCat.Tests
                     Assert.That(band.texture, Is.SameAs(art.perfect.texture));
                     Assert.That(shade.sprite, Is.SameAs(art.receiptPaper));
                     Assert.That(shade.raycastTarget, Is.True);
+                    // The last three grey columns still need both stitched rows at 5500 ms.
+                    // The two sheets have different motifs. Check their crops independently
+                    // against the approved 350px source, without rounding the screen rect.
+                    Assert.That(remainder.texture.width, Is.EqualTo(350), remainder.name);
+                    Assert.That(remainder.texture.height, Is.EqualTo(133), remainder.name);
+                    Assert.That(remainder.uvRect,
+                        Is.EqualTo(new Rect(136f/350f, .195f, (283f-136f)/350f, .43f)), remainder.name);
+                    Assert.That(band.uvRect, Is.EqualTo(new Rect(.38f,.195f,.434f,.43f)), band.name);
                     foreach (var segment in new[] { remainder, band })
                     {
                         Assert.That(segment.texture.width, Is.EqualTo(art.bar.texture.width), segment.name);
                         Assert.That(segment.texture.height, Is.EqualTo(art.bar.texture.height), segment.name);
-                        Assert.That(segment.uvRect, Is.EqualTo(new Rect(.38f,.195f,.434f,.43f)), segment.name);
                         Assert.That(segment.color, Is.EqualTo(Color.white), segment.name);
                         Assert.That(segment.raycastTarget, Is.False, segment.name);
                     }
@@ -199,6 +206,16 @@ namespace CheeseCat.Tests
                     Assert.That(card, Does.Not.Contain("날빵").And.Not.Contain(" 탐 "));
                     Assert.That(day.Tomorrow());
                     CheckStep("반죽하기");
+
+                    // Two cards can have exactly the same totals. Still update the heading and action.
+                    for (int n = 1; n <= OvenDay.Rounds; n++)
+                    {
+                        var saved = new DaySave { round = n, phase = n == OvenDay.Rounds ? Service.Closed : Service.Recess,
+                            clock = OvenDay.RoundMs, nextGuest = -2 };
+                        day = OvenDay.Restore(saved, new BakerPath());
+                        Settled(n == OvenDay.Rounds ? "1일째 영업 끝" : n + "판 정산",
+                            n == OvenDay.Rounds ? "내일 문 열기" : "다음 판 시작");
+                    }
                     paper.Report();
                 }
             }

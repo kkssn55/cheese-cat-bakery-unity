@@ -318,7 +318,9 @@ namespace CheeseCat
                     if (!g.taken) dt = Math.Min(dt, g.patience);
                 dt = Math.Max(0, dt);
                 if (limit > 0) Elapsed += dt;
-                Clock = (int)Math.Min(int.MaxValue / 2, (long)Clock + dt);
+                // Closing stops the round clock, not the oven or an accepted order. Waiting to
+                // put down a tray must never make this round too old to reload.
+                Clock = (int)Math.Min(RoundMs, (long)Clock + dt);
                 foreach (var g in queue)
                     if (!g.taken) g.patience -= dt;
                 ms -= dt;
@@ -585,7 +587,7 @@ namespace CheeseCat
             d.Elapsed = saved.elapsed;
             d.nextFan = saved.nextFan;
             d.Grade = (BakeGrade)saved.grade;
-            d.Clock = saved.clock;
+            d.Clock = Math.Min(RoundMs, saved.clock);
             d.nextGuest = saved.nextGuest;
             d.dice = unchecked((uint)saved.dice);
             d.arrivals = saved.arrivals;
@@ -611,7 +613,7 @@ namespace CheeseCat
                 s.queue.Length > MaxQueue || s.roundTally == null || s.dayTally == null || !s.roundTally.Valid ||
                 !s.dayTally.Valid || !s.roundTally.Within(s.dayTally) || s.gold < 0 || s.gold > MaxGold ||
                 s.best < 0 || s.combo < 0 || s.combo > s.dayTally.perfect || s.arrivals < 0 || s.dice == 0 ||
-                s.clock < 0 || s.clock > RoundMs * 10 || !Sold(s.learned, (Bread)s.order) || s.elapsed < 0)
+                s.clock < 0 || s.clock > int.MaxValue / 2 || !Sold(s.learned, (Bread)s.order) || s.elapsed < 0)
                 return false;
             // Only breads that can be bought, and a fresh purchase only on the card it was made on.
             if ((s.learned & ~Learnable) != 0) return false;
@@ -627,6 +629,11 @@ namespace CheeseCat
                     return false;
             }
             bool taken = s.queue.Length > 0 && s.queue[0].taken;
+            // Older v2 players kept advancing the clock after closing (up to Int32.MaxValue / 2).
+            // Only one taken ticket, or its settled receipt, can survive beyond the closing bell.
+            if (s.clock > RoundMs && (s.nextGuest != -2 ||
+                (s.phase != Service.Recess && s.phase != Service.Closed && (s.queue.Length != 1 || !taken))))
+                return false;
             int ideal = s.queue.Length > 0 ? Recipe.Get((Bread)s.queue[0].bread).Seconds : 0;
             switch (s.phase)
             {

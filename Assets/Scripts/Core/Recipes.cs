@@ -104,8 +104,9 @@ namespace CheeseCat
 
         public static Recipe Match(Mix mix)
         {
-            foreach (var recipe in All)
-                if (recipe.Ingredients.Matches(mix)) return recipe;
+            // Also called for the live bowl preview. Avoid allocating an enumerator per frame.
+            for (int i = 0; i < All.Count; i++)
+                if (All[i].Ingredients.Matches(mix)) return All[i];
             return null;
         }
     }

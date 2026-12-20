@@ -1,0 +1,517 @@
+using System;
+
+namespace CheeseCat
+{
+    public enum ShopHours { Preparing, Open, Closed }
+    public enum BakeStep { Empty, Kneading, Dough, InOven, Ready, OnTray }
+    public enum FitOut { Showcase, Mixer, Oven }
+    public enum BuyerStep { None, Entering, Looking, Waiting, Leaving }
+    public enum BakeProblem { None, Busy, NoRecipe, Locked, Full, Funds }
+
+    // A separate till from the timed challenge. All monetary entries are posted exactly once,
+    // alongside their inventory mutations. The arrays use the persisted Bread ids (0 = none).
+    [Serializable]
+    public sealed class ShopBook
+    {
+        public int version = 1, day = 1, cash = Onboarding.OpeningGift, opening = Onboarding.OpeningGift;
+        public int equipment, unlocked, known, regulars;
+        public int materials, sales, purchases, completed, missed, substituted, priceLosses;
+        public int[] stock = new int[9], price = new int[9], made = new int[9], sold = new int[9];
+        // Record the price actually paid. Changing a tag mid-day must not rewrite prior sales.
+        public int[] takings = new int[9];
+        public ShopHours hours;
+        public BakeStep step;
+        public Mix bowl;
+        public Bread featured = Bread.Cheese, pinned = Bread.Cheese, batch, lastSale;
+        // Optional, so older ledgers keep their pinned bread. A clue is not an unlock.
+        public Bread hint;
+        public int portions = 3, count, remaining, batchTime, visitTime, lastPrice;
+        public bool assisted;
+
+        public ShopBook Copy()
+        {
+            var copy = (ShopBook)MemberwiseClone();
+            copy.stock = (int[])stock.Clone();
+            copy.price = (int[])price.Clone();
+            copy.made = (int[])made.Clone();
+            copy.sold = (int[])sold.Clone();
+            copy.takings = (int[])takings.Clone();
+            return copy;
+        }
+    }
+
+    public sealed class BakeryBusiness
+    {
+        public const int KneadTime = 1500, Arrival = 1920, Inspect = 1080, Exit = 2120;
+        public const int Visit = Arrival + Inspect, Restock = 360;
+        const int MaxCash = 999999999;
+        readonly ShopBook book;
+        public BakeryBusiness() : this(new ShopBook()) {}
+        BakeryBusiness(ShopBook data) { book = data; }
+        public ShopBook Snapshot() => book.Copy();
+
+        public int Day => book.day;
+        public int Cash => book.cash;
+        public int Opening => book.opening;
+        public int Materials => book.materials;
+        public int Sales => book.sales;
+        public int Profit => Sales - Materials;
+        public int Purchases => book.purchases;
+        public int Regulars => book.regulars;
+        public int Completed => book.completed;
+        public int Missed => book.missed;
+        public int PriceLosses => book.priceLosses;
+        public int Substituted => book.substituted;
+        public int Served => Completed - Missed;
+        public int RegularChange => Served * 5 >= Guests * 4 ? 1 : Served * 2 < Guests ? -1 : 0;
+        public int NextRegulars => Math.Max(0, Math.Min(4, Regulars + RegularChange));
+        public int Guests => (Day == 1 ? 5 : 7) + Regulars;
+        public ShopHours Hours => book.hours;
+        public BakeStep Step => book.step;
+        public Mix Bowl => book.bowl;
+        public int InBowl => Bowl.flour + Bowl.milk + Bowl.egg;
+        public Recipe MixResult => Recipe.Match(Bowl);
+        public Recipe Pinned => Recipe.Get(book.pinned);
+        public Recipe Trial => Recipe.Get(book.hint);
+        public Recipe Target => Trial ?? Pinned;
+        public Recipe Featured => Recipe.Get(book.featured);
+        public Recipe Batch => Recipe.Get(book.batch);
+        public int Remaining => book.remaining;
+        public int BatchTime => book.batchTime;
+        public int Count => book.count;
+        public int Portions => book.portions;
+        public bool Serving => Hours != ShopHours.Closed && Completed < Guests;
+        public bool CanMix => Serving &&
+            (Step == BakeStep.Empty || Step == BakeStep.InOven || Step == BakeStep.Ready);
+        public bool CanOpen => Hours == ShopHours.Preparing && OnDisplay > 0;
+        public bool CanClose => Hours == ShopHours.Open && Completed == Guests &&
+            Customer == BuyerStep.None && Step == BakeStep.Empty;
+        public int Capacity => Owns(FitOut.Showcase) ? 10 : 6;
+        public int BatchLimit => Owns(FitOut.Mixer) ? 5 : 3;
+        public int OnDisplay => Sum(book.stock);
+        public int UnitsSold => Sum(book.sold);
+        public int Stock(Bread bread) => book.stock[(int)bread];
+        public int Sold(Bread bread) => book.sold[(int)bread];
+        public int Made(Bread bread) => book.made[(int)bread];
+        public int Revenue(Bread bread) => book.takings[(int)bread];
+        public int Spent(Bread bread)
+        {
+            int paid = Made(bread) + (book.batch==bread ? Count : 0);
+            if (bread==Bread.Cheese && book.assisted) paid--;
+            return paid*Cost(Recipe.Get(bread));
+        }
+
+        static int Sum(int[] values)
+        {
+            int total = 0;
+            for (int i = 1; i < values.Length; i++) total += values[i];
+            return total;
+        }
+
+        public int PriceLevel(Bread id) => book.price[(int)id];
+        public int Price(Bread id) => Quote(id, PriceLevel(id));
+        public static int Quote(Bread id, int tier)
+        {
+            int regular = Recipe.Get(id).Price;
+            return (regular * (tier < 0 ? 80 : tier > 0 ? 120 : 100) + 50) / 100;
+        }
+
+        // Ingredient quantities are per piece. A day has one special wholesale price.
+        public int Unit(Ingredient ingredient)
+        {
+            int price = ingredient == Ingredient.Flour ? 2 : ingredient == Ingredient.Milk ? 3 : 4;
+            return price - (Day > 1 && (Day - 2) % 3 == (int)ingredient ? 1 : 0);
+        }
+
+        public int Cost(Recipe recipe)
+        {
+            Mix m = recipe.Ingredients;
+            return Unit(Ingredient.Flour)*m.flour + Unit(Ingredient.Milk)*m.milk + Unit(Ingredient.Egg)*m.egg;
+        }
+
+        public int Seconds(Recipe recipe) => Owns(FitOut.Oven) ? (recipe.Seconds * 3 + 3) / 4 : recipe.Seconds;
+        static int Bit(Bread id) => 1 << (int)id;
+        public bool Available(Bread id)
+        {
+            Recipe r = Recipe.Get(id);
+            return r != null && (r.Menu == Bread.Cheese || r.Menu == Bread.Croissant ||
+                (book.unlocked & Bit(r.Menu)) != 0);
+        }
+        public bool Known(Bread id) => Available(id) && (!Recipe.Get(id).Hidden || (book.known & Bit(id)) != 0);
+        bool Undiscovered(Bread id) => Available(id) && Recipe.Get(id).Hidden && !Known(id);
+
+        // Start with a single portion. Keep the contents of the bowl and any earlier sales.
+        public bool FollowHint(Bread id)
+        {
+            if (!CanMix || !Undiscovered(id)) return false;
+            if (book.hint != id) book.portions = 1;
+            book.hint = id;
+            return true;
+        }
+
+        public bool Mark(Bread bread)
+        {
+            if (Hours == ShopHours.Closed || !Known(bread)) return false;
+            book.hint = Bread.None;
+            book.pinned = bread;
+            return true;
+        }
+        public bool Promote(Bread id)
+        {
+            if (Hours != ShopHours.Preparing || !Known(id)) return false;
+            book.featured = id;
+            if (Step == BakeStep.Empty && InBowl == 0) SetPlan(id);
+            return true;
+        }
+        public bool SetPrice(Bread id, int tier)
+        {
+            if (!Known(id) || tier < -1 || tier > 1 || Hours == ShopHours.Closed) return false;
+            book.price[(int)id] = tier;
+            return true;
+        }
+
+        // The sign attracts two customers. Other shoppers follow a deterministic daily menu.
+        // Lock expansion to before opening, so the order on the screen never changes mid-visit.
+        public Bread Request(int index)
+        {
+            if (index < 0 || index >= Guests) return Bread.None;
+            if (index == 0 || index == Guests - 1) return book.featured;
+            if (Day == 1) return index == 2 ? Bread.Cheese : Bread.Croissant;
+            int count = 0;
+            var menu = Recipe.All;
+            for (int j = 0; j < menu.Count; j++)
+                if (!menu[j].Hidden && Available(menu[j].Id)) count++;
+            int slot = (Day * 3 + index - 1) % count;
+            for (int j = 0; j < menu.Count; j++)
+                if (!menu[j].Hidden && Available(menu[j].Id) && slot-- == 0) return menu[j].Id;
+            return Bread.Cheese;
+        }
+
+        public int Budget(int index)
+        {
+            var id = Request(index);
+            if (id == Bread.None) return 0;
+            int band = (Day + index * 3) % 5;
+            return Quote(id, band == 0 ? -1 : band >= 3 ? 1 : 0);
+        }
+
+        public int Demand(Bread bread, bool affordable = false)
+        {
+            int result = 0;
+            for (int i = Completed; i < Guests; i++)
+                if (Request(i) == bread && (!affordable || Budget(i) >= Price(bread))) result++;
+            return result;
+        }
+
+        public int Reserved(Bread id) => Stock(id) + (book.batch == id ? Count : 0);
+
+        // Prefer an unsupplied ticket over a repeat of the last recipe. Use the marked recipe
+        // for a custom batch. An unfamiliar recipe never auto-replaces the player's mix.
+        public Recipe NextBake()
+        {
+            for (int i = Completed; i < Guests; i++)
+            {
+                Bread request = Request(i);
+                if (Demand(request) > Reserved(request)) return Recipe.Get(request);
+            }
+            return null;
+        }
+
+        public bool SetPlan(Bread id)
+        {
+            if (!Mark(id)) return false;
+            int need = Demand(id) - Reserved(id);
+            int space = Capacity - OnDisplay - Count;
+            int affordable = Cash / Cost(Pinned);
+            int target = Math.Min(need > 0 ? need : 1, Math.Min(space, affordable));
+            return SetPortions(Math.Max(1, Math.Min(BatchLimit,target)));
+        }
+
+        public bool Add(Ingredient type)
+        {
+            if (!CanMix) return false;
+            return book.bowl.Change(type, 1);
+        }
+        public bool ReturnOne(Ingredient type) =>
+            Hours != ShopHours.Closed && book.bowl.Change(type,-1);
+
+        public bool ReturnIngredients()
+        {
+            if (Hours == ShopHours.Closed || InBowl == 0) return false;
+            book.bowl = default;
+            return true;
+        }
+        public bool SetPortions(int n)
+        {
+            if (Hours == ShopHours.Closed || n < 1 || n > BatchLimit) return false;
+            book.portions = n;
+            return true;
+        }
+
+        // The mill supplies one sample bag only when there is no way to sell or bake.
+        // This is a free batch of one, never a wallet top-up or a claim on each reload.
+        public bool Sample => !book.assisted && OnDisplay == 0 && Step == BakeStep.Empty &&
+            Cash < Cost(Recipe.Get(Bread.Cheese)) && Completed < Guests;
+        public bool UsingSample => Sample && MixResult?.Id == Bread.Cheese && Portions == 1;
+        public int Bill => MixResult == null || UsingSample ? 0 : Cost(MixResult) * Portions;
+        public BakeProblem Problem
+        {
+            get
+            {
+                if (Step != BakeStep.Empty || !Serving) return BakeProblem.Busy;
+                if (MixResult == null || (Trial != null && MixResult != Trial)) return BakeProblem.NoRecipe;
+                if (!Available(MixResult.Id)) return BakeProblem.Locked;
+                if (OnDisplay + Portions > Capacity) return BakeProblem.Full;
+                if (Bill > Cash) return BakeProblem.Funds;
+                return BakeProblem.None;
+            }
+        }
+        public bool Knead()
+        {
+            if (Problem != BakeProblem.None) return false;
+            var recipe = MixResult;
+            int cost = Bill;
+            if (UsingSample) book.assisted = true;
+            book.cash -= cost;
+            book.materials += cost;
+            book.batch = recipe.Id;
+            book.known |= Bit(recipe.Id);
+            book.hint = Bread.None;
+            book.bowl = default;
+            book.count = Portions;
+            book.step = BakeStep.Kneading;
+            book.remaining = KneadTime;
+            return true;
+        }
+        public bool UseOven()
+        {
+            if (Step == BakeStep.Dough)
+            {
+                book.step = BakeStep.InOven;
+                book.remaining = book.batchTime = Seconds(Batch) * 1000;
+                // The tray now belongs to the oven. Guide the next bowl using planned
+                // inventory, without charging or counting unbaked bread as sellable.
+                var next = NextBake();
+                if (next != null && InBowl == 0) SetPlan(next.Id);
+            }
+            else if (Step == BakeStep.Ready) book.step = BakeStep.OnTray;
+            else return false;
+            return true;
+        }
+        public bool Display()
+        {
+            if (Step != BakeStep.OnTray) return false;
+            // Give the tray time to land before a waiting customer takes a loaf.
+            // Persist this short look at the fresh batch just like any other visit.
+            if (Wanted==book.batch && Stock(Wanted)==0 && VisitTime>Visit-Restock)
+                book.visitTime = Visit-Restock;
+            book.stock[(int)book.batch] += Count;
+            book.made[(int)book.batch] += Count;
+            book.batch = Bread.None;
+            book.count = book.batchTime = 0;
+            book.step = BakeStep.Empty;
+            return true;
+        }
+
+        public int VisitTime => book.visitTime;
+        public Bread LastSale => book.lastSale;
+        public int LastPrice => book.lastPrice;
+        public BuyerStep Customer => Hours != ShopHours.Open ? BuyerStep.None :
+            VisitTime < 0 ? BuyerStep.Leaving : Completed == Guests ? BuyerStep.None :
+            VisitTime < Arrival ? BuyerStep.Entering : VisitTime < Visit ? BuyerStep.Looking : BuyerStep.Waiting;
+        public Bread Wanted => Customer == BuyerStep.None || Customer == BuyerStep.Leaving ? Bread.None : Request(Completed);
+        public int Limit => Wanted == Bread.None ? 0 : Budget(Completed);
+        public bool CanOffer(Bread id) => Customer == BuyerStep.Waiting && Known(id) &&
+            Stock(id) > 0 && Price(id) <= Limit;
+
+        public bool Open()
+        {
+            if (!CanOpen) return false;
+            book.hours = ShopHours.Open;
+            return true;
+        }
+
+        // Decrement the shelf, charge the customer and mark the departure in the same transition.
+        public bool Offer(Bread id)
+        {
+            if (!CanOffer(id)) return false;
+            if (id != Wanted) book.substituted++;
+            book.stock[(int)id]--;
+            book.sold[(int)id]++;
+            book.lastSale = id;
+            book.lastPrice = Price(id);
+            book.takings[(int)id] += LastPrice;
+            book.cash += LastPrice;
+            book.sales += LastPrice;
+            book.completed++;
+            book.visitTime = -Exit;
+            return true;
+        }
+        public bool LetGo()
+        {
+            if (Customer != BuyerStep.Waiting) return false;
+            if (Stock(Wanted) > 0 && Price(Wanted) > Limit) book.priceLosses++;
+            book.missed++;
+            book.completed++;
+            book.lastSale = Bread.None;
+            book.lastPrice = 0;
+            book.visitTime = -Exit;
+            return true;
+        }
+
+        // Never run a clock in the background. An empty shelf or an expensive item leaves the
+        // customer at the till until the owner intervenes. No timed loss, no unattended waste.
+        public bool Advance(int milliseconds)
+        {
+            if (milliseconds <= 0 || Hours == ShopHours.Closed) return false;
+            bool changed = false;
+            if (Remaining > 0)
+            {
+                book.remaining = Math.Max(0, Remaining - milliseconds);
+                if (Remaining == 0)
+                {
+                    book.step = Step == BakeStep.Kneading ? BakeStep.Dough : BakeStep.Ready;
+                    changed = true;
+                }
+            }
+            while (milliseconds > 0 && Customer != BuyerStep.None)
+            {
+                int old = VisitTime;
+                int dt = Math.Min(milliseconds, (old < 0 ? 0 : Visit) - old);
+                book.visitTime += dt;
+                milliseconds -= dt;
+                if (old < 0 && VisitTime == 0) changed = true;
+                if (Customer != BuyerStep.Waiting) continue;
+                if (!Offer(Wanted)) break;
+                changed = true;
+            }
+            return changed;
+        }
+
+        public bool Close()
+        {
+            if (!CanClose) return false;
+            book.hours = ShopHours.Closed;
+            book.hint = Bread.None;
+            book.bowl = default;
+            return true;
+        }
+        public bool Tomorrow()
+        {
+            if (Hours != ShopHours.Closed) return false;
+            // The closing stock is given to neighbours. Its ingredient cost was already paid.
+            book.regulars = NextRegulars;
+            book.day++;
+            book.opening = Cash;
+            book.hours = ShopHours.Preparing;
+            book.materials = book.purchases = book.sales = 0;
+            book.completed = book.missed = book.substituted = book.priceLosses = 0;
+            book.lastSale = Bread.None;
+            book.lastPrice = 0;
+            book.assisted = false;
+            Array.Clear(book.stock, 0, book.stock.Length);
+            Array.Clear(book.sold, 0, book.sold.Length);
+            Array.Clear(book.takings, 0, book.takings.Length);
+            Array.Clear(book.made, 0, book.made.Length);
+            SetPlan((NextBake() ?? Featured).Id);
+            return true;
+        }
+
+        public bool Owns(FitOut item) => (book.equipment & (1 << (int)item)) != 0;
+        public static int UpgradePrice(FitOut item) => item == FitOut.Showcase ? 45 : item == FitOut.Mixer ? 90 : 150;
+        bool CanInvest(int price) => Hours == ShopHours.Preparing && Step == BakeStep.Empty && Cash >= price;
+        public bool Improve(FitOut item)
+        {
+            if ((uint)item > (uint)FitOut.Oven || Owns(item) || !CanInvest(UpgradePrice(item))) return false;
+            book.equipment |= 1 << (int)item;
+            book.cash -= UpgradePrice(item);
+            book.purchases += UpgradePrice(item);
+            if (Sample && InBowl==0) SetPlan(Bread.Cheese);
+            return true;
+        }
+        public bool Learn(Bread id)
+        {
+            var r = Recipe.Get(id);
+            if (r == null || r.Hidden || Available(id) || !CanInvest(r.UnlockCost)) return false;
+            book.unlocked |= Bit(id);
+            book.cash -= r.UnlockCost;
+            book.purchases += r.UnlockCost;
+            if (Sample && InBowl==0) SetPlan(Bread.Cheese);
+            return true;
+        }
+
+        // Validate before mutating or replacing a save. Corrupt or newer books must not be
+        // overwritten by a fresh game, and a persisted departure must never cause a second sale.
+        public static bool TryRestore(ShopBook record, out BakeryBusiness restored)
+        {
+            restored = null;
+            if (record == null || record.version != 1 || record.day < 1 || record.day > 10000000 ||
+                record.regulars < 0 || record.regulars > 4 || record.equipment < 0 || record.equipment > 7 ||
+                (record.unlocked & ~(Bit(Bread.Melon) | Bit(Bread.Baguette) | Bit(Bread.Donut) | Bit(Bread.Cake))) != 0 || (record.known & ~510) != 0 ||
+                record.stock?.Length != 9 || record.made?.Length != 9 || record.sold?.Length != 9 ||
+                record.price?.Length != 9 || record.takings?.Length != 9 || !record.bowl.Valid ||
+                (uint)record.hours > (uint)ShopHours.Closed || (uint)record.step > (uint)BakeStep.OnTray)
+                return false;
+            var store = new BakeryBusiness(record);
+            if (record.hint != Bread.None &&
+                (record.hours == ShopHours.Closed || !store.Undiscovered(record.hint))) return false;
+            if (!store.Known(record.featured) || !store.Known(record.pinned) ||
+                record.portions < 1 || record.portions > store.BatchLimit ||
+                record.cash < 0 || record.cash > MaxCash || record.opening < 0 || record.opening > MaxCash ||
+                record.materials < 0 || record.sales < 0 || record.purchases < 0 ||
+                (long)record.opening + record.sales - record.materials - record.purchases != record.cash ||
+                record.completed < 0 || record.completed > store.Guests ||
+                record.missed < 0 || record.missed > record.completed ||
+                record.priceLosses < 0 || record.priceLosses > record.missed ||
+                record.substituted < 0 || record.substituted > store.Served ||
+                record.visitTime < -Exit || record.visitTime > Visit ||
+                (record.completed == store.Guests && record.visitTime > 0) ||
+                (record.completed == 0 && record.visitTime < 0) ||
+                (record.lastSale == Bread.None ? record.lastPrice != 0 :
+                 !store.Known(record.lastSale) || record.lastPrice < 1 || record.sold[(int)record.lastSale] == 0) ||
+                (record.hours != ShopHours.Open && record.visitTime != 0) ||
+                (record.hours == ShopHours.Preparing && record.completed != 0) ||
+                (record.hours == ShopHours.Closed && (record.completed != store.Guests || record.step != BakeStep.Empty)))
+                return false;
+            if (record.step == BakeStep.Empty)
+            {
+                if (record.batch != Bread.None || record.count != 0 || record.remaining != 0 || record.batchTime != 0)
+                    return false;
+            }
+            else
+            {
+                if (!store.Known(record.batch) || record.count < 1 || record.count > store.BatchLimit) return false;
+                int duration = (int)record.step < (int)BakeStep.InOven ? 0 : store.Seconds(store.Batch) * 1000;
+                bool ticking = record.step == BakeStep.Kneading || record.step == BakeStep.InOven;
+                if (record.batchTime != duration || record.remaining < 0 || ticking != (record.remaining > 0) ||
+                    record.remaining > (record.step == BakeStep.Kneading ? KneadTime : duration))
+                    return false;
+            }
+            int revenue=0, ingredients=0;
+            for (int i = 0; i < record.stock.Length; i++)
+            {
+                if ((i == 0 && (record.stock[i] != 0 || record.sold[i] != 0 || record.price[i] != 0)) ||
+                    record.price[i] < -1 || record.price[i] > 1 ||
+                    (uint)record.stock[i] > store.Capacity || (uint)record.sold[i] > store.Guests ||
+                    record.made[i] != record.stock[i] + record.sold[i] ||
+                    (record.made[i] != 0 && !store.Known((Bread)i))) return false;
+                if (i==0)
+                {
+                    if (record.takings[i]!=0) return false;
+                    continue;
+                }
+                var id=(Bread)i;
+                if (record.takings[i] < record.sold[i]*Quote(id,-1) ||
+                    record.takings[i] > record.sold[i]*Quote(id,1)) return false;
+                int spent=store.Spent(id);
+                if (spent<0) return false;
+                ingredients+=spent;
+                revenue+=record.takings[i];
+            }
+            if (store.OnDisplay + store.Count > store.Capacity || store.Served != store.UnitsSold ||
+                record.sales!=revenue || record.materials!=ingredients) return false;
+            restored = new BakeryBusiness(record.Copy());
+            return true;
+        }
+    }
+}

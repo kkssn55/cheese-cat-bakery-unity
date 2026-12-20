@@ -73,6 +73,58 @@ namespace CheeseCat.Tests
         }
 
         [Test]
+        public void PlayerPropsKeepTheOriginalMeshAndPaintButNoUnusedSourceMaps()
+        {
+            GameObject[] Props(WorkshopArt art) => art.visitors.Concat(art.furniture).Concat(new[]
+            {
+                art.pot, art.mixingBowl, art.chalkboard, art.sunflowers, art.bakeryPost,
+                art.cherryTree, art.appleTree, art.flowerHedge, art.whiteFence, art.roseBush,
+                art.cobble, art.gardenLight, art.topiary, art.flowerBed, art.vegetables
+            }).ToArray();
+
+            var root = new GameObject("Build copy");
+            try
+            {
+                var originals = Props(WorkshopArt.Load());
+                var build = WorkshopArt.Load(root.transform);
+                var templates = Props(build);
+                Assert.That(templates.Length, Is.EqualTo(24));
+                Assert.That(root.GetComponentsInChildren<Renderer>(), Is.Empty);
+                Assert.That(root.GetComponentsInChildren<MeshRenderer>(true).Length, Is.EqualTo(templates.Length));
+                for (int i = 0; i < templates.Length; i++)
+                {
+                    var source = originals[i].GetComponentsInChildren<MeshRenderer>(true).Single();
+                    var copy = templates[i].GetComponentsInChildren<MeshRenderer>(true).Single();
+                    var name = originals[i].name;
+                    Assert.That(templates[i].activeSelf, Is.True, name);
+                    Assert.That(copy.gameObject.activeInHierarchy, Is.False, name);
+                    Assert.That(copy.GetComponent<MeshFilter>().sharedMesh,
+                        Is.EqualTo(source.GetComponent<MeshFilter>().sharedMesh), name);
+                    var raw = source.sharedMaterial;
+                    var paint = raw.HasProperty("baseColorTexture") ? raw.GetTexture("baseColorTexture") : raw.mainTexture;
+                    Assert.That(paint, Is.Not.Null, name);
+                    var material = copy.sharedMaterial;
+                    Assert.That(material.shader, Is.EqualTo(build.biscuit), name);
+                    Assert.That(material.mainTexture, Is.EqualTo(paint), name);
+                    var kept = material.GetTexturePropertyNames().Select(slot => material.GetTexture(slot)).ToArray();
+                    foreach (var slot in raw.GetTexturePropertyNames())
+                    {
+                        var map = raw.GetTexture(slot);
+                        if (map && map != paint)
+                            Assert.That(kept.Any(texture => texture == map), Is.False, name + " " + slot);
+                    }
+                }
+            }
+            finally
+            {
+                foreach (var part in root.GetComponentsInChildren<MeshRenderer>(true))
+                    if (part.sharedMaterial && !EditorUtility.IsPersistent(part.sharedMaterial))
+                        Object.DestroyImmediate(part.sharedMaterial);
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
         public void IdleBakerLeavesTheCentreOfTheHotTrayVisible()
         {
             var art = WorkshopArt.Load();

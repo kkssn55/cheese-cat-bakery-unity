@@ -79,7 +79,7 @@ namespace CheeseCat.Atelier
             var rects = new List<Rect>();
             int overlaps = 0;
             float guide = ShopHud.EdgeGuide(Screen.dpi/160);
-            foreach (var button in hud.Safe.GetComponentsInChildren<Button>())
+            foreach (var button in hud.Safe.GetComponentsInChildren<Selectable>())
             {
                 var r = BoundsOf(button);
                 float target = Mathf.Min(r.width,r.height);
@@ -121,7 +121,9 @@ namespace CheeseCat.Atelier
             float top = float.PositiveInfinity, left = top, right = top, bottom = top;
             foreach (var prop in art.furniture)
             {
-                var mesh = prop.GetComponentInChildren<MeshFilter>().sharedMesh;
+                // Find the source mesh inside the inactive template library. The
+                // projected renderer below must still be a live, visible instance.
+                var mesh = prop.GetComponentInChildren<MeshFilter>(true).sharedMesh;
                 var instance = scene.Single(part => part.sharedMesh == mesh);
                 var box = instance.GetComponent<Renderer>().bounds;
                 for (int i = 0; i < 8; i++)
@@ -332,6 +334,7 @@ namespace CheeseCat.Atelier
 
         void Capture(string label, bool film)
         {
+            if (inStoreCheck) { StoreShot(label); return; }
             // The onboarding pass (WorkshopLessonCheck.cs) keeps its own folder and counts.
             if (lessonRun)
             {
@@ -453,6 +456,10 @@ namespace CheeseCat.Atelier
 
         IEnumerable<string> Round()
         {
+            foreach (var screen in TradingDay()) yield return screen;
+            minTouch = minText1080 = float.PositiveInfinity;
+            edgeLeft = float.PositiveInfinity;
+            edgeRight = float.NegativeInfinity;
             for (int i = 0; i < 41; i++)
             {
                 Simulate();
@@ -609,7 +616,7 @@ namespace CheeseCat.Atelier
                 try { more = frames.MoveNext(); }
                 catch (Exception e)
                 {
-                    Debug.LogError("Bakery check failed " + e.Message);
+                    Debug.LogError("Bakery check failed " + e);
                     Application.Quit(1);
                     break;
                 }
@@ -625,7 +632,7 @@ namespace CheeseCat.Atelier
                 try { Capture(frames.Current,film && First); }
                 catch (Exception e)
                 {
-                    Debug.LogError("Bakery check failed " + e.Message);
+                    Debug.LogError("Bakery check failed " + e);
                     Application.Quit(1);
                     break;
                 }
