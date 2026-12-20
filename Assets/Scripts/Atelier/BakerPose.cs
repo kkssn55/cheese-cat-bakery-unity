@@ -35,6 +35,10 @@ namespace CheeseCat.Atelier
         readonly GameObject model;
         readonly Transform[] bones;
         readonly Transform left, right;
+        // Issue #4 section 8: the wave's forearm swings from the elbow (WaveArm).
+        readonly Transform arm, elbow;
+        readonly Quaternion armRest, pawRest;
+        readonly float lift;
         readonly Dictionary<string, AnimationClip> motions = new Dictionary<string, AnimationClip>();
         readonly Joint[] rest, prior;
         float blend;
@@ -53,7 +57,37 @@ namespace CheeseCat.Atelier
             for (int i = 0; i < bones.Length; i++) rest[i] = new Joint(bones[i]);
             left = Array.Find(bones, b => b.name == "Paw_L");
             right = Array.Find(bones, b => b.name == "Paw_R");
+            arm = Array.Find(bones, b => b.name == "Arm_R");
+            elbow = Array.Find(bones, b => b.name == "Elbow_R");
+            armRest = arm.localRotation;
+            pawRest = right.localRotation;
+            // The forearm bends about the rig's Z axis. Which way round lifts the paw depends on the
+            // importer's handedness, so try a quarter turn each way on the resting arm.
+            lift = Raised(90) >= Raised(-90) ? 1 : -1;
         }
+
+        float Raised(float degrees)
+        {
+            var kept = elbow.localRotation;
+            elbow.localRotation = Quaternion.AngleAxis(degrees, Vector3.forward) * kept;
+            float height = Vector3.Dot(right.position - elbow.position, model.transform.up);
+            elbow.localRotation = kept;
+            return height;
+        }
+
+        // The clip lifts a straight arm. Keep part of that lift, bend the elbow on top of the clip's
+        // own small turn, and let the paw swing about the wrist behind the forearm.
+        void Swing(float t)
+        {
+            arm.localRotation = Quaternion.Slerp(armRest, arm.localRotation, WaveArm.ArmShare(t));
+            elbow.localRotation = Quaternion.AngleAxis(lift * WaveArm.Elbow(t), Vector3.forward) * elbow.localRotation;
+            right.localRotation = pawRest * Quaternion.AngleAxis(lift * WaveArm.Paw(t), Vector3.forward);
+        }
+
+        // For the motion checks: a joint by its name in the rig, as it is posed now, and which way
+        // round its Z axis the forearm bends towards the upper arm.
+        public Transform Joint(string name) => Array.Find(bones, b => b.name == name);
+        public float BendSign => lift;
 
         public void Play(string action, float elapsed, float dt)
         {
@@ -68,6 +102,7 @@ namespace CheeseCat.Atelier
             float t = action == "Serve" || action == "Cheer" ?
                 Mathf.Clamp(elapsed, 0, clip.length) : Mathf.Repeat(elapsed, clip.length);
             clip.SampleAnimation(model, t);
+            if (action == "Wave") Swing(t);
             if (blend >= 1) return;
             blend = Mathf.Min(1, blend + dt / .135f);
             float weight = Mathf.SmoothStep(0, 1, blend);

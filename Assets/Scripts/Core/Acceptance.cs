@@ -27,6 +27,21 @@ namespace CheeseCat
         public const float MinClipSecondsExclusive = .45f;
         public const float MinJointTravelExclusive = .01f;
 
+        // Issue #4 section 8: a motion is signed off on joints that move, sampled 30 times a second,
+        // not on a still. The wave's forearm must swing from the elbow and turn round, the paw must
+        // swing about the wrist, and neither may hold still for long while the paw is up.
+        public const int MotionSamplesPerSecond = 30;
+        public const float MinWaveElbowSwing = 45, MinWavePawSwing = 15, MotionSlackDegrees = 2;
+        public const int MinWaveReversals = 3;
+        public const float MaxWaveStillSeconds = .2f;
+        // Farthest a planted hind paw may drift over the floor during one step of the walk, in floor units.
+        // A paw counts as planted while it is within StanceLift of its lowest point.
+        public const float MaxFootSlip = .1f, StanceLift = .006f;
+        public const int WalkSamplesPerStep = 36;
+        // The picture has to move too: share of a studio view that changes over any MaxWaveStillSeconds
+        // while the paw is up, so bones that turn without moving the mesh are not signed off.
+        public const float MinMovingPixelShare = .002f;
+
         public static bool HeadingMatches(float errorDegrees) =>
             System.Math.Abs(errorDegrees) <= MaxHeadingErrorDegrees;
         public static bool Readable(double ratio) => ratio >= MinTextContrast;
