@@ -70,7 +70,7 @@ namespace CheeseCat.Atelier
 
         void ShowLessons()
         {
-            view.Pot.gameObject.SetActive(lessons.Pot);
+            if (view != null) view.Pot.gameObject.SetActive(lessons.Pot);
             hud.ShowLessons(lessons,day,inside);
         }
 

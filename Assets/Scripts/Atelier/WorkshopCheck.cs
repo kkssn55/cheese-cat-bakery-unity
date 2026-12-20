@@ -332,6 +332,7 @@ namespace CheeseCat.Atelier
 
         void Capture(string label, bool film)
         {
+            if (inStoreCheck) { StoreShot(label); return; }
             // The onboarding pass (WorkshopLessonCheck.cs) keeps its own folder and counts.
             if (lessonRun)
             {
@@ -453,6 +454,10 @@ namespace CheeseCat.Atelier
 
         IEnumerable<string> Round()
         {
+            foreach (var screen in TradingDay()) yield return screen;
+            minTouch = minText1080 = float.PositiveInfinity;
+            edgeLeft = float.PositiveInfinity;
+            edgeRight = float.NegativeInfinity;
             for (int i = 0; i < 41; i++)
             {
                 Simulate();
@@ -609,7 +614,7 @@ namespace CheeseCat.Atelier
                 try { more = frames.MoveNext(); }
                 catch (Exception e)
                 {
-                    Debug.LogError("Bakery check failed " + e.Message);
+                    Debug.LogError("Bakery check failed " + e);
                     Application.Quit(1);
                     break;
                 }
@@ -625,7 +630,7 @@ namespace CheeseCat.Atelier
                 try { Capture(frames.Current,film && First); }
                 catch (Exception e)
                 {
-                    Debug.LogError("Bakery check failed " + e.Message);
+                    Debug.LogError("Bakery check failed " + e);
                     Application.Quit(1);
                     break;
                 }

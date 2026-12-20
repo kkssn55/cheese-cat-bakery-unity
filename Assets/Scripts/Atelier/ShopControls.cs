@@ -12,6 +12,7 @@ namespace CheeseCat.Atelier
         static readonly Plane Ground = new Plane(Vector3.up, Vector3.zero);
         readonly BakehouseView view;
         readonly BakerPath path;
+        readonly Action<Vector2,bool> touchKitchen;
         readonly Action<Station> request;
         int finger = -1;
         bool pressed, dragging;
@@ -22,6 +23,11 @@ namespace CheeseCat.Atelier
             this.view = view;
             this.path = path;
             this.request = request;
+        }
+
+        public ShopControls(Action<Vector2,bool> kitchen)
+        {
+            touchKitchen = kitchen;
         }
 
         public void Release()
@@ -43,6 +49,11 @@ namespace CheeseCat.Atelier
 
         public void Aim(Vector2 position, bool groundOnly)
         {
+            if (touchKitchen != null)
+            {
+                touchKitchen(position,groundOnly);
+                return;
+            }
             var station = groundOnly ? Station.None : Hit(position);
             if (station != Station.None)
             {

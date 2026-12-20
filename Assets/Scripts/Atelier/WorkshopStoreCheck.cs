@@ -1,0 +1,492 @@
+#if UNITY_STANDALONE_LINUX && !UNITY_EDITOR
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace CheeseCat.Atelier
+{
+    public sealed partial class ShopHud
+    {
+        internal void InspectBusiness(ShopRun fixture)
+        {
+            run=fixture;
+            offset=0;
+            MainStore(false);
+        }
+    }
+
+    // The ordinary -bakery-check starts at the same landing screen as the phone.
+    // Run one trading day through real projected taps and UI hit testing, then
+    // enter the optional challenge and run the original shift checks unchanged.
+    public sealed partial class WorkshopEntry
+    {
+        bool inStoreCheck;
+        bool recordStore;
+        int storeFrame, storeViews, shopSteps, inkFrames;
+        float shopAngle, guestAngle, shopMinTouch, shopMinText;
+        int walkingIn, walkingOut;
+        double storeContrast = double.PositiveInfinity;
+        const string BlankFrame = "measure paper";
+
+        void ShopClick(string id)
+        {
+            Canvas.ForceUpdateCanvases();
+            var target=hud.Safe.GetComponentsInChildren<Button>().SingleOrDefault(button=>button.name==id);
+            Need(target, "Missing bakery button "+id);
+            Click(target);
+            if (managing) TickBakery(0);
+        }
+        void Reach(WorkPlace place)
+        {
+            Vector2 pixel = lens.WorldToScreenPoint(BakehouseView.Centre(place));
+            Need(Safe.Contains(pixel) && !HitsHud(pixel) && CounterAt(pixel)==place,"Unreachable shop prop "+place);
+            int before=owner.Pending;
+            bakeryInput.Pointer(pixel,true,false,Safe,HitsHud);
+            bakeryInput.Pointer(pixel,false,true,Safe,HitsHud);
+            Need(owner.Pending==before+1,$"Tap on {place} dropped in {owner.Store.Step}");
+        }
+
+        void ShopStep()
+        {
+            var cook=owner.Cook;
+            var start=bakery.Baker.position;
+            float x=cook.X, z=cook.Z;
+            var customer=bakery.Visitor;
+            Vector3 before=customer ? customer.position : Vector3.zero;
+            TickBakery(Step);
+            if (customer && customer==bakery.Visitor)
+            {
+                Vector3 stride=customer.position-before;
+                stride.y=0;
+                if (stride.sqrMagnitude>0)
+                {
+                    float angle=Vector3.Angle(stride,customer.forward);
+                    Need(Acceptance.HeadingMatches(angle),$"Customer heading off by {angle:F2}");
+                    guestAngle=Mathf.Max(guestAngle,angle);
+                    if (stride.z>0) walkingIn++; else walkingOut++;
+                }
+            }
+            Vector3 travel=bakery.Baker.position-start;
+            travel.y=0;
+            Need(ShopFloor.Inside(cook.X,cook.Z) && ShopFloor.Clear(x,z,cook.X,cook.Z),"Walked through island");
+            if (travel.sqrMagnitude<=0) return;
+            float error=Vector3.Angle(travel,bakery.Baker.forward);
+            Need(Acceptance.HeadingMatches(error), $"Cook facing off by {error:F2}");
+            shopAngle=Mathf.Max(shopAngle,error);
+            shopSteps++;
+        }
+
+        IEnumerable<string> ShopWait(int steps,Func<bool> arrive=null)
+        {
+            for (int i=0; i<steps; i++)
+            {
+                if (arrive!=null && arrive()) yield break;
+                ShopStep();
+                if (recordStore) yield return null;
+            }
+            if (arrive!=null) Need(arrive(), $"Shop stuck at {owner.Store.Step} heading for {owner.Current} on {owner.Store.Customer}");
+        }
+
+        IEnumerable<string> Shot(string label)
+        {
+            yield return label;
+            yield return BlankFrame;
+        }
+
+        void RoundTrip()
+        {
+            string raw=Serialize(owner);
+            var resumed=ReadShop(raw,out bool future);
+            Need(!future && resumed!=null && Serialize(resumed)==raw,"Invalid bakery save on "+owner.Store.Step);
+        }
+
+        void VerifyFloorContact()
+        {
+            // A long straight aisle gives both hind paws clean strides at cruising speed.
+            var sample = new ShopRun(new BakeryBusiness());
+            var cook = sample.Cook;
+            cook.Place(ShopFloor.Right,ShopFloor.Back,-90);
+            cook.Walk(ShopFloor.Left,ShopFloor.Back);
+            var motion=new ShopMotion(bakery);
+            var paws=new[] { bakery.Pose.Bone("Foot_L"), bakery.Pose.Bone("Foot_R") };
+            int n=Acceptance.WalkSamplesPerStep;
+            var samples=new Vector3[paws.Length,n*3];
+            float dt=ShopFloor.Stride / (ShopFloor.Pace*n);
+            for (int i=-2*n; i<n*3; i++)
+            {
+                sample.Tick(dt);
+                motion.Draw(sample,(i+2*n)*dt,dt);
+                if (i<0) continue;
+                Need(cook.PaceRatio>.99f,"Cook failed to reach cruising speed");
+                for(int j=0;j<paws.Length;j++) samples[j,i]=paws[j].position;
+            }
+            for(int j=0;j<paws.Length;j++)
+            {
+                float low=float.MaxValue;
+                for(int i=0;i<n*3;i++) low=Mathf.Min(low,samples[j,i].y);
+                float slip=0;
+                int planted=0, stances=0;
+                int from=-1;
+                for(int i=0;i<n*3;i++)
+                {
+                    if (samples[j,i].y>low+Acceptance.StanceLift) { from=-1; continue; }
+                    if (from<0) { from=i; stances++; }
+                    for(int k=from;k<i;k++)
+                    {
+                        var shift=samples[j,i]-samples[j,k];
+                        shift.y=0;
+                        slip=Mathf.Max(slip,shift.magnitude);
+                    }
+                    planted++;
+                }
+                Debug.Log($"Bakery store {Screen.width} {paws[j].name} slip={slip:F4} planted={planted}/{3*n} stances={stances}");
+                Need(planted>=6 && stances>=3 && slip<=Acceptance.MaxFootSlip,"Sliding paw "+paws[j].name+" "+slip);
+            }
+            TickBakery(0);
+        }
+
+        void CheckStations()
+        {
+            // Sample all four corners as well as the centre of each projected touch area.
+            float half = Acceptance.MinTouchPoints*.5f;
+            for (var place=WorkPlace.Flour;place<=WorkPlace.Display;place++)
+            {
+                Vector2 centre=lens.WorldToScreenPoint(BakehouseView.Centre(place));
+                for(int x=-1;x<=1;x++)
+                for(int y=-1;y<=1;y++)
+                {
+                    Vector2 test=centre+new Vector2(x,y)*half;
+                    Need(Safe.Contains(test) && !HitsHud(test) && CounterAt(test)==place,
+                        $"Station {place} has no {2*half}pt hit area at {test}");
+                }
+            }
+        }
+
+        IEnumerable<string> TradingDay()
+        {
+            inStoreCheck=true;
+            recordStore=Environment.GetEnvironmentVariable("BAKERY_STORE_FILM")=="1";
+            Directory.CreateDirectory(Path.Combine(captures,"bakery"));
+            if (recordStore) Directory.CreateDirectory(Path.Combine(captures,"service"));
+            var s=owner.Store;
+            Need(managing && !inside && !hud.Blocked && s.Hours==ShopHours.Preparing,"Wrong landing screen");
+            VerifyFloorContact();
+            CheckStations();
+            foreach (var v in ShopWait(35)) yield return v;
+            foreach (var v in Shot("01-kitchen")) yield return v;
+            ShopClick("Ledger");
+            foreach (var v in Shot("02-forecast")) yield return v;
+            ShopClick("Ledger recipes");
+            foreach (var v in Shot("03-recipes")) yield return v;
+            ShopClick("Recipe Cheese");
+            foreach (var v in Shot("04-mix")) yield return v;
+            ShopClick("Price 1");
+            yield return null;
+            Need(s.Price(Bread.Cheese)==12 && s.Demand(Bread.Cheese,true)==1,"Forecast ignored selling price");
+            foreach (var v in Shot("21-markup")) yield return v;
+            ShopClick("Price 0");
+            yield return null;
+            ShopClick("Pin recipe");
+            yield return null; // Let the newly enabled canvas register its raycast targets.
+            Reach(WorkPlace.Flour);
+            foreach (var v in ShopWait(12)) yield return v;
+            ShopClick("Bin Milk");
+            foreach (var v in ShopWait(24)) yield return v;
+            foreach (var v in Shot("05-pantry")) yield return v;
+            foreach (var v in ShopWait(180,()=>s.InBowl==2)) yield return v;
+            Reach(WorkPlace.Egg);
+            foreach (var v in ShopWait(140,()=>s.InBowl==3)) yield return v;
+            foreach (var v in ShopWait(9)) yield return v;
+            ShopClick("Batch");
+            Need(s.MixResult==null && s.Materials==0,"Wrong recipe or early ingredient cost");
+            foreach (var v in Shot("22-fix-bowl")) yield return v;
+            ShopClick("Remove Egg");
+            Need(s.InBowl==2 && s.MixResult.Id==Bread.Cheese && s.Materials==0,"Remove single ingredient");
+            foreach (var v in Shot("23-portions")) yield return v;
+            ShopClick("Close page");
+            yield return null;
+            Reach(WorkPlace.Board);
+            foreach (var v in ShopWait(180,()=>s.Step==BakeStep.Kneading)) yield return v;
+            foreach (var v in ShopWait(16)) yield return v;
+            RoundTrip();
+            foreach (var v in Shot("06-knead")) yield return v;
+            Reach(WorkPlace.Oven);
+            foreach (var v in ShopWait(180,()=>s.Step==BakeStep.Dough)) yield return v;
+            foreach (var v in ShopWait(25)) yield return v;
+            foreach (var v in Shot("07-carry")) yield return v;
+            foreach (var v in ShopWait(180,()=>s.Step==BakeStep.InOven)) yield return v;
+            foreach (var v in ShopWait(67)) yield return v;
+            RoundTrip();
+            foreach (var v in Shot("08-oven")) yield return v;
+            Reach(WorkPlace.Flour);
+            foreach (var v in ShopWait(140,()=>s.InBowl==1)) yield return v;
+            Need(s.Step==BakeStep.InOven && s.Batch.Id==Bread.Cheese && s.Materials==15,"Start next bowl during bake");
+            RoundTrip();
+            foreach (var v in Shot("38-next-bowl")) yield return v;
+            foreach (var v in ShopWait(150,()=>s.Step==BakeStep.Ready)) yield return v;
+            foreach (var v in Shot("09-ready")) yield return v;
+            Reach(WorkPlace.Oven);
+            foreach (var v in ShopWait(22)) yield return v;
+            Reach(WorkPlace.Display);
+            foreach (var v in ShopWait(180,()=>s.CanOpen)) yield return v;
+            foreach (var v in ShopWait(18)) yield return v;
+            Need(s.Stock(Bread.Cheese)==3 && s.Materials==15 && s.Portions==2,"First tray");
+            foreach (var v in Shot("10-display")) yield return v;
+            ShopClick("Shop door");
+            foreach (var v in ShopWait(69)) yield return v;
+            foreach (var v in Shot("11-buyer")) yield return v;
+            Reach(WorkPlace.Flour);
+            foreach (var v in ShopWait(28)) yield return v;
+            RoundTrip();
+            Need(s.Completed==1 && s.Sales==10,"Wrong first sale");
+            foreach (var v in Shot("12-sale")) yield return v;
+            Reach(WorkPlace.Milk);
+            foreach (var v in ShopWait(240,()=>s.InBowl==3)) yield return v;
+            // Quick taps can finish the next bowl before the next guest reaches the register.
+            foreach (var v in ShopWait((BakeryBusiness.Exit+BakeryBusiness.Visit)/33,()=>s.Customer==BuyerStep.Waiting)) yield return v;
+            Need(s.Customer==BuyerStep.Waiting && s.Wanted==Bread.Croissant && s.Completed==1 && s.Missed==0,
+                "Customer must wait without loss");
+            foreach (var v in Shot("24-ready-to-mix")) yield return v;
+            ShopClick("Order");
+            foreach (var v in Shot("25-recommend")) yield return v;
+            ShopClick("Close page");
+            yield return null;
+            ShopClick("Shop door");
+            Need(owner.Current==WorkPlace.Board,"Waiter hid the kneading shortcut");
+            foreach (var v in ShopWait(180,()=>s.Step==BakeStep.Kneading)) yield return v;
+            Reach(WorkPlace.Oven);
+            foreach (var v in ShopWait(180,()=>s.Step==BakeStep.InOven)) yield return v;
+            Reach(WorkPlace.Oven);
+            Reach(WorkPlace.Display);
+            foreach (var v in ShopWait(450,()=>s.Sold(Bread.Croissant)==1)) yield return v;
+            foreach (var v in Shot("13-restock")) yield return v;
+            foreach (var v in ShopWait(400,()=>s.Customer==BuyerStep.Waiting)) yield return v;
+            Need(s.Completed==3 && s.Limit==14 && s.Stock(s.Wanted)>0,"Budget overrun");
+            ShopClick("Shop door");
+            foreach (var v in Shot("14-budget")) yield return v;
+            ShopClick("Match budget");
+            yield return null;
+            RoundTrip();
+            foreach (var v in ShopWait(300,()=>s.CanClose)) yield return v;
+            ShopClick("Shop door");
+            Need(s.Hours==ShopHours.Closed && s.Sales==62 && s.Profit==33 && s.OnDisplay==0,"Incorrect profit");
+            RoundTrip();
+            foreach (var v in Shot("15-receipt")) yield return v;
+            ShopClick("Results");
+            Need(s.Revenue(Bread.Croissant)==32 && s.Spent(Bread.Croissant)==14,"Repriced a prior sale");
+            foreach (var v in Shot("31-margin")) yield return v;
+            ShopClick("Back to receipt");
+            yield return null;
+            ShopClick("Tomorrow");
+            yield return null;
+            ShopClick("Day");
+            yield return null;
+            ShopClick("Equipment");
+            foreach (var v in Shot("16-equipment")) yield return v;
+            ShopClick("Improve Showcase");
+            foreach (var v in Shot("17-confirm")) yield return v;
+            ShopClick("Buy equipment");
+            yield return null;
+            Need(s.Owns(FitOut.Showcase) && s.Regulars==1 && s.Cash==28,"Day two");
+            ShopClick("Close page");
+            yield return null;
+            // Drag from a work station to the floor. Neither endpoint is an order.
+            var from=(Vector2)lens.WorldToScreenPoint(BakehouseView.Centre(WorkPlace.Display));
+            var to=(Vector2)bakery.WindowPoint(.11f,0,2.64f);
+            Need(!HitsHud(from) && !HitsHud(to) && Safe.Contains(to),"Floor access covered by UI");
+            bakeryInput.Pointer(from,true,false,Safe,HitsHud);
+            bakeryInput.Pointer(to,false,false,Safe,HitsHud);
+            bakeryInput.Pointer(to,false,true,Safe,HitsHud);
+            foreach (var v in ShopWait(150,()=>!owner.Cook.Active)) yield return v;
+            Need(owner.Pending==0 && s.InBowl==0 && Mathf.Abs(owner.Cook.Z-2.64f)<.01f &&
+                Mathf.Abs(owner.Cook.X-.11f)<.01f,"Dragged onto a station");
+            foreach (var v in Shot("26-expanded")) yield return v;
+            ShopClick("Recipes");
+            yield return null;
+            ShopClick("Recipe Pudding");
+            foreach (var v in Shot("27-secret")) yield return v;
+            ShopClick("Try recipe");
+            yield return null;
+            ShopClick("Batch");
+            foreach (var v in Shot("18-quantity")) yield return v;
+            ShopClick("Quantity 1");
+            yield return null;
+            Reach(WorkPlace.Milk);
+            Reach(WorkPlace.Egg);
+            foreach (var v in ShopWait(250,()=>s.InBowl==2)) yield return v;
+            Reach(WorkPlace.Board);
+            foreach (var v in ShopWait(150,()=>s.Step==BakeStep.Kneading)) yield return v;
+            Need(s.Batch.Id==Bread.Pudding && s.Known(Bread.Pudding),"Discovery missing");
+            RoundTrip();
+            ShopClick("Recipes");
+            foreach (var v in Shot("19-discovery")) yield return v;
+            ShopClick("Close page");
+            yield return null;
+            ShopClick("Options");
+            foreach (var v in Shot("20-options")) yield return v;
+            ShopClick("Help");
+            foreach (var v in Shot("28-how-to")) yield return v;
+            ShopClick("Close page");
+            yield return null;
+            var prior=Serialize(owner);
+            ShopClick("Rush");
+            yield return null;
+            Need(!managing && !inside && hud.Open.isActiveAndEnabled,"Challenge inaccessible");
+            ShopClick("Return to bakery");
+            yield return null;
+            Need(managing && !hud.Blocked && prior==Serialize(owner),"Lost the shop on returning");
+            foreach (var v in Shot("29-back")) yield return v;
+            foreach (var v in ShopWait(70,()=>s.Step==BakeStep.Dough)) yield return v;
+            ShopClick("Shop door");
+            foreach (var v in ShopWait(150,()=>s.Step==BakeStep.InOven)) yield return v;
+            Reach(WorkPlace.Flour);
+            foreach (var v in ShopWait(200,()=>s.InBowl==1)) yield return v;
+            Need(s.Step==BakeStep.InOven && s.Batch.Id==Bread.Pudding,"Next scoop displaced the baking tray");
+            RoundTrip();
+            foreach (var v in Shot("30-multitask")) yield return v;
+            foreach (var v in InspectExpansion()) yield return v;
+            ShopClick("Options");
+            yield return null;
+            ShopClick("Rush");
+            yield return null;
+            Need(!managing && !inside && hud.Open.isActiveAndEnabled,"Challenge inaccessible after playing");
+            Need(walkingIn>0 && walkingOut>0,"Missing customer movement");
+            Debug.Log($"Bakery traffic {Screen.width} arrival={walkingIn} departure={walkingOut} error={guestAngle:F2}");
+            Need(storeViews>=38 && inkFrames==storeViews && shopSteps>0 && Acceptance.Readable(storeContrast),
+                "Incomplete bakery review");
+            Debug.Log($"Bakery store {Screen.width} complete shots={storeViews} visits=5 sales=62 profit=33 " +
+                $"angles={shopAngle:F2} moving={shopSteps} minTouch={shopMinTouch:F2} minText={shopMinText:F2} contrast={storeContrast:F2}");
+            inStoreCheck=false;
+        }
+
+        // A separate late-game save exercises the longest labels and a full shelf.
+        // Buy every improvement, then make each recipe through its normal transitions.
+        IEnumerable<string> InspectExpansion()
+        {
+            var snapshot=new ShopBook { day=107, cash=26000, opening=26000, regulars=4 };
+            Need(isolated && !hud.Blocked,"Expansion check requires an isolated player");
+            Need(BakeryBusiness.TryRestore(snapshot,out var s),"Expansion fixture invalid");
+            foreach (var option in new[]{FitOut.Showcase,FitOut.Mixer,FitOut.Oven})
+                Need(s.Improve(option),"Expansion blocked "+option);
+            foreach (var r in Recipe.All)
+            {
+                if (!s.Available(r.Id)) Need(s.Learn(r.Id),"Training blocked "+r.Id);
+                for(int i=0;i<3;i++)
+                {
+                    var type=(Ingredient)i;
+                    for(int n=ShopRun.Measure(r.Ingredients,type);n>0;n--) Need(s.Add(type),"Missing late ingredient");
+                }
+                Need(s.SetPortions(r.Id==Bread.Croissant || r.Id==Bread.Cheese ? 2 : 1) && s.Knead(),"Late order blocked");
+                s.Advance(BakeryBusiness.KneadTime);
+                Need(s.UseOven(),"Late oven blocked");
+                s.Advance(s.BatchTime);
+                Need(s.UseOven() && s.Display(),"Late display blocked");
+            }
+            Need(s.OnDisplay==10 && s.Promote(Bread.Cake) && s.Request(0)==Bread.Cake,"Unusable showcase");
+            owner=new ShopRun(s);
+            hud.InspectBusiness(owner);
+            TickBakery(0);
+            RoundTrip();
+            foreach (var v in Shot("32-full-case")) yield return v;
+            ShopClick("Ledger");
+            foreach (var v in Shot("33-first-page")) yield return v;
+            ShopClick("More loaves");
+            foreach (var v in Shot("34-second-page")) yield return v;
+            ShopClick("Details Cake");
+            foreach (var v in Shot("35-cake")) yield return v;
+            ShopClick("Close page");
+            yield return null;
+            ShopClick("Close page");
+            yield return null;
+            ShopClick("Batch");
+            foreach (var v in Shot("36-capacity")) yield return v;
+            ShopClick("Close page");
+            yield return null;
+            ShopClick("Recipes");
+            foreach (var v in Shot("37-full-book")) yield return v;
+            ShopClick("Close page");
+            yield return null;
+        }
+
+        Color32[] printed;
+        Text[] letters;
+        string inkPage;
+        static double Relative(Color32 c)
+        {
+            double Linear(byte n)
+            {
+                double v=n/255.0;
+                return v<=.04045 ? v/12.92 : Math.Pow((v+.055)/1.055,2.4);
+            }
+            return .2126*Linear(c.r)+.7152*Linear(c.g)+.0722*Linear(c.b);
+        }
+
+        // Read the actual paper behind each glyph on a second frame with the same
+        // time and camera. The anti-aliased edge is not the intended foreground colour.
+        void CheckInk(Color32[] desk)
+        {
+            double lowest=double.PositiveInfinity;
+            string at="";
+            foreach (var label in letters)
+            {
+                label.enabled=true;
+                if (label.text.Length==0) continue;
+                var box=BoundsOf(label);
+                double front=Relative(label.color);
+                int changed=0;
+                for (int y=Mathf.FloorToInt(box.yMin);y<Mathf.CeilToInt(box.yMax);y++)
+                for (int x=Mathf.FloorToInt(box.xMin);x<Mathf.CeilToInt(box.xMax);x++)
+                {
+                    int i=y*Screen.width+x;
+                    var p=printed[i];
+                    var b=desk[i];
+                    if (Math.Abs(p.r-b.r)+Math.Abs(p.g-b.g)+Math.Abs(p.b-b.b)<32) continue;
+                    changed++;
+                    double back=Relative(b);
+                    double ratio=(Math.Max(front,back)+.05)/(Math.Min(front,back)+.05);
+                    if (ratio<lowest) { lowest=ratio; at=label.text+" at "+x+","+y; }
+                }
+                Need(changed>0,"Invisible text "+label.text+" on "+inkPage);
+            }
+            printed=null;
+            inkFrames++;
+            storeContrast=Math.Min(storeContrast,lowest);
+            Debug.Log($"Bakery store {Screen.width} {inkPage} contrast={lowest:F2} glyph={at.Replace('\n',' ')}");
+            Need(!double.IsInfinity(lowest) && Acceptance.Readable(lowest),$"Text contrast {inkPage} {at} {lowest:F3}");
+        }
+
+        void StoreShot(string label)
+        {
+            if (!recordStore && label==null) return;
+            frame.ReadPixels(new Rect(0,0,Screen.width,Screen.height),0,0,false);
+            frame.Apply(false);
+            if (label==BlankFrame) { CheckInk(frame.GetPixels32()); return; }
+            if (recordStore)
+                File.WriteAllBytes(Path.Combine(captures,"service",$"f{storeFrame++:D5}.jpg"),frame.EncodeToJPG(94));
+            if (label==null) return;
+            if (recordStore) Debug.Log($"Bakery clip {label} {storeFrame-1}");
+            File.WriteAllBytes(Path.Combine(captures,"bakery",label+".png"),frame.EncodeToPNG());
+            printed=frame.GetPixels32();
+            Need(printed.Count(c=>c.r>248 && c.b>248 && c.g<10)<=Acceptance.MaxMissingShaderPixels,"Missing shop shader "+label);
+            Need(printed.Where((c,i)=>i%149==0).Select(c=>c.r).Distinct().Count()>=Acceptance.MinRedLevels,"Blank shop "+label);
+            CheckLayout();
+            if (!hud.Blocked)
+            {
+                var feet=lens.WorldToScreenPoint(bakery.Baker.position);
+                var chest=lens.WorldToScreenPoint(bakery.Baker.position+Vector3.up*.54f);
+                Need(Safe.Contains(feet) && Safe.Contains(chest) && !HitsHud(feet) && !HitsHud(chest),
+                    "Cook hidden by controls on "+label);
+            }
+            shopMinTouch=minTouch;
+            shopMinText=minText1080;
+            inkPage=label;
+            letters=hud.Safe.GetComponentsInChildren<Text>();
+            foreach (var t in letters) t.enabled=false;
+            storeViews++;
+        }
+    }
+}
+#endif

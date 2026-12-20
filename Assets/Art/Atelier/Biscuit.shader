@@ -6,6 +6,8 @@ Shader "CheeseCat/Biscuit"
         _Painted ("Vertex pigment", Float) = 0
         _Flame ("Hearth", Float) = 0
         _Floor ("Receives footsteps", Float) = 0
+        _Sun ("Window light", 2D) = "black" {}
+        _ShadowPass ("Project furniture", Float) = 0
     }
     SubShader
     {
@@ -19,7 +21,8 @@ Shader "CheeseCat/Biscuit"
             #pragma fragment frag
             #include "UnityCG.cginc"
 
-            sampler2D _MainTex;
+            sampler2D _MainTex, _Sun;
+            float _ShadowPass;
             half _Painted, _Flame, _Floor;
             float4 _Baker, _Customer, _Work;
             float _Clock;
@@ -45,6 +48,16 @@ Shader "CheeseCat/Biscuit"
                 w.y += h * .13 * sin(_Clock * 7.3 + w.x * 20.);
                 o.world = w;
                 o.pos = mul(UNITY_MATRIX_VP, float4(w, 1));
+                // On opening the bakery, project the imported furniture once onto a horizontal
+                // receiver. The diagonal is the same on Metal, Vulkan and OpenGL.
+                if (_ShadowPass > .5)
+                {
+                    float2 uv = (w.xz + w.y * float2(-.31, .41)) / float2(10., 5.);
+                    #if UNITY_UV_STARTS_AT_TOP
+                        uv.y = -uv.y;
+                    #endif
+                    o.pos = float4(uv, .5, 1.);
+                }
                 o.normal = UnityObjectToWorldNormal(v.normal);
                 o.pigment = lerp(half3(1,1,1), LinearToGammaSpace(v.color.rgb), _Painted);
                 o.uv = v.uv;
@@ -64,6 +77,7 @@ Shader "CheeseCat/Biscuit"
             }
             half4 frag(Surface i) : SV_Target
             {
+                if (_ShadowPass > .5) return 1;
                 half3 paint = tex2Dbias(_MainTex, float4(i.uv,0,-1.65)).rgb;
                 #ifndef UNITY_COLORSPACE_GAMMA
                 paint = LinearToGammaSpace(paint);
@@ -78,7 +92,7 @@ Shader "CheeseCat/Biscuit"
                 half3 col = paint * light;
                 col += half3(.40,.31,.21) * pow(1. - saturate(dot(n,v)),2.5) * rim;
                 col += half3(.039,.034,.026) * pow(saturate(dot(normalize(v+half3(.6,.9,.6)),n)),7.);
-                float3 fire = i.world - float3(.243, .98, -1.04);
+                float3 fire = i.world - lerp(float3(.243, .98, -1.04), float3(-.28, .98, -1.34), _Work.y);
                 float warmth = (.83+.064*sin(_Clock*6.)+.037*sin(_Clock*9.4)+.26*_Work.x)
                     * exp2(-dot(fire,fire)*2.1);
                 col += warmth * half3(.64,.246,.048);
@@ -86,12 +100,38 @@ Shader "CheeseCat/Biscuit"
                 if (_Floor > .5)
                 {
                     half ink = contact(i.world.xz, _Baker) + contact(i.world.xz, _Customer);
-                    ink += .19 * pool(i.world.xz - float2(3.775,-1.108),float2(2.34,3.39));
-                    ink += .16 * pool(i.world.xz - float2(4.46,-.34),float2(1.35,2.07));
-                    ink += .18 * pool(i.world.xz - float2(4.38,1.048),float2(2.1,3.5));
+                    if (_Work.y > .5)
+                    {
+                        float2 uv = i.world.xz / float2(20., 10.) + .5;
+                        // The soft edge is drawn from the same geometry as the contact shadow.
+                        half nearShade = tex2Dlod(_Sun, float4(uv,0,1.25)).r;
+                        half wideShade = tex2Dlod(_Sun, float4(uv,0,3.55)).r;
+                        half bounce = tex2Dlod(_Sun, float4(uv,0,5.1)).r;
+                        ink += .114 * nearShade + .147 * wideShade + .102 * bounce;
+                        col *= half3(.945, .968, .993);
+                        col = lerp(col, half3(.48,.31,.285), .086);
+                    }
+                    else
+                    {
+                        ink += .19 * pool(i.world.xz - float2(3.775,-1.108),float2(2.34,3.39));
+                        ink += .16 * pool(i.world.xz - float2(4.46,-.34),float2(1.35,2.07));
+                        ink += .18 * pool(i.world.xz - float2(4.38,1.048),float2(2.1,3.5));
+                    }
                     col *= 1. - saturate(ink) * half3(.83,1.,1.05);
                 }
                 else col *= lerp(.78,1.,smoothstep(.0,.134,i.world.y));
+                if (_Work.y > .5)
+                {
+                    // A warm key light with cooler ambient fill. Keep flour, sugar and
+                    // the cat's cream fur below clipping and let the garden recede.
+                    half outside = smoothstep(5.25,8.60,abs(i.world.x));
+                    half3 shoulder = max(0., col - .78);
+                    col = min(col,.78) + shoulder/(1. + 2.66*shoulder);
+                    half value = dot(col, half3(.299,.587,.114));
+                    col = lerp(value.xxx, col, .917-.31*outside);
+                    col = lerp(col, half3(.34,.26,.29), .32*outside);
+                    col += half3(.029,.021,.027)*saturate(1.-value);
+                }
                 half2 q = (i.pos.xy / _ScreenParams.xy - .5);
                 col *= 1. - .12 * dot(q,q);
                 #ifndef UNITY_COLORSPACE_GAMMA

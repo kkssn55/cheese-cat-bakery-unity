@@ -95,10 +95,14 @@ namespace CheeseCat.Atelier
         void StitchedPaper(string name, Sprite paper, float left, float width)
         {
             var band = Box(meter.transform,name).gameObject.AddComponent<RawImage>();
-            // Both sheets keep oven_track's native size and stitches. The palette
-            // and monochrome weave are in the art, with no runtime colour wash.
+            // Sample the woven area between whole source texels. In a nearly full
+            // oven just three columns of the 350 px grey artwork can remain. The
+            // old fractional right edge filtered its bottom seam into a flat area
+            // on some GPUs. Neither the on-screen rect nor the fill cut moves.
             band.texture = paper.texture;
-            band.uvRect = new Rect(.38f,.195f,.434f,.43f);
+            band.uvRect = paper == art.remainder
+                ? new Rect(136f/350f,.195f,147f/350f,.43f)
+                : new Rect(.38f,.195f,.434f,.43f);
             band.raycastTarget = false;
             Place(band.transform,0,0,left+width*.5f,RailY,width,RailHeight);
         }

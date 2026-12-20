@@ -42,13 +42,7 @@ namespace CheeseCat.Atelier
 #endif
             Application.targetFrameRate = 60;
             QualitySettings.antiAliasing = 2;
-            view = new BakehouseView(art,transform,lens);
-            counter = new CounterScene(view,art.loaves);
-            view.Frame(0, Safe, Screen.width, Screen.height);
-            view.Pose.Play("Wave",0,0);
-            view.Illuminate(0,false);
             sound = new ShopSound(gameObject);
-            input = new ShopControls(view,path,Request);
             hud = new ShopHud(transform,art,() => SetOpen(true),() => SetOpen(false));
             hud.Connect(Act,Tomorrow,ToggleSound,ToggleHaptics);
             ConfigureCheck();
@@ -62,6 +56,7 @@ namespace CheeseCat.Atelier
             feedback.Haptics = buzzing;
             hud.SoundLabel(audible);
             hud.HapticsLabel(buzzing);
+            PrepareBakery();
         }
 
         // Compiled only into the standalone verification player.
@@ -160,6 +155,7 @@ namespace CheeseCat.Atelier
         void Update()
         {
             if (paused || isolated) return;
+            if (managing) { PlayBakery(Time.deltaTime); return; }
             if (Input.GetKeyDown(KeyCode.Escape) && inside)
             {
                 // Esc leaves the investment card first, then the shop.
@@ -246,18 +242,25 @@ namespace CheeseCat.Atelier
             paused = background;
             if (background)
             {
+                bakeryInput?.Release();
                 input?.Release();
-                Save();
+                if (managing) StoreShop();
+                else Save();
             }
         }
 
-        void OnApplicationQuit() => Save();
+        void OnApplicationQuit()
+        {
+            if (managing) StoreShop();
+            else Save();
+        }
 
         void OnDestroy()
         {
             hud?.Dispose();
             sound?.Dispose();
             view?.Dispose();
+            bakery?.Dispose();
         }
     }
 }

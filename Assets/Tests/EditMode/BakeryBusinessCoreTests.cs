@@ -233,6 +233,46 @@ namespace CheeseCat.Tests
         }
 
         [Test]
+        public void ASignChangesDemandAndAPriceTagTradesMarginForRepeatCustomers()
+        {
+            BakeryBusiness Trade(Bread sign, int level)
+            {
+                var s = new BakeryBusiness();
+                Assert.That(s.Promote(sign));
+                Assert.That(s.SetPrice(Bread.Cheese,level)&&s.SetPrice(Bread.Croissant,level));
+                Assert.That(s.Demand(Bread.Cheese),Is.EqualTo(sign==Bread.Cheese ? 3 : 1));
+                for (var id=Bread.Cheese;id<=Bread.Croissant;id++)
+                {
+                    int count=s.Demand(id);
+                    while (count>0)
+                    {
+                        int batch=Math.Min(count,s.BatchLimit);
+                        Stock(s,id,batch);
+                        count-=batch;
+                    }
+                }
+                Assert.That(s.Open());
+                for(int i=0;i<=s.Guests && !s.CanClose;i++)
+                {
+                    s.Advance(60000);
+                    if (!s.CanClose) Assert.That(s.LetGo());
+                }
+                Assert.That(s.Close());
+                return Reload(s);
+            }
+            var rolls=Trade(Bread.Cheese,-1);
+            var pastry=Trade(Bread.Croissant,-1);
+            Assert.That(rolls.Profit,Is.EqualTo(23));
+            Assert.That(pastry.Profit,Is.EqualTo(31));
+            Assert.That(pastry.NextRegulars, Is.EqualTo(1));
+            var overpriced=Trade(Bread.Croissant,1);
+            Assert.That(overpriced.Served, Is.EqualTo(2));
+            Assert.That(overpriced.PriceLosses, Is.EqualTo(3));
+            Assert.That(overpriced.NextRegulars,Is.Zero);
+            Assert.That(overpriced.Profit,Is.EqualTo(11));
+        }
+
+        [Test]
         public void ACustomerCanOnlyTakeARealLoafOnceItIsSetDown()
         {
             var s=new BakeryBusiness();
