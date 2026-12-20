@@ -1,6 +1,12 @@
 # 치즈의 가게를 운영하는 법
 
-[영업 영상](renders/bakery/day.webm) · [작은 화면에서 본 첫 손님](renders/bakery/customer-640.png) · [빵별 손익](renders/bakery/margin-640.png)
+[영업 영상 1분 49초](renders/bakery/day.webm) · [작은 화면에서 본 첫 손님](renders/bakery/customer-640.png) · [빵별 손익](renders/bakery/margin-640.png)
+
+영상에서 0:04는 원가와 가격표, 0:18은 반죽, 0:26은 굽는 동안 다음 재료 준비, 0:34는 첫 손님이다. 1:09에는 손님 예산에 맞춰 가격을 바꾸고, 1:18에 마감한 뒤 1:24에 설비를 바꾼다. 1:28부터는 숨은 조합을 따라간다.
+
+| 기존 오븐 러시 · 설정에서 선택 | 새 기본 매장 · 재료를 직접 담아 영업 |
+| --- | --- |
+| ![기존 시점의 첫 손님](renders/shop-open.jpg) | ![새 시점의 첫 손님](renders/bakery/buyer-852.png) |
 
 ![영업 준비 중인 가게](renders/bakery/kitchen-852.png)
 
@@ -65,5 +71,5 @@
 | 조합과 정산 | [BakeryBusinessCoreTests](../Assets/Tests/EditMode/BakeryBusinessCoreTests.cs)에서 시간, 원가, 조합 실패, 가격 변경 전후 매출, 중복 판매, 품절과 남은 빵, 반복 영업과 저장 복원을 점검한다. |
 | 동선 | [ShopFloorCoreTests](../Assets/Tests/EditMode/ShopFloorCoreTests.cs)에서 장거리 경로, 장애물 교차, 잘못 담은 재료와 빠른 연속 입력을 점검한다. |
 | 촬영 | [WorkshopStoreCheck](../Assets/Scripts/Atelier/WorkshopStoreCheck.cs)의 `TradingDay`가 640×360과 852×393에서 가구의 실제 화면 좌표와 UI 버튼을 누른다. 장면마다 글자가 있을 때와 없을 때를 대조한다. `Tools/CI/check_player.sh`가 해상도당 경영 화면 42장과 기존 오븐 러시·마을 검사를 확인한다. |
-| 영상 범위 | Linux Unity 플레이어에서 `BAKERY_STORE_FILM=1`과 `-bakery-check`를 사용했다. 커밋 `4886b4d`에서 30Hz의 자동 입력으로 첫날과 둘째 날 준비를 기록했다. 길게 누르기는 그 뒤 추가했다. 메뉴를 읽을 수 있게 일부 화면을 멈췄고 소리는 없다. 32~37번, 39~40번은 긴 이름과 진열대 10칸, 재료 계량을 확인하는 별도 저장 상태이며 영상에 넣지 않았다. |
+| 영상 범위 | Linux Unity 플레이어에서 `BAKERY_STORE_FILM=1`과 `-bakery-check`를 사용했다. 커밋 `0a208b3`에서 30Hz의 자동 입력으로 첫날과 둘째 날 준비를 기록했다. 원본은 852×393이며 영상에만 아래쪽 1픽셀을 덧대 852×394로 인코딩했다. 메뉴를 읽을 수 있게 일부 화면을 멈췄고 소리는 없다. 32~37번, 39~40번은 긴 이름과 진열대 10칸, 재료 계량을 확인하는 별도 저장 상태이며 영상에 넣지 않았다. |
 | 실기기에서 확인할 일 | 양쪽 가로 방향 노치와 홈 인디케이터, 화면 아래 재료를 한 손으로 빠르게 누르기, 드래그 후 잘못된 주문 유무, 작은 치즈의 동작과 손님 가독성, 앱 전환 후 복귀, 발열과 3일 이상 운영할 때의 재미. |
