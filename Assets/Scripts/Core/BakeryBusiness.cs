@@ -17,6 +17,8 @@ namespace CheeseCat
         public int equipment, unlocked, known, regulars;
         public int materials, sales, purchases, completed, missed, substituted, priceLosses;
         public int[] stock = new int[9], price = new int[9], made = new int[9], sold = new int[9];
+        // Record the price actually paid. Changing a tag mid-day must not rewrite prior sales.
+        public int[] takings = new int[9];
         public ShopHours hours;
         public BakeStep step;
         public Mix bowl;
@@ -31,6 +33,7 @@ namespace CheeseCat
             copy.price = (int[])price.Clone();
             copy.made = (int[])made.Clone();
             copy.sold = (int[])sold.Clone();
+            copy.takings = (int[])takings.Clone();
             return copy;
         }
     }
@@ -86,6 +89,13 @@ namespace CheeseCat
         public int Stock(Bread bread) => book.stock[(int)bread];
         public int Sold(Bread bread) => book.sold[(int)bread];
         public int Made(Bread bread) => book.made[(int)bread];
+        public int Revenue(Bread bread) => book.takings[(int)bread];
+        public int Spent(Bread bread)
+        {
+            int paid = Made(bread) + (book.batch==bread ? Count : 0);
+            if (bread==Bread.Cheese && book.assisted) paid--;
+            return paid*Cost(Recipe.Get(bread));
+        }
 
         static int Sum(int[] values)
         {
@@ -313,6 +323,7 @@ namespace CheeseCat
             book.sold[(int)id]++;
             book.lastSale = id;
             book.lastPrice = Price(id);
+            book.takings[(int)id] += LastPrice;
             book.cash += LastPrice;
             book.sales += LastPrice;
             book.completed++;
@@ -382,6 +393,7 @@ namespace CheeseCat
             book.assisted = false;
             Array.Clear(book.stock, 0, book.stock.Length);
             Array.Clear(book.sold, 0, book.sold.Length);
+            Array.Clear(book.takings, 0, book.takings.Length);
             Array.Clear(book.made, 0, book.made.Length);
             SetPlan((NextBake() ?? Featured).Id);
             return true;
@@ -419,7 +431,7 @@ namespace CheeseCat
                 record.regulars < 0 || record.regulars > 4 || record.equipment < 0 || record.equipment > 7 ||
                 (record.unlocked & ~(Bit(Bread.Melon) | Bit(Bread.Baguette) | Bit(Bread.Donut) | Bit(Bread.Cake))) != 0 || (record.known & ~510) != 0 ||
                 record.stock?.Length != 9 || record.made?.Length != 9 || record.sold?.Length != 9 ||
-                record.price?.Length != 9 || !record.bowl.Valid ||
+                record.price?.Length != 9 || record.takings?.Length != 9 || !record.bowl.Valid ||
                 (uint)record.hours > (uint)ShopHours.Closed || (uint)record.step > (uint)BakeStep.OnTray)
                 return false;
             var store = new BakeryBusiness(record);
@@ -455,7 +467,7 @@ namespace CheeseCat
                     record.remaining > (record.step == BakeStep.Kneading ? KneadTime : duration))
                     return false;
             }
-            int min = 0, max = 0;
+            int revenue=0, ingredients=0;
             for (int i = 0; i < record.stock.Length; i++)
             {
                 if ((i == 0 && (record.stock[i] != 0 || record.sold[i] != 0 || record.price[i] != 0)) ||
@@ -463,12 +475,21 @@ namespace CheeseCat
                     (uint)record.stock[i] > store.Capacity || (uint)record.sold[i] > store.Guests ||
                     record.made[i] != record.stock[i] + record.sold[i] ||
                     (record.made[i] != 0 && !store.Known((Bread)i))) return false;
-                if (record.sold[i] == 0) continue;
-                min += record.sold[i] * Quote((Bread)i, -1);
-                max += record.sold[i] * Quote((Bread)i, 1);
+                if (i==0)
+                {
+                    if (record.takings[i]!=0) return false;
+                    continue;
+                }
+                var id=(Bread)i;
+                if (record.takings[i] < record.sold[i]*Quote(id,-1) ||
+                    record.takings[i] > record.sold[i]*Quote(id,1)) return false;
+                int spent=store.Spent(id);
+                if (spent<0) return false;
+                ingredients+=spent;
+                revenue+=record.takings[i];
             }
             if (store.OnDisplay + store.Count > store.Capacity || store.Served != store.UnitsSold ||
-                record.sales < min || record.sales > max) return false;
+                record.sales!=revenue || record.materials!=ingredients) return false;
             restored = new BakeryBusiness(record.Copy());
             return true;
         }

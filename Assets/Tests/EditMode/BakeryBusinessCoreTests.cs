@@ -121,6 +121,12 @@ namespace CheeseCat.Tests
             Assert.That(s.CanClose && !s.Add(Ingredient.Milk));
             Assert.That(s.Sales, Is.EqualTo(62));
             Assert.That(s.Profit, Is.EqualTo(33));
+            Assert.That(s.Revenue(Bread.Croissant),Is.EqualTo(18+14));
+            Assert.That(s.Spent(Bread.Croissant),Is.EqualTo(14));
+            var tampered=s.Snapshot();
+            tampered.takings[(int)Bread.Croissant]=28;
+            Assert.That(!BakeryBusiness.TryRestore(tampered,out _));
+            Assert.That(Reload(s).Revenue(Bread.Croissant),Is.EqualTo(32));
             Assert.That(s.OnDisplay, Is.Zero);
             Assert.That(s.Close() && !s.Close());
             s=Reload(s);
@@ -244,7 +250,8 @@ namespace CheeseCat.Tests
             s.Advance(1);
             Assert.That(s.Sales, Is.EqualTo(28));
             Assert.That(s.Stock(Bread.Croissant), Is.EqualTo(1));
-            Reload(s).Advance(1);
+            s=Reload(s);
+            s.Advance(1);
             Assert.That(Reload(s).Completed, Is.EqualTo(2));
         }
 
@@ -258,6 +265,26 @@ namespace CheeseCat.Tests
             Assert.That(s.Sample && s.Pinned.Id==Bread.Cheese && s.Portions==1);
             Fill(s,s.Pinned.Id);
             Assert.That(s.Knead() && s.Materials==0);
+        }
+
+        [Test]
+        public void ClosingCountsEverythingBakedEvenIfDonatedAndClearsOnlyTodaysEntries()
+        {
+            var s=new BakeryBusiness();
+            Stock(s,Bread.Cheese,3);
+            Stock(s,Bread.Croissant,3);
+            Assert.That(s.SetPrice(Bread.Croissant,-1) && s.Open());
+            s.Advance(60000);
+            Assert.That(s.Close());
+            s=Reload(s);
+            Assert.That(s.Revenue(Bread.Croissant),Is.EqualTo(28));
+            Assert.That(s.Spent(Bread.Croissant),Is.EqualTo(21));
+            Assert.That(s.Stock(Bread.Croissant),Is.EqualTo(1));
+            Assert.That(s.Profit,Is.EqualTo(22));
+            Assert.That(s.Tomorrow());
+            s=Reload(s);
+            Assert.That(s.Revenue(Bread.Croissant)+s.Spent(Bread.Croissant),Is.Zero);
+            Assert.That(s.Cash,Is.EqualTo(62));
         }
 
         [Test]
