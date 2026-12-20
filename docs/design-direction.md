@@ -531,7 +531,7 @@ cat_ear_loaf,고양이 귀 식빵,any,knead_great && |pickup-T| <= 0.01T,true,
 | 순번 | 단위 | 산출물 | 선행 | 검증 |
 |---|---|---|---|---|
 | Q1 | 피드백 이벤트 훅 + 사운드 큐 + 햅틱 인터페이스 | `FeedbackCue`(등급·탐·판매·판 종료), 설정 존중, 임시 음은 합성 벨 | #7 병합 | 1-1 검증 ①②③ EditMode 테스트 |
-| Q2 | 딴짓 상태 머신(Core) + 당황 연결 | `BakerMood`(Doze·Flour·Panic), 시드 RNG, 판당 제한 | #7 병합 | 2-1 검증 ①②④ Core 테스트 |
+| Q2 | 딴짓 상태 머신(Core) + 당황 연결 | `BakerMood`(Doze·Flour·Panic), 시드 RNG, 판당 제한 | #7 병합 | 2-1 검증 ①②④ Core 테스트. Core 구현과 가정 값: [baker-mood.md](baker-mood.md) |
 | Q3 | 수치 테이블 로더 | `breads.csv`를 코드와 대조하는 테스트(값 불일치 시 실패) | 없음 | 현재 Recipes 값과 100% 일치 |
 | Q4 | 세이브 v3 스키마 Core(직렬화·검증·v2 이전) | `SaveV3`, 마이그레이션 테스트 | D7 결정(추천 B면 바로) | 7-3 검증 규칙 전부, 손상 저장에서 지갑 보존 |
 | Q5 | HUD 숨김 촬영 + 앱 내 저장 | 촬영 버튼, 폴라로이드 틀 합성 | 틀 PNG 1장(아트) | 4-2 검증 ①②③⑤ |
