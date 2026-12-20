@@ -1,10 +1,10 @@
-name: CheeseCat iOS archive (256bc41)
+name: CheeseCat iOS status (256bc41)
 on:
   push:
     branches: [codex/testflight-internal-256bc41]
     paths: ['.github/workflows/ios-internal-256bc41.yml', 'Tools/TestFlight/**']
 
-# Ephemeral branch. No triggers on PRs or main and no Apple credentials in the archive job.
+# The archive and transfer are complete. Only a GET status check is allowed here.
 permissions:
   actions: read
   contents: read
@@ -13,58 +13,11 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  archive:
-    name: Verify both CI runs and archive iOS 256bc41
-    if: github.repository == 'kkssn55/cheese-cat-bakery-unity' && github.ref == 'refs/heads/codex/testflight-internal-256bc41' && github.actor == github.repository_owner && !github.event.deleted && startsWith(github.event.head_commit.message, 'Archive Unity 256bc41 for internal QA')
-    runs-on: macos-latest
-    timeout-minutes: 45
-    steps:
-      - name: Require both complete CI suites and the same project revision
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          repo="repos/$GITHUB_REPOSITORY"
-          check_run() {
-            gh api "$repo/actions/runs/$1" | jq -e --arg sha "$2" --arg ref "$3" '
-              .head_sha == $sha and .head_branch == $ref and .path == ".github/workflows/ci.yml" and
-              .event == "workflow_dispatch" and .conclusion == "success"' >/dev/null
-            gh api "$repo/actions/runs/$1/jobs?per_page=100" | jq -e '
-              .total_count == 8 and (.jobs|length)==8 and all(.jobs[]; .conclusion=="success")' >/dev/null
-          }
-          test "$(gh api "$repo/commits/main" --jq .sha)" = "0079e08eaf71c28e98b492527d429ca1bdcafc8f"
-          test "$(gh api "$repo/commits/codex/ios-qa-0079e08" --jq .sha)" = "256bc411d5eec24fc6b5a6674b652a41f55d53db"
-          check_run 50619330648 0079e08eaf71c28e98b492527d429ca1bdcafc8f main
-          check_run 50621448345 256bc411d5eec24fc6b5a6674b652a41f55d53db codex/ios-qa-0079e08
-          echo "Main 0079e08 and internal candidate 256bc41 verified, 8/8 each"
-          gh api "$repo/actions/artifacts/17366457252" | jq -e '
-            .workflow_run.id == 50621448345 and .name == "ios-xcode" and
-            .expired == false and .digest == "sha256:09fc9792edf5de7770f52f3e20a536c5909f5886ee3caf144ccdb0ba45b3f783"' >/dev/null
-          gh api "$repo/actions/artifacts/17366457252/zip" > "$RUNNER_TEMP/ios-xcode.zip"
-          echo "09fc9792edf5de7770f52f3e20a536c5909f5886ee3caf144ccdb0ba45b3f783  $RUNNER_TEMP/ios-xcode.zip" | shasum -a 256 -c -
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          persist-credentials: false
-          sparse-checkout: |
-            ProjectSettings
-            Tools/CI
-            Tools/TestFlight
-      - name: Archive unsigned, check AppIcon, ARM64, app identity and internal-only support
-        run: bash Tools/TestFlight/archive.sh
-      - name: Keep the unsigned archive for internal signing
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: Unity-256bc41-xcarchive
-          path: ${{ runner.temp }}/Unity.xcarchive.tar.gz
-          compression-level: 0
-          retention-days: 1
-          if-no-files-found: error
-
-  upload:
-    name: TestFlight internal only, build 202612201249
-    if: github.repository == 'kkssn55/cheese-cat-bakery-unity' && github.ref == 'refs/heads/codex/testflight-internal-256bc41' && github.actor == github.repository_owner && !github.event.deleted && github.run_attempt == 1 && github.event.before == '96067cb1916ba53d3215e1741a3a0060ecf21a78' && startsWith(github.event.head_commit.message, 'Use temporary signing for internal TestFlight 256bc41 build 202612201249 only')
-    runs-on: macos-latest
-    timeout-minutes: 65
+  status:
+    name: TestFlight status only, 202612201249
+    if: github.repository == 'kkssn55/cheese-cat-bakery-unity' && github.ref == 'refs/heads/codex/testflight-internal-256bc41' && github.actor == github.repository_owner && !github.event.deleted && github.event.before == '529aa275841e696f7f1201669f36bc359777ab45' && startsWith(github.event.head_commit.message, 'Verify Apple processing of internal build 202612201249 only')
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
     steps:
       - name: Require all three App Store Connect secret names
         env:
@@ -82,59 +35,13 @@ jobs:
         with:
           persist-credentials: false
           sparse-checkout: Tools/TestFlight
-      - name: Verify source and archive identity before distribution
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Verify the read-only checker
         run: |
-          set -euo pipefail
-          repo="repos/$GITHUB_REPOSITORY"
-          test "$(gh api "$repo/commits/main" --jq .sha)" = "0079e08eaf71c28e98b492527d429ca1bdcafc8f"
-          test "$(gh api "$repo/commits/codex/ios-qa-0079e08" --jq .sha)" = "256bc411d5eec24fc6b5a6674b652a41f55d53db"
-          gh api "$repo/actions/runs/50621448345" | jq -e '
-            .head_sha=="256bc411d5eec24fc6b5a6674b652a41f55d53db" and .conclusion=="success"' >/dev/null
-          gh api "$repo/actions/runs/50627218182" | jq -e '
-            .head_sha=="80153fedbf64a216c0cdf08541864a06a8ee5fdd" and .conclusion=="success"' >/dev/null
-          gh api "$repo/actions/artifacts/17367070670" | jq -e '
-            .workflow_run.id == 50627218182 and .name == "Unity-256bc41-xcarchive" and
-            .expired == false and .digest == "sha256:dab2aba431bb2a299bb3c8a17fa68e5d6bcdcb535646b976ff26c0b2c491fdd1"' >/dev/null
-          echo "276be1e275c8eadc9e7312de967027dd924f8d0bb5dea322763ef05b5b0ed13c  Tools/TestFlight/ship.mjs" | shasum -a 256 -c -
-          echo "4cc0069edd3f3e46c1016b2ca9d2b777d77d30091299f6595a24ddca82e65531  Tools/TestFlight/temporary.mjs" | shasum -a 256 -c -
-          cd "$RUNNER_TEMP"
-          gh api "$repo/actions/artifacts/17367070670/zip" > internal.zip
-          echo "dab2aba431bb2a299bb3c8a17fa68e5d6bcdcb535646b976ff26c0b2c491fdd1  internal.zip" | shasum -a 256 -c -
-          unzip -q internal.zip Unity.xcarchive.tar.gz
-          echo "6791030c4d6ae001aeb4ac3ee7741f6972b699b80aa10cbbb1c095bcaa4494e5  Unity.xcarchive.tar.gz" | shasum -a 256 -c -
-          tar -xzf Unity.xcarchive.tar.gz
-      - name: Select the Xcode version used by this archive
-        run: |
-          set -euo pipefail
-          for path in /Applications/Xcode*.app; do
-            if [[ "$path" == *[Bb]eta* ]]; then continue; fi
-            export DEVELOPER_DIR="$path/Contents/Developer"
-            if [[ "$(xcodebuild -version | head -1)" == "Xcode 26.6" ]]; then
-              echo "DEVELOPER_DIR=$DEVELOPER_DIR" >> "$GITHUB_ENV"
-              xcodebuild -version
-              exit 0
-            fi
-          done
-          echo "::error::Cannot find archive Xcode"; exit 1
-      - name: Use an isolated temporary signer for internal TestFlight and check processing
-        id: internal
+          echo "b0678a3300c22908475f5fa0e9b2b2bec88c547a93d6bf7767f3308f1b775168  Tools/TestFlight/status.mjs" | sha256sum -c -
+          node --check Tools/TestFlight/status.mjs
+      - name: Read processing state, build audience and internal group count
         env:
           ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
           ASC_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
-          VERIFIED_BUILD: '202612201249'
-        run: node Tools/TestFlight/ship.mjs "$RUNNER_TEMP/CheeseCatBakery.xcarchive"
-      - name: Clean up only temporary signing resources created in this run
-        if: always() && (steps.internal.outcome == 'failure' || steps.internal.outcome == 'cancelled')
-        env:
-          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
-          ASC_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
-          CLEANUP_ONLY: 'true'
-        run: |
-          set -eu
-          if test -f "$RUNNER_TEMP/cheese-temporary-signing/created.json"; then
-            node Tools/TestFlight/ship.mjs
-          fi
+        run: node Tools/TestFlight/status.mjs
