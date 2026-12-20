@@ -31,6 +31,7 @@ namespace CheeseCat.Atelier
         string bubbleOrder;
         float minOrderLong = float.PositiveInfinity, minOrderShort = float.PositiveInfinity;
         float minOrderShown = float.PositiveInfinity, maxOrderGap, minOrderInk = float.PositiveInfinity;
+        float minOrderStrength = float.PositiveInfinity, minOrderOutline = float.PositiveInfinity;
 
         static string BubbleName(Bread bread) => "bubble-" + bread.ToString().ToLowerInvariant();
 
@@ -104,6 +105,7 @@ namespace CheeseCat.Atelier
             int y0 = Mathf.FloorToInt(box.yMin), y1 = Mathf.CeilToInt(box.yMax);
             Need(x0 - RingFar >= 0 && y0 - RingFar >= 0 && x1 + RingFar <= w && y1 + RingFar <= h, "Bread picture at the edge of the screen");
             int own = 0, spill = 0, left = int.MaxValue, right = int.MinValue, bottom = int.MaxValue, top = int.MinValue;
+            int outlined = 0;
             long strength = 0;
             for (int y = y0 - RingFar; y < y1 + RingFar; y++)
             for (int x = x0 - RingFar; x < x1 + RingFar; x++)
@@ -115,6 +117,11 @@ namespace CheeseCat.Atelier
                     if (change < Acceptance.OrderPictureContrast) continue;
                     own++;
                     strength += change;
+                    // Dark enough against the paper under it to be an outline.
+                    var drawn = bubbleShown[y*w + x];
+                    var under = bare[y*w + x];
+                    if (PictureTone.Contrast(PictureTone.Luminance(drawn.r,drawn.g,drawn.b),
+                            PictureTone.Luminance(under.r,under.g,under.b)) >= Acceptance.GraphicContrast) outlined++;
                     left = Math.Min(left,x); right = Math.Max(right,x);
                     bottom = Math.Min(bottom,y); top = Math.Max(top,y);
                 }
@@ -128,18 +135,22 @@ namespace CheeseCat.Atelier
             float shown = own / (box.width * box.height);
             float[] gaps = { left - box.xMin, box.xMax - (right + 1), bottom - box.yMin, box.yMax - (top + 1) };
             Need(shown >= Acceptance.MinOrderPictureShown, $"Bread picture faint or hidden in {bubbleOrder}: {shown:F2}");
+            float mean = (float)strength / own, outline = (float)outlined / own;
+            Need(Acceptance.StandsOut(mean), $"Bread picture too pale for the paper in {bubbleOrder}: {mean:F0}");
             Need(Acceptance.ReachesEdge(gaps[0],box.width) && Acceptance.ReachesEdge(gaps[1],box.width) &&
                 Acceptance.ReachesEdge(gaps[2],box.height) && Acceptance.ReachesEdge(gaps[3],box.height),
                 $"Bread picture cut off in {bubbleOrder}: gaps {gaps[0]:F1} {gaps[1]:F1} {gaps[2]:F1} {gaps[3]:F1} of {box.width:F1}x{box.height:F1}");
             Need(spill == 0, $"Bread picture drawn outside its box in {bubbleOrder}: {spill}");
             minOrderShown = Mathf.Min(minOrderShown,shown);
+            minOrderStrength = Mathf.Min(minOrderStrength,mean);
+            minOrderOutline = Mathf.Min(minOrderOutline,outline);
             maxOrderGap = Mathf.Max(maxOrderGap,gaps.Max());
             var bubble = BoundsOf(hud.Safe.Find("Shift/Ticket"));
             var words = Words(hud.Safe.Find("Shift/Ticket"));
             Debug.Log($"Bakery bubble shot {w} {bubbleOrder} words={words.text.Replace(' ','_')} " +
                       $"font={words.cachedTextGenerator.fontSizeUsedForBestFit} bubble={bubble.xMin:F1}..{bubble.xMax:F1}x{bubble.yMin:F1}..{bubble.yMax:F1} " +
                       $"picture={box.width:F1}x{box.height:F1} at={box.xMin:F1},{box.yMin:F1} shown={shown:F2} " +
-                      $"strength={(float)strength/own:F0} gaps={gaps[0]:F1},{gaps[1]:F1},{gaps[2]:F1},{gaps[3]:F1} spill={spill}");
+                      $"strength={mean:F0} outline={outline:F2} gaps={gaps[0]:F1},{gaps[1]:F1},{gaps[2]:F1},{gaps[3]:F1} spill={spill}");
         }
 
         void BubbleShot(string label)
@@ -233,7 +244,7 @@ namespace CheeseCat.Atelier
             Need(bubbleShots == OvenDay.Orderable.Count && bubbleShown == null, "Missing order bubble shots");
             Debug.Log($"Bakery bubble {Screen.width} complete shots={bubbleShots} seen={bubblesSeen} " +
                       $"minPicture1080={minOrderLong:F1}x{minOrderShort:F1} minShown={minOrderShown:F2} maxGap={maxOrderGap:F1} " +
-                      $"minInk1080={minOrderInk:F2}");
+                      $"minInk1080={minOrderInk:F2} minStrength={minOrderStrength:F0} minOutline={minOrderOutline:F2}");
             bubbleRun = false;
         }
     }

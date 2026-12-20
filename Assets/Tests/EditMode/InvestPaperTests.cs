@@ -146,7 +146,7 @@ namespace CheeseCat.Tests
                     Assert.That(receipt.gameObject.activeSelf, Is.False);
                     Assert.That(hud.Shelf.Length, Is.EqualTo(3));
                     Assert.That(art.loaves.Length, Is.EqualTo(3));
-                    string[] pictures = { "melon_pan", "baguette", "choco_donut" };
+                    string[] pictures = { "melon_pan_toned", "baguette", "choco_donut" };
                     for (int i = 0; i < hud.Shelf.Length; i++)
                     {
                         Assert.That(hud.Shelf[i].image.sprite, Is.SameAs(art.loaves[i]));
@@ -267,10 +267,11 @@ namespace CheeseCat.Tests
                     string[] models = { "MilkRoll", "Crescent", "BerryTart" };
                     Transform Model(string name) => view.Root.Find(name);
 
-                    // The pictures are the three reviewed files, unchanged. None of them has a face.
+                    // The pictures are the three reviewed files, unchanged. None of them has a face. The
+                    // melon bread is the deepened copy of its reviewed file (OrderPictureToneTests).
                     string[] digests =
                     {
-                        "9ecc65a01a5e592ece30c039a3d55f43b5f5ac0d001665ba4e3680a26010d906",
+                        "0e13da730064deb9c130a9680f269e14ddf547d9308b8d3aacd6fee468a227cb",
                         "569ebbb7e831421750516479c6ebe52867382c5b8a1403cee7ab2e1848399ca3",
                         "dd107700abcad9523ad70638fca36a2d88bf9578b1482f7d2e2d61c69c09be15"
                     };

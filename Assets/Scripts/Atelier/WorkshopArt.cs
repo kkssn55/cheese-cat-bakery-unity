@@ -24,7 +24,8 @@ namespace CheeseCat.Atelier
         public Sprite door, down, paper, honey, mint, speech, paw, home, heart, coin, bar, fill, ribbon;
         public Sprite remainder, perfect, receiptPaper;
         // Issue #14 investments: the reviewed pictures of the breads that can be bought, in the order of
-        // OvenDay.Investments. None of them has a face.
+        // OvenDay.Investments. None of them has a face. The melon bread's is the deepened copy of its
+        // reviewed picture (PictureTone): the original is too pale for the cream paper.
         public Sprite[] loaves;
         // The reviewed picture of every bread a guest can order, in the order of OvenDay.Orderable. The
         // guest's order bubble shows it beside the lettering. None of them has a face.
@@ -55,7 +56,8 @@ namespace CheeseCat.Atelier
         {
             switch (bread)
             {
-                case Bread.Melon: return "breads/melon_pan";
+                // The reviewed melon_pan.png, deepened by Tools/Art/tone_picture.py (PictureTone).
+                case Bread.Melon: return "breads/melon_pan_toned";
                 case Bread.Baguette: return "breads/baguette";
                 case Bread.Donut: return "breads/choco_donut";
                 default: throw new InvalidOperationException("No reviewed picture for " + bread);
