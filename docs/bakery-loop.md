@@ -75,7 +75,7 @@
 | 투자 화면 | 멜론빵에 체크, **300골드로 투자**. 바게트와 초코 도넛은 값이 보인다 | [invest-shelf](renders/invest/640x360/invest-shelf.jpg) | [invest-shelf](renders/invest/852x393/invest-shelf.jpg) |
 | 구매 직후 | 지갑 1,972골드, 멜론빵 아래 **투자 완료**, 버튼은 눌리지 않는다 | [invest-bought](renders/invest/640x360/invest-bought.jpg) | [invest-bought](renders/invest/852x393/invest-bought.jpg) |
 | 구매 후 정산 카드 | 마지막 줄이 `새 메뉴: 멜론빵 · 판매가 +15%` | [invest-settled](renders/invest/640x360/invest-settled.jpg) | [invest-settled](renders/invest/852x393/invest-settled.jpg) |
-| 다음 판 주문 | 3판에서 손님 말풍선이 "멜론빵 주세요" | [invest-order](renders/invest/640x360/invest-order.jpg) | [invest-order](renders/invest/852x393/invest-order.jpg) |
+| 다음 판 주문 | 3판에서 손님 말풍선에 멜론빵 그림과 "멜론빵 주세요" | [invest-order](renders/invest/640x360/invest-order.jpg) | [invest-order](renders/invest/852x393/invest-order.jpg) |
 | 다음 판 건네기 | 쟁반 위에 멜론빵 원화. 이 주문은 51골드와 팁 7골드(보너스가 없으면 45와 6) | [invest-serve](renders/invest/640x360/invest-serve.jpg) | [invest-serve](renders/invest/852x393/invest-serve.jpg) |
 
 이 실행에서 잰 값은 아래와 같다.
@@ -84,6 +84,8 @@
 |---|---:|---:|---|---:|
 | 640×360 | 39.0px | 47.1 | 24×20px | 98% |
 | 852×393 | 38.5px | 51.7 | 30×27px | 94% |
+
+`invest-order` 두 장은 주문 말풍선에 빵 그림이 생겨 [CI 실행 50580528316](https://github.com/kkssn55/cheese-cat-bakery-unity/actions/runs/50580528316)에서 다시 찍었다. 나머지 열 장은 그대로다.
 
 일 정산 카드([852](renders/shop-settle.jpg) · [640](renders/640x360/shop-settle.jpg))와 첫 3분 안내의 마지막 카드([lesson-11-free](renders/onboarding/README.md))에도 **가게 투자** 버튼이 생겨 같은 실행에서 다시 찍었다.
 
@@ -97,6 +99,30 @@
 - 아직 결정되지 않은 것:
   - 새 빵 세 종의 3D 모델(지금은 원화를 세워서 보여 준다)
 
+## 주문 말풍선 빵 그림 ([이슈 #14](https://github.com/kkssn55/cheese-cat-bakery-unity/issues/14))
+
+손님의 주문 말풍선은 주문한 빵의 그림을 왼쪽에, 주문을 글자로 오른쪽에 보여 준다. 손님이 주문할 수 있는 빵 여섯 가지(처음 메뉴의 치즈빵·크루아상·딸기 케이크, 투자로 사는 멜론빵·바게트·초코 도넛, [`OvenDay.Orderable`](../Assets/Scripts/Core/OvenDay.cs)) 모두 그림이 있다.
+
+- **그림**: [저장소에 있던 원화](../Assets/Art/Interface/breads) `cheese_bread.png`, `croissant.png`, `strawberry_cake.png`, `melon_pan.png`, `baguette.png`, `choco_donut.png`를 그대로 쓴다. 여섯 장 모두 얼굴이 없다. 비율을 지켜 줄이기만 하고 색을 입히지 않는다. 코드로 그린 도형과 시스템 이모지는 없다. 산 빵 세 가지는 투자 화면, 쟁반, 말풍선이 같은 그림을 쓴다.
+- **자리**: 말풍선은 182×64단위다. 그림 칸은 왼쪽에서 11~46단위, 글자 칸은 50~151단위이고, 둘 다 종이의 바느질 선 안쪽에 있다. 글자 칸은 오른쪽 위 발바닥 장식이 시작되는 곳(152단위) 앞에서 끝난다.
+- **말풍선 종이**: 가장 긴 주문("딸기 케이크 주세요")이 그림 옆에서 발바닥 장식에 닿지 않도록 너비를 158에서 182단위로 넓혔다. 높이는 그대로다(640 화면에서 말풍선 위쪽과 오븐 게이지 사이에 여유가 몇 픽셀뿐이다). 종이를 통째로 늘리면 발바닥 장식이 옆으로 퍼지므로 [`speech.png`](../Assets/Art/Interface/interface/speech.png)의 양 끝 146px을 테두리로 지정해 9분할로 그린다. 둥근 모서리와 발바닥 장식은 제 모양을 지키고 가운데 민무늬 부분만 늘어난다. 양 끝의 폭이 같아 꼬리는 말풍선 가운데 아래에 그대로 있다. 그림 파일은 바꾸지 않았다.
+- **판정**: 그림이 있는 프레임과 같은 순간 그림만 뺀 프레임을 비교해, 그림 자신의 픽셀로 본다. 값과 기준은 [대표 렌더](renders/bubble/README.md)에 있다.
+- 숨은 빵(푸딩, 쿠키)은 손님이 주문하지 않으므로 그림이 없다.
+
+| 주문 | 640×360 | 852×393 |
+|---|---|---|
+| 치즈빵 주세요 | [화면](renders/bubble/640x360/bubble-cheese.jpg) · [말풍선만](renders/bubble/640x360/bubble-cheese-close.png) | [화면](renders/bubble/852x393/bubble-cheese.jpg) · [말풍선만](renders/bubble/852x393/bubble-cheese-close.png) |
+| 크루아상 2개 | [화면](renders/bubble/640x360/bubble-croissant.jpg) · [말풍선만](renders/bubble/640x360/bubble-croissant-close.png) | [화면](renders/bubble/852x393/bubble-croissant.jpg) · [말풍선만](renders/bubble/852x393/bubble-croissant-close.png) |
+| 딸기 케이크 주세요 | [화면](renders/bubble/640x360/bubble-cake.jpg) · [말풍선만](renders/bubble/640x360/bubble-cake-close.png) | [화면](renders/bubble/852x393/bubble-cake.jpg) · [말풍선만](renders/bubble/852x393/bubble-cake-close.png) |
+| 멜론빵 3개 | [화면](renders/bubble/640x360/bubble-melon.jpg) · [말풍선만](renders/bubble/640x360/bubble-melon-close.png) | [화면](renders/bubble/852x393/bubble-melon.jpg) · [말풍선만](renders/bubble/852x393/bubble-melon-close.png) |
+| 바게트 주세요 | [화면](renders/bubble/640x360/bubble-baguette.jpg) · [말풍선만](renders/bubble/640x360/bubble-baguette-close.png) | [화면](renders/bubble/852x393/bubble-baguette.jpg) · [말풍선만](renders/bubble/852x393/bubble-baguette-close.png) |
+| 초코 도넛 주세요 | [화면](renders/bubble/640x360/bubble-donut.jpg) · [말풍선만](renders/bubble/640x360/bubble-donut-close.png) | [화면](renders/bubble/852x393/bubble-donut.jpg) · [말풍선만](renders/bubble/852x393/bubble-donut-close.png) |
+
+- 알아 둘 점:
+  - 멜론빵 원화는 연한 노랑이라 크림색 종이 위에서 다른 빵보다 옅게 보인다(평균 색 차이 125, 다른 빵은 197~319). 윤곽선은 보인다. 더 또렷하게 하려면 원화를 바꿔야 한다.
+  - "딸기 케이크 주세요"는 가장 긴 주문이라 글자가 한 단계 작다(640에서 13px, 1080 기준 39px. 기준 30px 이상).
+  - 실기기에서 본 화면이 아니다.
+
 ## 손님·등급·콤보 ([이슈 #4](https://github.com/kkssn55/cheese-cat-bakery-unity/issues/4))
 
 - 손님은 8~14초 간격으로 오고 3명까지 기다린다. 인내심은 30~40초이고, 주문을 받기 전에 다 떨어지면 떠난다(평판 −1, 콤보 0). 첫날 첫 판은 치즈빵 1개 손님 한 명뿐이다. 남은 시간 안에 반죽·굽기·건네기를 마칠 수 없는 빵은 주문하지 않는다. 판이 끝나면 주문을 받지 않은 손님은 벌점 없이 돌아가고, 굽던 주문은 마저 끝낸다.
@@ -104,7 +130,7 @@
 - 새 손님은 문에서 걸어 들어온다. 2번째 자리로 가는 손님은 계산대 손님과 1칸을 지키려고 오른쪽 벽 쪽 (4.4, .4)을 돌아서 간다. 앞 손님이 빵을 받고 나가면 다음 손님이 계산대로 걸어가고, 그 손님이 도착한 뒤에 뒷사람이 한 칸 당긴다. 앞사람이 걷는 동안 뒷사람은 기다리므로 두 동선이 겹치지 않는다. 걷는 동안 보는 방향과 걷는 방향의 차이는 45° 이내다.
 - 빵을 받은 손님은 3번째 자리와 0.95칸 이상 떨어지도록 뒤쪽 계산대 방향으로 휘어서 문으로 나간다. 주문을 받기 전에 인내심이 떨어진 손님은 줄에서 빠지고, 판이 끝나면 줄은 비워진다.
 - 줄이 있는 동안에는 주문 말풍선을 3번째 자리 손님의 경계 상자 바로 위로 올린다. 높이는 화면 픽셀이 아니라 장면 좌표에서 계산하므로 확대 비율이 달라도 유지된다. 640 화면에서는 말풍선이 손님 상자와 오븐 게이지 사이에 약 3px씩 여유를 두고 들어간다. 행동 버튼은 화덕 단계와 같이 항상 아래 가운데에 둔다.
-- 주문은 빵 1~3개다. 말풍선은 1개면 "치즈빵 주세요", 여러 개면 "치즈빵 2개"로 쓴다.
+- 주문은 빵 1~3개다. 말풍선은 1개면 "치즈빵 주세요", 여러 개면 "치즈빵 2개"로 쓴다. 글자 왼쪽에 그 빵의 그림이 나온다([주문 말풍선 빵 그림](#주문-말풍선-빵-그림-이슈-14)).
 
 | 등급 | 꺼낸 시점 | 판매가 배수 | 팁 | 콤보 |
 |---|---|---|---|---|
@@ -159,6 +185,7 @@
 | 첫 3분 안내 | [안내 동선](../Assets/Scripts/Atelier/WorkshopLessonCheck.cs) · [규칙 검사](../Assets/Tests/EditMode/OnboardingCoreTests.cs) · [종이 검사](../Assets/Tests/EditMode/LessonPaperTests.cs) | 12개 장면 뒤에 새 날에서 안내를 처음부터 끝까지 진행한다. 두 크기에서 `lessons/lesson-01`~`11`, 공유 카드, 화분 위치를 확인한다. 화분은 안내 카드와 겹치지 않아야 한다. 제빵사가 어느 작업대에 서 있어도, 손님 3종이 계산대에 서 있어도 화분 픽셀의 90% 이상이 보여야 한다. 다음 판에서는 주문 말풍선과 버튼에 가리지 않아야 한다. 손님이 문으로 나가는 길과도 어떤 방향에서든 닿지 않아야 한다. 안내 요소와 다른 화면 요소의 겹침은 0건이어야 한다. 첫 꺼내기는 4.9초 이상 5.5초 미만에서 완벽이어야 한다. 이 구간은 보정이 없으면 보통이다. |
 | 줄 선 손님 | [줄 동선](../Assets/Scripts/Atelier/WorkshopQueueCheck.cs) · [규칙 검사](../Assets/Tests/EditMode/WaitingLineCoreTests.cs) | 2일째 1판에서 두 크기마다 `queue/queue-2`·`queue-3`·`queue-oven`·`queue-advance`를 찍는다. 줄 선 손님은 경계 상자의 여덟 모서리가 모두 안전 영역과 가장자리 가이드 안에 있어야 하고, 화면 요소와 겹침 0건, 실루엣 35% 이상, 계산대 손님 90% 이상, 화분 기준 이상이 보여야 한다. 서로 0.95칸 이상 떨어지고 화분과 닿지 않아야 한다. 올린 말풍선은 오븐 게이지와 겹치지 않고 계산대 손님 위에 있어야 한다. 걷는 동안 방향 오차는 45° 이내다. |
 | 가게 투자 | [투자 동선](../Assets/Scripts/Atelier/WorkshopInvestCheck.cs) · [규칙 검사](../Assets/Tests/EditMode/InvestCoreTests.cs) · [종이 검사](../Assets/Tests/EditMode/InvestPaperTests.cs) | 안내 동선 뒤에 1일째 2판 정산에서 시작한다(1·2판은 같은 규칙으로 화면 없이 진행, 지갑에 1,500골드). 두 크기에서 `invest/invest-receipt`·`invest-shelf`·`invest-bought`·`invest-settled`·`invest-order`·`invest-serve`를 찍는다. 정산 카드에 **가게 투자**와 **다음 판 시작**이 나란히 있어야 한다. 투자 화면은 원화 세 장, 체크 하나, 지갑, 가격, 설명 두 줄이 맞아야 하고, 모자란 빵은 버튼이 눌리지 않아야 한다. 투자 화면이 열린 동안 판이 시작되지 않아야 한다. 구매는 실제 클릭 한 번으로 300골드가 한 번만 빠져야 한다. 3판에서 멜론빵 주문이 말풍선에 나오고, 건넬 때 쟁반 위 원화가 자기 픽셀의 60% 이상 보여야 하며 3D 빵 모델은 함께 그려지지 않아야 한다. 그 주문의 골드가 +15% 계산과 같아야 한다. 글자·터치·겹침·잘림은 다른 화면과 같은 기준이고, 카드 안 글자가 다른 글자·버튼과 겹치거나 카드 밖으로 나가면 안 된다. |
+| 주문 말풍선 빵 그림 | [말풍선 동선](../Assets/Scripts/Atelier/WorkshopBubbleCheck.cs) · [규칙 검사](../Assets/Tests/EditMode/OrderBubbleCoreTests.cs) · [종이 검사](../Assets/Tests/EditMode/OrderBubblePaperTests.cs) | 투자 동선 뒤에 빵을 모두 산 가게에서 손님이 여섯 빵을 차례로 주문한다. 두 크기에서 `bubble/bubble-cheese`·`croissant`·`cake`·`melon`·`baguette`·`donut`과 말풍선만 자른 `-close.png`를 찍는다. 그림이 있는 프레임과 같은 순간 그림만 뺀 프레임을 비교해, 세 색 채널 차이의 합이 60 이상인 픽셀이 그림 칸의 40% 이상이어야 하고(또렷함), 그 픽셀이 칸의 네 변에서 2px(또는 변 길이의 5%) 안까지 닿아야 하며(잘림 0), 칸에서 2px 넘게 떨어진 곳은 바뀌지 않아야 한다(번짐 0). 그림은 1080 기준 긴 변 72px, 짧은 변 48px 이상이다. 배치 검사는 주문이 보이는 모든 플레이 화면에서 함께 돈다: 검수된 종이와 검수된 그림 파일일 것, 색을 입히지 않을 것, 말풍선이 안전 영역 안일 것, 그림과 글자가 겹치지 않고 바느질 선 안쪽이며 발바닥 장식 앞에서 끝날 것, 말풍선의 글자가 주문과 같을 것. 편집기에서는 그림 파일 여섯 장의 SHA-256, 빵 6종×1~3개×두 크기의 배치, 글자 아래 실제 종이에서의 대비 4.5를 본다. |
 | 소품 잘림 | [장면 검사](../Assets/Scripts/Atelier/WorkshopCheck.cs) · [화면 틀 검사](../Assets/Tests/EditMode/ShopFramingTests.cs) | 이슈 #4 §8의 상단 잘림 기준은 소품이다. 가구 6개(계산대, 빵 덮개, 쿠키 병, 잼 선반, 밀가루 자루, 우유 상자)와 방 모델의 소품 5개(뒤 진열장, 반죽대, 장바구니, 카운터, 러그)는 첫 화면에서 가게 화면으로 카메라가 움직이는 9단계 모두에서 정점 하나도 안전 영역 밖으로 나가면 안 된다(두 크기, EditMode). 플레이어는 `01-welcome`·`02-order`·`06-oven`에서 가구 경계 상자의 여덟 모서리를 확인하고 네 변의 남은 여백을 `Bakery framing` 줄로 남긴다. 벽, 굴뚝, 창틀과 문틀, 전등 줄은 방의 껍데기라 화면 위로 이어지며 이 기준의 대상이 아니다. |
 | 손 인사와 모션 서명 | [모션 동선](../Assets/Scripts/Atelier/WorkshopMotionCheck.cs) · [각도 규칙](../Assets/Scripts/Core/WaveArm.cs) · [규칙 검사](../Assets/Tests/EditMode/WaveArmCoreTests.cs) · [Unity 임포트](../Assets/Tests/EditMode/CheeseRigTests.cs) | 이슈 #4 §8. 정지 화면이 아니라 움직이는 관절로 판정한다. 손 인사 2초를 초당 30번 재서 팔꿈치 굽힘 폭 45° 이상, 앞발이 올라가 있는 동안 팔뚝이 3번 이상 방향을 바꾸고, 손목 폭 15° 이상, 2° 안에 머무는 시간 0.2초 이하여야 한다. 치즈만 따로 그린 화면도 앞발이 올라가 있는 동안 0.2초마다 0.2% 이상 바뀌어야 한다. 걷기는 한 걸음을 36번 재서 디딘 뒷발이 바닥에서 밀리는 거리가 0.1 이하여야 한다(디딤 기준: 가장 낮은 높이에서 0.006 이내). 두 크기에서 관절 각도 표 21줄(`Bakery motion wave`)과 요약(`Bakery motion … complete`)을 남기고, 4방향 정지 화면 3장(`docs/renders/motion/wave-bent`·`wave-open`·`walk-stride`)과 852 실행의 3초 영상 60프레임(`motion-wave/`)을 찍는다. 모델 파일의 `Wave` 클립은 그대로이고 팔꿈치 굽힘은 재생할 때 더한다. |
 | 화덕과 진열대 | [장면 검사](../Assets/Scripts/Atelier/WorkshopCheck.cs) | 개점과 굽기에서 진열 소품의 경계를 확인한다. 굽기 730ms 직후인 `06-oven`과 부채질이 가능한 `fan-ready`에서 회색·노랑·초록과 남은 초를 확인한다. `heat-warning`(5,500ms = 0.917T)은 덜 구운 구간이라 노랑·회색·초록을 검사한다. 빨강은 2판에서 일부러 태운 `oven-burnt`에서 확인한다. `07-golden`은 완벽 구간에서 꺼내기 버튼이 보여야 한다. |
@@ -170,7 +197,7 @@
 | 852×393 | [손 인사 · 빵집 문 열기](renders/shop-welcome.jpg) | [1판 59초 · 치즈빵 주세요](renders/shop-open.jpg) | [3초 남음 · 부채질](renders/shop-baking.jpg) | [1일째 영업 끝 · 골드 +1071](renders/shop-settle.jpg) |
 | 640×360 | [손 인사 · 빵집 문 열기](renders/640x360/shop-welcome.jpg) | [1판 59초 · 치즈빵 주세요](renders/640x360/shop-open.jpg) | [6초 남음 · 버튼 대기](renders/640x360/shop-baking.jpg) | [1일째 영업 끝 · 골드 +1071](renders/640x360/shop-settle.jpg) |
 
-첫 화면, 첫 주문, 굽기 6장은 [CI 실행 50565834074](https://github.com/kkssn55/cheese-cat-bakery-unity/actions/runs/50565834074)(`a408083`)에서 다시 찍었다(이슈 #4 §8). 첫 화면은 이번에 처음 넣었고, 치즈가 팔꿈치를 접어 손 인사를 한다. 정산 2장은 같은 실행에서도 바이트까지 같아 그대로 두었다. 이 실행의 가구 여백(`Bakery framing`, 안전 영역 기준 픽셀)은 아래와 같다. 소품 잘림 기준과 방 모델 소품 5개의 검사는 위 표의 "소품 잘림" 줄에 있고, 손 인사와 걷기의 수치와 영상은 [모션 서명](renders/motion/README.md)에 있다.
+첫 주문과 굽기 4장은 주문 말풍선에 빵 그림이 생겨 [CI 실행 50580528316](https://github.com/kkssn55/cheese-cat-bakery-unity/actions/runs/50580528316)(`4aacae6`)에서 다시 찍었다. 첫 화면 2장은 [CI 실행 50565834074](https://github.com/kkssn55/cheese-cat-bakery-unity/actions/runs/50565834074)(`a408083`)에서 찍은 것이다(이슈 #4 §8). 첫 화면은 이번에 처음 넣었고, 치즈가 팔꿈치를 접어 손 인사를 한다. 정산 2장은 같은 실행에서도 바이트까지 같아 그대로 두었다. 이 실행의 가구 여백(`Bakery framing`, 안전 영역 기준 픽셀)은 아래와 같다. 소품 잘림 기준과 방 모델 소품 5개의 검사는 위 표의 "소품 잘림" 줄에 있고, 손 인사와 걷기의 수치와 영상은 [모션 서명](renders/motion/README.md)에 있다.
 
 | 크기 | 장면 | 위 | 왼쪽 | 오른쪽 | 아래 |
 |---|---|---:|---:|---:|---:|
@@ -189,7 +216,7 @@
 
 위 표의 굽기 JPEG 두 장은 서로 다른 시점이다. 같은 시각의 게이지 비교에는 `06-oven.png`(733ms), `detail/fan-ready.png`(3,733ms), `detail/heat-warning.png`(5,500ms)를 쓴다.
 
-줄 선 손님 화면은 PR #17의 CI 플레이어 검사(실행 50466342909)가 찍은 것이다.
+줄 선 손님 화면은 주문 말풍선에 빵 그림이 생겨 [CI 실행 50580528316](https://github.com/kkssn55/cheese-cat-bakery-unity/actions/runs/50580528316)의 플레이어 검사에서 다시 찍었다. 640 화면에서 말풍선은 줄 선 손님 상자 위 3px에 있다.
 
 | 화면 | 2명 대기 | 3명 대기 | 굽는 중 | 다음 손님 이동 |
 |---|---|---|---|---|

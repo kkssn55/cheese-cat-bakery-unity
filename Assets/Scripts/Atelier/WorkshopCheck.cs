@@ -109,6 +109,8 @@ namespace CheeseCat.Atelier
                 Need(Acceptance.FitsText(size,Screen.height),
                     $"Small text {t.transform.parent.name} {size}px ({reference:F2}px at 1080p)");
             }
+            // Wherever a guest's order is shown, its bubble holds the bread's picture (WorkshopBubbleCheck.cs).
+            CheckBubble();
         }
 
         void CheckFraming(string label)
@@ -348,6 +350,12 @@ namespace CheeseCat.Atelier
                 InvestShot(label);
                 return;
             }
+            // And the order bubble pass (WorkshopBubbleCheck.cs).
+            if (bubbleRun)
+            {
+                BubbleShot(label);
+                return;
+            }
             // The motion pass (WorkshopMotionCheck.cs) draws off screen and keeps its own files.
             if (motionRun) return;
             RecordOven();
@@ -580,6 +588,8 @@ namespace CheeseCat.Atelier
             foreach (var label in LessonRound()) yield return label;
             // Issue #14: a bread bought on the settlement card, and the round after it.
             foreach (var label in InvestRound()) yield return label;
+            // Issue #14: the bread picture in the order bubble, for every bread a guest can order.
+            foreach (var label in BubbleRound()) yield return label;
             // Issue #4 section 8: the wave and the walk, judged on joints that move.
             foreach (var label in MotionRound()) yield return label;
         }

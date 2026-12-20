@@ -19,7 +19,7 @@ for size in "$compact" "$wide"; do
         "$player" -force-glcore -screen-fullscreen 0 -screen-width "${size%x*}" -screen-height "${size#*x}" \
         -logFile "$log" -bakery-check || status=$?
     # Only show test lines and runtime diagnostics. The raw log is not uploaded.
-    grep -E '^(Bakery (view|opening|gauge|rail|cell|texture|sequence|day|measurements|lesson|lessons|queue|invest|framing|motion|complete|check failed)|[A-Za-z]+Exception:|Shader error|Error:)' "$log" || true
+    grep -E '^(Bakery (view|opening|gauge|rail|cell|texture|sequence|day|measurements|lesson|lessons|queue|invest|bubble|framing|motion|complete|check failed)|[A-Za-z]+Exception:|Shader error|Error:)' "$log" || true
     test "$status" -eq 0
     grep -q "^Bakery opening ${size%x*} guest=0 " "$log"
     for sample in 06-oven fan-ready heat-warning; do
@@ -52,6 +52,13 @@ for size in "$compact" "$wide"; do
     done
     grep -q "^Bakery invest shot ${size%x*} invest-serve .* picture=.* shown=" "$log"
     grep -q "^Bakery invest ${size%x*} complete shots=6 bought=Melon " "$log"
+    # Issue #14: the bread picture in the guest's order bubble, for each of the six breads a guest can
+    # order: there, whole, standing out from the paper and nowhere outside its box (the frame with the
+    # picture against the same frame without it).
+    for sample in cheese croissant cake melon baguette donut; do
+        grep -q "^Bakery bubble shot ${size%x*} bubble-$sample words=.* picture=.* shown=.* gaps=.* spill=0\$" "$log"
+    done
+    grep -q "^Bakery bubble ${size%x*} complete shots=6 seen=" "$log"
     # Issue #4 section 8: the props keep clear of every edge of the safe area on the first screen and
     # in the shop, and the wave and the walk are signed off on joints that move (21 rows of the
     # joint-angle table, then the summary with the foot slip).
@@ -152,6 +159,25 @@ for name in invest:
             or struct.unpack_from('>HH', data, sof+5) != expected[::-1]):
         raise ValueError(f'Invalid investment JPEG: {name}')
 print(f'Bakery invest files {sys.argv[1]} shots={len(invest)}')
+# Issue #14 order bubble: six lossless shots, their review JPEGs and a lossless close-up of each bubble.
+bubble = [f'bubble-{name}' for name in ('cheese', 'croissant', 'cake', 'melon', 'baguette', 'donut')]
+if sorted(p.stem for p in (folder/'bubble').glob('bubble-*.png')) != sorted(bubble):
+    raise ValueError('Missing order bubble shot')
+for name in bubble:
+    png = (folder/'bubble'/f'{name}.png').read_bytes()
+    if not png.startswith(b'\x89PNG\r\n\x1a\n') or struct.unpack_from('>II', png, 16) != expected:
+        raise ValueError(f'Invalid order bubble PNG: {name}')
+    data = (folder/'docs'/'renders'/'bubble'/f'{name}.jpg').read_bytes()
+    sof = data.find(b'\xff\xc0')
+    if (not data.startswith(b'\xff\xd8') or not data.endswith(b'\xff\xd9') or sof < 0
+            or struct.unpack_from('>HH', data, sof+5) != expected[::-1]):
+        raise ValueError(f'Invalid order bubble JPEG: {name}')
+    close = (folder/'docs'/'renders'/'bubble'/f'{name}-close.png').read_bytes()
+    size = struct.unpack_from('>II', close, 16)
+    # The bubble is 182 by 64 units of the canvas, with four pixels of the room on every side.
+    if not close.startswith(b'\x89PNG\r\n\x1a\n') or not (150 <= size[0] <= 210 and 55 <= size[1] <= 80):
+        raise ValueError(f'Invalid order bubble close-up: {name} {size}')
+print(f'Bakery bubble files {sys.argv[1]} shots={len(bubble)}')
 
 # Issue #4 section 8: the motion sign-off's stills, four directions side by side, and at the wide
 # width the 3 s film of the wave from two angles.
@@ -197,6 +223,16 @@ for size in "$compact" "$wide"; do
     renders="player-check/$size/docs/renders"
     for shot in "$renders"/invest/*.jpg "$renders"/shop-settle.jpg "$renders"/onboarding/lesson-11-free.jpg; do
         base64 -w 6000 "$shot" | sed "s|^|INVESTJPG $size ${shot#"$renders"/} |"
+    done
+done
+
+# Issue #14 order bubble: the six orders and their close-ups, and every other review picture that
+# shows an order bubble (the waiting line and the investment pass are already above), in the log as
+# base64, to commit under docs/renders.
+for size in "$compact" "$wide"; do
+    renders="player-check/$size/docs/renders"
+    for shot in "$renders"/bubble/*.jpg "$renders"/bubble/*-close.png "$renders"/onboarding/*.jpg; do
+        base64 -w 6000 "$shot" | sed "s|^|BUBBLEIMG $size ${shot#"$renders"/} |"
     done
 done
 

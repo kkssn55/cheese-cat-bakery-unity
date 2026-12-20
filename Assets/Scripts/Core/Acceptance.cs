@@ -46,6 +46,45 @@ namespace CheeseCat
         // while the paw is up, so bones that turn without moving the mesh are not signed off.
         public const float MinMovingPixelShare = .002f;
 
+        // The bread picture in a guest's order bubble, measured on the frame the player sees. Its longer
+        // and shorter side at the 1080-high reference (the lettering minimum is 30): 72 and 48, which
+        // is 24 and 16 pixels on a 360-high screen.
+        public const int MinOrderPictureLong = 72, MinOrderPictureShort = 48;
+        // A pixel belongs to the picture where showing it changes the frame by at least this much, as the
+        // sum of the three colour channels (0..765), so a crumb as pale as the paper is not counted.
+        public const int OrderPictureContrast = 60;
+        // Share of the picture's box those pixels fill. A baguette lies across its box and fills a little
+        // over half of it, and the cake's white cream is as pale as the paper.
+        public const float MinOrderPictureShown = .4f;
+        // How far inside an edge of its box the picture's first pixel may lie: two pixels, or a twentieth
+        // of that side of the box if that is more. A picture cut off on one side leaves a wider gap.
+        public const int OrderPictureEdgePixels = 2;
+        public const float OrderPictureEdgeShare = .05f;
+
+        public static bool FitsOrderPicture(float width, float height, float screenHeight) =>
+            screenHeight > 0 &&
+            System.Math.Max(width, height) * ReferenceHeight >= MinOrderPictureLong * screenHeight &&
+            System.Math.Min(width, height) * ReferenceHeight >= MinOrderPictureShort * screenHeight;
+        public static bool ReachesEdge(float gap, float side) =>
+            gap <= System.Math.Max(OrderPictureEdgePixels, side * OrderPictureEdgeShare);
+        // Where a sliced paper keeps its ends at their own size and stretches only its middle: the
+        // paper's own column (in its pixels) under a point `at` along a width of `width`, both in the
+        // same unit, with ends of `left` and `right` pixels drawn `perUnit` pixels to the unit.
+        public static float SlicedColumn(float at, float width, float pixels, float left, float right, float perUnit)
+        {
+            float a = left / perUnit, b = right / perUnit;
+            // Ends longer than the paper are shrunk together, as the canvas does.
+            if (a + b > width && a + b > 0)
+            {
+                float fit = width / (a + b);
+                a *= fit;
+                b *= fit;
+            }
+            if (at <= a) return a > 0 ? at / a * left : 0;
+            if (at >= width - b) return b > 0 ? pixels - (width - at) / b * right : pixels;
+            return left + (at - a) / (width - a - b) * (pixels - left - right);
+        }
+
         public static bool HeadingMatches(float errorDegrees) =>
             System.Math.Abs(errorDegrees) <= MaxHeadingErrorDegrees;
         public static bool Readable(double ratio) => ratio >= MinTextContrast;

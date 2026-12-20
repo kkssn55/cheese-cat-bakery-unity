@@ -3,10 +3,11 @@
 [PR #15](https://github.com/kkssn55/cheese-cat-bakery-unity/pull/15)에서 후속으로 남긴 대표 컷이다. [안내 문서](../../bakery-loop.md)의 "첫 3분 안내" 절에 대응한다.
 
 - 출처: [CI 실행 50476515165](https://github.com/kkssn55/cheese-cat-bakery-unity/actions/runs/50476515165)의 3D player smoke. Unity Linux 플레이어가 [안내 동선](../../../Assets/Scripts/Atelier/WorkshopLessonCheck.cs)을 따라 직접 찍었다.
-- 게임 상태: `lesson-11-free` 한 장을 빼면 main `cdd8b32`(PR #17 병합 후)과 같다. `lesson-11-free`만 PR #21(가게 투자) 뒤의 화면이다(아래 다섯째 줄). 화분은 계산대 앞 끝에 있고 행동 버튼은 아래 가운데에 있다. 이 실행의 커밋은 여기에 문서와 로그 출력만 더한 것이다.
+- 게임 상태: `lesson-02`~`04`와 `lesson-11-free`를 빼면 main `cdd8b32`(PR #17 병합 후)과 같다. `lesson-11-free`는 PR #21(가게 투자) 뒤의 화면이고, `lesson-02-order`·`03-oven`·`04-assist`는 주문 말풍선에 빵 그림이 생긴 뒤의 화면이다(아래 두 줄 참고). 화분은 계산대 앞 끝에 있고 행동 버튼은 아래 가운데에 있다. 이 실행의 커밋은 여기에 문서와 로그 출력만 더한 것이다.
 - 형식: 검사가 쓰는 검수용 JPEG(품질 80) 그대로다. 다시 인코딩하지 않았다. 무손실 PNG는 CI의 `workshop-frames` 아티팩트에 있다.
 - 공유 카드 `first-shift.png`는 **공유하기**를 눌렀을 때 저장되는 파일 그대로다.
 - `lesson-11-free`는 정산 카드에 **가게 투자** 버튼([투자 화면](../../bakery-loop.md#가게-투자-이슈-14))이 생겨 [CI 실행 50542756364](https://github.com/kkssn55/cheese-cat-bakery-unity/actions/runs/50542756364)에서 다시 찍었다. 나머지는 그대로다.
+- `lesson-02-order`, `lesson-03-oven`, `lesson-04-assist`는 [주문 말풍선에 빵 그림](../../bakery-loop.md#주문-말풍선-빵-그림-이슈-14)이 생겨 [CI 실행 50580528316](https://github.com/kkssn55/cheese-cat-bakery-unity/actions/runs/50580528316)에서 다시 찍었다. 말풍선이 넓어지고 치즈빵 그림이 들어간 것 말고는 같은 장면이다.
 - 파일 해시는 [SHA256SUMS](SHA256SUMS)에 있다.
 - 실기기에서 찍은 화면이 아니다.
 

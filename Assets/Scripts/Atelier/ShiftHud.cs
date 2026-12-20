@@ -10,10 +10,20 @@ namespace CheeseCat.Atelier
         public Button Tomorrow { get; private set; }
         public Button Sound { get; private set; }
         public Button Haptics { get; private set; }
-        Image wallet, progress, order, stamp, report, meter, heat;
+        Image wallet, progress, order, loaf, stamp, report, meter, heat;
         Text money, count, request, next, summary, score, soundLabel, hapticsLabel, seconds, nextLabel;
         const float GaugeWidth = 155, GaugeHeight = 52, ActionClearance = 80, ClockGap = 6, QueueGap = 1;
         const float RailLeft = 56, RailWidth = 42, RailHeight = 16, RailY = 21;
+        // The guest's order bubble (issue #14): the bread's picture, then the lettering. The paper keeps
+        // its two ends at their own shape (speech.png's border: the round corner on the left, the paw
+        // badge on the right) and only its plain middle is stretched, so it is wide enough for the
+        // longest order to end before the badge. Its height is unchanged: the oven gauge is just above.
+        public const float BubbleWidth = 182, BubbleHeight = 64;
+        // Inside the bubble, from its left edge: the picture's box and the lettering's box. The
+        // lettering ends where the paper's right end, with the paw badge, begins.
+        public const float LoafLeft = 11, LoafRight = 46, InkLeft = 50, InkRight = 151;
+        // Both stay inside the paper's stitches, which run at .245 and .79 of its height.
+        public const float LoafBottom = .27f, LoafTop = .77f, InkBottom = .365f, InkTop = .725f;
         // The fill follows the grade zone (issue #4 §2): yellow up to the end of the
         // perfect window, orange while over-baked, and red only once the bread is burnt.
         static readonly Color32 BakingYellow = new Color32(255,215,64,255);
@@ -22,6 +32,7 @@ namespace CheeseCat.Atelier
         Sprite stripes;
         int lastSeconds = -1;
         string cachedBadge, cachedRequest, cachedMoney, cachedReport;
+        Bread cachedLoaf = Bread.None;
 
         public void Connect(UnityAction act, UnityAction tomorrow, UnityAction sound, UnityAction haptics)
         {
@@ -35,7 +46,16 @@ namespace CheeseCat.Atelier
             FitBadges();
             count = Caption(progress.transform,"",17,.235f,.23f,.89f,.74f);
             order = Picture(shop,"Ticket",art.speech);
-            request = Caption(order.transform,"",16,.095f,.365f,.775f,.725f);
+            order.type = Image.Type.Sliced;
+            // The paper's whole height is the bubble's height; its ends are drawn at that same scale.
+            order.pixelsPerUnitMultiplier = art.speech.rect.height / BubbleHeight;
+            // The reviewed picture itself, whole and untinted. It starts as the first bread of the menu.
+            loaf = Picture(order.transform,"Loaf",art.OrderPicture(OvenDay.Orderable[0].Id));
+            loaf.preserveAspect = true;
+            loaf.rectTransform.anchorMin = new Vector2(LoafLeft/BubbleWidth,LoafBottom);
+            loaf.rectTransform.anchorMax = new Vector2(LoafRight/BubbleWidth,LoafTop);
+            loaf.rectTransform.offsetMin = loaf.rectTransform.offsetMax = Vector2.zero;
+            request = Caption(order.transform,"",16,InkLeft/BubbleWidth,InkBottom,InkRight/BubbleWidth,InkTop);
             stamp = Press(shop,"Goal",art.paw,act).image;
             meter = Picture(shop,"Oven timer",art.bar);
             // The first 35% of oven_fill is a chef's hat. Fill just the striped
@@ -198,20 +218,29 @@ namespace CheeseCat.Atelier
             {
                 string wish = Request(day);
                 if (wish != cachedRequest) request.text = cachedRequest = wish;
+                var bread = day.Ticket.Id;
+                if (bread != cachedLoaf)
+                {
+                    cachedLoaf = bread;
+                    // Every bread a guest can order has a picture. Without one the lettering stands alone.
+                    var picture = art.OrderPicture(bread);
+                    loaf.gameObject.SetActive(picture != null);
+                    if (picture != null) loaf.sprite = picture;
+                }
                 // With guests in line beside the one who ordered, rest it on top of the bounds of the
                 // guest furthest back, measured in the scene so it holds at every zoom. The tail still
                 // points down at the guest at the counter, and it stays below the oven gauge.
                 var guest = view.WindowPoint(3.68f,1.45f,.52f);
-                float lift = 36;
+                float lift = BubbleHeight*.5f + 4;
                 if (view.Queued)
                 {
                     float top = 0;
                     for (int place = 1; place < WaitingLine.Places; place++)
                         top = Mathf.Max(top, view.WindowPoint(WaitingLine.PlaceX[place]-WaitingLine.Reach,
                             WaitingLine.Top, WaitingLine.PlaceZ[place]-WaitingLine.Reach).y);
-                    lift = Mathf.Max(lift, (top-guest.y)/scale + 32 + QueueGap);
+                    lift = Mathf.Max(lift, (top-guest.y)/scale + BubbleHeight*.5f + QueueGap);
                 }
-                Float(order,guest,158,64,lift);
+                Float(order,guest,BubbleWidth,BubbleHeight,lift);
             }
             bool oven = day.Phase == Service.Baking;
             meter.gameObject.SetActive(oven);
