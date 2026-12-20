@@ -33,7 +33,7 @@ function teamKey() {
 function appleClient({id, issuer, key}) {
   const encode = v => Buffer.from(JSON.stringify(v)).toString('base64url');
   return async function get(route, query = {}) {
-    if (!/^(apps|builds|betaGroups|preReleaseVersions\/[A-Za-z0-9-]+|builds\/[A-Za-z0-9-]+\/buildBetaDetail)$/.test(route))
+    if (!/^(apps|builds|builds\/[A-Za-z0-9-]+|preReleaseVersions\/[A-Za-z0-9-]+|builds\/[A-Za-z0-9-]+\/buildBetaDetail)$/.test(route))
       fail('Unexpected Apple status route');
     const now = Math.floor(Date.now()/1000);
     const content = encode({alg:'ES256',kid:id,typ:'JWT'})+'.'+
@@ -53,7 +53,19 @@ function appleClient({id, issuer, key}) {
       await pause(5000);
     }
     if (!res.ok) fail('App Store Connect returned HTTP '+res.status+' for '+route.split('/')[0]);
-    return (await res.json()).data;
+    const response=await res.json();
+    // Inspect only this exact build. Never fetch tester records, names or addresses.
+    if (query.include==='betaGroups') {
+      const links=response.data.relationships?.betaGroups;
+      const included=response.included?.filter(x=>x.type==='betaGroups')||[];
+      if (!links || !Array.isArray(links.data) || links.links?.next ||
+          links.data.length!==included.length ||
+          (links.meta?.paging?.total!==undefined && links.meta.paging.total!==included.length) ||
+          !included.every(x=>typeof x.attributes.isInternalGroup==='boolean'))
+        fail('Apple group count not available');
+      return included;
+    }
+    return response.data;
   };
 }
 
@@ -68,7 +80,7 @@ async function main(){
   const find=async()=>{
     const rows=await get('builds',{
       'filter[app]':app, 'filter[version]':build, 'filter[preReleaseVersion.platform]':'IOS',
-      'fields[builds]':'version,processingState,expired,buildAudienceType,preReleaseVersion',
+      'fields[builds]':'version,processingState,expired,buildAudienceType,preReleaseVersion,uploadedDate,expirationDate,minOsVersion',
       include:'preReleaseVersion', 'fields[preReleaseVersions]':'version,platform', limit:'2'
     });
     if(rows.length>1) fail('More than one build matches');
@@ -95,6 +107,13 @@ async function main(){
       if(entry.attributes.buildAudienceType!=='INTERNAL_ONLY')
         fail('Apple did not confirm internal-only access');
       console.log('TestFlight build audience INTERNAL_ONLY');
+      for (const field of ['uploadedDate','expirationDate']) {
+        const value=entry.attributes[field];
+        if (value && Number.isFinite(Date.parse(value)))
+          console.log('TestFlight',field,new Date(value).toISOString());
+      }
+      if (/^\d+(?:\.\d+){0,2}$/.test(entry.attributes.minOsVersion))
+        console.log('TestFlight minimum iOS',entry.attributes.minOsVersion);
 
       const detail=await get('builds/'+entry.id+'/buildBetaDetail');
       const status=detail.attributes.internalBuildState;
@@ -105,10 +124,15 @@ async function main(){
         fail('Apple internal beta requires follow-up');
       if (['IN_BETA_TESTING','READY_FOR_BETA_TESTING'].includes(status)) {
         try {
-          const groups=await get('betaGroups',{'filter[app]':app,'filter[builds]':entry.id,
-            'filter[isInternalGroup]':'true','fields[betaGroups]':'isInternalGroup',limit:'200'});
+          const groups=await get('builds/'+entry.id,{include:'betaGroups',
+            'fields[builds]':'betaGroups','fields[betaGroups]':'isInternalGroup'});
+          if (groups.some(x=>x.attributes.isInternalGroup===false))
+            fail('Apple reported external group assignment');
           console.log('TestFlight assigned internal groups',groups.filter(x=>x.attributes.isInternalGroup).length);
-        } catch { console.log('TestFlight internal group membership unverified'); }
+        } catch (error) {
+          if(error.message==='Apple reported external group assignment')throw error;
+          console.log('TestFlight internal group membership unverified');
+        }
         return;
       }
     }

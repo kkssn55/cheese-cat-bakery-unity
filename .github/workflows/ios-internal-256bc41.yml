@@ -15,7 +15,7 @@ concurrency:
 jobs:
   status:
     name: TestFlight status only, 202612201249
-    if: github.repository == 'kkssn55/cheese-cat-bakery-unity' && github.ref == 'refs/heads/codex/testflight-internal-256bc41' && github.actor == github.repository_owner && !github.event.deleted && github.event.before == '529aa275841e696f7f1201669f36bc359777ab45' && startsWith(github.event.head_commit.message, 'Verify Apple processing of internal build 202612201249 only')
+    if: github.repository == 'kkssn55/cheese-cat-bakery-unity' && github.ref == 'refs/heads/codex/testflight-internal-256bc41' && github.actor == github.repository_owner && !github.event.deleted && github.event.before == '490e59334903c76cf4d156156337b37594ec5528' && startsWith(github.event.head_commit.message, 'Verify internal testing window for 202612201249 only')
     runs-on: ubuntu-latest
     timeout-minutes: 50
     steps:
@@ -37,7 +37,7 @@ jobs:
           sparse-checkout: Tools/TestFlight
       - name: Verify the read-only checker
         run: |
-          echo "b0678a3300c22908475f5fa0e9b2b2bec88c547a93d6bf7767f3308f1b775168  Tools/TestFlight/status.mjs" | sha256sum -c -
+          echo "49018f832a524adb80598f55fa1d010b91c34cd4cdb620bb05ca6f5b210e9986  Tools/TestFlight/status.mjs" | sha256sum -c -
           node --check Tools/TestFlight/status.mjs
       - name: Read processing state, build audience and internal group count
         env:
