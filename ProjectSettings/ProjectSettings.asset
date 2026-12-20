@@ -28,7 +28,7 @@ PlayerSettings:
   AndroidUseCustomKeystore: 0
   buildNumber:
     iPhone: 1
-  iPhoneOSVersionString: 13.0
+  iOSTargetOSVersionString: 13.0
   iOSRequiresFullScreen: 1
   scriptingBackend:
     Android: 1
