@@ -1,0 +1,80 @@
+name: CheeseCat iOS archive (85efc34)
+on:
+  push:
+    branches: [codex/testflight-internal-85efc34]
+    paths: ['.github/workflows/ios-internal-85efc34.yml', 'Tools/TestFlight/**']
+
+# Limited to the single approved internal build. Never called by main, PRs or schedules.
+permissions:
+  actions: read
+  contents: read
+concurrency:
+  group: cheese-cat-internal-85efc34
+  cancel-in-progress: false
+
+jobs:
+  archive:
+    name: Validate the main artifact and prepare an unsigned iOS archive
+    if: github.repository == 'kkssn55/cheese-cat-bakery-unity' && github.ref == 'refs/heads/codex/testflight-internal-85efc34' && github.actor == github.repository_owner && !github.event.deleted && github.run_attempt == 1 && github.event.created && github.event.head_commit.message == 'Archive main 85efc34 for internal TestFlight only'
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - name: Require all three App Store Connect secret names
+        env:
+          KEY_PRESENT: ${{ secrets.APP_STORE_CONNECT_KEY_ID != '' }}
+          ISSUER_PRESENT: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID != '' }}
+          PRIVATE_PRESENT: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY != '' }}
+        run: |
+          set -euo pipefail
+          failed=0
+          if [[ "$KEY_PRESENT" != true ]]; then echo "::error::APP_STORE_CONNECT_KEY_ID"; failed=1; fi
+          if [[ "$ISSUER_PRESENT" != true ]]; then echo "::error::APP_STORE_CONNECT_ISSUER_ID"; failed=1; fi
+          if [[ "$PRIVATE_PRESENT" != true ]]; then echo "::error::APP_STORE_CONNECT_PRIVATE_KEY"; failed=1; fi
+          exit "$failed"
+      - name: Verify the approved source and download its exact CI export
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo="repos/$GITHUB_REPOSITORY"
+          src="85efc348d85ff9ded631b18e89033d5167decd89"
+          gh api "$repo/actions/runs/50677584648" | jq -e --arg sha "$src" '
+            .head_sha==$sha and .head_branch=="main" and .event=="push" and
+            .path==".github/workflows/ci.yml" and .conclusion=="success"' >/dev/null
+          gh api "$repo/actions/runs/50677584648/jobs?per_page=100" | jq -e '
+            .total_count==8 and (.jobs|length)==8 and all(.jobs[]; .conclusion=="success") and
+            any(.jobs[]; .name=="iOS Xcode project")' >/dev/null
+          gh api "$repo/actions/artifacts/17389476021" | jq -e --arg sha "$src" '
+            .workflow_run.id==50677584648 and .workflow_run.head_sha==$sha and
+            .workflow_run.head_branch=="main" and .name=="ios-xcode" and .expired==false and
+            .digest=="sha256:6830c5b5272b9c02b06eac4fd08cc44bcc563bea43b545cbab57bd3608fef264"' >/dev/null
+          echo 'Verified main 85efc34 CI 50677584648 8/8 and iOS source 17389476021'
+          gh api "$repo/commits/$GITHUB_SHA" | jq -e --arg sha "$src" '
+            (.parents|length)==1 and .parents[0].sha==$sha and (.files|length)==3 and
+            all(.files[]; (.filename|startswith("Tools/TestFlight/")) or
+               .filename==".github/workflows/ios-internal-85efc34.yml")' >/dev/null
+          gh api "$repo/actions/artifacts/17389476021/zip" > "$RUNNER_TEMP/ios-xcode.zip"
+          echo "6830c5b5272b9c02b06eac4fd08cc44bcc563bea43b545cbab57bd3608fef264  $RUNNER_TEMP/ios-xcode.zip" | shasum -a 256 -c -
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            ProjectSettings
+            Tools/CI
+            Tools/TestFlight
+      - name: Check the original preparation scripts and archive without signing
+        run: |
+          set -euo pipefail
+          echo "1b74b44dc8b846257409bd5b25bf1701ad79de760795d7fd6b2806ccf65844d2  Tools/TestFlight/prepare.py" | shasum -a 256 -c -
+          echo "e565ba27620fc9cb7315d9a943191cb1b0cf957c5e8cf394d5509eee9552d44d  Tools/TestFlight/archive.sh" | shasum -a 256 -c -
+          bash Tools/TestFlight/archive.sh
+          build="$(cat "$RUNNER_TEMP/ios-qa/build-number")"
+          [[ "$build" =~ ^[0-9]{12}$ && "$build" > "202612201249" ]]
+      - name: Retain only the unsigned archive for the approved internal build
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Unity-85efc34-xcarchive
+          path: ${{ runner.temp }}/Unity.xcarchive.tar.gz
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
