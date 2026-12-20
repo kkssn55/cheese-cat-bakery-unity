@@ -110,7 +110,8 @@ namespace CheeseCat.Tests
                     foreach (var slot in raw.GetTexturePropertyNames())
                     {
                         var map = raw.GetTexture(slot);
-                        if (map && map != paint) Assert.That(kept, Does.Not.Contain(map), name + " " + slot);
+                        if (map && map != paint)
+                            Assert.That(kept.Any(texture => texture == map), Is.False, name + " " + slot);
                     }
                 }
             }
