@@ -1,13 +1,13 @@
 # 치즈냥 베이커리 (Unity)
 
-원하는 빵의 재료와 수량을 정하고, 치즈와 함께 굽고 팔아 가게를 키우는 3D 모바일 경영 게임입니다. [첫 영업과 빵별 손익](docs/bakery-management.md) · [플레이 영상](docs/renders/bakery/day.webm) [치즈의 여덟 동작과 관절표](docs/cheese-rig.md)를 볼 수 있습니다. 기존 [웹 저장소](https://github.com/kkssn55/cheese-cat-bakery)는 이관 원본으로만 사용합니다.
+500G로 시작해 날씨와 인기 메뉴를 보고 재료를 삽니다. 2분 30초 동안 빵을 구워 팔고, 마감 뒤에 매장을 넓히거나 알바를 고용하고 지점을 여는 3D 모바일 경영 게임입니다. [첫 영업과 확장](docs/bakery-management.md) · [첫 판매 영상](docs/renders/daybook/first-sale.webm) · [증축과 지점 운영 영상](docs/renders/daybook/growth.webm) · [치즈의 여덟 동작과 관절표](docs/cheese-rig.md)를 볼 수 있습니다. 기존 [웹 저장소](https://github.com/kkssn55/cheese-cat-bakery)는 이관 원본으로만 사용합니다.
 
 ## 실행
 
 1. Git LFS를 설치한 뒤 이 저장소에서 `git lfs pull`과 `python3 Tools/CI/verify_project.py`를 실행합니다. 이관 모델 331개와 매장 전용 모델 3개, 렌더 영상이 실제 바이너리로 복원돼야 합니다.
 2. [Unity Hub 준비](docs/unity-license.md)에 따라 Unity **2022.3.62f1** (`4af31df58517`)에서 이 저장소의 루트를 엽니다. 기존 프로젝트의 `Assets`, `Packages`, `ProjectSettings`를 그대로 사용합니다.
 3. [Main.unity](Assets/Scenes/Main.unity)를 열고 가로 화면에서 Play를 누릅니다. 첫 임포트에는 glTFast가 GLB를 변환하는 시간이 걸립니다. 별도 부팅 씬이나 새 프로젝트 생성은 필요 없습니다.
-4. 가게에 들어오면 밀가루와 우유를 누르고 왼쪽 반죽대로 갑니다. [가게 운영과 저장](docs/bakery-management.md)을 참고하세요. 기존 [오븐 러시](docs/bakery-loop.md)는 설정에서 열 수 있습니다. Android·iOS·Standalone 앱 ID는 `com.studioashbell.cheesecatbakery`입니다. 이전 시험용 ID에서 만든 게스트 저장은 자동 이관되지 않습니다. 동일 ID의 다른 빌드가 설치된 기기에서는 서명과 백업을 먼저 확인하세요.
+4. 가게에서 **재료 사기 → 구입 → 영업 시작 → 한 판 준비**를 따라갑니다. 오븐이 울리면 빵을 꺼냅니다. [가게 운영과 저장](docs/bakery-management.md)을 참고하세요. 기존 [오븐 러시](docs/bakery-loop.md)는 설정에서 열 수 있습니다. Android·iOS·Standalone 앱 ID는 `com.studioashbell.cheesecatbakery`입니다. 이전 시험용 ID에서 만든 게스트 저장은 자동 이관되지 않습니다. 동일 ID의 다른 빌드가 설치된 기기에서는 서명과 백업을 먼저 확인하세요.
 
 ## 마을 (P1 골격)
 
