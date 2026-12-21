@@ -75,7 +75,7 @@ namespace CheeseCat.Tests
         [Test]
         public void PlayerPropsKeepTheOriginalMeshAndPaintButNoUnusedSourceMaps()
         {
-            GameObject[] Props(WorkshopArt art) => art.visitors.Concat(art.furniture).Concat(art.team).Concat(new[]
+            GameObject[] BaseProps(WorkshopArt art) => art.visitors.Concat(art.furniture).Concat(art.team).Concat(new[]
             {
                 art.pot, art.mixingBowl, art.chalkboard, art.sunflowers, art.bakeryPost,
                 art.cherryTree, art.appleTree, art.flowerHedge, art.whiteFence, art.roseBush,
@@ -85,10 +85,23 @@ namespace CheeseCat.Tests
             var root = new GameObject("Build copy");
             try
             {
-                var originals = Props(WorkshopArt.Load());
+                var sourceArt = WorkshopArt.Load();
                 var build = WorkshopArt.Load(root.transform);
-                var templates = Props(build);
-                Assert.That(templates.Length, Is.EqualTo(26));
+                // Keep the original inventory pinned. The additional visitors and seat
+                // upgrades must also pass every mesh, texture and visibility check below.
+                var baseline = BaseProps(build);
+                Assert.That(baseline.Length, Is.EqualTo(26));
+                Assert.That(build.patrons.Length, Is.EqualTo(2));
+                Assert.That(build.amenities.Length, Is.EqualTo(3));
+                var originals = BaseProps(sourceArt).Concat(sourceArt.patrons).Concat(sourceArt.amenities).ToArray();
+                var templates = baseline.Concat(build.patrons).Concat(build.amenities).ToArray();
+                Assert.That(templates.Length, Is.EqualTo(31));
+                Assert.That(originals.Length, Is.EqualTo(templates.Length));
+                Assert.That(originals.Distinct().Count(), Is.EqualTo(templates.Length));
+                Assert.That(build.visitors.Concat(build.patrons).Concat(build.team).Select(t =>
+                    t.GetComponentInChildren<MeshFilter>(true).sharedMesh).Distinct().Count(), Is.EqualTo(7));
+                Assert.That(build.amenities.Select(t =>
+                    t.GetComponentInChildren<MeshFilter>(true).sharedMesh).Distinct().Count(), Is.EqualTo(3));
                 Assert.That(build.team.Length, Is.EqualTo(2));
                 Assert.That(build.shops.Length, Is.EqualTo(3));
                 Assert.That(build.shopPaints.Length, Is.EqualTo(build.shops.Length));
