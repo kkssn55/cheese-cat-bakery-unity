@@ -1,0 +1,182 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace CheeseCat.Atelier
+{
+    public sealed partial class ShopHud
+    {
+        readonly int[] basket=new int[BakeryMenu.Slots];
+        readonly List<Bread> marketList=new List<Bread>();
+        readonly Text[] amounts=new Text[3];
+        readonly Button[] plus=new Button[3], minus=new Button[3];
+        Text basketLabel,afterBuy;
+        Button pay;
+        int firstPack;
+        bool showFacilities;
+        string investmentName,investmentEffect;
+
+        void Market(Bread focus=Bread.None)
+        {
+            if (Store.Hours==ShopHours.Closed) return;
+            Array.Clear(basket,0,basket.Length);
+            marketList.Clear();
+            void Offer(Bread id)
+            {
+                if (id!=Bread.None && Store.CanOrder(id) && !marketList.Contains(id)) marketList.Add(id);
+            }
+            Offer(Bread.Loaf);
+            Offer(Bread.Croissant);
+            Offer(Bread.Cheese);
+            foreach (var r in BakeryMenu.All) Offer(r.Id);
+            bool preparing=Store.Hours==ShopHours.Preparing;
+            if (focus==Bread.None || !marketList.Contains(focus)) focus=preparing ? Store.Featured.Id : NeedPack();
+            if (!marketList.Contains(focus)) focus=Store.Target.Id;
+            firstPack=Math.Max(0,marketList.IndexOf(focus)/3*3);
+            int funds=Store.Cash;
+            void Suggest(Bread id,int n)
+            {
+                if (id==Bread.None || !Store.CanOrder(id) || basket[(int)id]>0 || !marketList.Contains(id) ||
+                    marketList.IndexOf(id)/3!=firstPack/3) return;
+                int cost=BakeryMenu.Cost(id);
+                int count=Math.Min(Math.Max(0,n-Store.Packs(id)),funds/cost);
+                basket[(int)id]=count;
+                funds-=count*cost;
+            }
+            if (Store.TotalPacks==0 && preparing && Store.Trial==null)
+            {
+                Suggest(focus,3);
+                Suggest(focus==Store.Trend ? Store.WeatherBread : Store.Trend,3);
+                if (funds==Store.Cash) Suggest(Bread.Loaf,1);
+            }
+            else Suggest(focus,Store.Trial?.Id==focus ? 1 : Store.Portions);
+            ShowPage(Page.Market);
+        }
+
+        void UpdateBill()
+        {
+            int bill=Store.BasketCost(basket);
+            afterBuy.text="결제 후 "+Gold(Store.Cash-bill)+"G";
+            pay.interactable=bill>0 && bill<=Store.Cash;
+            basketLabel.text=bill>0 ? bill+"G 구입" : "수량 선택";
+            for (int n=0;n<3 && n+firstPack<marketList.Count;n++)
+            {
+                var id=marketList[firstPack+n];
+                int qty=basket[(int)id];
+                amounts[n].text=qty+"개";
+                plus[n].interactable=qty+Store.Packs(id)<BakeryBusiness.MaxPacks && bill+BakeryMenu.Cost(id)<=Store.Cash;
+                minus[n].interactable=qty>0;
+            }
+        }
+
+        void PurchaseIngredients()
+        {
+            Title("재료 사기  ·  "+ForecastTitle);
+            for(int i=0;i<3 && i+firstPack<marketList.Count;i++)
+            {
+                var id=marketList[firstPack+i];
+                var r=BakeryMenu.Get(id);
+                float y=52-i*55;
+                var icon=id==Bread.Cheese ? art.Tool("cheese") :
+                    id==Bread.Croissant ? art.Tool("butter") : supplies[0].sprite;
+                Art(Leaf,Concealed(r) ? art.Tool("pin_star") : art.MenuPicture(id),-183,y+1,48,42);
+                Art(Leaf,icon,-162,y-12,23,20);
+                InkAt(Leaf,BowlName(r)+"  "+Store.Cost(r)+"G",17,-70,y+11,146,23,TextAnchor.MiddleLeft);
+                InkAt(Leaf,$"판매 {Store.Price(id)}G · {r.Seconds}초 · 재고 {Store.Packs(id)}",14,-69,y-10,148,21,TextAnchor.MiddleLeft);
+                InkAt(Leaf,"예상",14,30,y+11,42,22);
+                InkAt(Leaf,Store.Demand(id)+"개",16,30,y-9,42,21);
+                minus[i]=Choice("Less "+id,"-",80,y,53,()=>{ basket[(int)id]--; UpdateBill(); },art.mint,22);
+                amounts[i]=InkAt(Leaf,"",17,128,y-1,46,26);
+                plus[i]=Choice("More "+id,"+",177,y,53,()=>{ basket[(int)id]++; UpdateBill(); },art.honey,22);
+            }
+            if (marketList.Count-firstPack==1 && Store.Trial!=null)
+            {
+                Line(Store.Trial.Hint,-14);
+                Line("한 개만 먼저 구워서 맛을 확인해요.",-45,16);
+            }
+            if (marketList.Count>3)
+                Choice("More packs","다음",-164,-111,77,()=>
+                {
+                    firstPack=firstPack+3>=marketList.Count ? 0 : firstPack+3;
+                    ShowPage(Page.Market);
+                },art.mint);
+            afterBuy=InkAt(Leaf,"",16,marketList.Count>3 ? -42 : -78,-111,marketList.Count>3 ? 162 : 226,26);
+            pay=Choice("Buy packs","",124,-111,155,()=>
+            {
+                if (!Store.Buy(basket)) return;
+                noticeLeft=0;
+                Post(1.36f);
+                ShowPage(Page.Floor);
+            });
+            basketLabel=pay.GetComponentInChildren<Text>();
+            UpdateBill();
+        }
+
+        void Checklist()
+        {
+            Title(Store.Day+"일차  ·  오늘의 목표");
+            for(int i=0;i<3;i++)
+            {
+                float y=55-41*i;
+                bool done=Store.Goal(i);
+                Art(Leaf,done ? art.Tool("check") : i==0 ? art.MenuPicture(Bread.Loaf) :
+                    i==1 ? art.MenuPicture(Store.Trend) : art.coin,-159,y,35,33);
+                string label=i==0 ? "첫 빵 팔기" : i==1 ? Name(Store.Trend)+" 2개 팔기" :
+                    "영업이익 "+Store.TargetProfit+"G 남기기";
+                InkAt(Leaf,label,18,-34,y,190,27,TextAnchor.MiddleLeft);
+                string progress=i==0 ? "0 / 1" : i==1 ? Store.Sold(Store.Trend)+" / 2" : Signed(Store.Profit)+"G";
+                InkAt(Leaf,done ? "달성" : progress,18,123,y,113,26);
+            }
+            Line(Store.Regulars<4 ? "세 가지를 다 채우면 내일부터 단골이 한 명 늘어요." :
+                "단골 네 명이 매일 찾아와요.",-60,15);
+            Choice("Goal ledger","손익 장부",-89,-102,145,()=>ShowPage(Page.Ledger));
+            Choice("Goal back","돌아가기",89,-102,145,BackPage,art.mint);
+        }
+
+        static string Site(int i) => i==0 ? "역 앞점" : "공원점";
+        void Network()
+        {
+            // Keep the skyline clear. The three paper controls sit below the actual
+            // sites; locked sites never imitate purchased shops.
+            float top=Mathf.Min(Safe.sizeDelta.y*.5f-32,151);
+            float baseLine=-top+8;
+            InkAt(Art(Leaf,art.ribbon,0,top,224,50,false).transform,
+                $"우리 빵집  ·  {Store.Branches+1}곳",20,5,-3,200,27);
+            if(Store.Hours!=ShopHours.Closed)
+                Choice("Supply","재료 사기",-184,top,110,()=>Market(),art.mint,16);
+            var close=Paper(Leaf,"Close page",art.Tool("close"),BackPage,208,top,50,50);
+            close.image.preserveAspect=true;
+            for(int i=-1;i<2;i++)
+            {
+                int branch=i;
+                float x=i*150;
+                bool owned=i<Store.Branches;
+                string name=i<0 ? "본점" : Site(i);
+                int amount=i<0 ? Store.Sales-Store.BranchIncome : Store.BranchSales(i);
+                var panel=Art(Leaf,art.Tool("tray"),x,baseLine+51,148,78,false);
+                InkAt(panel.transform,name+(owned ? "  "+Gold(amount)+"G" : "  준비 중"),17,0,15,126,21);
+                string order=i<0 ? "진열 "+Store.OnDisplay+"개" : !owned ? "마감 후 확장" :
+                    Name(BakeryBusiness.BranchBread(i))+" "+Store.Dispatches(i)+"/"+BakeryBusiness.BranchLimit(i);
+                InkAt(panel.transform,order,15,0,-4,127,21);
+                if (i<0)
+                {
+                    Choice("Network home","본점으로",x,baseLine,138,BackPage,art.mint);
+                    continue;
+                }
+                bool full=Store.Dispatches(i)==BakeryBusiness.BranchLimit(i);
+                int price=BakeryBusiness.BranchPrice(i);
+                if (Store.GoldenStock(BakeryBusiness.BranchBread(i))>0) price=BakeryBusiness.GoldenPrice(price);
+                string caption=!owned ? "미개점" : full ? "납품 완료" :
+                    Store.Hours==ShopHours.Open ? "보내기 "+price+"G" : "영업 중 납품";
+                var send=Choice("Ship "+i,caption,x,baseLine,138,()=>
+                {
+                    if (!Store.Ship(branch)) return;
+                    Post(1.54f);
+                    ShowPage(Page.Network);
+                });
+                send.interactable=Store.CanShip(i);
+            }
+        }
+    }
+}

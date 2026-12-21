@@ -24,7 +24,7 @@ Shader "CheeseCat/Biscuit"
             sampler2D _MainTex, _Sun;
             float _ShadowPass;
             half _Painted, _Flame, _Floor;
-            float4 _Baker, _Customer, _Work;
+            float4 _Baker, _Customer, _Clerk, _Helper, _Work;
             float _Clock;
             struct Vertex {
                 float4 vertex : POSITION;
@@ -102,6 +102,7 @@ Shader "CheeseCat/Biscuit"
                     half ink = contact(i.world.xz, _Baker) + contact(i.world.xz, _Customer);
                     if (_Work.y > .5)
                     {
+                        ink += contact(i.world.xz, _Clerk) + contact(i.world.xz, _Helper);
                         float2 uv = i.world.xz / float2(20., 10.) + .5;
                         // The soft edge is drawn from the same geometry as the contact shadow.
                         half nearShade = tex2Dlod(_Sun, float4(uv,0,1.25)).r;
@@ -124,7 +125,7 @@ Shader "CheeseCat/Biscuit"
                 {
                     // A warm key light with cooler ambient fill. Keep flour, sugar and
                     // the cat's cream fur below clipping and let the garden recede.
-                    half outside = smoothstep(5.25,8.60,abs(i.world.x));
+                    half outside = smoothstep(5.25,8.60,max(-i.world.x,i.world.x-_Work.z));
                     half3 shoulder = max(0., col - .78);
                     col = min(col,.78) + shoulder/(1. + 2.66*shoulder);
                     half value = dot(col, half3(.299,.587,.114));

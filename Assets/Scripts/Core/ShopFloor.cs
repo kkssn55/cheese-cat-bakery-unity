@@ -2,7 +2,7 @@ using System;
 
 namespace CheeseCat
 {
-    public enum WorkPlace { Floor, Flour, Milk, Egg, Board, Oven, Display }
+    public enum WorkPlace { Floor, Flour, Milk, Egg, Board, Oven, Display, Stockroom, Dispatch }
 
     // Top-down plan. Coordinates are in the room's frame (+x to the till, +z to the front).
     // The cook and customer have separate lanes. The board has a lip on all four sides.
@@ -46,14 +46,21 @@ namespace CheeseCat
         static float Size(float x,float z) => (float)Math.Sqrt(x*x + z*z);
         static bool Finite(float a) => !float.IsNaN(a) && !float.IsInfinity(a);
 
+        public const float WingWidth = 1.65f;
+        public const float Warehouse = -6.57f, Dispatch = Warehouse - WingWidth;
+        public float WestWall { get; private set; } = Left;
+        public void Expand(int level) => WestWall = Left - Math.Min(2,Math.Max(0,level))*WingWidth;
+        public bool Walkable(float x,float z) => x>=WestWall && x<=Right && z>=Back && z<=Front &&
+            (x<=West || x>=East || z<=North || z>=South);
+
         public static bool Inside(float x,float z) => x >= Left && x <= Right && z >= Back && z <= Front &&
             (x <= West || x >= East || z <= North || z >= South);
 
-        static Point Safe(float x,float z)
+        Point Safe(float x,float z)
         {
-            x=Clip(x,Left,Right);
+            x=Clip(x,WestWall,Right);
             z=Clip(z,Back,Front);
-            if (Inside(x,z)) return new Point(x,z);
+            if (Walkable(x,z)) return new Point(x,z);
             float d=Math.Min(Math.Min(x-West,East-x),Math.Min(z-North,South-z));
             if (d==x-West) x=West;
             else if (d==East-x) x=East;
@@ -105,6 +112,12 @@ namespace CheeseCat
                 case WorkPlace.Egg: Plan(where,new Point(Egg, Back),180); break;
                 case WorkPlace.Board: Plan(where,new Point(East, BoardZ),-90); break;
                 case WorkPlace.Oven: Plan(where,new Point(Hearth, -.64f),180); break;
+                case WorkPlace.Stockroom:
+                    if (Warehouse>=WestWall) Plan(where,new Point(Warehouse,Back),180);
+                    break;
+                case WorkPlace.Dispatch:
+                    if (Dispatch>=WestWall) Plan(where,new Point(Dispatch,Back),180);
+                    break;
                 case WorkPlace.Display: Plan(where,new Point(Right, .96f),90); break;
             }
         }

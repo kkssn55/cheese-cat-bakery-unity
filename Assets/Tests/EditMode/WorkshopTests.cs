@@ -75,7 +75,7 @@ namespace CheeseCat.Tests
         [Test]
         public void PlayerPropsKeepTheOriginalMeshAndPaintButNoUnusedSourceMaps()
         {
-            GameObject[] Props(WorkshopArt art) => art.visitors.Concat(art.furniture).Concat(new[]
+            GameObject[] Props(WorkshopArt art) => art.visitors.Concat(art.furniture).Concat(art.team).Concat(new[]
             {
                 art.pot, art.mixingBowl, art.chalkboard, art.sunflowers, art.bakeryPost,
                 art.cherryTree, art.appleTree, art.flowerHedge, art.whiteFence, art.roseBush,
@@ -88,7 +88,13 @@ namespace CheeseCat.Tests
                 var originals = Props(WorkshopArt.Load());
                 var build = WorkshopArt.Load(root.transform);
                 var templates = Props(build);
-                Assert.That(templates.Length, Is.EqualTo(24));
+                Assert.That(templates.Length, Is.EqualTo(26));
+                Assert.That(build.team.Length, Is.EqualTo(2));
+                Assert.That(build.shops.Length, Is.EqualTo(3));
+                Assert.That(build.shopPaints.Length, Is.EqualTo(build.shops.Length));
+                Assert.That(build.shops.Distinct().Count(), Is.EqualTo(3));
+                Assert.That(build.visitors.Concat(build.team).Select(t =>
+                    t.GetComponentInChildren<MeshFilter>(true).sharedMesh).Distinct().Count(), Is.EqualTo(5));
                 Assert.That(root.GetComponentsInChildren<Renderer>(), Is.Empty);
                 Assert.That(root.GetComponentsInChildren<MeshRenderer>(true).Length, Is.EqualTo(templates.Length));
                 for (int i = 0; i < templates.Length; i++)

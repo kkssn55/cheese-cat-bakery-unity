@@ -5,8 +5,9 @@ namespace CheeseCat.Atelier
     public sealed partial class BakehouseView
     {
         readonly bool overhead;
-        Transform secondShelf, flourBowl, ovenBadge;
+        Transform secondShelf, flourBowl;
         public const float CookScale = .80f;
+        public const float SignX = 2.18f;
         public const float Pitch = 51;
         const float PantryTop = .59f;
         public const float OvenFront = -1.25f;
@@ -28,7 +29,7 @@ namespace CheeseCat.Atelier
                         break;
                     case "Fire":
                     case "Hearth":
-                        t.localPosition += World(ShopFloor.Hearth - BakerPath.HearthX,0,OvenFront - BakerPath.TrayZ);
+                        InstallHearth(t);
                         break;
                     case "Service":
                         t.localPosition += World(.07f,0,.08f);
@@ -40,7 +41,7 @@ namespace CheeseCat.Atelier
                     case "Lighting":
                         t.gameObject.SetActive(false);
                         break;
-                    case "Floorboards": Parquet(part); t.localScale = new Vector3(1.04f,1,1.30f); break;
+                    case "Floorboards": Parquet(part); planks=t; break;
                     case "Saffron": t.localPosition += World(3.75f,0,-.94f); break;
                 }
             }
@@ -49,7 +50,7 @@ namespace CheeseCat.Atelier
             MilkCrate(fixedArt[5]);
             Prop(fixedArt[0],2.16f,ShelfHeight,-.61f,.58f,-27);
             Prop(fixedArt[3],4.84f,0,-1.17f,1.61f,-72);
-            Prop(art.chalkboard,2.04f,0,-2.03f,1.12f,14);
+            Prop(art.chalkboard,SignX,0,-2.03f,1.12f,14);
             Prop(art.sunflowers,4.92f,0,2.53f,1.13f,-30);
             Prop(art.pot,4.89f,0,1.22f,.93f,27);
             secondShelf = Item("Tray");
@@ -57,14 +58,13 @@ namespace CheeseCat.Atelier
             secondShelf.localScale = new Vector3(2.17f,1.6f,2.69f);
             secondShelf.position = World(2.14f,.543f,1.472f);
             flourBowl = Prop(art.mixingBowl,-3.28f,.564f,1.54f,.49f,-24);
-            ovenBadge = Item("Medal");
-            ovenBadge.localScale = Vector3.one*2.29f;
-            ovenBadge.position = World(ShopFloor.Hearth,1.78f,-1.27f);
             Garden(art);
+            PrepareGrowth(art);
             var pieces=new System.Collections.Generic.List<Transform>();
             foreach(var prop in Root.GetComponentsInChildren<MeshFilter>())
             {
-                if(prop.name=="Floorboards" || prop.name=="Saffron" || prop.name=="Fire" ||
+                if(prop.transform.IsChildOf(staff[0]) || prop.transform.IsChildOf(staff[1]) ||
+                    prop.name=="Floorboards" || prop.name=="Saffron" || prop.name=="Fire" ||
                     prop.name=="Wainscoting" || prop.name=="Door" || prop.name=="Windows") continue;
                 pieces.Add(prop.transform);
             }
@@ -78,30 +78,39 @@ namespace CheeseCat.Atelier
             return bowl;
         }
 
-        public void FitKitchen(BakeryBusiness store, Rect safe, float width, float height)
+        public void FitKitchen(BakeryBusiness store, Rect safe, float width, float height, float dt)
         {
-            // Move the camera, never the input hit geometry, when the notch changes sides.
-            float field = Mathf.Max(7.54f,12.30f*safe.height/safe.width);
-            var rotation = Quaternion.Euler(Pitch,180,0);
-            var shift = new Vector3(width*.5f-safe.center.x,height*.5f-safe.center.y,0);
-            var centre = World(0,.58f,.54f) + rotation * shift * (field / safe.height);
-            Camera.orthographicSize = field * .5f * height / safe.height;
-            Camera.transform.SetPositionAndRotation(centre + rotation * Vector3.back * 16,rotation);
-            Baker.localScale = Vector3.one * CookScale;
             bool repaint = !sunlight || !sunlight.IsCreated() ||
                 secondShelf.gameObject.activeSelf != store.Owns(FitOut.Showcase) ||
                 flourBowl.gameObject.activeSelf != store.Owns(FitOut.Mixer) ||
-                ovenBadge.gameObject.activeSelf != store.Owns(FitOut.Oven);
+                NeedsRefit(store);
             secondShelf.gameObject.SetActive(store.Owns(FitOut.Showcase));
             flourBowl.gameObject.SetActive(store.Owns(FitOut.Mixer));
-            ovenBadge.gameObject.SetActive(store.Owns(FitOut.Oven));
+            if (repaint) Refit(store);
+            if (opening<1)
+            {
+                opening=store.Hours==ShopHours.Closed ? Mathf.Min(1,opening+dt/OpeningSeconds) : 1;
+                OpenWing(opening);
+                repaint=opening>=1;
+            }
             if (repaint) CatchSunlight();
+            // Move the camera, never the input hit geometry, when the notch changes sides.
+            float extra = AddedWidth;
+            float field = Mathf.Max(7.54f,(12.30f+extra)*safe.height/safe.width);
+            var rotation = Quaternion.Euler(Pitch,180,0);
+            var shift = new Vector3(width*.5f-safe.center.x,height*.5f-safe.center.y,0);
+            var centre = World(-extra*.5f,.58f,.54f) + rotation * shift * (field / safe.height);
+            Camera.orthographicSize = field * .5f * height / safe.height;
+            Camera.transform.SetPositionAndRotation(centre + rotation * Vector3.back * 16,rotation);
+            Baker.localScale = Vector3.one * CookScale;
         }
 
         public static Vector3 Centre(WorkPlace stop)
         {
             switch (stop)
             {
+                case WorkPlace.Stockroom: return World(ShopFloor.Warehouse,.59f,-1.92f);
+                case WorkPlace.Dispatch: return World(ShopFloor.Dispatch,.59f,-1.92f);
                 case WorkPlace.Flour: return World(ShopFloor.Flour,PantryTop+.22f,ShopFloor.Bins);
                 case WorkPlace.Milk: return World(ShopFloor.Milk,PantryTop+.25f,ShopFloor.Bins);
                 case WorkPlace.Egg: return World(ShopFloor.Egg,PantryTop+.25f,ShopFloor.Bins);

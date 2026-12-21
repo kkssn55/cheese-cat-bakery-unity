@@ -40,7 +40,7 @@ namespace CheeseCat.Atelier
             {
                 var data = JsonUtility.FromJson<ShopSave>(raw);
                 if (data?.book == null) return null;
-                future = data.book.version > 1;
+                future = data.book.version > ShopBook.Version;
                 if (!BakeryBusiness.TryRestore(data.book,out var store)) return null;
                 var run = new ShopRun(store);
                 run.Cook.Place(data.x,data.z,data.yaw);
@@ -143,7 +143,9 @@ namespace CheeseCat.Atelier
             float best=1;
             float unit=Screen.height/(2*lens.orthographicSize);
             float finger=Mathf.Max(1,Screen.dpi/160)*Acceptance.MinTouchPoints*.5f;
-            for (var i=WorkPlace.Flour;i<=WorkPlace.Display;i++)
+            var end=owner.Store.FloorLevel==2 ? WorkPlace.Dispatch :
+                owner.Store.FloorLevel==1 ? WorkPlace.Stockroom : WorkPlace.Display;
+            for (var i=WorkPlace.Flour;i<=end;i++)
             {
                 Vector2 centre=lens.WorldToScreenPoint(BakehouseView.Centre(i));
                 float dx=i==WorkPlace.Board ? 1.08f : i==WorkPlace.Oven ? 1.25f : .73f;
@@ -151,11 +153,23 @@ namespace CheeseCat.Atelier
                     i==WorkPlace.Board ? .94f : .81f;
                 float d=Mathf.Max(Mathf.Abs(centre.x-pixel.x)/Mathf.Max(finger,unit*dx),
                     Mathf.Abs(centre.y-pixel.y)/Mathf.Max(finger,unit*dz));
-                if (d>=best) continue;
+                if (d>1 || (selected!=WorkPlace.Floor && d>=best)) continue;
                 selected=i;
                 best=d;
             }
             return selected==WorkPlace.Floor ? hud.MarkerAt(pixel) : selected;
+        }
+
+        // The front guest walks up to the till. A finger inside the display's
+        // 44pt square must still put the pan down, even in a fully extended shop.
+        bool GuestAt(Vector2 pixel)
+        {
+            if (!bakery.Visitor || owner.Store.Wanted==Bread.None) return false;
+            var guest=(Vector2)lens.WorldToScreenPoint(bakery.Visitor.position+Vector3.up*.45f);
+            if ((guest-pixel).magnitude >= .094f*Safe.height) return false;
+            var at=(Vector2)lens.WorldToScreenPoint(BakehouseView.Centre(WorkPlace.Display));
+            float radius=Mathf.Max(1,Screen.dpi/160)*Acceptance.MinTouchPoints*.5f;
+            return Mathf.Max(Mathf.Abs(pixel.x-at.x),Mathf.Abs(pixel.y-at.y))>radius;
         }
 
         void AimShop(Vector2 pixel,bool drag)
@@ -163,12 +177,8 @@ namespace CheeseCat.Atelier
             if (!managing || hud.Blocked || !Safe.Contains(pixel)) return;
             if (!drag)
             {
-                if (bakery.Visitor && owner.Store.Wanted!=Bread.None)
-                {
-                    var guest = (Vector2)lens.WorldToScreenPoint(bakery.Visitor.position+Vector3.up*.45f);
-                    if ((guest-pixel).magnitude < .094f*Safe.height) { hud.CustomerPage(); return; }
-                }
-                var slate=(Vector2)bakery.WindowPoint(2.04f,.526f,-1.935f);
+                if (GuestAt(pixel)) { hud.CustomerPage(); return; }
+                var slate=(Vector2)bakery.WindowPoint(BakehouseView.SignX,.526f,-1.935f);
                 float finger=Mathf.Max(1,Screen.dpi/160)*Acceptance.MinTouchPoints*.5f;
                 if (Mathf.Abs(pixel.x-slate.x)<=finger && Mathf.Abs(pixel.y-slate.y)<=finger)
                 {
@@ -208,16 +218,23 @@ namespace CheeseCat.Atelier
         {
             hud.Fit(Safe,Screen.width,Screen.height,Screen.dpi/160);
             var store=owner.Store;
-            bakery.FitKitchen(store,Safe,Screen.width,Screen.height);
             if (hud.Blocked) dt=0;
+            bakery.FitKitchen(store,Safe,Screen.width,Screen.height,dt);
             shopTime+=dt;
             shopPartial+=dt*1000;
             int ms=(int)shopPartial;
             shopPartial-=ms;
             var previous=store.Step;
+            var hours=store.Hours;
             int sales=store.Sales;
             bool changed=store.Advance(ms);
             owner.Tick(dt);
+            if (hours==ShopHours.Open && store.Hours==ShopHours.Closed)
+            {
+                bakeryInput.Release();
+                hud.MainStore(readOnlyBook);
+                Tone(1.61f);
+            }
             if (changed || owner.Reached!=WorkPlace.Floor)
             {
                 if (sales!=store.Sales) Tone(1.75f);
@@ -226,7 +243,9 @@ namespace CheeseCat.Atelier
                 StoreShop();
             }
             if (owner.Notice!=null) hud.Notify(owner.Notice);
+            if (ShopRun.Service(owner.Reached)) hud.VisitDesk(owner.Reached);
             floor.Draw(owner,shopTime,dt);
+            bakery.Street(hud.OnStreet,Safe,Screen.width,Screen.height);
             hud.DrawBakery(bakery,shopTime,dt,audible);
         }
     }

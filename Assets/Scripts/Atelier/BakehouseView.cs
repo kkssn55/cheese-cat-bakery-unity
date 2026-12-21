@@ -40,6 +40,8 @@ namespace CheeseCat.Atelier
         static readonly int ClockId = Shader.PropertyToID("_Clock");
         static readonly int BakerId = Shader.PropertyToID("_Baker");
         static readonly int GuestId = Shader.PropertyToID("_Customer");
+        static readonly int ClerkId = Shader.PropertyToID("_Clerk");
+        static readonly int HelperId = Shader.PropertyToID("_Helper");
         static readonly int WorkId = Shader.PropertyToID("_Work");
         public Transform Visitor { get; private set; }
         public Vector3 WindowPoint(float x, float y, float z) => Camera.WorldToScreenPoint(World(x, y, z));
@@ -199,12 +201,20 @@ namespace CheeseCat.Atelier
             foreach (var material in materials.Values)
             {
                 material.SetFloat(ClockId, seconds);
-                material.SetVector(WorkId, new Vector4(baking ? 1 : 0, overhead ? 1 : 0, 0, 0));
+                material.SetVector(WorkId, new Vector4(baking ? 1 : 0, overhead ? 1 : 0, AddedWidth, 0));
             }
             var p = Baker.position;
             lights.SetVector(BakerId, new Vector4(p.x, p.z, 0, 1));
             var g = Visitor ? Visitor.position : Vector3.zero;
             lights.SetVector(GuestId, new Vector4(g.x, g.z, 0, Visitor ? 1 : 0));
+            if (overhead)
+            {
+                for (int i=0;i<2;i++)
+                {
+                    var pos=staff[i].position;
+                    lights.SetVector(i==0 ? ClerkId : HelperId, new Vector4(pos.x,pos.z,0,employees>i ? 1 : 0));
+                }
+            }
             foreach (var part in floor) part.SetPropertyBlock(lights);
         }
 

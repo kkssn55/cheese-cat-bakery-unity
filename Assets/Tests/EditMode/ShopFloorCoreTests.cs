@@ -1,5 +1,6 @@
 using System;
 using NUnit.Framework;
+using static CheeseCat.Tests.BakeryBusinessCoreTests;
 
 namespace CheeseCat.Tests
 {
@@ -53,10 +54,17 @@ namespace CheeseCat.Tests
             TestContext.Progress.WriteLine($"Shop floor seed={seed} routes={rounds} steps={steps} maxDeg={maxError:F3} maxSeconds={longest:F3}");
         }
 
+        static BakeryBusiness Ready()
+        {
+            var store=new BakeryBusiness();
+            Assert.That(store.Buy(Packs(Bread.Cheese,3)) && store.Open());
+            return store;
+        }
+
         [Test]
         public void FixJustOneWrongIngredientBeforeOrAfterThePickup()
         {
-            var s=new BakeryBusiness();
+            var s=Ready();
             var run=new ShopRun(s);
             Assert.That(run.Queue(WorkPlace.Egg));
             Assert.That(run.Queue(WorkPlace.Flour) && run.Queue(WorkPlace.Flour));
@@ -70,14 +78,14 @@ namespace CheeseCat.Tests
             Assert.That(run.PutBack(Ingredient.Flour));
             Assert.That(s.MixResult.Id,Is.EqualTo(Bread.Cheese));
             Assert.That(!run.PutBack((Ingredient)42));
-            Assert.That(s.Cash==s.Opening && s.Knead());
+            Assert.That(s.Cash==s.Opening-150 && s.Knead());
             Assert.That(!run.PutBack(Ingredient.Milk) && s.Count==3);
         }
 
         [Test]
         public void PlannedRecipeNeverPricesAnImpossibleMixAndDoesNotSpoilSecrets()
         {
-            var run = new ShopRun(new BakeryBusiness());
+            var run = new ShopRun(Ready());
             Assert.That(run.Queue(WorkPlace.Egg));
             Assert.That(run.Guide,Is.Null);
             Assert.That(run.Queue(WorkPlace.Milk));
@@ -89,16 +97,16 @@ namespace CheeseCat.Tests
             Assert.That(!run.Queue(WorkPlace.Board));
             Assert.That(run.PutBack(Ingredient.Egg));
             Assert.That(run.Guide.Id, Is.EqualTo(Bread.Cheese));
-            Assert.That(run.Store.SetPlan(Bread.Croissant));
+            Assert.That(run.Store.Buy(Packs(Bread.Croissant,1)) && run.Store.SetPlan(Bread.Croissant));
             Assert.That(run.Guide.Id, Is.EqualTo(Bread.Croissant));
             Assert.That(run.Suggest(),Is.EqualTo(WorkPlace.Flour));
-            Assert.That(run.Store.Cash, Is.EqualTo(run.Store.Opening));
+            Assert.That(run.Store.Cash, Is.EqualTo(run.Store.Opening-190));
         }
 
         [Test]
         public void ACompleteMixShowsKneadImmediatelyOnLastPickup()
         {
-            var run=new ShopRun(new BakeryBusiness());
+            var run=new ShopRun(Ready());
             Assert.That(run.Queue(WorkPlace.Flour)&&run.Queue(WorkPlace.Milk));
             for (int i=0;i<180 && run.Store.InBowl<2;i++) run.Tick(1f/30);
             Assert.That(run.ReachTime,Is.GreaterThan(0));
@@ -112,7 +120,7 @@ namespace CheeseCat.Tests
         {
             var snapshot=new ShopBook {cash=14000,opening=14000};
             Assert.That(BakeryBusiness.TryRestore(snapshot,out var s));
-            Assert.That(s.Learn(Bread.Cake) && s.SetPlan(Bread.Cake));
+            Assert.That(s.Learn(Bread.Cake) && s.Buy(Packs(Bread.Cake,1)) && s.SetPlan(Bread.Cake) && s.Open());
             var run=new ShopRun(s);
             Assert.That(!run.MeasureBin(WorkPlace.Board));
             Assert.That(run.Queue(WorkPlace.Flour)); // A scoop is already on the way.
@@ -130,7 +138,7 @@ namespace CheeseCat.Tests
             Assert.That(s.InBowl,Is.EqualTo(10));
             Assert.That(s.Materials,Is.Zero);
             for(int i=0;i<150 && s.Step==BakeStep.Empty;i++) run.Tick(1f/30);
-            Assert.That(s.Materials,Is.EqualTo(29));
+            Assert.That(s.Materials,Is.EqualTo(145));
             Assert.That(s.Step,Is.EqualTo(BakeStep.Kneading));
             for(int i=0;i<250 && s.Step!=BakeStep.InOven;i++)
             {
@@ -139,13 +147,13 @@ namespace CheeseCat.Tests
             }
             Assert.That(s.Step,Is.EqualTo(BakeStep.InOven));
             Assert.That(run.Pending,Is.Zero);
-            Assert.That(s.Materials,Is.EqualTo(29));
+            Assert.That(s.Materials,Is.EqualTo(145));
         }
 
         [Test]
         public void ALongPressCannotInferHiddenMixesOrBypassCancellations()
         {
-            var run=new ShopRun(new BakeryBusiness());
+            var run=new ShopRun(Ready());
             Assert.That(run.Store.SetPlan(Bread.Croissant));
             Assert.That(run.MeasureBin(WorkPlace.Flour));
             Assert.That(run.Pending,Is.EqualTo(2));
@@ -164,8 +172,8 @@ namespace CheeseCat.Tests
         public void ChosenClueFollowsTheBowlButOnlyKneadingEarnsTheRecipe(Bread id,WorkPlace first)
         {
             var store=new BakeryBusiness();
-            var recipe=Recipe.Get(id);
-            Assert.That(store.FollowHint(id));
+            var recipe=BakeryMenu.Get(id);
+            Assert.That(store.FollowHint(id) && store.Buy(Packs(id,1)) && store.Open());
             Assert.That(store.Portions,Is.EqualTo(1));
             Assert.That(!store.Known(id) && !store.SetPlan(id) && !store.Promote(id));
             var run=new ShopRun(store);
@@ -195,7 +203,7 @@ namespace CheeseCat.Tests
         {
             var store=new BakeryBusiness();
             Assert.That(store.Add(Ingredient.Flour) && store.Add(Ingredient.Milk));
-            Assert.That(store.FollowHint(Bread.Pudding));
+            Assert.That(store.FollowHint(Bread.Pudding) && store.Buy(Packs(Bread.Pudding,1)) && store.Open());
             var run=new ShopRun(store);
             Assert.That(run.Guide,Is.Null);
             Assert.That(!run.Queue(WorkPlace.Board) && !store.Knead());
@@ -230,7 +238,7 @@ namespace CheeseCat.Tests
         [Test]
         public void NoPickupUntilArrivalAndTouchingFloorCancelsPlan()
         {
-            var run=new ShopRun(new BakeryBusiness());
+            var run=new ShopRun(Ready());
             Assert.That(!run.Queue(WorkPlace.Oven) && !run.Queue(WorkPlace.Board));
             Assert.That(run.Queue(WorkPlace.Flour) && run.Queue(WorkPlace.Milk));
             run.Tick(.016f);
@@ -247,7 +255,7 @@ namespace CheeseCat.Tests
         [TestCase(41)]
         public void QuickTapsAreExecutedInOrderAndAnEarlyOvenTouchTakesOnlyOnce(int step)
         {
-            var s=new BakeryBusiness();
+            var s=Ready();
             var run=new ShopRun(s);
             void Until(Func<bool> test)
             {
@@ -265,9 +273,9 @@ namespace CheeseCat.Tests
             Assert.That(run.Queue(WorkPlace.Board) && !run.Queue(WorkPlace.Board));
             Assert.That(run.Queue(WorkPlace.Oven) && !run.Queue(WorkPlace.Oven));
             Until(()=>s.Step==BakeStep.InOven);
-            Assert.That(s.Cash,Is.EqualTo(s.Opening-15));
+            Assert.That(s.Cash,Is.EqualTo(s.Opening-150));
             Assert.That(run.Queue(WorkPlace.Oven) && run.Queue(WorkPlace.Display));
-            Until(()=>s.CanOpen);
+            Until(()=>s.OnDisplay==3);
             Assert.That(!run.Queue(WorkPlace.Display));
             Assert.That(s.OnDisplay,Is.EqualTo(3));
             Assert.That(run.Actions,Is.EqualTo(6));

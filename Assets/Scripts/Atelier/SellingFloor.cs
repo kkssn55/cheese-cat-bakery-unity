@@ -8,7 +8,7 @@ namespace CheeseCat.Atelier
         // original illustration angled toward the lens. Never instantiate on each frame.
         sealed class Piece
         {
-            readonly Transform[] models = new Transform[9];
+            readonly Transform[] models = new Transform[BakeryMenu.Slots];
             Transform current;
             public Bread Id { get; private set; }
             float factor;
@@ -53,7 +53,10 @@ namespace CheeseCat.Atelier
         readonly Transform tray, roll, dough, heart, bowl;
         readonly Transform[] embers = new Transform[7];
         readonly Piece[] shelf = new Piece[10];
-        readonly Piece baked = new Piece(), purchase = new Piece();
+        readonly Piece baked = new Piece(), purchase = new Piece(), delivery = new Piece();
+        readonly Piece[] pans = { new Piece(),new Piece() };
+        readonly Transform[] trays = new Transform[2], stars = new Transform[2];
+        readonly Transform deliveryTray;
         readonly Transform[] crumbs = new Transform[6];
         readonly Transform ingredient;
         readonly SpriteRenderer scoop, special;
@@ -62,7 +65,7 @@ namespace CheeseCat.Atelier
         int customer = -1;
         WorkPlace last;
         float setDown = 1;
-        readonly int[] expected = new int[9];
+        readonly int[] expected = new int[BakeryMenu.Slots];
         readonly bool[] arrivals = new bool[10];
         Vector3 soldFrom;
         Vector3 from;
@@ -74,6 +77,12 @@ namespace CheeseCat.Atelier
             pose = new ShopMotion(room);
             for (int n=0; n<shelf.Length; n++) shelf[n] = new Piece();
             tray = room.Item("Tray");
+            deliveryTray=room.Item("Tray");
+            for (int i=0;i<2;i++)
+            {
+                trays[i]=room.Item("Tray");
+                stars[i]=room.Item("Twinkle");
+            }
             bowl = room.MixingBowl(art.mixingBowl);
             roll = room.Item("Pin");
             dough = room.Item("Dough");
@@ -105,7 +114,7 @@ namespace CheeseCat.Atelier
                 var icon=special.sprite=art.MenuPicture(featured);
                 var size=icon.bounds.size;
                 var camera=room.Camera.transform;
-                Show(special.transform,BakehouseView.World(2.04f,.526f,-1.935f)-camera.forward*.56f,
+                Show(special.transform,BakehouseView.World(BakehouseView.SignX,.526f,-1.935f)-camera.forward*.56f,
                     camera.rotation*Quaternion.Euler(0,0,9),.44f/Mathf.Max(size.x,size.y));
             }
             setDown = Mathf.Min(1,setDown + dt*2.9f);
@@ -211,33 +220,55 @@ namespace CheeseCat.Atelier
                 }
             }
             var step=s.Step;
-            var oven = BakehouseView.World(ShopFloor.Hearth,.719f,BakehouseView.OvenFront+.01f);
-            bool heating = step==BakeStep.InOven || step==BakeStep.Ready;
-            bool mixing = step==BakeStep.Kneading;
-            bool loaded = step==BakeStep.Dough || step==BakeStep.OnTray;
-            bool serving = step==BakeStep.OnTray;
-            var board = BakehouseView.World(ShopFloor.Board+.73f,BakehouseView.WorkSurface+.014f,ShopFloor.BoardZ);
-            float pass = last==WorkPlace.Oven ? Ease(1-run.ReachTime/.36f) : 1;
-            if (heating || loaded)
+            int which=Mathf.Max(0,run.LastOven);
+            var oven=room.Mouth(which);
+            bool heating=s.Focus>=0;
+            bool mixing=step==BakeStep.Kneading;
+            bool loaded=step==BakeStep.Dough || step==BakeStep.OnTray;
+            bool serving=step==BakeStep.OnTray;
+            var board=BakehouseView.World(ShopFloor.Board+.73f,BakehouseView.WorkSurface+.014f,ShopFloor.BoardZ);
+            float pass=last==WorkPlace.Oven ? Ease(1-run.ReachTime/.36f) : 1;
+            for(int i=0;i<2;i++)
             {
-                var centre = hands;
-                if (heating)
+                var pan=s.Oven(i);
+                if (pan.Empty)
                 {
-                    centre = Arc(hands,oven,pass,.09f);
-                    rot = Quaternion.Slerp(rot,Quaternion.identity,pass);
+                    trays[i].gameObject.SetActive(false);
+                    stars[i].gameObject.SetActive(false);
+                    pans[i].Hide();
+                    continue;
                 }
-                else if (serving) centre = Arc(oven,hands,pass,.09f);
-                else centre = Arc(board,hands,Ease((time-doughAt)*3.9f),.1f);
+                var mouth=room.Mouth(i);
+                var sliding=i==which && !serving;
+                var centre=sliding ? Arc(hands,mouth,pass,.09f) : mouth;
+                var angle=sliding ? Quaternion.Slerp(rot,Quaternion.identity,pass) : Quaternion.identity;
+                Show(trays[i],centre,angle,s.OvenCount==2 ? 1.03f : 1.26f);
+                float puff=.5f+.5f*Ease(1f-(float)pan.left/pan.duration);
+                pans[i].Place(room,art,pan.bread,centre+Vector3.up*.085f,angle,.55f*puff);
+                if (pan.Golden)
+                    Show(stars[i],mouth+Vector3.up*.51f,room.Camera.transform.rotation,2.3f+.39f*Mathf.Sin(time*11));
+                else stars[i].gameObject.SetActive(false);
+            }
+            if (loaded)
+            {
+                var centre=serving ? Arc(oven,hands,pass,.09f) : Arc(board,hands,Ease((time-doughAt)*3.9f),.1f);
                 Show(tray,centre,rot,1.26f);
-                if (step==BakeStep.Dough) Show(dough,centre+Vector3.up*.075f,rot,1.33f);
-                else
-                {
-                    float puff = heating ? .5f+.5f*Ease(1f-(float)s.Remaining/s.BatchTime) : 1;
-                    baked.Place(room,art,s.Batch.Id,centre+Vector3.up*.085f,rot,.55f*puff);
-                }
+                if (!serving) Show(dough,centre+Vector3.up*.075f,rot,1.33f);
+                else baked.Place(room,art,s.Batch.Id,centre+Vector3.up*.085f,rot,.55f);
             }
             else tray.gameObject.SetActive(false);
-            if (!heating && !serving) baked.Hide();
+            if (!serving) baked.Hide();
+            if (!s.Delivery.Empty)
+            {
+                var p=room.HelperHands;
+                Show(deliveryTray,p,Quaternion.identity,.89f);
+                delivery.Place(room,art,s.Delivery.bread,p+Vector3.up*.08f,Quaternion.identity,.43f);
+            }
+            else
+            {
+                deliveryTray.gameObject.SetActive(false);
+                delivery.Hide();
+            }
             if (mixing)
             {
                 doughAt=time;
@@ -283,17 +314,19 @@ namespace CheeseCat.Atelier
                 if (!heating) { embers[i].gameObject.SetActive(false); continue; }
                 float t = Mathf.Repeat(.63f*time+.324f*i,1);
                 var p = new Vector3(Mathf.Cos(time+i*13)*.46f,.18f+t*.76f,.22f);
-                Show(embers[i],oven+p,Quaternion.identity,1.42f*Mathf.Sin(t*Mathf.PI));
+                int at=!s.Oven(0).Empty && !s.Oven(1).Empty ? i%2 : s.Focus;
+                Show(embers[i],room.Mouth(at)+p,Quaternion.identity,1.42f*Mathf.Sin(t*Mathf.PI));
             }
         }
         float doughAt;
         public void Draw(ShopRun run,float time,float dt)
         {
             pose.Draw(run,time,dt);
+            room.DrawTeam(run.Store,time,dt);
             Hands(run,time);
             Shelves(run.Store,dt);
             Shopper(run.Store,time);
-            room.Illuminate(time,run.Store.Step == BakeStep.InOven);
+            room.Illuminate(time,run.Store.Focus>=0);
         }
     }
 }

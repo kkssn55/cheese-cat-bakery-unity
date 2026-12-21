@@ -15,6 +15,7 @@ namespace CheeseCat.Atelier
         public GameObject shop, cheese, bakingTools;
         public AnimationClip[] clips;
         public GameObject[] visitors, furniture;
+        public GameObject[] team;
         // Issue #14 onboarding: the five coat portraits (Coat order), the chosen tick and the first pot.
         public Sprite[] coats;
         public Sprite[] tools;
@@ -35,6 +36,9 @@ namespace CheeseCat.Atelier
         // guest's order bubble shows it beside the lettering. None of them has a face.
         public Sprite[] orders;
         public Font jua;
+        // Use the original town meshes with their compact, already shipped colour maps.
+        public Mesh[] shops;
+        public Texture2D[] shopPaints;
 
         // The brush samples only the albedo. Keep import and runtime on the same slot:
         // glTFast's shader names it baseColorTexture, our compact materials use _MainTex.
@@ -49,7 +53,7 @@ namespace CheeseCat.Atelier
             throw new InvalidOperationException("Missing bakery art " + name);
         }
 
-        public Sprite MenuPicture(Bread id) => id == Bread.Cookie ? Tool("cookie") :
+        public Sprite MenuPicture(Bread id) => id == Bread.Loaf ? Tool("bread_loaf") : id == Bread.Cookie ? Tool("cookie") :
             id == Bread.Pudding ? Tool("pudding") : OrderPicture(id);
 
         // The picture for an order of this bread, or nothing for a bread no guest can order.
@@ -135,8 +139,12 @@ namespace CheeseCat.Atelier
                 return stock ? Pack(model, stock, brush) : model;
             }
 
+            var street = new[] { "town_bakery_building", "town_station_bakery_kiosk", "town_h3d_cafe" };
             return new WorkshopArt
             {
+                team = new[] { Prop("town_hamlet_cat_cookie_baker"), Prop("town_hamlet_cat_grey_apron") },
+                shops = street.Select(n => Model(n).GetComponentInChildren<MeshFilter>().sharedMesh).ToArray(),
+                shopPaints = street.Select(n => Read<Texture2D>("Art/Town/" + n + ".jpg")).ToArray(),
                 shop = Model("Atelier/Bakehouse"), cheese = Model("Atelier/Cheese"),
                 bakingTools = Model("Atelier/Pastries"),
                 clips = AssetDatabase.LoadAllAssetsAtPath("Assets/Models/Atelier/Cheese.glb")
@@ -168,7 +176,9 @@ namespace CheeseCat.Atelier
                     Picture("interface/tray"), Picture("interface/close"), Picture("mycat/ui/pill_pink"),
                     Picture("mycat/ui/pill_green_long"), Picture("ingredients/flour"), Picture("ingredients/milk"),
                     Picture("ingredients/egg"), Picture("desserts/pudding"), Picture("desserts/cookie"),
-                    Picture("interface/tab"), Picture("interface/tab_on")
+                    Picture("interface/tab"), Picture("interface/tab_on"),
+                    Picture("desserts/bread_loaf"), Picture("ingredients/butter"), Picture("ingredients/cheese"),
+                    Picture("furniture/brick_oven")
                 },
                 mixingBowl = Prop("decor_mixing_bowl"),
                 chalkboard = Prop("decor_chalkboard"),
