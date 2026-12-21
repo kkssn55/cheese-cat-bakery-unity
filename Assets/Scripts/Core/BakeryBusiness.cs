@@ -116,6 +116,11 @@ namespace CheeseCat
             return (regular * (tier < 0 ? 80 : tier > 0 ? 120 : 100) + 50) / 100;
         }
 
+        // The highest price tier a budget covers, for the counter's "match the budget" button. A
+        // budget below even the low price still gets the low tier; the sale itself then refuses it.
+        public static int BudgetTier(Bread id, int budget) =>
+            budget >= Quote(id, 1) ? 1 : budget >= Quote(id, 0) ? 0 : -1;
+
         // Ingredient quantities are per piece. A day has one special wholesale price.
         public int Unit(Ingredient ingredient)
         {

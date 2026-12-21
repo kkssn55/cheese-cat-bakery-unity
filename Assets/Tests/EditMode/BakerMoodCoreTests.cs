@@ -373,6 +373,10 @@ namespace CheeseCat.Tests
                 s => { s.idle = 100; s.last = Service.Order; },
                 s => { s.rolled = true; s.idle = BakerMood.DozeIdleMs - 1; },
                 s => { s.mood = Mood.Doze; s.dozes = 1; s.last = Service.Baking; s.idle = 0; },
+                // A mood left over after the round settled; nothing else in these saves is wrong
+                // (PR #28 review: the settling rule had no case of its own).
+                s => { s.last = Service.Recess; s.idle = 0; s.rolled = false; },
+                s => { s.last = Service.Closed; s.idle = 0; s.rolled = false; },
             };
             foreach (var breakIt in broken)
             {
