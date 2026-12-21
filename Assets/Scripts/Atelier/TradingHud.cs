@@ -17,9 +17,10 @@ namespace CheeseCat.Atelier
         bool showFacilities;
         string investmentName,investmentEffect;
 
-        void Market(Bread focus=Bread.None)
+        void Market(Bread focus=Bread.None,bool restock=false)
         {
             if (Store.Hours==ShopHours.Closed) return;
+            buyingForMix=restock;
             Array.Clear(basket,0,basket.Length);
             marketList.Clear();
             void Offer(Bread id)
@@ -44,7 +45,8 @@ namespace CheeseCat.Atelier
                 basket[(int)id]=count;
                 funds-=count*cost;
             }
-            if (Store.TotalPacks==0 && preparing && Store.Trial==null)
+            if (restock) Suggest(focus,mixing.Count);
+            else if (Store.TotalPacks==0 && preparing && Store.Trial==null)
             {
                 Suggest(focus,3);
                 Suggest(focus==Store.Trend ? Store.WeatherBread : Store.Trend,3);
@@ -104,10 +106,11 @@ namespace CheeseCat.Atelier
             afterBuy=InkAt(Leaf,"",16,marketList.Count>3 ? -42 : -78,-111,marketList.Count>3 ? 162 : 226,26);
             pay=Choice("Buy packs","",124,-111,155,()=>
             {
-                if (!Store.Buy(basket)) return;
+                if (!(buyingForMix ? mixing.Restock(basket) : Store.Buy(basket))) return;
                 noticeLeft=0;
                 Post(1.36f);
-                ShowPage(Page.Floor);
+                if (buyingForMix) { buyingForMix=false; ShowPage(Page.Mix); }
+                else ShowPage(Page.Floor);
             });
             basketLabel=pay.GetComponentInChildren<Text>();
             UpdateBill();

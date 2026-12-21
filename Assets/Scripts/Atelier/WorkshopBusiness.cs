@@ -86,44 +86,17 @@ namespace CheeseCat.Atelier
             bakery = new BakehouseView(art,transform,lens,true);
             floor = new SellingFloor(bakery,art);
             bakeryInput = new ShopControls(AimShop);
-            hud.ConnectBakery(owner,StoreShop,Tone,StartChallenge,ReturnToBakery,ToggleSound);
+            hud.ConnectBakery(owner,StoreShop,Tone,ToggleSound);
             ReturnToBakery();
         }
 
         void ReturnToBakery()
         {
-            if (inside) SetOpen(false);
-            if (view != null)
-            {
-                view.Root.gameObject.SetActive(false);
-                input.Release();
-            }
             managing = true;
             bakery.Root.gameObject.SetActive(true);
             bakeryInput.Release();
             hud.MainStore(readOnlyBook);
             TickBakery(0);
-        }
-
-        void StartChallenge()
-        {
-            StoreShop();
-            managing = false;
-            bakeryInput.Release();
-            bakery.Root.gameObject.SetActive(false);
-            if (view == null)
-            {
-                view = new BakehouseView(art,transform,lens);
-                counter = new CounterScene(view,art.loaves);
-                input = new ShopControls(view,path,Request);
-            }
-            view.Root.gameObject.SetActive(true);
-            view.Frame(0,Safe,Screen.width,Screen.height);
-            view.Pose.Play("Wave",0,0);
-            view.Illuminate(0,false);
-            clock=opening=0;
-            hud.Challenge();
-            ShowLessons();
         }
 
         bool HitsHud(Vector2 pixel)
@@ -145,10 +118,11 @@ namespace CheeseCat.Atelier
             float finger=Mathf.Max(1,Screen.dpi/160)*Acceptance.MinTouchPoints*.5f;
             var end=owner.Store.FloorLevel==2 ? WorkPlace.Dispatch :
                 owner.Store.FloorLevel==1 ? WorkPlace.Stockroom : WorkPlace.Display;
-            for (var i=WorkPlace.Flour;i<=end;i++)
+            for (var i=WorkPlace.Flour;i<WorkPlace.Window+owner.Store.Tables;i++)
             {
+                if (i>end && !ShopRun.TableStop(i)) continue;
                 Vector2 centre=lens.WorldToScreenPoint(BakehouseView.Centre(i));
-                float dx=i==WorkPlace.Board ? 1.08f : i==WorkPlace.Oven ? 1.25f : .73f;
+                float dx=ShopRun.TableStop(i) ? .94f : i==WorkPlace.Board ? 1.08f : i==WorkPlace.Oven ? 1.25f : .73f;
                 float dz=i==WorkPlace.Display ? 1.68f : i==WorkPlace.Oven ? 1.24f :
                     i==WorkPlace.Board ? .94f : .81f;
                 float d=Mathf.Max(Mathf.Abs(centre.x-pixel.x)/Mathf.Max(finger,unit*dx),
@@ -237,7 +211,12 @@ namespace CheeseCat.Atelier
             }
             if (changed || owner.Reached!=WorkPlace.Floor)
             {
-                if (sales!=store.Sales) Tone(1.75f);
+                if (sales!=store.Sales)
+                {
+                    Tone(1.75f);
+                    if (ShopRun.TableStop(owner.Reached))
+                        hud.Notify("테이블 매출 +"+store.Table(owner.Reached-WorkPlace.Window).paid+"G");
+                }
                 else if (previous!=BakeStep.Ready && store.Step==BakeStep.Ready) Tone(1.54f);
                 else if (owner.Reached!=WorkPlace.Floor) Tone(ShopRun.Pantry(owner.Reached) ? 1.12f : .86f);
                 StoreShop();

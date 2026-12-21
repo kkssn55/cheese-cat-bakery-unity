@@ -1,3 +1,4 @@
+#if UNITY_STANDALONE_LINUX && !UNITY_EDITOR
 namespace CheeseCat.Atelier
 {
     // Issue #14: the shop investments, connected to the shop. The rules live in Core/OvenDay.cs; this
@@ -42,3 +43,4 @@ namespace CheeseCat.Atelier
         }
     }
 }
+#endif

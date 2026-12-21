@@ -445,7 +445,7 @@ namespace CheeseCat.Tests
             record.packs[1]=2;
             record.ovens[0].count=1;
             Assert.That(s.OnDisplay+s.TotalPacks+s.InProgress,Is.Zero);
-            foreach (var bad in new[] {record,new ShopBook { version=3 },new ShopBook { sold=null },
+            foreach (var bad in new[] {record,new ShopBook { version=ShopBook.Version+1 },new ShopBook { sold=null },
                 new ShopBook { price=new int[1] },new ShopBook { day=-1 },new ShopBook { completed=6 },
                 new ShopBook { pinned=(Bread)999 },new ShopBook { lastSale=(Bread)(-1) },
                 new ShopBook { batch=Bread.Croissant },new ShopBook { visitTime=-1 },

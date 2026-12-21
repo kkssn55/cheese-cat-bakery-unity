@@ -1,3 +1,4 @@
+#if UNITY_EDITOR || UNITY_STANDALONE_LINUX
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
@@ -105,15 +106,6 @@ namespace CheeseCat.Atelier
                 : new Rect(.38f,.195f,.434f,.43f);
             band.raycastTarget = false;
             Place(band.transform,0,0,left+width*.5f,RailY,width,RailHeight);
-        }
-
-        public void Dispose()
-        {
-            // Only the cropped sprite is owned by this HUD. The texture belongs to the project.
-            if (stripes == null) return;
-            if (Application.isPlaying) Object.Destroy(stripes);
-            else Object.DestroyImmediate(stripes);
-            stripes = null;
         }
 
         void FitBadges()
@@ -300,3 +292,4 @@ namespace CheeseCat.Atelier
         }
     }
 }
+#endif

@@ -25,6 +25,7 @@ namespace CheeseCat.Atelier
                 {
                     case "KneadingTable":
                         EggDish(part);
+                        FurnishCafe(part,art);
                         t.localPosition += World(ShopFloor.Board + 2.485f,0,ShopFloor.BoardZ - .35f);
                         break;
                     case "Fire":
@@ -95,7 +96,7 @@ namespace CheeseCat.Atelier
             }
             if (repaint) CatchSunlight();
             // Move the camera, never the input hit geometry, when the notch changes sides.
-            float extra = AddedWidth;
+            float extra = ShopFloor.Frontage+AddedWidth;
             float field = Mathf.Max(7.54f,(12.30f+extra)*safe.height/safe.width);
             var rotation = Quaternion.Euler(Pitch,180,0);
             var shift = new Vector3(width*.5f-safe.center.x,height*.5f-safe.center.y,0);
@@ -116,6 +117,10 @@ namespace CheeseCat.Atelier
                 case WorkPlace.Egg: return World(ShopFloor.Egg,PantryTop+.25f,ShopFloor.Bins);
                 case WorkPlace.Oven: return World(ShopFloor.Hearth,.88f,-1.56f);
                 case WorkPlace.Board: return World(ShopFloor.Board,.43f,ShopFloor.BoardZ);
+                case WorkPlace.Window:
+                case WorkPlace.Garden:
+                case WorkPlace.Corner: return World(ShopFloor.TableX(stop-WorkPlace.Window),.52f,2.14f);
+                case WorkPlace.PickUp:
                 case WorkPlace.Display: return World(ShopFloor.Counter,ShelfHeight,.87f);
                 default: return Vector3.zero;
             }

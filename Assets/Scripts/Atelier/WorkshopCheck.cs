@@ -457,6 +457,9 @@ namespace CheeseCat.Atelier
         IEnumerable<string> Round()
         {
             foreach (var screen in TradingDay()) yield return screen;
+            StartHistoryProbe();
+            yield return null;
+            Need(!managing && !inside && hud.Open.isActiveAndEnabled,"History fixture unavailable");
             minTouch = minText1080 = float.PositiveInfinity;
             edgeLeft = float.PositiveInfinity;
             edgeRight = float.NegativeInfinity;

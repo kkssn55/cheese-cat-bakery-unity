@@ -201,7 +201,7 @@ namespace CheeseCat.Atelier
             foreach (var material in materials.Values)
             {
                 material.SetFloat(ClockId, seconds);
-                material.SetVector(WorkId, new Vector4(baking ? 1 : 0, overhead ? 1 : 0, AddedWidth, 0));
+                material.SetVector(WorkId, new Vector4(baking ? 1 : 0, overhead ? 1 : 0, ShopFloor.Frontage+AddedWidth, 0));
             }
             var p = Baker.position;
             lights.SetVector(BakerId, new Vector4(p.x, p.z, 0, 1));

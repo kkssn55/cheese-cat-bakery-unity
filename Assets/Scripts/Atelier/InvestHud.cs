@@ -1,3 +1,4 @@
+#if UNITY_EDITOR || UNITY_STANDALONE_LINUX
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
@@ -165,3 +166,4 @@ namespace CheeseCat.Atelier
         bool OverInvest(Vector2 point) => Over(ledger,point);
     }
 }
+#endif

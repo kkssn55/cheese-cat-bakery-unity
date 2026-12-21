@@ -52,7 +52,7 @@ Shader "CheeseCat/Biscuit"
                 // receiver. The diagonal is the same on Metal, Vulkan and OpenGL.
                 if (_ShadowPass > .5)
                 {
-                    float2 uv = (w.xz + w.y * float2(-.31, .41)) / float2(10., 5.);
+                    float2 uv = (w.xz + w.y * float2(-.31, .41)) / float2(12.8, 5.);
                     #if UNITY_UV_STARTS_AT_TOP
                         uv.y = -uv.y;
                     #endif
@@ -103,7 +103,7 @@ Shader "CheeseCat/Biscuit"
                     if (_Work.y > .5)
                     {
                         ink += contact(i.world.xz, _Clerk) + contact(i.world.xz, _Helper);
-                        float2 uv = i.world.xz / float2(20., 10.) + .5;
+                        float2 uv = i.world.xz / float2(25.6, 10.) + .5;
                         // The soft edge is drawn from the same geometry as the contact shadow.
                         half nearShade = tex2Dlod(_Sun, float4(uv,0,1.25)).r;
                         half wideShade = tex2Dlod(_Sun, float4(uv,0,3.55)).r;

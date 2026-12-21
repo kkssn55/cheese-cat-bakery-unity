@@ -7,7 +7,7 @@
 1. Git LFS를 설치한 뒤 이 저장소에서 `git lfs pull`과 `python3 Tools/CI/verify_project.py`를 실행합니다. 이관 모델 331개와 매장 전용 모델 3개, 렌더 영상이 실제 바이너리로 복원돼야 합니다.
 2. [Unity Hub 준비](docs/unity-license.md)에 따라 Unity **2022.3.62f1** (`4af31df58517`)에서 이 저장소의 루트를 엽니다. 기존 프로젝트의 `Assets`, `Packages`, `ProjectSettings`를 그대로 사용합니다.
 3. [Main.unity](Assets/Scenes/Main.unity)를 열고 가로 화면에서 Play를 누릅니다. 첫 임포트에는 glTFast가 GLB를 변환하는 시간이 걸립니다. 별도 부팅 씬이나 새 프로젝트 생성은 필요 없습니다.
-4. 가게에서 **재료 사기 → 구입 → 영업 시작 → 한 판 준비**를 따라갑니다. 오븐이 울리면 빵을 꺼냅니다. [가게 운영과 저장](docs/bakery-management.md)을 참고하세요. 기존 [오븐 러시](docs/bakery-loop.md)는 설정에서 열 수 있습니다. Android·iOS·Standalone 앱 ID는 `com.studioashbell.cheesecatbakery`입니다. 이전 시험용 ID에서 만든 게스트 저장은 자동 이관되지 않습니다. 동일 ID의 다른 빌드가 설치된 기기에서는 서명과 백업을 먼저 확인하세요.
+4. 가게에서 **재료 사기 → 구입 → 영업 시작 → 한 판 준비**를 따라갑니다. 오븐이 울리면 빵을 꺼냅니다. [가게 운영과 저장](docs/bakery-management.md)을 참고하세요. 재료를 더 담으면 조합 창에서 양을 바로잡거나 다른 빵으로 바꿀 수 있습니다. 창가 손님의 주문은 테이블을 눌러 확인합니다.
 
 ## 마을 (P1 골격)
 

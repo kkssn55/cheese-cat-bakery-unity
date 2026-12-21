@@ -6,7 +6,7 @@ namespace CheeseCat.Atelier
     public sealed partial class BakehouseView
     {
         // The shop rearranges pieces authored together for the original side view. Only
-        // instances of those meshes are changed. Rush still sees the unmodified glTF.
+        // instances of those meshes are changed. The source glTF stays intact.
         readonly System.Collections.Generic.List<Mesh> fitted = new System.Collections.Generic.List<Mesh>();
         RenderTexture sunlight;
         static readonly int SunId = Shader.PropertyToID("_Sun");

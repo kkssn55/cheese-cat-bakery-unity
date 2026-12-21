@@ -178,7 +178,8 @@ namespace CheeseCat.Atelier
                     Picture("ingredients/egg"), Picture("desserts/pudding"), Picture("desserts/cookie"),
                     Picture("interface/tab"), Picture("interface/tab_on"),
                     Picture("desserts/bread_loaf"), Picture("ingredients/butter"), Picture("ingredients/cheese"),
-                    Picture("furniture/brick_oven")
+                    Picture("furniture/brick_oven"), Picture("interface/album"), Picture("icons/calendar"),
+                    Picture("icons/bell"), Picture("icons/home")
                 },
                 mixingBowl = Prop("decor_mixing_bowl"),
                 chalkboard = Prop("decor_chalkboard"),

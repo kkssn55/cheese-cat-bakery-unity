@@ -22,7 +22,7 @@ namespace CheeseCat
     [Serializable]
     public sealed class ShopBook
     {
-        public const int Version = 2;
+        public const int Version = 3;
         public int version = Version, day = 1, cash = BakeryBusiness.StartingCash, opening = BakeryBusiness.StartingCash;
         public int equipment, unlocked, known, regulars;
         public int materials, sales, purchases, completed, missed, substituted, priceLosses;
@@ -37,6 +37,9 @@ namespace CheeseCat
         // The book distinguishes money spent on provisions from the cost of bread made.
         public int elapsed, ordered, openingPantry, snacks, goldenSales, premium;
         public int floor, staff, branches, station, park, stationSales, parkSales, clerkSales, deliveries;
+        public TableTicket window, garden, corner;
+        public int tableTrip;
+        public bool collected, addSnack;
         public OvenLoad delivery;
         public int helperReturn;
         public bool expanded, trayGolden, lastGolden;
@@ -129,7 +132,7 @@ namespace CheeseCat
         public bool LastGolden => book.lastGolden;
         public int GoldenSales => book.goldenSales;
         public int Premium => book.premium;
-        public bool Serving => Hours==ShopHours.Open && (Completed<Guests || HasDispatchesLeft);
+        public bool Serving => Hours==ShopHours.Open && (Completed<Guests || HasDispatchesLeft || HasTablesLeft);
         public bool CanMix => Hours != ShopHours.Closed && (Hours == ShopHours.Preparing || Serving) && HandsFree;
         public bool CanOpen => Hours == ShopHours.Preparing && (TotalPacks>0 || Sample || OnDisplay+InProgress>0);
         public int Capacity => Owns(FitOut.Showcase) ? 10 : 6;
@@ -286,13 +289,17 @@ namespace CheeseCat
             return amount;
         }
 
-        public bool Buy(int[] order)
+        public bool Buy(int[] order) => Buy(order,true);
+
+        // Restocking from a paused mixing sheet must not retarget an in-flight recipe.
+        internal bool Buy(int[] order,bool suggest)
         {
             int cost=BasketCost(order);
             if (cost<=0 || cost>Cash) return false;
             for (int i=1; i<order.Length; i++) book.packs[i]+=order[i];
             book.cash-=cost;
             book.ordered+=cost;
+            if (!suggest) return true;
             if (InBowl==0 && Trial==null && HandsFree && Packs(Pinned.Id)==0)
             {
                 // A different first bread is a valid bet. Put it on the sign so
@@ -400,6 +407,8 @@ namespace CheeseCat
         void ClearHands()
         {
             book.step=BakeStep.Empty;
+            book.tableTrip=0;
+            book.addSnack=book.collected=false;
             book.batch=Bread.None;
             book.trayGolden=false;
             book.remaining=book.count=0;
@@ -439,7 +448,7 @@ namespace CheeseCat
         }
         public bool Display()
         {
-            if (Step!=BakeStep.OnTray) return false;
+            if (Step!=BakeStep.OnTray || TableRun>=0) return false;
             PutOnShelf(book.batch,Count,book.trayGolden);
             ClearHands();
             if (InBowl==0 && Trial==null && Packs(Pinned.Id)==0)
@@ -639,6 +648,7 @@ namespace CheeseCat
             book.elapsed=book.ordered=book.materials=book.purchases=book.sales=0;
             book.completed=book.missed=book.substituted=book.priceLosses=0;
             book.goldenSales=book.premium=0;
+            book.window=book.garden=book.corner=default;
             book.station=book.park=book.stationSales=book.parkSales=book.clerkSales=book.deliveries=0;
             book.lastSale=Bread.None;
             book.lastPrice=0;

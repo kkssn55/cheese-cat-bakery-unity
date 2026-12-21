@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace CheeseCat.Atelier
 {
-    sealed class SellingFloor
+    sealed partial class SellingFloor
     {
         // A cubby holds one actual piece from stock. Breads without a mesh use the
         // original illustration angled toward the lens. Never instantiate on each frame.
@@ -224,8 +224,8 @@ namespace CheeseCat.Atelier
             var oven=room.Mouth(which);
             bool heating=s.Focus>=0;
             bool mixing=step==BakeStep.Kneading;
-            bool loaded=step==BakeStep.Dough || step==BakeStep.OnTray;
-            bool serving=step==BakeStep.OnTray;
+            bool serving=step==BakeStep.OnTray && !s.PickingUp;
+            bool loaded=step==BakeStep.Dough || serving;
             var board=BakehouseView.World(ShopFloor.Board+.73f,BakehouseView.WorkSurface+.014f,ShopFloor.BoardZ);
             float pass=last==WorkPlace.Oven ? Ease(1-run.ReachTime/.36f) : 1;
             for(int i=0;i<2;i++)
@@ -326,6 +326,7 @@ namespace CheeseCat.Atelier
             Hands(run,time);
             Shelves(run.Store,dt);
             Shopper(run.Store,time);
+            DrawCafe(run,time);
             room.Illuminate(time,run.Store.Focus>=0);
         }
     }

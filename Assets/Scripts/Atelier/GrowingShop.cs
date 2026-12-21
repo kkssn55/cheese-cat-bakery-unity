@@ -68,8 +68,8 @@ namespace CheeseCat.Atelier
         void OpenWing(float progress)
         {
             float spread=Mathf.SmoothStep(0,1,Mathf.Min(1,progress/.86f));
-            float extra=(bays-1+spread)*ShopFloor.WingWidth;
-            AddedWidth=extra;
+            AddedWidth=(bays-1+spread)*ShopFloor.WingWidth;
+            float extra=ShopFloor.Frontage+AddedWidth;
             if (boards==null) boards=new Vector3[originalWalls.Length];
             for (int i=0;i<boards.Length;i++)
             {
@@ -87,6 +87,8 @@ namespace CheeseCat.Atelier
             {
                 float placed=i==bays-1 ? Mathf.SmoothStep(0,1,Mathf.InverseLerp(.56f,1,progress)) : 1;
                 extensions[i].gameObject.SetActive(i<bays && placed>0);
+                dining[i+1].gameObject.SetActive(i<bays && placed>0);
+                dining[i+1].localScale=Vector3.one*Mathf.Max(.01f,placed);
                 extensions[i].localScale=Vector3.one*Mathf.Max(.01f,placed);
             }
         }

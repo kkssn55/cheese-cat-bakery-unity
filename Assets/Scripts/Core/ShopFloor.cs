@@ -2,7 +2,7 @@ using System;
 
 namespace CheeseCat
 {
-    public enum WorkPlace { Floor, Flour, Milk, Egg, Board, Oven, Display, Stockroom, Dispatch }
+    public enum WorkPlace { Floor, Flour, Milk, Egg, Board, Oven, Display, Stockroom, Dispatch, PickUp, Window, Garden, Corner }
 
     // Top-down plan. Coordinates are in the room's frame (+x to the till, +z to the front).
     // The cook and customer have separate lanes. The board has a lip on all four sides.
@@ -10,11 +10,12 @@ namespace CheeseCat
     {
         public const float Flour = -4.86f, Milk = -3.34f, Egg = -1.82f, Bins = -1.91f;
         public const float Board = -3.34f, BoardZ = 1.29f, Hearth = .28f, Counter = 2.10f;
-        public const float Left = -5.34f, Right = 1.22f, Back = -.97f, Front = 2.74f;
+        public const float Frontage = 2.1f, TeaEdge = -5.34f, TableAisle = 1.24f;
+        public const float Left = TeaEdge-Frontage, Right = 1.22f, Back = -.97f, Front = 2.74f;
         public const float West = -4.75f, East = -1.92f, North = .20f, South = 2.38f;
         public const float Pace = 2.30f, Stride = .75f;
         const float Brake = 9f, TurnRate = 520f;
-        const int Vertices = 6;
+        const int Vertices = 7, End=Vertices-1;
 
         readonly struct Point
         {
@@ -23,7 +24,7 @@ namespace CheeseCat
         }
 
         readonly Point[] node = { default, new Point(West,North), new Point(East,North),
-            new Point(East,South), new Point(West,South), default };
+            new Point(East,South), new Point(West,South), new Point(TeaEdge,TableAisle), default };
         readonly float[] distance = new float[Vertices];
         readonly bool[] visited = new bool[Vertices];
         readonly int[] previous = new int[Vertices];
@@ -46,12 +47,16 @@ namespace CheeseCat
         static float Size(float x,float z) => (float)Math.Sqrt(x*x + z*z);
         static bool Finite(float a) => !float.IsNaN(a) && !float.IsInfinity(a);
 
-        public const float WingWidth = 1.65f;
-        public const float Warehouse = -6.57f, Dispatch = Warehouse - WingWidth;
+        public const float WingWidth = 2.1f;
+        public const float Window = TeaEdge-Frontage*.5f, Warehouse = Window-WingWidth, Dispatch = Warehouse-WingWidth;
+        // The diner sits left of the placemat. The baker approaches from
+        // the right, outside the diner's footprint even when turning to serve.
+        public const float GuestSeatX = -.45f, ServingSide = .52f;
+        public static float TableX(int seat) => Window-WingWidth*seat;
         public float WestWall { get; private set; } = Left;
         public void Expand(int level) => WestWall = Left - Math.Min(2,Math.Max(0,level))*WingWidth;
         public bool Walkable(float x,float z) => x>=WestWall && x<=Right && z>=Back && z<=Front &&
-            (x<=West || x>=East || z<=North || z>=South);
+            (x<=West || x>=East || z<=North || z>=South) && (x>=TeaEdge || z<=TableAisle);
 
         public static bool Inside(float x,float z) => x >= Left && x <= Right && z >= Back && z <= Front &&
             (x <= West || x >= East || z <= North || z >= South);
@@ -61,6 +66,8 @@ namespace CheeseCat
             x=Clip(x,WestWall,Right);
             z=Clip(z,Back,Front);
             if (Walkable(x,z)) return new Point(x,z);
+            if (x<TeaEdge && z>TableAisle)
+                return TeaEdge-x < z-TableAisle ? new Point(TeaEdge,z) : new Point(x,TableAisle);
             float d=Math.Min(Math.Min(x-West,East-x),Math.Min(z-North,South-z));
             if (d==x-West) x=West;
             else if (d==East-x) x=East;
@@ -82,7 +89,10 @@ namespace CheeseCat
         public static bool Clear(float x,float z,float tx,float tz)
         {
             float a=0, b=1;
-            return !(Crosses(x,tx,West,East,ref a,ref b) && Crosses(z,tz,North,South,ref a,ref b));
+            if (Crosses(x,tx,West,East,ref a,ref b) && Crosses(z,tz,North,South,ref a,ref b)) return false;
+            a=0; b=1;
+            return !(Crosses(x,tx,Left-2*WingWidth-1,TeaEdge,ref a,ref b) &&
+                Crosses(z,tz,TableAisle,Front+1,ref a,ref b));
         }
 
         public void Place(float x,float z,float yaw)
@@ -118,16 +128,23 @@ namespace CheeseCat
                 case WorkPlace.Dispatch:
                     if (Dispatch>=WestWall) Plan(where,new Point(Dispatch,Back),180);
                     break;
+                case WorkPlace.PickUp:
                 case WorkPlace.Display: Plan(where,new Point(Right, .96f),90); break;
+                case WorkPlace.Window:
+                case WorkPlace.Garden:
+                case WorkPlace.Corner:
+                    float counter=TableX(where-WorkPlace.Window);
+                    if (counter>=WestWall) Plan(where,new Point(counter+ServingSide,TableAisle),-23);
+                    break;
             }
         }
 
-        // The shortest path around a single island can turn only at one of its four corners.
-        // Six nodes are enough, reused during a drag without allocating or rounding to a grid.
+        // A path can turn at an island corner or the inside corner of the dining area.
+        // Reuse the graph during drags without allocating or rounding to a grid.
         void Plan(WorkPlace where, Point end, float heading)
         {
             node[0]=new Point(X,Z);
-            node[5]=end;
+            node[End]=end;
             Target=where;
             final=heading;
             for(int i=0;i<Vertices;i++)
@@ -141,7 +158,7 @@ namespace CheeseCat
                 for(int i=0;i<Vertices;i++)
                     if(!visited[i] && (u<0 || distance[i]<distance[u])) u=i;
                 if(u<0 || float.IsInfinity(distance[u])) { Stop(); return; }
-                if(u==5) break;
+                if(u==End) break;
                 visited[u]=true;
                 for(int v=1;v<Vertices;v++)
                 {
@@ -153,7 +170,7 @@ namespace CheeseCat
                 }
             }
             left=0;
-            for(int i=5;i>0;i=previous[i]) route[left++]=node[i];
+            for(int i=End;i>0;i=previous[i]) route[left++]=node[i];
         }
 
         bool Face(float angle,float dt)

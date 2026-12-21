@@ -29,7 +29,7 @@ namespace CheeseCat.Atelier
 
     // The ordinary -bakery-check starts at the same landing screen as the phone.
     // Run one trading day through real projected taps and UI hit testing, then
-    // enter the optional challenge and run the original shift checks unchanged.
+    // switch to the original layout checks only inside the isolated fixture.
     public sealed partial class WorkshopEntry
     {
         bool inStoreCheck;
@@ -48,14 +48,15 @@ namespace CheeseCat.Atelier
             Click(target);
             if (managing) TickBakery(0);
         }
-        void Reach(WorkPlace place)
+        void Reach(WorkPlace place,bool opensSheet=false)
         {
             Vector2 pixel = lens.WorldToScreenPoint(BakehouseView.Centre(place));
             Need(Safe.Contains(pixel) && !HitsHud(pixel) && CounterAt(pixel)==place,"Unreachable shop prop "+place);
             int before=owner.Pending;
             bakeryInput.Pointer(pixel,true,false,Safe,HitsHud);
             bakeryInput.Pointer(pixel,false,true,Safe,HitsHud);
-            Need(owner.Pending==before+1,$"Tap on {place} dropped in {owner.Store.Step}");
+            if (opensSheet) Need(hud.Blocked && owner.Pending==before,"Ingredient edit didn't intercept the tap");
+            else Need(owner.Pending==before+1,$"Tap on {place} dropped in {owner.Store.Step}");
         }
 
         void ShopStep()
@@ -185,8 +186,9 @@ namespace CheeseCat.Atelier
             float half = Acceptance.MinTouchPoints*.5f;
             var last=owner.Store.FloorLevel==2 ? WorkPlace.Dispatch :
                 owner.Store.FloorLevel==1 ? WorkPlace.Stockroom : WorkPlace.Display;
-            for (var place=WorkPlace.Flour;place<=last;place++)
+            for (var place=WorkPlace.Flour;place<WorkPlace.Window+owner.Store.Tables;place++)
             {
+                if (place>last && !ShopRun.TableStop(place)) continue;
                 Vector2 centre=lens.WorldToScreenPoint(BakehouseView.Centre(place));
                 for(int x=-1;x<=1;x++)
                 for(int y=-1;y<=1;y++)
@@ -257,17 +259,21 @@ namespace CheeseCat.Atelier
             foreach (var v in ShopWait(24)) yield return v;
             foreach (var v in Shot("05-pantry")) yield return v;
             foreach (var v in ShopWait(180,()=>s.InBowl==2)) yield return v;
-            Reach(WorkPlace.Egg);
-            foreach (var v in ShopWait(140,()=>s.InBowl==3)) yield return v;
-            foreach (var v in ShopWait(9)) yield return v;
-            ShopClick("Batch");
-            Need(s.MixResult==null && s.Materials==0,"Wrong recipe or early ingredient cost");
+            var beforeExtra=Serialize(owner);
+            Reach(WorkPlace.Egg,true);
+            foreach (var v in ShopWait(30)) yield return v;
+            Need(beforeExtra==Serialize(owner) && s.MixResult.Id==Bread.Cheese && s.Materials==0,"Draft changed live recipe or time");
             foreach (var v in Shot("22-fix-bowl")) yield return v;
             ShopClick("Remove Egg");
+            yield return null;
+            ShopClick("Add Egg");
+            yield return null;
+            ShopClick("Fit recipe");
             Need(s.InBowl==2 && s.MixResult.Id==Bread.Cheese && s.Materials==0,"Remove single ingredient");
             foreach (var v in Shot("23-portions")) yield return v;
             ShopClick("Close page");
             yield return null;
+            Need(beforeExtra==Serialize(owner),"Cancel changed a recipe");
             Reach(WorkPlace.Board);
             foreach (var v in ShopWait(180,()=>s.Step==BakeStep.Kneading)) yield return v;
             foreach (var v in ShopWait(16)) yield return v;
@@ -294,6 +300,10 @@ namespace CheeseCat.Atelier
             foreach (var v in ShopWait(180,()=>s.Stock(Bread.Cheese)==3)) yield return v;
             Need(s.Materials==150 && s.GoldenStock(Bread.Cheese)==3 && s.Portions==3,"First golden tray");
             foreach (var v in Shot("10-display")) yield return v;
+            ShopClick("Recipes"); yield return null;
+            ShopClick("Recipe Croissant"); yield return null;
+            ShopClick("Pin recipe"); yield return null;
+            Need(s.Pinned.Id==Bread.Croissant && s.Bowl.flour==1,"Manual recipe change lost the bowl");
             Reach(WorkPlace.Flour);
             foreach (var v in ShopWait(22)) yield return v;
             RoundTrip();
@@ -401,8 +411,12 @@ namespace CheeseCat.Atelier
                 owner.Suggest()==WorkPlace.Milk && hud.ShowsPuddingClue(false),"Lost recipe hint on return");
             RoundTrip();
             ShopClick("Batch");
+            yield return null;
+            ShopClick("Mix portions");
             foreach (var v in Shot("18-quantity")) yield return v;
             ShopClick("Quantity 1");
+            yield return null;
+            ShopClick("Close page");
             yield return null;
             Reach(WorkPlace.Milk);
             Reach(WorkPlace.Egg);
@@ -425,10 +439,8 @@ namespace CheeseCat.Atelier
             ShopClick("Close page");
             yield return null;
             var prior=Serialize(owner);
-            ShopClick("Rush");
-            yield return null;
-            Need(!managing && !inside && hud.Open.isActiveAndEnabled,"Challenge inaccessible");
-            ShopClick("Return to bakery");
+            Need(!hud.Safe.GetComponentsInChildren<Button>().Any(b=>b.name=="Rush"),"Retired mode exposed");
+            ShopClick("Resume");
             yield return null;
             Need(managing && !hud.Blocked && prior==Serialize(owner),"Lost the shop on returning");
             foreach (var v in Shot("29-back")) yield return v;
@@ -443,14 +455,16 @@ namespace CheeseCat.Atelier
             foreach (var v in FirstSale()) yield return v;
             foreach (var v in InspectChain()) yield return v;
             foreach (var v in InspectExpansion()) yield return v;
+            foreach (var v in InspectCafe()) yield return v;
             ShopClick("Options");
             yield return null;
-            ShopClick("Rush");
+            Need(!hud.Safe.GetComponentsInChildren<Button>().Any(b=>b.name=="Rush"),"Retired mode returned");
+            ShopClick("Close page");
             yield return null;
-            Need(!managing && !inside && hud.Open.isActiveAndEnabled,"Challenge inaccessible after playing");
+            Need(managing && !hud.Blocked && !inside,"Lost management session");
             Need(walkingIn>0 && walkingOut>0,"Missing customer movement");
             Debug.Log($"Bakery traffic {Screen.width} arrival={walkingIn} departure={walkingOut} error={guestAngle:F2}");
-            Need(storeViews==80 && inkFrames==storeViews && shopSteps>0 && Acceptance.Readable(storeContrast),
+            Need(storeViews==89 && inkFrames==storeViews && shopSteps>0 && Acceptance.Readable(storeContrast),
                 "Incomplete bakery review");
             Debug.Log($"Bakery store {Screen.width} complete shots={storeViews} visits={served} sales={sales} profit={profit} " +
                 $"angles={shopAngle:F2} moving={shopSteps} minTouch={shopMinTouch:F2} minText={shopMinText:F2} contrast={storeContrast:F2}");

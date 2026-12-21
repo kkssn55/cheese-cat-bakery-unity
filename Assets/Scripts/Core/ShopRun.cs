@@ -17,6 +17,19 @@ namespace CheeseCat
         public WorkPlace Star { get; private set; }
         public float ReachTime { get; private set; }
         public int Pending => pending.Count;
+        internal bool OnlyMixStops
+        {
+            get
+            {
+                bool board=false;
+                foreach (var stop in pending)
+                {
+                    if (stop==WorkPlace.Board) board=true;
+                    else if (!Pantry(stop) && !(board && stop==WorkPlace.Oven)) return false;
+                }
+                return true;
+            }
+        }
         public bool IsWorking => ReachTime > 0 || Store.Step == BakeStep.Kneading;
         public bool CanRoute => Store.Hours != ShopHours.Closed;
         public bool CanChangeOrder => Pending == 0 && !Cook.Active && !IsWorking;
@@ -76,6 +89,7 @@ namespace CheeseCat
             Star = WorkPlace.Floor;
             if (!CanRoute || Store.Step==BakeStep.Kneading || Store.OnDisplay==Store.Capacity) return Star;
             var b = Store;
+            if (b.TableRun>=0) return Star=b.PickingUp ? WorkPlace.PickUp : WorkPlace.Window+b.TableRun;
             if (b.Step == BakeStep.OnTray) return Star = WorkPlace.Display;
             if (b.Step == BakeStep.Dough || b.Step == BakeStep.Ready) return Star = WorkPlace.Oven;
             if (!b.Serving || b.Space <= 0 ||
@@ -196,10 +210,29 @@ namespace CheeseCat
             return false;
         }
 
+        public static bool TableStop(WorkPlace job) => job>=WorkPlace.Window && job<=WorkPlace.Corner;
+
+        public bool DeliverTo(int table,bool snack)
+        {
+            if (Pending!=0 || !Store.SetAside(table,snack)) return false;
+            return ResumeTable();
+        }
+
+        public bool ResumeTable()
+        {
+            if (Pending!=0 || Store.TableRun<0) return false;
+            Cook.Stop();
+            if (Store.PickingUp) pending.Enqueue(WorkPlace.PickUp);
+            pending.Enqueue(WorkPlace.Window+Store.TableRun);
+            Suggest();
+            return true;
+        }
+
         public bool Queue(WorkPlace job,int oven=-1)
         {
             Notice = null;
             if (!CanRoute || job == WorkPlace.Floor || pending.Count >= MaxStops) return false;
+            if (Store.TableRun>=0) return Deny("먼저 자리에 빵을 가져다줘요");
             if (Service(job))
             {
                 if (Store.FloorLevel<(job==WorkPlace.Stockroom ? 1 : 2)) return false;
@@ -315,7 +348,9 @@ namespace CheeseCat
         {
             pending.Dequeue();
             bool ok;
-            if (Service(p)) ok=true;
+            if (p==WorkPlace.PickUp) ok=Store.PickUpPlate();
+            else if (TableStop(p)) ok=Store.ServePlate(p-WorkPlace.Window);
+            else if (Service(p)) ok=true;
             else if (Pantry(p)) ok = Store.Add(Type(p));
             else if (p == WorkPlace.Board) ok = Store.Knead();
             else if (p == WorkPlace.Oven)

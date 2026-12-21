@@ -88,22 +88,27 @@ namespace CheeseCat
                 (uint)record.hours>(uint)ShopHours.Closed || (uint)record.step>(uint)BakeStep.OnTray)
                 return false;
             if (record.version==1) record=Migrate(record);
-            if (record==null || record.version!=ShopBook.Version || !LedgerShape(record,BakeryMenu.Slots) ||
+            if (record==null || record.version!=ShopBook.Version && record.version!=2 ||
+                !LedgerShape(record,BakeryMenu.Slots) ||
                 record.ovens?.Length!=2 || record.golden?.Length!=BakeryMenu.Slots ||
                 record.soldGolden?.Length!=BakeryMenu.Slots || record.packs?.Length!=BakeryMenu.Slots ||
                 record.carriedCost?.Length!=BakeryMenu.Slots || record.carriedRevenue?.Length!=BakeryMenu.Slots ||
                 record.carriedSales?.Length!=BakeryMenu.Slots || record.batchTime!=0) return false;
+            if (record.version==2 && (!record.window.Empty || !record.garden.Empty || !record.corner.Empty ||
+                record.tableTrip!=0 || record.collected || record.addSnack)) return false;
             var s=new BakeryBusiness(record);
             if (!s.Balanced()) return false;
-            restored=new BakeryBusiness(record.Copy());
+            var copy=record.Copy();
+            copy.version=ShopBook.Version;
+            restored=new BakeryBusiness(copy);
             return true;
         }
 
         bool Balanced()
         {
             if ((uint)FloorLevel>2 || (uint)Staff>FloorLevel || (uint)Branches>Staff ||
-                (uint)ClerkSales>Served || (Staff==0 && ClerkSales!=0) ||
-                (uint)AssistantBatches>Guests+Capacity+Shipped || Staff<2 && AssistantBatches!=0) return false;
+                !ValidTables() || (uint)ClerkSales>Served || (Staff==0 && ClerkSales!=0) ||
+                (uint)AssistantBatches>Guests+Capacity+Shipped+TableGuests || Staff<2 && AssistantBatches!=0) return false;
             for (int branch=0;branch<2;branch++)
             {
                 int n=Dispatches(branch);
@@ -156,7 +161,8 @@ namespace CheeseCat
             for(int i=0;i<BakeryMenu.Slots;i++)
             {
                 var id=(Bread)i;
-                if ((uint)Stock(id)>Capacity || (uint)Sold(id)>Guests+Shipped || (uint)Made(id)>Guests+Shipped+Capacity ||
+                if ((uint)Stock(id)>Capacity || (uint)Sold(id)>Guests+Shipped+TableGuests ||
+                    (uint)Made(id)>Guests+Shipped+TableGuests+Capacity ||
                     (uint)GoldenStock(id)>Stock(id) || (uint)book.soldGolden[i]>Sold(id) ||
                     (uint)Packs(id)>MaxPacks || PriceLevel(id)<-1 || PriceLevel(id)>1 ||
                     (Hours==ShopHours.Closed ? Stock(id)!=0 || Made(id)<Sold(id) : Made(id)!=Stock(id)+Sold(id)) ||
@@ -167,6 +173,7 @@ namespace CheeseCat
                         book.carriedCost[i]!=0 || book.carriedSales[i]!=0) return false;
                     continue;
                 }
+                if (!SalesCoverOrders(id)) return false;
                 int carried=book.carriedSales[i], previous=book.carriedRevenue[i];
                 int legacy=Recipe.Get(id)?.Price ?? 0;
                 int plain=Sold(id)-carried-book.soldGolden[i];
@@ -180,7 +187,7 @@ namespace CheeseCat
                 revenue+=Revenue(id);
                 bonuses+=book.soldGolden[i];
             }
-            return Space>=0 && Served+Shipped==UnitsSold && revenue==Sales && costs==Materials &&
+            return Space>=0 && Served+Shipped+TableGuests==UnitsSold && revenue==Sales && costs==Materials &&
                 (long)book.openingPantry+Ordered==PantryValue+Materials && Snacks>=TodaySnacks &&
                 GoldenSales==bonuses && (uint)Premium<=Sales && (Premium==0)==(GoldenSales==0);
         }

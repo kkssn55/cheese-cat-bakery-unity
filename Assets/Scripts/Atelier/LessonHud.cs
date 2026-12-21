@@ -1,3 +1,4 @@
+#if UNITY_EDITOR || UNITY_STANDALONE_LINUX
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
@@ -248,3 +249,4 @@ namespace CheeseCat.Atelier
         bool OverLessons(Vector2 point) => Over(coach,point) || Over(SkipShift,point) || Over(lesson,point);
     }
 }
+#endif
