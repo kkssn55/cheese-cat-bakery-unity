@@ -44,6 +44,33 @@ namespace CheeseCat.Tests
             Assert.That(missed.ReputationChange==-1 && Resume(missed.Snapshot()).Reputation==49);
         }
 
+        [TestCase(-1,44,8,3,57,95,54)]
+        [TestCase( 0,55,6,3,90,87,54)]
+        [TestCase( 1,66,3,1,-9,40,47)]
+        public void SameThreeLoavesPriceThroughToTheNextMorning(int tier,int tag,int willing,
+            int sold,int profit,int satisfaction,int reputation)
+        {
+            var s=new BakeryBusiness();
+            Assert.That(s.Buy(Packs(Bread.Loaf,3)) && s.SetPrice(Bread.Loaf,tier) && s.Promote(Bread.Loaf));
+            Assert.That(s.Price(Bread.Loaf)==tag && s.Margin(Bread.Loaf,tier)==tag-25);
+            Assert.That(s.Demand(Bread.Loaf)==8 && s.Buyers(Bread.Loaf,tier)==willing);
+            Assert.That(s.Open() && s.SetPlan(Bread.Loaf) && s.SetPortions(3));
+            Assert.That(s.Add(Ingredient.Flour) && s.Knead());
+            s.Advance(BakeryBusiness.KneadTime);
+            Assert.That(s.UseOven());
+            s.Advance(6000+BakeryBusiness.GoldenMs+1);
+            Assert.That(s.UseOven() && s.Display());
+            s=Resume(s.Snapshot());
+            // Leave the price unchanged. Don't send anyone away by hand.
+            s.Advance(s.TimeLeft);
+            Assert.That(s.UnitsSold==sold && s.Sales==sold*tag && s.Materials==75);
+            Assert.That(s.PriceLosses==3-sold && s.TodaySnacks==3-sold);
+            Assert.That(s.Profit==profit && s.Satisfaction==satisfaction);
+            s=Resume(s.Snapshot());
+            Assert.That(s.Tomorrow() && s.Snacks==3-sold && s.Reputation==reputation);
+            Assert.That(s.Price(Bread.Loaf)==tag && s.Cash==500+profit);
+        }
+
         [Test]
         public void BakingIsSafeButAnUnaffordableLoafCannotBlockTheWholeLine()
         {

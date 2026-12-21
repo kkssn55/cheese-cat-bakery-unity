@@ -7,9 +7,8 @@ namespace CheeseCat.Atelier
         readonly VisitorRig[] guestMotion;
         public VisitorRig GuestRig(int i) => guestMotion[i];
 
-        // Only the three imported shop visitors use these proportions. Keep the authored
-        // surfaces, UVs and normals. Bind them once, then let the player's skinning path
-        // move the joints. The original assets and the optional rush scene stay untouched.
+        // Shop guests, window diners and employees share a standing skeleton.
+        // Keep each model's original surface, UVs and import transform.
         public sealed class VisitorRig
         {
             readonly Transform head, spine, footL, footR, armL, armR, tail;
@@ -50,12 +49,22 @@ namespace CheeseCat.Atelier
                 var model=part.transform;
                 var renderer=part.GetComponent<MeshRenderer>();
                 var mesh=room.Furnishing(part);
-                var center=mesh.bounds.center;
-                height=mesh.bounds.size.y;
-                sole=center-Vector3.up*(height*.5f);
+                // The scarf cat is Z-up in its mesh, Y-up after its glTF node rotation.
+                // Fit the joints and classify a scratch copy of the vertices in the
+                // standing visitor's space. Bind poses keep the node transform exactly once.
+                var toVisitor=visitor.worldToLocalMatrix*model.localToWorldMatrix;
+                var vertices=mesh.vertices;
+                var upright=new Bounds(toVisitor.MultiplyPoint3x4(vertices[0]),Vector3.zero);
+                for (int i=0;i<vertices.Length;i++)
+                {
+                    vertices[i]=toVisitor.MultiplyPoint3x4(vertices[i]);
+                    upright.Encapsulate(vertices[i]);
+                }
+                height=upright.size.y;
+                sole=upright.center-Vector3.up*(height*.5f);
                 Transform At(string name,float y,float z=0,float x=0)
                 {
-                    var joint=Anchor(name,model);
+                    var joint=Anchor(name,visitor);
                     joint.localPosition=sole+new Vector3(x,y,z)*height;
                     return joint;
                 }
@@ -67,22 +76,21 @@ namespace CheeseCat.Atelier
                 armL=At("Arm L",.33f,.03f,-.162f);
                 armR=At("Arm R",.33f,.03f,.162f);
                 tail=At("Tail",.18f,-.135f);
-                var bones=new[] { model, spine, head, footL, footR, armL, armR, tail };
+                var bones=new[] { visitor, spine, head, footL, footR, armL, armR, tail };
                 var bind=new Matrix4x4[bones.Length];
                 for(int i=0;i<bind.Length;i++) bind[i]=bones[i].worldToLocalMatrix*model.localToWorldMatrix;
-                var vertices=mesh.vertices;
                 var weights=new BoneWeight[vertices.Length];
                 for(int i=0;i<vertices.Length;i++) weights[i]=Weight((vertices[i]-sole)/height);
                 mesh.bindposes=bind;
                 mesh.boneWeights=weights;
-                var skin=Anchor("Customer coat",model).gameObject.AddComponent<SkinnedMeshRenderer>();
-                skin.rootBone=model;
+                var skin=Anchor("Customer coat",visitor).gameObject.AddComponent<SkinnedMeshRenderer>();
+                skin.rootBone=visitor;
                 skin.bones=bones;
                 skin.sharedMesh=mesh;
                 skin.sharedMaterial=renderer.sharedMaterial;
                 skin.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
                 skin.receiveShadows=false;
-                skin.localBounds=new Bounds(center,mesh.bounds.size*1.47f);
+                skin.localBounds=new Bounds(upright.center,upright.size*1.47f);
                 renderer.enabled=false;
             }
 

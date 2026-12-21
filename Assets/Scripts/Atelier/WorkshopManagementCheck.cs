@@ -6,6 +6,32 @@ namespace CheeseCat.Atelier
 {
     public sealed partial class WorkshopEntry
     {
+        // Measure the moving joints against the source geometry in the shop,
+        // including a model whose file stores height along local Z.
+        static void CheckStandingVisitor(Transform guest,CustomerKind kind)
+        {
+            var coat=guest.GetComponentInChildren<SkinnedMeshRenderer>();
+            var part=guest.GetComponentInChildren<MeshFilter>();
+            float bottom=float.PositiveInfinity,top=float.NegativeInfinity;
+            foreach(var vertex in part.sharedMesh.vertices)
+            {
+                float y=part.transform.TransformPoint(vertex).y;
+                bottom=Mathf.Min(bottom,y);
+                top=Mathf.Max(top,y);
+            }
+            var bones=coat.bones;
+            float Level(string joint)
+            {
+                var bone=System.Array.Find(bones,b=>b.name==joint);
+                Need(bone!=null,"Missing customer joint "+joint);
+                return (bone.position.y-bottom)/(top-bottom);
+            }
+            float head=Level("Look"),left=Level("Step L"),right=Level("Step R");
+            Need(head>.60f && head<.66f && Mathf.Abs(left-.08f)<.01f && Mathf.Abs(right-.08f)<.01f,
+                $"Customer joints off axis {kind} face={head:F3} paws={left:F3}/{right:F3}");
+            Debug.Log($"Bakery guest {Screen.width} {kind} face={head:F3} paws={left:F3}/{right:F3}");
+        }
+
         // Run against an isolated PlayerPrefs-free store. Use regular buttons,
         // the same passage of UTC on reload and the live menu and 3D camera.
         IEnumerable<string> InspectManagement()
@@ -90,6 +116,7 @@ namespace CheeseCat.Atelier
             {
                 foreach(var v in ShopWait(630,()=>s.Customer==BuyerStep.Waiting)) yield return v;
                 Need(bakery.Visitor && faces.Add(bakery.Visitor),"Customer model repeated");
+                CheckStandingVisitor(bakery.Visitor,s.Profile(i).kind);
                 foreach(var v in Shot((101+i)+"-guest-"+s.Profile(i).kind)) yield return v;
                 ShopClick("Order"); yield return null;
                 if (i==0)

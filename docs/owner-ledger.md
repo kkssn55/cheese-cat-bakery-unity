@@ -1,5 +1,16 @@
 # 오늘 팔 빵과 내일 남길 돈
 
+[첫 영업부터 증축까지 · 1분 38초](renders/management/open-to-expand.webm)
+
+[첫날 플레이 검사](../Assets/Scripts/Atelier/WorkshopStoreCheck.cs)의 `TradingDay`를 로컬 Linux Unity 플레이어에서 852×393으로 녹화했다. 처음부터 치즈냥 식빵과 버터롤을 골라 굽는 예시다. 아래의 추천 장보기와는 빵 종류가 다르다. 음성 없이 메뉴를 읽는 시간은 늘리고 반복 생산은 빠르게 돌렸다. 마지막 대기는 생략해도 게임 안에서 150초는 전부 진행한다.
+
+| 영상 구간 | 볼 것 |
+| --- | --- |
+| 시작~20초 | 500G로 오늘의 목표·예보·가격표를 보고 첫 재료를 산다. |
+| 20~45초 | 치즈냥 식빵에 달걀을 더 넣으면 조합창이 뜬다. **레시피대로**를 누른 뒤 반죽하고 굽는다. |
+| 45초~1분 19초 | 버터롤로 메뉴를 바꾸고 예산을 맞춰 준다. 6개를 팔고 빵 3개를 남긴다. |
+| 1분 20초~끝 | 매출 720G에서 원가 420G를 빼면 순이익 300G다. 3개는 간식으로 돌린다. 보상을 따로 받지 않고 800G 중 400G를 증축에 쓴다. 다음 날엔 400G와 창가 테이블 두 개가 남는다. |
+
 개점 전 **경영**을 열면 이번 행사의 주문과 남은 재료를 볼 수 있다. 첫날은 산책 손님들이 식빵을 찾는다. 버터롤은 오늘의 인기 메뉴다. 추천 재료비 195G로 두 종류를 세 개씩 준비하면 305G가 남는다. 영업은 시작 버튼을 눌러야 흐른다.
 
 | 준비 | 마감 |
@@ -18,6 +29,18 @@
 | 긴 의자 | 180G | 2 | 18초 | 2 | +5 | 0G |
 | 꽃병 | 160G | 1 | 32초 | 2 | +12 | 12G |
 | 독서등 | 240G | 1 | 10초 | 4 | +3 | 5G |
+
+### 가격만 바꾸면 얼마나 남을까
+
+첫날 500G로 식빵 세 개분을 75G에 샀다. 다른 빵을 굽지 않고, 황금빵 시간이 끝나고 나서 진열했다. 할인 응대, 직원, 가구 구입과 목표 보상 수령 없이 같은 영업을 반복했다. 구매 가능 인원은 개점 전 식빵 주문 여덟 건을 대상으로 하고, 실제 판매는 준비한 세 개가 한도다.
+
+| 식빵 가격 | 구매 가능 | 실제 판매 | 매출 | 순이익 | 만족도 | 다음 날 평판 | 남긴 간식 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 44G | 8/8 | 3개 | 132G | 57G | 95 | 54 | 0 |
+| 55G | 6/8 | 3개 | 165G | 90G | 87 | 54 | 0 |
+| 66G | 3/8 | 1개 | 66G | −9G | 40 | 47 | 2 |
+
+66G일 때 처음 세 손님 중 두 명이 떠난다. 뒤이어 다른 빵을 찾는 손님에게 내줄 상품이 없어 남은 식빵 두 개도 그날은 팔리지 않는다. [같은 조건을 재현하는 검사](../Assets/Tests/EditMode/ShopGuestsCoreTests.cs)에서 저장 후 다음 날의 잔액, 평판과 가격표까지 확인한다.
 
 ## 영업 중에 생기는 일
 
@@ -56,6 +79,16 @@
 
 저장 장부는 4형식이다. 1~3형식은 이전 재고의 원가와 구입 기록을 유지해 옮긴다. 이미 수령한 목표 보상과 복귀 정산을 다시 지급하지 않는다. 마지막 처리 UTC보다 이른 시각은 무시한다. 기기 시각에 의존하므로 미래로 돌린 시계를 서버에서 검증하지는 않는다.
 
+## 목도리 고양이의 자세
+
+원본 모델의 높이 축은 로컬 Z이고 매장에 세운 뒤에는 Y다. 원본의 회전을 적용한 자세를 기준으로 머리·앞발·뒷발·꼬리 위치와 관절별 영향 범위를 구했다. 표면과 색상 원본은 같다. 아래는 매장과 동일한 관절을 적용하고 같은 카메라를 가까이 옮긴 검사용 장면이다.
+
+| 수정 전 | 수정 후 |
+| --- | --- |
+| ![잘못된 축으로 기울어진 얼굴과 양발](renders/management/scarf-before.png) | ![정면을 보는 얼굴과 바닥에 닿은 양발](renders/management/scarf-after.png) |
+
+실제 매장에서 다섯 손님이 주문을 기다리는 순간에 각 원본 모델 높이로 관절 위치를 나눠 측정한다. [플레이어 검사](../Assets/Scripts/Atelier/WorkshopManagementCheck.cs)는 얼굴 중심 관절 60~66%, 양발 관절 각 8%에서 오차 1%p 미만을 확인한다. 발바닥과 바닥 사이의 거리와는 다른 값이다.
+
 ## 확인 자료
 
 [21영업일 연속 검사](../Assets/Tests/EditMode/OwnerJourneyCoreTests.cs) · [과거 장부와 실제 화면 조작](../Assets/Scripts/Atelier/WorkshopManagementCheck.cs) · [가격과 방문](../Assets/Tests/EditMode/ShopGuestsCoreTests.cs) · [보관과 폐기](../Assets/Tests/EditMode/IngredientStockCoreTests.cs) · [가구](../Assets/Tests/EditMode/DiningRoomCoreTests.cs) · [근무](../Assets/Tests/EditMode/WorkforceCoreTests.cs) · [목표](../Assets/Tests/EditMode/BakeryGoalsCoreTests.cs) · [복귀](../Assets/Tests/EditMode/AwayTradeCoreTests.cs)
@@ -65,6 +98,10 @@
 | 화면 | 640×360 | 852×393 |
 | --- | --- | --- |
 | 첫날 아침 | [640](renders/management/01-kitchen-640.png) | [852](renders/management/01-kitchen-852.png) |
+| 첫 황금빵 | [640](renders/management/09-ready-640.png) | [852](renders/management/09-ready-852.png) |
+| 500G로 시작한 날의 정산 | [640](renders/management/15-receipt-640.png) | [852](renders/management/15-receipt-852.png) |
+| 400G 본점 증축 | [640](renders/management/51-new-wing-640.png) | [852](renders/management/51-new-wing-852.png) |
+| 첫 증축 다음 날 | [640](renders/management/26-expanded-640.png) | [852](renders/management/26-expanded-852.png) |
 | 이동 중 재료 초과 | [640](renders/management/81-queued-excess-640.png) | [852](renders/management/81-queued-excess-852.png) |
 | 공유 재료를 뺀 구입비 | [640](renders/management/126-shared-flour-640.png) | [852](renders/management/126-shared-flour-852.png) |
 | 구입 후 조합 재개 | [640](renders/management/127-resume-mix-640.png) | [852](renders/management/127-resume-mix-852.png) |
@@ -72,7 +109,11 @@
 | 가격별 구매 인원과 마진 | [640](renders/management/94-buyers-640.png) | [852](renders/management/94-buyers-852.png) |
 | 예산 초과 응대 | [640](renders/management/106-budget-640.png) | [852](renders/management/106-budget-852.png) |
 | 손님 수첩 | [640](renders/management/91-reader-640.png) | [852](renders/management/91-reader-852.png) |
-| 학생 손님 | [640](renders/management/104-guest-School-640.png) | [852](renders/management/104-guest-School-852.png) |
+| 출근길 삼색이 | [640](renders/management/101-guest-Commuter-640.png) | [852](renders/management/101-guest-Commuter-852.png) |
+| 이웃 흰냥이 | [640](renders/management/102-guest-Neighbour-640.png) | [852](renders/management/102-guest-Neighbour-852.png) |
+| 안경 쓴 독서가 | [640](renders/management/103-guest-Reader-640.png) | [852](renders/management/103-guest-Reader-852.png) |
+| 학생 검은냥이 | [640](renders/management/104-guest-School-640.png) | [852](renders/management/104-guest-School-852.png) |
+| 목도리 미식가 | [640](renders/management/105-guest-Foodie-640.png) | [852](renders/management/105-guest-Foodie-852.png) |
 | 오늘까지인 우유 | [640](renders/management/114-use-milk-640.png) | [852](renders/management/114-use-milk-852.png) |
 | 폐기 내역 | [640](renders/management/117-losses-640.png) | [852](renders/management/117-losses-852.png) |
 | 가구 효과와 구입가 | [640](renders/management/96-bench-640.png) | [852](renders/management/96-bench-852.png) |
