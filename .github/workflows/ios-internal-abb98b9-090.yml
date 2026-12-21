@@ -1,4 +1,4 @@
-name: CheeseCat TestFlight 0.9.0 archive (abb98b9)
+name: CheeseCat iOS internal TestFlight 0.9.0 (abb98b9)
 on:
   push:
     branches: [codex/testflight-internal-abb98b9-090]
@@ -8,17 +8,18 @@ on:
 permissions:
   actions: read
   contents: read
-  pull-requests: read
 concurrency:
   group: cheese-cat-internal-abb98b9-090
   cancel-in-progress: false
 
 jobs:
-  archive:
-    name: Validate the PR 31 artifact and prepare an unsigned iOS archive
-    if: github.repository == 'kkssn55/cheese-cat-bakery-unity' && github.ref == 'refs/heads/codex/testflight-internal-abb98b9-090' && github.actor == github.repository_owner && !github.event.deleted && github.run_attempt == 1 && github.event.created && github.event.head_commit.message == 'Archive PR 31 abb98b9 for TestFlight 0.9.0 internal testing only'
+  upload:
+    name: TestFlight internal only, 0.9.0 (202612211121)
+    if: github.repository == 'kkssn55/cheese-cat-bakery-unity' && github.ref == 'refs/heads/codex/testflight-internal-abb98b9-090' && github.actor == github.repository_owner && !github.event.deleted && github.run_attempt == 1 && github.event.before == '6b553921a1156f55bb59f6dc204239951a518437' && github.event.head_commit.message == 'Upload PR 31 abb98b9 as 0.9.0 (202612211121) to internal TestFlight only'
+    outputs:
+      check_apple: ${{ steps.internal.outputs.check_apple }}
     runs-on: macos-latest
-    timeout-minutes: 45
+    timeout-minutes: 50
     steps:
       - name: Require all three App Store Connect secret names
         env:
@@ -32,14 +33,17 @@ jobs:
           if [[ "$ISSUER_PRESENT" != true ]]; then echo "::error::APP_STORE_CONNECT_ISSUER_ID"; failed=1; fi
           if [[ "$PRIVATE_PRESENT" != true ]]; then echo "::error::APP_STORE_CONNECT_PRIVATE_KEY"; failed=1; fi
           exit "$failed"
-      - name: Verify the approved source and download its exact CI export
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: Tools/TestFlight
+      - name: Pin the approved CI export, unsigned archive and signer
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           repo="repos/$GITHUB_REPOSITORY"
           src="abb98b9ec0f44a823b11360df5932e5f2c9e2f6d"
-          gh api "$repo/pulls/31" | jq -e --arg sha "$src" '.head.sha==$sha and .head.repo.full_name=="kkssn55/cheese-cat-bakery-unity"' >/dev/null
           gh api "$repo/actions/runs/50746363385" | jq -e --arg sha "$src" '
             .head_sha==$sha and .head_branch=="codex/bakery-daybook-3396228" and .event=="pull_request" and
             .head_repository.full_name=="kkssn55/cheese-cat-bakery-unity" and .run_attempt==1 and
@@ -52,32 +56,83 @@ jobs:
             .workflow_run.head_branch=="codex/bakery-daybook-3396228" and .workflow_run.head_repository_id==1500269436 and .name=="ios-xcode" and .expired==false and
             .digest=="sha256:bc7aad463c7046f18ea2288b7d05641bb7833b6ad32df5053f2214722c88b8c8"' >/dev/null
           echo 'Verified PR 31 abb98b9 CI 50746363385 8/8 and iOS source 17416509702'
-          gh api "$repo/commits/$GITHUB_SHA" | jq -e --arg sha "$src" '
-            (.parents|length)==1 and .parents[0].sha==$sha and (.files|length)==3 and
-            all(.files[]; (.filename|startswith("Tools/TestFlight/")) or
+          gh api "$repo/actions/runs/50789288222" | jq -e '
+            .head_sha=="6b553921a1156f55bb59f6dc204239951a518437" and
+            .head_branch=="codex/testflight-internal-abb98b9-090" and .event=="push" and
+            .path==".github/workflows/ios-internal-abb98b9-090.yml" and .conclusion=="success"' >/dev/null
+          gh api "$repo/commits/$GITHUB_SHA" | jq -e '
+            (.parents|length)==1 and .parents[0].sha=="6b553921a1156f55bb59f6dc204239951a518437" and
+            (.files|length)==4 and all(.files[]; (.filename|startswith("Tools/TestFlight/")) or
                .filename==".github/workflows/ios-internal-abb98b9-090.yml")' >/dev/null
-          gh api "$repo/actions/artifacts/17416509702/zip" > "$RUNNER_TEMP/ios-xcode.zip"
-          echo "bc7aad463c7046f18ea2288b7d05641bb7833b6ad32df5053f2214722c88b8c8  $RUNNER_TEMP/ios-xcode.zip" | shasum -a 256 -c -
+          gh api "$repo/actions/artifacts/17433481416" | jq -e '
+            .workflow_run.id==50789288222 and .workflow_run.head_sha=="6b553921a1156f55bb59f6dc204239951a518437" and .name=="Unity-abb98b9-090-xcarchive" and
+            .expired==false and .digest=="sha256:5a8c65644b32ddba93e61c09f26b1e3e5e06530050b53d603c85f0cb490f797b"' >/dev/null
+          echo "e49dbd2b6d4d84d1f8ce77a31e0a8c0c37cce4073a93c9c4ab0aefc83f915b4e  Tools/TestFlight/ship.mjs" | shasum -a 256 -c -
+          echo "5b6568b0bf329250570b910b67538e7a2dbbb41c167f52f64a11acbc14c8bc77  Tools/TestFlight/temporary.mjs" | shasum -a 256 -c -
+          node --check Tools/TestFlight/ship.mjs
+          node --check Tools/TestFlight/temporary.mjs
+          cd "$RUNNER_TEMP"
+          gh api "$repo/actions/artifacts/17433481416/zip" > internal.zip
+          echo "5a8c65644b32ddba93e61c09f26b1e3e5e06530050b53d603c85f0cb490f797b  internal.zip" | shasum -a 256 -c -
+          unzip -q internal.zip Unity.xcarchive.tar.gz
+          echo "4e67bbe3ec8088e9c35560b6fdb6d89dbcecc1bd74788a47b375265eea290003  Unity.xcarchive.tar.gz" | shasum -a 256 -c -
+          tar -xzf Unity.xcarchive.tar.gz
+          test -s CheeseCatBakery.xcarchive/Info.plist
+          echo 'Archive source abb98b9 verified, bundle, version and build checked before signing'
+      - name: Select the same non-beta Xcode used for the archive
+        run: |
+          set -euo pipefail
+          for path in /Applications/Xcode*.app; do
+            if [[ "$path" == *[Bb]eta* ]]; then continue; fi
+            export DEVELOPER_DIR="$path/Contents/Developer"
+            if [[ "$(xcodebuild -version | head -1)" == "Xcode 26.6" ]]; then
+              echo "DEVELOPER_DIR=$DEVELOPER_DIR" >> "$GITHUB_ENV"
+              xcodebuild -version
+              exit 0
+            fi
+          done
+          echo "::error::Cannot find the archive Xcode"; exit 1
+      - name: Sign this archive and transfer it once to internal TestFlight
+        id: internal
+        env:
+          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+          VERIFIED_BUILD: '202612211121'
+        run: node Tools/TestFlight/ship.mjs "$RUNNER_TEMP/CheeseCatBakery.xcarchive"
+      - name: Clean up only temporary signing resources created in this run
+        if: always() && (steps.internal.outcome == 'failure' || steps.internal.outcome == 'cancelled')
+        env:
+          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+          CLEANUP_ONLY: 'true'
+        run: |
+          set -eu
+          if test -f "$RUNNER_TEMP/cheese-temporary-signing/created.json"; then
+            node Tools/TestFlight/ship.mjs
+          fi
+
+  verify:
+    name: Confirm 202612211121 in App Store Connect, GET only
+    needs: upload
+    if: always() && !cancelled() && github.repository == 'kkssn55/cheese-cat-bakery-unity' && github.ref == 'refs/heads/codex/testflight-internal-abb98b9-090' && github.actor == github.repository_owner && !github.event.deleted && github.run_attempt == 1 && github.event.before == '6b553921a1156f55bb59f6dc204239951a518437' && (needs.upload.result == 'success' || needs.upload.outputs.check_apple == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          sparse-checkout: |
-            ProjectSettings
-            Tools/CI
-            Tools/TestFlight
-      - name: Check the internal 0.9.0 preparation scripts and archive without signing
+          sparse-checkout: Tools/TestFlight
+      - name: Verify the read-only status script
         run: |
           set -euo pipefail
-          echo "1c18b1a0ea20848f5e0cefa458826ae79305e8f2ab75179403f329beca28da33  Tools/TestFlight/prepare.py" | shasum -a 256 -c -
-          echo "6d634fc0d26fa5fc52c45116eb5e4e0f025c13f5feae88f5d35744b02507f143  Tools/TestFlight/archive.sh" | shasum -a 256 -c -
-          bash Tools/TestFlight/archive.sh
-          build="$(cat "$RUNNER_TEMP/ios-qa/build-number")"
-          [[ "$build" =~ ^[0-9]{12}$ && "$build" > "202612202300" ]]
-      - name: Retain only the unsigned archive for the approved internal build
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: Unity-abb98b9-090-xcarchive
-          path: ${{ runner.temp }}/Unity.xcarchive.tar.gz
-          compression-level: 0
-          retention-days: 1
-          if-no-files-found: error
+          echo "595d18bf06055462adfd1f4cad6615bc785169f553e9d6d18a17c4d1a128f05c  Tools/TestFlight/status.mjs" | sha256sum -c -
+          node --check Tools/TestFlight/status.mjs
+      - name: Read Apple upload time, internal-only audience and assigned groups
+        env:
+          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+          VERIFIED_BUILD: '202612211121'
+        run: node Tools/TestFlight/status.mjs
