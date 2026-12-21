@@ -404,6 +404,12 @@ namespace CheeseCat
             book.trayGolden=false;
             book.remaining=book.count=0;
         }
+        void Heat(int slot,Bread id,int n)
+        {
+            int duration=BakeryMenu.Get(id).Seconds*1000;
+            book.ovens[slot]=new OvenLoad { bread=id, count=n, left=duration, duration=duration };
+        }
+
         public bool UseOven(int picked=-1, int tapped=-1)
         {
             if (Hours!=ShopHours.Open) return false;
@@ -411,8 +417,7 @@ namespace CheeseCat
             {
                 int slot=FreeOven;
                 if (slot<0) return false;
-                int duration=Seconds(Batch)*1000;
-                book.ovens[slot]=new OvenLoad { bread=book.batch, count=book.count, left=duration, duration=duration };
+                Heat(slot,book.batch,book.count);
                 ClearHands();
                 var next=NextBake();
                 if (next!=null && InBowl==0) SetPlan(next.Id);

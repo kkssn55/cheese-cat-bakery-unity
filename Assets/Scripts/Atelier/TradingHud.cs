@@ -113,6 +113,107 @@ namespace CheeseCat.Atelier
             UpdateBill();
         }
 
+        // Keep the plan in the sheet until the owner starts service. Closing
+        // the paper or returning to the pantry leaves today's paid packs intact.
+        readonly Bread[] morningBread=new Bread[2];
+        readonly int[] morningQty=new int[2];
+
+        void PlanTrays()
+        {
+            if (!Store.CanPlanTrays) return;
+            bool Ready(Bread id) => Store.Known(id) && Store.Packs(id)>0;
+            Bread first=Ready(Store.Pinned.Id) ? Store.Pinned.Id : Store.Featured.Id;
+            if (!Ready(first))
+                foreach(var r in BakeryMenu.All)
+                    if (Ready(r.Id)) { first=r.Id; break; }
+            Bread other=Store.Trend;
+            if (other==first || !Ready(other))
+            {
+                other=first;
+                foreach(var r in BakeryMenu.All)
+                    if (r.Id!=first && Ready(r.Id) && (other==first || Store.Demand(r.Id)>Store.Demand(other)))
+                        other=r.Id;
+            }
+            morningBread[0]=first;
+            morningBread[1]=other;
+            morningQty[0]=Math.Min(Store.Portions,Store.TrayLimit(first,other,1));
+            morningQty[1]=Math.Min(3,Store.TrayLimit(other,first,morningQty[0]));
+            ShowPage(Page.Trays);
+        }
+
+        Bread OtherRecipe(int slot)
+        {
+            var current=morningBread[slot];
+            var other=morningBread[1-slot];
+            var recipes=BakeryMenu.All;
+            int start=recipes.IndexOf(BakeryMenu.Get(current));
+            for(int i=1;i<recipes.Count;i++)
+            {
+                var id=recipes[(start+i)%recipes.Count].Id;
+                if (Store.TrayLimit(id,other,morningQty[1-slot])>0) return id;
+            }
+            return Bread.None;
+        }
+
+        void OpeningTrays()
+        {
+            Title("오븐에 넣을 첫 두 판");
+            int cost=0;
+            for (int i=0;i<2;i++)
+            {
+                int slot=i;
+                Bread id=morningBread[i],other=morningBread[1-i],next=OtherRecipe(i);
+                int limit=Store.TrayLimit(id,other,morningQty[1-i]);
+                int n=morningQty[i];
+                var r=BakeryMenu.Get(id);
+                cost+=Store.Cost(r)*n;
+                float y=51-i*62;
+                Art(Leaf,art.MenuPicture(id),-184,y,41,38);
+                InkAt(Leaf,$"{i+1}번  {r.Name}",17,-92,y+11,126,23,TextAnchor.MiddleLeft);
+                InkAt(Leaf,$"{r.Seconds}초  ·  판매 {Store.Price(id)}G",14,-92,y-10,126,22,TextAnchor.MiddleLeft);
+                // With exactly two full orders, swap their positions without
+                // taking a pack reserved on the other tray.
+                bool swap=next==Bread.None && id!=other;
+                var change=Choice("Switch tray "+i,swap ? "맞바꾸기" : "바꾸기",13,y,81,()=>
+                {
+                    if (swap)
+                    {
+                        Array.Reverse(morningBread);
+                        Array.Reverse(morningQty);
+                    }
+                    else
+                    {
+                        morningBread[slot]=next;
+                        morningQty[slot]=Math.Min(n,Store.TrayLimit(next,other,morningQty[1-slot]));
+                    }
+                    ShowPage(Page.Trays);
+                },art.mint,15);
+                change.interactable=swap || next!=Bread.None;
+                Choice("Less tray "+i,"-",85,y,52,()=>
+                {
+                    morningQty[slot]--;
+                    ShowPage(Page.Trays);
+                },art.mint,22).interactable=n>1;
+                InkAt(Leaf,n+"개",17,133,y,41,27);
+                Choice("More tray "+i,"+",181,y,52,()=>
+                {
+                    morningQty[slot]++;
+                    ShowPage(Page.Trays);
+                },art.honey,22).interactable=n<limit;
+            }
+            int difference=Store.Seconds(BakeryMenu.Get(morningBread[0]))-Store.Seconds(BakeryMenu.Get(morningBread[1]));
+            Line(difference==0 ? "두 판이 동시에 익어요. 한 판씩 꺼내요." :
+                $"{(difference<0 ? 1 : 2)}번이 {Math.Abs(difference)}초 먼저 익어요.",-60,16);
+            InkAt(Leaf,$"{morningQty[0]+morningQty[1]}개  ·  원가 {cost}G",17,-94,-107,201,29);
+            Choice("Bake both","두 판으로 시작",111,-106,181,()=>
+            {
+                if (!Store.OpenWithTrays(morningBread[0],morningQty[0],morningBread[1],morningQty[1])) return;
+                run.Cancel();
+                Post(1.6f);
+                ShowPage(Page.Floor);
+            });
+        }
+
         void Checklist()
         {
             Title(Store.Day+"일차  ·  오늘의 목표");

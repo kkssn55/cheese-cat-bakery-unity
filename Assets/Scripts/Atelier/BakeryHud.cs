@@ -26,7 +26,7 @@ namespace CheeseCat.Atelier
         string note;
         int savedStep = -1, lastSecond = -1;
         WorkPlace direction;
-        enum Page { Floor, Book, Portions, Ledger, Equipment, Price, Customer, Summary, Breakdown, Options, Tips, Upgrade, ReadOnly, Market, Goals, Network }
+        enum Page { Floor, Book, Portions, Ledger, Equipment, Price, Customer, Summary, Breakdown, Options, Tips, Upgrade, ReadOnly, Market, Goals, Network, Trays }
         Page page;
         Image sheet;
         public bool Blocked => page!=Page.Floor;
@@ -79,7 +79,7 @@ namespace CheeseCat.Atelier
         readonly Image[] forecastIcons=new Image[3];
         readonly Text[] forecastCounts=new Text[3];
         readonly Bread[] forecastBread=new Bread[3];
-        Button marketButton;
+        Button marketButton,planTrays;
         readonly Button[] ovens=new Button[2];
         readonly Text[] bells=new Text[2];
         readonly Image[] ovenIcons=new Image[2];
@@ -108,6 +108,11 @@ namespace CheeseCat.Atelier
             var help=Picture(service,"Task",art.Tool("pill_green_long"));
             Place(help.transform,.5f,1,-6,-30,173,49);
             guidance=Caption(help.transform,"",16,.116f,.175f,.94f,.774f);
+            planTrays=Press(service,"Plan trays",art.mint,PlanTrays);
+            Place(planTrays.transform,.5f,1,-6,-30,173,52);
+            Art(planTrays.transform,art.Tool("brick_oven"),-48,-2,30,27);
+            InkAt(planTrays.transform,"첫 두 판 고르기",16,21,-2,110,24);
+            planTrays.gameObject.SetActive(false);
             var goals=Press(service,"Goals",art.mint,()=>ShowPage(Page.Goals));
             Place(goals.transform,1,1,-108,-30,101,52);
             goalProgress=InkAt(goals.transform,"",15,5,8,76,17);
@@ -218,6 +223,7 @@ namespace CheeseCat.Atelier
             if (Store.Hours==ShopHours.Preparing)
             {
                 if (target==WorkPlace.Display) ShowPage(Page.Ledger);
+                else if (target==WorkPlace.Oven && Store.CanPlanTrays) PlanTrays();
                 else if (ShopRun.Pantry(target)) Market();
                 else Notify(Store.CanOpen ? "영업을 시작해요" : "재료부터 사요");
                 return;
@@ -533,7 +539,9 @@ namespace CheeseCat.Atelier
             }
             bool baking=Store.Hours==ShopHours.Open && !twin && Store.Step==BakeStep.InOven && noticeLeft<=0;
             timerPaper.gameObject.SetActive(baking);
-            guidance.transform.parent.gameObject.SetActive(!baking && !twin);
+            bool plan=Store.CanPlanTrays && noticeLeft<=0;
+            planTrays.gameObject.SetActive(plan);
+            guidance.transform.parent.gameObject.SetActive(!baking && !twin && !plan);
             if (baking)
             {
                 Place(timerPaper.transform,.5f,1,-6,-30,164,55);

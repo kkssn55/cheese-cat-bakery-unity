@@ -59,6 +59,7 @@ namespace CheeseCat.Atelier
             switch (page)
             {
                 case Page.Market: PurchaseIngredients(); break;
+                case Page.Trays: OpeningTrays(); break;
                 case Page.Goals: Checklist(); break;
                 case Page.Book: Recipes(); break;
                 case Page.Price: RecipeDetails(); break;
@@ -318,7 +319,7 @@ namespace CheeseCat.Atelier
             {
                 case FitOut.Showcase: return "진열 6개에서 10개";
                 case FitOut.Mixer: return "한 판 3개에서 5개";
-                case FitOut.Oven: return "두 판 동시 굽기";
+                case FitOut.Oven: return "개점 전 두 판 배정";
                 case FitOut.Floor: return Store.FloorLevel==0 ? "재료 선반 · 손님 +2" : "납품대 · 손님 +2";
                 case FitOut.Staff: return Store.Staff==0 ? "예산 맞춰 판매" : "빵 꺼내서 진열";
                 default: return Store.Branches==0 ? "식빵 하루 3개 납품" : "치즈냥 식빵 5개 납품";

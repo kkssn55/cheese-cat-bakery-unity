@@ -450,7 +450,7 @@ namespace CheeseCat.Atelier
             Need(!managing && !inside && hud.Open.isActiveAndEnabled,"Challenge inaccessible after playing");
             Need(walkingIn>0 && walkingOut>0,"Missing customer movement");
             Debug.Log($"Bakery traffic {Screen.width} arrival={walkingIn} departure={walkingOut} error={guestAngle:F2}");
-            Need(storeViews==76 && inkFrames==storeViews && shopSteps>0 && Acceptance.Readable(storeContrast),
+            Need(storeViews==80 && inkFrames==storeViews && shopSteps>0 && Acceptance.Readable(storeContrast),
                 "Incomplete bakery review");
             Debug.Log($"Bakery store {Screen.width} complete shots={storeViews} visits={served} sales={sales} profit={profit} " +
                 $"angles={shopAngle:F2} moving={shopSteps} minTouch={shopMinTouch:F2} minText={shopMinText:F2} contrast={storeContrast:F2}");
@@ -574,23 +574,41 @@ namespace CheeseCat.Atelier
             foreach(var v in ShopWait(180,()=>hud.Blocked)) yield return v;
             foreach(var v in Shot("63-supplies")) yield return v;
             ShopClick("Close page"); yield return null;
-            // Place two different batches on the two racks and leave the first for the helper.
+            // Exercise the owner's actual morning controls. No injected hot oven.
             var basket=new int[BakeryMenu.Slots];
             basket[(int)Bread.Loaf]=2;
             basket[(int)Bread.Cheese]=3;
-            Need(s.Promote(Bread.Loaf) && s.Buy(basket) && s.Open(),"Twin oven ingredients");
-            Need(s.SetPortions(3) && s.Add(Ingredient.Flour) && s.Knead(),"Loaf mix");
-            s.Advance(BakeryBusiness.KneadTime);
-            Need(s.UseOven(),"First oven");
-            Need(s.SetPortions(3) && s.Add(Ingredient.Flour) && s.Add(Ingredient.Milk) && s.Knead(),"Cheese mix");
-            s.Advance(BakeryBusiness.KneadTime);
-            Need(s.UseOven() && s.FreeOven<0,"Second oven must be independent");
-            // Install the save at this exact point, just as after a phone interruption.
+            Need(s.Promote(Bread.Loaf) && s.Buy(basket) && s.CanPlanTrays,"Twin oven ingredients");
+            foreach(var v in ShopWait(15)) yield return v;
+            foreach(var v in Shot("77-morning-ovens")) yield return v;
+            int till=s.Cash;
+            ShopClick("Plan trays"); yield return null;
+            ShopClick("Less tray 0"); yield return null;
+            ShopClick("Switch tray 1"); yield return null;
+            foreach(var v in Shot("78-split-order")) yield return v;
+            ShopClick("Close page"); yield return null;
+            Need(s.Elapsed==0 && s.Cash==till && s.TotalPacks==6 && s.Materials==0 &&
+                s.InProgress==0,"Preview consumed the order");
+            ShopClick("Plan trays"); yield return null;
+            ShopClick("Switch tray 0"); yield return null;
+            ShopClick("Switch tray 1"); yield return null;
+            foreach(var v in Shot("79-plan-ovens")) yield return v;
+            ShopClick("Less tray 1"); yield return null;
+            ShopClick("More tray 1"); yield return null;
+            ShopClick("Bake both"); yield return null;
+            Need(s.Hours==ShopHours.Open && s.Elapsed==0 && s.Cash==till && s.TotalPacks==0 &&
+                s.Materials==225 && s.Oven(0).bread==Bread.Loaf && s.Oven(0).left==6000 &&
+                s.Oven(1).bread==Bread.Cheese && s.Oven(1).left==10000,"Wrong opening allocation");
+            foreach(var v in Shot("80-first-trays")) yield return v;
+            RoundTrip();
+            // Restore the real twin bake just as after a phone interruption.
             InspectShop(s.Snapshot());
             s=owner.Store;
             foreach(var v in ShopWait(75)) yield return v;
             foreach(var v in Shot("64-twin-bake")) yield return v;
-            foreach(var v in ShopWait(75,()=>s.Oven(0).Golden)) yield return v;
+            foreach(var v in ShopWait(110,()=>s.Oven(0).Golden)) yield return v;
+            Need(s.Elapsed==6000 && s.Oven(1).left==4000,"Ovens did not bake concurrently");
+            Debug.Log($"Bakery twin {Screen.width} overlap={s.Elapsed} next={s.Oven(1).left} bill={s.Materials}");
             foreach(var v in Shot("65-first-bell")) yield return v;
             foreach(var v in ShopWait(100)) yield return v;
             Need(!s.Delivery.Empty && s.Oven(0).Empty && !s.Oven(1).Empty,"No assistant");

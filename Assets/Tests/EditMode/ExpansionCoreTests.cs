@@ -56,6 +56,69 @@ namespace CheeseCat.Tests
         }
 
         [Test]
+        public void TwoTraysStartOnlyOnOpeningAndUseEachPackOnce()
+        {
+            const Bread loaf=Bread.Loaf,cheese=Bread.Cheese;
+            var s=Store(tools:4,cash:500);
+            int[] basket=Packs(loaf,3);
+            basket[(int)cheese]=3;
+            Assert.That(s.Buy(basket) && s.CanPlanTrays);
+            Assert.That(!s.Advance(60000) && s.Elapsed==0 && s.Materials==0 && s.Cash==275);
+            Assert.That(s.OpenWithTrays(cheese,3,loaf,3));
+            Assert.That(!s.OpenWithTrays(cheese,3,loaf,3) && !s.CanPlanTrays);
+            Assert.That(s.TimeLeft==150000 && s.Oven(0).left==10000 && s.Oven(1).left==6000);
+            Assert.That(s.Space==0 && s.TotalPacks==0 && s.Cash==275 && s.Materials==225);
+            s=Reload(s);
+            s.Advance(5999);
+            Assert.That(s.Oven(1).left==1 && s.Oven(0).left==4001 && !s.UseOven(1,5999));
+            s.Advance(1);
+            Assert.That(s.Focus==1 && s.UseOven(1,6000) && s.Display());
+            s=Reload(s);
+            s.Advance(4000);
+            Assert.That(s.Oven(0).Golden && s.GoldenStock(loaf)==2 && s.Sales==69);
+            Assert.That(s.UseOven(0,10000) && s.Display() && s.GoldenStock(cheese)==3);
+            Assert.That(Reload(s).Spent(cheese)==150 && s.Spent(loaf)==75);
+        }
+
+        [Test]
+        public void RejectAnInvalidPairBeforeChangingEitherOvenOrTheTill()
+        {
+            const Bread loaf=Bread.Loaf;
+            var s=Store(tools:4);
+            Assert.That(s.Buy(Packs(loaf,5)) && s.CanPlanTrays);
+            Assert.That(!s.OpenWithTrays(loaf,3,loaf,3) && !s.OpenWithTrays(loaf,1,loaf,4));
+            Assert.That(!s.OpenWithTrays(loaf,0,loaf,3) && !s.OpenWithTrays(loaf,-1,loaf,2));
+            Assert.That(!s.OpenWithTrays(loaf,1,(Bread)999,1) && !s.OpenWithTrays(Bread.None,2,loaf,1));
+            Assert.That(!s.OpenWithTrays(loaf,3,Bread.Cheese,1));
+            Assert.That(s.Hours==ShopHours.Preparing && s.TotalPacks==5 && s.InProgress==0 && s.Materials==0);
+            s=Reload(s);
+            Assert.That(s.TrayLimit(loaf,loaf,3)==2 && s.OpenWithTrays(loaf,2,loaf,3));
+            Assert.That(s.InProgress==5 && s.Materials==125);
+            s.Advance(150000);
+            Assert.That(Reload(s).Snacks==5 && s.TodaySnacks==5 && s.Sales==0);
+        }
+
+        [Test]
+        public void OpeningTraysRespectTheShelfTheMixerAndTheRecipeNotebook()
+        {
+            const Bread loaf=Bread.Loaf,roll=Bread.Croissant;
+            var single=Store();
+            Assert.That(single.Buy(Packs(loaf,3)) && !single.OpenWithTrays(loaf,2,loaf,1) && single.Open());
+            var s=Store(tools:6);
+            Assert.That(s.Buy(Packs(loaf,5)) && s.Buy(Packs(roll,5)));
+            Assert.That(!s.OpenWithTrays(loaf,5,roll,2) && s.TrayLimit(roll,loaf,5)==1);
+            Assert.That(s.FollowHint(Bread.Pudding) && s.Buy(Packs(Bread.Pudding,2)));
+            Assert.That(!s.CanPlanTrays && !s.OpenWithTrays(loaf,1,roll,1));
+            Assert.That(s.Mark(loaf) && s.CanPlanTrays && !s.OpenWithTrays(loaf,1,Bread.Pudding,1));
+            Assert.That(s.Add(Ingredient.Flour) && !s.OpenWithTrays(loaf,1,roll,1));
+            Assert.That(s.ReturnIngredients() && s.OpenWithTrays(loaf,5,roll,1));
+            Assert.That(Reload(s).Space==0 && s.Packs(Bread.Pudding)==2 && !s.Known(Bread.Pudding));
+            var full=Store(tools:7);
+            Assert.That(full.Buy(Packs(loaf,10)) && full.OpenWithTrays(loaf,5,loaf,5));
+            Assert.That(Reload(full).Space==0 && !full.CanPlanTrays);
+        }
+
+        [Test]
         public void ExtensionRequiresRoomAndStaffAndIsNeverBoughtOnCredit()
         {
             var s=Store(cash:25);

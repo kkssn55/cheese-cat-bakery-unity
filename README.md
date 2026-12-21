@@ -1,6 +1,6 @@
 # 치즈냥 베이커리 (Unity)
 
-500G로 시작해 날씨와 인기 메뉴를 보고 재료를 삽니다. 2분 30초 동안 빵을 구워 팔고, 마감 뒤에 매장을 넓히거나 알바를 고용하고 지점을 여는 3D 모바일 경영 게임입니다. [첫 영업과 확장](docs/bakery-management.md) · [첫 판매 영상](docs/renders/daybook/first-sale.webm) · [증축과 지점 운영 영상](docs/renders/daybook/growth.webm) · [치즈의 여덟 동작과 관절표](docs/cheese-rig.md)를 볼 수 있습니다. 기존 [웹 저장소](https://github.com/kkssn55/cheese-cat-bakery)는 이관 원본으로만 사용합니다.
+500G로 시작해 날씨와 인기 메뉴를 보고 재료를 삽니다. 2분 30초 동안 빵을 구워 팔고, 마감 뒤에 매장을 넓히거나 알바를 고용하고 지점을 여는 3D 모바일 경영 게임입니다. [첫 영업과 확장](docs/bakery-management.md) · [첫 판매 영상](docs/renders/daybook/first-sale.webm) · [2번 오븐을 산 다음 날](docs/renders/daybook/two-ovens.webm) · [증축과 지점 운영 영상](docs/renders/daybook/growth.webm) · [치즈의 여덟 동작과 관절표](docs/cheese-rig.md)를 볼 수 있습니다. 기존 [웹 저장소](https://github.com/kkssn55/cheese-cat-bakery)는 이관 원본으로만 사용합니다.
 
 ## 실행
 

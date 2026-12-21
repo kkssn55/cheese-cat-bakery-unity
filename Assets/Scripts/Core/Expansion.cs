@@ -65,6 +65,48 @@ namespace CheeseCat
             return true;
         }
 
+        // Before opening, prepare two recipes that the owner has already learned.
+        // Planning never consumes packs. Both ovens start at t=0 on confirmation,
+        // so a return trip to the pantry cannot eat up the shorter baking time.
+        public bool CanPlanTrays
+        {
+            get
+            {
+                if (Hours!=ShopHours.Preparing || OvenCount!=2 || Trial!=null ||
+                    InBowl!=0 || InProgress!=0 || OnDisplay!=0 || TotalPacks<2) return false;
+                int count=0;
+                for (int i=1;i<BakeryMenu.Slots;i++)
+                {
+                    var id=(Bread)i;
+                    if (Packs(id)>0 && Known(id)) count+=Packs(id);
+                    if (count>=2) return true;
+                }
+                return false;
+            }
+        }
+
+        public int TrayLimit(Bread id,Bread other,int used)
+        {
+            if (!Known(id) || used<1 || used>BatchLimit) return 0;
+            int left=Packs(id)-(id==other ? used : 0);
+            return Math.Max(0,Math.Min(left,Math.Min(BatchLimit,Space-used)));
+        }
+
+        public bool OpenWithTrays(Bread first,int a,Bread second,int b)
+        {
+            if (!CanPlanTrays || a<1 || b<1 || a>TrayLimit(first,second,b) ||
+                b>TrayLimit(second,first,a)) return false;
+            if (!Open()) return false;
+            book.packs[(int)first]-=a;
+            book.packs[(int)second]-=b;
+            book.materials+=BakeryMenu.Cost(first)*a+BakeryMenu.Cost(second)*b;
+            Heat(0,first,a);
+            Heat(1,second,b);
+            var next=NextBake();
+            if (next!=null) SetPlan(next.Id);
+            return true;
+        }
+
         // A branch buys actual display stock. The same piece cannot be sold at
         // the register or be converted into a treat at the end of this day.
         public bool CanShip(int branch) => Hours==ShopHours.Open && (uint)branch<Branches &&
