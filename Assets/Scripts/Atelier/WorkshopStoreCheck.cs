@@ -180,10 +180,31 @@ namespace CheeseCat.Atelier
             return worst;
         }
 
+        void CheckMarketSpacing()
+        {
+            var buttons=hud.Safe.GetComponentsInChildren<Button>();
+            var shortages=buttons.SingleOrDefault(b=>b.name=="Shortages");
+            if (!shortages) return;
+            var heading=shortages.transform.parent.Find("Market heading");
+            Need(heading,"Missing purchase heading");
+            var shortcut=BoundsOf(shortages);
+            Need(BoundsOf(heading).xMax+1<=shortcut.xMin,"Forecast covered by shortages");
+            foreach (var b in buttons)
+                if (b.name.StartsWith("Less ") || b.name.StartsWith("More "))
+                    Need(BoundsOf(b).yMax+1<=shortcut.yMin,"Missing gap above "+b.name);
+        }
+
         void CheckStations()
         {
-            // Sample all four corners as well as the centre of each projected touch area.
             float half = Acceptance.MinTouchPoints*.5f;
+            CheckStationEdges(half);
+            if (pixelsPerPoint>1) CheckStationEdges(half*pixelsPerPoint);
+            if (hud.StationHalfSize>half*pixelsPerPoint) CheckStationEdges(hud.StationHalfSize);
+        }
+
+        // Test the centre, sides and corners with a visitor standing at the till.
+        void CheckStationEdges(float half)
+        {
             var last=owner.Store.FloorLevel==2 ? WorkPlace.Dispatch :
                 owner.Store.FloorLevel==1 ? WorkPlace.Stockroom : WorkPlace.Display;
             for (var place=WorkPlace.Flour;place<WorkPlace.Window+owner.Store.Tables;place++)
@@ -195,7 +216,7 @@ namespace CheeseCat.Atelier
                 {
                     Vector2 test=centre+new Vector2(x,y)*half;
                     Need(Safe.Contains(test) && !HitsHud(test) && !GuestAt(test) && CounterAt(test)==place,
-                        $"Station {place} has no {2*half}pt hit area at {test}");
+                        $"Station {place} misses {2*half}px target at {test}, guest={GuestAt(test)}");
                 }
             }
         }
@@ -820,6 +841,7 @@ namespace CheeseCat.Atelier
             Need(printed.Count(c=>c.r>248 && c.b>248 && c.g<10)<=Acceptance.MaxMissingShaderPixels,"Missing shop shader "+label);
             Need(printed.Where((c,i)=>i%149==0).Select(c=>c.r).Distinct().Count()>=Acceptance.MinRedLevels,"Blank shop "+label);
             CheckLayout();
+            CheckMarketSpacing();
             if (!hud.Blocked)
             {
                 CheckStations();

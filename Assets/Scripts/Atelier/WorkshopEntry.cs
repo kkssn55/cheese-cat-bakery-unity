@@ -14,6 +14,17 @@ namespace CheeseCat.Atelier
         bool isolated = false;
         Rect testSafe;
 
+        float ShopDensity
+        {
+            get
+            {
+#if UNITY_STANDALONE_LINUX && !UNITY_EDITOR
+                if (profileDpi>0) return profileDpi/160f;
+#endif
+                return Screen.dpi/160f;
+            }
+        }
+
 #if UNITY_EDITOR
         public void BindArt(bool forBuild = false) => art = WorkshopArt.Load(forBuild ? transform : null);
 #endif
@@ -45,7 +56,7 @@ namespace CheeseCat.Atelier
             else
 #endif
                 hud = new ShopHud(transform,art);
-            hud.Fit(Safe,Screen.width,Screen.height,Screen.dpi / 160);
+            hud.Fit(Safe,Screen.width,Screen.height,ShopDensity);
             audible = !isolated && FeedbackSettings.Read(PlayerPrefs.GetInt(FeedbackSettings.SoundKey,1));
             PrepareBakery();
         }

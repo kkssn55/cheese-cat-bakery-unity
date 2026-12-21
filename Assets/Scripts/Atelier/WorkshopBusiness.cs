@@ -128,12 +128,18 @@ namespace CheeseCat.Atelier
         // Each pickup owns a thumb-sized projected region even where the model is narrow.
         // A single tap selects the closest prop. A drag is never interpreted as a purchase.
         static readonly Plane ShopGround = new Plane(Vector3.up,Vector3.zero);
+        // Projected centres have fractional pixels. Keep the entire boundary
+        // pixel in the station so its far corner never opens the guest sheet.
+        static bool ContainsStation(Vector2 centre,Vector2 point,float halfWidth,float halfHeight) =>
+            point.x>=Mathf.Floor(centre.x-halfWidth) && point.x<=Mathf.Ceil(centre.x+halfWidth) &&
+            point.y>=Mathf.Floor(centre.y-halfHeight) && point.y<=Mathf.Ceil(centre.y+halfHeight);
+
         WorkPlace CounterAt(Vector2 pixel)
         {
             var selected = WorkPlace.Floor;
             float best=1;
             float unit=Screen.height/(2*lens.orthographicSize);
-            float finger=Mathf.Max(1,Screen.dpi/160)*Acceptance.MinTouchPoints*.5f;
+            float finger=hud.StationHalfSize;
             var end=owner.Store.FloorLevel==2 ? WorkPlace.Dispatch :
                 owner.Store.FloorLevel==1 ? WorkPlace.Stockroom : WorkPlace.Display;
             for (var i=WorkPlace.Flour;i<WorkPlace.Window+owner.Store.Tables;i++)
@@ -143,9 +149,10 @@ namespace CheeseCat.Atelier
                 float dx=ShopRun.TableStop(i) ? .94f : i==WorkPlace.Board ? 1.08f : i==WorkPlace.Oven ? 1.25f : .73f;
                 float dz=i==WorkPlace.Display ? 1.68f : i==WorkPlace.Oven ? 1.24f :
                     i==WorkPlace.Board ? .94f : .81f;
-                float d=Mathf.Max(Mathf.Abs(centre.x-pixel.x)/Mathf.Max(finger,unit*dx),
-                    Mathf.Abs(centre.y-pixel.y)/Mathf.Max(finger,unit*dz));
-                if (d>1 || (selected!=WorkPlace.Floor && d>=best)) continue;
+                float w=Mathf.Max(finger,unit*dx), h=Mathf.Max(finger,unit*dz);
+                if (!ContainsStation(centre,pixel,w,h)) continue;
+                float d=Mathf.Max(Mathf.Abs(centre.x-pixel.x)/w,Mathf.Abs(centre.y-pixel.y)/h);
+                if (selected!=WorkPlace.Floor && d>=best) continue;
                 selected=i;
                 best=d;
             }
@@ -160,8 +167,8 @@ namespace CheeseCat.Atelier
             var guest=(Vector2)lens.WorldToScreenPoint(bakery.Visitor.position+Vector3.up*.45f);
             if ((guest-pixel).magnitude >= .094f*Safe.height) return false;
             var at=(Vector2)lens.WorldToScreenPoint(BakehouseView.Centre(WorkPlace.Display));
-            float radius=Mathf.Max(1,Screen.dpi/160)*Acceptance.MinTouchPoints*.5f;
-            return Mathf.Max(Mathf.Abs(pixel.x-at.x),Mathf.Abs(pixel.y-at.y))>radius;
+            float radius=hud.StationHalfSize;
+            return !ContainsStation(at,pixel,radius,radius);
         }
 
         void AimShop(Vector2 pixel,bool drag)
@@ -171,8 +178,8 @@ namespace CheeseCat.Atelier
             {
                 if (GuestAt(pixel)) { hud.CustomerPage(); return; }
                 var slate=(Vector2)bakery.WindowPoint(BakehouseView.SignX,.526f,-1.935f);
-                float finger=Mathf.Max(1,Screen.dpi/160)*Acceptance.MinTouchPoints*.5f;
-                if (Mathf.Abs(pixel.x-slate.x)<=finger && Mathf.Abs(pixel.y-slate.y)<=finger)
+                float finger=hud.StationHalfSize;
+                if (ContainsStation(slate,pixel,finger,finger))
                 {
                     hud.Today();
                     return;
@@ -208,7 +215,7 @@ namespace CheeseCat.Atelier
 
         void TickBakery(float dt)
         {
-            hud.Fit(Safe,Screen.width,Screen.height,Screen.dpi/160);
+            hud.Fit(Safe,Screen.width,Screen.height,ShopDensity);
             var store=owner.Store;
             hud.CheckReturn();
             sinceCheckpoint+=dt;

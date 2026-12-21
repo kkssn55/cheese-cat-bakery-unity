@@ -167,6 +167,12 @@ namespace CheeseCat.Atelier
         // test (59pt). A phone that reports a shallower inset still keeps the HUD this far in.
         public static float EdgeGuide(float density) => Acceptance.WideCutout * Mathf.Max(1,density);
 
+        // A phone can report e.g. 460/160 DPI units per point for a 3x
+        // display. Keep the whole on-screen target when the shop scales up.
+        public static float StationRadius(float density,float canvasScale) =>
+            Mathf.Ceil(Mathf.Max(Mathf.Max(1,density),canvasScale)*Acceptance.MinTouchPoints*.5f);
+        public float StationHalfSize { get; private set; }
+
         public void Fit(Rect safe, int screenWidth, int screenHeight, float density)
         {
             if (safe == given && screenWidth == width && screenHeight == height) return;
@@ -176,6 +182,7 @@ namespace CheeseCat.Atelier
             scale = Mathf.Min(safe.width / 562f, safe.height / Acceptance.CompactHeight);
             float touch = Mathf.Max(1,density) * Acceptance.MinTouchPoints / 50f;
             canvas.scaleFactor = scale = Mathf.Max(scale, Mathf.Min(touch, safe.width / 494, safe.height / 297));
+            StationHalfSize=StationRadius(density,scale);
             // Sizes follow the reported safe area. Only the HUD's left and right edges move in.
             float guide = EdgeGuide(density);
             last = Rect.MinMaxRect(Mathf.Max(safe.xMin,guide), safe.yMin,

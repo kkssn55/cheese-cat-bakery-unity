@@ -27,14 +27,35 @@ namespace CheeseCat.Atelier
         Texture2D frame, ovenFrame;
         int ovenFrames;
         const float Step = 1f/30;
+        float profileDpi, pixelsPerPoint=1;
 
         partial void ConfigureCheck()
         {
-            if (!Environment.GetCommandLineArgs().Contains("-bakery-check")) return;
-            isolated = true;
-            bool small = Screen.width == Acceptance.CompactWidth;
-            float inset = small ? Acceptance.CompactCutout : Acceptance.WideCutout;
-            testSafe = new Rect(inset,Acceptance.BottomInset, Screen.width-2*inset, Screen.height-Acceptance.BottomInset);
+            var args=Environment.GetCommandLineArgs();
+            bool full=args.Contains("-bakery-check");
+            if (!full && !args.Contains("-bakery-density-check")) return;
+            isolated=true;
+            float inset=Screen.width==Acceptance.CompactWidth ? Acceptance.CompactCutout : Acceptance.WideCutout;
+            float bottom=Acceptance.BottomInset;
+            // Additional store-only replays at native pixel sizes. The original
+            // full CI run always takes precedence, even if both flags are set.
+            if (!full)
+            {
+                switch ((Screen.width,Screen.height))
+                {
+                    case (1334,750): pixelsPerPoint=2; profileDpi=326; inset=bottom=0; break;
+                    case (2556,1179): pixelsPerPoint=3; profileDpi=460; break;
+                    case (2160,1620): pixelsPerPoint=2; profileDpi=264; inset=0; bottom=20; break;
+                    default:
+                        Debug.LogError("Bakery check failed: unsupported screen profile");
+                        Application.Quit(1);
+                        return;
+                }
+                Debug.Log($"Bakery density {Screen.width}x{Screen.height} scale={pixelsPerPoint} dpi={profileDpi} sides={inset} bottom={bottom}");
+                inset*=pixelsPerPoint;
+                bottom*=pixelsPerPoint;
+            }
+            testSafe=new Rect(inset,bottom,Screen.width-2*inset,Screen.height-bottom);
             QualitySettings.vSyncCount = 0;
             Application.targetFrameRate = -1;
             Application.runInBackground = true;
@@ -78,11 +99,11 @@ namespace CheeseCat.Atelier
         {
             var rects = new List<Rect>();
             int overlaps = 0;
-            float guide = ShopHud.EdgeGuide(Screen.dpi/160);
+            float guide = ShopHud.EdgeGuide(ShopDensity);
             foreach (var button in hud.Safe.GetComponentsInChildren<Selectable>())
             {
                 var r = BoundsOf(button);
-                float target = Mathf.Min(r.width,r.height);
+                float target = Mathf.Min(r.width,r.height)/pixelsPerPoint;
                 minTouch = Mathf.Min(minTouch,target);
                 Need(Acceptance.FitsTouch(target,1), $"Small target {button.name} {target:F2}");
                 Need(r.xMin >= Safe.xMin && r.xMax <= Safe.xMax && r.yMin >= Safe.yMin && r.yMax <= Safe.yMax,
@@ -608,7 +629,7 @@ namespace CheeseCat.Atelier
         {
             if (!isolated) yield break;
             yield return null;
-            var frames = Round().GetEnumerator();
+            var frames = (profileDpi>0 ? TradingDay() : Round()).GetEnumerator();
             var end = new WaitForEndOfFrame();
             frame = new Texture2D(Screen.width,Screen.height,TextureFormat.RGB24,false);
             var film = Screen.width == Acceptance.WideWidth;
@@ -625,6 +646,11 @@ namespace CheeseCat.Atelier
                 }
                 if (!more)
                 {
+                    if (profileDpi>0)
+                    {
+                        Application.Quit(storeViews==127 && inkFrames==storeViews ? 0 : 1);
+                        break;
+                    }
                     if (ovenFrame != null) Destroy(ovenFrame);
                     Debug.Log($"Bakery sequence {Screen.width} frames={ovenFrames}");
                     Debug.Log($"Bakery complete {Screen.width} shots {shotCount} film {movieFrame}");

@@ -80,8 +80,9 @@ namespace CheeseCat.Atelier
 
         void PurchaseIngredients()
         {
-            InkAt(Leaf,"재료 사기  ·  "+ForecastTitle,19,-43,103,282,34);
-            Choice("Shortages","부족분",121,104,87,OpenRefill,art.mint,16);
+            // Keep the whole forecast to the left of the shortcut, even for the longest bread name.
+            InkAt(Leaf,"재료 사기  ·  "+ForecastTitle,19,-64,106,260,34).name="Market heading";
+            Choice("Shortages","부족분",121,107,87,OpenRefill,art.mint,16);
             for(int i=0;i<3 && i+firstPack<marketList.Count;i++)
             {
                 var id=marketList[firstPack+i];
@@ -105,13 +106,13 @@ namespace CheeseCat.Atelier
                 Line("한 개만 먼저 구워서 맛을 확인해요.",-45,16);
             }
             if (marketList.Count>3)
-                Choice("More packs","다음",-164,-111,77,()=>
+                Choice("More packs","다음",-164,-112,77,()=>
                 {
                     firstPack=firstPack+3>=marketList.Count ? 0 : firstPack+3;
                     ShowPage(Page.Market);
                 },art.mint);
-            afterBuy=InkAt(Leaf,"",16,marketList.Count>3 ? -42 : -78,-111,marketList.Count>3 ? 162 : 226,26);
-            pay=Choice("Buy packs","",124,-111,155,()=>
+            afterBuy=InkAt(Leaf,"",16,marketList.Count>3 ? -42 : -78,-112,marketList.Count>3 ? 162 : 226,26);
+            pay=Choice("Buy packs","",124,-112,155,()=>
             {
                 if (!(buyingForMix ? mixing.Restock(basket) : Store.Buy(basket))) return;
                 noticeLeft=0;

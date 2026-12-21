@@ -14,7 +14,7 @@ namespace CheeseCat.Atelier
         static readonly Color Teal = new Color32(39,94,86,255);
         static readonly Color Ivory = new Color32(255,251,235,255);
         static readonly Color LeafInk = new Color32(37,86,67,255);
-        static readonly Color RoseInk = new Color32(147,48,35,255);
+        static readonly Color RoseInk = new Color32(130,38,31,255);
 
         void BindPapers()
         {

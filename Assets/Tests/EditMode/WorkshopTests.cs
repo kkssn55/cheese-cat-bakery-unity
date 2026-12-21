@@ -11,6 +11,17 @@ namespace CheeseCat.Tests
 {
     public sealed class WorkshopTests
     {
+        [TestCase(1f, .942f, 1)]
+        [TestCase(326f / 160, 750f / 360, 2)]
+        [TestCase(460f / 160, 1116f / 360, 3)]
+        [TestCase(264f / 160, 2160f / 562, 2)]
+        public void ShopperCannotClaimTheEdgeOfTheServingTarget(float density,float scale,int pointsToPixels)
+        {
+            float width=2*ShopHud.StationRadius(density,scale);
+            Assert.That(width,Is.GreaterThanOrEqualTo(Acceptance.MinTouchPoints*pointsToPixels));
+            Assert.That(Acceptance.FitsTouch(width,density));
+        }
+
         [TestCase("KneadingTable")]
         [TestCase("Service")]
         public void FabricHasNoCoincidentTrianglesOnEitherSide(string part)

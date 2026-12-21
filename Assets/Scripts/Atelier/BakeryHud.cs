@@ -597,8 +597,8 @@ namespace CheeseCat.Atelier
                 // oven touch area even on short 16:9 phones with a dense display.
                 bool narrow=Safe.sizeDelta.x<614;
                 float clear=lensPosition(room,WorkPlace.Oven).x
-                    +Acceptance.MinTouchPoints*.5f/scale+5;
-                float width=Mathf.Clamp(Safe.sizeDelta.x-clear-3,121,narrow ? 149 : 168);
+                    +StationHalfSize/scale+5;
+                float width=Mathf.Clamp(Safe.sizeDelta.x-clear-3,108,narrow ? 149 : 168);
                 bool tight=width<146;
                 float margin=width*.5f+3;
                 float cx=Mathf.Min(Safe.sizeDelta.x-margin,
