@@ -35,7 +35,7 @@ for size in "$compact" "$wide"; do
     done
     grep -q "^Bakery ownership ${size%x*} looks=5 seats=4 orders=10 weekly=2 rewards=135$" "$log"
     grep -q "^Bakery continuity ${size%x*} old=2 event=450 repriced=66 held=17$" "$log"
-    grep -q "^Bakery store ${size%x*} complete shots=127 visits=6 sales=720 profit=300 " "$log"
+    grep -q "^Bakery store ${size%x*} complete shots=133 visits=6 sales=720 profit=300 " "$log"
     grep -q "^Bakery opening ${size%x*} guest=0 " "$log"
     for sample in 06-oven fan-ready heat-warning; do
         grep -q "^Bakery gauge ${size%x*} $sample " "$log"
@@ -93,7 +93,7 @@ folder = Path(os.environ['BAKERY_FRAMES'])
 expected = tuple(map(int, sys.argv[1].split('x')))
 views = int(sys.argv[3])
 service = sorted((folder/'bakery').glob('*.png'))
-if sorted(path.name.split('-', 1)[0] for path in service) != sorted(f'{index:02}' for index in range(1, 128)):
+if sorted(path.name.split('-', 1)[0] for path in service) != sorted(f'{index:02}' for index in range(1, 134)):
     raise ValueError('Missing bakery screen')
 for screen in service:
     data = screen.read_bytes()

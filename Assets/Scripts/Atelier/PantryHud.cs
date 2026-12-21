@@ -62,8 +62,12 @@ namespace CheeseCat.Atelier
             int n=Store.Inventory(slot);
             if (n==0) return "소진";
             int days=Store.ExpiresIn(slot);
-            return days==1 ? "오늘까지 "+Store.UseToday(slot)+"개" :
-                (n<=2 ? "부족  ·  " : "")+days+"일 남음";
+            // Closing has already aged the bins. The next expiry belongs to
+            // tomorrow's service, even while the receipt is still on screen.
+            bool closed=Store.Hours==ShopHours.Closed;
+            if (days==1) return (closed ? "내일까지 " : "오늘까지 ")+Store.UseToday(slot)+"개";
+            if (closed) return "내일부터 "+days+"일";
+            return (n<=2 ? "부족  ·  " : "")+days+"일 남음";
         }
 
         void SuppliesPage()
@@ -108,9 +112,12 @@ namespace CheeseCat.Atelier
             InkAt(Leaf,$"재고 {Store.Inventory(lot)}개  ·  {LifeLabel(lot)}",18,67,58,261,28);
             InkAt(Leaf,$"구입일부터 {IngredientStock.Life(lot)}일 보관",16,67,27,255,26);
             int risk=Store.UseToday(lot)*cost;
-            InkAt(Leaf,Store.Hours==ShopHours.Closed ? $"오늘 폐기 {Store.Discarded(lot)}개" :
-                risk>0 ? $"오늘 안 쓰면 {risk}G 손실" : $"가진 돈 {Gold(Store.Cash)}G",16,67,-1,261,23).color=risk>0 ? RoseInk : Ink;
-            if (Store.Hours==ShopHours.Closed)
+            bool closed=Store.Hours==ShopHours.Closed;
+            int lost=Store.Discarded(lot);
+            string report=closed ? (lost>0 ? $"오늘 폐기 {lost}개  ·  {lost*cost}G" : "오늘 폐기 없음") :
+                risk>0 ? $"오늘 안 쓰면 {risk}G 손실" : $"가진 돈 {Gold(Store.Cash)}G";
+            InkAt(Leaf,report,16,67,-1,261,23).color=(closed ? lost>0 : risk>0) ? RoseInk : Ink;
+            if (closed)
             {
                 Line("내일 영업을 준비할 때 주문할 수 있어요.",-47);
                 Choice("Bin back","창고로",0,-100,168,BackPage);

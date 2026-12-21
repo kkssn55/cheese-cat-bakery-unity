@@ -648,7 +648,7 @@ namespace CheeseCat.Atelier
                 {
                     if (profileDpi>0)
                     {
-                        Application.Quit(storeViews==127 && inkFrames==storeViews ? 0 : 1);
+                        Application.Quit(storeViews==ExpectedShopFrames && inkFrames==storeViews ? 0 : 1);
                         break;
                     }
                     if (ovenFrame != null) Destroy(ovenFrame);

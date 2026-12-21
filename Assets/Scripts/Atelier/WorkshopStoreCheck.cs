@@ -38,6 +38,7 @@ namespace CheeseCat.Atelier
         float shopAngle, guestAngle, shopMinTouch, shopMinText;
         int walkingIn, walkingOut;
         double storeContrast = double.PositiveInfinity;
+        const int ExpectedShopFrames=133;
         const string BlankFrame = "measure paper";
 
         void ShopClick(string id)
@@ -487,7 +488,7 @@ namespace CheeseCat.Atelier
             Need(managing && !hud.Blocked && !inside,"Lost management session");
             Need(walkingIn>0 && walkingOut>0,"Missing customer movement");
             Debug.Log($"Bakery traffic {Screen.width} arrival={walkingIn} departure={walkingOut} error={guestAngle:F2}");
-            Need(storeViews==127 && inkFrames==storeViews && shopSteps>0 && Acceptance.Readable(storeContrast),
+            Need(storeViews==ExpectedShopFrames && inkFrames==storeViews && shopSteps>0 && Acceptance.Readable(storeContrast),
                 "Incomplete bakery review");
             Debug.Log($"Bakery store {Screen.width} complete shots={storeViews} visits={served} sales={sales} profit={profit} " +
                 $"angles={shopAngle:F2} moving={shopSteps} minTouch={shopMinTouch:F2} minText={shopMinText:F2} contrast={storeContrast:F2}");

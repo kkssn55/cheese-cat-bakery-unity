@@ -1,6 +1,8 @@
 #if UNITY_STANDALONE_LINUX && !UNITY_EDITOR
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace CheeseCat.Atelier
 {
@@ -173,12 +175,34 @@ namespace CheeseCat.Atelier
             foreach(var v in Shot("116-write-off")) yield return v;
             ShopClick("Audit"); yield return null;
             ShopClick("Waste log"); yield return null;
+            int butter=IngredientStock.Special(Bread.Croissant);
+            Need(s.UseToday(butter)==1 && s.Discarded(butter)==0 &&
+                hud.Safe.GetComponentsInChildren<Text>().Any(t=>t.text=="내일까지 1개"),
+                "Closing inventory confused a future expiry with today's write-off");
             foreach(var v in Shot("117-losses")) yield return v;
+            ShopClick("Inspect bin "+IngredientStock.Milk); yield return null;
+            Need(hud.Safe.GetComponentsInChildren<Text>().Any(t=>t.text=="오늘 폐기 1개  ·  9G"),
+                "Discarded milk missing from today's losses");
+            foreach(var v in Shot("130-milk-loss")) yield return v;
+            ShopClick("Bin back"); yield return null;
+            ShopClick("Inspect bin "+butter); yield return null;
+            Need(hud.Safe.GetComponentsInChildren<Text>().Any(t=>t.text.Contains("내일까지 1개")) &&
+                hud.Safe.GetComponentsInChildren<Text>().Any(t=>t.text=="오늘 폐기 없음"),
+                "Butter incorrectly written off at close");
+            foreach(var v in Shot("131-keep-butter")) yield return v;
+            ShopClick("Bin back"); yield return null;
             ShopClick("Close page"); yield return null;
             ShopClick("Close page"); yield return null;
             ShopClick("Tomorrow"); yield return null;
             Need(s.WeeklySales==2 && s.AwaySold==0 && s.Preserved==0 && s.WasteCost==0 && s.FarmCredit==0,
                 "Yesterday leaked into today's books");
+            ShopClick("Management"); yield return null;
+            Need(s.UseToday(butter)==1 && s.DisposalRisk==IngredientStock.Unit(butter) &&
+                hud.Safe.GetComponentsInChildren<Text>().Any(t=>t.text=="오늘까지 1개"),
+                "The carried butter must now expire today");
+            foreach(var v in Shot("132-use-butter")) yield return v;
+            ShopClick("Close page"); yield return null;
+            ShopClick("Close page"); yield return null;
             RoundTrip();
             Debug.Log($"Bakery ownership {Screen.width} looks={faces.Count} seats={s.Seats} orders={s.SeatLimit} weekly={s.WeeklySales} rewards={earned}");
         }
@@ -229,12 +253,86 @@ namespace CheeseCat.Atelier
                 s.Profit==600 && s.Goals==3 && s.ReputationChange>0 && s.Rewards==50 && s.UnitsSold==9,
                 $"Unbalanced outing {s.EventSales}G sales={s.Sales} ratings={s.Satisfaction} goals={s.Goals}");
             RoundTrip();
+            var beforeReward=s.Snapshot();
             foreach(var v in Shot("122-outing-receipt")) yield return v;
             ShopClick("Tomorrow"); yield return null;
             Need(s.Day==3 && s.Regulars==1 && s.Rewards==50 && s.WeeklySales==9 && s.Cash==1475 &&
                 s.Sales==0 && s.Materials==0,"New day lost or reissued credits");
             RoundTrip();
             foreach(var v in Shot("123-morning")) yield return v;
+
+            // Play the same receipt a second way. Claim directly, send the
+            // original click again, then reopen it and carry cash into day 3.
+            InspectShop(beforeReward);
+            yield return null;
+            s=owner.Store;
+            var pay=hud.Safe.GetComponentsInChildren<Button>().Single(b=>b.name=="Closing reward");
+            var retry=pay.onClick;
+            ShopClick("Closing reward");
+            retry.Invoke();
+            yield return null;
+            Need(s.Cash==1525 && s.Profit==600 && s.Rewards==0 && s.Collected==50 && s.Day==2 &&
+                s.Hours==ShopHours.Closed && !hud.Safe.GetComponentsInChildren<Button>().Any(b=>b.name=="Closing reward"),
+                "Receipt collected twice, changed income or left the closing screen");
+            RoundTrip();
+            InspectShop(s.Snapshot());
+            yield return null;
+            s=owner.Store;
+            foreach(var v in Shot("128-collected")) yield return v;
+            ShopClick("Tomorrow"); yield return null;
+            Need(s.Day==3 && s.Cash==1525 && s.Rewards==0 && s.WeeklySales==9 &&
+                !s.CollectRewards() && s.Profit==0,"Closing reward lost or repeated after reopen");
+            RoundTrip();
+
+            // A solo owner needs the remaining stock and golden sale rule,
+            // without an empty staff report or a second payment on resume.
+            var shelf=new ShopBook {openingPantry=100,materials=100,hours=ShopHours.Open};
+            shelf.stock[(int)Bread.Cheese]=shelf.made[(int)Bread.Cheese]=shelf.golden[(int)Bread.Cheese]=2;
+            InspectShop(shelf);
+            yield return null;
+            s=owner.Store;
+            const long clockOut=1700000000;
+            Need(s.Stamp(clockOut,true) && s.ReturnAt(clockOut+1800),"Shelf return");
+            InspectShop(s.Snapshot());
+            yield return null;
+            s=owner.Store;
+            var welcome=hud.Safe.GetComponentsInChildren<Text>();
+            Need(hud.Blocked && s.Cash==620 && s.OnDisplay==1 && s.AwaySold==1 && s.AwayIncome==120 &&
+                s.ReturnNote.baked==0 && welcome.Any(t=>t.text.Contains("진열 2개 중 1개 남음")) &&
+                welcome.Any(t=>t.text.Contains("황금빵") && t.text.Contains("+25%")) &&
+                !welcome.Any(t=>t.text.Contains("직원 피로")),"Solo shelf sale or breakdown changed");
+            foreach(var v in Shot("129-away-shelf")) yield return v;
+            ShopClick("Acknowledge"); yield return null;
+            Need(!s.ReturnNote.Pending && !s.ReturnAt(clockOut+1800) && s.Cash==620,"Repeated shelf sale");
+            RoundTrip();
+
+            // Returning after the daily quota should not say the shelf is empty.
+            // The two unsold loaves remain available for local customers.
+            var fullCase=new ShopBook {openingPantry=250,materials=250,hours=ShopHours.Open,
+                equipment=1<<(int)FitOut.Showcase};
+            fullCase.stock[(int)Bread.Loaf]=fullCase.made[(int)Bread.Loaf]=10;
+            InspectShop(fullCase);
+            yield return null;
+            s=owner.Store;
+            long limitTime=clockOut+BakeryBusiness.AwaySeconds;
+            Need(s.Stamp(clockOut,true) && s.ReturnAt(limitTime) && s.AwaySold==8 && s.OnDisplay==2 &&
+                s.Cash==852 && s.AwayIncome==352,"Full display did not respect the first eight sales");
+            s.DismissReturn();
+            Need(s.Stamp(limitTime,true) && s.ReturnAt(limitTime+1800),"Second shelf return");
+            InspectShop(s.Snapshot());
+            yield return null;
+            s=owner.Store;
+            welcome=hud.Safe.GetComponentsInChildren<Text>();
+            Need(hud.Blocked && s.ReturnNote.capped && s.ReturnNote.sold==0 && s.Cash==852 &&
+                s.AwaySold==8 && s.OnDisplay==2 && welcome.Any(t=>t.text.Contains("진열한 빵 2개 그대로")) &&
+                welcome.Any(t=>t.text.Contains("위탁 판매 8개를 채웠어요")) &&
+                !welcome.Any(t=>t.text.Contains("없었어요")),"Daily cap reported an empty display");
+            foreach(var v in Shot("133-away-limit")) yield return v;
+            ShopClick("Acknowledge"); yield return null;
+            foreach(var v in ShopWait(155,()=>s.Served==1)) yield return v;
+            Need(s.OnDisplay==1 && s.AwaySold==8 && s.Cash==907 && s.Sales==407,
+                "Daily quota blocked the next counter sale");
+            RoundTrip();
 
             // A particularly expensive loaf. The decision clock is frozen in
             // a menu and survives a reload. The second guest buys it in full.

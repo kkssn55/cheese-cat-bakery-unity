@@ -195,7 +195,7 @@ namespace CheeseCat.Atelier
             }
             int looking=Store.Demand(r.Id);
             int tierNow=Store.PriceLevel(r.Id);
-            InkAt(Leaf,looking>0 ? (Store.Cashier>=0 ? "가격 조정 전 " : "구매 예상  ")+
+            InkAt(Leaf,looking>0 ? (Store.Cashier>=0 ? "흥정 전 예상 " : "구매 예상  ")+
                 $"{Store.Buyers(r.Id,tierNow)}/{looking}명  ·  {Store.Chance(r.Id,tierNow)}%" :
                 "이 빵을 찾는 손님이 없어요",15,39,-3,307,20).color=tierNow>0 ? RoseInk : LeafInk;
             InkAt(Leaf,"판매가",16,-170,-39,68,24);

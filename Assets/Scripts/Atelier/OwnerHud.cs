@@ -89,14 +89,21 @@ namespace CheeseCat.Atelier
             Field("평판",Store.Reputation+" ("+Signed(Store.ReputationChange)+")",3,true,Store.ReputationChange<0);
             string snacks=Store.TodaySnacks==0 ? "남은 빵 없음" : $"간식 +{Store.TodaySnacks}";
             Line($"{EventName}  {EventResult}    ·    {snacks}    ·    목표 {Store.Goals}/3",-58,15);
-            Choice("Results","빵별 손익",-157,-103,100,()=>{reportFrom=0; ShowPage(Page.Breakdown);},art.mint,16);
-            Choice("Audit",Store.Rewards>0 ? "보상 "+Gold(Store.Rewards)+"G" : "장부 상세",-51,-103,109,()=>ShowPage(Page.Books),art.honey,15);
-            Choice("Expand",Store.Expanded ? "확장 완료" : "확장 고르기",55,-103,97,()=>
+            Choice("Results","빵별 손익",-166,-103,82,()=>{reportFrom=0; ShowPage(Page.Breakdown);},art.mint,15);
+            Choice("Audit","장부",-89,-103,62,()=>ShowPage(Page.Books),art.mint,16);
+            // Keep the actions on either side still after collection. A second
+            // tap must not open an upgrade or advance to tomorrow.
+            if (Store.Rewards>0)
+                Choice("Closing reward",Gold(Store.Rewards)+"G 받기",-4,-103,98,ReceiveRewards,art.honey,16);
+            else
+                InkAt(Leaf,Store.Collected>0 ? Gold(Store.Collected)+"G 받음" : "보상 없음",
+                    15,-4,-103,97,35).color=LeafInk;
+            Choice("Expand",Store.Expanded ? "확장 완료" : "확장",82,-103,64,()=>
             {
                 showFacilities=false;
                 ShowPage(Page.Equipment);
             },art.mint,15);
-            Choice("Tomorrow","내일 준비",157,-103,100,NextDay,art.mint,16);
+            Choice("Tomorrow","내일 준비",163,-103,88,NextDay,art.mint,16);
         }
 
         void AuditPage()
@@ -144,13 +151,15 @@ namespace CheeseCat.Atelier
             }
             Choice("Other goals",career ? "일일 · 주간" : "장기 목표",-108,-100,174,()=>{career=!career;ShowPage(Page.Progress);},art.mint);
             if (Store.Rewards>0)
-                Choice("Receive",Gold(Store.Rewards)+"G 받기",96,-100,190,()=>
-                {
-                    if (!Store.CollectRewards()) return;
-                    Post(1.7f);
-                    ShowPage(Page.Progress);
-                });
+                Choice("Receive",Gold(Store.Rewards)+"G 받기",96,-100,190,ReceiveRewards);
             else InkAt(Leaf,Store.Collected>0 ? Store.Collected+"G 수령 완료" : "마감 후 받을 수 있어요",16,95,-100,204,28).color=LeafInk;
+        }
+
+        void ReceiveRewards()
+        {
+            if (!Store.CollectRewards()) return;
+            Post(1.7f);
+            ShowPage(page);
         }
 
         public void CheckReturn()
@@ -171,13 +180,27 @@ namespace CheeseCat.Atelier
             Title(note.sold>0 ? "다녀오셨어요" : "가게에 돌아왔어요");
             Art(Leaf,art.Tool("pose_napping"),-129,23,135,110);
             InkAt(Leaf,note.seconds/60+"분  ·  위탁 판매 "+note.sold+"개",18,75,60,246,26);
-            InkAt(Leaf,$"매출 +{note.income}G   ·   재료 {note.ingredients}G",17,76,30,253,27).color=LeafInk;
-            InkAt(Leaf,$"진열 {note.sold-note.baked}개   ·   직원이 구운 빵 {note.baked}개",16,76,1,251,23);
-            InkAt(Leaf,$"직원 피로 회복  {note.recovery}점",16,76,-25,248,23);
+            if (Store.Staff==0)
+            {
+                InkAt(Leaf,$"매출 +{note.income}G  ·  보유 {Gold(Store.Cash)}G",17,76,30,253,27).color=LeafInk;
+                string shelf=note.sold>0 ? $"진열 {Store.OnDisplay+note.sold}개 중 {Store.OnDisplay}개 남음" :
+                    Store.OnDisplay>0 ? $"진열한 빵 {Store.OnDisplay}개 그대로" : "진열한 빵이 없었어요.";
+                InkAt(Leaf,shelf,16,76,1,251,23);
+                InkAt(Leaf,"정가의 80%  ·  황금빵은 여기서 +25%",15,76,-25,253,23);
+            }
+            else
+            {
+                InkAt(Leaf,$"매출 +{note.income}G   ·   재료 {note.ingredients}G",17,76,30,253,27).color=LeafInk;
+                InkAt(Leaf,$"진열 {note.sold-note.baked}개   ·   직원이 구운 빵 {note.baked}개",16,76,1,251,23);
+                InkAt(Leaf,$"직원 피로 회복  {note.recovery}점",16,76,-25,248,23);
+            }
             string tip=!Store.AcceptConsignment ? "위탁 판매를 꺼 두어 매출과 재고는 그대로예요." :
                 Store.Hours!=ShopHours.Open ? "영업 중에 자리를 비우면 위탁 판매를 맡겨요." :
-                note.capped ? "계산 한도에 닿았어요. 최대 4시간, 하루 8개까지 팔아요." :
+                Store.AwaySold==BakeryBusiness.AwayLimit ? $"오늘 위탁 판매 {BakeryBusiness.AwayLimit}개를 채웠어요. 내일 다시 맡길 수 있어요." :
+                note.capped ? "자리를 비운 시간은 최대 4시간까지 계산해요." :
+                Store.Staff==0 ? "30분에 한 개씩, 최대 4시간 동안 하루 8개까지 팔아요." :
                 note.sold==0 ? "진열한 빵이 있어야 팔 수 있어요. 제빵 담당은 빵도 구워요." :
+                note.sold>note.baked ? "정가 80% · 황금빵 +25% · 30분당 1개, 하루 8개까지" :
                 "정가의 80%로 30분에 한 개씩, 영업일당 최대 8개예요.";
             Line(tip,-55,15);
             Choice("Acknowledge","가게로 돌아가기",0,-103,211,FinishReturn);
