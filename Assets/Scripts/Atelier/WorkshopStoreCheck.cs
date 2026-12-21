@@ -456,6 +456,8 @@ namespace CheeseCat.Atelier
             foreach (var v in InspectChain()) yield return v;
             foreach (var v in InspectExpansion()) yield return v;
             foreach (var v in InspectCafe()) yield return v;
+            foreach (var v in InspectManagement()) yield return v;
+            foreach (var v in InspectContinuity()) yield return v;
             ShopClick("Options");
             yield return null;
             Need(!hud.Safe.GetComponentsInChildren<Button>().Any(b=>b.name=="Rush"),"Retired mode returned");
@@ -464,7 +466,7 @@ namespace CheeseCat.Atelier
             Need(managing && !hud.Blocked && !inside,"Lost management session");
             Need(walkingIn>0 && walkingOut>0,"Missing customer movement");
             Debug.Log($"Bakery traffic {Screen.width} arrival={walkingIn} departure={walkingOut} error={guestAngle:F2}");
-            Need(storeViews==89 && inkFrames==storeViews && shopSteps>0 && Acceptance.Readable(storeContrast),
+            Need(storeViews==127 && inkFrames==storeViews && shopSteps>0 && Acceptance.Readable(storeContrast),
                 "Incomplete bakery review");
             Debug.Log($"Bakery store {Screen.width} complete shots={storeViews} visits={served} sales={sales} profit={profit} " +
                 $"angles={shopAngle:F2} moving={shopSteps} minTouch={shopMinTouch:F2} minText={shopMinText:F2} contrast={storeContrast:F2}");
@@ -590,7 +592,11 @@ namespace CheeseCat.Atelier
             ShopClick("Close page"); yield return null;
             // Exercise the owner's actual morning controls. No injected hot oven.
             var basket=new int[BakeryMenu.Slots];
-            basket[(int)Bread.Loaf]=2;
+            // The only loaf kit was bought five trading days ago. Its flour
+            // and starter have expired. Buy three fresh portions for the same
+            // 6-loaf / 225G allocation and check the preview spends nothing.
+            Need(s.TotalPacks==0 && s.PantryValue==0,"Fifth close failed to retire the loaf kit");
+            basket[(int)Bread.Loaf]=3;
             basket[(int)Bread.Cheese]=3;
             Need(s.Promote(Bread.Loaf) && s.Buy(basket) && s.CanPlanTrays,"Twin oven ingredients");
             foreach(var v in ShopWait(15)) yield return v;

@@ -19,7 +19,7 @@ for size in "$compact" "$wide"; do
         "$player" -force-glcore -screen-fullscreen 0 -screen-width "${size%x*}" -screen-height "${size#*x}" \
         -logFile "$log" -bakery-check || status=$?
     # Only show test lines and runtime diagnostics. The raw log is not uploaded.
-    grep -E '^(Bakery (tea|extension|growth|twin|traffic|feet|store|view|opening|gauge|rail|cell|texture|sequence|day|measurements|lesson|lessons|queue|invest|bubble|framing|motion|complete|check failed)|[A-Za-z]+Exception:|Shader error|Error:)' "$log" || true
+    grep -E '^(Bakery (ownership|continuity|tea|extension|growth|twin|traffic|feet|store|view|opening|gauge|rail|cell|texture|sequence|day|measurements|lesson|lessons|queue|invest|bubble|framing|motion|complete|check failed)|[A-Za-z]+Exception:|Shader error|Error:)' "$log" || true
     test "$status" -eq 0
     grep -q "^Bakery traffic ${size%x*} arrival=[1-9].* departure=[1-9]" "$log"
     grep -q "^Bakery feet ${size%x*} routes=146 paws=292 maxSlip=" "$log"
@@ -30,7 +30,9 @@ for size in "$compact" "$wide"; do
     grep -q "^Bakery twin ${size%x*} overlap=6000 next=4000 bill=225" "$log"
     grep -q "^Bakery growth ${size%x*} floor=2 staff=2 branches=2 ovens=2 shipped=2 revenue=246" "$log"
     grep -q "^Bakery tea ${size%x*} corrected=75 visits=1 total=66" "$log"
-    grep -q "^Bakery store ${size%x*} complete shots=89 visits=6 sales=720 profit=300 " "$log"
+    grep -q "^Bakery ownership ${size%x*} looks=5 seats=4 orders=10 weekly=2 rewards=135$" "$log"
+    grep -q "^Bakery continuity ${size%x*} old=2 event=450 repriced=66 held=17$" "$log"
+    grep -q "^Bakery store ${size%x*} complete shots=127 visits=6 sales=720 profit=300 " "$log"
     grep -q "^Bakery opening ${size%x*} guest=0 " "$log"
     for sample in 06-oven fan-ready heat-warning; do
         grep -q "^Bakery gauge ${size%x*} $sample " "$log"
@@ -88,7 +90,7 @@ folder = Path(os.environ['BAKERY_FRAMES'])
 expected = tuple(map(int, sys.argv[1].split('x')))
 views = int(sys.argv[3])
 service = sorted((folder/'bakery').glob('*.png'))
-if [path.name[:2] for path in service] != [f'{index:02}' for index in range(1, 90)]:
+if sorted(path.name.split('-', 1)[0] for path in service) != sorted(f'{index:02}' for index in range(1, 128)):
     raise ValueError('Missing bakery screen')
 for screen in service:
     data = screen.read_bytes()

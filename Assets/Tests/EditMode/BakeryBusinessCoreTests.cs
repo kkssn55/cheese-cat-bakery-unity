@@ -11,8 +11,8 @@ namespace CheeseCat.Tests
         {
             var copy=s.Snapshot();
             Assert.That(BakeryBusiness.TryRestore(copy,out var saved), $"Rejected day {s.Day}, {s.Hours}, {s.Step}");
-            Assert.That(saved.Cash,Is.EqualTo(s.Opening+s.Sales-s.Ordered-s.Purchases));
-            Assert.That(saved.PantryValue,Is.EqualTo(copy.openingPantry+s.Ordered-s.Materials));
+            Assert.That(saved.Cash,Is.EqualTo(s.Opening+s.Sales+s.Refunded+s.Collected-s.Ordered-s.Purchases-copy.ledger.wages));
+            Assert.That(saved.PantryValue,Is.EqualTo(copy.openingPantry+s.Ordered-s.Materials-s.WasteCost));
             Assert.That(saved.Served+saved.Shipped,Is.EqualTo(s.UnitsSold));
             Assert.That(saved.TimeLeft,Is.EqualTo(s.TimeLeft));
             return saved;

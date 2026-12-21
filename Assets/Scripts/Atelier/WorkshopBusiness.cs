@@ -69,9 +69,26 @@ namespace CheeseCat.Atelier
             return new ShopRun(new BakeryBusiness());
         }
 
+        float sinceCheckpoint;
+
+        static long UtcSeconds() => DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+
+        void ResumeShop()
+        {
+            if (isolated || readOnlyBook || owner==null) return;
+            // Read the previous checkpoint before touching its UTC watermark.
+            owner.Store.ReturnAt(UtcSeconds());
+            hud.CheckReturn();
+            StoreShop();
+        }
+
         void StoreShop()
         {
-            if (isolated || readOnlyBook || owner == null) return;
+            if (isolated || readOnlyBook || owner == null || paused) return;
+            sinceCheckpoint=0;
+            // Consignment must not consume an ingredient promised by a
+            // suspended purchase sheet or the baker's next walk.
+            owner.Store.Stamp(UtcSeconds(),!hud.Blocked && owner.Pending==0 && !owner.IsWorking);
             var current = Serialize(owner);
             if (current == lastGood) return;
             PlayerPrefs.SetString(StoreBackup,lastGood ?? current);
@@ -88,6 +105,7 @@ namespace CheeseCat.Atelier
             bakeryInput = new ShopControls(AimShop);
             hud.ConnectBakery(owner,StoreShop,Tone,ToggleSound);
             ReturnToBakery();
+            ResumeShop();
         }
 
         void ReturnToBakery()
@@ -192,6 +210,8 @@ namespace CheeseCat.Atelier
         {
             hud.Fit(Safe,Screen.width,Screen.height,Screen.dpi/160);
             var store=owner.Store;
+            hud.CheckReturn();
+            sinceCheckpoint+=dt;
             if (hud.Blocked) dt=0;
             bakery.FitKitchen(store,Safe,Screen.width,Screen.height,dt);
             shopTime+=dt;
@@ -209,7 +229,7 @@ namespace CheeseCat.Atelier
                 hud.MainStore(readOnlyBook);
                 Tone(1.61f);
             }
-            if (changed || owner.Reached!=WorkPlace.Floor)
+            if (changed || owner.Reached!=WorkPlace.Floor || sinceCheckpoint>=10 && !isolated && !readOnlyBook)
             {
                 if (sales!=store.Sales)
                 {

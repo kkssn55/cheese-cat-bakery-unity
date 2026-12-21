@@ -160,10 +160,22 @@ namespace CheeseCat.Atelier
             return BakehouseView.World(1.9f + k%2*.48f,level,z);
         }
 
+        static int Look(CustomerKind kind)
+        {
+            switch(kind)
+            {
+                case CustomerKind.School: return 2;    // black kitten
+                case CustomerKind.Commuter: return 0;  // calico
+                case CustomerKind.Reader: return 3;    // glasses
+                case CustomerKind.Foodie: return 4;    // orange scarf
+                default: return 1;                     // white
+            }
+        }
+
         void Shopper(BakeryBusiness s,float time)
         {
             var stage = s.Customer;
-            int next = stage==BuyerStep.None ? -1 : (s.Day-1+s.Completed-(stage==BuyerStep.Leaving ? 1 : 0))%room.Looks;
+            int next = stage==BuyerStep.None ? -1 : Look(BakeryBusiness.KindAt(s.Completed-(stage==BuyerStep.Leaving ? 1 : 0)));
             if (customer != next)
             {
                 customer = next;

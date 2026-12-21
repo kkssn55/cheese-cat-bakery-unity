@@ -14,6 +14,7 @@ namespace CheeseCat.Atelier
         Text basketLabel,afterBuy;
         Button pay;
         int firstPack;
+        Bread refillBread;
         bool showFacilities;
         string investmentName,investmentEffect;
 
@@ -34,6 +35,7 @@ namespace CheeseCat.Atelier
             bool preparing=Store.Hours==ShopHours.Preparing;
             if (focus==Bread.None || !marketList.Contains(focus)) focus=preparing ? Store.Featured.Id : NeedPack();
             if (!marketList.Contains(focus)) focus=Store.Target.Id;
+            refillBread=focus;
             firstPack=Math.Max(0,marketList.IndexOf(focus)/3*3);
             int funds=Store.Cash;
             void Suggest(Bread id,int n)
@@ -43,6 +45,7 @@ namespace CheeseCat.Atelier
                 int cost=BakeryMenu.Cost(id);
                 int count=Math.Min(Math.Max(0,n-Store.Packs(id)),funds/cost);
                 basket[(int)id]=count;
+                while (count>0 && Store.BasketCost(basket)<0) basket[(int)id]=--count;
                 funds-=count*cost;
             }
             if (restock) Suggest(focus,mixing.Count);
@@ -67,14 +70,18 @@ namespace CheeseCat.Atelier
                 var id=marketList[firstPack+n];
                 int qty=basket[(int)id];
                 amounts[n].text=qty+"개";
-                plus[n].interactable=qty+Store.Packs(id)<BakeryBusiness.MaxPacks && bill+BakeryMenu.Cost(id)<=Store.Cash;
+                basket[(int)id]++;
+                int larger=Store.BasketCost(basket);
+                basket[(int)id]=qty;
+                plus[n].interactable=larger>0 && larger<=Store.Cash;
                 minus[n].interactable=qty>0;
             }
         }
 
         void PurchaseIngredients()
         {
-            Title("재료 사기  ·  "+ForecastTitle);
+            InkAt(Leaf,"재료 사기  ·  "+ForecastTitle,19,-43,103,282,34);
+            Choice("Shortages","부족분",121,104,87,OpenRefill,art.mint,16);
             for(int i=0;i<3 && i+firstPack<marketList.Count;i++)
             {
                 var id=marketList[firstPack+i];
@@ -136,6 +143,27 @@ namespace CheeseCat.Atelier
                 foreach(var r in BakeryMenu.All)
                     if (r.Id!=first && Ready(r.Id) && (other==first || Store.Demand(r.Id)>Store.Demand(other)))
                         other=r.Id;
+            }
+            // Two recipes may share the last bottle of milk after a partial
+            // restock. Pick a pair that fits the physical bins, not their labels.
+            if (Store.TrayLimit(first,other,1)==0)
+            {
+                Bread partner=Bread.None;
+                foreach(var r in BakeryMenu.All)
+                    if (Ready(r.Id) && Store.TrayLimit(first,r.Id,1)>0) { partner=r.Id; break; }
+                if (partner==Bread.None)
+                {
+                    foreach(var r in BakeryMenu.All)
+                    {
+                        if (!Ready(r.Id)) continue;
+                        foreach(var second in BakeryMenu.All)
+                            if (Ready(second.Id) && Store.TrayLimit(r.Id,second.Id,1)>0)
+                            { first=r.Id; partner=second.Id; break; }
+                        if (partner!=Bread.None) break;
+                    }
+                }
+                if (partner==Bread.None) return;
+                other=partner;
             }
             morningBread[0]=first;
             morningBread[1]=other;
@@ -227,15 +255,17 @@ namespace CheeseCat.Atelier
                 Art(Leaf,done ? art.Tool("check") : i==0 ? art.MenuPicture(Bread.Loaf) :
                     i==1 ? art.MenuPicture(Store.Trend) : art.coin,-159,y,35,33);
                 string label=i==0 ? "첫 빵 팔기" : i==1 ? Name(Store.Trend)+" 2개 팔기" :
-                    "영업이익 "+Store.TargetProfit+"G 남기기";
+                    "순이익 "+Store.TargetProfit+"G 남기기";
                 InkAt(Leaf,label,18,-34,y,190,27,TextAnchor.MiddleLeft);
                 string progress=i==0 ? "0 / 1" : i==1 ? Store.Sold(Store.Trend)+" / 2" : Signed(Store.Profit)+"G";
                 InkAt(Leaf,done ? "달성" : progress,18,123,y,113,26);
             }
             Line(Store.Regulars<4 ? "세 가지를 다 채우면 내일부터 단골이 한 명 늘어요." :
                 "단골 네 명이 매일 찾아와요.",-60,15);
-            Choice("Goal ledger","손익 장부",-89,-102,145,()=>ShowPage(Page.Ledger));
-            Choice("Goal back","돌아가기",89,-102,145,BackPage,art.mint);
+            Choice("Goal ledger","손익 장부",-157,-102,98,()=>ShowPage(Page.Ledger),art.honey,16);
+            Choice("Growth","주간 · 성장",-53,-102,99,OpenProgress,art.mint,16);
+            Choice("Manage shop","가게 경영",52,-102,99,OpenDesk,art.mint,16);
+            Choice("Goal back","돌아가기",157,-102,99,BackPage,art.mint,16);
         }
 
         static string Site(int i) => i==0 ? "역 앞점" : "공원점";

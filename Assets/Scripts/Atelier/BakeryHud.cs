@@ -26,7 +26,8 @@ namespace CheeseCat.Atelier
         string note;
         int savedStep = -1, lastSecond = -1;
         WorkPlace direction;
-        enum Page { Floor, Book, Portions, Ledger, Equipment, Price, Customer, Summary, Breakdown, Options, Tips, Upgrade, ReadOnly, Market, Goals, Network, Trays, Mix, MixRecipe, Table, TableMenu }
+        enum Page { Floor, Book, Portions, Ledger, Equipment, Price, Customer, Summary, Breakdown, Options, Tips, Upgrade, ReadOnly, Market, Goals, Network, Trays, Mix, MixRecipe, Table, TableMenu,
+            Desk, Supplies, StockLot, Replenish, People, Shifts, Decor, Progress, Books, WelcomeBack }
         Page page;
         Image sheet;
         public bool Blocked => page!=Page.Floor;
@@ -70,7 +71,7 @@ namespace CheeseCat.Atelier
             return hit;
         }
 
-        Text goalProgress,goalLabel;
+        Text goalProgress,goalLabel,deskLabel;
         RectTransform prepBench,liveBench,closingBench;
         readonly Image[] forecastIcons=new Image[3];
         readonly Text[] forecastCounts=new Text[3];
@@ -99,10 +100,11 @@ namespace CheeseCat.Atelier
             calendar=InkAt(day.transform,"",16,-24,1,43,23);
             Art(day.transform,art.coin,8,1,18,18);
             tillGold=InkAt(day.transform,"",16,42,1,45,24);
-            var help=Picture(service,"Task",linen);
+            var help=Press(service,"Management",linen,OpenDesk).image;
             Cloth(help,Biscuit);
-            Place(help.transform,.5f,1,-6,-30,173,49);
-            guidance=Caption(help.transform,"",17,.044f,.16f,.956f,.9f);
+            Place(help.transform,.5f,1,-6,-30,173,52);
+            deskLabel=InkAt(help.transform,"",14,0,10,152,18);
+            guidance=InkAt(help.transform,"",15,0,-9,155,19);
             planTrays=Press(service,"Plan trays",art.mint,PlanTrays);
             Cloth(planTrays.image,Butter);
             Place(planTrays.transform,.5f,1,-6,-30,173,52);
@@ -375,6 +377,7 @@ namespace CheeseCat.Atelier
             if (Store.TableRun>=0) return Store.PickingUp ? "진열대에서 빵을 챙겨요" : (Store.TableRun+1)+"번 테이블로";
             if (run.Current==WorkPlace.Stockroom) return "재료 선반으로 가요";
             if (run.Current==WorkPlace.Dispatch) return "납품대로 가요";
+            if (Store.Hours==ShopHours.Preparing && Store.Expiring>0) return EventName+"  ·  "+Weather;
             if (Store.Hours==ShopHours.Preparing) return Store.Sample ? "식빵 한 개는 무료예요" :
                 Store.InProgress+Store.OnDisplay>0 ? "준비한 빵이 있어요" :
                 Store.CanOpen ? $"재료 {Store.TotalPacks}개분 · 02:30" : ForecastTitle;
@@ -384,6 +387,7 @@ namespace CheeseCat.Atelier
             if (Store.Step==BakeStep.Ready) return "갓 구운 빵을 꺼내요";
             if (run.Pending>0 && ShopRun.Pantry(run.Current))
                 return IngredientName(ShopRun.Type(run.Current))+" 가지러 가는 중";
+            if (Store.Negotiating) return "말풍선에서 가격 조정";
             if (Store.Customer==BuyerStep.Waiting && Store.Stock(Store.Wanted)>0) return "손님 예산은 "+Store.Limit+"G";
             if (action==ActionKey.Adjust) return "반죽대에서 맞춰요";
             if (Store.OnDisplay==Store.Capacity) return "진열대가 가득 찼어요";
@@ -429,6 +433,10 @@ namespace CheeseCat.Atelier
                 Store.Goals==3 ? "모두 달성" : $"이익 {Store.TargetProfit}G";
             var action=NextAction();
             guidance.text=Cue(action);
+            bool risk=(prep || open) && Store.Expiring>0;
+            deskLabel.text=risk ? $"오늘까지 {Store.Expiring}개 · 창고" :
+                Store.Hours==ShopHours.Closed ? "마감 장부" : "경영  ·  "+EventName;
+            deskLabel.color=risk ? RoseInk : LeafInk;
             prepBench.gameObject.SetActive(prep);
             liveBench.gameObject.SetActive(open);
             closingBench.gameObject.SetActive(!open && !prep);
@@ -452,7 +460,11 @@ namespace CheeseCat.Atelier
                 {
                     var id=forecastBread[i];
                     forecastIcons[i].sprite=art.MenuPicture(id);
-                    forecastCounts[i].text="예상 "+Store.Demand(id)+"개";
+                    int demand=Store.Demand(id);
+                    bool marked=Store.PriceLevel(id)!=0;
+                    int buyers=Store.Buyers(id,Store.PriceLevel(id));
+                    forecastCounts[i].text=marked ? buyers+"/"+demand+"명" : "예상 "+demand+"개";
+                    forecastCounts[i].color=marked && buyers<demand ? RoseInk : Ink;
                 }
             }
             else if (open)
@@ -488,7 +500,11 @@ namespace CheeseCat.Atelier
             {
                 var id=Store.Wanted==Bread.None ? Store.LastSale : Store.Wanted;
                 hotLoaf.sprite=art.MenuPicture(id);
+                ticketInfo.color=waiting && (Store.Overpriced || Store.Impatient) ? RoseInk : Ink;
                 ticketInfo.text=Store.Wanted==Bread.None ? (Store.LastGolden ? "황금빵 +" : "+")+Store.LastPrice+"G" :
+                    Store.Negotiating ? Store.Limit+"G · "+((Store.NegotiationLeft+999)/1000)+"초" :
+                    waiting && Store.Overpriced ? Store.Limit+"G까지만요" :
+                    waiting && Store.Impatient ? "아직 멀었나요?" :
                     waiting && Store.Stock(id)>0 ? Store.Limit+"G까지요" :
                     id==Bread.Cheese ? "치즈냥 식빵" :
                     Name(id).Length>3 ? Name(id)+"요" : Name(id)+" 주세요";

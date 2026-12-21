@@ -85,7 +85,9 @@ namespace CheeseCat.Atelier
                 Mix probe=mixing.Draft;
                 add[i].interactable=probe.Change(item,1);
             }
-            mixCaption.text="담은 양 / 필요한 양";
+            mixCaption.text=Concealed(mixing.Recipe) ? "담은 양 / 필요한 양" :
+                "담은 양 / 필요량   ·   "+SupplyName(IngredientStock.Special(mixing.Recipe.Id))+" 자동";
+            mixCaption.fontSize=15;
             fitMix.interactable=!mixing.Exact;
             var other=mixing.Alternative;
             alternativeMix.gameObject.SetActive(other!=null);

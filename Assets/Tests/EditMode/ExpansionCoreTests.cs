@@ -51,7 +51,11 @@ namespace CheeseCat.Tests
                 foreach(FitOut other in Enum.GetValues(typeof(FitOut))) Assert.That(!s.Improve(other));
                 Assert.That(s.Tomorrow() && !s.Expanded && s.Level(item)==level+1);
             }
-            Assert.That(s.Guests==visitors+4 && s.OvenCount==2 && s.BatchLimit==5 && s.Capacity==10);
+            // The two wings still add exactly four visitors. Repeated sales
+            // in this nine-day fixture can now also attract referrals.
+            Assert.That(s.Guests-s.Referred,Is.EqualTo(visitors+4));
+            Assert.That(s.Referred,Is.EqualTo(2));
+            Assert.That(s.OvenCount==2 && s.BatchLimit==5 && s.Capacity==10);
             foreach(FitOut item in Enum.GetValues(typeof(FitOut))) Assert.That(s.FullyBuilt(item));
         }
 

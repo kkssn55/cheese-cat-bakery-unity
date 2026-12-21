@@ -7,6 +7,10 @@ namespace CheeseCat.Atelier
         readonly Transform[] dining=new Transform[3];
         readonly Transform[] regulars=new Transform[3];
         readonly VisitorRig[] tablePose=new VisitorRig[3];
+        readonly Transform[] secondSeat=new Transform[3];
+        readonly VisitorRig[] companion=new VisitorRig[3];
+        readonly Transform[,] settings=new Transform[3,4];
+        readonly Furniture[] installed={ (Furniture)(-1),(Furniture)(-1),(Furniture)(-1) };
 
         // Reuse the painted legs, tablecloth and wood of the kneading island.
         // Its tall jars and utensils stay in the kitchen.
@@ -24,10 +28,36 @@ namespace CheeseCat.Atelier
                 Keep(surface,(a,b,c)=>Wood(a)&&Wood(b)&&Wood(c));
                 tea.transform.localScale=new Vector3(.74f,.84f,.68f);
                 tea.transform.localPosition=World(2.485f*.74f,0,.38f-.35f*.68f);
-                Prop(art.furniture[1+i%2],x-.45f,.47f,2.54f,.4f,i==1 ? 13 : -14).SetParent(bay,true);
+                var jar=settings[i,0]=Prop(art.furniture[1+i%2],x-.45f,.47f,2.54f,.4f,i==1 ? 13 : -14);
+                jar.SetParent(bay,true);
             }
             Prop(art.sunflowers,ShopFloor.Window-.55f,0,-2.34f,1.05f,-12);
             Prop(art.furniture[3],ShopFloor.Window+.16f,0,-1.98f,1.48f,0);
+        }
+
+        public void PlaceSetting(int slot,Furniture item,bool open)
+        {
+            if (installed[slot]!=item)
+            {
+                float x=ShopFloor.TableX(slot);
+                var setting=settings[slot,(int)item];
+                if (!setting)
+                {
+                    var model=streetArt.amenities[(int)item-1];
+                    setting=settings[slot,(int)item]=item==Furniture.Flowers ? Prop(model,x-.48f,.47f,2.52f,.63f,14) :
+                        item==Furniture.Bench ? Prop(model,x,.01f,1.44f,1.84f,0) : Prop(model,x-.70f,.47f,2.58f,.88f,12);
+                    setting.SetParent(dining[slot],true);
+                }
+                for(int j=0;j<4;j++)
+                    if (settings[slot,j]) settings[slot,j].gameObject.SetActive(j==(int)item);
+                installed[slot]=item;
+            }
+            if (item==Furniture.Bench && open && !secondSeat[slot])
+            {
+                var other=secondSeat[slot]=Prop(streetArt.patrons[0],ShopFloor.TableX(slot)+.38f,.16f,1.68f,.99f,-12);
+                companion[slot]=new VisitorRig(this,other);
+            }
+            if (secondSeat[slot]) secondSeat[slot].gameObject.SetActive(open && item==Furniture.Bench);
         }
 
         public void DrawDiner(int slot,bool present,float time,bool served)
@@ -41,6 +71,11 @@ namespace CheeseCat.Atelier
             if (!regulars[slot]) return;
             regulars[slot].gameObject.SetActive(present);
             if (!present) return;
+            bool bench=installed[slot]==Furniture.Bench;
+            var at=regulars[slot].position;
+            at.y=bench ? .16f : 0;
+            regulars[slot].position=at;
+            if (bench) companion[slot].Draw(time+.93f,0,.75f,0,0,.25f);
             float hello=served ? Mathf.Max(0,Mathf.Sin(time*2.8f+slot*2)) : 0;
             tablePose[slot].Draw(time+slot*.53f,0,served ? 1 : .38f,0,hello,served ? .68f : .12f);
         }
@@ -57,7 +92,8 @@ namespace CheeseCat.Atelier
             var s=run.Store;
             for(int i=0;i<3;i++)
             {
-                bool open=i<s.Tables && s.Hours==ShopHours.Open;
+                bool open=s.DinerHere(i);
+                room.PlaceSetting(i,s.At(i),open);
                 var check=s.Table(i);
                 bool served=check.paid>0;
                 room.DrawDiner(i,open,time,served);

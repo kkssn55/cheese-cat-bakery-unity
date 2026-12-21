@@ -115,20 +115,40 @@ namespace CheeseCat.Atelier
             }
         }
 
-        public Vector3 HelperHands => staff[1].position+Vector3.up*.44f+staff[1].forward*.24f;
+        int runner;
+        public Vector3 HelperHands => staff[runner].position+Vector3.up*.44f+staff[runner].forward*.24f;
         public void DrawTeam(BakeryBusiness store,float seconds,float dt)
         {
             if (employees==0) return;
-            bool sale=store.Customer==BuyerStep.Leaving && store.LastSale!=Bread.None;
-            var clerk=staff[0];
-            clerk.SetPositionAndRotation(World(2.96f,.006f,-.38f),Quaternion.Euler(0,-8,0));
-            employeeRig[0].Draw(seconds,0,store.Wanted!=Bread.None ? 1 : 0,0,
-                sale ? Mathf.Max(0,Mathf.Sin(seconds*12)) : 0, sale ? .48f : .08f);
-            if (employees<2) return;
-            var helper=staff[1];
+            for(int i=0;i<employees;i++)
+            {
+                var duty=store.Role(i);
+                if (duty==Duty.Serving) { DrawRunner(i,store,seconds,dt); continue; }
+                bool off=duty==Duty.Rest;
+                bool selling=duty==Duty.Register && store.Customer==BuyerStep.Leaving && store.LastSale!=Bread.None;
+                float face=-8;
+                Vector3 position;
+                switch(duty)
+                {
+                    case Duty.Baking: position=World(ShopFloor.Board+.54f,.006f,.57f); face=41; break;
+                    case Duty.Pantry: position=World(ShopFloor.Flour-.51f,.006f,-1.37f); face=-48; break;
+                    case Duty.Rest: position=World(ShopFloor.Window+.20f+i*.94f,.006f,-1.46f); face=-17; break;
+                    default: position=World(2.96f,.006f,-.38f); break;
+                }
+                staff[i].SetPositionAndRotation(position,Quaternion.Euler(0,face,0));
+                float pace=store.Efficiency(i)*.01f;
+                employeeRig[i].Draw(seconds,0,off ? .13f : .75f,0,
+                    selling ? Mathf.Max(0,Mathf.Sin(seconds*12)) : 0,
+                    off ? 0 : duty==Duty.Register ? (selling ? .48f : .08f) : .35f+.29f*Mathf.Sin(seconds*4*pace));
+            }
+        }
+
+        void DrawRunner(int index,BakeryBusiness store,float seconds,float dt)
+        {
+            var helper=staff[runner=index];
             // A clear lane behind the counter, out of the customer entrance.
             bool holding=!store.Delivery.Empty;
-            float trip=holding ? 1-(float)store.Delivery.left/BakeryBusiness.CarryMs : 0;
+            float trip=holding ? 1-(float)store.Delivery.left/store.Delivery.duration : 0;
             // Derive the return from the saved journey, so loading a delivery
             // in progress puts both paws and the tray in the same place.
             float home=1-(float)store.HelperReturn/BakeryBusiness.ReturnMs;
@@ -146,7 +166,7 @@ namespace CheeseCat.Atelier
             helperSide=Mathf.MoveTowards(helperSide,crowd,dt*4);
             var position=World(x-.18f*helperSide,.006f,z-.48f*helperSide);
             helper.SetPositionAndRotation(position,Quaternion.Euler(0,heading,0));
-            employeeRig[1].Draw(seconds,(holding ? helperAlong : 2-helperAlong)*.5f,.35f,Mathf.Clamp01(Mathf.Abs(dir)*160),0,holding ? 1 : .15f);
+            employeeRig[index].Draw(seconds,(holding ? helperAlong : 2-helperAlong)*.5f,.35f,Mathf.Clamp01(Mathf.Abs(dir)*160),0,holding ? 1 : .15f);
         }
         float helperAlong,helperSide;
 

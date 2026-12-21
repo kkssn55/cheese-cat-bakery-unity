@@ -16,6 +16,7 @@ namespace CheeseCat.Atelier
         public AnimationClip[] clips;
         public GameObject[] visitors, furniture;
         public GameObject[] team;
+        public GameObject[] patrons, amenities;
         // Issue #14 onboarding: the five coat portraits (Coat order), the chosen tick and the first pot.
         public Sprite[] coats;
         public Sprite[] tools;
@@ -143,6 +144,8 @@ namespace CheeseCat.Atelier
             return new WorkshopArt
             {
                 team = new[] { Prop("town_hamlet_cat_cookie_baker"), Prop("town_hamlet_cat_grey_apron") },
+                patrons = new[] { Prop("town_hamlet_cat_calico_glasses"), Prop("town_hamlet_cat_orange_scarf") },
+                amenities = new[] { Prop("town_hamlet_cheese_block_bench"), Prop("town_hamlet_teacup_planter"), Prop("town_hamlet_pot_lamp") },
                 shops = street.Select(n => Model(n).GetComponentInChildren<MeshFilter>().sharedMesh).ToArray(),
                 shopPaints = street.Select(n => Read<Texture2D>("Art/Town/" + n + ".jpg")).ToArray(),
                 shop = Model("Atelier/Bakehouse"), cheese = Model("Atelier/Cheese"),
@@ -179,7 +182,14 @@ namespace CheeseCat.Atelier
                     Picture("interface/tab"), Picture("interface/tab_on"),
                     Picture("desserts/bread_loaf"), Picture("ingredients/butter"), Picture("ingredients/cheese"),
                     Picture("furniture/brick_oven"), Picture("interface/album"), Picture("icons/calendar"),
-                    Picture("icons/bell"), Picture("icons/home")
+                    Picture("icons/bell"), Picture("icons/home"),
+                    Picture("ingredients/honey"), Picture("ingredients/sugar"), Picture("ingredients/chocolate"),
+                    Picture("ingredients/cream"), Picture("ingredients/nuts"), Picture("ingredients/strawberry"),
+                    Picture("ingredients/vanilla"), Picture("icons/gift"), Picture("stickers/park_bench"),
+                    Picture("stickers/flower_bouquet"), Picture("stickers/floor_lamp"), Picture("stickers/storage_boxes"),
+                    Picture("stickers/chef_cat_black"), Picture("stickers/chef_cat_white"), Picture("stickers/chef_cat_calico"),
+                    Picture("stickers/chef_cat_orange"), Picture("stickers/tabby_cat_grey"), Picture("stickers/chalk_easel"),
+                    Picture("stickers/milk_bottle"), Picture("stickers/pose_napping"), Picture("stickers/cafe_table_set")
                 },
                 mixingBowl = Prop("decor_mixing_bowl"),
                 chalkboard = Prop("decor_chalkboard"),

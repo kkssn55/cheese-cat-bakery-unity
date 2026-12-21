@@ -65,6 +65,8 @@ namespace CheeseCat.Atelier
                 case "Buy packs": case "Buy equipment": case "Bake both": case "Tomorrow":
                 case "Learn": case "Match budget": case "Make order": case "Pin recipe":
                 case "Try recipe": case "Goal back": case "Resume": case "Start mix":
+                case "Receive": case "Acknowledge": case "Place furniture": case "Top up":
+                case "Buy ingredient": case "Work here": case "Look around":
                 case "Serve table": case "Start batch": case "Serve tea":
                     Cloth(button.image,Teal);
                     button.GetComponentInChildren<Text>().color=Ivory;

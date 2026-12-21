@@ -59,9 +59,10 @@ namespace CheeseCat
             book.cash-=price;
             book.purchases+=price;
             if (item==FitOut.Floor) book.floor++;
-            else if (item==FitOut.Staff) book.staff++;
+            else if (item==FitOut.Staff) Hire();
             else if (item==FitOut.Branch) book.branches++;
             else book.equipment|=1<<(int)item;
+            CheckCareer();
             return true;
         }
 
@@ -73,13 +74,12 @@ namespace CheeseCat
             get
             {
                 if (Hours!=ShopHours.Preparing || OvenCount!=2 || Trial!=null ||
-                    InBowl!=0 || InProgress!=0 || OnDisplay!=0 || TotalPacks<2) return false;
-                int count=0;
-                for (int i=1;i<BakeryMenu.Slots;i++)
+                    InBowl!=0 || InProgress!=0 || OnDisplay!=0 || TotalPacks==0) return false;
+                foreach(var first in BakeryMenu.All)
                 {
-                    var id=(Bread)i;
-                    if (Packs(id)>0 && Known(id)) count+=Packs(id);
-                    if (count>=2) return true;
+                    if (!Known(first.Id) || Packs(first.Id)==0) continue;
+                    foreach(var second in BakeryMenu.All)
+                        if (TrayLimit(second.Id,first.Id,1)>0) return true;
                 }
                 return false;
             }
@@ -87,8 +87,8 @@ namespace CheeseCat
 
         public int TrayLimit(Bread id,Bread other,int used)
         {
-            if (!Known(id) || used<1 || used>BatchLimit) return 0;
-            int left=Packs(id)-(id==other ? used : 0);
+            if (!Known(id) || !Known(other) || used<1 || used>BatchLimit) return 0;
+            int left=AvailablePieces(id,other,used);
             return Math.Max(0,Math.Min(left,Math.Min(BatchLimit,Space-used)));
         }
 
@@ -97,8 +97,8 @@ namespace CheeseCat
             if (!CanPlanTrays || a<1 || b<1 || a>TrayLimit(first,second,b) ||
                 b>TrayLimit(second,first,a)) return false;
             if (!Open()) return false;
-            book.packs[(int)first]-=a;
-            book.packs[(int)second]-=b;
+            Consume(first,a);
+            Consume(second,b);
             book.materials+=BakeryMenu.Cost(first)*a+BakeryMenu.Cost(second)*b;
             Heat(0,first,a);
             Heat(1,second,b);
@@ -126,7 +126,7 @@ namespace CheeseCat
         internal int Collecting { get; set; } = -1;
         bool Deliver(int dt)
         {
-            if (Staff<2) return false;
+            if (Runner<0) return false;
             bool changed=false;
             if (HelperReturn>0)
             {
@@ -141,6 +141,7 @@ namespace CheeseCat
                 PutOnShelf(Delivery.bread,Delivery.count,false);
                 book.delivery=default;
                 book.deliveries++;
+                Effort(Runner,6);
                 book.helperReturn=ReturnMs;
                 return true;
             }
@@ -150,7 +151,7 @@ namespace CheeseCat
                     (slot<0 || Oven(i).age>Oven(slot).age)) slot=i;
             if (slot<0) return changed;
             var load=Oven(slot);
-            book.delivery=new OvenLoad { bread=load.bread, count=load.count, duration=CarryMs, left=CarryMs };
+            book.delivery=new OvenLoad { bread=load.bread, count=load.count, duration=CarryTime, left=CarryTime };
             book.ovens[slot]=default;
             return true;
         }

@@ -1,6 +1,6 @@
 # 치즈냥 베이커리 (Unity)
 
-500G로 시작해 날씨와 인기 메뉴를 보고 재료를 삽니다. 2분 30초 동안 빵을 구워 팔고, 마감 뒤에 매장을 넓히거나 알바를 고용하고 지점을 여는 3D 모바일 경영 게임입니다. [첫 영업과 확장](docs/bakery-management.md) · [첫 판매 영상](docs/renders/daybook/first-sale.webm) · [2번 오븐을 산 다음 날](docs/renders/daybook/two-ovens.webm) · [증축과 지점 운영 영상](docs/renders/daybook/growth.webm) · [치즈의 여덟 동작과 관절표](docs/cheese-rig.md)를 볼 수 있습니다. 기존 [웹 저장소](https://github.com/kkssn55/cheese-cat-bakery)는 이관 원본으로만 사용합니다.
+500G로 시작해 날씨와 인기 메뉴를 보고 재료를 삽니다. 2분 30초 동안 빵을 구워 팔고, 마감 뒤에 매장을 넓히거나 알바를 고용하고 지점을 여는 3D 모바일 경영 게임입니다. [재료 창고·직원·정산과 실제 화면](docs/owner-ledger.md) · [첫 영업과 확장](docs/bakery-management.md) · [첫 판매 영상](docs/renders/daybook/first-sale.webm) · [2번 오븐을 산 다음 날](docs/renders/daybook/two-ovens.webm) · [증축과 지점 운영 영상](docs/renders/daybook/growth.webm) · [치즈의 여덟 동작과 관절표](docs/cheese-rig.md)를 볼 수 있습니다. 기존 [웹 저장소](https://github.com/kkssn55/cheese-cat-bakery)는 이관 원본으로만 사용합니다.
 
 ## 실행
 
@@ -59,4 +59,4 @@ dotnet run --project Tools/CoreTests/CoreTests.csproj -c Release -- --noresult -
 
 ## 운영 기준
 
-스타터 팩 2,200원, 월간 패스 4,900원, 시즌 패스 10,900원, 확정 구성 상품만 허용, 리뷰 요청은 평생 최대 두 번입니다. 이 프로토타입에는 실제 결제나 리뷰 요청을 연결하지 않았습니다. 이전 2D 시안의 부재 수입과 현재 매장의 영업 기록은 분리되어 있습니다.
+스타터 팩 2,200원, 월간 패스 4,900원, 시즌 패스 10,900원, 확정 구성 상품만 허용, 리뷰 요청은 평생 최대 두 번입니다. 이 프로토타입에는 실제 결제나 리뷰 요청을 연결하지 않았습니다. 현재 매장은 그날의 진열품과 구입한 재료로 위탁 판매합니다. 이전 2D 시안의 부재 수입은 새 장부에 중복 지급하지 않습니다.

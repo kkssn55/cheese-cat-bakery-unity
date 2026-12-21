@@ -82,17 +82,19 @@ namespace CheeseCat.Atelier
 
         void OnApplicationPause(bool background)
         {
-            paused = background;
+            if (paused==background) return;
             if (background)
             {
                 bakeryInput?.Release();
                 if (managing) StoreShop();
             }
+            paused=background;
+            if (!paused && managing) ResumeShop();
         }
 
         void OnApplicationQuit()
         {
-            if (managing) StoreShop();
+            if (managing && !paused) StoreShop();
         }
 
         void OnDestroy()

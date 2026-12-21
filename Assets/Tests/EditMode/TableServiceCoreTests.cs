@@ -91,7 +91,7 @@ namespace CheeseCat.Tests
             Assert.That(!s.Ship(0) && !s.Offer(Bread.Loaf) && s.Sales==0 && s.ClerkSales==0);
             Walk(run,()=>run.Pending==0);
             var settled=Restore(s.Snapshot());
-            Assert.That(settled.Sales==83 && settled.GoldenSales==1 && settled.Premium==17 && settled.Profit==58);
+            Assert.That(settled.Sales==83 && settled.GoldenSales==1 && settled.Premium==17 && settled.Profit+settled.Wages==58 && settled.Wages==settled.Elapsed/5000);
         }
 
         [TestCase(false)]

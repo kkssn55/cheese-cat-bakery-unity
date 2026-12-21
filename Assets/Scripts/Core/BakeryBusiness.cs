@@ -22,7 +22,8 @@ namespace CheeseCat
     [Serializable]
     public sealed class ShopBook
     {
-        public const int Version = 3;
+        public const int Version = 4;
+        public OwnerLedger ledger=new OwnerLedger();
         public int version = Version, day = 1, cash = BakeryBusiness.StartingCash, opening = BakeryBusiness.StartingCash;
         public int equipment, unlocked, known, regulars;
         public int materials, sales, purchases, completed, missed, substituted, priceLosses;
@@ -51,6 +52,7 @@ namespace CheeseCat
         public ShopBook Copy()
         {
             var copy = (ShopBook)MemberwiseClone();
+            copy.ledger=version==Version ? ledger.Copy() : new OwnerLedger();
             copy.stock = (int[])stock.Clone();
             copy.price = (int[])price.Clone();
             copy.made = (int[])made.Clone();
@@ -84,7 +86,7 @@ namespace CheeseCat
         public int Materials => book.materials;
         public int Ordered => book.ordered;
         public int Sales => book.sales;
-        public int Profit => Sales - Materials;
+        public int Profit => Sales + FarmCredit - Materials - WasteCost - Wages;
         public int Purchases => book.purchases;
         public int Regulars => book.regulars;
         public int Completed => book.completed;
@@ -92,7 +94,7 @@ namespace CheeseCat
         public int PriceLosses => book.priceLosses;
         public int Substituted => book.substituted;
         public int Served => Completed - Missed;
-        public int Guests => 15 + Regulars + 2*FloorLevel;
+        public int Guests => 15 + Regulars + 2*FloorLevel + Referred;
         public int Elapsed => book.elapsed;
         public int TimeLeft => ServiceMs - Elapsed;
         public ShopHours Hours => book.hours;
@@ -140,11 +142,11 @@ namespace CheeseCat
         public int Space => Capacity - OnDisplay - InProgress;
         public int OnDisplay => Sum(book.stock);
         public int UnitsSold => Sum(book.sold);
-        public int TotalPacks => Sum(book.packs);
+        public int TotalPacks => BasketYield();
         public int Snacks => book.snacks;
         public int TodaySnacks => Hours==ShopHours.Closed ? Sum(book.made)-UnitsSold : 0;
         public bool Expanded => book.expanded;
-        public int Packs(Bread id) => book.packs[(int)id];
+        public int Packs(Bread id) => AvailablePieces(id);
         public int Stock(Bread bread) => book.stock[(int)bread];
         public int GoldenStock(Bread id) => book.golden[(int)id];
         public int Sold(Bread bread) => book.sold[(int)bread];
@@ -212,6 +214,8 @@ namespace CheeseCat
         public Bread Request(int index)
         {
             if (index<0 || index>=Guests) return Bread.None;
+            if (EventVisit(index)) return EventBread;
+            if (index>=15) return Profile(index).favourite;
             if (index<3) return Featured.Id;
             if (index<6) return Trend;
             if (index<9) return WeatherBread;
@@ -225,9 +229,7 @@ namespace CheeseCat
         {
             var id = Request(index);
             if (id == Bread.None) return 0;
-            int band = (Day + index * 3) % 5;
-            // A gentle introduction. The advanced pricing choices start after the first two trays.
-            return Quote(id,band==0 && index>=6 ? -1 : band>=3 ? 1 : 0);
+            return Wallet(index,id);
         }
 
         public int Demand(Bread bread, bool affordable = false)
@@ -269,6 +271,7 @@ namespace CheeseCat
         {
             if (!Known(id) || tier < -1 || tier > 1 || Hours == ShopHours.Closed) return false;
             book.price[(int)id] = tier;
+            if (Wanted==id && !Overpriced) Ledger.priceWait=0;
             return true;
         }
 
@@ -283,10 +286,10 @@ namespace CheeseCat
             {
                 var id=(Bread)i;
                 if (order[i]==0) continue;
-                if (!CanOrder(id) || order[i]<0 || order[i]>MaxPacks-Packs(id)) return -1;
+                if (!CanOrder(id) || order[i]<0 || order[i]>MaxPacks-book.packs[i]) return -1;
                 amount+=order[i]*BakeryMenu.Cost(id);
             }
-            return amount;
+            return FitsStorage(order) ? amount : -1;
         }
 
         public bool Buy(int[] order) => Buy(order,true);
@@ -296,7 +299,7 @@ namespace CheeseCat
         {
             int cost=BasketCost(order);
             if (cost<=0 || cost>Cash) return false;
-            for (int i=1; i<order.Length; i++) book.packs[i]+=order[i];
+            for (int i=1; i<order.Length; i++) DepositKit((Bread)i,order[i]);
             book.cash-=cost;
             book.ordered+=cost;
             if (!suggest) return true;
@@ -393,14 +396,15 @@ namespace CheeseCat
             var recipe=MixResult;
             book.materials+=Bill;
             if (UsingSample) book.assisted=true;
-            else book.packs[(int)recipe.Id]-=Portions;
+            else Consume(recipe.Id,Portions);
             book.batch=recipe.Id;
             book.known|=Bit(recipe.Id);
             book.hint=Bread.None;
             book.bowl=default;
             book.count=Portions;
             book.step=BakeStep.Kneading;
-            book.remaining=KneadTime;
+            book.remaining=MixingTime;
+            Effort(Baker,5);
             return true;
         }
 
@@ -462,7 +466,10 @@ namespace CheeseCat
         void PutOnShelf(Bread id,int n,bool golden)
         {
             if (Wanted==id && Stock(Wanted)==0 && VisitTime>Visit-Restock)
+            {
                 book.visitTime=Visit-Restock;
+                Ledger.priceWait=0;
+            }
             book.stock[(int)id]+=n;
             book.made[(int)id]+=n;
             if (golden) book.golden[(int)id]+=n;
@@ -472,7 +479,7 @@ namespace CheeseCat
         public Bread LastSale => book.lastSale;
         public int LastPrice => book.lastPrice;
         public BuyerStep Customer => Hours!=ShopHours.Open ? BuyerStep.None :
-            VisitTime<0 ? BuyerStep.Leaving : Completed==Guests ? BuyerStep.None :
+            VisitTime<0 ? BuyerStep.Leaving : Completed==Guests || UntilNextGuest>0 ? BuyerStep.None :
             VisitTime<Arrival ? BuyerStep.Entering : VisitTime<Visit ? BuyerStep.Looking : BuyerStep.Waiting;
         public Bread Wanted => Customer==BuyerStep.None || Customer==BuyerStep.Leaving ? Bread.None : Request(Completed);
         public int Limit => Wanted==Bread.None ? 0 : Budget(Completed);
@@ -520,23 +527,27 @@ namespace CheeseCat
             book.lastSale=id;
             book.lastGolden=GoldenStock(id)>0;
             book.lastPrice=Sell(id,price);
+            CounterRating(id,price,book.lastGolden,book.lastPrice);
             book.completed++;
             book.visitTime=-Exit;
             return true;
         }
         bool SellToVisitor()
         {
-            if (Staff==0 || Stock(Wanted)==0) return Offer(Wanted);
+            if (Cashier<0 || Stock(Wanted)==0) return Offer(Wanted);
             // Match this guest only. Never silently edit tomorrow's price tag.
             int quote=Math.Min(Price(Wanted),Quote(Wanted,BudgetTier(Wanted,Limit)));
             if (quote>Limit) return false;
             book.clerkSales++;
+            Effort(Cashier,4);
             return AtRegister(Wanted,quote);
         }
         public bool LetGo()
         {
             if (Customer!=BuyerStep.Waiting) return false;
             if (Stock(Wanted)>0 && Price(Wanted)>Limit) book.priceLosses++;
+            Rate(Overpriced ? 20 : 35);
+            Ledger.waited=Ledger.priceWait=0;
             book.missed++;
             book.completed++;
             book.lastSale=Bread.None;
@@ -558,7 +569,7 @@ namespace CheeseCat
                 // An assistant cannot start before a bell or stock the shelf
                 // retroactively. Split at actual boundaries, including long frames.
                 int dt=remaining;
-                if (Staff>=2)
+                if (Runner>=0)
                 {
                     if (!Delivery.Empty) dt=Math.Min(dt,Delivery.left);
                     if (HelperReturn>0) dt=Math.Min(dt,HelperReturn);
@@ -580,6 +591,8 @@ namespace CheeseCat
         {
             bool changed=false;
             book.elapsed+=dt;
+            WorkFor(dt);
+            if (TurnTables()) changed=true;
             if (book.step==BakeStep.Kneading)
             {
                 book.remaining=Math.Max(0,book.remaining-dt);
@@ -597,15 +610,54 @@ namespace CheeseCat
                 book.ovens[i]=load;
             }
             int elapsed=dt;
-            while (dt>0 && Customer!=BuyerStep.None)
+            // Process arrivals at their actual point in this frame. A long
+            // update cannot sell to someone before their booked visit.
+            while (dt>0 && (VisitTime<0 || Completed<Guests))
             {
                 int old=VisitTime;
+                if (old>=0 && Elapsed-dt<DoorTime(Completed))
+                {
+                    dt=Math.Max(0,Elapsed-DoorTime(Completed));
+                    if (dt==0) break;
+                }
                 int t=Math.Min(dt,(old<0 ? 0 : Visit)-old);
                 book.visitTime+=t;
                 dt-=t;
-                if (old<0 && VisitTime==0) changed=true;
-                if (Customer!=BuyerStep.Waiting) continue;
-                if (!SellToVisitor()) break;
+                if (old<0 && VisitTime==0) { changed=true; continue; }
+                if (VisitTime<Visit) continue;
+                if (Cashier>=0 && Stock(Wanted)>0 && Waited<TillDelay)
+                {
+                    int checking=Math.Min(dt,TillDelay-Waited);
+                    dt-=checking;
+                    Ledger.waited+=checking;
+                    if (Waited<TillDelay) break;
+                }
+                if (!SellToVisitor())
+                {
+                    bool late=Impatient;
+                    if (Negotiating)
+                    {
+                        int reply=Math.Min(dt,NegotiationLeft);
+                        Ledger.waited+=reply;
+                        Ledger.priceWait+=reply;
+                        dt-=reply;
+                        if (NegotiationLeft==0)
+                        {
+                            // Finish the walk to the exit within this same step
+                            // when resuming a long frame, just as on a sale.
+                            LetGo();
+                            changed=true;
+                            continue;
+                        }
+                    }
+                    else
+                    {
+                        Ledger.waited+=dt;
+                        Ledger.priceWait=0;
+                    }
+                    if (late!=Impatient) changed=true;
+                    break;
+                }
                 changed=true;
             }
             if (Deliver(elapsed)) changed=true;
@@ -633,6 +685,7 @@ namespace CheeseCat
             book.bowl=default;
             book.visitTime=0;
             book.snacks+=TodaySnacks;
+            CloseBooks();
             Array.Clear(book.golden,0,book.golden.Length);
             Array.Clear(book.stock,0,book.stock.Length);
         }
@@ -641,6 +694,7 @@ namespace CheeseCat
         {
             if (Hours!=ShopHours.Closed) return false;
             book.regulars=NextRegulars;
+            OpenBooks();
             book.day++;
             book.opening=Cash;
             book.openingPantry=PantryValue;
@@ -685,7 +739,7 @@ namespace CheeseCat
             get
             {
                 int total=0;
-                for(int i=1;i<book.packs.Length;i++) total+=book.packs[i]*BakeryMenu.Cost((Bread)i);
+                for(int i=0;i<IngredientStock.Count;i++) total+=Inventory(i)*IngredientStock.Unit(i);
                 return total;
             }
         }

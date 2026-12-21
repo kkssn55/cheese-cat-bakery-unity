@@ -82,11 +82,12 @@ namespace CheeseCat.Atelier
             Pose = new BakerPose(model, art.clips);
             Baker.position = World(0, .006f, 1.22f);
 
-            visitors = new Transform[art.visitors.Length];
+            visitors = new Transform[art.visitors.Length + (overhead ? art.patrons.Length : 0)];
             if (overhead) guestMotion = new VisitorRig[visitors.Length];
             for (int i = 0; i < visitors.Length; i++)
             {
-                visitors[i] = Prop(art.visitors[i], 3.37f, 0, .34f, overhead ? 1.17f : 1.42f, -48);
+                var visitorArt = i < art.visitors.Length ? art.visitors[i] : art.patrons[i-art.visitors.Length];
+                visitors[i] = Prop(visitorArt, 3.37f, 0, .34f, overhead ? 1.17f : 1.42f, -48);
                 if (overhead) guestMotion[i] = new VisitorRig(this,visitors[i]);
                 visitors[i].gameObject.SetActive(false);
             }

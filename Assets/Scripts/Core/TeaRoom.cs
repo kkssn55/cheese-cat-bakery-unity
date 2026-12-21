@@ -8,17 +8,17 @@ namespace CheeseCat
     public struct TableTicket
     {
         public Bread menu;
-        public int paid;
+        public int paid, total, served, readyAt, flags;
         public bool snack, golden;
-        public bool Empty => menu==Bread.None && paid==0 && !snack && !golden;
+        public bool Empty => menu==Bread.None && paid==0 && total==0 && served==0 && readyAt==0 && flags==0 && !snack && !golden;
     }
 
     public sealed partial class BakeryBusiness
     {
         public int Tables => 1+FloorLevel;
-        public int TableGuests => (book.window.paid>0 ? 1 : 0)+(book.garden.paid>0 ? 1 : 0)+(book.corner.paid>0 ? 1 : 0);
-        public int TableIncome => book.window.paid+book.garden.paid+book.corner.paid;
-        public bool HasTablesLeft => TableGuests<Tables;
+        public int TableGuests => book.window.served+book.garden.served+book.corner.served;
+        public int TableIncome => book.window.total+book.garden.total+book.corner.total;
+        public bool HasTablesLeft => TableGuests<SeatLimit;
         public int TableRun => book.tableTrip-1;
         public bool PickingUp => book.tableTrip!=0 && !book.collected;
         public bool TableSnack => book.addSnack;
@@ -53,11 +53,11 @@ namespace CheeseCat
             var id=TableMenu(i);
             if (id==Bread.None) return 0;
             int price=Quote(id,snack ? 1 : 0);
-            return (TableRun==i ? TrayGolden : GoldenStock(id)>0) ? GoldenPrice(price) : price;
+            return ((TableRun==i ? TrayGolden : GoldenStock(id)>0) ? GoldenPrice(price) : price)+Seating(i).tip;
         }
 
         public bool CanSetAside(int i) => Hours==ShopHours.Open && HandsFree && (uint)i<Tables &&
-            Table(i).paid==0 && Stock(TableMenu(i))>0;
+            Table(i).paid==0 && !FullDay(i) && Stock(TableMenu(i))>0;
 
         // Keep the reserved loaf in the paid work-in-progress column until it is
         // served. Customers and branch dispatches must never sell that piece twice.
@@ -88,14 +88,26 @@ namespace CheeseCat
         {
             if (Hours!=ShopHours.Open || i<0 || TableRun!=i || !book.collected || Table(i).paid!=0) return false;
             var id=book.batch;
-            var ticket=new TableTicket { menu=id,snack=TableSnack,golden=TrayGolden };
+            var ticket=Table(i);
+            ticket.menu=id;
+            ticket.snack=TableSnack;
+            ticket.golden=TrayGolden;
             // Settle via the single sale ledger. Don't put the piece back in view
             // or reset the waiting customer's clock even for the same bread.
             book.made[(int)id]++;
             book.stock[(int)id]++;
             if (TrayGolden) book.golden[(int)id]++;
             if (TableSnack) book.snacks--;
-            ticket.paid=Sell(id,Quote(id,TableSnack ? 1 : 0));
+            var dining=Seating(i);
+            ticket.paid=Sell(id,Quote(id,TableSnack ? 1 : 0))+dining.tip;
+            book.cash+=dining.tip;
+            book.sales+=dining.tip;
+            ticket.total+=ticket.paid;
+            // Each historical plate needs only the golden/snack bits.
+            ticket.flags=(ticket.flags<<2)+(ticket.golden ? 1 : 0)+(ticket.snack ? 2 : 0);
+            ticket.served++;
+            ticket.readyAt=Elapsed+(ticket.served%dining.seats==0 ? dining.staySeconds*1000 : 1000);
+            Rate(82+dining.happiness+(ticket.golden ? 6 : 0)+(ticket.snack ? 8 : 0));
             WriteTable(i,ticket);
             ClearHands();
             return true;
@@ -111,27 +123,35 @@ namespace CheeseCat
                 var t=Table(i);
                 if (t.Empty) continue;
                 if (i>=Tables || !Known(t.menu)) return false;
-                if (t.paid==0)
+                var dining=Seating(i);
+                if ((uint)t.served>dining.Capacity || t.flags<0 || t.flags>>(2*t.served)!=0 ||
+                    (uint)t.readyAt>Elapsed+dining.staySeconds*1000 || t.served>0 && Hours==ShopHours.Preparing) return false;
+                int total=0;
+                for(int n=0;n<t.served;n++)
                 {
-                    if (t.snack || t.golden) return false;
-                    continue;
+                    int flags=t.flags>>(2*n);
+                    int price=Quote(t.menu,(flags&2)!=0 ? 1 : 0);
+                    int receipt=((flags&1)!=0 ? GoldenPrice(price) : price)+dining.tip;
+                    if (n==0 && t.paid>0 && (t.paid!=receipt || t.snack!=((flags&2)!=0) ||
+                        t.golden!=((flags&1)!=0))) return false;
+                    total+=receipt;
                 }
-                int price=Quote(t.menu,t.snack ? 1 : 0);
-                if (Hours==ShopHours.Preparing || t.paid!=(t.golden ? GoldenPrice(price) : price)) return false;
+                if (t.total!=total || t.paid<0 || t.paid>0 && t.served==0 ||
+                    t.paid==0 && (t.snack || t.golden || t.readyAt!=0 || FullDay(i))) return false;
             }
             return true;
         }
 
         bool SalesCoverOrders(Bread id)
         {
-            int count=0,golden=0,paid=0;
+            int count=AwaySoldOf(id),golden=0,paid=Ledger.awayMoney[(int)id];
             for(int i=0;i<Tables;i++)
             {
                 var ticket=Table(i);
-                if (ticket.menu!=id || ticket.paid<=0) continue;
-                count++;
-                if (ticket.golden) golden++;
-                paid+=ticket.paid;
+                if (ticket.menu!=id || ticket.served==0) continue;
+                count+=ticket.served;
+                for(int n=0;n<ticket.served;n++) golden+=(ticket.flags>>(2*n))&1;
+                paid+=ticket.total-TableTips(i);
             }
             for(int i=0;i<Branches;i++)
                 if (BranchBread(i)==id) { count+=Dispatches(i); paid+=BranchSales(i); }

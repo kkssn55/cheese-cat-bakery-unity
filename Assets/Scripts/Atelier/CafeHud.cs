@@ -57,14 +57,17 @@ namespace CheeseCat.Atelier
             InkAt(Leaf,"진열 "+Store.Stock(id)+"개    재료 "+Store.Packs(id)+"개분",16,89,-16,213,23);
             if (prep)
             {
-                Line("개점 전에 이 자리에 낼 빵을 골라요.",-53,16);
-                Choice("Set menu","메뉴 바꾸기",-103,-103,176,()=>ShowPage(Page.TableMenu),art.mint);
-                Choice("Find packs","재료 사기",103,-103,176,()=>Market(id));
+                var setup=Store.Seating(seat);
+                Line($"{SettingName(Store.At(seat))}  ·  {setup.seats}인석  ·  최대 {setup.turns}회  ·  팁 {setup.tip}G",-53,16);
+                Choice("Set menu","메뉴 바꾸기",-139,-103,134,()=>ShowPage(Page.TableMenu),art.mint);
+                Choice("Add setting","가구 배치",0,-103,130,()=>OpenDecor(seat));
+                Choice("Find packs","재료 사기",139,-103,134,()=>Market(id));
                 return;
             }
             if (ticket.paid>0)
             {
-                Line("창가 손님 "+Store.TableGuests+"명  ·  테이블 매출 "+Store.TableIncome+"G",-53);
+                string turn=Store.FullDay(seat) ? "오늘 예약 끝" : "다음 접시까지 "+(Store.StayLeft(seat)+999)/1000+"초";
+                Line($"{ticket.served}명  ·  합계 {ticket.total}G  ·  {turn}",-53,16);
                 Choice("Table back","가게로",0,-102,179,BackPage);
                 return;
             }
