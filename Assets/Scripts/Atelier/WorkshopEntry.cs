@@ -69,6 +69,11 @@ namespace CheeseCat.Atelier
             if (audible) sound.Play(pitch);
         }
 
+        void Ring(float pitch,float volume)
+        {
+            if (audible) sound.Play(pitch,volume);
+        }
+
         void ToggleSound()
         {
             audible = !audible;

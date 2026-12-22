@@ -9,7 +9,9 @@ namespace CheeseCat.Atelier
     {
         readonly BakehouseView room;
         readonly Transform head, chest, left, right, earL, earR, cap, tip, tail1, tail2, tail3;
-        float headTurn, lean, swivel, pivotOffset, ear, focus, hand;
+        float headTurn, lean, swivel, pivotOffset, ear, focus, hand, watch;
+        string act;
+        float acted, hold;
         WorkPlace last;
         public ShopMotion(BakehouseView view)
         {
@@ -27,6 +29,17 @@ namespace CheeseCat.Atelier
             tail2 = rig.Bone("Tail02");
             tail3 = rig.Bone("Tail03");
         }
+
+        // A short pose with empty paws. The next command ends it in the same tick.
+        public void Act(string clip,float seconds)
+        {
+            act=clip;
+            acted=0;
+            hold=Mathf.Min(seconds,room.Pose.Length(clip));
+        }
+
+        // Where the ears and the eyes go while a tray is about to be ready.
+        public Vector3? Alert;
 
         static void Step(Transform hip,float cycle,float weight)
         {
@@ -63,14 +76,27 @@ namespace CheeseCat.Atelier
             hand = reaching ? Mathf.Sin(Mathf.PI*Mathf.Clamp01(run.ReachTime/(ShopRun.Pantry(last) ? .27f : .36f))) : 0;
             float lift = weight*weight*.021f*speed;
             body.SetPositionAndRotation(BakehouseView.World(cook.X,.005f+lift,cook.Z),Quaternion.Euler(0,-cook.Yaw,0));
-            string clip = mix ? "Knead" : cook.Moving || turning ? holding ? "CarryWalk" : "Walk" :
+            if (cook.Active || mix || holding || run.Pending>0) act=null;
+            else if (act!=null && !reaching && (acted+=dt)>hold) act=null;
+            bool posing = act!=null && !reaching;
+            float notice=0;
+            if (Alert.HasValue && !mix && !posing)
+            {
+                var way=Alert.Value-body.position;
+                way.y=0;
+                notice=Mathf.Clamp(Vector3.SignedAngle(body.forward,way,Vector3.up),-20,20);
+            }
+            watch=Follow(watch,notice,9,dt);
+            string clip = posing ? act : mix ? "Knead" : cook.Moving || turning ? holding ? "CarryWalk" : "Walk" :
                 reaching ? "Serve" : holding ? "Carry" : "Idle";
             float elapsed = time;
             if (cook.Moving || turning) elapsed = phase*BakerPath.WalkPeriod;
             else if (mix) elapsed = (BakeryBusiness.KneadTime-store.Remaining)*.001f;
             else if (reaching) elapsed = .18f + hand*.49f;
+            else if (posing) elapsed = acted;
 
             room.Pose.Play(clip,elapsed,dt);
+            if (posing) { focus=Follow(focus,0,9,dt); return; }
             focus = Follow(focus,mix || reaching ? 0 : holding ? 3 : cook.Moving ? 7 : 17,9,dt);
             if (cook.Moving)
             {
@@ -79,9 +105,10 @@ namespace CheeseCat.Atelier
             }
             float flick = Mathf.Pow(Mathf.Max(0,Mathf.Sin(time*1.71f)),25);
             chest.localRotation *= Quaternion.Euler(lean+hand*9,0,swivel*4);
-            head.localRotation *= Quaternion.Euler(-focus+1.7f*Mathf.Sin(time*2.7f),headTurn,-3*swivel);
-            earL.localRotation *= Quaternion.Euler(0,-8*flick,8*ear+11*flick);
-            earR.localRotation *= Quaternion.Euler(0,-5*flick,-9*ear-5*flick);
+            head.localRotation *= Quaternion.Euler(-focus+1.7f*Mathf.Sin(time*2.7f),headTurn+watch,-3*swivel);
+            float prick=Alert.HasValue ? watch*.5f : 0;
+            earL.localRotation *= Quaternion.Euler(0,prick-8*flick,8*ear+11*flick);
+            earR.localRotation *= Quaternion.Euler(0,prick-5*flick,-9*ear-5*flick);
             cap.localRotation *= Quaternion.Euler(.73f*lean,-headTurn*.46f,2*speed*Mathf.Sin(theta-.45f));
             tip.localRotation *= Quaternion.Euler(3*lean,-headTurn,8*speed*Mathf.Sin(theta-1.2f));
             tail1.localRotation *= Quaternion.Euler(0,swivel*9,0);

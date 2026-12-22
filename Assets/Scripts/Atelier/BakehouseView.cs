@@ -43,6 +43,9 @@ namespace CheeseCat.Atelier
         static readonly int ClerkId = Shader.PropertyToID("_Clerk");
         static readonly int HelperId = Shader.PropertyToID("_Helper");
         static readonly int WorkId = Shader.PropertyToID("_Work");
+        static readonly int NextId = Shader.PropertyToID("_Next");
+        static readonly int AfterId = Shader.PropertyToID("_After");
+        static readonly int DayId = Shader.PropertyToID("_Day");
         public Transform Visitor { get; private set; }
         public Vector3 WindowPoint(float x, float y, float z) => Camera.WorldToScreenPoint(World(x, y, z));
 
@@ -190,19 +193,39 @@ namespace CheeseCat.Atelier
 
         public void Guest(int which)
         {
-            if (Visitor) Visitor.gameObject.SetActive(false);
+            if (Visitor && (!overhead || Array.IndexOf(queued,Visitor) < 0)) Visitor.gameObject.SetActive(false);
             Visitor = which < 0 ? null : visitors[which % visitors.Length];
             if (Visitor) Visitor.gameObject.SetActive(true);
+        }
+
+        // Someone waiting behind the guest at the counter: one of the same figures, so a guest
+        // walks up from the line instead of being replaced. The scene keeps the looks apart.
+        readonly Transform[] queued = new Transform[ShopCheer.Places];
+        public Transform Queue(int place, int look)
+        {
+            var figure = look < 0 ? null : visitors[look];
+            if (queued[place] != figure)
+            {
+                var gone = queued[place];
+                queued[place] = figure;
+                if (gone && gone != Visitor && Array.IndexOf(queued,gone) < 0) gone.gameObject.SetActive(false);
+            }
+            if (figure && !figure.gameObject.activeSelf) figure.gameObject.SetActive(true);
+            return figure;
         }
 
         public int Looks => visitors.Length;
         public Transform Waiter(int look, int copy) => waiters[look % visitors.Length, copy];
 
-        public void Illuminate(float seconds, bool baking)
+        // day: the part of the opening hours that has passed.
+        public void Illuminate(float seconds, bool baking, float day = .5f)
         {
+            var light = new Vector4(ShopCheer.Daylight(day,0),ShopCheer.Daylight(day,1),
+                ShopCheer.Daylight(day,2),ShopCheer.Daylight(day,3));
             foreach (var material in materials.Values)
             {
                 material.SetFloat(ClockId, seconds);
+                material.SetVector(DayId, light);
                 material.SetVector(WorkId, new Vector4(baking ? 1 : 0, overhead ? 1 : 0, ShopFloor.Frontage+AddedWidth, 0));
             }
             var p = Baker.position;
@@ -211,6 +234,11 @@ namespace CheeseCat.Atelier
             lights.SetVector(GuestId, new Vector4(g.x, g.z, 0, Visitor ? 1 : 0));
             if (overhead)
             {
+                for (int i=0;i<queued.Length;i++)
+                {
+                    var pos=queued[i] ? queued[i].position : Vector3.zero;
+                    lights.SetVector(i==0 ? NextId : AfterId, new Vector4(pos.x,pos.z,0,queued[i] ? 1 : 0));
+                }
                 for (int i=0;i<2;i++)
                 {
                     var pos=staff[i].position;

@@ -11,7 +11,7 @@ namespace CheeseCat.Atelier
         const int Rate = 24000;
         // Pitch belongs to the source, so cues raised in the same frame (a sale that ends the
         // round) each take their own voice instead of retuning the one still ringing.
-        readonly AudioSource[] voices = new AudioSource[3];
+        readonly AudioSource[] voices = new AudioSource[6];
         int next;
         AudioClip bell;
 

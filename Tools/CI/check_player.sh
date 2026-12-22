@@ -11,7 +11,8 @@ test -x "$player"
 # Verify the exported files independently of the in-game acceptance checks.
 readonly compact=640x360 wide=852x393 views=12
 # Pictures of the shop that a reviewer reads from the build log, also after a failed check.
-readonly review=(01-kitchen 09-ready 12-sale 26-expanded 32-full-case 64-twin-bake 66-helper 88-served 99-counter)
+readonly review=(01-kitchen 09-ready 12-sale 26-expanded 32-full-case 64-twin-bake 66-helper 88-served 99-counter
+    134-waiting-line 135-golden-tap 136-thanks 137-golden-row 138-medal 139-discovery 140-evening 141-calm)
 for size in "$compact" "$wide"; do
     export BAKERY_FRAMES="$PWD/player-check/$size"
     mkdir -p "$BAKERY_FRAMES"
@@ -21,7 +22,7 @@ for size in "$compact" "$wide"; do
         "$player" -force-glcore -screen-fullscreen 0 -screen-width "${size%x*}" -screen-height "${size#*x}" \
         -logFile "$log" -bakery-check || status=$?
     # Only show test lines and runtime diagnostics. The raw log is not uploaded.
-    grep -E '^(Bakery (guest|ownership|continuity|tea|extension|growth|twin|traffic|feet|store|view|opening|gauge|rail|cell|texture|sequence|day|measurements|lesson|lessons|queue|invest|bubble|framing|motion|complete|check failed)|[A-Za-z]+Exception:|Shader error|Error:)' "$log" || true
+    grep -E '^(Bakery (season|guest|ownership|continuity|tea|extension|growth|twin|traffic|feet|store|view|opening|gauge|rail|cell|texture|sequence|day|measurements|lesson|lessons|queue|invest|bubble|framing|motion|complete|check failed)|[A-Za-z]+Exception:|Shader error|Error:)' "$log" || true
     for name in "${review[@]}"; do
         shot="$BAKERY_FRAMES/review/$name.jpg"
         if [[ -f "$shot" ]]; then
@@ -43,7 +44,8 @@ for size in "$compact" "$wide"; do
     done
     grep -q "^Bakery ownership ${size%x*} looks=5 seats=4 orders=10 weekly=2 rewards=135$" "$log"
     grep -q "^Bakery continuity ${size%x*} old=2 event=450 repriced=66 held=17$" "$log"
-    grep -q "^Bakery store ${size%x*} complete shots=133 visits=6 sales=720 profit=300 " "$log"
+    grep -q "^Bakery season ${size%x*} joy row=3 found=Pudding calm=1$" "$log"
+    grep -q "^Bakery store ${size%x*} complete shots=141 visits=6 sales=720 profit=300 " "$log"
     grep -q "^Bakery opening ${size%x*} guest=0 " "$log"
     for sample in 06-oven fan-ready heat-warning; do
         grep -q "^Bakery gauge ${size%x*} $sample " "$log"
@@ -101,7 +103,7 @@ folder = Path(os.environ['BAKERY_FRAMES'])
 expected = tuple(map(int, sys.argv[1].split('x')))
 views = int(sys.argv[3])
 service = sorted((folder/'bakery').glob('*.png'))
-if sorted(path.name.split('-', 1)[0] for path in service) != sorted(f'{index:02}' for index in range(1, 134)):
+if sorted(path.name.split('-', 1)[0] for path in service) != sorted(f'{index:02}' for index in range(1, 142)):
     raise ValueError('Missing bakery screen')
 for screen in service:
     data = screen.read_bytes()

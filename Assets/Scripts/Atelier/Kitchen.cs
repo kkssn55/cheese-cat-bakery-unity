@@ -47,13 +47,14 @@ namespace CheeseCat.Atelier
                 }
             }
             var fixedArt = art.furniture;
-            Prop(fixedArt[4],ShopFloor.Flour,PantryTop,ShopFloor.Bins,1.08f,7);
-            MilkCrate(fixedArt[5]);
-            Prop(fixedArt[0],2.16f,ShelfHeight,-.61f,.58f,-27);
-            Prop(fixedArt[3],4.84f,0,-1.17f,1.61f,-72);
+            stations[(int)WorkPlace.Flour]=new Toy(Prop(fixedArt[4],ShopFloor.Flour,PantryTop,ShopFloor.Bins,1.08f,7));
+            stations[(int)WorkPlace.Milk]=new Toy(MilkCrate(fixedArt[5]));
+            till=new Toy(Prop(fixedArt[0],TillX,ShelfHeight,TillZ,.58f,-27));
+            decor[0]=new Toy(Prop(fixedArt[3],4.84f,0,-1.17f,1.61f,-72));
             Prop(art.chalkboard,SignX,0,-2.03f,1.12f,14);
-            Prop(art.sunflowers,4.92f,0,2.53f,1.13f,-30);
-            Prop(art.pot,4.89f,0,1.22f,.93f,27);
+            decor[1]=new Toy(Prop(art.sunflowers,4.92f,0,2.53f,1.13f,-30));
+            decor[2]=new Toy(Prop(art.pot,4.89f,0,1.22f,.93f,27));
+            decor[3]=till;
             secondShelf = Item("Tray");
             secondShelf.name = "Display extension";
             secondShelf.localScale = new Vector3(2.17f,1.6f,2.69f);

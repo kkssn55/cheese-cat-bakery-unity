@@ -73,8 +73,13 @@ namespace CheeseCat.Atelier
 
         static long UtcSeconds() => DateTimeOffset.UtcNow.ToUnixTimeSeconds();
 
+        // The device setting costs a system call on Android: ask on opening and on return only.
+        void ReadMotion() => floor.Calm=!isolated && SystemMotion.Wanted(SystemMotion.Reduced(),
+            PlayerPrefs.GetInt(TownEntry.ReducedKey)!=0);
+
         void ResumeShop()
         {
+            ReadMotion();
             if (isolated || readOnlyBook || owner==null) return;
             // Read the previous checkpoint before touching its UTC watermark.
             owner.Store.ReturnAt(UtcSeconds());
@@ -101,7 +106,8 @@ namespace CheeseCat.Atelier
         {
             owner = LoadShop();
             bakery = new BakehouseView(art,transform,lens,true);
-            floor = new SellingFloor(bakery,art);
+            floor = new SellingFloor(bakery,art) { Chime=Ring };
+            ReadMotion();
             bakeryInput = new ShopControls(AimShop);
             hud.ConnectBakery(owner,StoreShop,Tone,ToggleSound);
             ReturnToBakery();
@@ -171,6 +177,8 @@ namespace CheeseCat.Atelier
             return !ContainsStation(at,pixel,radius,radius);
         }
 
+        static readonly float[] OrnamentNotes={ 1,1.122f,1.26f,1.498f };
+
         void AimShop(Vector2 pixel,bool drag)
         {
             if (!managing || hud.Blocked || !Safe.Contains(pixel)) return;
@@ -190,7 +198,13 @@ namespace CheeseCat.Atelier
             var ray=lens.ScreenPointToRay(pixel);
             if (!ShopGround.Raycast(ray,out float hit)) return;
             var ground=ray.GetPoint(hit);
-            if (!drag && (-ground.x>ShopFloor.Right+.36f || ground.z<ShopFloor.Back-.32f)) return;
+            if (!drag && (-ground.x>ShopFloor.Right+.36f || ground.z<ShopFloor.Back-.32f))
+            {
+                // Beyond the floor boards nothing is ordered. The ornaments there ring.
+                int bell=bakery.TouchDecor(pixel,hud.StationHalfSize,floor.Calm);
+                if (bell>=0) Ring(OrnamentNotes[bell],.2f);
+                return;
+            }
             owner.Walk(-ground.x,ground.z);
         }
 
@@ -225,7 +239,6 @@ namespace CheeseCat.Atelier
             shopPartial+=dt*1000;
             int ms=(int)shopPartial;
             shopPartial-=ms;
-            var previous=store.Step;
             var hours=store.Hours;
             int sales=store.Sales;
             bool changed=store.Advance(ms);
@@ -244,13 +257,13 @@ namespace CheeseCat.Atelier
                     if (ShopRun.TableStop(owner.Reached))
                         hud.Notify("테이블 매출 +"+store.Table(owner.Reached-WorkPlace.Window).paid+"G");
                 }
-                else if (previous!=BakeStep.Ready && store.Step==BakeStep.Ready) Tone(1.54f);
                 else if (owner.Reached!=WorkPlace.Floor) Tone(ShopRun.Pantry(owner.Reached) ? 1.12f : .86f);
                 StoreShop();
             }
             if (owner.Notice!=null) hud.Notify(owner.Notice);
             if (ShopRun.Service(owner.Reached)) hud.VisitDesk(owner.Reached);
             floor.Draw(owner,shopTime,dt);
+            hud.Cheer(floor.GoldenRow,floor.Found);
             bakery.Street(hud.OnStreet,Safe,Screen.width,Screen.height);
             hud.DrawBakery(bakery,shopTime,dt,audible);
         }

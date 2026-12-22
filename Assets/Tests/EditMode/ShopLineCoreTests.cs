@@ -1,0 +1,124 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using NUnit.Framework;
+
+namespace CheeseCat.Tests
+{
+    public sealed class ShopLineCoreTests
+    {
+        const float Step=1f/30;
+
+        static BakeryBusiness Busy()
+        {
+            Assert.That(BakeryBusiness.TryRestore(new ShopBook { day=3,cash=2000,opening=2000,floor=2,regulars=2 },out var shop));
+            var basket=new int[BakeryMenu.Slots];
+            basket[(int)Bread.Loaf]=3;
+            Assert.That(shop.Buy(basket) && shop.Open());
+            return shop;
+        }
+
+        static float Apart(ShopLine.Guest a,ShopLine.Guest b) =>
+            (float)Math.Sqrt((a.X-b.X)*(a.X-b.X)+(a.Z-b.Z)*(a.Z-b.Z));
+
+        // The rule of the player check, for everyone in the shop: no sliding, no jumping,
+        // no walking through each other.
+        [TestCase(0)]
+        [TestCase(700)]
+        [TestCase(4000)]
+        public void NobodySlidesJumpsOrOverlaps(int thinking)
+        {
+            var shop=Busy();
+            var line=new ShopLine();
+            var before=new Dictionary<int,(float x,float z)>();
+            float closest=9;
+            string where="";
+            int fromLine=0, full=0;
+            int waited=0, ms=0;
+            for (int tick=1;shop.Hours==ShopHours.Open;tick++)
+            {
+                line.Tick(shop,Step,false);
+                var guests=new List<ShopLine.Guest> { line.Counter,line.At(0),line.At(1) }.Where(g=>g.Visit>=0).ToList();
+                Assert.That(guests.Select(g=>g.Visit),Is.Unique);
+                Assert.That(guests.Select(g=>BakeryBusiness.KindAt(g.Visit)),Is.Unique,"One figure in two places");
+                foreach (var g in guests)
+                {
+                    if (before.TryGetValue(g.Visit,out var old))
+                    {
+                        double dx=g.X-old.x, dz=g.Z-old.z, moved=Math.Sqrt(dx*dx+dz*dz);
+                        Assert.That(moved,Is.LessThan(.24),$"Visit {g.Visit} jumped at {shop.Elapsed}");
+                        if (moved>1e-5)
+                        {
+                            double way=Math.Atan2(-dx,dz)*180/Math.PI;
+                            Assert.That(Acceptance.HeadingMatches((float)Math.IEEERemainder(way-g.Yaw,360)),
+                                $"Visit {g.Visit} walks sideways at {shop.Elapsed}");
+                        }
+                    }
+                    else Assert.That(Math.Abs(g.X-ShopLine.DoorX)+Math.Abs(g.Z-ShopLine.DoorZ),Is.LessThan(.1f),"Appeared inside");
+                    before[g.Visit]=(g.X,g.Z);
+                    foreach (var other in guests)
+                    {
+                        if (other==g || Apart(g,other)>=closest) continue;
+                        closest=Apart(g,other);
+                        where=$"{shop.Customer} at {shop.Elapsed}: {g.Visit} ({g.X:F2},{g.Z:F2}) and {other.Visit} ({other.X:F2},{other.Z:F2})";
+                    }
+                }
+                if (line.At(1).Visit>=0) full++;
+                if (shop.Customer==BuyerStep.Entering && line.Counter.Z>1.2f) fromLine++;
+                if (shop.Customer==BuyerStep.Waiting && (waited+=33)>=thinking) { waited=0; Assert.That(shop.LetGo()); }
+                int now=(int)(tick*1000L/30);
+                shop.Advance(now-ms);
+                ms=now;
+            }
+            Assert.That(closest,Is.GreaterThan(.72f),"Guests walk through each other, "+where);
+            Assert.That(full,Is.GreaterThan(30));
+            Assert.That(fromLine,Is.GreaterThan(5));
+            line.Tick(shop,Step,false);
+            Assert.That(new[] { line.Counter.Visit,line.At(0).Visit,line.At(1).Visit },Is.All.EqualTo(-1),"Closed");
+        }
+
+        [Test]
+        public void RestoredShopShowsEveryoneInPlace()
+        {
+            var shop=Busy();
+            var line=new ShopLine();
+            for (int i=0;i<200;i++) { line.Tick(shop,Step,false); shop.Advance(33); }
+            Assert.That(shop.Customer,Is.EqualTo(BuyerStep.Waiting));
+            Assert.That(BakeryBusiness.TryRestore(shop.Snapshot(),out var again));
+            line.Tick(again,0,false);
+            for (int i=0;i<2;i++)
+            {
+                Assert.That(line.At(i).Visit,Is.EqualTo(shop.Completed+1+i));
+                Assert.That(line.At(i).X,Is.EqualTo(ShopLine.PlaceX[i]));
+                Assert.That(line.At(i).Z,Is.EqualTo(ShopLine.PlaceZ[i]));
+            }
+            Assert.That(line.Counter.X,Is.EqualTo(ShopLine.TillX).Within(.001f));
+            Assert.That(line.Counter.Z,Is.EqualTo(ShopLine.TillZ).Within(.001f));
+        }
+
+        [Test]
+        public void LessMotionPutsTheLineInItsPlaces()
+        {
+            var shop=Busy();
+            var line=new ShopLine();
+            line.Tick(shop,Step,true);
+            for (int i=0;i<2;i++)
+            {
+                Assert.That(line.At(i).Visit,Is.EqualTo(i+1));
+                Assert.That(line.At(i).X,Is.EqualTo(ShopLine.PlaceX[i]));
+                Assert.That(line.At(i).Stride,Is.Zero);
+            }
+        }
+
+        // The places leave room for the served guest, for each other and for the furniture.
+        [Test]
+        public void PlacesAreClear()
+        {
+            Assert.That(ShopLine.PlaceX.Length,Is.EqualTo(ShopCheer.Places));
+            var things=new[] { (4.89f,1.22f,.72f),(4.92f,2.53f,.8f),(4.84f,-1.17f,1f),(ShopLine.TillX,ShopLine.TillZ,1f) };
+            for (int i=0;i<ShopCheer.Places;i++)
+                foreach (var (x,z,room) in things)
+                    Assert.That(Math.Sqrt(Math.Pow(ShopLine.PlaceX[i]-x,2)+Math.Pow(ShopLine.PlaceZ[i]-z,2)),Is.GreaterThan(room),$"Place {i} at {x},{z}");
+        }
+    }
+}

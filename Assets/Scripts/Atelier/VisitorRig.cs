@@ -14,6 +14,8 @@ namespace CheeseCat.Atelier
             readonly Transform head, spine, footL, footR, armL, armR, tail;
             readonly Vector3 sole, neck;
             readonly float height;
+            // A small habit of this guest, shown now and then while standing.
+            public CustomerKind? Habit;
             const int Root = 0, Chest = 1, Face = 2, Left = 3, Right = 4, HandL = 5, HandR = 6, Tip = 7;
 
             static float Ease(float low,float high,float v) =>
@@ -102,8 +104,12 @@ namespace CheeseCat.Atelier
                 foot.localPosition = sole + height*new Vector3(0,.08f+lift*intensity,.235f*contact*intensity);
             }
 
-            public void Draw(float seconds,float progress,float attention,float pace,float joy,float holding)
+            // nod lowers the head. toward turns it to something in the room, in degrees from
+            // straight ahead, as far as glance (0 to 1) asks for.
+            public void Draw(float seconds,float progress,float attention,float pace,float joy,float holding,
+                float nod=0,float toward=0,float glance=0)
             {
+                float idle=Habit==null || pace>0 ? 0 : Mathf.Pow(Mathf.Max(0,Mathf.Sin(seconds*.83f+(int)Habit*1.9f)),5);
                 float cycle=progress*6;
                 Step(footL,cycle,pace);
                 Step(footR,cycle+.5f,pace);
@@ -112,11 +118,14 @@ namespace CheeseCat.Atelier
                 spine.localPosition=sole+Vector3.up*(height*(.18f+bob));
                 spine.localRotation=Quaternion.Euler(4*pace,0,3*sway);
                 head.localPosition=neck+Vector3.up*(height*bob);
-                head.localRotation=Quaternion.Euler(-21-8*attention-8*joy+2*Mathf.Sin(seconds*2.7f),
-                    -26*attention,3*sway+2*Mathf.Sin(seconds*2.9f));
-                tail.localRotation=Quaternion.Euler(-6*joy,16*Mathf.Sin(seconds*4.9f)+4*sway,0);
+                float sniff=Habit==CustomerKind.Foodie ? 9*idle : 0, tilt=Habit==CustomerKind.Reader ? 10*idle : 0;
+                head.localRotation=Quaternion.Euler(-21-8*attention-8*joy+2*Mathf.Sin(seconds*2.7f)+nod-sniff,
+                    Mathf.Lerp(-26*attention,Mathf.Clamp(toward,-40,40),glance),3*sway+2*Mathf.Sin(seconds*2.9f)+tilt);
+                float wag=Habit==CustomerKind.School ? 7.4f : Habit==CustomerKind.Neighbour ? 2.6f : 4.9f;
+                tail.localRotation=Quaternion.Euler(-6*joy,16*Mathf.Sin(seconds*wag)+4*sway,0);
+                float tap=Habit==CustomerKind.Commuter ? 15*idle*Mathf.Abs(Mathf.Sin(seconds*8)) : 0;
                 armL.localRotation=Quaternion.Euler(34*sway-53*holding,0,10*holding);
-                armR.localRotation=Quaternion.Euler(-34*sway-53*holding,0,-10*holding);
+                armR.localRotation=Quaternion.Euler(-34*sway-53*holding-tap,0,-10*holding);
             }
         }
     }

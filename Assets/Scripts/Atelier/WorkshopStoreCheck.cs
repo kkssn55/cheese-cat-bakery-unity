@@ -38,7 +38,7 @@ namespace CheeseCat.Atelier
         float shopAngle, guestAngle, shopMinTouch, shopMinText;
         int walkingIn, walkingOut;
         double storeContrast = double.PositiveInfinity;
-        const int ExpectedShopFrames=133;
+        const int ExpectedShopFrames=141;
         const string BlankFrame = "measure paper";
 
         void ShopClick(string id)
@@ -481,6 +481,7 @@ namespace CheeseCat.Atelier
             foreach (var v in InspectCafe()) yield return v;
             foreach (var v in InspectManagement()) yield return v;
             foreach (var v in InspectContinuity()) yield return v;
+            foreach (var v in InspectJoy()) yield return v;
             ShopClick("Options");
             yield return null;
             Need(!hud.Safe.GetComponentsInChildren<Button>().Any(b=>b.name=="Rush"),"Retired mode returned");

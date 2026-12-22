@@ -115,7 +115,7 @@ namespace CheeseCat.Atelier
                 -swivel*new Vector3(2.421f,.562f,.521f)*width,swivel);
         }
 
-        void MilkCrate(GameObject source)
+        Transform MilkCrate(GameObject source)
         {
             // Lift the crate off its outdoor plinth. The grass and daisies in the
             // source mesh belong in the garden, not on the counter.
@@ -123,6 +123,7 @@ namespace CheeseCat.Atelier
             var milk = Furnishing(crate.GetComponentInChildren<MeshFilter>());
             bool Bottle(Vector3 p) => Mathf.Max(Mathf.Abs(p.x),Mathf.Abs(p.z)) < .297f && p.y>.132f;
             Keep(milk, (a,b,c) => Bottle(a) && Bottle(b) && Bottle(c));
+            return crate;
         }
 
         void Garden(WorkshopArt art)

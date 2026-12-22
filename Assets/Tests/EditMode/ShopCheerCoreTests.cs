@@ -1,0 +1,151 @@
+using System;
+using System.Collections.Generic;
+using NUnit.Framework;
+
+namespace CheeseCat.Tests
+{
+    public sealed class ShopCheerCoreTests
+    {
+        [TestCase(0,true,GuestMood.Plain)]
+        [TestCase(74,true,GuestMood.Plain)]
+        [TestCase(75,true,GuestMood.Pleased)]
+        [TestCase(89,true,GuestMood.Pleased)]
+        [TestCase(90,true,GuestMood.Delighted)]
+        [TestCase(100,true,GuestMood.Delighted)]
+        [TestCase(100,false,GuestMood.Gone)]
+        public void GuestShowsTheScore(int score,bool sold,GuestMood mood) =>
+            Assert.That(ShopCheer.Mood(score,sold),Is.EqualTo(mood));
+
+        [Test]
+        public void GoldenTraysClimbAndAnOrdinaryOneStepsDown()
+        {
+            var streak=new GoldenStreak();
+            var heard=new List<float>();
+            for (int i=0;i<7;i++)
+            {
+                heard.Add(streak.Next(1));
+                streak.Take(true,1);
+                Assert.That(streak.Row,Is.EqualTo(i+1));
+            }
+            for (int i=1;i<6;i++) Assert.That(heard[i],Is.GreaterThan(heard[i-1]));
+            Assert.That(heard[6],Is.EqualTo(heard[5]).And.EqualTo(2f));
+            streak.Take(false,1);
+            Assert.That(streak.Row,Is.Zero);
+            Assert.That(streak.Next(1),Is.EqualTo(heard[4]),"One step, not a reset");
+            Assert.That(streak.Next(2),Is.EqualTo(heard[0]));
+            streak.Take(true,2);
+            Assert.That(streak.Row,Is.EqualTo(1));
+        }
+
+        // Serve a whole day and compare the line with the rules at every step.
+        [Test]
+        public void LineHoldsOnlyVisitorsWhoAreDue()
+        {
+            Assert.That(BakeryBusiness.TryRestore(new ShopBook { day=3,cash=2000,opening=2000,floor=2,regulars=2 },out var shop));
+            Assert.That(ShopCheer.InLine(shop,0),Is.EqualTo(-1),"Closed door");
+            var basket=new int[BakeryMenu.Slots];
+            basket[(int)Bread.Loaf]=3;
+            Assert.That(shop.Buy(basket) && shop.Open());
+            bool full=false;
+            while (shop.Hours==ShopHours.Open)
+            {
+                bool counter=shop.Customer!=BuyerStep.None && shop.Customer!=BuyerStep.Leaving;
+                var looks=new List<CustomerKind>();
+                if (counter) looks.Add(BakeryBusiness.KindAt(shop.Completed));
+                if (shop.Customer==BuyerStep.Leaving) looks.Add(BakeryBusiness.KindAt(shop.Completed-1));
+                int last=counter ? shop.Completed : shop.Completed-1;
+                for (int place=0;place<ShopCheer.Places;place++)
+                {
+                    int visit=ShopCheer.InLine(shop,place);
+                    if (visit<0) continue;
+                    Assert.That(visit,Is.GreaterThan(last).And.LessThan(shop.Guests));
+                    Assert.That(BakeryBusiness.DoorTime(visit),Is.LessThanOrEqualTo(shop.Elapsed));
+                    Assert.That(looks,Has.No.Member(BakeryBusiness.KindAt(visit)),"Two of one guest");
+                    looks.Add(BakeryBusiness.KindAt(visit));
+                    last=visit;
+                    full|=place==ShopCheer.Places-1;
+                }
+                Assert.That(ShopCheer.InLine(shop,ShopCheer.Places),Is.EqualTo(-1));
+                Assert.That(ShopCheer.InLine(shop,-1),Is.EqualTo(-1));
+                if (shop.Customer==BuyerStep.Waiting) Assert.That(shop.LetGo());
+                shop.Advance(250);
+            }
+            Assert.That(full,"Never saw a full line");
+            for (int place=0;place<ShopCheer.Places;place++) Assert.That(ShopCheer.InLine(shop,place),Is.EqualTo(-1));
+        }
+
+        [Test]
+        public void LightMovesSlowlyAndStaysBright()
+        {
+            float before=1;
+            for (int i=0;i<=1500;i++)
+            {
+                float day=i/1500f;
+                float value=.299f*ShopCheer.Daylight(day,0)+.587f*ShopCheer.Daylight(day,1)+.114f*ShopCheer.Daylight(day,2);
+                Assert.That(value,Is.GreaterThan(.85f).And.LessThan(1.05f));
+                if (i>0) Assert.That(Math.Abs(value-before),Is.LessThan(.004f),"Jump at "+day);
+                before=value;
+            }
+            Assert.That(ShopCheer.Daylight(.5f,0),Is.EqualTo(1));
+            Assert.That(ShopCheer.Daylight(-2,2),Is.EqualTo(ShopCheer.Daylight(0,2)));
+            Assert.That(ShopCheer.Daylight(9,1),Is.EqualTo(ShopCheer.Daylight(1,1)));
+            Assert.That(ShopCheer.Daylight(.95f,0),Is.GreaterThan(ShopCheer.Daylight(.95f,2)),"No warm evening");
+            Assert.That(ShopCheer.Daylight(1,3),Is.GreaterThan(1.2f),"Oven does not glow at dusk");
+        }
+
+        [Test]
+        public void LandingKeepsTheVolume()
+        {
+            float high=0;
+            for (int i=0;i<=100;i++)
+            {
+                float height=ShopCheer.Landing(i/100f), width=ShopCheer.Spread(height);
+                Assert.That(height*width*width,Is.EqualTo(1).Within(.0001f));
+                high=Math.Max(high,height);
+            }
+            Assert.That(ShopCheer.Landing(0),Is.LessThan(.9f));
+            Assert.That(high,Is.EqualTo(1.07f).Within(.001f));
+            Assert.That(ShopCheer.Landing(1),Is.EqualTo(1));
+        }
+
+        [Test]
+        public void ClaimedTrayFollowsTheQueue()
+        {
+            ShopRun Baked(int age)
+            {
+                var made=new ShopRun(new BakeryBusiness());
+                var basket=new int[BakeryMenu.Slots];
+                basket[(int)Bread.Loaf]=1;
+                Assert.That(made.Store.Buy(basket) && made.Store.Open() && made.PrepareBatch());
+                for (int i=0;i<900 && made.Store.Step!=BakeStep.Ready;i++) { made.Store.Advance(20); made.Tick(.02f); }
+                made.Cancel();
+                Assert.That(made.Store.Step,Is.EqualTo(BakeStep.Ready));
+                made.Store.Advance(age-made.Store.Oven(0).age);
+                Assert.That(made.Store.Oven(0).age,Is.EqualTo(age));
+                return made;
+            }
+            var run=Baked(400);
+            Assert.That(run.Claimed,Is.EqualTo(-1));
+            Assert.That(run.Queue(WorkPlace.Oven,0));
+            Assert.That(run.Claimed,Is.Zero);
+            Assert.That(run.ClaimedGolden);
+            run.Walk(-.5f,1);
+            Assert.That(run.Claimed,Is.EqualTo(-1),"A detour gives the tray back");
+            Assert.That(run.ClaimedGolden,Is.False);
+
+            var late=Baked(BakeryBusiness.GoldenMs);
+            Assert.That(late.Queue(WorkPlace.Oven,0));
+            Assert.That(late.Claimed,Is.Zero);
+            Assert.That(late.ClaimedGolden,Is.False);
+
+            // The tap counts, however long the walk takes.
+            var far=Baked(BakeryBusiness.GoldenMs-50);
+            far.Cook.Place(ShopFloor.West,ShopFloor.South,0);
+            Assert.That(far.Queue(WorkPlace.Oven,0));
+            bool promised=far.ClaimedGolden;
+            for (int i=0;i<200 && far.Claimed>=0;i++) { far.Store.Advance(33); far.Tick(.033f); }
+            Assert.That(far.Store.Step,Is.EqualTo(BakeStep.OnTray));
+            Assert.That(far.Store.TrayGolden,Is.EqualTo(promised).And.True);
+        }
+    }
+}

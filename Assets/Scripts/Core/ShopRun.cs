@@ -40,6 +40,10 @@ namespace CheeseCat
         public int LastOven { get; private set; }
         public bool CanCollect => Store.Hours==ShopHours.Open && Store.Step==BakeStep.Ready && !pending.Contains(WorkPlace.Oven)
             && !pending.Contains(WorkPlace.Board) && !Service(Current);
+        // The finished tray already asked for, and whether the tap came in its golden time.
+        // Both follow the queue, so a detour gives the tray back.
+        public int Claimed => selectedOven>=0 && Store.Step==BakeStep.Ready && pending.Contains(WorkPlace.Oven) ? selectedOven : -1;
+        public bool ClaimedGolden => pickedGolden && Claimed>=0;
         public ShopRun(BakeryBusiness store) { Store = store; Cook.Expand(store.FloorLevel); Suggest(); }
 
         public static bool Service(WorkPlace station) => station==WorkPlace.Stockroom || station==WorkPlace.Dispatch;
@@ -275,6 +279,7 @@ namespace CheeseCat
                 selectedOven=Store.Step==BakeStep.Ready && !pending.Contains(WorkPlace.Board) ?
                     (oven>=0 ? oven : Store.Focus) : -1;
                 pickedAt=selectedOven>=0 ? Store.Elapsed : -1;
+                pickedGolden=selectedOven>=0 && Store.Oven(selectedOven).Golden;
                 Store.Collecting=selectedOven;
             }
             else if (job == WorkPlace.Display)
@@ -344,6 +349,7 @@ namespace CheeseCat
 
         bool waiting;
         int selectedOven=-1, pickedAt=-1;
+        bool pickedGolden;
         void Perform(WorkPlace p)
         {
             pending.Dequeue();

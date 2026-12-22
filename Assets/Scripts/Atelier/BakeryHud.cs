@@ -260,7 +260,11 @@ namespace CheeseCat.Atelier
                 OpenMix();
                 return;
             }
-            if (measured ? run.MeasureBin(target) : run.Queue(target)) chime(1+run.Pending*.069f);
+            // A tray taken in its golden time has its own notes (SellingFloor).
+            if (measured ? run.MeasureBin(target) : run.Queue(target))
+            {
+                if (target!=WorkPlace.Oven || !run.ClaimedGolden) chime(1+run.Pending*.069f);
+            }
             else if (run.Notice!=null) Notify(run.Notice);
             savedStep=-1;
         }
@@ -320,7 +324,7 @@ namespace CheeseCat.Atelier
                 run.Queue(WorkPlace.Display);
                 noticeLeft=0;
                 savedStep=-1;
-                chime(1.34f);
+                if (!run.ClaimedGolden) chime(1.34f);
             }
             else Notify(Store.Step==BakeStep.OnTray ? "먼저 빵을 진열해요" : "하던 일을 마쳐요");
         }
@@ -369,8 +373,17 @@ namespace CheeseCat.Atelier
         string Weather => Store.Weather==Forecast.Sunny ? "맑음" : Store.Weather==Forecast.Rain ? "비" : "쌀쌀함";
         string ForecastTitle => Weather+"  ·  "+Name(Store.Trend)+" 인기";
 
+        int goldenRow;
+        Bread found;
+        public void Cheer(int row,Bread discovery)
+        {
+            goldenRow=row;
+            found=discovery;
+        }
+
         string Cue(ActionKey action)
         {
+            if (run.ClaimedGolden) return "황금 타이밍!";
             if (Store.Hours==ShopHours.Closed) return "투자 후 "+Gold(Store.Cash)+"G";
             if (Store.Hours==ShopHours.Open && Store.Step==BakeStep.Ready && Store.Oven(Store.Focus).Golden) return "황금빵 판매가 +25%";
             if (noticeLeft>0) return note;
@@ -381,8 +394,9 @@ namespace CheeseCat.Atelier
             if (Store.Hours==ShopHours.Preparing) return Store.Sample ? "식빵 한 개는 무료예요" :
                 Store.InProgress+Store.OnDisplay>0 ? "준비한 빵이 있어요" :
                 Store.CanOpen ? $"재료 {Store.TotalPacks}개분 · 02:30" : ForecastTitle;
-            if (Store.Step==BakeStep.Kneading) return "반죽을 빚고 있어요";
-            if (Store.Step==BakeStep.OnTray) return Store.TrayGolden ? "황금빵 "+Store.Count+"개 완성!" : "진열대에 놓아요";
+            if (Store.Step==BakeStep.Kneading) return found!=Bread.None ? Name(found)+" 발견!" : "반죽을 빚고 있어요";
+            if (Store.Step==BakeStep.OnTray) return !Store.TrayGolden ? "진열대에 놓아요" :
+                goldenRow>1 ? "황금빵 "+goldenRow+"판 연속!" : "황금빵 "+Store.Count+"개 완성!";
             if (Store.Step==BakeStep.Dough) return "오븐에 넣어요";
             if (Store.Step==BakeStep.Ready) return "갓 구운 빵을 꺼내요";
             if (run.Pending>0 && ShopRun.Pantry(run.Current))

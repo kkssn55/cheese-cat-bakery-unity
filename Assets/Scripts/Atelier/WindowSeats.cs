@@ -60,7 +60,7 @@ namespace CheeseCat.Atelier
             if (secondSeat[slot]) secondSeat[slot].gameObject.SetActive(open && item==Furniture.Bench);
         }
 
-        public void DrawDiner(int slot,bool present,float time,bool served)
+        public void DrawDiner(int slot,bool present,float time,bool served,bool asks)
         {
             if (present && !regulars[slot])
             {
@@ -76,7 +76,9 @@ namespace CheeseCat.Atelier
             at.y=bench ? .16f : 0;
             regulars[slot].position=at;
             if (bench) companion[slot].Draw(time+.93f,0,.75f,0,0,.25f);
-            float hello=served ? Mathf.Max(0,Mathf.Sin(time*2.8f+slot*2)) : 0;
+            // A guest whose bread is ready on the counter puts up a paw now and then.
+            float hello=served ? Mathf.Max(0,Mathf.Sin(time*2.8f+slot*2)) :
+                asks ? .8f*Mathf.Max(0,Mathf.Sin(time*1.9f+slot*2)) : 0;
             tablePose[slot].Draw(time+slot*.53f,0,served ? 1 : .38f,0,hello,served ? .68f : .12f);
         }
     }
@@ -96,7 +98,7 @@ namespace CheeseCat.Atelier
                 room.PlaceSetting(i,s.At(i),open);
                 var check=s.Table(i);
                 bool served=check.paid>0;
-                room.DrawDiner(i,open,time,served);
+                room.DrawDiner(i,open,time,served,!Calm && open && s.CanSetAside(i));
                 if (!open)
                 {
                     if (notes[i]) notes[i].gameObject.SetActive(false);
