@@ -117,7 +117,7 @@ namespace CheeseCat.Atelier
                     Vector3 target=at+Vector3.up*.055f;
                     if (last==WorkPlace.Window+i && run.ReachTime>0)
                         target=Arc(room.Pose.Paws,target,Ease(1-run.ReachTime/.36f),.22f);
-                    dishes[i].Place(room,art,check.menu,target,Quaternion.identity,.41f);
+                    dishes[i].Place(room,check.menu,target,Quaternion.identity,.41f);
                     float yaw=time*3+i;
                     Show(tableHearts[i],BakehouseView.World(x-.79f,1.29f+.06f*Mathf.Sin(yaw),1.32f),
                         room.Camera.transform.rotation,1.59f);

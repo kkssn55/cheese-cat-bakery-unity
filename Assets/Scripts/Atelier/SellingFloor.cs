@@ -4,43 +4,31 @@ namespace CheeseCat.Atelier
 {
     sealed partial class SellingFloor
     {
-        // A cubby holds one actual piece from stock. Breads without a mesh use the
-        // original illustration angled toward the lens. Never instantiate on each frame.
+        // A cubby holds one actual piece from stock. Never instantiate on each frame.
         sealed class Piece
         {
             readonly Transform[] models = new Transform[BakeryMenu.Slots];
             Transform current;
             public Bread Id { get; private set; }
             float factor;
-            bool illustration;
             public void Hide()
             {
                 if (current) current.gameObject.SetActive(false);
                 Id = Bread.None;
                 current = null;
             }
-            public void Place(BakehouseView room, WorkshopArt art, Bread id, Vector3 point, Quaternion rotation, float width)
+            public void Place(BakehouseView room, Bread id, Vector3 point, Quaternion rotation, float width)
             {
                 if (Id != id)
                 {
                     Hide();
                     Id = id;
-                    var mesh = id == Bread.Cheese ? "MilkRoll" : id == Bread.Croissant ? "Crescent" :
-                        id == Bread.Cake ? "BerryTart" : null;
-                    illustration = mesh == null;
-                    var picture = art.MenuPicture(id);
                     int n = (int)id;
                     current = models[n];
-                    if (!current)
-                        models[n] = current = illustration ? room.Flat(picture,"Display " + id) : room.Item(mesh);
+                    if (!current) models[n] = current = room.Item(WorkshopArt.LoafModel(id));
                     current.gameObject.SetActive(true);
-                    factor = illustration ? 1 / Mathf.Max(picture.bounds.size.x,picture.bounds.size.y) :
-                        id == Bread.Croissant ? 2.38f : 3.075f;
-                }
-                if (illustration)
-                {
-                    rotation = room.Camera.transform.rotation;
-                    point.y += .09f;
+                    var size = current.GetComponent<MeshFilter>().sharedMesh.bounds.size;
+                    factor = 1 / Mathf.Max(size.x,size.z);
                 }
                 current.SetPositionAndRotation(point,rotation);
                 current.localScale = Vector3.one * (width*factor);
@@ -126,7 +114,7 @@ namespace CheeseCat.Atelier
                 var id=shelf[k].Id;
                 if (id==Bread.None) continue;
                 if (expected[(int)id]>0) { expected[(int)id]--; continue; }
-                if (s.Customer==BuyerStep.Leaving && s.LastSale==id) soldFrom=Slot(k,id);
+                if (s.Customer==BuyerStep.Leaving && s.LastSale==id) soldFrom=Slot(k);
                 shelf[k].Hide();
                 arrivals[k]=false;
             }
@@ -143,20 +131,19 @@ namespace CheeseCat.Atelier
                     arrivals[k]=setDown<1;
                 }
                 else if (!arrivals[k]) continue;
-                var point=Slot(k,id);
+                var point=Slot(k);
                 if (setDown<1 && arrivals[k]) point=Arc(from,point,Ease(setDown),.18f);
                 else arrivals[k]=false;
-                shelf[k].Place(room,art,id,point,Quaternion.Euler(0,k%2==0?-8:9,0),.393f);
+                shelf[k].Place(room,id,point,Quaternion.Euler(0,k%2==0?-8:9,0),.393f);
             }
         }
 
         // The upper ledge, cloth and second tray have different authored heights.
-        static Vector3 Slot(int k,Bread id)
+        static Vector3 Slot(int k)
         {
             int row=k/2;
             float z=row==0 ? -.014f : .49f+(row-1)*.384f;
             float level=row==0 ? BakehouseView.ShelfHeight : row<3 ? .541f : .574f;
-            if (id==Bread.Croissant) level+=.029f;
             return BakehouseView.World(1.9f + k%2*.48f,level,z);
         }
 
@@ -207,7 +194,7 @@ namespace CheeseCat.Atelier
             {
                 float t = Ease(elapsed*5);
                 var hands = guest.position + guest.forward*.345f + Vector3.up*.38f;
-                purchase.Place(room,art,s.LastSale,Arc(soldFrom,hands,t,.21f),
+                purchase.Place(room,s.LastSale,Arc(soldFrom,hands,t,.21f),
                     guest.rotation,.46f);
                 float rise = Mathf.Clamp01(elapsed*2.65f);
                 if (rise<1) Show(heart, guest.position + Vector3.up*(1.16f+.77f*rise),
@@ -256,7 +243,7 @@ namespace CheeseCat.Atelier
                 var angle=sliding ? Quaternion.Slerp(rot,Quaternion.identity,pass) : Quaternion.identity;
                 Show(trays[i],centre,angle,s.OvenCount==2 ? 1.03f : 1.26f);
                 float puff=.5f+.5f*Ease(1f-(float)pan.left/pan.duration);
-                pans[i].Place(room,art,pan.bread,centre+Vector3.up*.085f,angle,.55f*puff);
+                pans[i].Place(room,pan.bread,centre+Vector3.up*.085f,angle,.55f*puff);
                 if (pan.Golden)
                     Show(stars[i],mouth+Vector3.up*.51f,room.Camera.transform.rotation,2.3f+.39f*Mathf.Sin(time*11));
                 else stars[i].gameObject.SetActive(false);
@@ -266,7 +253,7 @@ namespace CheeseCat.Atelier
                 var centre=serving ? Arc(oven,hands,pass,.09f) : Arc(board,hands,Ease((time-doughAt)*3.9f),.1f);
                 Show(tray,centre,rot,1.26f);
                 if (!serving) Show(dough,centre+Vector3.up*.075f,rot,1.33f);
-                else baked.Place(room,art,s.Batch.Id,centre+Vector3.up*.085f,rot,.55f);
+                else baked.Place(room,s.Batch.Id,centre+Vector3.up*.085f,rot,.55f);
             }
             else tray.gameObject.SetActive(false);
             if (!serving) baked.Hide();
@@ -274,7 +261,7 @@ namespace CheeseCat.Atelier
             {
                 var p=room.HelperHands;
                 Show(deliveryTray,p,Quaternion.identity,.89f);
-                delivery.Place(room,art,s.Delivery.bread,p+Vector3.up*.08f,Quaternion.identity,.43f);
+                delivery.Place(room,s.Delivery.bread,p+Vector3.up*.08f,Quaternion.identity,.43f);
             }
             else
             {

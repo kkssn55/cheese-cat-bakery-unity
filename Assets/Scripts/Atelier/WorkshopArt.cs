@@ -57,6 +57,18 @@ namespace CheeseCat.Atelier
         public Sprite MenuPicture(Bread id) => id == Bread.Loaf ? Tool("bread_loaf") : id == Bread.Cookie ? Tool("cookie") :
             id == Bread.Pudding ? Tool("pudding") : OrderPicture(id);
 
+        // The sculpted loaf for every bread on the menu (Tools/Art/pastries.py).
+        public static string LoafModel(Bread id)
+        {
+            switch(id)
+            {
+                case Bread.Cheese: return "MilkRoll";
+                case Bread.Croissant: return "Crescent";
+                case Bread.Cake: return "BerryTart";
+                default: return id.ToString();
+            }
+        }
+
         // The picture for an order of this bread, or nothing for a bread no guest can order.
         public Sprite OrderPicture(Bread bread)
         {

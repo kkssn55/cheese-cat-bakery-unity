@@ -108,8 +108,9 @@ namespace CheeseCat.Atelier
             return item;
         }
 
-        // A bread that can be bought has no 3D model yet (issue #14). Its reviewed picture stands on the
-        // tray instead, facing the camera. The picture is the art as drawn; nothing is generated here.
+        // A reviewed picture that stands in the room and faces the camera: an ingredient in the air, the
+        // sign, a bought bread in the practice rounds (issue #14). The picture is the art as drawn;
+        // nothing is generated here.
         public Transform Flat(Sprite art, string name)
         {
             var item = Anchor(name, Root);

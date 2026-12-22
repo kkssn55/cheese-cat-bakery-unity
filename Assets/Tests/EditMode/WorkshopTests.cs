@@ -217,6 +217,19 @@ namespace CheeseCat.Tests
                     Assert.That(renderers.Any(r => r.sharedMaterial.mainTexture != null), Is.True);
                     foreach (var name in new[] { "Pin", "Tray", "Dough", "MilkRoll", "Crescent", "BerryTart" })
                         Assert.That(view.Item(name).GetComponent<MeshFilter>().sharedMesh.vertexCount, Is.Positive);
+                    // Every loaf on the menu is a model of its own that stands on the shelf and fits a cubby.
+                    var loaves = BakeryMenu.All.Select(r => view.Item(WorkshopArt.LoafModel(r.Id))
+                        .GetComponent<MeshFilter>().sharedMesh).ToArray();
+                    Assert.That(loaves.Distinct().Count(), Is.EqualTo(BakeryMenu.All.Count));
+                    foreach (var loaf in loaves)
+                    {
+                        var size = loaf.bounds.size;
+                        Assert.That(loaf.bounds.min.y, Is.EqualTo(0).Within(.001f), loaf.name);
+                        Assert.That(Mathf.Max(size.x,size.z), Is.InRange(.3f,.42f), loaf.name);
+                        Assert.That(size.y, Is.InRange(.05f,.3f), loaf.name);
+                        Assert.That(loaf.GetIndexCount(0) / 3, Is.InRange(1500,6000), loaf.name);
+                        Assert.That(loaf.colors32.Length, Is.EqualTo(loaf.vertexCount), loaf.name);
+                    }
                     for (int i = 0; i < art.visitors.Length; i++)
                     {
                         view.Guest(i);

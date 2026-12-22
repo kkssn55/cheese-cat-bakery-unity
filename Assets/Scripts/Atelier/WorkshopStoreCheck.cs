@@ -227,6 +227,7 @@ namespace CheeseCat.Atelier
             inStoreCheck=true;
             recordStore=Environment.GetEnvironmentVariable("BAKERY_STORE_FILM")=="1";
             Directory.CreateDirectory(Path.Combine(captures,"bakery"));
+            Directory.CreateDirectory(Path.Combine(captures,"review"));
             if (recordStore) Directory.CreateDirectory(Path.Combine(captures,"service"));
             var s=owner.Store;
             Need(managing && !inside && !hud.Blocked && s.Hours==ShopHours.Preparing,"Wrong landing screen");
@@ -838,6 +839,8 @@ namespace CheeseCat.Atelier
             if (label==null) return;
             if (recordStore) Debug.Log($"Bakery clip {label} {storeFrame-1}");
             File.WriteAllBytes(Path.Combine(captures,"bakery",label+".png"),frame.EncodeToPNG());
+            // Small enough to be printed into the build log (Tools/CI/check_player.sh).
+            File.WriteAllBytes(Path.Combine(captures,"review",label+".jpg"),frame.EncodeToJPG(88));
             printed=frame.GetPixels32();
             Need(printed.Count(c=>c.r>248 && c.b>248 && c.g<10)<=Acceptance.MaxMissingShaderPixels,"Missing shop shader "+label);
             Need(printed.Where((c,i)=>i%149==0).Select(c=>c.r).Distinct().Count()>=Acceptance.MinRedLevels,"Blank shop "+label);
