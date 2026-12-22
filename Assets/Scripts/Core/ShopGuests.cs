@@ -197,9 +197,11 @@ namespace CheeseCat
             Ledger.waited=Ledger.priceWait=0;
         }
 
-        // A well-known shop is held to a higher standard from the second week.
+        // A well-known shop is held to a higher standard from the second week,
+        // and the more famous it is, the more a day must offer to keep the rating.
         int DayShift => Opinions==0 ? 0 : Seasoned && OpeningRating>=80 ?
-            Satisfaction>=92 ? 2 : Satisfaction>=85 ? 1 : Satisfaction>=75 ? 0 : Satisfaction>=65 ? -1 : -3 :
+            (Satisfaction>=92 ? 2 : Satisfaction>=85 ? 1 : Satisfaction>=75 ? 0 : Satisfaction>=65 ? -1 : -3)-
+                (OpeningRating-80)/4 :
             Satisfaction>=85 ? 4 : Satisfaction>=75 ? 2 : Satisfaction>=65 ? 1 : Satisfaction>=50 ? -1 : -3;
         // OpeningRating does not move with the shift, so this reads the same
         // before and after the books are closed.

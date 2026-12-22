@@ -121,13 +121,16 @@ namespace CheeseCat
         // Until the last close the forecast sets the rent aside.
         public long SeasonNet => Ledger.season.profit-
             (RentWaived || RentDay && Hours==ShopHours.Closed ? 0 : Rent);
+        // What a season has to leave after the rent, counted in rents.
+        public const int RentsForA=3, RentsForS=5;
         public int Grade => Arrears>0 ? GradeC :
-            Reputation>=90 && SeasonNet>=3L*Rent && Ledger.season.praise>0 ? GradeS :
-            Reputation>=70 && SeasonNet>=Rent ? GradeA : GradeB;
+            Reputation>=90 && SeasonNet>=(long)RentsForS*Rent && Ledger.season.praise>0 ? GradeS :
+            Reputation>=70 && SeasonNet>=(long)RentsForA*Rent ? GradeA : GradeB;
 
         void CloseSeason()
         {
             if (!Modern) return;
+            KeepTrail();
             ref var s=ref Ledger.season;
             ref var h=ref Ledger.history;
             s.sales+=Sales;
@@ -147,6 +150,29 @@ namespace CheeseCat
             h.lastGrade=s.grade;
             h.bestGrade=Math.Max(h.bestGrade,s.grade);
             h.bestSales=Math.Max(h.bestSales,s.sales);
+        }
+
+        public const int TrailDays=7;
+        // From the oldest of the last seven closed days to the newest.
+        public DayLine Trail(int i) => Ledger.trail[i];
+        DayLine Today => new DayLine {day=Day,sales=Sales,profit=Profit,guests=Customers,missed=Missed,priceLosses=PriceLosses};
+        void KeepTrail()
+        {
+            Array.Copy(Ledger.trail,1,Ledger.trail,0,TrailDays-1);
+            Ledger.trail[TrailDays-1]=Today;
+        }
+        bool ValidTrail(int days)
+        {
+            var last=Ledger.trail[TrailDays-1];
+            for(int i=0;i<TrailDays;i++)
+            {
+                var d=Ledger.trail[i];
+                int day=days-(TrailDays-1-i);
+                if (d.day==0 ? !d.Equals(default(DayLine)) || i>0 && Ledger.trail[i-1].day!=0 :
+                    d.day!=day || day<book.since || (uint)d.sales>MaxCash || d.profit>d.sales+110 || d.profit< -MaxCash ||
+                    (uint)d.guests>1000 || (uint)d.missed>100 || (uint)d.priceLosses>(uint)d.missed) return false;
+            }
+            return Hours!=ShopHours.Closed || last.day==0 || last.Equals(Today);
         }
 
         // Runs on the closed day, before the date moves on.
@@ -173,6 +199,7 @@ namespace CheeseCat
             Ledger.gifted=false;
             Ledger.season=default;
             Ledger.history=default;
+            Ledger.trail=new DayLine[TrailDays];
             Ledger.goals.gifts=0;
             Ledger.note.gift=0;
         }
@@ -184,21 +211,25 @@ namespace CheeseCat
             int days=closed ? Day : Day-1;
             var s=Ledger.season;
             var h=Ledger.history;
-            if (book.since<1 || book.since>Day+1) return false;
+            if (book.since<1 || book.since>Day+1 || !ValidTrail(days)) return false;
             if (MarketSlot<0 ? MarketUnits!=0 : MarketUnits<0 || MarketDelta<0 && MarketUnits>MarketLimit ||
                 (long)MarketUnits*IngredientStock.Unit(MarketSlot)>Ordered) return false;
             if (RepairPaid!=0 && (!AccidentDay || RepairPaid!=RepairFee)) return false;
-            if (RentPaid<0 || RentPaid>0 && (!closed || !Seasoned) || RentPaid>6000L*Season ||
-                Arrears<0 || Arrears>6000L*Season || Arrears>0 && days<SeasonDays) return false;
+            if (RentPaid<0 || RentPaid>0 && (!closed || !Seasoned || days<SeasonDays) || RentPaid>6000L*Season ||
+                Arrears<0 || Arrears>6000L*Season || Arrears>0 && days<SeasonDays ||
+                closed && RentDay && !RentWaived && (long)RentPaid+Arrears<Rent) return false;
             if ((uint)s.days>(closed ? SeasonDay : SeasonDay-1) || s.sales<0 || (uint)s.best>s.sales ||
+                s.profit>60000L*s.days || s.profit< -(long)MaxCash*s.days ||
                 (uint)s.guests>(uint)h.served || (uint)s.praise>(uint)h.praise || s.praise>s.days ||
                 s.sales>h.income || (uint)s.grade>GradeS ||
                 s.grade!=0 && (!closed || !RentDay || s.grade!=Grade || s.grade!=h.lastGrade)) return false;
-            return h.served>=0 && h.golden>=0 && h.income>=0 && h.bestSales>=0 && h.bestSales<=h.income &&
-                (uint)h.clean<=days && (uint)h.praise<=days && (uint)h.parties<=days &&
+            return h.served>=0 && h.served<=1000L*days && h.golden>=0 && h.golden<=1000L*days &&
+                h.income>=0 && h.income<=(long)MaxCash*days && h.bestSales>=0 && h.bestSales<=h.income &&
+                (uint)h.clean<=Math.Max(0,days-book.since+1) && (uint)h.praise<=days && (uint)h.parties<=days &&
                 (uint)h.seasons<Season && h.rents>=0 && h.rents<=h.seasons+(closed && RentDay ? 1 : 0) &&
-                (uint)h.lastGrade<=(uint)h.bestGrade && h.bestGrade<=GradeS &&
-                (h.lastGrade==0 || h.seasons>0 || closed && RentDay);
+                (uint)h.lastGrade<=(uint)h.bestGrade && (uint)h.bestGrade<=GradeS &&
+                (h.lastGrade==0 || h.seasons>0 || closed && RentDay) &&
+                (days>=SeasonDays || h.bestGrade==0 && h.bestSales==0);
         }
     }
 }

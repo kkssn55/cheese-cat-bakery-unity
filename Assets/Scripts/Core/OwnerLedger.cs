@@ -2,6 +2,10 @@ using System;
 
 namespace CheeseCat
 {
+    // One closed day of the last seven, for the chart on the receipt. Day 0 is an empty line.
+    [Serializable]
+    public struct DayLine { public int day, sales, profit, guests, missed, priceLosses; }
+
     // Version 5. All of these fields travel with the same cash, stock, service
     // and oven snapshot. No separate PlayerPrefs transaction can duplicate a sale.
     [Serializable]
@@ -29,6 +33,7 @@ namespace CheeseCat
         public bool gifted;
         public SeasonJournal season;
         public CareerJournal history;
+        public DayLine[] trail=new DayLine[BakeryBusiness.TrailDays];
 
         internal bool HasShape() => bins?.Length==IngredientStock.Count*IngredientStock.Shelf &&
             discarded?.Length==IngredientStock.Count && team?.Length==2 &&
@@ -43,6 +48,7 @@ namespace CheeseCat
             snapshot.away=(int[])away.Clone();
             snapshot.awayMoney=(int[])awayMoney.Clone();
             snapshot.places=(Furniture[])places.Clone();
+            snapshot.trail=(DayLine[])trail?.Clone();
             return snapshot;
         }
     }

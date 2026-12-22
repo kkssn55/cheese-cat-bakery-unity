@@ -234,10 +234,11 @@ namespace CheeseCat.Tests
             Assert.That(s.Tomorrow() && s.Buzz==0 && s.TodaysVerdict==Verdict.None && s.Reputation==reputation);
         }
 
-        [TestCase( 97,true,  99)]
-        [TestCase( 98,true, 100)]
-        [TestCase( 99,true, 100)]
-        [TestCase(100,true, 100)]
+        [TestCase( 79,true,  81)]
+        [TestCase( 83,true,  85)]
+        [TestCase( 84,true,  85)]
+        [TestCase( 97,true,  95)]
+        [TestCase(100,true,  97)]
         [TestCase(  9,false,  1)]
         [TestCase(  8,false,  0)]
         [TestCase(  4,false,  0)]
@@ -262,6 +263,14 @@ namespace CheeseCat.Tests
         [TestCase( 8,80, 74,-1)]
         [TestCase( 8,80, 65,-1)]
         [TestCase( 8,80, 64,-3)]
+        // Every four points of fame above eighty cost one a day.
+        [TestCase( 8,83, 92, 2)]
+        [TestCase( 8,84, 92, 1)]
+        [TestCase( 8,88, 92, 0)]
+        [TestCase( 8,99, 92,-2)]
+        [TestCase( 8,100,92,-3)]
+        [TestCase( 8,100,64,-8)]
+        [TestCase( 7,100,92, 0)]
         [TestCase( 8,79,100, 4)]
         [TestCase( 8,79, 85, 4)]
         [TestCase( 8,79, 84, 2)]
@@ -283,6 +292,21 @@ namespace CheeseCat.Tests
             s=Close(Resume(b));
             Assert.That(s.Satisfaction==satisfaction && s.Buzz==0);
             Assert.That(s.ReputationChange,Is.EqualTo(shift));
+        }
+
+        [TestCase(96, 99)]
+        [TestCase(97,100)]
+        [TestCase(98,100)]
+        public void APraisedAndPerfectDayStopsAtAHundred(int opening,int closing)
+        {
+            var s=Shelve(Reach(Open(Shop(10,opening)),4),Cheese,1,1);
+            Assert.That(s.Offer(Cheese));
+            s.Advance(s.TimeLeft-1);
+            var b=s.Snapshot();
+            b.ledger.happiness=100*b.ledger.opinions;
+            s=Close(Resume(b));
+            Assert.That(s.TodaysVerdict==Verdict.Praise && s.Satisfaction==100 && s.Buzz==5);
+            Assert.That(s.Reputation,Is.EqualTo(closing));
         }
 
         [TestCase(31, 500,1000,-1)]

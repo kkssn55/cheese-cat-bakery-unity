@@ -461,24 +461,24 @@ namespace CheeseCat.Tests
         }
 
         // reputation, season net after this rent, praise, till short by -> grade
-        [TestCase(1,90,7200,1,0,4)]
-        [TestCase(1,89,7200,1,0,3)]
-        [TestCase(1,90,7199,1,0,3)]
-        [TestCase(1,90,7200,0,0,3)]
+        [TestCase(1,90,12000,1,0,4)]
+        [TestCase(1,89,12000,1,0,3)]
+        [TestCase(1,90,11999,1,0,3)]
+        [TestCase(1,90,12000,0,0,3)]
         [TestCase(1,100,90000,3,1,1)]
-        [TestCase(1,70,2400,0,0,3)]
-        [TestCase(1,69,2400,0,0,2)]
-        [TestCase(1,70,2399,0,0,2)]
+        [TestCase(1,70,7200,0,0,3)]
+        [TestCase(1,69,7200,0,0,2)]
+        [TestCase(1,70,7199,0,0,2)]
         [TestCase(1,69,90000,3,0,2)]
         [TestCase(1,0,-5000,0,0,2)]
         [TestCase(1,0,-5000,0,1,1)]
-        [TestCase(2,90,10800,1,0,4)]
-        [TestCase(2,90,10799,1,0,3)]
-        [TestCase(2,70,3600,0,0,3)]
-        [TestCase(2,70,3599,0,0,2)]
-        [TestCase(5,90,18000,1,0,4)]
-        [TestCase(5,90,17999,1,0,3)]
-        [TestCase(5,70,5999,1,0,2)]
+        [TestCase(2,90,18000,1,0,4)]
+        [TestCase(2,90,17999,1,0,3)]
+        [TestCase(2,70,10800,0,0,3)]
+        [TestCase(2,70,10799,0,0,2)]
+        [TestCase(5,90,30000,1,0,4)]
+        [TestCase(5,90,29999,1,0,3)]
+        [TestCase(5,70,17999,1,0,2)]
         public void AGradeStartsExactlyAtItsBorder(int season,int reputation,int net,int praise,int missing,int grade)
         {
             int rent=2400+1200*Math.Min(3,season-1);
@@ -505,19 +505,19 @@ namespace CheeseCat.Tests
         [Test]
         public void ASeasonWithoutRentIsMeasuredByTheSameRent()
         {
-            foreach(int net in new[] {2399,2400,7199,7200})
+            foreach(int net in new[] {7199,7200,11999,12000})
             {
                 var b=LastDay(1,0,90,net,1);
                 b.since=2;
                 var s=Quiet(Resume(b));
-                Assert.That(s.SeasonNet==net && s.SeasonBook.grade==(net>=7200 ? 4 : net>=2400 ? 3 : 2),$"Net {net}");
+                Assert.That(s.SeasonNet==net && s.SeasonBook.grade==(net>=12000 ? 4 : net>=7200 ? 3 : 2),$"Net {net}");
             }
         }
 
         [Test]
         public void TheLastCloseIsSettledInOrderAndHandsOutItsFeatsTheSameEvening()
         {
-            var b=LastDay(1,3000,86,9600);
+            var b=LastDay(1,3000,87,14400);
             b.ledger.season.sales=b.ledger.season.best=59500;
             b.ledger.history.income=59500;
             var s=Resume(b);
@@ -530,10 +530,10 @@ namespace CheeseCat.Tests
             int till=s.Cash,sales=s.Sales;
             s.Advance(1);
             till+=s.Sales-sales;
-            // A middling day and the critic's five points: 86-1+5. Without this visit it would be an A.
+            // A middling day, the price of fame and the critic's five points: 87-1-1+5. Without this visit it would be an A.
             Assert.That(s.RentPaid==2400 && s.Cash==till-2400 && s.Reputation==90);
             Assert.That(s.SeasonBook.praise==1 && s.SeasonBook.grade==4 && s.Career.bestSales==59500+s.Sales);
-            Assert.That(s.SeasonBook.profit==9600+s.Profit-2400 && s.SeasonBook.best==59500);
+            Assert.That(s.SeasonBook.profit==14400+s.Profit-2400 && s.SeasonBook.best==59500);
             var tonight=new[] {Milestone.FirstGolden,Milestone.Income50k,Milestone.Praise,Milestone.RentPaid,
                 Milestone.SeasonA,Milestone.SeasonS,Milestone.Season60k};
             foreach(var item in Prizes.Keys) Assert.That(s.Earned(item),Is.EqualTo(tonight.Contains(item)),$"{item}");
@@ -692,6 +692,66 @@ namespace CheeseCat.Tests
             Assert.That(s.Earned(Milestone.FurnitureSet) && s.EarnedToday==70);
         }
 
+        // The chart on the receipt: what each of the last seven closes said, oldest first.
+        [TestCase(1)]
+        [TestCase(5)]
+        public void TheLastSevenClosesStayOnTheTrail(int since)
+        {
+            var s=Resume(new ShopBook {day=since,since=since,cash=900,opening=900});
+            var closes=new List<DayLine>();
+            for(int d=0;d<10;d++)
+            {
+                Shop(s);
+                Assert.That(s.Open());
+                Trade(s);
+                Assert.That(s.Hours,Is.EqualTo(ShopHours.Closed));
+                closes.Add(new DayLine {day=s.Day,sales=s.Sales,profit=s.Profit,guests=s.Customers,missed=s.Missed,priceLosses=s.PriceLosses});
+                for(int turn=0;turn<2;turn++)
+                {
+                    s=Resume(s.Snapshot());
+                    for(int i=0;i<BakeryBusiness.TrailDays;i++)
+                    {
+                        int at=closes.Count-BakeryBusiness.TrailDays+i;
+                        Assert.That(s.Trail(i),Is.EqualTo(at<0 ? default : closes[at]),$"Day {s.Day} {s.Hours} line {i}");
+                    }
+                    // Tomorrow shows the same week until its own close.
+                    if (turn==0) Assert.That(s.Tomorrow());
+                }
+            }
+        }
+
+        [Test]
+        public void ATrailThatDidNotHappenIsRefused()
+        {
+            var s=new BakeryBusiness();
+            for(int d=0;d<3;d++)
+            {
+                Shop(s);
+                Assert.That(s.Open());
+                Trade(s);
+                if (d<2) Assert.That(s.Tomorrow());
+            }
+            void Refuse(string why,Action<DayLine[]> edit)
+            {
+                var b=s.Snapshot();
+                edit(b.ledger.trail);
+                Assert.That(BakeryBusiness.TryRestore(b,out _),Is.False,why);
+            }
+            Refuse("another profit today",t => t[6].profit++);
+            Refuse("another day",t => t[5].day=1);
+            Refuse("a hole",t => t[5]=default);
+            Refuse("a day before the first",t => t[3]=new DayLine {day=0,sales=5});
+            Refuse("day zero",t => t[3].day=-1);
+            Refuse("sales below zero",t => t[5].sales=-1);
+            Refuse("more profit than sales",t => t[5].profit=t[5].sales+111);
+            Refuse("more lost to the price than lost",t => t[5].priceLosses=t[5].missed+1);
+            var cut=s.Snapshot();
+            cut.ledger.trail=new DayLine[6];
+            Assert.That(BakeryBusiness.TryRestore(cut,out _),Is.False);
+            cut.ledger.trail=null;
+            Assert.That(BakeryBusiness.TryRestore(cut,out _),Is.False);
+        }
+
         [TestCase(12,0,false)]
         [TestCase(13,0,true)]
         [TestCase(13,1,false)]
@@ -712,7 +772,7 @@ namespace CheeseCat.Tests
         static int TalkOfTheTown(BakeryBusiness s,int opening)
         {
             int n=s.Satisfaction, shift=s.Opinions==0 ? 0 : s.Seasoned && opening>=80 ?
-                n>=92 ? 2 : n>=85 ? 1 : n>=75 ? 0 : n>=65 ? -1 : -3 : n>=85 ? 4 : n>=75 ? 2 : n>=65 ? 1 : n>=50 ? -1 : -3;
+                (n>=92 ? 2 : n>=85 ? 1 : n>=75 ? 0 : n>=65 ? -1 : -3)-(opening-80)/4 : n>=85 ? 4 : n>=75 ? 2 : n>=65 ? 1 : n>=50 ? -1 : -3;
             int weight=s.Day>7 && s.Day%10==0 ? 5 : 1;
             int buzz=s.VipMood+(s.TodaysVerdict==Verdict.Praise ? weight : s.TodaysVerdict==Verdict.Poor ? -weight : 0)+
                 (s.PartyState==PartyOrder.Served ? 2 : s.PartyState==PartyOrder.Failed ? -2 : 0)-

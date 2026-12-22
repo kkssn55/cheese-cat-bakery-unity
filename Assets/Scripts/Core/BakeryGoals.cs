@@ -86,10 +86,10 @@ namespace CheeseCat
         bool ValidCareer(int days)
         {
             var h=Career;
-            bool Backed(Milestone item,bool met) => !Earned(item) || met && days>OpeningWeek;
+            bool Backed(Milestone item,bool met) => !Earned(item) || met && SeasonedOn(days);
             return Backed(Milestone.FirstGolden,h.golden>=1) && Backed(Milestone.Golden200,h.golden>=200) &&
                 Backed(Milestone.Guests300,h.served>=300) && Backed(Milestone.Guests1500,h.served>=1500) &&
-                Backed(Milestone.Income50k,h.income>=50000) && Backed(Milestone.Clean14,days>=14) &&
+                Backed(Milestone.Income50k,h.income>=50000) && Backed(Milestone.Clean14,days-book.since+1>=14) &&
                 Backed(Milestone.Rating95,BestRating>=95) && Backed(Milestone.Praise,h.praise>=1) &&
                 Backed(Milestone.Party5,h.parties>=5) && Backed(Milestone.FurnitureSet,Ledger.owned==7) &&
                 Backed(Milestone.RentPaid,h.rents>=1) && Backed(Milestone.SeasonA,h.bestGrade>=GradeA) &&
@@ -168,7 +168,8 @@ namespace CheeseCat
                 (uint)g.weekTrends>WeekDay || (uint)g.weekMask>3 || (uint)g.today>7 || (uint)g.career>=1u<<CareerReward.Length ||
                 (uint)g.bestRating>100 || g.lifetimeSales<g.weekSales || g.pending<0 || g.paidTotal<0 ||
                 g.collected<0 || g.collected>g.paidTotal || (uint)g.earnedToday>MostInOneDay ||
-                g.gifts<0 || g.gifts>300L*Day || !ValidCareer(days) ||
+                g.gifts<0 || g.gifts%20!=0 ||
+                g.gifts>300L*Math.Max(0,Day-book.since+(Ledger.gifted ? 1 : 0)) || !ValidCareer(days) ||
                 Hours!=ShopHours.Closed && (g.today!=0 || g.earnedToday!=0) ||
                 EarnedWeekly(0)!=(g.weekSales>=WeekTarget) || EarnedWeekly(1)!=(g.weekTrends>=WeekTrendDays) ||
                 Earned(Milestone.WiderShop) && FloorLevel==0 || Earned(Milestone.FirstHire) && Staff==0 ||

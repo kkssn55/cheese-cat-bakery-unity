@@ -96,11 +96,17 @@ namespace CheeseCat
                 record.carriedSales?.Length!=BakeryMenu.Slots || record.batchTime!=0) return false;
             if (record.version==2 && (!record.window.Empty || !record.garden.Empty || !record.corner.Empty ||
                 record.tableTrip!=0 || record.collected || record.addSnack)) return false;
-            if (record.version>=4 && record.ledger?.HasShape()!=true) return false;
+            if (record.version>=4 && record.ledger?.HasShape()!=true ||
+                record.version>=5 && record.ledger.trail?.Length!=TrailDays) return false;
             var copy=record.Copy();
             var s=new BakeryBusiness(copy);
             if (copy.version<4 && !s.ImportOwnerBook()) return false;
-            if (copy.version<5) s.StartSeasonBook();
+            if (copy.version<5)
+            {
+                // The older records knew the first four career awards only.
+                if ((copy.ledger.goals.career & ~15)!=0) return false;
+                s.StartSeasonBook();
+            }
             copy.version=ShopBook.Version;
             if (!s.StockChecks() || !s.ValidAway() || !s.ValidFurniture() || !s.Balanced() || !s.ValidRatings() || !s.ValidTeam() ||
                 !s.ValidGoals() || !s.ValidPatrons() || !s.ValidSeason()) return false;
@@ -110,6 +116,7 @@ namespace CheeseCat
 
         bool Balanced()
         {
+            if (!Known(book.featured) || !Known(book.pinned)) return false;
             if ((uint)FloorLevel>2 || (uint)Staff>FloorLevel || (uint)Branches>Staff ||
                 !ValidTables() || (uint)ClerkSales>Served || (Staff==0 && ClerkSales!=0) ||
                 (uint)AssistantBatches>Guests+PartyExtra+Capacity+Shipped+TableGuests+AwaySold || Staff==0 && AssistantBatches!=0) return false;
@@ -127,7 +134,7 @@ namespace CheeseCat
                 (Delivery.duration!=CarryMs && Delivery.duration!=CarryMs+400 && Delivery.duration!=CarryMs+800) ||
                 Delivery.left<=0 || Delivery.left>Delivery.duration) return false;
             if (book.hint!=Bread.None && (Hours==ShopHours.Closed || !Undiscovered(book.hint))) return false;
-            if (!Known(book.featured) || !Known(book.pinned) || Portions<1 || Portions>BatchLimit ||
+            if (Portions<1 || Portions>BatchLimit ||
                 (uint)Cash>MaxCash || (uint)Opening>MaxCash || (uint)Elapsed>ServiceMs ||
                 (Hours==ShopHours.Closed)!=(TimeLeft==0) || Hours==ShopHours.Preparing && Elapsed!=0 ||
                 book.expanded && (Hours!=ShopHours.Closed || Purchases<UpgradePrice(FitOut.Showcase)) ||
