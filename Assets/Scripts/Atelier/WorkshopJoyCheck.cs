@@ -125,6 +125,38 @@ namespace CheeseCat.Atelier
             Debug.Log($"Bakery season {Screen.width} joy row=3 found=Pudding calm=1");
         }
 
+        // Where a posed guest really is on the screen, vertex by vertex. The mesh behind the coat is
+        // switched off and the coat's own bounds are padded for its poses, so neither can tell.
+        Rect Outline(Transform model,string name)
+        {
+            float xMin=float.MaxValue, yMin=float.MaxValue, xMax=float.MinValue, yMax=float.MinValue;
+            float guide=ShopHud.EdgeGuide(Screen.dpi/160);
+            void Add(Vector3 point)
+            {
+                var pixel=lens.WorldToScreenPoint(point);
+                Need(pixel.z>0 && Safe.Contains(pixel),$"Clipped {name} {pixel}");
+                Need(pixel.x>=guide && pixel.x<=Screen.width-guide,$"{name} past the edge guide {pixel}");
+                xMin=Mathf.Min(xMin,pixel.x); xMax=Mathf.Max(xMax,pixel.x);
+                yMin=Mathf.Min(yMin,pixel.y); yMax=Mathf.Max(yMax,pixel.y);
+            }
+            var coat=model.GetComponentInChildren<SkinnedMeshRenderer>();
+            var joints=coat.bones.Zip(coat.sharedMesh.bindposes,(bone,rest)=>bone.localToWorldMatrix*rest).ToArray();
+            var weights=coat.sharedMesh.boneWeights;
+            var skin=coat.sharedMesh.vertices;
+            for(int i=0;i<skin.Length;i++)
+            {
+                var w=weights[i];
+                Add(joints[w.boneIndex0].MultiplyPoint3x4(skin[i])*w.weight0+joints[w.boneIndex1].MultiplyPoint3x4(skin[i])*w.weight1);
+            }
+            foreach(var part in model.GetComponentsInChildren<Renderer>().Where(r=>r.enabled))
+            {
+                Need(part.isVisible,$"Not rendered {name} {part.name}");
+                if (part!=coat)
+                    foreach(var vertex in part.GetComponent<MeshFilter>().sharedMesh.vertices) Add(part.transform.TransformPoint(vertex));
+            }
+            return Rect.MinMaxRect(xMin,yMin,xMax,yMax);
+        }
+
         // Everyone in line stands whole on the screen, apart from each other and from the bubble.
         void CheckLine()
         {
@@ -136,7 +168,7 @@ namespace CheeseCat.Atelier
                 var model=bakery.Queue(i,SellingFloor.Look(BakeryBusiness.KindAt(g.Visit)));
                 Need(model && model.gameObject.activeInHierarchy && model!=bakery.Visitor,"Guest in line not drawn "+i);
                 string name=$"line guest {i}";
-                boxes.Add((name,model,ScreenBox(model,name)));
+                boxes.Add((name,model,Outline(model,name)));
             }
             Need(boxes.Count>0,"Nobody in line");
             var target=new RenderTexture(Screen.width,Screen.height,24,RenderTextureFormat.ARGB32);
