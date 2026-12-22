@@ -10,12 +10,13 @@ namespace CheeseCat.Tests
         {
             var b=s.Snapshot();
             s=Resume(b);
-            Assert.That(s.Cash,Is.EqualTo(s.Opening+s.Sales+s.Refunded+s.Collected-s.Ordered-s.Purchases-b.ledger.wages));
+            Assert.That(s.Cash,Is.EqualTo(s.Opening+s.Sales+s.Refunded+s.Collected-s.Ordered-s.Purchases-b.ledger.wages
+                -s.MarketGap-s.RepairPaid-s.RentPaid));
             Assert.That(s.UnitsSold,Is.EqualTo(s.Served+s.AwaySold+s.Shipped+s.TableGuests));
             int till=s.ServiceTips;
             foreach(var r in BakeryMenu.All) till+=s.Revenue(r.Id);
             Assert.That(s.Sales,Is.EqualTo(till));
-            Assert.That(s.Profit,Is.EqualTo(till+s.FarmCredit-s.Wages-s.Materials-s.WasteCost));
+            Assert.That(s.Profit,Is.EqualTo(till+s.FarmCredit-s.Wages-s.Materials-s.WasteCost-s.MarketGap-s.RepairPaid));
             return s;
         }
 
@@ -36,6 +37,8 @@ namespace CheeseCat.Tests
                 kits[(int)Bread.Cheese]=3;
                 Assert.That(s.Buy(kits) && s.Promote(Bread.Loaf) && s.PlanTable(0,Bread.Cheese));
                 Assert.That(s.SetPrice(Bread.Loaf,day%3-1));
+                // Day 13 brings the worn element. Both trays are due at the usual time.
+                Assert.That(s.OvenTrouble==(day==13) && (!s.OvenTrouble || s.Repair()));
                 Assert.That(s.OpenWithTrays(Bread.Loaf,3,Bread.Cheese,3));
                 s.Advance(8010);
                 Assert.That(!s.Delivery.Empty && !s.Assign(1,Duty.Pantry));

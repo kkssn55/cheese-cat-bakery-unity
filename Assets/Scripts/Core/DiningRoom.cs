@@ -74,7 +74,27 @@ namespace CheeseCat
             return true;
         }
 
-        public int TableTips(int i) => Table(i).served*Seating(i).tip;
+        // From the second week a matching room is worth more than its pieces.
+        // Furniture only moves before opening, so none of this changes in service.
+        public int FurnitureSet
+        {
+            get
+            {
+                int placed=0;
+                for(int i=0;i<Tables;i++) if (At(i)!=Furniture.Plain) placed++;
+                return placed;
+            }
+        }
+        public static int SetTipFor(int pieces) => pieces>=3 ? 10 : pieces==2 ? 4 : 0;
+        public int SetTip => Seasoned ? SetTipFor(FurnitureSet) : 0;
+        public int PlateTip(int i) => Seating(i).tip+SetTip;
+        // Extra patience for everybody at the counter, in milliseconds.
+        public int Comfort => !Seasoned ? 0 : (Location(Furniture.Bench)>=0 ? 4000 : 0)+(FurnitureSet>=3 ? 2000 : 0);
+        // Percent taken off the time to choose and to pay.
+        public int CheckoutBoost => !Seasoned ? 0 : (Location(Furniture.Lamp)>=0 ? 40 : 0)+(FurnitureSet>=3 ? 20 : 0);
+        public int VisitMs => Arrival+Inspect*(100-CheckoutBoost)/100;
+
+        public int TableTips(int i) => Table(i).served*PlateTip(i);
         public int ServiceTips => TableTips(0)+TableTips(1)+TableTips(2);
         public bool FullDay(int i) => Table(i).served>=Seating(i).Capacity;
         public bool DinerHere(int i) => Hours==ShopHours.Open && i<Tables && (!FullDay(i) || Table(i).readyAt>Elapsed);

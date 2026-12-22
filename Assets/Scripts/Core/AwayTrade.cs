@@ -5,7 +5,7 @@ namespace CheeseCat
     [Serializable]
     public struct AwayNote
     {
-        public int seconds, sold, baked, income, ingredients, recovery;
+        public int seconds, sold, baked, income, ingredients, recovery, gift;
         public bool capped;
         public bool Pending => seconds>=BakeryBusiness.AwayInterval;
     }
@@ -40,13 +40,26 @@ namespace CheeseCat
             bool trade=Ledger.mayTrade && AcceptConsignment && Hours==ShopHours.Open;
             Ledger.lastSeen=utc;
             Ledger.mayTrade=false;
-            if (last==0 || ReturnNote.Pending) return false;
+            if (last==0) return false;
             long gap=utc-last;
+            int gift=WelcomeGift(gap);
+            if (gift>0)
+            {
+                Ledger.gifted=true;
+                Ledger.goals.pending+=gift;
+                Ledger.goals.gifts+=gift;
+            }
+            if (ReturnNote.Pending)
+            {
+                // A summary nobody has read yet must not cost the present. It joins that summary.
+                if (gift>0) Ledger.note.gift=gift;
+                return gift>0;
+            }
             int span=(int)Math.Min(AwaySeconds,gap);
             int rest=RecoverTeam(span/RecoverySeconds);
             if (span<AwayInterval) return rest>0;
 
-            var note=new AwayNote {seconds=span, capped=gap>AwaySeconds, recovery=rest};
+            var note=new AwayNote {seconds=span, capped=gap>AwaySeconds, recovery=rest, gift=gift};
             if (trade)
             {
                 int quota=Math.Min(AwayLimit-AwaySold,span/AwayInterval);
@@ -71,20 +84,30 @@ namespace CheeseCat
                 var next=Packs(Pinned.Id)>0 ? Pinned : NextBake();
                 if (next!=null) SetPlan(next.Id);
             }
-            if (trade || rest>0) Ledger.note=note;
-            return trade || rest>0;
+            bool news=trade || rest>0 || note.gift>0;
+            if (news) Ledger.note=note;
+            return news;
+        }
+
+        // The neighbours' present for coming back, once a business day. It needs
+        // no open shop and no bread, and goes to the reward purse, not the till.
+        int WelcomeGift(long gap)
+        {
+            int nights=gap>=72*3600 ? 3 : gap>=24*3600 ? 2 : gap>=8*3600 ? 1 : 0;
+            return Modern && !Ledger.gifted ? 20*nights*(1+ReputationTier) : 0;
         }
 
         Bread Consign(ref AwayNote note)
         {
             // Never touch a reserved plate, a pan in either oven or a tray
             // already in the helper's paws. Prefer finished bread to supplies.
-            if (Stock(Featured.Id)>0) return Featured.Id;
+            if (Stock(Featured.Id)>Held(Featured.Id)) return Featured.Id;
             foreach(var r in BakeryMenu.All)
-                if (Stock(r.Id)>0) return r.Id;
+                if (Stock(r.Id)>Held(r.Id)) return r.Id;
             if (Baker<0 || !HandsFree || InBowl!=0 || Trial!=null || InProgress>0) return Bread.None;
             var recipe=NextBake();
-            if (recipe==null || !Known(recipe.Id) || Packs(recipe.Id)<1) return Bread.None;
+            // Loaves still missing from a booked order are baked for the group, not for the partner.
+            if (recipe==null || !Known(recipe.Id) || Packs(recipe.Id)<1 || Stock(recipe.Id)<Held(recipe.Id)) return Bread.None;
             var id=recipe.Id;
             int cost=BakeryMenu.Cost(id);
             Consume(id,1);
@@ -100,7 +123,7 @@ namespace CheeseCat
         {
             Array.Clear(Ledger.away,0,Ledger.away.Length);
             Array.Clear(Ledger.awayMoney,0,Ledger.awayMoney.Length);
-            Ledger.mayTrade=false;
+            Ledger.mayTrade=Ledger.gifted=false;
             Ledger.note=default;
         }
 
@@ -114,6 +137,8 @@ namespace CheeseCat
                 if ((uint)n>AwayLimit || paid<n*Quote(r.Id,-1) || paid>n*GoldenPrice(Quote(r.Id,-1))) return false;
             }
             var note=ReturnNote;
+            if ((uint)note.gift>300 || note.gift%20!=0 || note.gift>Ledger.goals.gifts ||
+                note.gift>0 && (!Ledger.gifted || !note.Pending) || Ledger.gifted && !Modern) return false;
             return AwaySold<=AwayLimit && (uint)note.sold<=AwaySold && (uint)note.baked<=note.sold &&
                 (uint)note.income<=AwayIncome && (uint)note.ingredients<=Materials && (uint)note.recovery<=200 &&
                 (uint)note.seconds<=AwaySeconds && (note.seconds==0 || note.Pending) &&

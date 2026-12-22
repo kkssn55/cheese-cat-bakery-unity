@@ -40,7 +40,7 @@ namespace CheeseCat
         public int Cashier => Employee(Duty.Register);
         public int MixingTime => KneadTime-5*Efficiency(Baker);
         public int CarryTime => CarryMs+20*(100-Efficiency(Runner));
-        public int TillDelay => 20*(100-Efficiency(Cashier));
+        public int TillDelay => (100-Efficiency(Cashier))*(100-CheckoutBoost)/5;
 
         public bool AtWorkWithTray(int i) => i==Runner && (!Delivery.Empty || HelperReturn>0);
 

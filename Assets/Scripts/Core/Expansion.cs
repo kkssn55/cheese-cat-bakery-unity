@@ -50,7 +50,7 @@ namespace CheeseCat
         public bool RoomFor(FitOut item) => item==FitOut.Staff ? Staff<FloorLevel :
             item!=FitOut.Branch || Branches<Staff;
         public bool CanImprove(FitOut item) => (uint)item<=(uint)FitOut.Branch && Hours==ShopHours.Closed &&
-            !Expanded && !FullyBuilt(item) && RoomFor(item) && Cash>=UpgradePrice(item);
+            !Expanded && !FullyBuilt(item) && RoomFor(item) && Arrears==0 && Cash>=UpgradePrice(item);
         public bool Improve(FitOut item)
         {
             if (!CanImprove(item)) return false;

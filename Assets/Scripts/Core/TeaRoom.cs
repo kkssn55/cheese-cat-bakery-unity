@@ -53,7 +53,7 @@ namespace CheeseCat
             var id=TableMenu(i);
             if (id==Bread.None) return 0;
             int price=Quote(id,snack ? 1 : 0);
-            return ((TableRun==i ? TrayGolden : GoldenStock(id)>0) ? GoldenPrice(price) : price)+Seating(i).tip;
+            return ((TableRun==i ? TrayGolden : GoldenStock(id)>0) ? GoldenPrice(price) : price)+PlateTip(i);
         }
 
         public bool CanSetAside(int i) => Hours==ShopHours.Open && HandsFree && (uint)i<Tables &&
@@ -99,9 +99,10 @@ namespace CheeseCat
             if (TrayGolden) book.golden[(int)id]++;
             if (TableSnack) book.snacks--;
             var dining=Seating(i);
-            ticket.paid=Sell(id,Quote(id,TableSnack ? 1 : 0))+dining.tip;
-            book.cash+=dining.tip;
-            book.sales+=dining.tip;
+            int tip=PlateTip(i);
+            ticket.paid=Sell(id,Quote(id,TableSnack ? 1 : 0))+tip;
+            book.cash+=tip;
+            book.sales+=tip;
             ticket.total+=ticket.paid;
             // Each historical plate needs only the golden/snack bits.
             ticket.flags=(ticket.flags<<2)+(ticket.golden ? 1 : 0)+(ticket.snack ? 2 : 0);
@@ -131,7 +132,7 @@ namespace CheeseCat
                 {
                     int flags=t.flags>>(2*n);
                     int price=Quote(t.menu,(flags&2)!=0 ? 1 : 0);
-                    int receipt=((flags&1)!=0 ? GoldenPrice(price) : price)+dining.tip;
+                    int receipt=((flags&1)!=0 ? GoldenPrice(price) : price)+PlateTip(i);
                     if (n==0 && t.paid>0 && (t.paid!=receipt || t.snack!=((flags&2)!=0) ||
                         t.golden!=((flags&1)!=0))) return false;
                     total+=receipt;
@@ -153,6 +154,7 @@ namespace CheeseCat
                 for(int n=0;n<ticket.served;n++) golden+=(ticket.flags>>(2*n))&1;
                 paid+=ticket.total-TableTips(i);
             }
+            if (PartyState==PartyOrder.Served && id==PartyBread) count+=PartySize;
             for(int i=0;i<Branches;i++)
                 if (BranchBread(i)==id) { count+=Dispatches(i); paid+=BranchSales(i); }
             return count<=Sold(id) && paid<=Revenue(id) && golden<=book.soldGolden[(int)id];

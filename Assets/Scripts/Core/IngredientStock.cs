@@ -105,6 +105,17 @@ namespace CheeseCat
         public int UseToday(int slot) => Ledger.bins[slot*IngredientStock.Shelf];
         public int Expiring => TotalRisk(false);
         public int DisposalRisk => TotalRisk(true);
+        // Kept for tomorrow, but only for tomorrow.
+        public int ExpiringNext
+        {
+            get
+            {
+                // Closing has already moved every bin a day on.
+                int sum=0, age=Hours==ShopHours.Closed ? 0 : 1;
+                for(int i=0;i<IngredientStock.Count;i++) sum+=Ledger.bins[i*IngredientStock.Shelf+age];
+                return sum;
+            }
+        }
         public int Discarded(int slot) => Ledger.discarded[slot];
         public int WasteCount => SumSlots(Ledger.discarded,false);
         public int WasteCost => SumSlots(Ledger.discarded,true);
@@ -133,11 +144,7 @@ namespace CheeseCat
         {
             if (!CanOrder(id) || quantity<=0 || quantity>MaxPacks) return -1;
             int bill=0;
-            for(int i=0;i<IngredientStock.Count;i++)
-            {
-                int shortage=Missing(i,id,quantity);
-                if (shortage>0) bill+=IngredientStock.Unit(i)*shortage;
-            }
+            for(int i=0;i<IngredientStock.Count;i++) bill+=SupplyCost(i,Missing(i,id,quantity));
             return bill;
         }
         public bool Refill(Bread id,int quantity)
@@ -147,9 +154,10 @@ namespace CheeseCat
             for(int i=0;i<IngredientStock.Count;i++)
             {
                 int missing=Missing(i,id,quantity);
-                if (missing>0) Deposit(i,missing);
+                if (missing==0) continue;
+                book.ordered+=IngredientStock.Unit(i)*missing;
+                Deposit(i,missing);
             }
-            book.ordered+=bill;
             book.cash-=bill;
             return true;
         }
@@ -158,15 +166,14 @@ namespace CheeseCat
         {
             if (Hours==ShopHours.Closed || (uint)slot>=IngredientStock.Count || count<=0 ||
                 slot>=IngredientStock.BaseCount && !CanOrder(IngredientStock.For(slot))) return false;
-            return count<=IngredientStock.Capacity(slot)-Inventory(slot) && IngredientStock.Unit(slot)*count<=Cash;
+            return count<=IngredientStock.Capacity(slot)-Inventory(slot) && SupplyCost(slot,count)<=Cash;
         }
         public bool BuySupply(int slot,int count)
         {
             if (!CanBuySupply(slot,count)) return false;
-            int cost=IngredientStock.Unit(slot)*count;
+            book.cash-=SupplyCost(slot,count);
+            book.ordered+=IngredientStock.Unit(slot)*count;
             Deposit(slot,count);
-            book.ordered+=cost;
-            book.cash-=cost;
             // A hand-bought ingredient may have completed a different
             // recipe. Do not prompt for another purchase on a full pantry.
             if (HandsFree && InBowl==0 && Trial==null && !Supplied(Pinned.Id,Portions))
@@ -181,6 +188,7 @@ namespace CheeseCat
         }
         void Deposit(int slot,int count,bool purchased=true)
         {
+            if (purchased && slot==MarketSlot) Ledger.marketUnits+=MarketShare(count);
             if (purchased && slot==IngredientStock.Milk && Event==LocalEvent.Dairy)
                 Ledger.localMilk=Math.Min(MilkLimit,MilkOrdered+count);
             if (slot>=IngredientStock.BaseCount) book.packs[(int)IngredientStock.For(slot)]+=count;

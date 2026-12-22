@@ -22,8 +22,10 @@ namespace CheeseCat
     [Serializable]
     public sealed class ShopBook
     {
-        public const int Version = 4;
+        public const int Version = 5;
         public OwnerLedger ledger=new OwnerLedger();
+        // The first day played with the calendar, the patrons and the season book.
+        public int since = 1;
         public int version = Version, day = 1, cash = BakeryBusiness.StartingCash, opening = BakeryBusiness.StartingCash;
         public int equipment, unlocked, known, regulars;
         public int materials, sales, purchases, completed, missed, substituted, priceLosses;
@@ -52,7 +54,7 @@ namespace CheeseCat
         public ShopBook Copy()
         {
             var copy = (ShopBook)MemberwiseClone();
-            copy.ledger=version==Version ? ledger.Copy() : new OwnerLedger();
+            copy.ledger=version>=4 ? ledger.Copy() : new OwnerLedger();
             copy.stock = (int[])stock.Clone();
             copy.price = (int[])price.Clone();
             copy.made = (int[])made.Clone();
@@ -86,7 +88,7 @@ namespace CheeseCat
         public int Materials => book.materials;
         public int Ordered => book.ordered;
         public int Sales => book.sales;
-        public int Profit => Sales + FarmCredit - Materials - WasteCost - Wages;
+        public int Profit => Sales + Extras - Materials - WasteCost - Wages;
         public int Purchases => book.purchases;
         public int Regulars => book.regulars;
         public int Completed => book.completed;
@@ -211,15 +213,16 @@ namespace CheeseCat
         }
         static Bread Staple(int i) => i==0 ? Bread.Loaf : i==1 ? Bread.Croissant : Bread.Cheese;
         Bread Third => Staple(3-(int)Weather-(Trend==Bread.Loaf ? 0 : Trend==Bread.Croissant ? 1 : 2));
-        public Bread Request(int index)
+        public Bread Request(int index) => Request(index,Bread.None,0);
+        // With one tag changed on trial, for the price editor.
+        Bread Request(int index,Bread changed,int tier)
         {
             if (index<0 || index>=Guests) return Bread.None;
             if (EventVisit(index)) return EventBread;
             if (index>=15) return Profile(index).favourite;
             if (index<3) return Featured.Id;
             if (index<6) return Trend;
-            if (index<9) return WeatherBread;
-            if (index<12) return Third;
+            if (index<12) return ComparesPrices(index) ? Cheapest(Usual(index),changed,tier) : Usual(index);
             if (index==12) return Trend;
             if (index==13) return WeatherBread;
             return Featured.Id;
@@ -236,7 +239,7 @@ namespace CheeseCat
         {
             int result = 0;
             for (int i=Completed; i<Guests; i++)
-                if (Request(i)==bread && (!affordable || Budget(i)>=Price(bread))) result++;
+                if (Request(i)==bread && (!affordable || Budget(i)>=Price(bread))) result+=OrderSize(i);
             return result;
         }
 
@@ -281,15 +284,16 @@ namespace CheeseCat
         public int BasketCost(int[] order)
         {
             if (order?.Length!=BakeryMenu.Slots || order[0]!=0 || Hours==ShopHours.Closed) return -1;
-            int amount=0;
+            int amount=0,special=0;
             for (int i=1; i<order.Length; i++)
             {
                 var id=(Bread)i;
                 if (order[i]==0) continue;
                 if (!CanOrder(id) || order[i]<0 || order[i]>MaxPacks-book.packs[i]) return -1;
                 amount+=order[i]*BakeryMenu.Cost(id);
+                if (MarketSlot>=0) special+=order[i]*IngredientStock.Need(id,MarketSlot);
             }
-            return FitsStorage(order) ? amount : -1;
+            return FitsStorage(order) ? amount+Adjustment(MarketSlot,special) : -1;
         }
 
         public bool Buy(int[] order) => Buy(order,true);
@@ -299,9 +303,13 @@ namespace CheeseCat
         {
             int cost=BasketCost(order);
             if (cost<=0 || cost>Cash) return false;
-            for (int i=1; i<order.Length; i++) DepositKit((Bread)i,order[i]);
+            for (int i=1; i<order.Length; i++)
+            {
+                if (order[i]==0) continue;
+                book.ordered+=order[i]*BakeryMenu.Cost((Bread)i);
+                DepositKit((Bread)i,order[i]);
+            }
             book.cash-=cost;
-            book.ordered+=cost;
             if (!suggest) return true;
             if (InBowl==0 && Trial==null && HandsFree && Packs(Pinned.Id)==0)
             {
@@ -331,9 +339,9 @@ namespace CheeseCat
                 Bread request=Request(i);
                 if (Packs(request)==0) continue;
                 int covered=Reserved(request);
-                for(int j=Completed;j<i && covered>0;j++)
-                    if (Request(j)==request) covered--;
-                if (covered==0) return BakeryMenu.Get(request);
+                for(int j=Completed;j<i;j++)
+                    if (Request(j)==request) covered-=OrderSize(j);
+                if (covered<OrderSize(i)) return BakeryMenu.Get(request);
             }
             for(int i=0;i<Branches;i++)
             {
@@ -373,7 +381,7 @@ namespace CheeseCat
 
         // A sample can always restart an empty shop. It is bread, never a cash grant.
         public bool Sample => !book.assisted && Hours!=ShopHours.Closed && OnDisplay+InProgress+TotalPacks==0 &&
-            Cash < BakeryMenu.Cost(Bread.Loaf) && Completed < Guests;
+            Cash < KitPrice(Bread.Loaf) && Completed < Guests;
         public bool FreePortion(Bread id, int n) => Sample && id==Bread.Loaf && n==1;
         public bool UsingSample => MixResult!=null && FreePortion(MixResult.Id,Portions);
         public bool Supplied(Bread id,int n) => n>0 && (Packs(id)>=n || FreePortion(id,n));
@@ -420,6 +428,7 @@ namespace CheeseCat
         void Heat(int slot,Bread id,int n)
         {
             int duration=BakeryMenu.Get(id).Seconds*1000;
+            if (OvenTrouble) duration=SlowBake(duration);
             book.ovens[slot]=new OvenLoad { bread=id, count=n, left=duration, duration=duration };
         }
 
@@ -465,9 +474,10 @@ namespace CheeseCat
 
         void PutOnShelf(Bread id,int n,bool golden)
         {
-            if (Wanted==id && Stock(Wanted)==0 && VisitTime>Visit-Restock)
+            // The guest looks up again as soon as the whole order is there.
+            if (Wanted==id && !OrderReady && Stock(id)+n>=OrderSize(Completed) && VisitTime>VisitMs-Restock)
             {
-                book.visitTime=Visit-Restock;
+                book.visitTime=VisitMs-Restock;
                 Ledger.priceWait=0;
             }
             book.stock[(int)id]+=n;
@@ -480,16 +490,17 @@ namespace CheeseCat
         public int LastPrice => book.lastPrice;
         public BuyerStep Customer => Hours!=ShopHours.Open ? BuyerStep.None :
             VisitTime<0 ? BuyerStep.Leaving : Completed==Guests || UntilNextGuest>0 ? BuyerStep.None :
-            VisitTime<Arrival ? BuyerStep.Entering : VisitTime<Visit ? BuyerStep.Looking : BuyerStep.Waiting;
+            VisitTime<Arrival ? BuyerStep.Entering : VisitTime<VisitMs ? BuyerStep.Looking : BuyerStep.Waiting;
         public Bread Wanted => Customer==BuyerStep.None || Customer==BuyerStep.Leaving ? Bread.None : Request(Completed);
         public int Limit => Wanted==Bread.None ? 0 : Budget(Completed);
-        public bool CanOffer(Bread id) => Customer==BuyerStep.Waiting && Known(id) &&
-            Stock(id)>0 && Price(id)<=Limit;
+        public bool CanOffer(Bread id) => Customer==BuyerStep.Waiting && Known(id) && Price(id)<=Limit &&
+            (id==Wanted ? OrderReady : Stock(id)>0 && !Choosy(Completed));
 
         public bool Open()
         {
             if (!CanOpen) return false;
             if (Sample) { book.featured=Bread.Loaf; SetPlan(Bread.Loaf); }
+            PostTags();
             book.hours=ShopHours.Open;
             return true;
         }
@@ -524,19 +535,36 @@ namespace CheeseCat
         bool AtRegister(Bread id,int price)
         {
             if (id!=Wanted) book.substituted++;
+            int pieces=OrderSize(Completed),paid=0,fresh=0;
+            for(int i=0;i<pieces;i++)
+            {
+                if (GoldenStock(id)>0) fresh++;
+                paid+=Sell(id,price);
+            }
             book.lastSale=id;
-            book.lastGolden=GoldenStock(id)>0;
-            book.lastPrice=Sell(id,price);
-            CounterRating(id,price,book.lastGolden,book.lastPrice);
+            book.lastGolden=fresh>0;
+            book.lastPrice=paid;
+            CounterRating(id,price,fresh==pieces,paid);
             book.completed++;
             book.visitTime=-Exit;
             return true;
         }
+        // The clerk meets a smaller budget, from the second week by one step below
+        // the tag at most. A high tag costs customers with or without a clerk.
+        int ClerkQuote
+        {
+            get
+            {
+                int tier=BudgetTier(Wanted,Limit);
+                if (Seasoned) tier=Math.Max(tier,PriceLevel(Wanted)-1);
+                return Math.Min(Price(Wanted),Quote(Wanted,tier));
+            }
+        }
         bool SellToVisitor()
         {
-            if (Cashier<0 || Stock(Wanted)==0) return Offer(Wanted);
+            if (Cashier<0 || !OrderReady) return Offer(Wanted);
             // Match this guest only. Never silently edit tomorrow's price tag.
-            int quote=Math.Min(Price(Wanted),Quote(Wanted,BudgetTier(Wanted,Limit)));
+            int quote=ClerkQuote;
             if (quote>Limit) return false;
             book.clerkSales++;
             Effort(Cashier,4);
@@ -545,8 +573,9 @@ namespace CheeseCat
         public bool LetGo()
         {
             if (Customer!=BuyerStep.Waiting) return false;
-            if (Stock(Wanted)>0 && Price(Wanted)>Limit) book.priceLosses++;
+            if (OrderReady && Overpriced) book.priceLosses++;
             Rate(Overpriced ? 20 : 35);
+            Remember(false);
             Ledger.waited=Ledger.priceWait=0;
             book.missed++;
             book.completed++;
@@ -620,12 +649,12 @@ namespace CheeseCat
                     dt=Math.Max(0,Elapsed-DoorTime(Completed));
                     if (dt==0) break;
                 }
-                int t=Math.Min(dt,(old<0 ? 0 : Visit)-old);
+                int t=Math.Min(dt,(old<0 ? 0 : VisitMs)-old);
                 book.visitTime+=t;
                 dt-=t;
                 if (old<0 && VisitTime==0) { changed=true; continue; }
-                if (VisitTime<Visit) continue;
-                if (Cashier>=0 && Stock(Wanted)>0 && Waited<TillDelay)
+                if (VisitTime<VisitMs) continue;
+                if (Cashier>=0 && OrderReady && Waited<TillDelay)
                 {
                     int checking=Math.Min(dt,TillDelay-Waited);
                     dt-=checking;
@@ -650,6 +679,19 @@ namespace CheeseCat
                             continue;
                         }
                     }
+                    else if (WillLeave)
+                    {
+                        int left=LeavesIn,wait=Math.Min(dt,left);
+                        Ledger.waited+=wait;
+                        Ledger.priceWait=0;
+                        dt-=wait;
+                        if (wait==left)
+                        {
+                            LetGo();
+                            changed=true;
+                            continue;
+                        }
+                    }
                     else
                     {
                         Ledger.waited+=dt;
@@ -669,6 +711,7 @@ namespace CheeseCat
         {
             // Finish paid dough after hours for the cats, never sell it. Unopened
             // packs stay in the pantry. This transition cannot run on a closed book.
+            bool atCounter=Customer==BuyerStep.Waiting || Customer==BuyerStep.Looking && Waited>0;
             if (!Delivery.Empty) book.made[(int)Delivery.bread]+=Delivery.count;
             book.delivery=default;
             book.helperReturn=0;
@@ -685,7 +728,7 @@ namespace CheeseCat
             book.bowl=default;
             book.visitTime=0;
             book.snacks+=TodaySnacks;
-            CloseBooks();
+            CloseBooks(atCounter);
             Array.Clear(book.golden,0,book.golden.Length);
             Array.Clear(book.stock,0,book.stock.Length);
         }
@@ -728,7 +771,7 @@ namespace CheeseCat
                         if (Undiscovered(recipe.Id)) { FollowHint(recipe.Id); return true; }
                     }
                 }
-                else if (Cash<BakeryMenu.Cost(Featured.Id)) book.featured=Bread.Loaf;
+                else if (Cash<KitPrice(Featured.Id)) book.featured=Bread.Loaf;
             }
             SetPlan(Featured.Id);
             return true;

@@ -43,7 +43,7 @@ namespace CheeseCat
         public bool Overpriced => Wanted!=Bread.None && Price(Wanted)>Limit;
         // Let a baker finish an order. Only a loaf actually on the counter
         // and outside the wallet starts the price negotiation clock.
-        public bool Negotiating => Customer==BuyerStep.Waiting && Overpriced && Stock(Wanted)>0 && Cashier<0;
+        public bool Negotiating => Customer==BuyerStep.Waiting && Overpriced && OrderReady && (Cashier<0 || ClerkQuote>Limit);
         public int NegotiationLeft => Negotiating ? Profile(Completed).patienceMs-Ledger.priceWait : 0;
         public bool Impatient => Customer==BuyerStep.Waiting && Waited>=Profile(Completed).patienceMs;
 
@@ -67,6 +67,22 @@ namespace CheeseCat
             Math.Max(0,DoorTime(Completed)-Elapsed) : 0;
 
         public Shopper Profile(int index)
+        {
+            var look=Look(index);
+            int budget=look.budgetPercent, patience=look.patienceMs;
+            switch(PatronAt(index))
+            {
+                case Patron.Regular: budget=Math.Max(100,budget); patience+=5000; break;
+                case Patron.Vip: budget=Math.Max(120,budget); break;
+                case Patron.Picky: budget=100; patience=12000; break;
+                case Patron.Party: budget=120; patience=25000; break;
+            }
+            // Weekend visitors have come to treat themselves.
+            if (Weekend && !EventVisit(index)) budget+=20;
+            return new Shopper(look.kind,look.favourite,budget,(patience+Comfort)/1000);
+        }
+
+        Shopper Look(int index)
         {
             switch (KindAt(index))
             {
@@ -109,7 +125,9 @@ namespace CheeseCat
         {
             if (EventVisit(index) && (Event==LocalEvent.Picnic || Event==LocalEvent.Fair)) return Quote(id,1);
             if (EventVisit(index) && Event==LocalEvent.AfterSchool) return Quote(id,-1);
-            return (BakeryMenu.Get(id).Price*Profile(index).budgetPercent+50)/100;
+            int wallet=(BakeryMenu.Get(id).Price*Profile(index).budgetPercent+50)/100;
+            // Whoever came for the tag on the door does not pay more than it said.
+            return ComparesPrices(index) && id==Ledger.bargain ? Math.Min(wallet,Quote(id,Ledger.offer)) : wallet;
         }
 
         // A chance means the share of remaining visitors for this loaf who
@@ -119,15 +137,27 @@ namespace CheeseCat
             if (!Known(id) || tier< -1 || tier>1) return 0;
             int buyers=0, tag=Quote(id,tier);
             for(int i=Completed;i<Guests;i++)
-                if (Request(i)==id && Budget(i)>=tag) buyers++;
+                if (Request(i,id,tier)==id && Wallet(i,id)>=tag) buyers+=OrderSize(i);
             return buyers;
+        }
+        // The orders for this loaf with that tag on the door. Before opening, a
+        // lower tag draws the visitors who compare prices and a higher one loses them.
+        public int Orders(Bread id,int tier)
+        {
+            if (!Known(id) || tier< -1 || tier>1) return 0;
+            int orders=0;
+            for(int i=Completed;i<Guests;i++)
+                if (Request(i,id,tier)==id) orders+=OrderSize(i);
+            return orders;
         }
         public int Chance(Bread id,int tier)
         {
-            int demand=Demand(id);
+            int demand=Orders(id,tier);
             return demand==0 ? 0 : (Buyers(id,tier)*100+demand/2)/demand;
         }
         public int Margin(Bread id,int tier) => Quote(id,tier)-BakeryMenu.Cost(id);
+        // What the tag alone does to one guest's rating.
+        public static int PriceMood(int tier) => tier<0 ? 8 : tier>0 ? -12 : 0;
 
         void Rate(int score)
         {
@@ -141,10 +171,14 @@ namespace CheeseCat
             var p=Profile(i);
             int score=id==Request(i) ? 78 : 60;
             score+=id==p.favourite ? 8 : 0;
-            score+=price<Quote(id,0) ? 8 : price>Quote(id,0) ? -12 : 0;
+            score+=PriceMood(price.CompareTo(Quote(id,0)));
             score+=fresh ? 6 : 0;
             if (Waited>p.patienceMs) score-=Math.Min(32,10+(Waited-p.patienceMs)/1000);
-            switch(p.kind)
+            var patron=PatronAt(i);
+            if (patron==Patron.Regular) score+=4;
+            // Only a loaf straight from the oven will do.
+            if (patron==Patron.Picky) score+=fresh ? 16 : -18;
+            else switch(p.kind)
             {
                 case CustomerKind.Commuter: if (Waited<=p.patienceMs) score+=6; break;
                 case CustomerKind.School: if (price<Quote(id,0)) score+=5; break;
@@ -159,14 +193,21 @@ namespace CheeseCat
                 Ledger.eventReceipts+=paid;
             }
             Rate(score);
+            Remember(true);
             Ledger.waited=Ledger.priceWait=0;
         }
 
+        // A well-known shop is held to a higher standard from the second week.
+        int DayShift => Opinions==0 ? 0 : Seasoned && OpeningRating>=80 ?
+            Satisfaction>=92 ? 2 : Satisfaction>=85 ? 1 : Satisfaction>=75 ? 0 : Satisfaction>=65 ? -1 : -3 :
+            Satisfaction>=85 ? 4 : Satisfaction>=75 ? 2 : Satisfaction>=65 ? 1 : Satisfaction>=50 ? -1 : -3;
+        // OpeningRating does not move with the shift, so this reads the same
+        // before and after the books are closed.
+        int ClosingRating => Math.Max(0,Math.Min(100,OpeningRating+DayShift+Buzz));
+
         void CloseRatings()
         {
-            int shift=Opinions==0 ? 0 : Satisfaction>=85 ? 4 : Satisfaction>=75 ? 2 :
-                Satisfaction>=65 ? 1 : Satisfaction>=50 ? -1 : -3;
-            int after=Math.Max(0,Math.Min(100,Reputation+shift));
+            int after=ClosingRating;
             Ledger.reputationChange=after-Reputation;
             Ledger.reputation=after;
             Ledger.waited=Ledger.priceWait=0;
@@ -177,7 +218,7 @@ namespace CheeseCat
             Ledger.eventGuests=Ledger.eventReceipts=Ledger.localMilk=0;
         }
         bool ValidRatings() => (uint)Reputation<=100 && (uint)OpeningRating<=100 &&
-            ReputationChange>=-3 && ReputationChange<=4 && (Hours==ShopHours.Closed || ReputationChange==0) &&
+            (Hours==ShopHours.Closed ? Reputation==ClosingRating : ReputationChange==0) &&
             (uint)Opinions<=Completed+TableGuests && (uint)Ledger.happiness<=100*Opinions &&
             (uint)LastScore<=100 && LastScore<=Ledger.happiness && (uint)Waited<=Elapsed &&
             (Hours==ShopHours.Open || Waited==0) && (uint)Ledger.priceWait<=Waited &&

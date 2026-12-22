@@ -2,7 +2,7 @@ using System;
 
 namespace CheeseCat
 {
-    // Version 4. All of these fields travel with the same cash, stock, service
+    // Version 5. All of these fields travel with the same cash, stock, service
     // and oven snapshot. No separate PlayerPrefs transaction can duplicate a sale.
     [Serializable]
     public sealed class OwnerLedger
@@ -20,6 +20,15 @@ namespace CheeseCat
         public Timecard[] team=new Timecard[2];
         public int eventGuests, eventReceipts, localMilk;
         public int reputation=50, reputationChange, happiness, opinions, lastScore, waited, priceWait;
+        // Since version 5. Zero means that nothing has happened yet.
+        public int marketUnits, repair, rentPaid, vip;
+        public Verdict verdict;
+        public PartyOrder party;
+        public Bread bargain;
+        public int offer;
+        public bool gifted;
+        public SeasonJournal season;
+        public CareerJournal history;
 
         internal bool HasShape() => bins?.Length==IngredientStock.Count*IngredientStock.Shelf &&
             discarded?.Length==IngredientStock.Count && team?.Length==2 &&
@@ -65,12 +74,17 @@ namespace CheeseCat
             return true;
         }
 
-        void CloseBooks()
+        // Wages come before the rent, and the rent before what people say about it.
+        // The season is written before the goals that are read from it.
+        void CloseBooks(bool atCounter)
         {
             AgeStock(StockProtection);
-            CloseRatings();
+            CloseVisits(atCounter);
             book.cash+=FarmCredit;
             PayStaff();
+            PayRent();
+            CloseRatings();
+            CloseSeason();
             CloseGoals();
         }
 
@@ -82,6 +96,7 @@ namespace CheeseCat
             NewShift();
             NewGoals();
             NewAwayDay();
+            NewSeasonDay();
         }
     }
 }
