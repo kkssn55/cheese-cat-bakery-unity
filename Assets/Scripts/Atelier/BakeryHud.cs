@@ -422,6 +422,8 @@ namespace CheeseCat.Atelier
                 deskLabel.color=alarm ? RoseInk : LeafInk;
             }
             if (Store.Hours==ShopHours.Closed) Say("coin","마감 장부");
+            // Only as long as it is so, and then there is still time to bake for them.
+            else if (Store.Tired(0) || Store.Tired(1)) Say("tabby_cat_grey","줄 손님이 지쳤어요",true);
             else if (Store.OvenTrouble) Say("gear",open ? "오븐이 느려요" : "오븐이 고장 났어요",true);
             else if (PartyWaits) Say("gift","단체 주문이 왔어요");
             else if (CalendarOpens) Say("calendar","달력이 열렸어요",false,"달력");

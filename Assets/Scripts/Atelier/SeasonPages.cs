@@ -73,7 +73,7 @@ namespace CheeseCat.Atelier
             if (!HasDock) { DeskTiles(); return; }
 
             bool season=Store.Seasoned;
-            int stocked=Store.TotalPacks+Store.OnDisplay+Store.InProgress, wanted=Store.Guests-Store.Completed+
+            int stocked=Store.TotalPacks+Store.OnDisplay+Store.InProgress, wanted=Store.StillToCome+
                 (Store.PartyState==PartyOrder.Booked ? BakeryBusiness.PartySize-1 : 0);
             void Gauge(string label,string value,float x,float w,float part,Color bar,bool alarm)
             {

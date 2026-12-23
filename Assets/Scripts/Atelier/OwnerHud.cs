@@ -70,7 +70,7 @@ namespace CheeseCat.Atelier
                 InkAt(Leaf,words,15,35,y,346,20,TextAnchor.MiddleLeft).color=tint;
             }
             Remark(art.Tool("gift"),"오늘",TodayNews(),-66,Store.Arrears>0 || Store.PartyState==PartyOrder.Failed ||
-                Store.CriticDay && Store.TodaysVerdict==Verdict.Poor ? RoseInk : LeafInk);
+                Store.CriticDay && Store.TodaysVerdict==Verdict.Poor || Store.LeftLine>0 ? RoseInk : LeafInk);
             Remark(art.Tool("calendar"),"내일",TomorrowNews(),-88,Ink);
 
             // Keep the actions on either side still after collection. A second
@@ -108,6 +108,7 @@ namespace CheeseCat.Atelier
             if (Store.PartyState==PartyOrder.Served) said.Add("단체 주문 완료");
             if (Store.PartyState==PartyOrder.Failed) said.Add("단체 주문 놓침");
             said.Add("빵 "+Store.UnitsSold+"개 판매");
+            if (Store.LeftLine>0) said.Add("기다리다 간 손님 "+Store.LeftLine+"명");
             if (Store.PriceLosses>0) said.Add("비싸서 간 손님 "+Store.PriceLosses+"명");
             if (Store.GoldenSales>0) said.Add("황금빵 "+Store.GoldenSales+"개");
             if (Store.EventGuests>0) said.Add(EventName+" "+Store.EventGuests+"명");

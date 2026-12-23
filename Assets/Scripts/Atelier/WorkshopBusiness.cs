@@ -248,7 +248,7 @@ namespace CheeseCat.Atelier
             int ms=(int)shopPartial;
             shopPartial-=ms;
             var hours=store.Hours;
-            int sales=store.Sales;
+            int sales=store.Sales, strayed=store.LeftLine;
             bool changed=store.Advance(ms);
             owner.Tick(dt);
             if (hours==ShopHours.Open && store.Hours==ShopHours.Closed)
@@ -267,6 +267,11 @@ namespace CheeseCat.Atelier
                 }
                 else if (owner.Reached!=WorkPlace.Floor) Tone(ShopRun.Pantry(owner.Reached) ? 1.12f : .86f);
                 StoreShop();
+            }
+            if (store.LeftLine>strayed && store.Hours==ShopHours.Open)
+            {
+                Tone(.72f);
+                hud.Notify("기다리던 손님이 갔어요");
             }
             if (owner.Notice!=null) hud.Notify(owner.Notice);
             if (ShopRun.Service(owner.Reached)) hud.VisitDesk(owner.Reached);

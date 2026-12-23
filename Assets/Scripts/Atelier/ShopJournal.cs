@@ -325,7 +325,7 @@ namespace CheeseCat.Atelier
                 InkAt(pick.transform,(prep ? buyers : stock)+"/"+asking+"개",15,60,-12,52,19,TextAnchor.MiddleRight).color=lost ? RoseInk : Ink;
             }
             InkAt(Leaf,prep ? "막대는 이 값에 팔리는 주문이에요. 빵을 눌러 값을 정해요." :
-                $"남은 손님 {Store.Guests-Store.Completed}명, 매출 {Count(Store.Sales)}G, 이익 {Gain(Store.Profit)}G",prep ? 14 : 16,0,-59,405,21)
+                $"남은 손님 {Store.StillToCome}명, 매출 {Count(Store.Sales)}G, 이익 {Gain(Store.Profit)}G",prep ? 14 : 16,0,-59,405,21)
                 .color=prep ? Ink : Money(Store.Profit);
             bool pages=list.Count>4;
             if (pages)

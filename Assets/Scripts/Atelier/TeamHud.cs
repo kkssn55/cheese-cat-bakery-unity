@@ -69,7 +69,7 @@ namespace CheeseCat.Atelier
                 {
                     guest=k;
                     for(int j=Store.Completed;j<Store.Guests;j++)
-                        if (Store.Profile(j).kind==Store.Profile(k).kind) { guest=j; break; }
+                        if (!Store.Gone(j) && Store.Profile(j).kind==Store.Profile(k).kind) { guest=j; break; }
                     ShowPage(Page.People);
                 },Store.Profile(i).kind==who.kind ? art.mint : art.honey,16);
             }
@@ -82,7 +82,7 @@ namespace CheeseCat.Atelier
             Meter(Leaf,45,-20,150,11,who.patienceMs/36000f,who.patienceMs<15000 ? BarRose : BarHoney);
             InkAt(Leaf,who.patienceMs/1000+"초",16,176,-20,72,21,TextAnchor.MiddleRight);
             InkAt(Leaf,"오는 때",14,-60,-43,62,20,TextAnchor.MiddleLeft);
-            InkAt(Leaf,guest<Store.Completed ? "다녀갔어요" : Store.Wanted!=Bread.None && Store.Completed==guest ? "지금 주문 중" :
+            InkAt(Leaf,Store.Gone(guest) ? "줄에서 기다리다 갔어요" : guest<Store.Completed ? "다녀갔어요" : Store.Wanted!=Bread.None && Store.Completed==guest ? "지금 주문 중" :
                 (BakeryBusiness.DoorTime(guest)==0 ? "문 열자마자" : $"개점 {BakeryBusiness.DoorTime(guest)/1000}초 뒤")+$", {guest+1}번째",16,93,-43,238,21,TextAnchor.MiddleRight);
             InkAt(Leaf,"좋아하는 빵",14,-52,-66,78,20,TextAnchor.MiddleLeft);
             InkAt(Leaf,Name(who.favourite),16,120,-66,184,21,TextAnchor.MiddleRight);
