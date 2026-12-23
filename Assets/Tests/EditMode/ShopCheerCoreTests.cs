@@ -108,22 +108,67 @@ namespace CheeseCat.Tests
             Assert.That(ShopCheer.Landing(1),Is.EqualTo(1));
         }
 
+        static ShopRun Baked(int age)
+        {
+            var made=new ShopRun(new BakeryBusiness());
+            var basket=new int[BakeryMenu.Slots];
+            basket[(int)Bread.Loaf]=1;
+            Assert.That(made.Store.Buy(basket) && made.Store.Open() && made.PrepareBatch());
+            for (int i=0;i<900 && made.Store.Step!=BakeStep.Ready;i++) { made.Store.Advance(20); made.Tick(.02f); }
+            made.Cancel();
+            Assert.That(made.Store.Step,Is.EqualTo(BakeStep.Ready));
+            made.Store.Advance(age-made.Store.Oven(0).age);
+            Assert.That(made.Store.Oven(0).age,Is.EqualTo(age));
+            return made;
+        }
+
+        // Cheese waits at the oven after loading it, so the tray is often in the paws in the very
+        // step of the tap. The tap is answered once in either case, and only when it was in time.
+        [TestCase(true,true)]
+        [TestCase(false,true)]
+        [TestCase(true,false)]
+        [TestCase(false,false)]
+        public void EveryTapInTimeIsAnsweredOnce(bool atTheOven,bool inTime)
+        {
+            var run=Baked(inTime ? 300 : BakeryBusiness.GoldenMs);
+            if (atTheOven)
+            {
+                run.Cook.Approach(WorkPlace.Oven);
+                for (int i=0;i<300 && run.Cook.Active;i++) run.Cook.Advance(.02f);
+            }
+            else run.Cook.Place(ShopFloor.West,ShopFloor.South,0);
+            run.Tick(.033f);
+            Assert.That(run.GoldenTap,Is.EqualTo(-1),"Nothing was asked for");
+            Assert.That(run.Queue(WorkPlace.Oven,0));
+            run.Tick(0);
+            Assert.That(run.GoldenTap,Is.EqualTo(-1),"An open page holds the answer back");
+            int answers=0;
+            for (int i=0;i<200;i++)
+            {
+                run.Store.Advance(33);
+                run.Tick(.033f);
+                if (run.GoldenTap<0) continue;
+                answers++;
+                Assert.That(i,Is.Zero,"Late answer");
+                Assert.That(run.GoldenTap,Is.Zero);
+            }
+            Assert.That(run.Store.Step,Is.EqualTo(BakeStep.OnTray));
+            Assert.That(run.Store.TrayGolden,Is.EqualTo(inTime));
+            Assert.That(answers,Is.EqualTo(inTime ? 1 : 0));
+        }
+
+        [Test]
+        public void GivingTheTrayBackAnswersNothing()
+        {
+            var run=Baked(300);
+            Assert.That(run.Queue(WorkPlace.Oven,0));
+            run.Walk(-.5f,1);
+            for (int i=0;i<20;i++) { run.Store.Advance(33); run.Tick(.033f); Assert.That(run.GoldenTap,Is.EqualTo(-1)); }
+        }
+
         [Test]
         public void ClaimedTrayFollowsTheQueue()
         {
-            ShopRun Baked(int age)
-            {
-                var made=new ShopRun(new BakeryBusiness());
-                var basket=new int[BakeryMenu.Slots];
-                basket[(int)Bread.Loaf]=1;
-                Assert.That(made.Store.Buy(basket) && made.Store.Open() && made.PrepareBatch());
-                for (int i=0;i<900 && made.Store.Step!=BakeStep.Ready;i++) { made.Store.Advance(20); made.Tick(.02f); }
-                made.Cancel();
-                Assert.That(made.Store.Step,Is.EqualTo(BakeStep.Ready));
-                made.Store.Advance(age-made.Store.Oven(0).age);
-                Assert.That(made.Store.Oven(0).age,Is.EqualTo(age));
-                return made;
-            }
             var run=Baked(400);
             Assert.That(run.Claimed,Is.EqualTo(-1));
             Assert.That(run.Queue(WorkPlace.Oven,0));

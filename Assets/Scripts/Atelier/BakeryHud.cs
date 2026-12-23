@@ -374,16 +374,18 @@ namespace CheeseCat.Atelier
         string ForecastTitle => Weather+"  ·  "+Name(Store.Trend)+" 인기";
 
         int goldenRow;
+        bool praise;
         Bread found;
-        public void Cheer(int row,Bread discovery)
+        public void Cheer(bool answered,int row,Bread discovery)
         {
+            praise=answered;
             goldenRow=row;
             found=discovery;
         }
 
         string Cue(ActionKey action)
         {
-            if (run.ClaimedGolden) return "황금 타이밍!";
+            if (run.ClaimedGolden || praise) return "황금 타이밍!";
             if (Store.Hours==ShopHours.Closed) return "투자 후 "+Gold(Store.Cash)+"G";
             if (Store.Hours==ShopHours.Open && Store.Step==BakeStep.Ready && Store.Oven(Store.Focus).Golden) return "황금빵 판매가 +25%";
             if (noticeLeft>0) return note;

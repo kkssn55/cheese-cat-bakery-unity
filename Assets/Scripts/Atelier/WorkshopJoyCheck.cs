@@ -25,8 +25,14 @@ namespace CheeseCat.Atelier
             Reach(WorkPlace.Oven);
             foreach(var v in ShopWait(200,()=>s.Step==BakeStep.InOven)) yield return v;
             foreach(var v in ShopWait(420,()=>s.Oven(0).Golden)) yield return v;
+            int row=floor.GoldenRow;
             Reach(WorkPlace.Oven);
-            Need(owner.ClaimedGolden && Printed("황금 타이밍!"),"A tap in time has no answer");
+            Need(owner.ClaimedGolden,"A tap in time is not kept");
+            // The first step after the tap already answers it, wherever Cheese stands.
+            ShopStep();
+            Need(floor.Praise && Printed("황금 타이밍!"),"A tap in time has no answer");
+            Need(floor.Calm || Lit("Twinkle")>=6,"No sparks at the oven");
+            Need(s.Step!=BakeStep.OnTray || floor.GoldenRow==row+1,"The answer and the tray disagree");
         }
 
         // The answers of the shop floor. They must follow what really happened and leave every
@@ -69,6 +75,7 @@ namespace CheeseCat.Atelier
             {
                 foreach(var v in GoldenTray(Bread.Loaf,2)) yield return v;
                 foreach(var v in ShopWait(200,()=>s.Step==BakeStep.OnTray)) yield return v;
+                foreach(var v in ShopWait(30,()=>!floor.Praise)) yield return v;
                 Need(floor.GoldenRow==tray && Printed($"황금빵 {tray}판 연속!"),"Golden row "+floor.GoldenRow);
                 if (tray==3) foreach(var v in Shot("137-golden-row")) yield return v;
                 Reach(WorkPlace.Display);
@@ -112,7 +119,7 @@ namespace CheeseCat.Atelier
             CheckLine();
             foreach(var v in GoldenTray(Bread.Loaf,3)) yield return v;
             foreach(var v in ShopWait(5)) yield return v;
-            Need(Lit("Twinkle")==1,"Less motion must keep the star and drop the sparks");
+            Need(Lit("Twinkle")==1,"Less motion must keep the star and drop the sparks "+Lit("Twinkle"));
             foreach(var v in ShopWait(200,()=>s.Step==BakeStep.OnTray)) yield return v;
             Reach(WorkPlace.Display);
             foreach(var v in ShopWait(240,()=>s.Step==BakeStep.Empty)) yield return v;

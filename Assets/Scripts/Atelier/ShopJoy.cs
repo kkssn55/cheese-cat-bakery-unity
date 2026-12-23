@@ -27,6 +27,9 @@ namespace CheeseCat.Atelier
         static readonly int[] Beats = { 1200, 600 };
         readonly GoldenStreak streak = new GoldenStreak();
         public int GoldenRow => streak.Row;
+        // A tap in golden time has just been answered. Long enough to read, also where the tray is
+        // in the paws at once.
+        public bool Praise => praised<.8f;
         // A hidden recipe that has just been found. Shown for a moment above the board.
         public Bread Found { get; private set; }
 
@@ -39,8 +42,8 @@ namespace CheeseCat.Atelier
         readonly bool[] known = new bool[BakeryMenu.Slots];
         BakeryBusiness watched;
         Transform medal, discovery;
-        int claimed = -1, spark, coinCount;
-        float clock, picked = 9, proud = 9, foundFor = 9, coinAge = 9, lookUp = 9;
+        int spark, coinCount;
+        float clock, praised = 9, picked = 9, proud = 9, foundFor = 9, coinAge = 9, lookUp = 9;
         Vector3 coinFrom;
 
         void PrepareJoy()
@@ -93,8 +96,7 @@ namespace CheeseCat.Atelier
                 watched=s;
                 for (int i=0;i<left.Length;i++) left[i]=s.Oven(i).left;
                 for (int i=1;i<known.Length;i++) known[i]=s.Known((Bread)i);
-                claimed=run.Claimed;
-                picked=proud=foundFor=coinAge=lookUp=9;
+                praised=picked=proud=foundFor=coinAge=lookUp=9;
                 paid=-1;
                 Found=Bread.None;
             }
@@ -113,16 +115,16 @@ namespace CheeseCat.Atelier
             }
             pose.Alert=alert;
 
-            int claim=run.Claimed;
-            if (claim>=0 && claim!=claimed && run.ClaimedGolden)
+            praised+=dt;
+            if (run.GoldenTap>=0)
             {
+                praised=0;
                 float note=streak.Next(s.Day);
                 Chime(note,.24f);
                 Later(.09f,note*1.5f,.20f);
-                Burst(room.Mouth(claim)+Vector3.up*.45f,6);
+                Burst(room.Mouth(run.GoldenTap)+Vector3.up*.45f,6);
                 lookUp=0;
             }
-            claimed=claim;
             picked+=dt;
             proud+=dt;
             lookUp+=dt;

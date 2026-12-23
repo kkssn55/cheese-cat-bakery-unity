@@ -44,6 +44,10 @@ namespace CheeseCat
         // Both follow the queue, so a detour gives the tray back.
         public int Claimed => selectedOven>=0 && Store.Step==BakeStep.Ready && pending.Contains(WorkPlace.Oven) ? selectedOven : -1;
         public bool ClaimedGolden => pickedGolden && Claimed>=0;
+        // The oven whose golden tray was asked for in time, for the one step that answers the tap.
+        // Cheese often stands at the oven already and has the tray in the paws in that same step,
+        // so a claim alone is not enough to see it.
+        public int GoldenTap { get; private set; } = -1;
         public ShopRun(BakeryBusiness store) { Store = store; Cook.Expand(store.FloorLevel); Suggest(); }
 
         public static bool Service(WorkPlace station) => station==WorkPlace.Stockroom || station==WorkPlace.Dispatch;
@@ -279,7 +283,7 @@ namespace CheeseCat
                 selectedOven=Store.Step==BakeStep.Ready && !pending.Contains(WorkPlace.Board) ?
                     (oven>=0 ? oven : Store.Focus) : -1;
                 pickedAt=selectedOven>=0 ? Store.Elapsed : -1;
-                pickedGolden=selectedOven>=0 && Store.Oven(selectedOven).Golden;
+                pickedGolden=unanswered=selectedOven>=0 && Store.Oven(selectedOven).Golden;
                 Store.Collecting=selectedOven;
             }
             else if (job == WorkPlace.Display)
@@ -314,7 +318,10 @@ namespace CheeseCat
             Cook.Expand(Store.FloorLevel);
             Reached = WorkPlace.Floor;
             Notice = null;
+            GoldenTap = -1;
             if (seconds <= 0) return;
+            if (unanswered && ClaimedGolden) GoldenTap = Claimed;
+            unanswered = false;
             if (!CanRoute)
             {
                 if (Cook.Active || Pending > 0) Cancel();
@@ -349,7 +356,7 @@ namespace CheeseCat
 
         bool waiting;
         int selectedOven=-1, pickedAt=-1;
-        bool pickedGolden;
+        bool pickedGolden, unanswered;
         void Perform(WorkPlace p)
         {
             pending.Dequeue();

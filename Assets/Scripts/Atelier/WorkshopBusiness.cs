@@ -263,7 +263,7 @@ namespace CheeseCat.Atelier
             if (owner.Notice!=null) hud.Notify(owner.Notice);
             if (ShopRun.Service(owner.Reached)) hud.VisitDesk(owner.Reached);
             floor.Draw(owner,shopTime,dt);
-            hud.Cheer(floor.GoldenRow,floor.Found);
+            hud.Cheer(floor.Praise,floor.GoldenRow,floor.Found);
             bakery.Street(hud.OnStreet,Safe,Screen.width,Screen.height);
             hud.DrawBakery(bakery,shopTime,dt,audible);
         }

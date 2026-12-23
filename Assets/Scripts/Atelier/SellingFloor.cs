@@ -59,7 +59,7 @@ namespace CheeseCat.Atelier
         readonly BakehouseView room;
         readonly WorkshopArt art;
         readonly ShopMotion pose;
-        readonly Transform tray, roll, dough, bowl;
+        readonly Transform tray, roll, dough, bowl, prize;
         readonly Transform[] embers = new Transform[7];
         readonly Piece[] shelf = new Piece[10];
         readonly Piece baked = new Piece(), delivery = new Piece();
@@ -87,6 +87,7 @@ namespace CheeseCat.Atelier
             for (int n=0; n<shelf.Length; n++) shelf[n] = new Piece();
             tray = room.Item("Tray");
             deliveryTray=room.Item("Tray");
+            prize=room.Item("Twinkle");
             for (int i=0;i<2;i++)
             {
                 trays[i]=room.Item("Tray");
@@ -257,6 +258,11 @@ namespace CheeseCat.Atelier
             }
             else tray.gameObject.SetActive(false);
             if (!serving) baked.Hide();
+            // The star stays with a golden tray on its way from the oven to the shelf.
+            if (serving && s.TrayGolden)
+                Show(prize,Arc(oven,hands,pass,.09f)+Vector3.up*.38f+Vector3.right*.20f,room.Camera.transform.rotation,
+                    Calm ? 1.5f : 1.5f+.14f*Mathf.Sin(time*5));
+            else prize.gameObject.SetActive(false);
             if (!s.Delivery.Empty)
             {
                 var p=room.HelperHands;
