@@ -138,7 +138,7 @@
 
 - [메뉴와 경제](../Assets/Scripts/Core/BakeryMenu.cs), [일과와 손익](../Assets/Scripts/Core/BakeryBusiness.cs), [투자와 납품](../Assets/Scripts/Core/Expansion.cs), [장부 변환](../Assets/Scripts/Core/ShopRestore.cs)을 각각 독립적으로 검증한다.
 - [장부 검사](../Assets/Tests/EditMode/BakeryBusinessCoreTests.cs), [확장 검사](../Assets/Tests/EditMode/ExpansionCoreTests.cs), [동선 검사](../Assets/Tests/EditMode/ShopFloorCoreTests.cs)에서 150초 경계, 늦게 꺼낸 빵, 황금 시간, 동시 굽기, 두 번 보내기와 다시 불러오기, 확장 전후 길찾기를 다룬다. `BakeryCareerPaysForAllNineChangesWithOrdinarySales`는 500G에서 시작해 1초마다 상황을 보고 하루 한 번, 운영비 150G를 남기는 범위에서 투자한다. 일반 영업으로 아홉 가지 투자가 가능한지 확인한다.
-- [플레이어 검사](../Assets/Scripts/Atelier/WorkshopStoreCheck.cs)가 640×360과 852×393에서 해상도당 경영 장면 161개를 확인한다. [실행 스크립트](../Tools/CI/check_player.sh)는 첫 판매, 두 오븐의 6초 동시 가동과 4초 차이, 증축 전후 보행 범위, 납품, 이익과 영상 파일을 점검한다. 목표는 텍스트 대비 4.5 이상, 터치 44pt 이상, 이동 방향 오차 45° 이하다.
+- [플레이어 검사](../Assets/Scripts/Atelier/WorkshopStoreCheck.cs)가 640×360과 852×393에서 해상도당 경영 장면 165개를 확인한다. [실행 스크립트](../Tools/CI/check_player.sh)는 첫 판매, 두 오븐의 6초 동시 가동과 4초 차이, 증축 전후 보행 범위, 납품, 이익과 영상 파일을 점검한다. 목표는 텍스트 대비 4.5 이상, 터치 44pt 이상, 이동 방향 오차 45° 이하다.
 - **첫 판매** 영상은 초기 자금과 추천 장바구니를 따른다. **확장** 영상은 다른 메뉴를 선택한 별도 플레이로, 0:09에 재료 구입, 0:44에 첫 손님 결제, 0:53에 마감, 1:02에 본점 증축을 보여 준다. 1:07부터는 후반 검사용 장부로 전환해 여러 날의 고용과 개점을 이어 붙였다. 1:31부터는 두 판이 이미 구워지는 검수용 저장을 불러와 후추의 진열과 지점 납품을 확인한다.
 - 영상은 로컬 Linux Unity 플레이어에서 당시의 스크립트와 원본 모델을 불러와 녹화했다. 기존 플레이어에 새 리소스를 연결한 검수용 실행으로, 새 셰이더와 최종 임포트 결과는 CI의 `workshop-frames`에서 별도로 확인한다. 852×393 원본의 아래쪽에 인코딩용 한 줄을 더했다. 초당 30프레임, 무음이며 문구가 보이는 구간은 정지하고 대기 장면은 줄였다.
 - **실기기 검수 대기**. 좌우 노치와 홈 인디케이터, 양손을 바꾸며 빠르게 두 오븐을 누를 때의 오입력, 백그라운드 복귀와 발열, 첫날 설명 없이 첫 판매까지 가는지, 여러 날의 투자 선택에 재미가 있는지 확인한다.
