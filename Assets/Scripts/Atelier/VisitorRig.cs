@@ -294,7 +294,8 @@ namespace CheeseCat.Atelier
 
             // nod lowers the head. toward turns it to something in the room, in degrees from
             // straight ahead, as far as glance (0 to 1) asks for.
-            // mood, -1 to 1, is how the wait or the bread went. The ears show it.
+            // mood, -1 to 1, is how the wait or the bread went. The ears show it, and below 0 so does the
+            // whole cat: the back sinks forward and the weight goes from one leg to the other.
             public void Draw(float seconds,float progress,float attention,float pace,float joy,float holding,
                 float nod=0,float toward=0,float glance=0,float mood=0)
             {
@@ -304,12 +305,18 @@ namespace CheeseCat.Atelier
                 Step(footR,cycle+.5f,pace);
                 float sway=Mathf.Cos(2*Mathf.PI*cycle)*pace;
                 float bob=.011f*Mathf.Sin(seconds*3.9f)+.014f*pace*Mathf.Abs(sway)+.028f*joy;
-                spine.localPosition=sole+Vector3.up*(height*(.18f+bob));
-                spine.localRotation=Quaternion.Euler(4*pace,0,3*sway);
-                head.localPosition=neck+Vector3.up*(height*bob);
+                float sag=Mathf.Max(0,-mood), shift=room.Still ? 0 : sag*(1-pace)*Mathf.Sin(seconds*1.25f);
+                var slump=Quaternion.Euler(11*sag,0,6*shift);
+                spine.localPosition=sole+Vector3.up*(height*(.18f+bob-.014f*sag));
+                spine.localRotation=Quaternion.Euler(4*pace,0,3*sway)*slump;
+                // Head and arms sit on the shoulders and go where the back takes them.
+                Vector3 Carried(int joint) => slump*(home[joint]-home[Chest])-(home[joint]-home[Chest])-Vector3.up*(height*.014f*sag);
+                head.localPosition=neck+Vector3.up*(height*bob)+Carried(Face);
+                armL.localPosition=home[HandL]+Carried(HandL);
+                armR.localPosition=home[HandR]+Carried(HandR);
                 float sniff=Habit==CustomerKind.Foodie ? 9*idle : 0, tilt=Habit==CustomerKind.Reader ? 10*idle : 0;
                 head.localRotation=Quaternion.Euler(-21-8*attention-8*joy+2*Mathf.Sin(seconds*2.7f)+nod-sniff,
-                    Mathf.Lerp(-26*attention,Mathf.Clamp(toward,-40,40),glance),3*sway+2*Mathf.Sin(seconds*2.9f)+tilt);
+                    Mathf.Lerp(-26*attention,Mathf.Clamp(toward,-40,40),glance),3*sway+2*Mathf.Sin(seconds*2.9f)+tilt+5*shift);
                 float wag=Habit==CustomerKind.School ? 7.4f : Habit==CustomerKind.Neighbour ? 2.6f : 4.9f;
                 tail.localRotation=Quaternion.Euler(-6*joy,16*Mathf.Sin(seconds*wag)+4*sway,0);
                 float tap=Habit==CustomerKind.Commuter ? 15*idle*Mathf.Abs(Mathf.Sin(seconds*8)) : 0;

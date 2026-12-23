@@ -215,7 +215,8 @@ namespace CheeseCat.Atelier
 
         // Someone waiting behind the guest at the counter: one of the same figures, so a guest
         // walks up from the line instead of being replaced. The scene keeps the looks apart.
-        readonly Transform[] queued = new Transform[ShopCheer.Places];
+        // The last one is on the way home.
+        readonly Transform[] queued = new Transform[ShopCheer.Places+1];
         public Transform Queue(int place, int look)
         {
             var figure = look < 0 ? null : visitors[look];
@@ -258,10 +259,12 @@ namespace CheeseCat.Atelier
             lights.SetVector(GuestId, new Vector4(g.x, g.z, 0, Visitor ? 1 : 0));
             if (overhead)
             {
-                for (int i=0;i<queued.Length;i++)
+                for (int i=0;i<ShopCheer.Places;i++)
                 {
-                    var pos=queued[i] ? queued[i].position : Vector3.zero;
-                    lights.SetVector(i==0 ? NextId : AfterId, new Vector4(pos.x,pos.z,0,queued[i] ? 1 : 0));
+                    // Nobody comes in while somebody goes home, so two shadows are enough.
+                    var one=i>0 && queued[ShopCheer.Places] ? queued[ShopCheer.Places] : queued[i];
+                    var pos=one ? one.position : Vector3.zero;
+                    lights.SetVector(i==0 ? NextId : AfterId, new Vector4(pos.x,pos.z,0,one ? 1 : 0));
                 }
                 for (int i=0;i<2;i++)
                 {

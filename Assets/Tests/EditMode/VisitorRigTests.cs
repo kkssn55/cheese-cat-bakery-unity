@@ -196,5 +196,54 @@ namespace CheeseCat.Tests
             view.Still=false;
             Assert.That(Act(cats[0]).Count(t => Most(cats[0],SoftKind.Ear)>8),Is.GreaterThan(3),"it swings again");
         });
+
+        // A long wait is in the whole body: the head comes down and forward, the weight goes from one
+        // leg to the other, the paws stay where they are and nothing tears.
+        [Test]
+        public void AWearyGuestSinksWithoutLeavingTheFloor() => InTheShop((view,cats) =>
+        {
+            foreach (var cat in cats.Where(c => c.guest))
+            {
+                var head=cat.body.Find("Look");
+                var skin=cat.skins[0];
+                var triangles=skin.sharedMesh.triangles;
+                (Vector3 mean,float side,Vector3[] points) Stand(float mood,float nod)
+                {
+                    var sum=Vector3.zero;
+                    float left=0, right=0;
+                    int n=0;
+                    for (float t=0;t<6;t+=1f/Rate)
+                    {
+                        cat.body.SetPositionAndRotation(Vector3.zero,Quaternion.identity);
+                        cat.rig.Draw(t,0,1,0,0,0,nod,0,0,mood);
+                        sum+=head.position;
+                        n++;
+                        left=Mathf.Min(left,head.position.x);
+                        right=Mathf.Max(right,head.position.x);
+                    }
+                    return (sum/n,right-left,Posed(skin));
+                }
+                float height=cat.rig.Height;
+                var fresh=Stand(0,0);
+                var worn=Stand(-1,13);
+                Assert.That(fresh.mean.y-worn.mean.y,Is.InRange(.01f*height,.06f*height),cat.name+" does not sink");
+                Assert.That(worn.mean.z-fresh.mean.z,Is.InRange(.05f*height,.12f*height),cat.name+" does not slump");
+                Assert.That(fresh.side,Is.LessThan(.001f),cat.name);
+                Assert.That(worn.side,Is.InRange(.05f*height,.14f*height),cat.name+" does not shift its weight");
+                Assert.That(worn.points.Min(p => p.y),Is.EqualTo(fresh.points.Min(p => p.y)).Within(.004f),cat.name+" leaves the floor");
+                Assert.That(worn.points.All(p => skin.bounds.Contains(p)),cat.name+" leaves its bounds");
+                float worst=0;
+                for (int i=0;i<triangles.Length;i+=3)
+                    for (int k=0;k<3;k++)
+                    {
+                        int a=triangles[i+k], b=triangles[i+(k+1)%3];
+                        worst=Mathf.Max(worst,(worn.points[a]-worn.points[b]).magnitude-(fresh.points[a]-fresh.points[b]).magnitude);
+                    }
+                Assert.That(worst/height,Is.LessThan(.2f),cat.name+" tears");
+                view.Still=true;
+                Assert.That(Stand(-1,13).side,Is.LessThan(.001f),"Less motion still rocks "+cat.name);
+                view.Still=false;
+            }
+        });
     }
 }

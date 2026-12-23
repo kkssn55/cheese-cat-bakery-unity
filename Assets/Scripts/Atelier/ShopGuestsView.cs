@@ -40,21 +40,52 @@ namespace CheeseCat.Atelier
         static void Stand(Transform body,ShopLine.Guest g,float hop=0) =>
             body.SetPositionAndRotation(BakehouseView.World(g.X,.018f+hop,g.Z),Quaternion.Euler(0,g.Yaw,0));
 
+        // Somebody in line steps from paw to paw.
+        public bool Restless(int place) => fidget[place].pace>0;
+        // Somebody in line looks round to the door.
+        public bool Farewell(int place) => fidget[place].look<-.5f;
+        // Nothing of them hangs still: they step on the spot or turn their head to the shelf or the door.
+        public bool Fidgets(int place) => fidget[place].pace>0 || fidget[place].look!=0;
+        readonly ShopCheer.Fidget[] fidget=new ShopCheer.Fidget[ShopCheer.Places];
+        // The steps on the spot start from where the walk ended.
+        readonly float[] shuffled=new float[ShopCheer.Places];
+
         void Waiting(BakeryBusiness s,float time,float dt)
         {
             people.Tick(s,dt,Calm);
+            GoingHome(time);
             for (int i=0;i<ShopCheer.Places;i++)
             {
                 var g=people.At(i);
                 int look=g.Visit<0 ? -1 : Look(BakeryBusiness.KindAt(g.Visit));
                 var body=room.Queue(i,look);
+                fidget[i]=default;
                 if (!body) continue;
                 Stand(body,g);
+                var f=ShopCheer.Waiting(g.Weary,g.Hope,Breath(time,look),Calm);
+                if (g.Stride>0) f.pace=f.look=0;
+                fidget[i]=f;
+                shuffled[i]=f.pace>0 ? shuffled[i]+dt*.28f : 0;
                 // A tray from the oven or a full shelf turns every head.
-                float glance=g.Stride>0 ? 0 : Glance;
-                room.GuestRig(look).Draw(Breath(time,look),g.Walked,Mathf.Max(g.Attention,glance),g.Stride,0,0,
-                    0,Toward(body,room.Mouth(0)),glance);
+                float glance=g.Stride>0 ? 0 : Glance, look_=Mathf.Abs(f.look);
+                float toward=glance>=look_ ? Toward(body,room.Mouth(0)) :
+                    Toward(body,f.look>0 ? BakehouseView.Centre(WorkPlace.Display) : Door);
+                room.GuestRig(look).Draw(Breath(time,look),g.Walked+shuffled[i],Mathf.Max(g.Attention*(1-look_),glance),
+                    Mathf.Max(g.Stride,f.pace),0,0,f.nod,toward,Mathf.Max(glance,look_),f.mood);
             }
+        }
+
+        static readonly Vector3 Door=BakehouseView.World(ShopLine.DoorX,0,ShopLine.DoorZ);
+
+        // Whoever waited too long walks out with their head down.
+        void GoingHome(float time)
+        {
+            var g=people.Away;
+            int look=g.Visit<0 ? -1 : Look(BakeryBusiness.KindAt(g.Visit));
+            var body=room.Queue(ShopCheer.Places,look);
+            if (!body) return;
+            Stand(body,g);
+            room.GuestRig(look).Draw(Breath(time,look),g.Walked,g.Attention,g.Stride,0,0,20,0,0,-1);
         }
 
         // How the guest at the counter felt while waiting. Whoever gives up starts from there.
@@ -82,7 +113,7 @@ namespace CheeseCat.Atelier
             float elapsed=1+(float)s.VisitTime/BakeryBusiness.Exit, since=elapsed*BakeryBusiness.Exit*.001f;
             float hop=0, nod=0, joy=0;
             bool restless=s.Impatient && !Calm;
-            if (!leaving) waitedWell=restless ? -.6f : 0;
+            if (!leaving) waitedWell=restless ? -.6f : ShopCheer.Waiting(g.Weary,0,0,true).mood*.6f;
             float spirits=waitedWell;
             if (leaving)
             {
