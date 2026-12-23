@@ -51,11 +51,15 @@ namespace CheeseCat.Atelier
             if (restock) Suggest(focus,mixing.Count);
             else if (Store.TotalPacks==0 && preparing && Store.Trial==null)
             {
-                Suggest(focus,3);
-                Suggest(focus==Store.Trend ? Store.WeatherBread : Store.Trend,3);
+                // The group's three come on top of what the visitors before it take.
+                int Morning(Bread id) => id==Store.PartyBread ? Math.Max(3,Store.PartyNeed) : 3;
+                Suggest(focus,Morning(focus));
+                var second=focus==Store.Trend ? Store.WeatherBread : Store.Trend;
+                Suggest(second,Morning(second));
                 if (funds==Store.Cash) Suggest(Bread.Loaf,1);
             }
-            else Suggest(focus,Store.Trial?.Id==focus ? 1 : Store.Portions);
+            else Suggest(focus,Store.Trial?.Id==focus ? 1 : focus!=Store.Wanted ? Store.Portions :
+                Math.Max(Store.Portions,Store.OrderSize(Store.Completed)-Store.Reserved(focus)));
             ShowPage(Page.Market);
         }
 

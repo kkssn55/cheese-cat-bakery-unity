@@ -311,13 +311,13 @@ namespace CheeseCat.Atelier
             if (Store.InBowl>0 && run.Guide!=Store.Target) return ActionKey.Adjust;
             if (Store.FreeOven<0 && run.CanGather) return ActionKey.Gather;
             if (Store.Space==0 || Store.FreeOven<0)
-                return Store.Customer==BuyerStep.Waiting && Store.Reserved(Store.Wanted)==0 ?
+                return Store.Customer==BuyerStep.Waiting && !OrderCovered ?
                     ActionKey.Buyer : ActionKey.Ledger;
             if (Store.InBowl>0 && Store.Problem==BakeProblem.None &&
                 run.Guide==Store.MixResult) return ActionKey.Knead;
             if (run.Guide!=null && Store.Supplied(run.Guide.Id,Store.Portions))
                 return Store.Portions<=Store.Space ? ActionKey.Make : ActionKey.Adjust;
-            if (Store.Wanted!=Bread.None && Store.Reserved(Store.Wanted)>0) return ActionKey.Ledger;
+            if (Store.Wanted!=Bread.None && OrderCovered) return ActionKey.Ledger;
             if (Store.InBowl>0 && !Store.Available(run.Guide.Id)) return ActionKey.Adjust;
             return ActionKey.Shop;
         }
@@ -372,9 +372,11 @@ namespace CheeseCat.Atelier
             }
         }
 
+        // A group takes three at once: one loaf on the counter does not cover its order.
+        bool OrderCovered => Store.Reserved(Store.Request(Store.Completed))>=Store.OrderSize(Store.Completed);
         Bread NeedPack() => Store.InBowl>0 && run.Guide!=null ? run.Guide.Id :
             Store.Hours==ShopHours.Open && Store.Serving && Store.Completed<Store.Guests &&
-            Store.Reserved(Store.Request(Store.Completed))==0 ? Store.Request(Store.Completed) : Store.Target.Id;
+            !OrderCovered ? Store.Request(Store.Completed) : Store.Target.Id;
         static string Gold(int value) => value<10000 ? value.ToString() :
             value>=100000000 ? (value/100000000f).ToString("0.#")+"억" :
             (value/10000f).ToString(value>=100000 ? "0" : "0.#")+"만";
@@ -410,24 +412,26 @@ namespace CheeseCat.Atelier
         void News()
         {
             bool open=Store.Hours==ShopHours.Open;
-            void Say(string icon,string words,bool alarm=false)
+            void Say(string icon,string words,bool alarm=false,string brief=null)
             {
                 newsIcon.sprite=icon=="coin" ? art.coin : art.Tool(icon);
-                deskLabel.text=!newsSplit ? words : icon=="gear" ? "고장" : icon=="gift" ? "주문" : icon=="bell" ? "재료" :
+                deskLabel.text=!newsSplit ? words : brief!=null ? brief : icon=="gear" ? "고장" : icon=="gift" ? "주문" : icon=="bell" ? "재료" :
                     icon=="search" ? "비평가" : icon=="home" ? "임대료" : Store.MarketSlot>=0 ? "시세" : "오늘";
                 deskLabel.color=alarm ? RoseInk : LeafInk;
             }
             if (Store.Hours==ShopHours.Closed) Say("coin","마감 장부");
             else if (Store.OvenTrouble) Say("gear",open ? "오븐이 느려요" : "오븐이 고장 났어요",true);
-            else if (!open && Store.PartyOffered && Store.PartyState==PartyOrder.None) Say("gift","단체 주문이 왔어요");
+            else if (PartyWaits) Say("gift","단체 주문이 왔어요");
+            else if (CalendarOpens) Say("calendar","달력이 열렸어요",false,"달력");
+            else if (RentTonight) Say("home","오늘 임대료를 내요",Store.RentGap>0);
             else if (Store.Expiring>0) Say("bell","오늘까지인 재료 "+Store.Expiring+"개",true);
             else if (open && Store.PartyState==PartyOrder.Booked)
-                Say("gift","단체 "+Name(Store.PartyBread)+" "+Math.Min(BakeryBusiness.PartySize,Store.Stock(Store.PartyBread))+"/"+BakeryBusiness.PartySize);
+                Say("gift","단체 "+Name(Store.PartyBread)+" "+Store.PartyStock+"/"+BakeryBusiness.PartySize);
             else if (Store.CriticDay && Store.TodaysVerdict==Verdict.None) Say("search",open ? "비평가는 5번째 손님" : "오늘 비평가가 와요");
             else if (open) Say("coin",$"손님 {Store.Completed}/{Store.Guests}, 이익 {Gain(Store.Profit)}G",Store.Profit<0);
             else if (Store.Arrears>0) Say("home","임대료가 밀렸어요",true);
             else if (Store.Seasoned && !Store.RentWaived && Store.RentIn<=3)
-                Say("home",Store.RentIn==0 ? "오늘 임대료를 내요" : "임대료 "+Store.RentIn+"일 전",Store.RentGap>0);
+                Say("home","임대료 "+Store.RentIn+"일 전",Store.RentGap>0);
             else if (Store.MarketSlot>=0)
                 Say("calendar",WeekDay(Store.Day)+"요일, "+SupplyName(Store.MarketSlot)+(Store.MarketDelta<0 ? " 할인" : " 값 오름"),Store.MarketDelta>0);
             else Say("calendar",WeekDay(Store.Day)+"요일, "+EventName);

@@ -44,11 +44,11 @@ namespace CheeseCat.Atelier
         }
         Sprite PatronIcon(Patron kind) => kind==Patron.Regular ? art.heart : art.Tool(kind==Patron.Vip ? "star" :
             kind==Patron.Picky ? "search" : kind==Patron.Party ? "gift" : "tabby_cat_grey");
-        string PatronWish(Patron patron,CustomerKind kind)
+        string PatronWish(int visit,Patron patron,CustomerKind kind)
         {
             switch(patron)
             {
-                case Patron.Regular: return Store.Request(guest)==Store.Featured.Id ? "간판에 적힌 빵으로 주세요." : "요즘 인기인 빵으로 주세요.";
+                case Patron.Regular: return Store.Request(visit)==Store.Featured.Id ? "간판에 적힌 빵으로 주세요." : "요즘 인기인 빵으로 주세요.";
                 case Patron.Vip: return "값보다 맛과 분위기를 봐요.";
                 case Patron.Picky: return Store.CriticDay ? "황금빵으로 평가할게요." : "황금빵이 아니면 실망해요.";
                 case Patron.Party: return "같은 빵 셋을 한꺼번에요.";
@@ -86,7 +86,7 @@ namespace CheeseCat.Atelier
                 (BakeryBusiness.DoorTime(guest)==0 ? "문 열자마자" : $"개점 {BakeryBusiness.DoorTime(guest)/1000}초 뒤")+$", {guest+1}번째",16,93,-43,238,21,TextAnchor.MiddleRight);
             InkAt(Leaf,"좋아하는 빵",14,-52,-66,78,20,TextAnchor.MiddleLeft);
             InkAt(Leaf,Name(who.favourite),16,120,-66,184,21,TextAnchor.MiddleRight);
-            InkAt(Leaf,PatronWish(patron,who.kind),16,-86,-104,248,22,TextAnchor.MiddleLeft);
+            InkAt(Leaf,PatronWish(guest,patron,who.kind),16,-86,-104,248,22,TextAnchor.MiddleLeft);
             Choice("Patron types","손님 유형",134,-103,152,()=>ShowPage(Page.Patrons),art.mint,16,50);
         }
 
@@ -101,7 +101,8 @@ namespace CheeseCat.Atelier
             // Weekend visitors carry a fifth more, whoever they are.
             string[] budget=!Store.Seasoned ? new[]{"제각각","제각각","20% 더","정가","20% 더"} :
                 Store.Weekend ? new[]{"평소+20%","정가 이상","40% 더","20% 더","40% 더"} : new[]{"제각각","정가 이상","20% 더","정가","20% 더"};
-            string[] wish={"저마다 달라요","오늘의 빵","만족 85점","황금빵만","같은 빵 3개"};
+            // The fourth regular comes for the popular loaf.
+            string[] wish={"저마다 달라요",Store.Regulars>3 ? "오늘, 인기 빵" : "오늘의 빵","만족 85점","황금빵만","같은 빵 3개"};
             for(int i=0;i<5;i++)
             {
                 var kind=(Patron)i;

@@ -54,11 +54,14 @@ namespace CheeseCat.Atelier
         }
 
         bool PartyWaits => Store.Hours==ShopHours.Preparing && Store.PartyOffered && Store.PartyState==PartyOrder.None;
+        bool CalendarOpens => Store.Hours==ShopHours.Preparing && Store.Seasoned && !Store.SeasonedOn(Store.Day-1);
+        bool RentTonight => Store.Hours==ShopHours.Preparing && Store.RentDay && !Store.RentWaived;
         void OpenDesk()
         {
             if (Store.Hours==ShopHours.Closed) ShowPage(Page.Summary);
             // Same order as the line on the counter: what it announces is what opens.
-            else if (Store.Expiring>0 && page==Page.Floor && !Store.OvenTrouble && !PartyWaits) OpenSupplies();
+            else if (Store.Expiring>0 && page==Page.Floor && !Store.OvenTrouble && !PartyWaits &&
+                !CalendarOpens && !RentTonight) OpenSupplies();
             else ShowPage(Page.Desk);
         }
 
@@ -85,7 +88,7 @@ namespace CheeseCat.Atelier
             if (season)
             {
                 if (Store.Arrears>0)
-                    Gauge("밀린 임대료",Count(Store.Arrears)+"G",side,wide,Part(Store.Cash-BakeryBusiness.RentFloat,Store.Arrears),BarRose,true);
+                    Gauge("밀린 임대료",Count(Store.Arrears)+"G",side,wide,Part(Store.RentPurse,Store.Arrears),BarRose,true);
                 else if (Store.RentWaived)
                     Gauge("이번 시즌",Store.RentIn==0 ? "오늘 끝" : Store.RentIn+"일 남음",side,wide,Part(Store.SeasonDay,30),BarHoney,false);
                 else
@@ -110,6 +113,8 @@ namespace CheeseCat.Atelier
         void Notes(bool prep)
         {
             notes=0;
+            if (CalendarOpens)
+                Note(art.Tool("calendar"),"달력이 열렸어요","특가와 단체 주문을 봐요",false,"See calendar",()=>{ laterWeek=false; ShowPage(Page.Calendar); });
             if (Store.OvenTrouble)
                 Note(art.Tool("gear"),"오븐 고치기 "+Store.RepairFee+"G","지금은 30% 느리게 구워요",false,"Repair oven",()=>
                 {
@@ -282,7 +287,8 @@ namespace CheeseCat.Atelier
                 Pin(a,"A");
                 Pin(s,"S");
             }
-            long net=Store.SeasonNet;
+            // Today counts as well: the season is closed with it tonight.
+            long net=Store.SeasonNet+(closed ? 0 : Store.Profit);
             Goal("평판",Store.Reputation.ToString(),70,Store.Reputation*.01f,.7f,.9f,Store.Reputation<40);
             Goal(Store.RentWaived ? "시즌 이익" : "임대료 뺀 이익",Count(net)+"G",14,net/(Store.Rent*TopOfBar),
                 BakeryBusiness.RentsForA/TopOfBar,.9f,net<0);
@@ -315,7 +321,7 @@ namespace CheeseCat.Atelier
             if (reputation>0) missing.Add("평판 "+reputation+"점");
             if (profit>0) missing.Add("이익 "+Count(profit)+"G");
             if (top && Store.SeasonBook.praise==0 && !PraiseTonight) missing.Add("비평가 호평 1번");
-            if (missing.Count==0) return "오늘 마감하면 "+(top ? "S" : "A")+"등급이에요!";
+            if (missing.Count==0) return "이대로 마감하면 "+(top ? "S" : "A")+"등급이에요!";
             return string.Join(", ",missing)+(SeasonOver ? " 차이로 " : " 더 모으면 ")+(top ? "S" : "A")+(SeasonOver ? "등급을 놓쳤어요." : "등급이에요.");
         }
 

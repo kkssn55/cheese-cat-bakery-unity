@@ -80,7 +80,7 @@ namespace CheeseCat.Atelier
             else
                 InkAt(Leaf,Store.Collected>0 ? Gold(Store.Collected)+"G 받음" : "보상 없음",
                     16,-146,-129,116,24).color=LeafInk;
-            Choice("Expand",Store.Expanded ? "2. 확장 완료" : "2. 확장",-21,-129,114,()=>
+            Choice("Expand",Store.Expanded || AllBuilt ? "2. 확장 완료" : "2. 확장",-21,-129,114,()=>
             {
                 showFacilities=false;
                 ShowPage(Page.Equipment);
@@ -120,14 +120,15 @@ namespace CheeseCat.Atelier
         {
             int day=Store.Day+1;
             var said=new List<string> { WeekDay(day)+"요일" };
-            if (Store.ExpiringNext>0) said.Add("내일까지인 재료 "+Store.ExpiringNext+"개");
-            if (RentAsked(day)) said.Add("임대료 "+Store.Rent+"G 내는 날");
+            // Dated events first: they cannot be put off.
+            if (Store.SeasonedOn(day) && !Store.Seasoned) said.Add("달력이 열려요");
+            if (RentAsked(day)) said.Add("임대료 "+Store.Rent+"G 내요");
             if (Store.CriticOn(day)) said.Add("비평가가 와요");
             if (Store.PartyOn(day)) said.Add("단체 주문이 와요");
+            if (Store.ExpiringNext>0) said.Add("내일까지인 재료 "+Store.ExpiringNext+"개");
             int stall=Store.MarketSlotOn(day);
             if (stall>=0) said.Add(SupplyName(stall)+(BakeryBusiness.MarketDeltaOn(day)<0 ? " 할인" : " 값 오름"));
             if (Store.WeekendOn(day)) said.Add("주말 손님이 더 써요");
-            if (Store.SeasonedOn(day) && !Store.Seasoned) said.Add("달력이 열려요");
             if (said.Count==1) said.Add(Store.Goals==3 && Store.Regulars<4 ? "단골이 한 명 늘어요" : "평소와 같은 날이에요");
             return Told(said);
         }
@@ -275,7 +276,7 @@ namespace CheeseCat.Atelier
                 if (earned) { InkAt(Leaf,"달성 +"+BakeryBusiness.CareerPrize(goal)+"G",14,x,y-45,100,18).color=LeafInk; continue; }
                 var (have,need)=Progress(i);
                 Meter(Leaf,x-15,y-45,60,9,Part(have,need),BarLeaf);
-                InkAt(Leaf,i==11 || i==12 ? (have>0 ? Rank((int)have) : "없음") : Count(Math.Min(have,need)),14,x+34,y-45,34,18,TextAnchor.MiddleRight);
+                InkAt(Leaf,i==11 || i==12 ? (have>0 ? Rank((int)have) : "없음") : have>=need ? "결산 때" : Count(have),14,x+34,y-45,34,18,TextAnchor.MiddleRight);
             }
         }
 

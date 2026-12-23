@@ -377,12 +377,20 @@ namespace CheeseCat.Atelier
             }
         }
 
+        bool AllBuilt
+        {
+            get
+            {
+                for (var item=FitOut.Showcase;item<=FitOut.Branch;item++) if (!Store.FullyBuilt(item)) return false;
+                return true;
+            }
+        }
         void EquipmentPage()
         {
             bool open=Store.Hours!=ShopHours.Closed;
             Title(showFacilities ? "가게 설비" : "매장 키우기");
             Line("가진 돈 "+Count(Store.Cash)+"G. "+
-                (Store.Arrears>0 ? "밀린 임대료 "+Count(Store.Arrears)+"G는 다음 마감 때 내요." : Store.Expanded ? "오늘은 확장을 마쳤어요." : open ? "마감 뒤에 하나를 골라요." : "오늘 하나를 고를 수 있어요."),73,16);
+                (Store.Arrears>0 ? "밀린 임대료 "+Count(Store.Arrears)+"G는 다음 마감 때 내요." : AllBuilt ? "모든 확장을 마쳤어요." : Store.Expanded ? "오늘은 확장을 마쳤어요." : open ? "마감 뒤에 하나를 골라요." : "오늘 하나를 고를 수 있어요."),73,16);
             for (int i=0;i<3;i++)
             {
                 var item=(FitOut)(i+(showFacilities ? 0 : 3));
@@ -458,7 +466,7 @@ namespace CheeseCat.Atelier
             Art(Leaf,art.MenuPicture(id),-148,46,100,80);
             if (patron!=Patron.Casual) Art(Leaf,PatronIcon(patron),-196,82,26,26);
             InkAt(Leaf,Name(id)+(order>1 ? " "+order+"개" : "")+" 주세요",19,62,68,300,26,TextAnchor.MiddleLeft);
-            InkAt(Leaf,Store.Overpriced ? "조금 더 싼 빵은 없나요?" : PatronWish(patron,profile.kind),15,62,45,300,20,TextAnchor.MiddleLeft);
+            InkAt(Leaf,Store.Overpriced ? "조금 더 싼 빵은 없나요?" : PatronWish(visit,patron,profile.kind),15,62,45,300,20,TextAnchor.MiddleLeft);
             InkAt(Leaf,"예산",14,-70,21,36,18,TextAnchor.MiddleLeft);
             InkAt(Leaf,Store.Limit+"G",18,-22,21,56,23,TextAnchor.MiddleLeft).color=LeafInk;
             InkAt(Leaf,"판매가",14,52,21,48,18,TextAnchor.MiddleLeft);
@@ -485,7 +493,7 @@ namespace CheeseCat.Atelier
                     if (!Store.SetPlan(id)) return;
                     if (Store.Overpriced) Store.SetPrice(id,tier);
                     Post();
-                    if (Store.Packs(id)==0) Market(id);
+                    if (Store.Packs(id)<Math.Max(1,order-Store.Reserved(id))) Market(id);
                     else ShowPage(Page.Floor);
                 },null,17,50);
             var substitute=Bread.None;
