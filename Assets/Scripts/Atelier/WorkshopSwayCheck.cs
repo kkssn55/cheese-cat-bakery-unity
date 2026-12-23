@@ -9,7 +9,7 @@ namespace CheeseCat.Atelier
 {
     // Ears, clothes and bags of the shop guests while the shop is running: every step of the walk to
     // the counter, of the wait and of the way out is measured on the joints that were just drawn, and
-    // three moments are filmed frame after frame with the shop's own camera moved closer.
+    // four moments are filmed frame after frame with the shop's own camera moved closer.
     public sealed partial class WorkshopEntry
     {
         const int FilmSide=240, FilmShots=8;
@@ -18,7 +18,7 @@ namespace CheeseCat.Atelier
         sealed class SwayTrace
         {
             public float ear, cloth, kept, rest, yaw;
-            public int still, steps;
+            public int still, steps, quiet;
         }
         // One for each kind of guest while they are watched. Every step of the shop fills them in.
         SwayTrace[] swaying;
@@ -54,6 +54,7 @@ namespace CheeseCat.Atelier
                 moving|=floor.Looking || Mathf.Abs(Mathf.DeltaAngle(t.yaw,g.Yaw))>.02f;
                 t.yaw=g.Yaw;
                 t.still=moving ? 0 : t.still+1;
+                t.quiet=t.still>60 && ear<6 ? t.quiet+1 : 0;
                 if (moving)
                 {
                     t.steps++;
@@ -70,16 +71,16 @@ namespace CheeseCat.Atelier
 
         // The shop as it is drawn, at the same angle and from the same distance, with the guest in
         // the middle of a narrower view. The game's framing comes back with the next step.
-        Color32[] CloseUp(Transform guest,RenderTexture target,Texture2D read)
+        Color32[] CloseUp(Transform guest,RenderTexture target,Texture2D read,float half,float up)
         {
             var at=lens.transform.position;
             float size=lens.orthographicSize;
             var before=lens.targetTexture;
             try
             {
-                var middle=guest.position+Vector3.up*.6f;
+                var middle=guest.position+Vector3.up*up;
                 lens.targetTexture=target;
-                lens.orthographicSize=.86f;
+                lens.orthographicSize=half;
                 lens.transform.position=middle-lens.transform.forward*Vector3.Dot(middle-at,lens.transform.forward);
                 return Grab(target,read);
             }
@@ -91,8 +92,9 @@ namespace CheeseCat.Atelier
             }
         }
 
-        // One strip of pictures in a row, every so many steps of a thirtieth of a second.
-        IEnumerable<string> Film(string name,Transform guest,int every)
+        // One strip of pictures in a row, every so many steps of a thirtieth of a second. half is half
+        // the height of the view and up how far above the floor it looks.
+        IEnumerable<string> Film(string name,Transform guest,int every,float half=.86f,float up=.6f)
         {
             var target=new RenderTexture(FilmSide,FilmSide,24,RenderTextureFormat.ARGB32);
             var read=new Texture2D(FilmSide,FilmSide,TextureFormat.RGB24,false);
@@ -106,7 +108,7 @@ namespace CheeseCat.Atelier
                     // A skinned mesh takes its pose once a frame: pose, wait, then draw.
                     yield return null;
                     Need(guest.gameObject.activeInHierarchy,"The guest left the film "+name);
-                    var shot=CloseUp(guest,target,read);
+                    var shot=CloseUp(guest,target,read,half,up);
                     strip.SetPixels32(i*FilmSide,0,FilmSide,FilmSide,shot);
                     if (last!=null) moved=Mathf.Min(moved,Changed(last,shot)/(float)shot.Length);
                     last=shot;
@@ -139,11 +141,23 @@ namespace CheeseCat.Atelier
             foreach(var v in ShopWait(300,()=>counter.Visit>=0 && counter.Stride>.95f)) yield return v;
             foreach(var v in Film("sway-walk",bakery.Visitor,3)) yield return v;
 
-            // Standing: an ear twitches by itself while everything else is quiet.
-            foreach(var v in ShopWait(300,()=>s.Customer==BuyerStep.Waiting && traces[(int)BakeryBusiness.KindAt(counter.Visit)].still>=60)) yield return v;
-            var standing=bakery.GuestRig(SellingFloor.Look(BakeryBusiness.KindAt(counter.Visit)));
-            foreach(var v in ShopWait(600,()=>Leaning(standing,SoftKind.Ear,"standing")>7)) yield return v;
-            foreach(var v in Film("sway-idle",bakery.Visitor,1)) yield return v;
+            // Standing: an ear that has been quiet for half a second twitches by itself. The film starts
+            // with that ear still up, and shows it going down and coming back. Three guests stand
+            // there, and whoever twitches the ear on the side of the camera is filmed.
+            Transform Twitching()
+            {
+                foreach(var kind in kinds)
+                {
+                    if (traces[(int)kind].quiet<15) continue;
+                    var rig=bakery.GuestRig(SellingFloor.Look(kind));
+                    var near=rig.Soft.Where(one=>one.Part.Kind==SoftKind.Ear)
+                        .OrderBy(one=>Vector3.Dot(one.Joint.position,lens.transform.forward)).First();
+                    if (near.Out>0) return rig.Body;
+                }
+                return null;
+            }
+            foreach(var v in ShopWait(900,()=>Twitching())) yield return v;
+            foreach(var v in Film("sway-idle",Twitching(),2,.46f,.98f)) yield return v;
 
             // Two trays of golden bread bring everybody in. The first guest who is delighted is filmed
             // on the hop, the turn and the way out.
@@ -160,6 +174,11 @@ namespace CheeseCat.Atelier
                 foreach(var v in ShopWait(600,Delighted)) yield return v;
                 foreach(var v in Film("sway-joy",bakery.Visitor,3)) yield return v;
                 filmed=true;
+
+                // The scarf and the basket come in at the door, with their front to the camera.
+                foreach(var v in ShopWait(600,()=>Enumerable.Range(0,ShopCheer.Places).Select(floor.Line.At).Any(g=>
+                    g.Visit>=0 && BakeryBusiness.KindAt(g.Visit)==CustomerKind.Foodie && g.Stride>.6f))) yield return v;
+                foreach(var v in Film("sway-scarf",bakery.GuestRig(SellingFloor.Look(CustomerKind.Foodie)).Body,2,.70f,.60f)) yield return v;
             }
             foreach(var v in ShopWait(1500,()=>traces.All(t=>t.steps>30 && t.rest>0))) yield return v;
             foreach(var kind in kinds)
@@ -187,7 +206,7 @@ namespace CheeseCat.Atelier
             Need(calm==0,"Less motion still swings "+calm);
             floor.Calm=false;
             RoundTrip();
-            Debug.Log($"Bakery sway {Screen.width} complete kinds={kinds.Length} strips=3 calm={calm:F1}");
+            Debug.Log($"Bakery sway {Screen.width} complete kinds={kinds.Length} strips=4 calm={calm:F1}");
         }
     }
 }

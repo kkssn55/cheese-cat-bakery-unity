@@ -43,6 +43,6 @@
 
 - [Core 테스트](../Assets/Tests/EditMode/SoftBodyCoreTests.cs): 늦게 출발하고 지나쳤다가 멎는지, 프레임 수가 달라도 같은지, 한계를 넘지 않는지, 얼굴과 배와 발을 끌지 않는지 본다.
 - [EditMode 테스트](../Assets/Tests/EditMode/VisitorRigTests.cs): 실제 모델 일곱 마리를 걷고 돌고 뛰게 해서 흔들림, 정지, 찢김, 움직임 줄이기를 본다. 한 변이 키의 20%보다 더 늘어나면 실패한다.
-- [플레이어 검사](../Assets/Scripts/Atelier/WorkshopSwayCheck.cs): 실행한 매장에서 손님 다섯을 걸음마다 재고, 걷기와 대기와 만족을 여덟 장씩 이어 찍는다.
+- [플레이어 검사](../Assets/Scripts/Atelier/WorkshopSwayCheck.cs): 실행한 매장에서 손님 다섯을 걸음마다 재고, 걷기, 대기, 만족, 스카프와 바구니를 여덟 장씩 이어 찍는다.
 
 실제 휴대폰에서는 확인하지 않았다. 첫 연습 장면의 손님은 관절 없는 모델이라 아직 이 움직임이 없다.

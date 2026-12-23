@@ -130,6 +130,7 @@ namespace CheeseCat.Atelier
             }
             readonly List<Loose> loose=new List<Loose>();
             public IReadOnlyList<Loose> Soft => loose;
+            public Transform Body => visitor;
             readonly int seed;
             float before=float.NaN;
 
