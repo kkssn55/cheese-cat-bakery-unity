@@ -124,8 +124,9 @@ namespace CheeseCat.Atelier
             ShopClick("Close page"); yield return null;
 
             // The thirtieth evening: rent, the season's grade and the door to the next one.
+            // Nobody is served on it: three guests give up in line, and the 3 points this costs are on top of 80.
             book=new ShopBook {day=30,cash=5000,opening=5000};
-            book.ledger.reputation=80;
+            book.ledger.reputation=83;
             book.ledger.season.sales=book.ledger.history.income=26400;
             book.ledger.season.best=1240;
             book.ledger.season.guests=book.ledger.history.served=364;
@@ -139,6 +140,7 @@ namespace CheeseCat.Atelier
             ShopStep(); yield return null;
             int rent=s.RentPaid;
             Need(s.Hours==ShopHours.Closed && rent==2400 && s.Arrears==0 && Printed("임대료 2400G 냈어요"),"Rent not booked "+rent);
+            Need(s.LeftLine==3 && s.Reputation==80 && Printed("기다리다 간 손님 3명"),$"The receipt hides who went home {s.LeftLine} {s.Reputation}");
             foreach(var v in Shot("158-rent-day")) yield return v;
             ShopClick("Season finale"); yield return null;
             Need(s.SeasonBook.grade==BakeryBusiness.GradeA && Printed("1시즌 결산") && Printed("무한 모드"),"Season grade "+s.SeasonBook.grade);
