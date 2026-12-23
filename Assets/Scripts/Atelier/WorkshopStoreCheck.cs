@@ -38,7 +38,7 @@ namespace CheeseCat.Atelier
         float shopAngle, guestAngle, shopMinTouch, shopMinText;
         int walkingIn, walkingOut;
         double storeContrast = double.PositiveInfinity;
-        const int ExpectedShopFrames=161;
+        const int ExpectedShopFrames=165;
         const string BlankFrame = "measure paper";
 
         void ShopClick(string id)
@@ -69,6 +69,7 @@ namespace CheeseCat.Atelier
             Vector3 before=customer ? customer.position : Vector3.zero;
             TickBakery(Step);
             if (swaying!=null) MeasureSway();
+            watched?.Invoke();
             if (customer && customer==bakery.Visitor)
             {
                 Vector3 stride=customer.position-before;
@@ -486,6 +487,7 @@ namespace CheeseCat.Atelier
             foreach (var v in InspectJoy()) yield return v;
             foreach (var v in InspectSway()) yield return v;
             foreach (var v in InspectSeason()) yield return v;
+            foreach (var v in InspectWait()) yield return v;
             ShopClick("Options");
             yield return null;
             Need(!hud.Safe.GetComponentsInChildren<Button>().Any(b=>b.name=="Rush"),"Retired mode returned");

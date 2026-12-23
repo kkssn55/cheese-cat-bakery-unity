@@ -16,6 +16,7 @@ readonly review=(01-kitchen 09-ready 12-sale 26-expanded 32-full-case 64-twin-ba
     142-morning-desk 143-week 144-next-week 145-season 146-prices 147-three-tags 148-supplies 149-guest-types 150-badges
     151-party-guest 152-party-order 153-party-receipt 154-books 155-broken-oven 156-critic 157-critic-order
     158-rent-day 159-season-end 160-second-season 161-welcome-gift
+    162-line-fresh 163-line-tired 164-gives-up 165-wait-receipt wait-fresh wait-tired wait-gone
     sway-walk sway-idle sway-joy sway-scarf practice-walk practice-idle practice-joy practice-bag)
 for size in "$compact" "$wide"; do
     export BAKERY_FRAMES="$PWD/player-check/$size"
@@ -26,7 +27,7 @@ for size in "$compact" "$wide"; do
         "$player" -force-glcore -screen-fullscreen 0 -screen-width "${size%x*}" -screen-height "${size#*x}" \
         -logFile "$log" -bakery-check || status=$?
     # Only show test lines and runtime diagnostics. The raw log is not uploaded.
-    grep -E '^(Bakery (season|sway|guest|ownership|continuity|tea|extension|growth|twin|traffic|feet|store|view|opening|gauge|rail|cell|texture|sequence|day|measurements|lesson|lessons|queue|invest|bubble|framing|motion|complete|check failed)|[A-Za-z]+Exception:|Shader error|Error:)' "$log" || true
+    grep -E '^(Bakery (season|sway|wait|guest|ownership|continuity|tea|extension|growth|twin|traffic|feet|store|view|opening|gauge|rail|cell|texture|sequence|day|measurements|lesson|lessons|queue|invest|bubble|framing|motion|complete|check failed)|[A-Za-z]+Exception:|Shader error|Error:)' "$log" || true
     for name in "${review[@]}"; do
         shot="$BAKERY_FRAMES/review/$name.jpg"
         if [[ -f "$shot" ]]; then
@@ -67,8 +68,18 @@ for size in "$compact" "$wide"; do
         test -s "$BAKERY_FRAMES/review/$film.jpg"
     done
     grep -q "^Bakery sway ${size%x*} practice complete looks=3 strips=4 calm=0.0 maxDeg=" "$log"
+    # The wait in line: the bearing of the guests, the walk out, the points of a sale and the receipt.
+    grep -q "^Bakery wait ${size%x*} bearing .* ears=.* pitch=.* steps=0.00/.* door=0.00/" "$log"
+    grep -q "^Bakery wait ${size%x*} way out left=2 apart=.* heading=.* opinion=35$" "$log"
+    grep -q "^Bakery wait ${size%x*} sale guest=.* cost=" "$log"
+    grep -q "^Bakery wait ${size%x*} receipt left=.* reputation=50/" "$log"
+    for film in wait-fresh wait-tired wait-gone; do
+        grep -q "^Bakery sway ${size%x*} film $film .* shots=8 " "$log"
+        test -s "$BAKERY_FRAMES/review/$film.jpg"
+    done
+    grep -q "^Bakery wait ${size%x*} complete shots=4 strips=3 calm=0.0$" "$log"
     grep -q "^Bakery season ${size%x*} year day=31 grade=A party=1 rent=2400 gift=240$" "$log"
-    grep -q "^Bakery store ${size%x*} complete shots=161 visits=6 sales=720 profit=300 " "$log"
+    grep -q "^Bakery store ${size%x*} complete shots=165 visits=6 sales=720 profit=300 " "$log"
     grep -q "^Bakery opening ${size%x*} guest=0 " "$log"
     for sample in 06-oven fan-ready heat-warning; do
         grep -q "^Bakery gauge ${size%x*} $sample " "$log"

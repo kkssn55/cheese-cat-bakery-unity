@@ -69,7 +69,8 @@ namespace CheeseCat.Atelier
                     t.idle=Mathf.Max(t.idle,ear);
                 }
             }
-            for(int i=0;i<ShopCheer.Places;i++) Take(floor.Line.At(i),floor.Line.At(i).Stride>0);
+            // Whoever is tired of waiting steps on the spot and turns the head.
+            for(int i=0;i<ShopCheer.Places;i++) Take(floor.Line.At(i),floor.Line.At(i).Stride>0 || floor.Fidgets(i));
             Take(floor.Line.Counter,floor.Line.Counter.Stride>0 || s.Customer==BuyerStep.Leaving || s.Impatient);
         }
 
