@@ -6,6 +6,9 @@ Shader "CheeseCat/Biscuit"
         _Painted ("Vertex pigment", Float) = 0
         _Flame ("Hearth", Float) = 0
         _Floor ("Receives footsteps", Float) = 0
+        _Bake ("Baked", Range(0,1)) = 1
+        _Crust ("Bread", Range(0,1)) = 0
+        _Day ("Daylight and hearth", Vector) = (1,1,1,1)
         _Sun ("Window light", 2D) = "black" {}
         _ShadowPass ("Project furniture", Float) = 0
     }
@@ -23,8 +26,9 @@ Shader "CheeseCat/Biscuit"
 
             sampler2D _MainTex, _Sun;
             float _ShadowPass;
-            half _Painted, _Flame, _Floor;
-            float4 _Baker, _Customer, _Work;
+            half _Painted, _Flame, _Floor, _Bake, _Crust;
+            float4 _Baker, _Customer, _Next, _After, _Clerk, _Helper, _Work;
+            half4 _Day;
             float _Clock;
             struct Vertex {
                 float4 vertex : POSITION;
@@ -52,7 +56,7 @@ Shader "CheeseCat/Biscuit"
                 // receiver. The diagonal is the same on Metal, Vulkan and OpenGL.
                 if (_ShadowPass > .5)
                 {
-                    float2 uv = (w.xz + w.y * float2(-.31, .41)) / float2(10., 5.);
+                    float2 uv = (w.xz + w.y * float2(-.31, .41)) / float2(12.8, 5.);
                     #if UNITY_UV_STARTS_AT_TOP
                         uv.y = -uv.y;
                     #endif
@@ -83,6 +87,9 @@ Shader "CheeseCat/Biscuit"
                 paint = LinearToGammaSpace(paint);
                 #endif
                 paint *= i.pigment;
+                // Dough keeps the painted relief and takes its colour late in the bake.
+                half relief = dot(paint, half3(.299,.587,.114));
+                paint = lerp(half3(.985,.90,.75) * (.80 + .24*relief), paint, _Bake);
                 half3 n = normalize(i.normal);
                 half3 v = normalize(UNITY_MATRIX_V[2].xyz);
                 half sun = saturate(dot(n, normalize(half3(.52,.78,.50))) * .50 + .48);
@@ -95,6 +102,7 @@ Shader "CheeseCat/Biscuit"
                 float3 fire = i.world - lerp(float3(.243, .98, -1.04), float3(-.28, .98, -1.34), _Work.y);
                 float warmth = (.83+.064*sin(_Clock*6.)+.037*sin(_Clock*9.4)+.26*_Work.x)
                     * exp2(-dot(fire,fire)*2.1);
+                warmth *= _Day.w * (1. - .62*_Crust);
                 col += warmth * half3(.64,.246,.048);
                 col = lerp(col, paint * 1.14 + half3(.14,.028,.01), _Flame);
                 if (_Floor > .5)
@@ -102,7 +110,9 @@ Shader "CheeseCat/Biscuit"
                     half ink = contact(i.world.xz, _Baker) + contact(i.world.xz, _Customer);
                     if (_Work.y > .5)
                     {
-                        float2 uv = i.world.xz / float2(20., 10.) + .5;
+                        ink += contact(i.world.xz, _Clerk) + contact(i.world.xz, _Helper);
+                        ink += contact(i.world.xz, _Next) + contact(i.world.xz, _After);
+                        float2 uv = i.world.xz / float2(25.6, 10.) + .5;
                         // The soft edge is drawn from the same geometry as the contact shadow.
                         half nearShade = tex2Dlod(_Sun, float4(uv,0,1.25)).r;
                         half wideShade = tex2Dlod(_Sun, float4(uv,0,3.55)).r;
@@ -124,7 +134,9 @@ Shader "CheeseCat/Biscuit"
                 {
                     // A warm key light with cooler ambient fill. Keep flour, sugar and
                     // the cat's cream fur below clipping and let the garden recede.
-                    half outside = smoothstep(5.25,8.60,abs(i.world.x));
+                    half outside = smoothstep(5.25,8.60,max(-i.world.x,i.world.x-_Work.z));
+                    // Bread keeps half of its own colour in the evening.
+                    col *= lerp(_Day.rgb, 1., .5*max(_Crust,_Flame));
                     half3 shoulder = max(0., col - .78);
                     col = min(col,.78) + shoulder/(1. + 2.66*shoulder);
                     half value = dot(col, half3(.299,.587,.114));

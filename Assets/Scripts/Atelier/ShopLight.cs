@@ -6,7 +6,7 @@ namespace CheeseCat.Atelier
     public sealed partial class BakehouseView
     {
         // The shop rearranges pieces authored together for the original side view. Only
-        // instances of those meshes are changed. Rush still sees the unmodified glTF.
+        // instances of those meshes are changed. The source glTF stays intact.
         readonly System.Collections.Generic.List<Mesh> fitted = new System.Collections.Generic.List<Mesh>();
         RenderTexture sunlight;
         static readonly int SunId = Shader.PropertyToID("_Sun");
@@ -52,6 +52,8 @@ namespace CheeseCat.Atelier
             var vertices=panelling.vertices;
             for (int i=0;i<vertices.Length;i++)
                 vertices[i].x+=.75f*Mathf.InverseLerp(4.45f,5.13f,vertices[i].x);
+            wall=panelling;
+            originalWalls=(Vector3[])vertices.Clone();
             panelling.vertices=vertices;
             panelling.RecalculateBounds();
         }
@@ -113,7 +115,7 @@ namespace CheeseCat.Atelier
                 -swivel*new Vector3(2.421f,.562f,.521f)*width,swivel);
         }
 
-        void MilkCrate(GameObject source)
+        Transform MilkCrate(GameObject source)
         {
             // Lift the crate off its outdoor plinth. The grass and daisies in the
             // source mesh belong in the garden, not on the counter.
@@ -121,11 +123,13 @@ namespace CheeseCat.Atelier
             var milk = Furnishing(crate.GetComponentInChildren<MeshFilter>());
             bool Bottle(Vector3 p) => Mathf.Max(Mathf.Abs(p.x),Mathf.Abs(p.z)) < .297f && p.y>.132f;
             Keep(milk, (a,b,c) => Bottle(a) && Bottle(b) && Bottle(c));
+            return crate;
         }
 
         void Garden(WorkshopArt art)
         {
             // The sides of the cutaway are two small gardens, not more walkable aisles.
+            int start=Root.childCount;
             Prop(art.cobble,-9.53f,-.61f,.43f,5.85f,8);
             Prop(art.cobble,8.52f,-.61f,-.6f,5.37f,-15);
             Prop(art.whiteFence,-6.66f,0,.38f,3.3f,90);
@@ -141,6 +145,12 @@ namespace CheeseCat.Atelier
             Prop(art.topiary,-7.29f,0,3.68f,2.01f,-7);
             Prop(art.flowerHedge,6.84f,-.04f,3.13f,2.78f,36);
             Prop(art.cherryTree,8.68f,-.01f,4.24f,4.87f,9);
+            westGarden=Anchor("Orchard",Root);
+            for (int i=Root.childCount-2;i>=start;i--)
+            {
+                Transform plant=Root.GetChild(i);
+                if (plant.position.x>0) plant.SetParent(westGarden,true);
+            }
         }
 
         void CatchSunlight()

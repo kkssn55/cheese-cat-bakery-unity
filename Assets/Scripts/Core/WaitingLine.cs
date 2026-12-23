@@ -10,14 +10,16 @@ namespace CheeseCat
     {
         // Place 0 is the counter, where CounterScene draws the guest being served.
         // Place 1 (next in line) stands right and in front of that guest, place 2 right and behind.
-        // Chosen against the 640x360 and 852x393 frames: the corners of each guest's bounds stay inside
+        // Chosen against the 640x360 and 852x393 frames, for every order of the three looks with the
+        // straw hat, the cap and the school bag on: the corners of each guest's bounds stay inside
         // the edge guide and clear of every HUD control, the guest at the counter and the decoration
         // pot stay in view, and everyone is at least Spacing apart.
-        public const float CounterX = 3.36f, CounterZ = .52f, DoorX = 3.95f, DoorZ = -2.52f;
-        public static readonly float[] PlaceX = { CounterX, 4.24f, 4.25f };
-        public static readonly float[] PlaceZ = { CounterZ, 1.4f, .02f };
+        public const float CounterX = 3.32f, CounterZ = .43f, DoorX = 3.95f, DoorZ = -2.52f;
+        public static readonly float[] PlaceX = { CounterX, 4.26f, 4.21f };
+        public static readonly float[] PlaceZ = { CounterZ, 1.45f, -.18f };
         public const int Places = OvenDay.MaxQueue;
-        // A guest model is about one unit wide (ears and tail included, radius up to .55).
+        // A guest is about .9 wide, the school bag reaches .58 back and the brim of the straw hat .6
+        // to every side, above most of the others' heads.
         public const float Spacing = 1f;
         // Side on, looking straight at the counter. Square to the screen, the bounds of a guest are at
         // their narrowest, which is what fits two of them between the counter guest and the edge guide.
@@ -25,12 +27,12 @@ namespace CheeseCat
         public const float Speed = 1.25f, TurnSpeed = 540, Snap = .0001f;
         // Whoever heads for place 1 from behind it comes round by the right wall, Spacing clear of the
         // guest at the counter.
-        public const float EntryX = 4.4f, EntryZ = .4f;
+        public const float EntryX = 4.42f, EntryZ = .4f;
         // The served guest leaves along a curve that bends towards the back counter, Spacing clear of
         // place 2: a quadratic from the counter to the door, pulled towards this point.
-        public const float LeaveX = 3f, LeaveZ = -1f;
+        public const float LeaveX = 2.74f, LeaveZ = -1f;
         // Half-width and height of a standing guest's bounds with their sway, for the order bubble.
-        public const float Reach = .56f, Top = 1.5f;
+        public const float Reach = .56f, Top = 1.4f;
 
         public sealed class Walker
         {
@@ -38,6 +40,9 @@ namespace CheeseCat
             public float X, Z, Yaw, Distance;
             // Moving: took a step this frame. Standing: at their place and turned to the counter.
             public bool Moving, Standing;
+            // How long the steps are, and how far the head has turned to the counter: 0 to 1. Both
+            // take a moment, and somebody who stands is at exactly 0 steps.
+            public float Stride, Attention;
             internal bool Same(Guest g) => g.look == Look && g.bread == Bread && g.count == Count;
         }
 
@@ -136,6 +141,51 @@ namespace CheeseCat
             Look = g.look, Bread = g.bread, Count = g.count, X = DoorX, Z = DoorZ, Yaw = BakerPath.Heading(0, 1)
         };
 
+        // The guest at the counter: on the way in, standing, or on the way out.
+        public struct Caller
+        {
+            public float X, Z, Yaw, Stride, Attention;
+        }
+        // Turned to the counter with the face to the viewer.
+        public const float CounterYaw = -54;
+        // The walk is over at Arrived of the way in. The way out begins at Departs, after the turn.
+        public const float ArriveSeconds = 1.6f, Arrived = .86f, Departs = .3f;
+
+        static float Ease(float t)
+        {
+            t = Math.Min(1, Math.Max(0, t));
+            return t * t * (3 - 2 * t);
+        }
+        // Exactly 0 at both ends of a way: only who stands looks round and shows a habit.
+        static float Gait(float way) => way <= 0 || way >= 1 ? 0 : Math.Min(1, (float)Math.Sin(Math.PI * way) * 2.7f);
+
+        // Heading of the way out at a point of it. The way in is walked the other way round.
+        static float Way(float progress)
+        {
+            float t = Math.Min(1, Math.Max(0, progress)), u = 1 - t;
+            return BakerPath.Heading(u * (LeaveX - CounterX) + t * (DoorX - LeaveX), u * (LeaveZ - CounterZ) + t * (DoorZ - LeaveZ));
+        }
+
+        // From the door to the counter, 0 to 1. The turn to the counter comes with the last short step.
+        public static Caller Arrive(float time)
+        {
+            float walked = Ease(time / Arrived), way = BakerPath.Delta(180, Way(1 - walked));
+            var c = new Caller { Stride = Gait(walked), Attention = Ease((time - Arrived + .06f) / .2f) };
+            Leave(1 - walked, out c.X, out c.Z);
+            c.Yaw = way + BakerPath.Delta(way, CounterYaw) * Ease((time - Arrived + .04f) / .16f);
+            return c;
+        }
+
+        // A served guest turns round first and then walks out, 0 to 1.
+        public static Caller Depart(float time)
+        {
+            float gone = Ease((time - Departs) / (1 - Departs)), way = Way(gone);
+            var c = new Caller { Stride = Gait(gone), Attention = 1 - Ease(time / .2f) };
+            Leave(gone, out c.X, out c.Z);
+            c.Yaw = CounterYaw + BakerPath.Delta(CounterYaw, way) * Ease((time - Departs + .14f) / .15f);
+            return c;
+        }
+
         // Where the served guest is on the way out (0 at the counter, 1 at the door).
         public static void Leave(float progress, out float x, out float z)
         {
@@ -156,37 +206,58 @@ namespace CheeseCat
                 var w = walkers.Find(x => x.Place == place);
                 if (w == null) continue;
                 w.Moving = false;
-                if (busy) continue;
-                // Place 1 from behind: round by the right wall first.
-                bool round = place == 1 && w.Z < EntryZ;
-                float goalX = round ? EntryX : PlaceX[place], goalZ = round ? EntryZ : PlaceZ[place];
-                float dx = goalX - w.X, dz = goalZ - w.Z;
-                float span = (float)Math.Sqrt(dx * dx + dz * dz);
-                if (span > Snap)
-                {
-                    busy = true;
-                    w.Standing = false;
-                    float yaw = BakerPath.Heading(dx, dz);
-                    Turn(w, yaw, dt);
-                    if (!Acceptance.HeadingMatches(BakerPath.Delta(w.Yaw, yaw))) continue;
-                    float travel = Math.Min(span, Speed * dt);
-                    bool there = travel >= span;
-                    w.X = there ? goalX : w.X + dx * travel / span;
-                    w.Z = there ? goalZ : w.Z + dz * travel / span;
-                    w.Distance += travel;
-                    w.Moving = true;
-                    continue;
-                }
-                w.X = goalX;
-                w.Z = goalZ;
-                if (place == 0)
-                {
-                    walkers.Remove(w);
-                    continue;
-                }
-                Turn(w, StandYaw, dt);
-                w.Standing = w.Yaw == StandYaw;
+                float steps = 0, look = 0;
+                if (!busy) busy = Step(w, place, dt, out steps, out look);
+                // Whoever has to let somebody pass goes on looking at the counter until they set off.
+                else if (w.Attention > 0) look = 1;
+                w.Stride = Toward(w.Stride, steps, 7 * dt);
+                w.Attention = Toward(w.Attention, look, 4 * dt);
             }
+        }
+
+        static float Toward(float from, float to, float most) =>
+            Math.Abs(to - from) <= most ? to : from + Math.Sign(to - from) * most;
+
+        // One guest for one frame. True while they are still on the way.
+        bool Step(Walker w, int place, float dt, out float steps, out float look)
+        {
+            steps = look = 0;
+            // Place 1 from behind: round by the right wall first.
+            bool round = place == 1 && w.Z < EntryZ;
+            float goalX = round ? EntryX : PlaceX[place], goalZ = round ? EntryZ : PlaceZ[place];
+            float dx = goalX - w.X, dz = goalZ - w.Z;
+            float span = (float)Math.Sqrt(dx * dx + dz * dz);
+            if (span > Snap)
+            {
+                w.Standing = false;
+                float yaw = BakerPath.Heading(dx, dz);
+                Turn(w, yaw, dt);
+                steps = .25f;
+                if (!Acceptance.HeadingMatches(BakerPath.Delta(w.Yaw, yaw))) return true;
+                float travel = Math.Min(span, Speed * dt);
+                bool there = travel >= span;
+                w.X = there ? goalX : w.X + dx * travel / span;
+                w.Z = there ? goalZ : w.Z + dz * travel / span;
+                w.Distance += travel;
+                w.Moving = true;
+                steps = round ? 1 : Math.Min(1, .35f + span * 1.6f);
+                return true;
+            }
+            w.X = goalX;
+            w.Z = goalZ;
+            if (place == 0)
+            {
+                // The next guest turns to the counter like everybody who was served there before.
+                look = 1;
+                Turn(w, CounterYaw, dt);
+                if (w.Yaw != CounterYaw || w.Stride > 0 || w.Attention < 1) return true;
+                walkers.Remove(w);
+                return false;
+            }
+            Turn(w, StandYaw, dt);
+            w.Standing = w.Yaw == StandYaw;
+            look = w.Standing ? 1 : 0;
+            return false;
         }
 
         static void Turn(Walker w, float yaw, float dt)

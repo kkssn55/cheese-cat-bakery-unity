@@ -21,6 +21,39 @@ namespace CheeseCat.Atelier
         float maxLineHeading;
         int lineSteps;
 
+        // The box of every part of a model that is drawn. For a rigid part this is Renderer.bounds: the
+        // upright box in its own frame, and the box in the room around the corners of that. The bounds
+        // of a skin are the farthest it may ever reach, so its points are posed on the joints as they
+        // stand now and boxed by the same rule. The rigid original under a skin is not drawn.
+        static IEnumerable<(Renderer part, Bounds box)> Boxes(Transform model)
+        {
+            foreach (var part in model.GetComponentsInChildren<Renderer>())
+            {
+                if (!part.enabled) continue;
+                if (!(part is SkinnedMeshRenderer skin)) { yield return (part,part.bounds); continue; }
+                var bones = skin.bones;
+                var rest = skin.sharedMesh.bindposes;
+                var joints = new Matrix4x4[bones.Length];
+                for (int i = 0; i < bones.Length; i++) joints[i] = model.worldToLocalMatrix * bones[i].localToWorldMatrix * rest[i];
+                var points = skin.sharedMesh.vertices;
+                var weights = skin.sharedMesh.boneWeights;
+                var low = Vector3.positiveInfinity;
+                var high = Vector3.negativeInfinity;
+                for (int i = 0; i < points.Length; i++)
+                {
+                    var w = weights[i];
+                    var p = joints[w.boneIndex0].MultiplyPoint3x4(points[i])*w.weight0 + joints[w.boneIndex1].MultiplyPoint3x4(points[i])*w.weight1 +
+                        joints[w.boneIndex2].MultiplyPoint3x4(points[i])*w.weight2 + joints[w.boneIndex3].MultiplyPoint3x4(points[i])*w.weight3;
+                    low = Vector3.Min(low,p);
+                    high = Vector3.Max(high,p);
+                }
+                var box = new Bounds(model.TransformPoint((low+high)*.5f),Vector3.zero);
+                for (int i = 0; i < 8; i++)
+                    box.Encapsulate(model.TransformPoint(new Vector3((i&1) == 0 ? low.x : high.x,(i&2) == 0 ? low.y : high.y,(i&4) == 0 ? low.z : high.z)));
+                yield return (part,box);
+            }
+        }
+
         // Plan radius at the model's own heading, from its upright bounds (no diagonal corner).
         static float Radius(Transform model)
         {
@@ -28,12 +61,9 @@ namespace CheeseCat.Atelier
             model.rotation = Quaternion.identity;
             var centre = model.position;
             float r = 0;
-            foreach (var part in model.GetComponentsInChildren<Renderer>())
-            {
-                var box = part.bounds;
+            foreach (var (_, box) in Boxes(model))
                 r = Mathf.Max(r, Mathf.Abs(box.min.x - centre.x), Mathf.Abs(box.max.x - centre.x),
                     Mathf.Abs(box.min.z - centre.z), Mathf.Abs(box.max.z - centre.z));
-            }
             model.rotation = turn;
             return r;
         }
@@ -44,10 +74,9 @@ namespace CheeseCat.Atelier
         {
             float xMin = float.MaxValue, yMin = float.MaxValue, xMax = float.MinValue, yMax = float.MinValue;
             float guide = ShopHud.EdgeGuide(Screen.dpi/160);
-            foreach (var part in model.GetComponentsInChildren<Renderer>())
+            foreach (var (part, box) in Boxes(model))
             {
                 Need(part.isVisible, "Not rendered " + name);
-                var box = part.bounds;
                 for (int i = 0; i < 8; i++)
                 {
                     var corner = new Vector3((i&1) == 0 ? box.min.x : box.max.x,
@@ -71,10 +100,13 @@ namespace CheeseCat.Atelier
             int mask = lens.cullingMask;
             var clear = lens.clearFlags;
             var backdrop = lens.backgroundColor;
-            Color32[] alone;
+            Color32[] alone, bare;
             try
             {
                 foreach (var r in parts) r.gameObject.layer = PotLayer;
+                // A skin takes its pose once a frame, so it is left out by its layer and never switched off.
+                lens.cullingMask = mask & ~(1 << PotLayer);
+                bare = Grab(target,read);
                 lens.cullingMask = 1 << PotLayer;
                 lens.clearFlags = CameraClearFlags.SolidColor;
                 lens.backgroundColor = Color.magenta;
@@ -88,9 +120,6 @@ namespace CheeseCat.Atelier
                 lens.backgroundColor = backdrop;
             }
             var full = Grab(target,read);
-            model.gameObject.SetActive(false);
-            var bare = Grab(target,read);
-            model.gameObject.SetActive(true);
             int own = 0, shown = 0;
             for (int i = 0; i < alone.Length; i++)
             {

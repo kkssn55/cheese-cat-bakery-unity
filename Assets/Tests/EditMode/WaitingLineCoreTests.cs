@@ -222,6 +222,92 @@ namespace CheeseCat.Tests
             Assert.That(line.Walkers[1].X, Is.EqualTo(WaitingLine.DoorX));
         }
 
+        // Every frame of a way in or out: whoever moves looks where they go, nobody turns or strides all
+        // at once, and paws only step while the body goes somewhere.
+        static void Follow(Func<float, WaitingLine.Caller> way, int frames)
+        {
+            var last = way(0);
+            for (int i = 1; i <= frames; i++)
+            {
+                var now = way(i / (float)frames);
+                float dx = now.X - last.X, dz = now.Z - last.Z, step = (float)Math.Sqrt(dx * dx + dz * dz);
+                if (step * frames / WaitingLine.ArriveSeconds > .05f)
+                {
+                    Assert.That(Math.Abs(BakerPath.Delta(now.Yaw, BakerPath.Heading(dx, dz))),
+                        Is.LessThanOrEqualTo(Acceptance.MaxHeadingErrorDegrees), "frame " + i);
+                    Assert.That(Math.Max(now.Stride, last.Stride), Is.GreaterThan(0), "slides at frame " + i);
+                }
+                Assert.That(step, Is.LessThan(.15f), "jumps at frame " + i);
+                Assert.That(Math.Abs(BakerPath.Delta(last.Yaw, now.Yaw)), Is.LessThan(40), "spins at frame " + i);
+                Assert.That(Math.Abs(now.Stride - last.Stride), Is.LessThan(.3f), "frame " + i);
+                Assert.That(Math.Abs(now.Attention - last.Attention), Is.LessThan(.3f), "frame " + i);
+                last = now;
+            }
+        }
+
+        [Test]
+        public void TheGuestAtTheCounterWalksInTurnsAndWalksOut()
+        {
+            var door = WaitingLine.Arrive(0);
+            Assert.That((door.X, door.Z, door.Stride, door.Attention), Is.EqualTo((WaitingLine.DoorX, WaitingLine.DoorZ, 0f, 0f)));
+            var there = WaitingLine.Arrive(1);
+            Assert.That((there.X, there.Z, there.Stride, there.Attention),
+                Is.EqualTo((WaitingLine.CounterX, WaitingLine.CounterZ, 0f, 1f)));
+            Assert.That(there.Yaw, Is.EqualTo(WaitingLine.CounterYaw).Within(.001f));
+            // Between the counter on their left and the viewer: the order is heard and the face is seen.
+            Assert.That(there.Yaw, Is.InRange(-75, -30));
+            Follow(WaitingLine.Arrive, 48);
+
+            // The way out begins as the guest stood, with a turn on the spot.
+            var served = WaitingLine.Depart(0);
+            Assert.That((served.X, served.Z, served.Stride, served.Attention),
+                Is.EqualTo((there.X, there.Z, there.Stride, there.Attention)));
+            Assert.That(served.Yaw, Is.EqualTo(WaitingLine.CounterYaw).Within(.001f));
+            var turned = WaitingLine.Depart(WaitingLine.Departs);
+            Assert.That((turned.X, turned.Z, turned.Stride), Is.EqualTo((there.X, there.Z, 0f)));
+            Follow(WaitingLine.Depart, 48);
+            var gone = WaitingLine.Depart(1);
+            Assert.That((gone.X, gone.Z, gone.Stride), Is.EqualTo((WaitingLine.DoorX, WaitingLine.DoorZ, 0f)));
+        }
+
+        [Test]
+        public void StepsAndLooksOfTheLineComeAndGoWithoutAJump()
+        {
+            var line = new WaitingLine();
+            line.Sync(new[] { G(0) });
+            line.Sync(new[] { G(0), G(1) });
+            line.Sync(new[] { G(0), G(1), G(2) });
+            var before = line.Walkers.ToDictionary(w => w, w => (w.Stride, w.Attention));
+            void Go(int frames)
+            {
+                for (int i = 0; i < frames; i++)
+                {
+                    line.Advance(1f / 30);
+                    foreach (var w in line.Walkers)
+                    {
+                        Assert.That(w.Stride, Is.InRange(0, 1));
+                        Assert.That(w.Attention, Is.InRange(0, 1));
+                        Assert.That(Math.Abs(w.Stride - before[w].Stride), Is.LessThan(.24f));
+                        Assert.That(Math.Abs(w.Attention - before[w].Attention), Is.LessThan(.14f));
+                        before[w] = (w.Stride, w.Attention);
+                    }
+                }
+            }
+            Go(400);
+            // Whoever stands is at exactly 0 steps, so the habits of waiting come out, and looks at the counter.
+            Assert.That(line.Walkers.All(w => w.Standing && w.Stride == 0 && w.Attention == 1));
+
+            // Moving up, the first in line ends in the very pose of a guest at the counter.
+            var next = line.Walkers.Single(w => w.Place == 1);
+            line.Sync(new[] { G(1), G(2) });
+            int walking = 0;
+            for (; line.HeadWalking && walking < 200; walking++) Go(1);
+            Assert.That(walking, Is.InRange(20, 90));
+            var there = WaitingLine.Arrive(1);
+            Assert.That((next.X, next.Z, next.Stride, next.Attention), Is.EqualTo((there.X, there.Z, there.Stride, there.Attention)));
+            Assert.That(next.Yaw, Is.EqualTo(there.Yaw).Within(.001f));
+        }
+
         [Test]
         public void ANewRoundEmptiesTheLine()
         {

@@ -40,7 +40,7 @@ namespace CheeseCat.Atelier
             {
                 var data = JsonUtility.FromJson<ShopSave>(raw);
                 if (data?.book == null) return null;
-                future = data.book.version > 1;
+                future = data.book.version > ShopBook.Version;
                 if (!BakeryBusiness.TryRestore(data.book,out var store)) return null;
                 var run = new ShopRun(store);
                 run.Cook.Place(data.x,data.z,data.yaw);
@@ -69,9 +69,39 @@ namespace CheeseCat.Atelier
             return new ShopRun(new BakeryBusiness());
         }
 
+        float sinceCheckpoint;
+
+        static long UtcSeconds() => DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+
+        // The device setting costs a system call on Android: ask on opening and on return only.
+        // The practice rounds follow the same setting (WorkshopHistory.cs).
+        bool LessMotion => !isolated && SystemMotion.Wanted(SystemMotion.Reduced(),
+            PlayerPrefs.GetInt(TownEntry.ReducedKey)!=0);
+        partial void PracticeMotion(bool calm);
+        void ReadMotion()
+        {
+            bool calm=LessMotion;
+            floor.Calm=calm;
+            PracticeMotion(calm);
+        }
+
+        void ResumeShop()
+        {
+            ReadMotion();
+            if (isolated || readOnlyBook || owner==null) return;
+            // Read the previous checkpoint before touching its UTC watermark.
+            owner.Store.ReturnAt(UtcSeconds());
+            hud.CheckReturn();
+            StoreShop();
+        }
+
         void StoreShop()
         {
-            if (isolated || readOnlyBook || owner == null) return;
+            if (isolated || readOnlyBook || owner == null || paused) return;
+            sinceCheckpoint=0;
+            // Consignment must not consume an ingredient promised by a
+            // suspended purchase sheet or the baker's next walk.
+            owner.Store.Stamp(UtcSeconds(),!hud.Blocked && owner.Pending==0 && !owner.IsWorking);
             var current = Serialize(owner);
             if (current == lastGood) return;
             PlayerPrefs.SetString(StoreBackup,lastGood ?? current);
@@ -84,46 +114,21 @@ namespace CheeseCat.Atelier
         {
             owner = LoadShop();
             bakery = new BakehouseView(art,transform,lens,true);
-            floor = new SellingFloor(bakery,art);
+            floor = new SellingFloor(bakery,art) { Chime=Ring };
+            ReadMotion();
             bakeryInput = new ShopControls(AimShop);
-            hud.ConnectBakery(owner,StoreShop,Tone,StartChallenge,ReturnToBakery,ToggleSound);
+            hud.ConnectBakery(owner,StoreShop,Tone,ToggleSound);
             ReturnToBakery();
+            ResumeShop();
         }
 
         void ReturnToBakery()
         {
-            if (inside) SetOpen(false);
-            if (view != null)
-            {
-                view.Root.gameObject.SetActive(false);
-                input.Release();
-            }
             managing = true;
             bakery.Root.gameObject.SetActive(true);
             bakeryInput.Release();
             hud.MainStore(readOnlyBook);
             TickBakery(0);
-        }
-
-        void StartChallenge()
-        {
-            StoreShop();
-            managing = false;
-            bakeryInput.Release();
-            bakery.Root.gameObject.SetActive(false);
-            if (view == null)
-            {
-                view = new BakehouseView(art,transform,lens);
-                counter = new CounterScene(view,art.loaves);
-                input = new ShopControls(view,path,Request);
-            }
-            view.Root.gameObject.SetActive(true);
-            view.Frame(0,Safe,Screen.width,Screen.height);
-            view.Pose.Play("Wave",0,0);
-            view.Illuminate(0,false);
-            clock=opening=0;
-            hud.Challenge();
-            ShowLessons();
         }
 
         bool HitsHud(Vector2 pixel)
@@ -137,40 +142,60 @@ namespace CheeseCat.Atelier
         // Each pickup owns a thumb-sized projected region even where the model is narrow.
         // A single tap selects the closest prop. A drag is never interpreted as a purchase.
         static readonly Plane ShopGround = new Plane(Vector3.up,Vector3.zero);
+        // Projected centres have fractional pixels. Keep the entire boundary
+        // pixel in the station so its far corner never opens the guest sheet.
+        static bool ContainsStation(Vector2 centre,Vector2 point,float halfWidth,float halfHeight) =>
+            point.x>=Mathf.Floor(centre.x-halfWidth) && point.x<=Mathf.Ceil(centre.x+halfWidth) &&
+            point.y>=Mathf.Floor(centre.y-halfHeight) && point.y<=Mathf.Ceil(centre.y+halfHeight);
+
         WorkPlace CounterAt(Vector2 pixel)
         {
             var selected = WorkPlace.Floor;
             float best=1;
             float unit=Screen.height/(2*lens.orthographicSize);
-            float finger=Mathf.Max(1,Screen.dpi/160)*Acceptance.MinTouchPoints*.5f;
-            for (var i=WorkPlace.Flour;i<=WorkPlace.Display;i++)
+            float finger=hud.StationHalfSize;
+            var end=owner.Store.FloorLevel==2 ? WorkPlace.Dispatch :
+                owner.Store.FloorLevel==1 ? WorkPlace.Stockroom : WorkPlace.Display;
+            for (var i=WorkPlace.Flour;i<WorkPlace.Window+owner.Store.Tables;i++)
             {
+                if (i>end && !ShopRun.TableStop(i)) continue;
                 Vector2 centre=lens.WorldToScreenPoint(BakehouseView.Centre(i));
-                float dx=i==WorkPlace.Board ? 1.08f : i==WorkPlace.Oven ? 1.25f : .73f;
+                float dx=ShopRun.TableStop(i) ? .94f : i==WorkPlace.Board ? 1.08f : i==WorkPlace.Oven ? 1.25f : .73f;
                 float dz=i==WorkPlace.Display ? 1.68f : i==WorkPlace.Oven ? 1.24f :
                     i==WorkPlace.Board ? .94f : .81f;
-                float d=Mathf.Max(Mathf.Abs(centre.x-pixel.x)/Mathf.Max(finger,unit*dx),
-                    Mathf.Abs(centre.y-pixel.y)/Mathf.Max(finger,unit*dz));
-                if (d>=best) continue;
+                float w=Mathf.Max(finger,unit*dx), h=Mathf.Max(finger,unit*dz);
+                if (!ContainsStation(centre,pixel,w,h)) continue;
+                float d=Mathf.Max(Mathf.Abs(centre.x-pixel.x)/w,Mathf.Abs(centre.y-pixel.y)/h);
+                if (selected!=WorkPlace.Floor && d>=best) continue;
                 selected=i;
                 best=d;
             }
             return selected==WorkPlace.Floor ? hud.MarkerAt(pixel) : selected;
         }
 
+        // The front guest walks up to the till. A finger inside the display's
+        // 44pt square must still put the pan down, even in a fully extended shop.
+        bool GuestAt(Vector2 pixel)
+        {
+            if (!bakery.Visitor || owner.Store.Wanted==Bread.None) return false;
+            var guest=(Vector2)lens.WorldToScreenPoint(bakery.Visitor.position+Vector3.up*.45f);
+            if ((guest-pixel).magnitude >= .094f*Safe.height) return false;
+            var at=(Vector2)lens.WorldToScreenPoint(BakehouseView.Centre(WorkPlace.Display));
+            float radius=hud.StationHalfSize;
+            return !ContainsStation(at,pixel,radius,radius);
+        }
+
+        static readonly float[] OrnamentNotes={ 1,1.122f,1.26f,1.498f };
+
         void AimShop(Vector2 pixel,bool drag)
         {
             if (!managing || hud.Blocked || !Safe.Contains(pixel)) return;
             if (!drag)
             {
-                if (bakery.Visitor && owner.Store.Wanted!=Bread.None)
-                {
-                    var guest = (Vector2)lens.WorldToScreenPoint(bakery.Visitor.position+Vector3.up*.45f);
-                    if ((guest-pixel).magnitude < .094f*Safe.height) { hud.CustomerPage(); return; }
-                }
-                var slate=(Vector2)bakery.WindowPoint(2.04f,.526f,-1.935f);
-                float finger=Mathf.Max(1,Screen.dpi/160)*Acceptance.MinTouchPoints*.5f;
-                if (Mathf.Abs(pixel.x-slate.x)<=finger && Mathf.Abs(pixel.y-slate.y)<=finger)
+                if (GuestAt(pixel)) { hud.CustomerPage(); return; }
+                var slate=(Vector2)bakery.WindowPoint(BakehouseView.SignX,.526f,-1.935f);
+                float finger=hud.StationHalfSize;
+                if (ContainsStation(slate,pixel,finger,finger))
                 {
                     hud.Today();
                     return;
@@ -181,7 +206,13 @@ namespace CheeseCat.Atelier
             var ray=lens.ScreenPointToRay(pixel);
             if (!ShopGround.Raycast(ray,out float hit)) return;
             var ground=ray.GetPoint(hit);
-            if (!drag && (-ground.x>ShopFloor.Right+.36f || ground.z<ShopFloor.Back-.32f)) return;
+            if (!drag && (-ground.x>ShopFloor.Right+.36f || ground.z<ShopFloor.Back-.32f))
+            {
+                // Beyond the floor boards nothing is ordered. The ornaments there ring.
+                int bell=bakery.TouchDecor(pixel,hud.StationHalfSize,floor.Calm);
+                if (bell>=0) Ring(OrnamentNotes[bell],.2f);
+                return;
+            }
             owner.Walk(-ground.x,ground.z);
         }
 
@@ -206,27 +237,47 @@ namespace CheeseCat.Atelier
 
         void TickBakery(float dt)
         {
-            hud.Fit(Safe,Screen.width,Screen.height,Screen.dpi/160);
+            hud.Fit(Safe,Screen.width,Screen.height,ShopDensity);
             var store=owner.Store;
-            bakery.FitKitchen(store,Safe,Screen.width,Screen.height);
+            hud.CheckReturn();
+            sinceCheckpoint+=dt;
             if (hud.Blocked) dt=0;
+            bakery.FitKitchen(store,Safe,Screen.width,Screen.height,dt);
             shopTime+=dt;
             shopPartial+=dt*1000;
             int ms=(int)shopPartial;
             shopPartial-=ms;
-            var previous=store.Step;
-            int sales=store.Sales;
+            var hours=store.Hours;
+            int sales=store.Sales, strayed=store.LeftLine;
             bool changed=store.Advance(ms);
             owner.Tick(dt);
-            if (changed || owner.Reached!=WorkPlace.Floor)
+            if (hours==ShopHours.Open && store.Hours==ShopHours.Closed)
             {
-                if (sales!=store.Sales) Tone(1.75f);
-                else if (previous!=BakeStep.Ready && store.Step==BakeStep.Ready) Tone(1.54f);
+                bakeryInput.Release();
+                hud.CloseDay();
+                Tone(1.61f);
+            }
+            if (changed || owner.Reached!=WorkPlace.Floor || sinceCheckpoint>=10 && !isolated && !readOnlyBook)
+            {
+                if (sales!=store.Sales)
+                {
+                    Tone(1.75f);
+                    if (ShopRun.TableStop(owner.Reached))
+                        hud.Notify("테이블 매출 +"+store.Table(owner.Reached-WorkPlace.Window).paid+"G");
+                }
                 else if (owner.Reached!=WorkPlace.Floor) Tone(ShopRun.Pantry(owner.Reached) ? 1.12f : .86f);
                 StoreShop();
             }
+            if (store.LeftLine>strayed && store.Hours==ShopHours.Open)
+            {
+                Tone(.72f);
+                hud.Notify("기다리던 손님이 갔어요");
+            }
             if (owner.Notice!=null) hud.Notify(owner.Notice);
+            if (ShopRun.Service(owner.Reached)) hud.VisitDesk(owner.Reached);
             floor.Draw(owner,shopTime,dt);
+            hud.Cheer(floor.Praise,floor.GoldenRow,floor.Found);
+            bakery.Street(hud.OnStreet,Safe,Screen.width,Screen.height);
             hud.DrawBakery(bakery,shopTime,dt,audible);
         }
     }

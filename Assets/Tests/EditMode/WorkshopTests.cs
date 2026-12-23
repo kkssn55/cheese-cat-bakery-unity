@@ -11,6 +11,17 @@ namespace CheeseCat.Tests
 {
     public sealed class WorkshopTests
     {
+        [TestCase(1f, .942f, 1)]
+        [TestCase(326f / 160, 750f / 360, 2)]
+        [TestCase(460f / 160, 1116f / 360, 3)]
+        [TestCase(264f / 160, 2160f / 562, 2)]
+        public void ShopperCannotClaimTheEdgeOfTheServingTarget(float density,float scale,int pointsToPixels)
+        {
+            float width=2*ShopHud.StationRadius(density,scale);
+            Assert.That(width,Is.GreaterThanOrEqualTo(Acceptance.MinTouchPoints*pointsToPixels));
+            Assert.That(Acceptance.FitsTouch(width,density));
+        }
+
         [TestCase("KneadingTable")]
         [TestCase("Service")]
         public void FabricHasNoCoincidentTrianglesOnEitherSide(string part)
@@ -75,7 +86,7 @@ namespace CheeseCat.Tests
         [Test]
         public void PlayerPropsKeepTheOriginalMeshAndPaintButNoUnusedSourceMaps()
         {
-            GameObject[] Props(WorkshopArt art) => art.visitors.Concat(art.furniture).Concat(new[]
+            GameObject[] BaseProps(WorkshopArt art) => art.visitors.Concat(art.furniture).Concat(art.team).Concat(new[]
             {
                 art.pot, art.mixingBowl, art.chalkboard, art.sunflowers, art.bakeryPost,
                 art.cherryTree, art.appleTree, art.flowerHedge, art.whiteFence, art.roseBush,
@@ -85,10 +96,29 @@ namespace CheeseCat.Tests
             var root = new GameObject("Build copy");
             try
             {
-                var originals = Props(WorkshopArt.Load());
+                var sourceArt = WorkshopArt.Load();
                 var build = WorkshopArt.Load(root.transform);
-                var templates = Props(build);
-                Assert.That(templates.Length, Is.EqualTo(24));
+                // Keep the original inventory pinned. The additional visitors and seat
+                // upgrades must also pass every mesh, texture and visibility check below.
+                var baseline = BaseProps(build);
+                Assert.That(baseline.Length, Is.EqualTo(26));
+                Assert.That(build.patrons.Length, Is.EqualTo(2));
+                Assert.That(build.amenities.Length, Is.EqualTo(3));
+                var originals = BaseProps(sourceArt).Concat(sourceArt.patrons).Concat(sourceArt.amenities).ToArray();
+                var templates = baseline.Concat(build.patrons).Concat(build.amenities).ToArray();
+                Assert.That(templates.Length, Is.EqualTo(31));
+                Assert.That(originals.Length, Is.EqualTo(templates.Length));
+                Assert.That(originals.Distinct().Count(), Is.EqualTo(templates.Length));
+                Assert.That(build.visitors.Concat(build.patrons).Concat(build.team).Select(t =>
+                    t.GetComponentInChildren<MeshFilter>(true).sharedMesh).Distinct().Count(), Is.EqualTo(7));
+                Assert.That(build.amenities.Select(t =>
+                    t.GetComponentInChildren<MeshFilter>(true).sharedMesh).Distinct().Count(), Is.EqualTo(3));
+                Assert.That(build.team.Length, Is.EqualTo(2));
+                Assert.That(build.shops.Length, Is.EqualTo(3));
+                Assert.That(build.shopPaints.Length, Is.EqualTo(build.shops.Length));
+                Assert.That(build.shops.Distinct().Count(), Is.EqualTo(3));
+                Assert.That(build.visitors.Concat(build.team).Select(t =>
+                    t.GetComponentInChildren<MeshFilter>(true).sharedMesh).Distinct().Count(), Is.EqualTo(5));
                 Assert.That(root.GetComponentsInChildren<Renderer>(), Is.Empty);
                 Assert.That(root.GetComponentsInChildren<MeshRenderer>(true).Length, Is.EqualTo(templates.Length));
                 for (int i = 0; i < templates.Length; i++)
@@ -187,11 +217,43 @@ namespace CheeseCat.Tests
                     Assert.That(renderers.Any(r => r.sharedMaterial.mainTexture != null), Is.True);
                     foreach (var name in new[] { "Pin", "Tray", "Dough", "MilkRoll", "Crescent", "BerryTart" })
                         Assert.That(view.Item(name).GetComponent<MeshFilter>().sharedMesh.vertexCount, Is.Positive);
+                    // Every loaf on the menu is a model of its own that stands on the shelf and fits a cubby.
+                    var loaves = BakeryMenu.All.Select(r => view.Item(WorkshopArt.LoafModel(r.Id))
+                        .GetComponent<MeshFilter>().sharedMesh).ToArray();
+                    Assert.That(loaves.Distinct().Count(), Is.EqualTo(BakeryMenu.All.Count));
+                    foreach (var loaf in loaves)
+                    {
+                        var size = loaf.bounds.size;
+                        Assert.That(loaf.bounds.min.y, Is.EqualTo(0).Within(.001f), loaf.name);
+                        Assert.That(Mathf.Max(size.x,size.z), Is.InRange(.3f,.42f), loaf.name);
+                        Assert.That(size.y, Is.InRange(.05f,.3f), loaf.name);
+                        Assert.That(loaf.GetIndexCount(0) / 3, Is.InRange(1500,6000), loaf.name);
+                        Assert.That(loaf.colors32.Length, Is.EqualTo(loaf.vertexCount), loaf.name);
+                    }
+                    // What a shop guest wears or carries is modelled on a cat one unit tall standing on
+                    // the origin, and changes the outline without hiding the cat.
+                    var worn = System.Enum.GetNames(typeof(CustomerKind)).Select(k => view.Item(k)
+                        .GetComponent<MeshFilter>().sharedMesh).ToArray();
+                    Assert.That(worn.Distinct().Count(), Is.EqualTo(5));
+                    foreach (var piece in worn)
+                    {
+                        var size = piece.bounds.size;
+                        Assert.That(Mathf.Max(size.x,size.y,size.z), Is.InRange(.2f,1.05f), piece.name);
+                        Assert.That(piece.bounds.min.y, Is.InRange(.01f,.9f), piece.name);
+                        Assert.That(piece.GetIndexCount(0) / 3, Is.InRange(300,1200), piece.name);
+                        Assert.That(piece.colors32.Length, Is.EqualTo(piece.vertexCount), piece.name);
+                    }
                     for (int i = 0; i < art.visitors.Length; i++)
                     {
                         view.Guest(i);
-                        var bounds = view.Visitor.GetComponentInChildren<Renderer>().bounds;
+                        // What is drawn of the guest is a skin on joints, not the rigid model under it.
+                        var skins = view.Visitor.GetComponentsInChildren<SkinnedMeshRenderer>();
+                        Assert.That(view.Visitor.GetComponentsInChildren<Renderer>().Where(r => r.enabled), Is.EquivalentTo(skins));
+                        var points = skins.SelectMany(VisitorRigTests.Posed).ToArray();
+                        var bounds = new Bounds(points[0], Vector3.zero);
+                        foreach (var p in points) bounds.Encapsulate(p);
                         Assert.That(bounds.min.y, Is.EqualTo(0).Within(.001f));
+                        Assert.That(bounds.max.y, Is.InRange(1,1.5f), "Guest " + i);
                         Assert.That(Vector3.Distance(bounds.center, view.Baker.position), Is.GreaterThan(1));
                     }
                     view.Guest(-1);

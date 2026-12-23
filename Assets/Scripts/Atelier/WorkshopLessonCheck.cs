@@ -121,9 +121,8 @@ namespace CheeseCat.Atelier
             model.rotation = Quaternion.identity;
             var centre = model.position;
             float x = 0, z = 0;
-            foreach (var r in model.GetComponentsInChildren<Renderer>())
+            foreach (var (_, box) in Boxes(model))
             {
-                var box = r.bounds;
                 x = Mathf.Max(x, Mathf.Abs(box.min.x - centre.x), Mathf.Abs(box.max.x - centre.x));
                 z = Mathf.Max(z, Mathf.Abs(box.min.z - centre.z), Mathf.Abs(box.max.z - centre.z));
             }
@@ -166,7 +165,7 @@ namespace CheeseCat.Atelier
             Debug.Log($"Bakery lesson pot-play {Screen.width} {day.Phase} x={pot.xMin:F1}..{pot.xMax:F1} clear of {string.Join(",",clear)}");
         }
 
-        void CheckPot()
+        IEnumerable<string> CheckPot()
         {
             var card = hud.Safe.Find("Shift/Lesson card");
             var cardRect = BoundsOf(card);
@@ -201,10 +200,13 @@ namespace CheeseCat.Atelier
                 view.Baker.position = BakehouseView.World(BakerPath.CounterX,stand.y,BakerPath.CounterZ);
                 for (int i = 0; i < art.visitors.Length; i++)
                 {
-                    view.Guest(i);
-                    // Standing at the counter: CounterScene turns a still guest to 54 degrees.
-                    view.Visitor.SetPositionAndRotation(BakehouseView.World(CounterScene.WaitX,0,CounterScene.WaitZ),
-                        Quaternion.Euler(0,54,0));
+                    // Standing at the counter as CounterScene draws a still guest, at 54 degrees. A skin
+                    // takes its pose once a frame, so the guest is there for one frame of the game first.
+                    counter.Stand(i,clock);
+                    lens.targetTexture = lensTarget;
+                    yield return null;
+                    lens.targetTexture = target;
+                    Need(view.Visitor.GetComponentsInChildren<Renderer>().Any(r => r.enabled && r.isVisible), $"Guest {i} is not drawn");
                     guestReach = Mathf.Max(guestReach, Reach(view.Visitor));
                     float share = PotShown(target,read);
                     shown.Add($"guest{i}={share:F2}");
@@ -387,7 +389,7 @@ namespace CheeseCat.Atelier
             Simulate();
             yield return null;
             Need(lessons.Step == Lesson.Decor && lessons.Pot && day.Gold == round, "Pot was not paid");
-            CheckPot();
+            foreach (var v in CheckPot()) yield return v;
             yield return "lesson-09-decor";
 
             // 2:00 decoration reward, 2:20 the card (declinable).

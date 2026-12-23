@@ -1,3 +1,4 @@
+#if UNITY_STANDALONE_LINUX && !UNITY_EDITOR
 using System;
 using System.Collections;
 using System.IO;
@@ -169,3 +170,4 @@ namespace CheeseCat.Atelier
         }
     }
 }
+#endif

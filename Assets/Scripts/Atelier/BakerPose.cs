@@ -88,6 +88,7 @@ namespace CheeseCat.Atelier
         // round its Z axis the forearm bends towards the upper arm.
         public Transform Bone(string name) => Array.Find(bones, b => b.name == name);
         public float BendSign => lift;
+        public float Length(string action) => motions[action].length;
 
         public void Play(string action, float elapsed, float dt)
         {

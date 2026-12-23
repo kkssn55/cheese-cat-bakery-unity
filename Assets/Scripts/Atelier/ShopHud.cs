@@ -6,21 +6,23 @@ using UnityEngine.UI;
 namespace CheeseCat.Atelier
 {
     // Positions are in points relative to the safe area. Ink bounds stay inside the paper artwork.
-    public sealed partial class ShopHud
+    public sealed partial class ShopHud : System.IDisposable
     {
         public static readonly Color32 Ink = new Color32(66, 30, 19, 255);
         public readonly RectTransform Safe;
-        public readonly Button Open, Home;
         readonly Canvas canvas;
         readonly Image shade;
         readonly WorkshopArt art;
+#if UNITY_EDITOR || UNITY_STANDALONE_LINUX
+        public readonly Button Open, Home;
         readonly RawImage logo;
         readonly RectTransform welcome, shop;
+#endif
         Rect last, given;
         int width, height;
         float scale;
 
-        public ShopHud(Transform parent, WorkshopArt art, UnityAction open, UnityAction home)
+        public ShopHud(Transform parent, WorkshopArt art)
         {
             this.art = art;
             if (EventSystem.current == null)
@@ -37,6 +39,12 @@ namespace CheeseCat.Atelier
             shade.rectTransform.sizeDelta = Vector2.zero;
             shade.color = new Color(1,1,1,.35f);
             Safe = Box(canvas.transform,"Safe area");
+            shade.gameObject.SetActive(false);
+        }
+
+#if UNITY_EDITOR || UNITY_STANDALONE_LINUX
+        public ShopHud(Transform parent, WorkshopArt art, UnityAction open, UnityAction home) : this(parent, art)
+        {
             welcome = Layer("Welcome");
             shop = Layer("Shift");
             logo = Box(welcome,"치즈냥 베이커리").gameObject.AddComponent<RawImage>();
@@ -52,6 +60,8 @@ namespace CheeseCat.Atelier
             Show(false);
         }
 
+#endif
+
         RectTransform Layer(string name)
         {
             var layer = Box(Safe,name);
@@ -61,11 +71,30 @@ namespace CheeseCat.Atelier
             return layer;
         }
 
+#if UNITY_EDITOR || UNITY_STANDALONE_LINUX
         public void Show(bool inside)
         {
             welcome.gameObject.SetActive(!inside);
             shop.gameObject.SetActive(inside);
             shade.gameObject.SetActive(inside && report != null && report.gameObject.activeSelf);
+        }
+
+#endif
+
+        public void Dispose()
+        {
+#if UNITY_EDITOR || UNITY_STANDALONE_LINUX
+            ReleaseSprite(stripes);
+            stripes=null;
+#endif
+            ReleasePapers();
+        }
+
+        static void ReleaseSprite(Sprite owned)
+        {
+            if (!owned) return;
+            if (Application.isPlaying) Object.Destroy(owned);
+            else Object.DestroyImmediate(owned);
         }
 
         static RectTransform Box(Transform parent, string name)
@@ -129,12 +158,20 @@ namespace CheeseCat.Atelier
             return text;
         }
 
+#if UNITY_EDITOR || UNITY_STANDALONE_LINUX
         public bool Contains(Vector2 pixel) =>
-            shop.gameObject.activeSelf && OnShopUI(pixel);
+            shop && shop.gameObject.activeSelf && OnShopUI(pixel);
+#endif
 
         // Side clearance for every HUD control, in points: the deepest landscape cutout we
         // test (59pt). A phone that reports a shallower inset still keeps the HUD this far in.
         public static float EdgeGuide(float density) => Acceptance.WideCutout * Mathf.Max(1,density);
+
+        // A phone can report e.g. 460/160 DPI units per point for a 3x
+        // display. Keep the whole on-screen target when the shop scales up.
+        public static float StationRadius(float density,float canvasScale) =>
+            Mathf.Ceil(Mathf.Max(Mathf.Max(1,density),canvasScale)*Acceptance.MinTouchPoints*.5f);
+        public float StationHalfSize { get; private set; }
 
         public void Fit(Rect safe, int screenWidth, int screenHeight, float density)
         {
@@ -145,6 +182,7 @@ namespace CheeseCat.Atelier
             scale = Mathf.Min(safe.width / 562f, safe.height / Acceptance.CompactHeight);
             float touch = Mathf.Max(1,density) * Acceptance.MinTouchPoints / 50f;
             canvas.scaleFactor = scale = Mathf.Max(scale, Mathf.Min(touch, safe.width / 494, safe.height / 297));
+            StationHalfSize=StationRadius(density,scale);
             // Sizes follow the reported safe area. Only the HUD's left and right edges move in.
             float guide = EdgeGuide(density);
             last = Rect.MinMaxRect(Mathf.Max(safe.xMin,guide), safe.yMin,
@@ -153,9 +191,12 @@ namespace CheeseCat.Atelier
             Safe.pivot = Vector2.zero;
             Safe.anchoredPosition = last.min / scale;
             Safe.sizeDelta = last.size / scale;
+#if UNITY_EDITOR || UNITY_STANDALONE_LINUX
+            if (!welcome) return;
             if (progress != null) FitBadges();
             Place(logo.transform,.5f,1,0,-32,233,233*165f/800);
             Place(Open.transform,.5f,0,0,42,164,70);
+#endif
         }
     }
 }

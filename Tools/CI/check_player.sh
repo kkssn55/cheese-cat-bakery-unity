@@ -10,6 +10,14 @@ fi
 test -x "$player"
 # Verify the exported files independently of the in-game acceptance checks.
 readonly compact=640x360 wide=852x393 views=12
+# Pictures of the shop that a reviewer reads from the build log, also after a failed check.
+readonly review=(01-kitchen 09-ready 12-sale 26-expanded 32-full-case 64-twin-bake 66-helper 88-served 99-counter
+    134-waiting-line 135-golden-tap 136-thanks 137-golden-row 138-medal 139-discovery 140-evening 141-calm
+    142-morning-desk 143-week 144-next-week 145-season 146-prices 147-three-tags 148-supplies 149-guest-types 150-badges
+    151-party-guest 152-party-order 153-party-receipt 154-books 155-broken-oven 156-critic 157-critic-order
+    158-rent-day 159-season-end 160-second-season 161-welcome-gift
+    162-line-fresh 163-line-tired 164-gives-up 165-wait-receipt wait-fresh wait-tired wait-gone
+    sway-walk sway-idle sway-joy sway-scarf practice-walk practice-idle practice-joy practice-bag)
 for size in "$compact" "$wide"; do
     export BAKERY_FRAMES="$PWD/player-check/$size"
     mkdir -p "$BAKERY_FRAMES"
@@ -19,11 +27,60 @@ for size in "$compact" "$wide"; do
         "$player" -force-glcore -screen-fullscreen 0 -screen-width "${size%x*}" -screen-height "${size#*x}" \
         -logFile "$log" -bakery-check || status=$?
     # Only show test lines and runtime diagnostics. The raw log is not uploaded.
-    grep -E '^(Bakery (traffic|feet|store|view|opening|gauge|rail|cell|texture|sequence|day|measurements|lesson|lessons|queue|invest|bubble|framing|motion|complete|check failed)|[A-Za-z]+Exception:|Shader error|Error:)' "$log" || true
+    grep -E '^(Bakery (season|sway|wait|guest|ownership|continuity|tea|extension|growth|twin|traffic|feet|store|view|opening|gauge|rail|cell|texture|sequence|day|measurements|lesson|lessons|queue|invest|bubble|framing|motion|complete|check failed)|[A-Za-z]+Exception:|Shader error|Error:)' "$log" || true
+    for name in "${review[@]}"; do
+        shot="$BAKERY_FRAMES/review/$name.jpg"
+        if [[ -f "$shot" ]]; then
+            base64 -w 6000 "$shot" | sed "s|^|SHOPJPG $size $name.jpg |"
+        fi
+    done
     test "$status" -eq 0
     grep -q "^Bakery traffic ${size%x*} arrival=[1-9].* departure=[1-9]" "$log"
     grep -q "^Bakery feet ${size%x*} routes=146 paws=292 maxSlip=" "$log"
-    grep -q "^Bakery store ${size%x*} complete shots=42 visits=5 sales=62 profit=33 " "$log"
+    grep -q "^Bakery opening sale ${size%x*} taps=6 ms=[0-9]* amount=69 cash=374" "$log"
+    for level in 1 2; do
+        grep -q "^Bakery extension ${size%x*} level=$level wall=.* walk=" "$log"
+    done
+    grep -q "^Bakery twin ${size%x*} overlap=6000 next=4000 bill=225" "$log"
+    grep -q "^Bakery growth ${size%x*} floor=2 staff=2 branches=2 ovens=2 shipped=2 revenue=246" "$log"
+    grep -q "^Bakery tea ${size%x*} corrected=75 visits=1 total=66" "$log"
+    for kind in Commuter Neighbour Reader School Foodie; do
+        grep -q "^Bakery guest ${size%x*} $kind face=.* paws=" "$log"
+    done
+    grep -q "^Bakery ownership ${size%x*} looks=5 seats=4 orders=10 weekly=2 rewards=135$" "$log"
+    grep -q "^Bakery continuity ${size%x*} old=2 event=450 repriced=66 held=17$" "$log"
+    grep -q "^Bakery season ${size%x*} joy row=3 found=Pudding calm=1$" "$log"
+    # Ears, clothes and bags: five guests measured on every step, three films, and none of it with less motion.
+    for kind in Commuter Neighbour Reader School Foodie; do
+        grep -q "^Bakery sway ${size%x*} $kind ear=.* cloth=.* kept=.* rest=" "$log"
+    done
+    for film in sway-walk sway-idle sway-joy sway-scarf; do
+        grep -q "^Bakery sway ${size%x*} film $film .* shots=8 " "$log"
+        test -s "$BAKERY_FRAMES/review/$film.jpg"
+    done
+    grep -q "^Bakery sway ${size%x*} complete kinds=5 strips=4 calm=0.0$" "$log"
+    # The same for the three guests of the practice rounds, in line and at the counter.
+    for kind in Commuter Neighbour School; do
+        grep -q "^Bakery sway ${size%x*} practice $kind ear=.* kept=.* rest=" "$log"
+    done
+    for film in practice-walk practice-idle practice-joy practice-bag; do
+        grep -q "^Bakery sway ${size%x*} film $film .* shots=8 " "$log"
+        test -s "$BAKERY_FRAMES/review/$film.jpg"
+    done
+    grep -q "^Bakery sway ${size%x*} practice complete looks=3 strips=4 calm=0.0 maxDeg=" "$log"
+    # The wait in line: the bearing of the guests, the walk out, the points of a sale and the receipt.
+    grep -q "^Bakery wait ${size%x*} bearing .* ears=.* pitch=.* steps=0.00/.* door=0.00/" "$log"
+    grep -q "^Bakery wait ${size%x*} way out left=2 apart=.* heading=.* opinion=35$" "$log"
+    grep -q "^Bakery wait ${size%x*} sale guest=.* cost=" "$log"
+    grep -q "^Bakery wait ${size%x*} heads turn=" "$log"
+    grep -q "^Bakery wait ${size%x*} receipt left=.* reputation=50/" "$log"
+    for film in wait-fresh wait-tired wait-gone; do
+        grep -q "^Bakery sway ${size%x*} film $film .* shots=8 " "$log"
+        test -s "$BAKERY_FRAMES/review/$film.jpg"
+    done
+    grep -q "^Bakery wait ${size%x*} complete shots=4 strips=3 calm=0.0$" "$log"
+    grep -q "^Bakery season ${size%x*} year day=31 grade=A party=1 rent=2400 gift=240$" "$log"
+    grep -q "^Bakery store ${size%x*} complete shots=165 visits=6 sales=720 profit=300 " "$log"
     grep -q "^Bakery opening ${size%x*} guest=0 " "$log"
     for sample in 06-oven fan-ready heat-warning; do
         grep -q "^Bakery gauge ${size%x*} $sample " "$log"
@@ -81,7 +138,7 @@ folder = Path(os.environ['BAKERY_FRAMES'])
 expected = tuple(map(int, sys.argv[1].split('x')))
 views = int(sys.argv[3])
 service = sorted((folder/'bakery').glob('*.png'))
-if [path.name[:2] for path in service] != [f'{index:02}' for index in range(1, 43)]:
+if sorted(path.name.split('-', 1)[0] for path in service) != sorted(f'{index:02}' for index in range(1, 166)):
     raise ValueError('Missing bakery screen')
 for screen in service:
     data = screen.read_bytes()
@@ -331,4 +388,64 @@ for size in "$compact" "$wide"; do
     for shot in player-check/town-"$size"/docs/renders/town/*.jpg; do
         base64 -w 6000 "$shot" | sed "s|^|TOWNJPG $size $(basename "$shot") |"
     done
+done
+
+# The way of a new player, on top of the checks above: the game starts as on a phone, from an empty
+# home folder, runs by its own clock and is played with its own buttons, from the icon to the first
+# sale. The second start finds the save of the first (Assets/Scripts/Atelier/WorkshopVisitCheck.cs).
+readonly visits=(visit-1-start visit-2-morning visit-3-line visit-4-sale visit-5-again
+    visit-film-second visit-film-third visit-film-waiting)
+for size in "$compact" "$wide"; do
+    export BAKERY_FRAMES="$PWD/player-check/$size"
+    width="${size%x*}"
+    rm -f "$BAKERY_FRAMES"/visit/*.png
+    home="$(mktemp -d)"
+    status=0
+    for visit in first return; do
+        log="$BAKERY_FRAMES/$visit-visit.log"
+        HOME="$home" XDG_CONFIG_HOME="$home/.config" LIBGL_ALWAYS_SOFTWARE=1 \
+            timeout 300s xvfb-run -a -s "-screen 0 1440x900x24" \
+            "$player" -force-glcore -screen-fullscreen 0 -screen-width "$width" -screen-height "${size#*x}" \
+            -logFile "$log" "-bakery-$visit-visit" || status=$?
+        grep -E '^(Bakery (visit|season|sway|check failed)|[A-Za-z]+Exception:|Shader error|Error:)' "$log" || true
+        if [[ "$status" -ne 0 ]]; then break; fi
+    done
+    rm -rf "$home"
+    for name in "${visits[@]}"; do
+        shot="$BAKERY_FRAMES/review/$name.jpg"
+        if [[ -f "$shot" ]]; then
+            base64 -w 6000 "$shot" | sed "s|^|SHOPJPG $size $name.jpg |"
+        fi
+    done
+    test "$status" -eq 0
+    first="$BAKERY_FRAMES/first-visit.log" return="$BAKERY_FRAMES/return-visit.log"
+    if grep -qE '^[A-Za-z]+Exception:|^Bakery check failed' "$first" "$return"; then exit 1; fi
+    # Two guests before the first tap, three taps to the open door, the second and third guest behind
+    # the first one, and the second at the counter after the first sale.
+    grep -q "^Bakery visit $width start taps=0 line=Commuter,Neighbour$" "$first"
+    grep -q "^Bakery visit $width open taps=3 counter=Commuter line=Neighbour,Reader ms=" "$first"
+    for guest in "1 Commuter" "2 Neighbour" "3 Reader"; do
+        grep -q "^Bakery visit $width guest=$guest ear=.* cloth=.* kept=.* standing=.* rest=" "$first"
+    done
+    grep -q "^Bakery visit $width sale taps=5 ms=[0-9]* sales=69 cash=374 next=Neighbour$" "$first"
+    grep -q "^Bakery visit $width first complete shots=4 strips=3$" "$first"
+    grep -q "^Bakery visit $width again day=1 sales=69 cash=374 line=Reader,School$" "$return"
+    grep -q "^Bakery visit $width return complete shots=1 calm=0.0$" "$return"
+    for name in "${visits[@]}"; do test -s "$BAKERY_FRAMES/review/$name.jpg"; done
+    python3 - "$size" <<'PY'
+import os
+from pathlib import Path
+import struct
+import sys
+
+expected = tuple(map(int, sys.argv[1].split('x')))
+shots = sorted((Path(os.environ['BAKERY_FRAMES'])/'visit').glob('*.png'))
+if [s.stem for s in shots] != ['visit-1-start', 'visit-2-morning', 'visit-3-line', 'visit-4-sale', 'visit-5-again']:
+    raise ValueError('Missing picture of the first visit')
+for shot in shots:
+    data = shot.read_bytes()
+    if not data.startswith(b'\x89PNG\r\n\x1a\n') or struct.unpack_from('>II', data, 16) != expected:
+        raise ValueError(f'Invalid picture of the first visit: {shot}')
+print(f'Bakery visit files {sys.argv[1]} shots={len(shots)}')
+PY
 done

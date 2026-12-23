@@ -27,6 +27,9 @@ namespace CheeseCat.Atelier
         // be drawn at once (two places and a guest still walking to the counter).
         readonly Transform[,] waiters;
         public const int WaiterCopies = WaitingLine.Places;
+        // About as tall as in the shop. Three in line with a straw hat, a cap and a school bag then fit
+        // the narrow screen without touching each other (WaitingLine.PlaceX).
+        public const float PracticeGuest = 1.2f;
         // Set by the counter scene while anyone waits in line. The order bubble then sits a little
         // higher, clear of the guests standing beside the one who ordered.
         public bool Queued { get; set; }
@@ -40,7 +43,12 @@ namespace CheeseCat.Atelier
         static readonly int ClockId = Shader.PropertyToID("_Clock");
         static readonly int BakerId = Shader.PropertyToID("_Baker");
         static readonly int GuestId = Shader.PropertyToID("_Customer");
+        static readonly int ClerkId = Shader.PropertyToID("_Clerk");
+        static readonly int HelperId = Shader.PropertyToID("_Helper");
         static readonly int WorkId = Shader.PropertyToID("_Work");
+        static readonly int NextId = Shader.PropertyToID("_Next");
+        static readonly int AfterId = Shader.PropertyToID("_After");
+        static readonly int DayId = Shader.PropertyToID("_Day");
         public Transform Visitor { get; private set; }
         public Vector3 WindowPoint(float x, float y, float z) => Camera.WorldToScreenPoint(World(x, y, z));
 
@@ -65,10 +73,13 @@ namespace CheeseCat.Atelier
             Camera.farClipPlane = 42;
             shader = art.biscuit;
             this.overhead = overhead;
-            var props = Place(art.bakingTools, Root);
-            foreach (var part in props.GetComponentsInChildren<MeshFilter>())
-                pastry.Add(part.name, part.transform);
-            props.SetActive(false);
+            foreach (var kit in new[] { art.bakingTools, art.keepsakes })
+            {
+                var props = Place(kit, Root);
+                foreach (var part in props.GetComponentsInChildren<MeshFilter>())
+                    pastry.Add(part.name, part.transform);
+                props.SetActive(false);
+            }
             var shell = Place(art.shop, Root);
             if (overhead) Kitchen(art,shell);
             else Furnish(art.furniture);
@@ -80,21 +91,31 @@ namespace CheeseCat.Atelier
             Pose = new BakerPose(model, art.clips);
             Baker.position = World(0, .006f, 1.22f);
 
-            visitors = new Transform[art.visitors.Length];
-            if (overhead) guestMotion = new VisitorRig[visitors.Length];
+            visitors = new Transform[art.visitors.Length + (overhead ? art.patrons.Length : 0)];
+            guestMotion = new VisitorRig[visitors.Length];
             for (int i = 0; i < visitors.Length; i++)
             {
-                visitors[i] = Prop(art.visitors[i], 3.37f, 0, .34f, overhead ? 1.17f : 1.42f, -48);
-                if (overhead) guestMotion[i] = new VisitorRig(this,visitors[i]);
+                var visitorArt = i < art.visitors.Length ? art.visitors[i] : art.patrons[i-art.visitors.Length];
+                visitors[i] = Prop(visitorArt, 3.37f, 0, .34f, overhead ? 1.17f : PracticeGuest, -48);
+                guestMotion[i] = new VisitorRig(this,visitors[i]);
                 visitors[i].gameObject.SetActive(false);
             }
             waiters = new Transform[visitors.Length,overhead ? 0 : WaiterCopies];
+            waiterMotion = new VisitorRig[visitors.Length,waiters.GetLength(1)];
             for (int i = 0; i < visitors.Length; i++)
             for (int k = 0; k < waiters.GetLength(1); k++)
             {
-                waiters[i,k] = Prop(art.visitors[i], WaitingLine.DoorX, 0, WaitingLine.DoorZ, 1.42f, -48);
+                waiters[i,k] = Prop(art.visitors[i], WaitingLine.DoorX, 0, WaitingLine.DoorZ, PracticeGuest, -48);
+                waiterMotion[i,k] = new VisitorRig(this,waiters[i,k],guestMotion[i]);
                 waiters[i,k].name = art.visitors[i].name + " waiting " + k;
                 waiters[i,k].gameObject.SetActive(false);
+            }
+            foreach (CustomerKind kind in Enum.GetValues(typeof(CustomerKind)))
+            {
+                int look = SellingFloor.Look(kind);
+                if (look >= visitors.Length) continue;
+                guestMotion[look].Wear(Item(kind.ToString()),kind);
+                for (int k = 0; k < waiters.GetLength(1); k++) waiterMotion[look,k].Wear(Item(kind.ToString()),kind);
             }
         }
 
@@ -105,8 +126,9 @@ namespace CheeseCat.Atelier
             return item;
         }
 
-        // A bread that can be bought has no 3D model yet (issue #14). Its reviewed picture stands on the
-        // tray instead, facing the camera. The picture is the art as drawn; nothing is generated here.
+        // A reviewed picture that stands in the room and faces the camera: an ingredient in the air, the
+        // sign, a bought bread in the practice rounds (issue #14). The picture is the art as drawn;
+        // nothing is generated here.
         public Transform Flat(Sprite art, string name)
         {
             var item = Anchor(name, Root);
@@ -186,25 +208,70 @@ namespace CheeseCat.Atelier
 
         public void Guest(int which)
         {
-            if (Visitor) Visitor.gameObject.SetActive(false);
+            if (Visitor && (!overhead || Array.IndexOf(queued,Visitor) < 0)) Visitor.gameObject.SetActive(false);
             Visitor = which < 0 ? null : visitors[which % visitors.Length];
             if (Visitor) Visitor.gameObject.SetActive(true);
         }
 
+        // Someone waiting behind the guest at the counter: one of the same figures, so a guest
+        // walks up from the line instead of being replaced. The scene keeps the looks apart.
+        // The last one is on the way home.
+        readonly Transform[] queued = new Transform[ShopCheer.Places+1];
+        public Transform Queue(int place, int look)
+        {
+            var figure = look < 0 ? null : visitors[look];
+            if (queued[place] != figure)
+            {
+                var gone = queued[place];
+                queued[place] = figure;
+                if (gone && gone != Visitor && Array.IndexOf(queued,gone) < 0) gone.gameObject.SetActive(false);
+            }
+            if (figure && !figure.gameObject.activeSelf) figure.gameObject.SetActive(true);
+            return figure;
+        }
+
         public int Looks => visitors.Length;
         public Transform Waiter(int look, int copy) => waiters[look % visitors.Length, copy];
-
-        public void Illuminate(float seconds, bool baking)
+        // Somebody from the line has reached the counter: the figure that walked there is served,
+        // and the one that stood there before is free for the line.
+        public void StepUp(int look, int copy)
         {
+            look %= visitors.Length;
+            Guest(-1);
+            (visitors[look],waiters[look,copy]) = (waiters[look,copy],visitors[look]);
+            (guestMotion[look],waiterMotion[look,copy]) = (waiterMotion[look,copy],guestMotion[look]);
+        }
+
+        // day: the part of the opening hours that has passed.
+        public void Illuminate(float seconds, bool baking, float day = .5f)
+        {
+            var light = new Vector4(ShopCheer.Daylight(day,0),ShopCheer.Daylight(day,1),
+                ShopCheer.Daylight(day,2),ShopCheer.Daylight(day,3));
             foreach (var material in materials.Values)
             {
                 material.SetFloat(ClockId, seconds);
-                material.SetVector(WorkId, new Vector4(baking ? 1 : 0, overhead ? 1 : 0, 0, 0));
+                material.SetVector(DayId, light);
+                material.SetVector(WorkId, new Vector4(baking ? 1 : 0, overhead ? 1 : 0, ShopFloor.Frontage+AddedWidth, 0));
             }
             var p = Baker.position;
             lights.SetVector(BakerId, new Vector4(p.x, p.z, 0, 1));
             var g = Visitor ? Visitor.position : Vector3.zero;
             lights.SetVector(GuestId, new Vector4(g.x, g.z, 0, Visitor ? 1 : 0));
+            if (overhead)
+            {
+                for (int i=0;i<ShopCheer.Places;i++)
+                {
+                    // Nobody comes in while somebody goes home, so two shadows are enough.
+                    var one=i>0 && queued[ShopCheer.Places] ? queued[ShopCheer.Places] : queued[i];
+                    var pos=one ? one.position : Vector3.zero;
+                    lights.SetVector(i==0 ? NextId : AfterId, new Vector4(pos.x,pos.z,0,one ? 1 : 0));
+                }
+                for (int i=0;i<2;i++)
+                {
+                    var pos=staff[i].position;
+                    lights.SetVector(i==0 ? ClerkId : HelperId, new Vector4(pos.x,pos.z,0,employees>i ? 1 : 0));
+                }
+            }
             foreach (var part in floor) part.SetPropertyBlock(lights);
         }
 

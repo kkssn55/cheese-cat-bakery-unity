@@ -17,15 +17,40 @@ namespace CheeseCat
         public WorkPlace Star { get; private set; }
         public float ReachTime { get; private set; }
         public int Pending => pending.Count;
+        internal bool OnlyMixStops
+        {
+            get
+            {
+                bool board=false;
+                foreach (var stop in pending)
+                {
+                    if (stop==WorkPlace.Board) board=true;
+                    else if (!Pantry(stop) && !(board && stop==WorkPlace.Oven)) return false;
+                }
+                return true;
+            }
+        }
         public bool IsWorking => ReachTime > 0 || Store.Step == BakeStep.Kneading;
-        public bool CanRoute => Store.Hours != ShopHours.Closed && !Store.CanClose;
+        public bool CanRoute => Store.Hours != ShopHours.Closed;
         public bool CanChangeOrder => Pending == 0 && !Cook.Active && !IsWorking;
         public WorkPlace Current => pending.Count != 0 ? pending.Peek() : WorkPlace.Floor;
         public string Notice { get; private set; }
 
         public int Actions { get; private set; }
-        public ShopRun(BakeryBusiness store) { Store = store; Suggest(); }
+        public int LastOven { get; private set; }
+        public bool CanCollect => Store.Hours==ShopHours.Open && Store.Step==BakeStep.Ready && !pending.Contains(WorkPlace.Oven)
+            && !pending.Contains(WorkPlace.Board) && !Service(Current);
+        // The finished tray already asked for, and whether the tap came in its golden time.
+        // Both follow the queue, so a detour gives the tray back.
+        public int Claimed => selectedOven>=0 && Store.Step==BakeStep.Ready && pending.Contains(WorkPlace.Oven) ? selectedOven : -1;
+        public bool ClaimedGolden => pickedGolden && Claimed>=0;
+        // The oven whose golden tray was asked for in time, for the one step that answers the tap.
+        // Cheese often stands at the oven already and has the tray in the paws in that same step,
+        // so a claim alone is not enough to see it.
+        public int GoldenTap { get; private set; } = -1;
+        public ShopRun(BakeryBusiness store) { Store = store; Cook.Expand(store.FloorLevel); Suggest(); }
 
+        public static bool Service(WorkPlace station) => station==WorkPlace.Stockroom || station==WorkPlace.Dispatch;
         public static Ingredient Type(WorkPlace place) => (Ingredient)((int)place - 1);
         public static int Measure(Mix needed, Ingredient type) => type == Ingredient.Flour ?
             needed.flour : type == Ingredient.Milk ? needed.milk : needed.egg;
@@ -56,11 +81,11 @@ namespace CheeseCat
                 var target=Store.Target;
                 if (Fits(held,target.Ingredients)) return target;
                 if (Store.Trial!=null) return null;
-                var match=Recipe.Match(held);
+                var match=BakeryMenu.Match(held);
                 if (match!=null) return match;
-                for(int i=0; i<Recipe.All.Count; i++)
+                for(int i=0; i<BakeryMenu.All.Count; i++)
                 {
-                    var r=Recipe.All[i];
+                    var r=BakeryMenu.All[i];
                     if (Store.Known(r.Id) && Fits(held,r.Ingredients)) return r;
                 }
                 return null;
@@ -72,16 +97,17 @@ namespace CheeseCat
             Star = WorkPlace.Floor;
             if (!CanRoute || Store.Step==BakeStep.Kneading || Store.OnDisplay==Store.Capacity) return Star;
             var b = Store;
+            if (b.TableRun>=0) return Star=b.PickingUp ? WorkPlace.PickUp : WorkPlace.Window+b.TableRun;
             if (b.Step == BakeStep.OnTray) return Star = WorkPlace.Display;
             if (b.Step == BakeStep.Dough || b.Step == BakeStep.Ready) return Star = WorkPlace.Oven;
-            if (!b.Serving || b.OnDisplay + b.Count >= b.Capacity ||
+            if (!b.Serving || b.Space <= 0 ||
                 b.InBowl==0 && Pending==0 && b.Trial==null && b.NextBake()==null) return Star;
             var goal=Guide;
-            if (goal==null) return Star;
+            if (goal==null || !b.Supplied(goal.Id,b.Portions)) return Star;
             var chosen=Plan;
             Mix recipe=goal.Ingredients;
             if (recipe.Matches(chosen))
-                return Star = b.Step == BakeStep.Empty ? WorkPlace.Board : WorkPlace.Floor;
+                return Star = b.HandsFree && b.FreeOven>=0 ? WorkPlace.Board : WorkPlace.Floor;
             if (chosen.flour < recipe.flour) return Star = WorkPlace.Flour;
             if (chosen.milk < recipe.milk) return Star = WorkPlace.Milk;
             if (chosen.egg < recipe.egg) return Star = WorkPlace.Egg;
@@ -120,6 +146,7 @@ namespace CheeseCat
 
         public void Cancel()
         {
+            Store.Collecting=-1;
             pending.Clear();
             waiting = false;
             Cook.Stop();
@@ -128,6 +155,7 @@ namespace CheeseCat
         public void Walk(float x, float z)
         {
             if (!CanRoute || IsWorking) return;
+            Store.Collecting=-1;
             pending.Clear();
             waiting = false;
             Cook.Walk(x,z);
@@ -156,16 +184,79 @@ namespace CheeseCat
             return true;
         }
 
-        public bool Queue(WorkPlace job)
+        // While the oven is busy, get just the next ingredients. The owner
+        // decides when to spend a pack by starting the kneading step.
+        public bool CanGather
+        {
+            get
+            {
+                if (!Store.Serving || Pending!=0 || !Store.HandsFree || Store.Space<Store.Portions) return false;
+                var recipe=Guide;
+                return recipe!=null && (Store.Known(recipe.Id) || recipe==Store.Trial) &&
+                    Store.Supplied(recipe.Id,Store.Portions) && !recipe.Ingredients.Matches(Store.Bowl);
+            }
+        }
+
+        public bool Gather()
+        {
+            if (!CanGather) return false;
+            for(var bin=WorkPlace.Flour;bin<=WorkPlace.Egg;bin++)
+                if (Missing(bin)>0 && !MeasureBin(bin)) { Cancel(); return false; }
+            return true;
+        }
+
+        // A single thumb command schedules the same physical pickups as hand mixing.
+        public bool PrepareBatch()
+        {
+            var recipe=Guide;
+            if (!Store.Serving || Pending!=0 || !Store.HandsFree || Store.FreeOven<0 || recipe==null ||
+                Store.Space<Store.Portions || !Store.Supplied(recipe.Id,Store.Portions) ||
+                !Store.Known(recipe.Id) && recipe!=Store.Trial) return false;
+            if (!Store.Bowl.Matches(recipe.Ingredients) && !Gather()) return false;
+            if (Queue(WorkPlace.Board) && Queue(WorkPlace.Oven)) return true;
+            Cancel();
+            return false;
+        }
+
+        public static bool TableStop(WorkPlace job) => job>=WorkPlace.Window && job<=WorkPlace.Corner;
+
+        public bool DeliverTo(int table,bool snack)
+        {
+            if (Pending!=0 || !Store.SetAside(table,snack)) return false;
+            return ResumeTable();
+        }
+
+        public bool ResumeTable()
+        {
+            if (Pending!=0 || Store.TableRun<0) return false;
+            Cook.Stop();
+            if (Store.PickingUp) pending.Enqueue(WorkPlace.PickUp);
+            pending.Enqueue(WorkPlace.Window+Store.TableRun);
+            Suggest();
+            return true;
+        }
+
+        public bool Queue(WorkPlace job,int oven=-1)
         {
             Notice = null;
             if (!CanRoute || job == WorkPlace.Floor || pending.Count >= MaxStops) return false;
+            if (Store.TableRun>=0) return Deny("먼저 자리에 빵을 가져다줘요");
+            if (Service(job))
+            {
+                if (Store.FloorLevel<(job==WorkPlace.Stockroom ? 1 : 2)) return false;
+                if (IsWorking || Pending!=0) return Deny("먼저 하던 일을 마쳐요");
+                Cook.Stop();
+                pending.Enqueue(job);
+                return true;
+            }
+            if (Store.Hours==ShopHours.Preparing) return Deny("먼저 영업을 시작해요");
+            if (Service(Current)) Cancel();
             if (Pantry(job))
             {
                 if (waiting || Store.Step == BakeStep.InOven && pending.Contains(WorkPlace.Oven)
                     && !pending.Contains(WorkPlace.Display)) Cancel();
                 if (!Store.CanMix) return Deny(Store.Step==BakeStep.Kneading ? "반죽하는 중이에요" :
-                    Store.Step==BakeStep.Dough ? "반죽을 화덕에 넣어요" : "먼저 빵을 진열해요");
+                    Store.Step==BakeStep.Dough ? "반죽을 오븐에 넣어요" : "먼저 빵을 진열해요");
                 var mix = Plan;
                 if (!mix.Change(Type(job),1)) return Deny("이 재료는 충분해요");
                 if (pending.Contains(WorkPlace.Board)) return Deny("반죽부터 마칠게요");
@@ -173,11 +264,11 @@ namespace CheeseCat
             else if (job == WorkPlace.Board)
             {
                 if (!Store.Serving) return Deny("오늘 주문은 모두 마쳤어요");
-                if (Store.Step != BakeStep.Empty) return Deny("화덕의 빵부터 진열해요");
+                if (!Store.HandsFree || Store.FreeOven<0) return Deny("오븐의 빵부터 꺼내요");
                 if (pending.Contains(WorkPlace.Board)) return false;
                 if (Store.Trial!=null && !Store.Trial.Ingredients.Matches(Plan))
                     return Deny("숨은 조합의 재료를 확인해요");
-                if (Recipe.Match(Plan) == null) return Deny("레시피 노트에서 재료를 확인해요");
+                if (BakeryMenu.Match(Plan) == null) return Deny("레시피 노트에서 재료를 확인해요");
             }
             else if (job == WorkPlace.Oven)
             {
@@ -185,6 +276,15 @@ namespace CheeseCat
                     Store.Step != BakeStep.Kneading && Store.Step != BakeStep.InOven &&
                     !pending.Contains(WorkPlace.Board)) return Deny("먼저 반죽을 만들어요");
                 if (pending.Contains(WorkPlace.Oven)) return false;
+                // A tap in the golden window counts even across the room. The
+                // queued pickup is lost on a detour, as are all other commands.
+                if (oven>=0 && (oven>=Store.OvenCount || !Store.Oven(oven).Ready ||
+                    Store.Step!=BakeStep.Ready || pending.Contains(WorkPlace.Board))) return false;
+                selectedOven=Store.Step==BakeStep.Ready && !pending.Contains(WorkPlace.Board) ?
+                    (oven>=0 ? oven : Store.Focus) : -1;
+                pickedAt=selectedOven>=0 ? Store.Elapsed : -1;
+                pickedGolden=unanswered=selectedOven>=0 && Store.Oven(selectedOven).Golden;
+                Store.Collecting=selectedOven;
             }
             else if (job == WorkPlace.Display)
             {
@@ -207,7 +307,7 @@ namespace CheeseCat
             {
                 case BakeProblem.Locked: return "레시피를 먼저 배워요";
                 case BakeProblem.NoRecipe: return "재료의 양을 다시 확인해요";
-                case BakeProblem.Funds: return "재료비가 모자라요";
+                case BakeProblem.Supplies: return "재료를 먼저 사 주세요";
                 case BakeProblem.Full: return "진열할 자리가 모자라요";
                 default: return "먼저 굽던 빵을 진열해요";
             }
@@ -215,9 +315,13 @@ namespace CheeseCat
 
         public void Tick(float seconds)
         {
+            Cook.Expand(Store.FloorLevel);
             Reached = WorkPlace.Floor;
             Notice = null;
+            GoldenTap = -1;
             if (seconds <= 0) return;
+            if (unanswered && ClaimedGolden) GoldenTap = Claimed;
+            unanswered = false;
             if (!CanRoute)
             {
                 if (Cook.Active || Pending > 0) Cancel();
@@ -251,13 +355,23 @@ namespace CheeseCat
         }
 
         bool waiting;
+        int selectedOven=-1, pickedAt=-1;
+        bool pickedGolden, unanswered;
         void Perform(WorkPlace p)
         {
             pending.Dequeue();
             bool ok;
-            if (Pantry(p)) ok = Store.Add(Type(p));
+            if (p==WorkPlace.PickUp) ok=Store.PickUpPlate();
+            else if (TableStop(p)) ok=Store.ServePlate(p-WorkPlace.Window);
+            else if (Service(p)) ok=true;
+            else if (Pantry(p)) ok = Store.Add(Type(p));
             else if (p == WorkPlace.Board) ok = Store.Knead();
-            else if (p == WorkPlace.Oven) ok = Store.UseOven();
+            else if (p == WorkPlace.Oven)
+            {
+                Store.Collecting=-1;
+                LastOven=Store.Step==BakeStep.Dough ? Store.FreeOven : selectedOven>=0 ? selectedOven : Store.Focus;
+                ok=Store.UseOven(selectedOven,pickedAt);
+            }
             else ok = p == WorkPlace.Display && Store.Display();
             if (!ok)
             {
