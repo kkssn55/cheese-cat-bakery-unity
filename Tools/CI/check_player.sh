@@ -72,6 +72,7 @@ for size in "$compact" "$wide"; do
     grep -q "^Bakery wait ${size%x*} bearing .* ears=.* pitch=.* steps=0.00/.* door=0.00/" "$log"
     grep -q "^Bakery wait ${size%x*} way out left=2 apart=.* heading=.* opinion=35$" "$log"
     grep -q "^Bakery wait ${size%x*} sale guest=.* cost=" "$log"
+    grep -q "^Bakery wait ${size%x*} heads turn=" "$log"
     grep -q "^Bakery wait ${size%x*} receipt left=.* reputation=50/" "$log"
     for film in wait-fresh wait-tired wait-gone; do
         grep -q "^Bakery sway ${size%x*} film $film .* shots=8 " "$log"

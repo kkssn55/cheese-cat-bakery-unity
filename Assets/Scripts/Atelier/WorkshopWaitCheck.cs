@@ -62,6 +62,31 @@ namespace CheeseCat.Atelier
                 }
         }
 
+        // The head of every guest goes on from where it was a step ago: from the line to the counter, from the
+        // shelf to the door and when a tray comes out of the oven.
+        readonly Dictionary<Transform,(Quaternion turn,int step)> heads=new Dictionary<Transform,(Quaternion,int)>();
+        float headTurn;
+        int headStep;
+        void NeedSmoothHeads()
+        {
+            headStep++;
+            void Look(ShopLine.Guest g)
+            {
+                if (g.Visit<0) return;
+                var head=Drawn(g.Visit).Find("Look");
+                if (heads.TryGetValue(head,out var was) && was.step==headStep-1)
+                {
+                    float turn=Quaternion.Angle(was.turn,head.localRotation);
+                    headTurn=Mathf.Max(headTurn,turn);
+                    Need(turn<=20,$"The head of guest {g.Visit+1} jumps by {turn:F1} at {owner.Store.Elapsed}");
+                }
+                heads[head]=(head.localRotation,headStep);
+            }
+            Look(floor.Line.Away);
+            Look(floor.Line.Counter);
+            for(int i=0;i<ShopCheer.Places;i++) Look(floor.Line.At(i));
+        }
+
         IEnumerable<string> InspectWait()
         {
             InspectShop(new ShopBook {day=3,cash=2000,opening=2000,regulars=2});
@@ -71,6 +96,9 @@ namespace CheeseCat.Atelier
             bool Stands(int place) => floor.Line.At(place).Visit>=0 && floor.Line.At(place).Stride==0;
             Need(s.Promote(Bread.Loaf) && s.Refill(Bread.Loaf,6) && s.Open(),"Waiting supplies");
             TickBakery(0);
+            heads.Clear();
+            headTurn=0;
+            watched=NeedSmoothHeads;
 
             // Two guests who have just come.
             foreach(var v in ShopWait(600,()=>Stands(0) && Stands(1) && s.Customer==BuyerStep.Waiting)) yield return v;
@@ -109,6 +137,7 @@ namespace CheeseCat.Atelier
             int walked=0;
             void Follow()
             {
+                NeedSmoothHeads();
                 NeedRoom(.72f,ref nearest);
                 if (floor.Line.Away.Visit<0) { walked=0; return; }
                 var body=Drawn(floor.Line.Away.Visit);
@@ -129,7 +158,7 @@ namespace CheeseCat.Atelier
             watched=Follow;
             foreach(var v in Film("wait-gone",Drawn(first),6)) yield return v;
             foreach(var v in ShopWait(120,()=>floor.Line.Away.Visit<0)) yield return v;
-            watched=null;
+            watched=NeedSmoothHeads;
 
             // The next one goes too, and whoever stands behind lets them by.
             foreach(var v in ShopWait(900,()=>s.LeftLine==2)) yield return v;
@@ -142,7 +171,7 @@ namespace CheeseCat.Atelier
             Outline(Drawn(floor.Line.At(0).Visit),"guest who steps aside");
             foreach(var v in Shot("164-gives-up")) yield return v;
             foreach(var v in ShopWait(120,()=>floor.Line.Away.Visit<0)) yield return v;
-            watched=null;
+            watched=NeedSmoothHeads;
             Debug.Log($"Bakery wait {Screen.width} way out left={s.LeftLine} apart={nearest:F2} heading={turned:F1} opinion={s.Satisfaction}");
 
             // Bread at last. It turns the heads in line, and the next guest pays for it, but does not forget.
@@ -164,6 +193,9 @@ namespace CheeseCat.Atelier
                 $"The wait costs {twin.LastScore}-{s.LastScore}, not {cost}");
             Debug.Log($"Bakery wait {Screen.width} sale guest={guest+1} stood={s.LastScore}/{twin.LastScore} cost={cost}");
             RoundTrip();
+
+            watched=null;
+            Debug.Log($"Bakery wait {Screen.width} heads turn={headTurn:F1}");
 
             // The evening: who went home is on the receipt, and the town's opinion has moved.
             s.Advance(s.TimeLeft-1);
