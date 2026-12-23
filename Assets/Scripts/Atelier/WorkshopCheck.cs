@@ -380,8 +380,9 @@ namespace CheeseCat.Atelier
                 BubbleShot(label);
                 return;
             }
-            // The motion pass (WorkshopMotionCheck.cs) draws off screen and keeps its own files.
-            if (motionRun) return;
+            // The motion pass (WorkshopMotionCheck.cs) draws off screen and keeps its own files, and so do
+            // the films of the practice guests (WorkshopPracticeCheck.cs).
+            if (motionRun || practiceRun) return;
             RecordOven();
             // Keep the original 730 ms regression shot. Separately sample the next
             // available fan stroke and the last half-second on this same order.
@@ -616,6 +617,8 @@ namespace CheeseCat.Atelier
             // Issue #14: the second and third guests in line on day 2, then the first three minutes of
             // a new guest, on a fresh day.
             foreach (var label in QueueRound()) yield return label;
+            // Their ears, hats and bags while they walk, wait and leave.
+            foreach (var label in PracticeRound()) yield return label;
             foreach (var label in LessonRound()) yield return label;
             // Issue #14: a bread bought on the settlement card, and the round after it.
             foreach (var label in InvestRound()) yield return label;

@@ -16,7 +16,7 @@ readonly review=(01-kitchen 09-ready 12-sale 26-expanded 32-full-case 64-twin-ba
     142-morning-desk 143-week 144-next-week 145-season 146-prices 147-three-tags 148-supplies 149-guest-types 150-badges
     151-party-guest 152-party-order 153-party-receipt 154-books 155-broken-oven 156-critic 157-critic-order
     158-rent-day 159-season-end 160-second-season 161-welcome-gift
-    sway-walk sway-idle sway-joy sway-scarf)
+    sway-walk sway-idle sway-joy sway-scarf practice-walk practice-idle practice-joy practice-bag)
 for size in "$compact" "$wide"; do
     export BAKERY_FRAMES="$PWD/player-check/$size"
     mkdir -p "$BAKERY_FRAMES"
@@ -58,6 +58,15 @@ for size in "$compact" "$wide"; do
         test -s "$BAKERY_FRAMES/review/$film.jpg"
     done
     grep -q "^Bakery sway ${size%x*} complete kinds=5 strips=4 calm=0.0$" "$log"
+    # The same for the three guests of the practice rounds, in line and at the counter.
+    for kind in Commuter Neighbour School; do
+        grep -q "^Bakery sway ${size%x*} practice $kind ear=.* kept=.* rest=" "$log"
+    done
+    for film in practice-walk practice-idle practice-joy practice-bag; do
+        grep -q "^Bakery sway ${size%x*} film $film .* shots=8 " "$log"
+        test -s "$BAKERY_FRAMES/review/$film.jpg"
+    done
+    grep -q "^Bakery sway ${size%x*} practice complete looks=3 strips=4 calm=0.0 maxDeg=" "$log"
     grep -q "^Bakery season ${size%x*} year day=31 grade=A party=1 rent=2400 gift=240$" "$log"
     grep -q "^Bakery store ${size%x*} complete shots=161 visits=6 sales=720 profit=300 " "$log"
     grep -q "^Bakery opening ${size%x*} guest=0 " "$log"

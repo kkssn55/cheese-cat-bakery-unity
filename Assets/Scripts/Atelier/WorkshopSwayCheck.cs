@@ -93,8 +93,9 @@ namespace CheeseCat.Atelier
         }
 
         // One strip of pictures in a row, every so many steps of a thirtieth of a second. half is half
-        // the height of the view and up how far above the floor it looks.
-        IEnumerable<string> Film(string name,Transform guest,int every,float half=.86f,float up=.6f)
+        // the height of the view and up how far above the floor it looks. step: one step of a practice
+        // round instead of the shop.
+        IEnumerable<string> Film(string name,Transform guest,int every,float half=.86f,float up=.6f,Action step=null)
         {
             var target=new RenderTexture(FilmSide,FilmSide,24,RenderTextureFormat.ARGB32);
             var read=new Texture2D(FilmSide,FilmSide,TextureFormat.RGB24,false);
@@ -112,7 +113,8 @@ namespace CheeseCat.Atelier
                     strip.SetPixels32(i*FilmSide,0,FilmSide,FilmSide,shot);
                     if (last!=null) moved=Mathf.Min(moved,Changed(last,shot)/(float)shot.Length);
                     last=shot;
-                    foreach(var v in ShopWait(every)) yield return v;
+                    if (step!=null) for(int k=0;k<every;k++) step();
+                    else foreach(var v in ShopWait(every)) yield return v;
                 }
                 Need(moved>=Acceptance.MinMovingPixelShare,$"The film {name} stands still: {moved*100:F2}% changes");
                 File.WriteAllBytes(Path.Combine(captures,"review",name+".jpg"),strip.EncodeToJPG(90));
