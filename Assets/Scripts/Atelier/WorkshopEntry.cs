@@ -32,7 +32,8 @@ namespace CheeseCat.Atelier
         {
             get
             {
-                if (isolated) return testSafe;
+                // Only the verification player sets this: its window has no cutouts of its own.
+                if (testSafe.width > 0) return testSafe;
                 var safe = Screen.safeArea;
                 return safe.width > 0 && safe.height > 0 ? safe : new Rect(0,0,Screen.width,Screen.height);
             }

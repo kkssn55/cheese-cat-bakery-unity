@@ -282,6 +282,7 @@ namespace CheeseCat.Atelier
             ShopClick("Bin Milk");
             foreach (var v in ShopWait(24)) yield return v;
             foreach (var v in Shot("05-pantry")) yield return v;
+            NeedLine(1,2);
             foreach (var v in ShopWait(180,()=>s.InBowl==2)) yield return v;
             var beforeExtra=Serialize(owner);
             Reach(WorkPlace.Egg,true);
@@ -507,6 +508,10 @@ namespace CheeseCat.Atelier
             InspectShop(new ShopBook());
             yield return null;
             var s=owner.Store;
+            foreach (var v in ShopWait(150,()=>InLine(0,1))) yield return v;
+            // The renderer has to have seen them once.
+            yield return null; yield return null;
+            NeedLine(0,1);
             ShopClick("Shop door");
             foreach (var v in Shot("73-first-basket")) yield return v;
             ShopClick("Buy packs"); yield return null;
@@ -519,6 +524,7 @@ namespace CheeseCat.Atelier
             Need(s.Materials==75 && s.Oven(0).duration==6000,"First tray cost or timing");
             foreach (var v in ShopWait(84)) yield return v;
             foreach (var v in Shot("74-next-tray")) yield return v;
+            NeedLine(1,2);
             ShopClick("Shop door");
             Need(owner.Pending==3 && owner.Plan.Matches(BakeryMenu.Get(Bread.Croissant).Ingredients),
                 "Second tray was not staged");

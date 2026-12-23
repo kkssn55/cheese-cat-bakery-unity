@@ -377,3 +377,63 @@ for size in "$compact" "$wide"; do
         base64 -w 6000 "$shot" | sed "s|^|TOWNJPG $size $(basename "$shot") |"
     done
 done
+
+# The way of a new player, on top of the checks above: the game starts as on a phone, from an empty
+# home folder, runs by its own clock and is played with its own buttons, from the icon to the first
+# sale. The second start finds the save of the first (Assets/Scripts/Atelier/WorkshopVisitCheck.cs).
+readonly visits=(visit-1-start visit-2-morning visit-3-line visit-4-sale visit-5-again
+    visit-film-second visit-film-third visit-film-waiting)
+for size in "$compact" "$wide"; do
+    export BAKERY_FRAMES="$PWD/player-check/$size"
+    width="${size%x*}"
+    rm -f "$BAKERY_FRAMES"/visit/*.png
+    home="$(mktemp -d)"
+    status=0
+    for visit in first return; do
+        log="$BAKERY_FRAMES/$visit-visit.log"
+        HOME="$home" XDG_CONFIG_HOME="$home/.config" LIBGL_ALWAYS_SOFTWARE=1 \
+            timeout 300s xvfb-run -a -s "-screen 0 1440x900x24" \
+            "$player" -force-glcore -screen-fullscreen 0 -screen-width "$width" -screen-height "${size#*x}" \
+            -logFile "$log" "-bakery-$visit-visit" || status=$?
+        grep -E '^(Bakery (visit|season|sway|check failed)|[A-Za-z]+Exception:|Shader error|Error:)' "$log" || true
+        if [[ "$status" -ne 0 ]]; then break; fi
+    done
+    rm -rf "$home"
+    for name in "${visits[@]}"; do
+        shot="$BAKERY_FRAMES/review/$name.jpg"
+        if [[ -f "$shot" ]]; then
+            base64 -w 6000 "$shot" | sed "s|^|SHOPJPG $size $name.jpg |"
+        fi
+    done
+    test "$status" -eq 0
+    first="$BAKERY_FRAMES/first-visit.log" return="$BAKERY_FRAMES/return-visit.log"
+    if grep -qE '^[A-Za-z]+Exception:|^Bakery check failed' "$first" "$return"; then exit 1; fi
+    # Two guests before the first tap, three taps to the open door, the second and third guest behind
+    # the first one, and the second at the counter after the first sale.
+    grep -q "^Bakery visit $width start taps=0 line=Commuter,Neighbour$" "$first"
+    grep -q "^Bakery visit $width open taps=3 counter=Commuter line=Neighbour,Reader ms=" "$first"
+    for guest in "1 Commuter" "2 Neighbour" "3 Reader"; do
+        grep -q "^Bakery visit $width guest=$guest ear=.* cloth=.* kept=.* standing=.* rest=" "$first"
+    done
+    grep -q "^Bakery visit $width sale taps=5 ms=[0-9]* sales=69 cash=374 next=Neighbour$" "$first"
+    grep -q "^Bakery visit $width first complete shots=4 strips=3$" "$first"
+    grep -q "^Bakery visit $width again day=1 sales=69 cash=374 line=Reader,School$" "$return"
+    grep -q "^Bakery visit $width return complete shots=1 calm=0.0$" "$return"
+    for name in "${visits[@]}"; do test -s "$BAKERY_FRAMES/review/$name.jpg"; done
+    python3 - "$size" <<'PY'
+import os
+from pathlib import Path
+import struct
+import sys
+
+expected = tuple(map(int, sys.argv[1].split('x')))
+shots = sorted((Path(os.environ['BAKERY_FRAMES'])/'visit').glob('*.png'))
+if [s.stem for s in shots] != ['visit-1-start', 'visit-2-morning', 'visit-3-line', 'visit-4-sale', 'visit-5-again']:
+    raise ValueError('Missing picture of the first visit')
+for shot in shots:
+    data = shot.read_bytes()
+    if not data.startswith(b'\x89PNG\r\n\x1a\n') or struct.unpack_from('>II', data, 16) != expected:
+        raise ValueError(f'Invalid picture of the first visit: {shot}')
+print(f'Bakery visit files {sys.argv[1]} shots={len(shots)}')
+PY
+done

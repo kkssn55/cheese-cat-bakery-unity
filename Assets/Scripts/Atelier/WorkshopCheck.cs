@@ -33,7 +33,7 @@ namespace CheeseCat.Atelier
         {
             var args=Environment.GetCommandLineArgs();
             bool full=args.Contains("-bakery-check");
-            if (!full && !args.Contains("-bakery-density-check")) return;
+            if (!full && !args.Contains("-bakery-density-check")) { PrepareVisit(args); return; }
             isolated=true;
             float inset=Screen.width==Acceptance.CompactWidth ? Acceptance.CompactCutout : Acceptance.WideCutout;
             float bottom=Acceptance.BottomInset;
@@ -630,7 +630,11 @@ namespace CheeseCat.Atelier
 
         IEnumerator Start()
         {
-            if (!isolated) yield break;
+            if (!isolated)
+            {
+                if (visiting) yield return Visit();
+                yield break;
+            }
             yield return null;
             var frames = (profileDpi>0 ? TradingDay() : Round()).GetEnumerator();
             var end = new WaitForEndOfFrame();

@@ -17,7 +17,7 @@ namespace CheeseCat.Atelier
         // What the loose parts of one guest did so far, in degrees.
         sealed class SwayTrace
         {
-            public float ear, cloth, kept, rest, yaw;
+            public float ear, cloth, kept, idle, rest, yaw;
             public int still, steps, quiet;
         }
         // One for each kind of guest while they are watched. Every step of the shop fills them in.
@@ -63,7 +63,11 @@ namespace CheeseCat.Atelier
                     t.kept=Mathf.Max(t.kept,kept);
                 }
                 // Two seconds after the last step only an ear may still twitch.
-                else if (t.still>60) t.rest=Mathf.Max(t.rest,Mathf.Max(cloth,kept));
+                else if (t.still>60)
+                {
+                    t.rest=Mathf.Max(t.rest,Mathf.Max(cloth,kept));
+                    t.idle=Mathf.Max(t.idle,ear);
+                }
             }
             for(int i=0;i<ShopCheer.Places;i++) Take(floor.Line.At(i),floor.Line.At(i).Stride>0);
             Take(floor.Line.Counter,floor.Line.Counter.Stride>0 || s.Customer==BuyerStep.Leaving || s.Impatient);
@@ -92,6 +96,14 @@ namespace CheeseCat.Atelier
             }
         }
 
+        // The time between two pictures: steps of the shop of a check, or frames of the running game
+        // (WorkshopVisitCheck), of which the film itself takes one.
+        IEnumerable<string> Passing(int every)
+        {
+            if (isolated) { foreach(var v in ShopWait(every)) yield return v; yield break; }
+            for(int i=1;i<every;i++) yield return null;
+        }
+
         // One strip of pictures in a row, every so many steps of a thirtieth of a second. half is half
         // the height of the view and up how far above the floor it looks. step: one step of a practice
         // round instead of the shop.
@@ -114,7 +126,7 @@ namespace CheeseCat.Atelier
                     if (last!=null) moved=Mathf.Min(moved,Changed(last,shot)/(float)shot.Length);
                     last=shot;
                     if (step!=null) for(int k=0;k<every;k++) step();
-                    else foreach(var v in ShopWait(every)) yield return v;
+                    else foreach(var v in Passing(every)) yield return v;
                 }
                 Need(moved>=Acceptance.MinMovingPixelShare,$"The film {name} stands still: {moved*100:F2}% changes");
                 File.WriteAllBytes(Path.Combine(captures,"review",name+".jpg"),strip.EncodeToJPG(90));
