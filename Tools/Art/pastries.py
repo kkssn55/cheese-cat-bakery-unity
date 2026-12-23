@@ -8,6 +8,9 @@ white loaf, melted cheese, the lattice of a melon bun. Every surface is sculpted
 meshed, reduced and painted per corner with its own shade between the parts, like the other pieces in
 the file. The tools beside them (tray, dough, rolling pin) are written back as they were.
 
+On the shelf a loaf is only about 20 px wide. What names a loaf (a cut, a drip, a sprinkle) is therefore
+about 8% of its width or more, and there are few of them: finer detail turns into noise there.
+
 No loaf has a face. Front is -Y here and the customers' side in the shop. All stand on z = 0.
 Needs bpy, numpy and scikit-image; CI does not run this script.
 """
@@ -19,8 +22,7 @@ import numpy as np
 from skimage.measure import marching_cubes
 
 WIDTH = .325
-CREAM, BUTTER = (1, .955, .875), (1, .84, .50)
-CRUST, TOAST, CHOCOLATE = (.93, .62, .27), (.76, .40, .15), (.40, .205, .125)
+CRUST, CHOCOLATE = (.93, .62, .27), (.40, .205, .125)
 
 
 def mix(a, b, t):
@@ -60,6 +62,15 @@ def slab(outline, z, low, high, r):
     return np.minimum(d.max(-1), 0) + np.linalg.norm(np.maximum(d, 0), axis=-1) - r
 
 
+def rolled(p, a, b, r, bend=0.0):
+    """A small piece rolled by hand: a little bent, with one end thicker than the other."""
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    along = (b - a) / np.linalg.norm(b - a)
+    t = np.clip((p - (a + b) / 2) @ along / (np.linalg.norm(b - a) / 2), -1.4, 1.4)
+    side = np.cross(along, [.1, .2, 1])
+    return capsule(p - np.multiply.outer(bend * (t * t - .4), side), a, b, r) - .08 * r * np.sin(1.7 * t + .6)
+
+
 def grain(p, scale=1.0):
     """Quiet unevenness without a pattern, about -1..1."""
     x, y, z = (p * scale)[..., 0], (p * scale)[..., 1], (p * scale)[..., 2]
@@ -89,45 +100,51 @@ def around(centre, size):
 # Every function returns the parts of one loaf at a width of about 1.
 
 def loaf():
-    yaw, length = 24, .37
+    yaw, length = 22, .235
+
+    def placed(p):
+        """The cut leans back a little and shows more of itself to somebody looking down."""
+        q = turn(p, yaw)
+        q[..., 1] = q[..., 1] - .22 * (q[..., 2] - .27) * step(.12, -.12, q[..., 1])
+        return q
 
     def section(q):
         x, z = q[..., 0], q[..., 2]
-        body = np.stack([np.abs(x) - .30, np.abs(z - .24) - .20], -1)
+        body = np.stack([np.abs(x) - .30, np.abs(z - .212) - .172], -1)
         body = np.linalg.norm(np.maximum(body, 0), axis=-1) + np.minimum(body.max(-1), 0) - .045
-        crown = ellipsoid(np.stack([x, 0 * x, z], -1), (0, 0, .47), np.array([.405, 1, .195]))
+        crown = ellipsoid(np.stack([x, 0 * x, z], -1), (0, 0, .405), np.array([.405, 1, .172]))
         return smin(body, crown, .045)
 
     def crust(p):
-        q = turn(p, yaw)
-        rise = .032 * np.cos(q[..., 1] * math.pi / .1235)
-        q[..., 2] = q[..., 2] - rise * step(.3, .6, q[..., 2])
+        q = placed(p)
+        rise = .030 * np.cos(q[..., 1] * math.pi / .1175)
+        q[..., 2] = q[..., 2] - rise * step(.27, .54, q[..., 2])
         return slab(section(q), q[..., 1], -length, length, .035) + .004 * grain(p, 2)
 
-    holes = [(-.17, .15), (.13, .12), (-.03, .27), (.2, .33), (-.2, .39), (.05, .46), (-.09, .54), (.17, .54), (.24, .20)]
+    holes = [(-.23, .14), (-.13, .23), (-.01, .12), (.22, .22), (.16, .33), (.24, .445)]
 
     def crumb(p):
-        q = turn(p, yaw)
-        d = slab(section(q) + .052, q[..., 1], -length - .012, -length + .05, .010)
+        q = placed(p)
+        d = slab(section(q) + .060, q[..., 1], -length - .012, -length + .05, .018) + .003 * grain(p, 4)
         for i, (x, z) in enumerate(holes):
-            d = smax(d, -ellipsoid(q, (x, -length - .014, z), np.array([.024 + .006 * (i % 3), .0145, .020])), .004)
+            d = smax(d, -ellipsoid(q, (x, -length - .014, z), np.array([.028 + .010 * (i % 3), .007, .021 + .004 * (i % 2)])), .004)
         return d
 
     def crust_paint(p, n):
-        q = turn(p, yaw)
-        c = mix((.95, .69, .34), CRUST, step(.05, .38, p[..., 2]))
-        c = mix(c, (.84, .49, .19), .85 * step(.38, .60, p[..., 2] + .03 * grain(p, 3)))
-        c = mix(c, (.97, .70, .34), .45 * step(.2, .9, np.cos(q[..., 1] * math.pi / .1235)) * step(.55, .66, p[..., 2]))
-        return mix(c, (.72, .37, .14), .55 * step(.30, .37, -q[..., 1]))
+        q = placed(p)
+        c = mix((.95, .69, .34), CRUST, step(.05, .34, p[..., 2]))
+        c = mix(c, (.84, .49, .19), .85 * step(.34, .54, p[..., 2] + .03 * grain(p, 3)))
+        c = mix(c, (.97, .70, .34), .45 * step(.2, .9, np.cos(q[..., 1] * math.pi / .1175)) * step(.49, .59, p[..., 2]))
+        return mix(c, (.66, .32, .11), .85 * step(length - .06, length, -q[..., 1]))
 
     def crumb_paint(p, n):
-        q = turn(p, yaw)
-        c = mix(CREAM, (1, .90, .72), step(-.10, -.02, section(q)))
+        q = placed(p)
+        c = mix((1, .975, .885), (1, .92, .74), step(-.10, -.055, section(q)))
         for x, z in holes:
-            c = mix(c, (.95, .80, .58), 1 - step(.012, .034, np.hypot(q[..., 0] - x, q[..., 2] - z)))
+            c = mix(c, (.97, .85, .65), 1 - step(.014, .042, np.hypot(q[..., 0] - x, q[..., 2] - z)))
         return c
 
-    return [Part(crust, crust_paint, 2100), Part(crumb, crumb_paint, 1300, cells=120)]
+    return [Part(crust, crust_paint, 2000), Part(crumb, crumb_paint, 2400, cells=120)]
 
 
 def bun(p, radii, lobes, amount):
@@ -142,53 +159,55 @@ def bun(p, radii, lobes, amount):
 
 def cheese():
     size = (.50, .43, .50)
-    spots = [(-.27, .02, .068), (-.12, -.19, .078), (.13, -.16, .062), (.30, -.03, .070), (.17, .16, .072),
-             (-.08, .20, .064), (-.30, .19, .050), (.02, .02, .052), (.33, .17, .046)]
+    # One sheet of melted cheese that runs down unevenly, as in the picture. The browned blisters
+    # differ in size and never lie side by side.
+    spots = [(-.27, .06, .095), (.31, .10, .060), (.05, .27, .070), (.17, -.20, .046)]
+    runs = [(-.21, -.40, .30, .085), (.13, -.39, .24, .055), (.42, -.20, .20, .060), (-.46, -.05, .16, .050)]
 
     def edge(p):
         a = np.arctan2(p[..., 1], p[..., 0])
-        return .245 + .050 * np.sin(3 * a + 1.1) + .058 * np.sin(7 * a + .5) + .022 * np.sin(11 * a)
+        line = .30 + .035 * np.sin(3 * a + 1.1) + .030 * np.sin(7 * a + .5)
+        for x, y, deep, wide in runs:
+            line = line - deep * np.exp(-((p[..., 0] - x) ** 2 + (p[..., 1] - y) ** 2) / (2 * wide ** 2))
+        return line
 
     def base(p):
         return bun(p, size, 6, .016) + .004 * grain(p, 2)
 
     def melted(p):
-        d = bun(p, size, 6, .016) - .036 - .007 * grain(p, 2.4)
+        d = bun(p, size, 6, .016) - .042 - .008 * grain(p, 2.4)
         for x, y, r in spots:
             top = math.sqrt(max(0, 1 - (x / size[0]) ** 2 - (y / size[1]) ** 2)) * size[2] * .70 + size[2] * .30
-            d = smin(d, ellipsoid(p, (x, y, top + .020), np.array([r, r, .032])), .030)
-        return smax(d, edge(p) - p[..., 2], .055)
+            d = smin(d, ellipsoid(p, (x, y, top + .024), np.array([r, r, .032])), .030)
+        return smax(d, edge(p) - p[..., 2], .050)
 
     def base_paint(p, n):
-        c = mix((1, .82, .51), CRUST, step(.05, .24, p[..., 2]))
-        return mix(c, TOAST, .5 * step(.20, .34, p[..., 2] + .03 * grain(p, 3)))
+        c = mix((1, .80, .47), (.92, .57, .23), step(.05, .22, p[..., 2]))
+        return mix(c, (.79, .44, .18), .80 * step(.16, .32, p[..., 2] + .03 * grain(p, 3)))
 
     def melted_paint(p, n):
-        c = mix((1, .80, .36), (1, .89, .54), step(.25, .52, p[..., 2] + .05 * grain(p, 2)))
+        c = mix((1, .80, .34), (1, .91, .52), step(.12, .50, p[..., 2] + .05 * grain(p, 2)))
         for x, y, r in spots:
             d = np.hypot(p[..., 0] - x, p[..., 1] - y) / r
-            c = mix(c, (.95, .58, .19), .95 * (1 - step(.72, 1.22, d)))
-            c = mix(c, (.78, .37, .11), .80 * (1 - step(.20, .82, d)))
+            c = mix(c, (.95, .60, .20), .90 * (1 - step(.70, 1.22, d)))
+            c = mix(c, (.80, .41, .13), .70 * (1 - step(.15, .80, d)))
         return c
 
-    parts = [Part(base, base_paint, 1000), Part(melted, melted_paint, 2700, cells=108)]
-    flecks = [(-.20, .10), (-.05, .09), (.09, .08), (.02, -.08), (-.16, -.06), (.17, .02), (-.02, .16), (.10, -.03),
-              (-.10, .02), (.22, .08), (.05, .15), (-.23, .00)]
-    for i, (x, y) in enumerate(flecks):
-        top = math.sqrt(1 - (x / size[0]) ** 2 - (y / size[1]) ** 2) * size[2] * .70 + size[2] * .30 + .043
-        a, w = i * 1.9, .020 + .005 * (i % 3)
-        end = np.array([math.cos(a), math.sin(a), 0]) * w
-        c = np.array([x, y, top])
-        parts.append(Part(lambda p, c=c, end=end: capsule(p, c - end, c + end, .013),
-                          lambda p, n, i=i: mix((.34, .50, .15), (.50, .64, .24), np.full(p.shape[:-1], i % 3 / 2)),
-                          44, cells=18, **around(c, .055)))
+    parts = [Part(base, base_paint, 1300), Part(melted, melted_paint, 2900, cells=108)]
+    herbs = [(-.13, -.10, .5), (.02, -.16, 2.2), (.05, .03, .1), (-.07, .10, 1.3), (.21, -.03, 1.0)]
+    for i, (x, y, a) in enumerate(herbs):
+        top = math.sqrt(1 - (x / size[0]) ** 2 - (y / size[1]) ** 2) * size[2] * .70 + size[2] * .30 + .048
+        c, end = np.array([x, y, top]), np.array([math.cos(a), math.sin(a), 0]) * .040
+        parts.append(Part(lambda p, c=c, end=end: rolled(p, c - end, c + end, .023, .005),
+                          lambda p, n, i=i: mix((.33, .50, .14), (.50, .66, .24), np.full(p.shape[:-1], i % 3 / 2)),
+                          80, cells=24, **around(c, .085)))
     return parts
 
 
 def croissant():
-    centre, radius, reach = np.array([0, -.235, 0]), .345, 1.86
-    # Four rolled layers from the middle to each tip. Every one ends in a lip over the next.
-    borders = [.0, .16, .42, .66, .86, 1.3]
+    centre, radius, reach = np.array([0, -.235, 0]), .350, 1.80
+    # Three rolled layers from the middle to each tip. Every one ends in a lip over the next.
+    borders = [.0, .20, .52, .80, 1.3]
 
     def frame(p):
         q = p - centre
@@ -199,18 +218,27 @@ def croissant():
 
     def layer(t, round_):
         s = t + .045 * np.sin(round_) - .035 * np.cos(round_)
-        size, shade = np.zeros_like(t), np.zeros_like(t)
-        for i in range(5):
+        size, shade, last = np.zeros_like(t), np.zeros_like(t), None
+        for i, thick in enumerate((.226, .196, .154, .112)):
             lo, hi = borders[i], borders[i + 1]
             u = np.clip((s - lo) / (hi - lo), 0, 1)
             inside = (s >= lo) & (s < hi) if i else s < hi
-            thick = (.212, .186, .152, .116, .092)[i]
             # Rolled dough: each layer comes out from under the last one and swells.
-            swell = np.cos(t / borders[1] * .45) if i == 0 else .87 + .13 * np.sin(math.pi * np.clip(.12 + .72 * u, 0, 1))
-            if i == 4:
-                swell = (1 - .60 * step(.0, .42, u))
-            size = np.where(inside, thick * swell, size)
-            shade = np.where(inside, (u if i < 4 else .42 + .5 * u) if i else .30 + .62 * np.clip(t / borders[1], 0, 1) ** 2, shade)
+            if i == 0:
+                own, end = thick * np.cos(np.clip(t / borders[1], 0, 1.3) * .45), thick * .90
+            elif i < 3:
+                own, end = thick * (.80 + .20 * np.sin(math.pi * np.clip(.05 + .75 * u, 0, 1))), thick * .92
+            else:
+                own, end = thick * (1 - .60 * step(.0, .46, u)), 0
+            if last:
+                own = last + (own - last) * step(.0, .07, s - lo)
+            last = end
+            size = np.where(inside, own, size)
+            if i == 0:
+                u = .30 + .70 * np.clip(t / borders[1], 0, 1) ** 2
+            elif i == 3:
+                u = np.minimum(1.6 * u, .42 + .45 * u)
+            shade = np.where(inside, u, shade)
         return size, shade
 
     def body(p):
@@ -223,14 +251,12 @@ def croissant():
     def paint(p, n):
         q, t, out, round_ = frame(p)
         size, u = layer(t, round_)
-        c = mix((.99, .75, .36), (.90, .53, .20), step(.15, .8, u + .10 * grain(p, 4)))
-        streak = .5 + .5 * np.sin(u * 19 + 2 * grain(p, 3))
-        c = mix(c, (1, .82, .46), .26 * streak * (1 - step(.5, .9, u)))
-        c = mix(c, (.66, .31, .10), .85 * step(.80, .97, u))
-        c = mix(c, (.60, .29, .10), .75 * (1 - step(.0, .10, u)) * step(.12, .2, t))
+        c = mix((1, .79, .40), (.93, .58, .23), step(.35, .85, u + .08 * grain(p, 4)))
+        c = mix(c, (.60, .27, .08), .95 * step(.80, .95, u))
+        c = mix(c, (.58, .26, .08), .90 * (1 - step(.04, .17, u)) * step(.12, .2, t))
         return mix(c, (.72, .38, .14), .45 * (1 - step(.02, .12, p[..., 2])))
 
-    return [Part(body, paint, 4300, low=(-.62, -.62, -.03), high=(.62, .42, .50), cells=128)]
+    return [Part(body, paint, 5000, low=(-.62, -.62, -.03), high=(.62, .42, .50), cells=128)]
 
 
 def melon():
@@ -238,12 +264,12 @@ def melon():
 
     def lattice(p):
         lines = []
-        for angle in (38, -38):
+        for angle in (36, -36):
             a = math.radians(angle)
             s = p[..., 0] * math.cos(a) + p[..., 1] * math.sin(a)
             # The lattice widens towards the rim, as it does on a rounded top.
             s = np.arcsin(np.clip(s / .56, -1, 1)) * .50
-            lines.append(np.abs((s / .172 + .5) % 1 - .5) * .172)
+            lines.append(np.abs((s / .245 + .5) % 1 - .5) * .245)
         return np.minimum(*lines)
 
     def edge(p):
@@ -254,55 +280,60 @@ def melon():
         return bun(p, size, 9, .014)
 
     def shell(p):
-        groove = .032 * np.exp(-(lattice(p) / .017) ** 2)
-        d = bun(p, size, 9, .014) - .030 + groove - .004 * grain(p, 4)
+        groove = .034 * np.exp(-(lattice(p) / .032) ** 2)
+        d = bun(p, size, 9, .014) - .040 + groove - .004 * grain(p, 4)
         return smax(d, edge(p) - p[..., 2], .035)
 
     def shell_paint(p, n):
         c = mix((1, .80, .40), (1, .89, .56), step(.15, .5, p[..., 2] + .05 * grain(p, 3)))
-        c = mix(c, (.93, .60, .22), .35 * step(.35, 1, grain(p, 5)))
-        return mix(c, (.83, .43, .13), .92 * (1 - step(.010, .027, lattice(p))))
+        c = mix(c, (.93, .60, .22), .20 * step(.35, 1, grain(p, 5)))
+        return mix(c, (.83, .44, .15), .95 * (1 - step(.020, .046, lattice(p))))
 
     return [Part(base, lambda p, n: mix((1, .86, .60), (.94, .67, .33), step(.03, .16, p[..., 2])), 500),
             Part(shell, shell_paint, 4700, cells=132)]
 
 
 def baguette():
-    yaw, cuts = 27, (-.315, -.105, .105, .315)
+    yaw, cuts = 38, (-.265, .0, .265)
 
     def shape(q):
-        taper = 1 - .46 * step(.24, .52, np.abs(q[..., 0]))
+        taper = 1 - .38 * step(.18, .56, np.abs(q[..., 0]))
         d = np.sqrt(np.maximum(np.abs(q[..., 0]) - .40, 0) ** 2 + (q[..., 1] / taper) ** 2 +
-                    ((q[..., 2] - .125) / (taper * .86)) ** 2) - .148
+                    ((q[..., 2] - .145) / (taper * .86)) ** 2) - .172
         return smax(d * .7, -q[..., 2], .04)
 
     def slash(q, x, grow):
-        r = turn(q - np.array([x, 0, 0]), 40)
-        return ellipsoid(r, (0, 0, .219), np.array([.150 + grow, .054 + grow, .030 + grow]))
+        r = turn(q - np.array([x, 0, 0]), -34)
+        return ellipsoid(r, (0, 0, .258), np.array([.178 + grow, .066 + grow, .036 + grow]))
 
     def crust(p):
         q = turn(p, yaw)
-        d = shape(q) + .003 * grain(p, 3)
+        d = shape(q) + .005 * grain(p, 2.5)
         for x in cuts:
             d = smax(d, -slash(q, x, .016), .020)
             # The lip that lifts beside each cut.
-            r = turn(q - np.array([x, 0, 0]), 40)
-            d = smin(d, capsule(r, (-.080, .060, .226), (.080, .060, .226), .012), .030)
+            r = turn(q - np.array([x, 0, 0]), -34)
+            d = smin(d, rolled(r, (-.080, .074, .246), (.090, .076, .260), .015, .010), .034)
         return d
+
+    def opened(p, x):
+        """The pale inside of a cut. It ends just below the line of the crust."""
+        q = turn(p, yaw)
+        return smax(slash(q, x, .000), shape(q) / .7 + .006, .010) + .003 * grain(p, 4)
 
     def crust_paint(p, n):
         q = turn(p, yaw)
         c = mix((.98, .75, .40), (.89, .55, .21), step(.03, .17, p[..., 2] + .03 * grain(p, 4)))
         c = mix(c, (.76, .39, .13), .6 * step(.36, .54, np.abs(q[..., 0])))
         near = np.min([slash(q, x, 0) for x in cuts], axis=0)
-        return mix(c, (.78, .42, .15), .60 * (1 - step(.010, .034, near)))
+        return mix(c, (.78, .42, .15), .85 * (1 - step(.010, .042, near)))
 
-    parts = [Part(crust, crust_paint, 2900, low=(-.6, -.45, -.03), high=(.6, .45, .34), cells=132)]
+    parts = [Part(crust, crust_paint, 2900, low=(-.6, -.55, -.03), high=(.6, .55, .38), cells=132)]
     for x in cuts:
-        c = turn(np.array([[x, 0, .225]]), -yaw)[0]
-        parts.append(Part(lambda p, x=x: slash(turn(p, yaw), x, -.004) + .003 * grain(p, 6),
-                          lambda p, n: mix((1, .89, .64), (.98, .79, .47), .5 + .5 * grain(p, 6)),
-                          230, cells=40, **around(c, .15)))
+        c = turn(np.array([[x, 0, .262]]), -yaw)[0]
+        parts.append(Part(lambda p, x=x: opened(p, x),
+                          lambda p, n: mix((1, .96, .78), (1, .90, .65), .5 + .5 * grain(p, 6)),
+                          320, cells=44, **around(c, .20)))
     return parts
 
 
@@ -315,7 +346,7 @@ def donut():
 
     def edge(p):
         a, out = np.arctan2(p[..., 1], p[..., 0]), np.hypot(p[..., 0], p[..., 1]) - ring
-        wave = .165 + .030 * np.sin(8 * a + .5) + .020 * np.sin(5 * a + 2)
+        wave = .190 + .036 * np.sin(6 * a + .5) + .022 * np.sin(4 * a + 2)
         return np.where(out > 0, wave, .20 + .012 * np.sin(6 * a))
 
     def glaze(p):
@@ -331,19 +362,20 @@ def donut():
 
     parts = [Part(lambda p: torus(p), dough_paint, 900), Part(glaze, glaze_paint, 1900, cells=104)]
     tones = [(1, .60, .68), (1, .86, .40), (.60, .84, .72), (1, .95, .88), (.77, .68, .92)]
-    for i in range(20):
-        a = i * 2 * math.pi / 20 + .11 * math.sin(i * 5.1)
-        lean = (.95, -.75, .15, .55, -.35)[i % 5]
-        size = thick + .030
+    # Angle round the ring, lean from its crest, direction of the piece, colour.
+    sprinkles = [(357, .42, 1.0, 0), (41, .05, 2.3, 1), (82, .22, .2, 3), (125, .34, 1.2, 2), (169, -.08, 2.0, 4),
+                 (208, .66, .5, 0), (251, .06, 2.6, 3), (306, .52, 1.9, 1)]
+    for i, (turned, lean, way, tone) in enumerate(sprinkles):
+        a = math.radians(turned)
+        size = thick + .032
         out, z = ring + size * math.sin(lean) * .98, .160 + .88 * size * math.cos(lean)
         c = np.array([math.cos(a) * out, math.sin(a) * out, z])
-        way = i * 2.4
         along, across = np.array([-math.sin(a), math.cos(a), 0]), np.array(
             [math.cos(a) * math.cos(lean), math.sin(a) * math.cos(lean), -.88 * math.sin(lean)])
-        end = (along * math.cos(way) + across * math.sin(way)) * .030
-        parts.append(Part(lambda p, c=c, end=end: capsule(p, c - end, c + end, .0145),
-                          lambda p, n, i=i: np.broadcast_to(np.array(tones[i % 5]), p.shape).copy(),
-                          52, cells=20, **around(c, .055)))
+        end = (along * math.cos(way) + across * math.sin(way)) * .062
+        parts.append(Part(lambda p, c=c, end=end, i=i: rolled(p, c - end, c + end, .042, .006 * (-1) ** i),
+                          lambda p, n, tone=tone: np.broadcast_to(np.array(tones[tone]), p.shape).copy(),
+                          130, cells=27, **around(c, .122)))
     return parts
 
 
@@ -358,13 +390,13 @@ def berry(p, centre, size):
 
 def leaves(parts, at, size):
     for i in range(5):
-        a = i * 2 * math.pi / 5 + .4
+        a = i * 2 * math.pi / 5 + .94
         way = np.array([math.cos(a), math.sin(a), 0])
-        c = np.asarray(at) + way * size * .50
+        c = np.asarray(at) + way * size * .44
 
         def leaf(p, c=c, a=a):
             q = turn(p - c, math.degrees(a))
-            q[..., 2] += .55 * q[..., 0] ** 2 / size
+            q[..., 2] += .55 * np.maximum(q[..., 0], 0) ** 2 / size
             return ellipsoid(q, (0, 0, 0), np.array([size * .58, size * .22, size * .10]))
         parts.append(Part(leaf, lambda p, n: mix((.38, .56, .20), (.56, .73, .32), step(-.2, .9, n[..., 2])), 60,
                           cells=26, **around(c, size * .75)))
@@ -388,39 +420,39 @@ def cake():
 
     def sponge(p, n):
         c = mix((1, .84, .47), (.95, .70, .33), .5 + .5 * grain(p, 9))
-        return mix(c, (.83, .50, .20), .55 * (1 - step(.0, .035, np.minimum(p[..., 2], np.abs(p[..., 2] - .30)))))
+        return mix(c, (.83, .50, .20), .55 * (1 - step(.0, .035, np.minimum(p[..., 2], np.abs(p[..., 2] - .32)))))
 
     def cream(p, n):
         return mix((1, .93, .85), (1, .975, .93), step(-.1, .8, n[..., 2]))
 
     def icing(p):
-        top = slab(outline(p, .012), p[..., 2], .425, .520, .032)
+        top = slab(outline(p, .012), p[..., 2], .395, .480, .032)
         # The rim of the whole cake is coated down to the plate.
         rim = np.abs(np.linalg.norm(p[..., :2] - corners[0], axis=-1) - .925) - .018
-        coat = smax(smax(rim, outline(p, .014), .012), np.abs(p[..., 2] - .25) - .25, .02)
+        coat = smax(smax(rim, outline(p, .014), .012), np.abs(p[..., 2] - .23) - .23, .02)
         return smin(top, coat, .03) + .003 * grain(p, 3)
 
-    parts = [Part(layer(.0, .155, 0, .014), sponge, 460), Part(layer(.150, .305, -.010, .016), cream, 460),
-             Part(layer(.300, .430, 0, .014), sponge, 420), Part(icing, cream, 950, cells=100)]
+    parts = [Part(layer(.0, .115, 0, .014), sponge, 460), Part(layer(.110, .325, -.010, .016), cream, 460),
+             Part(layer(.320, .400, 0, .014), sponge, 420), Part(icing, cream, 950, cells=100)]
     along = (corners[1] - corners[0]) / np.linalg.norm(corners[1] - corners[0])
     out = np.array([along[1], -along[0]])
-    for s in (.26, .50, .74):
-        c = np.append(corners[0] + along * s - out * .012, .226)
+    for s in (.225, .490, .755):
+        c = np.append(corners[0] + along * s - out * .012, .216)
 
         def half(p, c=c):
             q = p - c
             r = np.stack([q[..., :2] @ along, q[..., :2] @ out, q[..., 2]], -1)
-            r[..., 0] /= np.maximum(.45, 1 - .9 * np.clip(r[..., 2] / .075, -.2, 1) * .55)
-            return ellipsoid(r, (0, 0, 0), np.array([.092, .028, .064]))
+            r[..., 0] /= np.maximum(.45, 1 - .9 * np.clip(r[..., 2] / .100, -.2, 1) * .55)
+            return ellipsoid(r, (0, 0, 0), np.array([.108, .034, .088]))
 
         def half_paint(p, n, c=c):
             q = p - c
-            d = np.hypot((q[..., :2] @ along) / .092, q[..., 2] / .064)
-            return mix((1, .80, .76), (.92, .27, .25), step(.30, .78, d))
-        parts.append(Part(half, half_paint, 240, cells=40, **around(c, .13)))
-    dollops = [(-.24, -.115, .072), (.215, .215, .082), (.235, -.225, .080)]
+            d = np.hypot((q[..., :2] @ along) / .108, q[..., 2] / .088)
+            return mix((1, .74, .69), (.92, .24, .23), step(.22, .62, d))
+        parts.append(Part(half, half_paint, 260, cells=40, **around(c, .15)))
+    dollops = [(-.275, -.130, .088), (.250, .060, .105)]
     for x, y, r in dollops:
-        c = np.array([x, y, .52])
+        c = np.array([x, y, .48])
 
         def dollop(p, c=c, r=r):
             q = p - c
@@ -429,27 +461,27 @@ def cake():
             ring = np.stack([out, 0 * out, q[..., 2]], -1)
             d = ellipsoid(ring, (0, 0, .30 * r), np.array([r, 1, .52 * r]))
             return smin(d, ellipsoid(ring, (0, 0, .78 * r), np.array([.56 * r, 1, .56 * r])), .3 * r) * .8
-        parts.append(Part(dollop, cream, 260, cells=46, low=c - [.12, .12, .03], high=c + [.12, .12, .16]))
-    c, size = np.array([.045, -.015, .640]), .150
+        parts.append(Part(dollop, cream, 260, cells=46, low=c - [.15, .15, .03], high=c + [.15, .15, .20]))
+    c, size = np.array([-.010, -.010, .600]), .205
     seeds = []
     for ring_, height, count in ((.735, .30, 9), (.735, -.08, 9), (.585, -.44, 7)):
         for i in range(count):
-            a = 2 * math.pi * (i + .5 * (height < 0) * (height > -.3)) / count
+            a = 2 * math.pi * (i + .3 + .5 * (height < 0) * (height > -.3)) / count
             seeds.append(c + size * np.array([ring_ * math.cos(a), ring_ * math.sin(a), height]))
 
     def red(p):
         d = berry(p, c, size)
         for s in seeds:
-            d = smax(d, .013 - np.linalg.norm(p - s, axis=-1), .010)
+            d = smax(d, .012 - np.linalg.norm(p - s, axis=-1), .010)
         return d
 
     def red_paint(p, n):
         k = mix((.88, .20, .19), (1, .40, .34), step(-.3, .9, n @ np.array([-.4, -.3, .86])))
         k = mix(k, (1, .72, .62), .5 * step(.55, .95, (p[..., 2] - c[2]) / size))
         near = np.min([np.linalg.norm(p - s, axis=-1) for s in seeds], axis=0)
-        return mix(k, (1, .83, .45), .9 * (1 - step(.008, .020, near)))
-    parts.append(Part(red, red_paint, 1300, cells=92, **around(c, .19)))
-    leaves(parts, c + [0, 0, size * .92], .105)
+        return mix(k, (1, .86, .50), .9 * (1 - step(.012, .024, near)))
+    parts.append(Part(red, red_paint, 1300, cells=92, **around(c, .24)))
+    leaves(parts, c + [0, 0, size * .97], .170)
     return parts
 
 
@@ -459,62 +491,64 @@ def pudding():
         return np.min([capsule(q, a, b, r) for a, b in zip(points, points[1:])], axis=0)
 
     def plate(p):
-        return lathe(p, [(0, .026), (.33, .026), (.42, .042), (.478, .076)], .022)
+        return lathe(p, [(0, .026), (.29, .026), (.345, .038), (.378, .066)], .023) - .002 * grain(p, 2)
 
     def custard(p, grow=0):
         z = p[..., 2]
         r = np.hypot(p[..., 0], p[..., 1])
-        side = (r - (.350 - .235 * (z - .05))) * .97
-        return slab(side - grow, z, .045 - grow, .415 + grow, .045)
+        side = (r - (.318 - .195 * (z - .05))) * .97 - .005 * grain(p, 3)
+        return slab(side - grow, z, .045 - grow, .485 + grow, .050)
 
     def edge(p):
         a = np.arctan2(p[..., 1], p[..., 0])
-        return .300 + .034 * np.sin(6 * a + .4) + .034 * np.sin(4 * a + 1.5)
+        return .345 + .046 * np.sin(6 * a + .3) + .026 * np.sin(4 * a + 1.5)
 
     def caramel(p):
-        d = smax(custard(p, .017), edge(p) - p[..., 2], .030)
-        a = np.arctan2(p[..., 1], p[..., 0])
-        pool = slab(np.hypot(p[..., 0], p[..., 1]) - .375 - .016 * np.sin(5 * a), p[..., 2], .042, .068, .012)
-        return np.minimum(d, pool)
+        return smax(custard(p, .024), edge(p) - p[..., 2], .040)
 
     def cream(p):
-        q = p - np.array([0, 0, .425])
+        q = p - np.array([.01, .01, .498])
         a = np.arctan2(q[..., 1], q[..., 0])
-        r = np.hypot(q[..., 0], q[..., 1]) / (1 + .11 * np.sin(6 * a))
+        r = np.hypot(q[..., 0], q[..., 1]) / (1 + .10 * np.sin(5 * a))
         return smin(ellipsoid(np.stack([r, 0 * r, q[..., 2]], -1), (0, 0, .018), np.array([.150, 1, .052])),
                     ellipsoid(np.stack([r, 0 * r, q[..., 2]], -1), (0, 0, .055), np.array([.098, 1, .050])), .02) * .8
 
     def white(p, n):
         r = np.hypot(p[..., 0], p[..., 1])
-        return mix((1, .965, .91), (.93, .74, .55), .8 * step(.470, .492, r))
+        return mix((1, .985, .94), (.93, .74, .55), .8 * step(.376, .396, r))
 
     def egg(p, n):
-        return mix((1, .82, .42), (1, .90, .57), step(.06, .26, p[..., 2]))
+        return mix((1, .85, .46), (1, .92, .60), step(.06, .24, p[..., 2]))
 
     def brown(p, n):
-        c = mix((.60, .27, .09), (.74, .38, .14), step(-.2, .95, n[..., 2]))
+        c = mix((.54, .22, .07), (.72, .36, .13), step(-.2, .95, n[..., 2]))
         return mix(c, (.95, .66, .36), .5 * step(.86, .99, n @ np.array([-.45, -.25, .857])))
 
     def cherry(p, n):
         c = mix((.80, .13, .17), (.97, .31, .30), step(-.3, .9, n @ np.array([-.4, -.3, .866])))
         return mix(c, (1, .82, .78), .85 * step(.955, .99, n @ np.array([-.42, -.36, .83])))
 
-    c = np.array([.0, .0, .575])
-    parts = [Part(plate, white, 700, cells=110), Part(lambda p: custard(p), egg, 520),
+    c = np.array([.01, .02, .615])
+
+    def fruit(p):
+        d = ellipsoid(p, c, np.array([.106, .102, .096])) + .004 * grain(p, 4)
+        return smax(d, -ellipsoid(p, c + [.01, 0, .108], np.array([.052, .052, .036])), .045)
+
+    parts = [Part(plate, white, 1100, cells=110), Part(lambda p: custard(p), egg, 1100),
              Part(caramel, brown, 1500, cells=110),
              Part(cream, lambda p, n: mix((1, .93, .85), (1, .975, .93), step(-.1, .8, n[..., 2])), 520, cells=64,
-                  low=(-.2, -.2, .40), high=(.2, .2, .56)),
-             Part(lambda p: ellipsoid(p, c, np.array([.090, .090, .083])), cherry, 340, cells=34, **around(c, .11))]
-    curve = [c + v for v in ([0, 0, .07], [.012, 0, .115], [.038, .0, .155], [.080, 0, .185])]
-    parts.append(Part(lambda p: np.min([capsule(p, a, b, .0125) for a, b in zip(curve, curve[1:])], axis=0),
-                      lambda p, n: mix((.44, .42, .16), (.60, .55, .24), step(.65, .76, p[..., 2])), 130, cells=40,
-                      low=c + [-.05, -.05, .04], high=c + [.12, .05, .22]))
+                  low=(-.2, -.2, .45), high=(.2, .2, .61)),
+             Part(fruit, cherry, 380, cells=38, **around(c, .13))]
+    curve = [c + v for v in ([.01, 0, .066], [.018, 0, .094], [.042, .0, .118], [.090, 0, .130])]
+    parts.append(Part(lambda p: np.min([capsule(p, a, b, .018) for a, b in zip(curve, curve[1:])], axis=0),
+                      lambda p, n: mix((.44, .42, .16), (.60, .55, .24), step(.65, .76, p[..., 2])), 170, cells=40,
+                      low=c + [-.05, -.05, .04], high=c + [.15, .05, .22]))
     return parts
 
 
 def cookie():
-    chips = [(-.21, .19, .066), (.05, .28, .056), (.27, .13, .062), (-.02, .03, .070), (-.30, -.06, .052), (.21, -.12, .072),
-             (-.13, -.23, .066), (.08, -.32, .050), (.35, -.10, .038), (-.09, .36, .038), (-.36, .13, .040), (.13, .13, .036)]
+    chips = [(-.24, .17, .102), (.08, .28, .074), (.30, .07, .094), (.00, -.01, .086), (-.32, -.12, .068), (.18, -.25, .102),
+             (-.13, -.30, .080)]
 
     def rim(p):
         a = np.arctan2(p[..., 1], p[..., 0])
@@ -526,7 +560,7 @@ def cookie():
     def crack(p):
         a, r = np.arctan2(p[..., 1], p[..., 0]), np.hypot(p[..., 0], p[..., 1])
         lines = [np.abs(np.sin((a - b) / 2)) * 2 * r + .3 * np.maximum(lo - r, 0) + .3 * np.maximum(r - hi, 0) +
-                 .010 * np.sin(38 * r + b) for b, lo, hi in ((.75, .13, .40), (2.55, .10, .34), (4.0, .14, .42), (5.45, .16, .40))]
+                 .010 * np.sin(38 * r + b) for b, lo, hi in ((1.05, .13, .40), (2.95, .14, .40), (5.65, .16, .40))]
         return np.min(lines, axis=0)
 
     def dough(p):
@@ -546,16 +580,16 @@ def cookie():
 
         def chip(p, c=c, r=r, i=i):
             q = turn(p - c, i * 47)
-            return ellipsoid(q, (0, 0, 0), np.array([r, r * .86, r * .52])) + .006 * grain(p, 9)
+            return ellipsoid(q, (0, 0, 0), np.array([r, r * .86, r * .50])) + .007 * grain(p, 5)
         parts.append(Part(chip, lambda p, n: mix(CHOCOLATE, (.56, .32, .20), step(.55, .98, n @ np.array([-.4, .2, .894]))),
-                          110, cells=26, **around(c, .09)))
+                          240, cells=32, **around(c, .13)))
     return parts
 
 
 MENU = {'Loaf': loaf, 'MilkRoll': cheese, 'Crescent': croissant, 'Melon': melon, 'Baguette': baguette, 'Donut': donut,
         'BerryTart': cake, 'Pudding': pudding, 'Cookie': cookie}
-# The crescent keeps the wider footprint it always had on the tray.
-WIDER = {'Crescent': .395, 'Baguette': .375}
+# The crescent keeps the wider footprint it always had on the tray. The pudding is tall for its plate.
+WIDER = {'Crescent': .395, 'Baguette': .375, 'Pudding': .308}
 
 
 def surface(part):

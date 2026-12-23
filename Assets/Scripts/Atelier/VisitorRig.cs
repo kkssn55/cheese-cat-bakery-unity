@@ -96,6 +96,18 @@ namespace CheeseCat.Atelier
                 renderer.enabled=false;
             }
 
+            // What tells the five shop guests apart from above: hats turn with the head, the book
+            // goes with its arm. Each piece is modelled on its own cat, with the origin between the
+            // soles and the cat one unit tall. Put it on before the first Draw, while the joints rest.
+            public void Wear(Transform item,CustomerKind whose)
+            {
+                item.SetParent(spine.parent,false);
+                item.localPosition=sole;
+                item.localScale=Vector3.one*height;
+                item.SetParent(whose==CustomerKind.Reader ? armL :
+                    whose==CustomerKind.School || whose==CustomerKind.Foodie ? spine : head,true);
+            }
+
             void Step(Transform foot,float t,float intensity)
             {
                 float swing = Mathf.Repeat(t,1);

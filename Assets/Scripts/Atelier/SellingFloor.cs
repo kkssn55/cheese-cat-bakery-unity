@@ -168,7 +168,7 @@ namespace CheeseCat.Atelier
                 }
                 // A golden loaf keeps its star until it is sold.
                 bool golden=glow[(int)id]++<s.GoldenStock(id) && !(arrivals[k] && setDown-order[k]*Turn<Flight);
-                if (golden) Show(glints[k],Slot(k)+new Vector3(.12f,.27f,.05f),room.Camera.transform.rotation,
+                if (golden) Show(glints[k],Slot(k)+new Vector3(.12f,.34f,.05f),room.Camera.transform.rotation,
                     Calm ? 1.15f : 1.1f+.14f*Mathf.Sin(clock*2.4f+k*1.7f));
                 else glints[k].gameObject.SetActive(false);
             }

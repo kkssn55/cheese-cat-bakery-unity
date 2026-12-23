@@ -12,7 +12,7 @@ namespace CheeseCat.Atelier
     [Serializable]
     public sealed class WorkshopArt
     {
-        public GameObject shop, cheese, bakingTools;
+        public GameObject shop, cheese, bakingTools, keepsakes;
         public AnimationClip[] clips;
         public GameObject[] visitors, furniture;
         public GameObject[] team;
@@ -161,7 +161,7 @@ namespace CheeseCat.Atelier
                 shops = street.Select(n => Model(n).GetComponentInChildren<MeshFilter>().sharedMesh).ToArray(),
                 shopPaints = street.Select(n => Read<Texture2D>("Art/Town/" + n + ".jpg")).ToArray(),
                 shop = Model("Atelier/Bakehouse"), cheese = Model("Atelier/Cheese"),
-                bakingTools = Model("Atelier/Pastries"),
+                bakingTools = Model("Atelier/Pastries"), keepsakes = Model("Atelier/GuestProps"),
                 clips = AssetDatabase.LoadAllAssetsAtPath("Assets/Models/Atelier/Cheese.glb")
                     .OfType<AnimationClip>().ToArray(),
                 visitors = new[] { Prop("town_hamlet_cat_calico_plump"), Prop("town_hamlet_cat_white"),

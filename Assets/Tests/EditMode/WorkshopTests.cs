@@ -230,6 +230,19 @@ namespace CheeseCat.Tests
                         Assert.That(loaf.GetIndexCount(0) / 3, Is.InRange(1500,6000), loaf.name);
                         Assert.That(loaf.colors32.Length, Is.EqualTo(loaf.vertexCount), loaf.name);
                     }
+                    // What a shop guest wears or carries is modelled on a cat one unit tall standing on
+                    // the origin, and changes the outline without hiding the cat.
+                    var worn = System.Enum.GetNames(typeof(CustomerKind)).Select(k => view.Item(k)
+                        .GetComponent<MeshFilter>().sharedMesh).ToArray();
+                    Assert.That(worn.Distinct().Count(), Is.EqualTo(5));
+                    foreach (var piece in worn)
+                    {
+                        var size = piece.bounds.size;
+                        Assert.That(Mathf.Max(size.x,size.y,size.z), Is.InRange(.2f,1.05f), piece.name);
+                        Assert.That(piece.bounds.min.y, Is.InRange(.01f,.9f), piece.name);
+                        Assert.That(piece.GetIndexCount(0) / 3, Is.InRange(300,1200), piece.name);
+                        Assert.That(piece.colors32.Length, Is.EqualTo(piece.vertexCount), piece.name);
+                    }
                     for (int i = 0; i < art.visitors.Length; i++)
                     {
                         view.Guest(i);

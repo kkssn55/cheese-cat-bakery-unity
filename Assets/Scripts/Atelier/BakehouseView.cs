@@ -70,10 +70,13 @@ namespace CheeseCat.Atelier
             Camera.farClipPlane = 42;
             shader = art.biscuit;
             this.overhead = overhead;
-            var props = Place(art.bakingTools, Root);
-            foreach (var part in props.GetComponentsInChildren<MeshFilter>())
-                pastry.Add(part.name, part.transform);
-            props.SetActive(false);
+            foreach (var kit in new[] { art.bakingTools, art.keepsakes })
+            {
+                var props = Place(kit, Root);
+                foreach (var part in props.GetComponentsInChildren<MeshFilter>())
+                    pastry.Add(part.name, part.transform);
+                props.SetActive(false);
+            }
             var shell = Place(art.shop, Root);
             if (overhead) Kitchen(art,shell);
             else Furnish(art.furniture);
@@ -94,6 +97,9 @@ namespace CheeseCat.Atelier
                 if (overhead) guestMotion[i] = new VisitorRig(this,visitors[i]);
                 visitors[i].gameObject.SetActive(false);
             }
+            if (overhead)
+                foreach (CustomerKind kind in Enum.GetValues(typeof(CustomerKind)))
+                    guestMotion[SellingFloor.Look(kind)].Wear(Item(kind.ToString()),kind);
             waiters = new Transform[visitors.Length,overhead ? 0 : WaiterCopies];
             for (int i = 0; i < visitors.Length; i++)
             for (int k = 0; k < waiters.GetLength(1); k++)
