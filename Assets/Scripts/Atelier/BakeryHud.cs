@@ -402,8 +402,10 @@ namespace CheeseCat.Atelier
             planTrays.gameObject.SetActive(split);
             guidance.gameObject.SetActive(!split);
             Place(newsCard,.5f,1,split ? -65 : -6,-30,split ? 55 : 173,52);
-            Place(newsIcon.transform,.5f,.5f,split ? 0 : -70,split ? 9 : 2,24,24);
-            Place(deskLabel.transform,.5f,.5f,split ? 0 : 12,split ? -14 : 10,split ? 51 : 134,18);
+            // The one word of the small card stands clear of the stitches and leaves along the lower edge.
+            float picture=split ? 19 : 24;
+            Place(newsIcon.transform,.5f,.5f,split ? 0 : -70,split ? 12 : 2,picture,picture);
+            Place(deskLabel.transform,.5f,.5f,split ? 0 : 12,split ? -7 : 10,split ? 51 : 134,18);
             savedStep=-1;
         }
 

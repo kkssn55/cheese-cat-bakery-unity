@@ -233,8 +233,8 @@ namespace CheeseCat.Atelier
                 },i*140,-24,134,92);
                 price.interactable=!closed;
                 if (on) Art(price.transform,art.Tool("check"),-51,28,20,20);
-                InkAt(price.transform,tag+"G",21,-8,28,58,27);
-                Art(price.transform,art.heart,32,28,16,16);
+                InkAt(price.transform,tag+"G",21,-12,28,58,27);
+                Art(price.transform,art.heart,28,28,16,16);
                 InkAt(price.transform,mood==0 ? "0" : Signed(mood),14,52,28,24,18,TextAnchor.MiddleLeft).color=mood<0 ? RoseInk : LeafInk;
                 if (closed)
                 {

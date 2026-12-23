@@ -270,7 +270,7 @@ namespace CheeseCat.Atelier
                 var goal=(Milestone)(i+4);
                 bool earned=Store.Earned(goal);
                 float x=(k%4-1.5f)*106, y=k<4 ? 57 : -17;
-                var badge=Art(Leaf,Seal(BadgeArt[k]),x,y,42,40);
+                var badge=Art(Leaf,Seal(BadgeArt[k]),x,y+2,38,36);
                 if (!earned) badge.color=Faded;
                 InkAt(Leaf,BadgeName[i],14,x,y-29,103,18);
                 if (earned) { InkAt(Leaf,"달성 +"+BakeryBusiness.CareerPrize(goal)+"G",14,x,y-45,100,18).color=LeafInk; continue; }
