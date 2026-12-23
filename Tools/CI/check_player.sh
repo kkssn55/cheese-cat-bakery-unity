@@ -12,7 +12,10 @@ test -x "$player"
 readonly compact=640x360 wide=852x393 views=12
 # Pictures of the shop that a reviewer reads from the build log, also after a failed check.
 readonly review=(01-kitchen 09-ready 12-sale 26-expanded 32-full-case 64-twin-bake 66-helper 88-served 99-counter
-    134-waiting-line 135-golden-tap 136-thanks 137-golden-row 138-medal 139-discovery 140-evening 141-calm)
+    134-waiting-line 135-golden-tap 136-thanks 137-golden-row 138-medal 139-discovery 140-evening 141-calm
+    142-morning-desk 143-week 144-next-week 145-season 146-prices 147-three-tags 148-supplies 149-guest-types 150-badges
+    151-party-guest 152-party-order 153-party-receipt 154-books 155-broken-oven 156-critic 157-critic-order
+    158-rent-day 159-season-end 160-second-season 161-welcome-gift)
 for size in "$compact" "$wide"; do
     export BAKERY_FRAMES="$PWD/player-check/$size"
     mkdir -p "$BAKERY_FRAMES"
@@ -45,7 +48,8 @@ for size in "$compact" "$wide"; do
     grep -q "^Bakery ownership ${size%x*} looks=5 seats=4 orders=10 weekly=2 rewards=135$" "$log"
     grep -q "^Bakery continuity ${size%x*} old=2 event=450 repriced=66 held=17$" "$log"
     grep -q "^Bakery season ${size%x*} joy row=3 found=Pudding calm=1$" "$log"
-    grep -q "^Bakery store ${size%x*} complete shots=141 visits=6 sales=720 profit=300 " "$log"
+    grep -q "^Bakery season ${size%x*} year day=31 grade=A party=1 rent=2400 gift=240$" "$log"
+    grep -q "^Bakery store ${size%x*} complete shots=161 visits=6 sales=720 profit=300 " "$log"
     grep -q "^Bakery opening ${size%x*} guest=0 " "$log"
     for sample in 06-oven fan-ready heat-warning; do
         grep -q "^Bakery gauge ${size%x*} $sample " "$log"
@@ -103,7 +107,7 @@ folder = Path(os.environ['BAKERY_FRAMES'])
 expected = tuple(map(int, sys.argv[1].split('x')))
 views = int(sys.argv[3])
 service = sorted((folder/'bakery').glob('*.png'))
-if sorted(path.name.split('-', 1)[0] for path in service) != sorted(f'{index:02}' for index in range(1, 142)):
+if sorted(path.name.split('-', 1)[0] for path in service) != sorted(f'{index:02}' for index in range(1, 162)):
     raise ValueError('Missing bakery screen')
 for screen in service:
     data = screen.read_bytes()
