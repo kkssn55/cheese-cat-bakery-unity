@@ -159,7 +159,7 @@ namespace CheeseCat
         public const int TrailDays=7;
         // From the oldest of the last seven closed days to the newest.
         public DayLine Trail(int i) => Ledger.trail[i];
-        DayLine Today => new DayLine {day=Day,sales=Sales,profit=Profit,guests=Customers,missed=Missed,priceLosses=PriceLosses};
+        DayLine Today => new DayLine {day=Day,sales=Sales,profit=Profit,guests=Customers,missed=Missed+LeftLine,priceLosses=PriceLosses};
         void KeepTrail()
         {
             Array.Copy(Ledger.trail,1,Ledger.trail,0,TrailDays-1);
@@ -196,6 +196,7 @@ namespace CheeseCat
         {
             book.since=Day+1;
             Ledger.marketUnits=Ledger.repair=Ledger.rentPaid=Ledger.vip=0;
+            Ledger.stood=Ledger.line=Ledger.lineNext=Ledger.strayed=0;
             Ledger.verdict=Verdict.None;
             Ledger.party=PartyOrder.None;
             Ledger.bargain=Bread.None;

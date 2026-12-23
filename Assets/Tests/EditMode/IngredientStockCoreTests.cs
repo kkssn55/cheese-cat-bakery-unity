@@ -12,6 +12,25 @@ namespace CheeseCat.Tests
             Assert.That(s.PantryValue+s.Materials+s.WasteCost,Is.EqualTo(b.openingPantry+s.Ordered));
             return s;
         }
+        // Time passes while the clocks of the line are held back, so that nobody there gets tired. For
+        // every rule but the one about the line itself, which has its own tests (ShopQueueCoreTests).
+        internal static BakeryBusiness Rested(BakeryBusiness s)
+        {
+            var b=s.Snapshot();
+            b.ledger.line=b.ledger.lineNext=b.ledger.stood=0;
+            return Resume(b);
+        }
+        internal static BakeryBusiness Patiently(BakeryBusiness s,int time)
+        {
+            while (time>0 && s.Hours==ShopHours.Open)
+            {
+                int step=Math.Min(time,4000);
+                s.Advance(step);
+                time-=step;
+                s=Rested(s);
+            }
+            return s;
+        }
 
         [TestCase(2)]
         [TestCase(3)]

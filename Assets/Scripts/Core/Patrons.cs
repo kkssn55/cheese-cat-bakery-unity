@@ -81,7 +81,7 @@ namespace CheeseCat
             get
             {
                 int count=0;
-                for(int i=Completed;i<PartySlot;i++) if (Request(i)==PartyBread) count+=OrderSize(i);
+                for(int i=Completed;i<PartySlot;i++) if (!Gone(i) && Request(i)==PartyBread) count+=OrderSize(i);
                 return count;
             }
         }
@@ -94,9 +94,9 @@ namespace CheeseCat
         // The critic is the picky guest of every tenth day of a season.
         public Verdict TodaysVerdict => Ledger.verdict;
         public int VipMood => Ledger.vip;
-        void Remember(bool sold)
+        void Remember(int visit,bool sold)
         {
-            switch(PatronAt(Completed))
+            switch(PatronAt(visit))
             {
                 case Patron.Vip:
                     if (!sold || LastScore<60) Ledger.vip--;
@@ -146,7 +146,8 @@ namespace CheeseCat
             var verdict=Ledger.verdict;
             if ((uint)verdict>(uint)Verdict.Poor || verdict!=Verdict.None && (!Seasoned || Completed<=PickySlot &&
                 !(closed && Completed==PickySlot && verdict==Verdict.Poor))) return false;
-            int heard=!Seasoned ? 0 : Math.Max(0,Math.Min(Referred,Completed-VipSlot));
+            int heard=0;
+            for(int i=0;i<Guests;i++) if (PatronAt(i)==Patron.Vip && (i<Completed || Gone(i))) heard++;
             if (Math.Abs((long)Ledger.vip)>heard) return false;
             var tag=Ledger.bargain;
             if (Ledger.offer< -1 || Ledger.offer>1 || tag==Bread.None && Ledger.offer!=0) return false;

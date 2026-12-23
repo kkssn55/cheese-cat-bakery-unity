@@ -12,23 +12,41 @@ namespace CheeseCat
         public static GuestMood Mood(int score,bool sold) => !sold ? GuestMood.Gone :
             score>=Delight ? GuestMood.Delighted : score>=Pleasure ? GuestMood.Pleased : GuestMood.Plain;
 
-        // The visitors already due behind the one at the counter, nearest first. The rules always
-        // had them wait outside. A place stays empty while the same look is on the floor.
-        public const int Places=2;
+        // Who is drawn in line: the visitors who stand there by the rules of the shop.
+        public const int Places=BakeryBusiness.LinePlaces;
         // The first morning of a new shop: its first two guests are in line before the door opens,
         // so whoever starts the game meets them without a tap. They are the ones who are due at
         // once, and the clock still waits for the owner.
         public static bool Gathering(BakeryBusiness shop) => shop.Day==1 && shop.Hours==ShopHours.Preparing;
         public static int InLine(BakeryBusiness shop,int place)
         {
-            if (shop.Hours!=ShopHours.Open && !Gathering(shop) || (uint)place>=Places) return -1;
-            bool leaving=shop.Customer==BuyerStep.Leaving;
-            int front=shop.Completed+(leaving || shop.Customer==BuyerStep.None ? 0 : 1);
-            int visit=front+place;
-            if (visit>=shop.Guests || BakeryBusiness.DoorTime(visit)>shop.Elapsed) return -1;
-            for (int seen=Math.Max(0,leaving ? shop.Completed-1 : shop.Completed);seen<visit;seen++)
-                if (BakeryBusiness.KindAt(seen)==BakeryBusiness.KindAt(visit)) return -1;
-            return visit;
+            if (!Gathering(shop)) return shop.InLine(place);
+            return (uint)place<Places ? place : -1;
+        }
+
+        // What somebody in line does with a wait: the ears sink with every second, sighs come, from
+        // the middle on they step from paw to paw in longer and longer bouts, and near the end they look at
+        // the door. Bread they came for lifts the ears and turns the head to the shelf.
+        public struct Fidget
+        {
+            // mood -1 to 1 and nod in degrees as the rig takes them, pace of the steps on the spot, and how
+            // far the head turns: to the shelf above 0, to the door below.
+            public float mood, nod, pace, look;
+        }
+        public const float Tired=.5f, NearlyGone=.75f;
+        static float Rise(float t) => Smooth(Math.Min(1,Math.Max(0,t)));
+        // time runs differently for every look, so a line never moves as one. still: a posture without
+        // any repeated movement.
+        public static Fidget Waiting(float weary,float hope,float time,bool still)
+        {
+            float worn=Rise((weary-.12f)/.8f), bout=(float)Math.Sin(time*1.35f), sigh=(float)Math.Max(0,Math.Sin(time*.9f+1));
+            var f=new Fidget { mood=-.95f*worn+.55f*hope*(1-worn), nod=13*worn };
+            if (still) return f;
+            f.nod+=8*worn*sigh*sigh*sigh;
+            f.pace=weary<Tired ? 0 : .22f*Rise((bout-1+3.2f*(weary-Tired))/.5f);
+            float glance=(float)Math.Sin(time*.8f+2);
+            f.look=weary>=NearlyGone ? -Rise((glance-.1f)/.3f)*Rise((weary-NearlyGone)/.1f) : hope*Rise((glance+.2f)/.4f);
+            return f;
         }
 
         // One day of light: cream in the morning, plain at noon, amber before closing and a rose

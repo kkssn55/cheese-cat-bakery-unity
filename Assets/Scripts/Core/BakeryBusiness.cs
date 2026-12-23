@@ -95,7 +95,7 @@ namespace CheeseCat
         public int Missed => book.missed;
         public int PriceLosses => book.priceLosses;
         public int Substituted => book.substituted;
-        public int Served => Completed - Missed;
+        public int Served => Completed - Missed - GoneBefore(Completed);
         // An extension bought tonight brings its two guests tomorrow. Today's receipt keeps its count.
         public int Guests => 15 + Regulars + 2*(FloorLevel-(book.widened ? 1 : 0)) + Referred;
         public int Elapsed => book.elapsed;
@@ -240,7 +240,7 @@ namespace CheeseCat
         {
             int result = 0;
             for (int i=Completed; i<Guests; i++)
-                if (Request(i)==bread && (!affordable || Budget(i)>=Price(bread))) result+=OrderSize(i);
+                if (!Gone(i) && Request(i)==bread && (!affordable || Budget(i)>=Price(bread))) result+=OrderSize(i);
             return result;
         }
 
@@ -338,10 +338,10 @@ namespace CheeseCat
             for (int i=Completed; i<Guests; i++)
             {
                 Bread request=Request(i);
-                if (Packs(request)==0) continue;
+                if (Gone(i) || Packs(request)==0) continue;
                 int covered=Reserved(request);
                 for(int j=Completed;j<i;j++)
-                    if (Request(j)==request) covered-=OrderSize(j);
+                    if (!Gone(j) && Request(j)==request) covered-=OrderSize(j);
                 if (covered<OrderSize(i)) return BakeryMenu.Get(request);
             }
             for(int i=0;i<Branches;i++)
@@ -546,7 +546,7 @@ namespace CheeseCat
             book.lastGolden=fresh>0;
             book.lastPrice=paid;
             CounterRating(id,price,fresh==pieces,paid);
-            book.completed++;
+            NextVisit();
             book.visitTime=-Exit;
             return true;
         }
@@ -574,10 +574,9 @@ namespace CheeseCat
             if (Customer!=BuyerStep.Waiting) return false;
             if (OrderReady && Overpriced) book.priceLosses++;
             Rate(Overpriced ? 20 : 35);
-            Remember(false);
-            Ledger.waited=Ledger.priceWait=0;
+            Remember(Completed,false);
             book.missed++;
-            book.completed++;
+            NextVisit();
             book.lastSale=Bread.None;
             book.lastGolden=false;
             book.lastPrice=0;
@@ -649,13 +648,15 @@ namespace CheeseCat
                     if (dt==0) break;
                 }
                 int t=Math.Min(dt,(old<0 ? 0 : VisitMs)-old);
+                if (StandInLine(Elapsed-dt,t,old<0)) changed=true;
                 book.visitTime+=t;
                 dt-=t;
-                if (old<0 && VisitTime==0) { changed=true; continue; }
+                if (old<0 && VisitTime==0) { StepUp(Elapsed-dt); changed=true; continue; }
                 if (VisitTime<VisitMs) continue;
                 if (Cashier>=0 && OrderReady && Waited<TillDelay)
                 {
                     int checking=Math.Min(dt,TillDelay-Waited);
+                    if (StandInLine(Elapsed-dt,checking,false)) changed=true;
                     dt-=checking;
                     Ledger.waited+=checking;
                     if (Waited<TillDelay) break;
@@ -666,6 +667,7 @@ namespace CheeseCat
                     if (Negotiating)
                     {
                         int reply=Math.Min(dt,NegotiationLeft);
+                        if (StandInLine(Elapsed-dt,reply,false)) changed=true;
                         Ledger.waited+=reply;
                         Ledger.priceWait+=reply;
                         dt-=reply;
@@ -681,6 +683,7 @@ namespace CheeseCat
                     else if (WillLeave)
                     {
                         int left=LeavesIn,wait=Math.Min(dt,left);
+                        if (StandInLine(Elapsed-dt,wait,false)) changed=true;
                         Ledger.waited+=wait;
                         Ledger.priceWait=0;
                         dt-=wait;
@@ -693,6 +696,7 @@ namespace CheeseCat
                     }
                     else
                     {
+                        if (StandInLine(Elapsed-dt,dt,false)) changed=true;
                         Ledger.waited+=dt;
                         Ledger.priceWait=0;
                     }

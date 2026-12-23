@@ -31,6 +31,8 @@ namespace CheeseCat
         public Bread bargain;
         public int offer;
         public bool gifted;
+        // The clocks of the guest at the counter and of the two in line, and who gave up there.
+        public int stood, line, lineNext, strayed;
         public SeasonJournal season;
         public CareerJournal history;
         public DayLine[] trail=new DayLine[BakeryBusiness.TrailDays];

@@ -67,7 +67,7 @@ namespace CheeseCat.Tests
         {
             if (s.TotalPacks==0) Assert.That(s.Buy(Packs(Bread.Loaf,1)));
             Assert.That(s.Open());
-            s.Advance(Day);
+            s=Patiently(s,Day);
             Assert.That(s.Hours==ShopHours.Closed && s.Served==0 && s.Opinions==0);
             return Resume(s.Snapshot());
         }
@@ -109,13 +109,19 @@ namespace CheeseCat.Tests
             return morning+" | "+Receipt(s);
         }
 
-        // The receipts below were printed by the rules before save version 5, with the same Trade.
-        [Test]
-        public void TheFirstWeekEndsOnTheSameReceiptsAsBeforeTheCalendar()
+        // The receipts below were printed by the rules before save version 5, with the same Trade. With
+        // rested guests in line they are still the same to the last digit. The line itself only lowers
+        // what people say about the two days on which this owner lets one guest block the counter.
+        [TestCase(true)]
+        [TestCase(false)]
+        public void TheFirstWeekEndsOnTheSameReceiptsAsBeforeTheCalendar(bool rested)
         {
             string[] solo={"1024 984 524 54 10 1 87 50","1626 1107 602 58 9 0 91 100","1510 345 -26 62 5 0 94 300",
                 "2692 1857 1117 64 14 3 81 450","2806 709 229 65 9 4 70 475","3784 1628 888 67 14 3 81 525",
                 "4997 2023 1163 71 16 2 86 575"};
+            if (!rested) solo=new[] {"1024 984 524 54 10 1 87 50","1626 1107 602 56 9 0 81 100","1510 345 -26 60 5 0 85 300",
+                "2692 1857 1117 62 14 3 81 450","2806 709 229 63 9 4 70 475","3784 1628 888 65 14 3 81 525",
+                "4997 2023 1163 69 16 2 86 575"};
             string[] grown={"23 55 108 90 144 55 | 4424 2279 1424 89 23 0 94 275","24 90 144 120 66 90 | 4934 1365 510 93 11 0 88 325",
                 "25 120 66 55 108 120 | 5755 1551 821 97 16 0 93 550","25 55 144 120 66 55 | 7068 2228 1313 100 23 0 95 600",
                 "25 90 66 55 72 90 | 7666 1318 598 100 16 0 95 650","25 120 108 90 66 120 | 7995 1134 329 100 11 0 92 675",
@@ -127,7 +133,13 @@ namespace CheeseCat.Tests
                 Assert.That(s.Modern && !s.Seasoned && !big.Seasoned && !s.OvenTrouble && s.MarketSlot==-1);
                 Shop(s);
                 Assert.That(s.Open());
+                for(int t=4000;rested && s.Hours==ShopHours.Open;t+=4000)
+                {
+                    Trade(s,Math.Min(t,Day));
+                    s=Rested(s);
+                }
                 Trade(s);
+                Assert.That(s.LeftLine,Is.EqualTo(rested || d!=2 && d!=3 ? 0 : 4-d));
                 Assert.That(Receipt(s),Is.EqualTo(solo[d-1]),$"Solo day {d}");
                 Assert.That(PlayGrown(big),Is.EqualTo(grown[d-1]),$"Grown day {d}");
                 // The diary is kept from the first day, only its prizes wait.
@@ -728,7 +740,7 @@ namespace CheeseCat.Tests
                 Assert.That(s.Open());
                 Trade(s);
                 Assert.That(s.Hours,Is.EqualTo(ShopHours.Closed));
-                closes.Add(new DayLine {day=s.Day,sales=s.Sales,profit=s.Profit,guests=s.Customers,missed=s.Missed,priceLosses=s.PriceLosses});
+                closes.Add(new DayLine {day=s.Day,sales=s.Sales,profit=s.Profit,guests=s.Customers,missed=s.Missed+s.LeftLine,priceLosses=s.PriceLosses});
                 for(int turn=0;turn<2;turn++)
                 {
                     s=Resume(s.Snapshot());

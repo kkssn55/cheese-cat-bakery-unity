@@ -4,13 +4,21 @@ namespace CheeseCat
 {
     // Where the guest at the counter and the ones waiting behind stand and walk, in the layout
     // coordinates of ShopFloor. Who is due and who is served comes from the shop: this only
-    // follows it. A guest walks from the door to the line and from the line to the counter.
+    // follows it. A guest walks from the door to the line and from the line to the counter, or back
+    // out when the wait was too long.
     public sealed class ShopLine
     {
         public const float TillX=3.45f, TillZ=.99f, TillYaw=62, DoorX=WaitingLine.DoorX, DoorZ=WaitingLine.DoorZ;
         public const float Pace=2.1f, TurnRate=540, Round=1.05f;
         // Clear of the served guest's way out, the topiary, the edge of the screen and the ticket.
         public static readonly float[] PlaceX={ 4.25f,4.45f }, PlaceZ={ 1.85f,.26f }, PlaceYaw={ 58,66 };
+        // The way out of the front place, round the guest at the counter. Whoever stands behind takes
+        // half a step back and lets them by.
+        public static readonly float[] OutX={ 4.20f,4.14f,3.97f,3.86f,DoorX }, OutZ={ 1f,.70f,.44f,-.20f,DoorZ };
+        public const float AsideX=4.62f, AsideZ=-.16f, OutPace=2.4f;
+        // Up to here somebody who leaves can still wait for the counter. OutTime is enough for the rest.
+        const float PointOfNoReturn=1.35f, Passed=-.55f;
+        const int OutTime=2600;
         const int Settled=2600;
         const float DoorTrip=3.55f, Lead=.10f, FromDoor=8, ToDoor=188;
 
@@ -26,7 +34,11 @@ namespace CheeseCat
             public float Stride { get; internal set; }
             // How much of the attention is on the counter.
             public float Attention { get; internal set; }
-            internal bool passed;
+            // From 0, just arrived, to 1, about to go home: the clock of the rules, without its jumps.
+            public float Weary { get; internal set; }
+            // Their bread is on the shelf.
+            public float Hope { get; internal set; }
+            internal bool passed, aside;
             internal void Put(float x,float z,float yaw)
             {
                 X=x; Z=z; Yaw=yaw; Walked=Stride=0;
@@ -36,6 +48,10 @@ namespace CheeseCat
         readonly Guest[] line={ new Guest(),new Guest() };
         public Guest Counter { get; }=new Guest();
         public Guest At(int place) => line[place];
+        // Whoever gave up and is on the way out. Nobody else comes in until they are gone.
+        public Guest Away { get; }=new Guest();
+        int leg;
+        bool overtakes;
         BakeryBusiness shop;
         float startX=DoorX, startZ=DoorZ, startYaw=FromDoor, startAttention;
         bool queued;
@@ -48,26 +64,27 @@ namespace CheeseCat
             {
                 shop=s;
                 foreach (var g in line) g.Visit=-1;
-                Counter.Visit=-1;
+                Counter.Visit=Away.Visit=-1;
                 queued=false;
             }
             bool leaving=s.Customer==BuyerStep.Leaving;
-            int served=s.Customer==BuyerStep.None ? -1 : s.Completed-(leaving ? 1 : 0);
+            int served=s.AtCounter;
             if (Counter.Visit!=served)
             {
                 Counter.Visit=served;
+                Counter.Weary=s.StoodWeary;
                 queued=served>=0 && !leaving && line[0].Visit==served;
                 if (queued)
                 {
                     startX=line[0].X; startZ=line[0].Z; startYaw=line[0].Yaw; startAttention=line[0].Attention;
-                    var free=line[0];
-                    line[0]=line[1];
-                    line[1]=free;
-                    free.Visit=-1;
+                    Counter.Weary=line[0].Weary;
+                    MoveUp();
                 }
                 else { startX=DoorX; startZ=DoorZ; startYaw=FromDoor; }
             }
             Serve(s,leaving);
+            GiveUp(s,still);
+            if (Away.Visit>=0) Leave(s,seconds);
             for (int i=0;i<line.Length;i++)
             {
                 var g=line[i];
@@ -75,6 +92,7 @@ namespace CheeseCat
                 if (g.Visit!=due)
                 {
                     g.Visit=-1;
+                    g.aside=false;
                     if (due<0) continue;
                     // In a saved shop whoever came a while ago stands there already.
                     if (still ? Clear(i) : restored && s.Elapsed-BakeryBusiness.DoorTime(due)>Settled)
@@ -89,9 +107,80 @@ namespace CheeseCat
                     }
                     else continue;
                     g.Visit=due;
+                    g.Weary=restored || still ? s.Weariness(i) : 0;
+                    g.Hope=0;
                 }
                 g.Attention=.45f;
+                g.Weary=Toward(g.Weary,s.Weariness(i),seconds*.8f);
+                g.Hope=Toward(g.Hope,s.SeesOrder(due) ? 1 : 0,seconds*2.5f);
                 Walk(g,i,seconds);
+            }
+        }
+
+        static float Toward(float value,float goal,float most) => value+Math.Max(-most,Math.Min(most,goal-value));
+
+        void MoveUp()
+        {
+            var free=line[0];
+            line[0]=line[1];
+            line[1]=free;
+            free.Visit=-1;
+        }
+
+        // The rules have already closed the gap. Here one figure walks out and the other moves up.
+        void GiveUp(BakeryBusiness s,bool still)
+        {
+            for (int i=0;i<line.Length;i++)
+            {
+                var g=line[i];
+                if (g.Visit<0 || s.Hours!=ShopHours.Open || !s.Gone(g.Visit)) continue;
+                if (!still)
+                {
+                    Away.Visit=g.Visit;
+                    Away.X=g.X; Away.Z=g.Z; Away.Yaw=g.Yaw; Away.Walked=g.Walked; Away.Stride=0;
+                    Away.Attention=g.Attention;
+                    Away.Weary=1;
+                    overtakes=i==0;
+                    leg=overtakes ? 0 : OutX.Length-1;
+                }
+                g.Visit=-1;
+                if (i==0) MoveUp();
+                return;
+            }
+            if (still || s.Hours!=ShopHours.Open) Away.Visit=-1;
+        }
+
+        bool GivesWay => Away.Visit>=0 && overtakes && Away.Z>Passed;
+        // The guest at the counter stands still long enough for somebody to get past.
+        bool WayOut(BakeryBusiness s)
+        {
+            if (s.Customer!=BuyerStep.Looking && s.Customer!=BuyerStep.Waiting &&
+                (s.Customer!=BuyerStep.None || s.Completed<s.Guests && s.UntilNextGuest<OutTime)) return false;
+            foreach (var g in line)
+                if (g.Visit>=0 && (g.Stride>0 || overtakes && !g.aside)) return false;
+            return true;
+        }
+        void Leave(BakeryBusiness s,float seconds)
+        {
+            var g=Away;
+            g.Attention=Toward(g.Attention,0,seconds*3);
+            if (leg==0 && g.Z>PointOfNoReturn || g.Stride==0 && !overtakes)
+                if (!WayOut(s)) { g.Stride=0; return; }
+            float left=OutPace*seconds;
+            while (g.Visit>=0)
+            {
+                float dx=OutX[leg]-g.X, dz=OutZ[leg]-g.Z, far=(float)Math.Sqrt(dx*dx+dz*dz);
+                float way=Heading(dx,dz), limit=TurnRate*seconds;
+                g.Yaw+=Math.Min(limit,Math.Max(-limit,Turned(g.Yaw,way)));
+                g.Stride=.25f;
+                if (Math.Abs(Turned(g.Yaw,way))>30) return;
+                float step=Math.Min(far,left);
+                if (far>0) { g.X+=dx/far*step; g.Z+=dz/far*step; }
+                g.Walked+=step/DoorTrip;
+                g.Stride=1;
+                left-=step;
+                if (step<far) return;
+                if (++leg==OutX.Length) g.Visit=-1;
             }
         }
 
@@ -138,7 +227,7 @@ namespace CheeseCat
         // One at a time through the door, in order, and never against someone on the way out.
         bool Free(bool leaving,int place)
         {
-            if (leaving || Counter.Visit>=0 && Near(Counter,DoorX,DoorZ)) return false;
+            if (leaving || Away.Visit>=0 || Counter.Visit>=0 && Near(Counter,DoorX,DoorZ)) return false;
             if (place>0 && line[0].Visit<0 && ShopCheer.InLine(shop,0)>=0) return false;
             foreach (var g in line) if (g.Visit>=0 && Near(g,DoorX,DoorZ)) return false;
             return true;
@@ -153,16 +242,21 @@ namespace CheeseCat
         void Walk(Guest g,int place,float seconds)
         {
             int goal=place;
+            bool aside=place==0 && GivesWay;
+            // Back from there to the way everybody walks.
+            if (!aside && g.aside) g.aside=g.passed=false;
             if (place==0 && !g.passed)
             {
                 goal=1;
                 if (Math.Abs(PlaceX[1]-g.X)+Math.Abs(PlaceZ[1]-g.Z)<.02f) { g.passed=true; goal=0; }
             }
-            float dx=PlaceX[goal]-g.X, dz=PlaceZ[goal]-g.Z, far=(float)Math.Sqrt(dx*dx+dz*dz);
+            aside&=g.passed;
+            float dx=(aside ? AsideX : PlaceX[goal])-g.X, dz=(aside ? AsideZ : PlaceZ[goal])-g.Z, far=(float)Math.Sqrt(dx*dx+dz*dz);
             float limit=TurnRate*seconds;
             if (far<.001f)
             {
                 g.passed=true;
+                g.aside=aside;
                 g.Yaw+=Math.Min(limit,Math.Max(-limit,Turned(g.Yaw,PlaceYaw[place])));
                 g.Stride=0;
                 return;

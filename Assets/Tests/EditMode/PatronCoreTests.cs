@@ -54,7 +54,7 @@ namespace CheeseCat.Tests
         }
         static BakeryBusiness Close(BakeryBusiness s)
         {
-            s.Advance(s.TimeLeft);
+            s=Patiently(s,s.TimeLeft);
             Assert.That(s.Hours,Is.EqualTo(ShopHours.Closed));
             return Resume(s.Snapshot());
         }
@@ -202,8 +202,7 @@ namespace CheeseCat.Tests
         [TestCase(150000,Verdict.None,50)]
         public void ACriticStillAtTheCounterAtClosingHasSeenEnough(int held,Verdict verdict,int reputation)
         {
-            var s=Open(Shop(10));
-            s.Advance(held);
+            var s=Patiently(Open(Shop(10)),held);
             if (s.TimeLeft>0)
             {
                 Reach(s,3);
@@ -301,7 +300,7 @@ namespace CheeseCat.Tests
         {
             var s=Shelve(Reach(Open(Shop(10,opening)),4),Cheese,1,1);
             Assert.That(s.Offer(Cheese));
-            s.Advance(s.TimeLeft-1);
+            s=Patiently(s,s.TimeLeft-1);
             var b=s.Snapshot();
             b.ledger.happiness=100*b.ledger.opinions;
             s=Close(Resume(b));
@@ -504,7 +503,7 @@ namespace CheeseCat.Tests
             s=Shelve(Reach(Open(s),index),Roll,4);
             Assert.That(s.Wanted==wish && !s.CanOffer(Roll) && !s.Offer(Roll) && s.Substituted==0);
             Assert.That(s.WillLeave && s.LeavesIn==patience);
-            s.Advance(patience-1);
+            s=Patiently(s,patience-1);
             s=Resume(s.Snapshot());
             Assert.That(s.Customer==BuyerStep.Waiting && s.LeavesIn==1 && s.Completed==index);
             s.Advance(1);
@@ -803,7 +802,7 @@ namespace CheeseCat.Tests
             }
             int patience=s.Profile(index).patienceMs;
             Assert.That(s.Negotiating && s.NegotiationLeft==patience);
-            s.Advance(patience-1);
+            s=Patiently(s,patience-1);
             s=Resume(s.Snapshot());
             Assert.That(s.NegotiationLeft==1 && s.ClerkSales+s.UnitsSold+s.PriceLosses==0);
             // A lower tag is within the clerk's reach again.

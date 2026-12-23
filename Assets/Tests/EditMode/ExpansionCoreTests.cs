@@ -42,7 +42,7 @@ namespace CheeseCat.Tests
                 Assert.That(!s.Improve(item));
                 Pan(s,3);
                 Assert.That(s.UseOven() && s.Display() && !s.Improve(item));
-                s.Advance(150000);
+                s=IngredientStockCoreTests.Patiently(s,150000);
                 s=Reload(s);
                 int cash=s.Cash, price=s.UpgradePrice(item);
                 Assert.That(s.Improve(item) && s.Level(item)==level+1);

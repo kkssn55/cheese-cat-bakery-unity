@@ -109,7 +109,7 @@ namespace CheeseCat
             }
             copy.version=ShopBook.Version;
             if (!s.StockChecks() || !s.ValidAway() || !s.ValidFurniture() || !s.Balanced() || !s.ValidRatings() || !s.ValidTeam() ||
-                !s.ValidGoals() || !s.ValidPatrons() || !s.ValidSeason()) return false;
+                !s.ValidGoals() || !s.ValidLine() || !s.ValidPatrons() || !s.ValidSeason()) return false;
             restored=s;
             return true;
         }
@@ -146,7 +146,7 @@ namespace CheeseCat
                 Completed==0 && VisitTime<0 || Hours!=ShopHours.Open && VisitTime!=0 ||
                 Hours==ShopHours.Preparing && Completed!=0 || LastSale==Bread.None &&
                 (LastPrice!=0 || LastGolden) || LastSale!=Bread.None &&
-                (!Known(LastSale) || LastPrice<1 || LastPrice>GoldenPrice(Quote(LastSale,1))*(PartyExtra>0 && Completed==PartySlot+1 ? PartySize : 1) || Sold(LastSale)==0 ||
+                (!Known(LastSale) || LastPrice<1 || LastPrice>GoldenPrice(Quote(LastSale,1))*(PartyExtra>0 && VisitBefore(Completed)==PartySlot ? PartySize : 1) || Sold(LastSale)==0 ||
                  LastGolden && book.soldGolden[(int)LastSale]==0))
                 return false;
             if (book.step==BakeStep.Ready || book.step==BakeStep.InOven ||

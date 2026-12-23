@@ -137,7 +137,7 @@ namespace CheeseCat
             if (!Known(id) || tier< -1 || tier>1) return 0;
             int buyers=0, tag=Quote(id,tier);
             for(int i=Completed;i<Guests;i++)
-                if (Request(i,id,tier)==id && Wallet(i,id)>=tag) buyers+=OrderSize(i);
+                if (!Gone(i) && Request(i,id,tier)==id && Wallet(i,id)>=tag) buyers+=OrderSize(i);
             return buyers;
         }
         // What that tag really brings in from the visitors still to come. Whoever is at the till
@@ -148,7 +148,7 @@ namespace CheeseCat
             if (!Known(id) || tier< -1 || tier>1) return 0;
             for(int i=Completed;i<Guests;i++)
             {
-                if (Request(i,id,tier)!=id) continue;
+                if (Gone(i) || Request(i,id,tier)!=id) continue;
                 int wallet=Wallet(i,id), price=Cashier<0 ? Quote(id,tier) : ClerkPrice(id,tier,wallet);
                 if (price>wallet) continue;
                 sold+=OrderSize(i);
@@ -163,7 +163,7 @@ namespace CheeseCat
             if (!Known(id) || tier< -1 || tier>1) return 0;
             int orders=0;
             for(int i=Completed;i<Guests;i++)
-                if (Request(i,id,tier)==id) orders+=OrderSize(i);
+                if (!Gone(i) && Request(i,id,tier)==id) orders+=OrderSize(i);
             return orders;
         }
         public int Chance(Bread id,int tier)
@@ -178,8 +178,13 @@ namespace CheeseCat
         void Rate(int score)
         {
             Ledger.lastScore=Math.Max(0,Math.Min(100,score));
+            Hear(LastScore);
+        }
+        // An opinion that nobody at the counter shows.
+        void Hear(int score)
+        {
             Ledger.opinions++;
-            Ledger.happiness+=LastScore;
+            Ledger.happiness+=score;
         }
         void CounterRating(Bread id,int price,bool fresh,int paid)
         {
@@ -190,6 +195,7 @@ namespace CheeseCat
             score+=PriceMood(price.CompareTo(Quote(id,0)));
             score+=fresh ? 6 : 0;
             if (Waited>p.patienceMs) score-=Math.Min(32,10+(Waited-p.patienceMs)/1000);
+            score-=LineCost(Stood,LineLimit(i));
             var patron=PatronAt(i);
             if (patron==Patron.Regular) score+=4;
             // Only a loaf straight from the oven will do.
@@ -209,8 +215,7 @@ namespace CheeseCat
                 Ledger.eventReceipts+=paid;
             }
             Rate(score);
-            Remember(true);
-            Ledger.waited=Ledger.priceWait=0;
+            Remember(i,true);
         }
 
         // A well-known shop is held to a higher standard from the second week,
@@ -228,16 +233,16 @@ namespace CheeseCat
             int after=ClosingRating;
             Ledger.reputationChange=after-Reputation;
             Ledger.reputation=after;
-            Ledger.waited=Ledger.priceWait=0;
+            Ledger.waited=Ledger.priceWait=Ledger.stood=Ledger.line=Ledger.lineNext=0;
         }
         void NewRatings()
         {
             Ledger.happiness=Ledger.opinions=Ledger.lastScore=Ledger.reputationChange=0;
-            Ledger.eventGuests=Ledger.eventReceipts=Ledger.localMilk=0;
+            Ledger.eventGuests=Ledger.eventReceipts=Ledger.localMilk=Ledger.strayed=0;
         }
         bool ValidRatings() => (uint)Reputation<=100 && (uint)OpeningRating<=100 &&
             (Hours==ShopHours.Closed ? Reputation==ClosingRating : ReputationChange==0) &&
-            (uint)Opinions<=Completed+TableGuests && (uint)Ledger.happiness<=100*Opinions &&
+            (uint)Opinions<=Completed-GoneBefore(Completed)+LeftLine+TableGuests && (uint)Ledger.happiness<=100*Opinions &&
             (uint)LastScore<=100 && LastScore<=Ledger.happiness && (uint)Waited<=Elapsed &&
             (Hours==ShopHours.Open || Waited==0) && (uint)Ledger.priceWait<=Waited &&
             (Ledger.priceWait==0 || Customer==BuyerStep.Waiting && Ledger.priceWait<Profile(Completed).patienceMs) &&
