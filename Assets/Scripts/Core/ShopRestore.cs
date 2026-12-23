@@ -138,6 +138,7 @@ namespace CheeseCat
                 (uint)Cash>MaxCash || (uint)Opening>MaxCash || (uint)Elapsed>ServiceMs ||
                 (Hours==ShopHours.Closed)!=(TimeLeft==0) || Hours==ShopHours.Preparing && Elapsed!=0 ||
                 book.expanded && (Hours!=ShopHours.Closed || Purchases<UpgradePrice(FitOut.Showcase)) ||
+                book.widened && (!book.expanded || FloorLevel==0) ||
                 Materials<0 || Sales<0 || Ordered<0 || Purchases<0 || book.openingPantry<0 ||
                 (long)Opening+Sales+Refunded+Collected-Ordered-Purchases-Ledger.wages-MarketGap-RepairPaid-RentPaid!=Cash || (uint)Completed>Guests ||
                 (uint)Missed>Completed || (uint)PriceLosses>Missed || (uint)Substituted>Served ||

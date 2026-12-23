@@ -95,6 +95,8 @@ namespace CheeseCat
         public int Customers => Served+TableGuests;
 
         public int Rent => 2400+1200*Math.Min(3,Ledger.history.seasons);
+        // The till keeps its float, so paying in full takes more than the rent itself.
+        public int RentGap => Math.Max(0,Rent+RentFloat-Cash);
         public int RentPaid => Ledger.rentPaid;
         public int Arrears => Ledger.history.arrears;
         public int RentIn => SeasonDays-SeasonDay;

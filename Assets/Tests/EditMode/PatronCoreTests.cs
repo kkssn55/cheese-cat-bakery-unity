@@ -814,5 +814,68 @@ namespace CheeseCat.Tests
             s.Advance(1);
             Assert.That(s.PriceLosses==1 && s.Completed==index+1 && s.Stock(id)==1 && s.ClerkSales==0);
         }
+
+        // The page a price is chosen from. What it promises is what the counter takes in,
+        // whoever stands at the till, from the first visitor to the last.
+        [Test]
+        public void TheForecastIsWhatTheCounterTakesIn()
+        {
+            var menu=new[] {Loaf,Roll,Cheese};
+            int bargains=0;
+            foreach (int day in new[] {5,9,12,15,20,27})
+            for(int staff=0;staff<2;staff++)
+            for(int tag=-1;tag<=1;tag++)
+            {
+                var s=Shop(day,65,2,staff);
+                s.BookParty(true);
+                foreach (var id in menu) Assert.That(s.SetPrice(id,tag));
+                (int sold,int income) Ahead()
+                {
+                    int sold=0, sum=0;
+                    foreach (var id in menu) { sold+=s.Takings(id,tag,out int income); sum+=income; }
+                    return (sold,sum);
+                }
+                var promise=Ahead();
+                if (staff>0) bargains+=promise.sold-menu.Sum(id=>s.Buyers(id,tag));
+                else Assert.That(promise.sold,Is.EqualTo(menu.Sum(id=>s.Buyers(id,tag))),"Nobody at the till comes down");
+                Open(s);
+                for(int i=0;i<s.Guests;i++)
+                {
+                    string at=$"Day {day}, staff {staff}, tag {tag}, visitor {i}";
+                    // A loaf left by the one before may already be sold on arrival.
+                    while (s.Completed<i || s.Completed==i && s.Customer!=BuyerStep.Waiting)
+                    {
+                        Assert.That(s.Hours==ShopHours.Open,at);
+                        if (s.Customer==BuyerStep.Waiting) Assert.That(s.LetGo());
+                        else s.Advance(10);
+                    }
+                    Assert.That(Ahead(),Is.EqualTo((promise.sold-s.UnitsSold,promise.income-s.Sales)),at);
+                    if (s.Completed>i) continue;
+                    var wish=s.Wanted;
+                    int short_=s.OrderSize(i)-s.Stock(wish);
+                    if (short_>0) s=Shelve(s,wish,short_);
+                    // A tired clerk takes a moment at the till.
+                    s.Advance(1+(staff>0 ? s.TillDelay : 0));
+                }
+                Assert.That((s.UnitsSold,s.Sales),Is.EqualTo(promise),$"Day {day}, staff {staff}, tag {tag}");
+            }
+            Assert.That(bargains,Is.GreaterThan(20),"The clerk never came down");
+        }
+
+        // The two seats are for tomorrow. Tonight's receipt still counts today's visitors.
+        [Test]
+        public void AnExtensionBoughtTonightBringsItsGuestsTomorrow()
+        {
+            var s=Close(Open(Shop(12)));
+            int guests=s.Guests;
+            var plain=Resume(s.Snapshot());
+            Assert.That(s.Improve(FitOut.Floor) && s.FloorLevel==1 && s.Guests==guests);
+            s=Resume(s.Snapshot());
+            Assert.That(s.Guests,Is.EqualTo(guests));
+            Assert.That(s.Tomorrow() && plain.Tomorrow() && s.Guests==plain.Guests+2);
+            var forged=s.Snapshot();
+            forged.widened=true;
+            Assert.That(!BakeryBusiness.TryRestore(forged,out _),"An extension nobody bought tonight");
+        }
     }
 }

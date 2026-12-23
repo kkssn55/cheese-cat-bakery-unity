@@ -140,6 +140,22 @@ namespace CheeseCat
                 if (Request(i,id,tier)==id && Wallet(i,id)>=tag) buyers+=OrderSize(i);
             return buyers;
         }
+        // What that tag really brings in from the visitors still to come. Whoever is at the till
+        // now comes down for a smaller budget, so a clerk turns some of the lost orders into sales.
+        public int Takings(Bread id,int tier,out int income)
+        {
+            int sold=income=0;
+            if (!Known(id) || tier< -1 || tier>1) return 0;
+            for(int i=Completed;i<Guests;i++)
+            {
+                if (Request(i,id,tier)!=id) continue;
+                int wallet=Wallet(i,id), price=Cashier<0 ? Quote(id,tier) : ClerkPrice(id,tier,wallet);
+                if (price>wallet) continue;
+                sold+=OrderSize(i);
+                income+=price*OrderSize(i);
+            }
+            return sold;
+        }
         // The orders for this loaf with that tag on the door. Before opening, a
         // lower tag draws the visitors who compare prices and a higher one loses them.
         public int Orders(Bread id,int tier)

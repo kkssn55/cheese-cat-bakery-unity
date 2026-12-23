@@ -58,7 +58,7 @@ namespace CheeseCat
             book.expanded=true;
             book.cash-=price;
             book.purchases+=price;
-            if (item==FitOut.Floor) book.floor++;
+            if (item==FitOut.Floor) { book.floor++; book.widened=true; }
             else if (item==FitOut.Staff) Hire();
             else if (item==FitOut.Branch) book.branches++;
             else book.equipment|=1<<(int)item;

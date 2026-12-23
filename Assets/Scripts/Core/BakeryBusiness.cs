@@ -45,7 +45,7 @@ namespace CheeseCat
         public bool collected, addSnack;
         public OvenLoad delivery;
         public int helperReturn;
-        public bool expanded, trayGolden, lastGolden;
+        public bool expanded, widened, trayGolden, lastGolden;
         public int[] packs = Row(), golden = Row(), soldGolden = Row();
         public OvenLoad[] ovens = new OvenLoad[2];
         // V1 receipts keep the price and cost already posted before the update.
@@ -96,7 +96,8 @@ namespace CheeseCat
         public int PriceLosses => book.priceLosses;
         public int Substituted => book.substituted;
         public int Served => Completed - Missed;
-        public int Guests => 15 + Regulars + 2*FloorLevel + Referred;
+        // An extension bought tonight brings its two guests tomorrow. Today's receipt keeps its count.
+        public int Guests => 15 + Regulars + 2*(FloorLevel-(book.widened ? 1 : 0)) + Referred;
         public int Elapsed => book.elapsed;
         public int TimeLeft => ServiceMs - Elapsed;
         public ShopHours Hours => book.hours;
@@ -551,14 +552,12 @@ namespace CheeseCat
         }
         // The clerk meets a smaller budget, from the second week by one step below
         // the tag at most. A high tag costs customers with or without a clerk.
-        int ClerkQuote
+        int ClerkQuote => ClerkPrice(Wanted,PriceLevel(Wanted),Limit);
+        int ClerkPrice(Bread id,int tag,int wallet)
         {
-            get
-            {
-                int tier=BudgetTier(Wanted,Limit);
-                if (Seasoned) tier=Math.Max(tier,PriceLevel(Wanted)-1);
-                return Math.Min(Price(Wanted),Quote(Wanted,tier));
-            }
+            int tier=BudgetTier(id,wallet);
+            if (Seasoned) tier=Math.Max(tier,tag-1);
+            return Math.Min(Quote(id,tag),Quote(id,tier));
         }
         bool SellToVisitor()
         {
@@ -749,7 +748,7 @@ namespace CheeseCat
             book.station=book.park=book.stationSales=book.parkSales=book.clerkSales=book.deliveries=0;
             book.lastSale=Bread.None;
             book.lastPrice=0;
-            book.assisted=book.expanded=book.lastGolden=false;
+            book.assisted=book.expanded=book.widened=book.lastGolden=false;
             foreach(var row in new[] { book.sold,book.takings,book.made,book.carriedCost,
                 book.carriedRevenue,book.carriedSales,book.soldGolden })
                 Array.Clear(row,0,row.Length);
