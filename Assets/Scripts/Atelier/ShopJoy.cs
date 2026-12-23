@@ -89,6 +89,9 @@ namespace CheeseCat.Atelier
             }
         }
 
+        // Heads start to turn from where they are now, also when they are already on the way.
+        void LookUp() => lookUp=Glance/6;
+
         // Compare the shop with the last tick. A shop that has just been opened or restored is
         // taken as it is, without replaying what happened before.
         void Feel(ShopRun run,float dt)
@@ -128,7 +131,7 @@ namespace CheeseCat.Atelier
                 Chime(note,.24f);
                 Later(.09f,note*1.5f,.20f);
                 Burst(room.Mouth(run.GoldenTap)+Vector3.up*.45f,6);
-                lookUp=0;
+                LookUp();
             }
             picked+=dt;
             proud+=dt;
@@ -140,7 +143,7 @@ namespace CheeseCat.Atelier
             }
             if (run.Reached==WorkPlace.Display && s.OnDisplay>0)
             {
-                lookUp=Mathf.Min(lookUp,.2f);
+                LookUp();
                 if (streak.Row>0 && !Calm) pose.Act("Cheer",1.65f);
                 if (streak.Row>=3) proud=0;
             }

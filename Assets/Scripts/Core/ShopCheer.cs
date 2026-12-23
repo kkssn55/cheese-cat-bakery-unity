@@ -45,7 +45,9 @@ namespace CheeseCat
             f.nod+=8*worn*sigh*sigh*sigh;
             f.pace=weary<Tired ? 0 : .22f*Rise((bout-1+3.2f*(weary-Tired))/.5f);
             float glance=(float)Math.Sin(time*.8f+2);
-            f.look=weary>=NearlyGone ? -Rise((glance-.1f)/.3f)*Rise((weary-NearlyGone)/.1f) : hope*Rise((glance+.2f)/.4f);
+            // One gives way to the other, so the head never jumps.
+            float leaving=Rise((weary-NearlyGone)/.1f);
+            f.look=hope*(1-leaving)*Rise((glance+.2f)/.4f)-leaving*Rise((glance-.1f)/.3f);
             return f;
         }
 

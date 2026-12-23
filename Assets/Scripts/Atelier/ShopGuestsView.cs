@@ -47,13 +47,48 @@ namespace CheeseCat.Atelier
         // Nothing of them hangs still: they step on the spot or turn their head to the shelf or the door.
         public bool Fidgets(int place) => fidget[place].pace>0 || fidget[place].look!=0;
         readonly ShopCheer.Fidget[] fidget=new ShopCheer.Fidget[ShopCheer.Places];
-        // The steps on the spot start from where the walk ended.
-        readonly float[] shuffled=new float[ShopCheer.Places];
+
+        // What a guest takes along from the line to the counter or to the door, by look: how far the head is
+        // turned, to the shelf above 0 and to the door below, how far to a fresh tray, how low it hangs, the
+        // pace of the steps on the spot and the way of those steps.
+        struct Habits { public float look, tray, nod, pace, stepped, seen; }
+        readonly Habits[] habits=new Habits[5];
+        // Does what f asks for, but never at once: whoever starts to walk first looks ahead. Afterwards f
+        // holds what is drawn. busy: a tray from the oven or a full shelf does not turn this head.
+        void Settle(int look,ShopLine.Guest g,ref ShopCheer.Fidget f,float time,float dt,bool busy=false)
+        {
+            var h=habits[look];
+            bool walks=g.Stride>0;
+            float tray=busy || walks ? 0 : Glance;
+            if (walks) f.look=f.pace=0;
+            // Somebody who has just come in, or is shown without movement, has nothing to finish.
+            bool fresh=Calm || time<h.seen || time-h.seen>.25f;
+            h.look=fresh ? f.look : Mathf.MoveTowards(h.look,f.look,dt*4);
+            h.tray=fresh ? tray : Mathf.MoveTowards(h.tray,tray,dt*6);
+            h.nod=fresh ? f.nod : Mathf.MoveTowards(h.nod,f.nod,dt*20);
+            h.pace=fresh ? f.pace : Mathf.MoveTowards(h.pace,f.pace,dt*1.5f);
+            // The walk goes on from the step that was begun.
+            if (!walks) h.stepped=h.pace>0 && !fresh ? h.stepped+dt*.28f : 0;
+            h.seen=time;
+            f.look=h.look;
+            f.nod=h.nod;
+            f.pace=h.pace;
+            habits[look]=h;
+        }
+
+        // Where the head turns and how far: to a fresh tray, or else to what the guest has in mind.
+        (float toward,float share) Gaze(Transform body,int look)
+        {
+            float tray=habits[look].tray, mind=habits[look].look, own=Mathf.Abs(mind)*(1-tray), share=tray+own;
+            if (share<=0) return (0,0);
+            float Aim(Vector3 point) => Mathf.Clamp(Toward(body,point),-40,40);
+            return ((tray*Aim(room.Mouth(0))+own*Aim(mind>0 ? BakehouseView.Centre(WorkPlace.Display) : Door))/share,share);
+        }
 
         void Waiting(BakeryBusiness s,float time,float dt)
         {
             people.Tick(s,dt,Calm);
-            GoingHome(time);
+            GoingHome(time,dt);
             for (int i=0;i<ShopCheer.Places;i++)
             {
                 var g=people.At(i);
@@ -63,34 +98,34 @@ namespace CheeseCat.Atelier
                 if (!body) continue;
                 Stand(body,g);
                 var f=ShopCheer.Waiting(g.Weary,g.Hope,Breath(time,look),Calm);
-                if (g.Stride>0) f.pace=f.look=0;
+                Settle(look,g,ref f,time,dt);
                 fidget[i]=f;
-                shuffled[i]=f.pace>0 ? shuffled[i]+dt*.28f : 0;
-                // A tray from the oven or a full shelf turns every head.
-                float glance=g.Stride>0 ? 0 : Glance, look_=Mathf.Abs(f.look);
-                float toward=glance>=look_ ? Toward(body,room.Mouth(0)) :
-                    Toward(body,f.look>0 ? BakehouseView.Centre(WorkPlace.Display) : Door);
-                room.GuestRig(look).Draw(Breath(time,look),g.Walked+shuffled[i],Mathf.Max(g.Attention*(1-look_),glance),
-                    Mathf.Max(g.Stride,f.pace),0,0,f.nod,toward,Mathf.Max(glance,look_),f.mood);
+                var (toward,share)=Gaze(body,look);
+                room.GuestRig(look).Draw(Breath(time,look),g.Walked+habits[look].stepped,
+                    Mathf.Max(g.Attention*(1-Mathf.Abs(f.look)),habits[look].tray),Mathf.Max(g.Stride,f.pace),0,0,f.nod,toward,share,f.mood);
             }
         }
 
         static readonly Vector3 Door=BakehouseView.World(ShopLine.DoorX,0,ShopLine.DoorZ);
 
         // Whoever waited too long walks out with their head down.
-        void GoingHome(float time)
+        void GoingHome(float time,float dt)
         {
             var g=people.Away;
             int look=g.Visit<0 ? -1 : Look(BakeryBusiness.KindAt(g.Visit));
             var body=room.Queue(ShopCheer.Places,look);
             if (!body) return;
             Stand(body,g);
-            room.GuestRig(look).Draw(Breath(time,look),g.Walked,g.Attention,g.Stride,0,0,20,0,0,-1);
+            var f=new ShopCheer.Fidget { mood=-1, nod=20 };
+            Settle(look,g,ref f,time,dt,true);
+            var (toward,share)=Gaze(body,look);
+            room.GuestRig(look).Draw(Breath(time,look),g.Walked+habits[look].stepped,g.Attention*(1-share),
+                Mathf.Max(g.Stride,f.pace),0,0,f.nod,toward,share,f.mood);
         }
 
         // How the guest at the counter felt while waiting. Whoever gives up starts from there.
         float waitedWell;
-        void Shopper(BakeryBusiness s,float time)
+        void Shopper(BakeryBusiness s,float time,float dt)
         {
             var g=people.Counter;
             bool leaving=s.Customer==BuyerStep.Leaving;
@@ -126,8 +161,13 @@ namespace CheeseCat.Atelier
             }
             var guest=room.Visitor;
             Stand(guest,g,hop);
-            room.GuestRig(customer).Draw(Breath(time,customer),restless ? time*.28f : g.Walked,g.Attention,restless ? .2f : g.Stride,
-                joy,sale ? Ease(elapsed*6) : 0,nod,Toward(guest,room.Mouth(0)),leaving || g.Stride>0 ? 0 : Glance,spirits);
+            // What they did in line comes to an end here.
+            var rest=default(ShopCheer.Fidget);
+            Settle(customer,g,ref rest,time,dt,leaving);
+            var (toward,share)=Gaze(guest,customer);
+            room.GuestRig(customer).Draw(Breath(time,customer),restless ? time*.28f : g.Walked+habits[customer].stepped,
+                g.Attention*(1-Mathf.Abs(rest.look)),restless ? .2f : Mathf.Max(g.Stride,rest.pace),
+                joy,sale ? Ease(elapsed*6) : 0,nod+rest.nod,toward,share,spirits);
             if (!sale) return;
 
             int units=s.OrderSize(g.Visit);

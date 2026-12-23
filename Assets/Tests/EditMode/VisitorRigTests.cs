@@ -245,5 +245,38 @@ namespace CheeseCat.Tests
                 view.Still=false;
             }
         });
+
+        // Bread arrives or the counter calls, and a guest who was at the end of their patience straightens
+        // up. That takes a moment, so what they wear stays as quiet as on anybody else who stands.
+        [Test]
+        public void AChangeOfMoodDoesNotJerkWhatTheGuestWears() => InTheShop((view,cats) =>
+        {
+            foreach (var cat in cats.Where(c => c.guest))
+            {
+                var back=cat.body.Find("Breath");
+                foreach (float after in new[] { .55f,0,-.95f })
+                    for (float phase=0;phase<5;phase+=.5f)
+                    {
+                        float swing=0, turn=0;
+                        var last=Quaternion.identity;
+                        float from=100*(phase+1);
+                        for (int i=0;i<300;i++)
+                        {
+                            cat.body.SetPositionAndRotation(Vector3.zero,Quaternion.identity);
+                            cat.rig.Draw(from+phase+i/30f,0,1,0,0,0,0,0,0,i<150 ? (after<0 ? .3f : -.95f) : after);
+                            if (i>=150)
+                            {
+                                turn=Mathf.Max(turn,Quaternion.Angle(last,back.localRotation));
+                                swing=Mathf.Max(swing,cat.rig.Soft.Where(one => one.Part.Kind!=SoftKind.Ear)
+                                    .Max(one => Mathf.Max(Mathf.Abs(one.Out),Mathf.Abs(one.Side))));
+                            }
+                            last=back.localRotation;
+                        }
+                        // The same limit as for guests at rest in the player.
+                        Assert.That(swing,Is.LessThanOrEqualTo(3),$"{cat.name} is jerked at {phase} to {after}");
+                        Assert.That(turn,Is.LessThan(1.5f),$"The back of {cat.name} jumps at {phase} to {after}");
+                    }
+            }
+        });
     }
 }

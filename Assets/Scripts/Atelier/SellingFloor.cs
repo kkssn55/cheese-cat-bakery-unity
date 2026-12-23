@@ -335,7 +335,7 @@ namespace CheeseCat.Atelier
             Hands(run,time);
             Shelves(run.Store,dt);
             Waiting(run.Store,time,dt);
-            Shopper(run.Store,time);
+            Shopper(run.Store,time,dt);
             DrawCafe(run,time);
             DrawJoy(dt);
             room.Settle(dt);

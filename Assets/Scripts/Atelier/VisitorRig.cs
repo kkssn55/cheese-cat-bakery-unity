@@ -292,6 +292,20 @@ namespace CheeseCat.Atelier
                 foot.localPosition = sole + height*new Vector3(0,.08f+lift*intensity,StepLength*contact*intensity);
             }
 
+            // How far the back is down, 0 to 1. It takes about a second to sink or to straighten up, however
+            // fast the mood turns, so that nothing the guest wears is jerked. stood: 1 for somebody who
+            // stands, 0 a quarter of a second after the first step.
+            float low, lowering, stood;
+            void Sink(float goal,float pace,float passed)
+            {
+                if (room.Still || !(passed>=0 && passed<.25f)) { low=goal; lowering=0; stood=1-pace; return; }
+                stood=Mathf.MoveTowards(stood,1-pace,passed*4);
+                const float quick=4;
+                float off=low-goal, push=(lowering+quick*off)*passed, fade=Mathf.Exp(-quick*passed);
+                low=goal+(off+push)*fade;
+                lowering=(lowering-quick*push)*fade;
+            }
+
             // nod lowers the head. toward turns it to something in the room, in degrees from
             // straight ahead, as far as glance (0 to 1) asks for.
             // mood, -1 to 1, is how the wait or the bread went. The ears show it, and below 0 so does the
@@ -305,7 +319,8 @@ namespace CheeseCat.Atelier
                 Step(footR,cycle+.5f,pace);
                 float sway=Mathf.Cos(2*Mathf.PI*cycle)*pace;
                 float bob=.011f*Mathf.Sin(seconds*3.9f)+.014f*pace*Mathf.Abs(sway)+.028f*joy;
-                float sag=Mathf.Max(0,-mood), shift=room.Still ? 0 : sag*(1-pace)*Mathf.Sin(seconds*1.25f);
+                Sink(Mathf.Max(0,-mood),pace,seconds-before);
+                float sag=Mathf.Max(0,low), shift=room.Still ? 0 : sag*stood*Mathf.Sin(seconds*1.25f);
                 var slump=Quaternion.Euler(11*sag,0,6*shift);
                 spine.localPosition=sole+Vector3.up*(height*(.18f+bob-.014f*sag));
                 spine.localRotation=Quaternion.Euler(4*pace,0,3*sway)*slump;

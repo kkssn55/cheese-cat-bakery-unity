@@ -482,5 +482,25 @@ namespace CheeseCat.Tests
             Assert.That(ShopCheer.Waiting(0,1,3,true).mood,Is.EqualTo(.55f).Within(.001f),"Bread lifts the ears");
             Assert.That(Enumerable.Range(0,300).Max(t=>ShopCheer.Waiting(.3f,1,t*Step,false).look),Is.GreaterThan(.99f),"A look at the shelf");
         }
+
+        // Bread on the shelf and no patience left: the look at the shelf turns into one at the door.
+        [Test]
+        public void TheHeadTurnsFromTheShelfToTheDoorWithoutAJump()
+        {
+            float shelf=0, door=0;
+            for(float start=0;start<8;start+=.1f)
+            {
+                var last=ShopCheer.Waiting(.6f,1,start,false);
+                for(int i=1;i<=150;i++)
+                {
+                    var f=ShopCheer.Waiting(.6f+i*.4f/150,1,start+i*Step,false);
+                    Assert.That(Math.Abs(f.look-last.look),Is.LessThan(.2f),$"The head jumps {start} {i}");
+                    shelf=Math.Max(shelf,f.look);
+                    door=Math.Min(door,f.look);
+                    last=f;
+                }
+            }
+            Assert.That(shelf>.99f && door<-.99f,$"{shelf} {door}");
+        }
     }
 }
