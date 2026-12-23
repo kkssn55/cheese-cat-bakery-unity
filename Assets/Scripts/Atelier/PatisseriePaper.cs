@@ -27,6 +27,7 @@ namespace CheeseCat.Atelier
             shopStripes=Sprite.Create(t,new Rect(.38f*t.width,.24f*t.height,.5f*t.width,.34f*t.height),
                 Vector2.one*.5f,100,0,SpriteMeshType.FullRect);
             shade.color=new Color(1f,.93f,.85f,.51f);
+            BindSheets();
         }
 
         void ReleasePapers()
@@ -34,6 +35,7 @@ namespace CheeseCat.Atelier
             ReleaseSprite(linen);
             ReleaseSprite(shopStripes);
             linen=shopStripes=null;
+            ReleaseSheets();
         }
 
         void Cloth(Image face,Color tint,float height=36)
@@ -59,7 +61,7 @@ namespace CheeseCat.Atelier
         void Dress(Button button,Sprite source)
         {
             Instant(button);
-            if (source==art.Tool("close") || source==art.Tool("tab") || source==art.Tool("tab_on")) return;
+            if (source==art.Tool("close") || source==art.Tool("tab") || source==art.Tool("tab_on") || source==tabPaper) return;
             switch (button.name)
             {
                 case "Buy packs": case "Buy equipment": case "Bake both": case "Tomorrow":
@@ -68,6 +70,7 @@ namespace CheeseCat.Atelier
                 case "Receive": case "Acknowledge": case "Place furniture": case "Top up":
                 case "Buy ingredient": case "Work here": case "Look around":
                 case "Serve table": case "Start batch": case "Serve tea":
+                case "Next step": case "Go market": case "Season finale":
                     Cloth(button.image,Teal);
                     button.GetComponentInChildren<Text>().color=Ivory;
                     return;

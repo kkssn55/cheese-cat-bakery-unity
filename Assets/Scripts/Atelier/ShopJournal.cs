@@ -34,6 +34,10 @@ namespace CheeseCat.Atelier
             else if (page==Page.WelcomeBack) FinishReturn();
             else if (page==Page.Desk || page==Page.Books)
                 ShowPage(Store.Hours==ShopHours.Closed ? Page.Summary : Page.Floor);
+            else if (page==Page.Calendar) ShowPage(Page.Desk);
+            else if (page==Page.Season) ShowPage(Store.Hours==ShopHours.Closed ? Page.Books : Page.Desk);
+            else if (page==Page.Ending) ShowPage(Page.Summary);
+            else if (page==Page.Patrons) ShowPage(Page.People);
             else if (page==Page.StockLot) ShowPage(Page.Supplies);
             else if (page==Page.Replenish) ShowPage(Page.Market);
             else if (page==Page.Supplies || page==Page.People || page==Page.Decor ||
@@ -55,9 +59,17 @@ namespace CheeseCat.Atelier
             savedStep=-1;
             if (!Blocked) return;
             shade.gameObject.SetActive(true);
-            sheet=Picture(Safe,"Bakery "+page,art.Tool("album"));
+            bool tall=page==Page.Summary || page==Page.Ending, dock=HasDock;
+            sheet=Picture(Safe,"Bakery "+page,tall ? longPaper : art.Tool("album"));
             sheet.raycastTarget=true;
-            Place(sheet.transform,.5f,.5f,0,0,478,PaperHeight);
+            Place(sheet.transform,.5f,.5f,0,dock ? 27 : 0,478,tall ? LongPaper : PaperHeight);
+            if (tall)
+            {
+                sheet.type=Image.Type.Sliced;
+                sheet.pixelsPerUnitMultiplier=longPaper.rect.height/PaperHeight;
+                // On a very low screen only the empty rim of the paper leaves the safe area.
+                sheet.transform.localScale=Vector3.one*Mathf.Min(1,Safe.sizeDelta.y/312);
+            }
             if (OnStreet)
             {
                 shade.gameObject.SetActive(false);
@@ -65,14 +77,19 @@ namespace CheeseCat.Atelier
                 Network();
                 return;
             }
-            if (page!=Page.Summary && page!=Page.ReadOnly)
+            if (!tall && page!=Page.ReadOnly)
             {
                 var close=Paper(Leaf,"Close page",art.Tool("close"),BackPage,200,106,50,50);
                 close.image.preserveAspect=true;
             }
+            if (dock) Dock();
             switch (page)
             {
                 case Page.Desk: DeskPage(); break;
+                case Page.Calendar: CalendarPage(); break;
+                case Page.Season: SeasonPage(); break;
+                case Page.Ending: EndingPage(); break;
+                case Page.Patrons: PatronsPage(); break;
                 case Page.People: VisitorsPage(); break;
                 case Page.Supplies: SuppliesPage(); break;
                 case Page.StockLot: LotPage(); break;
@@ -110,8 +127,8 @@ namespace CheeseCat.Atelier
 
         void Title(string title) => InkAt(Leaf,title,23,0,101,336,37);
         Text Line(string words,float y,int font=17) => InkAt(Leaf,words,font,0,y,413,28);
-        Button Choice(string id,string label,float x,float y,float w,UnityAction click,Sprite artPaper=null,int size=17) =>
-            Paper(Leaf,id,artPaper ? artPaper : art.honey,click,x,y,w,52,label,size);
+        Button Choice(string id,string label,float x,float y,float w,UnityAction click,Sprite artPaper=null,int size=17,float h=52) =>
+            Paper(Leaf,id,artPaper ? artPaper : art.honey,click,x,y,w,h,label,size);
         void OpenBook() => ShowPage(Store.Hours==ShopHours.Closed ? Page.Summary : Page.Book);
         public void Today() => Select(Store.Featured.Id);
         void Select(Bread id)
@@ -161,30 +178,29 @@ namespace CheeseCat.Atelier
                 follow.interactable=Store.CanMix;
                 return;
             }
-            Art(Leaf,art.MenuPicture(r.Id),-157,39,89,71);
+            Art(Leaf,art.MenuPicture(r.Id),-170,55,78,62);
             int place=0;
-            for (int i=0;i<3;i++)
+            for (int i=0;i<4;i++)
             {
-                int n=ShopRun.Measure(r.Ingredients,(Ingredient)i);
+                int slot=i<3 ? i : IngredientStock.Special(r.Id);
+                int n=IngredientStock.Need(r.Id,slot);
                 if (n==0) continue;
-                float x=-87+place++*66;
-                Art(Leaf,supplies[i].sprite,x,50,34,35);
-                InkAt(Leaf,n+"개",15,x+32,48,31,24);
+                float x=-108+65*place++;
+                Art(Leaf,SupplyIcon(slot),x,67,28,27);
+                InkAt(Leaf,n+"개",15,x+29,66,28,20,TextAnchor.MiddleLeft);
             }
-            int included=IngredientStock.Special(r.Id);
-            Art(Leaf,SupplyIcon(included),112,50,33,32);
-            InkAt(Leaf,SupplyName(included)+" 포함",14,171,47,81,23);
-            string stats = Store.Available(r.Id)
-                ? $"원가 {Store.Cost(r)}   ·   이익 {Signed(Store.Margin(r.Id,Store.PriceLevel(r.Id)))}   ·   굽기 {Store.Seconds(r)}초"
-                : $"한 개 원가 {Store.Cost(r)}골드   ·   굽기 {Store.Seconds(r)}초";
-            InkAt(Leaf,stats,16,39,18,306,22);
+            int cost=Store.KitPrice(r.Id);
+            InkAt(Leaf,"원가 "+cost+"G",16,-82,40,80,21,TextAnchor.MiddleLeft);
+            InkAt(Leaf,"굽기 "+Store.Seconds(r)+"초",16,10,40,80,21,TextAnchor.MiddleLeft);
+            int now=Store.PriceLevel(r.Id);
             if (!Store.Available(r.Id))
             {
-                Line($"판매가 {r.Price}골드    ·    보유 {Gold(Store.Cash)}골드",-32);
+                InkAt(Leaf,"판매가 "+r.Price+"G",16,135,40,150,21,TextAnchor.MiddleRight).color=LeafInk;
+                Line("한 개 팔면 "+(r.Price-cost)+"G 남아요. 가진 돈 "+Gold(Store.Cash)+"G",-18,16);
                 bool funds=Store.Cash>=r.UnlockCost;
                 var study=Choice("Learn",Store.Hours!=ShopHours.Preparing ? "영업 준비 중에 배워요" :
                     Store.Step!=BakeStep.Empty ? "진열 후 배울 수 있어요" :
-                    funds ? $"{r.UnlockCost}골드로 배우기" : $"{r.UnlockCost}골드 필요",0,-87,243,()=>
+                    funds ? $"{r.UnlockCost}G로 배우기" : $"{r.UnlockCost}G 필요",0,-87,243,()=>
                 {
                     if (!Store.Learn(r.Id)) return;
                     Post(1.63f);
@@ -193,33 +209,42 @@ namespace CheeseCat.Atelier
                 study.interactable=funds && Store.Hours==ShopHours.Preparing && Store.Step==BakeStep.Empty;
                 return;
             }
-            int looking=Store.Demand(r.Id);
-            int tierNow=Store.PriceLevel(r.Id);
-            InkAt(Leaf,looking>0 ? (Store.Cashier>=0 ? "흥정 전 예상 " : "구매 예상  ")+
-                $"{Store.Buyers(r.Id,tierNow)}/{looking}명  ·  {Store.Chance(r.Id,tierNow)}%" :
-                "이 빵을 찾는 손님이 없어요",15,39,-3,307,20).color=tierNow>0 ? RoseInk : LeafInk;
-            InkAt(Leaf,"판매가",16,-170,-39,68,24);
+            int looking=Store.Orders(r.Id,now);
+            InkAt(Leaf,looking>0 ? "찾는 손님 "+looking+"명" : "찾는 손님이 없어요",16,135,40,150,21,TextAnchor.MiddleRight).color=LeafInk;
+            // Who buys, what is left over and what the tag does to the mood stand on the three
+            // tags themselves: a price is compared, not tried out.
             for(int i=-1;i<=1;i++)
             {
                 int tier=i;
-                bool on=Store.PriceLevel(r.Id)==tier;
-                var price=Choice("Price "+tier,BakeryBusiness.Quote(r.Id,tier)+"골드",34+i*111,-38,105,()=>
+                bool on=now==tier;
+                int tag=BakeryBusiness.Quote(r.Id,tier), buyers=Store.Buyers(r.Id,tier), asking=Store.Orders(r.Id,tier);
+                int mood=BakeryBusiness.PriceMood(tier);
+                long gain=(long)buyers*(tag-cost);
+                var price=Paper(Leaf,"Price "+tier,on ? art.mint : art.honey,()=>
                 {
                     if (!Store.SetPrice(r.Id,tier)) return;
                     Post();
                     ShowPage(Page.Price);
-                },on ? art.mint : art.honey);
-                if (on) Art(price.transform,art.Tool("check"),-39,10,24,24);
+                },i*140,-24,134,92);
+                if (on) Art(price.transform,art.Tool("check"),-51,28,20,20);
+                InkAt(price.transform,tag+"G",21,-8,28,58,27);
+                Art(price.transform,art.heart,32,28,16,16);
+                InkAt(price.transform,mood==0 ? "0" : Signed(mood),14,52,28,24,18,TextAnchor.MiddleLeft).color=mood<0 ? RoseInk : LeafInk;
+                Meter(price.transform,0,7,114,11,asking>0 ? Part(buyers,asking) : 0,buyers<asking ? BarRose : BarLeaf);
+                InkAt(price.transform,asking>0 ? buyers+"/"+asking+"명이 사요" : "손님 없음",15,0,-10,104,20).color=buyers<asking ? RoseInk : Ink;
+                InkAt(price.transform,"예상 "+Gain(gain)+"G",16,0,-29,104,21).color=Money(gain);
             }
+            InkAt(Leaf,Store.Cashier>=0 ? "하트는 만족도예요. 계산 담당은 깎아서라도 팔아요." :
+                "하트는 만족도, 막대는 그 값에 사는 손님이에요.",14,0,-81,405,18);
             bool featured=Store.Featured.Id==r.Id;
-            var sign=Choice("Promote",featured ? "오늘의 빵" : "오늘의 빵으로",-95,-92,177,()=>
+            var sign=Choice("Promote",featured ? "오늘의 빵" : "오늘의 빵으로",-105,-115.5f,203,()=>
             {
                 if (!Store.Promote(r.Id)) return;
                 Post(1.47f);
                 ShowPage(Page.Price);
-            },art.Tool("pill_pink"));
+            },art.Tool("pill_pink"),17,50);
             sign.interactable=Store.Hours==ShopHours.Preparing && !featured;
-            Choice("Pin recipe",Store.Packs(r.Id)>0 ? "이 빵 준비하기" : "재료 사기",94,-92,171,()=>
+            Choice("Pin recipe",Store.Packs(r.Id)>0 ? "이 빵 준비하기" : "재료 사기",105,-115.5f,203,()=>
             {
                 // Selection never spends money and never discards a partially mixed bowl.
                 if (!Store.SetPlan(r.Id)) return;
@@ -230,7 +255,7 @@ namespace CheeseCat.Atelier
                     ShowPage(Page.Floor);
                     Notify(r.Name+"  ·  "+Store.Portions+"개 준비");
                 }
-            },art.mint);
+            },null,17,50);
         }
 
         void BatchSize()
@@ -248,7 +273,7 @@ namespace CheeseCat.Atelier
                 },n==mixing.Count ? art.mint : art.honey);
                 bool free=Store.FreePortion(r.Id,n);
                 count.interactable=n<=Store.Space;
-                InkAt(Leaf,free ? "무료" : n>Store.Space ? "자리 부족" : Store.Cost(r)*n+"G",15,x,-35,81,22);
+                InkAt(Leaf,free ? "무료" : n>Store.Space ? "자리 부족" : "원가 "+Store.Cost(r)*n+"G",15,x,-35,81,22);
             }
             Line("수량이 늘어도 한 판의 재료 비율은 같아요.",-84,16);
         }
@@ -262,33 +287,43 @@ namespace CheeseCat.Atelier
 
         void LedgerPage()
         {
-            Title(Store.Day+"일차  ·  가게 장부");
+            bool prep=Store.Hours==ShopHours.Preparing, closed=Store.Hours==ShopHours.Closed;
+            Title(prep ? "오늘의 빵과 가격" : "오늘의 진열과 가격");
             var list=Menu();
             if (offset>=list.Count) offset=0;
             int shown=Mathf.Min(4,list.Count-offset);
-            Line($"손님 {Store.Guests-Store.Completed}명 남음     매출 {Gold(Store.Sales)}     재료비 {Gold(Store.Materials)}     이익 {Gold(Store.Profit)}",67,16);
             for (int j=0;j<shown;j++)
             {
                 Bread id=list[offset+j];
-                float x=(j-(shown-1)*.5f)*104;
-                var pick=Paper(Leaf,"Details "+id,art.Tool(id==Store.Featured.Id ? "tab_on" : "tab"),()=>Select(id),x,4,99,95);
-                Art(pick.transform,art.MenuPicture(id),0,15,45,36);
-                if(id==Store.Featured.Id) Art(pick.transform,art.Tool("star"),32,32,23,23);
-                InkAt(pick.transform,Name(id),16,0,-13,84,21);
-                InkAt(pick.transform,Store.Price(id)+"골드",14,0,-31,79,21);
-                InkAt(Leaf,$"진열 {Store.Stock(id)}  주문 {Store.Demand(id)}",14,x,-56,103,22);
+                float x=shown==1 ? 0 : j%2==0 ? -105 : 105, y=j==2 && shown==3 ? -16 : 46-62*(j/2);
+                if (j==2 && shown==3) x=0;
+                bool today=id==Store.Featured.Id;
+                int asking=Store.Demand(id), stock=Store.Stock(id), buyers=Store.Buyers(id,Store.PriceLevel(id));
+                var pick=Paper(Leaf,"Details "+id,today ? art.mint : art.Tool("pill_pink"),()=>Select(id),x,y,203,58);
+                Art(pick.transform,art.MenuPicture(id),-74,2,44,40);
+                if (today) Art(pick.transform,art.Tool("star"),-92,18,17,17);
+                InkAt(pick.transform,Name(id),16,-3,13,86,21,TextAnchor.MiddleLeft);
+                InkAt(pick.transform,Store.Price(id)+"G",17,63,13,46,22,TextAnchor.MiddleRight);
+                bool lost=prep && buyers<asking;
+                InkAt(pick.transform,prep ? "손님" : "진열",14,-31,-12,30,18,TextAnchor.MiddleLeft);
+                Meter(pick.transform,9,-12,46,9,asking==0 ? prep ? 0 : 1 : Part(prep ? buyers : stock,asking),
+                    lost || !prep && stock<asking ? BarRose : BarLeaf);
+                InkAt(pick.transform,prep ? buyers+"/"+asking+"명" : stock+"/"+asking+"개",15,60,-12,52,19,TextAnchor.MiddleRight).color=lost ? RoseInk : Ink;
             }
+            InkAt(Leaf,prep ? "막대는 이 값에 사는 손님이에요. 빵을 눌러 값을 정해요." :
+                $"남은 손님 {Store.Guests-Store.Completed}명, 매출 {Count(Store.Sales)}G, 이익 {Gain(Store.Profit)}G",prep ? 14 : 16,0,-59,405,21)
+                .color=prep ? Ink : Money(Store.Profit);
             bool pages=list.Count>4;
             if (pages)
-                Choice("More loaves",offset+4<list.Count?"다음 빵":"처음 빵",-169,-101,78,()=>
+                Choice("More loaves",offset+4<list.Count?"다음 빵":"처음 빵",-162,-101,88,()=>
                 {
                     offset=offset+4>=list.Count ? 0 : offset+4;
                     ShowPage(Page.Ledger);
-                },art.Tool("pill_pink"));
-            Choice("Ledger recipes","레시피",pages ? -85 : -156,-101,pages ? 78 : 99,OpenBook);
-            Choice("Seat ledger","창가석",pages ? 0 : -53,-101,pages ? 78 : 99,()=>VisitTable(0),art.mint);
-            Choice("Equipment","확장",pages ? 85 : 52,-101,pages ? 78 : 99,()=>ShowPage(Page.Equipment),art.mint);
-            Choice("Visit shops","지점",pages ? 169 : 155,-101,pages ? 78 : 99,()=>ShowPage(Page.Network));
+                },art.Tool("pill_pink"),16,50);
+            float left=pages ? -69 : -136, room=pages ? 88 : 148;
+            if (closed) { left=pages ? 48 : 0; room=pages ? 318 : 413; }
+            Choice("Ledger recipes","레시피",left,-101,room,OpenBook,art.mint,16,50);
+            if (!closed) Choice("Go market","재료 사기",pages ? 95 : 78,-101,pages ? 230 : 264,()=>Market(NeedPack()),null,17,50);
         }
 
         string UpgradeLabel(FitOut option)
@@ -332,27 +367,30 @@ namespace CheeseCat.Atelier
         {
             bool open=Store.Hours!=ShopHours.Closed;
             Title(showFacilities ? "가게 설비" : "매장 키우기");
-            Line("보유 "+Gold(Store.Cash)+"G   ·   "+
-                (Store.Expanded ? "오늘 확장 완료" : open ? "마감 뒤 하나를 골라요" : "오늘은 한 가지만 골라요"),65,16);
+            Line("가진 돈 "+Count(Store.Cash)+"G. "+
+                (Store.Expanded ? "오늘은 확장을 마쳤어요." : open ? "마감 뒤에 하나를 골라요." : "오늘 하나를 고를 수 있어요."),73,16);
             for (int i=0;i<3;i++)
             {
                 var item=(FitOut)(i+(showFacilities ? 0 : 3));
                 float x=(i-1)*140;
-                bool full=Store.FullyBuilt(item);
-                Art(Leaf,UpgradeArt(item),x,30,46,39);
-                InkAt(Leaf,UpgradeLabel(item),18,x,-5,126,25);
-                InkAt(Leaf,full ? "모두 갖췄어요" : UpgradeEffect(item),15,x,-27,137,21);
-                string why=full ? "완료" : Store.RoomFor(item) ? Store.UpgradePrice(item)+"G" :
+                bool full=Store.FullyBuilt(item), possible=Store.RoomFor(item);
+                Art(Leaf,UpgradeArt(item),x,44,46,39);
+                InkAt(Leaf,UpgradeLabel(item),18,x,12,126,25);
+                InkAt(Leaf,full ? "모두 갖췄어요" : UpgradeEffect(item),15,x,-9,137,21);
+                // The bar is the purse against the price: how near the next step is.
+                if (!full && possible) Meter(Leaf,x,-25,112,9,Part(Store.Cash,Store.UpgradePrice(item)),
+                    Store.Cash<Store.UpgradePrice(item) ? BarHoney : BarLeaf);
+                string why=full ? "완료" : possible ? Store.UpgradePrice(item)+"G" :
                     item==FitOut.Staff ? "증축 먼저" : "고용 먼저";
-                var button=Choice("Improve "+item,why,x,-60,125,
-                    ()=>{ selection=item; ShowPage(Page.Upgrade); },full ? art.mint : art.honey);
+                var button=Choice("Improve "+item,why,x,-56,125,
+                    ()=>{ selection=item; ShowPage(Page.Upgrade); },full ? art.mint : art.honey,17,50);
                 button.interactable=!full;
             }
-            Choice("Swap upgrades",showFacilities ? "증축 · 고용 · 지점" : "오븐 · 진열대 · 반죽기",0,-113,230,()=>
+            Choice("Swap upgrades",showFacilities ? "증축, 고용, 지점" : "오븐, 진열대, 반죽기",0,-109,230,()=>
             {
                 showFacilities=!showFacilities;
                 ShowPage(Page.Equipment);
-            },art.mint,16);
+            },art.mint,16,50);
         }
 
         void PurchasePage()
@@ -397,49 +435,61 @@ namespace CheeseCat.Atelier
         void Buyer()
         {
             var id=Store.Wanted;
-            var profile=Store.Profile(Store.Completed);
-            Title(GuestName(profile.kind)+"  ·  "+(Store.Overpriced ? "예산 초과" : Store.Impatient ? "기다리는 중" : "주문"));
-            InkAt(Leaf,Store.Negotiating ? ((Store.NegotiationLeft+999)/1000)+"초 남음" :
-                $"{Store.Waited/1000}초 / {profile.patienceMs/1000}초",15,-129,4,130,21).color=Store.Impatient || Store.Negotiating ? RoseInk : LeafInk;
-            Art(Leaf,art.MenuPicture(id),-129,47,69,57);
-            InkAt(Leaf,Store.Overpriced ? "조금 더 싼 빵은 없나요?" : Name(id)+" 주세요",19,41,60,258,28);
-            InkAt(Leaf,Wish(profile.kind),15,49,5,230,21);
-            InkAt(Leaf,$"예산 {Store.Limit}골드   ·   판매가 {Store.Price(id)}골드",16,41,31,286,26);
-            bool stocked=Store.Stock(id)>0;
+            int visit=Store.Completed, order=Store.OrderSize(visit);
+            var profile=Store.Profile(visit);
+            var patron=Store.PatronAt(visit);
+            string who=patron==Patron.Picky && Store.CriticDay ? "비평가" : patron==Patron.Casual ? GuestName(profile.kind) : PatronName(patron);
+            Title(who+(Store.Overpriced ? ", 예산 초과" : Store.Impatient ? ", 기다리는 중" : ""));
+            Art(Leaf,art.MenuPicture(id),-148,46,100,80);
+            if (patron!=Patron.Casual) Art(Leaf,PatronIcon(patron),-196,82,26,26);
+            InkAt(Leaf,Name(id)+(order>1 ? " "+order+"개" : "")+" 주세요",19,62,68,300,26,TextAnchor.MiddleLeft);
+            InkAt(Leaf,Store.Overpriced ? "조금 더 싼 빵은 없나요?" : PatronWish(patron,profile.kind),15,62,45,300,20,TextAnchor.MiddleLeft);
+            InkAt(Leaf,"예산",14,-70,21,36,18,TextAnchor.MiddleLeft);
+            InkAt(Leaf,Store.Limit+"G",18,-22,21,56,23,TextAnchor.MiddleLeft).color=LeafInk;
+            InkAt(Leaf,"판매가",14,52,21,48,18,TextAnchor.MiddleLeft);
+            InkAt(Leaf,Store.Price(id)+"G",18,108,21,60,23,TextAnchor.MiddleLeft).color=Store.Price(id)>Store.Limit ? RoseInk : LeafInk;
+            // A bargain runs on its own clock, and someone who came for one thing leaves without it.
+            int left=Store.Negotiating ? Store.NegotiationLeft : Store.WillLeave ? Store.LeavesIn : Math.Max(0,profile.patienceMs-Store.Waited);
+            int whole=Store.WillLeave && !Store.Negotiating ? 2*profile.patienceMs : profile.patienceMs;
+            bool hurry=Store.Impatient || Store.Negotiating || left*3<whole;
+            InkAt(Leaf,Store.WillLeave ? "떠나기까지" : "기다림",14,-57,-2,62,18,TextAnchor.MiddleLeft);
+            Meter(Leaf,54,-2,146,12,Part(left,whole),hurry ? BarRose : BarLeaf);
+            InkAt(Leaf,(left+999)/1000+"초",16,158,-2,52,21,TextAnchor.MiddleLeft).color=hurry ? RoseInk : Ink;
+            bool stocked=Store.OrderReady;
             int tier=BakeryBusiness.BudgetTier(id,Store.Limit);
             if (stocked)
-                Choice("Match budget",BakeryBusiness.Quote(id,tier)+"골드로 가격 바꾸기",0,-35,243,()=>
+                Choice("Match budget",BakeryBusiness.Quote(id,tier)+"G로 가격 바꾸기",0,-47,254,()=>
                 {
                     if (!Store.SetPrice(id,tier) || !Store.Offer(id)) return;
                     Post(1.65f);
                     ShowPage(Page.Floor);
-                });
+                },null,17,50);
             else
-                Choice("Make order",Store.Overpriced ? Name(id)+" "+BakeryBusiness.Quote(id,tier)+"G로 준비" : Name(id)+" 준비하기",0,-35,254,()=>
+                Choice("Make order",Store.Overpriced ? Name(id)+" "+BakeryBusiness.Quote(id,tier)+"G로 준비" : Name(id)+" 준비하기",0,-47,254,()=>
                 {
                     if (!Store.SetPlan(id)) return;
                     if (Store.Overpriced) Store.SetPrice(id,tier);
                     Post();
                     if (Store.Packs(id)==0) Market(id);
                     else ShowPage(Page.Floor);
-                });
+                },null,17,50);
             var substitute=Bread.None;
             foreach (var r in BakeryMenu.All)
                 if (r.Id!=id && Store.CanOffer(r.Id) && (substitute==Bread.None || Store.Price(r.Id)>Store.Price(substitute)))
                     substitute=r.Id;
             if (substitute!=Bread.None)
-                Choice("Offer",Name(substitute)+" 권하기",-94,-96,201,()=>
+                Choice("Offer",Name(substitute)+" 권하기",-94,-103,201,()=>
                 {
                     if (!Store.Offer(substitute)) return;
                     Post(1.52f);
                     ShowPage(Page.Floor);
-                },art.mint);
-            Choice("Goodbye","손님 보내기",substitute==Bread.None ? 0 : 112,-96,152,()=>
+                },art.mint,17,50);
+            Choice("Goodbye","손님 보내기",substitute==Bread.None ? 0 : 112,-103,152,()=>
             {
                 if (!Store.LetGo()) return;
                 Post(.84f);
                 ShowPage(Page.Floor);
-            },art.Tool("pill_pink"));
+            },art.Tool("pill_pink"),17,50);
         }
 
         static string Signed(int n) => n>0 ? "+"+n : n.ToString();
@@ -455,7 +505,7 @@ namespace CheeseCat.Atelier
         int reportFrom;
         void Breakdown()
         {
-            Title(Store.Day+"일차  ·  빵별 손익");
+            Title("빵별 손익");
             // Use the prices paid at the register, including price changes and
             // substitutions. The whole batch was paid for even if some was left.
             var menu = Menu();
@@ -466,20 +516,22 @@ namespace CheeseCat.Atelier
             {
                 var id=menu[reportFrom+i];
                 float x=(i-(count-1)*.5f)*105;
+                long gain=(long)Store.Revenue(id)-Store.Spent(id);
                 Art(Leaf,art.MenuPicture(id),x,60,47,38);
-                InkAt(Leaf,Name(id),16,x,29,99,20);
-                InkAt(Leaf,$"판매 {Store.Sold(id)}/{Store.Made(id)}",15,x,7,99,20);
-                InkAt(Leaf,"매출 "+Store.Revenue(id),15,x,-14,99,20);
-                InkAt(Leaf,"원가 "+Store.Spent(id),15,x,-35,99,20);
-                InkAt(Leaf,Signed(Store.Revenue(id)-Store.Spent(id))+"골드",18,x,-60,101,24);
+                InkAt(Leaf,Name(id),16,x,30,99,21);
+                Meter(Leaf,x,13,82,9,Part(Store.Sold(id),Store.Made(id)),Store.Sold(id)<Store.Made(id) ? BarRose : BarLeaf);
+                InkAt(Leaf,$"{Store.Sold(id)}/{Store.Made(id)}개 판매",14,x,-3,99,19);
+                InkAt(Leaf,"매출 "+Store.Revenue(id)+"G",15,x,-22,99,20);
+                InkAt(Leaf,"원가 "+Store.Spent(id)+"G",15,x,-41,99,20);
+                InkAt(Leaf,Gain(gain)+"G",18,x,-62,101,24).color=Money(gain);
             }
             if (menu.Count>4)
-                Choice("Flip",reportFrom+4<menu.Count ? "다음 빵" : "처음 빵",-85,-101,125,()=>
+                Choice("Flip",reportFrom+4<menu.Count ? "다음 빵" : "처음 빵",-85,-103,125,()=>
                 {
                     reportFrom=reportFrom+4>=menu.Count ? 0 : reportFrom+4;
                     ShowPage(Page.Breakdown);
                 });
-            Choice("Back to receipt","결산으로",menu.Count>4 ? 77 : 0,-101,154,()=>ShowPage(Page.Summary),art.mint);
+            Choice("Back to receipt","정산으로",menu.Count>4 ? 77 : 0,-103,154,()=>ShowPage(Page.Summary),art.mint);
         }
 
         void Options()

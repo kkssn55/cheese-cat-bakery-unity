@@ -42,7 +42,7 @@ namespace CheeseCat.Atelier
             {
                 if (id==Bread.None || !Store.CanOrder(id) || basket[(int)id]>0 || !marketList.Contains(id) ||
                     marketList.IndexOf(id)/3!=firstPack/3) return;
-                int cost=BakeryMenu.Cost(id);
+                int cost=Store.KitPrice(id);
                 int count=Math.Min(Math.Max(0,n-Store.Packs(id)),funds/cost);
                 basket[(int)id]=count;
                 while (count>0 && Store.BasketCost(basket)<0) basket[(int)id]=--count;
@@ -62,7 +62,7 @@ namespace CheeseCat.Atelier
         void UpdateBill()
         {
             int bill=Store.BasketCost(basket);
-            afterBuy.text="결제 후 "+Gold(Store.Cash-bill)+"G";
+            afterBuy.text="남는 돈 "+Count(Store.Cash-bill)+"G";
             pay.interactable=bill>0 && bill<=Store.Cash;
             basketLabel.text=bill>0 ? bill+"G 구입" : "수량 선택";
             for (int n=0;n<3 && n+firstPack<marketList.Count;n++)
@@ -81,45 +81,45 @@ namespace CheeseCat.Atelier
         void PurchaseIngredients()
         {
             // Keep the whole forecast to the left of the shortcut, even for the longest bread name.
-            InkAt(Leaf,"재료 사기  ·  "+ForecastTitle,19,-64,106,260,34).name="Market heading";
-            Choice("Shortages","부족분",121,107,87,OpenRefill,art.mint,16);
+            InkAt(Leaf,"재료 사기",23,-140,101,130,37,TextAnchor.MiddleLeft);
+            InkAt(Leaf,Weather+", "+Name(Store.Trend)+" 인기",15,5,101,134,21).name="Market heading";
+            Choice("Shortages","부족분",121,106,87,OpenRefill,art.mint,16,50);
             for(int i=0;i<3 && i+firstPack<marketList.Count;i++)
             {
                 var id=marketList[firstPack+i];
                 var r=BakeryMenu.Get(id);
-                float y=52-i*55;
-                var icon=id==Bread.Cheese ? art.Tool("cheese") :
-                    id==Bread.Croissant ? art.Tool("butter") : supplies[0].sprite;
-                Art(Leaf,Concealed(r) ? art.Tool("pin_star") : art.MenuPicture(id),-183,y+1,48,42);
-                Art(Leaf,icon,-162,y-12,23,20);
-                InkAt(Leaf,BowlName(r)+"  "+Store.Cost(r)+"G",17,-70,y+11,146,23,TextAnchor.MiddleLeft);
-                InkAt(Leaf,$"판매 {Store.Price(id)}G · {r.Seconds}초 · 재고 {Store.Packs(id)}",14,-69,y-10,148,21,TextAnchor.MiddleLeft);
-                InkAt(Leaf,"예상",14,30,y+11,42,22);
-                InkAt(Leaf,Store.Demand(id)+"개",16,30,y-9,42,21);
-                minus[i]=Choice("Less "+id,"-",80,y,53,()=>{ basket[(int)id]--; UpdateBill(); },art.mint,22);
-                amounts[i]=InkAt(Leaf,"",17,128,y-1,46,26);
-                plus[i]=Choice("More "+id,"+",177,y,53,()=>{ basket[(int)id]++; UpdateBill(); },art.honey,22);
+                float y=54-52.5f*i;
+                int packs=Store.Packs(id), wanted=Store.Demand(id);
+                Art(Leaf,Concealed(r) ? art.Tool("pin_star") : art.MenuPicture(id),-190,y,42,38);
+                InkAt(Leaf,BowlName(r),16,-116,y+11,92,21,TextAnchor.MiddleLeft);
+                InkAt(Leaf,Store.KitPrice(id)+"G",16,-36,y+11,54,21,TextAnchor.MiddleRight).color=
+                    Store.KitPrice(id)>BakeryMenu.Cost(id) ? RoseInk : LeafInk;
+                Meter(Leaf,-120,y-11,84,9,Part(packs,wanted),packs<wanted ? BarRose : BarLeaf);
+                InkAt(Leaf,packs+"/"+wanted+"개분",14,-42,y-11,66,18,TextAnchor.MiddleRight);
+                minus[i]=Choice("Less "+id,"-",42,y,53,()=>{ basket[(int)id]--; UpdateBill(); },art.mint,22,50);
+                amounts[i]=InkAt(Leaf,"",18,103,y,58,25);
+                plus[i]=Choice("More "+id,"+",166,y,53,()=>{ basket[(int)id]++; UpdateBill(); },art.honey,22,50);
             }
             if (marketList.Count-firstPack==1 && Store.Trial!=null)
             {
-                Line(Store.Trial.Hint,-14);
-                Line("한 개만 먼저 구워서 맛을 확인해요.",-45,16);
+                Line(Store.Trial.Hint,-10);
+                Line("한 개만 먼저 구워서 맛을 확인해요.",-41,16);
             }
             if (marketList.Count>3)
-                Choice("More packs","다음",-164,-112,77,()=>
+                Choice("More packs","다음",-171,-104,72,()=>
                 {
                     firstPack=firstPack+3>=marketList.Count ? 0 : firstPack+3;
                     ShowPage(Page.Market);
-                },art.mint);
-            afterBuy=InkAt(Leaf,"",16,marketList.Count>3 ? -42 : -78,-112,marketList.Count>3 ? 162 : 226,26);
-            pay=Choice("Buy packs","",124,-112,155,()=>
+                },art.Tool("pill_pink"),16,50);
+            afterBuy=InkAt(Leaf,"",16,marketList.Count>3 ? -52 : -90,-104,marketList.Count>3 ? 150 : 210,22);
+            pay=Choice("Buy packs","",124,-104,172,()=>
             {
                 if (!(buyingForMix ? mixing.Restock(basket) : Store.Buy(basket))) return;
                 noticeLeft=0;
                 Post(1.36f);
                 if (buyingForMix) { buyingForMix=false; ShowPage(Page.Mix); }
                 else ShowPage(Page.Floor);
-            });
+            },null,17,50);
             basketLabel=pay.GetComponentInChildren<Text>();
             UpdateBill();
         }
@@ -248,23 +248,23 @@ namespace CheeseCat.Atelier
 
         void Checklist()
         {
-            Title(Store.Day+"일차  ·  오늘의 목표");
+            Title("오늘의 목표");
             for(int i=0;i<3;i++)
             {
-                float y=55-41*i;
+                float y=57-36*i;
                 bool done=Store.Goal(i);
                 Art(Leaf,done ? art.Tool("check") : i==0 ? art.MenuPicture(Bread.Loaf) :
-                    i==1 ? art.MenuPicture(Store.Trend) : art.coin,-159,y,35,33);
-                string label=i==0 ? "첫 빵 팔기" : i==1 ? Name(Store.Trend)+" 2개 팔기" :
-                    "순이익 "+Store.TargetProfit+"G 남기기";
-                InkAt(Leaf,label,18,-34,y,190,27,TextAnchor.MiddleLeft);
-                string progress=i==0 ? "0 / 1" : i==1 ? Store.Sold(Store.Trend)+" / 2" : Signed(Store.Profit)+"G";
-                InkAt(Leaf,done ? "달성" : progress,18,123,y,113,26);
+                    i==1 ? art.MenuPicture(Store.Trend) : art.coin,-189,y,33,31);
+                InkAt(Leaf,i==0 ? "첫 빵 팔기" : i==1 ? Name(Store.Trend)+" 2개 팔기" :
+                    "순이익 "+Store.TargetProfit+"G 남기기",17,-68,y,196,24,TextAnchor.MiddleLeft);
+                long have=i==0 ? Store.UnitsSold : i==1 ? Store.Sold(Store.Trend) : Store.Profit, need=i==0 ? 1 : i==1 ? 2 : Store.TargetProfit;
+                Meter(Leaf,89,y,110,11,done ? 1 : Part(have,need),BarLeaf);
+                InkAt(Leaf,done ? "달성" : i<2 ? have+"/"+need : Count(have)+"G",16,181,y,64,22,TextAnchor.MiddleRight).color=done ? LeafInk : Ink;
             }
-            Line(Store.Regulars<4 ? "세 가지를 다 채우면 내일부터 단골이 한 명 늘어요." :
-                "단골 네 명이 매일 찾아와요.",-60,15);
+            Line(Store.Regulars<4 ? "셋을 다 채우면 내일부터 단골이 한 명 늘어요." :
+                "단골 네 명이 매일 찾아와요.",-54,15);
             Choice("Goal ledger","손익 장부",-157,-102,98,()=>ShowPage(Page.Ledger),art.honey,16);
-            Choice("Growth","주간 · 성장",-53,-102,99,OpenProgress,art.mint,16);
+            Choice("Growth","다른 목표",-53,-102,99,OpenProgress,art.mint,16);
             Choice("Manage shop","가게 경영",52,-102,99,OpenDesk,art.mint,16);
             Choice("Goal back","돌아가기",157,-102,99,BackPage,art.mint,16);
         }

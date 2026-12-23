@@ -201,7 +201,9 @@ namespace CheeseCat.Atelier
                     Picture("stickers/flower_bouquet"), Picture("stickers/floor_lamp"), Picture("stickers/storage_boxes"),
                     Picture("stickers/chef_cat_black"), Picture("stickers/chef_cat_white"), Picture("stickers/chef_cat_calico"),
                     Picture("stickers/chef_cat_orange"), Picture("stickers/tabby_cat_grey"), Picture("stickers/chalk_easel"),
-                    Picture("stickers/milk_bottle"), Picture("stickers/pose_napping"), Picture("stickers/cafe_table_set")
+                    Picture("stickers/milk_bottle"), Picture("stickers/pose_napping"), Picture("stickers/cafe_table_set"),
+                    Picture("icons/search"), Picture("interface/rank_row"), Picture("interface/levelup"),
+                    Picture("interface/radio"), Picture("story/sheet_badges"), Picture("story/sheet_stamps")
                 },
                 mixingBowl = Prop("decor_mixing_bowl"),
                 chalkboard = Prop("decor_chalkboard"),
