@@ -6,8 +6,11 @@ namespace CheeseCat.Atelier
     public sealed partial class BakehouseView
     {
         readonly VisitorRig[] guestMotion;
+        // The figures in line of the practice rounds.
+        readonly VisitorRig[,] waiterMotion;
         int rigs;
         public VisitorRig GuestRig(int i) => guestMotion[i];
+        public VisitorRig WaiterRig(int look,int copy) => waiterMotion[look,copy];
         // Less motion: ears, clothes and bags stay as they were modelled.
         public bool Still { get; set; }
 
@@ -18,6 +21,10 @@ namespace CheeseCat.Atelier
             readonly Transform head, spine, footL, footR, armL, armR, tail;
             readonly Vector3 sole, neck;
             readonly float height;
+            readonly Bounds upright;
+            // The same cat a second time wears the skins that were worked out for the first one.
+            readonly VisitorRig twin;
+            readonly List<SkinnedMeshRenderer> skins=new List<SkinnedMeshRenderer>();
             readonly BakehouseView room;
             readonly Transform visitor;
             // The joints that carry the skin and where each one rests.
@@ -25,6 +32,9 @@ namespace CheeseCat.Atelier
             readonly Vector3[] home;
             // A small habit of this guest, shown now and then while standing.
             public CustomerKind? Habit;
+            // Every step carries the cat this far on, in heights: a planted paw stays where it is.
+            public const float StepLength=.235f;
+            public float Height => height*visitor.localScale.x;
             const int Root = 0, Chest = 1, Face = 2, Left = 3, Right = 4, HandL = 5, HandR = 6, Tip = 7;
 
             static float Ease(float low,float high,float v) =>
@@ -134,21 +144,22 @@ namespace CheeseCat.Atelier
             readonly int seed;
             float before=float.NaN;
 
-            public VisitorRig(BakehouseView room,Transform visitor)
+            public VisitorRig(BakehouseView room,Transform visitor,VisitorRig twin=null)
             {
                 this.room=room;
                 this.visitor=visitor;
+                this.twin=twin;
                 seed=room.rigs++;
                 var part=visitor.GetComponentInChildren<MeshFilter>();
                 var model=part.transform;
                 var renderer=part.GetComponent<MeshRenderer>();
-                var mesh=room.Furnishing(part);
+                var mesh=twin==null ? room.Furnishing(part) : null;
                 // The scarf cat is Z-up in its mesh, Y-up after its glTF node rotation.
                 // Fit the joints and classify a scratch copy of the vertices in the
                 // standing visitor's space. Bind poses keep the node transform exactly once.
                 var toVisitor=visitor.worldToLocalMatrix*model.localToWorldMatrix;
-                var vertices=mesh.vertices;
-                var upright=new Bounds(toVisitor.MultiplyPoint3x4(vertices[0]),Vector3.zero);
+                var vertices=twin==null ? mesh.vertices : System.Array.Empty<Vector3>();
+                upright=twin==null ? new Bounds(toVisitor.MultiplyPoint3x4(vertices[0]),Vector3.zero) : twin.upright;
                 for (int i=0;i<vertices.Length;i++)
                 {
                     vertices[i]=toVisitor.MultiplyPoint3x4(vertices[i]);
@@ -203,8 +214,12 @@ namespace CheeseCat.Atelier
             {
                 var bones=new List<Transform>(joints);
                 for (int i=first;i<loose.Count;i++) bones.Add(loose[i].Joint);
-                mesh.bindposes=bones.ConvertAll(b => b.worldToLocalMatrix*model.localToWorldMatrix).ToArray();
-                mesh.boneWeights=weights;
+                if (twin==null)
+                {
+                    mesh.bindposes=bones.ConvertAll(b => b.worldToLocalMatrix*model.localToWorldMatrix).ToArray();
+                    mesh.boneWeights=weights;
+                }
+                else mesh=twin.skins[skins.Count].sharedMesh;
                 var skin=Anchor(name,visitor).gameObject.AddComponent<SkinnedMeshRenderer>();
                 skin.rootBone=visitor;
                 skin.bones=bones.ToArray();
@@ -214,7 +229,8 @@ namespace CheeseCat.Atelier
                 skin.quality=SkinQuality.Bone4;
                 skin.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
                 skin.receiveShadows=false;
-                skin.localBounds=new Bounds(box.center,box.size*1.47f);
+                skin.localBounds=twin==null ? new Bounds(box.center,box.size*1.47f) : twin.skins[skins.Count].localBounds;
+                skins.Add(skin);
                 renderer.enabled=false;
             }
 
@@ -228,15 +244,15 @@ namespace CheeseCat.Atelier
                 item.localPosition=sole;
                 item.localScale=Vector3.one*height;
                 var part=item.GetComponent<MeshFilter>();
-                var mesh=room.Furnishing(part);
+                var mesh=twin==null ? room.Furnishing(part) : null;
                 int holder=whose==CustomerKind.Reader ? HandL :
                     whose==CustomerKind.School || whose==CustomerKind.Foodie ? Chest : Face;
                 var parts=SoftBody.Worn(whose);
                 int first=loose.Count;
                 var toVisitor=visitor.worldToLocalMatrix*item.localToWorldMatrix;
-                var points=mesh.vertices;
-                var paint=mesh.colors;
-                var box=new Bounds(toVisitor.MultiplyPoint3x4(points[0]),Vector3.zero);
+                var points=twin==null ? mesh.vertices : System.Array.Empty<Vector3>();
+                var paint=twin==null ? mesh.colors : System.Array.Empty<Color>();
+                var box=twin==null ? new Bounds(toVisitor.MultiplyPoint3x4(points[0]),Vector3.zero) : upright;
                 BoneWeight On(Vector3 p,bool silk,int from)
                 {
                     // Two quarters of a brim can meet at a point. A ribbon lies on top of them.
@@ -273,7 +289,7 @@ namespace CheeseCat.Atelier
                 float swing = Mathf.Repeat(t,1);
                 float contact = swing < .5f ? .5f - 2*swing : Mathf.SmoothStep(-.5f,.5f,swing*2-1);
                 float lift = swing < .5f ? 0 : .054f * Mathf.Sin((2*swing-1)*Mathf.PI);
-                foot.localPosition = sole + height*new Vector3(0,.08f+lift*intensity,.235f*contact*intensity);
+                foot.localPosition = sole + height*new Vector3(0,.08f+lift*intensity,StepLength*contact*intensity);
             }
 
             // nod lowers the head. toward turns it to something in the room, in degrees from

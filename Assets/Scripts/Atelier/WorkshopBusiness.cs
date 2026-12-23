@@ -74,8 +74,16 @@ namespace CheeseCat.Atelier
         static long UtcSeconds() => DateTimeOffset.UtcNow.ToUnixTimeSeconds();
 
         // The device setting costs a system call on Android: ask on opening and on return only.
-        void ReadMotion() => floor.Calm=!isolated && SystemMotion.Wanted(SystemMotion.Reduced(),
+        // The practice rounds follow the same setting (WorkshopHistory.cs).
+        bool LessMotion => !isolated && SystemMotion.Wanted(SystemMotion.Reduced(),
             PlayerPrefs.GetInt(TownEntry.ReducedKey)!=0);
+        partial void PracticeMotion(bool calm);
+        void ReadMotion()
+        {
+            bool calm=LessMotion;
+            floor.Calm=calm;
+            PracticeMotion(calm);
+        }
 
         void ResumeShop()
         {

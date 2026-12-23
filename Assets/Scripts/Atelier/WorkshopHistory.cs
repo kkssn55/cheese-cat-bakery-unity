@@ -44,12 +44,18 @@ namespace CheeseCat.Atelier
                 input = new ShopControls(view,path,Request);
             }
             view.Root.gameObject.SetActive(true);
+            PracticeMotion(LessMotion);
             view.Frame(0,Safe,Screen.width,Screen.height);
             view.Pose.Play("Wave",0,0);
             view.Illuminate(0,false);
             clock=opening=0;
             hud.Challenge();
             ShowLessons();
+        }
+
+        partial void PracticeMotion(bool calm)
+        {
+            if (counter != null) counter.Calm = calm;
         }
 
         // Mirrors the sound toggle. The tap answers with the same tone; device pulses stay

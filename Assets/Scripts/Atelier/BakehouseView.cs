@@ -27,6 +27,9 @@ namespace CheeseCat.Atelier
         // be drawn at once (two places and a guest still walking to the counter).
         readonly Transform[,] waiters;
         public const int WaiterCopies = WaitingLine.Places;
+        // About as tall as in the shop. Three in line with a straw hat, a cap and a school bag then fit
+        // the narrow screen without touching each other (WaitingLine.PlaceX).
+        public const float PracticeGuest = 1.2f;
         // Set by the counter scene while anyone waits in line. The order bubble then sits a little
         // higher, clear of the guests standing beside the one who ordered.
         public bool Queued { get; set; }
@@ -89,24 +92,30 @@ namespace CheeseCat.Atelier
             Baker.position = World(0, .006f, 1.22f);
 
             visitors = new Transform[art.visitors.Length + (overhead ? art.patrons.Length : 0)];
-            if (overhead) guestMotion = new VisitorRig[visitors.Length];
+            guestMotion = new VisitorRig[visitors.Length];
             for (int i = 0; i < visitors.Length; i++)
             {
                 var visitorArt = i < art.visitors.Length ? art.visitors[i] : art.patrons[i-art.visitors.Length];
-                visitors[i] = Prop(visitorArt, 3.37f, 0, .34f, overhead ? 1.17f : 1.42f, -48);
-                if (overhead) guestMotion[i] = new VisitorRig(this,visitors[i]);
+                visitors[i] = Prop(visitorArt, 3.37f, 0, .34f, overhead ? 1.17f : PracticeGuest, -48);
+                guestMotion[i] = new VisitorRig(this,visitors[i]);
                 visitors[i].gameObject.SetActive(false);
             }
-            if (overhead)
-                foreach (CustomerKind kind in Enum.GetValues(typeof(CustomerKind)))
-                    guestMotion[SellingFloor.Look(kind)].Wear(Item(kind.ToString()),kind);
             waiters = new Transform[visitors.Length,overhead ? 0 : WaiterCopies];
+            waiterMotion = new VisitorRig[visitors.Length,waiters.GetLength(1)];
             for (int i = 0; i < visitors.Length; i++)
             for (int k = 0; k < waiters.GetLength(1); k++)
             {
-                waiters[i,k] = Prop(art.visitors[i], WaitingLine.DoorX, 0, WaitingLine.DoorZ, 1.42f, -48);
+                waiters[i,k] = Prop(art.visitors[i], WaitingLine.DoorX, 0, WaitingLine.DoorZ, PracticeGuest, -48);
+                waiterMotion[i,k] = new VisitorRig(this,waiters[i,k],guestMotion[i]);
                 waiters[i,k].name = art.visitors[i].name + " waiting " + k;
                 waiters[i,k].gameObject.SetActive(false);
+            }
+            foreach (CustomerKind kind in Enum.GetValues(typeof(CustomerKind)))
+            {
+                int look = SellingFloor.Look(kind);
+                if (look >= visitors.Length) continue;
+                guestMotion[look].Wear(Item(kind.ToString()),kind);
+                for (int k = 0; k < waiters.GetLength(1); k++) waiterMotion[look,k].Wear(Item(kind.ToString()),kind);
             }
         }
 
@@ -222,6 +231,15 @@ namespace CheeseCat.Atelier
 
         public int Looks => visitors.Length;
         public Transform Waiter(int look, int copy) => waiters[look % visitors.Length, copy];
+        // Somebody from the line has reached the counter: the figure that walked there is served,
+        // and the one that stood there before is free for the line.
+        public void StepUp(int look, int copy)
+        {
+            look %= visitors.Length;
+            Guest(-1);
+            (visitors[look],waiters[look,copy]) = (waiters[look,copy],visitors[look]);
+            (guestMotion[look],waiterMotion[look,copy]) = (waiterMotion[look,copy],guestMotion[look]);
+        }
 
         // day: the part of the opening hours that has passed.
         public void Illuminate(float seconds, bool baking, float day = .5f)
