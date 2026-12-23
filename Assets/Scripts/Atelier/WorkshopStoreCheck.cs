@@ -68,6 +68,7 @@ namespace CheeseCat.Atelier
             var customer=bakery.Visitor;
             Vector3 before=customer ? customer.position : Vector3.zero;
             TickBakery(Step);
+            if (swaying!=null) MeasureSway();
             if (customer && customer==bakery.Visitor)
             {
                 Vector3 stride=customer.position-before;
@@ -482,6 +483,7 @@ namespace CheeseCat.Atelier
             foreach (var v in InspectManagement()) yield return v;
             foreach (var v in InspectContinuity()) yield return v;
             foreach (var v in InspectJoy()) yield return v;
+            foreach (var v in InspectSway()) yield return v;
             foreach (var v in InspectSeason()) yield return v;
             ShopClick("Options");
             yield return null;

@@ -146,19 +146,25 @@ namespace CheeseCat.Atelier
                 xMin=Mathf.Min(xMin,pixel.x); xMax=Mathf.Max(xMax,pixel.x);
                 yMin=Mathf.Min(yMin,pixel.y); yMax=Mathf.Max(yMax,pixel.y);
             }
-            var coat=model.GetComponentInChildren<SkinnedMeshRenderer>();
-            var joints=coat.bones.Zip(coat.sharedMesh.bindposes,(bone,rest)=>bone.localToWorldMatrix*rest).ToArray();
-            var weights=coat.sharedMesh.boneWeights;
-            var skin=coat.sharedMesh.vertices;
-            for(int i=0;i<skin.Length;i++)
+            // The coat, and what is worn over it.
+            var skins=model.GetComponentsInChildren<SkinnedMeshRenderer>();
+            Need(skins.Length>0,"No coat on "+name);
+            foreach(var skin in skins)
             {
-                var w=weights[i];
-                Add(joints[w.boneIndex0].MultiplyPoint3x4(skin[i])*w.weight0+joints[w.boneIndex1].MultiplyPoint3x4(skin[i])*w.weight1);
+                var joints=skin.bones.Zip(skin.sharedMesh.bindposes,(bone,rest)=>bone.localToWorldMatrix*rest).ToArray();
+                var weights=skin.sharedMesh.boneWeights;
+                var points=skin.sharedMesh.vertices;
+                for(int i=0;i<points.Length;i++)
+                {
+                    var w=weights[i];
+                    Add(joints[w.boneIndex0].MultiplyPoint3x4(points[i])*w.weight0+joints[w.boneIndex1].MultiplyPoint3x4(points[i])*w.weight1+
+                        joints[w.boneIndex2].MultiplyPoint3x4(points[i])*w.weight2+joints[w.boneIndex3].MultiplyPoint3x4(points[i])*w.weight3);
+                }
             }
             foreach(var part in model.GetComponentsInChildren<Renderer>().Where(r=>r.enabled))
             {
                 Need(part.isVisible,$"Not rendered {name} {part.name}");
-                if (part!=coat)
+                if (!skins.Contains(part))
                     foreach(var vertex in part.GetComponent<MeshFilter>().sharedMesh.vertices) Add(part.transform.TransformPoint(vertex));
             }
             return Rect.MinMaxRect(xMin,yMin,xMax,yMax);
