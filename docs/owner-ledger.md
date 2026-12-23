@@ -207,7 +207,7 @@ done
 
 | 화면 | 640×360 | 852×393 |
 | --- | --- | --- |
-| 첫날 아침 | [640](renders/management/01-kitchen-640.png) | [852](renders/management/01-kitchen-852.png) |
+| 첫날 아침([CI #159](https://github.com/kkssn55/cheese-cat-bakery-unity/actions/runs/51339317586)) | [640](renders/first-visit/2-morning-640.jpg) | [852](renders/first-visit/2-morning-852.jpg) |
 | 첫 황금빵 | [640](renders/management/09-ready-640.png) | [852](renders/management/09-ready-852.png) |
 | 500G로 시작한 날의 정산 | [640](renders/management/15-receipt-640.png) | [852](renders/management/15-receipt-852.png) |
 | 400G 본점 증축 | [640](renders/management/51-new-wing-640.png) | [852](renders/management/51-new-wing-852.png) |

@@ -8,11 +8,11 @@
 
 ## 첫날 아침
 
-치즈에게 500G가 있다. 오늘은 맑고 버터롤이 인기다. 간판을 그대로 두면 식빵 8개, 버터롤 4개, 치즈냥 식빵 3개가 팔릴 기회가 있다. 손님이 감당할 수 있는 가격과 내가 준비한 재고에 따라 실제 매출이 달라진다. **재료 사기**에서 수량을 결정할 때까지 영업시간은 흐르지 않는다.
+치즈에게 500G가 있다. 오늘은 맑고 버터롤이 인기다. 간판을 그대로 두면 식빵 8개, 버터롤 4개, 치즈냥 식빵 3개가 팔릴 기회가 있다. 손님이 감당할 수 있는 가격과 내가 준비한 재고에 따라 실제 매출이 달라진다. **재료 사기**에서 수량을 결정할 때까지 영업시간은 흐르지 않는다. 첫날에는 손님 둘이 먼저 와서 줄을 선다. 이들은 개점 전에는 지치지 않는다.
 
 | 1. 날씨와 주문 예상 | 2. 오늘 쓸 재료와 남길 돈 |
 | --- | --- |
-| ![개점 전 본점과 500G](renders/daybook/01-kitchen-852.png) | ![식빵과 버터롤 세 개분씩 195G](renders/daybook/73-first-basket-852.png) |
+| ![손님 둘이 기다리는 개점 전 본점과 500G](renders/first-visit/2-morning-852.jpg) | ![식빵과 버터롤 세 개분씩 195G](renders/daybook/73-first-basket-852.png) |
 | **3. 오븐이 울리면 꺼내기** | **4. 판매와 다음 주문** |
 | ![황금빵을 꺼낼 기회](renders/daybook/75-fresh-852.png) | ![첫 판매 69G, 다음 반죽은 버터롤](renders/daybook/76-first-sale-852.png) |
 
@@ -132,7 +132,7 @@
 
 | 화면 | 작은 화면에서 살펴볼 것 |
 | --- | --- |
-| [개점 전](renders/daybook/01-kitchen-640.png) · [재료 사기](renders/daybook/73-first-basket-640.png) | 목표와 기본 행동이 보이고 구매 후 잔액, 예상 수요, 가감 버튼을 읽을 수 있다 |
+| [개점 전](renders/first-visit/2-morning-640.jpg) · [재료 사기](renders/daybook/73-first-basket-640.png) | 목표와 기본 행동이 보이고 구매 후 잔액, 예상 수요, 가감 버튼을 읽을 수 있다 |
 | [정산](renders/daybook/15-receipt-640.png) · [첫 증축](renders/daybook/51-new-wing-640.png) | 손익과 잔액을 구별하고 선반까지 걸어간다 |
 | [오븐 두 대](renders/daybook/64-twin-bake-640.png) · [지점 세 곳](renders/daybook/72-full-network-640.png) | 동시에 익는 두 판의 남은 시간을 구분하고 지점별 재고와 보낼 가격을 확인한다 |
 
