@@ -69,6 +69,8 @@ namespace CheeseCat
         public float Wide=1, Reach=.8f, Ends=9, Front=-9;
         // The whole piece swings; only the red silk swings; a quarter of a round brim.
         public bool Rigid, Silk, Brim;
+        // How far each step pushes it out: the leg under an apron, the air under a scarf.
+        public float Kick;
         // How much longer or shorter a fast move makes it.
         public float Give;
         public float Length { get; }
@@ -153,7 +155,7 @@ namespace CheeseCat
                     for (int side=-1;side<=1;side+=2)
                         body.Add(new SoftPart(side<0 ? "Scarf L" : "Scarf R",SoftKind.Cloth,side*.050f,.478f,.246f,side*.066f,.384f,.258f)
                         {
-                            OutZ=1, In=2, Out=34, Side=16, Hertz=2.7f+.2f*side, Damping=.16f, Drag=1, Wide=.046f, Reach=.6f, Ends=1.02f, Front=.250f, Held=.384f
+                            OutZ=1, In=2, Out=34, Side=16, Hertz=2.7f+.2f*side, Damping=.16f, Drag=1, Wide=.046f, Reach=.6f, Ends=1.02f, Front=.250f, Held=.384f, Kick=5
                         });
                     break;
                 case "town_hamlet_cat_cookie_baker":
@@ -167,7 +169,7 @@ namespace CheeseCat
                     Ears(body,.206f,.825f,-.010f,.236f,1,0,.090f,11,3.4f);
                     body.Add(new SoftPart("Apron",SoftKind.Cloth,0,.272f,.165f,0,.134f,.160f)
                     {
-                        OutZ=1, In=1.5f, Out=26, Side=5, Hertz=2.3f, Damping=.2f, Drag=1, Wide=.152f, Reach=.6f, Ends=1.06f, Front=.095f
+                        OutZ=1, In=1.5f, Out=26, Side=5, Hertz=2.3f, Damping=.2f, Drag=1, Wide=.152f, Reach=.6f, Ends=1.06f, Front=.095f, Kick=11
                     });
                     break;
             }

@@ -312,15 +312,13 @@ namespace CheeseCat.Atelier
                 {
                     var part=one.Part;
                     Carry(one,out var at,out var turn);
-                    float wantOut=0, wantSide=0;
+                    float wantOut=part.Kick*pace*Mathf.Abs(sway), wantSide=0;
                     if (part.Kind==SoftKind.Ear)
                     {
                         bool mine=flick!=0 && flick*part.X>0;
                         wantOut=SoftBody.EarOut(mood,attention)+(mine ? SoftBody.FlickOut : 0);
                         wantSide=SoftBody.EarForward(mood,attention)+(mine ? SoftBody.FlickBack : 0);
                     }
-                    // Each step pushes the cloth in front of the legs.
-                    else if (part.Kind==SoftKind.Cloth && part.OutZ>0) wantOut=11*pace*Mathf.Abs(sway);
                     float reach=one.length*size, longer=1;
                     var goal=at+turn*(one.Lean(wantOut,wantSide)*one.way)*reach;
                     if (room.Still)
