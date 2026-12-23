@@ -44,6 +44,32 @@ namespace CheeseCat.Tests
             Assert.That(stood,Is.GreaterThan(60));
         }
 
+        // The head turns with the attention, and ears and hats follow the head. It may not jump when
+        // somebody leaves the line for the counter.
+        [Test]
+        public void NobodyLetsGoOfTheCounterInOneStep()
+        {
+            var shop=Busy();
+            var line=new ShopLine();
+            int walkedUp=0, waited=0;
+            var before=new Dictionary<int,float>();
+            for (int i=0;i<3000 && shop.Hours==ShopHours.Open;i++)
+            {
+                line.Tick(shop,Step,false);
+                var g=line.Counter;
+                if (g.Visit>=0 && before.TryGetValue(g.Visit,out float last) && shop.Customer==BuyerStep.Entering)
+                {
+                    Assert.That(Math.Abs(g.Attention-last),Is.LessThan(.25f),$"Visit {g.Visit} at {shop.Elapsed}");
+                    if (last>.4f && g.Attention<.45f && g.Attention>.3f) walkedUp++;
+                }
+                before.Clear();
+                foreach (var one in new[] { line.Counter,line.At(0),line.At(1) }) if (one.Visit>=0) before[one.Visit]=one.Attention;
+                if (shop.Customer==BuyerStep.Waiting && ++waited%20==0) Assert.That(shop.LetGo());
+                shop.Advance(33);
+            }
+            Assert.That(walkedUp,Is.GreaterThan(0),"nobody came from the line");
+        }
+
         // The rule of the player check, for everyone in the shop: no sliding, no jumping,
         // no walking through each other.
         [TestCase(0)]

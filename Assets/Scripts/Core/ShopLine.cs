@@ -37,7 +37,7 @@ namespace CheeseCat
         public Guest Counter { get; }=new Guest();
         public Guest At(int place) => line[place];
         BakeryBusiness shop;
-        float startX=DoorX, startZ=DoorZ, startYaw=FromDoor;
+        float startX=DoorX, startZ=DoorZ, startYaw=FromDoor, startAttention;
         bool queued;
 
         // still: people are shown in their places instead of walking up to them.
@@ -59,7 +59,7 @@ namespace CheeseCat
                 queued=served>=0 && !leaving && line[0].Visit==served;
                 if (queued)
                 {
-                    startX=line[0].X; startZ=line[0].Z; startYaw=line[0].Yaw;
+                    startX=line[0].X; startZ=line[0].Z; startYaw=line[0].Yaw; startAttention=line[0].Attention;
                     var free=line[0];
                     line[0]=line[1];
                     line[1]=free;
@@ -129,7 +129,8 @@ namespace CheeseCat
             g.Z=Mix(startZ,TillZ,walked);
             g.Yaw=entering<lead ? startYaw+Turned(startYaw,way)*Ease(entering/(lead*.92f)) :
                 way+Turned(way,TillYaw)*Ease((entering-span+.02f)/.12f);
-            g.Attention=Ease((entering-span+.03f)/.13f);
+            // Whoever was in line already looked at the counter and lets go of it while turning.
+            g.Attention=Math.Max(Ease((entering-span+.03f)/.13f),queued ? startAttention*(1-Ease(entering/lead)) : 0);
             g.Stride=Gait(walked);
             g.Walked=walked*trip/DoorTrip;
         }

@@ -50,8 +50,8 @@ namespace CheeseCat.Atelier
                 var t=swaying[(int)kind];
                 float ear=Leaning(rig,SoftKind.Ear,kind.ToString()), cloth=Leaning(rig,SoftKind.Cloth,kind.ToString()),
                     kept=Leaning(rig,SoftKind.Kept,kind.ToString());
-                // Turning on the spot swings everything too.
-                moving|=Mathf.Abs(Mathf.DeltaAngle(t.yaw,g.Yaw))>.02f;
+                // Turning on the spot swings everything too, and so does a look at a fresh tray.
+                moving|=floor.Looking || Mathf.Abs(Mathf.DeltaAngle(t.yaw,g.Yaw))>.02f;
                 t.yaw=g.Yaw;
                 t.still=moving ? 0 : t.still+1;
                 if (moving)
