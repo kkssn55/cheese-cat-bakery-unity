@@ -378,6 +378,8 @@ namespace CheeseCat.Atelier
         Bread found;
         public void Cheer(bool answered,int row,Bread discovery)
         {
+            // The words end with the answer, not with the next second of the shop clock.
+            if (praise!=answered || goldenRow!=row || found!=discovery) savedStep=-1;
             praise=answered;
             goldenRow=row;
             found=discovery;

@@ -37,6 +37,26 @@ namespace CheeseCat.Tests
             Assert.That(streak.Row,Is.EqualTo(1));
         }
 
+        // The count has to be right before the first tray of a day as well, also when another
+        // shop on the same day of its own book is opened.
+        [Test]
+        public void ARowEndsWithItsDayAndItsShop()
+        {
+            var streak=new GoldenStreak();
+            streak.Begin(8);
+            for (int i=0;i<3;i++) streak.Take(true,8);
+            streak.Follow(8);
+            Assert.That(streak.Row,Is.EqualTo(3),"The same day goes on");
+            streak.Follow(9);
+            Assert.That(streak.Row,Is.Zero);
+            Assert.That(streak.Next(9),Is.EqualTo(1f));
+            streak.Take(true,9);
+            Assert.That(streak.Row,Is.EqualTo(1));
+            streak.Begin(9);
+            Assert.That(streak.Row,Is.Zero,"Another shop");
+            Assert.That(streak.Next(9),Is.EqualTo(1f));
+        }
+
         // Serve a whole day and compare the line with the rules at every step.
         [Test]
         public void LineHoldsOnlyVisitorsWhoAreDue()

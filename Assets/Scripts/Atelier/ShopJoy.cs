@@ -94,12 +94,14 @@ namespace CheeseCat.Atelier
             if (watched!=s)
             {
                 watched=s;
+                streak.Begin(s.Day);
                 for (int i=0;i<left.Length;i++) left[i]=s.Oven(i).left;
                 for (int i=1;i<known.Length;i++) known[i]=s.Known((Bread)i);
                 praised=picked=proud=foundFor=coinAge=lookUp=9;
                 paid=-1;
                 Found=Bread.None;
             }
+            streak.Follow(s.Day);
             Vector3? alert=null;
             for (int i=0;i<left.Length;i++)
             {

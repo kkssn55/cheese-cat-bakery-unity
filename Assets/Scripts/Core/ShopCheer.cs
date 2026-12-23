@@ -63,9 +63,13 @@ namespace CheeseCat
         int day,step;
         public int Row { get; private set; }
         public float Next(int today) => Notes[today==day ? step : 0];
+        // A row belongs to one day of one shop. The count of yesterday, or of the shop that was
+        // open before, is gone from the first moment and not only with the next tray.
+        public void Begin(int today) { day=today; step=Row=0; }
+        public void Follow(int today) { if (today!=day) Begin(today); }
         public void Take(bool golden,int today)
         {
-            if (today!=day) { day=today; step=Row=0; }
+            Follow(today);
             Row=golden ? Row+1 : 0;
             step=golden ? Math.Min(step+1,Notes.Length-1) : Math.Max(0,step-1);
         }
