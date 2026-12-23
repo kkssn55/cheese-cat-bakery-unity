@@ -153,6 +153,10 @@ namespace CheeseCat.Atelier
             }
         }
 
+        // A tab that is already up leads back to its first page from the pages behind it.
+        bool TabRoot => page==Page.Desk || page==Page.Ledger || page==Page.Supplies || page==Page.People || page==Page.Decor ||
+            page==Page.Shifts || page==Page.Progress || page==Page.Books || page==Page.Season && Store.Hours==ShopHours.Closed;
+
         string DockTab
         {
             get
@@ -184,7 +188,7 @@ namespace CheeseCat.Atelier
             {
                 bool on=id==chosen;
                 float x=(at++-(count-1)*.5f)*step;
-                var tab=Paper(Leaf,id,tabPaper,() => { if (!on) show(); },x,on ? -173 : -176,width,on ? 56 : 50);
+                var tab=Paper(Leaf,id,tabPaper,() => { if (!on || !TabRoot) show(); },x,on ? -173 : -176,width,on ? 56 : 50);
                 tab.image.sprite=on ? tabChosen : tabPaper;
                 tab.image.type=Image.Type.Sliced;
                 tab.image.pixelsPerUnitMultiplier=tabPaper.rect.height/50;

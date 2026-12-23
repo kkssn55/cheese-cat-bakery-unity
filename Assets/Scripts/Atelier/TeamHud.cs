@@ -98,12 +98,15 @@ namespace CheeseCat.Atelier
             InkAt(Leaf,"오늘",14,-20,62,52,18,TextAnchor.MiddleRight);
             InkAt(Leaf,"예산",14,58,62,92,18,TextAnchor.MiddleRight);
             InkAt(Leaf,"바라는 것",14,133,62,108,18,TextAnchor.MiddleRight);
-            string[] budget={"제각각","정가 이상","20% 더","정가","20% 더"};
+            // Weekend visitors carry a fifth more, whoever they are.
+            string[] budget=!Store.Seasoned ? new[]{"제각각","제각각","20% 더","정가","20% 더"} :
+                Store.Weekend ? new[]{"평소+20%","정가 이상","40% 더","20% 더","40% 더"} : new[]{"제각각","정가 이상","20% 더","정가","20% 더"};
             string[] wish={"오늘의 빵","늘 먹던 빵","만족 85점","황금빵만","같은 빵 3개"};
             for(int i=0;i<5;i++)
             {
                 var kind=(Patron)i;
-                int count=Store.PatronCount(kind);
+                int count=Store.Seasoned ? Store.PatronCount(kind) :
+                    kind==Patron.Regular ? Store.Regulars : kind==Patron.Casual ? Store.Guests-Store.Regulars : 0;
                 float y=36-26*i;
                 Art(Leaf,PatronIcon(kind),-195,y,24,24);
                 InkAt(Leaf,kind==Patron.Picky && Store.CriticDay ? "비평가" : PatronName(kind),16,-114,y,130,21,TextAnchor.MiddleLeft);
@@ -135,7 +138,7 @@ namespace CheeseCat.Atelier
         {
             switch(duty)
             {
-                case Duty.Register: return $"손님 예산에 맞춰 계산해요. 오늘 {Store.ClerkSales}건";
+                case Duty.Register: return (Store.Seasoned ? "한 단계까지 깎아서 계산해요. 오늘 " : "손님 예산에 맞춰 계산해요. 오늘 ")+Store.ClerkSales+"건";
                 case Duty.Serving: return $"황금 시간 뒤 {Store.CarryTime/1000f:0.0}초 만에 빵을 진열해요";
                 case Duty.Baking: return $"반죽 {Store.MixingTime/1000f:0.0}초, 가게를 비워도 구워요";
                 case Duty.Pantry: return $"마감 때 비싼 재료부터 {Store.StockProtection}개를 냉장해요";
@@ -176,7 +179,7 @@ namespace CheeseCat.Atelier
             Stat("효율",speed+"%",-157.5f,3,96,20,speed<100 ? RoseInk : LeafInk);
             Stat("처리",card.tasks+"건",-52.5f,3,96,20,LeafInk);
             Stat("근무",card.worked/1000+"초",52.5f,3,96,20,LeafInk);
-            Stat("급여",Store.Wages+"G",157.5f,3,96,20,Ink);
+            Stat(Store.Staff>1 ? "둘의 급여" : "급여",Store.Wages+"G",157.5f,3,96,20,Ink);
             bool busy=Store.AtWorkWithTray(worker);
             Line(busy ? "쟁반을 내려놓고 돌아오면 바꿀 수 있어요." :
                 speed<100 && role!=Duty.Rest && !closed ? "지쳐서 느려졌어요. 휴식을 맡기면 회복해요." : Effect(role),-50,16)
@@ -243,7 +246,7 @@ namespace CheeseCat.Atelier
                 if (!here) piece.color=Faded;
             }
             InkAt(Leaf,"세트 "+set+"/3",15,-190,-51,48,20,TextAnchor.MiddleLeft).name="Set count";
-            InkAt(Leaf,!prep ? "가구는 개점 전에 옮길 수 있어요." : !season ? "세 가구를 모아 배치하면 세트 효과가 생겨요." :
+            InkAt(Leaf,!prep ? "가구는 개점 전에 옮길 수 있어요." : !season ? CalendarDay+"일차부터 세 가구의 세트 효과가 생겨요." :
                 set>=3 ? "접시마다 +10G, 인내심 +2초, 계산 +20%" : set==2 ? "접시마다 +4G. 하나 더 놓으면 +10G" :
                 "두 가구를 놓으면 접시마다 +4G",15,71,-51,272,21,TextAnchor.MiddleLeft).color=set>1 && prep && season ? LeafInk : Ink;
 

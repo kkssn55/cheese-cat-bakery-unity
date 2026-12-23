@@ -191,7 +191,9 @@ namespace CheeseCat.Atelier
             }
             int cost=Store.KitPrice(r.Id);
             InkAt(Leaf,"원가 "+cost+"G",16,-82,40,80,21,TextAnchor.MiddleLeft);
-            InkAt(Leaf,"굽기 "+Store.Seconds(r)+"초",16,10,40,80,21,TextAnchor.MiddleLeft);
+            // The rules slow a worn oven by three tenths until it is repaired.
+            InkAt(Leaf,"굽기 "+(Store.OvenTrouble ? (Store.Seconds(r)*1.3f).ToString("0.#") : Store.Seconds(r).ToString())+"초",16,10,40,80,21,TextAnchor.MiddleLeft)
+                .color=Store.OvenTrouble ? RoseInk : Ink;
             int now=Store.PriceLevel(r.Id);
             if (!Store.Available(r.Id))
             {
@@ -210,9 +212,10 @@ namespace CheeseCat.Atelier
                 return;
             }
             int looking=Store.Orders(r.Id,now);
-            InkAt(Leaf,looking>0 ? "찾는 손님 "+looking+"명" : "찾는 손님이 없어요",16,135,40,150,21,TextAnchor.MiddleRight).color=LeafInk;
+            InkAt(Leaf,looking>0 ? "오늘 주문 "+looking+"개" : "찾는 손님이 없어요",16,135,40,150,21,TextAnchor.MiddleRight).color=LeafInk;
             // Who buys, what is left over and what the tag does to the mood stand on the three
             // tags themselves: a price is compared, not tried out.
+            bool closed=Store.Hours==ShopHours.Closed;
             for(int i=-1;i<=1;i++)
             {
                 int tier=i;
@@ -226,16 +229,17 @@ namespace CheeseCat.Atelier
                     Post();
                     ShowPage(Page.Price);
                 },i*140,-24,134,92);
+                price.interactable=!closed;
                 if (on) Art(price.transform,art.Tool("check"),-51,28,20,20);
                 InkAt(price.transform,tag+"G",21,-8,28,58,27);
                 Art(price.transform,art.heart,32,28,16,16);
                 InkAt(price.transform,mood==0 ? "0" : Signed(mood),14,52,28,24,18,TextAnchor.MiddleLeft).color=mood<0 ? RoseInk : LeafInk;
                 Meter(price.transform,0,7,114,11,asking>0 ? Part(buyers,asking) : 0,buyers<asking ? BarRose : BarLeaf);
-                InkAt(price.transform,asking>0 ? buyers+"/"+asking+"명이 사요" : "손님 없음",15,0,-10,104,20).color=buyers<asking ? RoseInk : Ink;
+                InkAt(price.transform,asking>0 ? buyers+"/"+asking+"개 팔려요" : "손님 없음",15,0,-10,104,20).color=buyers<asking ? RoseInk : Ink;
                 InkAt(price.transform,"예상 "+Gain(gain)+"G",16,0,-29,104,21).color=Money(gain);
             }
-            InkAt(Leaf,Store.Cashier>=0 ? "하트는 만족도예요. 계산 담당은 깎아서라도 팔아요." :
-                "하트는 만족도, 막대는 그 값에 사는 손님이에요.",14,0,-81,405,18);
+            InkAt(Leaf,Store.Cashier<0 ? "하트는 만족도, 막대는 그 값에 팔리는 주문이에요." :
+                Store.Seasoned ? "하트는 만족도예요. 계산 담당은 한 단계까지 깎아 팔아요." : "하트는 만족도예요. 계산 담당은 예산에 맞춰 깎아 팔아요.",14,0,-81,405,18);
             bool featured=Store.Featured.Id==r.Id;
             var sign=Choice("Promote",featured ? "오늘의 빵" : "오늘의 빵으로",-105,-115.5f,203,()=>
             {
@@ -244,7 +248,7 @@ namespace CheeseCat.Atelier
                 ShowPage(Page.Price);
             },art.Tool("pill_pink"),17,50);
             sign.interactable=Store.Hours==ShopHours.Preparing && !featured;
-            Choice("Pin recipe",Store.Packs(r.Id)>0 ? "이 빵 준비하기" : "재료 사기",105,-115.5f,203,()=>
+            var next=Choice("Pin recipe",Store.Packs(r.Id)>0 ? "이 빵 준비하기" : "재료 사기",105,-115.5f,203,()=>
             {
                 // Selection never spends money and never discards a partially mixed bowl.
                 if (!Store.SetPlan(r.Id)) return;
@@ -256,6 +260,7 @@ namespace CheeseCat.Atelier
                     Notify(r.Name+"  ·  "+Store.Portions+"개 준비");
                 }
             },null,17,50);
+            next.interactable=!closed;
         }
 
         void BatchSize()
@@ -305,12 +310,12 @@ namespace CheeseCat.Atelier
                 InkAt(pick.transform,Name(id),16,-3,13,86,21,TextAnchor.MiddleLeft);
                 InkAt(pick.transform,Store.Price(id)+"G",17,63,13,46,22,TextAnchor.MiddleRight);
                 bool lost=prep && buyers<asking;
-                InkAt(pick.transform,prep ? "손님" : "진열",14,-31,-12,30,18,TextAnchor.MiddleLeft);
+                InkAt(pick.transform,prep ? "주문" : "진열",14,-31,-12,30,18,TextAnchor.MiddleLeft);
                 Meter(pick.transform,9,-12,46,9,asking==0 ? prep ? 0 : 1 : Part(prep ? buyers : stock,asking),
                     lost || !prep && stock<asking ? BarRose : BarLeaf);
-                InkAt(pick.transform,prep ? buyers+"/"+asking+"명" : stock+"/"+asking+"개",15,60,-12,52,19,TextAnchor.MiddleRight).color=lost ? RoseInk : Ink;
+                InkAt(pick.transform,(prep ? buyers : stock)+"/"+asking+"개",15,60,-12,52,19,TextAnchor.MiddleRight).color=lost ? RoseInk : Ink;
             }
-            InkAt(Leaf,prep ? "막대는 이 값에 사는 손님이에요. 빵을 눌러 값을 정해요." :
+            InkAt(Leaf,prep ? "막대는 이 값에 팔리는 주문이에요. 빵을 눌러 값을 정해요." :
                 $"남은 손님 {Store.Guests-Store.Completed}명, 매출 {Count(Store.Sales)}G, 이익 {Gain(Store.Profit)}G",prep ? 14 : 16,0,-59,405,21)
                 .color=prep ? Ink : Money(Store.Profit);
             bool pages=list.Count>4;
@@ -368,7 +373,7 @@ namespace CheeseCat.Atelier
             bool open=Store.Hours!=ShopHours.Closed;
             Title(showFacilities ? "가게 설비" : "매장 키우기");
             Line("가진 돈 "+Count(Store.Cash)+"G. "+
-                (Store.Expanded ? "오늘은 확장을 마쳤어요." : open ? "마감 뒤에 하나를 골라요." : "오늘 하나를 고를 수 있어요."),73,16);
+                (Store.Arrears>0 ? "밀린 임대료 "+Count(Store.Arrears)+"G를 먼저 갚아요." : Store.Expanded ? "오늘은 확장을 마쳤어요." : open ? "마감 뒤에 하나를 골라요." : "오늘 하나를 고를 수 있어요."),73,16);
             for (int i=0;i<3;i++)
             {
                 var item=(FitOut)(i+(showFacilities ? 0 : 3));
@@ -402,6 +407,7 @@ namespace CheeseCat.Atelier
             Line(effect,4,19);
             int cost=Store.UpgradePrice(selection);
             string status=!Store.RoomFor(selection) ? selection==FitOut.Staff ? "먼저 본점을 넓혀 주세요." : "알바를 먼저 고용해 주세요." :
+                Store.Arrears>0 ? "밀린 임대료 "+Count(Store.Arrears)+"G를 갚은 뒤에 고를 수 있어요." :
                 Store.Expanded ? "다음 영업이 끝나면 또 고를 수 있어요." :
                 Store.Hours!=ShopHours.Closed ? "영업을 마치면 선택할 수 있어요." :
                 Store.Cash<cost ? (cost-Store.Cash)+"G 더 모으면 돼요." :

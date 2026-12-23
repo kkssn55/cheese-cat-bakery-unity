@@ -52,7 +52,7 @@ namespace CheeseCat.Atelier
             foreach(var v in Shot("146-prices")) yield return v;
             ShopClick("Details Croissant"); yield return null;
             for(int tier=-1;tier<=1;tier++)
-                Need(Printed($"{s.Buyers(Bread.Croissant,tier)}/{s.Orders(Bread.Croissant,tier)}명이 사요"),"Price forecast "+tier);
+                Need(Printed($"{s.Buyers(Bread.Croissant,tier)}/{s.Orders(Bread.Croissant,tier)}개 팔려요"),"Price forecast "+tier);
             Need(s.Buyers(Bread.Croissant,1)<s.Buyers(Bread.Croissant,-1),"A dearer tag loses nobody");
             foreach(var v in Shot("147-three-tags")) yield return v;
             ShopClick("Supplies"); yield return null;
@@ -141,6 +141,12 @@ namespace CheeseCat.Atelier
             ShopClick("Season finale"); yield return null;
             Need(s.SeasonBook.grade==BakeryBusiness.GradeA && Printed("1시즌 결산") && Printed("무한 모드"),"Season grade "+s.SeasonBook.grade);
             foreach(var v in Shot("159-season-end")) yield return v;
+            // The evening is not over: rewards and the refit are still waiting on the receipt.
+            ShopClick("Back to receipt"); yield return null;
+            ShopClick("Expand"); yield return null;
+            Need(s.Day==30 && s.CanImprove(FitOut.Floor),"The season's end took the evening's refit");
+            ShopClick("Close page"); yield return null;
+            ShopClick("Season finale"); yield return null;
             ShopClick("Tomorrow"); yield return null;
             Need(s.Day==31 && s.Season==2 && s.SeasonDay==1 && s.Endless && s.Hours==ShopHours.Preparing,"Second season");
             RoundTrip();

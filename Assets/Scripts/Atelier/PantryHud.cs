@@ -70,13 +70,13 @@ namespace CheeseCat.Atelier
             return days+"일 남음";
         }
 
-        // What the visitors still to come would use of one ingredient, less what is on the shelf.
+        // What the visitors still to come would use of one ingredient, less what is on the shelf, in the ovens and on the board.
         int NeedOfToday(int slot)
         {
             int need=0;
             foreach (var r in BakeryMenu.All)
                 if (Store.Known(r.Id))
-                    need+=Math.Max(0,Store.Demand(r.Id)-Store.Stock(r.Id))*IngredientStock.Need(r.Id,slot);
+                    need+=Math.Max(0,Store.Demand(r.Id)-Store.Reserved(r.Id))*IngredientStock.Need(r.Id,slot);
             return need;
         }
 
