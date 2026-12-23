@@ -86,6 +86,8 @@ namespace CheeseCat.Atelier
         public void Hide()
         {
             visitor = -1;
+            smelled = 9;
+            golden = false;
             view.Guest(-1);
             Line.Clear();
             lineDay = null;
