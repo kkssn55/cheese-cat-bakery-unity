@@ -75,6 +75,18 @@ namespace CheeseCat
             if (HandsFree && InBowl==0 && Trial==null) SetPlan(Pinned.Id);
             return true;
         }
+        // Some of the visitors before the group want the same loaf. Theirs go first.
+        int PartyAhead
+        {
+            get
+            {
+                int count=0;
+                for(int i=Completed;i<PartySlot;i++) if (Request(i)==PartyBread) count+=OrderSize(i);
+                return count;
+            }
+        }
+        public int PartyNeed => PartyState==PartyOrder.Booked ? PartyAhead+PartySize : 0;
+        public int PartyStock => PartyState!=PartyOrder.Booked ? 0 : Math.Min(PartySize,Math.Max(0,Stock(PartyBread)-PartyAhead));
         // Consignment must not sell what the group is coming for.
         int Held(Bread id) => PartyState==PartyOrder.Booked && id==PartyBread ? PartySize : 0;
         int PartyExtra => PartyState==PartyOrder.Served ? PartySize-1 : 0;

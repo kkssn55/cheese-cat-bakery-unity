@@ -862,6 +862,22 @@ namespace CheeseCat.Tests
             Assert.That(bargains,Is.GreaterThan(20),"The clerk never came down");
         }
 
+        // Visitors four and five come for the popular loaf as well, and they come first.
+        [Test]
+        public void ThePartyCounterLeavesOutWhatTheVisitorsBeforeItTake()
+        {
+            var s=Shop(12);
+            var bread=s.PartyBread;
+            Assert.That(s.PartyNeed==0 && s.PartyStock==0 && s.BookParty(true));
+            int ahead=Enumerable.Range(0,BakeryBusiness.PartySlot).Count(i=>s.Request(i)==bread);
+            Assert.That(ahead>0 && s.PartyNeed==ahead+3 && s.PartyStock==0);
+            s=Shelve(Open(s),bread,3);
+            Assert.That(s.PartyStock,Is.EqualTo(3-ahead));
+            s=Reach(s,BakeryBusiness.PartySlot);
+            Assert.That(s.UnitsSold==ahead && s.PartyNeed==3 && !s.OrderReady);
+            Assert.That(s.PartyStock==3-ahead && s.Stock(bread)==3-ahead,"The number on the card never went down");
+        }
+
         // The two seats are for tomorrow. Tonight's receipt still counts today's visitors.
         [Test]
         public void AnExtensionBoughtTonightBringsItsGuestsTomorrow()

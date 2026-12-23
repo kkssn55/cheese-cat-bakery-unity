@@ -33,6 +33,15 @@ namespace CheeseCat
         public int Fatigue(int i) => Worker(i).fatigue/WorkPerPoint;
         public int Efficiency(int i) => (uint)i>=Staff ? 0 : Fatigue(i)>=80 ? 60 : Fatigue(i)>=50 ? 80 : 100;
         public int WageBill => Worker(0).worked/WageInterval+Worker(1).worked/WageInterval;
+        int WagesByClosing
+        {
+            get
+            {
+                int bill=0;
+                for(int i=0;i<Staff;i++) bill+=(Worker(i).worked+(Role(i)==Duty.Rest ? 0 : TimeLeft))/WageInterval;
+                return bill;
+            }
+        }
         public int Wages => Hours==ShopHours.Closed ? Ledger.wages : Math.Min(Cash+FarmCredit,WageBill);
         public int StockProtection => Ledger.coldTime/(100*ColdPackTime);
         public int Runner => Employee(Duty.Serving);

@@ -413,6 +413,29 @@ namespace CheeseCat.Tests
             Assert.That(s.RentPaid==0 && s.Arrears==left && s.Opening==till-paid);
         }
 
+        // The gap printed in the morning is the money still missing tonight, wages and refund included.
+        [TestCase(0,0)]
+        [TestCase(1,0)]
+        [TestCase(2,0)]
+        [TestCase(2,1)]
+        [TestCase(2,75)]
+        public void TheRentGapIsWhatIsMissingAtClosing(int staff,int missing)
+        {
+            var s=Resume(new ShopBook {day=30,since=1,cash=5000,opening=5000,floor=staff,staff=staff});
+            Assert.That(s.Buy(Packs(Bread.Loaf,1)) && s.Open());
+            var b=s.Snapshot();
+            // Take out of the drawer whatever is more than enough.
+            int spare=s.RentPurse-s.Rent+missing;
+            b.cash-=spare;
+            b.opening-=spare;
+            s=Resume(b);
+            Assert.That(s.RentGap,Is.EqualTo(missing));
+            s.Advance(s.TimeLeft-1);
+            Assert.That(s.RentGap,Is.EqualTo(missing),"Working hours do not move it");
+            s.Advance(1);
+            Assert.That(s.Wages==30*staff && s.Arrears==missing && s.Cash==BakeryBusiness.RentFloat,$"{s.Wages} {s.Arrears} {s.Cash}");
+        }
+
         [Test]
         public void ArrearsAreCollectedAtTheNextClosesAndHoldUpExtensions()
         {
