@@ -100,6 +100,10 @@ namespace CheeseCat
         static float Turned(float a,float b) => (float)Math.IEEERemainder(b-a,360);
         static float Heading(float dx,float dz) => (float)(Math.Atan2(-dx,dz)*180/Math.PI);
 
+        // The pace along a way from 0 to 1. Exactly 0 at both ends: somebody who has arrived stands,
+        // and only who stands looks round and shows a habit.
+        static float Gait(float way) => way<=0 || way>=1 ? 0 : Math.Min(1,(float)Math.Sin(Math.PI*way)*2.7f);
+
         // The visit clock drives the guest at the counter, so a saved visit resumes on the spot.
         void Serve(BakeryBusiness s,bool leaving)
         {
@@ -112,7 +116,7 @@ namespace CheeseCat
                 g.Z=Mix(TillZ,DoorZ,out_);
                 g.Yaw=Mix(TillYaw,ToDoor,Ease((t-.045f)/.185f));
                 g.Attention=1-Ease(t/.2f);
-                g.Stride=Math.Min(1,(float)Math.Sin(Math.PI*out_)*2.7f);
+                g.Stride=Gait(out_);
                 g.Walked=out_;
                 return;
             }
@@ -126,7 +130,7 @@ namespace CheeseCat
             g.Yaw=entering<lead ? startYaw+Turned(startYaw,way)*Ease(entering/(lead*.92f)) :
                 way+Turned(way,TillYaw)*Ease((entering-span+.02f)/.12f);
             g.Attention=Ease((entering-span+.03f)/.13f);
-            g.Stride=Math.Max(0,Math.Min(1,(float)Math.Sin(Math.PI*walked)*2.7f));
+            g.Stride=Gait(walked);
             g.Walked=walked*trip/DoorTrip;
         }
 

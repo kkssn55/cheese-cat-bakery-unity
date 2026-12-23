@@ -21,6 +21,29 @@ namespace CheeseCat.Tests
         static float Apart(ShopLine.Guest a,ShopLine.Guest b) =>
             (float)Math.Sqrt((a.X-b.X)*(a.X-b.X)+(a.Z-b.Z)*(a.Z-b.Z));
 
+        // Looking round, habits and twitching ears are only for somebody who stands, so an arrived
+        // guest has to stand exactly and not almost.
+        [Test]
+        public void WhoHasArrivedAtTheCounterStands()
+        {
+            var shop=Busy();
+            var line=new ShopLine();
+            int walked=0, stood=0;
+            for (int i=0;i<300;i++)
+            {
+                line.Tick(shop,Step,false);
+                if (line.Counter.Visit==0 && line.Counter.Stride>0) walked++;
+                if (shop.Customer==BuyerStep.Waiting)
+                {
+                    stood++;
+                    Assert.That(line.Counter.Stride,Is.EqualTo(0),"tick "+i);
+                }
+                shop.Advance(33);
+            }
+            Assert.That(walked,Is.GreaterThan(20));
+            Assert.That(stood,Is.GreaterThan(60));
+        }
+
         // The rule of the player check, for everyone in the shop: no sliding, no jumping,
         // no walking through each other.
         [TestCase(0)]
