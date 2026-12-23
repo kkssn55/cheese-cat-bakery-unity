@@ -15,6 +15,8 @@ namespace CheeseCat.Atelier
             while (s.Completed<visit)
             {
                 foreach(var v in ShopWait(700,()=>s.Customer==BuyerStep.Waiting)) yield return v;
+                // The wait runs inside one frame. Nobody can tap a bubble that has not been drawn yet.
+                yield return null;
                 ShopClick("Order"); yield return null;
                 ShopClick("Goodbye"); yield return null;
             }
