@@ -52,7 +52,7 @@ namespace CheeseCat.Atelier
             foreach(var v in Shot("146-prices")) yield return v;
             ShopClick("Details Croissant"); yield return null;
             for(int tier=-1;tier<=1;tier++)
-                Need(Printed($"{s.Buyers(Bread.Croissant,tier)}/{s.Orders(Bread.Croissant,tier)}개 팔려요"),"Price forecast "+tier);
+                Need(Printed($"{s.Takings(Bread.Croissant,tier,out _)}/{s.Orders(Bread.Croissant,tier)}개 팔려요"),"Price forecast "+tier);
             Need(s.Buyers(Bread.Croissant,1)<s.Buyers(Bread.Croissant,-1),"A dearer tag loses nobody");
             foreach(var v in Shot("147-three-tags")) yield return v;
             ShopClick("Supplies"); yield return null;

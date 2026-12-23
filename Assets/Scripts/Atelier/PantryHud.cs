@@ -121,7 +121,7 @@ namespace CheeseCat.Atelier
                 InkAt(Leaf,$"폐기 {Store.WasteCount}개, 냉장 {Store.Preserved}개",15,105,-104,203,21).color=Store.WasteCount>0 ? RoseInk : Ink;
                 return;
             }
-            InkAt(Leaf,Store.Expiring>0 ? $"오늘까지 {Store.Expiring}개, 버리면 {Store.DisposalRisk}G 손해" : "막대가 차면 오늘은 충분해요",
+            InkAt(Leaf,Store.Expiring>0 ? $"오늘까지 {Store.Expiring}개, 버리면 {Store.DisposalRisk}G 손해" : "막대가 차면 계산대 주문은 충분해요",
                 14,flip ? -30 : -70,-104,flip ? 200 : 270,20).color=Store.Expiring>0 ? RoseInk : Ink;
             Choice("Go market","빵으로 사기",143,-104,132,()=>Market(NeedPack()),null,17,50);
         }
@@ -149,7 +149,7 @@ namespace CheeseCat.Atelier
                 Fact("오늘 시세",Store.MarketDelta>0 ? Store.MarketDelta+"G 비싸요" :
                     Store.MarketLeft==0 ? "할인 물량 끝" : -Store.MarketDelta+"G 싸요, "+Store.MarketLeft+"개까지",Store.MarketDelta>0 ? RoseInk : LeafInk);
             else if (risk>0) Fact("오늘 안 쓰면",risk+"G 손해",RoseInk);
-            else Fact("오늘 필요",NeedOfToday(lot)+"개",have<NeedOfToday(lot) ? RoseInk : LeafInk);
+            else Fact("계산대 주문",NeedOfToday(lot)+"개 필요",have<NeedOfToday(lot) ? RoseInk : LeafInk);
             Line(lot==IngredientStock.Milk && Store.Event==LocalEvent.Dairy ?
                 $"목장 직송! 마감 때 한 개에 3G 돌려받아요. {Store.MilkOrdered}/10" :
                 lot<IngredientStock.BaseCount ? "여러 빵이 함께 쓰는 재료예요." :

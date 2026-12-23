@@ -234,7 +234,7 @@ namespace CheeseCat.Atelier
         static readonly string[] BadgeName=
         {
             "첫 황금빵","황금빵 200개","손님 300명","손님 1500명","누적 매출 5만","폐기 없는 14일","평판 95","비평가 호평",
-            "단체 주문 5번","가구 세트 완성","첫 임대료 완납","시즌 A등급","시즌 S등급","임대료 3번 완납","호평 5번","시즌 매출 6만"
+            "단체 주문 5번","가구 세트 완성","임대료 제때 완납","시즌 A등급","시즌 S등급","제때 완납 3번","호평 5번","시즌 매출 6만"
         };
         (long have,long need) Progress(int i)
         {
@@ -256,7 +256,7 @@ namespace CheeseCat.Atelier
                 case 12: return (c.bestGrade,BakeryBusiness.GradeS);
                 case 13: return (c.rents,3);
                 case 14: return (c.praise,5);
-                default: return (c.bestSales,60000);
+                default: return (Math.Max(c.bestSales,Store.SeasonBook.sales+(Store.Hours==ShopHours.Closed ? 0 : Store.Sales)),60000);
             }
         }
 
@@ -288,7 +288,7 @@ namespace CheeseCat.Atelier
 
         public void CheckReturn()
         {
-            if (Store.ReturnNote.Pending && (!Blocked || page==Page.Summary)) ShowPage(Page.WelcomeBack);
+            if (Store.ReturnNote.Pending && (!Blocked || page==Page.Summary || page==Page.Ending)) ShowPage(Page.WelcomeBack);
         }
 
         void FinishReturn()

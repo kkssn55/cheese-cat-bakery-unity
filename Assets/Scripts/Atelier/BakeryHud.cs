@@ -106,16 +106,16 @@ namespace CheeseCat.Atelier
             fameLabel=InkAt(day.transform,"",15,50,-9,30,19);
             var help=Press(service,"Management",linen,OpenDesk).image;
             Cloth(help,Biscuit);
-            Place(help.transform,.5f,1,-6,-30,173,52);
+            newsCard=help.transform;
             newsIcon=Art(help.transform,art.Tool("calendar"),-70,2,24,24);
             deskLabel=InkAt(help.transform,"",14,12,10,134,18);
             guidance=InkAt(help.transform,"",15,12,-9,134,19);
             planTrays=Press(service,"Plan trays",art.mint,PlanTrays);
             Cloth(planTrays.image,Butter);
-            Place(planTrays.transform,.5f,1,-6,-30,173,52);
-            Art(planTrays.transform,art.Tool("brick_oven"),-48,-2,30,27);
-            InkAt(planTrays.transform,"첫 두 판 고르기",16,21,-2,110,24);
-            planTrays.gameObject.SetActive(false);
+            Place(planTrays.transform,.5f,1,23,-30,115,52);
+            Art(planTrays.transform,art.Tool("brick_oven"),-36,0,30,27);
+            InkAt(planTrays.transform,"첫 두 판\n고르기",15,18,0,68,40);
+            SplitNews(false);
             var goals=Press(service,"Goals",art.mint,()=>ShowPage(Page.Goals));
             Cloth(goals.image,Sage);
             Place(goals.transform,1,1,-108,-30,101,52);
@@ -200,6 +200,12 @@ namespace CheeseCat.Atelier
 #endif
             noticeLeft=0;
             ShowPage(quietBook ? Page.ReadOnly : Store.Hours==ShopHours.Closed ? Page.Summary : Page.Floor);
+        }
+        // A book that cannot be saved still settles its day: the warning belongs to the entrance.
+        public void CloseDay()
+        {
+            noticeLeft=0;
+            ShowPage(Page.Summary);
         }
 #if UNITY_STANDALONE_LINUX && !UNITY_EDITOR
         public void Challenge()
@@ -383,6 +389,21 @@ namespace CheeseCat.Atelier
         const int FameBar=78;
         Image fame,patience,newsIcon,patronIcon;
         Text fameLabel;
+        Transform newsCard;
+        bool newsSplit;
+
+        // Two ovens to fill before opening share the place of the news. The news keeps its picture
+        // and one word: an order to accept or an oven to repair is gone once the door is open.
+        void SplitNews(bool split)
+        {
+            newsSplit=split;
+            planTrays.gameObject.SetActive(split);
+            guidance.gameObject.SetActive(!split);
+            Place(newsCard,.5f,1,split ? -65 : -6,-30,split ? 55 : 173,52);
+            Place(newsIcon.transform,.5f,.5f,split ? 0 : -70,split ? 9 : 2,24,24);
+            Place(deskLabel.transform,.5f,.5f,split ? 0 : 12,split ? -14 : 10,split ? 51 : 134,18);
+            savedStep=-1;
+        }
 
         // What today is about, above the hint of the moment. While the door is open and nothing
         // special is due, the line counts the guests and the profit.
@@ -392,7 +413,8 @@ namespace CheeseCat.Atelier
             void Say(string icon,string words,bool alarm=false)
             {
                 newsIcon.sprite=icon=="coin" ? art.coin : art.Tool(icon);
-                deskLabel.text=words;
+                deskLabel.text=!newsSplit ? words : icon=="gear" ? "고장" : icon=="gift" ? "주문" : icon=="bell" ? "재료" :
+                    icon=="search" ? "비평가" : icon=="home" ? "임대료" : Store.MarketSlot>=0 ? "시세" : "오늘";
                 deskLabel.color=alarm ? RoseInk : LeafInk;
             }
             if (Store.Hours==ShopHours.Closed) Say("coin","마감 장부");
@@ -405,7 +427,7 @@ namespace CheeseCat.Atelier
             else if (open) Say("coin",$"손님 {Store.Completed}/{Store.Guests}, 이익 {Gain(Store.Profit)}G",Store.Profit<0);
             else if (Store.Arrears>0) Say("home","임대료가 밀렸어요",true);
             else if (Store.Seasoned && !Store.RentWaived && Store.RentIn<=3)
-                Say("home",Store.RentIn==0 ? "오늘 임대료를 내요" : "임대료 "+Store.RentIn+"일 전",Store.Cash<Store.Rent);
+                Say("home",Store.RentIn==0 ? "오늘 임대료를 내요" : "임대료 "+Store.RentIn+"일 전",Store.RentGap>0);
             else if (Store.MarketSlot>=0)
                 Say("calendar",WeekDay(Store.Day)+"요일, "+SupplyName(Store.MarketSlot)+(Store.MarketDelta<0 ? " 할인" : " 값 오름"),Store.MarketDelta>0);
             else Say("calendar",WeekDay(Store.Day)+"요일, "+EventName);
@@ -454,7 +476,7 @@ namespace CheeseCat.Atelier
         string Cue(ActionKey action)
         {
             if (run.ClaimedGolden || praise) return "황금 타이밍!";
-            if (Store.Hours==ShopHours.Closed) return "투자 후 "+Gold(Store.Cash)+"G";
+            if (Store.Hours==ShopHours.Closed) return (Store.Expanded ? "투자 후 " : "금고에 ")+Gold(Store.Cash)+"G";
             if (Store.Hours==ShopHours.Open && Store.Step==BakeStep.Ready && Store.Oven(Store.Focus).Golden) return "황금빵 판매가 +25%";
             if (noticeLeft>0) return note;
             if (Store.TableRun>=0) return Store.PickingUp ? "진열대에서 빵을 챙겨요" : (Store.TableRun+1)+"번 테이블로";
@@ -547,8 +569,8 @@ namespace CheeseCat.Atelier
                     forecastIcons[i].sprite=art.MenuPicture(id);
                     int demand=Store.Demand(id);
                     bool marked=Store.PriceLevel(id)!=0;
-                    int buyers=Store.Buyers(id,Store.PriceLevel(id));
-                    forecastCounts[i].text=marked ? buyers+"/"+demand+"명" : "예상 "+demand+"개";
+                    int buyers=Store.Takings(id,Store.PriceLevel(id),out _);
+                    forecastCounts[i].text=marked ? buyers+"/"+demand+"개" : "예상 "+demand+"개";
                     forecastCounts[i].color=marked && buyers<demand ? RoseInk : Ink;
                 }
             }
@@ -568,7 +590,7 @@ namespace CheeseCat.Atelier
                     supplies[i].color=plan>held ? new Color(1,.82f,.63f) : Color.white;
                 }
             }
-            else closeLabel.text=investmentName+"\n"+investmentEffect;
+            else closeLabel.text=investmentName!=null ? investmentName+"\n"+investmentEffect : "오늘 영업을 마쳤어요\n정산에서 내일을 준비해요";
             marketLabel.text=!open && !prep ? "정산" : Store.Branches>0 ? "지점 "+Store.Branches :
                 prep && !Store.CanOpen ? "장부" : "재료";
             bool moving=action==ActionKey.Moving;
@@ -622,6 +644,8 @@ namespace CheeseCat.Atelier
                 if (noticeLeft<=0) savedStep=-1;
             }
             PositionReservations(room);
+            bool plan=Store.CanPlanTrays && noticeLeft<=0;
+            if (plan!=newsSplit) SplitNews(plan);
             var nextStation=run.Suggest();
             var planned=run.Current;
             int now=(Store.TimeLeft+999)/1000;
@@ -666,9 +690,7 @@ namespace CheeseCat.Atelier
             }
             bool baking=Store.Hours==ShopHours.Open && !twin && Store.Step==BakeStep.InOven && noticeLeft<=0;
             timerPaper.gameObject.SetActive(baking);
-            bool plan=Store.CanPlanTrays && noticeLeft<=0;
-            planTrays.gameObject.SetActive(plan);
-            guidance.transform.parent.gameObject.SetActive(!baking && !twin && !plan);
+            newsCard.gameObject.SetActive(!baking && !twin);
             if (baking)
             {
                 Place(timerPaper.transform,.5f,1,-6,-30,164,55);

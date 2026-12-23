@@ -202,7 +202,7 @@ namespace CheeseCat.Atelier
                 float y=51-i*62;
                 Art(Leaf,art.MenuPicture(id),-184,y,41,38);
                 InkAt(Leaf,$"{i+1}번  {r.Name}",17,-92,y+11,126,23,TextAnchor.MiddleLeft);
-                InkAt(Leaf,$"{r.Seconds}초  ·  판매 {Store.Price(id)}G",14,-92,y-10,126,22,TextAnchor.MiddleLeft);
+                InkAt(Leaf,$"{BakeTime(r.Seconds)}초  ·  판매 {Store.Price(id)}G",14,-92,y-10,126,22,TextAnchor.MiddleLeft);
                 // With exactly two full orders, swap their positions without
                 // taking a pack reserved on the other tray.
                 bool swap=next==Bread.None && id!=other;
@@ -235,7 +235,7 @@ namespace CheeseCat.Atelier
             }
             int difference=Store.Seconds(BakeryMenu.Get(morningBread[0]))-Store.Seconds(BakeryMenu.Get(morningBread[1]));
             Line(difference==0 ? "두 판이 동시에 익어요. 한 판씩 꺼내요." :
-                $"{(difference<0 ? 1 : 2)}번이 {Math.Abs(difference)}초 먼저 익어요.",-60,16);
+                $"{(difference<0 ? 1 : 2)}번이 {BakeTime(Math.Abs(difference))}초 먼저 익어요.",-60,16);
             InkAt(Leaf,$"{morningQty[0]+morningQty[1]}개  ·  원가 {cost}G",17,-94,-107,201,29);
             Choice("Bake both","두 판으로 시작",111,-106,181,()=>
             {
@@ -263,7 +263,7 @@ namespace CheeseCat.Atelier
             }
             Line(Store.Regulars<4 ? "셋을 다 채우면 내일부터 단골이 한 명 늘어요." :
                 "단골 네 명이 매일 찾아와요.",-54,15);
-            Choice("Goal ledger","손익 장부",-157,-102,98,()=>ShowPage(Page.Ledger),art.honey,16);
+            Choice("Goal ledger","손익 장부",-157,-102,98,()=>ShowPage(Store.Hours==ShopHours.Closed ? Page.Books : Page.Ledger),art.honey,16);
             Choice("Growth","다른 목표",-53,-102,99,OpenProgress,art.mint,16);
             Choice("Manage shop","가게 경영",52,-102,99,OpenDesk,art.mint,16);
             Choice("Goal back","돌아가기",157,-102,99,BackPage,art.mint,16);

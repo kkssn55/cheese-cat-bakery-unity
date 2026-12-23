@@ -85,7 +85,7 @@ namespace CheeseCat.Atelier
             if (season)
             {
                 if (Store.Arrears>0)
-                    Gauge("밀린 임대료",Count(Store.Arrears)+"G",side,wide,Part(Store.Cash,Store.Arrears),BarRose,true);
+                    Gauge("밀린 임대료",Count(Store.Arrears)+"G",side,wide,Part(Store.Cash-BakeryBusiness.RentFloat,Store.Arrears),BarRose,true);
                 else if (Store.RentWaived)
                     Gauge("이번 시즌",Store.RentIn==0 ? "오늘 끝" : Store.RentIn+"일 남음",side,wide,Part(Store.SeasonDay,30),BarHoney,false);
                 else
@@ -142,7 +142,7 @@ namespace CheeseCat.Atelier
                 Note(art.Tool("home"),"임대료 "+Count(Store.Arrears)+"G 밀림","마감 때 갚아야 확장해요",true);
             else if (Store.Seasoned && !Store.RentWaived && Store.RentIn<=3)
                 Note(art.Tool("home"),Store.RentIn==0 ? "오늘 임대료를 내요" : "임대료 "+Store.RentIn+"일 전",
-                    "마감 때 "+Store.Rent+"G를 내요",Store.Cash<Store.Rent);
+                    Store.RentGap>0 ? "마감까지 "+Count(Store.RentGap)+"G 더 모아요" : "마감 때 "+Store.Rent+"G를 내요",Store.RentGap>0);
             if (Store.MarketSlot>=0)
             {
                 string goods=SupplyName(Store.MarketSlot);
@@ -155,7 +155,7 @@ namespace CheeseCat.Atelier
             switch (Store.Event)
             {
                 case LocalEvent.Picnic: Note(art.MenuPicture(Store.EventBread),"소풍 손님 3명",Name(Store.EventBread)+" 20% 비싸도 돼요"); break;
-                case LocalEvent.Dairy: Note(art.Tool("milk"),"목장 직송","우유 한 개에 3G 돌려받아요"); break;
+                case LocalEvent.Dairy: Note(art.Tool("milk"),"목장 직송","우유 10개까지 3G씩 환급"); break;
                 case LocalEvent.Fair: Note(art.MenuPicture(Store.EventBread),"축제 손님 3명","오늘의 빵에 20% 더 써요"); break;
                 case LocalEvent.AfterSchool: Note(art.MenuPicture(Bread.Croissant),"하굣길 손님 3명","버터롤을 72G까지 사요"); break;
                 default: Note(art.MenuPicture(Store.EventBread),"산책 손님 3명",Name(Store.EventBread)+" 사면 만족 +5점"); break;
@@ -249,7 +249,7 @@ namespace CheeseCat.Atelier
             Wait(1,art.Tool("gift"),"단체 주문",party,5,PartyWaits ? "오늘 받아요" : Store.PartyState==PartyOrder.Booked ? "오늘 와요" :
                 Store.PartyState==PartyOrder.Served ? "완료" : Store.PartyState==PartyOrder.Failed ? "실패" : "안 받았어요",BarLeaf,false);
             if (Store.RentWaived) Wait(2,art.Tool("home"),"시즌 마감",Store.RentIn,30,"오늘",BarHoney,false);
-            else Wait(2,art.Tool("home"),"임대료 "+Store.Rent+"G",Store.RentIn,30,"오늘 마감 때",BarHoney,Store.RentIn<=3 && Store.Cash<Store.Rent);
+            else Wait(2,art.Tool("home"),"임대료 "+Store.Rent+"G",Store.RentIn,30,"오늘 마감 때",BarHoney,Store.RentIn<=3 && Store.RentGap>0);
             Choice("Other week",laterWeek ? "이번 주 보기" : "다음 주 보기",-105,-104,203,()=>
             {
                 laterWeek=!laterWeek;
@@ -287,8 +287,8 @@ namespace CheeseCat.Atelier
             Goal(Store.RentWaived ? "시즌 이익" : "임대료 뺀 이익",Count(net)+"G",14,net/(Store.Rent*TopOfBar),
                 BakeryBusiness.RentsForA/TopOfBar,.9f,net<0);
             Art(Leaf,art.Tool("search"),-68,-42,22,22);
-            Row("비평가 호평",book.praise>0 ? book.praise+"번 받았어요" : "S등급에 1번 필요해요",-52,212,-42,15,
-                book.praise>0 ? LeafInk : Ink,15);
+            Row("비평가 호평",book.praise>0 ? book.praise+"번 받았어요" : PraiseTonight ? "오늘 받았어요" : "S등급에 1번 필요해요",-52,212,-42,15,
+                book.praise>0 || PraiseTonight ? LeafInk : Ink,15);
 
             int today=closed ? 0 : 1;
             Stat("시즌 매출",Count(book.sales+today*Store.Sales)+"G",-157.5f,-73,100,18,LeafInk);
@@ -297,10 +297,12 @@ namespace CheeseCat.Atelier
             if (Store.Arrears>0) Stat("밀린 임대료",Count(Store.Arrears)+"G",157.5f,-73,100,18,RoseInk);
             else if (Store.RentWaived) Stat("임대료","면제",157.5f,-73,100,18,LeafInk);
             else Stat("임대료",closed && Store.RentDay ? "완납" : Store.RentIn==0 ? "오늘 마감" : Store.RentIn+"일 남음",157.5f,-73,100,18,
-                !(closed && Store.RentDay) && Store.RentIn<=3 && Store.Cash<Store.Rent ? RoseInk : LeafInk);
+                !(closed && Store.RentDay) && Store.RentIn<=3 && Store.RentGap>0 ? RoseInk : LeafInk);
             InkAt(Leaf,NextGrade(net),14,0,-116,400,19);
         }
 
+        // The critic's word is out before the book is closed.
+        bool PraiseTonight => Store.Hours==ShopHours.Open && Store.CriticDay && Store.TodaysVerdict==Verdict.Praise;
         string NextGrade(long net)
         {
             if (Store.Arrears>0) return SeasonOver ? "임대료가 밀려 C등급으로 마쳤어요." : "밀린 임대료를 다 갚으면 등급이 다시 올라요.";
@@ -312,7 +314,8 @@ namespace CheeseCat.Atelier
             var missing=new List<string>();
             if (reputation>0) missing.Add("평판 "+reputation+"점");
             if (profit>0) missing.Add("이익 "+Count(profit)+"G");
-            if (top && Store.SeasonBook.praise==0) missing.Add("비평가 호평 1번");
+            if (top && Store.SeasonBook.praise==0 && !PraiseTonight) missing.Add("비평가 호평 1번");
+            if (missing.Count==0) return "오늘 마감하면 "+(top ? "S" : "A")+"등급이에요!";
             return string.Join(", ",missing)+(SeasonOver ? " 차이로 " : " 더 모으면 ")+(top ? "S" : "A")+(SeasonOver ? "등급을 놓쳤어요." : "등급이에요.");
         }
 

@@ -246,7 +246,7 @@ namespace CheeseCat.Atelier
             if (hours==ShopHours.Open && store.Hours==ShopHours.Closed)
             {
                 bakeryInput.Release();
-                hud.MainStore(readOnlyBook);
+                hud.CloseDay();
                 Tone(1.61f);
             }
             if (changed || owner.Reached!=WorkPlace.Floor || sinceCheckpoint>=10 && !isolated && !readOnlyBook)

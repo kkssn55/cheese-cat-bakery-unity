@@ -95,7 +95,7 @@ namespace CheeseCat.Atelier
             if (other!=null) alternativeName.text=BowlName(other)+" 선택";
             else mixStatus.text=!mixing.FitsCase ? "빈자리 "+Store.Space+"개" :
                 !mixing.Supplied ? "재료 "+mixing.Shortage+"개분 부족" :
-                mixing.Exact ? (mixing.CanBake ? "굽기 "+mixing.Recipe.Seconds+"초" : "오븐 사용 중") :
+                mixing.Exact ? (mixing.CanBake ? "굽기 "+BakeTime(mixing.Recipe.Seconds)+"초" : "오븐 사용 중") :
                 mixing.Excess ? "남으면 보관" : "한 판 기준";
             bool go=mixing.Ready;
             mixAction.text=!mixing.FitsCase ? (Store.Space>0 ? "수량 줄이기" : "진열대 보기") :

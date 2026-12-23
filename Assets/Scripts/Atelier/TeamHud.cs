@@ -48,7 +48,7 @@ namespace CheeseCat.Atelier
         {
             switch(patron)
             {
-                case Patron.Regular: return "늘 먹던 빵으로 부탁해요.";
+                case Patron.Regular: return Store.Request(guest)==Store.Featured.Id ? "간판에 적힌 빵으로 주세요." : "요즘 인기인 빵으로 주세요.";
                 case Patron.Vip: return "값보다 맛과 분위기를 봐요.";
                 case Patron.Picky: return Store.CriticDay ? "황금빵으로 평가할게요." : "황금빵이 아니면 실망해요.";
                 case Patron.Party: return "같은 빵 셋을 한꺼번에요.";
@@ -101,7 +101,7 @@ namespace CheeseCat.Atelier
             // Weekend visitors carry a fifth more, whoever they are.
             string[] budget=!Store.Seasoned ? new[]{"제각각","제각각","20% 더","정가","20% 더"} :
                 Store.Weekend ? new[]{"평소+20%","정가 이상","40% 더","20% 더","40% 더"} : new[]{"제각각","정가 이상","20% 더","정가","20% 더"};
-            string[] wish={"오늘의 빵","늘 먹던 빵","만족 85점","황금빵만","같은 빵 3개"};
+            string[] wish={"저마다 달라요","오늘의 빵","만족 85점","황금빵만","같은 빵 3개"};
             for(int i=0;i<5;i++)
             {
                 var kind=(Patron)i;
@@ -141,7 +141,7 @@ namespace CheeseCat.Atelier
                 case Duty.Register: return (Store.Seasoned ? "한 단계까지 깎아서 계산해요. 오늘 " : "손님 예산에 맞춰 계산해요. 오늘 ")+Store.ClerkSales+"건";
                 case Duty.Serving: return $"황금 시간 뒤 {Store.CarryTime/1000f:0.0}초 만에 빵을 진열해요";
                 case Duty.Baking: return $"반죽 {Store.MixingTime/1000f:0.0}초, 가게를 비워도 구워요";
-                case Duty.Pantry: return $"마감 때 비싼 재료부터 {Store.StockProtection}개를 냉장해요";
+                case Duty.Pantry: return $"일한 20초마다 비싼 재료 하나를 냉장해요. 지금 {Store.StockProtection}개";
                 default: return "1초에 피로 2점 회복, 쉬는 동안 급여 없음";
             }
         }
