@@ -122,7 +122,8 @@ namespace CheeseCat.Tests
             Transform next=null;
             float twitch=0, thanks=0;
             bool line=false, up=false;
-            foreach (int _ in shift.Play(1500))
+            float sunk=0, lifted=0;
+            foreach (int i in shift.Play(1500))
             {
                 var day=shift.day;
                 line|=day.Waiting==3;
@@ -141,6 +142,13 @@ namespace CheeseCat.Tests
                         scene.Looking || figure==view.Visitor && (day.Phase==Service.Serving || day.Phase==Service.Thanks);
                     int still=moving ? 0 : was.still+1;
                     last[figure]=(figure.position,figure.eulerAngles.y,still);
+                    // The paws of the drawn skin stay on the floor: they do not sink in, and one always carries.
+                    if (i%6==0 && !(figure==view.Visitor && day.Phase==Service.Thanks))
+                    {
+                        float low=figure.GetComponentsInChildren<SkinnedMeshRenderer>().Min(s => VisitorRigTests.Posed(s).Min(p => p.y));
+                        sunk=Mathf.Min(sunk,low);
+                        lifted=Mathf.Max(lifted,low);
+                    }
                     foreach (var one in rig.Soft)
                     {
                         Assert.That(one.Out,Is.InRange(-one.Part.In-.01f,one.Part.Out+.01f),one.Part.Name);
@@ -172,6 +180,8 @@ namespace CheeseCat.Tests
                 Assert.That(kept[look],Is.GreaterThan(4),"what look "+look+" wears");
                 Assert.That(rest[look],Is.GreaterThan(0).And.LessThan(3),"look "+look+" at rest");
             }
+            Assert.That(sunk,Is.GreaterThan(-.005f),"A guest sinks into the floor");
+            Assert.That(lifted,Is.LessThan(.005f),"A guest floats");
             Assert.That(twitch,Is.GreaterThan(6),"No ear twitches in the wait");
             Assert.That(thanks,Is.GreaterThan(10),"The brim does not swing in the thanks");
         });

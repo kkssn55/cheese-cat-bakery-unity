@@ -246,8 +246,14 @@ namespace CheeseCat.Tests
                     for (int i = 0; i < art.visitors.Length; i++)
                     {
                         view.Guest(i);
-                        var bounds = view.Visitor.GetComponentInChildren<Renderer>().bounds;
+                        // What is drawn of the guest is a skin on joints, not the rigid model under it.
+                        var skins = view.Visitor.GetComponentsInChildren<SkinnedMeshRenderer>();
+                        Assert.That(view.Visitor.GetComponentsInChildren<Renderer>().Where(r => r.enabled), Is.EquivalentTo(skins));
+                        var points = skins.SelectMany(VisitorRigTests.Posed).ToArray();
+                        var bounds = new Bounds(points[0], Vector3.zero);
+                        foreach (var p in points) bounds.Encapsulate(p);
                         Assert.That(bounds.min.y, Is.EqualTo(0).Within(.001f));
+                        Assert.That(bounds.max.y, Is.InRange(1,1.5f), "Guest " + i);
                         Assert.That(Vector3.Distance(bounds.center, view.Baker.position), Is.GreaterThan(1));
                     }
                     view.Guest(-1);

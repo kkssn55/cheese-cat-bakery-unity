@@ -76,7 +76,9 @@ namespace CheeseCat.Tests
             }
         }
 
-        static Vector3[] Posed(SkinnedMeshRenderer skin)
+        // The points of a skin as its joints hold them now. The bounds of a skin leave room around it,
+        // and the rigid model under it stays where it was built.
+        internal static Vector3[] Posed(SkinnedMeshRenderer skin)
         {
             var joints=skin.bones.Zip(skin.sharedMesh.bindposes,(bone,rest) => bone.localToWorldMatrix*rest).ToArray();
             var weights=skin.sharedMesh.boneWeights;
