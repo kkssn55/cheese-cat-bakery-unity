@@ -79,7 +79,7 @@ namespace CheeseCat.Atelier
             // A guest whose bread is ready on the counter puts up a paw now and then.
             float hello=served ? Mathf.Max(0,Mathf.Sin(time*2.8f+slot*2)) :
                 asks ? .8f*Mathf.Max(0,Mathf.Sin(time*1.9f+slot*2)) : 0;
-            tablePose[slot].Draw(time+slot*.53f,0,served ? 1 : .38f,0,hello,served ? .68f : .12f);
+            tablePose[slot].Draw(time+slot*.53f,0,served ? 1 : .38f,0,hello,served ? .68f : .12f,mood:served ? .6f : 0);
         }
     }
 

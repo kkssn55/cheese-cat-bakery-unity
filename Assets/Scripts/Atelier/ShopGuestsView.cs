@@ -32,6 +32,9 @@ namespace CheeseCat.Atelier
         }
         float Glance => Mathf.Clamp01(lookUp*6)*Mathf.Clamp01((1-lookUp)*4);
 
+        // Everybody breathes in their own time and keeps it on the way from the line to the counter.
+        static float Breath(float time,int look) => time+look*.71f;
+
         static void Stand(Transform body,ShopLine.Guest g,float hop=0) =>
             body.SetPositionAndRotation(BakehouseView.World(g.X,.018f+hop,g.Z),Quaternion.Euler(0,g.Yaw,0));
 
@@ -47,7 +50,7 @@ namespace CheeseCat.Atelier
                 Stand(body,g);
                 // A tray from the oven or a full shelf turns every head.
                 float glance=g.Stride>0 ? 0 : Glance;
-                room.GuestRig(look).Draw(time+i*.71f,g.Walked,Mathf.Max(g.Attention,glance),g.Stride,0,0,
+                room.GuestRig(look).Draw(Breath(time,look),g.Walked,Mathf.Max(g.Attention,glance),g.Stride,0,0,
                     0,Toward(body,room.Mouth(0)),glance);
             }
         }
@@ -70,10 +73,10 @@ namespace CheeseCat.Atelier
             }
             if (customer<0) return;
 
-            // The guest stands for half a second after paying. That is where the answer goes.
+            // The guest stands for half a second after paying. That is where the mood goes.
             var mood=ShopCheer.Mood(s.LastScore,sale);
             float elapsed=1+(float)s.VisitTime/BakeryBusiness.Exit, since=elapsed*BakeryBusiness.Exit*.001f;
-            float hop=0, nod=0, joy=0;
+            float hop=0, nod=0, joy=0, spirits=0;
             if (leaving)
             {
                 if (mood==GuestMood.Delighted && !Calm && since<.44f) hop=.085f*Mathf.Abs(Mathf.Sin(Mathf.PI*since/.22f));
@@ -81,12 +84,14 @@ namespace CheeseCat.Atelier
                 if (mood==GuestMood.Pleased) nod=12*Mathf.Sin(Mathf.PI*Mathf.Clamp01(since/.3f));
                 if (mood==GuestMood.Plain) nod=8*Mathf.Sin(Mathf.PI*Mathf.Clamp01(since/.42f));
                 if (mood==GuestMood.Gone) nod=17*Ease(since*3);
+                spirits=mood==GuestMood.Delighted ? 1 : mood==GuestMood.Pleased ? .5f : mood==GuestMood.Gone ? -Ease(since*3) : 0;
             }
             bool restless=s.Impatient && !Calm;
+            if (restless) spirits=-.6f;
             var guest=room.Visitor;
             Stand(guest,g,hop);
-            room.GuestRig(customer).Draw(time,restless ? time*.28f : g.Walked,g.Attention,restless ? .2f : g.Stride,
-                joy,sale ? Ease(elapsed*6) : 0,nod,Toward(guest,room.Mouth(0)),leaving || g.Stride>0 ? 0 : Glance);
+            room.GuestRig(customer).Draw(Breath(time,customer),restless ? time*.28f : g.Walked,g.Attention,restless ? .2f : g.Stride,
+                joy,sale ? Ease(elapsed*6) : 0,nod,Toward(guest,room.Mouth(0)),leaving || g.Stride>0 ? 0 : Glance,spirits);
             if (!sale) return;
 
             int units=s.OrderSize(g.Visit);

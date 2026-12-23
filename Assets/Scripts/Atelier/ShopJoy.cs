@@ -16,6 +16,7 @@ namespace CheeseCat.Atelier
             set
             {
                 calm = value;
+                room.Still = value;
                 foreach (CustomerKind kind in Enum.GetValues(typeof(CustomerKind)))
                     room.GuestRig(Look(kind)).Habit = value ? (CustomerKind?)null : kind;
             }
