@@ -55,7 +55,9 @@ namespace CheeseCat.Atelier
                 coins[i]=room.Flat(art.coin,"Coin");
                 coins[i].gameObject.SetActive(false);
             }
-            medal=Hidden("Medal");
+            // From above the modelled disc read as a plain ball. The star with its bow is known at a glance.
+            medal=room.Flat(art.Tool("levelup"),"Medal");
+            medal.gameObject.SetActive(false);
             discovery=room.Flat(art.MenuPicture(Bread.Pudding),"New recipe");
             discovery.gameObject.SetActive(false);
         }
@@ -224,8 +226,11 @@ namespace CheeseCat.Atelier
             }
             // Three golden trays in a row earn the baker a medal above the cap.
             if (proud<1.6f)
-                Show(medal,room.Baker.position+Vector3.up*(1.62f+(Calm ? .1f : .16f*Ease(Mathf.Min(1,proud*3)))),face,
-                    Calm ? 2.1f : 2.1f*Ease(Mathf.Min(1,Mathf.Min(proud*5,(1.6f-proud)*5))));
+            {
+                var star=medal.GetComponent<SpriteRenderer>().sprite.bounds.size;
+                Show(medal,room.Baker.position+Vector3.up*(1.78f+(Calm ? .1f : .16f*Ease(Mathf.Min(1,proud*3)))),face,
+                    .72f*(Calm ? 1 : Ease(Mathf.Min(1,Mathf.Min(proud*5,(1.6f-proud)*5))))/Mathf.Max(star.x,star.y));
+            }
             else medal.gameObject.SetActive(false);
             if (Found!=Bread.None)
             {
