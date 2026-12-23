@@ -94,6 +94,39 @@ namespace CheeseCat.Tests
             for (int place=0;place<ShopCheer.Places;place++) Assert.That(ShopCheer.InLine(shop,place),Is.EqualTo(-1));
         }
 
+        // Whoever starts the game meets two guests before the first tap. Opening the door sends the
+        // first of them to the counter and brings the third: nobody in line changes with it.
+        [Test]
+        public void TheFirstMorningStartsWithGuestsInLine()
+        {
+            var shop=new BakeryBusiness();
+            void Line(int first,int second,string when)
+            {
+                Assert.That(ShopCheer.InLine(shop,0),Is.EqualTo(first),when);
+                Assert.That(ShopCheer.InLine(shop,1),Is.EqualTo(second),when);
+                Assert.That(ShopCheer.InLine(shop,ShopCheer.Places),Is.EqualTo(-1),when);
+            }
+            Assert.That(shop.Hours,Is.EqualTo(ShopHours.Preparing));
+            Line(0,1,"A new shop");
+            shop.Advance(60000);
+            Assert.That(shop.Elapsed,Is.Zero,"The clock waits for the owner");
+            var basket=new int[BakeryMenu.Slots];
+            basket[(int)Bread.Loaf]=3;
+            Assert.That(shop.Buy(basket));
+            Line(0,1,"With ingredients");
+            Assert.That(BakeryBusiness.TryRestore(shop.Snapshot(),out var again) && ShopCheer.InLine(again,1)==1,"After a restart");
+            Assert.That(shop.Open());
+            Line(1,2,"The door is open");
+            Assert.That(shop.Customer,Is.EqualTo(BuyerStep.Entering));
+
+            // Nobody is served, so guests are left when the first day ends. They go home.
+            while (shop.Hours==ShopHours.Open) shop.Advance(250);
+            Assert.That(shop.Hours==ShopHours.Closed && shop.Completed<shop.Guests);
+            Line(-1,-1,"Closed");
+            Assert.That(shop.Tomorrow() && shop.Day==2 && shop.Hours==ShopHours.Preparing);
+            Line(-1,-1,"The second morning");
+        }
+
         [Test]
         public void LightMovesSlowlyAndStaysBright()
         {

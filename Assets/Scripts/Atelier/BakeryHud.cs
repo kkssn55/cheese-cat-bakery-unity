@@ -431,6 +431,7 @@ namespace CheeseCat.Atelier
                 Say("gift","단체 "+Name(Store.PartyBread)+" "+Store.PartyStock+"/"+BakeryBusiness.PartySize);
             else if (Store.CriticDay && Store.TodaysVerdict==Verdict.None) Say("search",open ? "비평가는 5번째 손님" : "오늘 비평가가 와요");
             else if (open) Say("coin",$"손님 {Store.Completed}/{Store.Guests}, 이익 {Gain(Store.Profit)}G",Store.Profit<0);
+            else if (ShopCheer.Gathering(Store)) Say("calendar","손님 둘이 기다려요");
             else if (Store.Arrears>0) Say("home","임대료가 밀렸어요",true);
             else if (Store.Seasoned && !Store.RentWaived && Store.RentIn<=3)
                 Say("home","임대료 "+Store.RentIn+"일 전",Store.RentGap>0);

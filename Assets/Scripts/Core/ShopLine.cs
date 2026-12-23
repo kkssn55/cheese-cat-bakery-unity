@@ -77,12 +77,12 @@ namespace CheeseCat
                     g.Visit=-1;
                     if (due<0) continue;
                     // In a saved shop whoever came a while ago stands there already.
-                    if (still || restored && s.Elapsed-BakeryBusiness.DoorTime(due)>Settled)
+                    if (still ? Clear(i) : restored && s.Elapsed-BakeryBusiness.DoorTime(due)>Settled)
                     {
                         g.Put(PlaceX[i],PlaceZ[i],PlaceYaw[i]);
                         g.passed=true;
                     }
-                    else if (Free(leaving,i))
+                    else if (!still && Free(leaving,i))
                     {
                         g.Put(DoorX,DoorZ,FromDoor);
                         g.passed=false;
@@ -143,6 +143,9 @@ namespace CheeseCat
             foreach (var g in line) if (g.Visit>=0 && Near(g,DoorX,DoorZ)) return false;
             return true;
         }
+        // Nobody is shown in a place that somebody else is still walking out of.
+        bool Clear(int place) => (Counter.Visit<0 || !Near(Counter,PlaceX[place],PlaceZ[place])) &&
+            (line[1-place].Visit<0 || !Near(line[1-place],PlaceX[place],PlaceZ[place]));
         static bool Near(Guest g,float x,float z,float room=Round) => (g.X-x)*(g.X-x)+(g.Z-z)*(g.Z-z)<room*room;
 
         // Turn first, then step, so nobody slides sideways. The front place is reached past the

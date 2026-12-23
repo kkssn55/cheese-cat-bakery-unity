@@ -15,9 +15,13 @@ namespace CheeseCat
         // The visitors already due behind the one at the counter, nearest first. The rules always
         // had them wait outside. A place stays empty while the same look is on the floor.
         public const int Places=2;
+        // The first morning of a new shop: its first two guests are in line before the door opens,
+        // so whoever starts the game meets them without a tap. They are the ones who are due at
+        // once, and the clock still waits for the owner.
+        public static bool Gathering(BakeryBusiness shop) => shop.Day==1 && shop.Hours==ShopHours.Preparing;
         public static int InLine(BakeryBusiness shop,int place)
         {
-            if (shop.Hours!=ShopHours.Open || (uint)place>=Places) return -1;
+            if (shop.Hours!=ShopHours.Open && !Gathering(shop) || (uint)place>=Places) return -1;
             bool leaving=shop.Customer==BuyerStep.Leaving;
             int front=shop.Completed+(leaving || shop.Customer==BuyerStep.None ? 0 : 1);
             int visit=front+place;
