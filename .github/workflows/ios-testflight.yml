@@ -162,7 +162,7 @@ jobs:
             -destination 'generic/platform=iOS' \
             -archivePath "$RUNNER_TEMP/App.xcarchive" \
             ${TEAM:+DEVELOPMENT_TEAM="$TEAM"} \
-            MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$BUILD" \
+            MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$BUILD" IPHONEOS_DEPLOYMENT_TARGET=15.0 \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             > "$RUNNER_TEMP/archive.log" 2>&1 || { grep -E "error:|\*\* ARCHIVE" "$RUNNER_TEMP/archive.log" | tail -40; exit 1; }
           grep -E "\*\* ARCHIVE" "$RUNNER_TEMP/archive.log"
