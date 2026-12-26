@@ -142,8 +142,8 @@ namespace CheeseCat
 
         // Transient like the route itself. A queued manual pickup always beats the runner.
         internal bool Collecting { get; set; }
-        internal bool RunnerCanCollect => Runner >= 0 && Delivery.Empty && HelperReturn == 0 &&
-            !Collecting && !settlingOffline;
+        public bool RunnerCanCollect => Runner >= 0 && Delivery.Empty && HelperReturn == 0 &&
+            (settlingOffline ? ReturnSlip.mode == ShopAbsence.Auto : !Collecting);
 
         int NextKitchenEvent(int dt)
         {

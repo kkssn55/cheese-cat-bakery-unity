@@ -60,8 +60,10 @@ namespace CheeseCat
                     if (mode == ShopAbsence.ManualWork) continue;
                     switch (Step)
                     {
-                        case BakeStep.Dough:
                         case BakeStep.Ready:
+                            if (RunnerCanCollect) break;
+                            goto case BakeStep.Dough;
+                        case BakeStep.Dough:
                             UseOven();
                             break;
                         case BakeStep.OnTray:
@@ -73,7 +75,8 @@ namespace CheeseCat
                             var recipe = ShopMenu.Get(plan.Id);
                             // Leave time for kneading, baking, pickup and display. A brief
                             // absence should not charge for a new, unfinished batch.
-                            int needed = ServiceTicks(MixingTime) + ServiceTicks(Seconds(recipe) * 1000) + 1;
+                            int pickup = Runner < 0 ? 1 : ServiceTicks(PickupWindow + CarryMs + 800);
+                            int needed = ServiceTicks(MixingTime) + ServiceTicks(Seconds(recipe) * 1000) + pickup;
                             if (left < needed) break;
                             int before = Cash;
                             StartBatch(recipe, plan.Count, false);

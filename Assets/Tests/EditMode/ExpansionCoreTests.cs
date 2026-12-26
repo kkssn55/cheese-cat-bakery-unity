@@ -212,6 +212,37 @@ namespace CheeseCat.Tests
         }
 
         [Test]
+        public void AutomaticDeliveriesUseOneClockAndBothMenusEvenWithAnEndlessQueue()
+        {
+            var run = Shop();
+            var s = run.Store;
+            run.Automate(true);
+            Assert.That(!s.AutoShip(0) && !s.AutoShip(1) && !s.SetAutoShip(-1,true));
+            Assert.That(s.SetGoal(Bread.Loaf,2) && s.SetAutoShip(0,true) && s.SetAutoShip(1,true));
+            Assert.That(s.Refill().Id, Is.EqualTo(s.Wanted));
+            const long start = 2200000000L;
+            run.Checkpoint(start);
+            Assert.That(run.ResumeShop(start + 43200));
+            var r = s.ReturnSlip;
+            Assert.That(r.Capped && r.wages > 0 && r.shipped > 0 && r.shipped <= r.sold / 2);
+            Assert.That(r.branchRevenue > r.shipped * BakeryBusiness.BranchPrice(0));
+            Assert.That(r.branchRevenue < r.shipped * BakeryBusiness.BranchPrice(1));
+            Assert.That(r.sold + s.OnDisplay == r.displayed && s.Cash == 420 + r.revenue - r.costs - r.wages);
+            Assert.That(s.Mission.Progress == 0 && s.Delivery.Empty && s.Step == BakeStep.Empty);
+            run = new ShopRun(Reload(s));
+            Assert.That(!run.ResumeShop(start + 43200) && !run.ResumeShop(start + 5400));
+            run.Checkpoint(start + 5400);
+            Assert.That(run.Store.SavedUtc == start + 43200 && !run.ResumeShop(start + 43200));
+            Assert.That(run.Store.Cash, Is.EqualTo(420 + r.Net));
+            run.Store.DismissReturn();
+            run.Automate(false);
+            run.Checkpoint(start + 43200);
+            Assert.That(run.ResumeShop(start + 86400) && run.Store.Cash == 420 + r.Net);
+            Assert.That(!run.Store.ReturnSlip.Automatic && run.Store.ReturnSlip.shipped == 0);
+            Reload(run.Store);
+        }
+
+        [Test]
         public void InvalidTeamInventoryReceiptOrDependencyIsRejectedBeforeUse()
         {
             var s = Shop().Store;

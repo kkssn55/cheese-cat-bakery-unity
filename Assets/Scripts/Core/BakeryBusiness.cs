@@ -237,7 +237,7 @@ namespace CheeseCat
         {
             int result = 0;
             for (int i = Completed; i < Guests; i++)
-                if (Request(i) == bread && (!affordable || Budget(i) >= Price(bread))) result++;
+                if (Request(i) == bread && (!affordable || Cashier >= 0 || Budget(i) >= Price(bread))) result++;
             return result;
         }
 

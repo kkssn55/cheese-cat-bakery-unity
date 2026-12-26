@@ -111,12 +111,35 @@ namespace CheeseCat
             return new RefillPlan(id, Math.Min(Math.Min(need, BatchLimit), Math.Min(space, affordable)));
         }
 
-        // One oven. Prefer the earliest affordable order, then refill in recipe order.
+        // Cover the guest at the till before an opted-in outlet. Waiting for every
+        // future order's target to fill first can starve a loaf-only dispatch forever.
+        RefillPlan OutletBatch(int space)
+        {
+            if (Branches == 0 || book.automaticBranches == 0 || space <= 0) return default;
+            var ticket = Wanted;
+            if (ticket != Bread.None && (Cashier >= 0 || Price(ticket) <= Limit) && Reserved(ticket) == 0)
+            {
+                var first = BatchFor(ticket, space);
+                if (first.Count > 0) return first;
+            }
+            for (int i = 0; i < Branches; i++)
+            {
+                var id = BranchBread(i);
+                int left = BranchLimit(i) - Dispatches(i);
+                if (!AutoShip(i) || left <= 0 || Reserved(id) > 0) continue;
+                var plan = BatchFor(id, Math.Min(space, left));
+                if (plan.Count > 0) return plan;
+            }
+            return default;
+        }
+
         public RefillPlan Refill()
         {
             if (!Automatic || Step != BakeStep.Empty || InBowl != 0 || Trial != null || PreviousBatches != 0)
                 return new RefillPlan(Bread.None, 0, BakeProblem.Busy);
             int space = Space;
+            var outlet = OutletBatch(space);
+            if (outlet.Count > 0) return outlet;
             for (int i = Completed; i < Guests; i++)
             {
                 var id = Request(i);

@@ -3,7 +3,7 @@ using System;
 namespace CheeseCat
 {
     public enum MissionKind { Sell, Display, Revenue }
-    public enum MissionLevel { Unset, Standard, Equipped }
+    public enum MissionLevel { Unset, Standard, Equipped, Staffed }
 
     // The sequence number also identifies a particular claim. Reopening a completed
     // card or sending the previous card's click twice cannot collect the next prize.
@@ -17,19 +17,21 @@ namespace CheeseCat
         {
             Id = id;
             Progress = progress;
-            bool equipped = level == MissionLevel.Equipped;
+            bool staffed = level == MissionLevel.Staffed;
+            bool equipped = level >= MissionLevel.Equipped;
             switch ((MissionKind)(id % 3))
             {
-                case MissionKind.Sell: Target = equipped ? 10 : 7; Reward = equipped ? 9 : 6; break;
-                case MissionKind.Display: Target = equipped ? 8 : 7; Reward = equipped ? 9 : 8; break;
-                default: Target = 120; Reward = 10; break;
+                case MissionKind.Sell: Target = staffed ? 14 : equipped ? 10 : 7; Reward = staffed ? 12 : equipped ? 9 : 6; break;
+                case MissionKind.Display: Target = staffed ? 13 : equipped ? 8 : 7; Reward = staffed ? 12 : equipped ? 9 : 8; break;
+                default: Target = staffed ? 200 : 120; Reward = staffed ? 15 : 10; break;
             }
         }
     }
 
     public sealed partial class BakeryBusiness
     {
-        MissionLevel NextLevel => Owns(FitOut.Showcase) && Owns(FitOut.Oven) && Owns(FitOut.Mixer)
+        MissionLevel NextLevel => Staff > 0 ? MissionLevel.Staffed :
+            Owns(FitOut.Showcase) && Owns(FitOut.Oven) && Owns(FitOut.Mixer)
             ? MissionLevel.Equipped : MissionLevel.Standard;
         public ShopMission Mission => new ShopMission(book.missionId, book.missionProgress, book.missionLevel);
         public ShopMission NextMission => new ShopMission(book.missionId + 1, 0, NextLevel);
@@ -63,7 +65,7 @@ namespace CheeseCat
             int maxClaims = 1 + Guests * 2 + Capacity;
             if ((uint)book.missionLevel > (uint)NextLevel || book.missionId < 0 || book.missionId == int.MaxValue ||
                 (uint)book.missionProgress > Mission.Target || MissionGold < 0 ||
-                MissionGold > 10 * Math.Min(maxClaims, book.missionId)) return false;
+                MissionGold > (Staff > 0 ? 15 : 10) * Math.Min(maxClaims, book.missionId)) return false;
             return Continuous || (book.missionLevel == MissionLevel.Unset &&
                 book.missionId == 0 && book.missionProgress == 0 && MissionGold == 0);
         }
