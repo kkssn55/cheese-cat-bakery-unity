@@ -86,6 +86,16 @@ namespace CheeseCat.Tests
         }
 
 #if UNITY_EDITOR
+        [TestCase("{}")]
+        [TestCase("{\"book\":{}}")]
+        [TestCase("{\"book\":{\"version\":6}}")]
+        [TestCase("{\"book\":{\"version\":6,\"day\":1,\"portions\":3}}")]
+        public void MissingWireFieldsCannotCreateAValidNewShop(string truncated)
+        {
+            Assert.That(WorkshopEntry.ReadShop(truncated, out bool future), Is.Null);
+            Assert.That(future, Is.False);
+        }
+
         // Exercise the same Unity preference store as a cold boot, with a disposable
         // key. A rollout can be interrupted between writing the two copies.
         [TestCase("V1Posted", true)]
@@ -141,8 +151,10 @@ namespace CheeseCat.Tests
                     PlayerPrefs.SetString(key, bad);
                     if (bad == "{}") PlayerPrefs.SetString(backup, bad);
                     disk = new WorkshopEntry.ShopStorage(key);
-                    disk.Save(disk.Load(), now + 21600, true);
-                    Assert.That(disk.ReadOnly && PlayerPrefs.GetString(key) == bad);
+                    var temporary = disk.Load();
+                    Assert.That(disk.ReadOnly, Is.True, bad);
+                    disk.Save(temporary, now + 21600, true);
+                    Assert.That(PlayerPrefs.GetString(key), Is.EqualTo(bad));
                     Assert.That(PlayerPrefs.GetString(archive), Is.EqualTo(original));
                 }
             }

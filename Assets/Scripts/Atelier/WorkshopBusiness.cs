@@ -21,6 +21,22 @@ namespace CheeseCat.Atelier
         {
             public V5Book book = null;
         }
+        // JsonUtility can materialize missing inline objects with their field
+        // initializers. ShopBook's initializers describe a valid new shop, so
+        // read the required wire fields without those defaults first.
+        [Serializable]
+        sealed class ShopHeader
+        {
+            [Serializable]
+            public sealed class Record
+            {
+                public int version=0, day=0, portions=0;
+                public int[] stock=null, price=null, made=null, sold=null, takings=null;
+                public bool Complete(int slots) => day>0 && portions>0 && stock?.Length==slots &&
+                    price?.Length==slots && made?.Length==slots && sold?.Length==slots && takings?.Length==slots;
+            }
+            public Record book = null;
+        }
         BakehouseView bakery;
         SellingFloor floor;
         ShopControls bakeryInput;
@@ -47,11 +63,13 @@ namespace CheeseCat.Atelier
             if (string.IsNullOrEmpty(raw)) return null;
             try
             {
-                var data = JsonUtility.FromJson<ShopSave>(raw);
-                if (data?.book == null) return null;
-                version = data.book.version;
+                var header = JsonUtility.FromJson<ShopHeader>(raw)?.book;
+                if (header == null) return null;
+                version = header.version;
                 future = version > 1 && version != 5 && version != ShopBook.Version;
-                if (future) return null;
+                if (future || version<1 || !header.Complete(version==1 ? 9 : ShopMenu.Slots)) return null;
+                var data = JsonUtility.FromJson<ShopSave>(raw);
+                if (data?.book == null || data.book.version != version) return null;
                 if (version == ShopBook.Version) revision = data.revision;
                 if (revision < 0 || revision == long.MaxValue) return null;
                 BakeryBusiness store;
