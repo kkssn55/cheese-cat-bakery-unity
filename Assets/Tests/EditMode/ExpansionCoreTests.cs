@@ -197,6 +197,54 @@ namespace CheeseCat.Tests
         }
 
         [Test]
+        public void PaidDeliveryCrossesTheLastExitWithoutASecondCostOrWage()
+        {
+            var s = Shop().Store;
+            const int cycle = BakeryBusiness.Visit + BakeryBusiness.Patience + BakeryBusiness.Exit;
+            int prep = s.MixingTime + s.Seconds(ShopMenu.Loaf)*1000 + BakeryBusiness.PickupWindow;
+            s.Advance(cycle*s.Guests - prep - 1000);
+            Bake(s, Bread.Loaf, 3);
+            s.Advance(BakeryBusiness.PickupWindow);
+            Assert.That(s.VisitTime == -1000 && s.Delivery.count == 3 && !s.Ship(0));
+            int cash = s.Cash, day = s.Day, cost = s.Materials;
+            int due = (s.Worker(0).worked+1000)/BakeryBusiness.WageInterval +
+                (s.Worker(1).worked+1000)/BakeryBusiness.WageInterval;
+            s = Reload(s);
+            s.Advance(1000);
+            Assert.That(s.Day == day+1 && s.YesterdayWages == due && s.YesterdayProfit == -cost-due);
+            Assert.That(s.Space == 7 && s.WageBill == 0 && s.Cash == cash-due && !s.Ship(0));
+            s = Reload(s);
+            s.Advance(s.Delivery.left);
+            Assert.That(s.Materials == 0 && s.Stock(Bread.Loaf) == 3 && s.AssistantBatches == 1);
+            Assert.That(s.Ship(0) && s.Cash == cash-due+8);
+            s = Reload(s);
+            s.Advance(s.HelperReturn);
+            Assert.That(s.Stock(Bread.Loaf) == 2 && s.Shipped == 1 && s.Cash == cash-due+8);
+        }
+
+        [Test]
+        public void ReservedManualWorkBlocksOfflineShipmentsEvenWhenTheTillSells()
+        {
+            var run = Shop();
+            var s = run.Store;
+            Bake(s, Bread.Loaf, 2);
+            Assert.That(s.UseOven() && s.Display());
+            Bake(s, Bread.Cheese, 2);
+            Assert.That(s.UseOven() && s.Display());
+            Assert.That(s.SetGoal(Bread.Loaf, 2) && s.SetAutoShip(0, true));
+            run.Automate(true);
+            run.HoldBowl();
+            run.Checkpoint(2000);
+            run = new ShopRun(Reload(s));
+            Assert.That(run.ResumeShop(2060));
+            s = run.Store;
+            Assert.That(s.ReturnSlip.mode == ShopAbsence.ManualWork && s.ReturnSlip.sold == 1);
+            Assert.That(s.ReturnSlip.shipped == 0 && s.ReturnSlip.costs == 0 && s.Stock(Bread.Loaf) == 2);
+            Assert.That(s.AutoShip(0) && s.Stock(Bread.Cheese) == 1 && s.Ship(0));
+            Reload(s);
+        }
+
+        [Test]
         public void NoNegativePayAndNoPayWhileAwayWithAutomationOff()
         {
             var run = Shop(cash:1);

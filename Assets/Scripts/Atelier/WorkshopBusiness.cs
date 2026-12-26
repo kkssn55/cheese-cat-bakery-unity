@@ -8,12 +8,13 @@ namespace CheeseCat.Atelier
     public sealed partial class WorkshopEntry
     {
         const string StoreKey = "cheesecat.bakery.business.v1";
-        const string StoreBackup = StoreKey + ".backup";
+        readonly ShopStorage storage = new ShopStorage(StoreKey);
         [Serializable]
         sealed class ShopSave
         {
             public ShopBook book;
             public float x,z,yaw;
+            public long revision;
         }
         [Serializable]
         sealed class V5Save
@@ -24,24 +25,25 @@ namespace CheeseCat.Atelier
         SellingFloor floor;
         ShopControls bakeryInput;
         ShopRun owner;
-        bool managing, readOnlyBook;
-        string lastGood;
+        bool managing;
+        bool readOnlyBook => storage.ReadOnly;
         float shopTime, shopPartial;
         readonly List<RaycastResult> touchHits = new List<RaycastResult>(6);
 
-        public static string Serialize(ShopRun run)
+        static ShopSave Envelope(ShopRun run)
         {
             var floor = run.Cook;
-            var data = new ShopSave { book=run.Store.Snapshot(), x=floor.X, z=floor.Z, yaw=floor.Yaw };
-            return JsonUtility.ToJson(data);
+            return new ShopSave { book=run.Store.Snapshot(), x=floor.X, z=floor.Z, yaw=floor.Yaw };
         }
+        public static string Serialize(ShopRun run) => JsonUtility.ToJson(Envelope(run));
 
         // Resume what was physically in hand/sold, never replay outstanding taps after a reload.
-        public static ShopRun ReadShop(string raw, out bool future) => ReadShop(raw, out future, out _);
-        static ShopRun ReadShop(string raw, out bool future, out int version)
+        public static ShopRun ReadShop(string raw, out bool future) => ReadShop(raw, out future, out _, out _);
+        static ShopRun ReadShop(string raw, out bool future, out int version, out long revision)
         {
             future = false;
             version = 0;
+            revision = 0;
             if (string.IsNullOrEmpty(raw)) return null;
             try
             {
@@ -50,6 +52,8 @@ namespace CheeseCat.Atelier
                 version = data.book.version;
                 future = version > 1 && version != 5 && version != ShopBook.Version;
                 if (future) return null;
+                if (version == ShopBook.Version) revision = data.revision;
+                if (revision < 0 || revision == long.MaxValue) return null;
                 BakeryBusiness store;
                 if (version == 5)
                 {
@@ -66,27 +70,63 @@ namespace CheeseCat.Atelier
             catch (ArgumentException) { return null; }
         }
 
-        ShopRun LoadShop()
+        // Two writes in the same second can be either side of a claim. Compare
+        // revisions, not wall clocks. Both old formats have revision zero and
+        // used the primary key for the latest book.
+        public sealed class ShopStorage
         {
-            if (!isolated && (PlayerPrefs.HasKey(StoreKey) || PlayerPrefs.HasKey(StoreBackup)))
+            readonly string key, backup;
+            long revision;
+            string lastGood;
+            public bool ReadOnly { get; private set; }
+
+            public ShopStorage(string key)
             {
-                foreach (string key in new[] { StoreKey, StoreBackup })
-                {
-                    var text = PlayerPrefs.GetString(key);
-                    var run = ReadShop(text,out bool future,out int version);
-                    if (future) break;
-                    if (run == null) continue;
-                    // The archive is never a fallback. Restoring it automatically would
-                    // rewind the offline cursor and allow a paid welcome gift to return.
-                    string source = StoreKey + ".source.v" + version;
-                    if (version != ShopBook.Version && !PlayerPrefs.HasKey(source))
-                        PlayerPrefs.SetString(source, text);
-                    lastGood = text;
-                    return run;
-                }
-                readOnlyBook = true;
+                this.key=key;
+                backup=key+".backup";
             }
-            return new ShopRun(new BakeryBusiness());
+
+            public ShopRun Load()
+            {
+                string primary=PlayerPrefs.GetString(key), spare=PlayerPrefs.GetString(backup);
+                var run=ReadShop(primary,out bool future,out int version,out revision);
+                lastGood=null;
+                string text=primary;
+                if (!future && spare!=primary)
+                {
+                    var other=ReadShop(spare,out future,out int format,out long next);
+                    if (other!=null && (run==null || next>revision))
+                    {
+                        run=other;
+                        version=format;
+                        revision=next;
+                        text=spare;
+                    }
+                }
+                ReadOnly=future || run==null && (PlayerPrefs.HasKey(key) || PlayerPrefs.HasKey(backup));
+                if (ReadOnly || run==null) return new ShopRun(new BakeryBusiness());
+                // Archives are never replayed as backups. Repair missing or stale
+                // mirrors on the first checkpoint, even if the clock did not move.
+                string source=key+".source.v"+version;
+                if (version!=ShopBook.Version && !PlayerPrefs.HasKey(source)) PlayerPrefs.SetString(source,text);
+                if (primary==spare) lastGood=text;
+                return run;
+            }
+
+            public void Save(ShopRun run, long utc, bool allowReturn)
+            {
+                if (ReadOnly || run==null) return;
+                run.Checkpoint(utc,allowReturn);
+                var data=Envelope(run);
+                data.revision=revision;
+                if (lastGood!=null && JsonUtility.ToJson(data)==lastGood) return;
+                data.revision=++revision;
+                string current=JsonUtility.ToJson(data);
+                PlayerPrefs.SetString(backup,current);
+                PlayerPrefs.SetString(key,current);
+                PlayerPrefs.Save();
+                lastGood=current;
+            }
         }
 
         static long UtcSeconds => DateTimeOffset.UtcNow.ToUnixTimeSeconds();
@@ -94,16 +134,7 @@ namespace CheeseCat.Atelier
         void StoreShop() => SaveShopAt(UtcSeconds, true);
         void SaveShopAt(long utc, bool allowReturn)
         {
-            if (isolated || readOnlyBook || owner == null) return;
-            owner.Checkpoint(utc,allowReturn);
-            var current = Serialize(owner);
-            if (current == lastGood) return;
-            // A corrupt primary must not roll back to a pre-claim or pre-resume book.
-            // Both recoverable copies describe the same transaction, including its UTC.
-            PlayerPrefs.SetString(StoreBackup,current);
-            PlayerPrefs.SetString(StoreKey,current);
-            PlayerPrefs.Save();
-            lastGood = current;
+            if (!isolated) storage.Save(owner,utc,allowReturn);
         }
 
         bool ResumeBakery(bool onFloor)
@@ -118,7 +149,7 @@ namespace CheeseCat.Atelier
 
         void PrepareBakery()
         {
-            owner = LoadShop();
+            owner = isolated ? new ShopRun(new BakeryBusiness()) : storage.Load();
             owner.Store.StartService();
             ResumeBakery(true);
             bakery = new BakehouseView(art,transform,lens,true);

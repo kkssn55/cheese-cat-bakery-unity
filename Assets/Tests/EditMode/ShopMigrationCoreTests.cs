@@ -85,6 +85,75 @@ namespace CheeseCat.Tests
             Assert.That(!run.ResumeShop(Start + 3600) && run.Store.Cash == after);
         }
 
+#if UNITY_EDITOR
+        // Exercise the same Unity preference store as a cold boot, with a disposable
+        // key. A rollout can be interrupted between writing the two copies.
+        [TestCase("V1Posted", true)]
+        [TestCase("V1Posted", false)]
+        [TestCase("V5Posted", true)]
+        [TestCase("V5Posted", false)]
+        public void NewestMirrorWinsEvenWhenBothTransactionsHaveTheSameUtc(string fixture, bool stalePrimary)
+        {
+            string key = "cheesecat.test." + Guid.NewGuid().ToString("N");
+            string backup = key + ".backup";
+            bool v5 = fixture == "V5Posted";
+            string archive = key + (v5 ? ".source.v5" : ".source.v1");
+            long now = v5 ? Posted : Start + 1800;
+            try
+            {
+                var original = Source(fixture);
+                PlayerPrefs.SetString(key, original);
+                var disk = new WorkshopEntry.ShopStorage(key);
+                var run = disk.Load();
+                Assert.That(!disk.ReadOnly && !run.ResumeShop(now));
+                disk.Save(run, now, true);
+                string first = PlayerPrefs.GetString(key);
+                Assert.That(PlayerPrefs.GetString(archive), Is.EqualTo(original));
+                Assert.That(first != original && first == PlayerPrefs.GetString(backup));
+                if (v5) Assert.That(run.Store.ClaimTransfer() && run.Store.Cash == 5225);
+                else run.Store.DismissReturn();
+                disk.Save(run, now, true);
+                var latest = PlayerPrefs.GetString(key);
+                Assert.That(latest != first && latest == PlayerPrefs.GetString(backup));
+                PlayerPrefs.SetString(stalePrimary ? key : backup, first);
+                disk = new WorkshopEntry.ShopStorage(key);
+                run = disk.Load();
+                int balance = v5 ? 5225 : 61;
+                Assert.That(!disk.ReadOnly && !run.ResumeShop(now) && !run.Store.ClaimTransfer());
+                Assert.That(run.Store.Cash == balance && !run.Store.ReturnSlip.Pending);
+                run.Automate(true);
+                disk.Save(run, now, true);
+                Assert.That(run.ResumeShop(now + 10800));
+                balance += run.Store.ReturnSlip.Net;
+                disk.Save(run, now + 10800, true);
+                PlayerPrefs.SetString(key, "{}");
+                disk = new WorkshopEntry.ShopStorage(key);
+                run = disk.Load();
+                Assert.That(!disk.ReadOnly && !run.ResumeShop(now + 10800) && !run.ResumeShop(now));
+                Assert.That(!run.Store.ClaimTransfer() && run.Store.Cash == balance && run.Store.ReturnSlip.Pending);
+                disk.Save(run, now + 10800, true);
+                Assert.That(PlayerPrefs.GetString(key), Is.EqualTo(PlayerPrefs.GetString(backup)));
+                Assert.That(PlayerPrefs.GetString(archive), Is.EqualTo(original));
+                // Neither a future book nor two broken copies may be replaced by
+                // the pre-claim archive or a fresh opening gift.
+                foreach (string bad in new[] { "{\"book\":{\"version\":7}}", "{}" })
+                {
+                    PlayerPrefs.SetString(key, bad);
+                    if (bad == "{}") PlayerPrefs.SetString(backup, bad);
+                    disk = new WorkshopEntry.ShopStorage(key);
+                    disk.Save(disk.Load(), now + 21600, true);
+                    Assert.That(disk.ReadOnly && PlayerPrefs.GetString(key) == bad);
+                    Assert.That(PlayerPrefs.GetString(archive), Is.EqualTo(original));
+                }
+            }
+            finally
+            {
+                foreach (string name in new[] { key, backup, archive }) PlayerPrefs.DeleteKey(name);
+                PlayerPrefs.Save();
+            }
+        }
+#endif
+
         [TestCase("V5Posted", 5145, 80, 1)]
         [TestCase("V5Closed", 5085, 390, 2)]
         [TestCase("V5Collected", 5475, 0, 2)]
@@ -184,6 +253,27 @@ namespace CheeseCat.Tests
             Assert.That(s.ClaimTransfer() && s.Cash == 2598);
             s = Reload(run).Store;
             Assert.That(!s.ClaimTransfer() && s.Cash == 2598 && s.Regulars == 1 && s.Day == 13);
+        }
+
+        [Test]
+        public void DelayedLegacyClaimSurvivesTwoRolloversAndCannotBeRepeated()
+        {
+            var run = Read("V5Posted");
+            var s = run.Store;
+            s.DismissTransfer();
+            for (int day = 1; day <= 2; day++)
+            {
+                for (int t = 0; t < 600 && s.Day == day; t++) s.Advance(1000);
+                run = Reload(run);
+                s = run.Store;
+                Assert.That(s.Day == day+1 && !s.Transfer.active && !s.Transfer.notice);
+                Assert.That(s.Sales == 0 && s.BranchIncome == 0 && s.Transfer.awayIncome == 280);
+                int before = s.Cash;
+                Assert.That(s.ClaimTransfer(), Is.EqualTo(day == 1));
+                run = Reload(run);
+                s = run.Store;
+                Assert.That(!s.ClaimTransfer() && s.Cash == before + (day == 1 ? 80 : 0));
+            }
         }
 
         [Test]
