@@ -190,6 +190,27 @@ namespace CheeseCat.Tests
             Assert.That(!run.Store.ClaimTransfer() && run.Store.Cash == total && run.Store.Transfer.pending == 0);
         }
 
+        [Test]
+        public void PartlyCollectedV5GiftKeepsOnlyTheUnpaidBalanceAtTheWalletLimit()
+        {
+            // The old till could credit only 27 of an 80-gold welcome gift.
+            const int full = 999999999;
+            var run = Read("V5Partial");
+            var s = run.Store;
+            Assert.That(s.Cash == full && s.Transfer.pending == 53 && s.Transfer.awayIncome == 280);
+            Assert.That(!run.ResumeShop(Posted + 86400) && !s.ClaimTransfer() && s.Cash == full);
+            s.DismissTransfer();
+            run = Reload(run);
+            s = run.Store;
+            Assert.That(!s.CanClaimTransfer && s.Transfer.pending == 53);
+            Assert.That(s.Learn(Bread.Melon) && s.Cash == full - 300);
+            Assert.That(s.ClaimTransfer() && s.Cash == full - 300 + 53 && s.Sales == 545);
+            run.Checkpoint(Posted + 86400);
+            run = Reload(run);
+            Assert.That(!run.ResumeShop(Posted + 86400) && !run.ResumeShop(Posted) && !run.Store.ClaimTransfer());
+            Assert.That(run.Store.Cash == full - 247 && run.Store.Transfer.pending == 0);
+        }
+
         [TestCase("V5Ovens", 5300, 7, 0)]
         [TestCase("V5Delivery", 1700, 3, 4)]
         public void PaidTraysFinishOnceWithReservedShelfSpace(string source, int wait, int inOvens, int carrying)
