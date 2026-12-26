@@ -32,6 +32,11 @@ namespace CheeseCat
         public int[] targets, carried;
         public Bread ticket;
         public int yesterdaySales, yesterdayMaterials, yesterdayPurchases;
+        // Value fields default to an unclocked shop and its first mission on v1 saves.
+        public long savedUtc;
+        public ShopAbsence savedMode;
+        public ReturnSummary returnSlip;
+        public int missionId, missionProgress, missionGold;
 
         public ShopBook Copy()
         {
@@ -51,7 +56,7 @@ namespace CheeseCat
     {
         public const int KneadTime = 1500, Arrival = 1920, Inspect = 1080, Exit = 2120;
         public const int Visit = Arrival + Inspect, Restock = 360;
-        const int MaxCash = 999999999;
+        const int MaxCash = 999999999, MaxDay = 10000000;
         readonly ShopBook book;
         public BakeryBusiness() : this(new ShopBook()) {}
         BakeryBusiness(ShopBook data) { book = data; }
@@ -327,6 +332,7 @@ namespace CheeseCat
                 book.visitTime = Visit-Restock;
             book.stock[(int)book.batch] += Count;
             book.made[(int)book.batch] += Count;
+            Track(MissionKind.Display, Count);
             book.batch = Bread.None;
             book.count = book.batchTime = 0;
             book.step = BakeStep.Empty;
@@ -342,7 +348,7 @@ namespace CheeseCat
         public Bread Wanted => Customer == BuyerStep.None || Customer == BuyerStep.Leaving ? Bread.None : Request(Completed);
         public int Limit => Wanted == Bread.None ? 0 : Budget(Completed);
         public bool CanOffer(Bread id) => Customer == BuyerStep.Waiting && Known(id) &&
-            Stock(id) > 0 && Price(id) <= Limit;
+            Stock(id) > 0 && Price(id) <= Limit && Cash <= MaxCash - Price(id);
 
         public bool Open()
         {
@@ -363,6 +369,13 @@ namespace CheeseCat
             book.takings[(int)id] += LastPrice;
             book.cash += LastPrice;
             book.sales += LastPrice;
+            if (settlingOffline)
+            {
+                book.returnSlip.sold++;
+                book.returnSlip.revenue += LastPrice;
+            }
+            Track(MissionKind.Sell, 1);
+            Track(MissionKind.Revenue, LastPrice);
             book.ticket = Bread.None;
             book.completed++;
             book.visitTime = -Exit;
@@ -371,7 +384,11 @@ namespace CheeseCat
         public bool LetGo()
         {
             if (Customer != BuyerStep.Waiting) return false;
-            if (Stock(Wanted) > 0 && Price(Wanted) > Limit) book.priceLosses++;
+            if (Stock(Wanted) > 0 && Price(Wanted) > Limit)
+            {
+                book.priceLosses++;
+                if (settlingOffline) book.returnSlip.overBudget = Wanted;
+            }
             book.missed++;
             book.ticket = Bread.None;
             book.completed++;
@@ -381,7 +398,7 @@ namespace CheeseCat
             return true;
         }
 
-        // Only foreground time advances. Legacy scripted days wait indefinitely.
+        // Legacy scripted days wait indefinitely. Live and offline service share these transitions.
         public bool Advance(int milliseconds)
         {
             if (milliseconds <= 0 || Hours == ShopHours.Closed) return false;
@@ -470,7 +487,7 @@ namespace CheeseCat
         public static bool TryRestore(ShopBook record, out BakeryBusiness restored)
         {
             restored = null;
-            if (record == null || record.version != 1 || record.day < 1 || record.day > 10000000 ||
+            if (record == null || record.version != 1 || record.day < 1 || record.day > MaxDay ||
                 record.regulars < 0 || record.regulars > 4 || record.equipment < 0 || record.equipment > 7 ||
                 (record.unlocked & ~(Bit(Bread.Melon) | Bit(Bread.Baguette) | Bit(Bread.Donut) | Bit(Bread.Cake))) != 0 || (record.known & ~510) != 0 ||
                 record.stock?.Length != 9 || record.made?.Length != 9 || record.sold?.Length != 9 ||
@@ -478,14 +495,14 @@ namespace CheeseCat
                 (uint)record.hours > (uint)ShopHours.Closed || (uint)record.step > (uint)BakeStep.OnTray)
                 return false;
             var store = new BakeryBusiness(record);
-            if (!store.ValidPolicy()) return false;
+            if (!store.ValidPolicy() || !store.ValidMission() || !store.ValidReturn()) return false;
             if (record.hint != Bread.None &&
                 (record.hours == ShopHours.Closed || !store.Undiscovered(record.hint))) return false;
             if (!store.Known(record.featured) || !store.Known(record.pinned) ||
                 record.portions < 1 || record.portions > store.BatchLimit ||
                 record.cash < 0 || record.cash > MaxCash || record.opening < 0 || record.opening > MaxCash ||
                 record.materials < 0 || record.sales < 0 || record.purchases < 0 ||
-                (long)record.opening + record.sales - record.materials - record.purchases != record.cash ||
+                (long)record.opening + record.sales + record.missionGold - record.materials - record.purchases != record.cash ||
                 record.completed < 0 || record.completed > store.Guests ||
                 record.missed < 0 || record.missed > record.completed ||
                 record.priceLosses < 0 || record.priceLosses > record.missed ||

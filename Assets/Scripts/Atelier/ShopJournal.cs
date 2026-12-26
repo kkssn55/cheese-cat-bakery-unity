@@ -26,6 +26,7 @@ namespace CheeseCat.Atelier
         public void BackPage()
         {
             if (!Blocked) ShowPage(Page.Options);
+            else if (page==Page.Return) LeaveReturn(Page.Floor);
             else if (page==Page.Price) ShowPage(prior);
             else if (page==Page.Upgrade) ShowPage(Page.Equipment);
             else if (page==Page.Tips) ShowPage(Page.Options);
@@ -51,6 +52,8 @@ namespace CheeseCat.Atelier
             }
             switch (page)
             {
+                case Page.Return: ReturnPage(); break;
+                case Page.Mission: MissionPage(); break;
                 case Page.Policy: PolicyPage(); break;
                 case Page.Book: Recipes(); break;
                 case Page.Price: RecipeDetails(); break;
@@ -98,8 +101,9 @@ namespace CheeseCat.Atelier
             Line("목표를 누르면 1개씩 늘고 최대 다음은 0개(중지)예요.",3,16);
             Line(!Store.HasSettlement ? "마지막 손님이 나가면 다음 날이 시작돼요." :
                 $"어제 매출 {Store.YesterdaySales}  ·  이익 {Store.YesterdayProfit}  ·  투자 {Store.YesterdayPurchases}",-30,16);
-            Choice("Ledger today","오늘 장부",-91,-88,159,()=>ShowPage(Page.Ledger));
-            Choice("Profit today","빵별 손익",91,-88,159,()=>{ reportFrom=0; ShowPage(Page.Breakdown); },art.mint);
+            Choice("Ledger today","오늘 장부",-139,-88,128,()=>ShowPage(Page.Ledger));
+            Choice("Small goals","짧은 목표",0,-88,128,()=>ShowPage(Page.Mission),art.Tool("pill_pink"));
+            Choice("Profit today","빵별 손익",139,-88,128,()=>{ reportFrom=0; ShowPage(Page.Breakdown); },art.mint);
         }
 
         void Recipes()

@@ -239,20 +239,23 @@ namespace CheeseCat.Atelier
 
         void OnApplicationPause(bool background)
         {
+            if (paused == background) return;
             paused = background;
             if (background)
             {
                 bakeryInput?.Release();
                 input?.Release();
-                if (managing) StoreShop();
-                else Save();
+                StoreShop();
+                if (!managing) Save();
             }
+            else if (ResumeBakery(managing) && managing) hud.MainStore(readOnlyBook);
         }
 
         void OnApplicationQuit()
         {
-            if (managing) StoreShop();
-            else Save();
+            if (paused) return;
+            StoreShop();
+            if (!managing) Save();
         }
 
         void OnDestroy()

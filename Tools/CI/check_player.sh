@@ -83,7 +83,11 @@ views = int(sys.argv[3])
 service = sorted((folder/'bakery').glob('*.png'))
 if [path.name[:2] for path in service] != [f'{index:02}' for index in range(1, 43)]:
     raise ValueError('Missing bakery screen')
-for screen in service:
+returns = sorted((folder/'continuous').glob('return-*.png'))
+if [path.stem for path in returns] != ['return-floor', 'return-mission', 'return-next',
+                                      'return-off', 'return-ready', 'return-summary']:
+    raise ValueError('Missing return or mission screen')
+for screen in service + returns:
     data = screen.read_bytes()
     if not data.startswith(b'\x89PNG\r\n\x1a\n') or struct.unpack_from('>II', data, 16) != expected:
         raise ValueError(f'Invalid bakery frame {screen.name}')

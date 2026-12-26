@@ -27,7 +27,7 @@ namespace CheeseCat.Atelier
         int savedStep = -1, lastSecond = -1;
         WorkPlace direction;
         Text automationLabel;
-        enum Page { Floor, Policy, Book, Portions, Ledger, Equipment, Price, Customer, Summary, Breakdown, Options, Tips, Upgrade, ReadOnly }
+        enum Page { Floor, Policy, Book, Portions, Ledger, Equipment, Price, Customer, Summary, Breakdown, Options, Tips, Upgrade, ReadOnly, Return, Mission }
         Page page;
         Image sheet;
         public bool Blocked => page!=Page.Floor;
@@ -125,6 +125,7 @@ namespace CheeseCat.Atelier
             InkAt(count.transform,"수량",14,0,7,40,18);
             number=InkAt(count.transform,"",18,0,-12,41,23);
 
+            AddMissionButton();
             gate=Press(service,"Shop door",art.honey,DoorAction);
             Place(gate.transform,1,0,-63,39,117,54);
             gateLabel=Caption(gate.transform,"",18,.187f,.2f,.9f,.76f);
@@ -146,9 +147,11 @@ namespace CheeseCat.Atelier
         public void MainStore(bool blockedSave)
         {
             quietBook=blockedSave;
+            noticeLeft=0;
             welcome.gameObject.SetActive(false);
             shop.gameObject.SetActive(false);
-            ShowPage(quietBook ? Page.ReadOnly : Store.Hours==ShopHours.Closed ? Page.Summary : Page.Floor);
+            ShowPage(quietBook ? Page.ReadOnly : Store.ReturnSlip.Pending ? Page.Return :
+                Store.Hours==ShopHours.Closed ? Page.Summary : Page.Floor);
         }
         public void Challenge()
         {
@@ -303,6 +306,7 @@ namespace CheeseCat.Atelier
 
         void RefreshBar()
         {
+            UpdateMissionButton();
             automationLabel.text=!Store.Continuous ? "가게 장부" : Store.Automatic ? "자동 켜짐" : "자동 꺼짐";
             calendar.text=Store.Day<100 ? Store.Day+"일차" : Gold(Store.Day)+"일";
             tillGold.text=Gold(Store.Cash);
@@ -351,6 +355,7 @@ namespace CheeseCat.Atelier
         {
             soundOn=audible;
             if (Blocked) return;
+            if (lastRailWidth!=Safe.sizeDelta.x) FitMissionButton();
             if (noticeLeft>0)
             {
                 noticeLeft-=dt;

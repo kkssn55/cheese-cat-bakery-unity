@@ -69,9 +69,13 @@ namespace CheeseCat.Atelier
             return new ShopRun(new BakeryBusiness());
         }
 
-        void StoreShop()
+        static long UtcSeconds => DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+
+        void StoreShop() => SaveShopAt(UtcSeconds, true);
+        void SaveShopAt(long utc, bool allowReturn)
         {
             if (isolated || readOnlyBook || owner == null) return;
+            owner.Checkpoint(utc,allowReturn);
             var current = Serialize(owner);
             if (current == lastGood) return;
             PlayerPrefs.SetString(StoreBackup,lastGood ?? current);
@@ -80,10 +84,21 @@ namespace CheeseCat.Atelier
             lastGood = current;
         }
 
+        bool ResumeBakery(bool onFloor)
+        {
+            if (isolated || readOnlyBook || owner == null) return false;
+            long now=UtcSeconds;
+            bool posted=owner.ResumeShop(now);
+            // Post cash, stock, receipt and consumed time in a single save before showing it.
+            SaveShopAt(now,onFloor);
+            return posted;
+        }
+
         void PrepareBakery()
         {
             owner = LoadShop();
             owner.Store.StartService();
+            ResumeBakery(true);
             bakery = new BakehouseView(art,transform,lens,true);
             floor = new SellingFloor(bakery,art);
             bakeryInput = new ShopControls(AimShop);
@@ -98,6 +113,7 @@ namespace CheeseCat.Atelier
             {
                 view.Root.gameObject.SetActive(false);
                 input.Release();
+                StoreShop();
             }
             managing = true;
             bakery.Root.gameObject.SetActive(true);
@@ -108,7 +124,8 @@ namespace CheeseCat.Atelier
 
         void StartChallenge()
         {
-            StoreShop();
+            // Time spent playing Oven Rush is foreground time, even if the app crashes.
+            SaveShopAt(UtcSeconds,false);
             managing = false;
             bakeryInput.Release();
             bakery.Root.gameObject.SetActive(false);
@@ -216,6 +233,7 @@ namespace CheeseCat.Atelier
             int ms=(int)shopPartial;
             shopPartial-=ms;
             var previous=store.Step;
+            bool ready=store.Mission.Ready;
             int sales=store.Sales, dayBefore=store.Day;
             bool changed=store.Advance(ms);
             owner.Tick(dt);
@@ -228,6 +246,7 @@ namespace CheeseCat.Atelier
                 StoreShop();
             }
             if (owner.Notice!=null) hud.Notify(owner.Notice);
+            if (!ready && store.Mission.Ready) hud.Notify($"목표 달성 · {store.Mission.Reward}골드 받기");
             floor.Draw(owner,shopTime,dt);
             hud.DrawBakery(bakery,shopTime,dt,audible);
         }

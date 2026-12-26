@@ -1,0 +1,109 @@
+using System;
+
+namespace CheeseCat
+{
+    public enum ShopAbsence { None, Off, Auto, ManualWork }
+
+    // A receipt is a view of money already posted to the shop. It is never redeemable.
+    [Serializable]
+    public struct ReturnSummary
+    {
+        public long elapsed;
+        public ShopAbsence mode;
+        public int sold, revenue, displayed, costs;
+        public Bread overBudget;
+        public bool Pending => elapsed > 0;
+        public bool Automatic => mode == ShopAbsence.Auto || mode == ShopAbsence.ManualWork;
+        public int Net => revenue - costs;
+        public bool Capped => Automatic && elapsed > BakeryBusiness.OfflineCap;
+    }
+
+    public sealed partial class BakeryBusiness
+    {
+        public const int OfflineInterval = 30, OfflineCap = 3 * 60 * 60;
+        const int ServiceSeconds = 2;
+        const long MaxUtc = 253402300799L;
+        bool settlingOffline;
+        public long SavedUtc => book.savedUtc;
+        public ReturnSummary ReturnSlip => book.returnSlip;
+        public void DismissReturn() => book.returnSlip = default;
+
+        internal void Stamp(long utc, ShopAbsence mode)
+        {
+            if (!Continuous || utc <= 0 || utc > MaxUtc) return;
+            book.savedUtc = Math.Max(SavedUtc, utc);
+            book.savedMode = mode;
+        }
+
+        // Consume the entire gap, even discarded fractions, closed hours and time above
+        // the cap. A clock correction can never move the start of the next interval back.
+        internal bool Settle(long utc)
+        {
+            if (!Continuous || utc <= SavedUtc || utc > MaxUtc) return false;
+            long elapsed = SavedUtc == 0 ? 0 : utc - SavedUtc;
+            var mode = book.savedMode;
+            Stamp(utc, ShopAbsence.None);
+            if (elapsed < OfflineInterval || mode == ShopAbsence.None) return false;
+            book.returnSlip = new ReturnSummary { elapsed = elapsed, mode = Automatic ? mode : ShopAbsence.Off };
+            if (!ReturnSlip.Automatic) return true;
+
+            int ticks = (int)Math.Min(elapsed, OfflineCap) / OfflineInterval;
+            settlingOffline = true;
+            try
+            {
+                // At most 360 iterations. Use the original ticket, budget, patience,
+                // wholesale price and settlement rules, without playing back movements.
+                for (int left = ticks - 1; left >= 0; left--)
+                {
+                    Advance(ServiceSeconds * 1000);
+                    if (mode == ShopAbsence.ManualWork) continue;
+                    switch (Step)
+                    {
+                        case BakeStep.Dough:
+                        case BakeStep.Ready:
+                            UseOven();
+                            break;
+                        case BakeStep.OnTray:
+                            book.returnSlip.displayed += Count;
+                            Display();
+                            break;
+                        case BakeStep.Empty:
+                            var plan = Refill();
+                            if (plan.Count == 0) break;
+                            var recipe = Recipe.Get(plan.Id);
+                            // Leave time for kneading, baking, pickup and display. A brief
+                            // absence should not charge for a new, unfinished batch.
+                            int needed = 2 + (Seconds(recipe) + ServiceSeconds - 1) / ServiceSeconds;
+                            if (left < needed) break;
+                            int before = Cash;
+                            StartBatch(recipe, plan.Count, false);
+                            book.returnSlip.costs += before - Cash;
+                            break;
+                    }
+                }
+            }
+            finally { settlingOffline = false; }
+            return true;
+        }
+
+        bool ValidReturn()
+        {
+            var r = ReturnSlip;
+            if (SavedUtc < 0 || SavedUtc > MaxUtc || (uint)book.savedMode > (uint)ShopAbsence.ManualWork ||
+                (SavedUtc == 0 && book.savedMode != ShopAbsence.None) || !Continuous && SavedUtc != 0)
+                return false;
+            if (!r.Pending)
+                return r.elapsed == 0 && r.mode == ShopAbsence.None && r.sold == 0 && r.displayed == 0 &&
+                    r.revenue == 0 && r.costs == 0 && r.overBudget == Bread.None;
+            if (r.elapsed < OfflineInterval || r.elapsed > SavedUtc || r.mode == ShopAbsence.None ||
+                (uint)r.mode > (uint)ShopAbsence.ManualWork || r.overBudget != Bread.None && !Known(r.overBudget))
+                return false;
+            int ticks = r.Automatic ? (int)Math.Min(r.elapsed, OfflineCap) / OfflineInterval : 0;
+            return (uint)r.sold <= ticks && (uint)r.displayed <= ticks * BatchLimit &&
+                (uint)r.revenue <= r.sold * Quote(Bread.Cake, 1) && (uint)r.costs <= r.displayed * CostCeiling;
+        }
+
+        // Maximum possible unit cost over all wholesale days and ingredient quantities.
+        const int CostCeiling = 4 * 2 + 3 * 3 + 3 * 4;
+    }
+}

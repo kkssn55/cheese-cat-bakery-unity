@@ -32,7 +32,7 @@ namespace CheeseCat.Atelier
     {
         bool inStoreCheck;
         bool recordStore;
-        int storeFrame, storeViews, shopSteps, inkFrames;
+        int storeFrame, storeViews, shopSteps, inkFrames, returnInk;
         float shopAngle, guestAngle, shopMinTouch, shopMinText;
         int walkingIn, walkingOut;
         double storeContrast = double.PositiveInfinity;
@@ -108,6 +108,55 @@ namespace CheeseCat.Atelier
             string raw=Serialize(owner);
             var resumed=ReadShop(raw,out bool future);
             Need(!future && resumed!=null && Serialize(resumed)==raw,"Invalid bakery save on "+owner.Store.Step);
+        }
+
+        // Real player JSON, clock injected only at the checkpoint and return boundary.
+        void ReopenShop(int seconds)
+        {
+            const long utc=1700000000;
+            long start=Math.Max(utc,owner.Store.SavedUtc);
+            owner.Checkpoint(start);
+            owner=ReadShop(Serialize(owner),out _);
+            Need(owner!=null && owner.ResumeShop(start+seconds),"Missing return receipt");
+            owner.Checkpoint(start+seconds);
+            int cash=owner.Store.Cash;
+            owner=ReadShop(Serialize(owner),out _);
+            Need(owner!=null && !owner.ResumeShop(start+seconds) && owner.Store.Cash==cash &&
+                owner.Store.ReturnSlip.Pending,"Replayed or lost a posted sale");
+            hud.InspectBusiness(owner);
+            TickBakery(0);
+        }
+
+        IEnumerable<string> InspectMissions()
+        {
+            int before=owner.Store.Cash, progress=owner.Store.Mission.Progress;
+            ReopenShop(1800);
+            var s=owner.Store;
+            var receipt=s.ReturnSlip;
+            Need(receipt.Automatic && receipt.sold>0 && receipt.Net==s.Cash-before &&
+                s.Mission.Progress==progress && hud.Blocked,"Incorrect offline sales");
+            foreach (var v in Shot("return-summary")) yield return v;
+            ShopClick("Continue service");
+            Need(!s.ReturnSlip.Pending && !hud.Blocked,"Return receipt did not dismiss");
+            foreach (var v in Shot("return-floor")) yield return v;
+            ShopClick("Mission");
+            foreach (var v in Shot("return-mission")) yield return v;
+            ShopClick("Close page");
+            for (int i=0;i<6000 && !s.Mission.Ready;i++) TickBakery(.05f);
+            var task=s.Mission;
+            Need(task.Ready,"First live mission never completed");
+            yield return null;
+            ShopClick("Mission");
+            foreach (var v in Shot("return-ready")) yield return v;
+            before=s.Cash;
+            ShopClick("Claim mission");
+            Need(s.Cash==before+task.Reward && !s.ClaimMission(task.Id) &&
+                s.Mission.Id==task.Next.Id && s.Mission.Progress==0,"Goal reward applied incorrectly");
+            RoundTrip();
+            foreach (var v in Shot("return-next")) yield return v;
+            ShopClick("Back to shop");
+            Need(!hud.Blocked,"New goal blocked the shop");
+            yield return null;
         }
 
         void VerifyFloorContact()
@@ -220,6 +269,10 @@ namespace CheeseCat.Atelier
             Need(!owner.Store.Automatic && owner.Pending==0 && owner.Store.Materials==0,
                 "Stopping an automatic trip must keep the board idle");
             RoundTrip();
+            ReopenShop(300);
+            Need(!owner.Store.ReturnSlip.Automatic && owner.Store.Cash==40,"Offline work while disabled");
+            foreach (var v in Shot("return-off")) yield return v;
+            ShopClick("Close page");
             yield return null;
             ShopClick("Ledger");
             yield return null;
@@ -231,6 +284,7 @@ namespace CheeseCat.Atelier
             Need(owner.Store.Sales==10,"No automatic cheese sale");
             RoundTrip();
             yield return "live-sale";
+            foreach (var v in InspectMissions()) yield return v;
 
             // Keep the original manual day and all its reference shots reproducible.
             owner=new ShopRun(new BakeryBusiness());
@@ -433,7 +487,7 @@ namespace CheeseCat.Atelier
             Need(!managing && !inside && hud.Open.isActiveAndEnabled,"Challenge inaccessible after playing");
             Need(walkingIn>0 && walkingOut>0,"Missing customer movement");
             Debug.Log($"Bakery traffic {Screen.width} arrival={walkingIn} departure={walkingOut} error={guestAngle:F2}");
-            Need(storeViews>=42 && inkFrames==storeViews && shopSteps>0 && Acceptance.Readable(storeContrast),
+            Need(storeViews>=42 && inkFrames==storeViews && returnInk==6 && shopSteps>0 && Acceptance.Readable(storeContrast),
                 "Incomplete bakery review");
             Debug.Log($"Bakery store {Screen.width} complete shots={storeViews} visits=5 sales=62 profit=33 " +
                 $"angles={shopAngle:F2} moving={shopSteps} minTouch={shopMinTouch:F2} minText={shopMinText:F2} contrast={storeContrast:F2}");
@@ -571,7 +625,8 @@ namespace CheeseCat.Atelier
                 Need(changed>0,"Invisible text "+label.text+" on "+inkPage);
             }
             printed=null;
-            inkFrames++;
+            if (inkPage.StartsWith("return-",StringComparison.Ordinal)) returnInk++;
+            else inkFrames++;
             storeContrast=Math.Min(storeContrast,lowest);
             Debug.Log($"Bakery store {Screen.width} {inkPage} contrast={lowest:F2} glyph={at.Replace('\n',' ')}");
             Need(!double.IsInfinity(lowest) && Acceptance.Readable(lowest),$"Text contrast {inkPage} {at} {lowest:F3}");
@@ -594,7 +649,11 @@ namespace CheeseCat.Atelier
                 File.WriteAllBytes(Path.Combine(captures,"service",$"f{storeFrame++:D5}.jpg"),frame.EncodeToJPG(94));
             if (label==null) return;
             if (recordStore) Debug.Log($"Bakery clip {label} {storeFrame-1}");
-            File.WriteAllBytes(Path.Combine(captures,"bakery",label+".png"),frame.EncodeToPNG());
+            bool returning=label.StartsWith("return-",StringComparison.Ordinal);
+            string folderName=returning ? "continuous" : "bakery";
+            File.WriteAllBytes(Path.Combine(captures,folderName,label+".png"),frame.EncodeToPNG());
+            if (returning)
+                File.WriteAllBytes(Path.Combine(captures,folderName,label+".jpg"),frame.EncodeToJPG(85));
             printed=frame.GetPixels32();
             Need(printed.Count(c=>c.r>248 && c.b>248 && c.g<10)<=Acceptance.MaxMissingShaderPixels,"Missing shop shader "+label);
             Need(printed.Where((c,i)=>i%149==0).Select(c=>c.r).Distinct().Count()>=Acceptance.MinRedLevels,"Blank shop "+label);
@@ -611,7 +670,7 @@ namespace CheeseCat.Atelier
             inkPage=label;
             letters=hud.Safe.GetComponentsInChildren<Text>();
             foreach (var t in letters) t.enabled=false;
-            storeViews++;
+            if (!returning) storeViews++;
         }
     }
 }

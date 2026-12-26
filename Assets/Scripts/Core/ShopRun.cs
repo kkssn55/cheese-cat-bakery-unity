@@ -66,6 +66,21 @@ namespace CheeseCat
         public int Actions { get; private set; }
         public ShopRun(BakeryBusiness store) { Store = store; Suggest(); }
 
+        public void Checkpoint(long utc, bool allowReturn = true)
+        {
+            Store.Stamp(utc, !allowReturn ? ShopAbsence.None : !Store.Automatic ? ShopAbsence.Off :
+                HoldingBowl || ManualRoute ? ShopAbsence.ManualWork : ShopAbsence.Auto);
+        }
+
+        public bool ResumeShop(long utc)
+        {
+            if (!Store.Settle(utc)) return false;
+            // The virtual kitchen may already have completed the trip that was on screen.
+            if (autoStop) StopRoute();
+            Suggest();
+            return true;
+        }
+
         public static Ingredient Type(WorkPlace place) => (Ingredient)((int)place - 1);
         public static int Measure(Mix needed, Ingredient type) => type == Ingredient.Flour ?
             needed.flour : type == Ingredient.Milk ? needed.milk : needed.egg;
