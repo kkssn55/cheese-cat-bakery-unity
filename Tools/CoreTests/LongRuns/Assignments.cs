@@ -15,9 +15,9 @@ static class Assignments
 
     sealed class Scenario
     {
-        public int Floor, Branches, Gear;
+        public int Floor, Branches, Gear, DeliveryMask;
         public Duty First, Second;
-        public bool Melon, Ship;
+        public bool Melon;
         public readonly int[][] Times = { new int[Samples], new int[Samples], new int[Samples] };
 
         ShopRun Start()
@@ -43,7 +43,7 @@ static class Assignments
                 b.targets[(int)Bread.Melon] = 2;
             }
             if (Branches > 0) b.targets[(int)Bread.Loaf] = 2;
-            if (Ship) b.automaticBranches = (1 << Branches) - 1;
+            b.automaticBranches = DeliveryMask;
             if (!BakeryBusiness.TryRestore(b, out shop)) throw new Exception("setup");
             shop.StartService();
             var run = new ShopRun(shop);
@@ -51,7 +51,8 @@ static class Assignments
             return run;
         }
 
-        string Label => $"{Gear},{Melon},{Floor},{First},{Second},{Branches},{Ship}";
+        string Label => $"{Gear},{Melon},{Floor},{First},{Second},{Branches}," +
+            $"{(DeliveryMask & 1) != 0},{(DeliveryMask & 2) != 0}";
 
         public void Measure()
         {
@@ -94,21 +95,23 @@ static class Assignments
             for (int floor = 1; floor <= 2; floor++)
                 yield return new Scenario { Gear = gear, Melon = melon, Floor = floor };
 
-            // One hire on any of five assignments, two distinct working roles,
-            // or both off duty. A zero enum here denotes an unfilled position.
+            // At equal starting fatigue the two workers are interchangeable.
+            // Only a break can be shared. Zero denotes an unfilled position.
             var teams = new List<(Duty, Duty)>();
             for (var a = Duty.Register; a <= Duty.Rest; a++)
             {
                 teams.Add((a, Duty.Automatic));
-                for (var b = a + 1; b < Duty.Rest; b++) teams.Add((a, b));
+                for (var b = a + 1; b <= Duty.Rest; b++) teams.Add((a, b));
             }
             teams.Add((Duty.Rest, Duty.Rest));
             foreach (var (first, second) in teams)
             {
-                int level = second == Duty.Automatic ? 1 : 2;
-                foreach (var (branches, ship) in new[] { (0, false), (level, false), (level, true) })
-                    yield return new Scenario { Gear = gear, Melon = melon, Floor = level,
-                        First = first, Second = second, Branches = branches, Ship = ship };
+                int staff = second == Duty.Automatic ? 1 : 2;
+                for (int floor = staff; floor <= 2; floor++)
+                for (int branches = 0; branches <= staff; branches++)
+                for (int mask = 0; mask < (1 << branches); mask++)
+                    yield return new Scenario { Gear = gear, Melon = melon, Floor = floor,
+                        First = first, Second = second, Branches = branches, DeliveryMask = mask };
             }
         }
     }
@@ -118,10 +121,11 @@ static class Assignments
         var cases = Cases().ToArray();
         Parallel.ForEach(cases, new ParallelOptions { MaxDegreeOfParallelism = 3 }, c => c.Measure());
         using var file = File.CreateText("assignments.csv");
-        file.WriteLine("gear,melon,floor,first,second,branches,autoShip,minute,sellMs,displayMs,revenueMs");
+        file.WriteLine("gear,melon,floor,first,second,branches,stationAuto,parkAuto,minute,sellMs,displayMs,revenueMs");
         foreach (var entry in cases) entry.Write(file);
         int[] all = cases.SelectMany(c => c.Times).SelectMany(t => t).OrderBy(t => t).ToArray();
-        Console.WriteLine($"profiles={cases.Length} cards={all.Length} minMs={all[0]} medianMs={all[all.Length/2]} " +
+        int median = (all[(all.Length-1)/2] + all[all.Length/2]) / 2;
+        Console.WriteLine($"profiles={cases.Length} cards={all.Length} minMs={all[0]} medianMs={median} " +
             $"maxMs={all[all.Length-1]} under60s={all.Count(t => t < 60000)} over180s={all.Count(t => t > 180000)}");
         if (all.Any(t => t > 180000)) throw new Exception("A goal exceeded three minutes");
     }
