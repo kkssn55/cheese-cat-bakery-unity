@@ -98,6 +98,64 @@ namespace CheeseCat.Tests
         }
 
         [Test]
+        public void ManualOvenAndItsTicketStayFrozenWithAutomationOff()
+        {
+            var run = Start();
+            var s = run.Store;
+            Assert.That(s.Add(Ingredient.Flour) && s.Add(Ingredient.Milk) && s.Knead());
+            s.Advance(BakeryBusiness.KneadTime);
+            Assert.That(s.UseOven());
+            run.Automate(false);
+            int time = s.Remaining, visit = s.VisitTime;
+            var r = Away(run, Cap);
+            Assert.That(r.mode, Is.EqualTo(ShopAbsence.Off));
+            Assert.That(s.Remaining, Is.EqualTo(time));
+            Assert.That(s.VisitTime, Is.EqualTo(visit));
+            s.DismissReturn();
+            s.Advance(time);
+            Assert.That(s.UseOven() && s.Display());
+            Assert.That(s.Materials, Is.EqualTo(15));
+            Assert.That(s.OnDisplay, Is.EqualTo(3));
+        }
+
+        [TestCase(0, 510)]
+        [TestCase(7, 420)]
+        public void LastAffordableCakeOnlyStartsIfItCanBeDisplayed(int equipment, int deadline)
+        {
+            var data = new ShopBook
+            {
+                cash = 29, opening = 29, equipment = equipment, unlocked = 1 << (int)Bread.Cake
+            };
+            Assert.That(BakeryBusiness.TryRestore(data, out var s));
+            s.StartService();
+            var run = new ShopRun(s);
+            run.Automate(true);
+            s.SetGoal(Bread.Cheese, 0);
+            s.SetGoal(Bread.Croissant, 0);
+            s.SetGoal(Bread.Cake, 3);
+            Assert.That(Away(Reload(run), deadline - 1).costs, Is.Zero);
+            var r = Away(run, deadline);
+            Assert.That(r.costs, Is.EqualTo(29));
+            Assert.That(s.Cash, Is.Zero);
+            Assert.That(s.Stock(Bread.Cake), Is.EqualTo(1));
+            Assert.That(s.Step, Is.EqualTo(BakeStep.Empty));
+        }
+
+        [Test]
+        public void UnpaidSecretRecipeRemainsManualAcrossAColdStart()
+        {
+            var run = Start();
+            Assert.That(run.Store.FollowHint(Bread.Pudding));
+            run.Checkpoint(Departure);
+            run = Reload(run);
+            Assert.That(run.ResumeShop(Departure + Cap));
+            Assert.That(run.Store.ReturnSlip.costs, Is.Zero);
+            Assert.That(run.Store.Trial.Id, Is.EqualTo(Bread.Pudding));
+            Assert.That(run.Store.Known(Bread.Pudding), Is.False);
+            Assert.That(Reload(run).Store.InBowl, Is.Zero);
+        }
+
+        [Test]
         public void FullShelfAndOverBudgetTicketCannotProducePhantomSales()
         {
             var run = Start(200);

@@ -151,11 +151,55 @@ namespace CheeseCat.Atelier
             before=s.Cash;
             ShopClick("Claim mission");
             Need(s.Cash==before+task.Reward && !s.ClaimMission(task.Id) &&
-                s.Mission.Id==task.Next.Id && s.Mission.Progress==0,"Goal reward applied incorrectly");
+                s.Mission.Id==task.Id+1 && s.Mission.Progress==0,"Goal reward applied incorrectly");
             RoundTrip();
             foreach (var v in Shot("return-next")) yield return v;
             ShopClick("Back to shop");
             Need(!hud.Blocked,"New goal blocked the shop");
+            yield return null;
+
+            // After a long absence, the advice should open the exact bread that
+            // lost a sale. The price page must return to service, never the receipt.
+            ReopenShop(12*3600);
+            var longStay=owner.Store.ReturnSlip;
+            Need(longStay.Capped && longStay.overBudget!=Bread.None,"Missing price advice");
+            foreach (var v in Shot("return-capped")) yield return v;
+            ShopClick("Return action");
+            yield return null;
+            ShopClick("Price -1");
+            Need(owner.Store.PriceLevel(longStay.overBudget)==-1,"Changed another loaf's price");
+            yield return null;
+            ShopClick("Close page");
+            Need(!hud.Blocked && !owner.Store.ReturnSlip.Pending,"Price edit reopened the receipt");
+            yield return null;
+        }
+
+        IEnumerable<string> InspectEmptyWallet()
+        {
+            // Long menu names at the ten-slot limit, with no cash for even one batch.
+            var fixture=new ShopBook { day=12, equipment=7, cash=0, opening=0,
+                unlocked=(1<<(int)Bread.Donut)|(1<<(int)Bread.Cake) };
+            Need(BakeryBusiness.TryRestore(fixture,out var s),"Invalid upgraded store");
+            s.StartService();
+            s.SetGoal(Bread.Cheese,0);
+            s.SetGoal(Bread.Croissant,0);
+            s.SetGoal(Bread.Donut,10);
+            s.SetGoal(Bread.Cake,10);
+            owner=new ShopRun(s);
+            owner.Automate(true);
+            ReopenShop(300);
+            Need(owner.Store.Sample && owner.Store.ReturnSlip.costs==0,"Spent an offline sample");
+            Need(hud.Safe.GetComponentsInChildren<Text>().Any(t=>t.text.Contains("초코 도넛 10개") &&
+                t.text.Contains("딸기 케이크 10개")),"Missing itemized shortages");
+            foreach (var v in Shot("return-funds")) yield return v;
+            ShopClick("Continue service");
+            yield return null;
+            ShopClick("Ledger");
+            yield return null;
+            ShopClick("Small goals");
+            Need(owner.Store.Mission.Target==10 && owner.Store.Mission.Reward==9,"Wrong equipped goal");
+            foreach (var v in Shot("return-equipped")) yield return v;
+            ShopClick("Back to shop");
             yield return null;
         }
 
@@ -273,8 +317,12 @@ namespace CheeseCat.Atelier
             Need(!owner.Store.ReturnSlip.Automatic && owner.Store.Cash==40,"Offline work while disabled");
             foreach (var v in Shot("return-off")) yield return v;
             ShopClick("Close page");
+            Need(!hud.Blocked && !owner.Store.ReturnSlip.Pending,"Return close failed");
             yield return null;
-            ShopClick("Ledger");
+            ReopenShop(30);
+            yield return null;
+            ShopClick("Return action");
+            Need(!owner.Store.ReturnSlip.Pending,"Auto settings left the receipt unread");
             yield return null;
             ShopClick("Automation");
             yield return null;
@@ -285,6 +333,7 @@ namespace CheeseCat.Atelier
             RoundTrip();
             yield return "live-sale";
             foreach (var v in InspectMissions()) yield return v;
+            foreach (var v in InspectEmptyWallet()) yield return v;
 
             // Keep the original manual day and all its reference shots reproducible.
             owner=new ShopRun(new BakeryBusiness());
@@ -487,7 +536,7 @@ namespace CheeseCat.Atelier
             Need(!managing && !inside && hud.Open.isActiveAndEnabled,"Challenge inaccessible after playing");
             Need(walkingIn>0 && walkingOut>0,"Missing customer movement");
             Debug.Log($"Bakery traffic {Screen.width} arrival={walkingIn} departure={walkingOut} error={guestAngle:F2}");
-            Need(storeViews>=42 && inkFrames==storeViews && returnInk==6 && shopSteps>0 && Acceptance.Readable(storeContrast),
+            Need(storeViews>=42 && inkFrames==storeViews && returnInk==9 && shopSteps>0 && Acceptance.Readable(storeContrast),
                 "Incomplete bakery review");
             Debug.Log($"Bakery store {Screen.width} complete shots={storeViews} visits=5 sales=62 profit=33 " +
                 $"angles={shopAngle:F2} moving={shopSteps} minTouch={shopMinTouch:F2} minText={shopMinText:F2} contrast={storeContrast:F2}");

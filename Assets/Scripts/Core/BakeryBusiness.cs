@@ -37,6 +37,7 @@ namespace CheeseCat
         public ShopAbsence savedMode;
         public ReturnSummary returnSlip;
         public int missionId, missionProgress, missionGold;
+        public MissionLevel missionLevel;
 
         public ShopBook Copy()
         {

@@ -55,7 +55,7 @@ namespace CheeseCat.Atelier
             Line(!m.Ready ? "매장에 있을 때만 쌓여요. 자동 보충도 포함돼요." :
                 Store.CanClaimMission ? "목표 달성! 보상을 받으면 다음 목표가 시작돼요." :
                 "지갑이 가득 찼어요. 골드를 쓴 뒤 받아 주세요.",-9,16);
-            Line($"다음은 {Objective(m.Next)}    ·    오늘 받은 보상 {Store.MissionGold}골드",-40,16);
+            Line($"다음은 {Objective(Store.NextMission)}    ·    오늘 받은 보상 {Store.MissionGold}골드",-40,16);
             if (m.Ready)
             {
                 Choice("Claim mission",$"{m.Reward}골드 받기",-92,-93,176,()=>
@@ -80,20 +80,23 @@ namespace CheeseCat.Atelier
 
         string MissingStock()
         {
-            int types=0, missing=0;
-            Bread first=Bread.None;
+            int types=0;
+            bool hasGoal=false;
+            string items="";
             foreach (var r in Recipe.All)
             {
-                int n=Store.Goal(r.Id)-Store.Reserved(r.Id);
+                int goal=Store.Goal(r.Id);
+                if (goal==0) continue;
+                hasGoal=true;
+                int n=goal-Store.Reserved(r.Id);
                 if (n<=0) continue;
+                if (types<2) items+=(types==0 ? "" : ", ")+r.Name+" "+n+"개";
                 types++;
-                if (first!=Bread.None) continue;
-                first=r.Id;
-                missing=n;
             }
-            if (types==0) return "목표 재고 부족 없음";
-            string more=types==1 ? "" : $" 외 {types-1}종";
-            return $"{Name(first)} {missing}개{more} 부족";
+            if (!hasGoal) return "보충 목표 없음";
+            if (types==0) return "목표 재고 충족";
+            if (types>2) items+=$" 외 {types-2}종";
+            return items+" 부족";
         }
 
         void LeaveReturn(Page destination)

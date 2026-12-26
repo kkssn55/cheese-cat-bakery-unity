@@ -30,6 +30,10 @@ namespace CheeseCat
 
         public void StartService()
         {
+            // Lock the goal when it is issued. An upgrade must not move the finish
+            // line on a card the player has seen, even after reloading the shop.
+            if (book.missionLevel == MissionLevel.Unset)
+                book.missionLevel = book.missionProgress == 0 ? NextLevel : MissionLevel.Standard;
             if (Continuous) return;
             book.targets = new int[9];
             book.targets[(int)Bread.Cheese] = 3;

@@ -82,7 +82,7 @@ namespace CheeseCat.Tests
             Assert.That(run.Store.Mission.Progress, Is.Zero);
             PlayTo(run, run.Store.Mission.Target);
             Assert.That(run.Store.ClaimMission(first.Id), Is.False);
-            Assert.That(run.Store.ClaimMission(first.Next.Id));
+            Assert.That(run.Store.ClaimMission(first.Id + 1));
             Assert.That(run.Store.Mission.Kind, Is.EqualTo(MissionKind.Revenue));
             PlayTo(run, run.Store.Mission.Target);
             var final = run.Store.Mission;
@@ -111,6 +111,33 @@ namespace CheeseCat.Tests
             PlayTo(run, 1);
             Assert.That(s.Mission.Progress, Is.InRange(1, s.BatchLimit));
             Assert.That(Reload(run).Store.Mission.Progress, Is.EqualTo(s.Mission.Progress));
+        }
+
+        [Test]
+        public void UpgradesChangeTheNextGoalAndLeaveTheCurrentCardAlone()
+        {
+            var book = new ShopBook { cash = 500, opening = 500 };
+            Assert.That(BakeryBusiness.TryRestore(book, out var s));
+            s.StartService();
+            Assert.That(s.Mission.Target, Is.EqualTo(7));
+            Assert.That(s.Improve(FitOut.Showcase) && s.Improve(FitOut.Oven) && s.Improve(FitOut.Mixer));
+            var run = Reload(new ShopRun(s));
+            run.Store.StartService();
+            Assert.That(run.Store.Mission.Target, Is.EqualTo(7));
+            Assert.That(run.Store.Mission.Reward, Is.EqualTo(6));
+            var next = run.Store.NextMission;
+            Assert.That(next.Target, Is.EqualTo(8));
+            Assert.That(next.Reward, Is.EqualTo(9));
+            run.Automate(true);
+            PlayTo(run, 7);
+            Assert.That(run.Store.ClaimMission(0));
+            var restored = Reload(run).Store;
+            Assert.That(restored.Mission.Id, Is.EqualTo(next.Id));
+            Assert.That(restored.Mission.Target, Is.EqualTo(next.Target));
+            Assert.That(restored.Mission.Reward, Is.EqualTo(next.Reward));
+            var invalid = restored.Snapshot();
+            invalid.equipment = 0;
+            Assert.That(BakeryBusiness.TryRestore(invalid, out _), Is.False);
         }
 
         [Test]

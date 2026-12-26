@@ -21,12 +21,13 @@ namespace CheeseCat
     public sealed partial class BakeryBusiness
     {
         public const int OfflineInterval = 30, OfflineCap = 3 * 60 * 60;
-        const int ServiceSeconds = 2;
+        const int ServiceMs = 2000;
         const long MaxUtc = 253402300799L;
         bool settlingOffline;
         public long SavedUtc => book.savedUtc;
         public ReturnSummary ReturnSlip => book.returnSlip;
         public void DismissReturn() => book.returnSlip = default;
+        static int ServiceTicks(int milliseconds) => (milliseconds + ServiceMs - 1) / ServiceMs;
 
         internal void Stamp(long utc, ShopAbsence mode)
         {
@@ -55,7 +56,7 @@ namespace CheeseCat
                 // wholesale price and settlement rules, without playing back movements.
                 for (int left = ticks - 1; left >= 0; left--)
                 {
-                    Advance(ServiceSeconds * 1000);
+                    Advance(ServiceMs);
                     if (mode == ShopAbsence.ManualWork) continue;
                     switch (Step)
                     {
@@ -73,7 +74,7 @@ namespace CheeseCat
                             var recipe = Recipe.Get(plan.Id);
                             // Leave time for kneading, baking, pickup and display. A brief
                             // absence should not charge for a new, unfinished batch.
-                            int needed = 2 + (Seconds(recipe) + ServiceSeconds - 1) / ServiceSeconds;
+                            int needed = ServiceTicks(KneadTime) + ServiceTicks(Seconds(recipe) * 1000) + 1;
                             if (left < needed) break;
                             int before = Cash;
                             StartBatch(recipe, plan.Count, false);

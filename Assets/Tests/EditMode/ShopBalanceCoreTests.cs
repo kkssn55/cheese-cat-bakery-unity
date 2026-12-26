@@ -73,7 +73,7 @@ namespace CheeseCat.Tests
             }
         }
 
-        // Include both sides of the cap and varied positions in the daily ticket queue.
+        // Include no absence, the exact cap and varied positions in the ticket queue.
         [TestCase(false)]
         [TestCase(true)]
         public void SweepEveryReturnMinute(bool middle)
@@ -95,7 +95,7 @@ namespace CheeseCat.Tests
                 int early = Array.FindAll(ms, n => n < 60000).Length;
                 TestContext.WriteLine($"Sweep mid={middle} {(MissionKind)i} samples={samples} " +
                     $"minMs={ms[0]} medianMs={ms[samples/2]} maxMs={ms[samples-1]} under60s={early}");
-                Assert.That(early, Is.LessThan(samples / 10));
+                Assert.That(early, Is.Zero);
             }
         }
     }

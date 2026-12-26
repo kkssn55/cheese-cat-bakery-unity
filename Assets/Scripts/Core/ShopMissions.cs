@@ -3,28 +3,36 @@ using System;
 namespace CheeseCat
 {
     public enum MissionKind { Sell, Display, Revenue }
+    public enum MissionLevel { Unset, Standard, Equipped }
 
     // The sequence number also identifies a particular claim. Reopening a completed
     // card or sending the previous card's click twice cannot collect the next prize.
     public readonly struct ShopMission
     {
-        public readonly int Id, Progress;
+        public readonly int Id, Progress, Target, Reward;
         public MissionKind Kind => (MissionKind)(Id % 3);
-        public int Target => Kind == MissionKind.Revenue ? 120 : 7;
-        public int Reward => Kind == MissionKind.Sell ? 6 : Kind == MissionKind.Display ? 8 : 10;
         public bool Ready => Progress == Target;
-        public ShopMission Next => new ShopMission(Id + 1, 0);
 
-        internal ShopMission(int id, int progress)
+        internal ShopMission(int id, int progress, MissionLevel level)
         {
             Id = id;
             Progress = progress;
+            bool equipped = level == MissionLevel.Equipped;
+            switch ((MissionKind)(id % 3))
+            {
+                case MissionKind.Sell: Target = equipped ? 10 : 7; Reward = equipped ? 9 : 6; break;
+                case MissionKind.Display: Target = equipped ? 8 : 7; Reward = equipped ? 9 : 8; break;
+                default: Target = 120; Reward = 10; break;
+            }
         }
     }
 
     public sealed partial class BakeryBusiness
     {
-        public ShopMission Mission => new ShopMission(book.missionId, book.missionProgress);
+        MissionLevel NextLevel => Owns(FitOut.Showcase) && Owns(FitOut.Oven) && Owns(FitOut.Mixer)
+            ? MissionLevel.Equipped : MissionLevel.Standard;
+        public ShopMission Mission => new ShopMission(book.missionId, book.missionProgress, book.missionLevel);
+        public ShopMission NextMission => new ShopMission(book.missionId + 1, 0, NextLevel);
         public int MissionGold => book.missionGold;
         public bool CanClaimMission => Continuous && Mission.Ready && Cash <= MaxCash - Mission.Reward &&
             Mission.Id < int.MaxValue - 1;
@@ -44,6 +52,7 @@ namespace CheeseCat
             book.missionGold += task.Reward;
             book.missionProgress = 0;
             book.missionId++;
+            book.missionLevel = NextLevel;
             return true;
         }
 
@@ -52,10 +61,11 @@ namespace CheeseCat
             // A claim requires one sale or display event, except for at most one
             // completed goal brought from yesterday. A full shelf can carry over.
             int maxClaims = 1 + Guests * 2 + Capacity;
-            if (book.missionId < 0 || book.missionId == int.MaxValue ||
+            if ((uint)book.missionLevel > (uint)NextLevel || book.missionId < 0 || book.missionId == int.MaxValue ||
                 (uint)book.missionProgress > Mission.Target || MissionGold < 0 ||
                 MissionGold > 10 * Math.Min(maxClaims, book.missionId)) return false;
-            return Continuous || (book.missionId == 0 && book.missionProgress == 0 && MissionGold == 0);
+            return Continuous || (book.missionLevel == MissionLevel.Unset &&
+                book.missionId == 0 && book.missionProgress == 0 && MissionGold == 0);
         }
     }
 }
