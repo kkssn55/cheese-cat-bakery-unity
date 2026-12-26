@@ -215,6 +215,18 @@ namespace CheeseCat.Atelier
             Need(!hud.Blocked && owner.Store.Automatic && owner.Store.Goal(Bread.Cheese)==4,"Policy controls failed");
             TickBakery(.05f);
             yield return "live-refill";
+            ShopClick("Shop door");
+            for (int i=0;i<40;i++) TickBakery(.05f);
+            Need(!owner.Store.Automatic && owner.Pending==0 && owner.Store.Materials==0,
+                "Stopping an automatic trip must keep the board idle");
+            RoundTrip();
+            yield return null;
+            ShopClick("Ledger");
+            yield return null;
+            ShopClick("Automation");
+            yield return null;
+            ShopClick("Close page");
+            yield return null;
             for (int i=0;i<600 && owner.Store.Sales==0;i++) TickBakery(.05f);
             Need(owner.Store.Sales==10,"No automatic cheese sale");
             RoundTrip();

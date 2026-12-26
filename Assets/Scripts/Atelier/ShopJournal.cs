@@ -90,6 +90,7 @@ namespace CheeseCat.Atelier
             Choice("Automation",Store.Automatic ? "자동 끄기" : "자동 켜기",-94,48,166,()=>
             {
                 run.Automate(!Store.Automatic);
+                noticeLeft=0;
                 Post();
                 ShowPage(Page.Policy);
             },Store.Automatic ? art.mint : art.honey);

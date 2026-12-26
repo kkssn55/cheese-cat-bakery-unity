@@ -214,6 +214,13 @@ namespace CheeseCat.Atelier
             else if (run.Guide==null && Store.InBowl>0) ShowPage(Page.Portions);
             else if (Store.Customer==BuyerStep.Waiting) CustomerPage();
             else if (Store.InBowl>0 || ShopRun.Pantry(run.Current)) ShowPage(Page.Portions);
+            else if (run.Pending>0 && !run.ManualRoute)
+            {
+                // Clearing the route alone would dispatch the same trip on the next tick.
+                run.Automate(false);
+                Post();
+                Notify("자동 보충을 껐어요");
+            }
             else if (run.Pending>0) { run.Cancel(); Notify("이동을 취소했어요"); }
             else ShowPage(Page.Ledger);
         }
@@ -325,7 +332,7 @@ namespace CheeseCat.Atelier
                 action==WorkPlace.Display ? "진열하기" :
                 Store.CanClose ? "오늘 결산" : Store.CanOpen ? "문 열기" :
                 run.Guide==null && Store.InBowl>0 ? "재료 수정" : waiting ? "손님 응대" : Store.InBowl>0 || ShopRun.Pantry(run.Current) ? "재료 수정" :
-                run.Pending>0 ? "이동 취소" :
+                run.Pending>0 ? (run.ManualRoute ? "이동 취소" : "자동 끄기") :
                 Store.Hours==ShopHours.Preparing ? "주문 예상" : "영업 현황";
             bool ticketOn=Store.Customer==BuyerStep.Looking || Store.Customer==BuyerStep.Waiting ||
                 Store.Customer==BuyerStep.Leaving && Store.LastSale!=Bread.None;
