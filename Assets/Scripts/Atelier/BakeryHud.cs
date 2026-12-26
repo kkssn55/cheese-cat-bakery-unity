@@ -27,7 +27,8 @@ namespace CheeseCat.Atelier
         int savedStep = -1, lastSecond = -1;
         WorkPlace direction;
         Text automationLabel;
-        enum Page { Floor, Policy, Book, Portions, Ledger, Equipment, Price, Customer, Summary, Breakdown, Options, Tips, Upgrade, ReadOnly, Return, Mission }
+        enum Page { Floor, Policy, Book, Portions, Ledger, Equipment, Price, Customer, Summary, Breakdown, Options,
+            Tips, Upgrade, ReadOnly, Return, Mission, Growth, Contract, Team, Duties, Dispatch, Street, Transfer }
         Page page;
         Image sheet;
         public bool Blocked => page!=Page.Floor;
@@ -150,7 +151,7 @@ namespace CheeseCat.Atelier
             noticeLeft=0;
             welcome.gameObject.SetActive(false);
             shop.gameObject.SetActive(false);
-            ShowPage(quietBook ? Page.ReadOnly : Store.ReturnSlip.Pending ? Page.Return :
+            ShowPage(quietBook ? Page.ReadOnly : Store.Transfer.notice ? Page.Transfer : Store.ReturnSlip.Pending ? Page.Return :
                 Store.Hours==ShopHours.Closed ? Page.Summary : Page.Floor);
         }
         public void Challenge()
@@ -231,7 +232,7 @@ namespace CheeseCat.Atelier
         static string Gold(int value) => value<10000 ? value.ToString() :
             value>=100000000 ? (value/100000000f).ToString("0.#")+"억" :
             (value/10000f).ToString(value>=100000 ? "0" : "0.#")+"만";
-        static string Name(Bread id) => Recipe.Get(id).Name;
+        static string Name(Bread id) => ShopMenu.Get(id).Name;
         bool Concealed(Recipe r) => r.Hidden && !Store.Known(r.Id);
         string BowlName(Recipe r) => Concealed(r) ? "숨은 조합" : r.Name;
         static string IngredientName(Ingredient kind) => kind==Ingredient.Flour ? "밀가루" :
@@ -261,6 +262,10 @@ namespace CheeseCat.Atelier
         string Cue()
         {
             if (noticeLeft>0) return note;
+            if (Store.PreviousBatches>0) return "이전 화덕에서 굽는 중";
+            if (Store.Step==BakeStep.Ready && Store.RunnerCanCollect) return "직접 꺼내거나 알바에게";
+            if (!Store.Delivery.Empty && Store.Step==BakeStep.Empty && !run.ManualRoute)
+                return StaffName(Store.Runner)+" · "+Store.Delivery.count+"개 진열 중";
             if (Store.Automatic && !run.ManualRoute)
             {
                 if (Store.Step==BakeStep.InOven) return "굽는 중 · 다음은 꺼내기";
@@ -288,7 +293,7 @@ namespace CheeseCat.Atelier
             {
                 if (Store.Problem==BakeProblem.Locked) return "노트에서 레시피 배우기";
                 if (Store.Problem==BakeProblem.Funds || Store.Problem==BakeProblem.Full) return "개수를 줄여 주세요";
-                var match=Recipe.Match(run.Plan);
+                var match=Store.Match(run.Plan);
                 return match==null ? "반죽대로" : BowlName(match)+" 반죽하기";
             }
             if (ShopRun.Pantry(direction))
@@ -351,6 +356,7 @@ namespace CheeseCat.Atelier
             }
         }
 
+        int priorCarried;
         public void DrawBakery(BakehouseView room,float time,float dt,bool audible)
         {
             soundOn=audible;
@@ -365,10 +371,12 @@ namespace CheeseCat.Atelier
             var planned=run.Current;
             int wait=Store.Continuous && Store.Customer==BuyerStep.Waiting ?
                 (BakeryBusiness.Visit+BakeryBusiness.Patience-Store.VisitTime+999)/1000 : 0;
-            if (priorWait!=wait || priorDay!=Store.Day || priorManual!=run.ManualRoute ||
+            int carried=Store.Delivery.count+Store.PreviousBatches;
+            if (priorCarried!=carried || priorWait!=wait || priorDay!=Store.Day || priorManual!=run.ManualRoute ||
                 nextStation!=direction || run.Reached!=WorkPlace.Floor || savedStep!=(int)Store.Step ||
                 priorBuyer!=Store.Customer || wasWorking!=run.IsWorking || queueTip!=planned)
             {
+                priorCarried=carried;
                 priorWait=wait;
                 priorDay=Store.Day;
                 priorManual=run.ManualRoute;

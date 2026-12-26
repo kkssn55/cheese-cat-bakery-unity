@@ -6,7 +6,7 @@ namespace CheeseCat
     public enum Ingredient { Flour, Milk, Egg }
     // Persisted IDs. Append new recipes without renumbering existing saves.
     public enum Bread { None = 0, Cheese = 1, Croissant = 2, Melon = 3, Baguette = 4,
-                        Donut = 5, Cake = 6, Pudding = 7, Cookie = 8 }
+                        Donut = 5, Cake = 6, Pudding = 7, Cookie = 8, Loaf = 9 }
 
     [Serializable]
     public struct Mix
@@ -56,6 +56,7 @@ namespace CheeseCat
             {
                 switch (Id)
                 {
+                    case Bread.Loaf:
                     case Bread.Cheese:
                     case Bread.Croissant: return "폭신한 빵";
                     case Bread.Melon:
@@ -69,7 +70,7 @@ namespace CheeseCat
             }
         }
 
-        Recipe(Bread id, string name, int flour, int milk, int egg, int seconds, int price, int cost)
+        internal Recipe(Bread id, string name, int flour, int milk, int egg, int seconds, int price, int cost)
         {
             Menu = Id = id;
             Name = name;

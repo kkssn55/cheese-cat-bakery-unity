@@ -25,7 +25,7 @@ namespace CheeseCat
         public bool CanManage => Continuous || Hours == ShopHours.Preparing;
         public bool HasSettlement => book.hasSettlement;
         public int YesterdaySales => book.yesterdaySales;
-        public int YesterdayProfit => YesterdaySales - book.yesterdayMaterials;
+        public int YesterdayProfit => YesterdaySales - book.yesterdayMaterials - YesterdayWages;
         public int YesterdayPurchases => book.yesterdayPurchases;
 
         public void StartService()
@@ -35,10 +35,10 @@ namespace CheeseCat
             if (book.missionLevel == MissionLevel.Unset)
                 book.missionLevel = book.missionProgress == 0 ? NextLevel : MissionLevel.Standard;
             if (Continuous) return;
-            book.targets = new int[9];
+            book.targets = ShopBook.Row();
             book.targets[(int)Bread.Cheese] = 3;
             book.targets[(int)Bread.Croissant] = 2;
-            book.carried = new int[9];
+            book.carried = ShopBook.Row();
             book.continuous = true;
             book.hours = ShopHours.Open;
             if (Completed == Guests && VisitTime == 0) RollDay();
@@ -56,6 +56,7 @@ namespace CheeseCat
             book.yesterdayMaterials = Materials;
             book.yesterdayPurchases = Purchases;
             book.regulars = NextRegulars;
+            CloseShift();
             book.day = Math.Min(MaxDay, Day + 1);
             book.opening = Cash;
             book.missionGold = 0;
@@ -79,14 +80,14 @@ namespace CheeseCat
                     (book.carried == null || book.carried.Length == 0) &&
                     (book.targets == null || book.targets.Length == 0);
             if (HasSettlement && Day == 1 || YesterdaySales < 0 || book.yesterdayMaterials < 0 || YesterdayPurchases < 0 ||
-                Hours != ShopHours.Open || book.targets?.Length != 9 || book.carried?.Length != 9 ||
+                Hours != ShopHours.Open || book.targets?.Length != ShopMenu.Slots || book.carried?.Length != ShopMenu.Slots ||
                 book.targets[0] != 0 || book.carried[0] != 0 || Completed == Guests && VisitTime == 0 ||
                 book.ticket != Bread.None && (!Known(book.ticket) || VisitTime < Arrival || Completed >= Guests))
                 return false;
-            for (int i = 1; i < 9; i++)
+            for (int i = 1; i < ShopMenu.Slots; i++)
                 if ((uint)book.targets[i] > Capacity || (uint)book.carried[i] > Capacity ||
                     (book.targets[i] + book.carried[i] > 0 && !Known((Bread)i))) return false;
-            return Sum(book.carried) <= Capacity && (Day > 1 || Sum(book.carried) == 0);
+            return Sum(book.carried) <= Capacity && (Day > 1 || Transfer.active || Sum(book.carried) == 0);
         }
 
         public int Goal(Bread id) => Continuous && Known(id) ? book.targets[(int)id] : 0;
@@ -105,7 +106,7 @@ namespace CheeseCat
             int need = Goal(id) - Reserved(id);
             if (need <= 0) return default;
             if (space <= 0) return new RefillPlan(Bread.None, 0, BakeProblem.Full);
-            int affordable = Cash / Cost(Recipe.Get(id));
+            int affordable = Affordable(ShopMenu.Get(id));
             if (affordable == 0) return new RefillPlan(Bread.None, 0, BakeProblem.Funds);
             return new RefillPlan(id, Math.Min(Math.Min(need, BatchLimit), Math.Min(space, affordable)));
         }
@@ -113,20 +114,20 @@ namespace CheeseCat
         // One oven. Prefer the earliest affordable order, then refill in recipe order.
         public RefillPlan Refill()
         {
-            if (!Automatic || Step != BakeStep.Empty || InBowl != 0 || Trial != null)
+            if (!Automatic || Step != BakeStep.Empty || InBowl != 0 || Trial != null || PreviousBatches != 0)
                 return new RefillPlan(Bread.None, 0, BakeProblem.Busy);
-            int space = Capacity - OnDisplay;
+            int space = Space;
             for (int i = Completed; i < Guests; i++)
             {
                 var id = Request(i);
-                if (Price(id) > Budget(i)) continue;
+                if (Cashier < 0 && Price(id) > Budget(i)) continue;
                 var plan = BatchFor(id, space);
                 if (plan.Count > 0) return plan;
             }
             RefillPlan blocked = default;
-            for (int i = 0; i < Recipe.All.Count; i++)
+            for (int i = 0; i < ShopMenu.All.Count; i++)
             {
-                var plan = BatchFor(Recipe.All[i].Id, space);
+                var plan = BatchFor(ShopMenu.All[i].Id, space);
                 if (plan.Count > 0) return plan;
                 if (plan.Problem != BakeProblem.None) blocked = plan;
             }
@@ -138,7 +139,7 @@ namespace CheeseCat
         {
             var plan = Refill();
             if (plan.Count == 0) return false;
-            StartBatch(Recipe.Get(plan.Id), plan.Count, false);
+            StartBatch(ShopMenu.Get(plan.Id), plan.Count, false);
             return true;
         }
     }

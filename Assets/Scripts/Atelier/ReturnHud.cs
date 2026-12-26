@@ -83,7 +83,7 @@ namespace CheeseCat.Atelier
             int types=0;
             bool hasGoal=false;
             string items="";
-            foreach (var r in Recipe.All)
+            foreach (var r in ShopMenu.All)
             {
                 int goal=Store.Goal(r.Id);
                 if (goal==0) continue;
@@ -119,7 +119,10 @@ namespace CheeseCat.Atelier
             InkAt(Leaf,$"매출 {slip.revenue}",17,10,34,101,26);
             Art(Leaf,art.Tool("flour"),82,34,29,29);
             InkAt(Leaf,$"재료비 {slip.costs}",17,151,34,105,26);
-            Line($"진열 {Store.OnDisplay}/{Store.Capacity}개    ·    {MissingStock()}",0);
+            bool posted = slip.shipped>0 || slip.wages>0;
+            if (posted)
+                Line($"판매 중 지점 {slip.shipped}개 · {slip.branchRevenue}골드 포함    급여 {slip.wages}골드",7,15);
+            Line($"진열 {Store.OnDisplay}/{Store.Capacity}개    ·    {MissingStock()}",posted ? -18 : 0,posted ? 15 : 17);
             var destination=Page.Mission;
             string action="목표 보기";
             string tip=Store.Mission.Ready ? "달성한 목표의 보상을 받아요." : "이어서 "+Objective(Store.Mission);
@@ -152,7 +155,7 @@ namespace CheeseCat.Atelier
                 action="메뉴 설정";
                 destination=Page.Book;
             }
-            Line(tip,-37,17);
+            Line(tip,posted ? -44 : -37,posted ? 16 : 17);
             Choice("Return action",action,-92,-92,169,()=>LeaveReturn(destination),art.mint);
             Choice("Continue service","영업 계속",92,-92,169,()=>LeaveReturn(Page.Floor));
         }

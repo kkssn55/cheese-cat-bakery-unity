@@ -15,6 +15,11 @@ namespace CheeseCat.Atelier
             public ShopBook book;
             public float x,z,yaw;
         }
+        [Serializable]
+        sealed class V5Save
+        {
+            public V5Book book = null;
+        }
         BakehouseView bakery;
         SellingFloor floor;
         ShopControls bakeryInput;
@@ -24,7 +29,7 @@ namespace CheeseCat.Atelier
         float shopTime, shopPartial;
         readonly List<RaycastResult> touchHits = new List<RaycastResult>(6);
 
-        static string Serialize(ShopRun run)
+        public static string Serialize(ShopRun run)
         {
             var floor = run.Cook;
             var data = new ShopSave { book=run.Store.Snapshot(), x=floor.X, z=floor.Z, yaw=floor.Yaw };
@@ -32,16 +37,26 @@ namespace CheeseCat.Atelier
         }
 
         // Resume what was physically in hand/sold, never replay outstanding taps after a reload.
-        static ShopRun ReadShop(string raw, out bool future)
+        public static ShopRun ReadShop(string raw, out bool future) => ReadShop(raw, out future, out _);
+        static ShopRun ReadShop(string raw, out bool future, out int version)
         {
             future = false;
+            version = 0;
             if (string.IsNullOrEmpty(raw)) return null;
             try
             {
                 var data = JsonUtility.FromJson<ShopSave>(raw);
                 if (data?.book == null) return null;
-                future = data.book.version > 1;
-                if (!BakeryBusiness.TryRestore(data.book,out var store)) return null;
+                version = data.book.version;
+                future = version > 1 && version != 5 && version != ShopBook.Version;
+                if (future) return null;
+                BakeryBusiness store;
+                if (version == 5)
+                {
+                    var previous = JsonUtility.FromJson<V5Save>(raw);
+                    if (!BakeryBusiness.TryImportV5(previous?.book, out store)) return null;
+                }
+                else if (!BakeryBusiness.TryRestore(data.book, out store)) return null;
                 var run = new ShopRun(store);
                 run.Cook.Place(data.x,data.z,data.yaw);
                 if (store.Step == BakeStep.Kneading)
@@ -58,9 +73,14 @@ namespace CheeseCat.Atelier
                 foreach (string key in new[] { StoreKey, StoreBackup })
                 {
                     var text = PlayerPrefs.GetString(key);
-                    var run = ReadShop(text,out bool future);
+                    var run = ReadShop(text,out bool future,out int version);
                     if (future) break;
                     if (run == null) continue;
+                    // The archive is never a fallback. Restoring it automatically would
+                    // rewind the offline cursor and allow a paid welcome gift to return.
+                    string source = StoreKey + ".source.v" + version;
+                    if (version != ShopBook.Version && !PlayerPrefs.HasKey(source))
+                        PlayerPrefs.SetString(source, text);
                     lastGood = text;
                     return run;
                 }
@@ -78,7 +98,9 @@ namespace CheeseCat.Atelier
             owner.Checkpoint(utc,allowReturn);
             var current = Serialize(owner);
             if (current == lastGood) return;
-            PlayerPrefs.SetString(StoreBackup,lastGood ?? current);
+            // A corrupt primary must not roll back to a pre-claim or pre-resume book.
+            // Both recoverable copies describe the same transaction, including its UTC.
+            PlayerPrefs.SetString(StoreBackup,current);
             PlayerPrefs.SetString(StoreKey,current);
             PlayerPrefs.Save();
             lastGood = current;
@@ -181,6 +203,11 @@ namespace CheeseCat.Atelier
             if (!managing || hud.Blocked || !Safe.Contains(pixel)) return;
             if (!drag)
             {
+                for (int i=0;i<owner.Store.FloorLevel;i++)
+                {
+                    var wing=(Vector2)bakery.WindowPoint(BakehouseView.WingX(i),.74f,-1.99f);
+                    if ((wing-pixel).magnitude < .082f*Safe.height) { hud.OpenWing(i); return; }
+                }
                 if (bakery.Visitor && owner.Store.Wanted!=Bread.None)
                 {
                     var guest = (Vector2)lens.WorldToScreenPoint(bakery.Visitor.position+Vector3.up*.45f);
@@ -248,6 +275,7 @@ namespace CheeseCat.Atelier
             if (owner.Notice!=null) hud.Notify(owner.Notice);
             if (!ready && store.Mission.Ready) hud.Notify($"목표 달성 · {store.Mission.Reward}골드 받기");
             floor.Draw(owner,shopTime,dt);
+            bakery.Street(hud.StreetOpen,Safe,Screen.width,Screen.height);
             hud.DrawBakery(bakery,shopTime,dt,audible);
         }
     }

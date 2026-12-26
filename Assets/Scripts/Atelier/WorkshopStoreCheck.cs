@@ -334,6 +334,7 @@ namespace CheeseCat.Atelier
             yield return "live-sale";
             foreach (var v in InspectMissions()) yield return v;
             foreach (var v in InspectEmptyWallet()) yield return v;
+            foreach (var v in InspectGrowth()) yield return v;
 
             // Keep the original manual day and all its reference shots reproducible.
             owner=new ShopRun(new BakeryBusiness());
@@ -536,7 +537,7 @@ namespace CheeseCat.Atelier
             Need(!managing && !inside && hud.Open.isActiveAndEnabled,"Challenge inaccessible after playing");
             Need(walkingIn>0 && walkingOut>0,"Missing customer movement");
             Debug.Log($"Bakery traffic {Screen.width} arrival={walkingIn} departure={walkingOut} error={guestAngle:F2}");
-            Need(storeViews>=42 && inkFrames==storeViews && returnInk==9 && shopSteps>0 && Acceptance.Readable(storeContrast),
+            Need(storeViews>=42 && inkFrames==storeViews && returnInk==9 && growthInk==11 && shopSteps>0 && Acceptance.Readable(storeContrast),
                 "Incomplete bakery review");
             Debug.Log($"Bakery store {Screen.width} complete shots={storeViews} visits=5 sales=62 profit=33 " +
                 $"angles={shopAngle:F2} moving={shopSteps} minTouch={shopMinTouch:F2} minText={shopMinText:F2} contrast={storeContrast:F2}");
@@ -675,6 +676,7 @@ namespace CheeseCat.Atelier
             }
             printed=null;
             if (inkPage.StartsWith("return-",StringComparison.Ordinal)) returnInk++;
+            else if (inkPage.StartsWith("growth-",StringComparison.Ordinal)) growthInk++;
             else inkFrames++;
             storeContrast=Math.Min(storeContrast,lowest);
             Debug.Log($"Bakery store {Screen.width} {inkPage} contrast={lowest:F2} glyph={at.Replace('\n',' ')}");
@@ -698,7 +700,7 @@ namespace CheeseCat.Atelier
                 File.WriteAllBytes(Path.Combine(captures,"service",$"f{storeFrame++:D5}.jpg"),frame.EncodeToJPG(94));
             if (label==null) return;
             if (recordStore) Debug.Log($"Bakery clip {label} {storeFrame-1}");
-            bool returning=label.StartsWith("return-",StringComparison.Ordinal);
+            bool returning=label.StartsWith("return-",StringComparison.Ordinal) || label.StartsWith("growth-",StringComparison.Ordinal);
             string folderName=returning ? "continuous" : "bakery";
             File.WriteAllBytes(Path.Combine(captures,folderName,label+".png"),frame.EncodeToPNG());
             if (returning)

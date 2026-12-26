@@ -51,8 +51,10 @@ namespace CheeseCat
             switch (Store.Step)
             {
                 case BakeStep.OnTray: job = WorkPlace.Display; break;
-                case BakeStep.Dough:
-                case BakeStep.Ready: job = WorkPlace.Oven; break;
+                case BakeStep.Ready:
+                    if (Store.RunnerCanCollect) return;
+                    goto case BakeStep.Dough;
+                case BakeStep.Dough: job = WorkPlace.Oven; break;
                 case BakeStep.Empty:
                     if (HoldingBowl || Store.Refill().Count == 0) return;
                     job = WorkPlace.Board;
@@ -60,11 +62,18 @@ namespace CheeseCat
                 default: return;
             }
             pending.Enqueue(job);
+            Store.Collecting = job == WorkPlace.Oven;
             autoStop = true;
         }
 
         public int Actions { get; private set; }
-        public ShopRun(BakeryBusiness store) { Store = store; Suggest(); }
+        public ShopRun(BakeryBusiness store)
+        {
+            Store = store;
+            Cook.Expand(store.FloorLevel);
+            Store.Collecting = false;
+            Suggest();
+        }
 
         public void Checkpoint(long utc, bool allowReturn = true)
         {
@@ -111,7 +120,7 @@ namespace CheeseCat
                 var target=Store.Target;
                 if (Fits(held,target.Ingredients)) return target;
                 if (Store.Trial!=null) return null;
-                var match=Recipe.Match(held);
+                var match=Store.Match(held);
                 if (match!=null) return match;
                 for(int i=0; i<Recipe.All.Count; i++)
                 {
@@ -130,7 +139,7 @@ namespace CheeseCat
             if (b.Step == BakeStep.OnTray) return Star = WorkPlace.Display;
             if (b.Step == BakeStep.Dough || b.Step == BakeStep.Ready) return Star = WorkPlace.Oven;
             if (b.Automatic && !HoldingBowl && !ManualRoute && b.InBowl==0 && b.Trial==null) return Star;
-            if (!b.Serving || b.OnDisplay + b.Count >= b.Capacity ||
+            if (!b.Serving || b.Space <= 0 || b.PreviousBatches > 0 ||
                 !HoldingBowl && b.InBowl==0 && Pending==0 && b.Trial==null && b.NextBake()==null) return Star;
             var goal=Guide;
             if (goal==null) return Star;
@@ -165,6 +174,7 @@ namespace CheeseCat
                 var job=pending.Dequeue();
                 if (i!=skip && (!mixing || Pantry(job))) pending.Enqueue(job);
             }
+            Store.Collecting = pending.Contains(WorkPlace.Oven);
             if (Current!=prior)
             {
                 Cook.Stop();
@@ -176,6 +186,7 @@ namespace CheeseCat
 
         void StopRoute()
         {
+            Store.Collecting = false;
             autoStop = false;
             pending.Clear();
             waiting = false;
@@ -191,9 +202,9 @@ namespace CheeseCat
         {
             if (!CanRoute || IsWorking) return;
             HoldingBowl = false;
-            autoStop = false;
+            Store.Collecting = autoStop = waiting = false;
             pending.Clear();
-            waiting = false;
+            Cook.Expand(Store.FloorLevel);
             Cook.Walk(x,z);
         }
 
@@ -254,7 +265,8 @@ namespace CheeseCat
                 if (pending.Contains(WorkPlace.Board)) return false;
                 if (Store.Trial!=null && !Store.Trial.Ingredients.Matches(Plan))
                     return Deny("숨은 조합의 재료를 확인해요");
-                if (Recipe.Match(Plan) == null) return Deny("레시피 노트에서 재료를 확인해요");
+                if (Store.PreviousBatches > 0) return Deny("이전 화덕의 빵을 기다려요");
+                if (Store.Match(Plan) == null) return Deny("레시피 노트에서 재료를 확인해요");
             }
             else if (job == WorkPlace.Oven)
             {
@@ -274,6 +286,7 @@ namespace CheeseCat
             if (pending.Count == 0) Cook.Stop();
             if (Pantry(job)) HoldingBowl = false;
             pending.Enqueue(job);
+            if (job == WorkPlace.Oven) Store.Collecting = true;
             Suggest();
             return true;
         }
@@ -333,6 +346,7 @@ namespace CheeseCat
         void Perform(WorkPlace p)
         {
             pending.Dequeue();
+            if (p == WorkPlace.Oven) Store.Collecting = false;
             bool refill = autoStop && p == WorkPlace.Board;
             autoStop = false;
             bool ok;

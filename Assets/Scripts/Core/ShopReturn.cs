@@ -10,11 +10,11 @@ namespace CheeseCat
     {
         public long elapsed;
         public ShopAbsence mode;
-        public int sold, revenue, displayed, costs;
+        public int sold, revenue, displayed, costs, shipped, branchRevenue, wages;
         public Bread overBudget;
         public bool Pending => elapsed > 0;
         public bool Automatic => mode == ShopAbsence.Auto || mode == ShopAbsence.ManualWork;
-        public int Net => revenue - costs;
+        public int Net => revenue - costs - wages;
         public bool Capped => Automatic && elapsed > BakeryBusiness.OfflineCap;
     }
 
@@ -65,16 +65,15 @@ namespace CheeseCat
                             UseOven();
                             break;
                         case BakeStep.OnTray:
-                            book.returnSlip.displayed += Count;
                             Display();
                             break;
                         case BakeStep.Empty:
                             var plan = Refill();
                             if (plan.Count == 0) break;
-                            var recipe = Recipe.Get(plan.Id);
+                            var recipe = ShopMenu.Get(plan.Id);
                             // Leave time for kneading, baking, pickup and display. A brief
                             // absence should not charge for a new, unfinished batch.
-                            int needed = ServiceTicks(KneadTime) + ServiceTicks(Seconds(recipe) * 1000) + 1;
+                            int needed = ServiceTicks(MixingTime) + ServiceTicks(Seconds(recipe) * 1000) + 1;
                             if (left < needed) break;
                             int before = Cash;
                             StartBatch(recipe, plan.Count, false);
@@ -95,12 +94,18 @@ namespace CheeseCat
                 return false;
             if (!r.Pending)
                 return r.elapsed == 0 && r.mode == ShopAbsence.None && r.sold == 0 && r.displayed == 0 &&
-                    r.revenue == 0 && r.costs == 0 && r.overBudget == Bread.None;
+                    r.revenue == 0 && r.costs == 0 && r.overBudget == Bread.None &&
+                    r.shipped == 0 && r.branchRevenue == 0 && r.wages == 0;
             if (r.elapsed < OfflineInterval || r.elapsed > SavedUtc || r.mode == ShopAbsence.None ||
                 (uint)r.mode > (uint)ShopAbsence.ManualWork || r.overBudget != Bread.None && !Known(r.overBudget))
                 return false;
             int ticks = r.Automatic ? (int)Math.Min(r.elapsed, OfflineCap) / OfflineInterval : 0;
-            return (uint)r.sold <= ticks && (uint)r.displayed <= ticks * BatchLimit &&
+            int counter = r.sold - r.shipped;
+            return (uint)r.sold <= ticks * 2 && (uint)counter <= ticks && (uint)r.shipped <= counter &&
+                (r.shipped == 0 || Branches > 0 && r.mode == ShopAbsence.Auto) &&
+                r.branchRevenue >= r.shipped * BranchPrice(0) && r.branchRevenue <= r.shipped * BranchPrice(1) &&
+                r.branchRevenue <= r.revenue && (uint)r.wages <= (ticks == 0 || Staff == 0 ? 0 : 200) &&
+                (uint)r.displayed <= (ticks == 0 ? 0 : ticks * BatchLimit + Capacity) &&
                 (uint)r.revenue <= r.sold * Quote(Bread.Cake, 1) && (uint)r.costs <= r.displayed * CostCeiling;
         }
 

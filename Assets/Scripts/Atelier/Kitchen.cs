@@ -40,7 +40,7 @@ namespace CheeseCat.Atelier
                     case "Lighting":
                         t.gameObject.SetActive(false);
                         break;
-                    case "Floorboards": Parquet(part); t.localScale = new Vector3(1.04f,1,1.30f); break;
+                    case "Floorboards": Parquet(part); planks=t; break;
                     case "Saffron": t.localPosition += World(3.75f,0,-.94f); break;
                 }
             }
@@ -61,6 +61,7 @@ namespace CheeseCat.Atelier
             ovenBadge.localScale = Vector3.one*2.29f;
             ovenBadge.position = World(ShopFloor.Hearth,1.78f,-1.27f);
             Garden(art);
+            PrepareGrowth(art);
             var pieces=new System.Collections.Generic.List<Transform>();
             foreach(var prop in Root.GetComponentsInChildren<MeshFilter>())
             {
@@ -81,14 +82,15 @@ namespace CheeseCat.Atelier
         public void FitKitchen(BakeryBusiness store, Rect safe, float width, float height)
         {
             // Move the camera, never the input hit geometry, when the notch changes sides.
-            float field = Mathf.Max(7.54f,12.30f*safe.height/safe.width);
+            bool refit = FitGrowth(store);
+            float field = Mathf.Max(7.54f,(12.30f+AddedWidth)*safe.height/safe.width);
             var rotation = Quaternion.Euler(Pitch,180,0);
             var shift = new Vector3(width*.5f-safe.center.x,height*.5f-safe.center.y,0);
-            var centre = World(0,.58f,.54f) + rotation * shift * (field / safe.height);
+            var centre = World(-AddedWidth*.5f,.58f,.54f) + rotation * shift * (field / safe.height);
             Camera.orthographicSize = field * .5f * height / safe.height;
             Camera.transform.SetPositionAndRotation(centre + rotation * Vector3.back * 16,rotation);
             Baker.localScale = Vector3.one * CookScale;
-            bool repaint = !sunlight || !sunlight.IsCreated() ||
+            bool repaint = refit || !sunlight || !sunlight.IsCreated() ||
                 secondShelf.gameObject.activeSelf != store.Owns(FitOut.Showcase) ||
                 flourBowl.gameObject.activeSelf != store.Owns(FitOut.Mixer) ||
                 ovenBadge.gameObject.activeSelf != store.Owns(FitOut.Oven);

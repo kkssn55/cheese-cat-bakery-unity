@@ -8,7 +8,7 @@ namespace CheeseCat.Atelier
         // original illustration angled toward the lens. Never instantiate on each frame.
         sealed class Piece
         {
-            readonly Transform[] models = new Transform[9];
+            readonly Transform[] models = new Transform[ShopMenu.Slots];
             Transform current;
             public Bread Id { get; private set; }
             float factor;
@@ -54,6 +54,8 @@ namespace CheeseCat.Atelier
         readonly Transform[] embers = new Transform[7];
         readonly Piece[] shelf = new Piece[10];
         readonly Piece baked = new Piece(), purchase = new Piece();
+        readonly Piece delivery = new Piece();
+        readonly Transform deliveryTray;
         readonly Transform[] crumbs = new Transform[6];
         readonly Transform ingredient;
         readonly SpriteRenderer scoop, special;
@@ -62,7 +64,7 @@ namespace CheeseCat.Atelier
         int customer = -1;
         WorkPlace last;
         float setDown = 1;
-        readonly int[] expected = new int[9];
+        readonly int[] expected = new int[ShopMenu.Slots];
         readonly bool[] arrivals = new bool[10];
         Vector3 soldFrom;
         Vector3 from;
@@ -74,6 +76,7 @@ namespace CheeseCat.Atelier
             pose = new ShopMotion(room);
             for (int n=0; n<shelf.Length; n++) shelf[n] = new Piece();
             tray = room.Item("Tray");
+            deliveryTray = room.Item("Tray");
             bowl = room.MixingBowl(art.mixingBowl);
             roll = room.Item("Pin");
             dough = room.Item("Dough");
@@ -290,6 +293,19 @@ namespace CheeseCat.Atelier
         public void Draw(ShopRun run,float time,float dt)
         {
             pose.Draw(run,time,dt);
+            room.DrawTeam(run.Store,time,dt);
+            var load=run.Store.Delivery;
+            if (!load.Empty)
+            {
+                var p=room.HelperHands;
+                Show(deliveryTray,p,Quaternion.identity,.89f);
+                delivery.Place(room,art,load.bread,p+Vector3.up*.08f,Quaternion.identity,.43f);
+            }
+            else
+            {
+                deliveryTray.gameObject.SetActive(false);
+                delivery.Hide();
+            }
             Hands(run,time);
             Shelves(run.Store,dt);
             Shopper(run.Store,time);
