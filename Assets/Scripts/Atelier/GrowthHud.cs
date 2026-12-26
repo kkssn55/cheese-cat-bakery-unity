@@ -17,6 +17,21 @@ namespace CheeseCat.Atelier
             "한 판에 최대 5골드까지 재료비를 아껴요.", "급여를 받지 않고 피로를 풀어요."
         };
 
+        string Forecast(Bread id)
+        {
+            int guests=Store.Demand(id);
+            for (int i=0;i<Store.Branches;i++)
+            {
+                if (BakeryBusiness.BranchBread(i)!=id) continue;
+                int left=BakeryBusiness.BranchLimit(i)-Store.Dispatches(i);
+                string offer=left==0 ? "오늘 완료" : $"{left}개 남음 · 개당 {BakeryBusiness.BranchPrice(i)}골드";
+                return $"본점 {guests}명 · {SiteName(i)} {offer}";
+            }
+            if (guests==0) return "이 빵을 찾는 손님이 없어요";
+            return Store.Cashier>=0 ? $"손님 {guests}명 · 계산 담당이 예산에 맞춰요" :
+                $"이 가격에 살 손님  {guests}명 중 {Store.Demand(id,true)}명";
+        }
+
         Sprite ProjectArt(FitOut item) => item==FitOut.Floor ? art.home : item==FitOut.Staff ?
             art.coats[Store.Staff==0 ? 2 : 3] : art.Tool("bag");
         string ProjectName(FitOut item) => item==FitOut.Floor ? "매장 증축" :
@@ -128,18 +143,22 @@ namespace CheeseCat.Atelier
         {
             Title("지점 납품");
             Choice("Street","거리 보기",-156,104,110,()=>ShowPage(Page.Street),art.mint,16);
+            string missing=null;
             for (int i=0;i<2;i++)
             {
                 int site=i;
                 float y=46-62*i;
                 var id=BakeryBusiness.BranchBread(i);
                 bool open=i<Store.Branches, auto=Store.AutoShip(i);
+                bool waiting=auto && (!Store.Automatic || Store.Goal(id)==0);
+                if (auto && Store.Goal(id)==0 && missing==null) missing=Name(id);
                 Art(Leaf,art.MenuPicture(id),-181,y,44,41);
                 InkAt(Leaf,SiteName(i)+" · "+(open ? $"{Store.Dispatches(i)}/{BakeryBusiness.BranchLimit(i)}" : "준비 중"),
                     17,-92,y+12,137,25);
                 InkAt(Leaf,$"{Name(id)} {Store.Stock(id)}개 · {BakeryBusiness.BranchPrice(i)}골드",15,-92,y-13,139,22);
                 string label=Store.CanShip(i) ? "1개 납품" : Store.Dispatches(i)>=BakeryBusiness.BranchLimit(i) ?
-                    "오늘 완료" : Store.Stock(id)>0 ? "손님 몫" : "재고 없음";
+                    "오늘 완료" : Store.Stock(id)==0 ? "재고 없음" :
+                    Store.Stock(id)==1 && Store.Wanted==id ? "손님 몫" : "지갑 가득";
                 Choice("Ship "+i,open ? label : "출점하기",36,y,109,()=>
                 {
                     if (!open) { selection=FitOut.Branch; ShowPage(Page.Contract); return; }
@@ -147,7 +166,7 @@ namespace CheeseCat.Atelier
                     Post(1.62f);
                     ShowPage(Page.Dispatch);
                 },art.honey,16).interactable=open ? Store.CanShip(i) : i==Store.Branches;
-                Choice("Auto ship "+i,auto ? "자동 켜짐" : "자동 꺼짐",151,y,111,()=>
+                Choice("Auto ship "+i,waiting ? "자동 대기" : auto ? "자동 켜짐" : "자동 꺼짐",151,y,111,()=>
                 {
                     if (!Store.SetAutoShip(site,!auto)) return;
                     Post();
@@ -155,6 +174,7 @@ namespace CheeseCat.Atelier
                 },auto ? art.mint : art.Tool("tab"),15).interactable=open;
             }
             string tip=!Store.Automatic ? "자동 납품은 자동 보충을 켜야 시작해요." :
+                missing!=null ? missing+" 목표를 1개 이상 정하면 자동 납품해요." :
                 "목표가 있는 빵을 본점 판매마다 최대 1개 더 보내요.";
             Line(tip,-58,15);
             if (Store.Known(Bread.Loaf))
@@ -194,7 +214,8 @@ namespace CheeseCat.Atelier
             Line($"{t.day}일차 매출 {Gold(t.sales)}골드    ·    재료비 {Gold(t.materials)}골드",60);
             Line($"지점 {t.branchIncome} · 위탁 {t.awayIncome}골드는 매출에 포함됐어요.",29,16);
             Line($"남은 재료 {Gold(t.supplies)}골드어치를 먼저 사용해요.",-2,16);
-            Line(t.notice ? "자동 보충은 꺼져 있어요. 매장에서 켤 수 있어요." :
+            Line(t.pending>0 && !Store.CanClaimTransfer ? "지갑이 가득 찼어요. 골드를 쓴 뒤 받아 주세요." :
+                t.notice ? "자동 보충은 꺼져 있어요. 매장에서 켤 수 있어요." :
                 $"이전 장부의 투자 {Gold(t.purchases)}골드    ·    지급한 급여 {t.wages}골드",-35,16);
             Choice("Transfer claim",t.pending==0 ? "수령 완료" : Gold(t.pending)+"골드 받기",-96,-92,184,()=>
             {

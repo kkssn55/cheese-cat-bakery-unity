@@ -173,10 +173,11 @@ namespace CheeseCat.Atelier
             if (!streets) MakeStreet();
             streets.gameObject.SetActive(true);
             for(int i=0;i<storefronts.Length;i++) storefronts[i].gameObject.SetActive(i<=sites);
-            float field=Mathf.Max(6.68f,12.3f*safe.height/safe.width);
+            // Leave the cat ears visible below the sales ribbon and close button.
+            float field=Mathf.Max(7.02f,12.3f*safe.height/safe.width);
             var rotation=Quaternion.Euler(33,180,0);
             var shift=new Vector3(width*.5f-safe.center.x,height*.5f-safe.center.y,0);
-            var centre=World(0,.94f,StreetZ+.14f)+rotation*shift*(field/safe.height);
+            var centre=World(0,1.46f,StreetZ+.14f)+rotation*shift*(field/safe.height);
             Camera.orthographicSize=field*.5f*height/safe.height;
             Camera.transform.SetPositionAndRotation(centre+rotation*Vector3.back*16,rotation);
         }

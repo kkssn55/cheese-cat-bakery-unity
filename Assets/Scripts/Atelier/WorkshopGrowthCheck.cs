@@ -10,6 +10,16 @@ namespace CheeseCat.Atelier
     {
         int growthInk;
 
+        void TapWing(int bay)
+        {
+            var point=(Vector2)bakery.WindowPoint(BakehouseView.WingX(bay),.74f,-1.99f);
+            Need(Safe.Contains(point) && !HitsHud(point),"Expansion hidden by controls "+bay);
+            bakeryInput.Pointer(point,true,false,Safe,HitsHud);
+            bakeryInput.Pointer(point,false,true,Safe,HitsHud);
+            Need(hud.Blocked,"Unreachable expansion "+bay);
+            TickBakery(0);
+        }
+
         // Run through actual pointer targets in the exported player. No development
         // buttons, fabricated return amounts, wall-clock changes or user prefs.
         IEnumerable<string> InspectGrowth()
@@ -54,7 +64,9 @@ namespace CheeseCat.Atelier
             }
             Need(bakery.AddedWidth==2*ShopFloor.WingWidth && owner.Cook.WestWall<ShopFloor.Left,
                 "Expansion did not widen the shop");
-            ShopClick("Team");
+            ShopClick("Close page");
+            yield return null;
+            TapWing(0);
             foreach (var v in Shot("growth-team")) yield return v;
             ShopClick("Worker 1");
             yield return null;
@@ -103,9 +115,13 @@ namespace CheeseCat.Atelier
             Need(s.Goal(Bread.Loaf)==2 && s.AutoShip(0) && s.AutoShip(1),"Lost branch policy");
             foreach (var v in Shot("growth-loaf")) yield return v;
             ShopClick("Close page");
-            foreach (var v in Shot("growth-dispatch")) yield return v;
+            foreach (var v in Shot("growth-wait")) yield return v;
             ShopClick("Street");
             foreach (var v in Shot("growth-street")) yield return v;
+            ShopClick("Visit 0");
+            yield return null;
+            ShopClick("Street");
+            yield return null;
             ShopClick("Head office");
             yield return null;
             ShopClick("Ledger");
@@ -113,6 +129,13 @@ namespace CheeseCat.Atelier
             ShopClick("Automation");
             yield return null;
             ShopClick("Close page");
+            yield return null;
+            TapWing(1);
+            foreach (var v in Shot("growth-dispatch")) yield return v;
+            ShopClick("Close page");
+            yield return null;
+            ShopClick("Close page");
+            Need(!hud.Blocked && s.Automatic && s.Shipped==1,"A menu changed dispatch stock");
             RoundTrip();
             int before=s.Cash;
             ReopenShop(3600);
@@ -121,6 +144,22 @@ namespace CheeseCat.Atelier
                 "Missing branch payroll or wrong return total");
             foreach (var v in Shot("growth-return")) yield return v;
             ShopClick("Continue service");
+            yield return null;
+            // The pre-hire card was locked at seven sales. Only the card issued
+            // after a live claim should use the new staff and outlet targets.
+            var active=owner.Store;
+            Need(active.Mission.Target==7 && active.Mission.Progress==1,"Offline progress changed an issued card");
+            for (int i=0;i<3600 && !active.Mission.Ready;i++) TickBakery(.05f);
+            Need(active.Mission.Ready,"First card stalled after hiring");
+            yield return null;
+            ShopClick("Mission");
+            yield return null;
+            int award=active.Mission.Reward, id=active.Mission.Id, wallet=active.Cash;
+            ShopClick("Claim mission");
+            Need(active.Mission.Kind==MissionKind.Display && active.Mission.Target==13 &&
+                active.Cash==wallet+award && !active.ClaimMission(id),"Invalid staffed mission or duplicate payout");
+            foreach (var v in Shot("growth-goal")) yield return v;
+            ShopClick("Back to shop");
             yield return null;
 
             string path=Environment.GetEnvironmentVariable("BAKERY_BOOKS") ?? "Tools/CoreTests/Fixtures";

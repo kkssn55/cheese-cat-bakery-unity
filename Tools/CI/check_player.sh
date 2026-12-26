@@ -25,7 +25,7 @@ for size in "$compact" "$wide"; do
     grep -q "^Bakery traffic ${size%x*} arrival=[1-9].* departure=[1-9]" "$log"
     grep -q "^Bakery feet ${size%x*} routes=146 paws=292 maxSlip=" "$log"
     grep -q "^Bakery store ${size%x*} complete shots=42 visits=5 sales=62 profit=33 " "$log"
-    grep -q "^Bakery store ${size%x*} growth shots=11 v1=61 v5=5225 shipped=[1-9]" "$log"
+    grep -q "^Bakery store ${size%x*} growth shots=13 v1=61 v5=5225 shipped=[1-9]" "$log"
     grep -q "^Bakery opening ${size%x*} guest=0 " "$log"
     for sample in 06-oven fan-ready heat-warning; do
         grep -q "^Bakery gauge ${size%x*} $sample " "$log"
@@ -92,8 +92,8 @@ if [path.stem for path in returns] != ['return-capped', 'return-equipped', 'retu
     raise ValueError('Missing return or mission screen')
 growth = sorted((folder/'continuous').glob('growth-*.png'))
 if [path.stem for path in growth] != ['growth-confirm', 'growth-delivery', 'growth-dispatch',
-                                    'growth-duty', 'growth-floor', 'growth-loaf', 'growth-plan',
-                                    'growth-return', 'growth-street', 'growth-team', 'growth-transfer']:
+                                    'growth-duty', 'growth-floor', 'growth-goal', 'growth-loaf', 'growth-plan',
+                                    'growth-return', 'growth-street', 'growth-team', 'growth-transfer', 'growth-wait']:
     raise ValueError('Missing expansion, staff, branch or save migration screen')
 for screen in service + returns + growth:
     data = screen.read_bytes()

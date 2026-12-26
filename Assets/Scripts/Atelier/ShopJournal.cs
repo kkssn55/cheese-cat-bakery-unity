@@ -188,9 +188,7 @@ namespace CheeseCat.Atelier
                 study.interactable=funds && Store.CanManage && Store.Step==BakeStep.Empty;
                 return;
             }
-            int looking=Store.Demand(r.Id);
-            InkAt(Leaf,looking>0 ? $"이 가격에 살 손님  {looking}명 중 {Store.Demand(r.Id,true)}명" :
-                "이 빵을 찾는 손님이 없어요",15,39,-3,307,21);
+            InkAt(Leaf,Forecast(r.Id),15,39,-3,307,21);
             InkAt(Leaf,"판매가",16,-170,-39,68,24);
             for(int i=-1;i<=1;i++)
             {
@@ -449,7 +447,7 @@ namespace CheeseCat.Atelier
         int reportFrom;
         void Breakdown()
         {
-            Title(Store.Day+"일차  ·  빵별 손익");
+            Title(Store.Transfer.active ? "이관 후 빵별 손익" : Store.Day+"일차  ·  빵별 손익");
             // Use the prices paid at the register, including price changes and
             // substitutions. The whole batch was paid for even if some was left.
             var menu = Menu();
