@@ -1,0 +1,25 @@
+using System;
+using System.IO;
+
+// Optional long-running checks use a separate project so GameCI and the fast
+// core suite require neither the old PR refs nor a writable source checkout.
+static class Program
+{
+    static int Main(string[] args)
+    {
+        if (args.Length != 2 || args[1].Length == 0)
+        {
+            Console.Error.WriteLine("Usage: dotnet run --project Tools/CoreTests/LongRuns -c Release -- <routes|assignments|soak|replay> <scratch-dir>");
+            return 2;
+        }
+        Directory.SetCurrentDirectory(Directory.CreateDirectory(args[1]).FullName);
+        switch (args[0])
+        {
+            case "assignments": Assignments.Run(); return 0;
+            case "routes": Routes.Run(); return 0;
+            case "soak": Soak.Run(); return 0;
+            case "replay": return Replay.Run();
+            default: return 2;
+        }
+    }
+}

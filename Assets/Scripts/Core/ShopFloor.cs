@@ -11,6 +11,9 @@ namespace CheeseCat
         public const float Flour = -4.86f, Milk = -3.34f, Egg = -1.82f, Bins = -1.91f;
         public const float Board = -3.34f, BoardZ = 1.29f, Hearth = .28f, Counter = 2.10f;
         public const float Left = -5.34f, Right = 1.22f, Back = -.97f, Front = 2.74f;
+        public const float WingWidth = 2.1f;
+        public float WestWall { get; private set; } = Left;
+        public void Expand(int level) => WestWall = Left - WingWidth * Math.Max(0, Math.Min(2, level));
         public const float West = -4.75f, East = -1.92f, North = .20f, South = 2.38f;
         public const float Pace = 2.30f, Stride = .75f;
         const float Brake = 9f, TurnRate = 520f;
@@ -49,11 +52,11 @@ namespace CheeseCat
         public static bool Inside(float x,float z) => x >= Left && x <= Right && z >= Back && z <= Front &&
             (x <= West || x >= East || z <= North || z >= South);
 
-        static Point Safe(float x,float z)
+        Point Safe(float x,float z)
         {
-            x=Clip(x,Left,Right);
+            x=Clip(x,WestWall,Right);
             z=Clip(z,Back,Front);
-            if (Inside(x,z)) return new Point(x,z);
+            if (x < Left || Inside(x,z)) return new Point(x,z);
             float d=Math.Min(Math.Min(x-West,East-x),Math.Min(z-North,South-z));
             if (d==x-West) x=West;
             else if (d==East-x) x=East;

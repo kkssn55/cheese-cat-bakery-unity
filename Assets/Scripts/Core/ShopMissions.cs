@@ -1,0 +1,111 @@
+using System;
+
+namespace CheeseCat
+{
+    public enum MissionKind { Sell, Display, Revenue }
+    public enum MissionLevel { Unset, Standard, Equipped, Staffed, Expanded, OneOutlet, TwoOutlets }
+
+    // The sequence number also identifies a particular claim. Reopening a completed
+    // card or sending the previous card's click twice cannot collect the next prize.
+    public readonly struct ShopMission
+    {
+        public readonly int Id, Progress, Target, Reward;
+        public MissionKind Kind => (MissionKind)(Id % 3);
+        public bool Ready => Progress == Target;
+
+        internal ShopMission(int id, int progress, MissionLevel level)
+        {
+            Id = id;
+            Progress = progress;
+            // Each pair is the required quantity (or gold) and its one-time payout.
+            ((int,int) sell, (int,int) display, (int,int) revenue) plan = level switch
+            {
+                MissionLevel.Equipped   => ((10,9),  (8,9),   (120,10)),
+                MissionLevel.Staffed    => ((14,12), (13,12), (200,15)),
+                MissionLevel.Expanded   => ((8,7),   (9,9),   (110,10)),
+                MissionLevel.OneOutlet  => ((9,8),   (11,10), (125,11)),
+                MissionLevel.TwoOutlets => ((12,10), (12,11), (155,13)),
+                _                       => ((7,6),   (7,8),   (120,10))
+            };
+            (Target, Reward) = (MissionKind)(id % 3) switch
+            {
+                MissionKind.Sell => plan.sell,
+                MissionKind.Display => plan.display,
+                _ => plan.revenue
+            };
+        }
+    }
+
+    public sealed partial class BakeryBusiness
+    {
+        bool Equipped => Owns(FitOut.Showcase) && Owns(FitOut.Oven) && Owns(FitOut.Mixer);
+
+        MissionLevel NextLevel
+        {
+            get
+            {
+                // A cashier can match the budget of every guest. Without one,
+                // a queue of over-budget orders can occupy the till for 30s each.
+                if (Cashier >= 0) return MissionLevel.Staffed;
+                if (FloorLevel == 0) return Equipped ? MissionLevel.Equipped : MissionLevel.Standard;
+                int routes = 0;
+                if (Automatic)
+                    for (int i = 0; i < Branches; i++)
+                        if (AutoShip(i) && Goal(BranchBread(i)) > 0) routes++;
+                return routes == 2 ? MissionLevel.TwoOutlets : routes == 1 ?
+                    MissionLevel.OneOutlet : MissionLevel.Expanded;
+            }
+        }
+
+        // Only permanent purchases constrain the issued card. Today's assignment
+        // and automatic delivery settings may have changed since it was issued.
+        bool CanHold(MissionLevel level) => level switch
+        {
+            MissionLevel.Unset => true,
+            MissionLevel.Standard => true,
+            MissionLevel.Equipped => Equipped,
+            MissionLevel.Staffed => Staff > 0,
+            MissionLevel.Expanded => FloorLevel > 0,
+            MissionLevel.OneOutlet => Branches > 0,
+            MissionLevel.TwoOutlets => Branches == 2,
+            _ => false
+        };
+
+        public ShopMission Mission => new ShopMission(book.missionId, book.missionProgress, book.missionLevel);
+        public ShopMission NextMission => new ShopMission(book.missionId + 1, 0, NextLevel);
+        public int MissionGold => book.missionGold;
+        public bool CanClaimMission => Continuous && Mission.Ready && Cash <= MaxCash - Mission.Reward &&
+            Mission.Id < int.MaxValue - 1;
+
+        void Track(MissionKind kind, int amount)
+        {
+            var task = Mission;
+            if (Continuous && !settlingOffline && task.Kind == kind && !task.Ready)
+                book.missionProgress = Math.Min(task.Target, task.Progress + amount);
+        }
+
+        public bool ClaimMission(int expectedId)
+        {
+            var task = Mission;
+            if (!CanClaimMission || task.Id != expectedId) return false;
+            book.cash += task.Reward;
+            book.missionGold += task.Reward;
+            book.missionProgress = 0;
+            book.missionId++;
+            book.missionLevel = NextLevel;
+            return true;
+        }
+
+        bool ValidMission()
+        {
+            // A claim requires one sale or display event, except for at most one
+            // completed goal brought from yesterday. A full shelf can carry over.
+            int maxClaims = 1 + Guests * 2 + Capacity;
+            if (!CanHold(book.missionLevel) || book.missionId < 0 || book.missionId == int.MaxValue ||
+                (uint)book.missionProgress > Mission.Target || MissionGold < 0 ||
+                MissionGold > (Staff > 0 ? 15 : 10) * Math.Min(maxClaims, book.missionId)) return false;
+            return Continuous || (book.missionLevel == MissionLevel.Unset &&
+                book.missionId == 0 && book.missionProgress == 0 && MissionGold == 0);
+        }
+    }
+}

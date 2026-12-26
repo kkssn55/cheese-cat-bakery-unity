@@ -1,6 +1,6 @@
 # 치즈냥 베이커리 (Unity)
 
-원하는 빵의 재료와 수량을 정하고, 치즈와 함께 굽고 팔아 가게를 키우는 3D 모바일 경영 게임입니다. [첫 영업과 빵별 손익](docs/bakery-management.md) · [플레이 영상](docs/renders/bakery/day.webm) [치즈의 여덟 동작과 관절표](docs/cheese-rig.md)를 볼 수 있습니다. 기존 [웹 저장소](https://github.com/kkssn55/cheese-cat-bakery)는 이관 원본으로만 사용합니다.
+원하는 빵의 재료와 수량을 정하고, 치즈와 함께 굽고 팔아 가게를 키우는 3D 모바일 경영 게임입니다. [첫 영업과 빵별 손익](docs/bakery-management.md) · [증축·알바·지점 운영](docs/shop-growth.md) · [복귀 정산과 목표](docs/return-and-missions.md) · [플레이 영상](docs/renders/bakery/day.webm) · [치즈의 여덟 동작과 관절표](docs/cheese-rig.md)를 볼 수 있습니다. 기존 [웹 저장소](https://github.com/kkssn55/cheese-cat-bakery)는 이관 원본으로만 사용합니다.
 
 ## 실행
 

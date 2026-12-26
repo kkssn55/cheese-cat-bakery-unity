@@ -10,6 +10,7 @@ fi
 test -x "$player"
 # Verify the exported files independently of the in-game acceptance checks.
 readonly compact=640x360 wide=852x393 views=12
+export BAKERY_BOOKS="$PWD/Tools/CoreTests/Fixtures"
 for size in "$compact" "$wide"; do
     export BAKERY_FRAMES="$PWD/player-check/$size"
     mkdir -p "$BAKERY_FRAMES"
@@ -24,6 +25,7 @@ for size in "$compact" "$wide"; do
     grep -q "^Bakery traffic ${size%x*} arrival=[1-9].* departure=[1-9]" "$log"
     grep -q "^Bakery feet ${size%x*} routes=146 paws=292 maxSlip=" "$log"
     grep -q "^Bakery store ${size%x*} complete shots=42 visits=5 sales=62 profit=33 " "$log"
+    grep -q "^Bakery store ${size%x*} growth shots=13 v1=61 v5=5225 shipped=[1-9]" "$log"
     grep -q "^Bakery opening ${size%x*} guest=0 " "$log"
     for sample in 06-oven fan-ready heat-warning; do
         grep -q "^Bakery gauge ${size%x*} $sample " "$log"
@@ -83,7 +85,17 @@ views = int(sys.argv[3])
 service = sorted((folder/'bakery').glob('*.png'))
 if [path.name[:2] for path in service] != [f'{index:02}' for index in range(1, 43)]:
     raise ValueError('Missing bakery screen')
-for screen in service:
+returns = sorted((folder/'continuous').glob('return-*.png'))
+if [path.stem for path in returns] != ['return-capped', 'return-equipped', 'return-floor',
+                                      'return-funds', 'return-mission', 'return-next',
+                                      'return-off', 'return-ready', 'return-summary']:
+    raise ValueError('Missing return or mission screen')
+growth = sorted((folder/'continuous').glob('growth-*.png'))
+if [path.stem for path in growth] != ['growth-confirm', 'growth-delivery', 'growth-dispatch',
+                                    'growth-duty', 'growth-floor', 'growth-goal', 'growth-loaf', 'growth-plan',
+                                    'growth-return', 'growth-street', 'growth-team', 'growth-transfer', 'growth-wait']:
+    raise ValueError('Missing expansion, staff, branch or save migration screen')
+for screen in service + returns + growth:
     data = screen.read_bytes()
     if not data.startswith(b'\x89PNG\r\n\x1a\n') or struct.unpack_from('>II', data, 16) != expected:
         raise ValueError(f'Invalid bakery frame {screen.name}')

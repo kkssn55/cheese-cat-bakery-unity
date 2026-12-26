@@ -8,40 +8,77 @@ namespace CheeseCat.Atelier
     public sealed partial class WorkshopEntry
     {
         const string StoreKey = "cheesecat.bakery.business.v1";
-        const string StoreBackup = StoreKey + ".backup";
+        readonly ShopStorage storage = new ShopStorage(StoreKey);
         [Serializable]
         sealed class ShopSave
         {
             public ShopBook book;
             public float x,z,yaw;
+            public long revision;
+        }
+        [Serializable]
+        sealed class V5Save
+        {
+            public V5Book book = null;
+        }
+        // JsonUtility can materialize missing inline objects with their field
+        // initializers. ShopBook's initializers describe a valid new shop, so
+        // read the required wire fields without those defaults first.
+        [Serializable]
+        sealed class ShopHeader
+        {
+            [Serializable]
+            public sealed class Record
+            {
+                public int version=0, day=0, portions=0;
+                public int[] stock=null, price=null, made=null, sold=null, takings=null;
+                public bool Complete(int slots) => day>0 && portions>0 && stock?.Length==slots &&
+                    price?.Length==slots && made?.Length==slots && sold?.Length==slots && takings?.Length==slots;
+            }
+            public Record book = null;
         }
         BakehouseView bakery;
         SellingFloor floor;
         ShopControls bakeryInput;
         ShopRun owner;
-        bool managing, readOnlyBook;
-        string lastGood;
+        bool managing;
+        bool readOnlyBook => storage.ReadOnly;
         float shopTime, shopPartial;
         readonly List<RaycastResult> touchHits = new List<RaycastResult>(6);
 
-        static string Serialize(ShopRun run)
+        static ShopSave Envelope(ShopRun run)
         {
             var floor = run.Cook;
-            var data = new ShopSave { book=run.Store.Snapshot(), x=floor.X, z=floor.Z, yaw=floor.Yaw };
-            return JsonUtility.ToJson(data);
+            return new ShopSave { book=run.Store.Snapshot(), x=floor.X, z=floor.Z, yaw=floor.Yaw };
         }
+        public static string Serialize(ShopRun run) => JsonUtility.ToJson(Envelope(run));
 
         // Resume what was physically in hand/sold, never replay outstanding taps after a reload.
-        static ShopRun ReadShop(string raw, out bool future)
+        public static ShopRun ReadShop(string raw, out bool future) => ReadShop(raw, out future, out _, out _);
+        static ShopRun ReadShop(string raw, out bool future, out int version, out long revision)
         {
             future = false;
+            version = 0;
+            revision = 0;
             if (string.IsNullOrEmpty(raw)) return null;
             try
             {
+                var header = JsonUtility.FromJson<ShopHeader>(raw)?.book;
+                if (header == null) return null;
+                version = header.version;
+                future = version > 1 && version != 5 && version != ShopBook.Version;
+                if (future || version<1 || !header.Complete(version==1 ? 9 : ShopMenu.Slots)) return null;
                 var data = JsonUtility.FromJson<ShopSave>(raw);
-                if (data?.book == null) return null;
-                future = data.book.version > 1;
-                if (!BakeryBusiness.TryRestore(data.book,out var store)) return null;
+                if (data?.book == null || data.book.version != version) return null;
+                if (version == ShopBook.Version) revision = data.revision;
+                if (revision < 0 || revision == long.MaxValue) return null;
+                BakeryBusiness store;
+                if (version == 5)
+                {
+                    var previous = JsonUtility.FromJson<V5Save>(raw);
+                    if (!BakeryBusiness.TryImportV5(previous?.book, out store)) return null;
+                }
+                else if (!BakeryBusiness.TryRestore(data.book, out store)) return null;
                 var run = new ShopRun(store);
                 run.Cook.Place(data.x,data.z,data.yaw);
                 if (store.Step == BakeStep.Kneading)
@@ -51,38 +88,88 @@ namespace CheeseCat.Atelier
             catch (ArgumentException) { return null; }
         }
 
-        ShopRun LoadShop()
+        // Two writes in the same second can be either side of a claim. Compare
+        // revisions, not wall clocks. Both old formats have revision zero and
+        // used the primary key for the latest book.
+        public sealed class ShopStorage
         {
-            if (!isolated && (PlayerPrefs.HasKey(StoreKey) || PlayerPrefs.HasKey(StoreBackup)))
+            readonly string key, backup;
+            long revision;
+            string lastGood;
+            public bool ReadOnly { get; private set; }
+
+            public ShopStorage(string key)
             {
-                foreach (string key in new[] { StoreKey, StoreBackup })
-                {
-                    var text = PlayerPrefs.GetString(key);
-                    var run = ReadShop(text,out bool future);
-                    if (future) break;
-                    if (run == null) continue;
-                    lastGood = text;
-                    return run;
-                }
-                readOnlyBook = true;
+                this.key=key;
+                backup=key+".backup";
             }
-            return new ShopRun(new BakeryBusiness());
+
+            public ShopRun Load()
+            {
+                string primary=PlayerPrefs.GetString(key), spare=PlayerPrefs.GetString(backup);
+                var run=ReadShop(primary,out bool future,out int version,out revision);
+                lastGood=null;
+                string text=primary;
+                if (!future && spare!=primary)
+                {
+                    var other=ReadShop(spare,out future,out int format,out long next);
+                    if (other!=null && (run==null || next>revision))
+                    {
+                        run=other;
+                        version=format;
+                        revision=next;
+                        text=spare;
+                    }
+                }
+                ReadOnly=future || run==null && (PlayerPrefs.HasKey(key) || PlayerPrefs.HasKey(backup));
+                if (ReadOnly || run==null) return new ShopRun(new BakeryBusiness());
+                // Archives are never replayed as backups. Repair missing or stale
+                // mirrors on the first checkpoint, even if the clock did not move.
+                string source=key+".source.v"+version;
+                if (version!=ShopBook.Version && !PlayerPrefs.HasKey(source)) PlayerPrefs.SetString(source,text);
+                if (primary==spare) lastGood=text;
+                return run;
+            }
+
+            public void Save(ShopRun run, long utc, bool allowReturn)
+            {
+                if (ReadOnly || run==null) return;
+                run.Checkpoint(utc,allowReturn);
+                var data=Envelope(run);
+                data.revision=revision;
+                if (lastGood!=null && JsonUtility.ToJson(data)==lastGood) return;
+                data.revision=++revision;
+                string current=JsonUtility.ToJson(data);
+                PlayerPrefs.SetString(backup,current);
+                PlayerPrefs.SetString(key,current);
+                PlayerPrefs.Save();
+                lastGood=current;
+            }
         }
 
-        void StoreShop()
+        static long UtcSeconds => DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+
+        void StoreShop() => SaveShopAt(UtcSeconds, true);
+        void SaveShopAt(long utc, bool allowReturn)
         {
-            if (isolated || readOnlyBook || owner == null) return;
-            var current = Serialize(owner);
-            if (current == lastGood) return;
-            PlayerPrefs.SetString(StoreBackup,lastGood ?? current);
-            PlayerPrefs.SetString(StoreKey,current);
-            PlayerPrefs.Save();
-            lastGood = current;
+            if (!isolated) storage.Save(owner,utc,allowReturn);
+        }
+
+        bool ResumeBakery(bool onFloor)
+        {
+            if (isolated || readOnlyBook || owner == null) return false;
+            long now=UtcSeconds;
+            bool posted=owner.ResumeShop(now);
+            // Post cash, stock, receipt and consumed time in a single save before showing it.
+            SaveShopAt(now,onFloor);
+            return posted;
         }
 
         void PrepareBakery()
         {
-            owner = LoadShop();
+            owner = isolated ? new ShopRun(new BakeryBusiness()) : storage.Load();
+            owner.Store.StartService();
+            ResumeBakery(true);
             bakery = new BakehouseView(art,transform,lens,true);
             floor = new SellingFloor(bakery,art);
             bakeryInput = new ShopControls(AimShop);
@@ -97,6 +184,7 @@ namespace CheeseCat.Atelier
             {
                 view.Root.gameObject.SetActive(false);
                 input.Release();
+                StoreShop();
             }
             managing = true;
             bakery.Root.gameObject.SetActive(true);
@@ -107,7 +195,8 @@ namespace CheeseCat.Atelier
 
         void StartChallenge()
         {
-            StoreShop();
+            // Time spent playing Oven Rush is foreground time, even if the app crashes.
+            SaveShopAt(UtcSeconds,false);
             managing = false;
             bakeryInput.Release();
             bakery.Root.gameObject.SetActive(false);
@@ -163,6 +252,11 @@ namespace CheeseCat.Atelier
             if (!managing || hud.Blocked || !Safe.Contains(pixel)) return;
             if (!drag)
             {
+                for (int i=0;i<owner.Store.FloorLevel;i++)
+                {
+                    var wing=(Vector2)bakery.WindowPoint(BakehouseView.WingX(i),.74f,-1.99f);
+                    if ((wing-pixel).magnitude < .082f*Safe.height) { hud.OpenWing(i); return; }
+                }
                 if (bakery.Visitor && owner.Store.Wanted!=Bread.None)
                 {
                     var guest = (Vector2)lens.WorldToScreenPoint(bakery.Visitor.position+Vector3.up*.45f);
@@ -215,18 +309,22 @@ namespace CheeseCat.Atelier
             int ms=(int)shopPartial;
             shopPartial-=ms;
             var previous=store.Step;
-            int sales=store.Sales;
+            bool ready=store.Mission.Ready;
+            int sales=store.Sales, dayBefore=store.Day;
             bool changed=store.Advance(ms);
             owner.Tick(dt);
             if (changed || owner.Reached!=WorkPlace.Floor)
             {
-                if (sales!=store.Sales) Tone(1.75f);
+                if (dayBefore!=store.Day) hud.Notify($"어제 매출 {store.YesterdaySales} · 이익 {store.YesterdayProfit}");
+                else if (sales!=store.Sales) Tone(1.75f);
                 else if (previous!=BakeStep.Ready && store.Step==BakeStep.Ready) Tone(1.54f);
                 else if (owner.Reached!=WorkPlace.Floor) Tone(ShopRun.Pantry(owner.Reached) ? 1.12f : .86f);
                 StoreShop();
             }
             if (owner.Notice!=null) hud.Notify(owner.Notice);
+            if (!ready && store.Mission.Ready) hud.Notify($"목표 달성 · {store.Mission.Reward}골드 받기");
             floor.Draw(owner,shopTime,dt);
+            bakery.Street(hud.StreetOpen,Safe,Screen.width,Screen.height);
             hud.DrawBakery(bakery,shopTime,dt,audible);
         }
     }

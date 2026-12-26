@@ -26,10 +26,15 @@ namespace CheeseCat.Atelier
         public void BackPage()
         {
             if (!Blocked) ShowPage(Page.Options);
+            else if (page==Page.Return) LeaveReturn(Page.Floor);
+            else if (page==Page.Transfer) LeaveTransfer();
+            else if (page==Page.Duties) ShowPage(Page.Team);
+            else if (page==Page.Street) ShowPage(Page.Dispatch);
+            else if (page==Page.Contract || page==Page.Team || page==Page.Dispatch) ShowPage(Page.Growth);
             else if (page==Page.Price) ShowPage(prior);
             else if (page==Page.Upgrade) ShowPage(Page.Equipment);
             else if (page==Page.Tips) ShowPage(Page.Options);
-            else if (page==Page.Breakdown) ShowPage(Page.Summary);
+            else if (page==Page.Breakdown) ShowPage(Store.Continuous ? Page.Policy : Page.Summary);
             else if (page!=Page.Summary && page!=Page.ReadOnly) ShowPage(Page.Floor);
         }
 
@@ -51,6 +56,16 @@ namespace CheeseCat.Atelier
             }
             switch (page)
             {
+                case Page.Return: ReturnPage(); break;
+                case Page.Growth: GrowthPage(); break;
+                case Page.Contract: ContractPage(); break;
+                case Page.Team: TeamPage(); break;
+                case Page.Duties: DutiesPage(); break;
+                case Page.Dispatch: DispatchPage(); break;
+                case Page.Street: StreetPage(); break;
+                case Page.Transfer: TransferPage(); break;
+                case Page.Mission: MissionPage(); break;
+                case Page.Policy: PolicyPage(); break;
                 case Page.Book: Recipes(); break;
                 case Page.Price: RecipeDetails(); break;
                 case Page.Portions: BatchSize(); break;
@@ -83,9 +98,31 @@ namespace CheeseCat.Atelier
             ShowPage(Page.Price);
         }
 
+        void PolicyPage()
+        {
+            Title("치즈의 자동 보충");
+            Choice("Automation",Store.Automatic ? "자동 끄기" : "자동 켜기",-139,48,128,()=>
+            {
+                run.Automate(!Store.Automatic);
+                noticeLeft=0;
+                Post();
+                ShowPage(Page.Policy);
+            },Store.Automatic ? art.mint : art.honey);
+            Choice("Targets","메뉴 · 재고",0,48,128,OpenBook);
+            Choice("Growth","매장 확장",139,48,128,()=>ShowPage(Page.Growth),art.mint);
+            Line("목표를 누르면 1개씩 늘고 최대 다음은 0개(중지)예요.",3,16);
+            Line(!Store.HasSettlement ? "마지막 손님이 나가면 다음 날이 시작돼요." :
+                $"어제 매출 {Store.YesterdaySales}  ·  이익 {Store.YesterdayProfit}  ·  투자 {Store.YesterdayPurchases}",-30,16);
+            Choice("Ledger today","오늘 장부",-139,-88,128,()=>ShowPage(Page.Ledger));
+            Choice("Small goals","짧은 목표",0,-88,128,()=>ShowPage(Page.Mission),art.Tool("pill_pink"));
+            Choice("Profit today","빵별 손익",139,-88,128,()=>{ reportFrom=0; ShowPage(Page.Breakdown); },art.mint);
+        }
+
         void Recipes()
         {
             Title("레시피 노트");
+            if (Store.Known(Bread.Loaf))
+                Choice("Recipe Loaf","식빵",-157,104,91,()=>Select(Bread.Loaf),art.mint);
             for(int i=0;i<Recipe.All.Count;i++)
             {
                 Recipe r=Recipe.All[i];
@@ -104,7 +141,7 @@ namespace CheeseCat.Atelier
 
         void RecipeDetails()
         {
-            var r=Recipe.Get(chosenBread);
+            var r=ShopMenu.Get(chosenBread);
             bool secret=r.Hidden && !Store.Known(r.Id);
             Title(secret ? "숨은 레시피" : r.Name);
             if (secret)
@@ -140,7 +177,7 @@ namespace CheeseCat.Atelier
             {
                 Line($"판매가 {r.Price}골드    ·    보유 {Gold(Store.Cash)}골드",-32);
                 bool funds=Store.Cash>=r.UnlockCost;
-                var study=Choice("Learn",Store.Hours!=ShopHours.Preparing ? "영업 준비 중에 배워요" :
+                var study=Choice("Learn",!Store.CanManage ? "영업 준비 중에 배워요" :
                     Store.Step!=BakeStep.Empty ? "진열 후 배울 수 있어요" :
                     funds ? $"{r.UnlockCost}골드로 배우기" : $"{r.UnlockCost}골드 필요",0,-87,243,()=>
                 {
@@ -148,12 +185,10 @@ namespace CheeseCat.Atelier
                     Post(1.63f);
                     ShowPage(Page.Price);
                 });
-                study.interactable=funds && Store.Hours==ShopHours.Preparing && Store.Step==BakeStep.Empty;
+                study.interactable=funds && Store.CanManage && Store.Step==BakeStep.Empty;
                 return;
             }
-            int looking=Store.Demand(r.Id);
-            InkAt(Leaf,looking>0 ? $"이 가격에 살 손님  {looking}명 중 {Store.Demand(r.Id,true)}명" :
-                "이 빵을 찾는 손님이 없어요",15,39,-3,307,21);
+            InkAt(Leaf,Forecast(r.Id),15,39,-3,307,21);
             InkAt(Leaf,"판매가",16,-170,-39,68,24);
             for(int i=-1;i<=1;i++)
             {
@@ -168,17 +203,29 @@ namespace CheeseCat.Atelier
                 if (on) Art(price.transform,art.Tool("check"),-39,10,24,24);
             }
             bool featured=Store.Featured.Id==r.Id;
-            var sign=Choice("Promote",featured ? "오늘의 빵" : "오늘의 빵으로",-95,-92,177,()=>
+            if (Store.Continuous)
+            {
+                int goal=Store.Goal(r.Id);
+                Choice("Goal","목표 "+goal+"개",-141,-92,128,()=>
+                {
+                    Store.SetGoal(r.Id,(goal+1)%(Store.Capacity+1));
+                    Post();
+                    ShowPage(Page.Price);
+                },art.mint);
+            }
+            var sign=Choice("Promote",featured ? "오늘의 빵" : "오늘의 빵으로",
+                Store.Continuous ? -5 : -95,-92,Store.Continuous ? 134 : 177,()=>
             {
                 if (!Store.Promote(r.Id)) return;
                 Post(1.47f);
                 ShowPage(Page.Price);
             },art.Tool("pill_pink"));
-            sign.interactable=Store.Hours==ShopHours.Preparing && !featured;
-            Choice("Pin recipe","이 빵 준비하기",94,-92,171,()=>
+            sign.interactable=Store.CanManage && !featured;
+            Choice("Pin recipe","이 빵 준비하기",Store.Continuous ? 135 : 94,-92,Store.Continuous ? 137 : 171,()=>
             {
                 // Selection never spends money and never discards a partially mixed bowl.
                 if (!Store.SetPlan(r.Id)) return;
+                run.HoldBowl();
                 Post();
                 ShowPage(Page.Floor);
                 Notify(r.Name+"  ·  "+Store.Portions+"개 준비");
@@ -189,7 +236,7 @@ namespace CheeseCat.Atelier
         {
             var r=run.Guide;
             Title("한 번에 구울 수량");
-            int space=Store.Capacity-Store.OnDisplay-Store.Count;
+            int space=Store.Space;
             Line(r==null ? (Store.Trial?.Hint ?? "아직 맞는 조합이 없어요. 재료를 바꿔 보세요.") :
                 $"{BowlName(r)}    ·    진열대 빈자리 {space}칸    ·    보유 {Gold(Store.Cash)}골드",55);
             for(int i=1;i<=Store.BatchLimit;i++)
@@ -199,11 +246,12 @@ namespace CheeseCat.Atelier
                 var count=Choice("Quantity "+n,n+"개",x,8,78,()=>
                 {
                     if (!Store.SetPortions(n)) return;
+                    run.HoldBowl();
                     Post();
                     ShowPage(Page.Floor);
                 },n==Store.Portions ? art.mint : art.honey);
                 bool free=Store.Sample && r?.Id==Bread.Cheese && n==1;
-                int cost=free || r==null ? 0 : Store.Cost(r)*n;
+                int cost=free || r==null ? 0 : Store.BatchCost(r,n);
                 count.interactable=r!=null && n<=space && cost<=Store.Cash;
                 if (r!=null) InkAt(Leaf,free ? "무료" : cost+"골드",15,x,-31,78,22);
             }
@@ -242,17 +290,21 @@ namespace CheeseCat.Atelier
         List<Bread> Menu()
         {
             var menu=new List<Bread>();
-            foreach (var r in Recipe.All) if (Store.Known(r.Id)) menu.Add(r.Id);
+            foreach (var r in ShopMenu.All) if (Store.Known(r.Id)) menu.Add(r.Id);
             return menu;
         }
 
         void LedgerPage()
         {
             Title($"{Store.Day}일차  ·  가게 장부");
+            if (Store.Continuous)
+                Choice("Growth","확장",-158,104,94,()=>ShowPage(Page.Growth),art.mint);
             var list=Menu();
             if (offset>=list.Count) offset=0;
             int shown=Mathf.Min(4,list.Count-offset);
-            Line($"손님 {Store.Guests-Store.Completed}명 남음     매출 {Gold(Store.Sales)}     재료비 {Gold(Store.Materials)}     이익 {Gold(Store.Profit)}",67,16);
+            Line(Store.Staff==0 ?
+                $"손님 {Store.Guests-Store.Completed}명 남음     매출 {Gold(Store.Sales)}     재료비 {Gold(Store.Materials)}     이익 {Gold(Store.Profit)}" :
+                $"매출 {Gold(Store.Sales)}   재료비 {Store.Materials}   급여 {Store.Wages}   예상 이익 {Store.Profit}",65,16);
             for (int j=0;j<shown;j++)
             {
                 Bread id=list[offset+j];
@@ -265,9 +317,9 @@ namespace CheeseCat.Atelier
                 InkAt(Leaf,$"진열 {Store.Stock(id)}  주문 {Store.Demand(id)}",14,x,-56,103,22);
             }
             if (list.Count>4)
-                Choice("More loaves",offset==0?"다음 빵":"앞의 빵",-157,-101,98,()=>
+                Choice("More loaves",offset+4<list.Count?"다음 빵":"처음으로",-157,-101,98,()=>
                 {
-                    offset=offset==0 ? 4 : 0;
+                    offset=offset+4<list.Count ? offset+4 : 0;
                     ShowPage(Page.Ledger);
                 },art.Tool("pill_pink"));
             var book=Choice("Ledger recipes","레시피 노트",list.Count>4 ? -36 : -86,-101,133,OpenBook);
@@ -305,8 +357,8 @@ namespace CheeseCat.Atelier
             Art(Leaf,UpgradeArt(selection),0,39,67,60);
             Line(UpgradeEffect(selection),-14,18);
             int cost=BakeryBusiness.UpgradePrice(selection);
-            Line(Store.Hours==ShopHours.Preparing && Store.Step==BakeStep.Empty ?
-                $"보유 {Gold(Store.Cash)}골드    ·    설비비 {cost}골드" : "문을 열기 전, 굽는 빵이 없을 때 바꿀 수 있어요.",-45,16);
+            Line(Store.CanManage && Store.Step==BakeStep.Empty ?
+                $"보유 {Gold(Store.Cash)}골드    ·    설비비 {cost}골드" : "굽는 빵이 없을 때 바꿀 수 있어요.",-45,16);
             Choice("Cancel","돌아가기",-92,-90,140,()=>ShowPage(Page.Equipment),art.mint);
             var buy=Choice("Buy equipment",cost>Store.Cash ? "골드 부족" : "설치하기",82,-90,161,()=>
             {
@@ -314,7 +366,7 @@ namespace CheeseCat.Atelier
                 Post(1.55f);
                 ShowPage(Page.Equipment);
             });
-            buy.interactable=Store.Step==BakeStep.Empty && Store.Hours==ShopHours.Preparing && cost<=Store.Cash;
+            buy.interactable=Store.Step==BakeStep.Empty && Store.CanManage && cost<=Store.Cash;
         }
 
         public void CustomerPage()
@@ -347,11 +399,12 @@ namespace CheeseCat.Atelier
                 Choice("Make order",Name(id)+" 준비하기",0,-23,226,()=>
                 {
                     if (!Store.SetPlan(id)) return;
+                    run.HoldBowl();
                     Post();
                     ShowPage(Page.Floor);
                 });
             var substitute=Bread.None;
-            foreach (var r in Recipe.All)
+            foreach (var r in ShopMenu.All)
                 if (r.Id!=id && Store.CanOffer(r.Id) && (substitute==Bread.None || Store.Price(r.Id)>Store.Price(substitute)))
                     substitute=r.Id;
             if (substitute!=Bread.None)
@@ -394,11 +447,12 @@ namespace CheeseCat.Atelier
         int reportFrom;
         void Breakdown()
         {
-            Title(Store.Day+"일차  ·  빵별 손익");
+            Title(Store.Transfer.active ? "이관 후 빵별 손익" : Store.Day+"일차  ·  빵별 손익");
             // Use the prices paid at the register, including price changes and
             // substitutions. The whole batch was paid for even if some was left.
             var menu = Menu();
-            menu.RemoveAll(id=>Store.Made(id)==0);
+            menu.RemoveAll(id=>Store.Made(id)==0 && Store.Spent(id)==0);
+            if (menu.Count==0) Line("아직 만든 빵이 없어요.",0);
             int count=Math.Min(4,menu.Count-reportFrom);
             for(int i=0;i<count;i++)
             {
@@ -412,12 +466,12 @@ namespace CheeseCat.Atelier
                 InkAt(Leaf,Signed(Store.Revenue(id)-Store.Spent(id))+"골드",18,x,-60,101,24);
             }
             if (menu.Count>4)
-                Choice("Flip",reportFrom==0 ? "다음 빵" : "앞의 빵",-85,-101,125,()=>
+                Choice("Flip",reportFrom+4<menu.Count ? "다음 빵" : "처음으로",-85,-101,125,()=>
                 {
-                    reportFrom=reportFrom==0 ? 4 : 0;
+                    reportFrom=reportFrom+4<menu.Count ? reportFrom+4 : 0;
                     ShowPage(Page.Breakdown);
                 });
-            Choice("Back to receipt","결산으로",menu.Count>4 ? 77 : 0,-101,154,()=>ShowPage(Page.Summary),art.mint);
+            Choice("Back to receipt",Store.Continuous ? "자동 보충" : "결산으로",menu.Count>4 ? 77 : 0,-101,154,()=>ShowPage(Store.Continuous ? Page.Policy : Page.Summary),art.mint);
         }
 
         string Special()
@@ -445,7 +499,7 @@ namespace CheeseCat.Atelier
             Title("영업 안내");
             Line("재료 그림을 차례로 누르면 치즈가 가져와요.",54);
             Line("왼쪽 반죽대에서 섞고 화덕에 넣어요.",21);
-            Line("다 구운 빵을 진열하고 문을 열면 손님이 와요.",-12);
+            Line(Store.Continuous ? "손님은 30초 기다려요. 자동 버튼으로 보충을 켜요." : "다 구운 빵을 진열하고 문을 열면 손님이 와요.",-12);
             Line("단골이 늘면 더 많은 손님이 찾아와요.",-45);
             Choice("Read recipes","레시피 노트",0,-93,163,OpenBook);
         }
