@@ -1,0 +1,53 @@
+name: iOS TestFlight
+run-name: 'Verify TestFlight 0.1.0 (202612261326) for PR #32 · GET only'
+# Manual, single-build verification of 51954107813. No archive, upload, invitations or review.
+on:
+  workflow_dispatch:
+    inputs:
+      upload_run:
+        description: 'Verify the existing PR #32 upload 51954107813'
+        type: string
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  verify:
+    name: Check Apple processing for 202612261326
+    if: >-
+      github.repository == 'kkssn55/cheese-cat-bakery-unity' &&
+      github.ref == 'refs/heads/codex/testflight-status-9092d6c' &&
+      github.actor == github.repository_owner &&
+      github.run_attempt == 1 &&
+      inputs.upload_run == '51954107813'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Confirm upload run and source CI
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/kkssn55/cheese-cat-bakery-unity/actions/runs/51954107813 |
+            jq -e '.conclusion == "success" and .head_sha == "02b11496f1e7c08ee209c38fd084c9bc728e017d" and .run_attempt == 1'
+          gh api repos/kkssn55/cheese-cat-bakery-unity/actions/runs/51907708671 |
+            jq -e '.conclusion == "success" and .head_sha == "9092d6c9b8e2e20bf2e40a2aabbaab636ca6569f"'
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /Tools/TestFlight/status.mjs
+      - name: Validate the read-only script
+        run: |
+          set -euo pipefail
+          echo "2dd5aaf4f264c32b43f7962155e568d216201db0b72ddbf1ab725ad5a8d460a2  Tools/TestFlight/status.mjs" | sha256sum -c -
+          node --check Tools/TestFlight/status.mjs
+      - name: Read this build's status and group counts from Apple
+        env:
+          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY || secrets.APP_STORE_CONNECT_PRIVATE_KEY_BASE64 }}
+          VERIFIED_BUILD: '202612261326'
+        run: node Tools/TestFlight/status.mjs
