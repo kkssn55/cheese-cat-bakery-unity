@@ -101,6 +101,6 @@
 | 상시영업 | [ContinuousShopCoreTests](../Assets/Tests/EditMode/ContinuousShopCoreTests.cs)에서 대기 만료, 이월, 목표와 예산, 수동 개입, 반복 복원을 확인한다. 저장소 루트에서 `dotnet run --project Tools/CoreTests`로 실행한다. |
 | 조합과 정산 | [BakeryBusinessCoreTests](../Assets/Tests/EditMode/BakeryBusinessCoreTests.cs)에서 시간, 원가, 조합 실패, 가격 변경 전후 매출, 중복 판매, 품절과 남은 빵, 반복 영업과 저장 복원을 점검한다. |
 | 동선 | [ShopFloorCoreTests](../Assets/Tests/EditMode/ShopFloorCoreTests.cs)에서 장거리 경로, 장애물 교차, 잘못 담은 재료와 빠른 연속 입력을 점검한다. |
-| 촬영 | [WorkshopStoreCheck](../Assets/Scripts/Atelier/WorkshopStoreCheck.cs)의 `TradingDay`가 상시영업 화면에서 목표 변경과 자동 판매, 저장 왕복을 검사한 뒤 기존 수동 개점 기록을 재현한다. 640×360과 852×393에서 가구의 실제 화면 좌표와 UI 버튼을 누른다. 장면마다 글자가 있을 때와 없을 때를 대조한다. `Tools/CI/check_player.sh`가 해상도당 경영 화면 42장과 기존 오븐 러시·마을 검사를 확인한다. |
+| 촬영 | [WorkshopStoreCheck](../Assets/Scripts/Atelier/WorkshopStoreCheck.cs)의 `TradingDay`가 640×360과 852×393에서 자동 보충 설정, 목표 변경, 반죽 이동, 첫 판매 화면의 조작 영역과 글자 배치를 검사한다. CI의 `workshop-frames` 안에 해상도별 `continuous/live-*.png` 4장이 남는다. 저장 왕복 검사 뒤에는 기존 수동 개점 기록을 재현한다. `Tools/CI/check_player.sh`가 해상도당 기존 경영 화면 42장과 오븐 러시·마을 검사를 확인한다. |
 | 영상 범위 | Linux Unity 플레이어에서 `BAKERY_STORE_FILM=1`과 `-bakery-check`를 사용했다. 보행을 수정한 버전에서 30Hz의 자동 입력으로 첫날과 둘째 날 준비를 기록했다. 원본은 852×393이며 영상에만 아래쪽 1픽셀을 덧대 852×394로 인코딩했다. 메뉴를 읽을 수 있게 일부 화면을 멈췄고 소리는 없다. 32~37번, 39~40번은 긴 이름과 진열대 10칸, 재료 계량을 확인하는 별도 저장 상태이며 영상에 넣지 않았다. |
 | 실기기에서 확인할 일 | 양쪽 가로 방향 노치와 홈 인디케이터, 화면 아래 재료를 한 손으로 빠르게 누르기, 드래그 후 잘못된 주문 유무, 작은 치즈의 동작과 손님 가독성, 앱 전환 후 복귀, 발열과 3일 이상 운영할 때의 재미. |

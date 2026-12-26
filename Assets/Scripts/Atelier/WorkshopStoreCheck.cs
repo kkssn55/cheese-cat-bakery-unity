@@ -198,17 +198,27 @@ namespace CheeseCat.Atelier
         {
             inStoreCheck=true;
             Need(owner.Store.Continuous && owner.Store.Customer==BuyerStep.Entering,"Expected live service");
+            // Each page creates fresh graphics. Let the canvas render before the next raycast.
             ShopClick("Ledger");
+            yield return "live-policy";
             ShopClick("Automation");
+            yield return null;
             ShopClick("Targets");
+            yield return null;
             ShopClick("Recipe Cheese");
+            yield return null;
             ShopClick("Goal");
+            yield return "live-target";
             ShopClick("Close page");
+            yield return null;
             ShopClick("Close page");
-            Need(owner.Store.Automatic && owner.Store.Goal(Bread.Cheese)==4,"Policy controls failed");
+            Need(!hud.Blocked && owner.Store.Automatic && owner.Store.Goal(Bread.Cheese)==4,"Policy controls failed");
+            TickBakery(.05f);
+            yield return "live-refill";
             for (int i=0;i<600 && owner.Store.Sales==0;i++) TickBakery(.05f);
             Need(owner.Store.Sales==10,"No automatic cheese sale");
             RoundTrip();
+            yield return "live-sale";
 
             // Keep the original manual day and all its reference shots reproducible.
             owner=new ShopRun(new BakeryBusiness());
@@ -560,6 +570,13 @@ namespace CheeseCat.Atelier
             if (!recordStore && label==null) return;
             frame.ReadPixels(new Rect(0,0,Screen.width,Screen.height),0,0,false);
             frame.Apply(false);
+            if (label!=null && label.StartsWith("live-",StringComparison.Ordinal))
+            {
+                var folder=Directory.CreateDirectory(Path.Combine(captures,"continuous"));
+                File.WriteAllBytes(Path.Combine(folder.FullName,label+".png"),frame.EncodeToPNG());
+                CheckLayout();
+                return;
+            }
             if (label==BlankFrame) { CheckInk(frame.GetPixels32()); return; }
             if (recordStore)
                 File.WriteAllBytes(Path.Combine(captures,"service",$"f{storeFrame++:D5}.jpg"),frame.EncodeToJPG(94));
