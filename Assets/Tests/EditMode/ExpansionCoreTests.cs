@@ -197,6 +197,47 @@ namespace CheeseCat.Tests
         }
 
         [Test]
+        public void AssignmentAndEnabledOutletsOnlyChangeTheNextCard()
+        {
+            var run = Shop();
+            var s = run.Store;
+            var snapshot = s.Snapshot();
+            snapshot.missionProgress = s.Mission.Target; // A completed card brought from yesterday.
+            Assert.That(BakeryBusiness.TryRestore(snapshot, out s));
+            run = new ShopRun(s);
+            var previous = s.Mission;
+            Assert.That(previous.Ready && previous.Target == 7 && s.NextMission.Target == 13);
+            Assert.That(s.Assign(0, Duty.Rest));
+            Assert.That(s.SetAutoShip(0, true) && s.SetAutoShip(1, true));
+            Assert.That(s.NextMission.Target == 9); // Master switch is off.
+            run.Automate(true);
+            Assert.That(s.NextMission.Target == 11); // Only cheese has a positive goal.
+            Assert.That(s.SetGoal(Bread.Loaf, 2) && s.NextMission.Target == 12);
+            Assert.That(s.ClaimMission(previous.Id) && s.Cash == 420 + previous.Reward);
+            Assert.That(s.Mission.Target == 12 && s.Mission.Reward == 11 && s.NextMission.Target == 155);
+            run.Automate(false);
+            Assert.That(s.Assign(0, Duty.Register) && s.NextMission.Target == 200);
+            s = Reload(s);
+            Assert.That(s.Mission.Target == 12 && s.Mission.Reward == 11 && !s.ClaimMission(previous.Id));
+            Assert.That(s.Assign(0, Duty.Pantry) && s.NextMission.Target == 110);
+            Reload(s);
+        }
+
+        [Test]
+        public void AStaffedCardStillLoadsWhenTheCashierTakesABreak()
+        {
+            var b = Shop().Store.Snapshot();
+            b.missionLevel = MissionLevel.Staffed;
+            b.missionProgress = 13;
+            Assert.That(BakeryBusiness.TryRestore(b, out var s) && s.Assign(0, Duty.Rest));
+            s = Reload(s);
+            Assert.That(s.Mission.Target == 14 && s.Mission.Progress == 13 && s.NextMission.Target == 9);
+            b = Shop(1, 1, 1).Store.Snapshot();
+            b.missionLevel = MissionLevel.TwoOutlets;
+            Assert.That(!BakeryBusiness.TryRestore(b, out _));
+        }
+
+        [Test]
         public void PaidDeliveryCrossesTheLastExitWithoutASecondCostOrWage()
         {
             var s = Shop().Store;
