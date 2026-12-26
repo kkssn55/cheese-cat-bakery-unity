@@ -25,7 +25,7 @@ namespace CheeseCat
         public bool CanManage => Continuous || Hours == ShopHours.Preparing;
         public bool HasSettlement => book.hasSettlement;
         public int YesterdaySales => book.yesterdaySales;
-        public int YesterdayProfit => YesterdaySales - book.yesterdayMaterials - YesterdayWages;
+        public int YesterdayProfit => YesterdaySales - book.yesterdayMaterials - YesterdayWages + book.yesterdayAdjustment;
         public int YesterdayPurchases => book.yesterdayPurchases;
 
         public void StartService()
@@ -55,6 +55,7 @@ namespace CheeseCat
             book.yesterdaySales = Sales;
             book.yesterdayMaterials = Materials;
             book.yesterdayPurchases = Purchases;
+            book.yesterdayAdjustment = Transfer.active ? Transfer.adjustment : 0;
             book.regulars = NextRegulars;
             CloseShift();
             book.day = Math.Min(MaxDay, Day + 1);
@@ -80,6 +81,7 @@ namespace CheeseCat
                     (book.carried == null || book.carried.Length == 0) &&
                     (book.targets == null || book.targets.Length == 0);
             if (HasSettlement && Day == 1 || YesterdaySales < 0 || book.yesterdayMaterials < 0 || YesterdayPurchases < 0 ||
+                book.yesterdayAdjustment < -1000000 || book.yesterdayAdjustment > 1000000 ||
                 Hours != ShopHours.Open || book.targets?.Length != ShopMenu.Slots || book.carried?.Length != ShopMenu.Slots ||
                 book.targets[0] != 0 || book.carried[0] != 0 || Completed == Guests && VisitTime == 0 ||
                 book.ticket != Bread.None && (!Known(book.ticket) || VisitTime < Arrival || Completed >= Guests))

@@ -77,7 +77,8 @@ namespace CheeseCat
         public int Dispatches(int branch) => (branch == 0 ? book.station : book.park) +
             (Transfer.active ? (branch == 0 ? Transfer.station : Transfer.park) : 0);
         public int Shipped => book.station + book.park;
-        public int BranchIncome => book.station * BranchPrice(0) + book.park * BranchPrice(1);
+        public int BranchIncome => book.station * BranchPrice(0) + book.park * BranchPrice(1) +
+            (Transfer.active ? Transfer.branchIncome : 0);
         public bool AutoShip(int branch) => (uint)branch < Branches && (book.automaticBranches & (1 << branch)) != 0;
         public bool SetAutoShip(int branch, bool enabled)
         {

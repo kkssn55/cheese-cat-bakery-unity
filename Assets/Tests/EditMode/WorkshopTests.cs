@@ -85,10 +85,21 @@ namespace CheeseCat.Tests
             var root = new GameObject("Build copy");
             try
             {
-                var originals = Props(WorkshopArt.Load());
+                var sourceArt = WorkshopArt.Load();
                 var build = WorkshopArt.Load(root.transform);
-                var templates = Props(build);
-                Assert.That(templates.Length, Is.EqualTo(24));
+                Assert.That(Props(build).Length, Is.EqualTo(24));
+                Assert.That(build.team.Length, Is.EqualTo(2));
+                Assert.That(build.shops.Length, Is.EqualTo(3));
+                Assert.That(build.shopPaints.Length, Is.EqualTo(build.shops.Length));
+                Assert.That(build.shops.Distinct().Count(), Is.EqualTo(3));
+                Assert.That(build.shopPaints.Distinct().Count(), Is.EqualTo(3));
+                Assert.That(build.visitors.Concat(build.team).Select(t =>
+                    t.GetComponentInChildren<MeshFilter>(true).sharedMesh).Distinct().Count(), Is.EqualTo(5));
+                // Both staff models must pass the same mesh, paint and visibility
+                // checks as all 24 pre-existing props.
+                var originals = Props(sourceArt).Concat(sourceArt.team).ToArray();
+                var templates = Props(build).Concat(build.team).ToArray();
+                Assert.That(templates.Length, Is.EqualTo(26));
                 Assert.That(root.GetComponentsInChildren<Renderer>(), Is.Empty);
                 Assert.That(root.GetComponentsInChildren<MeshRenderer>(true).Length, Is.EqualTo(templates.Length));
                 for (int i = 0; i < templates.Length; i++)

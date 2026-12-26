@@ -104,7 +104,8 @@ namespace CheeseCat.Tests
             Assert.That(!run.ResumeShop(Posted + 86400) && s.Cash == cash);
             s.DismissTransfer();
             Assert.That(s.ClaimTransfer(), Is.EqualTo(purse > 0));
-            Assert.That(!s.ClaimTransfer() && s.Cash == cash + purse && s.Sales == 0);
+            Assert.That(!s.ClaimTransfer() && s.Cash == cash + purse && s.Sales == (day == 1 ? 545 : 0));
+            Assert.That(day == 1 ? s.BranchIncome == 210 && s.Materials == 250 : s.YesterdaySales == 545);
             run.Checkpoint(Posted + 86400);
             run = Reload(run);
             Assert.That(!run.Store.Transfer.notice && !run.Store.ClaimTransfer());
@@ -134,7 +135,7 @@ namespace CheeseCat.Tests
             run = Reload(run);
             s = run.Store;
             s.Advance(1);
-            Assert.That(s.PreviousBatches == 0 && s.Delivery.Empty && s.Materials == 0);
+            Assert.That(s.PreviousBatches == 0 && s.Delivery.Empty && s.Materials == s.Transfer.materials);
             Assert.That(s.OnDisplay + s.UnitsSold, Is.EqualTo(7));
             Assert.That(s.Cash, Is.EqualTo(4600 + s.Sales));
             run = Reload(run);
@@ -142,6 +143,47 @@ namespace CheeseCat.Tests
             Assert.That(run.Store.OnDisplay + run.Store.UnitsSold, Is.EqualTo(7));
             Assert.That(run.Store.Transfer.supplies, Is.EqualTo(150));
             Reload(run);
+        }
+
+        [Test]
+        public void TrayWithoutAnOldOvenDurationStillLandsExactlyOnce()
+        {
+            var run = Reload(Read("V5Tray"));
+            var s = run.Store;
+            Assert.That(s.Step == BakeStep.OnTray && s.Count == 3 && s.Reserved(Bread.Loaf) == 3);
+            Assert.That(s.Cash == 425 && s.Materials == 75 && s.Profit == -75);
+            Assert.That(s.Display() && !s.Display() && s.Stock(Bread.Loaf) == 3);
+            s = Reload(run).Store;
+            Assert.That(s.Space == 3 && s.Materials == 75 && s.Cash == 425 && !s.Display());
+        }
+
+        [Test]
+        public void OldFreeLoafIsCarriedWithoutChargingOrGrantingAnotherSample()
+        {
+            var run = Reload(Read("V5Sample"));
+            var s = run.Store;
+            Assert.That(s.Cash == 0 && s.Transfer.usedSample && s.Batch.Id == Bread.Loaf);
+            s.Advance(s.Remaining);
+            Assert.That(s.UseOven());
+            s.Advance(s.Remaining);
+            Assert.That(s.UseOven() && s.Display());
+            Assert.That(s.Stock(Bread.Loaf) == 1 && s.Cash == 0 && s.Materials == 0 && !s.Sample);
+            s.Advance(500);
+            Assert.That(s.Served == 1 && s.Cash == s.LastPrice && s.Materials == 0);
+            Reload(run);
+        }
+
+        [Test]
+        public void ClosedShiftKeepsMarketWastePayAndNextRegularWithoutRepeatingClosing()
+        {
+            var run = Reload(Read("V5Shift"));
+            var s = run.Store;
+            Assert.That(s.Day == 13 && s.Regulars == 1 && s.Cash == 2423);
+            Assert.That(s.YesterdaySales == 1238 && s.YesterdayWages == 30 && s.YesterdayProfit == 578);
+            Assert.That(s.Sales == 0 && s.WageBill == 0 && s.Transfer.supplies == 1155);
+            Assert.That(s.ClaimTransfer() && s.Cash == 2598);
+            s = Reload(run).Store;
+            Assert.That(!s.ClaimTransfer() && s.Cash == 2598 && s.Regulars == 1 && s.Day == 13);
         }
 
         [Test]

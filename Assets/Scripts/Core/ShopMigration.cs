@@ -7,9 +7,9 @@ namespace CheeseCat
     [Serializable]
     public struct TransferReport
     {
-        public int day, sales, materials, purchases, awayIncome, wages, unpaid;
+        public int day, sales, materials, purchases, awayIncome, wages, unpaid, adjustment;
         public int station, park, branchIncome, pending, supplies;
-        public bool active, notice;
+        public bool active, notice, usedSample;
     }
 
     // Read-only wire format of PR #31. Keep it separate from the v6 writer. The
@@ -21,7 +21,7 @@ namespace CheeseCat
         public struct Prizes
         {
             public int saleDays, trendDays, profitDays, volumeWeeks, trendWeeks;
-            public int career, gifts, pending, collected;
+            public int career, gifts, pending, collected, today;
             public long paidTotal;
         }
 
@@ -61,7 +61,7 @@ namespace CheeseCat
             var g = ledger.goals;
             int days = hours == ShopHours.Closed ? day : day - 1;
             int weeks = 1 + (day - 1) / 7;
-            if ((uint)g.saleDays > days || (uint)g.trendDays > g.saleDays || (uint)g.profitDays > g.saleDays ||
+            if ((uint)g.today > 7 || (uint)g.saleDays > days || (uint)g.trendDays > g.saleDays || (uint)g.profitDays > g.saleDays ||
                 (uint)g.volumeWeeks > weeks || (uint)g.trendWeeks > weeks || (uint)g.career >= 1 << Awards.Length ||
                 g.gifts < 0 || g.gifts % 20 != 0 || g.gifts > 300L * day ||
                 g.pending < 0 || g.collected < 0 || g.paidTotal < g.collected) return false;
@@ -72,9 +72,9 @@ namespace CheeseCat
             return earned - g.pending == g.paidTotal;
         }
 
-        internal bool ReadTotals(out int supplies, out int away)
+        internal bool ReadTotals(out int supplies, out int away, out int adjustment)
         {
-            supplies = away = 0;
+            supplies = away = adjustment = 0;
             const int slots = ShopMenu.Slots;
             bool closed = hours == ShopHours.Closed;
             if (version != 5 || day < 1 || day > 10000000 || (uint)hours > (uint)ShopHours.Closed ||
@@ -118,6 +118,11 @@ namespace CheeseCat
                 away += ledger.awayMoney[i];
             }
             int market = (day-1) % 7 == 4 ? 2 : -2;
+            // Retain the profit line, including waste and the actual supply prices.
+            // These postings were already reflected in the imported cash balance.
+            long extra = (closed ? 3*ledger.localMilk : 0) - market*(long)ledger.marketUnits - ledger.repair - waste;
+            if (extra < -1000000 || extra > 1000000) return false;
+            adjustment = (int)extra;
             long total = (long)opening + sales + (closed ? 3*ledger.localMilk : 0) + ledger.goals.collected -
                 ordered - purchases - ledger.wages - market*(long)ledger.marketUnits - ledger.repair - ledger.rentPaid;
             return total == cash && consigned <= 8 && (long)openingPantry + ordered == (long)supplies + materials + waste &&
@@ -148,7 +153,8 @@ namespace CheeseCat
             var t = Transfer;
             if (t.day == 0) return t.Equals(default(TransferReport)) && book.transferredGold == 0;
             return Continuous && t.day > 0 && t.day <= Day && (!t.active || t.day == Day) &&
-                t.sales >= 0 && t.purchases >= 0 && t.materials >= 0 &&
+                (uint)t.sales <= MaxCash && (uint)t.purchases <= MaxCash && (uint)t.materials <= MaxCash &&
+                t.adjustment >= -1000000 && t.adjustment <= 1000000 &&
                 (uint)t.awayIncome <= t.sales && (uint)t.branchIncome <= t.sales - t.awayIncome &&
                 (uint)t.station <= 3 && (uint)t.park <= 5 && (t.station == 0 || Branches > 0) &&
                 (t.park == 0 || Branches > 1) && (uint)t.unpaid <= 60 && (uint)t.wages <= 60 &&
@@ -184,7 +190,7 @@ namespace CheeseCat
         public static bool TryImportV5(V5Book old, out BakeryBusiness restored)
         {
             restored = null;
-            if (old == null || !old.ReadTotals(out int supplies, out int away)) return false;
+            if (old == null || !old.ReadTotals(out int supplies, out int away, out int adjustment)) return false;
             bool closed = old.hours == ShopHours.Closed;
             // v5 has no automatic-production flag. Never interpret mayTrade or a paid
             // consignment receipt as consent to run another offline kitchen.
@@ -196,7 +202,7 @@ namespace CheeseCat
                 featured = old.featured, pinned = old.pinned, hint = old.hint, portions = old.portions,
                 stock = (int[])old.stock.Clone(), made = (int[])old.stock.Clone(),
                 step = old.step, bowl = old.bowl, batch = old.batch, count = old.count, remaining = old.remaining,
-                floor = old.floor, staff = old.staff, branches = old.branches, assisted = !closed && old.assisted,
+                floor = old.floor, staff = old.staff, branches = old.branches,
                 delivery = old.delivery, helperReturn = old.helperReturn,
                 savedUtc = old.ledger.lastSeen, savedMode = ShopAbsence.None,
                 transfer = new TransferReport
@@ -204,18 +210,24 @@ namespace CheeseCat
                     day = old.day, active = !closed, notice = true, sales = old.sales, materials = old.materials,
                     purchases = old.purchases, wages = old.ledger.wages, station = old.station, park = old.park,
                     branchIncome = old.stationSales + old.parkSales, awayIncome = away,
-                    pending = old.ledger.goals.pending, supplies = supplies
+                    pending = old.ledger.goals.pending, supplies = supplies, adjustment = adjustment,
+                    usedSample = old.assisted
                 }
             };
             if (closed)
             {
+                if (old.ledger.goals.today == 7 && b.regulars < 4) b.regulars++;
                 b.hasSettlement = true;
                 b.yesterdaySales = old.sales;
                 b.yesterdayMaterials = old.materials;
                 b.yesterdayPurchases = old.purchases;
                 b.yesterdayWages = old.ledger.wages;
+                b.yesterdayAdjustment = adjustment;
             }
             var s = new BakeryBusiness(b);
+            // v5 left batchTime at zero in the baker's hands. A v6 tray carries
+            // the finished oven duration for the display animation and validation.
+            if (b.step == BakeStep.OnTray && s.Batch != null) b.batchTime = s.Seconds(s.Batch) * 1000;
             for (int i = 0; i < 2; i++)
             {
                 var w = old.ledger.team[i];
@@ -225,7 +237,7 @@ namespace CheeseCat
                 if (!closed) b.transfer.unpaid += w.worked / 5000;
                 b.team[i] = new Timecard { duty = w.duty, fatigue = closed ?
                     Math.Max(0, w.fatigue - OvernightRest * WorkPerPoint) : w.fatigue,
-                    worked = closed ? 0 : w.worked % 5000 * (WageInterval / 5000) };
+                    worked = closed ? 0 : w.worked % 5000 * (WageInterval / 5000), tasks = closed ? 0 : w.tasks };
                 var load = old.ovens[i];
                 if (load.Empty)
                 {

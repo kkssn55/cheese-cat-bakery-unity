@@ -42,7 +42,7 @@ namespace CheeseCat
         public MissionLevel missionLevel;
 
         public int floor, staff, branches, clerkSales, deliveries, readyAge, helperReturn;
-        public int station, park, automaticBranches, yesterdayWages;
+        public int station, park, automaticBranches, yesterdayWages, yesterdayAdjustment;
         public bool expanded, widened;
         public Timecard[] team = new Timecard[2];
         public OvenLoad delivery;
@@ -81,10 +81,12 @@ namespace CheeseCat
         public int Day => book.day;
         public int Cash => book.cash;
         public int Opening => book.opening;
-        public int Materials => book.materials;
-        public int Sales => book.sales;
-        public int Profit => Sales - Materials - Wages;
-        public int Purchases => book.purchases;
+        // Keep v5 postings in today's report. New sales and expenses balance
+        // independently against the cash in hand when the book was imported.
+        public int Materials => book.materials + (Transfer.active ? Transfer.materials : 0);
+        public int Sales => book.sales + (Transfer.active ? Transfer.sales : 0);
+        public int Profit => Sales - Materials - Wages + (Transfer.active ? Transfer.adjustment : 0);
+        public int Purchases => book.purchases + (Transfer.active ? Transfer.purchases : 0);
         public int Regulars => book.regulars;
         public int Completed => book.completed;
         public int Missed => book.missed;
@@ -289,7 +291,8 @@ namespace CheeseCat
 
         // The mill supplies one sample bag only when there is no way to sell or bake.
         // This is a free batch of one, never a wallet top-up or a claim on each reload.
-        public bool Sample => !book.assisted && Space == Capacity && Step == BakeStep.Empty &&
+        public bool Sample => !book.assisted && !(Transfer.active && Transfer.usedSample) &&
+            Space == Capacity && Step == BakeStep.Empty &&
             Affordable(Recipe.Get(Bread.Cheese)) == 0 && Completed < Guests;
         public bool UsingSample => Sample && MixResult?.Id == Bread.Cheese && Portions == 1;
         public int Bill => MixResult == null || UsingSample ? 0 : BatchCost(MixResult, Portions);
