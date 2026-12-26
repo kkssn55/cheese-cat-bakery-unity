@@ -27,9 +27,7 @@ namespace CheeseCat.Atelier
         }
     }
 
-    // The ordinary -bakery-check starts at the same landing screen as the phone.
-    // Run one trading day through real projected taps and UI hit testing, then
-    // enter the optional challenge and run the original shift checks unchanged.
+    // Check live service first, then replay the legacy film and challenge fixtures.
     public sealed partial class WorkshopEntry
     {
         bool inStoreCheck;
@@ -199,6 +197,24 @@ namespace CheeseCat.Atelier
         IEnumerable<string> TradingDay()
         {
             inStoreCheck=true;
+            Need(owner.Store.Continuous && owner.Store.Customer==BuyerStep.Entering,"Expected live service");
+            ShopClick("Ledger");
+            ShopClick("Automation");
+            ShopClick("Targets");
+            ShopClick("Recipe Cheese");
+            ShopClick("Goal");
+            ShopClick("Close page");
+            ShopClick("Close page");
+            Need(owner.Store.Automatic && owner.Store.Goal(Bread.Cheese)==4,"Policy controls failed");
+            for (int i=0;i<600 && owner.Store.Sales==0;i++) TickBakery(.05f);
+            Need(owner.Store.Sales==10,"No automatic cheese sale");
+            RoundTrip();
+
+            // Keep the original manual day and all its reference shots reproducible.
+            owner=new ShopRun(new BakeryBusiness());
+            hud.InspectBusiness(owner);
+            shopTime=shopPartial=0;
+            TickBakery(0);
             recordStore=Environment.GetEnvironmentVariable("BAKERY_STORE_FILM")=="1";
             Directory.CreateDirectory(Path.Combine(captures,"bakery"));
             if (recordStore) Directory.CreateDirectory(Path.Combine(captures,"service"));

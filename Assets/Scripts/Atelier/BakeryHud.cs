@@ -26,7 +26,8 @@ namespace CheeseCat.Atelier
         string note;
         int savedStep = -1, lastSecond = -1;
         WorkPlace direction;
-        enum Page { Floor, Book, Portions, Ledger, Equipment, Price, Customer, Summary, Breakdown, Options, Tips, Upgrade, ReadOnly }
+        Text automationLabel;
+        enum Page { Floor, Policy, Book, Portions, Ledger, Equipment, Price, Customer, Summary, Breakdown, Options, Tips, Upgrade, ReadOnly }
         Page page;
         Image sheet;
         public bool Blocked => page!=Page.Floor;
@@ -95,9 +96,9 @@ namespace CheeseCat.Atelier
             var help=Picture(service,"Task",art.Tool("pill_green_long"));
             Place(help.transform,.5f,1,-4,-30,179,44);
             guidance=Caption(help.transform,"",16,.114f,.18f,.942f,.765f);
-            var manage=Press(service,"Ledger",art.mint,()=>ShowPage(Page.Ledger));
+            var manage=Press(service,"Ledger",art.mint,()=>ShowPage(Store.Continuous ? Page.Policy : Page.Ledger));
             Place(manage.transform,1,1,-107,-30,99,51);
-            Caption(manage.transform,"가게 장부",16,.19f,.18f,.91f,.78f);
+            automationLabel=Caption(manage.transform,"가게 장부",16,.19f,.18f,.91f,.78f);
             var options=Press(service,"Options",art.Tool("gear"),()=>ShowPage(Page.Options));
             Place(options.transform,1,1,-29,-30,50,50);
             options.image.preserveAspect=true;
@@ -235,9 +236,27 @@ namespace CheeseCat.Atelier
             return Store.Problem==BakeProblem.None && direction==WorkPlace.Board ? WorkPlace.Board : WorkPlace.Floor;
         }
 
+        string RefillCue()
+        {
+            if (run.HoldingBowl) return "직접 준비 · 바닥 탭 해제";
+            var next=Store.Refill();
+            if (next.Count>0) return Name(next.Id)+" "+next.Count+"개 반죽";
+            if (next.Problem==BakeProblem.Full) return "진열 공간 대기";
+            if (next.Problem==BakeProblem.Funds) return "재료비 부족";
+            return "목표 충족 · 판매 대기";
+        }
+
+        bool priorManual;
+        int priorDay, priorWait;
         string Cue()
         {
             if (noticeLeft>0) return note;
+            if (Store.Automatic && !run.ManualRoute)
+            {
+                if (Store.Step==BakeStep.InOven) return "굽는 중 · 다음은 꺼내기";
+                if (Store.Step==BakeStep.Empty && Store.InBowl==0 && Store.Trial==null)
+                    return RefillCue();
+            }
             if (Store.CanClose) return "오늘의 매출을 확인해요";
             if (Store.Step==BakeStep.Kneading) return Store.Batch.Name+" 반죽 중";
             if (Store.Step==BakeStep.OnTray) return Store.Batch.Name+" "+Store.Count+"개 진열";
@@ -277,6 +296,7 @@ namespace CheeseCat.Atelier
 
         void RefreshBar()
         {
+            automationLabel.text=!Store.Continuous ? "가게 장부" : Store.Automatic ? "자동 켜짐" : "자동 꺼짐";
             calendar.text=Store.Day<100 ? Store.Day+"일차" : Gold(Store.Day)+"일";
             tillGold.text=Gold(Store.Cash);
             guidance.text=Cue();
@@ -315,6 +335,7 @@ namespace CheeseCat.Atelier
                 var id=Store.Wanted==Bread.None ? Store.LastSale : Store.Wanted;
                 hotLoaf.sprite=art.MenuPicture(id);
                 ticketInfo.text=Store.Wanted==Bread.None ? "+"+Store.LastPrice+" 골드" :
+                    priorWait>0 ? (Store.Stock(id)>0 ? Store.Limit+"골드" : Name(id))+" "+priorWait+"초" :
                     waiting && Store.Stock(id)>0 ? Store.Limit+"골드까지요" : Name(id)+" 주세요";
             }
         }
@@ -330,9 +351,15 @@ namespace CheeseCat.Atelier
             }
             var nextStation=run.Suggest();
             var planned=run.Current;
-            if (nextStation!=direction || run.Reached!=WorkPlace.Floor || savedStep!=(int)Store.Step ||
+            int wait=Store.Continuous && Store.Customer==BuyerStep.Waiting ?
+                (BakeryBusiness.Visit+BakeryBusiness.Patience-Store.VisitTime+999)/1000 : 0;
+            if (priorWait!=wait || priorDay!=Store.Day || priorManual!=run.ManualRoute ||
+                nextStation!=direction || run.Reached!=WorkPlace.Floor || savedStep!=(int)Store.Step ||
                 priorBuyer!=Store.Customer || wasWorking!=run.IsWorking || queueTip!=planned)
             {
+                priorWait=wait;
+                priorDay=Store.Day;
+                priorManual=run.ManualRoute;
                 direction=nextStation;
                 savedStep=(int)Store.Step;
                 priorBuyer=Store.Customer;

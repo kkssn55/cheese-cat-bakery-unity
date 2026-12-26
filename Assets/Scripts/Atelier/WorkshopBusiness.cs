@@ -83,6 +83,7 @@ namespace CheeseCat.Atelier
         void PrepareBakery()
         {
             owner = LoadShop();
+            owner.Store.StartService();
             bakery = new BakehouseView(art,transform,lens,true);
             floor = new SellingFloor(bakery,art);
             bakeryInput = new ShopControls(AimShop);
@@ -215,12 +216,13 @@ namespace CheeseCat.Atelier
             int ms=(int)shopPartial;
             shopPartial-=ms;
             var previous=store.Step;
-            int sales=store.Sales;
+            int sales=store.Sales, dayBefore=store.Day;
             bool changed=store.Advance(ms);
             owner.Tick(dt);
             if (changed || owner.Reached!=WorkPlace.Floor)
             {
-                if (sales!=store.Sales) Tone(1.75f);
+                if (dayBefore!=store.Day) hud.Notify($"어제 매출 {store.YesterdaySales} · 이익 {store.YesterdayProfit}");
+                else if (sales!=store.Sales) Tone(1.75f);
                 else if (previous!=BakeStep.Ready && store.Step==BakeStep.Ready) Tone(1.54f);
                 else if (owner.Reached!=WorkPlace.Floor) Tone(ShopRun.Pantry(owner.Reached) ? 1.12f : .86f);
                 StoreShop();

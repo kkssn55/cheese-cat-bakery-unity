@@ -1,0 +1,140 @@
+using System;
+
+namespace CheeseCat
+{
+    // The HUD and the cook consult the same decision. A default plan means all goals are met.
+    public readonly struct RefillPlan
+    {
+        public readonly Bread Id;
+        public readonly int Count;
+        public readonly BakeProblem Problem;
+
+        internal RefillPlan(Bread id, int count, BakeProblem problem = BakeProblem.None)
+        {
+            Id = id;
+            Count = count;
+            Problem = problem;
+        }
+    }
+
+    public sealed partial class BakeryBusiness
+    {
+        public const int Patience = 30000;
+        public bool Continuous => book.continuous;
+        public bool Automatic => book.automatic;
+        public bool CanManage => Continuous || Hours == ShopHours.Preparing;
+        public bool HasSettlement => book.hasSettlement;
+        public int YesterdaySales => book.yesterdaySales;
+        public int YesterdayProfit => YesterdaySales - book.yesterdayMaterials;
+        public int YesterdayPurchases => book.yesterdayPurchases;
+
+        public void StartService()
+        {
+            if (Continuous) return;
+            book.targets = new int[9];
+            book.targets[(int)Bread.Cheese] = 3;
+            book.targets[(int)Bread.Croissant] = 2;
+            book.carried = new int[9];
+            book.continuous = true;
+            book.hours = ShopHours.Open;
+            if (Completed == Guests && VisitTime == 0) RollDay();
+        }
+
+        void KeepTicket()
+        {
+            if (Continuous && Customer != BuyerStep.Entering) book.ticket = Wanted;
+        }
+
+        void RollDay()
+        {
+            book.hasSettlement = true;
+            book.yesterdaySales = Sales;
+            book.yesterdayMaterials = Materials;
+            book.yesterdayPurchases = Purchases;
+            book.regulars = NextRegulars;
+            book.day++;
+            book.opening = Cash;
+            book.materials = book.sales = book.purchases = 0;
+            book.completed = book.missed = book.substituted = book.priceLosses = 0;
+            book.lastSale = Bread.None;
+            book.lastPrice = 0;
+            book.assisted = false;
+            for (int i = 1; i < book.stock.Length; i++)
+            {
+                book.sold[i] = book.takings[i] = 0;
+                book.made[i] = book.stock[i];
+                if (Continuous) book.carried[i] = Reserved((Bread)i);
+            }
+        }
+
+        bool ValidPolicy()
+        {
+            if (!Continuous)
+                return !Automatic && book.ticket == Bread.None &&
+                    (book.carried == null || book.carried.Length == 0) &&
+                    (book.targets == null || book.targets.Length == 0);
+            if (HasSettlement && Day == 1 || YesterdaySales < 0 || book.yesterdayMaterials < 0 || YesterdayPurchases < 0 ||
+                Hours != ShopHours.Open || book.targets?.Length != 9 || book.carried?.Length != 9 ||
+                book.targets[0] != 0 || book.carried[0] != 0 || Completed == Guests && VisitTime == 0 ||
+                book.ticket != Bread.None && (!Known(book.ticket) || VisitTime < Arrival || Completed >= Guests))
+                return false;
+            for (int i = 1; i < 9; i++)
+                if ((uint)book.targets[i] > Capacity || (uint)book.carried[i] > Capacity ||
+                    (book.targets[i] + book.carried[i] > 0 && !Known((Bread)i))) return false;
+            return Sum(book.carried) <= Capacity && (Day > 1 || Sum(book.carried) == 0);
+        }
+
+        public int Goal(Bread id) => Continuous && Known(id) ? book.targets[(int)id] : 0;
+
+        public bool SetGoal(Bread id, int n)
+        {
+            if (!Continuous || !Known(id) || (uint)n > Capacity) return false;
+            book.targets[(int)id] = n;
+            return true;
+        }
+
+        internal void SetAutomatic(bool on) => book.automatic = Continuous && on;
+
+        RefillPlan BatchFor(Bread id, int space)
+        {
+            int need = Goal(id) - Reserved(id);
+            if (need <= 0) return default;
+            if (space <= 0) return new RefillPlan(Bread.None, 0, BakeProblem.Full);
+            int affordable = Cash / Cost(Recipe.Get(id));
+            if (affordable == 0) return new RefillPlan(Bread.None, 0, BakeProblem.Funds);
+            return new RefillPlan(id, Math.Min(Math.Min(need, BatchLimit), Math.Min(space, affordable)));
+        }
+
+        // One oven. Prefer the earliest affordable order, then refill in recipe order.
+        public RefillPlan Refill()
+        {
+            if (!Automatic || Step != BakeStep.Empty || InBowl != 0 || Trial != null)
+                return new RefillPlan(Bread.None, 0, BakeProblem.Busy);
+            int space = Capacity - OnDisplay;
+            for (int i = Completed; i < Guests; i++)
+            {
+                var id = Request(i);
+                if (Price(id) > Budget(i)) continue;
+                var plan = BatchFor(id, space);
+                if (plan.Count > 0) return plan;
+            }
+            RefillPlan blocked = default;
+            for (int i = 0; i < Recipe.All.Count; i++)
+            {
+                var plan = BatchFor(Recipe.All[i].Id, space);
+                if (plan.Count > 0) return plan;
+                if (plan.Problem != BakeProblem.None) blocked = plan;
+            }
+            return blocked;
+        }
+
+        // Recheck at the board. Never leave a partial automatic mix in the player's bowl.
+        internal bool PrepareRefill()
+        {
+            var plan = Refill();
+            if (plan.Count == 0) return false;
+            StartBatch(Recipe.Get(plan.Id), plan.Count, false);
+            return true;
+        }
+    }
+}

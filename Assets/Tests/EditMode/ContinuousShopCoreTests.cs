@@ -1,0 +1,319 @@
+using NUnit.Framework;
+
+namespace CheeseCat.Tests
+{
+    public sealed class ContinuousShopCoreTests
+    {
+        static ShopRun Start(int cash = 40)
+        {
+            var book = new ShopBook { opening = cash, cash = cash };
+            Assert.That(BakeryBusiness.TryRestore(book, out var store));
+            store.StartService();
+            var run = new ShopRun(store);
+            run.Automate(true);
+            return run;
+        }
+
+        static BakeryBusiness Reload(BakeryBusiness store)
+        {
+            Assert.That(BakeryBusiness.TryRestore(store.Snapshot(), out var restored));
+            restored.StartService();
+            return restored;
+        }
+
+        static void Play(ShopRun run, int ticks)
+        {
+            for (int i = 0; i < ticks; i++)
+            {
+                run.Store.Advance(50);
+                run.Tick(.05f);
+                Assert.That(run.Store.OnDisplay + run.Store.Count, Is.LessThanOrEqualTo(run.Store.Capacity));
+            }
+        }
+
+        static void Until(ShopRun run, BakeStep step)
+        {
+            for (int i = 0; i < 800 && run.Store.Step != step; i++) Play(run, 1);
+            Assert.That(run.Store.Step, Is.EqualTo(step));
+        }
+
+        const int LostVisit = BakeryBusiness.Visit + BakeryBusiness.Patience + BakeryBusiness.Exit;
+
+        [Test]
+        public void EmptyShopKeepsTakingOrdersEvenInManualMode()
+        {
+            var run = Start();
+            run.Automate(false);
+            var s = run.Store;
+            s.Advance(BakeryBusiness.Visit + BakeryBusiness.Patience - 1);
+            Assert.That(s.Customer, Is.EqualTo(BuyerStep.Waiting));
+            s = Reload(s);
+            s.Advance(1);
+            Assert.That(s.Missed, Is.EqualTo(1));
+            s.Advance(BakeryBusiness.Exit + 4 * LostVisit + 17);
+            Assert.That(s.Day, Is.EqualTo(2));
+            Assert.That(s.VisitTime, Is.EqualTo(17));
+            Assert.That(s.Wanted, Is.Not.EqualTo(Bread.None));
+            Assert.That(Reload(s).Automatic, Is.False);
+        }
+
+        [Test]
+        public void BudgetAndTargetsDeterminePriorityWithoutChangingShownOrder()
+        {
+            var s = Start().Store;
+            Assert.That(s.Refill().Id, Is.EqualTo(Bread.Cheese));
+            s.Advance(BakeryBusiness.Visit);
+            s.Promote(Bread.Croissant);
+            s.SetPrice(Bread.Cheese, 1);
+            Assert.That(s.Refill().Id, Is.EqualTo(Bread.Croissant));
+            Assert.That(s.SetGoal(Bread.Croissant, 0));
+            Assert.That(s.SetGoal(Bread.Cake, 1), Is.False);
+            Assert.That(s.SetGoal(Bread.Cheese, 7), Is.False);
+            s = Reload(s);
+            Assert.That(s.Wanted, Is.EqualTo(Bread.Cheese));
+            Assert.That(s.Refill().Id, Is.EqualTo(Bread.Cheese));
+            s.SetGoal(Bread.Cheese, 0);
+            Assert.That(s.Refill().Id, Is.EqualTo(Bread.None));
+        }
+
+        [Test]
+        public void OnePaidBatchAndSaleSurviveTheDayBoundary()
+        {
+            var run = Start();
+            var s = run.Store;
+            s.SetGoal(Bread.Croissant, 0);
+            s.SetGoal(Bread.Cheese, 1);
+            Play(run, 340);
+            Assert.That(s.Sales, Is.EqualTo(10));
+            run.Automate(false);
+            s.Advance(4 * LostVisit);
+            Assert.That(s.Day, Is.EqualTo(2));
+            Assert.That(s.HasSettlement);
+            Assert.That(s.YesterdaySales, Is.EqualTo(10));
+            Assert.That(s.Sales, Is.Zero);
+            Assert.That(s.Opening, Is.EqualTo(s.Cash));
+            Assert.That(Reload(s).Materials, Is.Zero);
+        }
+
+        [Test]
+        public void PrepaidOvenAndManualBowlCrossWholesalePriceChange()
+        {
+            var run = Start();
+            var s = run.Store;
+            s.Advance(5 * LostVisit - 6000);
+            Play(run, 110);
+            Assert.That(s.Step, Is.EqualTo(BakeStep.InOven));
+            Assert.That(s.Add(Ingredient.Egg));
+            s.Advance(500);
+            s = Reload(s);
+            Assert.That(s.Day, Is.EqualTo(2));
+            Assert.That(s.Materials, Is.Zero);
+            Assert.That(s.Spent(Bread.Cheese), Is.Zero);
+            Play(new ShopRun(s), 300);
+            Assert.That(s.Sales, Is.EqualTo(10));
+            Assert.That(Reload(s).Bowl.egg, Is.EqualTo(1));
+        }
+
+        [TestCase(4, 0)]
+        [TestCase(12, 2)]
+        [TestCase(40, 3)]
+        public void ClipToFundsAndMixerWithoutRetryingBlockedJobs(int cash, int pieces)
+        {
+            var run = Start(cash);
+            run.Store.SetGoal(Bread.Cheese, 6);
+            var plan = run.Store.Refill();
+            Assert.That(plan.Count, Is.EqualTo(pieces));
+            Assert.That(plan.Problem, Is.EqualTo(pieces == 0 ? BakeProblem.Funds : BakeProblem.None));
+            Play(run, 90);
+            Assert.That(run.Store.Count, Is.EqualTo(pieces));
+            Assert.That(run.Store.Materials, Is.EqualTo(5 * pieces));
+            Assert.That(run.Store.Refill().Id, Is.EqualTo(Bread.None));
+            Assert.That(run.Pending, Is.Zero);
+            if (pieces == 0) Assert.That(run.Actions, Is.Zero);
+        }
+
+        [Test]
+        public void ManualPickupReplacesUnpaidTripAndOffPreservesPaidDough()
+        {
+            var run = Start();
+            Play(run, 1);
+            Assert.That(run.Current, Is.EqualTo(WorkPlace.Board));
+            Assert.That(run.Queue(WorkPlace.Egg));
+            Play(run, 80);
+            Assert.That(run.Store.Bowl.egg, Is.EqualTo(1));
+            Assert.That(run.Store.Materials, Is.Zero);
+            run.Store.ReturnIngredients();
+            Play(run, 80);
+            run.Automate(false);
+            Play(run, 300);
+            Assert.That(run.Store.Count, Is.EqualTo(3));
+            Assert.That(run.Store.Materials, Is.EqualTo(15));
+            Assert.That(run.Store.OnDisplay, Is.Zero);
+            run.Automate(true);
+            Play(run, 300);
+            Assert.That(run.Store.Sales, Is.Positive);
+        }
+
+        [Test]
+        public void FullDisplayStopsTripsUntilASale()
+        {
+            var run = Start(200);
+            var s = run.Store;
+            s.SetGoal(Bread.Cheese, 6);
+            s.SetGoal(Bread.Croissant, 6);
+            s.SetPrice(Bread.Cheese, 1);
+            Play(run, 640);
+            Assert.That(s.OnDisplay, Is.EqualTo(6));
+            Assert.That(s.Refill().Problem, Is.EqualTo(BakeProblem.Full));
+            int actions = run.Actions;
+            Play(run, 40);
+            Assert.That(run.Actions, Is.EqualTo(actions));
+            Play(run, 450);
+            Assert.That(s.Sales, Is.Positive);
+            Assert.That(run.Actions, Is.GreaterThan(actions));
+            Reload(s);
+        }
+
+        [Test]
+        public void LegacyClosedBookRollsExactlyOnceAndInvalidExtensionIsRejected()
+        {
+            var legacy = new ShopBook { targets=new int[0], carried=new int[0], hours=ShopHours.Closed, completed=5, missed=5 };
+            Assert.That(BakeryBusiness.TryRestore(legacy, out var s));
+            s.StartService();
+            Assert.That(Reload(s).Day, Is.EqualTo(2));
+            var bad = s.Snapshot();
+            bad.targets[1] = -1;
+            Assert.That(BakeryBusiness.TryRestore(bad, out _), Is.False);
+            Assert.That(s.Goal(Bread.Cheese), Is.EqualTo(3));
+        }
+
+        [Test]
+        public void DisableBeforeTheBoardAndRecheckChangedTargetsOnArrival()
+        {
+            var run = Start();
+            Play(run, 1);
+            run.Automate(false);
+            Assert.That(run.Pending, Is.Zero);
+            Play(run, 60);
+            Assert.That(run.Actions, Is.Zero);
+            run.Automate(true);
+            Play(run, 1);
+            run.Store.SetGoal(Bread.Cheese, 0);
+            run.Store.SetGoal(Bread.Croissant, 1);
+            Play(run, 60);
+            Assert.That(run.Store.Batch.Id, Is.EqualTo(Bread.Croissant));
+            Assert.That(run.Store.Materials, Is.EqualTo(7));
+        }
+
+        [Test]
+        public void ManualSelectionHoldsOnlyTheNextBowlAndKeepsItsQuantity()
+        {
+            var run = Start();
+            var s = run.Store;
+            Until(run, BakeStep.Dough);
+            Assert.That(s.SetPlan(Bread.Croissant) && s.SetPortions(1));
+            run.HoldBowl();
+            Play(run, 400);
+            Assert.That(s.Sales, Is.EqualTo(10));
+            Assert.That(s.Step, Is.EqualTo(BakeStep.Empty));
+            Assert.That(s.Pinned.Id, Is.EqualTo(Bread.Croissant));
+            Assert.That(s.Portions, Is.EqualTo(1));
+            Assert.That(run.Queue(WorkPlace.Flour) && run.Queue(WorkPlace.Flour) &&
+                run.Queue(WorkPlace.Milk) && run.Queue(WorkPlace.Board));
+            Until(run, BakeStep.InOven);
+            Assert.That(run.HoldingBowl, Is.False);
+            Assert.That(s.Batch.Id, Is.EqualTo(Bread.Croissant));
+            Assert.That(s.Count, Is.EqualTo(1));
+            Assert.That(s.Materials, Is.EqualTo(15 + 7));
+        }
+
+        [Test]
+        public void ManualSelectionCancelsTheUnpaidTripAndFloorReleasesIt()
+        {
+            var run = Start();
+            Play(run, 1);
+            run.HoldBowl();
+            Play(run, 100);
+            Assert.That(run.Actions, Is.Zero);
+            Assert.That(run.Store.Materials, Is.Zero);
+            run.Walk(ShopFloor.Left, ShopFloor.Back);
+            Play(run, 1);
+            Assert.That(run.ManualRoute && run.Pending == 0);
+            Until(run, BakeStep.Kneading);
+            Assert.That(run.Store.Materials, Is.EqualTo(15));
+        }
+
+        [Test]
+        public void ExpensiveRestockDoesNotRestartThePatienceClock()
+        {
+            var run = Start();
+            run.Automate(false);
+            var s = run.Store;
+            Assert.That(s.SetPrice(Bread.Cheese, 1));
+            Assert.That(s.Add(Ingredient.Flour) && s.Add(Ingredient.Milk) && s.Knead());
+            s.Advance(BakeryBusiness.KneadTime);
+            Assert.That(s.UseOven());
+            s.Advance(BakeryBusiness.Visit + BakeryBusiness.Patience - BakeryBusiness.KneadTime - 1);
+            Assert.That(s.UseOven() && s.Display());
+            s.Advance(1);
+            Assert.That(s.PriceLosses, Is.EqualTo(1));
+            Assert.That(s.Sales, Is.Zero);
+            Assert.That(Reload(s).Customer, Is.EqualTo(BuyerStep.Leaving));
+        }
+
+        [Test]
+        public void ManualDisplayKeepsItsOvenPickupAfterAutomationIsDisabled()
+        {
+            var run = Start();
+            Until(run, BakeStep.InOven);
+            // Leave the hearth so the pickup requires a trip instead of completing on the same tick.
+            Play(run, 15);
+            run.Walk(-.55f, 1.06f);
+            Until(run, BakeStep.Ready);
+            Assert.That(run.Current, Is.EqualTo(WorkPlace.Oven));
+            Assert.That(run.Queue(WorkPlace.Display));
+            run.Automate(false);
+            Play(run, 100);
+            Assert.That(run.Store.Made(Bread.Cheese), Is.EqualTo(3));
+            Assert.That(run.Store.Sales, Is.EqualTo(10));
+            Assert.That(run.Store.Materials, Is.EqualTo(15));
+            Assert.That(run.Actions, Is.EqualTo(4));
+        }
+
+        [Test]
+        public void LegacyDepartureDoesNotPayTwiceWhenLiveServiceStarts()
+        {
+            var s = new BakeryBusiness();
+            Assert.That(s.Add(Ingredient.Flour) && s.Add(Ingredient.Milk) && s.Knead());
+            s.Advance(BakeryBusiness.KneadTime);
+            Assert.That(s.UseOven());
+            s.Advance(s.Remaining);
+            Assert.That(s.UseOven() && s.Display() && s.Open());
+            s.Advance(BakeryBusiness.Visit);
+            int paid = s.Cash;
+            s = Reload(s);
+            Assert.That(s.Automatic, Is.False);
+            Assert.That(s.Customer, Is.EqualTo(BuyerStep.Leaving));
+            s.Advance(BakeryBusiness.Exit);
+            Assert.That(s.Cash, Is.EqualTo(paid));
+            Assert.That(s.Stock(Bread.Cheese), Is.EqualTo(2));
+            Assert.That(s.Sales, Is.EqualTo(10));
+            Assert.That(s.Wanted, Is.EqualTo(Bread.Croissant));
+        }
+
+        [Test]
+        public void MultipleDaysWithFrequentReloadsKeepTrading()
+        {
+            var run = Start();
+            int sales = 0;
+            for (int i = 0; i < 120; i++)
+            {
+                Play(run, 100);
+                if (run.Store.Sales > 0) sales++;
+                run = new ShopRun(Reload(run.Store));
+            }
+            Assert.That(run.Store.Day, Is.GreaterThan(3));
+            Assert.That(sales, Is.GreaterThan(60));
+        }
+    }
+}

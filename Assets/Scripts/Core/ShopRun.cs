@@ -23,6 +23,46 @@ namespace CheeseCat
         public WorkPlace Current => pending.Count != 0 ? pending.Peek() : WorkPlace.Floor;
         public string Notice { get; private set; }
 
+        bool autoStop;
+        public bool ManualRoute => !autoStop && (Pending > 0 || Cook.Active);
+        public bool HoldingBowl { get; private set; }
+
+        // An explicit recipe or batch-size selection reserves the next empty bowl.
+        // Paid work can still reach the oven and display. Like a tap, this is local to this run.
+        public void HoldBowl()
+        {
+            if (!Store.Automatic || Store.InBowl > 0) return;
+            if (autoStop && Current == WorkPlace.Board) Cancel();
+            HoldingBowl = true;
+        }
+
+        public void Automate(bool enabled)
+        {
+            if (enabled == Store.Automatic) return;
+            if (autoStop) Cancel();
+            HoldingBowl = false;
+            Store.SetAutomatic(enabled);
+        }
+
+        void Dispatch()
+        {
+            if (!Store.Automatic || Pending != 0 || Cook.Active) return;
+            WorkPlace job;
+            switch (Store.Step)
+            {
+                case BakeStep.OnTray: job = WorkPlace.Display; break;
+                case BakeStep.Dough:
+                case BakeStep.Ready: job = WorkPlace.Oven; break;
+                case BakeStep.Empty:
+                    if (HoldingBowl || Store.Refill().Count == 0) return;
+                    job = WorkPlace.Board;
+                    break;
+                default: return;
+            }
+            pending.Enqueue(job);
+            autoStop = true;
+        }
+
         public int Actions { get; private set; }
         public ShopRun(BakeryBusiness store) { Store = store; Suggest(); }
 
@@ -74,8 +114,9 @@ namespace CheeseCat
             var b = Store;
             if (b.Step == BakeStep.OnTray) return Star = WorkPlace.Display;
             if (b.Step == BakeStep.Dough || b.Step == BakeStep.Ready) return Star = WorkPlace.Oven;
+            if (b.Automatic && !HoldingBowl && !ManualRoute && b.InBowl==0 && b.Trial==null) return Star;
             if (!b.Serving || b.OnDisplay + b.Count >= b.Capacity ||
-                b.InBowl==0 && Pending==0 && b.Trial==null && b.NextBake()==null) return Star;
+                !HoldingBowl && b.InBowl==0 && Pending==0 && b.Trial==null && b.NextBake()==null) return Star;
             var goal=Guide;
             if (goal==null) return Star;
             var chosen=Plan;
@@ -118,16 +159,24 @@ namespace CheeseCat
             return true;
         }
 
-        public void Cancel()
+        void StopRoute()
         {
+            autoStop = false;
             pending.Clear();
             waiting = false;
             Cook.Stop();
+        }
+        public void Cancel()
+        {
+            HoldingBowl = false;
+            StopRoute();
             Suggest();
         }
         public void Walk(float x, float z)
         {
             if (!CanRoute || IsWorking) return;
+            HoldingBowl = false;
+            autoStop = false;
             pending.Clear();
             waiting = false;
             Cook.Walk(x,z);
@@ -159,6 +208,19 @@ namespace CheeseCat
         public bool Queue(WorkPlace job)
         {
             Notice = null;
+            if (autoStop)
+            {
+                if (job == Current)
+                {
+                    // Only the automatic board trip supplies its own ingredients.
+                    if (job != WorkPlace.Board) autoStop = false;
+                    return true;
+                }
+                // A manual request to display the ready bread needs the same pickup.
+                if (job == WorkPlace.Display && Current == WorkPlace.Oven && Store.Step == BakeStep.Ready)
+                    autoStop = false;
+                else StopRoute();
+            }
             if (!CanRoute || job == WorkPlace.Floor || pending.Count >= MaxStops) return false;
             if (Pantry(job))
             {
@@ -195,6 +257,7 @@ namespace CheeseCat
             else return false;
 
             if (pending.Count == 0) Cook.Stop();
+            if (Pantry(job)) HoldingBowl = false;
             pending.Enqueue(job);
             Suggest();
             return true;
@@ -236,6 +299,7 @@ namespace CheeseCat
                 if (Current == WorkPlace.Oven) Perform(Current);
                 return;
             }
+            Dispatch();
             if (Pending > 0 && !Cook.Active) Cook.Approach(Current);
             if (!Cook.Active) return;
             WorkPlace p = Cook.Advance(seconds);
@@ -254,17 +318,21 @@ namespace CheeseCat
         void Perform(WorkPlace p)
         {
             pending.Dequeue();
+            bool refill = autoStop && p == WorkPlace.Board;
+            autoStop = false;
             bool ok;
             if (Pantry(p)) ok = Store.Add(Type(p));
-            else if (p == WorkPlace.Board) ok = Store.Knead();
+            else if (p == WorkPlace.Board) ok = refill ? Store.PrepareRefill() : Store.Knead();
             else if (p == WorkPlace.Oven) ok = Store.UseOven();
             else ok = p == WorkPlace.Display && Store.Display();
             if (!ok)
             {
+                if (refill) return; // The owner changed the policy while Cheese was walking.
                 Deny(p == WorkPlace.Board ? Explain(Store.Problem) : "다시 골라 주세요");
                 Cancel();
                 return;
             }
+            if (Pantry(p)) HoldingBowl = false;
             Reached = p;
             Actions++;
             ReachTime = Pantry(p) ? .27f : .36f;
