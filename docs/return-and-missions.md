@@ -10,6 +10,16 @@
 - 자동 보충을 끄고 떠나면 시간이 지나도 생산·판매·비용은 0이다. 자동 보충을 켰어도 직접 이동하거나 반죽을 예약한 상태라면 치즈는 손님과 작업 타이머만 진행한다. 그릇에 담은 재료나 숨은 조합을 임의로 쓰지 않는다.
 - 매장에서 직접 하던 이동은 앱이 살아 있으면 이어진다. 앱을 새로 열 때는 이동 예약을 재생하지 않는다. 오븐 러시를 플레이하는 시간은 제외한다. 러시 중 앱을 백그라운드로 보냈다면 실제 이탈 시간만 계산하고 다음에 매장으로 돌아올 때 정산을 보여 준다. 러시의 시간과 지갑은 독립적이다.
 
+### Unity 플레이어에서 확인한 정산
+
+아래 화면은 치즈빵 목표를 4개로 높이고 첫 판매를 마친 뒤, 잔액 35골드와 진열 재고 2개가 있을 때 앱을 떠난 경우다. 30분 동안 7개를 팔고 8개를 새로 진열했다. 매출 94골드에서 재료비 45골드를 뺀 49골드가 들어와 84골드로 복귀한다. 아래 밸런스 표는 빈 진열대에서 시작하므로 수치가 다르다.
+
+![복귀 정산에서 부족한 치즈빵과 크루아상 수량, 가격 조정 안내를 확인한다](renders/bakery/return-summary-852.jpg)
+
+| 자동을 끄고 5분 이탈 | 12시간 중 최대 3시간 반영 |
+| --- | --- |
+| ![자동 꺼짐과 매출·재료비 0](renders/bakery/return-off-640.jpg) | ![경과 12시간, 최대 3시간 정산](renders/bakery/return-capped-852.jpg) |
+
 ## 손님 한 명과 화덕 한 대
 
 [ShopReturn](../Assets/Scripts/Core/ShopReturn.cs)은 마지막 저장 시각부터 실제 30초당 매장 시간 2초를 진행한다. 30초 미만에는 새 정산이 없다. 최대 3시간, 즉 360회까지만 계산한다. 한 번에 손님·화덕 시간을 진행하고 주방 동작은 최대 한 번 한다.
@@ -40,6 +50,12 @@
 | ![640×360 매장 아래 판매 1/7](renders/bakery/return-floor-640.jpg) | ![빵 7개 판매하기, 1개 진행](renders/bakery/return-mission-852.jpg) |
 | **목표 7개 달성** | **6골드 수령 후 새 진열 목표** |
 | ![보상 수령 버튼이 활성화된 판매 목표](renders/bakery/return-ready-852.jpg) | ![진열 목표 0/7과 오늘 받은 보상 6골드](renders/bakery/return-next-852.jpg) |
+
+설비 세 가지를 모두 개선한 별도 장부에서는 잔액이 0일 때의 안내와 첫 목표를 확인했다. 자동 보충은 무료 샘플을 사용하지 않는다. **레시피 노트**에서 치즈빵을 고르고 수량을 한 개로 맞춰 직접 굽는다.
+
+| 재료비가 없을 때 | 모든 설비 개선 후 받은 목표 |
+| --- | --- |
+| ![초코 도넛·딸기 케이크 부족과 무료 치즈빵 안내](renders/bakery/return-funds-640.jpg) | ![판매 10개와 9골드 보상](renders/bakery/return-equipped-852.jpg) |
 
 ## 저장과 중복 방지
 
@@ -77,3 +93,7 @@ dotnet run --project Tools/CoreTests -c Release -- --test=CheeseCat.Tests.ShopBa
 ```
 
 [복귀 규칙](../Assets/Tests/EditMode/ShopReturnCoreTests.cs)과 [목표 규칙](../Assets/Tests/EditMode/ShopMissionCoreTests.cs)은 순수 C#으로 검사한다. [기존 v1 JSON 이관](../Assets/Tests/EditMode/ShopReturnSaveTests.cs)은 Unity EditMode에서 검사한다. [Unity 플레이어 검사](../Assets/Scripts/Atelier/WorkshopStoreCheck.cs)는 분리된 저장 상태에서 시각을 주입하고 실제 화면의 버튼을 누른다. 모바일 OS의 강제 종료와 복귀는 실기기 확인이 필요하다.
+
+## 화면 검사 기록
+
+[Unity 2022.3.62f1 실행 기록](https://github.com/kkssn55/cheese-cat-bakery-unity/actions/runs/51883620148/job/160417264972)에서 640×360과 852×393에 각각 같은 9개 장면을 촬영했다. 문서의 이미지는 해당 실행에서 플레이어가 직접 저장한 JPEG다. 두 해상도에서 목표·복귀 화면의 최소 글자 대비는 각각 11.02 대 1, 10.91 대 1이었다. 모든 버튼의 위치와 크기, 글자 잘림, 화면 밖 표시를 기존 검사로 확인했다. 정산에서 자동 설정과 해당 빵의 가격표로 이동한 뒤 매장으로 돌아오는 조작도 검사했다.
