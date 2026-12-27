@@ -86,7 +86,7 @@ namespace CheeseCat.Atelier
                     focusAfterClose=FitOut.Tables;
                 }
                 ShowPage(Page.Floor);
-                if (!same) Notify(StyleName(style)+" · "+Count(Store.Cash)+"골드 남음");
+                if (!same) Notify(StyleName(style)+(cost==0 ? " · 무료 교체" : " · "+Count(cost)+"골드 사용"));
             },1);
             if (after<0) Disabled(confirm,amount);
         }

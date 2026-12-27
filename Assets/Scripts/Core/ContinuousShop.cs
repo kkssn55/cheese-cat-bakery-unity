@@ -184,9 +184,16 @@ namespace CheeseCat
 
         public RefillPlan Refill() => Refill(false);
 
-        RefillPlan Refill(bool second)
+        // For the first paid batch the owner sees a quote before opting in.
+        // Looking at a quote must never enable dispatch or spend any supplies.
+        internal RefillPlan FirstBatchQuote() => PlanRefill(false);
+
+        RefillPlan Refill(bool second) => Automatic ? PlanRefill(second) :
+            new RefillPlan(Bread.None, 0, BakeProblem.Busy);
+
+        RefillPlan PlanRefill(bool second)
         {
-            if (!Automatic || Step != (second ? BakeStep.InOven : BakeStep.Empty) || InBowl != 0 || Trial != null || PreviousBatches != 0)
+            if (!Continuous || Step != (second ? BakeStep.InOven : BakeStep.Empty) || InBowl != 0 || Trial != null || PreviousBatches != 0)
                 return new RefillPlan(Bread.None, 0, BakeProblem.Busy);
             int space = Space;
             var outlet = second ? default : OutletBatch(space);

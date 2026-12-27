@@ -448,7 +448,7 @@ namespace CheeseCat.Atelier
                 Purchased(item);
                 ShowPage(Page.Floor);
                 Notify(item==FitOut.Staff ? StaffName(Store.Staff-1)+" 출근 · "+Jobs[(int)Store.Role(Store.Staff-1)] :
-                    ShortProject(item)+" 완성 · "+Count(Store.Cash)+"골드 남음");
+                    ShortProject(item)+" 완성 · "+Count(p.Cost)+"골드 사용");
             },1);
             if (!p.Ready) Disabled(buy,why);
         }

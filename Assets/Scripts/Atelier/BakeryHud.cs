@@ -141,6 +141,8 @@ namespace CheeseCat.Atelier
             float right=2*top+2*Gap;
             float autoWidth=Mathf.Max(tile,U(133));
             float date=U(152), gold=U(174), task=space-right-autoWidth-3*Gap-date-gold;
+            narrowCue=task<U(250);
+            savedStep=-1;
             Place(dateCard.transform,0,1,date/2,-top/2,date,top);
             Place(goldCard.transform,0,1,date+Gap+gold/2,-top/2,gold,U(68));
             Place(tipPaper.transform,0,1,date+gold+2*Gap+task/2,-top/2,Mathf.Min(task,U(360)),U(56));
@@ -293,17 +295,13 @@ namespace CheeseCat.Atelier
         {
             if (priorCounter==Counter) CustomerPage();
         }
-        // An explicit first tap starts the paid loop. A new save with a hand-picked
-        // ingredient, a reservation or a route must keep the manual action.
-        bool QuickStart => Store.Continuous && Store.Day==1 && Store.Transfer.day==0 && !Store.Automatic &&
-            Store.Completed==0 && Store.OnDisplay==0 && Store.Step==BakeStep.Empty &&
-            Store.InBowl==0 && Store.Trial==null && run.CanChangeOrder && !run.HoldingBowl &&
-            run.NextRecipe==Bread.None && Store.PreviousBatches==0 && Store.Goal(Store.Wanted)>0;
+        bool openingOffer, narrowCue;
         void DoorAction()
         {
             if (gateRest>0 || priorCounter!=Counter) return;
-            if (QuickStart)
+            if (openingOffer)
             {
+                if (run.OpeningBatch.Count==0) return;
                 run.Automate(true);
                 gateRest=GateRest;
                 Post();
@@ -377,9 +375,15 @@ namespace CheeseCat.Atelier
 
         bool priorManual;
         int priorWait;
-        string Cue()
+        string Cue(RefillPlan first)
         {
             if (Arranging) return "탁자를 끌어요";
+            if (first.Count>0)
+            {
+                int cost=Store.BatchCost(ShopMenu.Get(first.Id),first.Count);
+                string sep=narrowCue ? "\n" : " · ";
+                return $"{Name(first.Id)} {first.Count}개{sep}원가 {Count(cost)}골드";
+            }
             if (Store.Deal>0) return Gold(Store.Price(Store.Wanted))+"골드는 비싸대요";
             if (Store.PreviousBatches>0) return "이전 화덕에서 굽는 중";
             if (Store.Step==BakeStep.Ready && Store.RunnerCanCollect) return "직접 꺼내거나 알바에게";
@@ -398,7 +402,7 @@ namespace CheeseCat.Atelier
             if (Store.Step==BakeStep.Ready) return "빵 꺼내기";
             if (Store.Step==BakeStep.Empty && run.Choices().Multiple) return "만들 빵을 골라 주세요";
             if (run.Pending>0 && ShopRun.Pantry(run.Current))
-                return IngredientName(ShopRun.Type(run.Current))+" 가지러 가는 중";
+                return IngredientName(ShopRun.Type(run.Current))+" 담으러 가요";
             if (Store.Step==BakeStep.InOven && run.Pending==0)
                 return Store.InBowl>0 ? "다음 반죽 준비 중" :
                     Store.Trial!=null || Store.NextBake()!=null ? "다음은 "+BowlName(Store.Target) : "마지막 판을 구워요";
@@ -436,7 +440,11 @@ namespace CheeseCat.Atelier
             Surface(manage).Paint(Store.Automatic ? Pigment.Mint500 : Pigment.Cream100);
             calendar.text=Store.Day<100 ? Store.Day+"일차" : Gold(Store.Day)+"일";
             SetBalance(Store.Cash);
-            guidance.text=Cue();
+            var first=run.OpeningBatch;
+            openingOffer=first.Count>0;
+            if (narrowCue)
+                tipPaper.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,openingOffer ? Touch : U(56));
+            guidance.text=Cue(first);
             bool carrying=run.NextRecipe==Bread.None && (Store.Step==BakeStep.Kneading || Store.Step==BakeStep.Dough);
             var recipe=carrying ? Store.Batch : run.Guide ?? Store.Target;
             var list=run.Plan;
@@ -456,7 +464,7 @@ namespace CheeseCat.Atelier
             }
             bool waiting=Store.Customer==BuyerStep.Waiting;
             var action=ThumbAction();
-            string actionText=QuickStart ? "첫 판 자동" : Store.CanServe ?
+            string actionText=openingOffer ? "첫 판 자동" : Store.CanServe ?
                 Store.WindowOrder(Store.Wanted,Store.Price(Store.Wanted))>0 ? "세트 건네기" : "빵 건네기" :
                 action==WorkPlace.Board ? (run.Choices().Multiple ? "빵 고르기" : "반죽하기") :
                 action==WorkPlace.Oven ? Store.Step==BakeStep.Dough ? "화덕에 넣기" : "빵 꺼내기" :
@@ -529,7 +537,7 @@ namespace CheeseCat.Atelier
             }
             FitMissionButton(room);
             var stop=planned==WorkPlace.Floor ? direction : planned;
-            bool mark=!Arranging && stop!=WorkPlace.Floor && !run.IsWorking && !(stop==WorkPlace.Oven && Store.Step==BakeStep.InOven);
+            bool mark=!Arranging && !openingOffer && stop!=WorkPlace.Floor && !run.IsWorking && !(stop==WorkPlace.Oven && Store.Step==BakeStep.InOven);
             nextMarker.gameObject.SetActive(mark);
             if (mark)
             {

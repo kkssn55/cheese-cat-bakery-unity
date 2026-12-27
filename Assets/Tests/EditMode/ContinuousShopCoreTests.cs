@@ -21,6 +21,60 @@ namespace CheeseCat.Tests
             return restored;
         }
 
+        [TestCase(40,3,15)]
+        [TestCase(11,2,10)]
+        [TestCase(5,1,5)]
+        [TestCase(4,0,0)]
+        public void AFirstBatchQuoteIsAReadOnlyPreviewOfTheNextRealDispatch(int cash,int count,int cost)
+        {
+            var run=Start(cash);
+            var s=run.Store;
+            run.Automate(false);
+            var quote=run.OpeningBatch;
+            Assert.That(quote.Count==count && s.Cash==cash && s.Materials==0);
+            Assert.That(!s.Automatic && s.Refill().Count==0 && run.Pending==0);
+            Assert.That(new ShopRun(Reload(s)).OpeningBatch.Equals(quote));
+            if (count==0) return;
+            Assert.That(quote.Id==Bread.Cheese && s.BatchCost(Recipe.Get(quote.Id),count)==cost);
+            run.Automate(true);
+            Assert.That(run.OpeningBatch.Count==0 && s.Refill().Equals(quote));
+            for (int n=0; n<100 && s.Materials==0; n++)
+            {
+                s.Advance(50);
+                run.Tick(.05f);
+            }
+            Assert.That(s.Cash==cash-cost && s.Materials==cost && s.Count==count);
+        }
+
+        [Test]
+        public void ManualIngredientsOrAnUnlistedFirstBatchHideTheShortcut()
+        {
+            var run=Start();
+            run.Automate(false);
+            var s=run.Store;
+            Assert.That(s.SetGoal(Bread.Cheese,0) && run.OpeningBatch.Count==0);
+            Assert.That(s.SetGoal(Bread.Cheese,2) && run.OpeningBatch.Count==2);
+            Assert.That(run.Queue(WorkPlace.Flour) && run.OpeningBatch.Count==0);
+            for (int n=0;n<100;n++)
+            {
+                s.Advance(50);
+                run.Tick(.05f);
+            }
+            Assert.That(s.InBowl==1 && s.Materials==0 && s.Cash==40 && !s.Automatic);
+            Assert.That(new ShopRun(Reload(s)).OpeningBatch.Count==0);
+        }
+
+        [Test]
+        public void TheQuoteDoesNotPromoteAnotherRecipeBehindThePriceRefusal()
+        {
+            var run=Start();
+            run.Automate(false);
+            var s=run.Store;
+            Assert.That(s.SetTag(Bread.Cheese,160) && run.OpeningBatch.Count==0);
+            run.Automate(true);
+            Assert.That(s.Refill().Id==Bread.Croissant);
+        }
+
         static void Play(ShopRun run, int ticks)
         {
             for (int i = 0; i < ticks; i++)

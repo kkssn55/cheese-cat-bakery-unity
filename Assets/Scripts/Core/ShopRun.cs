@@ -36,6 +36,22 @@ namespace CheeseCat
             HoldingBowl = true;
         }
 
+        // A quote on a blank counter is an invitation, not a queued job. A hand
+        // on the ingredients or a recipe reservation always takes precedence.
+        public RefillPlan OpeningBatch
+        {
+            get
+            {
+                if (!Store.Continuous || Store.Day!=1 || Store.Transfer.day!=0 || Store.Automatic ||
+                    Store.Completed!=0 || Store.OnDisplay!=0 || Store.Step!=BakeStep.Empty ||
+                    Store.InBowl!=0 || Store.Trial!=null || !CanChangeOrder || HoldingBowl ||
+                    NextRecipe!=Bread.None || Store.PreviousBatches!=0 || Store.Goal(Store.Wanted)==0)
+                    return default;
+                var next=Store.FirstBatchQuote();
+                return next.Id==Store.Wanted ? next : default;
+            }
+        }
+
         public void Automate(bool enabled)
         {
             if (enabled == Store.Automatic) return;

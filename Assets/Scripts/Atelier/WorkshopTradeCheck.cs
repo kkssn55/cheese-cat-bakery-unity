@@ -12,7 +12,7 @@ namespace CheeseCat.Atelier
     public sealed partial class WorkshopEntry
     {
         bool tradeOnly, tradeFilm;
-        const int DecisionViews=126;
+        const int DecisionViews=133;
         int decisionFrame;
 
         // The optional film uses the same pointer events and 20 Hz shop ticks as the
@@ -112,7 +112,9 @@ namespace CheeseCat.Atelier
             }
             Need(bakery.VisibleTables==2 && s.NextProject==FitOut.Tables,"Missing opening seats");
             yield return "ui-trade-seats";
-            Need(!s.Automatic && Says("첫 판 자동"),"Fresh shop opted into auto");
+            Need(!s.Automatic && Says("첫 판 자동") && (Says("치즈빵 3개 · 원가 15골드") ||
+                Says("치즈빵 3개\n원가 15골드")) && s.Cash==40 && s.Materials==0,
+                "Missing opening quote or fresh shop opted into auto");
             ShopClick("Shop door");
             Need(s.Automatic && !hud.Blocked,"First batch did not start");
             int firstTicks=0;
@@ -126,6 +128,51 @@ namespace CheeseCat.Atelier
             foreach (var v in Live(3)) yield return v;
             yield return "ui-trade-first";
             Debug.Log($"Bakery first sale {Screen.width} timeMs={firstTicks*50} cash={s.Cash}");
+            // Keep this very same book until the first purchase. Follow the
+            // five-second check interval of the ladder without a bonus or sign.
+            int until=firstTicks+3;
+            while (until<1200 && (until%100!=0 || !s.Project(FitOut.Tables).Ready ||
+                s.Project(FitOut.Tables).Balance<7))
+            {
+                TickBakery(.05f);
+                until++;
+                if (tradeFilm) yield return null;
+            }
+            Need(until<=1200 && s.Day==1 && s.Cash>=37 && s.MissionGold==0 && s.Purchases==0,
+                "Not enough for two seats and the next batch within a minute");
+            yield return "ui-trade-first-savings";
+            ShopClick("Calendar");
+            yield return "ui-trade-open-books";
+            Need(s.NextProject==FitOut.Tables,"First investment disappeared");
+            ShopClick("Next project");
+            yield return "ui-trade-first-budget";
+            int purse=s.Cash;
+            ShopClick("Invest now");
+            Need(s.Automatic && s.Tables==4 && s.Purchases==30 && s.Cash==purse-30 && s.Cash>=7,
+                "First purchase charged incorrectly or lost its next batch");
+            Debug.Log($"Bakery first purchase {Screen.width} timeMs={until*50} before={purse} after={s.Cash} sold={s.Served}");
+            foreach (var v in Live(6)) yield return v;
+            Need(bakery.VisibleTables==4 && CameraPlan.Focusing,"No visible first investment");
+            yield return "ui-trade-first-growth";
+            foreach (var v in Live(14)) yield return v;
+            Need(!CameraPlan.Focusing && s.Tables==4 && s.Mission.Progress>0,"Lost first shift after purchase");
+            RoundTrip();
+            yield return "ui-trade-first-floor";
+
+            // Taking flour by hand, even before the first sale, must retire
+            // the automatic shortcut without spending the offered gold.
+            s=Load(seed.Snapshot());
+            yield return null;
+            ShopClick("Bin Flour");
+            foreach (var v in Live(1)) yield return v;
+            Need(!Says("첫 판 자동") && owner.Pending==1 && !s.Automatic,"Opening offer stole a manual pickup");
+            yield return "ui-trade-hand-pick";
+            foreach (var v in Live(74)) yield return v;
+            Need(s.InBowl==1 && !s.Automatic && s.Cash==40 && s.Materials==0 && Says("우유를 더해요") && !Says("첫 판 자동"),
+                "Picking flour charged for the preview");
+            yield return "ui-trade-milk-next";
+            RoundTrip();
+
             s=Load(seed.Snapshot());
             yield return null;
             ShopClick("Arrange");
