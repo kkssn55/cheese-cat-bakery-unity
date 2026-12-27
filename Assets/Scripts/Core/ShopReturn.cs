@@ -9,18 +9,22 @@ namespace CheeseCat
     public struct ReturnSummary
     {
         public long elapsed;
+        // Saves through v6 originally posted at most three hours. A popup may
+        // survive the update. Report that original limit without resettling.
+        public int limit;
+        public int Limit => limit == 0 ? 3 * 3600 : limit;
         public ShopAbsence mode;
-        public int sold, revenue, displayed, costs, shipped, branchRevenue, wages;
+        public int sold, revenue, displayed, costs, shipped, branchRevenue, wages, cups;
         public Bread overBudget;
         public bool Pending => elapsed > 0;
         public bool Automatic => mode == ShopAbsence.Auto || mode == ShopAbsence.ManualWork;
         public int Net => revenue - costs - wages;
-        public bool Capped => Automatic && elapsed > BakeryBusiness.OfflineCap;
+        public bool Capped => Automatic && elapsed > Limit;
     }
 
     public sealed partial class BakeryBusiness
     {
-        public const int OfflineInterval = 30, OfflineCap = 3 * 60 * 60;
+        public const int OfflineInterval = 30, OfflineCap = 8 * 60 * 60;
         const int ServiceMs = 2000;
         const long MaxUtc = 253402300799L;
         bool settlingOffline;
@@ -45,14 +49,15 @@ namespace CheeseCat
             var mode = book.savedMode;
             Stamp(utc, ShopAbsence.None);
             if (elapsed < OfflineInterval || mode == ShopAbsence.None) return false;
-            book.returnSlip = new ReturnSummary { elapsed = elapsed, mode = Automatic ? mode : ShopAbsence.Off };
+            book.returnSlip = new ReturnSummary { elapsed = elapsed, limit = OfflineCap, mode = Automatic ? mode : ShopAbsence.Off };
             if (!ReturnSlip.Automatic) return true;
 
             int ticks = (int)Math.Min(elapsed, OfflineCap) / OfflineInterval;
+            pulse = null;
             settlingOffline = true;
             try
             {
-                // At most 360 iterations. Use the original ticket, budget, patience,
+                // At most 960 iterations. Use the original ticket, budget, patience,
                 // wholesale price and settlement rules, without playing back movements.
                 for (int left = ticks - 1; left >= 0; left--)
                 {
@@ -96,20 +101,25 @@ namespace CheeseCat
                 (SavedUtc == 0 && book.savedMode != ShopAbsence.None) || !Continuous && SavedUtc != 0)
                 return false;
             if (!r.Pending)
-                return r.elapsed == 0 && r.mode == ShopAbsence.None && r.sold == 0 && r.displayed == 0 &&
+                return r.limit == 0 && r.cups == 0 && r.elapsed == 0 && r.mode == ShopAbsence.None && r.sold == 0 && r.displayed == 0 &&
                     r.revenue == 0 && r.costs == 0 && r.overBudget == Bread.None &&
                     r.shipped == 0 && r.branchRevenue == 0 && r.wages == 0;
-            if (r.elapsed < OfflineInterval || r.elapsed > SavedUtc || r.mode == ShopAbsence.None ||
+            if (r.limit != 0 && r.limit != OfflineCap || r.elapsed < OfflineInterval || r.elapsed > SavedUtc || r.mode == ShopAbsence.None ||
                 (uint)r.mode > (uint)ShopAbsence.ManualWork || r.overBudget != Bread.None && !Known(r.overBudget))
                 return false;
-            int ticks = r.Automatic ? (int)Math.Min(r.elapsed, OfflineCap) / OfflineInterval : 0;
+            int ticks = r.Automatic ? (int)Math.Min(r.elapsed, r.Limit) / OfflineInterval : 0;
             int counter = r.sold - r.shipped;
+            // A v5 handover may bring up to 60 unpaid gold. Include a full
+            // saved workday per employee, then only the simulated shift time.
+            int wages = ticks==0 || Staff==0 ? 0 : 60 + Staff*((620000+ticks*ServiceMs)/WageInterval);
             return (uint)r.sold <= ticks * 2 && (uint)counter <= ticks && (uint)r.shipped <= counter &&
                 (r.shipped == 0 || Branches > 0 && r.mode == ShopAbsence.Auto) &&
                 r.branchRevenue >= r.shipped * BranchPrice(0) && r.branchRevenue <= r.shipped * BranchPrice(1) &&
-                r.branchRevenue <= r.revenue && (uint)r.wages <= (ticks == 0 || Staff == 0 ? 0 : 200) &&
+                r.branchRevenue <= r.revenue && (uint)r.wages <= wages &&
+                (uint)r.cups <= counter && (r.cups == 0 || Tables==4 && r.mode==ShopAbsence.Auto && r.costs>=2*r.cups) &&
                 (uint)r.displayed <= (ticks == 0 ? 0 : ticks * BatchLimit + Capacity) &&
-                (uint)r.revenue <= r.sold * Quote(Bread.Cake, 1) && (uint)r.costs <= r.displayed * CostCeiling;
+                (uint)r.revenue <= r.sold * (TagPrice(Bread.Cake, 160) + 1) + r.cups * MilkPrice(Bread.Cake) &&
+                (uint)r.costs <= r.displayed * CostCeiling + 3*r.cups;
         }
 
         // Maximum possible unit cost over all wholesale days and ingredient quantities.

@@ -1,0 +1,207 @@
+using System;
+using System.Collections.Generic;
+
+namespace CheeseCat
+{
+    [Serializable]
+    public struct CounterReport
+    {
+        // At the counter only. Counts are actual outcomes, never attributed to an
+        // unobserved alternative. An unstaffed till can miss for either reason.
+        public int tooDear, empty, premium, discounted, tips, assists, neighbour, cups, drinks;
+    }
+
+    public readonly struct MenuEstimate
+    {
+        public readonly int Requests, Buyers, Receipts, Margin, Cups;
+        public MenuEstimate(int requests,int buyers,int receipts,int materials,int cups=0)
+        {
+            Cups=cups;
+            Requests=requests;
+            Buyers=buyers;
+            Receipts=receipts;
+            Margin=receipts-materials;
+        }
+    }
+
+    // Live service only. Acquisition/mission cash, a v5 transfer, offline service
+    // and a cold start never appear as a sudden jump in the last minute's yield.
+    internal sealed class MinuteLedger
+    {
+        readonly Queue<(long when,int amount)> events = new Queue<(long,int)>();
+        long elapsed;
+        public int Balance { get; private set; }
+
+        internal void Record(int amount)
+        {
+            if (amount==0) return;
+            events.Enqueue((elapsed,amount));
+            Balance+=amount;
+        }
+
+        internal void Advance(int ms)
+        {
+            elapsed+=ms;
+            while (events.Count>0 && elapsed-events.Peek().when>=60000) Balance-=events.Dequeue().amount;
+        }
+    }
+
+    public sealed partial class BakeryBusiness
+    {
+        MinuteLedger pulse;
+        public int PerMinute => pulse?.Balance ?? 0;
+        void RecordCost(int cost) => RecordSale(-cost);
+        void RecordWages(int wages) => RecordSale(-wages);
+        void RecordSale(int amount)
+        {
+            if (!settlingOffline && amount!=0) (pulse ??= new MinuteLedger()).Record(amount);
+        }
+
+        public CounterReport Report => book.report;
+        public CounterReport Yesterday => book.previous;
+        public const int MinPercent=70, MaxPercent=160;
+
+        public int PricePercent(Bread id)
+        {
+            if (book.tags?.Length==ShopMenu.Slots && book.tags[(int)id]!=0) return book.tags[(int)id];
+            return 100 + PriceLevel(id)*20;
+        }
+
+        public static int TagPrice(Bread id,int percent)
+        {
+            if (percent<MinPercent || percent>MaxPercent || ShopMenu.Get(id)==null) return 0;
+            return (ShopMenu.Get(id).Price*percent+50)/100;
+        }
+
+        // The old buttons and v1/v5 price bands remain exact. Only intermediate
+        // or extended tags need an extra field, absent from a previous v6 save.
+        public bool SetTag(Bread id,int percent)
+        {
+            if (!Continuous || !Known(id) || percent<MinPercent || percent>MaxPercent || percent%10!=0) return false;
+            if (percent==80 || percent==100 || percent==120) return SetPrice(id,(percent-100)/20);
+            if (book.tags==null || book.tags.Length==0) book.tags=ShopBook.Row();
+            book.tags[(int)id]=percent;
+            book.price[(int)id]=Math.Sign(percent-100);
+            return true;
+        }
+
+        public Bread SuggestSpecial
+        {
+            get
+            {
+                // Alternate the spotlight among known recipes only. Day-based so the
+                // offer stays the same after a reload or a clock adjustment.
+                // Unlocking another loaf mid-day shouldn't displace a signed special.
+                if (Special!=Bread.None) return Special;
+                var menu=ShopMenu.All;
+                int count=0;
+                for (int i=0;i<menu.Count;i++)
+                    if (Listed(menu[i].Id)) count++;
+                int pick=(Day-1)%Math.Max(1,count);
+                for (int i=0;i<menu.Count;i++)
+                    if (Listed(menu[i].Id) && pick--==0) return menu[i].Id;
+                return Bread.Cheese;
+            }
+        }
+
+        public Bread Special => book.dining.special;
+        public bool Recommend(Bread id)
+        {
+            if (!Continuous || id!=SuggestSpecial || !Promote(id)) return false;
+            book.dining.special=id;
+            return true;
+        }
+
+        int Allowance(Bread id,int band,bool special)
+        {
+            // Most guests pay the ordinary price. Only one band will go past 120%
+            // after the seating upgrade, and the premium varies by trading day.
+            if (TableGuests>0 && band==4) return TagPrice(id,130+10*(Day%4));
+            return Quote(id,band==0 && !special ? -1 : band>=3 ? 1 : 0);
+        }
+
+        // A clerk is authorised to meet a budget on regular tags. With a
+        // premium label (130%+) they may only negotiate with a premium buyer.
+        // The player can always make a one-off exception at the counter.
+        bool WillPay(Bread id,int percent,int budget) =>
+            TagPrice(id,percent)<=budget || Cashier>=0 && (percent<=120 || budget>=Quote(id,1));
+
+        bool WillPay(Bread id,int budget) => WillPay(id,PricePercent(id),budget);
+
+        int SignTip(Bread id,int price) =>
+            id==Special && id==Wanted && price<=Limit && Cash<MaxCash-price ? 1 : 0;
+
+        bool HasTicket(int index) => index==Completed && (Customer==BuyerStep.Looking || Customer==BuyerStep.Waiting);
+
+        public MenuEstimate Estimate(Bread id,int percent,bool recommend=false)
+        {
+            if (!Known(id) || TagPrice(id,percent)==0 || recommend && id!=SuggestSpecial) return default;
+            int requested=0,buyers=0,total=0,cups=0,tag=TagPrice(id,percent);
+            bool special=recommend || Special==id;
+            for (int i=Completed;i<Guests;i++)
+            {
+                // The ticket in a customer's paws cannot be rewritten by a preview.
+                bool sign=recommend && (i==0 || i==Guests-1) && !HasTicket(i);
+                if (!sign && Request(i)!=id) continue;
+                requested++;
+                int limit=Allowance(id,(Day+i*3)%5,special);
+                if (!WillPay(id,percent,limit)) continue;
+                buyers++;
+                int paid=Math.Min(limit,tag);
+                int drink=MilkFor(i,id,paid,OfferMilk);
+                if (drink>0) cups++;
+                total+=paid+drink+(special ? 1 : 0);
+            }
+            // A forecast of a fresh batch at today's unit price. Existing stock,
+            // donated supplies, wages and dispatches are outside this comparison.
+            return new MenuEstimate(requested,buyers,total,Cost(ShopMenu.Get(id))*buyers+MilkCost*cups,cups);
+        }
+
+        void RecordCounter(Bread id,int price,int extra)
+        {
+            if (!Continuous) return;
+            int fair=ShopMenu.Get(id).Price;
+            if (price>fair) book.report.premium+=price-fair;
+            if (price<fair) book.report.discounted+=fair-price;
+            book.report.tips+=extra;
+        }
+
+        bool ValidReport(CounterReport r,int served)
+        {
+            return (uint)r.cups<=served && r.drinks>=4*r.cups && r.drinks<=36*r.cups &&
+                (uint)r.tooDear<=17 && (uint)r.empty<=17-r.tooDear && (uint)r.assists<=served &&
+                (uint)r.tips<=served && (uint)r.neighbour<=3*served && (uint)r.premium<=72*served && (uint)r.discounted<=36*served;
+        }
+
+        bool ValidTags()
+        {
+            if (book.tags==null || book.tags.Length==0) return true;
+            if (!Continuous || book.tags.Length!=ShopMenu.Slots || book.tags[0]!=0) return false;
+            for (int i=1;i<ShopMenu.Slots;i++)
+            {
+                int percent=book.tags[i];
+                if (percent!=0 && (percent<MinPercent || percent>MaxPercent || percent%10!=0 ||
+                    !Known((Bread)i) || PriceLevel((Bread)i)!=Math.Sign(percent-100))) return false;
+            }
+            return true;
+        }
+
+        public bool CanServe => Continuous && Customer==BuyerStep.Looking && Stock(Wanted)>0 &&
+            Price(Wanted)<=Limit && Cash<=MaxCash-Price(Wanted);
+
+        // If the baker served early, the cat coming in from the door gets to
+        // finish walking while the previous guest turns to leave.
+        public int LineTime => VisitTime<0 && book.dining.handoff>0 ?
+            book.dining.handoff+Exit+VisitTime : VisitTime;
+
+        // Tap during the inspection to hand over the order before self-service.
+        // Never consent to a discount, take a different bread or fire the sale twice.
+        public bool Serve()
+        {
+            if (!CanServe) return false;
+            book.report.assists++;
+            if (VisitTime<GuestLine.InLine) book.dining.handoff=VisitTime;
+            return AtRegister(Wanted,Price(Wanted));
+        }
+    }
+}

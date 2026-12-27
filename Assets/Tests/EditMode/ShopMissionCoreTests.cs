@@ -156,6 +156,9 @@ namespace CheeseCat.Tests
         }
 
         // Cards from before guests stopped blocking the till for 30 seconds over a price.
+        [TestCase(MissionLevel.Brisk, 0, 9, 8)]
+        [TestCase(MissionLevel.Brisk, 1, 9, 8)]
+        [TestCase(MissionLevel.Brisk, 2, 130, 10)]
         [TestCase(MissionLevel.Standard, 0, 7, 6)]
         [TestCase(MissionLevel.Standard, 1, 7, 8)]
         [TestCase(MissionLevel.Standard, 2, 120, 10)]
@@ -178,7 +181,7 @@ namespace CheeseCat.Tests
             raw.missionLevel = level;
             raw.missionProgress = target;
             if (level == MissionLevel.Equipped) raw.equipment = 7; // Showcase, mixer and oven.
-            if (level >= MissionLevel.Expanded)
+            if (level == MissionLevel.Expanded || level == MissionLevel.OneOutlet || level == MissionLevel.TwoOutlets)
             {
                 raw.floor = raw.staff = raw.branches = 2;
                 raw.team[0].duty = Duty.Pantry;
@@ -192,8 +195,38 @@ namespace CheeseCat.Tests
             Assert.That(s.Cash, Is.EqualTo(wallet + reward));
             Assert.That(s.Snapshot().missionLevel, Is.EqualTo(
                 level == MissionLevel.Equipped ? MissionLevel.BriskEquipped :
-                level == MissionLevel.Standard ? MissionLevel.Brisk : MissionLevel.BriskExpanded));
+                level == MissionLevel.Standard || level == MissionLevel.Brisk ? MissionLevel.Window : MissionLevel.BriskExpanded));
             Assert.That(BakeryBusiness.TryRestore(s.Snapshot(), out _));
+        }
+
+        [TestCase(0, 10, 11, 185)]
+        [TestCase(1, 14, 13, 215)]
+        [TestCase(2, 14, 13, 215)]
+        [TestCase(3, 16, 15, 235)]
+        public void PremiumGoalsFollowActiveRoutesAtIssueAndSurviveReassignment(int routes, int sell, int display, int revenue)
+        {
+            var raw = Live().Store.Snapshot();
+            raw.floor = raw.staff = raw.branches = 2;
+            raw.equipment = 7;
+            raw.team[0].duty = Duty.Baking;
+            raw.automatic = true;
+            raw.automaticBranches = routes;
+            raw.unlocked = 1 << (int)Bread.Melon;
+            raw.targets[(int)Bread.Melon] = raw.targets[(int)Bread.Loaf] = 2;
+            int[] targets = { sell, display, revenue };
+            for (int id = 0; id < targets.Length; id++)
+            {
+                raw.missionLevel = MissionLevel.Unset;
+                raw.missionId = id;
+                Assert.That(BakeryBusiness.TryRestore(raw, out var store));
+                store.StartService();
+                Assert.That(store.Mission.Target, Is.EqualTo(targets[id]));
+                Assert.That(store.Assign(0, Duty.Register));
+                Assert.That(store.SetAutoShip(0, false) && store.SetAutoShip(1, false));
+                Assert.That(store.PostMenu(1 << (int)Bread.Cheese));
+                Assert.That(BakeryBusiness.TryRestore(store.Snapshot(), out var copy));
+                Assert.That(copy.Mission.Target, Is.EqualTo(targets[id]));
+            }
         }
 
         [Test]

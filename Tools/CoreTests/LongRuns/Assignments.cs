@@ -127,6 +127,6 @@ static class Assignments
         int median = (all[(all.Length-1)/2] + all[all.Length/2]) / 2;
         Console.WriteLine($"profiles={cases.Length} cards={all.Length} minMs={all[0]} medianMs={median} " +
             $"maxMs={all[all.Length-1]} under60s={all.Count(t => t < 60000)} over180s={all.Count(t => t > 180000)}");
-        if (all.Any(t => t > 180000)) throw new Exception("A goal exceeded three minutes");
+        if (all.Any(t => t < 60000 || t > 180000)) throw new Exception("Goal outside one to three minutes");
     }
 }

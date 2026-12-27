@@ -280,6 +280,31 @@ namespace CheeseCat.Tests
         }
 
         [Test]
+        public void ExistingThreeHourReceiptsKeepTheirLimitAndAreNotReposted()
+        {
+            var old = Start();
+            var receipt = Away(old, 3 * 3600);
+            var disk = old.Store.Snapshot();
+            // An unopened receipt from before the eight-hour cap.
+            disk.returnSlip.limit = 0;
+            disk.returnSlip.elapsed = 5 * 3600;
+            disk.savedUtc = Departure + disk.returnSlip.elapsed;
+            Assert.That(BakeryBusiness.TryRestore(disk, out var shop));
+            Assert.That(shop.ReturnSlip.Capped);
+            Assert.That(shop.ReturnSlip.Limit, Is.EqualTo(3 * 3600));
+            var run = new ShopRun(shop);
+            Assert.That(run.ResumeShop(disk.savedUtc), Is.False);
+            Assert.That(shop.Cash, Is.EqualTo(disk.cash));
+            Assert.That(shop.ReturnSlip.Net, Is.EqualTo(receipt.Net));
+            var longer = Away(Start(), 5 * 3600);
+            Assert.That(longer.Limit, Is.EqualTo(8 * 3600));
+            Assert.That(longer.Capped, Is.False);
+            Assert.That(longer.sold, Is.GreaterThan(receipt.sold));
+            disk.returnSlip.limit = 10 * 3600;
+            Assert.That(BakeryBusiness.TryRestore(disk, out _), Is.False);
+        }
+
+        [Test]
         public void ExcessTimeIsConsumedAndReceiptIsNotASecondPayout()
         {
             var exact = Start();

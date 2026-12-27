@@ -70,9 +70,11 @@ static class Replay
                 long start = Math.Max(2400000000L, next.SavedUtc);
                 run.Checkpoint(start);
                 int before = next.Cash, stock = next.OnDisplay;
-                if (!run.ResumeShop(start + 10800)) Fault("missing");
+                long back = start + BakeryBusiness.OfflineCap;
+                if (!run.ResumeShop(back)) Fault("missing");
                 var slip = next.ReturnSlip;
-                if (run.ResumeShop(start + 10800) || run.ResumeShop(start - 1) || next.Cash != before + slip.Net ||
+                if (slip.Limit != BakeryBusiness.OfflineCap || slip.elapsed != BakeryBusiness.OfflineCap ||
+                    run.ResumeShop(back) || run.ResumeShop(start - 1) || next.Cash != before + slip.Net ||
                     stock + slip.displayed - slip.sold != next.OnDisplay || next.Space < 0 ||
                     next.ClaimTransfer() || !BakeryBusiness.TryRestore(next.Snapshot(), out _)) Fault("replay");
                 if (count % 100000 == 0) Console.WriteLine($"Checked #{id} {count} states");

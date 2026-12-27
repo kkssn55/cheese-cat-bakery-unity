@@ -55,7 +55,7 @@ namespace CheeseCat
         public OvenLoad Delivery => book.delivery;
         public int HelperReturn => book.helperReturn;
         public int PreviousBatches => book.previousOvens[0].count + book.previousOvens[1].count;
-        public int Space => Capacity - OnDisplay - Count - Delivery.count - PreviousBatches;
+        public int Space => Capacity - OnDisplay - Count - Delivery.count - PreviousBatches - SideBatch.count;
         public bool AtWorkWithTray(int i) => i >= 0 && i == Runner && (!Delivery.Empty || HelperReturn > 0);
 
         public bool Assign(int i, Duty duty)
@@ -149,6 +149,7 @@ namespace CheeseCat
         {
             if (Remaining > 0) dt = Math.Min(dt, Remaining);
             if (!Delivery.Empty) dt = Math.Min(dt, Delivery.left);
+            if (!SideBatch.Empty) dt = Math.Min(dt, SideBatch.left);
             if (HelperReturn > 0) dt = Math.Min(dt, HelperReturn);
             foreach (var tray in book.previousOvens)
                 if (!tray.Empty) dt = Math.Min(dt, tray.left);
@@ -173,6 +174,12 @@ namespace CheeseCat
             else if (Step == BakeStep.Ready && Runner >= 0)
                 book.readyAge = Math.Min(PickupWindow, book.readyAge + dt);
 
+            if (!SideBatch.Empty && (book.dining.batch.left -= dt) == 0)
+            {
+                PutOnShelf(SideBatch.bread, SideBatch.count);
+                book.dining.batch = default;
+                changed = true;
+            }
             // The two paid ovens in an imported v5 kitchen finish just once. They
             // reserve display space until the last loaf lands, even across midnight.
             for (int i = 0; i < book.previousOvens.Length; i++)
@@ -221,8 +228,8 @@ namespace CheeseCat
                 (uint)YesterdayWages > 200) return false;
             for (int i = 0; i < 2; i++)
             {
-                // The longest day has 15 waits of 30 s plus entry and exit.
-                if (!ValidWorker(book.team[i], i < Staff, 600000)) return false;
+                // At most 17 waits of 30 s plus entry and exit and a v5 partial pay period.
+                if (!ValidWorker(book.team[i], i < Staff, 620000)) return false;
                 var load = book.previousOvens[i];
                 if (!ValidLoad(load, false) || !load.Empty && (Transfer.day == 0 || i == 1 && !Owns(FitOut.Oven))) return false;
             }

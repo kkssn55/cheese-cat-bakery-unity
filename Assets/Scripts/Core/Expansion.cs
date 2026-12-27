@@ -38,6 +38,8 @@ namespace CheeseCat
         {
             switch (item)
             {
+                case FitOut.Tables: return 30;
+                case FitOut.SideOven: return 280;
                 case FitOut.Floor: return FloorLevel == 0 ? 120 : 260;
                 case FitOut.Staff: return Staff == 0 ? 100 : 200;
                 case FitOut.Branch: return Branches == 0 ? 240 : 440;
@@ -45,9 +47,11 @@ namespace CheeseCat
             }
         }
 
-        public bool RoomFor(FitOut item) => item == FitOut.Floor ? FloorLevel < 2 :
+        public bool RoomFor(FitOut item) => item == FitOut.Tables ? Tables == 2 :
+            item == FitOut.SideOven ? FloorLevel > 0 && Owns(FitOut.Oven) && !Owns(item) : item == FitOut.Floor ? FloorLevel < 2 :
             item == FitOut.Staff ? Staff < FloorLevel : item == FitOut.Branch && Branches < Staff;
-        public bool CanExpand(FitOut item) => Continuous && !Expanded && RoomFor(item) && Cash >= ExpansionPrice(item);
+        public bool CanExpand(FitOut item) => Continuous && (item >= FitOut.Tables || !Expanded) &&
+            RoomFor(item) && Cash >= ExpansionPrice(item);
 
         bool Expand(FitOut item)
         {

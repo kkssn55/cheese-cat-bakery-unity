@@ -1,0 +1,255 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using CheeseCat;
+
+// Starts at the ordinary till. No time skips, seed cash, grants, free refills,
+// or mission farming. Each decision sees only fields available to the player.
+static class Trading
+{
+    const int Step=50;
+    static int checks;
+    static void Check(BakeryBusiness store,int ms)
+    {
+        checks++;
+        if (store.Space<0 || store.Cash<0 || !BakeryBusiness.TryRestore(store.Snapshot(),out var reread) ||
+            reread.Cash!=store.Cash || reread.Space!=store.Space || reread.NextProject!=store.NextProject ||
+            !reread.Report.Equals(store.Report) || reread.Mission.Id!=store.Mission.Id)
+            throw new Exception($"Invalid snapshot at {ms} ms day={store.Day} sales={store.Sales} purchases={store.Purchases} chairs={store.Tables} staff={store.Staff} space={store.Space} step={store.Step} earnings={store.Profit}");
+    }
+
+    static ShopRun Start()
+    {
+        var s=new BakeryBusiness();
+        s.StartService();
+        var run=new ShopRun(s);
+        run.Automate(true);
+        return run;
+    }
+
+    static void Ladder(TextWriter output,bool help,bool sign,int interval,bool post)
+    {
+        var run=Start();
+        var s=run.Store;
+        string profile=(help ? "help" : "auto")+(sign ? "+sign" : "")+(post ? "+post" : "");
+        var decisions=new List<int>();
+        int day=0,first=0,total=0,counter=0,last=0,both=0,claims=0,assists=0,discounts=0;
+        int maxGap=0,maxInvestment=0,letters=0,postIncome=0,secondPicks=0;
+        bool bought=false;
+        void Decision(int at)
+        {
+            maxGap=Math.Max(maxGap,at-(decisions.Count==0 ? 0 : decisions[^1]));
+            decisions.Add(at);
+        }
+        for (int t=Step;t<=7200000;t+=Step)
+        {
+            if (day!=s.Day)
+            {
+                if (sign && !s.Recommend(s.SuggestSpecial)) throw new Exception("sign");
+                day=s.Day;
+                if (sign) Decision(t);
+            }
+            int before=s.Cash;
+            int initialTips=s.Report.neighbour;
+            s.Advance(Step);
+            if (s.Day==day) postIncome+=s.Report.neighbour-initialTips;
+            run.Tick(Step*.001f);
+            if (!s.SideBatch.Empty && s.Step==BakeStep.InOven) both+=Step;
+            if (help && s.Cashier<0 && t%500==0)
+            {
+                if (s.Serve()) assists++;
+                else if (s.Haggle()) discounts++;
+            }
+            if (s.Cash>before)
+            {
+                counter++;
+                if (first==0) first=t;
+            }
+            if (t%interval==0 && s.CanClaimMission)
+            {
+                int id=s.Mission.Id;
+                if (!s.ClaimMission(id) || s.ClaimMission(id)) throw new Exception("claim");
+                Decision(t);
+                claims++;
+            }
+            if (post && t%interval==0 && s.HasLetter)
+            {
+                var often=s.ReadLetter(false);
+                var rare=s.ReadLetter(true);
+                int Estimate(Invitation invite)
+                {
+                    int n=invite.InLine;
+                    if (invite.Bread!=Bread.None)
+                        n=Math.Min(n,s.Reserved(invite.Bread)+(s.Goal(invite.Bread)>0 ? 1 : 0));
+                    return n*invite.Tip;
+                }
+                bool second=Estimate(rare)>Estimate(often);
+                if (second) secondPicks++;
+                int issue=s.Letter.issue, cash=s.Cash;
+                if (!s.Answer(issue,second) || s.Answer(issue,!second) || cash!=s.Cash)
+                    throw new Exception("letter");
+                letters++;
+                Decision(t);
+            }
+            if (t%1000==0) Check(s,t);
+            if (first==0 || t%interval!=0) continue;
+            var item=s.NextProject;
+            if (!item.HasValue) break;
+            var p=s.Project(item.Value);
+            if (!p.Ready || p.Balance<7) continue;
+            int bill=s.Cash;
+            if (!s.Improve(p.Item) || s.Cash!=bill-p.Cost) throw new Exception("purchase");
+            run.Cook.Expand(s.FloorLevel);
+            if (p.Item==FitOut.Branch) s.SetAutoShip(s.Branches-1,true);
+            Check(s,t);
+            maxInvestment=Math.Max(maxInvestment,t-last);
+            total+=p.Cost;
+            output.WriteLine($"{profile}\t{interval}\t{p.Item}\t{s.Level(p.Item)}\t{t/1000.0:F2}\t{(t-last)/1000.0:F2}\t{bill}\t{p.Cost}\t{s.Cash}\t{s.Day}\t{assists}\t{discounts}\t{claims}");
+            Decision(t);
+            if (!bought && (t>60000 || p.Item!=FitOut.Tables)) throw new Exception("first order");
+            if ((p.Item==FitOut.Staff && s.Staff==1 && t>900000) || p.Item==FitOut.SideOven && t>1800000)
+                throw new Exception("late "+p.Item);
+            last=t;
+            bought=true;
+        }
+        Console.WriteLine($"{profile} check={interval}ms first={first/1000.0:F2}s end={last/1000.0:F2}s maxGap={maxGap/1000.0:F2}s largestWait={maxInvestment/1000.0:F2}s signs={day} claims={claims} letters={letters} wild={secondPicks} tips={postIncome} purchases={total} salesFrames={counter} assisted={assists}+{discounts} jointBaking={both/1000.0:F2}s");
+        if (post && (letters==0 || postIncome==0 || maxGap>120000)) throw new Exception("missing decisions");
+        if (s.NextProject!=null || both==0 || first<=0 || first>=60000 || maxInvestment>1800000)
+            throw new Exception("Unfinished ladder");
+    }
+
+    static void Prices(TextWriter output,int tag,int promotion,bool cashier)
+    {
+        var run=Start();
+        var s=run.Store;
+        if (cashier)
+        {
+            // Matched observation with a staffed checkout. No grants or fresh inventory.
+            var b=s.Snapshot();
+            b.floor=b.staff=1;
+            if (!BakeryBusiness.TryRestore(b,out s)) throw new Exception("staff");
+            run=new ShopRun(s);
+        }
+        foreach (var r in ShopMenu.All) if (s.Known(r.Id)) s.SetTag(r.Id,tag);
+        int day=0,served=0,priced=0,noBread=0,tips=0,revenue=0,clerk=0,wages=0,opening=s.Cash;
+        for (int t=Step;t<=600000;t+=Step)
+        {
+            if (s.Day!=day)
+            {
+                day=s.Day;
+                if (promotion==1) s.Promote(Bread.Croissant);
+                if (promotion==2) s.Recommend(s.SuggestSpecial);
+            }
+            int sales=s.Sales,count=s.Served,matched=s.ClerkSales,expensive=s.PriceLosses,empty=s.Report.empty,extra=s.Report.tips;
+            s.Advance(Step);
+            run.Tick(Step*.001f);
+            if (s.Day!=day) wages+=s.YesterdayWages;
+            else
+            {
+                served+=s.Served-count;
+                revenue+=s.Sales-sales;
+                clerk+=s.ClerkSales-matched;
+                priced+=s.PriceLosses-expensive;
+                noBread+=s.Report.empty-empty;
+                tips+=s.Report.tips-extra;
+            }
+            if (t%1000==0) Check(s,t);
+        }
+        output.WriteLine($"{tag}\t{promotion}\t{(cashier ? 1 : 0)}\t{served}\t{priced}\t{noBread}\t{revenue}\t{tips}\t{clerk}\t{wages+s.Wages}\t{s.Cash-opening-s.Wages}\t{s.OnDisplay}");
+    }
+
+    // Hold the starting shop, cash and unlocked recipes constant. These are
+    // operating comparisons after purchase, not extra opening money on the ladder.
+    static void Operation(TextWriter output,int board,bool tables,bool second,Duty role,bool post,bool sets)
+    {
+        const int opening=420;
+        var book=Start().Store.Snapshot();
+        book.cash=book.opening=opening;
+        book.day=12;
+        book.floor=1;
+        book.regulars=2;
+        book.equipment=7;
+        book.unlocked=1<<(int)Bread.Melon;
+        book.targets[(int)Bread.Cheese]=3;
+        book.targets[(int)Bread.Croissant]=3;
+        book.targets[(int)Bread.Melon]=2;
+        book.targets[(int)Bread.Loaf]=2;
+        book.dining.moreTables=tables;
+        book.dining.sideOven=second;
+        if (role!=Duty.Automatic)
+        {
+            book.staff=1;
+            book.team[0].duty=role;
+        }
+        if (!BakeryBusiness.TryRestore(book,out var s) || !s.PostMenu(board)) throw new Exception("operation");
+        var run=new ShopRun(s);
+        if (tables && !sets && !s.SetMilk(false)) throw new Exception("disable milk");
+        int served=0,missed=0,noBread=0,over=0,clerk=0,earned=0,wages=0,letters=0,bonus=0,both=0;
+        int cups=0,milkMargin=0;
+        int low=s.Cash,high=s.OnDisplay;
+        for (int t=Step;t<=1200000;t+=Step)
+        {
+            int day=s.Day,count=s.Served,losses=s.Missed,clerkSales=s.ClerkSales,sales=s.Sales;
+            var report=s.Report;
+            s.Advance(Step);
+            run.Tick(Step*.001f);
+            if (s.Day!=day) wages+=s.YesterdayWages;
+            else
+            {
+                served+=s.Served-count;
+                missed+=s.Missed-losses;
+                clerk+=s.ClerkSales-clerkSales;
+                earned+=s.Sales-sales;
+                bonus+=s.Report.neighbour-report.neighbour;
+                cups+=s.Report.cups-report.cups;
+                milkMargin+=s.Report.drinks-report.drinks-s.MilkCost*(s.Report.cups-report.cups);
+                noBread+=s.Report.empty-report.empty;
+                over+=s.Report.tooDear-report.tooDear;
+            }
+            if (!s.SideBatch.Empty && s.Step==BakeStep.InOven) both+=Step;
+            if (post && s.HasLetter && t%5000==0)
+            {
+                if (!s.Answer(s.Letter.issue,false)) throw new Exception("no reply");
+                letters++;
+            }
+            low=Math.Min(low,s.Cash);
+            high=Math.Max(high,s.OnDisplay);
+            if (s.Space<0 || s.Cash<0 || s.OnDisplay>s.Capacity) throw new Exception("capacity");
+            if (t%5000==0) Check(s,t);
+        }
+        int pay=wages+s.Wages, net=s.Cash-opening-s.Wages;
+        if (noBread+over!=missed || earned<bonus || !post && bonus>0 ||
+            !second && both>0 || role!=Duty.Register && clerk!=0 || clerk>served)
+            throw new Exception("operating totals");
+        output.WriteLine($"{board}\t{tables}\t{second}\t{role}\t{post}\t{served}\t{clerk}\t{missed}\t{noBread}\t{over}\t{earned}\t{pay}\t{net}\t{letters}\t{bonus}\t{low}\t{high}\t{both/1000.0:F2}\t{sets}\t{cups}\t{milkMargin}");
+    }
+
+    public static void Run()
+    {
+        CultureInfo.CurrentCulture=CultureInfo.InvariantCulture;
+        using var output=File.CreateText("ladder.tsv");
+        output.AutoFlush=true;
+        output.WriteLine("profile\tcheckMs\titem\tlevel\ttimeSec\tgapSec\tbefore\tcost\tafter\tday\tassists\tdeals\tclaims");
+        using var price=File.CreateText("responses.tsv");
+        price.AutoFlush=true;
+        price.WriteLine("tag\tpromotion\tstaff\tserved\tpriceLosses\tempty\trevenue\ttips\tclerk\twages\tnet\tstock");
+        for (int tag=70;tag<=160;tag+=10)
+            for (int promotion=0;promotion<3;promotion++)
+                foreach (bool cashier in new[]{false,true}) Prices(price,tag,promotion,cashier);
+        foreach (bool help in new[]{false,true})
+            foreach (bool sign in new[]{false,true})
+                foreach (int interval in new[]{1000,5000,10000})
+                    foreach (bool post in new[]{false,true}) Ladder(output,help,sign,interval,post);
+        using var operations=File.CreateText("operations.tsv");
+        operations.WriteLine("board\ttables\tside\trole\tletters\tserved\tclerk\tlost\tempty\tover\trevenue\twages\tnet\taccepted\ttips\tminCash\tpeakStock\tjointBaking\tsets\tcups\tmilkMargin");
+        foreach (int menu in new[]{0,1<<(int)Bread.Cheese,1<<(int)Bread.Melon,(1<<(int)Bread.Cheese)|(1<<(int)Bread.Melon)})
+            foreach (bool tables in new[]{false,true})
+                foreach (bool second in new[]{false,true})
+                    foreach (Duty role in new[]{Duty.Automatic,Duty.Register,Duty.Serving,Duty.Pantry,Duty.Baking})
+                        foreach (bool letters in new[]{false,true})
+                            for (int set=0;set<=(tables ? 1 : 0);set++)
+                                Operation(operations,menu,tables,second,role,letters,set==1);
+        Console.WriteLine($"Snapshots checked={checks}");
+    }
+}

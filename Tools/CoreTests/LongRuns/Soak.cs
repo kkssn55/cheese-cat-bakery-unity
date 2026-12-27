@@ -13,7 +13,7 @@ static class Soak
     static readonly int[] Wallets = { 0, 1, 4, 7, 13, 40, 150, 500, 26000, 999999999 };
     static readonly long[] Gaps = {
         -600, -1, 0, 1, 29, 30, 31, 60, 149, 179, 180, 181, 299, 300, 510, 1799,
-        1800, 3600, 10799, 10800, 10801, 86400, 172800
+        1800, 3600, 10799, 10800, 10801, 28799, 28800, 28801, 86400, 172800
     };
     static int saves, claims, posts, backwards, capped, ticks, sold, prepaid, days, shipped, wages;
     static int shop, visit;
@@ -67,7 +67,13 @@ static class Soak
         if (Chance(8)) run.Cancel();
         if (Chance(8)) s.ReturnIngredients();
         if (Chance(3)) s.Promote((Bread)Random.Next(1, ShopMenu.Slots));
-        if (Chance(4)) s.Improve((FitOut)Random.Next(6));
+        if (Chance(4)) s.Improve((FitOut)Random.Next(8));
+        if (Chance(3)) s.SetTag((Bread)Random.Next(1,ShopMenu.Slots),Random.Next(7,17)*10);
+        if (Chance(6)) s.Recommend(s.SuggestSpecial);
+        if (Chance(4)) s.PostMenu(Chance(3) ? 0 : 1<<Random.Next(1,ShopMenu.Slots));
+        if (Chance(5)) s.Arrange(Random.Next(4),Random.Next(4));
+        if (s.Tables==4 && Chance(6)) s.SetMilk(!s.OfferMilk);
+        if (s.HasLetter && Chance(2)) s.Answer(s.Letter.issue,Chance(2));
         if (Chance(3)) s.Assign(Random.Next(2), (Duty)Random.Next(1, 6));
         if (Chance(3)) s.Ship(Random.Next(2));
         if (Chance(4)) s.SetAutoShip(Random.Next(2), Chance(2));
@@ -122,6 +128,7 @@ static class Soak
         Check(posted == (allow && utc - before.savedUtc >= BakeryBusiness.OfflineInterval), "time");
         Check(s.SavedUtc >= before.savedUtc && s.Day >= day, "backwards");
         Check(s.Cash >= 0 && s.Space >= 0 && s.Count <= s.BatchLimit, "bounds");
+        Check(s.Letter.Equals(before.dining.post), "offline post");
         Check(s.Mission.Progress == progress && s.Mission.Id == before.missionId, "offline mission");
         Check(s.Cash == s.Opening + s.Sales + s.MissionGold - s.Materials - s.Purchases, "till");
         if (posted)
@@ -136,7 +143,7 @@ static class Soak
             Check(r.Automatic || (s.Day == day && r.sold == 0 && r.costs == 0 && r.displayed == 0 &&
                 r.revenue == 0 && r.wages == 0), "auto-off");
             Check(before.step != BakeStep.Empty || s.Step == BakeStep.Empty, "unfinished charge");
-            Check(r.mode == ShopAbsence.Auto || (r.costs == 0 && r.displayed <= before.delivery.count &&
+            Check(r.mode == ShopAbsence.Auto || (r.costs == 0 && r.displayed <= before.delivery.count+before.dining.batch.count &&
                 r.shipped == 0), "intervention");
             Check(before.delivery.count > 0 || s.Delivery.Empty || before.step != BakeStep.Empty, "carrying");
             Check(r.sold >= 2*r.shipped && r.branchRevenue >= 8*r.shipped && r.branchRevenue <= 12*r.shipped, "branch");

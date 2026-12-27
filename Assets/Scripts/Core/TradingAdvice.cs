@@ -1,0 +1,121 @@
+using System;
+
+namespace CheeseCat
+{
+    public enum Pressure { Clear, Busy, SoldOut, Full, ShortOfFunds, OffMenu, Price, Late, Ready }
+    public enum Suggestion { Prepare, Goal, Price, Match, Offer, Ledger, Assign, Collect, Rest, EditMenu, Send, Serve }
+
+    // This observation makes no changes to the store, even while drawing previews.
+    public readonly struct Advice
+    {
+        public readonly Pressure Problem;
+        public readonly Suggestion Action;
+        public readonly Bread Bread;
+        public readonly int Queue, Seconds, Missing;
+        public readonly FitOut? Project;
+
+        public Advice(Pressure problem,Suggestion action,Bread bread,int queue,int seconds,int missing,FitOut? project)
+        {
+            Problem=problem;
+            Action=action;
+            Bread=bread;
+            Queue=queue;
+            Seconds=seconds;
+            Missing=missing;
+            Project=project;
+        }
+    }
+
+    public readonly struct Investment
+    {
+        public readonly FitOut Item;
+        public readonly int Cost, Shortfall, Balance;
+        public bool Preview => Shortfall*10<=Cost*3;
+        public readonly bool Ready;
+        internal Investment(FitOut item,int price,int cash,bool ready)
+        {
+            Item=item;
+            Cost=price;
+            Shortfall=Math.Max(0,price-cash);
+            Balance=cash-price;
+            Ready=ready;
+        }
+    }
+
+    public sealed partial class BakeryBusiness
+    {
+        public Investment Project(FitOut option)
+        {
+            if ((uint)option>(uint)FitOut.SideOven) throw new ArgumentOutOfRangeException(nameof(option));
+            bool machine=option<=FitOut.Oven;
+            int cost=machine ? UpgradePrice(option) : ExpansionPrice(option);
+            return new Investment(option,cost,Cash,machine ? !Owns(option) && CanInvest(cost) : CanExpand(option));
+        }
+
+        public FitOut? NextProject
+        {
+            get
+            {
+                if (Tables==2) return FitOut.Tables;
+                if (FloorLevel==0) return FitOut.Floor;
+                if (Staff==0) return FitOut.Staff;
+                if (!Owns(FitOut.Showcase)) return FitOut.Showcase;
+                if (!Owns(FitOut.Oven)) return FitOut.Oven;
+                if (!Owns(FitOut.SideOven)) return FitOut.SideOven;
+                if (!Owns(FitOut.Mixer)) return FitOut.Mixer;
+                if (Branches==0) return FitOut.Branch;
+                if (FloorLevel==1) return FitOut.Floor;
+                if (Staff==1) return FitOut.Staff;
+                return Branches<2 ? FitOut.Branch : (FitOut?)null;
+            }
+        }
+
+        public int WaitingBehind => !Continuous || Customer==BuyerStep.None ? 0 :
+            GuestLine.At(2,VisitTime).Shown ? 2 : 1;
+
+        public Advice InspectCounter()
+        {
+            var id=Wanted;
+            int seconds=Customer==BuyerStep.Waiting ? (Visit+Patience-VisitTime+999)/1000 : 0;
+            int missing=0;
+            for (int i=1;i<=WaitingBehind;i++) if (!InCase(i)) missing++;
+            if (id!=Bread.None && Stock(id)==0) missing++;
+            FitOut? next=NextProject;
+            Advice Tip(Pressure problem,Suggestion action,Bread bread) =>
+                new Advice(problem,action,bread,WaitingBehind,seconds,missing,next);
+
+            if (id!=Bread.None && !WillPay(id,Limit))
+            {
+                if (Staff==0 && Tables>2) next=FloorLevel==0 ? FitOut.Floor : FitOut.Staff;
+                return Tip(Pressure.Price,Deal>0 ? Suggestion.Match : Suggestion.Price,id);
+            }
+            if (CanServe) return Tip(Pressure.Ready,Suggestion.Serve,id);
+            if (id!=Bread.None && Stock(id)==0)
+            {
+                if (Reserved(id)==0 && Space==0)
+                {
+                    if (!Owns(FitOut.Showcase)) next=FitOut.Showcase;
+                    return Tip(Pressure.Full,Customer==BuyerStep.Waiting ? Suggestion.Offer : Suggestion.Goal,id);
+                }
+                if (Reserved(id)==0 && BatchCost(ShopMenu.Get(id),1)>Cash)
+                    return Tip(Pressure.ShortOfFunds,Sample ? Suggestion.Prepare : Suggestion.Offer,Sample ? Bread.Cheese : id);
+                if (Automatic && Goal(id)==0 && Reserved(id)==0)
+                    return Tip(Pressure.OffMenu,Suggestion.Goal,id);
+                if (Step==BakeStep.Ready || Step==BakeStep.OnTray)
+                    return Tip(Pressure.Late,Runner<0 && Staff>0 && Automatic ? Suggestion.Assign : Suggestion.Collect,id);
+                if (Reserved(id)>0 || Step==BakeStep.InOven)
+                {
+                    if (Tables>2 && Staff>0 && !Owns(FitOut.SideOven))
+                        next=Owns(FitOut.Oven) ? FitOut.SideOven : FitOut.Oven;
+                    return Tip(Pressure.Busy,next.HasValue ? Suggestion.Ledger : Suggestion.EditMenu,id);
+                }
+                return Tip(Pressure.SoldOut,Suggestion.Prepare,id);
+            }
+            if (Staff>0 && Cashier<0 && Report.tooDear>0) return Tip(Pressure.Price,Suggestion.Assign,id);
+            if (Staff>0 && Fatigue(0)>=80 && Role(0)!=Duty.Rest) return Tip(Pressure.Late,Suggestion.Rest,id);
+            for (int i=0;i<Branches;i++)
+                if (!AutoShip(i) && CanShip(i)) return Tip(Pressure.Clear,Suggestion.Send,BranchBread(i));
+            return Tip(Pressure.Clear,next.HasValue ? Suggestion.Ledger : Suggestion.EditMenu,SuggestSpecial);
+        }
+    }
+}

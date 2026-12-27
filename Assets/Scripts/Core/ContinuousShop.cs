@@ -48,9 +48,9 @@ namespace CheeseCat
         }
 
         // What the guest at the till would pay today for a loaf tagged above their budget.
-        // A hired cashier settles this alone, so there is nothing left to tap.
-        public int Deal => Continuous && Customer == BuyerStep.Waiting && Cashier < 0 && Stock(Wanted) > 0 &&
-            Price(Wanted) > Limit ? Limit : 0;
+        // Only ask for a tap when the cashier has no authority to close the sale.
+        public int Deal => Continuous && Customer == BuyerStep.Waiting && Stock(Wanted) > 0 &&
+            !WillPay(Wanted, Limit) ? Limit : 0;
 
         // One sale at the guest's price. The tag, and every later guest, keep the owner's price.
         public bool Haggle() => Deal > 0 && Cash <= MaxCash - Deal && AtRegister(Wanted, Deal);
@@ -84,7 +84,9 @@ namespace CheeseCat
             return left > 0;
         }
 
-        Bread NextDay(int index) => index == 0 ? book.featured : MenuFor(Math.Min(MaxDay, Day + 1), index);
+        Bread NextDay(int index) => index == 0 ? book.featured :
+            MenuSelection==0 ? MenuFor(Math.Min(MaxDay, Day + 1), index) :
+            BoardOrder(MenuSelection,Math.Min(MaxDay,Day+1),index);
 
         void KeepTicket()
         {
@@ -99,6 +101,7 @@ namespace CheeseCat
             book.yesterdayPurchases = Purchases;
             book.yesterdayAdjustment = Transfer.active ? Transfer.adjustment : 0;
             book.regulars = NextRegulars;
+            CloseDining();
             CloseShift();
             book.day = Math.Min(MaxDay, Day + 1);
             book.opening = Cash;
@@ -161,7 +164,7 @@ namespace CheeseCat
         {
             if (Branches == 0 || book.automaticBranches == 0 || space <= 0) return default;
             var ticket = Wanted;
-            if (ticket != Bread.None && (Cashier >= 0 || Price(ticket) <= Limit) && Reserved(ticket) == 0)
+            if (ticket != Bread.None && WillPay(ticket, Limit) && Reserved(ticket) == 0)
             {
                 var first = BatchFor(ticket, space);
                 if (first.Count > 0) return first;
@@ -177,24 +180,28 @@ namespace CheeseCat
             return default;
         }
 
-        public RefillPlan Refill()
+        public RefillPlan Refill() => Refill(false);
+
+        RefillPlan Refill(bool second)
         {
-            if (!Automatic || Step != BakeStep.Empty || InBowl != 0 || Trial != null || PreviousBatches != 0)
+            if (!Automatic || Step != (second ? BakeStep.InOven : BakeStep.Empty) || InBowl != 0 || Trial != null || PreviousBatches != 0)
                 return new RefillPlan(Bread.None, 0, BakeProblem.Busy);
             int space = Space;
-            var outlet = OutletBatch(space);
+            var outlet = second ? default : OutletBatch(space);
             if (outlet.Count > 0) return outlet;
             for (int i = Completed; i < Guests; i++)
             {
                 var id = Request(i);
-                if (Cashier < 0 && Price(id) > Budget(i)) continue;
+                if (second && id == book.batch || !WillPay(id, Budget(i))) continue;
                 var plan = BatchFor(id, space);
                 if (plan.Count > 0) return plan;
             }
             RefillPlan blocked = default;
             for (int i = 0; i < ShopMenu.All.Count; i++)
             {
-                var plan = BatchFor(ShopMenu.All[i].Id, space);
+                var id = ShopMenu.All[i].Id;
+                if (second && id == book.batch || MenuSelection!=0 && !Listed(id) && !ForOutlet(id)) continue;
+                var plan = BatchFor(id, space);
                 if (plan.Count > 0) return plan;
                 if (plan.Problem != BakeProblem.None) blocked = plan;
             }

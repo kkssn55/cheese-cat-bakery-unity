@@ -4,7 +4,7 @@ namespace CheeseCat
 {
     public enum ShopHours { Preparing, Open, Closed }
     public enum BakeStep { Empty, Kneading, Dough, InOven, Ready, OnTray }
-    public enum FitOut { Showcase, Mixer, Oven, Floor, Staff, Branch }
+    public enum FitOut { Showcase, Mixer, Oven, Floor, Staff, Branch, Tables, SideOven }
     public enum BuyerStep { None, Entering, Looking, Waiting, Leaving }
     public enum BakeProblem { None, Busy, NoRecipe, Locked, Full, Funds }
 
@@ -50,12 +50,18 @@ namespace CheeseCat
         public TransferReport transfer;
         public OvenLoad[] previousOvens = new OvenLoad[2];
         public int transferredGold;
+        // Optional value types. A v1, v5 or earlier v6 book opens with the original two tables.
+        public DiningRoom dining;
+        public CounterReport report, previous;
+        public int[] tags, cups;
 
         public ShopBook Copy()
         {
             var copy = (ShopBook)MemberwiseClone();
             copy.stock = (int[])stock.Clone();
             copy.price = (int[])price.Clone();
+            copy.cups = (int[])cups?.Clone();
+            copy.tags = (int[])tags?.Clone();
             copy.made = (int[])made.Clone();
             copy.sold = (int[])sold.Clone();
             copy.takings = (int[])takings.Clone();
@@ -95,7 +101,7 @@ namespace CheeseCat
         public int Served => Completed - Missed;
         public int RegularChange => Served * 5 >= Guests * 4 ? 1 : Served * 2 < Guests ? -1 : 0;
         public int NextRegulars => Math.Max(0, Math.Min(4, Regulars + RegularChange));
-        public int Guests => (Day == 1 ? 5 : 7) + Regulars + 2 * (FloorLevel - (book.widened ? 1 : 0));
+        public int Guests => (Day == 1 ? 5 : 7) + Regulars + 2 * (FloorLevel - (book.widened ? 1 : 0)) + TableGuests;
         public ShopHours Hours => book.hours;
         public BakeStep Step => book.step;
         public Mix Bowl => book.bowl;
@@ -130,7 +136,7 @@ namespace CheeseCat
         {
             int paid = Sold(bread) + Reserved(bread) - (Continuous ? book.carried[(int)bread] : 0);
             if (bread==Bread.Cheese && book.assisted) paid--;
-            return paid*Cost(ShopMenu.Get(bread)) - book.covered[(int)bread];
+            return paid*Cost(ShopMenu.Get(bread)) + Cups(bread)*MilkCost - book.covered[(int)bread];
         }
 
         static int Sum(int[] values)
@@ -141,7 +147,7 @@ namespace CheeseCat
         }
 
         public int PriceLevel(Bread id) => book.price[(int)id];
-        public int Price(Bread id) => Quote(id, PriceLevel(id));
+        public int Price(Bread id) => TagPrice(id, PricePercent(id));
         public static int Quote(Bread id, int tier)
         {
             int regular = ShopMenu.Get(id).Price;
@@ -196,15 +202,17 @@ namespace CheeseCat
         }
         public bool Promote(Bread id)
         {
-            if (!CanManage || !Known(id)) return false;
+            if (!CanManage || !Listed(id)) return false;
             KeepTicket();
             book.featured = id;
+            book.dining.special = Bread.None;
             if (Step == BakeStep.Empty && InBowl == 0) SetPlan(id);
             return true;
         }
         public bool SetPrice(Bread id, int tier)
         {
             if (!Known(id) || tier < -1 || tier > 1 || Hours == ShopHours.Closed) return false;
+            if (book.tags?.Length == ShopMenu.Slots) book.tags[(int)id] = 0;
             book.price[(int)id] = tier;
             return true;
         }
@@ -216,8 +224,11 @@ namespace CheeseCat
             if (index < 0 || index >= Guests) return Bread.None;
             if (index == Completed && book.ticket != Bread.None) return book.ticket;
             if (index == 0 || index == Guests - 1) return book.featured;
-            return Day == 1 ? index == 2 ? Bread.Cheese : Bread.Croissant : MenuFor(Day, index);
+            return MenuSelection==0 ? UsualOrder(index) : BoardOrder(MenuSelection,Day,index);
         }
+
+        Bread UsualOrder(int index) =>
+            Day == 1 ? index == 2 ? Bread.Cheese : Bread.Croissant : MenuFor(Day, index);
 
         Bread MenuFor(int day, int index)
         {
@@ -236,18 +247,18 @@ namespace CheeseCat
             var id = Request(index);
             if (id == Bread.None) return 0;
             int band = (Day + index * 3) % 5;
-            return Quote(id, band == 0 ? -1 : band >= 3 ? 1 : 0);
+            return Allowance(id, band, book.dining.special == id);
         }
 
         public int Demand(Bread bread, bool affordable = false)
         {
             int result = 0;
             for (int i = Completed; i < Guests; i++)
-                if (Request(i) == bread && (!affordable || Cashier >= 0 || Budget(i) >= Price(bread))) result++;
+                if (Request(i) == bread && (!affordable || WillPay(bread, Budget(i)))) result++;
             return result;
         }
 
-        public int Reserved(Bread id) => Stock(id) + (book.batch == id ? Count : 0) +
+        public int Reserved(Bread id) => Stock(id) + (book.batch == id ? Count : 0) + SideBatch.Pieces(id) +
             Delivery.Pieces(id) + book.previousOvens[0].Pieces(id) + book.previousOvens[1].Pieces(id);
 
         // Prefer an unsupplied ticket over a repeat of the last recipe. Use the marked recipe
@@ -329,6 +340,7 @@ namespace CheeseCat
             if (sample) book.assisted = true;
             book.cash -= cost;
             book.materials += cost;
+            RecordCost(cost);
             book.batch = recipe.Id;
             book.known |= Bit(recipe.Id);
             book.hint = Bread.None;
@@ -370,7 +382,7 @@ namespace CheeseCat
             // Give the tray time to land before a waiting customer takes a loaf.
             // Persist this short look at the fresh batch just like any other visit.
             if (Wanted == id && Stock(id) == 0 && VisitTime > Visit - Restock &&
-                (!Continuous || Cashier >= 0 || Price(id) <= Limit))
+                (!Continuous || WillPay(id, Limit)))
                 book.visitTime = Visit-Restock;
             book.stock[(int)id] += count;
             book.made[(int)id] += count;
@@ -411,6 +423,7 @@ namespace CheeseCat
             book.takings[(int)id] += price;
             book.cash += price;
             book.sales += price;
+            RecordSale(price);
             if (settlingOffline)
             {
                 book.returnSlip.sold++;
@@ -425,7 +438,7 @@ namespace CheeseCat
         bool Checkout()
         {
             if (Cashier < 0) return Offer(Wanted);
-            if (VisitTime < Visit + TillDelay || Stock(Wanted) == 0) return false;
+            if (VisitTime < Visit + TillDelay || Stock(Wanted) == 0 || !WillPay(Wanted, Limit)) return false;
             // Match only this shopper's budget. The price tag remains the owner's.
             int quote = Math.Min(Price(Wanted), Limit);
             if (Cash > MaxCash - quote) return false;
@@ -437,6 +450,11 @@ namespace CheeseCat
         bool AtRegister(Bread id, int price)
         {
             if (id != Wanted) book.substituted++;
+            int extra = SignTip(id,price);
+            RecordCounter(id,price,extra);
+            int ticket = price + extra;
+            ticket += LetterTip(id,ticket);
+            price = ticket + ServeMilk(id,price,ticket);
             Sell(id, price);
             book.lastSale = id;
             book.lastPrice = price;
@@ -452,8 +470,10 @@ namespace CheeseCat
             if (Stock(Wanted) > 0 && Price(Wanted) > Limit)
             {
                 book.priceLosses++;
+                book.report.tooDear++;
                 if (settlingOffline) book.returnSlip.overBudget = Wanted;
             }
+            if (Stock(Wanted) == 0) book.report.empty++;
             book.missed++;
             book.ticket = Bread.None;
             book.completed++;
@@ -485,9 +505,12 @@ namespace CheeseCat
                 }
                 if (visiting && (old < Visit || Continuous)) book.visitTime += dt;
                 milliseconds -= dt;
+                pulse?.Advance(dt);
+                DeliverPost(dt);
                 changed |= AdvanceKitchen(dt);
                 if (old < 0 && VisitTime == 0)
                 {
+                    book.dining.handoff = 0;
                     if (Continuous && Completed == Guests) RollDay();
                     changed = true;
                 }
@@ -520,13 +543,15 @@ namespace CheeseCat
             return true;
         }
 
-        public bool Owns(FitOut item) => (uint)item <= (uint)FitOut.Oven ?
+        public bool Owns(FitOut item) => item == FitOut.Tables ? Tables == 4 :
+            item == FitOut.SideOven ? book.dining.sideOven : (uint)item <= (uint)FitOut.Oven ?
             (book.equipment & (1 << (int)item)) != 0 : item == FitOut.Floor ? FloorLevel > 0 :
             item == FitOut.Staff ? Staff > 0 : item == FitOut.Branch && Branches > 0;
         public static int UpgradePrice(FitOut item) => item == FitOut.Showcase ? 45 : item == FitOut.Mixer ? 90 : 150;
         bool CanInvest(int price) => CanManage && Step == BakeStep.Empty && Cash >= price;
         public bool Improve(FitOut item)
         {
+            if (item == FitOut.Tables || item == FitOut.SideOven) return Install(item);
             if (item >= FitOut.Floor) return Expand(item);
             if ((uint)item > (uint)FitOut.Oven || Owns(item) || !CanInvest(UpgradePrice(item))) return false;
             book.equipment |= 1 << (int)item;
@@ -562,7 +587,7 @@ namespace CheeseCat
                 return false;
             var store = new BakeryBusiness(record);
             if (!store.ValidTransfer() || !store.ValidExpansion() || !store.ValidPolicy() ||
-                !store.ValidMission() || !store.ValidReturn()) return false;
+                !store.ValidMission() || !store.ValidReturn() || !store.ValidDining()) return false;
             if (record.hint != Bread.None &&
                 (record.hours == ShopHours.Closed || !store.Undiscovered(record.hint))) return false;
             if (!store.Known(record.featured) || !store.Known(record.pinned) ||
@@ -614,8 +639,12 @@ namespace CheeseCat
                 }
                 var id=(Bread)i;
                 int outlet = id == Bread.Loaf ? record.station : id == Bread.Cheese ? record.park : 0;
-                if (record.takings[i] < (record.sold[i] - outlet)*Quote(id,-1) + outlet*Quote(id,1) ||
-                    record.takings[i] > record.sold[i]*Quote(id,1)) return false;
+                int counter = record.sold[i] - outlet;
+                int cups=store.Cups(id);
+                int breadRevenue=record.takings[i]-cups*MilkPrice(id);
+                if (counter < cups || breadRevenue < (counter-cups)*TagPrice(id,70) + cups*Quote(id,0) + outlet*Quote(id,1) ||
+                    breadRevenue > counter*TagPrice(id,160) + Math.Min(counter,store.Report.tips) +
+                        Math.Min(3*counter,store.Report.neighbour) + outlet*Quote(id,1)) return false;
                 int spent=store.Spent(id);
                 if (spent<0) return false;
                 ingredients+=spent;

@@ -1,0 +1,250 @@
+using System;
+using NUnit.Framework;
+
+namespace CheeseCat.Tests
+{
+    public sealed class ShopDecisionsCoreTests
+    {
+        static ShopRun Open(int cash=40, int ready=0, bool automatic=true)
+        {
+            var b=new ShopBook { cash=cash, opening=cash };
+            b.made[1]=b.stock[1]=ready;
+            b.opening+=b.materials=5*ready;
+            Assert.That(BakeryBusiness.TryRestore(b,out var s));
+            s.StartService();
+            var run=new ShopRun(s);
+            run.Automate(automatic);
+            return run;
+        }
+
+        [TestCase(120, true)]
+        [TestCase(130, false)]
+        [TestCase(160, false)]
+        public void CashierCannotTurnAnyPriceIntoAGuaranteedSale(int percent,bool matches)
+        {
+            var b=Open(40,1).Store.Snapshot();
+            b.staff=b.floor=1;
+            Assert.That(BakeryBusiness.TryRestore(b,out var s));
+            Assert.That(s.Cashier==0 && s.SetTag(Bread.Cheese,percent));
+            var plan=s.Estimate(Bread.Cheese,percent);
+            Assert.That(plan.Buyers,Is.EqualTo(s.Demand(Bread.Cheese,true)));
+            Assert.That(plan.Buyers==plan.Requests,Is.EqualTo(matches));
+            s.Advance(BakeryBusiness.Visit+2000);
+            s=Check(s);
+            Assert.That(s.ClerkSales,Is.EqualTo(matches ? 1 : 0));
+            Assert.That(s.Haggle(),Is.EqualTo(!matches));
+            Assert.That(s.Sales,Is.EqualTo(10));
+            Assert.That(!s.Haggle() && !s.Serve() && s.PricePercent(Bread.Cheese)==percent);
+            Check(s);
+        }
+
+        static BakeryBusiness Check(BakeryBusiness s)
+        {
+            Assert.That(BakeryBusiness.TryRestore(s.Snapshot(),out var copy),Is.True,"day "+s.Day);
+            Assert.That(copy.Space,Is.EqualTo(s.Space));
+            Assert.That(copy.Cash,Is.EqualTo(s.Cash));
+            Assert.That(copy.Report,Is.EqualTo(s.Report));
+            Assert.That(copy.SideBatch,Is.EqualTo(s.SideBatch));
+            return copy;
+        }
+
+        [Test]
+        public void PricePreviewAndActualReceiptsUseTheSameBudgetWithoutChargingAnything()
+        {
+            var s=Open(40,3).Store;
+            var low=s.Estimate(Bread.Cheese,70);
+            var fair=s.Estimate(Bread.Cheese,100);
+            var high=s.Estimate(Bread.Cheese,120);
+            var premium=s.Estimate(Bread.Cheese,130);
+            Assert.That((low.Requests,low.Buyers,low.Margin),Is.EqualTo((3,3,6)));
+            Assert.That((fair.Buyers,fair.Receipts,fair.Margin),Is.EqualTo((3,30,15)));
+            Assert.That((high.Buyers,premium.Buyers),Is.EqualTo((1,0)));
+            Assert.That(s.Cash==40 && s.Sales==0 && s.Price(Bread.Cheese)==10);
+            Assert.That(s.SetTag(Bread.Cheese,130));
+            s.Advance(BakeryBusiness.Visit+1);
+            Assert.That(s.InspectCounter().Problem==Pressure.Price && s.Deal==10 && !s.Serve());
+            s.Advance(BakeryBusiness.PriceWait);
+            Assert.That(s.Report.tooDear==1 && s.Missed==1 && s.Stock(Bread.Cheese)==3);
+            Assert.That(Check(s).Price(Bread.Cheese)==13);
+        }
+
+        [Test]
+        public void ExtendedPricesAreReversibleAndOldPresetsClearTheOverride()
+        {
+            var s=Open().Store;
+            Assert.That(!s.SetTag(Bread.None,100) && !s.SetTag(Bread.Cake,100));
+            Assert.That(!s.SetTag(Bread.Cheese,75) && !s.SetTag(Bread.Cheese,60) && !s.SetTag(Bread.Cheese,170));
+            for (int p=70;p<=160;p+=10)
+            {
+                Assert.That(s.SetTag(Bread.Croissant,p));
+                s=Check(s);
+                Assert.That(s.PricePercent(Bread.Croissant)==p);
+                Assert.That(s.Price(Bread.Croissant)==(18*p+50)/100);
+            }
+            var b=s.Snapshot();
+            b.tags[2]=-10;
+            Assert.That(s.PricePercent(Bread.Croissant)==160 && !BakeryBusiness.TryRestore(b,out _));
+            Assert.That(s.SetPrice(Bread.Croissant,0));
+            Assert.That(Check(s).Price(Bread.Croissant)==18);
+        }
+
+        [TestCase(70,7,3)]
+        [TestCase(100,10,0)]
+        public void TapWhileLookingHandsOverOneLoafEarlyAndNeverDiscountsOnItsOwn(int percent,int paid,int discount)
+        {
+            var s=Open(40,2).Store;
+            Assert.That(s.SetTag(Bread.Cheese,percent) && !s.Serve());
+            s.Advance(BakeryBusiness.Arrival);
+            Assert.That(s.InspectCounter().Action,Is.EqualTo(Suggestion.Serve));
+            Assert.That(s.Serve() && !s.Serve() && !s.Haggle() && !s.Offer(Bread.Cheese));
+            Assert.That(s.Report.assists==1 && s.LastPrice==paid && s.PerMinute==paid && s.Report.discounted==discount);
+            Assert.That(Check(s).Report.assists==1 && s.Sold(Bread.Cheese)==1);
+            s.Advance(BakeryBusiness.Exit+100);
+            Assert.That(s.Completed==1 && s.Sales==paid && s.Stock(Bread.Cheese)==1);
+        }
+
+        [Test]
+        public void EarlyServiceKeepsIncomingFeetInMotionAcrossReload()
+        {
+            var s=Open(40,2).Store;
+            s.Advance(BakeryBusiness.Arrival);
+            Assert.That(s.Serve());
+            s=Check(s);
+            Assert.That(s.LineTime==BakeryBusiness.Arrival);
+            s.Advance(300);
+            Assert.That(Check(s).LineTime==BakeryBusiness.Arrival+300);
+            s.Advance(BakeryBusiness.Exit-300);
+            Assert.That(Check(s).LineTime==0);
+        }
+
+        [Test]
+        public void ANewRecipeDoesNotDisplaceTodaysSignedLoaf()
+        {
+            var b=Open(400).Store.Snapshot();
+            b.day=3;
+            Assert.That(BakeryBusiness.TryRestore(b,out var s));
+            Assert.That(s.SuggestSpecial==Bread.Cheese && s.Recommend(Bread.Cheese));
+            Assert.That(s.Learn(Bread.Melon));
+            s=Check(s);
+            Assert.That(s.SuggestSpecial==Bread.Cheese && s.Recommend(Bread.Cheese));
+            Assert.That(s.Estimate(Bread.Cheese,100,true).Requests,Is.EqualTo(s.Demand(Bread.Cheese,false)));
+        }
+
+        [Test]
+        public void SignPreviewIncludesTheNextGuestUntilATicketIsShown()
+        {
+            var s=Open(40,1,false).Store;
+            Assert.That(s.Promote(Bread.Croissant));
+            s.Advance(BakeryBusiness.Arrival);
+            Assert.That(s.Estimate(Bread.Cheese,100,true).Requests,Is.EqualTo(2));
+            Assert.That(s.Recommend(Bread.Cheese) && s.Wanted==Bread.Croissant);
+            Assert.That(s.Demand(Bread.Cheese,false),Is.EqualTo(2));
+            s.Advance(BakeryBusiness.Visit-BakeryBusiness.Arrival);
+            Assert.That(s.Offer(Bread.Cheese));
+            Assert.That(Check(s).Customer,Is.EqualTo(BuyerStep.Leaving));
+        }
+
+        [Test]
+        public void SpecialPaysOnlyOnTheNextSaleAndCannotBeCollectedByChangingTheSign()
+        {
+            var s=Open(40,2).Store;
+            Assert.That(!s.Recommend(Bread.Cake) && !s.Recommend(Bread.Croissant));
+            Assert.That(s.Recommend(s.SuggestSpecial) && s.Recommend(s.SuggestSpecial));
+            Assert.That(s.Sales==0 && s.Estimate(Bread.Cheese,100,true).Receipts==33);
+            s.Advance(BakeryBusiness.Visit);
+            Assert.That(s.Sales==11 && s.Report.tips==1 && s.LastPrice==11);
+            s=Check(s);
+            Assert.That(s.Promote(Bread.Croissant) && s.Special==Bread.None && s.Sales==11);
+            while (s.Day==1) s.Advance(1000);
+            Assert.That(s.Yesterday.tips==1 && s.Report.tips==0 && s.SuggestSpecial==Bread.Croissant);
+            Assert.That(Check(s).Yesterday.tips==1);
+        }
+
+        [Test]
+        public void AFullWalletNeverOverflowsFromATip()
+        {
+            var s=Open(999999989,1).Store;
+            Assert.That(s.Recommend(Bread.Cheese));
+            s.Advance(BakeryBusiness.Visit);
+            Assert.That(s.Sales==10 && s.Cash==999999999 && s.Report.tips==0);
+            Check(s);
+        }
+
+        [Test]
+        public void ExactMinuteIncludesActualServiceOnlyAndExpiresOnTheBoundary()
+        {
+            var s=Open(40,1).Store;
+            Assert.That(s.Improve(FitOut.Tables) && s.PerMinute==0);
+            s.Advance(BakeryBusiness.Visit);
+            Assert.That(s.PerMinute==10);
+            s.Advance(59999);
+            Assert.That(s.PerMinute==10 && Check(s).PerMinute==0);
+            s.Advance(1);
+            Assert.That(s.PerMinute==0);
+            Assert.That(s.Add(Ingredient.Flour) && s.Add(Ingredient.Milk) && s.Knead());
+            Assert.That(s.PerMinute==-15);
+        }
+
+        [Test]
+        public void ASeatedShopKeepsItsLastTicketAndAddsTwoGuestsOnlyTomorrow()
+        {
+            var s=Open(45).Store;
+            int original=s.Guests;
+            Assert.That(s.NextProject,Is.EqualTo(FitOut.Tables));
+            Assert.That(s.Tables==2 && s.Improve(FitOut.Tables) && !s.Improve(FitOut.Tables));
+            Assert.That(s.Tables==4 && s.Cash==15 && s.Guests==original && s.Purchases==30);
+            s=Check(s);
+            while (s.Day==1) s.Advance(1000);
+            Assert.That(s.Guests==9 && Check(s).TableGuests==2 && s.NextProject==FitOut.Floor);
+        }
+
+        [TestCase(20,false)]
+        [TestCase(21,true)]
+        [TestCase(30,true)]
+        public void ShowThePriceTagAtExactlySeventyPercent(int gold,bool preview)
+        {
+            var s=Open(gold).Store;
+            var p=s.Project(FitOut.Tables);
+            Assert.That(p.Preview,Is.EqualTo(preview));
+            Assert.That(p.Shortfall==30-gold && p.Balance==gold-30 && p.Ready==(gold==30));
+        }
+
+        [Test]
+        public void MoveSwapReloadAndRearrangeWithoutLosingFurniture()
+        {
+            var s=Open().Store;
+            Assert.That(!s.Arrange(2,1) && !s.Arrange(-1,0) && !s.Arrange(1,4));
+            Assert.That(s.Arrange(0,3) && s.TableAt(3)==0 && s.TableAt(0)==-1);
+            s=Check(s);
+            Assert.That(s.Improve(FitOut.Tables) && s.TableAt(3)==0);
+            for (int i=0;i<24;i++)
+            {
+                var b=s.Snapshot();
+                b.dining.layout=i;
+                Assert.That(BakeryBusiness.TryRestore(b,out s));
+                int slots=0;
+                for (int j=0;j<4;j++) slots|=1<<s.TableAt(j);
+                Assert.That(slots,Is.EqualTo(15));
+                int a=s.TableAt(2),c=s.TableAt(3);
+                Assert.That(s.Arrange(2,3) && s.TableAt(2)==c && s.TableAt(3)==a);
+                Check(s);
+            }
+        }
+
+        [Test]
+        public void AdviceSeparatesPhysicalShortagePriceAndManualPriority()
+        {
+            var s=Open().Store;
+            Assert.That(s.InspectCounter().Problem==Pressure.SoldOut);
+            s.Advance(BakeryBusiness.Visit);
+            var line=s.InspectCounter();
+            Assert.That(line.Queue==2 && line.Seconds==30 && line.Missing==3);
+            s.SetGoal(Bread.Cheese,0);
+            Assert.That(s.InspectCounter().Action==Suggestion.Goal);
+            Assert.That(Open(0).Store.InspectCounter().Problem,Is.EqualTo(Pressure.ShortOfFunds));
+            var full=Open(40,6).Store;
+            full.Promote(Bread.Croissant);
+            Assert.That(full.InspectCounter().Problem==Pressure.Full && full.InspectCounter().Project==FitOut.Showcase);
+        }
+    }
+}

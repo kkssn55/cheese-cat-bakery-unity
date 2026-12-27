@@ -50,6 +50,9 @@ namespace CheeseCat
             WorkPlace job;
             switch (Store.Step)
             {
+                case BakeStep.InOven:
+                    if (!HoldingBowl && NextRecipe == Bread.None) SideStarted = Store.FillSideOven();
+                    return;
                 case BakeStep.OnTray: job = WorkPlace.Display; break;
                 case BakeStep.Ready:
                     if (Store.RunnerCanCollect) return;
@@ -67,6 +70,7 @@ namespace CheeseCat
         }
 
         public int Actions { get; private set; }
+        public bool SideStarted { get; private set; }
         public ShopRun(BakeryBusiness store)
         {
             Store = store;
@@ -327,6 +331,7 @@ namespace CheeseCat
         public void Tick(float seconds)
         {
             Reached = WorkPlace.Floor;
+            SideStarted = false;
             Notice = null;
             if (seconds <= 0) return;
             if (!CanRoute)
