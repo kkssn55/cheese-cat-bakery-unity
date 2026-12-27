@@ -45,6 +45,39 @@ class IosLaunchTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "did not launch"):
                 ios_launch.expect_crash("sim", Path("Game.app"), Path(folder))
 
+    def test_control_exit_without_an_ips_file_leaves_the_cause_open(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(ios_launch, "simctl", return_value=""), \
+                mock.patch.object(ios_launch.time, "sleep"), mock.patch.object(ios_launch, "REPORTS", Path(folder)), \
+                mock.patch.object(ios_launch.App, "start", return_value=123), mock.patch("builtins.print") as output:
+            ios_launch.expect_crash("sim", Path("Game.app"), Path(folder))
+            self.assertIn("Cause unconfirmed", output.call_args.args[0])
+
+    def test_refuse_to_overwrite_an_existing_shop_on_the_simulator(self):
+        with mock.patch.object(ios_launch, "simctl", return_value="/existing/data") as simctl:
+            with self.assertRaisesRegex(ValueError, "already installed"):
+                ios_launch.require_fresh_install("phone")
+            simctl.assert_called_once_with("get_app_container", "phone", ios_launch.APP_ID, "data", check=False)
+            simctl.return_value = ""
+            ios_launch.require_fresh_install("phone")
+
+    def test_control_must_die_in_the_scene_lifecycle_check(self):
+        for symbol in ("abort", "___UIApplicationEvaluateRuntimeIssueForNoSceneLifecycleAdoption_block_invoke"):
+            with self.subTest(symbol=symbol), tempfile.TemporaryDirectory() as folder, \
+                    mock.patch.object(ios_launch, "simctl", return_value=""), \
+                    mock.patch.object(ios_launch.time, "sleep"), mock.patch.object(ios_launch, "REPORTS", Path(folder)), \
+                    mock.patch.object(ios_launch.App, "start", return_value=123), \
+                    mock.patch.object(ios_launch.App, "alive", return_value=False):
+                def report(_):
+                    text = json.dumps({"bundleID": ios_launch.APP_ID}) + "\n" + json.dumps({
+                        "threads": [{"frames": [{"symbol": symbol}]}]})
+                    (Path(folder) / "control.ips").write_text(text)
+                with mock.patch.object(ios_launch.App, "shot", side_effect=report):
+                    if symbol == "abort":
+                        with self.assertRaisesRegex(ValueError, "did not confirm"):
+                            ios_launch.expect_crash("phone", Path("Game.app"), Path(folder))
+                    else:
+                        ios_launch.expect_crash("phone", Path("Game.app"), Path(folder))
+
     def test_copy_without_the_manifest_leaves_the_app_alone(self):
         with tempfile.TemporaryDirectory() as folder, mock.patch.object(ios_launch, "run") as run:
             app = Path(folder) / "Game.app"
@@ -64,18 +97,24 @@ class IosLaunchTests(unittest.TestCase):
             self.assertEqual(game.saved(), 0)
             path = Path(folder) / "Library/Preferences" / f"{ios_launch.APP_ID}.plist"
             path.parent.mkdir(parents=True)
-            book = json.dumps({"book": {"savedUtc": 1700000000}})
+            book = json.dumps({"revision": 7, "book": {"version": 6, "savedUtc": 1700000000,
+                                                        "returnSlip": {"elapsed": 58}}})
             path.write_bytes(plistlib.dumps({ios_launch.SAVE: book, ios_launch.SAVE + ".backup": book}))
             self.assertEqual(game.saved(), 1700000000)
+            self.assertEqual(game.checkpoint(), ios_launch.Checkpoint(7, 1700000000, 58))
             path.write_bytes(plistlib.dumps({ios_launch.SAVE: book, ios_launch.SAVE + ".backup": "old"}))
             self.assertEqual(game.saved(), 0)
 
-    def run_app(self, before_alive, output, pids, saves=(1000, 1000, 1000, 2000)):
+    def run_app(self, before_alive, output, pids, saves=(1000, 2000), *, elapsed=60, idle=6, final=8, first=5):
         """Play the two scenarios with a pretend simulator. The player leaves at 1000 and returns at 2000."""
         saves = list(saves)
+        cp = ios_launch.Checkpoint
+        checkpoints = [cp(first, 980, 0), cp(6, 1000, 0), cp(idle, 1000, 0),
+                       cp(7, 2000, elapsed), cp(final, 2010, elapsed)]
         with tempfile.TemporaryDirectory() as folder, \
                 mock.patch.object(ios_launch, "simctl") as simctl, mock.patch.object(ios_launch.time, "sleep"), \
                 mock.patch.object(ios_launch.time, "time", side_effect=[1000, 2000]), \
+                mock.patch.object(ios_launch.App, "checkpoint", side_effect=checkpoints), \
                 mock.patch.object(ios_launch.App, "saved", side_effect=lambda: saves.pop(0) if len(saves) > 1 else saves[0]), \
                 mock.patch.object(ios_launch.App, "alive", side_effect=before_alive), \
                 mock.patch.object(ios_launch.App, "lines", side_effect=output), \
@@ -103,9 +142,13 @@ class IosLaunchTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "did not save the shop"):
             self.run_app([True], [1], [7], [999])
 
+    def test_updated_timestamp_alone_does_not_prove_the_shop_was_saved(self):
+        with self.assertRaisesRegex(ValueError, "no new revision"):
+            self.run_app([True], [1], [7], first=6)
+
     def test_game_running_behind_another_app_fails(self):
         with self.assertRaisesRegex(ValueError, "died or kept running behind"):
-            self.run_app([True, True], [1], [7], [1000, 1000, 1010])
+            self.run_app([True, True], [1], [7], idle=7)
 
     def test_app_dying_behind_another_app_fails(self):
         with self.assertRaisesRegex(ValueError, "died or kept running behind"):
@@ -118,6 +161,14 @@ class IosLaunchTests(unittest.TestCase):
     def test_frozen_return_fails(self):
         with self.assertRaisesRegex(ValueError, "did not come back"):
             self.run_app([True, True], [1], [7, 7], [1000])
+
+    def test_resume_without_a_receipt_fails(self):
+        with self.assertRaisesRegex(ValueError, "no return settlement"):
+            self.run_app([True] * 3, [1], [7, 7], elapsed=0)
+
+    def test_forced_restart_cannot_roll_back_the_saved_revision(self):
+        with self.assertRaisesRegex(ValueError, "lost shop data"):
+            self.run_app([True] * 4, [1, 1], [7, 7, 9], final=5)
 
 
 if __name__ == "__main__":

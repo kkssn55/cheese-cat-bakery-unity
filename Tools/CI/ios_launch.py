@@ -4,6 +4,7 @@
 
 No other check runs the iOS app: CI only exports the Xcode project. An app built with the iOS 27 SDK
 without a UIScene manifest archives, uploads and passes Apple's processing, then dies at launch.
+Use a fresh, shut-down simulator. The control uses the production bundle ID.
 
 1. A copy of the app without its scene manifest must die at launch. That proves the check sees the crash.
 2. The app must still run after 40 seconds, with Unity started.
@@ -23,12 +24,24 @@ import sys
 import tempfile
 import time
 from pathlib import Path
+from typing import NamedTuple
 
 from verify_identity import APP_ID
 
 MANIFEST = "UIApplicationSceneManifest"
 SAVE = "cheesecat.bakery.business.v1"
 REPORTS = Path.home() / "Library/Logs/DiagnosticReports"
+
+
+class Checkpoint(NamedTuple):
+    revision: int
+    utc: int
+    elapsed: int
+
+
+def require_fresh_install(udid):
+    if simctl("get_app_container", udid, APP_ID, "data", check=False).strip():
+        raise ValueError(f"Use a fresh simulator: {APP_ID} is already installed")
 
 
 def run(*command, check=True):
@@ -89,16 +102,24 @@ class App:
         listing = simctl("spawn", self.udid, "launchctl", "list")
         return any(APP_ID in line and line.split()[0] == str(self.pid) for line in listing.splitlines())
 
-    def saved(self):
-        """When the shop on disk was saved (UTC seconds), 0 without a save. Both copies must agree."""
+    def checkpoint(self):
+        """Read only the revision, save time and receipt duration from matching simulator saves."""
+        missing = Checkpoint(0, 0, 0)
         folder = simctl("get_app_container", self.udid, APP_ID, "data", check=False).strip()
         path = Path(folder) / "Library/Preferences" / f"{APP_ID}.plist"
         if not folder or not path.is_file():
-            return 0
+            return missing
         data = plistlib.loads(path.read_bytes())
         if not data.get(SAVE) or data[SAVE] != data.get(SAVE + ".backup"):
-            return 0
-        return json.loads(data[SAVE])["book"]["savedUtc"]
+            return missing
+        save = json.loads(data[SAVE])
+        book = save["book"]
+        if book.get("version") != 6 or save.get("revision", 0) < 1:
+            return missing
+        return Checkpoint(save["revision"], book["savedUtc"], book["returnSlip"]["elapsed"])
+
+    def saved(self):
+        return self.checkpoint().utc
 
     def saves_after(self, moment, seconds=30):
         """The simulator writes preferences a little later than the app asks."""
@@ -156,6 +177,10 @@ def expect_crash(udid, app, out):
     print("Without the scene manifest the app", "died at launch" if died else "kept running")
     if not died:
         raise ValueError("The copy without a scene manifest did not crash: this check no longer proves the fix")
+    if not summary:
+        print("::warning::Control process exited but iOS did not write a crash report. Cause unconfirmed.")
+    elif not any("NoSceneLifecycleAdoption" in frame for frame in json.loads(summary)["frames"]):
+        raise ValueError("The control crash did not confirm the iOS 27 scene lifecycle check")
 
 
 def expect_play(udid, app, out, tag):
@@ -171,17 +196,25 @@ def expect_play(udid, app, out, tag):
     game.expect("Exception" not in game.log.read_text(errors="replace"), "threw an exception")
     game.shot("40s")
 
+    initial = game.checkpoint()
+    game.expect(initial.revision > 0 and initial.utc > 0, "missing initial shop")
     left = int(time.time())
     simctl("launch", udid, "com.apple.Preferences")
     game.expect(game.saves_after(left), "did not save the shop when the player left")
     game.shot("away")
-    time.sleep(3)
-    away = game.saved()
     time.sleep(12)
-    game.expect(game.alive() and game.saved() == away, "died or kept running behind the other app")
+    away = game.checkpoint()
+    game.expect(away.revision > initial.revision, "no new revision when leaving")
+    # Wait beyond the 30 second offline interval, even on a fast simulator.
+    time.sleep(35)
+    game.expect(game.alive() and game.checkpoint() == away, "died or kept running behind the other app")
     returned = int(time.time())
     game.expect(game.start() == first, "was restarted instead of coming back")
     game.expect(game.saves_after(returned) and game.alive(), "did not come back")
+    resumed = game.checkpoint()
+    print(tag, "launch", initial, "pause", away, "return", resumed, flush=True)
+    game.expect(resumed.revision > away.revision and resumed.utc > away.utc and resumed.elapsed >= 30,
+                "no return settlement after the offline interval")
     game.shot("back")
 
     simctl("terminate", udid, APP_ID)
@@ -193,6 +226,7 @@ def expect_play(udid, app, out, tag):
     game.expect(game.lines("-> applicationDidBecomeActive()") == 1, "Unity did not become active on second start")
     game.expect("Exception" not in game.log.read_text(errors="replace"), "threw an exception on second start")
     game.shot("again")
+    game.expect(game.checkpoint().revision >= resumed.revision, "lost shop data during restart")
     simctl("terminate", udid, APP_ID)
     print(tag, "opened, paused, came back and started again after a forced quit")
 
@@ -209,9 +243,11 @@ def main():
     for index, name in enumerate(args.device or ["iPhone 17"]):
         udid, version = newest_device(listing, name)
         print("Simulator", name, "iOS", version)
-        simctl("boot", udid, check=False)
-        simctl("bootstatus", udid, "-b")
+        # Avoid taking over or shutting down a simulator another session is using.
+        simctl("boot", udid)
         try:
+            simctl("bootstatus", udid, "-b")
+            require_fresh_install(udid)
             if index == 0:
                 with tempfile.TemporaryDirectory() as folder:
                     expect_crash(udid, without_manifest(args.app, Path(folder)), out)
