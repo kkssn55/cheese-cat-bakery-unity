@@ -16,6 +16,7 @@ namespace CheeseCat.Atelier
             readonly int id;
             readonly bool carrying, small;
             readonly Transform model;
+            readonly float[] boards;
             public readonly SkinnedMeshRenderer Skin;
             public readonly float Size;
             public float GreetedAt { get; private set; }=-10;
@@ -36,7 +37,8 @@ namespace CheeseCat.Atelier
                 sole=box.center-Vector3.up*(height*.5f);
                 reach=small ? .16f : .221f;
                 ankle=small ? .053f : .042f;
-                footZ=small ? -.035f : .025f;
+                footZ=small ? -.035f : VillageFooting.FootZ;
+                if (id==VillageSquare.BridgeWalker) boards=room.streetArt.bridgeLandings;
                 joints[Pelvis]=model;
                 Joint(Spine,Pelvis,"Chest",0,.18f,0);
                 Joint(Head,Spine,"Look",0,carrying ? .47f : .519f,0);
@@ -90,16 +92,13 @@ namespace CheeseCat.Atelier
             {
                 // A planted paw travels backwards in local space exactly as fast
                 // as the root advances. Only the returning leg clears the boards.
-                float u=Mathf.Repeat(phase,1);
+                float u=Mathf.Repeat(side==0 ? phase : phase+.5f,1);
                 float contact=u<.5f ? .5f-2*u : Mathf.SmoothStep(-.5f,.5f,u*2-1);
                 float kick=u<.5f ? 0 : Mathf.Sin((2*u-1)*Mathf.PI)*path.Pace;
-                float along=.5f*(id==5 ? .52f : id==2 ? .5f : .508f)*contact*path.Pace;
-                float offset=0;
-                if (id==2)
-                {
-                    float z=path.Z+(along+footZ*Size)*Mathf.Cos(path.Yaw*Mathf.Deg2Rad);
-                    offset=VillageSquare.Deck(z)-VillageSquare.Deck(path.Z);
-                }
+                float stride=boards!=null ? VillageSquare.CrossingStride : id==5 ? .52f : .508f;
+                float along=.5f*stride*contact*path.Pace;
+                float offset=boards==null ? 0 :
+                    VillageFooting.Height(boards,phase,side!=0)-VillageSquare.Deck(path.Z);
                 float forward=along/Size;
                 float knee=kick*36;
                 var thigh=joints[Hip+side];
@@ -117,7 +116,7 @@ namespace CheeseCat.Atelier
             {
                 float phase=path.Steps*6;
                 Step(0,phase,path);
-                Step(Mirror,phase+.5f,path);
+                Step(Mirror,phase,path);
                 float time=clock+id*1.67f;
                 float swing=Mathf.Cos(2*Mathf.PI*phase)*path.Pace;
                 float greeting=VillageSquare.Greeting(id,clock);

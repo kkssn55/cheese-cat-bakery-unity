@@ -27,6 +27,7 @@ namespace CheeseCat.Atelier
         public GameObject gardenFountain, marketStall;
         public GameObject[] residents;
         [SerializeField] VillageBinding[] bindings;
+        [SerializeField] internal float[] bridgeLandings;
 
         internal BoneWeight[] Coat(int id,int count)
         {
@@ -174,13 +175,15 @@ namespace CheeseCat.Atelier
             var neighbours = new[] { guests[0], Prop("town_hamlet_cat_white_kitten"),
                     Prop("town_hamlet_cat_calico_round"), Prop("town_hamlet_cat_calico_glasses"),
                     guests[1], Prop("town_hamlet_cat_orange_baker") };
+            var landmarks = village.Select(n => Model(n).GetComponentInChildren<MeshFilter>().sharedMesh).ToArray();
+            var deck = landmarks[Array.IndexOf(village,"town_"+VillageSquare.Bridge)];
             var pastries = Sheet("Breads").ToDictionary(sprite => sprite.name);
             return new WorkshopArt
             {
                 team = new[] { Prop("town_hamlet_cat_cookie_baker"), Prop("town_hamlet_cat_grey_apron") },
                 shops = street.Select(n => Model(n).GetComponentInChildren<MeshFilter>().sharedMesh).ToArray(),
                 shopPaints = street.Select(n => Read<Texture2D>("Art/Town/" + n + ".jpg")).ToArray(),
-                village = village.Select(n => Model(n).GetComponentInChildren<MeshFilter>().sharedMesh).ToArray(),
+                village = landmarks,
                 villagePaints = village.Select(n => Read<Texture2D>("Art/Town/" + n + ".jpg")).ToArray(),
                 square = Read<Texture2D>("Art/Town/BakerySquare.png"),
                 villageGround = Read<Shader>("Art/Town/VillageGround.shader"),
@@ -196,6 +199,7 @@ namespace CheeseCat.Atelier
                 gardenFountain = Prop("town_hamlet_garden_fountain"), marketStall = Prop("town_ground_market_stall"),
                 residents = neighbours,
                 bindings = stock ? neighbours.Select(VillageBinding.Bake).ToArray() : null,
+                bridgeLandings = VillageFooting.Bake(neighbours[VillageSquare.BridgeWalker],deck),
                 shop = Model("Atelier/Bakehouse"), cheese = Model("Atelier/Cheese"),
                 bakingTools = Model("Atelier/Pastries"),
                 clips = AssetDatabase.LoadAllAssetsAtPath("Assets/Models/Atelier/Cheese.glb")

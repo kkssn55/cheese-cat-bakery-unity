@@ -77,27 +77,29 @@ namespace CheeseCat.Atelier
         sealed class Gait
         {
             readonly int id;
-            readonly Transform paw, knee, arm, head, tail;
-            readonly Quaternion kneeStep, armStep, headStep, tailStep;
-            readonly SkinnedMeshRenderer skin;
+            readonly Transform left, right, knee, otherKnee, arm, head, tail;
+            readonly Quaternion kneeStep, otherStep, armStep, headStep, tailStep;
             Vector3 prior;
-            bool planted;
-            public float Slip, Bend, Wave, Look, Swish;
-            public int Contacts;
+            Transform planted;
+            float slip, bend, otherBend, wave, look, swish;
+            int contacts, rightContacts;
 
             public Gait(BakehouseView view,int id)
             {
                 this.id=id;
-                skin=view.Neighbour(id).GetComponentInChildren<SkinnedMeshRenderer>();
+                var skin=view.Neighbour(id).GetComponentInChildren<SkinnedMeshRenderer>();
                 Need(skin && skin.bones.Length==15 && skin.sharedMesh.bindposes.Length==15,"Unbound village skin "+id);
                 var bones=skin.bones;
                 Transform Joint(string name)=>System.Array.Find(bones,t=>t.name==name);
-                paw=Joint("Paw L");
+                left=Joint("Paw L");
+                right=Joint("Paw R");
                 knee=Joint("Knee L");
+                otherKnee=Joint("Knee R");
                 arm=Joint(id%2==0 ? "Elbow L" : "Elbow R");
                 head=Joint("Look");
                 tail=Joint("Tail end");
                 kneeStep=knee.localRotation;
+                otherStep=otherKnee.localRotation;
                 armStep=arm.localRotation;
                 headStep=head.localRotation;
                 tailStep=tail.localRotation;
@@ -106,28 +108,30 @@ namespace CheeseCat.Atelier
             public void Read(float t)
             {
                 var at=VillageSquare.Walk(id,t);
-                bool contact=Mathf.Repeat(6*at.Steps,1)<.5f && at.Pace>.999f;
-                var point=paw.position;
-                if (planted && contact)
+                var paw=Mathf.Repeat(6*at.Steps,1)<.5f ? left : right;
+                if (at.Pace>.999f && planted==paw)
                 {
-                    Contacts++;
-                    Slip=Mathf.Max(Slip,Vector2.Distance(new Vector2(prior.x,prior.z),new Vector2(point.x,point.z)));
+                    contacts++;
+                    if (paw==right) rightContacts++;
+                    slip=Mathf.Max(slip,Vector3.Distance(prior,paw.position));
                 }
-                planted=contact;
-                prior=point;
-                Bend=Mathf.Max(Bend,Quaternion.Angle(kneeStep,knee.localRotation));
-                Wave=Mathf.Max(Wave,Quaternion.Angle(armStep,arm.localRotation));
-                Look=Mathf.Max(Look,Quaternion.Angle(headStep,head.localRotation));
-                Swish=Mathf.Max(Swish,Quaternion.Angle(tailStep,tail.localRotation));
+                planted=at.Pace>.999f ? paw : null;
+                prior=paw.position;
+                bend=Mathf.Max(bend,Quaternion.Angle(kneeStep,knee.localRotation));
+                otherBend=Mathf.Max(otherBend,Quaternion.Angle(otherStep,otherKnee.localRotation));
+                wave=Mathf.Max(wave,Quaternion.Angle(armStep,arm.localRotation));
+                look=Mathf.Max(look,Quaternion.Angle(headStep,head.localRotation));
+                swish=Mathf.Max(swish,Quaternion.Angle(tailStep,tail.localRotation));
             }
 
             public void Verify()
             {
-                Debug.Log($"Bakery village {Screen.width} cat={id} contacts={Contacts} slip={Slip:F5} "+
-                    $"knee={Bend:F1} elbow={Wave:F1} head={Look:F1} tail={Swish:F1}");
-                Need(Contacts>100 && Slip<.012f,"Slipping stance "+id);
-                Need(Bend>16 && Look>7 && Swish>16,"Frozen village joints "+id);
-                if (id!=5) Need(Wave>10,"Frozen elbow "+id);
+                Debug.Log($"Bakery village {Screen.width} cat={id} contacts={contacts} slip={slip:F5} "+
+                    $"knee={bend:F1} elbow={wave:F1} head={look:F1} tail={swish:F1} "+
+                    $"right={rightContacts} otherKnee={otherBend:F1}");
+                Need(contacts-rightContacts>100 && rightContacts>100 && slip<.012f,"Slipping stance "+id);
+                Need(bend>16 && otherBend>16 && look>7 && swish>16,"Frozen village joints "+id);
+                if (id!=5) Need(wave>10,"Frozen elbow "+id);
             }
         }
 

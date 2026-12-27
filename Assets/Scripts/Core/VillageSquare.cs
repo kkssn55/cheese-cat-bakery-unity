@@ -12,7 +12,10 @@ namespace CheeseCat
         public const float PixelX = 724, PixelY = 526, Pixels = 50;
         public const string Ground = "ground_hill_mound";
         public const string Bridge = "park_paw_bridge";
-        public const float BridgeLength = 3.43f, BridgeFoot = -.42f;
+        public const float BridgeLength = 3.43f, BridgeFoot = -.39f;
+        public const int BridgeWalker = 2, CrossingStrides = 14;
+        // Place the step centres on the wood in both directions, clear of the gaps.
+        public const float CrossingStart = 1.75f, CrossingStride = .5f;
 
         public readonly struct Piece
         {
@@ -170,8 +173,9 @@ namespace CheeseCat
             float turn=Math.Max(0,(phase-leg-hold)/(1-hold));
             turn=turn*turn*(3-2*turn);
             float heading=back ? 1-turn : turn;
-            float steps=(back ? 1+progress : progress)*(lane==2 ? 14 : lane==5 ? 4 : 5)/6;
-            if (lane==2) return new GuestLine.Spot(0,1.87f+7*u,180*heading,steps,pace);
+            float steps=(back ? 1+progress : progress)*(lane==BridgeWalker ? CrossingStrides : lane==5 ? 4 : 5)/6;
+            if (lane==BridgeWalker) return new GuestLine.Spot(0,CrossingStart+CrossingStrides*CrossingStride*u,
+                180*heading,steps,pace);
             if (lane==5) return new GuestLine.Spot(-1.04f+2.08f*u,-1.76f,-90+180*heading,steps,pace);
             int side=lane==0 ? -1 : 1;
             if (outer)

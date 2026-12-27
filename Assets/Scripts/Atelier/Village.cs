@@ -25,7 +25,7 @@ namespace CheeseCat.Atelier
         int built=-1;
         bool exploring, still;
         float riverTime;
-        static readonly float[] Stature={ 1.72f,1.56f,1.64f,1.61f,1.53f,1.44f };
+        static readonly float[] Stature={ 1.72f,1.56f,VillageFooting.Size,1.61f,1.53f,1.44f };
 
         MeshRenderer Outdoor(Transform parent, string name, Mesh mesh, Material paint)
         {

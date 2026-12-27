@@ -90,6 +90,67 @@ namespace CheeseCat.Tests
             finally { Object.DestroyImmediate(scratch); Object.DestroyImmediate(parent); }
         }
 
+        [Test]
+        public void BothPawsLandOnTheActualPlanksInBothDirections()
+        {
+            var art=WorkshopArt.Load();
+            var parent=new GameObject("Bridge crossing");
+            var lens=parent.AddComponent<Camera>();
+            lens.enabled=false;
+            var scratch=new Mesh();
+            try
+            {
+                using (var room=new BakehouseView(art,parent.transform,lens,true))
+                {
+                    void Draw(float dt) =>
+                        room.Street(true,false,new Rect(0,0,852,393),852,393,dt,true);
+                    Draw(0);
+                    var street=room.Root.Find("Riverside village");
+                    var boards=street.GetComponentsInChildren<MeshFilter>().Single(f=>f.name==VillageSquare.Bridge);
+                    // Independently raycast the posed sole against the actual surface.
+                    // The collider exists only in this test.
+                    var wood=boards.gameObject.AddComponent<MeshCollider>();
+                    wood.sharedMesh=boards.sharedMesh;
+                    Physics.SyncTransforms();
+                    const int id=VillageSquare.BridgeWalker;
+                    var cat=street.GetComponentsInChildren<SkinnedMeshRenderer>()
+                        .Single(s=>s.sharedMaterial.name==art.residents[id].name);
+                    var rest=cat.sharedMesh.vertices;
+                    var box=cat.sharedMesh.bounds;
+                    float time=0, worst=0;
+                    var contacts=new int[4];
+                    var seen=new System.Collections.Generic.HashSet<int>();
+                    for (int frame=0;frame<17*60;frame++)
+                    {
+                        float t=frame/60f;
+                        var path=VillageSquare.Walk(id,t);
+                        float step=path.Steps*12;
+                        int index=Mathf.FloorToInt(step);
+                        if (Mathf.Abs(path.Z-VillageSquare.Stream)>1.37f ||
+                            Mathf.Abs(step-index-.5f)>.05f || !seen.Add(index)) continue;
+                        Draw(t-time);
+                        time=t;
+                        SkinPositions(cat,scratch,out var posed);
+                        bool right=(index&1)!=0;
+                        float gap=float.PositiveInfinity;
+                        for (int i=0;i<rest.Length;i++)
+                        {
+                            if ((rest[i].x>box.center.x)!=right || rest[i].y>box.min.y+box.size.y*.045f) continue;
+                            var p=cat.transform.TransformPoint(posed[i]);
+                            if (wood.Raycast(new Ray(p+Vector3.up,Vector3.down),out var hit,2))
+                                gap=Mathf.Min(gap,p.y-hit.point.y);
+                        }
+                        worst=Mathf.Max(worst,Mathf.Abs(gap));
+                        Assert.That(gap,Is.InRange(-.032f,.032f),"Board contact at step "+index);
+                        contacts[(right ? 1 : 0)+(path.Yaw>90 ? 2 : 0)]++;
+                    }
+                    Assert.That(contacts,Has.All.GreaterThanOrEqualTo(4));
+                    TestContext.WriteLine($"Bridge sole contacts {contacts.Sum()}, greatest gap {worst:F5}");
+                }
+            }
+            finally { Object.DestroyImmediate(scratch); Object.DestroyImmediate(parent); }
+        }
+
         static void VerifyStitches(SkinnedMeshRenderer skin)
         {
             var mesh=skin.sharedMesh;
