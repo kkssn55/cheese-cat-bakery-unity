@@ -105,7 +105,7 @@ namespace CheeseCat
             CloseShift();
             book.day = Math.Min(MaxDay, Day + 1);
             book.opening = Cash;
-            book.missionGold = 0;
+            book.missionGold = book.visitGold = 0;
             book.materials = book.sales = book.purchases = 0;
             book.completed = book.missed = book.substituted = book.priceLosses = 0;
             book.lastSale = Bread.None;

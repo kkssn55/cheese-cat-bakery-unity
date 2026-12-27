@@ -52,6 +52,8 @@ namespace CheeseCat
         public int transferredGold;
         // Optional value types. A v1, v5 or earlier v6 book opens with the original two tables.
         public DiningRoom dining;
+        public VisitBook visits;
+        public int visitGold;
         public CounterReport report, previous;
         public int[] tags, cups;
 
@@ -387,6 +389,7 @@ namespace CheeseCat
             book.stock[(int)id] += count;
             book.made[(int)id] += count;
             if (settlingOffline) book.returnSlip.displayed += count;
+            else if (Visits.date!=0) book.visits.displayed = Math.Min(VisitBook.Trays, Visits.displayed+count);
             Track(MissionKind.Display, count);
         }
 
@@ -429,6 +432,7 @@ namespace CheeseCat
                 book.returnSlip.sold++;
                 book.returnSlip.revenue += price;
             }
+            else if (Visits.date!=0) book.visits.Sale(id,price);
             Track(MissionKind.Sell, 1);
             Track(MissionKind.Revenue, price);
         }
@@ -587,14 +591,14 @@ namespace CheeseCat
                 return false;
             var store = new BakeryBusiness(record);
             if (!store.ValidTransfer() || !store.ValidExpansion() || !store.ValidPolicy() ||
-                !store.ValidMission() || !store.ValidReturn() || !store.ValidDining()) return false;
+                !store.ValidMission() || !store.ValidReturn() || !store.ValidDining() || !store.ValidVisits()) return false;
             if (record.hint != Bread.None &&
                 (record.hours == ShopHours.Closed || !store.Undiscovered(record.hint))) return false;
             if (!store.Known(record.featured) || !store.Known(record.pinned) ||
                 record.portions < 1 || record.portions > store.BatchLimit ||
                 record.cash < 0 || record.cash > MaxCash || record.opening < 0 || record.opening > MaxCash ||
                 record.materials < 0 || record.sales < 0 || record.purchases < 0 ||
-                (long)record.opening + record.sales + record.missionGold + record.transferredGold -
+                (long)record.opening + record.sales + record.missionGold + record.visitGold + record.transferredGold -
                     record.materials - record.purchases != record.cash ||
                 record.completed < 0 || record.completed > store.Guests ||
                 record.missed < 0 || record.missed > record.completed ||

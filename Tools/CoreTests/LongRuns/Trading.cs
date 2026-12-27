@@ -225,6 +225,49 @@ static class Trading
         output.WriteLine($"{board}\t{tables}\t{second}\t{role}\t{post}\t{served}\t{clerk}\t{missed}\t{noBread}\t{over}\t{earned}\t{pay}\t{net}\t{letters}\t{bonus}\t{low}\t{high}\t{both/1000.0:F2}\t{sets}\t{cups}\t{milkMargin}");
     }
 
+    // Use identical opening inventory, money, floor and price policies. An active
+    // baker offers bread and handles unaffordable tickets. With a cashier those
+    // two interactions are delegated, while automatic refills stay the same.
+    static void CounterWork(TextWriter output,int tag,bool staffed,bool hands,int week)
+    {
+        var b=Start().Store.Snapshot();
+        b.floor=1;
+        b.staff=staffed ? 1 : 0;
+        if (!BakeryBusiness.TryRestore(b,out var s)) throw new Exception("matched opening");
+        const long monday=1798383600;
+        long utc=monday+week*604800;
+        s.VisitDay(utc);
+        var run=new ShopRun(s);
+        foreach (var r in ShopMenu.All) if (s.Known(r.Id)) s.SetTag(r.Id,tag);
+        int opening=s.Cash,taps=0,deals=0,served=0,miss=0,clerk=0,day=0,weekGoal=0,wages=0;
+        for (int t=Step;t<=600000;t+=Step)
+        {
+            int last=s.Day,paid=s.Served,walk=s.Missed,checkedOut=s.ClerkSales;
+            s.Advance(Step);
+            run.Tick(Step*.001f);
+            if (s.Day!=last) wages+=s.YesterdayWages;
+            if (hands && !staffed && t%500==0)
+            {
+                if (s.Serve()) taps++;
+                else if (s.Haggle()) deals++;
+            }
+            served+=s.Served-(last==s.Day ? paid : 0);
+            miss+=s.Missed-(last==s.Day ? walk : 0);
+            clerk+=s.ClerkSales-(last==s.Day ? checkedOut : 0);
+            if (day==0 && s.Visits.Complete) day=t;
+            if (weekGoal==0 && s.Visits.FairComplete) weekGoal=t;
+            if (t%5000==0)
+            {
+                run.Checkpoint(utc+t/1000);
+                Check(s,t);
+            }
+        }
+        if (tag==100 && (day<=0 || weekGoal<=0 || s.Visits.stamps!=1 || s.Visits.Reward!=12 ||
+            staffed && clerk==0 || !staffed && hands && taps==0)) throw new Exception("unreachable daily card");
+        int wage=wages+s.Wages;
+        output.WriteLine($"{s.Visits.Request}\t{tag}\t{staffed}\t{hands}\t{taps}\t{deals}\t{clerk}\t{served}\t{miss}\t{wage}\t{s.Cash-opening-s.Wages}\t{day/1000.0:F2}\t{weekGoal/1000.0:F2}");
+    }
+
     public static void Run()
     {
         CultureInfo.CurrentCulture=CultureInfo.InvariantCulture;
@@ -250,6 +293,15 @@ static class Trading
                         foreach (bool letters in new[]{false,true})
                             for (int set=0;set<=(tables ? 1 : 0);set++)
                                 Operation(operations,menu,tables,second,role,letters,set==1);
+        using var counter=File.CreateText("counter.tsv");
+        counter.WriteLine("fair\ttag\tstaffed\thelp\thandoffs\tdeals\tclerk\tserved\tmissed\twages\tnet\tdailySec\tfairSec");
+        foreach (int week in new[]{0,1})
+            foreach (int tag in new[]{80,100,120,130})
+            {
+                CounterWork(counter,tag,false,false,week);
+                CounterWork(counter,tag,false,true,week);
+                CounterWork(counter,tag,true,false,week);
+            }
         Console.WriteLine($"Snapshots checked={checks}");
     }
 }
