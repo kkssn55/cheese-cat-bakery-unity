@@ -10,6 +10,7 @@ namespace CheeseCat
     {
         public Duty duty;
         public int fatigue, worked, breaks, tasks;
+        public Practice practice;
     }
 
     [Serializable]
@@ -45,12 +46,23 @@ namespace CheeseCat
         public int Baker => Employee(Duty.Baking);
         public int Cashier => Employee(Duty.Register);
         public int Fatigue(int i) => Worker(i).fatigue / WorkPerPoint;
-        public int Efficiency(int i) => (uint)i >= Staff ? 0 : Fatigue(i) >= 80 ? 60 : Fatigue(i) >= 50 ? 80 : 100;
-        int Delay(int i) => 20 * (100 - Efficiency(i));
-        int PantryLimit(int i) => Efficiency(i) / 20;
+        public int Efficiency(int i) => EfficiencyFor(i, Role(i));
+
+        // Preview the *destination* job. Carrying a till pin across to the oven
+        // must not shorten the forecast or the next batch. Keep the same three
+        // effort tiers so trays already on the road retain their saved duration.
+        public int EfficiencyFor(int i, Duty job)
+        {
+            if ((uint)i >= Staff) return 0;
+            int usual = Fatigue(i) >= 80 ? 60 : Fatigue(i) >= 50 ? 80 : 100;
+            return Math.Max(usual, Record(i).Minimum(job));
+        }
+
+        int Delay(int i, Duty job) => 20 * (100 - EfficiencyFor(i, job));
+        int PantryLimit(int i) => EfficiencyFor(i, Duty.Pantry) / 20;
         public int MixingTime => KneadAt(Baker);
-        public int CarryTime => CarryMs + Delay(Runner);
-        int TillDelay => Cashier < 0 ? 0 : Delay(Cashier);
+        public int CarryTime => CarryMs + Delay(Runner, Duty.Serving);
+        int TillDelay => Cashier < 0 ? 0 : Delay(Cashier, Duty.Register);
         public int WageBill => Worker(0).worked / WageInterval + Worker(1).worked / WageInterval +
             (Transfer.active ? Transfer.unpaid : 0);
         public int Wages => Math.Min(Cash, WageBill);
@@ -91,8 +103,8 @@ namespace CheeseCat
                 return extra;
             }
         }
-        public int KneadAt(int i) => KneadTime-5*Efficiency(i);
-        public int CarryAt(int i) => (uint)i<Staff ? CarryMs+Delay(i) : 0;
+        public int KneadAt(int i) => KneadTime-5*EfficiencyFor(i,Duty.Baking);
+        public int CarryAt(int i) => (uint)i<Staff ? CarryMs+Delay(i,Duty.Serving) : 0;
         public int DiscountAt(int i) => Math.Min(BatchLimit,PantryLimit(i));
         public int RestMs(int i) => (Worker(i).fatigue+RestRate-1)/RestRate;
 
@@ -128,7 +140,12 @@ namespace CheeseCat
             if ((uint)i >= Staff) return;
             ref var w = ref book.team[i];
             w.tasks++;
+            var role=Role(i);
+            // Finish the current task at its original rank. No credit for an
+            // assignment alone, an idle second, a rest, or a manual delivery.
+            points-=w.practice.Relief(role);
             w.fatigue = Math.Min(MaxFatigue, w.fatigue + points * WorkPerPoint);
+            w.practice.Complete(role,MarksPerTask(i,role));
         }
 
         void WorkFor(int dt)
@@ -244,8 +261,9 @@ namespace CheeseCat
 
         internal static bool ValidWorker(Timecard w, bool hired, int maxMs)
         {
-            if (!hired) return w.duty == Duty.Automatic && w.fatigue == 0 && w.worked == 0 && w.breaks == 0 && w.tasks == 0;
-            return (uint)w.duty <= (uint)Duty.Rest && (uint)w.fatigue <= MaxFatigue &&
+            if (!hired) return w.duty == Duty.Automatic && w.fatigue == 0 && w.worked == 0 && w.breaks == 0 && w.tasks == 0 &&
+                w.practice.Equals(default(Practice));
+            return w.practice.Valid && (uint)w.duty <= (uint)Duty.Rest && (uint)w.fatigue <= MaxFatigue &&
                 (uint)w.worked <= maxMs && (uint)w.breaks <= maxMs - w.worked && (uint)w.tasks <= 500;
         }
 

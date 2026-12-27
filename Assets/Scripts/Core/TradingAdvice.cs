@@ -79,7 +79,7 @@ namespace CheeseCat
             {
                 int tired=-1;
                 for (int i=0;i<Staff;i++)
-                    if (Fatigue(i)>=80 && Role(i)!=Duty.Rest && !AtWorkWithTray(i) &&
+                    if (Fatigue(i)>=80 && Efficiency(i)<100 && Role(i)!=Duty.Rest && !AtWorkWithTray(i) &&
                         (tired<0 || Fatigue(i)>Fatigue(tired))) tired=i;
                 return tired;
             }

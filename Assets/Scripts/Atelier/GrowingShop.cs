@@ -11,6 +11,9 @@ namespace CheeseCat.Atelier
         readonly Transform[] extensions=new Transform[2];
         readonly Transform[] staff=new Transform[2];
         readonly VisitorRig[] employeeRig=new VisitorRig[2];
+        readonly Transform[] pins=new Transform[2];
+        readonly int[] grade={-1,-1};
+        internal int WornPin(int index) => pins[index].gameObject.activeInHierarchy ? grade[index] : 0;
         WorkshopArt streetArt;
 
         public static float WingX(int index) => ShopFloor.Left-(index+.5f)*ShopFloor.WingWidth;
@@ -29,6 +32,9 @@ namespace CheeseCat.Atelier
                 if (i==1) Prop(art.sunflowers,x-.68f,0,-2.22f,.84f,-10).SetParent(bay,true);
                 var cat=staff[i]=Prop(art.team[i],0,0,0,1.08f,0);
                 employeeRig[i]=new VisitorRig(this,cat);
+                var badge=pins[i]=Item("Medal");
+                employeeRig[i].Pin(badge,i);
+                badge.gameObject.SetActive(false);
                 cat.gameObject.SetActive(false);
             }
         }
@@ -70,6 +76,13 @@ namespace CheeseCat.Atelier
             if (employees==0) return;
             for(int i=0;i<employees;i++)
             {
+                int rank=store.Record(i).Pin;
+                if (rank!=grade[i])
+                {
+                    grade[i]=rank;
+                    pins[i].localScale=Vector3.one*(rank==2 ? 1.64f : 1.24f);
+                    pins[i].gameObject.SetActive(rank>0);
+                }
                 var duty=store.Role(i);
                 if (duty==Duty.Serving) { DrawRunner(i,store,seconds,dt); continue; }
                 bool off=duty==Duty.Rest;

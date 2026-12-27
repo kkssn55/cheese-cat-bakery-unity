@@ -12,7 +12,7 @@ namespace CheeseCat.Atelier
     public sealed partial class WorkshopEntry
     {
         bool tradeOnly, tradeFilm;
-        const int DecisionViews=118;
+        const int DecisionViews=126;
         int decisionFrame;
 
         // The optional film uses the same pointer events and 20 Hz shop ticks as the
@@ -705,6 +705,83 @@ namespace CheeseCat.Atelier
             ShopClick("Slot Register");
             Need(s.Cashier==1 && s.Role(0)==Duty.Rest,"Shift exchange failed");
             yield return "ui-trade-rotate";
+            ShopClick("Go to work");
+            RoundTrip();
+
+            // A near-graduation shop. Earn the last two stamps through an
+            // actual checkout, then use the roster without charging the shop.
+            var trained=seed.Snapshot();
+            trained.floor=trained.staff=2;
+            trained.made[1]=trained.stock[1]=1;
+            trained.materials=5;
+            trained.cash=95;
+            trained.opening=100;
+            trained.team[0].practice=new Practice { register=10,pantry=24 };
+            trained.team[1].practice=new Practice { shelf=48, dough=8 };
+            s=Load(trained);
+            foreach (var v in Live(61)) yield return v;
+            Need(s.ClerkSales==1 && s.Record(0).register==12 && s.Record(0).Pin==0 &&
+                Says("쿠키 · 계산 배지 획득"),"Did not earn the first pin at the till");
+            yield return "ui-trade-pin-earned";
+            RoundTrip();
+            TapWing(0);
+            yield return null;
+            ShopClick("Worker 0");
+            yield return null;
+            ShopClick("Skill pins");
+            yield return "ui-trade-stamps";
+            ShopClick("Show Serving");
+            Need(!KeyNamed("Wear pin").interactable && Says("진열 12번 더 하면 첫 배지가 생겨요."),
+                "A new member could wear a free pin");
+            yield return "ui-trade-apprentice";
+            ShopClick("Show Register");
+            yield return null;
+            ShopClick("Wear pin");
+            Need(s.Record(0).Pin==1 && bakery.WornPin(0)==1 && s.Cashier==0,"Cannot pin the apron");
+            yield return "ui-trade-worn";
+            ShopClick("Leave pins");
+            yield return null;
+            ShopClick("Roster");
+            yield return "ui-trade-pins-team";
+            ShopClick("Worker 1");
+            yield return null;
+            ShopClick("Skill pins");
+            Need(Says("진열 한 번에 피로 -2 · 최저 효율 100%"),"Lost Pepper's gold pin");
+            yield return "ui-trade-gold-pin";
+            ShopClick("Wear pin");
+            yield return null;
+            ShopClick("Close page");
+            yield return null;
+            ShopClick("Roster");
+            yield return null;
+            ShopClick("Schedule");
+            yield return null;
+            ShopClick("Go to work");
+            foreach (var v in Live(8)) yield return v;
+            Need(s.Record(1).Pin==2 && bakery.WornPin(1)==2 && s.Cash==105 && s.Runner==1,
+                "Pin charged gold or swapped workers");
+            yield return "ui-trade-pins-floor";
+            RoundTrip();
+            TapWing(0);
+            yield return null;
+            ShopClick("Schedule");
+            yield return null;
+            ShopClick("Assign 0");
+            yield return null;
+            ShopClick("Training");
+            yield return null;
+            ShopClick("Show Pantry");
+            yield return "ui-trade-pin-switch";
+            ShopClick("Wear pin");
+            Need(s.Cashier==0 && s.Record(0).favourite==Duty.Pantry && s.Record(0).Relief(Duty.Register)==0,
+                "A pin changed the schedule");
+            yield return null;
+            ShopClick("Wear pin");
+            Need(s.Record(0).Pin==0 && s.Record(0).register==12 && bakery.WornPin(0)==0,
+                "Unequipping forgot a skill");
+            yield return null;
+            ShopClick("Leave pins");
+            yield return null;
             ShopClick("Go to work");
             RoundTrip();
 

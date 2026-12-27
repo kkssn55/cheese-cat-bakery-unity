@@ -66,7 +66,9 @@ namespace CheeseCat.Atelier
             for (int j=0;j<Store.Staff;j++)
                 r.names[j].text=j==tray ? "빵 옮기는 중" : "효율 "+Store.Efficiency(j)+"%";
             string note=r.tray==i ? "빵을 진열하고 돌아오면 업무를 바꿀 수 있어요." : JobResult(i,role);
-            r.detail.text=StaffName(i)+" · "+Jobs[(int)role]+"   "+note;
+            string pace=Store.Record(i).Pin>0 && role!=Duty.Rest && r.tray!=i ?
+                $" {Store.EfficiencyFor(i,role)}%" : "";
+            r.detail.text=StaffName(i)+" · "+Jobs[(int)role]+pace+"   "+note;
         }
 
         Sprite JobPicture(Duty role) => art.Tool(role switch
@@ -78,7 +80,8 @@ namespace CheeseCat.Atelier
         void SchedulePage()
         {
             Panel(MenuW,3*Row+2*TextRow,false);
-            Title("업무 배치");
+            VisitHeading("업무 배치");
+            if (Store.Staff>0) TopLink("Training","일솜씨",()=>SeePins(worker));
             float y=FirstY-.9f*TextRow-Gap-ActionHeight/2;
             if ((uint)worker>=Store.Staff) worker=0;
             if (Store.Staff==0)

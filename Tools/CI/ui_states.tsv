@@ -128,6 +128,14 @@ interface/ui-trade-in-transit.png	Schedule
 interface/ui-trade-on-duty.png	Schedule
 interface/ui-trade-at-rest.png	Schedule
 interface/ui-trade-rotate.png	Schedule
+interface/ui-trade-pin-earned.png	Floor
+interface/ui-trade-stamps.png	Pins
+interface/ui-trade-apprentice.png	Pins
+interface/ui-trade-worn.png	Pins
+interface/ui-trade-pins-team.png	Team
+interface/ui-trade-gold-pin.png	Pins
+interface/ui-trade-pins-floor.png	Floor
+interface/ui-trade-pin-switch.png	Pins
 interface/ui-trade-second.png	Plan
 interface/ui-trade-pair.png	Floor
 interface/ui-trade-pan.png	Floor

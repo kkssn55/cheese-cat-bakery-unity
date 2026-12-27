@@ -86,6 +86,17 @@ namespace CheeseCat.Atelier
                 renderer.enabled=false;
             }
 
+            internal void Pin(Transform badge,int chef)
+            {
+                // The baker wears a broad apron over the basket. Pepper's
+                // narrower apron sits closer to the sternum. Follow the spine,
+                // including the breathing and stride, instead of the screen.
+                badge.SetParent(spine,false);
+                badge.localPosition=height*(chef==0 ? new Vector3(-.135f,.157f,.37f) :
+                    new Vector3(-.072f,.116f,.166f));
+                badge.localRotation=Quaternion.Euler(-21,-12,8);
+            }
+
             void Step(Transform foot,float t,float intensity)
             {
                 float swing = Mathf.Repeat(t,1);

@@ -15,6 +15,7 @@ static class Trading
         checks++;
         if (store.Space<0 || store.Cash<0 || !BakeryBusiness.TryRestore(store.Snapshot(),out var reread) ||
             reread.Cash!=store.Cash || reread.Space!=store.Space || reread.NextProject!=store.NextProject ||
+            !reread.Record(0).Equals(store.Record(0)) || !reread.Record(1).Equals(store.Record(1)) ||
             reread.Decor!=store.Decor || reread.NextStyle!=store.NextStyle ||
             !reread.Report.Equals(store.Report) || reread.Mission.Id!=store.Mission.Id)
             throw new Exception($"Invalid snapshot at {ms} ms day={store.Day} sales={store.Sales} purchases={store.Purchases} chairs={store.Tables} staff={store.Staff} space={store.Space} step={store.Step} earnings={store.Profit}");
@@ -440,6 +441,64 @@ static class Trading
         output.WriteLine($"{board}\t{percent}\t{milk}\t{style}\t{cost}\t{served}\t{cups}\t{tips}\t{earned}\t{paid+s.Wages}\t{net}");
     }
 
+    // Same shop, initial roster and clock. Record what changes when the player
+    // puts on an earned pin or swaps the clerk and the runner's specialities.
+    static void Training(TextWriter output,int board,int price,bool swap,bool wear)
+    {
+        const int opening=420;
+        var b=Start().Store.Snapshot();
+        b.cash=b.opening=opening;
+        b.day=12;
+        b.floor=b.staff=2;
+        b.regulars=2;
+        b.equipment=7;
+        b.unlocked=1<<(int)Bread.Melon;
+        b.targets[(int)Bread.Cheese]=b.targets[(int)Bread.Melon]=4;
+        b.dining.moreTables=b.dining.sideOven=true;
+        if (!BakeryBusiness.TryRestore(b,out var s) || !s.PostMenu(board) ||
+            swap && !s.Assign(1,Duty.Register)) throw new Exception("training roster");
+        foreach (var id in new[]{Bread.Cheese,Bread.Melon})
+            if (!s.SetTag(id,price)) throw new Exception("training prices");
+        var run=new ShopRun(s);
+        int served=0,trays=0,clerk=0,wages=0;
+        var novice=new int[2];
+        var expert=new int[2];
+        var tired=new int[2];
+        for (int t=Step;t<=1200000;t+=Step)
+        {
+            int day=s.Day,n=s.Served,d=s.AssistantBatches,c=s.ClerkSales;
+            s.Advance(Step);
+            run.Tick(Step*.001f);
+            if (s.Day==day)
+            {
+                served+=s.Served-n;
+                trays+=s.AssistantBatches-d;
+                clerk+=s.ClerkSales-c;
+            }
+            else wages+=s.YesterdayWages;
+            for (int i=0;i<2;i++)
+            {
+                int j=i==s.Cashier ? 0 : 1;
+                var role=s.Role(i);
+                int rank=s.Record(i).Rank(role);
+                if (rank>=1 && novice[j]==0) novice[j]=t;
+                if (rank==2 && expert[j]==0) expert[j]=t;
+                if (s.Efficiency(i)<100) tired[j]+=Step;
+                if (wear && rank>0 && s.Record(i).Pin==0 && t%5000==0 && !s.AtWorkWithTray(i))
+                {
+                    int cash=s.Cash;
+                    if (!s.WearPin(i,role) || s.WearPin(i,role) || cash!=s.Cash) throw new Exception("pin");
+                }
+            }
+            if (t%5000==0) Check(s,t);
+        }
+        if (served!=clerk || s.Record(s.Cashier).register!=Math.Min(Practice.GoldPin,clerk*BakeryBusiness.MarksPerTask(s.Cashier,Duty.Register)) ||
+            s.Record(s.Runner).shelf!=Math.Min(Practice.GoldPin,trays*BakeryBusiness.MarksPerTask(s.Runner,Duty.Serving)))
+            throw new Exception("lost stamps");
+        int net=s.Cash-opening-s.Wages;
+        output.WriteLine($"{board}\t{price}\t{swap}\t{wear}\t{clerk}\t{trays}\t{novice[0]}\t{expert[0]}\t{novice[1]}\t{expert[1]}\t{tired[0]}\t{tired[1]}\t{wages+s.Wages}\t{net}");
+    }
+
     public static void Run()
     {
         CultureInfo.CurrentCulture=CultureInfo.InvariantCulture;
@@ -488,6 +547,12 @@ static class Trading
                 Outlets(outlets,menu,rail,park,heat,true);
             }
         }
+        using var school=File.CreateText("training.tsv");
+        school.WriteLine("menu\ttag\tswap\twear\tclerk\ttrays\tregisterMs\tregisterGoldMs\tshelfMs\tshelfGoldMs\tclerkSlowMs\trunnerSlowMs\twages\tnet");
+        foreach (int menu in new[]{1<<(int)Bread.Cheese,1<<(int)Bread.Melon,(1<<(int)Bread.Cheese)|(1<<(int)Bread.Melon)})
+            foreach (int tag in new[]{80,100,120,130})
+                foreach (bool swap in new[]{false,true})
+                    foreach (bool wear in new[]{false,true}) Training(school,menu,tag,swap,wear);
         using var rooms=File.CreateText("interiors.tsv");
         rooms.WriteLine("menu\ttag\tmilk\tstyle\tprice\tserved\tcups\ttips\tgross\twages\tnet");
         foreach (int menu in new[]{1<<(int)Bread.Cheese,1<<(int)Bread.Melon,(1<<(int)Bread.Cheese)|(1<<(int)Bread.Melon)})

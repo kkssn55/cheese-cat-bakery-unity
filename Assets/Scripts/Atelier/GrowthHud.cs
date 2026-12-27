@@ -143,9 +143,11 @@ namespace CheeseCat.Atelier
                     portrait.material=stock.Print(2,Pigment.Cocoa300);
                     Symbol(row,Theme.padlock,-Inner*.375f,-U(22),U(31),Pigment.Cocoa600);
                 }
-                string detail=hired ? $"피로 {Store.Fatigue(i)}   효율 {Store.Efficiency(i)}%   {Store.Worker(i).tasks}회" :
+                string detail=hired ? $"피로 {Store.Fatigue(i)}   효율 {Store.Efficiency(i)}%   오늘 {Store.Worker(i).tasks}번" :
                     (i+1)+"단계 증축 후 채용해요";
-                Caption(row,StaffName(i)+"   ·   "+(hired ? Jobs[(int)Store.Role(i)] : "채용 전"),Theme.body,
+                var record=Store.Record(i);
+                string badge=record.Pin==0 ? "" : "   ·   "+Jobs[(int)record.favourite]+(record.Pin==2 ? " 금배지" : " 배지");
+                Caption(row,StaffName(i)+"   ·   "+(hired ? Jobs[(int)Store.Role(i)]+badge : "채용 전"),Theme.body,
                     .18f,.5f,.665f,.88f,TextAnchor.MiddleLeft);
                 Caption(row,detail,Theme.caption,.18f,.11f,.665f,.5f,TextAnchor.MiddleLeft);
                 bool busy=Store.AtWorkWithTray(i);
@@ -164,7 +166,8 @@ namespace CheeseCat.Atelier
         {
             var current=Store.Role(worker);
             Panel(GridW,2*Row+3*TextRow,false);
-            Title(StaffName(worker)+"의 업무");
+            VisitHeading(StaffName(worker)+"의 업무");
+            TopLink("Skill pins","일솜씨",()=>SeePins(worker));
             Line(JobTips[(int)current],FirstY-TextRow*.5f,Theme.caption);
             float y=FirstY-TextRow-Gap-ActionHeight/2;
             for (int i=0;i<5;i++)

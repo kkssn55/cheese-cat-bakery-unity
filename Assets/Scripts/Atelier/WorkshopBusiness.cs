@@ -360,6 +360,8 @@ namespace CheeseCat.Atelier
             shopPartial-=ms;
             var previous=store.Step;
             bool hadMail=store.HasLetter;
+            var cookie=store.Record(0);
+            var pepper=store.Record(1);
             int sales=store.Sales, dayBefore=store.Day, missed=store.Missed, priced=store.PriceLosses;
             bool changed=store.Advance(ms);
             owner.Tick(dt);
@@ -396,6 +398,16 @@ namespace CheeseCat.Atelier
             if (!ready && goalReady)
             {
                 hud.Notify($"목표 달성 · {store.Mission.Reward}골드 받기");
+                Tone(Foley.Goal);
+            }
+            // Picking up a role is free. Only finishing a task can add a
+            // stamp, so a new badge cannot pop again after a reload.
+            for (int i=0;i<store.Staff;i++)
+            {
+                var job=store.Role(i);
+                int grade=store.Record(i).Rank(job);
+                if (grade<=(i==0 ? cookie : pepper).Rank(job)) continue;
+                hud.NewPin(i,job,grade);
                 Tone(Foley.Goal);
             }
             floor.Draw(owner,shopTime,dt,hud.Posing);
