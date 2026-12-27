@@ -144,7 +144,7 @@
 
 ## 실제 게임 화면 26장
 
-[Unity 2022.3.62f1 Linux 플레이어 실행](https://github.com/kkssn55/cheese-cat-bakery-unity/actions/runs/51903417167/job/160474045567)에서 실제 매장 장면을 두 화면 크기로 구동했다. [검사 코드](../Assets/Scripts/Atelier/WorkshopGrowthCheck.cs)가 검사용 장부와 이탈 시간을 주입하고 버튼과 증축 공간에 포인터 입력을 보낸다. 아래는 플레이어가 저장한 JPEG 원본이다. 확장 화면 13종의 최소 글자 대비는 640×360에서 8.30 대 1, 852×393에서 8.51 대 1이었다. 매장 전체 검사에서 버튼의 가장 짧은 변은 각각 47.08px·51.67px, 높이 1080px 기준 최소 글자 크기는 39.00px·38.47px였다. 글자 잘림과 버튼 겹침도 확인했다. 모바일 기기에서는 따로 확인해야 한다.
+[Unity 2022.3.62f1 Linux 플레이어 실행](https://github.com/kkssn55/cheese-cat-bakery-unity/actions/runs/52059915149/job/160972100437)에서 [검사 코드](../Assets/Scripts/Atelier/WorkshopGrowthCheck.cs)가 검사용 장부와 이탈 시간을 주입하고 버튼과 증축 공간에 포인터 입력을 보냈다. 아래는 플레이어가 저장한 JPEG 원본이다. 확장 화면 13종의 최소 글자 대비는 640×360과 852×393에서 각각 5.97 대 1, 5.97 대 1이었다. [네 해상도의 터치 영역과 글자 크기](bakery-management.md#그림과-조작-검사), [출점 전과 산책 화면](village.md)도 확인할 수 있다.
 
 <details>
 <summary>장면별로 열기</summary>
@@ -167,7 +167,7 @@
 
 </details>
 
-[통합 직전 c556509 플레이어](https://github.com/kkssn55/cheese-cat-bakery-unity/actions/runs/51887625605)의 기존 캡처 경로 1,040개를 모두 확인했다. 그중 두 해상도의 오븐 검사 이미지 182개와 마을 장면 16개는 파일 내용도 일치했다. 이 버전은 새 장면의 PNG·JPEG를 각 26개씩 추가했다.
+확장 기능을 처음 합쳤을 때는 [통합 직전 플레이어](https://github.com/kkssn55/cheese-cat-bakery-unity/actions/runs/51887625605)의 기존 캡처 경로 1,040개를 확인했다. 당시 오븐 검사 이미지 182개와 섬 화면 16개는 내용도 일치했다. 이후 매장의 개울가 광장과 [섬의 산책길](renders/town/README.md)을 추가하면서 화면을 다시 촬영했다.
 
 ## 재현 방법
 

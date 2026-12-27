@@ -2,6 +2,14 @@
 
 매장 왼쪽의 **마을** 그림을 누른다. 첫날부터 갈 수 있다. 지점 장부에서 출발하려면 **매장 확장 → 지점 납품 → 마을 보기**를 누른다.
 
+| 첫날의 시계탑과 정자 | 두 지점에 빵을 보낸 뒤 |
+| --- | --- |
+| ![가게가 열리기 전의 광장](renders/bakery/village-first-852.jpg) | ![역 앞점과 공원점의 오늘 납품 실적](renders/bakery/growth-street-852.jpg) |
+| **역 앞을 지나는 길** | **그네가 보이는 공원** |
+| ![역의 빵 진열대와 시계탑](renders/bakery/village-walk-852.jpg) | ![고양이 얼굴 모양의 카페와 그네](renders/bakery/village-park-852.jpg) |
+
+[역에서 공원까지 8초 영상](renders/bakery/village.webm) · [매장의 마을 단추 위치](renders/bakery/village-entry-852.jpg)
+
 | 지도에서 누를 곳 | 출점 전 | 출점 후 |
 | --- | --- | --- |
 | 분수 뒤 빨간 지붕의 본점 | 매장으로 돌아간다 | 매장으로 돌아간다 |
@@ -30,6 +38,8 @@
 
 ## 검증
 
+위 그림은 [Unity 2022.3.62f1 Linux 플레이어](https://github.com/kkssn55/cheese-cat-bakery-unity/actions/runs/52059915149/job/160972100437)가 커밋 `f771b66`에서 남긴 캡처 원본이다. 매장 입구와 출점 전, 역, 공원 네 장면을 네 크기에서 검사했다. 출점 후의 지점 지도는 확장 검사에 포함한다. [버튼과 글자 측정값](bakery-management.md#그림과-조작-검사)과 [iOS 촬영 방법](ios-launch.md#마을과-재료-준비-화면)을 참고한다.
+
 ```sh
 dotnet run --project Tools/CoreTests -c Release -- --workers=0 --noresult --test=CheeseCat.Tests.VillageCoreTests
 ```
@@ -38,8 +48,9 @@ dotnet run --project Tools/CoreTests -c Release -- --workers=0 --noresult --test
 
 [Unity 플레이어 검사](../Assets/Scripts/Atelier/WorkshopVillageCheck.cs)는 출점 전후의 건물과 버튼을 직접 누르고 화면 전환 전후에 같은 장부와 준비 중인 재료가 유지되는지 살핀다. 두 손가락 확대와 드래그에는 실제 게임과 같은 입력 경로를 쓴다. 동작 줄이기는 플레이어 안에서 켜고 꺼서 이웃과 물결이 멈추고 다시 움직이는지 확인한다. 기기 설정은 바꾸지 않는다. [CI](../Tools/CI/check_player.sh)는 네 가지 해상도에서 `continuous/village-*.png`와 `continuous/growth-street.png`를 남긴다.
 
-852×393 검사에는 24fps로 8초 동안 실제 게임 카메라를 움직이는 구간이 있다. `workshop-frames` 압축을 푼 뒤 아래 명령을 실행하면 역에서 공원까지 이동하는 영상을 볼 수 있다. 영상 재생 호환성을 위해 아래쪽에 한 줄을 더한다. 촬영 코드는 Linux 검증 플레이어에서만 실행한다.
+852×393 검사에서 실제 게임 카메라를 24fps로 8초 동안 움직였다. [산책 영상](renders/bakery/village.webm)은 이때 저장된 192장을 순서대로 담았다. `workshop-frames` 압축을 푼 뒤 아래 명령으로 같은 영상을 만들 수 있다. MP4로 만들 때만 재생 호환성을 위해 아래쪽에 한 줄을 더한다. 이 카메라 동선은 Linux 검증 플레이어에서만 실행한다.
 
 ```sh
+ffmpeg -framerate 24 -i '852x393/village/walk-%03d.jpg' -c:v libvpx-vp9 -b:v 0 -crf 28 -row-mt 1 -g 48 -speed 2 -threads 4 -pix_fmt yuv420p -an village.webm
 ffmpeg -framerate 24 -i '852x393/village/walk-%03d.jpg' -vf 'pad=iw:ih+1:0:0' -an -c:v libx264 -crf 16 -pix_fmt yuv420p -movflags +faststart village.mp4
 ```

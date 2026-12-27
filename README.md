@@ -1,6 +1,6 @@
 # 치즈냥 베이커리 (Unity)
 
-원하는 빵의 재료와 수량을 정하고, 치즈와 함께 굽고 팔아 가게를 키우는 3D 모바일 경영 게임입니다. [첫 영업과 빵별 손익](docs/bakery-management.md) · [증축·알바·지점 운영](docs/shop-growth.md) · [복귀 정산과 목표](docs/return-and-missions.md) · [플레이 영상](docs/renders/bakery/day.webm) · [치즈의 여덟 동작과 관절표](docs/cheese-rig.md)를 볼 수 있습니다. 기존 [웹 저장소](https://github.com/kkssn55/cheese-cat-bakery)는 이관 원본으로만 사용합니다.
+빵을 고르면 치즈가 재료를 챙깁니다. 개울가 본점에서 빵을 굽고 손님을 맞으며 역과 공원까지 가게를 넓혀 가는 3D 모바일 경영 게임입니다. [첫 영업과 빵별 손익](docs/bakery-management.md) · [증축·알바·지점 운영](docs/shop-growth.md) · [복귀 정산과 목표](docs/return-and-missions.md) · [마을 산책](docs/village.md) · [이전 버전의 영업 영상](docs/renders/bakery/day.webm) · [치즈의 여덟 동작과 관절표](docs/cheese-rig.md)를 볼 수 있습니다. 기존 [웹 저장소](https://github.com/kkssn55/cheese-cat-bakery)는 이관 원본으로만 사용합니다.
 
 ## 실행
 
@@ -10,6 +10,10 @@
 4. 왼쪽 아래 **레시피 → 치즈빵**을 누르면 치즈가 밀가루와 우유를 챙깁니다. 재료가 모이면 **반죽하기**를 누르세요. 재료를 하나씩 직접 담아도 됩니다. [가게 운영과 저장](docs/bakery-management.md)을 참고하세요. 기존 [오븐 러시](docs/bakery-loop.md)는 설정에서 열 수 있습니다. Android·iOS·Standalone 앱 ID는 `com.studioashbell.cheesecatbakery`입니다. 이전 시험용 ID에서 만든 게스트 저장은 자동 이관되지 않습니다. 동일 ID의 다른 빌드가 설치된 기기에서는 서명과 백업을 먼저 확인하세요.
 
 ## 치즈 마을
+
+[![역 앞점과 본점, 공원점을 이어 주는 개울가의 광장](docs/renders/bakery/growth-street-852.jpg)](docs/village.md)
+
+[역에서 공원까지 8초 영상](docs/renders/bakery/village.webm) · [출점 전 지도와 산책](docs/village.md) · [레시피와 재료 자동 담기](docs/bakery-management.md#미리-만들-빵-고르기)
 
 매장 왼쪽의 **마을**을 눌러 개울가 광장으로 나갑니다. 본점과 두 지점의 건물이나 이름표를 누르세요. 출점 전인 역과 공원에서는 확장 메뉴가 열립니다. **둘러보기**에서는 지도를 끌거나 두 손가락으로 확대할 수 있습니다. **마을 지도 → 본점**으로 돌아오면 하던 반죽과 손님 응대를 이어갑니다. [마을 안내](docs/village.md)에 조작과 검사 방법을 정리했습니다.
 

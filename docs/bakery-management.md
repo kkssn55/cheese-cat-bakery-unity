@@ -9,7 +9,24 @@
 - **다음 판 예약**은 반죽이나 진열 때문에 치즈의 두 손이 바쁠 때 한 판까지 받는다. 새로 고르면 예약한 빵만 바뀐다. **수량**에서 예약을 취소할 수 있다. 화덕에서 굽는 동안에는 바로 다음 재료를 챙긴다. 바닥을 누르면 남은 이동이 취소된다.
 - 지금 선택한 빵과 실제로 담은 재료는 저장한다. 이동과 다음 판 예약은 앱을 완전히 종료하면 풀린다. 다시 들어와 같은 빵을 누르면 담지 못한 몫부터 챙긴다. 재료를 준비 중일 때 오프라인 영업이 그 그릇을 가져다 쓰지 않는다.
 
+| 1. 레시피에서 고르기 | 2. 더 만들 수 있는 빵 확인 |
+| --- | --- |
+| ![빵 그림이 있는 레시피 목록](renders/bakery/prep-book-852.jpg) | ![치즈빵과 크루아상의 수량과 재료비 비교](renders/bakery/prep-choice-852.jpg) |
+| **3. 부족한 재료를 가져오는 중** | **4. 계량 완료** |
+| ![이동 중인 재료 수량](renders/bakery/prep-pickup-852.jpg) | ![재료의 체크와 수량 표시](renders/bakery/prep-ready-852.jpg) |
+
+[다음 판 예약](renders/bakery/prep-reserved-852.jpg) · [반죽대에서 직접 고르기](renders/bakery/prep-board-852.jpg) · [배운 빵 9종](renders/bakery/prep-expanded-852.jpg) · [모든 재료를 담았을 때](renders/bakery/prep-all-852.jpg)
+
 ### 그림과 조작 검사
+
+[Linux 플레이어 기록](https://github.com/kkssn55/cheese-cat-bakery-unity/actions/runs/52059915149/job/160972100437)에서 화면별 가장 짧은 터치 영역 변의 길이(px), 높이 1080px로 환산한 글자 크기(px), 배경 대비 최솟값을 확인했다. 대비는 글자를 켠 화면과 숨긴 화면을 비교해 구한다. 마지막 세 열은 모두 배경과 글자의 대비율이며 기준은 4.5 대 1이다. 실기기의 물리적 터치 크기와 노치는 별도로 확인한다.
+
+| 화면 | 터치 영역 최단변(px) | 최소 글자 크기(px) | 매장 전체 | 재료 준비 8장 | 마을 4장 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 640×360 | 47.08 | 39.00 | 5.97 | 5.97 | 5.97 |
+| 667×375 | 52.08 | 40.32 | 6.04 | 6.04 | 6.05 |
+| 852×393 | 51.67 | 38.47 | 5.97 | 5.97 | 5.97 |
+| 1024×768 | 91.10 | 35.16 | 5.90 | 5.90 | 5.90 |
 
 상시영업 매장의 나무 쟁반, 도자기 단추와 주문 말풍선, 빵 9종, 재료, 쿠키·후추, 매장과 마을 단추는 [새로 그린 투명 PNG](../Assets/Art/Atelier) 8장에 담았다. 매장과 같은 방향에서 빛이 드는 입체 일러스트다. 원본 PNG는 이미지 생성 도구로 만들었고 자르는 위치와 단추 테두리는 Unity 임포트 설정에 기록했다. [WorkshopArt](../Assets/Scripts/Atelier/WorkshopArt.cs)가 빌드할 때 빵 이름과 그림을 연결한다. 오븐 러시의 주문 그림과 저장은 별도로 유지한다.
 
@@ -157,6 +174,6 @@ dotnet run --project Tools/CoreTests/LongRuns -c Release -- preparation "$scratc
 | 상시영업 | [ContinuousShopCoreTests](../Assets/Tests/EditMode/ContinuousShopCoreTests.cs)에서 대기 만료, 이월, 목표와 예산, 수동 개입, 반복 복원을 확인한다. 저장소 루트에서 `dotnet run --project Tools/CoreTests`로 실행한다. |
 | 조합과 정산 | [BakeryBusinessCoreTests](../Assets/Tests/EditMode/BakeryBusinessCoreTests.cs)에서 시간, 원가, 조합 실패, 가격 변경 전후 매출, 중복 판매, 품절과 남은 빵, 반복 영업과 저장 복원을 점검한다. |
 | 동선 | [ShopFloorCoreTests](../Assets/Tests/EditMode/ShopFloorCoreTests.cs)에서 장거리 경로, 장애물 교차, 잘못 담은 재료와 빠른 연속 입력을 점검한다. |
-| 촬영 | [Unity 매장 검사](../Assets/Scripts/Atelier/WorkshopStoreCheck.cs)와 [재료 준비 검사](../Assets/Scripts/Atelier/WorkshopPreparationCheck.cs)가 640×360, 852×393, 667×375, 1024×768에서 조작 영역과 글자를 확인한다. CI의 `workshop-frames`에 해상도별로 `continuous/live-*.png` 4장, `return-*.png` 11장, `growth-*.png` 13장, `prep-*.png` 8장과 기존 수동 영업 화면 42장이 남는다. 재료 준비, 복귀, 확장, 수동 영업 화면은 글자를 숨긴 같은 장면과 대조해 대비도 잰다. |
+| 촬영 | [Unity 매장 검사](../Assets/Scripts/Atelier/WorkshopStoreCheck.cs), [재료 준비 검사](../Assets/Scripts/Atelier/WorkshopPreparationCheck.cs)와 [마을 검사](../Assets/Scripts/Atelier/WorkshopVillageCheck.cs)가 네 화면 크기에서 조작 영역과 글자를 확인한다. CI의 `workshop-frames`에 해상도별로 `continuous/live-*.png` 4장, `return-*.png` 11장, `growth-*.png` 13장, `prep-*.png` 8장, `village-*.png` 4장과 기존 수동 영업 42장이 남는다. 라이브 4장을 제외한 78장은 글자를 숨긴 같은 장면과 대조해 대비도 잰다. |
 | 영상 범위 | Linux Unity 플레이어에서 `BAKERY_STORE_FILM=1`과 `-bakery-check`를 사용했다. 보행을 수정한 버전에서 30Hz의 자동 입력으로 첫날과 둘째 날 준비를 기록했다. 원본은 852×393이며 영상에만 아래쪽 1픽셀을 덧대 852×394로 인코딩했다. 메뉴를 읽을 수 있게 일부 화면을 멈췄고 소리는 없다. 32~37번, 39~40번은 긴 이름과 진열대 10칸, 재료 계량을 확인하는 별도 저장 상태이며 영상에 넣지 않았다. |
 | 실기기에서 확인할 일 | 양쪽 가로 방향 노치와 홈 인디케이터, 화면 아래 재료를 한 손으로 빠르게 누르기, 드래그 후 잘못된 주문 유무, 작은 치즈의 동작과 손님 가독성, 앱 전환 후 복귀, 발열과 3일 이상 운영할 때의 재미. |
