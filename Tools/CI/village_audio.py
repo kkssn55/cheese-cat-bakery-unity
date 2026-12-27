@@ -20,8 +20,10 @@ def sound_device(work):
     # A private, local null sink. Never record a microphone or a user's desktop audio.
     server = {**os.environ, 'PULSE_RUNTIME_PATH': str(work), 'PULSE_STATE_PATH': str(work),
               'PULSE_COOKIE': str(work / 'cookie')}
+    # The CI machine also renders the entire town on the CPU. Allow the
+    # private virtual device to cover a scheduling delay during a camera move.
     env = {**server, 'PULSE_SERVER': 'unix:' + str(work / 'native'),
-           'PULSE_SINK': 'village', 'PULSE_LATENCY_MSEC': '50'}
+           'PULSE_SINK': 'village', 'PULSE_LATENCY_MSEC': '120'}
     with subprocess.Popen([
         'pulseaudio', '-n', '--daemonize=no', '--exit-idle-time=-1', '--use-pid-file=no',
         '--load=module-native-protocol-unix',
@@ -41,7 +43,7 @@ def sound_device(work):
             # connects. Otherwise it can rewind seconds of idle PCM on startup.
             with subprocess.Popen([
                 'pacat', '--playback', '--device=village', '--rate=48000', '--channels=2',
-                '--format=s16le', '--latency-msec=40', '/dev/zero'], env=env) as clock:
+                '--format=s16le', '--latency-msec=120', '/dev/zero'], env=env) as clock:
                 try:
                     if clock.poll() is not None:
                         raise RuntimeError('PulseAudio clock failed')
@@ -65,7 +67,7 @@ def capture(env, work, out):
         '-isync', '0', '-thread_queue_size', '512', '-f', 'pulse', '-sample_rate', '48000',
         '-channels', '2', '-fragment_size', '8192', '-i', 'village.monitor',
         '-map', '0:v', '-map', '1:a', '-vf', 'pad=852:394:0:0:black',
-        '-c:v', 'libx264', '-threads', '3', '-pix_fmt', 'yuv420p',
+        '-c:v', 'libx264', '-threads', '2', '-pix_fmt', 'yuv420p',
         '-preset', 'veryfast', '-crf', '19', '-r', '12', '-g', '24', '-c:a', 'aac',
         '-b:a', '192k', '-movflags', '+faststart', str(out / 'village.mp4'),
         '-map', '1:a', '-c:a', 'pcm_s16le', str(out / 'monitor.wav')]
@@ -138,6 +140,31 @@ def rms_db(pcm, second, length):
     return round(10 * math.log10(max(1e-12, power)), 2)
 
 
+def check_continuity(pcm, start, end):
+    # Catch even a short underrun between UI checks. A 100 ms RMS window
+    # alone can hide one. The approved recording has no silent rests.
+    rate = pcm.getframerate()
+    first, stop = round(start * rate), round(end * rate)
+    if first < 0 or stop <= first or stop > pcm.getnframes():
+        raise ValueError('Incomplete village audio interval')
+    pcm.setpos(first)
+    longest = run = 0
+    while pcm.tell() < stop:
+        count = min(rate, stop - pcm.tell())
+        block = pcm.readframes(count)
+        if len(block) != count * 4:
+            raise ValueError('Short stereo recording')
+        # One unsigned 32-bit word covers both 16-bit channels. Only
+        # simultaneous digital silence counts. Carry a run across reads.
+        for pair in memoryview(block).cast('I'):
+            run = 0 if pair else run + 1
+            if run > longest:
+                longest = run
+    if longest >= rate * .005:
+        raise ValueError(f'Gap in village audio: {longest * 1000 / rate:.3f} ms')
+    return dict(seconds=round((stop-first) / rate, 3), longestZeroFrames=longest)
+
+
 def measure(pcm, trace, start):
     if (pcm.getnchannels(), pcm.getsampwidth(), pcm.getframerate()) != (2, 2, 48000):
         raise ValueError('Expected 48 kHz stereo s16 PCM')
@@ -145,10 +172,16 @@ def measure(pcm, trace, start):
         return int(row['utcMs']) / 1000 - start
     pages = {}
     wraps = []
+    route = []
+    settled = None
     last = 0
     for row in trace:
         page = row['page']
+        if not route or route[-1] != page:
+            route.append(page)
         pages[page] = row
+        if page == 'entry' and settled is None and row['playing'] == 'True' and float(row['gain']) >= .089:
+            settled = at(row)
         current = int(row['sample'])
         if page in ('walking', 'map', 'square'):
             if row['playing'] != 'True' or float(row['gain']) < .089:
@@ -158,7 +191,7 @@ def measure(pcm, trace, start):
             elif current < last:
                 raise ValueError('Unexpected seek during play')
         last = current
-    if len(wraps) != 1 or not {'walking', 'map', 'square'} <= set(pages):
+    if len(wraps) != 1 or route[-6:] != ['entry', 'map', 'walking', 'map', 'square', 'exit']:
         raise ValueError('Expected a walk, a map return and a natural loop')
     proof = {}
     expected = {'preview': .09, 'louder': .16, 'muted': 0, 'restored': .16, 'master-off': 0,
@@ -177,7 +210,9 @@ def measure(pcm, trace, start):
     seam = [rms_db(pcm, wraps[0] + i/10, .1) for i in range(-10, 10)]
     if min(seam) < -78:
         raise ValueError('Silent block at the loop boundary')
-    return dict(levels=proof, wrapSeconds=round(wraps[0], 3), seam100msDBFS=seam)
+    continuous = check_continuity(pcm, settled, at(pages['square']))
+    return dict(levels=proof, wrapSeconds=round(wraps[0], 3), seam100msDBFS=seam,
+                continuous=continuous)
 
 
 def main():
@@ -195,7 +230,8 @@ def main():
                     str(players[0].resolve()), '-force-glcore', '-screen-fullscreen', '0',
                     '-screen-width', '852', '-screen-height', '393', '-logFile', str(log),
                     '-bakery-check', '-village-music-check'], env={
-                        **env, 'BAKERY_FRAMES': str(out), 'LIBGL_ALWAYS_SOFTWARE': '1'},
+                        **env, 'BAKERY_FRAMES': str(out), 'LIBGL_ALWAYS_SOFTWARE': '1',
+                        'LP_NUM_THREADS': '2'},
                     timeout=320, check=True)
             finally:
                 if log.exists():

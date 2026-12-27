@@ -53,6 +53,28 @@ class VillageAudioTests(unittest.TestCase):
         self.assertEqual(report['wrapSeconds'], 13)
         self.assertEqual(report['levels']['muted']['dBFS'], -120)
         self.assertEqual(report['levels']['entry']['dBFS'], -42.14)
+        self.assertEqual(report['continuous'], {'seconds': 6, 'longestZeroFrames': 0})
+
+    def test_missing_map_return_is_not_continuous_play(self):
+        del self.trace[10]
+        with self.assertRaisesRegex(ValueError, 'map return'):
+            self.measure()
+
+    def test_five_ms_gap_across_read_boundary_fails_even_with_an_advancing_clock(self):
+        # 120 stereo frames on each side of the walk-to-map cut.
+        boundary = 4 * 10 * self.rate
+        self.pcm[boundary-480:boundary+480] = bytes(960)
+        with self.assertRaisesRegex(ValueError, 'Gap in village audio: 5.000 ms'):
+            self.measure()
+
+    def test_isolated_zero_crossings_do_not_count_as_a_gap(self):
+        frame = 4 * 9 * self.rate
+        self.pcm[frame:frame+4] = bytes(4)
+        self.pcm[frame+8:frame+12] = bytes(4)
+        # A quiet left channel with the right channel playing is still audio.
+        self.pcm[frame+16:frame+1616:4] = bytes(400)
+        self.pcm[frame+17:frame+1616:4] = bytes(400)
+        self.assertEqual(self.measure()['continuous']['longestZeroFrames'], 1)
 
     def test_reported_preview_cannot_replace_actual_audio(self):
         self.pcm[:] = bytes(len(self.pcm))
