@@ -10,6 +10,9 @@ namespace CheeseCat.Atelier
     {
         public const int Pelvis=0, Spine=1, Head=2, Tail=3, Tip=4;
         public const int Hip=5, Knee=6, Ankle=7, Shoulder=8, Elbow=9, Mirror=5, Count=15;
+        // The kittens' paws rest far enough back to clear the round belly.
+        // The neighbour in glasses holds both paws in front, by the bow tie.
+        public static float ArmZ(int cat) => cat<2 ? -.028f : cat==3 ? .08f : .016f;
     }
 
     // Bake the influences into the build copy of Main. No GLB edits or triangle
@@ -56,7 +59,7 @@ namespace CheeseCat.Atelier
                      *Blend(.005f,.06f,x)*(1-.68f*Blend(.13f,.232f,Mathf.Abs(p.z)));
             float arm=Arms[id];
             float fore=carrying ? 0 : Blend(arm-.012f,arm+.064f,x)*Blend(.095f,.195f,y)
-                         *Blend(.415f,.299f,y)*(1-Blend(.084f,.18f,Mathf.Abs(p.z-.018f)));
+                         *Blend(.415f,.299f,y)*(1-Blend(.084f,.18f,Mathf.Abs(p.z-ArmZ(id))));
             float head=carrying ? Blend(.339f,.453f,y-.023f*Blend(.175f,.28f,p.z)) :
                 Blend(.335f,small ? .466f : .434f,y);
             float root=Tails[id];

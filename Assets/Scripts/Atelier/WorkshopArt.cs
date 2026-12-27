@@ -23,7 +23,7 @@ namespace CheeseCat.Atelier
         public Texture2D square;
         public Shader villageGround, villagePencil;
         public Texture2D stationery, station, storyHouses, storyProps, storySigns;
-        public Sprite villageButton, villageClose, villageLeaf, villageRose, greeting, blossom;
+        public Sprite villageButton, villageLeaf, villageRose, greeting, blossom;
         public GameObject gardenFountain, marketStall;
         public GameObject[] residents;
         [SerializeField] VillageBinding[] bindings;
@@ -182,7 +182,11 @@ namespace CheeseCat.Atelier
             {
                 team = new[] { Prop("town_hamlet_cat_cookie_baker"), Prop("town_hamlet_cat_grey_apron") },
                 shops = street.Select(n => Model(n).GetComponentInChildren<MeshFilter>().sharedMesh).ToArray(),
-                shopPaints = street.Select(n => Read<Texture2D>("Art/Town/" + n + ".jpg")).ToArray(),
+                // At walking distance a storefront can fill the phone. Reuse
+                // the full colour map embedded in each of the three original
+                // models. Keep the island's smaller copies on distant props.
+                shopPaints = street.Select(n => (Texture2D)Paint(
+                    Model(n).GetComponentInChildren<MeshRenderer>(true).sharedMaterial)).ToArray(),
                 village = landmarks,
                 villagePaints = village.Select(n => Read<Texture2D>("Art/Town/" + n + ".jpg")).ToArray(),
                 square = Read<Texture2D>("Art/Town/BakerySquare.png"),
@@ -193,7 +197,7 @@ namespace CheeseCat.Atelier
                 storyHouses = Read<Texture2D>("Art/Interface/story/sheet_buildings.png"),
                 storyProps = Read<Texture2D>("Art/Interface/story/sheet_props.png"),
                 storySigns = Read<Texture2D>("Art/Interface/story/sheet_signs.png"),
-                villageButton = Picture("icons/home"), villageClose = Picture("interface/close"),
+                villageButton = Picture("icons/home"),
                 villageLeaf = Picture("interface/button_mint"), villageRose = Picture("interface/button_rose"),
                 greeting = Picture("pet/heart"), blossom = Picture("interface/flower"),
                 gardenFountain = Prop("town_hamlet_garden_fountain"), marketStall = Prop("town_ground_market_stall"),

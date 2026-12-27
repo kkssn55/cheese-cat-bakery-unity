@@ -4,6 +4,9 @@
 // Dry colour on the same stationery as the book illustrations. Do the
 // palette work in perceptual space, then return to the project's colour space.
 sampler2D _Paper;
+// Horizontal displacement of the shade under a point one unit above the
+// path. The eaves, paws and painted light bands all share this sun.
+static const float2 ShadowRun=float2(-.245,.29);
 
 half3 Pigment(half3 c)
 {
@@ -40,11 +43,12 @@ half3 Wash(half3 paint,half3 n,half facing,half grain,half fur)
     colour=lerp(colour,half3(.52,.757,.38),.49*leaf);
     // Broad, broken bands, warm sunlight and a cooler sky bounce. No
     // specular response, reflection probe or hot rim on fur and roof tiles.
-    half f=dot(n,half3(.459,.824,.333));
+    half3 sun=normalize(half3(-ShadowRun.x,1.,-ShadowRun.y));
+    half f=dot(n,sun);
     half3 light=lerp(half3(.76,.70,.74),half3(.90,.912,.94),
         smoothstep(-.51,-.28,f+grain*.26));
     light=lerp(light,half3(1.,.994,.969),smoothstep(.13,.39,f+grain*.27));
-    half3 lit=colour*light+half3(.072,.034,.024);
+    half3 lit=colour*light+half3(.066,.034,.024);
     // Keep existing dark markings and dot eyes legible at the map scale.
     half detail=(1.-smoothstep(.16,.45,max(max(paint.r,paint.g),paint.b)))*fur;
     lit=lerp(lit,paint*.72+half3(.127,.052,.026),detail);

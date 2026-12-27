@@ -72,15 +72,22 @@ Shader "CheeseCat/VillagePencil"
         {
             Stroke o=draw(v);
             float2 d=mul((float3x3)UNITY_MATRIX_V,o.n).xy;
-            float width=max(.87,_ScreenParams.y*.0022);
-            o.pos.xy+=d/(.08+length(d))*2.*width*o.pos.w/_ScreenParams.xy;
+            float width=max(1.12,_ScreenParams.y*.0026);
+            o.pos.xy+=d/(.19+length(d))*2.*width*o.pos.w/_ScreenParams.xy;
+            // Keep the back stroke behind the surface at UV seams, roof
+            // creases and the little tufts around the cats' eyes.
+            #if defined(UNITY_REVERSED_Z)
+                o.pos.z-=.024*_ProjectionParams.w;
+            #else
+                o.pos.z+=.048*_ProjectionParams.w;
+            #endif
             return o;
         }
         half4 outlineInk(Stroke i) : SV_Target
         {
             half3 pigment=Pigment(tex2D(_MainTex,i.uv).rgb);
             half grain=PaperGrain(i.paper);
-            half3 ink=lerp(half3(.522,.287,.176),pigment,.24)+grain*.195;
+            half3 ink=lerp(half3(.491,.273,.18),pigment,.26)+grain*.089;
             return half4(Daylight(ink),1.);
         }
         half4 fill(Stroke i) : SV_Target
@@ -110,9 +117,9 @@ Shader "CheeseCat/VillagePencil"
             }
             if (_Roof>1.5)
             {
-                half tile=smoothstep(1.72,2.51,i.w.y)*smoothstep(-.05,.065,paint.g-paint.r);
-                half3 tint=_Roof<2.5 ? half3(.46,.71,.80) : half3(.61,.84,.596);
-                paint=lerp(paint,tint*(paint.g+.39),tile*.77);
+                half tile=smoothstep(1.72,2.51,i.w.y)*smoothstep(-.095,.045,paint.g-paint.r);
+                half3 tint=_Roof<2.5 ? half3(.33,.677,.87) : half3(.48,.84,.635);
+                paint=lerp(paint,tint*(paint.g+.39),tile*.79);
             }
             half3 col=Wash(paint,n,dot(n,UNITY_MATRIX_V[2].xyz),grain,_Fur);
             if (_Water>0.)
@@ -125,7 +132,7 @@ Shader "CheeseCat/VillagePencil"
             if (_Bridge>0.)
             {
                 float2 uv=(i.w.xz-_Extent.xy)*_Extent.zw+.5;
-                col*=1.-.32*tex2Dlod(_Moving,float4(uv,0,1.5)).r;
+                col*=1.-.43*tex2Dlod(_Moving,float4(uv,0,.82)).r;
             }
             return half4(Daylight(col),1.);
         }

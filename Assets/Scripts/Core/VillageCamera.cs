@@ -7,6 +7,9 @@ namespace CheeseCat
     public sealed class VillageCamera : ITownLens
     {
         public const float Pitch = 37f, Closest = 3.05f, HomeZ = -.5f;
+        // The painted meadow is mirrored beyond the last row of cottages.
+        // Leave room above the engine and follow a walker onto the far bank.
+        public const float North = -12.25f, South = 10.76f;
         public static readonly float Tilt = (float)Math.Sin(Pitch*Math.PI/180);
         public float X { get; private set; }
         public float Z { get; private set; } = HomeZ;
@@ -42,9 +45,10 @@ namespace CheeseCat
             // The stream must stay continuous at both sides. On unusually wide
             // screens the field can exceed the painting. Lock that axis at home.
             float across=Math.Max(0,14f-Math.Max(centreX,width-centreX)/Pixels);
-            float along=Math.Max(0,9.85f-Math.Max(centreY,height-centreY)/(Pixels*Tilt));
+            float north=Math.Min(HomeZ,North+centreY/(Pixels*Tilt));
+            float south=Math.Max(HomeZ,South-(height-centreY)/(Pixels*Tilt));
             X=Limit(X,-across,across);
-            Z=Limit(Z,HomeZ-along,HomeZ+along);
+            Z=Limit(Z,north,south);
         }
 
         public void Grab() { held=true; startSpan=0; }

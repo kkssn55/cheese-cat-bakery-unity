@@ -102,9 +102,9 @@ namespace CheeseCat
             // Open the river edge. Only low flowers stand in front of walkers.
             new Piece("hamlet_white_fence",-4.56f,4.71f,3.51f,-4),
             new Piece("ground_flower_hedge",-6.43f,4.06f,1.64f,31),
-            new Piece("plaza_waffle_bench",-10.29f,3.03f,1.76f,-12),
-            new Piece("ground_cherry_tree",-8.43f,4.08f,3.91f,16),
-            new Piece("ground_rose_shrub",-9.87f,4.14f,1.59f,-3),
+            new Piece("plaza_waffle_bench",-8.04f,3.29f,1.66f,-12),
+            new Piece("ground_cherry_tree",-10.66f,4.19f,3.21f,16),
+            new Piece("ground_rose_shrub",-9.17f,4.38f,1.47f,-3),
             new Piece("ground_pine_trees",-12.31f,4.55f,3.17f,-15),
             new Piece("ground_rose_bush",-1.53f,4.15f,1.03f,31),
             new Piece("ground_rose_shrub",1.63f,4.51f,1.53f,15),
@@ -136,7 +136,7 @@ namespace CheeseCat
         // baker stay on separate paths. None participate in the customer queue.
         public const int Residents = 6;
         public const float Railway = -7.42f;
-        public const float Platform = -8.81f;
+        public const float Platform = -7.95f;
         public const float TrainPeriod = 24;
         public static float Train(float seconds)
         {

@@ -35,7 +35,7 @@ namespace CheeseCat.Atelier
                 var box=mesh.bounds;
                 height=box.size.y;
                 sole=box.center-Vector3.up*(height*.5f);
-                reach=small ? .16f : .221f;
+                reach=small ? .166f : id==3 ? .273f : .221f;
                 ankle=small ? .053f : .042f;
                 footZ=small ? -.035f : VillageFooting.FootZ;
                 if (id==VillageSquare.BridgeWalker) boards=room.streetArt.bridgeLandings;
@@ -52,8 +52,8 @@ namespace CheeseCat.Atelier
                     Joint(Hip+k,Pelvis,"Hip"+side,x,.193f,footZ);
                     Joint(Knee+k,Hip+k,"Knee"+side,x,.116f,footZ);
                     Joint(Ankle+k,Knee+k,"Paw"+side,x,ankle,footZ);
-                    Joint(Shoulder+k,Spine,"Shoulder"+side,sign*reach,.361f,.016f);
-                    Joint(Elbow+k,Shoulder+k,"Elbow"+side,sign*(reach+.052f),.285f,.027f);
+                    Joint(Shoulder+k,Spine,"Shoulder"+side,sign*reach,.361f,ArmZ(id));
+                    Joint(Elbow+k,Shoulder+k,"Elbow"+side,sign*(reach+.052f),.285f,ArmZ(id)+.011f);
                 }
                 var bind=new Matrix4x4[joints.Length];
                 for (int i=0;i<bind.Length;i++) bind[i]=joints[i].worldToLocalMatrix*model.localToWorldMatrix;
@@ -125,11 +125,14 @@ namespace CheeseCat.Atelier
                 float breath=.009f*Mathf.Sin(time*3.1f);
                 float lift=breath+.02f*Mathf.Abs(swing)+.018f*Reply;
                 joints[Spine].localPosition=sole+height*new Vector3(.016f*swing,.18f+lift,0);
-                joints[Spine].localRotation=Quaternion.Euler(3*path.Pace,0,4*swing-4*Reply);
+                // Turn the chest part way before raising the near paw. The
+                // head can then turn toward a visitor without hiding the arm.
                 float look=Mathf.Clamp(BakerPath.Delta(path.Yaw,0),-97,97);
+                float turn=look*(carrying ? .15f*hello : .32f*Reply+.08f*hello);
+                joints[Spine].localRotation=Quaternion.Euler(3*path.Pace,turn,4*swing-4*Reply);
                 float nod=Reply*Mathf.Sin(time*11);
                 joints[Head].localRotation=Quaternion.Euler(-26-5*Reply+8*nod+2*Mathf.Sin(time*2.7f),
-                    look*(.28f+.35f*hello-.20f*greeting),-2*swing+3*Mathf.Sin(time*2.9f)+6*Reply);
+                    look*(.32f+.14f*hello+.02f*greeting),-2*swing+3*Mathf.Sin(time*2.9f)+6*Reply);
                 joints[Tail].localRotation=Quaternion.Euler(-10*Reply,21*Mathf.Sin(time*3.7f)+5*swing,0);
                 joints[Tip].localRotation=Quaternion.Euler(9*Mathf.Sin(time*5.1f),19*Mathf.Sin(time*3.7f-1.1f),0);
                 if (carrying) return; // The baker nods, keeping both paws on the cheese.
@@ -138,8 +141,11 @@ namespace CheeseCat.Atelier
                     int sign=side==0 ? -1 : 1;
                     int hand=hello>greeting ? nearPaw : (id%2==0 ? -1 : 1);
                     float wave=sign==hand ? Reply : 0;
-                    joints[Shoulder+side].localRotation=Quaternion.Euler(sign*34*swing*(1-wave)-56*wave,0,sign*(7+69*wave));
-                    joints[Elbow+side].localRotation=Quaternion.Euler(-9-16*Mathf.Abs(swing)-17*wave,0,sign*wave*(20+39*Mathf.Sin(time*14)));
+                    float flick=Mathf.Sin(time*14)*wave;
+                    joints[Shoulder+side].localRotation=Quaternion.Euler(
+                        sign*34*swing*(1-wave)-25*wave+5*flick,sign*42*wave,sign*(7+40*wave));
+                    joints[Elbow+side].localRotation=Quaternion.Euler(
+                        -9-16*Mathf.Abs(swing)*(1-wave)-11*wave+15*flick,sign*5*wave,sign*(15*wave+38*flick));
                 }
             }
         }

@@ -66,16 +66,18 @@ namespace CheeseCat.Atelier
                 ribbons.Add(Place(pennants,"Flower arch garland",2.69f,World(8.83f,2.13f,-.91f)).transform);
                 var houses=art.storyHouses;
                 var chimney=Cut(houses,150,41,34,31,.5f,0);
-                Place(chimney,"Chimney",.54f,World(1.03f,3.28f,-5.49f));
+                Place(chimney,"Chimney",.54f,World(1.07f,3.33f,-4.61f));
                 var puff=Cut(houses,156,12,44,29);
                 for (int i=0;i<9;i++)
                     steam.Add(Place(puff,"Wood smoke",.58f,Vector3.zero,-1));
                 flag=Place(Cut(houses,134,216,48,31,.13f,.04f),"Post flag",
-                    .83f,World(-10.21f,3.1f,-2.87f)).transform;
+                    .83f,World(-10.54f,3.42f,-2.63f)).transform;
                 var loaves=Cut(art.storySigns,2,3,158,156,.12f,.86f);
-                Place(loaves,"Bakery sign",1.03f,World(-1.51f,2.39f,-3.25f));
-                signs[0]=Place(loaves,"Station shop",.99f,World(-5.04f,1.86f,-.64f)).transform;
-                signs[1]=Place(loaves,"Park shop",.98f,World(4.98f,1.93f,-.40f)).transform;
+                var macarons=Cut(art.storySigns,162,3,158,156,.12f,.86f);
+                var pudding=Cut(art.storySigns,322,162,158,156,.12f,.86f);
+                Place(loaves,"Bakery sign",.96f,World(-1.91f,2.54f,-3.25f));
+                signs[0]=Place(macarons,"Station shop",.91f,World(-7.13f,2.28f,-.49f)).transform;
+                signs[1]=Place(pudding,"Park shop",.91f,World(6.54f,2.27f,-.40f)).transform;
 
                 var petal=Cut(art.storyProps,469,257,27,23);
                 foreach (var piece in VillageSquare.Surroundings)
@@ -117,7 +119,7 @@ namespace CheeseCat.Atelier
                     // cycle never draws smoke across the entire length of track.
                     float earlier=t-u/.52f;
                     var at=source==0 ? World(VillageSquare.Train(earlier)-.40f,1.81f,rail-.30f) :
-                        source==1 ? World(1.06f,3.82f,-5.54f) : World(-5.09f,3.11f,-2.25f);
+                        source==1 ? World(1.10f,3.87f,-4.66f) : World(-5.09f,3.11f,-2.25f);
                     float fade=VillageSquare.Wave(u,1)*.83f;
                     ink.enabled=source!=2 || room.built>0;
                     ink.color=new Color(1,1,1,fade);

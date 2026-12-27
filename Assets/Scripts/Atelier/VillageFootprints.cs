@@ -24,6 +24,8 @@ namespace CheeseCat.Atelier
                 graphite=new Material(ground.shader) { name="Moving paws" };
                 graphite.SetVector("_Extent",extent);
                 graphite.SetFloat("_Cast",2);
+                graphite.SetInt("_Under",(int)BlendMode.One);
+                graphite.SetInt("_Overlap",(int)BlendOp.Max);
                 var format=SystemInfo.SupportsRenderTextureFormat(RenderTextureFormat.R8)
                     ? RenderTextureFormat.R8 : RenderTextureFormat.ARGB32;
                 mask=new RenderTexture(512,512,0,format,RenderTextureReadWrite.Linear)

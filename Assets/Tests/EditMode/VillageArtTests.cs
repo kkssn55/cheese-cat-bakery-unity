@@ -18,6 +18,11 @@ namespace CheeseCat.Tests
             Assert.That(ShaderUtil.ShaderHasError(art.villageGround),Is.False);
             Assert.That(art.station.width,Is.EqualTo(1536));
             Assert.That(art.station.height,Is.EqualTo(1024));
+            foreach (var colour in art.shopPaints)
+            {
+                Assert.That(colour.width,Is.EqualTo(1024));
+                Assert.That(AssetDatabase.GetAssetPath(colour),Does.EndWith(".glb"));
+            }
             Assert.That(art.residents.Length,Is.EqualTo(VillageSquare.Residents));
             Assert.That(art.residents.Distinct().Count(),Is.EqualTo(VillageSquare.Residents));
             Assert.That(art.residents[0],Is.SameAs(art.visitors[0]));

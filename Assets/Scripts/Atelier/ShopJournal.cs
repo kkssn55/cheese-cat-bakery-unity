@@ -53,8 +53,9 @@ namespace CheeseCat.Atelier
             Place(sheet.transform,.5f,.5f,0,0,478,PaperHeight);
             if (page!=Page.Summary && page!=Page.ReadOnly)
             {
-                var close=Paper(Leaf,"Close page",StreetOpen ? art.villageClose : Ivory,BackPage,197,100,50,50);
-                if (!StreetOpen) Art(close.transform,art.Tool("close"),0,2,26,26);
+                var close=Paper(Leaf,"Close page",StreetOpen ? art.villageRose : Ivory,BackPage,197,100,50,50);
+                if (StreetOpen) InkAt(close.transform,"닫기",17,0,-5,54,25);
+                else Art(close.transform,art.Tool("close"),0,2,26,26);
             }
             switch (page)
             {

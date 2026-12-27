@@ -34,17 +34,35 @@ namespace CheeseCat.Atelier
         }
 
         Vector2 WalkCentre => new Vector2(Safe.center.x,Screen.height-Safe.center.y);
-        IEnumerable<string> PinchVillage(int frames,float zoom)
+
+        void RequireFramed(string path)
+        {
+            var subject=bakery.Root.Find("Riverside village/"+path);
+            Need(subject,"Missing "+path);
+            var bounds=subject.GetComponent<Renderer>().localBounds;
+            for (int i=0;i<8;i++)
+            {
+                var signs=new Vector3((i&1)==0 ? -1 : 1,(i&2)==0 ? -1 : 1,(i&4)==0 ? -1 : 1);
+                var corner=bounds.center+Vector3.Scale(signs,bounds.extents);
+                Vector2 pixel=lens.WorldToScreenPoint(subject.TransformPoint(corner));
+                Need(Safe.Contains(pixel),$"Village camera cut off {path} at {pixel}");
+            }
+        }
+
+        IEnumerable<string> PinchVillage(int frames,float zoom,float? focusZ=null)
         {
             var controls=bakery.WalkingInput;
             var centre=WalkCentre;
             float factor=zoom/bakery.WalkingLens.Zoom;
             var finger=Vector2.right*60;
-            controls.Feed(2,centre-finger,centre+finger,WalkStep);
+            var lens=bakery.WalkingLens;
+            var start=centre+Vector2.up*((focusZ??lens.Z)-lens.Z)*lens.Pixels*VillageCamera.Tilt;
+            controls.Feed(2,start-finger,start+finger,WalkStep);
             foreach (var name in Traverse(frames,t=>
             {
                 var span=finger*Mathf.Lerp(1,factor,t);
-                controls.Feed(2,centre-span,centre+span,WalkStep);
+                var focus=Vector2.Lerp(start,centre,t);
+                controls.Feed(2,focus-span,focus+span,WalkStep);
             })) yield return name;
             controls.Feed(0,centre,centre,WalkStep);
             Need(Mathf.Abs(zoom-bakery.WalkingLens.Zoom)<.002f,"Village pinch ignored");
@@ -69,9 +87,11 @@ namespace CheeseCat.Atelier
             ShopClick("Walk");
             Need(hud.Strolling,"Missing village walk");
             var eye=lens.transform.position;
-            foreach (var v in PinchVillage(16,1.88f)) yield return v;
-            foreach (var v in DragVillage(29,-6.25f,-3.2f)) yield return v;
+            foreach (var v in PinchVillage(16,2.06f)) yield return v;
+            foreach (var v in DragVillage(29,-5.92f,-6.5f)) yield return v;
             Need(Vector3.Distance(eye,lens.transform.position)>1,"Village drag ignored");
+            RequireFramed("Flower express");
+            RequireFramed("Carriage");
             yield return "village-walk";
             foreach (var v in Traverse(39)) yield return v;
             foreach (var v in DragVillage(26,-4.89f,-.36f)) yield return v;
@@ -92,17 +112,18 @@ namespace CheeseCat.Atelier
             Need(bakery.Response(0)>.5f && bakery.Response(3)>.5f,"Neighbours did not greet each other");
             yield return "village-pair";
             foreach (var v in Traverse(17)) yield return v;
-            foreach (var v in PinchVillage(19,1.97f)) yield return v;
-            foreach (var v in DragVillage(31,0,-1.2f)) yield return v;
+            foreach (var v in PinchVillage(19,1.69f)) yield return v;
+            foreach (var v in DragVillage(31,0,-4.8f)) yield return v;
             yield return "village-fountain";
-            foreach (var v in DragVillage(52,6.66f,-1.25f)) yield return v;
+            foreach (var v in DragVillage(52,6.66f,-3.73f)) yield return v;
             foreach (var v in Traverse(26)) yield return v;
             yield return "village-park";
             foreach (var v in DragVillage(50,0,4.55f)) yield return v;
-            foreach (var v in PinchVillage(20,3)) yield return v;
-            Need(bakery.Neighbour(2).localPosition.y>.35f,"Walker left the bridge");
+            foreach (var v in PinchVillage(20,3,6.08f)) yield return v;
+            RequireFramed("Banks and buildings/"+VillageSquare.Bridge);
+            Need(bakery.Neighbour(VillageSquare.BridgeWalker).localPosition.y>.35f,"Walker left the bridge");
             yield return "village-bridge";
-            foreach (var v in DragVillage(55,0,6.05f)) yield return v;
+            foreach (var v in DragVillage(55,0,7.26f)) yield return v;
             foreach (var v in Traverse(11)) yield return v;
             foreach (var v in PinchVillage(22,2.05f)) yield return v;
             foreach (var v in DragVillage(40,0,0)) yield return v;

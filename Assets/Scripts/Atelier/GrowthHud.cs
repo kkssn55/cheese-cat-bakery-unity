@@ -216,7 +216,7 @@ namespace CheeseCat.Atelier
         {
             sheet.enabled=false;
             shade.gameObject.SetActive(false);
-            Place(Leaf.Find("Close page"),1,1,-30,-31,50,50);
+            Place(Leaf.Find("Close page"),1,1,-40,-31,70,52);
             Button Sign(string id,string text,float width,Sprite cloth,UnityEngine.Events.UnityAction hit)
             {
                 var control=Paper(Leaf,id,cloth,hit,0,0,width,52);
@@ -225,10 +225,11 @@ namespace CheeseCat.Atelier
             }
             var mode=Sign("Walk",Strolling ? "마을 지도" : "둘러보기",104,art.villageLeaf,
                 ()=>ShowPage(Strolling ? Page.Street : Page.Stroll));
-            Place(mode.transform,1,1,-113,-31,104,52);
+            Place(mode.transform,1,1,-133,-31,104,52);
             if (Strolling) return;
             var sign=Art(Leaf,art.door,0,0,166,52,false);
-            Place(sign.transform,0,1,88,-31,166,52);
+            // Leave the whole train visible above the post office.
+            Place(sign.transform,0,0,88,31,166,52);
             if (Store.Branches==0) InkAt(sign.transform,"치즈 마을",19,0,-5,132,26);
             else
             {

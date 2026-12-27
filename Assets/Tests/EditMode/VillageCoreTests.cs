@@ -170,8 +170,9 @@ namespace CheeseCat.Tests
                 Is.EqualTo(VillageCamera.HomeZ+8/(units*VillageCamera.Tilt)).Within(.0001));
             c.Drag(100000,100000,.016f);
             Assert.That(Math.Abs(c.X)+Math.Max(cx,w-cx)/c.Pixels,Is.LessThan(14.01f));
-            Assert.That(Math.Abs(c.Z-VillageCamera.HomeZ)+Math.Max(cy,h-cy)/(c.Pixels*VillageCamera.Tilt),
-                Is.LessThan(9.86f));
+            Assert.That(c.Z-cy/(c.Pixels*VillageCamera.Tilt),Is.EqualTo(VillageCamera.North).Within(.001));
+            c.Drag(0,-100000,.016f);
+            Assert.That(c.Z+(h-cy)/(c.Pixels*VillageCamera.Tilt),Is.EqualTo(VillageCamera.South).Within(.001));
             c.Wheel(cx,cy,1000);
             Assert.That(c.Zoom,Is.EqualTo(VillageCamera.Closest));
             c.Home(false);

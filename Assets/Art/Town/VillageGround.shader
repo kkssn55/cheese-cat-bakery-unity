@@ -8,6 +8,8 @@ Shader "CheeseCat/VillageGround"
         _Paper ("Coloured pencil", 2D) = "white" {}
         _Clock ("Time on the water", Float) = 0
         _Cast ("Project onto ground", Float) = 0
+        [HideInInspector] _Under ("Background blend", Float) = 0
+        [HideInInspector] _Overlap ("Layering", Float) = 0
     }
     SubShader
     {
@@ -15,6 +17,8 @@ Shader "CheeseCat/VillageGround"
         Pass
         {
             Cull Off
+            Blend One [_Under]
+            BlendOp [_Overlap]
             CGPROGRAM
             #pragma target 3.0
             #pragma vertex vert
@@ -47,8 +51,9 @@ Shader "CheeseCat/VillageGround"
                         // a skinned cat onto the highest part of the arched deck.
                         float along=(w.z-_Extent.y-6.24)/1.715;
                         h=max(0.,h-.41*saturate(1.-along*along));
+                        o.height=h;
                     }
-                    float2 clip=(w.xz-_Extent.xy+h*float2(-.32,.38))*_Extent.zw*2.;
+                    float2 clip=(w.xz-_Extent.xy+h*ShadowRun)*_Extent.zw*2.;
                     #if UNITY_UV_STARTS_AT_TOP
                         clip.y=-clip.y;
                     #endif
@@ -61,6 +66,9 @@ Shader "CheeseCat/VillageGround"
             {
                 if (_Cast>.5)
                 {
+                    // Overlapping silhouettes keep the component nearest the
+                    // ground. A paw leaves a denser mark than an ear or a tail.
+                    if (_Cast>1.5) return 1.-.48*smoothstep(.025,.59,i.height);
                     // The original tree pedestals sit below the meadow.
                     if (_Extent.z>.03) clip(i.height+.002);
                     return 1;
@@ -83,8 +91,9 @@ Shader "CheeseCat/VillageGround"
                 half ink=.103*tex2Dlod(_Shade,float4(shade,0,1.25)).r
                         +.145*tex2Dlod(_Shade,float4(shade,0,3.1)).r
                         +.080*tex2Dlod(_Shade,float4(shade,0,4.9)).r;
-                ink+=.235*tex2Dlod(_Moving,float4(shade,0,.65)).r
-                    +.190*tex2Dlod(_Moving,float4(shade,0,2.25)).r;
+                half paws=tex2Dlod(_Moving,float4(shade,0,.24)).r;
+                ink+=.197*paws+.15*smoothstep(.54,.97,paws)
+                    +.185*tex2Dlod(_Moving,float4(shade,0,2.05)).r;
                 color*=1.-saturate(ink)*half3(.84,1.,.72);
                 return half4(Daylight(color),1);
             }
