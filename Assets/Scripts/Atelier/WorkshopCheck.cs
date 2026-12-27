@@ -21,8 +21,6 @@ namespace CheeseCat.Atelier
         // The single opening guest of day 1, round 1 (issue #4 §3), keeps the detailed shots.
         bool First => day.Day == 1 && day.Round == 1 && day.Waiting > 0;
         float maxHeading, maxVisualHeading;
-        float minTouch = float.PositiveInfinity, minText1080 = float.PositiveInfinity;
-        float edgeLeft = float.PositiveInfinity, edgeRight = float.NegativeInfinity;
         Texture2D frame, ovenFrame;
         int ovenFrames;
         const float Step = 1f/30;
@@ -56,39 +54,7 @@ namespace CheeseCat.Atelier
 
         void CheckLayout()
         {
-            var rects = new List<Rect>();
-            int overlaps = 0;
-            float guide = ShopHud.EdgeGuide(Screen.dpi/160);
-            foreach (var button in hud.Safe.GetComponentsInChildren<Selectable>())
-            {
-                var r = BoundsOf(button);
-                float target = Mathf.Min(r.width,r.height);
-                minTouch = Mathf.Min(minTouch,target);
-                Need(Acceptance.FitsTouch(target,1), $"Small target {button.name} {target:F2}");
-                Need(r.xMin >= Safe.xMin && r.xMax <= Safe.xMax && r.yMin >= Safe.yMin && r.yMax <= Safe.yMax,
-                    "Unsafe target " + button.name);
-                Need(r.xMin >= guide && r.xMax <= Screen.width-guide, $"Target past the {guide}pt edge guide {button.name} {r}");
-                edgeLeft = Mathf.Min(edgeLeft,r.xMin);
-                edgeRight = Mathf.Max(edgeRight,r.xMax);
-                overlaps += rects.Count(other => other.Overlaps(r));
-                rects.Add(r);
-            }
-            Need(rects.Count > 0 && overlaps <= Acceptance.MaxLayoutViolations,"Overlapping controls");
-            foreach (var t in hud.Safe.GetComponentsInChildren<Text>())
-            {
-                var box = BoundsOf(t);
-                var gen = t.cachedTextGenerator;
-                Need(box.xMin >= Safe.xMin && box.xMax <= Safe.xMax && box.yMin >= Safe.yMin && box.yMax <= Safe.yMax,
-                    "Text outside safe area " + t.transform.parent.name);
-                Need(box.xMin >= guide && box.xMax <= Screen.width-guide, $"Text past the {guide}pt edge guide {t.transform.parent.name}");
-                Need(gen.characterCountVisible >= t.text.Count(x => x != '\n') &&
-                    gen.lineCount <= t.text.Count(x => x == '\n')+1, "Text cut off or wrapped " + t.transform.parent.name);
-                int size = gen.fontSizeUsedForBestFit;
-                float reference = (float)size * Acceptance.ReferenceHeight / Screen.height;
-                minText1080 = Mathf.Min(minText1080,reference);
-                Need(Acceptance.FitsText(size,Screen.height),
-                    $"Small text {t.transform.parent.name} {size}px ({reference:F2}px at 1080p)");
-            }
+            CheckVisibleHud(1);
             // Wherever a guest's order is shown, its bubble holds the bread's picture (WorkshopBubbleCheck.cs).
             CheckBubble();
         }

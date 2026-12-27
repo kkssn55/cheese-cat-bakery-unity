@@ -33,7 +33,17 @@ namespace CheeseCat.Atelier
                 yield return null;
                 yield return new WaitForEndOfFrame();
                 string marker=Path.Combine(folder,name);
-                File.WriteAllText(marker,$"{Screen.width}x{Screen.height}");
+                string size=$"{Screen.width}x{Screen.height}";
+                if (hud.StreetOpen)
+                {
+                    minTouch=minText1080=edgeLeft=float.PositiveInfinity;
+                    edgeRight=float.NegativeInfinity;
+                    CheckVisibleHud(Mathf.Max(1,Screen.dpi/160));
+                    size+=$" safe={Safe.xMin:F0},{Safe.yMin:F0},{Safe.width:F0},{Safe.height:F0}"+
+                        $" touchPx={minTouch:F1} text1080={minText1080:F1}"+
+                        $" edges={edgeLeft:F0},{Screen.width-edgeRight:F0}";
+                }
+                File.WriteAllText(marker,size);
                 while (File.Exists(marker)) yield return new WaitForSecondsRealtime(.1f);
             }
 
