@@ -7,6 +7,7 @@ import zlib
 from pathlib import Path
 from unittest import mock
 
+import compare_interface
 import ios_launch
 import ui_review
 
@@ -31,7 +32,8 @@ class ScreenTests(unittest.TestCase):
         self.source.mkdir()
         self.out = self.root / "gallery"
         self.row = dict(file="options.png", width=1920, height=1080, page="Options", minTouchPt=56,
-                        minText=18, gap=16, density=1, scale=1, contrast=4.5, controls=3, primaries=1, labels=3)
+                        minText=18, gap=16, density=1, scale=1, contrast=4.5, controls=3, primaries=1, labels=3,
+                        safeLeft=0, safeTop=0, safeBottom=0, safeRight=0, weakest="주문")
         self.expected = ["options.png\tOptions"]
 
         def chunk(key, value):
@@ -77,6 +79,36 @@ class ScreenTests(unittest.TestCase):
     def test_single_button_has_no_neighbour(self):
         self.write(dict(self.row, controls=1, gap="-"))
         ui_review.validate(self.source, self.expected)
+
+    def test_pairing_and_regression_report(self):
+        left, = compare_interface.measurements(self.source, (1920, 1080), self.expected)
+        self.assertEqual(len(left["sha256"]), 64)
+        right = dict(left, size="2622x1206", labels="2")
+        first = compare_interface.compare([left], [right])
+        self.assertEqual([s["changes"] for s in first], ["responsive-labels"] * 2)
+        compare_interface.save(first, self.root / "first.tsv")
+        with (self.root / "first.tsv").open(newline="", encoding="utf-8") as table:
+            earlier = list(csv.DictReader(table, delimiter="\t"))
+        new = compare_interface.compare([dict(left, minTouchPt="72", sha256="changed")], [right], earlier)
+        self.assertEqual(new[0]["changes"], "minTouchPt,sha256,responsive-labels")
+        self.assertEqual(new[1]["changes"], "responsive-labels")
+        for key in ("controls", "file", "page", "primaries"):
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError, "Different"):
+                compare_interface.compare([left], [dict(right, **{key: "changed"})])
+        with self.assertRaisesRegex(ValueError, "Duplicate"):
+            compare_interface.compare([left], [right], earlier * 2)
+        with self.assertRaisesRegex(ValueError, "missing"):
+            compare_interface.compare([left], [right], earlier + [dict(left, file="old.png")])
+        with self.assertRaisesRegex(ValueError, "different resolutions"):
+            compare_interface.compare([left], [left])
+        with self.assertRaisesRegex(ValueError, "2622x1206"):
+            compare_interface.measurements(self.source, (2622, 1206), self.expected)
+
+    def test_bad_safe_area_is_not_a_comparison_baseline(self):
+        for inset in (-1, math.nan, 1920):
+            self.write(dict(self.row, safeLeft=inset))
+            with self.subTest(inset=inset), self.assertRaisesRegex(ValueError, "safe area"):
+                compare_interface.measurements(self.source, (1920, 1080), self.expected)
 
     def test_reject_truncated_screen(self):
         (self.source / "options.png").write_bytes(self.png[:-1])
