@@ -2,7 +2,7 @@
 
 CI uploads the export as a zip artifact, which drops executable bits. Unity's build phases run
 shell scripts and IL2CPP tools from inside the export, so restore the bit on scripts and Mach-O
-files. Then check the bundle identifier and the App Store icon, and stamp the version.
+files. Then check the bundle identifier, the UIScene manifest and the App Store icon, and stamp the version.
 
     python3 Tools/CI/prepare_ios_upload.py <download folder> --build 202612181240 [--version 0.1.0]
         [--require-icon]
@@ -86,6 +86,24 @@ def has_store_icon(export):
     return (width, height) == (1024, 1024) and not alpha
 
 
+def scene_delegate(export):
+    """The app's UIScene delegate. An app built with the iOS 27 SDK without one dies at launch (Apple TN3187),
+    although it archives, uploads and passes Apple's processing."""
+    with (export / "Info.plist").open("rb") as stream:
+        manifest = plistlib.load(stream).get("UIApplicationSceneManifest", {})
+    scenes = manifest.get("UISceneConfigurations", {}).get("UIWindowSceneSessionRoleApplication", [])
+    name = scenes[0].get("UISceneDelegateClassName") if len(scenes) == 1 else None
+    if not name:
+        raise ValueError("The export has no UIScene manifest: iOS 27 would close the app at launch. "
+                         "See Assets/Editor/IosScene.cs")
+    project = (export / "Unity-iPhone.xcodeproj/project.pbxproj").read_text(errors="replace")
+    if not any(f"@implementation {name}" in path.read_text(errors="replace")
+               and f"{path.name} in Sources" in project
+               for path in export.glob("Libraries/Plugins/iOS/*.mm")):
+        raise ValueError(f"The export does not compile the scene delegate {name} of its UIScene manifest")
+    return name
+
+
 def stamp(export, version, build):
     if not re.fullmatch(r"\d+(\.\d+){0,2}", version):
         raise ValueError(f"Invalid marketing version {version!r}")
@@ -104,6 +122,7 @@ def prepare(folder, build, version=None, require_icon=False):
     project = find_project(folder)
     export = project.parent
     verify_identity.xcode(project / "project.pbxproj")
+    scene_delegate(export)
     executables = restore_executables(export)
     icon = has_store_icon(export)
     if require_icon and not icon:

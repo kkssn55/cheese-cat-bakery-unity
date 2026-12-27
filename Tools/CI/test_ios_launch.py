@@ -1,0 +1,77 @@
+import json
+import plistlib
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+import ios_launch
+
+
+class IosLaunchTests(unittest.TestCase):
+    def test_newest_ios_with_that_device(self):
+        listing = {"devices": {
+            "com.apple.CoreSimulator.SimRuntime.iOS-26-5": [{"name": "iPhone 17", "udid": "old"}],
+            "com.apple.CoreSimulator.SimRuntime.iOS-27-2": [{"name": "iPhone 17", "udid": "new"},
+                                                            {"name": "iPad (A16)", "udid": "pad"}],
+            "com.apple.CoreSimulator.SimRuntime.iOS-27-10": [{"name": "iPhone 17", "udid": "gone", "isAvailable": False}],
+            "com.apple.CoreSimulator.SimRuntime.tvOS-27-2": [{"name": "iPhone 17", "udid": "tv"}]}}
+        self.assertEqual(ios_launch.newest_device(listing, "iPhone 17"), ("new", "27.2"))
+        with self.assertRaisesRegex(ValueError, "No iOS simulator"):
+            ios_launch.newest_device(listing, "iPhone 9")
+
+    def test_crash_report_says_why(self):
+        report = json.dumps({"app_name": "x"}) + "\n" + json.dumps({
+            "termination": {"indicator": "Abort trap: 6"}, "faultingThread": 0,
+            "threads": [{"frames": [{"symbol": "abort"}, {}]}], "usedImages": ["long"]})
+        text = ios_launch.crash_summary(report)
+        self.assertIn("Abort trap: 6", text)
+        self.assertIn("abort", text)
+        self.assertNotIn("usedImages", text)
+
+    def test_copy_without_the_manifest_leaves_the_app_alone(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(ios_launch, "run") as run:
+            app = Path(folder) / "Game.app"
+            app.mkdir()
+            (app / "Info.plist").write_bytes(plistlib.dumps({ios_launch.MANIFEST: {}, "CFBundleName": "Game"}))
+            copy = ios_launch.without_manifest(app, Path(folder))
+            self.assertEqual(plistlib.loads((copy / "Info.plist").read_bytes()), {"CFBundleName": "Game"})
+            self.assertIn(ios_launch.MANIFEST, plistlib.loads((app / "Info.plist").read_bytes()))
+            run.assert_called_once()
+            (app / "Info.plist").write_bytes(plistlib.dumps({}))
+            with self.assertRaisesRegex(ValueError, "has no"):
+                ios_launch.without_manifest(app, Path(folder))
+
+    def run_app(self, before_alive, output, pids):
+        """Play the two scenarios with a pretend simulator."""
+        with tempfile.TemporaryDirectory() as folder, \
+                mock.patch.object(ios_launch, "simctl") as simctl, mock.patch.object(ios_launch.time, "sleep"), \
+                mock.patch.object(ios_launch.App, "alive", side_effect=before_alive), \
+                mock.patch.object(ios_launch.App, "lines", side_effect=output), \
+                mock.patch.object(ios_launch.App, "start", autospec=True) as start:
+            def launch(game):
+                game.log.write_text("ready")
+                game.pid = pids.pop(0)
+                return game.pid
+            start.side_effect = launch
+            simctl.return_value = ""
+            ios_launch.expect_play("id", Path("Game.app"), Path(folder), "iphone")
+
+    def test_whole_visit_passes(self):
+        self.run_app([True, True, True], [1, 1, 1, 2], [7, 7, 9])
+
+    def test_dead_app_fails(self):
+        with self.assertRaisesRegex(ValueError, "not running 40 seconds"):
+            self.run_app([False], [], [7])
+
+    def test_missing_pause_fails(self):
+        with self.assertRaisesRegex(ValueError, "not paused"):
+            self.run_app([True], [1, 0], [7])
+
+    def test_restart_instead_of_return_fails(self):
+        with self.assertRaisesRegex(ValueError, "restarted instead"):
+            self.run_app([True], [1, 1, 1], [7, 8])
+
+
+if __name__ == "__main__":
+    unittest.main()

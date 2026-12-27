@@ -57,6 +57,7 @@ def ios(folder):
             "Reduce Motion bridge missing from the iOS export")
     require(MOTION_BRIDGE + " in Sources" in project.read_text(errors="replace"),
             "Reduce Motion bridge is not compiled")
+    print("UIScene delegate", prepare_ios_upload.scene_delegate(project.parent.parent))
     icon = prepare_ios_upload.store_icon(project.parent.parent)
     require(icon is not None, "Missing 1024x1024 App Store icon in AppIcon.appiconset")
     width, height, alpha = prepare_ios_upload.png_shape(icon)

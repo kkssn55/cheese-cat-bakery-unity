@@ -1,0 +1,26 @@
+name: iOS crash reports (GET only)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/happy-bardeen-sibnzi]
+    paths: ['.github/workflows/ios-crashes.yml', 'Tools/CI/asc_crashes.mjs']
+
+permissions:
+  contents: read
+
+jobs:
+  read:
+    name: Read TestFlight crash counts and reasons
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          sparse-checkout: Tools/CI
+      - run: node Tools/CI/asc_crashes.mjs
+        env:
+          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY || secrets.APP_STORE_CONNECT_PRIVATE_KEY_BASE64 }}
