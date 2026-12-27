@@ -32,6 +32,7 @@ namespace CheeseCat.Atelier
         // Triangles of the meshes in use, and how many pieces use a lighter one (checklist 4-8).
         public int Shown { get; private set; }
         public int Lightened { get; private set; }
+        public int ShadowCasters { get; }
         // Full meshes whatever the screen: what the lighter ones are measured against.
         public bool Full
         {
@@ -98,7 +99,12 @@ namespace CheeseCat.Atelier
             }
             Pieces = TownPlan.PieceCount;
             Triangles = Shown = triangles;
-            shade = new TownShade(art.shade,ground,shapes,TownPlan.IsleZ,122);
+            // The three large hills extend well below the meadow. Projecting
+            // their buried halves paints a dark ring around the island rim.
+            var terrain = art.meshes[TownPlan.GroundModel];
+            var casters = System.Array.FindAll(shapes, shape => shape.sharedMesh != terrain);
+            ShadowCasters = casters.Length;
+            shade = new TownShade(art.shade,ground,casters,TownPlan.IsleZ,122);
 
             camera.orthographic = true;
             camera.nearClipPlane = 1;

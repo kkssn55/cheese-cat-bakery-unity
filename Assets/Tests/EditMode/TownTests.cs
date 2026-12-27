@@ -159,6 +159,10 @@ namespace CheeseCat.Tests
             try
             {
                 stage = new TownStage(art, holder.transform, lens);
+                int hills = Enumerable.Range(0, TownPlan.PieceCount)
+                    .Count(i => TownPlan.Piece(i).Model == TownPlan.GroundModel);
+                Assert.That(hills, Is.GreaterThan(0));
+                Assert.That(stage.ShadowCasters, Is.EqualTo(TownPlan.PieceCount - hills));
                 Assert.That(stage.Shown, Is.EqualTo(TownPlan.Triangles));
                 Assert.That(stage.Lightened, Is.Zero);
                 // Pixels per ground unit, from the compact check screen zoomed out to a tablet zoomed in.
