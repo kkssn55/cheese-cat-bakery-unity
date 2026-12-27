@@ -86,19 +86,31 @@ def has_store_icon(export):
     return (width, height) == (1024, 1024) and not alpha
 
 
+def scene_class(info):
+    """Unity owns one window. The iOS 27 SDK requires scene lifecycle adoption (TN3187)."""
+    manifest = info.get("UIApplicationSceneManifest")
+    if not isinstance(manifest, dict):
+        raise ValueError("The export has no UIScene manifest. See Assets/Editor/IosScene.cs")
+    configs = manifest.get("UISceneConfigurations")
+    scenes = configs.get("UIWindowSceneSessionRoleApplication") if isinstance(configs, dict) else None
+    if (manifest.get("UIApplicationSupportsMultipleScenes", False) is not False
+            or not isinstance(scenes, list) or len(scenes) != 1 or not isinstance(scenes[0], dict)):
+        raise ValueError("Expected a single window UIScene configuration for Unity")
+    name = scenes[0].get("UISceneDelegateClassName")
+    if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z_]\w*", name):
+        raise ValueError("Missing or invalid UIScene delegate class")
+    return name
+
+
 def scene_delegate(export):
-    """The app's UIScene delegate. An app built with the iOS 27 SDK without one dies at launch (Apple TN3187),
-    although it archives, uploads and passes Apple's processing."""
-    with (export / "Info.plist").open("rb") as stream:
-        manifest = plistlib.load(stream).get("UIApplicationSceneManifest", {})
-    scenes = manifest.get("UISceneConfigurations", {}).get("UIWindowSceneSessionRoleApplication", [])
-    name = scenes[0].get("UISceneDelegateClassName") if len(scenes) == 1 else None
-    if not name:
-        raise ValueError("The export has no UIScene manifest: iOS 27 would close the app at launch. "
-                         "See Assets/Editor/IosScene.cs")
+    """Check target membership, not just the presence of a PBXBuildFile or a test target."""
+    name = scene_class(plistlib.loads((export / "Info.plist").read_bytes()))
     project = (export / "Unity-iPhone.xcodeproj/project.pbxproj").read_text(errors="replace")
-    if not any(f"@implementation {name}" in path.read_text(errors="replace")
-               and f"{path.name} in Sources" in project
+    phases = re.findall(r"isa\s*=\s*PBXSourcesBuildPhase;[^{}]*?\bfiles\s*=\s*\((.*?)\);", project, re.S)
+    framework = [phase for phase in phases if "/* UnityAppController.mm in Sources */" in phase]
+    implementation = re.compile(rf"^\s*@implementation\s+{re.escape(name)}\b", re.M)
+    if not any(implementation.search(path.read_text(errors="replace"))
+               and any(f"/* {path.name} in Sources */" in phase for phase in framework)
                for path in export.glob("Libraries/Plugins/iOS/*.mm")):
         raise ValueError(f"The export does not compile the scene delegate {name} of its UIScene manifest")
     return name

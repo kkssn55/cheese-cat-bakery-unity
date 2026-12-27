@@ -9,7 +9,7 @@ without a UIScene manifest archives, uploads and passes Apple's processing, then
 2. The app must still run after 40 seconds, with Unity started.
 3. Another app is opened over it: Unity must get the pause. Then the game must come back in the same process.
 4. A forced quit and a second cold start must also work.
-Screenshots, the app's output and the crash report go to the output folder.
+Screenshots, the app's output and a filtered crash summary go to the output folder.
 """
 import argparse
 import json
@@ -18,6 +18,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -53,10 +54,17 @@ def newest_device(listing, name):
 
 
 def crash_summary(text):
-    """The lines of a crash report (.ips) that say why the process ended."""
-    body = json.loads(text.split("\n", 1)[1])
+    """Only summarize reports for this app, not crashes from the simulator or host."""
+    try:
+        header, body = (json.loads(part) for part in text.split("\n", 1))
+    except ValueError:
+        return None
+    if (header.get("bundleID") or body.get("bundleInfo", {}).get("CFBundleIdentifier")) != APP_ID:
+        return None
     keep = {key: body[key] for key in ("exception", "termination", "asi", "osVersion") if key in body}
-    thread = body.get("threads", [{}])[body.get("faultingThread", 0)]
+    threads = body.get("threads", [])
+    index = body.get("faultingThread", 0)
+    thread = threads[index] if 0 <= index < len(threads) else {}
     keep["frames"] = [f.get("symbol", "?") for f in thread.get("frames", [])[:14]]
     return json.dumps(keep, ensure_ascii=False, indent=1)
 
@@ -76,7 +84,7 @@ class App:
 
     def alive(self):
         listing = simctl("spawn", self.udid, "launchctl", "list")
-        return any(APP_ID in line and re.match(r"\d+\s", line) for line in listing.splitlines())
+        return any(APP_ID in line and line.split()[0] == str(self.pid) for line in listing.splitlines())
 
     def lines(self, text):
         return self.log.read_text(errors="replace").count(text) if self.log.exists() else 0
@@ -94,14 +102,12 @@ class App:
 
 
 def without_manifest(app, folder):
-    copy = folder / "before" / app.name
-    shutil.rmtree(copy.parent, ignore_errors=True)
-    shutil.copytree(app, copy, symlinks=True)
-    info = copy / "Info.plist"
-    data = plistlib.loads(info.read_bytes())
+    data = plistlib.loads((app / "Info.plist").read_bytes())
     if data.pop(MANIFEST, None) is None:
         raise ValueError("The app has no " + MANIFEST)
-    info.write_bytes(plistlib.dumps(data))
+    copy = folder / "before" / app.name
+    shutil.copytree(app, copy, symlinks=True)
+    (copy / "Info.plist").write_bytes(plistlib.dumps(data))
     run("codesign", "--force", "--sign", "-", copy)
     return copy
 
@@ -110,15 +116,21 @@ def expect_crash(udid, app, out):
     game = App(udid, out, "before")
     known = set(REPORTS.glob("*.ips")) if REPORTS.exists() else set()
     simctl("install", udid, app)
-    game.start()
+    pid = game.start()
     time.sleep(20)
     died = not game.alive()
     game.shot("20s")
     time.sleep(10)
-    for report in sorted(set(REPORTS.glob("*.ips")) - known) if REPORTS.exists() else []:
-        shutil.copy(report, out / report.name)
-        print("crash report", report.name, crash_summary(report.read_text(errors="replace")), sep="\n")
+    summary = None
+    for report in sorted(set(REPORTS.glob("*.ips")) - known):
+        summary = crash_summary(report.read_text(errors="replace"))
+        if summary:
+            (out / "before-crash.json").write_text(summary)
+            print("crash report", summary, sep="\n")
+            break
     simctl("uninstall", udid, APP_ID)
+    if not pid and not summary:
+        raise ValueError("Control app did not launch and no matching crash was reported")
     print("Without the scene manifest the app", "died at launch" if died else "kept running")
     if not died:
         raise ValueError("The copy without a scene manifest did not crash: this check no longer proves the fix")
@@ -153,6 +165,8 @@ def expect_play(udid, app, out, tag):
     game.expect(game.start() not in (None, first), "did not start again after a forced quit")
     time.sleep(20)
     game.expect(game.alive(), "died on the second start")
+    game.expect(game.lines("-> applicationDidBecomeActive()") == 1, "Unity did not become active on second start")
+    game.expect("Exception" not in game.log.read_text(errors="replace"), "threw an exception on second start")
     game.shot("again")
     simctl("terminate", udid, APP_ID)
     print(tag, "opened, paused, came back and started again after a forced quit")
@@ -172,10 +186,13 @@ def main():
         print("Simulator", name, "iOS", version)
         simctl("boot", udid, check=False)
         simctl("bootstatus", udid, "-b")
-        if index == 0:
-            expect_crash(udid, without_manifest(args.app, out.parent), out)
-        expect_play(udid, args.app, out, re.sub(r"\W+", "-", name).strip("-").lower())
-        simctl("shutdown", udid, check=False)
+        try:
+            if index == 0:
+                with tempfile.TemporaryDirectory() as folder:
+                    expect_crash(udid, without_manifest(args.app, Path(folder)), out)
+            expect_play(udid, args.app, out, re.sub(r"\W+", "-", name).strip("-").lower())
+        finally:
+            simctl("shutdown", udid, check=False)
 
 
 if __name__ == "__main__":

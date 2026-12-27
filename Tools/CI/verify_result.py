@@ -1,5 +1,6 @@
 """Check real GameCI outputs. Never publish a build on an empty glob."""
 from pathlib import Path
+import plistlib
 from xml.etree import ElementTree
 from zipfile import ZipFile
 import sys
@@ -66,6 +67,19 @@ def ios(folder):
     return project.stat().st_size
 
 
+def ios_app(app):
+    """Check the processed plist and Objective-C class names in the built app before launch/signing."""
+    info = plistlib.loads((app / "Info.plist").read_bytes())
+    verify_identity.check("iOS app", info.get("CFBundleIdentifier"))
+    delegate = prepare_ios_upload.scene_class(info)
+    framework = app / "Frameworks/UnityFramework.framework/UnityFramework"
+    require(framework.is_file(), "Missing UnityFramework binary")
+    binary = framework.read_bytes()
+    for name in (delegate, "CheeseCatAppController"):
+        require(name.encode() + b"\0" in binary, f"UnityFramework is missing {name}")
+    return delegate
+
+
 if __name__ == "__main__":
     target = sys.argv[1]
     if target == "tests":
@@ -74,5 +88,7 @@ if __name__ == "__main__":
         print(target, "bytes", android(Path("build/Android"), target))
     elif target == "ios":
         print("Xcode project file bytes", ios(Path("build/iOS")))
+    elif target == "ios-app" and len(sys.argv) == 3:
+        print("Built app UIScene delegate", ios_app(Path(sys.argv[2])))
     else:
-        sys.exit("Expected tests, apk, aab or ios")
+        sys.exit("Expected tests, apk, aab, ios or ios-app <path/to/Game.app>")

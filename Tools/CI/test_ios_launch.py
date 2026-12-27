@@ -21,13 +21,29 @@ class IosLaunchTests(unittest.TestCase):
             ios_launch.newest_device(listing, "iPhone 9")
 
     def test_crash_report_says_why(self):
-        report = json.dumps({"app_name": "x"}) + "\n" + json.dumps({
+        report = json.dumps({"bundleID": ios_launch.APP_ID}) + "\n" + json.dumps({
             "termination": {"indicator": "Abort trap: 6"}, "faultingThread": 0,
             "threads": [{"frames": [{"symbol": "abort"}, {}]}], "usedImages": ["long"]})
         text = ios_launch.crash_summary(report)
         self.assertIn("Abort trap: 6", text)
         self.assertIn("abort", text)
         self.assertNotIn("usedImages", text)
+        self.assertIsNone(ios_launch.crash_summary(report.replace(ios_launch.APP_ID, "other.bundle")))
+
+    def test_alive_uses_the_launched_process(self):
+        game = ios_launch.App("sim", Path("."), "test")
+        game.pid = 123
+        with mock.patch.object(ios_launch, "simctl") as simctl:
+            simctl.return_value = f"567  0  UIKitApplication:{ios_launch.APP_ID}[abc]\n"
+            self.assertFalse(game.alive())
+            simctl.return_value += f"123\t0\tUIKitApplication:{ios_launch.APP_ID}[abc]\n"
+            self.assertTrue(game.alive())
+
+    def test_control_launch_error_alone_does_not_prove_a_crash(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(ios_launch, "simctl", return_value=""), \
+                mock.patch.object(ios_launch.time, "sleep"), mock.patch.object(ios_launch, "REPORTS", Path(folder)):
+            with self.assertRaisesRegex(ValueError, "did not launch"):
+                ios_launch.expect_crash("sim", Path("Game.app"), Path(folder))
 
     def test_copy_without_the_manifest_leaves_the_app_alone(self):
         with tempfile.TemporaryDirectory() as folder, mock.patch.object(ios_launch, "run") as run:
@@ -58,7 +74,11 @@ class IosLaunchTests(unittest.TestCase):
             ios_launch.expect_play("id", Path("Game.app"), Path(folder), "iphone")
 
     def test_whole_visit_passes(self):
-        self.run_app([True, True, True], [1, 1, 1, 2], [7, 7, 9])
+        self.run_app([True, True, True], [1, 1, 1, 2, 1], [7, 7, 9])
+
+    def test_process_without_unity_on_second_visit_fails(self):
+        with self.assertRaisesRegex(ValueError, "Unity did not become active"):
+            self.run_app([True, True, True], [1, 1, 1, 2, 0], [7, 7, 9])
 
     def test_dead_app_fails(self):
         with self.assertRaisesRegex(ValueError, "not running 40 seconds"):

@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 from verify_identity import APP_ID, check, project
-from verify_result import ios
+from verify_result import ios, ios_app
 from test_ios_upload import SCENE, SCENE_SOURCE, add_icon, add_scene_delegate, png
 
 
@@ -53,6 +53,22 @@ class IdentityTests(unittest.TestCase):
         self.export(scene={})
         with self.assertRaisesRegex(ValueError, "no UIScene manifest"):
             ios(self.root)
+
+    def test_final_app_needs_scene_declaration_and_linked_classes(self):
+        app = self.root / "Game.app"
+        framework = app / "Frameworks/UnityFramework.framework/UnityFramework"
+        framework.parent.mkdir(parents=True)
+        info = app / "Info.plist"
+        info.write_bytes(plistlib.dumps({"CFBundleIdentifier": APP_ID}))
+        framework.write_bytes(b"\0CheeseCatAppController\0CheeseCatSceneDelegate\0")
+        with self.assertRaisesRegex(ValueError, "no UIScene manifest"):
+            ios_app(app)
+        info.write_bytes(plistlib.dumps({"CFBundleIdentifier": APP_ID, **SCENE}, fmt=plistlib.FMT_BINARY))
+        self.assertEqual(ios_app(app), "CheeseCatSceneDelegate")
+        for binary in (b"CheeseCatSceneDelegate\0", b"\0CheeseCatAppController\0CheeseCatSceneDelegateOld\0"):
+            framework.write_bytes(binary)
+            with self.assertRaisesRegex(ValueError, "UnityFramework"):
+                ios_app(app)
 
     def test_correct_project_settings(self):
         project(Path(__file__).resolve().parents[2])

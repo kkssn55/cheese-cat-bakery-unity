@@ -4,19 +4,8 @@ name: iOS launch
 # 씬 선언을 뺀 앱은 튕겨야 하고(검사가 살아 있다는 증거), 만든 앱은 켜지고 뒤로 갔다 돌아오고 다시 켜져야 한다.
 # 검사 내용: Tools/CI/ios_launch.py
 on:
+  # Unity Personal 좌석을 사용하는 일반 CI와 별개로, iOS 배포 전에 수동으로 실행한다.
   workflow_dispatch:
-  push:
-    branches: [claude/happy-bardeen-sibnzi]
-    paths: ['.github/workflows/ios-launch.yml', 'Tools/CI/ios_launch.py', 'Assets/Plugins/iOS/**', 'Assets/Editor/Ios*.cs']
-  pull_request:
-    branches: [main]
-    paths:
-      - '.github/workflows/ios-launch.yml'
-      - 'Tools/CI/ios_launch.py'
-      - 'Assets/Plugins/iOS/**'
-      - 'Assets/Editor/Ios*.cs'
-      - 'Packages/**'
-      - 'ProjectSettings/**'
 
 permissions:
   contents: read
@@ -51,7 +40,7 @@ jobs:
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: Library
-          key: Library-iossim-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-${{ hashFiles('Assets/Scripts/**', 'Assets/Scenes/**', 'Assets/Models/Atelier/**', 'Assets/Art/Atelier/**', 'Assets/Editor/**', 'ProjectSettings/*.asset', 'manifest/migration.tsv') }}
+          key: Library-iossim-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-${{ hashFiles('Assets/Plugins/iOS/**', 'Assets/Scripts/**', 'Assets/Scenes/**', 'Assets/Models/Atelier/**', 'Assets/Art/Atelier/**', 'Assets/Editor/**', 'ProjectSettings/*.asset', 'manifest/migration.tsv') }}
           restore-keys: |
             Library-iossim-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-
             Library-ios-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-
@@ -111,6 +100,7 @@ jobs:
       - name: Open, leave, come back, force quit and open again
         run: |
           APP=$(find "$RUNNER_TEMP/derived/Build/Products" -maxdepth 2 -name '*.app' | head -1)
+          python3 Tools/CI/verify_result.py ios-app "$APP"
           python3 Tools/CI/ios_launch.py "$APP" "$RUNNER_TEMP/launch" --device "iPhone 17" --device "iPad (A16)"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
@@ -121,12 +111,3 @@ jobs:
             ${{ runner.temp }}/build.log
           if-no-files-found: ignore
           retention-days: 7
-      # 이 브랜치에서만: 화면을 로그로 볼 수 있게 작은 그림으로 남긴다.
-      - name: Print small screenshots
-        if: always()
-        run: |
-          for f in "$RUNNER_TEMP"/launch/*.png; do
-            [ -f "$f" ] || continue
-            sips -Z 1000 -s format jpeg -s formatOptions 60 "$f" --out "$RUNNER_TEMP/small.jpg" > /dev/null
-            echo "=====IMAGE $(basename "$f")"; base64 -i "$RUNNER_TEMP/small.jpg" | fold -w 4000; echo "=====END"
-          done
