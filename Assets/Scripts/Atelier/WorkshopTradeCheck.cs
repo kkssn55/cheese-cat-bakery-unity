@@ -63,6 +63,23 @@ namespace CheeseCat.Atelier
 
             var s=Load(seed.Snapshot());
             yield return null;
+            if (uiReview)
+            {
+                ShopClick("Options");
+                yield return LiveMenu;
+                for (int i=0;i<2;i++) yield return null;
+                yield return CachedMenu;
+                Need(still && !lens.enabled && backdrop && !backdrop.raycastTarget,
+                    "Missing or interactive background on the ledger");
+                still.Release(); // Lost GPU context on return from background
+                yield return null;
+                Need(!still && lens.enabled,"Camera lost on resume");
+                for (int i=0;i<3;i++) yield return null;
+                Need(still && !lens.enabled,"Menu not restored");
+                ShopClick("Close page");
+                yield return null;
+                Need(lens.enabled && !still && !hud.Blocked && s.VisitTime==0,"Menu hid the floor");
+            }
             Need(bakery.VisibleTables==2 && s.NextProject==FitOut.Tables,"Missing opening seats");
             yield return "ui-trade-seats";
             Need(!s.Automatic && Says("첫 판 자동"),"Fresh shop opted into auto");

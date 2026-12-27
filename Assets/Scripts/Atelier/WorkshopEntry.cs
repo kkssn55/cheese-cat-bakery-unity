@@ -163,6 +163,7 @@ namespace CheeseCat.Atelier
         // village. The music follows real foreground time and the final page.
         void LateUpdate()
         {
+            DrawBehindPaper();
             if (!paused) music?.Tick(managing && hud.MusicWanted,audible,Time.unscaledDeltaTime);
         }
 
@@ -257,6 +258,7 @@ namespace CheeseCat.Atelier
             paused = background;
             if (background)
             {
+                ReleasePaper();
                 music?.Suspend();
                 bakeryInput?.Release();
                 bakery?.StopPanning();
