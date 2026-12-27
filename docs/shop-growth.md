@@ -38,7 +38,7 @@
 
 ## 두 지점에 납품하기
 
-**지점 납품**에서 지점별로 **1개 납품**을 누르거나 **자동 꺼짐**을 눌러 자동 납품을 켠다. **거리 보기**에서 본점과 열린 지점의 건물을 볼 수 있다.
+**지점 납품**에서 지점별로 **1개 납품**을 누르거나 **자동 꺼짐**을 눌러 자동 납품을 켠다. 매장 왼쪽 **마을**이나 납품 화면의 **마을 보기**로 [개울가 광장](village.md)을 연다. 문을 연 지점의 건물 또는 이름표를 누르면 납품 화면이 열린다. 출점 전이라면 역 대합실과 공원 정자에서 확장 조건을 확인할 수 있다.
 
 - 역 앞점은 식빵을 한 개에 8골드로 하루 최대 3개, 공원점은 치즈빵을 한 개에 12골드로 하루 최대 5개 받는다.
 - 수동 납품은 진열한 빵에서 지금 손님 몫을 남기고 보낸다. 굽고 있는 판과 옮기는 판은 도착하기 전까지 팔 수 없다.
@@ -52,7 +52,7 @@
 | --- | --- | --- |
 | ![역 앞점의 오늘 납품 가능량과 단가](renders/bakery/growth-loaf-640.jpg) | ![자동 보충을 기다리는 납품](renders/bakery/growth-wait-640.jpg) | ![점포별 납품량과 설정](renders/bakery/growth-dispatch-640.jpg) |
 
-![본점과 역 앞점, 공원점이 나란히 있는 거리](renders/bakery/growth-street-852.jpg)
+![광장 뒤 본점과 개울가의 역 앞점, 공원점](renders/bakery/growth-street-852.jpg)
 
 ## 이전 장부를 처음 열 때
 
@@ -159,7 +159,7 @@
 | 증축한 매장 | [보기](renders/bakery/growth-floor-640.jpg) | [보기](renders/bakery/growth-floor-852.jpg) |
 | 식빵 가격과 목표 | [보기](renders/bakery/growth-loaf-640.jpg) | [보기](renders/bakery/growth-loaf-852.jpg) |
 | 자동 납품 대기 | [보기](renders/bakery/growth-wait-640.jpg) | [보기](renders/bakery/growth-wait-852.jpg) |
-| 거리 보기 | [보기](renders/bakery/growth-street-640.jpg) | [보기](renders/bakery/growth-street-852.jpg) |
+| 마을 지도 | [보기](renders/bakery/growth-street-640.jpg) | [보기](renders/bakery/growth-street-852.jpg) |
 | 자동 납품 켜짐 | [보기](renders/bakery/growth-dispatch-640.jpg) | [보기](renders/bakery/growth-dispatch-852.jpg) |
 | 한 시간 복귀 | [보기](renders/bakery/growth-return-640.jpg) | [보기](renders/bakery/growth-return-852.jpg) |
 | 다음 목표 | [보기](renders/bakery/growth-goal-640.jpg) | [보기](renders/bakery/growth-goal-852.jpg) |
