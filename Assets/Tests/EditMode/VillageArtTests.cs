@@ -171,7 +171,21 @@ namespace CheeseCat.Tests
                         .Single(s=>s.sharedMaterial.name==art.residents[id].name);
                     var rest=cat.sharedMesh.vertices;
                     var box=cat.sharedMesh.bounds;
+                    var bones=cat.bones;
+                    var weights=cat.sharedMesh.boneWeights;
+                    var bind=cat.sharedMesh.bindposes;
+                    var matrices=new Matrix4x4[bones.Length];
+                    // The GLB has a scaled child under the walker. Apply the
+                    // actual bind matrices once, directly into world space.
+                    Vector3 Sole(int i)
+                    {
+                        BoneWeight w=weights[i];
+                        Vector3 P(int j) => matrices[j].MultiplyPoint3x4(rest[i]);
+                        return w.weight0*P(w.boneIndex0)+w.weight1*P(w.boneIndex1)+
+                            w.weight2*P(w.boneIndex2)+w.weight3*P(w.boneIndex3);
+                    }
                     float time=0, worst=0;
+                    float withScale=0,withoutScale=0;
                     var contacts=new int[4];
                     var seen=new System.Collections.Generic.HashSet<int>();
                     for (int frame=0;frame<17*60;frame++)
@@ -185,21 +199,31 @@ namespace CheeseCat.Tests
                         Draw(t-time);
                         time=t;
                         SkinPositions(cat,scratch,out var posed);
+                        for (int i=0;i<matrices.Length;i++) matrices[i]=bones[i].localToWorldMatrix*bind[i];
                         bool right=(index&1)!=0;
-                        float gap=float.PositiveInfinity;
+                        float gap=float.PositiveInfinity, bottom=float.PositiveInfinity, top=float.NegativeInfinity;
                         for (int i=0;i<rest.Length;i++)
                         {
                             if ((rest[i].x>box.center.x)!=right || rest[i].y>box.min.y+box.size.y*.045f) continue;
-                            var p=cat.transform.TransformPoint(posed[i]);
+                            var p=Sole(i);
+                            withScale=Mathf.Max(withScale,Vector3.Distance(p,cat.transform.TransformPoint(posed[i])));
+                            withoutScale=Mathf.Max(withoutScale,Vector3.Distance(p,
+                                cat.transform.position+cat.transform.rotation*posed[i]));
+                            bottom=Mathf.Min(bottom,p.y);
                             if (wood.Raycast(new Ray(p+Vector3.up,Vector3.down),out var hit,2))
+                            {
                                 gap=Mathf.Min(gap,p.y-hit.point.y);
+                                top=Mathf.Max(top,hit.point.y);
+                            }
                         }
                         worst=Mathf.Max(worst,Mathf.Abs(gap));
-                        Assert.That(gap,Is.InRange(-.032f,.032f),"Board contact at step "+index);
+                        TestContext.WriteLine($"Board {index} z={path.Z:F3} sole={bottom:F5} plank={top:F5} gap={gap:F5}");
                         contacts[(right ? 1 : 0)+(path.Yaw>90 ? 2 : 0)]++;
                     }
                     Assert.That(contacts,Has.All.GreaterThanOrEqualTo(4));
                     TestContext.WriteLine($"Bridge sole contacts {contacts.Sum()}, greatest gap {worst:F5}");
+                    TestContext.WriteLine($"BakeMesh transform difference scaled={withScale:F6} unscaled={withoutScale:F6}");
+                    Assert.That(worst,Is.LessThanOrEqualTo(.032f));
                 }
             }
             finally { Object.DestroyImmediate(scratch); Object.DestroyImmediate(parent); }
