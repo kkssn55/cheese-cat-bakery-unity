@@ -58,6 +58,7 @@ namespace CheeseCat.Atelier
         // The reviewed picture of every bread a guest can order, in the order of OvenDay.Orderable. The
         // guest's order bubble shows it beside the lettering. None of them has a face.
         public Sprite[] orders;
+        public BakeryTheme theme;
         public Font jua;
         public AudioClip[] sounds; // In the order of Foley.
         public AudioClip villageMusic;
@@ -219,6 +220,7 @@ namespace CheeseCat.Atelier
                     Prop("town_ground_milk_crate") },
                 biscuit = brush,
                 lettering = Read<Texture2D>("Art/Interface/logo/logo_vertical.png"),
+                theme = Read<BakeryTheme>("Art/Atelier/BakeryTheme.asset"),
                 jua = Read<Font>("Fonts/Jua-Regular.ttf"),
                 villageMusic = Read<AudioClip>("Audio/Village/AcousticWalk.ogg"),
                 sounds = Enum.GetNames(typeof(Foley))
