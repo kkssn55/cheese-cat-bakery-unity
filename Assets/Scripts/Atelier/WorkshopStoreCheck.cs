@@ -734,6 +734,7 @@ namespace CheeseCat.Atelier
         void StoreShot(string label)
         {
             if (!recordStore && label==null) return;
+            if (label==RestingKey || label==DepressedKey) { MeasureTap(label); return; }
             frame.ReadPixels(new Rect(0,0,Screen.width,Screen.height),0,0,false);
             frame.Apply(false);
             if (label==WalkFrame) { WriteWalkFrame(); return; }

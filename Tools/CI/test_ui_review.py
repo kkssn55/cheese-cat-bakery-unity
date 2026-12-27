@@ -35,6 +35,11 @@ class ScreenTests(unittest.TestCase):
                         minText=18, gap=16, density=1, scale=1, contrast=4.5, controls=3, primaries=1, labels=3,
                         safeLeft=0, safeTop=0, safeBottom=0, safeRight=0, weakest="주문")
         self.expected = ["options.png\tOptions"]
+        self.taps = self.source / "response.tsv"
+        self.baseline = ("button\tcallbackMs\treadbackMs\tchanged\tpixels\n"
+                         + "Options\t1.0200\t18.0100\t53\t81\n" * 12
+                         + "Close page\t0.2300\t120.0050\t16\t81\n" * 12)
+        self.taps.write_text(self.baseline)
 
         def chunk(key, value):
             return struct.pack(">I", len(value)) + key + value + struct.pack(">I", zlib.crc32(key + value))
@@ -56,7 +61,28 @@ class ScreenTests(unittest.TestCase):
         (self.source / "V5Posted.json").write_text("{}")
         (self.source / "crop.png").write_bytes(self.png)
         ui_review.collect(self.source, self.out, self.expected)
-        self.assertEqual({p.name for p in self.out.iterdir()}, {"options.png", "screens.tsv", "complete.txt"})
+        self.assertEqual({p.name for p in self.out.iterdir()}, {"options.png", "screens.tsv", "complete.txt", "response.tsv"})
+
+    def test_all_tap_samples_must_reach_rendered_pixels(self):
+        self.assertEqual(len(ui_review.tap_probes(self.taps)), 24)
+        for field, value in (("53", "0"), ("16", "8"), ("16", "88"), ("1.0200", "nan"),
+                             ("1.0200", "18.0101"), ("18.0100", "0.0000"), ("Options", "Close page"),
+                             ("Close page", "Other"), ("18.0100", "+20.0000"), ("\t81", "\t81\textra")):
+            with self.subTest(field=field, value=value):
+                self.taps.write_text(self.baseline.replace(field, value, 1))
+                with self.assertRaisesRegex(ValueError, "Invalid tap"):
+                    ui_review.tap_probes(self.taps)
+
+    def test_tap_samples_are_required_and_cannot_be_symlinks(self):
+        self.taps.write_text(self.baseline[:self.baseline.rfind("\n", 0, -1)])
+        with self.assertRaisesRegex(ValueError, "Incomplete"):
+            ui_review.tap_probes(self.taps)
+        self.taps.unlink()
+        with self.assertRaisesRegex(ValueError, "Missing"):
+            ui_review.tap_probes(self.taps)
+        self.taps.symlink_to(self.source / "screens.tsv")
+        with self.assertRaisesRegex(ValueError, "invalid"):
+            ui_review.tap_probes(self.taps)
 
     def test_reject_repeat_missing_and_out_of_order_screens(self):
         self.write(self.row, self.row)

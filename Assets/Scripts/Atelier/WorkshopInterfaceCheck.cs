@@ -209,6 +209,7 @@ namespace CheeseCat.Atelier
             if (uiReview)
             {
                 Need(measure==null && gallery.Count>=(tradeOnly ? DecisionViews : 154+DecisionViews),"Incomplete UI gallery");
+                WriteTaps();
                 File.WriteAllText(Path.Combine(captures,"complete.txt"),gallery.Count.ToString(CultureInfo.InvariantCulture));
             }
 #if UNITY_STANDALONE_LINUX

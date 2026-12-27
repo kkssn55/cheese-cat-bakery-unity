@@ -68,10 +68,36 @@ def validate(source, expected=None):
     return rows
 
 
+def tap_probes(path):
+    """Export only named controls and bounded, finite timing and pixel counts."""
+    if path.is_symlink() or not path.is_file() or path.stat().st_size > 4096:
+        raise ValueError("Missing or invalid tap probes")
+    fields = ["button", "callbackMs", "readbackMs", "changed", "pixels"]
+    with path.open(encoding="utf-8-sig", newline="") as table:
+        data = list(csv.reader(table, delimiter="\t"))
+    if not data or data[0] != fields or len(data) != 25:
+        raise ValueError("Incomplete tap samples")
+    for i, r in enumerate(data[1:]):
+        if (len(r) != len(fields) or r[0] != ("Options" if i < 12 else "Close page")
+                or not all(re.fullmatch(r"[0-9]{1,6}\.\d{4}", d, re.ASCII) for d in r[1:3])
+                or not all(re.fullmatch(r"[0-9]{1,7}", d) for d in r[3:])
+                or not 0 <= float(r[1]) <= float(r[2]) or float(r[2]) <= 0
+                or not 1 <= int(r[3]) <= int(r[4]) <= 1000000 or int(r[3])*10 < int(r[4])):
+            raise ValueError(f"Invalid tap sample {i+1}")
+    return data[1:]
+
+
 def collect(source, target, expected=None):
     """Export only validated full frames. Never include user data or cropped test assets."""
     rows = validate(source, expected)
+    samples = tap_probes(source / "response.tsv")
+    for name in ("Options", "Close page"):
+        times = sorted(float(r[2]) for r in samples if r[0] == name)
+        median = (times[5]+times[6])/2
+        print(f"Button {name} pointer to pixel readback ms median={median:.2f} "
+              f"peak={max(times):.2f} under100={sum(v < 100 for v in times)}/{len(times)}")
     target.mkdir(parents=True)
+    shutil.copyfile(source / "response.tsv", target / "response.tsv")
     for path in ["screens.tsv", "complete.txt", *(row["file"] for row in rows)]:
         (target / path).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(source / path, target / path)

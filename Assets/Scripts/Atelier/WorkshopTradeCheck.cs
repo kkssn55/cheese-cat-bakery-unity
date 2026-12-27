@@ -65,12 +65,14 @@ namespace CheeseCat.Atelier
             yield return null;
             if (uiReview)
             {
+                foreach (var mark in ProbeTaps("Options")) yield return mark;
                 ShopClick("Options");
                 yield return LiveMenu;
                 for (int i=0;i<2;i++) yield return null;
                 yield return CachedMenu;
                 Need(still && !lens.enabled && backdrop && !backdrop.raycastTarget,
                     "Missing or interactive background on the ledger");
+                foreach (var mark in ProbeTaps("Close page")) yield return mark;
                 still.Release(); // Lost GPU context on return from background
                 yield return null;
                 Need(!still && lens.enabled,"Camera lost on resume");
