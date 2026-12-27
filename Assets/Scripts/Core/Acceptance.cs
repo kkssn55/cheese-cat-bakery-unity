@@ -17,6 +17,7 @@ namespace CheeseCat
 
         public const int CompactWidth = 640, CompactHeight = 360;
         public const int WideWidth = 852, WideHeight = 393;
+        public const int TabletWidth = 1024, TabletHeight = 768;
         // Insets use screen coordinates. A 44px cutout is independent of the 44pt touch minimum.
         public const int CompactCutout = 44, WideCutout = 59, BottomInset = 21;
 

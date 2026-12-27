@@ -711,8 +711,7 @@ namespace CheeseCat.Atelier
             bool returning=label.StartsWith("return-",StringComparison.Ordinal) || label.StartsWith("growth-",StringComparison.Ordinal);
             string folderName=returning ? "continuous" : "bakery";
             File.WriteAllBytes(Path.Combine(captures,folderName,label+".png"),frame.EncodeToPNG());
-            if (returning)
-                File.WriteAllBytes(Path.Combine(captures,folderName,label+".jpg"),frame.EncodeToJPG(85));
+            File.WriteAllBytes(Path.Combine(captures,folderName,label+".jpg"),frame.EncodeToJPG(85));
             printed=frame.GetPixels32();
             Need(printed.Count(c=>c.r>248 && c.b>248 && c.g<10)<=Acceptance.MaxMissingShaderPixels,"Missing shop shader "+label);
             Need(printed.Where((c,i)=>i%149==0).Select(c=>c.r).Distinct().Count()>=Acceptance.MinRedLevels,"Blank shop "+label);
