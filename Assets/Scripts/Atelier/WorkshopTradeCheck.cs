@@ -65,12 +65,31 @@ namespace CheeseCat.Atelier
             yield return null;
             if (uiReview)
             {
+                ReleaseShift();
+                yield return LiveFloor;
+                // A low frame rate warrants a second chance to sample input. The
+                // first draw in this mode must match the direct camera exactly.
+                for (int i=0;i<4;i++) cadence.Present(.08f,true,false);
+                yield return null;
+                yield return SecondFloor;
+                if (kitchenView)
+                {
+                    Need(livePaper && !livePaper.raycastTarget && lens.targetTexture==kitchenView,
+                        "Shift covered the controls");
+                    lens.targetTexture=null;
+                    kitchenView.Release();
+                    yield return null;
+                    Need(lens.enabled && !lens.targetTexture && !kitchenView,"Lost floor graphics on resume");
+                }
+                // Return to the normal automatic selection for the latency measurements.
+                cadence.Reset();
+                for (int i=0;i<6;i++) yield return null;
                 foreach (var mark in ProbeTaps("Options")) yield return mark;
                 ShopClick("Options");
                 yield return LiveMenu;
                 for (int i=0;i<2;i++) yield return null;
                 yield return CachedMenu;
-                Need(still && !lens.enabled && backdrop && !backdrop.raycastTarget,
+                Need(still && !lens.enabled && !kitchenView && !lens.targetTexture && backdrop && !backdrop.raycastTarget,
                     "Missing or interactive background on the ledger");
                 foreach (var mark in ProbeTaps("Close page")) yield return mark;
                 still.Release(); // Lost GPU context on return from background

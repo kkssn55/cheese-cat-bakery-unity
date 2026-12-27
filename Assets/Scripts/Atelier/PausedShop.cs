@@ -35,18 +35,20 @@ namespace CheeseCat.Atelier
         void OnDisable()
         {
             Application.lowMemory-=OnLowMemory;
+            ReleaseShift();
             ReleasePaper();
         }
 
         void OnLowMemory()
         {
             memoryWarning=true;
+            ReleaseShift();
             ReleasePaper();
         }
 
         // The ledger stops the shop clock. Once its page has settled, render that
-        // exact view into the overlay only once. A live shift, staff scheduling,
-        // the village and the portrait camera always need a fresh 3D frame.
+        // exact view into the overlay only once. Never hold this still over a live
+        // shift, staff schedule, village or portrait camera.
         void DrawBehindPaper()
         {
             if (memoryWarning) return;

@@ -743,7 +743,11 @@ namespace CheeseCat.Atelier
             frame.ReadPixels(new Rect(0,0,Screen.width,Screen.height),0,0,false);
             frame.Apply(false);
             if (label==WalkFrame) { WriteWalkFrame(); return; }
-            if (label==LiveMenu || label==CachedMenu) { CompareMenu(label); return; }
+            if (label==LiveMenu || label==CachedMenu || label==LiveFloor || label==SecondFloor)
+            {
+                CompareMenu(label);
+                return;
+            }
             if (label!=null && (label.StartsWith("live-",StringComparison.Ordinal) || label.StartsWith("ui-",StringComparison.Ordinal)))
             {
                 var folder=Directory.CreateDirectory(Path.Combine(captures,label.StartsWith("ui-",StringComparison.Ordinal) ? "interface" : "continuous"));

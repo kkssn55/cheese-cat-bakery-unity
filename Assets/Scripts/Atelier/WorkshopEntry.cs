@@ -45,7 +45,7 @@ namespace CheeseCat.Atelier
             QualitySettings.antiAliasing = 2;
             sound = new ShopSound(gameObject,art.sounds);
             hud = new ShopHud(transform,art,() => SetOpen(true),() => SetOpen(false));
-            hud.TapSound=()=>{ if (audible) sound.Play(1.94f,.055f); };
+            hud.TapSound=TouchFeedback;
             ConfigureCheck();
             music = new VillageMusic(gameObject,art.villageMusic,isolated);
             hud.Fit(Safe,Screen.width,Screen.height,Screen.dpi / 160);
@@ -163,6 +163,7 @@ namespace CheeseCat.Atelier
         // village. The music follows real foreground time and the final page.
         void LateUpdate()
         {
+            DrawShift();
             DrawBehindPaper();
             if (!paused) music?.Tick(managing && hud.MusicWanted,audible,Time.unscaledDeltaTime);
         }
@@ -258,6 +259,7 @@ namespace CheeseCat.Atelier
             paused = background;
             if (background)
             {
+                ReleaseShift();
                 ReleasePaper();
                 music?.Suspend();
                 bakeryInput?.Release();

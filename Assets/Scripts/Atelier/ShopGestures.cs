@@ -26,7 +26,7 @@ namespace CheeseCat.Atelier
             beganOnGuest=GuestAt(pixel);
             heldOrder=hud.Counter;
             CameraPlan.Grab();
-            if (audible) sound.Play(1.94f,.055f);
+            TouchFeedback();
             hud.TouchMark(pixel);
             if (hud.Arranging)
             {

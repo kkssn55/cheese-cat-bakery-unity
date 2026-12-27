@@ -19,13 +19,14 @@ namespace CheeseCat.Atelier
         string measure,metrics;
         int skipped;
 
+        const string LiveFloor="direct-floor",SecondFloor="hud-floor";
         const string LiveMenu="live-menu-check", CachedMenu="cached-menu-check";
         Color32[] renderedRoom;
         void CompareMenu(string label)
         {
             // Both reads happen at the end of the frame. Detect a flipped,
             // missing or incorrectly gamma-corrected backdrop on the actual GPU.
-            if (label==LiveMenu)
+            if (label==LiveMenu || label==LiveFloor)
             {
                 renderedRoom=frame.GetPixels32();
                 return;
@@ -39,8 +40,9 @@ namespace CheeseCat.Atelier
                 if (Math.Abs(x.r-y.r)>5 || Math.Abs(x.g-y.g)>5 || Math.Abs(x.b-y.b)>5) drift++;
             }
             renderedRoom=null;
-            Debug.Log($"Bakery menu {Screen.width} changed={drift}/{cached.Length}");
-            Need(drift<cached.Length/100,"Menu changed the paused shop");
+            string key=label==CachedMenu ? "menu" : "shift";
+            Debug.Log($"Bakery {key} {Screen.width} changed={drift}/{cached.Length}");
+            Need(drift<cached.Length/100,key+" changed the kitchen");
         }
         readonly HashSet<string> gallery=new HashSet<string>();
         const string Header="file\tpage\twidth\theight\tsafeLeft\tsafeBottom\tsafeRight\tsafeTop\tscale\tdensity\tcontrols\tminTouchPt\tgap\tminText\tprimaries\tlabels\tcontrast\tweakest\n";
