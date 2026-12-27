@@ -63,14 +63,24 @@ namespace CheeseCat.Atelier
             base.OnPointerUp(e);
         }
 
+        // A live control can be rebound between pointer-down and pointer-up.
+        // Keep ownership until release, but never forward it to the new action.
+        internal void CancelPress()
+        {
+            released=null;
+            if (!held.HasValue) return;
+            cancelled=true;
+            if (hinting && paper) paper.HintText(null);
+            hinting=false;
+            if (paper) paper.State(false,!IsInteractable(),false);
+        }
+
         public override void OnPointerExit(PointerEventData e)
         {
             if (held==e.pointerId)
             {
                 e.eligibleForClick=false;
-                cancelled=true;
-                if (hinting && paper) paper.HintText(null);
-                hinting=false;
+                CancelPress();
                 base.OnPointerUp(e);
             }
             base.OnPointerExit(e);

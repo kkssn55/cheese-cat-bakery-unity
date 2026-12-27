@@ -19,7 +19,8 @@ namespace CheeseCat.Atelier
         Action<Foley> foley;
         RectTransform service;
         Text calendar, tillGold, guidance, recipeLabel, number, gateLabel, minutesLeft, ticketInfo;
-        Button gate, ticket, manage;
+        PaperButton gate, ticket;
+        Button manage;
         readonly Button[] bins = new Button[3];
         Image hotLoaf, nextMarker, timerPaper, timedFill, breadImage, timeIcon, timeTrack;
         float timeWidth;
@@ -124,7 +125,7 @@ namespace CheeseCat.Atelier
             timeTrack=Gauge(timerPaper.transform,"Oven track",-U(10),0,U(112),Theme.gaugeHeight,Pigment.Cream200);
             timedFill=Gauge(timeTrack.transform,"Bread rising",0,0,U(112),Theme.gaugeHeight,Pigment.Cheese400);
             minutesLeft=Label(timerPaper.transform,"",Theme.smallButton,U(81),0,U(62),U(40));
-            ticket=Key(service,"Order",CustomerPage,0,0,0,0,null,PaperRole.Card,true);
+            ticket=Key(service,"Order",TicketPage,0,0,0,0,null,PaperRole.Card,true);
             hotLoaf=Draw(Face(ticket),art.MenuPicture(Bread.Cheese),-U(85),0,U(51),U(48));
             ticketInfo=Caption(Face(ticket),"",Theme.smallButton,.27f,.1f,.95f,.9f);
             BuildTrade();
@@ -283,7 +284,15 @@ namespace CheeseCat.Atelier
         // must not switch the refill off or open the ledger.
         const float GateRest=.6f;
         float gateRest;
-        int priorDeal;
+        // Don't bind a press to text that changes every second. These are the
+        // parts of the order that can change what a customer tap actually does.
+        internal (int day,int guest,BuyerStep step,bool ready,int deal) Counter =>
+            (Store.Day,Store.Completed,Store.Customer,Store.CanServe,Store.Deal);
+        (int day,int guest,BuyerStep step,bool ready,int deal) priorCounter;
+        void TicketPage()
+        {
+            if (priorCounter==Counter) CustomerPage();
+        }
         // An explicit first tap starts the paid loop. A new save with a hand-picked
         // ingredient, a reservation or a route must keep the manual action.
         bool QuickStart => Store.Continuous && Store.Day==1 && Store.Transfer.day==0 && !Store.Automatic &&
@@ -292,7 +301,7 @@ namespace CheeseCat.Atelier
             run.NextRecipe==Bread.None && Store.PreviousBatches==0 && Store.Goal(Store.Wanted)>0;
         void DoorAction()
         {
-            if (gateRest>0) return;
+            if (gateRest>0 || priorCounter!=Counter) return;
             if (QuickStart)
             {
                 run.Automate(true);
@@ -364,7 +373,7 @@ namespace CheeseCat.Atelier
         }
 
         bool priorManual;
-        int priorDay, priorWait;
+        int priorWait;
         string Cue()
         {
             if (Arranging) return "탁자를 끌어요";
@@ -444,7 +453,7 @@ namespace CheeseCat.Atelier
             }
             bool waiting=Store.Customer==BuyerStep.Waiting;
             var action=ThumbAction();
-            gateLabel.text=QuickStart ? "첫 판 자동" : Store.CanServe ?
+            string actionText=QuickStart ? "첫 판 자동" : Store.CanServe ?
                 Store.WindowOrder(Store.Wanted,Store.Price(Store.Wanted))>0 ? "세트 건네기" : "빵 건네기" :
                 action==WorkPlace.Board ? (run.Choices().Multiple ? "빵 고르기" : "반죽하기") :
                 action==WorkPlace.Oven ? Store.Step==BakeStep.Dough ? "화덕에 넣기" : "빵 꺼내기" :
@@ -453,6 +462,8 @@ namespace CheeseCat.Atelier
                 Store.Deal>0 ? "깎아 팔기" : run.Guide==null && Store.InBowl>0 ? "재료 수정" : waiting ? "손님 응대" : Store.InBowl>0 || ShopRun.Pantry(run.Current) ? "재료 수정" :
                 run.Pending>0 ? (run.ManualRoute ? "이동 취소" : "자동 끄기") :
                 Store.Hours==ShopHours.Preparing ? "주문 예상" : "영업 현황";
+            if (gateLabel.text!=actionText) gate.CancelPress();
+            gateLabel.text=actionText;
             bool ticketOn=Store.Customer==BuyerStep.Looking || Store.Customer==BuyerStep.Waiting ||
                 Store.Customer==BuyerStep.Leaving && Store.LastSale!=Bread.None;
             ticket.gameObject.SetActive(ticketOn);
@@ -480,8 +491,8 @@ namespace CheeseCat.Atelier
                 if (noticeLeft<=0) savedStep=-1;
             }
             if (gateRest>0) gateRest-=dt;
-            if (priorDeal>0 && Store.Deal==0) gateRest=GateRest;
-            priorDeal=Store.Deal;
+            var now=Counter;
+            if (priorCounter.deal>0 && now.deal==0) gateRest=GateRest;
             DrawCards(room);
             DrawTrade(room,dt);
             var nextStation=run.Suggest();
@@ -489,20 +500,25 @@ namespace CheeseCat.Atelier
             int wait=Store.Continuous && Store.Customer==BuyerStep.Waiting ?
                 (BakeryBusiness.Visit+BakeryBusiness.Patience-Store.VisitTime+999)/1000 : 0;
             int carried=Store.Delivery.count+Store.PreviousBatches;
-            if (priorSide!=Store.SideBatch.count || priorCarried!=carried || priorWait!=wait || priorDay!=Store.Day || priorManual!=run.ManualRoute ||
+            if (priorSide!=Store.SideBatch.count || priorCarried!=carried || priorWait!=wait || priorManual!=run.ManualRoute ||
                 priorReservation!=run.NextRecipe ||
                 nextStation!=direction || run.Reached!=WorkPlace.Floor || savedStep!=(int)Store.Step ||
-                priorBuyer!=Store.Customer || wasWorking!=run.IsWorking || queueTip!=planned)
+                priorCounter!=now || wasWorking!=run.IsWorking || queueTip!=planned)
             {
                 priorSide=Store.SideBatch.count;
                 priorReservation=run.NextRecipe;
                 priorCarried=carried;
                 priorWait=wait;
-                priorDay=Store.Day;
+                if (priorCounter!=now)
+                {
+                    ticket.CancelPress();
+                    if (priorCounter.day!=now.day || priorCounter.guest!=now.guest)
+                        gate.CancelPress();
+                    priorCounter=now;
+                }
                 priorManual=run.ManualRoute;
                 direction=nextStation;
                 savedStep=(int)Store.Step;
-                priorBuyer=Store.Customer;
                 wasWorking=run.IsWorking;
                 queueTip=planned;
                 RefreshBar();
@@ -596,7 +612,6 @@ namespace CheeseCat.Atelier
             ((Vector2)room.Camera.WorldToScreenPoint(BakehouseView.Centre(place))-last.min)/scale;
         WorkPlace queueTip;
         Bread priorReservation;
-        BuyerStep priorBuyer;
         bool wasWorking;
     }
 }

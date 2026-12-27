@@ -5,6 +5,15 @@ namespace CheeseCat.Atelier
     public sealed partial class WorkshopEntry
     {
         Vector2 previousPoint;
+        bool beganOnGuest;
+        (int day,int guest,BuyerStep step,bool ready,int deal) heldOrder;
+
+        bool GuestAt(Vector2 pixel)
+        {
+            if (!bakery.Visitor || owner.Store.Wanted==Bread.None) return false;
+            var guest=(Vector2)lens.WorldToScreenPoint(bakery.Visitor.position+Vector3.up*.45f);
+            return (guest-pixel).magnitude<=Mathf.Max(hud.FingerRadius,.094f*Safe.height);
+        }
         bool panning,catTouched,stroked,multi,ignorePinch,canPan;
         int grabbedSeat=-1;
         float nextPurr;
@@ -14,6 +23,8 @@ namespace CheeseCat.Atelier
         {
             if (hud.Blocked || !owner.Store.Continuous) return;
             previousPoint=pixel;
+            beganOnGuest=GuestAt(pixel);
+            heldOrder=hud.Counter;
             CameraPlan.Grab();
             if (audible) sound.Play(1.94f,.055f);
             hud.TouchMark(pixel);
@@ -89,6 +100,8 @@ namespace CheeseCat.Atelier
                 if (bakeryInput.Held || release) Pet(bakeryInput.Held);
                 return true;
             }
+            if (release && !drag && (beganOnGuest || GuestAt(pixel)) &&
+                (!beganOnGuest || heldOrder!=hud.Counter || !GuestAt(pixel))) return true;
             if (drag && canPan)
             {
                 Vector2 delta=pixel-previousPoint;

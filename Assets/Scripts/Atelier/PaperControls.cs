@@ -118,7 +118,7 @@ namespace CheeseCat.Atelier
             return hit;
         }
 
-        Button Key(Transform parent,string id,UnityAction click,float x,float y,float w,float h,
+        PaperButton Key(Transform parent,string id,UnityAction click,float x,float y,float w,float h,
             string words=null,PaperRole role=PaperRole.Secondary,bool hud=false)
         {
             var hit=ButtonOn<PaperButton>(parent,id,role,click,hud);

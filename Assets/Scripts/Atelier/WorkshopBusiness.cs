@@ -273,11 +273,7 @@ namespace CheeseCat.Atelier
                     var wing=(Vector2)bakery.WindowPoint(BakehouseView.WingX(i),.74f,-1.99f);
                     if ((wing-pixel).magnitude<=Mathf.Max(hud.FingerRadius,.082f*Safe.height)) { hud.OpenWing(i); return; }
                 }
-                if (bakery.Visitor && owner.Store.Wanted!=Bread.None)
-                {
-                    var guest = (Vector2)lens.WorldToScreenPoint(bakery.Visitor.position+Vector3.up*.45f);
-                    if ((guest-pixel).magnitude<=Mathf.Max(hud.FingerRadius,.094f*Safe.height)) { hud.CustomerPage(); return; }
-                }
+                if (GuestAt(pixel)) { hud.CustomerPage(); return; }
                 var slate=(Vector2)bakery.WindowPoint(2.04f,.526f,-1.935f);
                 float finger=hud.FingerRadius;
                 if (Mathf.Abs(pixel.x-slate.x)<=finger && Mathf.Abs(pixel.y-slate.y)<=finger)

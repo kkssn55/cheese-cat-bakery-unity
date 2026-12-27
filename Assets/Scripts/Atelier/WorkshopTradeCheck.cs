@@ -184,12 +184,39 @@ namespace CheeseCat.Atelier
 
             order.tags=null;
             order.price[1]=0;
+            // The visitor can pay while a finger is down. Releasing that finger
+            // must not activate the next action, even on an unchanged UI object.
+            foreach (var id in new[] { "Shop door", "Order" })
+            {
+                s=Load(order);
+                for (int i=0;i<41;i++) TickBakery(.05f);
+                yield return null;
+                Need(s.CanServe,"Cannot start tap on "+id);
+                var key=hud.Safe.GetComponentsInChildren<Button>().Single(b=>b.name==id);
+                var touch=new PointerEventData(EventSystem.current) {pointerId=3, eligibleForClick=true};
+                ExecuteEvents.Execute(key.gameObject,touch,ExecuteEvents.pointerDownHandler);
+                for (int i=0;i<21;i++) TickBakery(.05f);
+                ExecuteEvents.Execute(key.gameObject,touch,ExecuteEvents.pointerUpHandler);
+                ExecuteEvents.Execute(key.gameObject,touch,ExecuteEvents.pointerClickHandler);
+                Need(!hud.Blocked && s.Completed==1 && s.Sales==10 && s.Report.assists==0,
+                    "Release followed a different order on "+id);
+            }
             s=Load(order);
             yield return null;
             foreach (var v in Live(41)) yield return v;
             Need(s.CanServe && Says("눌러서 건네기"),"No early service");
             yield return "ui-trade-serve";
             var cat=(Vector2)lens.WorldToScreenPoint(bakery.Visitor.position+Vector3.up*.45f);
+            Pointer(cat,true);
+            for (int i=0;i<21;i++) TickBakery(.05f);
+            // A guest walking away must not expose a till or a walk target to the release.
+            bakeryInput.Pointer(cat,false,true,Safe,HitsHud);
+            Need(!hud.Blocked && owner.Pending==0 && !owner.ManualRoute && s.Completed==1 &&
+                s.Sales==10 && s.Report.assists==0,"Release passed through a departing guest");
+            s=Load(order);
+            for (int i=0;i<41;i++) TickBakery(.05f);
+            yield return null;
+            cat=(Vector2)lens.WorldToScreenPoint(bakery.Visitor.position+Vector3.up*.45f);
             Pointer(cat,true);
             Pointer(cat,false,true);
             foreach (var v in Live(3)) yield return v;

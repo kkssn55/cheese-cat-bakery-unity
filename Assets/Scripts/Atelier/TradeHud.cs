@@ -150,7 +150,8 @@ namespace CheeseCat.Atelier
         {
             frameTables=false;
             lastRate=int.MinValue;
-            gateRest=priorDeal=0;
+            gateRest=0;
+            priorCounter=default;
             shownGold=lastCash=-1;
             seenDay=Store.Day;
             seenSales=Store.Sales;
