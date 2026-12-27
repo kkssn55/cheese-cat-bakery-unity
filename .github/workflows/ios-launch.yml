@@ -6,6 +6,11 @@ name: iOS launch
 on:
   # Unity Personal 좌석을 사용하는 일반 CI와 별개로, iOS 배포 전에 수동으로 실행한다.
   workflow_dispatch:
+    inputs:
+      export_run:
+        description: '게임 소스가 같은 앞선 실행의 번호. 넣으면 그 실행이 내보낸 Xcode 프로젝트를 다시 쓴다'
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -14,6 +19,7 @@ permissions:
 jobs:
   export:
     name: iOS simulator export
+    if: inputs.export_run == ''
     runs-on: ubuntu-latest
     timeout-minutes: 120
     # ci.yml과 같은 Unity 좌석을 쓴다.
@@ -69,6 +75,7 @@ jobs:
   launch:
     name: Open the app on iOS 27
     needs: export
+    if: ${{ !cancelled() && (needs.export.result == 'success' || inputs.export_run != '') }}
     # TestFlight 업로드와 같은 Xcode 27 러너(GitHub 표준 러너).
     runs-on: ${{ vars.IOS_RUNNER || 'xcode-27' }}
     timeout-minutes: 90
@@ -76,10 +83,27 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - name: Get the export of this run
+      - name: Get the export of this run, or of an earlier run with the same game sources
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -n ios-simulator-xcode -D "$RUNNER_TEMP/unity"
+          EXPORT_RUN: ${{ inputs.export_run || github.run_id }}
+        run: |
+          set -euo pipefail
+          if [ "$EXPORT_RUN" != "$GITHUB_RUN_ID" ]; then
+            [[ "$EXPORT_RUN" =~ ^[0-9]+$ ]]
+            SHA=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$EXPORT_RUN" --jq .head_sha)
+            # git 인증을 저장하지 않으므로 파일 해시 목록을 API로 비교한다. .meta는 앱에 들어가지 않는다.
+            sources() {
+              gh api "repos/$GITHUB_REPOSITORY/git/trees/$1?recursive=1" \
+                --jq 'if .truncated then error("truncated") else .tree[] end | select(.type == "blob")
+                      | select(.path | test("^(Assets|Packages|ProjectSettings)/")) | select(.path | endswith(".meta") | not) | .path + " " + .sha'
+            }
+            sources "$SHA" > "$RUNNER_TEMP/then.txt"
+            sources "$GITHUB_SHA" > "$RUNNER_TEMP/now.txt"
+            test -s "$RUNNER_TEMP/now.txt"
+            diff "$RUNNER_TEMP/then.txt" "$RUNNER_TEMP/now.txt"
+          fi
+          gh run download "$EXPORT_RUN" -R "$GITHUB_REPOSITORY" -n ios-simulator-xcode -D "$RUNNER_TEMP/unity"
       - name: Select the latest stable Xcode
         run: |
           XCODE=$(ls -d /Applications/Xcode*.app | grep -vi beta | sort -V | tail -1)
@@ -102,6 +126,15 @@ jobs:
           APP=$(find "$RUNNER_TEMP/derived/Build/Products" -maxdepth 2 -name '*.app' | head -1)
           python3 Tools/CI/verify_result.py ios-app "$APP"
           python3 Tools/CI/ios_launch.py "$APP" "$RUNNER_TEMP/launch" --device "iPhone 17" --device "iPad (A16)"
+      # 결과를 받지 않고도 화면을 볼 수 있게 기록에 남긴다. 실패한 화면도 남는다.
+      - name: Show the screens
+        if: always()
+        run: |
+          for shot in "$RUNNER_TEMP"/launch/*.png; do
+            [ -f "$shot" ] || continue
+            sips -s format jpeg -s formatOptions 70 -Z 1200 "$shot" --out "$RUNNER_TEMP/small.jpg" > /dev/null
+            base64 -b 6000 -i "$RUNNER_TEMP/small.jpg" | sed "s|^|IOSJPG $(basename "$shot") |"
+          done
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:

@@ -7,7 +7,9 @@ without a UIScene manifest archives, uploads and passes Apple's processing, then
 
 1. A copy of the app without its scene manifest must die at launch. That proves the check sees the crash.
 2. The app must still run after 40 seconds, with Unity started.
-3. Another app is opened over it: Unity must get the pause. Then the game must come back in the same process.
+3. Another app is opened over it: the shop must be saved at that moment. Then the game must come back in
+   the same process and save the return. The saved time in the simulator's own preferences proves both:
+   Unity's "-> application..." lines stay in the output buffer of a paused app, so the log cannot.
 4. A forced quit and a second cold start must also work.
 Screenshots, the app's output and a filtered crash summary go to the output folder.
 """
@@ -25,6 +27,7 @@ from pathlib import Path
 from verify_identity import APP_ID
 
 MANIFEST = "UIApplicationSceneManifest"
+SAVE = "cheesecat.bakery.business.v1"
 REPORTS = Path.home() / "Library/Logs/DiagnosticReports"
 
 
@@ -85,6 +88,25 @@ class App:
     def alive(self):
         listing = simctl("spawn", self.udid, "launchctl", "list")
         return any(APP_ID in line and line.split()[0] == str(self.pid) for line in listing.splitlines())
+
+    def saved(self):
+        """When the shop on disk was saved (UTC seconds), 0 without a save. Both copies must agree."""
+        folder = simctl("get_app_container", self.udid, APP_ID, "data", check=False).strip()
+        path = Path(folder) / "Library/Preferences" / f"{APP_ID}.plist"
+        if not folder or not path.is_file():
+            return 0
+        data = plistlib.loads(path.read_bytes())
+        if not data.get(SAVE) or data[SAVE] != data.get(SAVE + ".backup"):
+            return 0
+        return json.loads(data[SAVE])["book"]["savedUtc"]
+
+    def saves_after(self, moment, seconds=30):
+        """The simulator writes preferences a little later than the app asks."""
+        for _ in range(seconds):
+            if self.saved() >= moment:
+                return True
+            time.sleep(1)
+        return False
 
     def lines(self, text):
         return self.log.read_text(errors="replace").count(text) if self.log.exists() else 0
@@ -149,14 +171,17 @@ def expect_play(udid, app, out, tag):
     game.expect("Exception" not in game.log.read_text(errors="replace"), "threw an exception")
     game.shot("40s")
 
+    left = int(time.time())
     simctl("launch", udid, "com.apple.Preferences")
-    time.sleep(6)
+    game.expect(game.saves_after(left), "did not save the shop when the player left")
     game.shot("away")
-    game.expect(game.lines("-> applicationWillResignActive()") == 1 and game.lines("-> applicationDidEnterBackground()") == 1,
-                "Unity was not paused when the player left")
+    time.sleep(3)
+    away = game.saved()
+    time.sleep(12)
+    game.expect(game.alive() and game.saved() == away, "died or kept running behind the other app")
+    returned = int(time.time())
     game.expect(game.start() == first, "was restarted instead of coming back")
-    time.sleep(6)
-    game.expect(game.alive() and game.lines("-> applicationDidBecomeActive()") == 2, "did not come back")
+    game.expect(game.saves_after(returned) and game.alive(), "did not come back")
     game.shot("back")
 
     simctl("terminate", udid, APP_ID)
