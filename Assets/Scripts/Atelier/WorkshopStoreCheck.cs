@@ -119,7 +119,13 @@ namespace CheeseCat.Atelier
         {
             string raw=Serialize(owner);
             var resumed=ReadShop(raw,out bool future);
-            Need(!future && resumed!=null && Serialize(resumed)==raw,"Invalid bakery save on "+owner.Store.Step);
+            Need(!future && resumed!=null,"Rejected bakery save on "+owner.Store.Step);
+            // Keep the byte-for-byte check. Report which part changed without including save data.
+            Need(JsonUtility.ToJson(resumed.Store.Snapshot())==JsonUtility.ToJson(owner.Store.Snapshot()),
+                "Ledger changed on "+owner.Store.Step);
+            Need(Serialize(resumed)==raw,"Baker pose changed on "+owner.Store.Step+
+                $" ({owner.Cook.X:R},{owner.Cook.Z:R},{owner.Cook.Yaw:R})"+
+                $" to ({resumed.Cook.X:R},{resumed.Cook.Z:R},{resumed.Cook.Yaw:R})");
         }
 
         // Real player JSON, clock injected only at the checkpoint and return boundary.

@@ -173,7 +173,13 @@ namespace CheeseCat
                 X=end.x; Z=end.z;
                 speed=0;
                 if(left>1) { left--; return WorkPlace.Floor; }
-                if(Target!=WorkPlace.Floor && !Face(final,dt)) return WorkPlace.Floor;
+                if(Target!=WorkPlace.Floor)
+                {
+                    if(!Face(final,dt)) return WorkPlace.Floor;
+                    // Face accepts a small angular error. Store the canonical station pose
+                    // on the arrival frame, just as ReadShop does for dough on the board.
+                    Yaw=BakerPath.Delta(0,final);
+                }
                 var arrived=Target;
                 Stop();
                 return arrived;
