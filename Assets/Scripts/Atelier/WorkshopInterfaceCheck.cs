@@ -126,8 +126,7 @@ namespace CheeseCat.Atelier
         void HideLetters()
         {
             printed=frame.GetPixels32();
-            letters=hud.Safe.GetComponentsInChildren<Text>().Where(t=>t.enabled).ToArray();
-            foreach (var label in letters) label.enabled=false;
+            letters=LiftInk(hud.Safe);
         }
 
         void MeasurePaper(Color32[] desk)

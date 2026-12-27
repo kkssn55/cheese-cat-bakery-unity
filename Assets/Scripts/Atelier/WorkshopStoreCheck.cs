@@ -720,7 +720,7 @@ namespace CheeseCat.Atelier
         }
 
         Color32[] printed;
-        Text[] letters;
+        (Text label,Rect[] glyphs)[] letters;
         string inkPage;
         void CheckInk(Color32[] desk)
         {
@@ -777,8 +777,7 @@ namespace CheeseCat.Atelier
             shopMinTouch=minTouch;
             shopMinText=minText1080;
             inkPage=label;
-            letters=hud.Safe.GetComponentsInChildren<Text>();
-            foreach (var t in letters) t.enabled=false;
+            letters=LiftInk(hud.Safe);
             if (!returning) storeViews++;
         }
     }

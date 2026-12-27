@@ -53,17 +53,16 @@ namespace CheeseCat.Atelier
             {
                 yield return null;
                 yield return new WaitForEndOfFrame();
-                var letters=hud.Safe.GetComponentsInChildren<UnityEngine.UI.Text>();
                 var page=new Texture2D(Screen.width,Screen.height,TextureFormat.RGB24,false);
                 Color32[] Pixels()
                 {
                     page.ReadPixels(new Rect(0,0,Screen.width,Screen.height),0,0,false);
                     return page.GetPixels32();
                 }
+                var printed=Pixels();
+                var letters=LiftInk(hud.Safe);
                 try
                 {
-                    var printed=Pixels();
-                    foreach (var label in letters) label.enabled=false;
                     yield return null;
                     yield return new WaitForEndOfFrame();
                     double ratio=TextContrast(letters,printed,Pixels(),view,out _);
@@ -71,7 +70,7 @@ namespace CheeseCat.Atelier
                 }
                 finally
                 {
-                    foreach (var label in letters) label.enabled=true;
+                    foreach (var pair in letters) pair.label.enabled=true;
                     Destroy(page);
                 }
             }

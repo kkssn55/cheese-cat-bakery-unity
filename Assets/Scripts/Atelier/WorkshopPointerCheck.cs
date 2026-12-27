@@ -117,30 +117,63 @@ namespace CheeseCat.Atelier
             return .2126*Linear(c.r)+.7152*Linear(c.g)+.0722*Linear(c.b);
         }
 
-        // Read the actual paper behind each glyph on a second frame with the same
-        // time and camera. The anti-aliased edge is not the intended foreground colour.
-        static double TextContrast(Text[] letters,Color32[] printed,Color32[] desk,string inkPage,out string at)
+        // The label rectangle on a pill includes its transparent corners.
+        // A moving ear or a fence behind them isn't under the letters. Read the
+        // final quads after Jua tracking, tabular alignment and press scaling.
+        static Rect[] PrintedQuads(Text label)
+        {
+            if (string.IsNullOrEmpty(label.text)) return Array.Empty<Rect>();
+            var mesh=label.canvasRenderer.GetMesh();
+            Need(mesh && mesh.vertexCount>0 && mesh.vertexCount%4==0,"Missing text mesh "+label.text);
+            var vertices=mesh.vertices;
+            var boxes=new Rect[vertices.Length/4];
+            for (int i=0;i<vertices.Length;i+=4)
+            {
+                var p=label.transform.TransformPoint(vertices[i]);
+                var q=label.transform.TransformPoint(vertices[i+2]);
+                boxes[i/4]=Rect.MinMaxRect(Mathf.Min(p.x,q.x),Mathf.Min(p.y,q.y),
+                    Mathf.Max(p.x,q.x),Mathf.Max(p.y,q.y));
+            }
+            return boxes;
+        }
+
+        static (Text label,Rect[] glyphs)[] LiftInk(Transform root)
+        {
+            var marked=root.GetComponentsInChildren<Text>().Where(t=>t.enabled)
+                .Select(t=>(label:t,glyphs:PrintedQuads(t))).ToArray();
+            foreach (var mark in marked) mark.label.enabled=false;
+            return marked;
+        }
+
+        // Compare the pixels in every glyph against the same view without type.
+        // Outside the glyphs, changes to the scenery cannot bias this result.
+        static double TextContrast((Text label,Rect[] glyphs)[] letters,Color32[] printed,Color32[] desk,string inkPage,out string at)
         {
             double lowest=double.PositiveInfinity;
             at="";
-            foreach (var label in letters)
+            foreach (var pair in letters) pair.label.enabled=true;
+            foreach (var (label,glyphs) in letters)
             {
-                label.enabled=true;
                 if (label.text.Length==0) continue;
-                var box=BoundsOf(label);
                 double front=Relative(label.color);
                 int changed=0;
-                for (int y=Mathf.FloorToInt(box.yMin);y<Mathf.CeilToInt(box.yMax);y++)
-                for (int x=Mathf.FloorToInt(box.xMin);x<Mathf.CeilToInt(box.xMax);x++)
+                foreach (var box in glyphs)
                 {
-                    int i=y*Screen.width+x;
-                    var p=printed[i];
-                    var b=desk[i];
-                    if (Math.Abs(p.r-b.r)+Math.Abs(p.g-b.g)+Math.Abs(p.b-b.b)<32) continue;
-                    changed++;
-                    double back=Relative(b);
-                    double ratio=(Math.Max(front,back)+.05)/(Math.Min(front,back)+.05);
-                    if (ratio<lowest) { lowest=ratio; at=label.text+" at "+x+","+y; }
+                    if (box.width==0 || box.height==0) continue;
+                    Need(box.xMin>=0 && box.xMax<=Screen.width && box.yMin>=0 && box.yMax<=Screen.height,
+                        "Glyph off screen "+inkPage+" "+label.text);
+                    for (int y=Mathf.FloorToInt(box.yMin);y<Mathf.CeilToInt(box.yMax);y++)
+                    for (int x=Mathf.FloorToInt(box.xMin);x<Mathf.CeilToInt(box.xMax);x++)
+                    {
+                        int i=y*Screen.width+x;
+                        var p=printed[i];
+                        var b=desk[i];
+                        if (Math.Abs(p.r-b.r)+Math.Abs(p.g-b.g)+Math.Abs(p.b-b.b)<32) continue;
+                        changed++;
+                        double back=Relative(b);
+                        double ratio=(Math.Max(front,back)+.05)/(Math.Min(front,back)+.05);
+                        if (ratio<lowest) { lowest=ratio; at=label.text+" at "+x+","+y; }
+                    }
                 }
                 Need(changed>0,"Invisible text "+label.text+" on "+inkPage);
             }
