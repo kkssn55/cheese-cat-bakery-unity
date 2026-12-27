@@ -85,7 +85,10 @@ namespace CheeseCat.Atelier
             }
             var s=owner.Store;
             var view=lens.projectionMatrix*lens.worldToCameraMatrix;
-            var service=(s.Day,s.Completed,s.Customer,s.Cash,s.OnDisplay,s.Step,s.InBowl,s.SideBatch.count,s.Delivery.count);
+            // Looking and waiting use the same pose at the counter. Only
+            // the order button changes when the customer's wait begins.
+            var pose=s.Customer==BuyerStep.Waiting ? BuyerStep.Looking : s.Customer;
+            var service=(s.Day,s.Completed,pose,s.Cash,s.OnDisplay,s.Step,s.InBowl,s.SideBatch.count,s.Delivery.count);
             bool changed=pictured!=owner || view!=lastView || service!=lastService ||
                 shopTime<shownTime || shopTime-shownTime>.125f ||
                 multi || panning || CameraPlan.Focusing || floor.Pleased ||

@@ -99,10 +99,10 @@ namespace CheeseCat
             return false;
         }
 
-        public MenuEstimate EstimateBoard(int selection,bool? milk=null)
+        public MenuEstimate EstimateBoard(int selection,bool? milk=null,WindowStyle? style=null)
         {
             if (!CanList(selection)) return default;
-            int requested=0,buyers=0,receipts=0,materials=0,cups=0;
+            int requested=0,buyers=0,receipts=0,materials=0,cups=0,styleTips=0;
             var first=Headliner(selection);
             for (int i=Completed;i<Guests;i++)
             {
@@ -116,10 +116,11 @@ namespace CheeseCat
                 int paid=Math.Min(Price(id),budget);
                 int drink=MilkFor(i,id,paid,milk ?? OfferMilk);
                 if (drink>0) cups++;
+                styleTips+=StyleTip(style ?? Decor,drink);
                 receipts+=paid+drink+(special ? 1 : 0);
                 materials+=Cost(ShopMenu.Get(id));
             }
-            return new MenuEstimate(requested,buyers,receipts,materials+MilkCost*cups,cups);
+            return new MenuEstimate(requested,buyers,receipts+styleTips,materials+MilkCost*cups,cups,styleTips);
         }
     }
 }

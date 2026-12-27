@@ -15,6 +15,7 @@ static class Trading
         checks++;
         if (store.Space<0 || store.Cash<0 || !BakeryBusiness.TryRestore(store.Snapshot(),out var reread) ||
             reread.Cash!=store.Cash || reread.Space!=store.Space || reread.NextProject!=store.NextProject ||
+            reread.Decor!=store.Decor || reread.NextStyle!=store.NextStyle ||
             !reread.Report.Equals(store.Report) || reread.Mission.Id!=store.Mission.Id)
             throw new Exception($"Invalid snapshot at {ms} ms day={store.Day} sales={store.Sales} purchases={store.Purchases} chairs={store.Tables} staff={store.Staff} space={store.Space} step={store.Step} earnings={store.Profit}");
     }
@@ -95,7 +96,21 @@ static class Trading
             if (t%1000==0) Check(s,t);
             if (first==0 || t%interval!=0) continue;
             var item=s.NextProject;
-            if (!item.HasValue) break;
+            if (!item.HasValue)
+            {
+                var style=s.NextStyle;
+                if (style==WindowStyle.Original) break;
+                int cost=s.StyleCost(style), cash=s.Cash;
+                if (cash<cost+7) continue;
+                if (!s.Decorate(style,cost) || s.Cash!=cash-cost) throw new Exception("install");
+                Check(s,t);
+                maxInvestment=Math.Max(maxInvestment,t-last);
+                total+=cost;
+                output.WriteLine($"{profile}\t{interval}\t{style}\t1\t{t/1000.0:F2}\t{(t-last)/1000.0:F2}\t{cash}\t{cost}\t{s.Cash}\t{s.Day}\t{assists}\t{discounts}\t{claims}");
+                last=t;
+                Decision(t);
+                continue;
+            }
             var p=s.Project(item.Value);
             if (!p.Ready || p.Balance<7) continue;
             int bill=s.Cash;
@@ -115,7 +130,7 @@ static class Trading
         }
         Console.WriteLine($"{profile} check={interval}ms first={first/1000.0:F2}s end={last/1000.0:F2}s maxGap={maxGap/1000.0:F2}s largestWait={maxInvestment/1000.0:F2}s signs={day} claims={claims} letters={letters} wild={secondPicks} tips={postIncome} purchases={total} salesFrames={counter} assisted={assists}+{discounts} jointBaking={both/1000.0:F2}s");
         if (post && (letters==0 || postIncome==0 || maxGap>120000)) throw new Exception("missing decisions");
-        if (s.NextProject!=null || both==0 || first<=0 || first>=60000 || maxInvestment>1800000)
+        if (s.NextStyle!=WindowStyle.Original || s.NextProject!=null || both==0 || first<=0 || first>=60000 || maxInvestment>1800000)
             throw new Exception("Unfinished ladder");
     }
 
@@ -379,6 +394,52 @@ static class Trading
         output.WriteLine($"{id}\t{day}\t{percent}\t{choice}\t{first*.001:F2}\t{picks}\t{offers}\t{deals}\t{paid}\t{lost}\t{excess}\t{s.Stock(id)}\t{s.Cash-opening}");
     }
 
+    // Keep the starting wallet, roster and recipes identical. Only the menu,
+    // tag, milk policy and owned interior change. Exclude the once-only purchase
+    // from cash flow, record it separately as the investment to earn back.
+    static void Rooms(TextWriter output,int board,int percent,bool milk,WindowStyle style)
+    {
+        const int opening=1200;
+        var b=Start().Store.Snapshot();
+        b.cash=b.opening=opening;
+        b.day=12;
+        b.floor=b.staff=b.branches=2;
+        b.regulars=2;
+        b.equipment=7;
+        b.unlocked=1<<(int)Bread.Melon;
+        b.targets[(int)Bread.Cheese]=b.targets[(int)Bread.Melon]=4;
+        b.dining.moreTables=b.dining.sideOven=true;
+        b.dining.breadOnly=!milk;
+        if (!BakeryBusiness.TryRestore(b,out var s) || !s.PostMenu(board)) throw new Exception("decorated shop");
+        foreach (var id in new[]{Bread.Cheese,Bread.Melon})
+            if (!s.SetTag(id,percent)) throw new Exception("room price");
+        int cost=s.StyleCost(style);
+        if (style!=WindowStyle.Original && !s.Decorate(style,cost)) throw new Exception("fitting");
+        var run=new ShopRun(s);
+        int served=0,cups=0,tips=0,earned=0,paid=0;
+        for (int t=Step;t<=1200000;t+=Step)
+        {
+            var report=s.Report;
+            int day=s.Day,n=s.Served,sales=s.Sales;
+            s.Advance(Step);
+            run.Tick(Step*.001f);
+            if (s.Day==day)
+            {
+                served+=s.Served-n;
+                cups+=s.Report.cups-report.cups;
+                tips+=s.Report.StyleTips-report.StyleTips;
+                earned+=s.Sales-sales;
+            }
+            else paid+=s.YesterdayWages;
+            if (t%5000==0) Check(s,t);
+        }
+        int expected=style==WindowStyle.FlowerShop ? 2*(served-cups) : style==WindowStyle.TeaRoom ? 3*cups : 0;
+        if (expected!=tips || !milk && cups!=0 || earned<tips || s.Decor!=style)
+            throw new Exception("seat tip counted twice");
+        int net=s.Cash-opening+cost-s.Wages;
+        output.WriteLine($"{board}\t{percent}\t{milk}\t{style}\t{cost}\t{served}\t{cups}\t{tips}\t{earned}\t{paid+s.Wages}\t{net}");
+    }
+
     public static void Run()
     {
         CultureInfo.CurrentCulture=CultureInfo.InvariantCulture;
@@ -427,6 +488,12 @@ static class Trading
                 Outlets(outlets,menu,rail,park,heat,true);
             }
         }
+        using var rooms=File.CreateText("interiors.tsv");
+        rooms.WriteLine("menu\ttag\tmilk\tstyle\tprice\tserved\tcups\ttips\tgross\twages\tnet");
+        foreach (int menu in new[]{1<<(int)Bread.Cheese,1<<(int)Bread.Melon,(1<<(int)Bread.Cheese)|(1<<(int)Bread.Melon)})
+            foreach (int tag in new[]{80,100,120,130})
+                foreach (bool milk in new[]{false,true})
+                    foreach (WindowStyle style in Enum.GetValues(typeof(WindowStyle))) Rooms(rooms,menu,tag,milk,style);
         using var cases=File.CreateText("leftovers.tsv");
         cases.WriteLine("bread\tday\tprice\tchoice\tfirstSec\tintroductions\toffers\tdeals\tserved\tmissed\toldSales\toldStock\tcashChange");
         foreach (var id in new[]{ Bread.Melon,Bread.Croissant })

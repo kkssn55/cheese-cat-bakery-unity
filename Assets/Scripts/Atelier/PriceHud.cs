@@ -12,6 +12,7 @@ namespace CheeseCat.Atelier
             string difference="빵값 차이 "+Signed(r.premium-r.discounted);
             if (r.tooDear>0) return (r.premium==r.discounted ? money : difference)+" · 예산 초과 "+r.tooDear+"명";
             if (r.empty>0) return money+" · 품절 "+r.empty+"건";
+            if (r.StyleTips>0) return money+" · 창가 팁 +"+r.StyleTips;
             if (r.neighbour>0) return money+" · 단골 팁 +"+r.neighbour;
             if (r.cups>0) return money+" · 우유 세트 "+r.cups+"개";
             if (r.tips>0) return money+" · 추천 팁 +"+r.tips;
@@ -26,7 +27,7 @@ namespace CheeseCat.Atelier
             var face=Face(row);
             var r=Store.Yesterday;
             string tip=r.tooDear+r.empty>0 ? $"예산 초과 {r.tooDear}명 · 품절 {r.empty}명" :
-                $"직접 서빙 {r.assists}명 · 팁 {r.neighbour+r.tips}골드";
+                $"직접 서빙 {r.assists}명 · 팁 {r.AllTips}골드";
             Label(face,"어제 장부 보기   ·   "+tip,Theme.caption,0,.48f*TextRow,Inner-U(20),TextRow,
                 TextAnchor.MiddleCenter,true);
             Label(face,$"매출 {Count(Store.YesterdaySales)}   ·   이익 {Signed(Store.YesterdayProfit)}   ·   투자 {Count(Store.YesterdayPurchases)}",
@@ -40,7 +41,7 @@ namespace CheeseCat.Atelier
             Panel(MenuW,U(294));
             Title(r.tooDear+r.empty>0 ? "어제 놓친 주문" : "어제의 빵 판매");
             int paid=r.premium-r.discounted;
-            Line($"팔린 빵은 정가 대비 {Signed(paid)}골드   ·   팁 {r.tips+r.neighbour}골드   ·   우유 {r.drinks}골드",
+            Line($"팔린 빵은 정가 대비 {Signed(paid)}골드   ·   팁 {r.AllTips}골드   ·   우유 {r.drinks}골드",
                 FirstY-U(20),Theme.caption);
             float w=(Inner-Theme.cardGap)*.5f,h=Mathf.Min(U(186),AlbumSpace-U(98));
             float y=FirstY-U(48)-h*.5f;

@@ -14,7 +14,7 @@ namespace CheeseCat
         public int limit;
         public int Limit => limit == 0 ? 3 * 3600 : limit;
         public ShopAbsence mode;
-        public int sold, revenue, displayed, costs, shipped, branchRevenue, wages, cups;
+        public int sold, revenue, displayed, costs, shipped, branchRevenue, wages, cups, styleTips;
         public Bread overBudget;
         public bool Pending => elapsed > 0;
         public bool Automatic => mode == ShopAbsence.Auto || mode == ShopAbsence.ManualWork;
@@ -101,7 +101,7 @@ namespace CheeseCat
                 (SavedUtc == 0 && book.savedMode != ShopAbsence.None) || !Continuous && SavedUtc != 0)
                 return false;
             if (!r.Pending)
-                return r.limit == 0 && r.cups == 0 && r.elapsed == 0 && r.mode == ShopAbsence.None && r.sold == 0 && r.displayed == 0 &&
+                return r.limit == 0 && r.styleTips == 0 && r.cups == 0 && r.elapsed == 0 && r.mode == ShopAbsence.None && r.sold == 0 && r.displayed == 0 &&
                     r.revenue == 0 && r.costs == 0 && r.overBudget == Bread.None &&
                     r.shipped == 0 && r.branchRevenue == 0 && r.wages == 0;
             if (r.limit != 0 && r.limit != OfflineCap || r.elapsed < OfflineInterval || r.elapsed > SavedUtc || r.mode == ShopAbsence.None ||
@@ -119,7 +119,8 @@ namespace CheeseCat
                 r.branchRevenue <= r.revenue && (uint)r.wages <= wages &&
                 (uint)r.cups <= counter && (r.cups == 0 || Tables==4 && r.mode==ShopAbsence.Auto && r.costs>=2*r.cups) &&
                 (uint)r.displayed <= (ticks == 0 ? 0 : ticks * BatchLimit + Capacity) &&
-                (uint)r.revenue <= r.sold * (TagPrice(Bread.Cake, 160) + 1) + r.cups * MilkPrice(Bread.Cake) &&
+                ValidStyleSlip(r,counter) && r.revenue>=r.styleTips + r.branchRevenue &&
+                (uint)r.revenue <= r.sold * (TagPrice(Bread.Cake, 160) + 1) + r.cups * MilkPrice(Bread.Cake) + r.styleTips &&
                 (uint)r.costs <= r.displayed * CostCeiling + 3*r.cups;
         }
 

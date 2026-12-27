@@ -8,7 +8,9 @@ namespace CheeseCat
     {
         // At the counter only. Counts are actual outcomes, never attributed to an
         // unobserved alternative. An unstaffed till can miss for either reason.
-        public int tooDear, empty, premium, discounted, tips, assists, neighbour, cups, drinks;
+        public int tooDear, empty, premium, discounted, tips, assists, neighbour, cups, drinks, bouquets, teas;
+        public int StyleTips => 2*bouquets+3*teas;
+        public int AllTips => tips+neighbour+StyleTips;
 
         // Most recent example per cause. Old saves contain only totals.
         // Remember yesterday's tag, even if the player immediately changes today's.
@@ -18,10 +20,11 @@ namespace CheeseCat
 
     public readonly struct MenuEstimate
     {
-        public readonly int Requests, Buyers, Receipts, Margin, Cups;
-        public MenuEstimate(int requests,int buyers,int receipts,int materials,int cups=0)
+        public readonly int Requests, Buyers, Receipts, Margin, Cups, StyleTips;
+        public MenuEstimate(int requests,int buyers,int receipts,int materials,int cups=0,int styleTips=0)
         {
             Cups=cups;
+            StyleTips=styleTips;
             Requests=requests;
             Buyers=buyers;
             Receipts=receipts;
@@ -145,7 +148,7 @@ namespace CheeseCat
         public MenuEstimate Estimate(Bread id,int percent,bool recommend=false)
         {
             if (!Known(id) || TagPrice(id,percent)==0 || recommend && id!=SuggestSpecial) return default;
-            int requested=0,buyers=0,total=0,cups=0,tag=TagPrice(id,percent);
+            int requested=0,buyers=0,total=0,cups=0,styleTips=0,tag=TagPrice(id,percent);
             bool special=recommend || Special==id;
             for (int i=Completed;i<Guests;i++)
             {
@@ -159,11 +162,12 @@ namespace CheeseCat
                 int paid=Math.Min(limit,tag);
                 int drink=MilkFor(i,id,paid,OfferMilk);
                 if (drink>0) cups++;
+                styleTips+=StyleTip(Decor,drink);
                 total+=paid+drink+(special ? 1 : 0);
             }
             // A forecast of a fresh batch at today's unit price. Existing stock,
             // donated supplies, wages and dispatches are outside this comparison.
-            return new MenuEstimate(requested,buyers,total,Cost(ShopMenu.Get(id))*buyers+MilkCost*cups,cups);
+            return new MenuEstimate(requested,buyers,total+styleTips,Cost(ShopMenu.Get(id))*buyers+MilkCost*cups,cups,styleTips);
         }
 
         void RecordCounter(Bread id,int price,int extra)
@@ -192,7 +196,7 @@ namespace CheeseCat
                 if (cap!=Quote(id,-1) && cap!=Quote(id,0) && cap!=Quote(id,1) &&
                     cap!=TagPrice(id,130) && cap!=TagPrice(id,140) && cap!=TagPrice(id,150)) return false;
             }
-            return (uint)r.cups<=served && r.drinks>=4*r.cups && r.drinks<=36*r.cups &&
+            return (uint)r.cups<=served && ValidStyleTips(r,served) && r.drinks>=4*r.cups && r.drinks<=36*r.cups &&
                 (uint)r.tooDear<=17 && (uint)r.empty<=17-r.tooDear && (uint)r.assists<=served &&
                 (uint)r.tips<=served && (uint)r.neighbour<=3*served && (uint)r.premium<=72*served && (uint)r.discounted<=36*served;
         }

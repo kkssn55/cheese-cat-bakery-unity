@@ -105,6 +105,8 @@ namespace CheeseCat.Atelier
             else if (page==Page.Transfer) LeaveTransfer();
             else if (page==Page.Tags) ShowPage(Page.Price);
             else if (page==Page.Review) ShowPage(Page.Policy);
+            else if (page==Page.Interiors) ShowPage(styleOrigin);
+            else if (page==Page.Fitting) ShowPage(Page.Interiors);
             else if (page==Page.Supply) ShowPage(Page.Menu);
             else if (page==Page.Introduce) ShowPage(choiceOrigin);
             else if (page==Page.Plan || page==Page.Menu || page==Page.Post || page==Page.Window) ShowPage(Page.Advice);
@@ -160,6 +162,8 @@ namespace CheeseCat.Atelier
                 case Page.Introduce: IntroductionPage(); break;
                 case Page.Post: PostPage(); break;
                 case Page.Window: WindowPage(); break;
+                case Page.Interiors: InteriorsPage(); break;
+                case Page.Fitting: FittingPage(); break;
                 case Page.Plan: ProjectPage(); break;
                 case Page.Tags: TagsPage(); break;
                 case Page.Review: ReviewPage(); break;

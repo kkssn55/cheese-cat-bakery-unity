@@ -235,6 +235,8 @@ namespace CheeseCat.Atelier
             // Share the floor bottleneck with the calendar sheet. A spare
             // showcase can be more urgent than the next room in the ladder.
             var next=live ? Store.InspectCounter().Project : null;
+            var style=next.HasValue ? WindowStyle.Original : Store.NextStyle;
+            int styleCost=Store.StyleCost(style);
             if (lastCash!=Store.Cash || shownProject!=next)
             {
                 lastCash=Store.Cash;
@@ -248,13 +250,21 @@ namespace CheeseCat.Atelier
                     preview.material=stock.Print(2,Pigment.Cocoa600);
                     Surface(dateCard).Paint(p.Shortfall==0 ? Pigment.Cheese400 : Pigment.Cream100);
                 }
+                else if (styleCost>0)
+                {
+                    projectName.text=StyleName(style)+" "+Count(styleCost);
+                    preview.sprite=StyleArt(style);
+                    preview.material=stock.Print(2,Pigment.Cocoa600);
+                    Surface(dateCard).Paint(Store.Cash>=styleCost ? Pigment.Cheese400 : Pigment.Cream100);
+                }
                 else
                 {
                     Surface(dateCard).Paint(Pigment.Cream100);
                     projectName.text=live ? "영업 현황" : "오늘 장부";
                 }
             }
-            bool show=next.HasValue && next!=FitOut.Tables && Store.Project(next.Value).Preview && !Arranging;
+            bool show=!Arranging && (next.HasValue && next!=FitOut.Tables && Store.Project(next.Value).Preview ||
+                styleCost>0 && Store.Cash>=styleCost*7/10);
             preview.gameObject.SetActive(show);
             if (show)
             {
@@ -387,10 +397,11 @@ namespace CheeseCat.Atelier
                 FirstY-TextRow*.5f,Theme.caption);
             Ribbon(PressureNote(a),FirstY-U(64));
             var r=Store.Report;
-            Line($"직접 건넴 {r.assists}개   ·   알바 계산 {Store.ClerkSales}개   ·   팁 {r.tips+r.neighbour}골드",
+            Line($"직접 건넴 {r.assists}개   ·   알바 계산 {Store.ClerkSales}개   ·   팁 {r.AllTips}골드",
                 FirstY-U(106),Theme.caption);
             var p=a.Project;
-            Line(p.HasValue ? Benefit(p.Value) : "모든 지점이 문을 열었어요.",FirstY-U(143),Theme.caption);
+            Line(p.HasValue ? Benefit(p.Value) : Store.CanDecorate ?
+                StyleName(Store.Decor)+" · 단품과 세트에 맞춰 창가를 꾸며요." : "모든 지점이 문을 열었어요.",FirstY-U(143),Theme.caption);
             var y=FooterY+Row;
             Key(Leaf,"Letter",()=>ShowPage(Page.Post),-StepX,y,CardW,ActionHeight,Store.HasLetter ? "새 편지" : "단골 편지");
             Key(Leaf,"Work bench",()=>ShowPage(Page.Equipment),0,y,CardW,ActionHeight,"가게 설비");
@@ -405,6 +416,7 @@ namespace CheeseCat.Atelier
                     ShowPage(Page.Plan);
                 },1);
             }
+            else if (Store.CanDecorate) Footer("Window styles","창가 꾸미기",OpenStyles,1);
             else Footer("View team","알바 관리",()=>ShowPage(Page.Team),1);
         }
 

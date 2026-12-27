@@ -20,6 +20,65 @@ namespace CheeseCat.Atelier
         public Vector2 SeatPoint(int slot) => Camera.WorldToScreenPoint(Seat(slot)+Vector3.up*.31f);
         const float TableScale=.65f;
 
+        readonly MeshFilter[] tabletops=new MeshFilter[4];
+        readonly Mesh[] runners=new Mesh[4];
+        readonly Transform[,] settings=new Transform[4,3];
+        readonly Transform[] ends=new Transform[3];
+        internal WindowStyle ShownStyle { get; private set; }
+
+        // Reuse the artist's checked linen. Keep the drawer, woodgrain and
+        // darker folds on the same mesh and share the dye across all seats.
+        Mesh Dye(Mesh source,Color colour)
+        {
+            var surface=Object.Instantiate(source);
+            fitted.Add(surface);
+            var points=surface.vertices;
+            var tint=surface.colors;
+            for (int j=0;j<tint.Length;j++)
+            {
+                var p=points[j];
+                if (p.x<2.78f || p.x>3.34f || p.y<.56f && p.z<1.04f) continue;
+                if (tint[j].r>tint[j].g*1.68f) tint[j]=Color.Lerp(tint[j],colour.linear,.84f);
+            }
+            surface.colors=tint;
+            return surface;
+        }
+
+        void DressTable(WorkshopArt art,int i,Transform table)
+        {
+            var plain=settings[i,0]=Anchor("Everyday linen",table);
+            var flowers=settings[i,1]=Anchor("Flower stand",table);
+            var tea=settings[i,2]=Anchor("Afternoon tea",table);
+            if (i%2==1) Prop(art.pot,-.68f,.577f,-.33f,.52f,31).SetParent(plain,true);
+            if (i==3) Prop(art.furniture[1],-.19f,.63f,.1f,.52f,23).SetParent(plain,true);
+            Prop(i%2==0 ? art.sunflowers : art.pot,-.65f,.58f,-.25f,.78f,14+i*17).SetParent(flowers,true);
+            Prop(art.furniture[i%2==0 ? 2 : 1],-.61f,.58f,-.21f,.69f,24-i*12).SetParent(tea,true);
+        }
+
+        void EndCaps(WorkshopArt art)
+        {
+            var flowers=ends[1]=Anchor("Cut flowers",Root);
+            Prop(art.roseBush,-4.75f,0,3.62f,1.14f,19).SetParent(flowers,true);
+            Prop(art.topiary,2.37f,0,3.76f,1.34f,-7).SetParent(flowers,true);
+            var tea=ends[2]=Anchor("Jam and milk",Root);
+            Prop(art.furniture[3],-4.83f,0,3.56f,1.39f,48).SetParent(tea,true);
+            var bottles=Prop(art.furniture[5],2.36f,-.18f,3.62f,1.25f,-15);
+            LiftMilkCrate(bottles);
+            bottles.SetParent(tea,true);
+        }
+
+        void SetStyle(WindowStyle style)
+        {
+            ShownStyle=style;
+            int shown=(int)style;
+            for (int k=1;k<=2;k++) ends[k].gameObject.SetActive(k==shown);
+            for (int i=0;i<4;i++)
+            {
+                tabletops[i].sharedMesh=runners[shown==0 ? 1-i%2 : shown+1];
+                for (int k=0;k<3;k++) settings[i,k].gameObject.SetActive(k==shown);
+            }
+        }
+
         void PlaceTables(WorkshopArt art,MeshFilter counter)
         {
             var transparent=Shader.Find("Sprites/Default");
@@ -29,6 +88,11 @@ namespace CheeseCat.Atelier
             var oak=Object.Instantiate(counter.sharedMesh);
             fitted.Add(oak);
             Keep(oak,(a,b,c)=>Mathf.Max(a.y,Mathf.Max(b.y,c.y))<=.574f);
+            runners[0]=oak;
+            runners[1]=Dye(oak,art.theme[Pigment.Mint500]);
+            runners[2]=Dye(oak,art.theme[Pigment.Berry500]);
+            runners[3]=Dye(oak,art.theme[Pigment.Sky400]);
+            EndCaps(art);
             Transform Top(Transform t,bool silhouette)
             {
                 var model=Object.Instantiate(counter,t,false);
@@ -41,43 +105,18 @@ namespace CheeseCat.Atelier
             for (int i=0;i<4;i++)
             {
                 var table=tables[i]=Anchor("Window table "+(i+1),Root);
-                var wood=Top(table,false);
-                if (i%2==0)
-                {
-                    // A second linen colour sampled from the village stationery.
-                    var surface=Furnishing(wood.GetComponent<MeshFilter>());
-                    var points=surface.vertices;
-                    var tint=surface.colors;
-                    var mint=((Color)art.theme[Pigment.Mint500]).linear;
-                    for (int j=0;j<tint.Length;j++)
-                    {
-                        var p=points[j];
-                        if (p.x<2.78f || p.x>3.34f || p.y<.56f && p.z<1.04f) continue;
-                        if (tint[j].r>tint[j].g*1.68f)
-                            tint[j]=Color.Lerp(tint[j],mint,.84f);
-                    }
-                    surface.colors=tint;
-                }
+                tabletops[i]=Top(table,false).GetComponent<MeshFilter>();
+                DressTable(art,i,table);
                 var treat=Item(i==0 ? "MilkRoll" : i==1 ? "Crescent" : i==2 ? "BerryTart" : "Tray");
                 treat.SetParent(table,false);
                 treat.localPosition=new Vector3(.13f,.602f,.085f);
                 treat.localScale=Vector3.one*(i==3 ? 1f : 1.7f);
                 treat.localRotation=Quaternion.Euler(0,19-i*27,0);
-                if (i==3)
-                {
-                    var dome=Prop(art.furniture[1],-.19f,.63f,.1f,.52f,23);
-                    dome.SetParent(table,true);
-                }
                 if (i%2==0)
                 {
-                    var guest=Prop(art.visitors[i],.74f,.216f,.02f,1.03f,-43);
+                    var guest=Prop(art.visitors[i],.74f,.216f,.02f,1.06f,i==0 ? -36 : -10);
                     guest.SetParent(table,true);
                     diners[i/2]=new VisitorRig(this,guest);
-                }
-                else
-                {
-                    var flowers=Prop(art.pot,-.68f,.577f,-.33f,.52f,31);
-                    flowers.SetParent(table,true);
                 }
                 table.localScale=Vector3.one*TableScale;
                 table.rotation=Quaternion.Euler(0,(i%2==0 ? -1 : 1)*5,0);
@@ -158,12 +197,13 @@ namespace CheeseCat.Atelier
             if (landing>=1) bouncing=-1;
         }
 
-        bool FitSeats(BakeryBusiness s)
+        bool FitSeats(BakeryBusiness s,WindowStyle style)
         {
             bool stove=s.Owns(FitOut.SideOven);
             bool plan=s.Continuous && s.Tables==2 && s.Project(FitOut.Tables).Preview;
             int count=s.Continuous ? s.Tables : 0;
-            if (count==seated && layout==s.TableLayout && showedPlan==plan && stove==Auxiliary) return false;
+            if (ShownStyle==style && count==seated && layout==s.TableLayout && showedPlan==plan && stove==Auxiliary) return false;
+            if (seated<0 || ShownStyle!=style) SetStyle(style);
             smallOven.gameObject.SetActive(stove);
             extensions[0].GetChild(0).gameObject.SetActive(!stove);
             seated=count;

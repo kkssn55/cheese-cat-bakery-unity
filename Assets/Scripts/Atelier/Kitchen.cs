@@ -69,6 +69,8 @@ namespace CheeseCat.Atelier
             // The garden has no village tree or paw masks. Use the same painted
             // wash without sampling five empty shadow layers behind the shop.
             grass.EnableKeyword("BAKE_GARDEN");
+            // Draw the meadow last so the shop floor and furniture reject hidden fragments.
+            grass.renderQueue=(int)UnityEngine.Rendering.RenderQueue.GeometryLast;
             grass.SetTexture("_Paper",art.stationery);
             grass.SetVector("_Square",new Vector4(.225f,.785f,-.0125f,-.0166f));
             grass.SetVector("_Extent",new Vector4(0,0,.02f,.02f));
@@ -95,11 +97,11 @@ namespace CheeseCat.Atelier
             return bowl;
         }
 
-        public void FitKitchen(BakeryBusiness store, Rect safe, float width, float height)
+        public void FitKitchen(BakeryBusiness store, Rect safe, float width, float height, WindowStyle? preview=null)
         {
             // Move the camera, never the input hit geometry, when the notch changes sides.
             bool refit = FitGrowth(store);
-            refit |= FitSeats(store);
+            refit |= FitSeats(store,preview ?? store.Decor);
             float field = Mathf.Max(store.Continuous ? 9.67f : 7.54f,(12.30f+AddedWidth)*safe.height/safe.width);
             if (!store.Continuous) Framing.Home();
             Framing.Fit(safe.height/field,safe.center.x,height-safe.center.y,AddedWidth);
@@ -108,6 +110,13 @@ namespace CheeseCat.Atelier
             var shift = new Vector3(width*.5f-safe.center.x,height*.5f-safe.center.y,0);
             var centre = World(-AddedWidth*.5f,.58f,store.Continuous ? 1.03f : .54f) + rotation * shift * (field / safe.height);
             centre+=rotation*new Vector3(Framing.X,-Framing.Y,0);
+            if (preview.HasValue)
+            {
+                // Frame the physical seats below the quote. Leave the owner's
+                // zoom and pan untouched when they back out of the fitting.
+                field=Mathf.Max(4.6f,9.3f*safe.height/safe.width);
+                centre=World(-1.245f,.38f,3.53f)+rotation*(shift*(field/safe.height)+Vector3.up*.175f*field);
+            }
             Camera.orthographicSize = field * .5f * height / safe.height;
             Camera.transform.SetPositionAndRotation(centre + rotation * Vector3.back * 16,rotation);
             Baker.localScale = Vector3.one * CookScale;

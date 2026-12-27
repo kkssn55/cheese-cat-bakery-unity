@@ -12,7 +12,7 @@ namespace CheeseCat.Atelier
     public sealed partial class WorkshopEntry
     {
         bool tradeOnly, tradeFilm;
-        const int DecisionViews=100;
+        const int DecisionViews=113;
         int decisionFrame;
 
         // The optional film uses the same pointer events and 20 Hz shop ticks as the
@@ -970,6 +970,109 @@ namespace CheeseCat.Atelier
             ShopClick("Close page");
             yield return null;
             ShopClick("Close page");
+            yield return null;
+            var house=seed.Snapshot();
+            house.floor=house.staff=house.branches=2;
+            house.dining.moreTables=house.dining.sideOven=true;
+            house.equipment=7;
+            house.day=2;
+            house.opening=house.cash=455;
+            s=Load(house);
+            Need(s.NextStyle==WindowStyle.FlowerShop && s.NextProject==null && Says("꽃집 창가 650"),
+                "No investment after opening the park");
+            yield return "ui-trade-after-park";
+            ShopClick("Calendar");
+            yield return "ui-trade-interior-link";
+            ShopClick("Window styles");
+            yield return "ui-trade-interiors";
+            ShopClick("Try FlowerShop");
+            Need(bakery.ShownStyle==WindowStyle.FlowerShop && s.Decor==WindowStyle.Original &&
+                s.Purchases==0 && Says("꽃집 창가   ·   195골드 부족"),"Fitting charged the till");
+            yield return "ui-trade-room-price";
+            ShopClick("Compare rooms");
+            Need(bakery.ShownStyle==s.Decor,"Preview survived closing");
+            yield return null;
+            ShopClick("Offer milk");
+            yield return "ui-trade-sets-link";
+            ShopClick("Choose decor");
+            yield return null;
+            ShopClick("Close page");
+            Need(hud.ActivePage=="Window","Wrong link back to sets");
+
+            house.stock[1]=house.made[1]=1;
+            house.cash=1800;
+            house.opening=1804;
+            house.materials=4;
+            s=Load(house);
+            yield return null;
+            ShopClick("Calendar");
+            yield return null;
+            ShopClick("Window styles");
+            yield return null;
+            ShopClick("Try FlowerShop");
+            yield return "ui-trade-bouquet";
+            ShopClick("Apply style");
+            foreach (var v in Live(6)) yield return v;
+            Need(bakery.ShownStyle==WindowStyle.FlowerShop && s.Decor==bakery.ShownStyle &&
+                s.Cash==1150 && CameraPlan.Focusing,"Flower display or receipt missing");
+            RoundTrip();
+            yield return "ui-trade-florist";
+            foreach (var v in Live(15)) yield return v;
+            ShopClick("Calendar");
+            yield return null;
+            ShopClick("Window styles");
+            yield return null;
+            ShopClick("Try TeaRoom");
+            Need(s.Decor==WindowStyle.FlowerShop && bakery.ShownStyle==WindowStyle.TeaRoom,"Wrong previews");
+            yield return "ui-trade-tea-room";
+            ShopClick("Apply style");
+            for (int i=0;i<150 && s.Served==0;i++)
+            {
+                TickBakery(.05f);
+                if (tradeFilm) yield return null;
+            }
+            foreach (var v in Live(5)) yield return v;
+            Need(s.Report.StyleTips==3 && s.Report.cups==1 && s.LastPrice==17 &&
+                s.Cash==314 && bakery.ShownStyle==WindowStyle.TeaRoom,"The set was not tipped exactly once");
+            yield return "ui-trade-tearoom-sale";
+            ShopClick("Calendar");
+            yield return null;
+            ShopClick("Window styles");
+            Need(Says("보유 314골드   ·   오늘 창가 팁 3골드"),"Missing tips");
+            yield return "ui-trade-owned";
+            ShopClick("Try FlowerShop");
+            Need(Says("꽃집 창가   ·   무료 교체"),"Asked to pay twice");
+            yield return "ui-trade-back-to-flowers";
+            ShopClick("Apply style");
+            Need(s.Cash==314 && s.Decor==WindowStyle.FlowerShop,"Double charged");
+            yield return null;
+            ShopClick("Calendar");
+            yield return null;
+            ShopClick("Window styles");
+            yield return null;
+            ShopClick("Original room");
+            yield return "ui-trade-unfurnished";
+            ShopClick("Apply style");
+            Need(s.Decor==WindowStyle.Original && s.NextStyle==WindowStyle.Original && s.Cash==314 &&
+                s.Purchases==1500 && s.Report.StyleTips==3,"Lost a set or changed the sale");
+            RoundTrip();
+            yield return null;
+
+            // Same bought room, now on an automated eight-hour return.
+            house.automatic=true;
+            house.dining.tea=true;
+            house.dining.style=WindowStyle.TeaRoom;
+            s=Load(house);
+            ReopenShop(9*3600);
+            s=owner.Store;
+            Need(s.ReturnSlip.Capped && s.ReturnSlip.cups>0 &&
+                s.ReturnSlip.styleTips==s.ReturnSlip.cups*3 && s.Cash==1800+s.ReturnSlip.Net,
+                "The room's receipts did not reconcile on return");
+            yield return "ui-trade-decor-return";
+            int restored=s.Cash;
+            ShopClick("Close page");
+            Need(!s.ReturnSlip.Pending && s.Cash==restored,"The room's tips were posted twice");
+            RoundTrip();
             audible=before;
             Debug.Log($"Bakery trading {Screen.width} screens={DecisionViews} assist=1 clerk=1 handoffMs=320 focusMs=600 zoom=0.8..1.6");
         }

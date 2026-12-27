@@ -184,7 +184,8 @@ namespace CheeseCat.Atelier
                 Line($"지점 {slip.shipped}개 · {Count(slip.branchRevenue)}골드 포함   급여 {Count(slip.wages)}골드",row,Theme.caption);
                 row-=line;
             }
-            Line($"진열 {Store.OnDisplay}/{Store.Capacity}개",row,Theme.caption);
+            string tips=slip.styleTips>0 ? $"   ·   창가 팁 {Count(slip.styleTips)}골드 포함" : "";
+            Line($"진열 {Store.OnDisplay}/{Store.Capacity}개"+tips,row,Theme.caption);
             Line(MissingStock(),row-line,Theme.caption);
             var destination=Page.Mission;
             string action="목표 보기";

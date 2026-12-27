@@ -131,7 +131,11 @@ namespace CheeseCat.Atelier
         {
             // Lift the crate off its outdoor plinth. The grass and daisies in the
             // source mesh belong in the garden, not on the counter.
-            var crate = Prop(source,ShopFloor.Milk,PantryTop-.247f,ShopFloor.Bins,1.72f,-5);
+            LiftMilkCrate(Prop(source,ShopFloor.Milk,PantryTop-.247f,ShopFloor.Bins,1.72f,-5));
+        }
+
+        void LiftMilkCrate(Transform crate)
+        {
             var milk = Furnishing(crate.GetComponentInChildren<MeshFilter>());
             bool Bottle(Vector3 p) => Mathf.Max(Mathf.Abs(p.x),Mathf.Abs(p.z)) < .297f && p.y>.132f;
             Keep(milk, (a,b,c) => Bottle(a) && Bottle(b) && Bottle(c));

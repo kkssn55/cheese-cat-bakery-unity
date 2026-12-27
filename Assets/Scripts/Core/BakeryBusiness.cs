@@ -460,7 +460,8 @@ namespace CheeseCat
             RecordCounter(id,price,extra);
             int ticket = price + extra;
             ticket += LetterTip(id,ticket);
-            price = ticket + ServeMilk(id,price,ticket);
+            int drink = ServeMilk(id,price,ticket);
+            price = ticket + drink + ServeInStyle(id,drink,ticket+drink);
             Sell(id, price);
             book.lastSale = id;
             book.lastPrice = price;
@@ -659,7 +660,8 @@ namespace CheeseCat
                 long breadRevenue=(long)record.takings[i]-cups*MilkPrice(id)-store.OutletRevenue(id);
                 if (counter < cups || breadRevenue < (counter-cups)*TagPrice(id,70) + cups*Quote(id,0) ||
                     breadRevenue > counter*TagPrice(id,160) + Math.Min(counter,store.Report.tips) +
-                        Math.Min(3*counter,store.Report.neighbour)) return false;
+                        Math.Min(3*counter,store.Report.neighbour) +
+                        2*Math.Min(counter-cups,store.Report.bouquets) + 3*Math.Min(cups,store.Report.teas)) return false;
                 int spent=store.Spent(id);
                 if (spent<0) return false;
                 ingredients+=spent;
