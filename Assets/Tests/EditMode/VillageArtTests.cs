@@ -40,8 +40,7 @@ namespace CheeseCat.Tests
         {
             var art=WorkshopArt.Load();
             var parent=new GameObject("Village skin test");
-            var lens=parent.AddComponent<Camera>();
-            lens.enabled=false;
+            var lens=StreetCamera(parent);
             var scratch=new Mesh();
             try
             {
@@ -101,8 +100,7 @@ namespace CheeseCat.Tests
         {
             var art=WorkshopArt.Load();
             var parent=new GameObject("Mill test");
-            var lens=parent.AddComponent<Camera>();
-            lens.enabled=false;
+            var lens=StreetCamera(parent);
             var scratch=new Mesh();
             try
             {
@@ -127,6 +125,7 @@ namespace CheeseCat.Tests
                         if (weights[i].boneIndex0==0) wall=Mathf.Max(wall,movement);
                         else if (movement>.18f) blades[(delta.x>0 ? 1 : 0)+(delta.y>0 ? 2 : 0)]++;
                     }
+                    TestContext.WriteLine($"Turning blade samples {string.Join("/",blades)}, wall motion {wall:F6}");
                     Assert.That(wall,Is.LessThan(.0001f));
                     Assert.That(blades.Min(),Is.GreaterThan(25));
                     // Only faces inside the axle may bridge moving and fixed wood.
@@ -149,8 +148,7 @@ namespace CheeseCat.Tests
         {
             var art=WorkshopArt.Load();
             var parent=new GameObject("Bridge crossing");
-            var lens=parent.AddComponent<Camera>();
-            lens.enabled=false;
+            var lens=StreetCamera(parent);
             var scratch=new Mesh();
             try
             {
@@ -161,6 +159,7 @@ namespace CheeseCat.Tests
                     Draw(0);
                     var street=room.Root.Find("Riverside village");
                     var boards=street.GetComponentsInChildren<MeshFilter>().Single(f=>f.name==VillageSquare.Bridge);
+                    Assert.That(Vector3.Dot(boards.transform.up,Vector3.up),Is.GreaterThan(.999f));
                     // Independently raycast the posed sole against the actual surface.
                     // The collider exists only in this test.
                     var wood=boards.gameObject.AddComponent<MeshCollider>();
@@ -184,8 +183,7 @@ namespace CheeseCat.Tests
                         return w.weight0*P(w.boneIndex0)+w.weight1*P(w.boneIndex1)+
                             w.weight2*P(w.boneIndex2)+w.weight3*P(w.boneIndex3);
                     }
-                    float time=0, worst=0;
-                    float withScale=0,withoutScale=0;
+                    float time=0, worst=0, skinError=0;
                     var contacts=new int[4];
                     var seen=new System.Collections.Generic.HashSet<int>();
                     for (int frame=0;frame<17*60;frame++)
@@ -201,28 +199,23 @@ namespace CheeseCat.Tests
                         SkinPositions(cat,scratch,out var posed);
                         for (int i=0;i<matrices.Length;i++) matrices[i]=bones[i].localToWorldMatrix*bind[i];
                         bool right=(index&1)!=0;
-                        float gap=float.PositiveInfinity, bottom=float.PositiveInfinity, top=float.NegativeInfinity;
+                        float gap=float.PositiveInfinity;
                         for (int i=0;i<rest.Length;i++)
                         {
                             if ((rest[i].x>box.center.x)!=right || rest[i].y>box.min.y+box.size.y*.045f) continue;
-                            var p=Sole(i);
-                            withScale=Mathf.Max(withScale,Vector3.Distance(p,cat.transform.TransformPoint(posed[i])));
-                            withoutScale=Mathf.Max(withoutScale,Vector3.Distance(p,
-                                cat.transform.position+cat.transform.rotation*posed[i]));
-                            bottom=Mathf.Min(bottom,p.y);
+                            var p=cat.transform.TransformPoint(posed[i]);
+                            skinError=Mathf.Max(skinError,Vector3.Distance(p,Sole(i)));
                             if (wood.Raycast(new Ray(p+Vector3.up,Vector3.down),out var hit,2))
-                            {
                                 gap=Mathf.Min(gap,p.y-hit.point.y);
-                                top=Mathf.Max(top,hit.point.y);
-                            }
                         }
                         worst=Mathf.Max(worst,Mathf.Abs(gap));
-                        TestContext.WriteLine($"Board {index} z={path.Z:F3} sole={bottom:F5} plank={top:F5} gap={gap:F5}");
+                        TestContext.WriteLine($"Board {index} z={path.Z:F3} gap={gap:F5}");
                         contacts[(right ? 1 : 0)+(path.Yaw>90 ? 2 : 0)]++;
                     }
                     Assert.That(contacts,Has.All.GreaterThanOrEqualTo(4));
                     TestContext.WriteLine($"Bridge sole contacts {contacts.Sum()}, greatest gap {worst:F5}");
-                    TestContext.WriteLine($"BakeMesh transform difference scaled={withScale:F6} unscaled={withoutScale:F6}");
+                    TestContext.WriteLine($"BakeMesh and bind matrices differ by at most {skinError:F6}");
+                    Assert.That(skinError,Is.LessThan(.0001f));
                     Assert.That(worst,Is.LessThanOrEqualTo(.032f));
                 }
             }
@@ -250,10 +243,25 @@ namespace CheeseCat.Tests
             Assert.That(seen.Count,Is.LessThan(points.Length));
         }
 
-        static void SkinPositions(SkinnedMeshRenderer cat,Mesh scratch,out Vector3[] pose)
+        // As in Main, moving the lens must never rotate the street.
+        static Camera StreetCamera(GameObject parent)
         {
-            cat.BakeMesh(scratch,false);
+            var lens=new GameObject("Street camera").AddComponent<Camera>();
+            lens.transform.SetParent(parent.transform,false);
+            lens.enabled=false;
+            return lens;
+        }
+
+        static void SkinPositions(SkinnedMeshRenderer skin,Mesh scratch,out Vector3[] pose)
+        {
+            // BakeMesh(false) omits the renderer's own scale, but the scale of
+            // its parent GLB and placement is already in these offsets. Undo it
+            // to compare against the original vertices and the local mill hub.
+            skin.BakeMesh(scratch,false);
             pose=scratch.vertices;
+            var scale=skin.transform.parent.lossyScale;
+            var inverse=new Vector3(1/scale.x,1/scale.y,1/scale.z);
+            for (int i=0;i<pose.Length;i++) pose[i]=Vector3.Scale(pose[i],inverse);
         }
 
         [Test]
