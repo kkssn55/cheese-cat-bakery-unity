@@ -21,7 +21,8 @@ namespace CheeseCat.Atelier
         Text calendar, tillGold, guidance, recipeLabel, number, gateLabel, minutesLeft, ticketInfo;
         Button gate, ticket, manage;
         readonly Button[] bins = new Button[3];
-        Image hotLoaf, nextMarker, timerPaper, timedFill, breadImage;
+        Image hotLoaf, nextMarker, timerPaper, timedFill, breadImage, timeIcon, timeTrack;
+        float timeWidth;
         // What the guests waiting in line will ask for, held up in front of them.
         readonly Image[] cards = new Image[GuestLine.Places-1];
         readonly Image[] cardBreads = new Image[GuestLine.Places-1];
@@ -31,7 +32,7 @@ namespace CheeseCat.Atelier
         readonly Image[] checks = new Image[3];
         bool quietBook, soundOn;
         float noticeLeft;
-        string note;
+
         int savedStep = -1, lastSecond = -1;
         WorkPlace direction;
         Text automationLabel, recipeTab;
@@ -44,62 +45,11 @@ namespace CheeseCat.Atelier
         Bread chosenBread;
         int offset;
         FitOut selection;
-        Sprite Honey => art.Tool("honey");
-        Sprite Mint => art.Tool("mint");
-        Sprite Ivory => art.Tool("ivory");
-
-        // Keep the enamel rim and the thickness of the lower edge the same on
-        // a narrow ingredient tile and a wide text button. The centre can stretch.
-        static void Glaze(Image image,float height)
-        {
-            if (!image.hasBorder) return;
-            image.type=Image.Type.Sliced;
-            image.pixelsPerUnitMultiplier=image.sprite.rect.height/Mathf.Min(height,56);
-        }
-
-        static RectTransform Stretch(Transform parent,string name)
-        {
-            var obj=Box(parent,name);
-            obj.anchorMin=Vector2.zero;
-            obj.anchorMax=Vector2.one;
-            obj.sizeDelta=Vector2.zero;
-            return obj;
-        }
-
-        Image Art(Transform parent,Sprite sprite,float x,float y,float w,float h,bool preserve=true)
-        {
-            var picture=Picture(parent,sprite.name,sprite);
-            Place(picture.transform,.5f,.5f,x,y,w,h);
-            picture.preserveAspect=preserve;
-            Glaze(picture,h);
-            return picture;
-        }
-
-        Text InkAt(Transform parent,string message,int font,float x,float y,float w,float h,
-            TextAnchor align=TextAnchor.MiddleCenter)
-        {
-            var label=Caption(parent,message,font,0,0,1,1);
-            // Dark chocolate on glossy enamel, including its shaded lower edge.
-            label.color=new Color32(49,23,14,255);
-            Place(label.transform,.5f,.5f,x,y,w,h);
-            label.alignment=align;
-            return label;
-        }
-
-        Button Paper(Transform parent,string id,Sprite sprite,UnityAction call,float x,float y,float w,float h,
-            string text=null,int size=17)
-        {
-            var hit=Press(parent,id,sprite,call);
-            // A newly bound row may already be sold out or selected. Apply its state
-            // on the first frame instead of fading the paper under static lettering.
-            var palette=hit.colors;
-            palette.fadeDuration=0;
-            hit.colors=palette;
-            Place(hit.transform,.5f,.5f,x,y,w,h);
-            Glaze(hit.image,h);
-            if (text!=null) Caption(hit.transform,text,size,.08f,.25f,.92f,.83f);
-            return hit;
-        }
+        Image tipPaper, goldCard, dateCard;
+        Button recipeButton, batchButton, optionsButton, mail;
+        int shownGold=-1, targetGold;
+        float countTime;
+        int startGold;
 
         public void ConnectBakery(ShopRun owner,UnityAction save,Action<float> tone,Action<Foley> cue,UnityAction challenge,
             UnityAction back,UnityAction audio,VillageMix music,UnityAction rememberMusic)
@@ -113,89 +63,137 @@ namespace CheeseCat.Atelier
             mix=music;
             saveMusic=rememberMusic;
             service=Layer("Storefront");
-            var home=Press(welcome,"Return to bakery",art.mint,back);
-            Place(home.transform,1,0,-66,34,118,51);
-            Caption(home.transform,"가게로",17,.24f,.2f,.86f,.76f);
+            var home=Key(welcome,"Return to bakery",back,0,0,U(175),ActionHeight,"가게로");
+            Place(home.transform,1,0,-U(87.5f),ActionHeight/2,U(175),ActionHeight);
 
-            var day=Press(service,"Day",Ivory,()=>ShowPage(Page.Ledger));
-            Place(day.transform,0,1,80,-30,151,51);
-            Glaze(day.image,51);
-            calendar=InkAt(day.transform,"",16,-41,2,52,24);
-            Art(day.transform,art.Tool("coin"),2,2,27,27);
-            tillGold=InkAt(day.transform,"",18,41,2,48,25);
+            dateCard=Sheet(service,"Calendar",PaperRole.Chip,0,0,true);
+            goldCard=Sheet(service,"Balance",PaperRole.Chip,0,0,true);
+            Symbol(dateCard.transform,Theme.calendar,-U(38),0,U(34),Pigment.Sky400);
+            calendar=Caption(dateCard.transform,"",Theme.caption,.32f,.06f,.94f,.94f);
+            Symbol(goldCard.transform,art.Tool("coin"),-U(52),0,U(36),Pigment.Cheese400);
+            tillGold=Caption(goldCard.transform,"",Theme.body,.29f,.05f,.93f,.95f);
+            tipPaper=Sheet(service,"Task",PaperRole.Chip,0,0,true);
+            guidance=Caption(tipPaper.transform,"",Theme.caption,.05f,.08f,.95f,.92f);
+            manage=Key(service,"Ledger",()=>ShowPage(Store.Continuous ? Page.Policy : Page.Ledger),
+                0,0,0,Touch,null,PaperRole.Tab,true);
+            automationLabel=Caption(Face(manage),"",Theme.smallButton,.07f,.09f,.93f,.91f);
+            mail=Key(service,"Day",()=>ShowPage(Page.Ledger),0,0,0,0,null,PaperRole.Icon,true);
+            Surface(mail).Hint="오늘 장부";
+            Symbol(Face(mail),Theme.letter,0,0,U(40));
+            optionsButton=Key(service,"Options",()=>ShowPage(Page.Options),0,0,0,0,null,PaperRole.Icon,true);
+            Surface(optionsButton).Hint="가게 설정";
+            Symbol(Face(optionsButton),art.Tool("gear"),0,0,U(40),Pigment.Cocoa600);
+            AddMissionButton();
             AddVillageButton();
-            var help=Picture(service,"Task",Ivory);
-            Place(help.transform,.5f,1,-4,-30,179,44);
-            Glaze(help,44);
-            guidance=Caption(help.transform,"",16,.06f,.22f,.94f,.86f);
-            manage=Press(service,"Ledger",Mint,()=>ShowPage(Store.Continuous ? Page.Policy : Page.Ledger));
-            Place(manage.transform,1,1,-107,-30,99,51);
-            Glaze(manage.image,51);
-            automationLabel=Caption(manage.transform,"가게 장부",17,.07f,.22f,.93f,.86f);
-            var options=Press(service,"Options",Ivory,()=>ShowPage(Page.Options));
-            Place(options.transform,1,1,-29,-30,50,50);
-            Glaze(options.image,50);
-            Art(options.transform,art.Tool("gear"),0,2,31,31);
 
-            // Below the rail and the buttons, so a guest never covers anything to tap.
-            for (int i=0; i<cards.Length; i++)
+            for (int i=0;i<cards.Length;i++)
             {
-                cards[i]=Picture(service,"Next order "+(i+1),Ivory);
-                Glaze(cards[i],CardHeight);
-                cardBreads[i]=Art(cards[i].transform,art.MenuPicture(Bread.Cheese),0,1,24,22);
-                cardChecks[i]=Art(cards[i].transform,art.Tool("check"),11,8,13,13);
+                cards[i]=Sheet(service,"Next order "+(i+1),PaperRole.Card,CardWidth,CardHeight);
+                cardBreads[i]=Draw(cards[i].transform,art.MenuPicture(Bread.Cheese),0,0,U(42),U(37));
+                cardChecks[i]=Symbol(cards[i].transform,art.Tool("check"),U(18),U(12),U(23),Pigment.Mint500);
                 cards[i].gameObject.SetActive(false);
             }
-            var rail=Picture(service,"Baking bench",art.Tool("maple"));
-            Place(rail.transform,0,0,188,36,370,70);
-            Glaze(rail,70);
-            var recipe=Paper(rail.transform,"Recipes",Mint,()=>ShowPage(Page.Prepare),-129,2,101,57);
-            breadImage=Art(recipe.transform,art.MenuPicture(Bread.Cheese),-25,12,26,22);
-            recipeTab=InkAt(recipe.transform,"레시피",15,14,12,44,18);
-            recipeLabel=InkAt(recipe.transform,"",16,0,-8,83,18);
+            recipeButton=Key(service,"Recipes",()=>ShowPage(Page.Prepare),0,0,0,0,null,PaperRole.Secondary,true);
+            breadImage=Draw(Face(recipeButton),art.MenuPicture(Bread.Cheese),-U(49),0,U(52),U(50));
+            recipeTab=Caption(Face(recipeButton),"레시피",Theme.caption,.4f,.5f,.96f,.95f);
+            recipeTab.color=Theme[Pigment.Cocoa600];
+            recipeLabel=Caption(Face(recipeButton),"",Theme.smallButton,.36f,.045f,.97f,.5f);
             for(int k=0; k<3; k++)
             {
                 var item=(WorkPlace)(k+1);
-                float x=-45+63*k;
-                var tap=Press<PantryButton>(rail.transform,"Bin "+item,Ivory,()=>Order(item));
-                // A long press changes both the number and the glaze on release.
-                // Do not fade the darker pressed tint across that new number.
-                var tint=tap.colors;
-                tint.pressedColor=new Color(1,.95f,.87f,1);
-                tint.fadeDuration=0;
-                tap.colors=tint;
+                var tap=ButtonOn<PantryButton>(service,"Bin "+item,PaperRole.Secondary,()=>Order(item),true);
                 tap.Measure=()=>Order(item,true);
-                Place(tap.transform,.5f,.5f,x,2,59,60);
-                Glaze(tap.image,60);
                 bins[k]=tap;
-                // Keep the complete icon above the entire number box at every scale.
-                supplies[k]=Art(tap.transform,art.Tool(new[] { "flour","milk","egg" }[k]),0,15,30,24);
-                ratios[k]=InkAt(tap.transform,"",16,0,-7,43,18);
-                checks[k]=Art(tap.transform,art.Tool("check"),18,15,18,18);
+                var target=Face(tap);
+                supplies[k]=Draw(target,art.Tool(new[] { "flour","milk","egg" }[k]),0,0,1,1);
+                ratios[k]=Label(target,"",Theme.smallButton,0,0,1,1);
+                checks[k]=Symbol(target,art.Tool("check"),0,0,U(24),Pigment.Mint500);
             }
-            var count=Paper(rail.transform,"Batch",art.Tool("sky"),()=>ShowPage(Page.Portions),146,2,60,55);
-            InkAt(count.transform,"수량",14,0,11,40,18);
-            number=InkAt(count.transform,"",18,0,-8,41,23);
+            batchButton=Key(service,"Batch",()=>ShowPage(Page.Portions),0,0,0,0,null,PaperRole.Secondary,true);
+            Caption(Face(batchButton),"수량",Theme.caption,.05f,.49f,.95f,.94f);
+            number=Caption(Face(batchButton),"",Theme.smallButton,.05f,.055f,.95f,.52f);
+            gate=Key(service,"Shop door",DoorAction,0,0,0,0,null,PaperRole.Primary);
+            gateLabel=Caption(Face(gate),"",Theme.button,.06f,.1f,.94f,.9f,TextAnchor.MiddleCenter,true);
+            nextMarker=Picture(service,"Next stop",art.Tool("star"));
+            nextMarker.material=stock.Print(2,Pigment.Cheese400);
+            timerPaper=Sheet(service,"Baking",PaperRole.Chip,0,0,true);
+            timeIcon=Symbol(timerPaper.transform,art.Tool("clock"),0,0,U(35));
+            timeTrack=Gauge(timerPaper.transform,"Oven track",-U(10),0,U(112),Theme.gaugeHeight,Pigment.Cream200);
+            timedFill=Gauge(timeTrack.transform,"Bread rising",0,0,U(112),Theme.gaugeHeight,Pigment.Cheese400);
+            minutesLeft=Label(timerPaper.transform,"",Theme.smallButton,U(81),0,U(62),U(40));
+            ticket=Key(service,"Order",CustomerPage,0,0,0,0,null,PaperRole.Card,true);
+            hotLoaf=Draw(Face(ticket),art.MenuPicture(Bread.Cheese),-U(85),0,U(51),U(48));
+            ticketInfo=Caption(Face(ticket),"",Theme.smallButton,.27f,.1f,.95f,.9f);
+            FitBench();
+        }
 
-            AddMissionButton();
-            gate=Press(service,"Shop door",Honey,DoorAction);
-            Place(gate.transform,1,0,-63,39,117,54);
-            Glaze(gate.image,54);
-            gateLabel=Caption(gate.transform,"",18,.07f,.24f,.93f,.84f);
-            nextMarker=Picture(service,"Next stop",art.Tool("paw"));
-            nextMarker.preserveAspect=true;
-            timerPaper=Picture(service,"Baking",Ivory);
-            Glaze(timerPaper,55);
-            Art(timerPaper.transform,art.Tool("clock"),-58,2,31,32);
-            Art(timerPaper.transform,art.Tool("maple"),-3,2,70,19,false);
-            timedFill=Picture(timerPaper.transform,"Bread rising",Mint);
-            timedFill.type=Image.Type.Filled;
-            timedFill.fillMethod=Image.FillMethod.Horizontal;
-            Place(timedFill.transform,.5f,.5f,-3,2,68,17);
-            minutesLeft=InkAt(timerPaper.transform,"",17,53,2,41,24);
-            ticket=Press(service,"Order",art.shopBubble,CustomerPage);
-            hotLoaf=Art(ticket.transform,art.MenuPicture(Bread.Cheese),-55,3,37,35);
-            ticketInfo=InkAt(ticket.transform,"",17,18,3,105,26);
+        void FitBench()
+        {
+            float top=IconSize;
+            float tile=Touch;
+            float h=ActionHeight;
+            float space=Safe.sizeDelta.x;
+            float right=2*top+2*Gap;
+            float autoWidth=Mathf.Max(tile,U(133));
+            float date=U(137), gold=U(168), task=space-right-autoWidth-3*Gap-date-gold;
+            Place(dateCard.transform,0,1,date/2,-top/2,date,U(56));
+            Place(goldCard.transform,0,1,date+Gap+gold/2,-top/2,gold,U(56));
+            Place(tipPaper.transform,0,1,date+gold+2*Gap+task/2,-top/2,Mathf.Min(task,U(360)),U(56));
+            float clock=Mathf.Min(task,U(260));
+            float clockIcon=clock>=U(202) ? U(44) : 0;
+            float padding=U(17), count=U(58);
+            Place(timerPaper.transform,0,1,date+gold+2*Gap+task/2,-top/2,clock,U(56));
+            timeIcon.gameObject.SetActive(clockIcon>0);
+            Position(timeIcon.transform,-clock/2+padding+clockIcon*.43f,0,U(33),U(33));
+            timeWidth=clock-2*padding-clockIcon-count;
+            Position(timeTrack.transform,(clockIcon-count)/2,0,timeWidth,Theme.gaugeHeight);
+            Position(minutesLeft.transform,(clock-count)/2-padding,0,count,U(40));
+            Place(optionsButton.transform,1,1,-top/2,-top/2,top,top);
+            Place(mail.transform,1,1,-top*1.5f-Gap,-top/2,top,top);
+            Place(manage.transform,1,1,-right-autoWidth/2,-top/2,autoWidth,top);
+            Place(village.transform,0,0,top/2,h+Gap+top/2,top,top);
+            FitMissionButton();
+
+            // Five actions share the bottom-right row. Quantity is a separate setting at left.
+            float bin=Mathf.Max(tile,U(94)), action=U(179), recipe=U(186);
+            float cursor=0;
+            void PlaceKey(Button key,float w)
+            {
+                Place(key.transform,1,0,-cursor-w*.5f,h*.5f,w,h);
+                cursor+=w+Gap;
+            }
+            PlaceKey(gate,action);
+            for (int i=2;i>=0;i--)
+            {
+                PlaceKey(bins[i],bin);
+                Position(supplies[i].transform,0,h*.205f,U(33),h*.4f);
+                Position(ratios[i].transform,0,-h*.215f,bin*.86f,h*.398f);
+                Position(checks[i].transform,bin*.318f,h*.26f,U(22),U(22));
+            }
+            PlaceKey(recipeButton,recipe);
+            float batch=Mathf.Max(tile,U(106));
+            Place(batchButton.transform,0,0,batch/2,h/2,batch,h);
+        }
+
+        void SetBalance(int amount)
+        {
+            if (shownGold<0 || amount>=shownGold)
+            {
+                tillGold.text=Count(shownGold=targetGold=amount);
+                return;
+            }
+            if (amount==targetGold) return;
+            startGold=shownGold;
+            targetGold=amount;
+            countTime=Time.unscaledTime;
+        }
+
+        void RollBalance()
+        {
+            if (shownGold<0 || shownGold==targetGold) return;
+            float left=Mathf.Clamp01(1-(Time.unscaledTime-countTime)/.28f);
+            int next=targetGold+Mathf.RoundToInt((startGold-targetGold)*left*left);
+            if (next!=shownGold) tillGold.text=Count(shownGold=next);
         }
 
         public void MainStore(bool blockedSave)
@@ -217,8 +215,8 @@ namespace CheeseCat.Atelier
 
         public void Notify(string why)
         {
-            note=why;
-            noticeLeft=2.3f;
+            Toast(why);
+            noticeLeft=2f;
             savedStep=-1;
         }
         void Post(float tone = 1.22f)
@@ -305,9 +303,7 @@ namespace CheeseCat.Atelier
             else ShowPage(Page.Ledger);
         }
 
-        static string Gold(int value) => value<10000 ? value.ToString() :
-            value>=100000000 ? (value/100000000f).ToString("0.#")+"억" :
-            (value/10000f).ToString(value>=100000 ? "0" : "0.#")+"만";
+        static string Gold(int value) => Count(value);
         static string Name(Bread id) => ShopMenu.Get(id).Name;
         bool Concealed(Recipe r) => r.Hidden && !Store.Known(r.Id);
         string BowlName(Recipe r) => Concealed(r) ? "숨은 조합" : r.Name;
@@ -338,7 +334,6 @@ namespace CheeseCat.Atelier
         int priorDay, priorWait;
         string Cue()
         {
-            if (noticeLeft>0) return note;
             if (Store.Deal>0) return Gold(Store.Price(Store.Wanted))+"골드는 비싸대요";
             if (Store.PreviousBatches>0) return "이전 화덕에서 굽는 중";
             if (Store.Step==BakeStep.Ready && Store.RunnerCanCollect) return "직접 꺼내거나 알바에게";
@@ -392,9 +387,9 @@ namespace CheeseCat.Atelier
         {
             UpdateMissionButton();
             automationLabel.text=!Store.Continuous ? "가게 장부" : Store.Automatic ? "자동 켜짐" : "자동 꺼짐";
-            manage.image.sprite=Store.Automatic ? Mint : Ivory;
+            Surface(manage).Paint(Store.Automatic ? Pigment.Mint500 : Pigment.Cream100);
             calendar.text=Store.Day<100 ? Store.Day+"일차" : Gold(Store.Day)+"일";
-            tillGold.text=Gold(Store.Cash);
+            SetBalance(Store.Cash);
             guidance.text=Cue();
             bool carrying=run.NextRecipe==Bread.None && (Store.Step==BakeStep.Kneading || Store.Step==BakeStep.Dough);
             var recipe=carrying ? Store.Batch : run.Guide ?? Store.Target;
@@ -410,12 +405,11 @@ namespace CheeseCat.Atelier
                 int plan=ShopRun.Measure(list,(Ingredient)i);
                 int shown=carrying ? held : plan;
                 ratios[i].text=need>0 ? shown+"/"+need : shown.ToString();
-                bins[i].image.sprite=plan>held ? Honey : held>0 ? Mint : Ivory;
+                Surface(bins[i]).Paint(held>0 && held==need ? Pigment.Mint500 : Pigment.Cream100,plan>held);
                 checks[i].gameObject.SetActive(held>0 && held==need);
             }
             bool waiting=Store.Customer==BuyerStep.Waiting;
             var action=ThumbAction();
-            gate.image.sprite=action!=WorkPlace.Floor || Store.CanOpen || Store.CanClose || waiting ? Honey : Mint;
             gateLabel.text=action==WorkPlace.Board ? (run.Choices().Multiple ? "빵 고르기" : "반죽하기") :
                 action==WorkPlace.Oven ? Store.Step==BakeStep.Dough ? "화덕에 넣기" : "빵 꺼내기" :
                 action==WorkPlace.Display ? "진열하기" :
@@ -440,10 +434,12 @@ namespace CheeseCat.Atelier
         public void DrawBakery(BakehouseView room,float time,float dt,bool audible)
         {
             soundOn=audible;
+            if (room.Visitor) counterCoat=room.Visitor==room.Shopper(0) ? Coat.Calico :
+                room.Visitor==room.Shopper(1) ? Coat.Milk : Coat.Choco;
             if (StreetOpen) DrawAddresses(room);
+            RollBalance();
             if (Blocked) return;
             if (village.gameObject.activeSelf!=Store.Continuous) village.gameObject.SetActive(Store.Continuous);
-            if (lastRailWidth!=Safe.sizeDelta.x) FitMissionButton();
             if (noticeLeft>0)
             {
                 noticeLeft-=dt;
@@ -475,6 +471,7 @@ namespace CheeseCat.Atelier
                 queueTip=planned;
                 RefreshBar();
             }
+            FitMissionButton(room);
             var stop=planned==WorkPlace.Floor ? direction : planned;
             bool mark=stop!=WorkPlace.Floor && !run.IsWorking && !(stop==WorkPlace.Oven && Store.Step==BakeStep.InOven);
             nextMarker.gameObject.SetActive(mark);
@@ -482,21 +479,23 @@ namespace CheeseCat.Atelier
             {
                 var centre=lensPosition(room,stop);
                 // Keep the pointer between the jars, never on top of the ingredient.
-                if (ShopRun.Pantry(stop)) centre.x+=stop==WorkPlace.Egg ? -27 : 27;
-                float offset=stop==WorkPlace.Board || stop==WorkPlace.Display ? 41 : 26;
-                float y=Mathf.Min(centre.y+offset+Mathf.Sin(4.7f*time)*3,Safe.sizeDelta.y-69);
-                nextMarker.sprite=planned==WorkPlace.Floor ? art.Tool("paw") : art.Tool("star");
-                Place(nextMarker.transform,0,0,centre.x,y,29,31);
+                if (ShopRun.Pantry(stop)) centre.x+=stop==WorkPlace.Egg ? -U(40) : U(40);
+                float offset=stop==WorkPlace.Board || stop==WorkPlace.Display ? U(62) : U(45);
+                float y=Mathf.Min(centre.y+offset+Mathf.Sin(4.7f*time)*3,Safe.sizeDelta.y-IconSize-U(20));
+                var goal=(RectTransform)missionButton.transform;
+                if (missionButton.gameObject.activeSelf && centre.x<goal.sizeDelta.x+U(23) &&
+                    Mathf.Abs(Safe.sizeDelta.y-y+goal.anchoredPosition.y)<goal.sizeDelta.y*.5f+U(23))
+                    centre.x=goal.sizeDelta.x+U(23);
+                Place(nextMarker.transform,0,0,centre.x,y,U(42),U(42));
             }
             // Only one strip for the next action or the clock. The mouth of
             // the oven stays visible and tappable while the loaf rises.
-            bool baking=Store.Step==BakeStep.InOven && noticeLeft<=0;
+            bool baking=Store.Step==BakeStep.InOven;
             timerPaper.gameObject.SetActive(baking);
             guidance.transform.parent.gameObject.SetActive(!baking);
             if (baking)
             {
-                Place(timerPaper.transform,.5f,1,-4,-30,164,55);
-                timedFill.fillAmount=1f-(float)Store.Remaining/Store.BatchTime;
+                Level(timedFill,1f-(float)Store.Remaining/Store.BatchTime,timeWidth,Theme.gaugeHeight);
                 int seconds=(Store.Remaining+999)/1000;
                 if (seconds!=lastSecond) { minutesLeft.text=seconds+"초"; lastSecond=seconds; }
             }
@@ -505,14 +504,16 @@ namespace CheeseCat.Atelier
                 // Keep the price and order above the till. Leave the entire display,
                 // the guest's face and the stock visible while the customer decides.
                 var spot=room.WindowPoint(3.7f,1.25f,.85f);
-                float cx=Mathf.Clamp((spot.x-last.xMin)/scale,88,Safe.sizeDelta.x-88);
-                Place(ticket.transform,0,1,cx,-91,168,57);
+                float half=U(129);
+                float cx=Mathf.Clamp((spot.x-last.xMin)/scale,half,Safe.sizeDelta.x-half);
+                Place(ticket.transform,0,1,cx,-IconSize-Gap-Touch/2,2*half,Touch);
                 ticket.gameObject.SetActive(Store.Customer!=BuyerStep.Leaving ||
                     Store.VisitTime < -BakeryBusiness.Exit/3);
             }
         }
 
-        const float CardWidth=33, CardHeight=28;
+        float CardWidth => U(59);
+        float CardHeight => U(51);
         void DrawCards(BakehouseView room)
         {
             // The widest shop is drawn small enough for the two cards to touch.

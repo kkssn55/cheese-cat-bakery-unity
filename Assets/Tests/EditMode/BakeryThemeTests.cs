@@ -4,6 +4,8 @@ using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
+using Object=UnityEngine.Object;
 
 namespace CheeseCat.Tests
 {
@@ -37,6 +39,63 @@ namespace CheeseCat.Tests
         }
 
         [Test]
+        public void PressMovesThePrintAndKeepsTheOriginalTouchArea()
+        {
+            var parent=new GameObject("Press review");
+            try
+            {
+                var art=WorkshopArt.Load();
+                using var hud=new ShopHud(parent.transform,art,()=>{},()=>{});
+                PaperContrast.Fit(hud,new Rect(0,0,1920,1080),1920,1080,1);
+                var key=hud.Open;
+                var skin=key.GetComponent<PaperSurface>();
+                var area=((RectTransform)key.transform).rect;
+                var tap=new PointerEventData(EventSystem.current) {button=PointerEventData.InputButton.Left};
+                Assert.That(area.height,Is.EqualTo(art.theme.actionHeight));
+                Assert.That(skin.Radius,Is.EqualTo(16));
+                key.OnPointerDown(tap);
+                Assert.That(skin.Pressed);
+                Assert.That(skin.Face.localScale.x,Is.EqualTo(.96f));
+                Assert.That(((RectTransform)key.transform).rect,Is.EqualTo(area));
+                Assert.That(skin.Drop,Is.EqualTo(1));
+                Assert.That((Color32)skin.Ground.color,Is.EqualTo(art.theme[Pigment.Cheese500]));
+                key.OnPointerUp(tap);
+                Assert.That(skin.Pressed,Is.False);
+                Assert.That(skin.Face.localScale,Is.EqualTo(Vector3.one));
+                Assert.That(skin.Drop,Is.EqualTo(4));
+                key.interactable=false;
+                Assert.That(skin.Shadow.enabled,Is.False);
+                Assert.That((Color32)skin.Ground.color,Is.EqualTo(art.theme[Pigment.Cream200]));
+                new PaperContrast().Check(key.GetComponentInChildren<Text>(),art.theme);
+            }
+            finally { Object.DestroyImmediate(parent); }
+        }
+
+        [Test]
+        public void TheFirstTapRevealsTheRestAndOnlyTheSecondTapLeaves()
+        {
+            var label=new GameObject("Buyer",typeof(RectTransform),typeof(BakeryText),typeof(CounterDialogue));
+            try
+            {
+                const string message="치즈빵 주세요.\n예산 10골드";
+                var dialogue=label.GetComponent<CounterDialogue>();
+                var caption=label.GetComponent<BakeryText>();
+                var theme=WorkshopArt.Load().theme;
+                int turns=0;
+                Assert.That(theme.charactersPerSecond,Is.EqualTo(30));
+                dialogue.Begin(caption,message,theme.charactersPerSecond,()=>turns++);
+                Assert.That(caption.text,Is.EqualTo("치"));
+                var tap=new PointerEventData(EventSystem.current);
+                dialogue.OnPointerClick(tap);
+                Assert.That(caption.text,Is.EqualTo(message));
+                Assert.That(turns,Is.Zero);
+                dialogue.OnPointerClick(tap);
+                Assert.That(turns,Is.EqualTo(1));
+            }
+            finally { Object.DestroyImmediate(label); }
+        }
+
+        [Test]
         public void EveryPaperTemplateHasAnAuthoredSliceAndItsOwnRole()
         {
             var style=WorkshopArt.Load().theme;
@@ -46,6 +105,9 @@ namespace CheeseCat.Tests
                 Assert.That(paper.GetComponent<PaperSurface>().role, Is.EqualTo(role));
                 Assert.That(paper.GetComponent<Image>().type, Is.EqualTo(Image.Type.Sliced));
                 Assert.That(paper.GetComponent<Image>().hasBorder, Is.True, role.ToString());
+                var skin=paper.GetComponent<PaperSurface>();
+                Assert.That((int)skin.fill,Is.InRange(0,style.Colours-1));
+                Assert.That((int)skin.edge,Is.InRange(0,style.Colours-1));
             }
         }
     }

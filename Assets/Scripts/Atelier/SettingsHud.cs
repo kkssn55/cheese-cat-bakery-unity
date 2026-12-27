@@ -1,0 +1,145 @@
+using UnityEngine;
+using UnityEngine.Events;
+using UnityEngine.UI;
+
+namespace CheeseCat.Atelier
+{
+    public sealed partial class ShopHud
+    {
+        // Keep the live buttons and slider through setting changes so a double tap
+        // cannot hit the next page, or lose a drag when a new preview begins.
+        void Options()
+        {
+            float h=Mathf.Max(Touch,Theme.rowHeight);
+            bool together=Compact;
+            Panel(MenuW,(h+Gap)*(together ? 2 : 3)+TextRow*1.5f);
+            Title("가게 설정");
+
+            float y=FirstY-h/2;
+            float valueWidth=U(100), titleWidth=U(165);
+            float step=Touch;
+            float left=-Inner/2+titleWidth+step+Gap;
+            float right=Inner/2-valueWidth-step-Gap;
+            Label(Leaf,"마을 음악",Theme.body,(-Inner+titleWidth)/2,y,titleWidth,h,TextAnchor.MiddleLeft);
+            var volume=Label(Leaf,"",Theme.body,(Inner-valueWidth)/2,y,valueWidth,h,TextAnchor.MiddleRight);
+            var track=VolumeBar(left,right,y,h);
+            var hint=hintLine=Line("",FooterY+h/2+Gap+TextRow*.77f,Theme.caption);
+            float second=y-h-Gap;
+            float rowWidth=together ? (Inner-Gap)/2 : Inner;
+            float offset=together ? (Inner+Gap)/4 : 0;
+            Button mute=null,master=null,quieter=null,louder=null,listen=null;
+            mute=Switch("Mute music","음악 음소거",-offset,second,rowWidth,h,()=>Change(mix.ToggleMute));
+            master=Switch("Switch sound","전체 소리",offset,together ? second : second-h-Gap,rowWidth,h,()=>
+            {
+                soundOn=!soundOn;
+                audioSwitch();
+                Refresh();
+            });
+            quieter=Key(Leaf,"Music down",()=>Change(mix.Quieter),left-Gap-step/2,y,step,step,"-");
+            louder=Key(Leaf,"Music up",()=>Change(mix.Louder),right+Gap+step/2,y,step,step,"+");
+            Surface(quieter).Hint="음악 10% 줄이기";
+            Surface(louder).Hint="음악 10% 키우기";
+            float cell=(Inner+Gap)/3;
+            Key(Leaf,"Help",()=>ShowPage(Page.Tips),-cell,FooterY,cell-Gap,ActionHeight,"영업 안내");
+            listen=Key(Leaf,"Preview music",()=>
+            {
+                previewMusic=!previewMusic;
+                Refresh();
+            },0,FooterY,cell-Gap,ActionHeight,"미리 듣기");
+            Key(Leaf,"Rush",()=>{ previewMusic=false; rush(); },cell,FooterY,cell-Gap,ActionHeight,
+                "오븐 러시",PaperRole.Primary);
+
+            void Refresh()
+            {
+                volume.text=mix.Percent+"%";
+                track.SetValueWithoutNotify(mix.Percent/10);
+                UpdateSwitch(mute,mix.Muted);
+                UpdateSwitch(master,soundOn);
+                quieter.interactable=mix.Percent>0;
+                louder.interactable=mix.Percent<100;
+                listen.GetComponentInChildren<Text>().text=previewMusic ? "듣기 중지" : "미리 듣기";
+                Surface(listen).Paint(previewMusic ? Pigment.Mint500 : Pigment.Cream100);
+                listen.interactable=previewMusic || soundOn && mix.Audible;
+                hint.text=quietBook ? "체험 중인 영업은 저장되지 않아요." :
+                    !soundOn ? "미리 들으려면 전체 소리를 켜세요." :
+                    mix.Muted ? "음악만 껐어요. 효과음은 그대로예요." :
+                    mix.Percent==0 ? "미리 들으려면 음악을 키우세요." :
+                    "오븐 러시는 1분씩 세 판, 가게와 따로 저장돼요.";
+                Surface(listen).Hint=listen.interactable ? null : hint.text;
+            }
+            void Change(UnityAction change)
+            {
+                change();
+                saveMusic();
+                Refresh();
+            }
+            track.onValueChanged.AddListener(stepValue=>
+            {
+                int percent=10*Mathf.RoundToInt(stepValue);
+                if (mix.Percent==percent) return;
+                Change(()=>
+                {
+                    int distance=(percent-mix.Percent)/10;
+                    for (int i=0;i<Mathf.Abs(distance);i++)
+                        if (distance>0) mix.Louder(); else mix.Quieter();
+                });
+            });
+            Refresh();
+        }
+
+        Slider VolumeBar(float left,float right,float y,float h)
+        {
+            float w=right-left;
+            var hit=Picture(Leaf,"Music volume",art.receiptPaper);
+            hit.material=stock.Print(0);
+            hit.preserveAspect=false;
+            hit.color=Theme.Tint(Pigment.Cream50,0);
+            hit.raycastTarget=true;
+            Position(hit.transform,(left+right)/2,y,w,h);
+            float knob=U(Theme.thumb);
+            var path=Relative(hit.transform,"Track",0,.5f,1,.5f);
+            path.sizeDelta=new Vector2(-knob,Theme.gaugeHeight);
+            var track=Gauge(path,"Rail",0,0,w-knob,Theme.gaugeHeight,Pigment.Cream200);
+            var fill=Gauge(path,"Volume",0,0,0,Theme.gaugeHeight,Pigment.Cheese400);
+            fill.rectTransform.sizeDelta=Vector2.zero;
+            var thumb=Gauge(path,"Handle",0,0,knob,knob,Pigment.Cheese600);
+            thumb.rectTransform.sizeDelta=new Vector2(knob,knob-Theme.gaugeHeight);
+            Gauge(thumb.transform,"Knob",0,0,knob-6,knob-6,Pigment.Cheese400);
+            var slider=hit.gameObject.AddComponent<Slider>();
+            slider.transition=Selectable.Transition.None;
+            slider.navigation=new Navigation { mode=Navigation.Mode.None };
+            slider.targetGraphic=hit;
+            slider.handleRect=thumb.rectTransform;
+            slider.fillRect=fill.rectTransform;
+            slider.minValue=0;
+            slider.maxValue=10;
+            slider.wholeNumbers=true;
+            return slider;
+        }
+
+        Button Switch(string id,string label,float x,float y,float width,float h,UnityAction toggle)
+        {
+            float w=U(Theme.toggleWidth);
+            float center=x+(width-Mathf.Max(w,Touch))/2;
+            var box=Key(Leaf,id,toggle,center,y,w,Touch,null,PaperRole.Chip);
+            var target=Surface(box);
+            target.Style(noShadow:true,alpha:0);
+            float usable=width-Mathf.Max(w,Touch)-Gap;
+            Label(Leaf,label,Theme.body,x-width/2+usable*.33f,y,usable*.66f,h,TextAnchor.MiddleLeft);
+            Label(Face(box),"",Theme.caption,-Mathf.Max(w,Touch)/2-Gap-usable*.17f,0,usable*.34f,h);
+            var bed=Gauge(Face(box),"Toggle",0,0,w,U(Theme.toggleHeight),Pigment.Cream200);
+            Gauge(bed.transform,"Knob",0,0,U(Theme.thumb),U(Theme.thumb),Pigment.Cream50);
+            return box;
+        }
+
+        void UpdateSwitch(Button box,bool on)
+        {
+            var face=Face(box);
+            var bed=face.Find("Toggle");
+            Surface(bed).Paint(on ? Pigment.Mint500 : Pigment.Cocoa300);
+            var knob=(RectTransform)bed.Find("Knob");
+            knob.anchoredPosition=Vector2.right*((on ? 1 : -1)*U(Theme.toggleWidth-Theme.toggleHeight)*.5f);
+            face.GetComponentInChildren<Text>().text=on ? "켜짐" : "꺼짐";
+        }
+    }
+}

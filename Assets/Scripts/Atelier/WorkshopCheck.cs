@@ -1,4 +1,4 @@
-#if UNITY_STANDALONE_LINUX && !UNITY_EDITOR
+#if !UNITY_EDITOR && (UNITY_STANDALONE_LINUX || (UNITY_IOS && BAKERY_SIMULATOR_REVIEW))
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -9,7 +9,7 @@ using UnityEngine.UI;
 
 namespace CheeseCat.Atelier
 {
-    // Opt-in player smoke. This is excluded from the mobile apps, never uses PlayerPrefs
+    // Isolated player smoke. Excluded from device builds, it never uses PlayerPrefs
     // and drives the same camera, pointer handler, UI events and simulation as the game.
     public sealed partial class WorkshopEntry
     {
@@ -26,17 +26,23 @@ namespace CheeseCat.Atelier
         const float Step = 1f/30;
 
         bool shopOnly;
+#if UNITY_STANDALONE_LINUX
         partial void ConfigureCheck()
         {
             if (!Environment.GetCommandLineArgs().Contains("-bakery-check")) return;
             isolated = true;
+            uiReview=Environment.GetCommandLineArgs().Contains("-bakery-ui-check");
             bool small = Screen.width == Acceptance.CompactWidth;
             // An iPad has no cutout beside the shop, only the home indicator below.
             bool button = Screen.width == Acceptance.SmallWidth;
-            shopOnly = button || Screen.width == Acceptance.TabletWidth;
+            shopOnly = !uiReview && (button || Screen.width == Acceptance.TabletWidth);
             float inset = shopOnly ? 0 : small ? Acceptance.CompactCutout : Acceptance.WideCutout;
             float below = button ? 0 : Acceptance.BottomInset;
             testSafe = new Rect(inset,below, Screen.width-2*inset, Screen.height-below);
+            if (Screen.width==1920 && Screen.height==1080)
+                testSafe=new Rect(0,0,1920,1080);
+            if (Screen.width==2622 && Screen.height==1206)
+                testSafe=new Rect(186,60,2250,1146);
             QualitySettings.vSyncCount = 0;
             Application.targetFrameRate = -1;
             Application.runInBackground = true;
@@ -44,6 +50,7 @@ namespace CheeseCat.Atelier
             Directory.CreateDirectory(captures);
         }
 
+#endif
         void Tap(Station station, Vector3 pixel)
         {
             Need(input.Hit(pixel) == station, "3D hit failed " + station);
@@ -103,87 +110,54 @@ namespace CheeseCat.Atelier
             Debug.Log($"Bakery opening {Screen.width} guest={day.Guest} x={centre.x:F1} y={centre.y:F1}");
         }
 
-        // Keep the original CheckOven area test. This additional pass counts all
-        // pixel centres in each visible cell, even the last three grey columns.
-        static void CheckGaugeCells(string label, Color32[] pixels, Rect rail, Rect band, float fill, int elapsed)
+        // Compare the three drawn nine-slices with the fraction reported by
+        // the oven. Count the whole pill, including the four rounded corners,
+        // then independently check the middle line at its expected position.
+        void CheckGaugeCells(string label,Color32[] pixels,Rect rail,Rect band,float fraction)
         {
-            bool small = Screen.width == Acceptance.CompactWidth;
-            bool early = label == "06-oven", fan = label == "fan-ready";
-            Need(early || fan || label == "heat-warning", "Unexpected oven shot " + label);
-            Need(elapsed == (early ? 733 : fan ? 3733 : 5500), "Oven sample time changed " + label);
-
-            // Match the registered, top-left PNG regions. Never search nearby for
-            // a higher contrast row or infer the split from the resulting colours.
-            int Edge(float boundary) => Mathf.CeilToInt(boundary - .5f);
-            int x0 = Edge(rail.xMin), split = Edge(rail.xMin + rail.width*fill);
-            int start = Edge(band.xMin), end = Edge(band.xMax);
-            int top = Screen.height - Edge(rail.yMax), bottom = Screen.height - Edge(rail.yMin);
-            // Registered after the gauge moved beside the mantel clock (PR #7 review). The rail
-            // keeps its size and offsets inside the gauge; only the gauge origin changed.
+            bool early=label=="06-oven", fan=label=="fan-ready";
+            bool timed=early || fan || label=="heat-warning";
+            if (timed) Need(day.Elapsed==(early ? 733 : fan ? 3733 : 5500),"Sample moved "+label);
+            int Edge(float v) => Mathf.CeilToInt(v-.5f);
+            int x0=Edge(rail.xMin), split=Edge(rail.xMin+fraction*rail.width);
+            int start=Edge(band.xMin), end=Edge(band.xMax);
+            int top=Screen.height-Edge(rail.yMax), bottom=Screen.height-Edge(rail.yMin);
             Debug.Log($"Bakery rail {Screen.width} {label} x0={x0} split={split} start={start} end={end} top={top} bottom={bottom}");
-            // 640: +99,-5 px from the old oven-centred spot; 852: +112,0 px. Same sub-pixel phase.
-            int expected = small ? (early ? 393 : fan ? 413 : 425) : (early ? 508 : fan ? 529 : 542);
-            Need(split == expected && (small
-                ? x0 == 388 && start == 428 && end == 437 && top == 52 && bottom == 67
-                : x0 == 502 && start == 546 && end == 556 && top == 36 && bottom == 52),
-                "Oven region moved " + label);
-
-            void Cell(int left, int right, string colour, Func<Color32,bool> matches, bool paper)
+            Need(Mathf.Abs(rail.height-art.theme.gaugeHeight*hud.Safe.lossyScale.x)<.1f &&
+                Mathf.Abs(rail.xMax-band.xMin)<.1f && Mathf.Abs(rail.yMax-band.yMax)<.1f &&
+                Mathf.Abs(rail.height-band.height)<.1f,"Rail geometry changed");
+            bool Matches(Color32 p,Pigment ink)
             {
-                int hit = 0, wrong = 0, unknown = 0;
-                var rows = new double[bottom-top][];
-                for (int y = top; y < bottom; y++)
-                {
-                    var row = rows[y-top] = new double[right-left];
-                    for (int x = left; x < right; x++)
-                    {
-                        var p = pixels[(Screen.height-1-y)*Screen.width+x];
-                        if (matches(p)) hit++;
-                        else if (Green(p) || Yellow(p) || Red(p) || Grey(p)) wrong++;
-                        else unknown++;
-                        row[x-left] = .2126*p.r + .7152*p.g + .0722*p.b;
-                    }
-                }
-                int total = (right-left)*(bottom-top);
-                Debug.Log($"Bakery cell {Screen.width} {label} {colour} x={left}..{right-1} y={top}..{bottom-1} " +
-                          $"hit={hit}/{total} wrong={wrong} unknown={unknown}");
-                Need(total > 0 && hit+wrong+unknown == total && 5*hit >= 4*total, "Oven coverage <80% " + colour);
-                if (!paper) return;
-
-                double Sigma(double[] data)
-                {
-                    double mean = data.Average();
-                    return Math.Sqrt(data.Average(v => (v-mean)*(v-mean)));
-                }
-                double full = Sigma(rows.SelectMany(r => r).ToArray());
-                var spread = rows.Select(Sigma).ToArray();
-                var peaks = Enumerable.Range(0,rows.Length).OrderByDescending(i => spread[i])
-                    .Take(2).OrderBy(i => i).ToArray();
-                int first = small ? 1 : 0, last = rows.Length-1;
-                var inside = rows.Skip(2).Take(rows.Length-4).ToArray();
-                double texture = Sigma(inside.SelectMany(r => r).ToArray());
-                var horizontal = inside.Select(Sigma).OrderBy(v => v).ToArray();
-                double median = (horizontal[(horizontal.Length-1)/2] + horizontal[horizontal.Length/2]) / 2;
-                Debug.Log($"Bakery texture {Screen.width} {label} {colour} full={full:F3} " +
-                          $"peaks={top+peaks[0]},{top+peaks[1]} stitches={spread[first]:F3},{spread[last]:F3} " +
-                          $"inside={texture:F3} median={median:F3}");
-                Need(full >= 6, "G1 flat rail " + colour);
-                Need(peaks[0] == first && peaks[1] == last, "G2 stitches moved " + colour);
-                Need(spread[first] >= 6 && spread[last] >= 6, "G6 faint stitches " + colour);
-                Need(texture >= 3 && median >= 2.5, "G7 flat weave " + colour);
+                var swatch=art.theme[ink];
+                return Mathf.Max(Mathf.Abs(p.r-swatch.r),Mathf.Max(Mathf.Abs(p.g-swatch.g),
+                    Mathf.Abs(p.b-swatch.b)))<=6;
             }
-
-            // 5,500 ms is 0.917T: still the under-baked zone, so the fill is yellow (issue #4 §2).
-            // Red is reserved for burnt trays and is checked by the separate oven-burnt sample.
-            Cell(x0,split,"yellow",Yellow,false);
-            Cell(split,start,"grey",Grey,true);
-            Cell(start,end,"green",Green,true);
+            void Cell(int left,int right,Pigment ink,bool hasLeft,bool hasRight)
+            {
+                int count=0, centres=0, area=(right-left)*(bottom-top);
+                int centre=(top+bottom)/2;
+                for(int y=top;y<bottom;y++)
+                for(int x=left;x<right;x++)
+                {
+                    var p=pixels[(Screen.height-1-y)*Screen.width+x];
+                    if (!Matches(p,ink)) continue;
+                    count++;
+                    if (y==centre) centres++;
+                }
+                Debug.Log($"Bakery cell {Screen.width} {label} {ink} x={left}..{right-1} y={top}..{bottom-1} "+
+                    $"hit={count}/{area} centre={centres}/{right-left}");
+                // A standalone slice has two rounded ends. The exposed
+                // remainder is a crop of a full-length rail: its right cap
+                // retains the full 24-unit diameter even with 11px left.
+                int diameter=hasLeft ? Math.Min(right-left,bottom-top) : bottom-top;
+                int corners=Mathf.CeilToInt(.13f*diameter*diameter)*((hasLeft ? 1 : 0)+(hasRight ? 1 : 0));
+                Need(area>0 && count>=.85f*(area-corners) && centres>=right-left-2,
+                    $"Gauge missing {ink} on {label}");
+            }
+            Cell(x0,split,label=="oven-burnt" ? Pigment.Cocoa600 : Pigment.Cheese400,true,true);
+            if (timed) Cell(split,start,Pigment.Cream200,false,true);
+            Cell(start,end,Pigment.Mint500,true,true);
         }
-
-        static bool Green(Color32 p) => p.g > p.r+30 && p.g > p.b+20;
-        static bool Yellow(Color32 p) => p.r > 170 && p.g > 125 && p.g > p.b+60;
-        static bool Red(Color32 p) => p.r > 170 && p.g < 110 && p.b < 100;
-        static bool Grey(Color32 p) => Mathf.Abs(p.r-p.g) < 24 && Mathf.Abs(p.g-p.b) < 24 && p.r < 160;
 
         void CheckOven(string label, Color32[] pixels)
         {
@@ -211,67 +185,36 @@ namespace CheeseCat.Atelier
                 Need(!box.Overlaps(BoundsOf(hud.Safe.Find("Shift/"+name))),"Gauge covers " + name);
             int seconds = Mathf.CeilToInt(day.RemainingMs/1000f);
             Need(meter.GetComponentInChildren<Text>().text == seconds+"초","Wrong time left");
-            var heat = meter.Find("Heat").GetComponent<Image>();
-            Need(Mathf.Approximately(heat.fillAmount,Mathf.Min(1f,(float)day.Elapsed/day.BakeMs)),"Wrong oven fraction");
-            Need(heat.color == (Color)ShopHud.FillColour(day.Heat),"Fill colour does not follow the grade zone");
-
-            // Require actual rendered colours inside the rail. A non-empty sprite
-            // or positive fillAmount alone did not catch the hat obscuring the fill.
-            if (label == "06-oven")
-                Need(day.Elapsed >= 730 && day.Elapsed < 765 && !day.CanFan,"Missing early oven sample");
-            var rail = BoundsOf(heat);
-            var band = BoundsOf(meter.Find("Perfect interval"));
-            int grey = 0, yellow = 0, green = 0, red = 0;
-            for (int y = Mathf.CeilToInt(rail.yMin); y < rail.yMax; y++)
-            for (int x = Mathf.CeilToInt(rail.xMin); x < band.xMax; x++)
-            {
-                var p = pixels[y*Screen.width+x];
-                if (x >= band.xMin)
-                {
-                    if (Green(p)) green++;
-                }
-                else if (x < rail.xMin+rail.width*heat.fillAmount)
-                {
-                    if (Yellow(p)) yellow++;
-                    if (Red(p)) red++;
-                }
-                else if (Grey(p)) grey++;
-            }
-            float minArea = band.width * band.height * .25f;
-            Debug.Log($"Bakery gauge {Screen.width} {label} box={box} clock={dial} ms={day.Elapsed} fill={heat.fillAmount:F3} " +
-                      $"grey={grey} yellow={yellow} green={green} red={red} seconds={seconds} minArea={minArea:F4}");
-            Need(green >= minArea, "Missing perfect interval");
-            if (label == "oven-burnt")
-            {
-                Need(day.Heat == BakeGrade.Burnt && heat.fillAmount == 1, "Burnt sample is not burnt");
-                Need(red >= minArea && yellow == 0, "Missing red burnt fill");
-                return;
-            }
-            if (label == "07-golden")
-            {
-                // New with issue #4: the tray now waits in the oven at 0.95T, so only
-                // 5% of the rail is grey. Require the perfect grade, yellow fill and the band.
-                Need(day.Heat == BakeGrade.Perfect && heat.fillAmount >= .95f && yellow >= minArea && red == 0,
-                    "Missing perfect oven state");
-                return;
-            }
-            Need(grey >= minArea && yellow >= minArea, "Missing grey or yellow oven pixels");
-            CheckGaugeCells(label,pixels,rail,band,heat.fillAmount,day.Elapsed);
+            var rest=meter.Find("Remainder");
+            var heat=rest.Find("Heat").GetComponent<PaperSurface>();
+            var rail=BoundsOf(rest);
+            var progress=BoundsOf(heat);
+            float fraction=Mathf.Clamp01((float)day.Elapsed/day.BakeMs);
+            Need(Mathf.Abs(progress.xMin-rail.xMin)<.1f &&
+                Mathf.Abs(progress.width-rail.width*fraction)<.1f,"Wrong oven fraction");
+            Need(heat.fill==(day.Heat==BakeGrade.Burnt ? Pigment.Cocoa600 :
+                day.Heat==BakeGrade.Over ? Pigment.Cheese600 : Pigment.Cheese400),"Wrong gauge colour");
+            if (label=="06-oven") Need(day.Elapsed==733 && !day.CanFan,"Missing early oven sample");
+            if (label=="07-golden") Need(day.Heat==BakeGrade.Perfect && fraction>=.95f,"Missing perfect tray");
+            if (label=="oven-burnt") Need(day.Heat==BakeGrade.Burnt && fraction==1,"Missing burnt tray");
+            Debug.Log($"Bakery gauge {Screen.width} {label} box={box} clock={dial} ms={day.Elapsed} "+
+                $"fill={fraction:F3} seconds={seconds} tone={heat.fill}");
+            CheckGaugeCells(label,pixels,rail,BoundsOf(meter.Find("Perfect interval")),fraction);
         }
 
-        // Motion JPEGs exist only at wide width. Keep the same first order in
-        // lossless gauge crops at both widths so the last grey pixels can be reviewed.
+        // The full screen remains the primary reference. The lossless crop
+        // follows the new gauge and includes the first and last pixel of each cap.
         void RecordOven()
         {
             if (!First || day.Phase != Service.Baking) return;
-            bool small = Screen.width == Acceptance.CompactWidth;
             const int w = 164, h = 55;
             if (ovenFrame == null)
             {
                 Directory.CreateDirectory(Path.Combine(captures,"oven"));
                 ovenFrame = new Texture2D(w,h,TextureFormat.RGB24,false);
             }
-            int left = small ? 228 : 331, top = small ? 22 : 12;
+            var box=BoundsOf(hud.Safe.Find("Shift/Oven timer"));
+            int left=Mathf.RoundToInt(box.center.x-w*.5f), top=Mathf.Max(0,Mathf.RoundToInt(Screen.height-box.center.y-h*.5f));
             ovenFrame.ReadPixels(new Rect(left,Screen.height-top-h,w,h),0,0,false);
             ovenFrame.Apply(false);
             var name = $"f{ovenFrames++:D4}-{day.Elapsed:D4}.png";
@@ -306,8 +249,10 @@ namespace CheeseCat.Atelier
                 return;
             }
             // The motion pass (WorkshopMotionCheck.cs) draws off screen and keeps its own files.
+#if UNITY_STANDALONE_LINUX
             if (motionRun) return;
-            RecordOven();
+#endif
+            if (!uiReview) RecordOven();
             // Keep the original 730 ms regression shot. Separately sample the next
             // available fan stroke and the last half-second on this same order.
             bool fan = !fanCaptured && First && day.CanFan && day.Elapsed >= day.BakeMs/2;
@@ -315,7 +260,8 @@ namespace CheeseCat.Atelier
             bool burnt = !burntChecked && day.Phase == Service.Baking && day.Heat == BakeGrade.Burnt;
             // Once the tray reaches the counter, keep one unobscured view per recipe.
             string serving = $"{day.Day}-{day.Round}-{day.RoundTally.orders}";
-            bool handoff = day.Phase == Service.Serving && day.Elapsed >= 820 && serving != lastHandoff;
+            bool handoff = day.Phase == Service.Serving && day.Elapsed >= 820 && serving != lastHandoff &&
+                (!uiReview || !handed.Contains(day.Ticket.Id));
             if (label == null && !film && !fan && !warning && !burnt && !handoff) return;
             frame.ReadPixels(new Rect(0,0,Screen.width,Screen.height),0,0,false);
             frame.Apply(false);
@@ -339,7 +285,7 @@ namespace CheeseCat.Atelier
                 var detail = Directory.CreateDirectory(Path.Combine(captures,"detail"));
                 var sample = card ? label : handoff ? "serve-" + day.Ticket.Id : fan ? "fan-ready" :
                     warning ? "heat-warning" : "oven-burnt";
-                File.WriteAllBytes(Path.Combine(detail.FullName,sample+".png"),frame.EncodeToPNG());
+                SaveFrame(detail.FullName,sample);
                 if (handoff)
                 {
                     lastHandoff = serving;
@@ -366,7 +312,7 @@ namespace CheeseCat.Atelier
             }
             if (compact && fan) File.WriteAllBytes(Path.Combine(captures,"fan-ready.jpg"),frame.EncodeToJPG(80));
             if (label == null) return;
-            File.WriteAllBytes(Path.Combine(captures,label + ".png"),frame.EncodeToPNG());
+            SaveFrame(captures,label);
             shotCount++;
             var pixels = frame.GetPixels32();
             Need(pixels.Count(c => c.r > 248 && c.b > 248 && c.g < 10) <= Acceptance.MaxMissingShaderPixels, "Missing shader " + label);
@@ -483,7 +429,7 @@ namespace CheeseCat.Atelier
             Simulate();
             yield return null;
 
-            // Rounds 2 and 3 by button only. Burn exactly one tray in round 2 for the red sample.
+            // Rounds 2 and 3 by button only. Burn exactly one tray in round 2 for the cocoa sample.
             n = 0;
             while (!day.Closed)
             {
@@ -544,9 +490,13 @@ namespace CheeseCat.Atelier
             // Issue #14: the bread picture in the order bubble, for every bread a guest can order.
             foreach (var label in BubbleRound()) yield return label;
             // Issue #4 section 8: the wave and the walk, judged on joints that move.
-            foreach (var label in MotionRound()) yield return label;
+#if UNITY_STANDALONE_LINUX
+            if (!uiReview)
+                foreach (var label in MotionRound()) yield return label;
+#endif
         }
 
+#if UNITY_STANDALONE_LINUX
         IEnumerator Start()
         {
             if (!isolated) yield break;
@@ -556,11 +506,17 @@ namespace CheeseCat.Atelier
                 yield return RecordVillageMusic();
                 yield break;
             }
-            // The rush keeps its two phone sizes, with their fixed pixel samples. The open shop is all of it here.
+            yield return RunChecks();
+        }
+#endif
+
+        IEnumerator RunChecks()
+        {
+            // By default the full rush runs at the two film sizes. UI review covers it on every device.
             var frames = (shopOnly ? TradingDay() : Round()).GetEnumerator();
             var end = new WaitForEndOfFrame();
             frame = new Texture2D(Screen.width,Screen.height,TextureFormat.RGB24,false);
-            var film = Screen.width == Acceptance.WideWidth;
+            var film = !uiReview && Screen.width == Acceptance.WideWidth;
             if (film) Directory.CreateDirectory(Path.Combine(captures,"motion"));
             for (;;)
             {
@@ -568,8 +524,7 @@ namespace CheeseCat.Atelier
                 try { more = frames.MoveNext(); }
                 catch (Exception e)
                 {
-                    Debug.LogError("Bakery check failed " + e);
-                    Application.Quit(1);
+                    CheckFailed(e);
                     break;
                 }
                 if (!more)
@@ -577,16 +532,36 @@ namespace CheeseCat.Atelier
                     if (ovenFrame != null) Destroy(ovenFrame);
                     Debug.Log($"Bakery sequence {Screen.width} frames={ovenFrames}");
                     Debug.Log($"Bakery complete {Screen.width} shots {shotCount} film {movieFrame}");
-                    Application.Quit(shopOnly || shotCount == Acceptance.ViewsPerSize ? 0 : 1);
+                    try { CheckDone(); }
+                    catch (Exception e) { CheckFailed(e); }
                     break;
                 }
+                if (uiReview && frames.Current==null && !NeedRenderedStep()) continue;
                 yield return end;
-                try { Capture(frames.Current,film && First); }
+                try
+                {
+                    Capture(frames.Current,film && First);
+                    if (uiReview && measure!=null && printed==null) HideLetters();
+                }
                 catch (Exception e)
                 {
-                    Debug.LogError("Bakery check failed " + e);
-                    Application.Quit(1);
+                    CheckFailed(e);
                     break;
+                }
+                if (uiReview && measure!=null && !storePaper)
+                {
+                    yield return null;
+                    yield return end;
+                    try
+                    {
+                        frame.ReadPixels(new Rect(0,0,Screen.width,Screen.height),0,0,false);
+                        MeasurePaper(frame.GetPixels32());
+                    }
+                    catch (Exception e)
+                    {
+                        CheckFailed(e);
+                        break;
+                    }
                 }
                 yield return null;
             }

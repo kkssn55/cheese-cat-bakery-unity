@@ -1,4 +1,4 @@
-#if UNITY_STANDALONE_LINUX && !UNITY_EDITOR
+#if !UNITY_EDITOR && (UNITY_STANDALONE_LINUX || (UNITY_IOS && BAKERY_SIMULATOR_REVIEW))
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -239,7 +239,7 @@ namespace CheeseCat.Atelier
             frame.ReadPixels(new Rect(0,0,Screen.width,Screen.height),0,0,false);
             frame.Apply(false);
             var folder = Directory.CreateDirectory(Path.Combine(captures,"lessons"));
-            File.WriteAllBytes(Path.Combine(folder.FullName,label + ".png"),frame.EncodeToPNG());
+            SaveFrame(folder.FullName,label);
             var review = Directory.CreateDirectory(Path.Combine(captures,"docs","renders","onboarding"));
             File.WriteAllBytes(Path.Combine(review.FullName,label + ".jpg"),frame.EncodeToJPG(80));
             Need(label == LessonShots[lessonShots], "Lesson shot out of order " + label);
@@ -326,7 +326,7 @@ namespace CheeseCat.Atelier
                                 Need(day.AssistMs == Onboarding.AssistMs && day.Heat == BakeGrade.Perfect &&
                                     Grading.Of(day.Elapsed,day.Ticket.Seconds) == BakeGrade.Under && day.Elapsed < 5500,
                                     $"Assist window missing at {day.Elapsed}");
-                                Need(hud.Action.image.sprite == art.mint, "Perfect action is not mint");
+                                Need(hud.Action.GetComponent<PaperSurface>().fill==Pigment.Mint500, "Perfect action is not mint");
                                 CheckCoach("지금 꺼내요!");
                                 takenAt = day.Elapsed;
                                 label = "lesson-04-assist";

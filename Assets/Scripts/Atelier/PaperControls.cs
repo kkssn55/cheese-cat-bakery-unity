@@ -1,0 +1,289 @@
+using System;
+using System.Globalization;
+using UnityEngine;
+using UnityEngine.Events;
+using UnityEngine.UI;
+using static CheeseCat.Atelier.Pigment;
+
+namespace CheeseCat.Atelier
+{
+    public sealed partial class ShopHud
+    {
+        BakeryTheme Theme => art.theme;
+        readonly PaperStock stock;
+        public Color32 Ink => Theme[Cocoa900];
+        public float Touch { get; private set; }
+        internal float FingerRadius => Touch*scale*.5f;
+        public float Gap => Theme.gap+1;
+        float ActionHeight => Mathf.Max(Touch,Theme.actionHeight);
+        float IconSize => Mathf.Max(Touch,Theme.iconSize);
+        float Unit { get; set; }=1;
+        float U(float px) => px*Unit;
+        bool Compact => Touch>100;
+        int Type(int px) => Mathf.CeilToInt(U(px));
+        internal static string Count(int n) => n.ToString("N0",CultureInfo.InvariantCulture);
+        static PaperSurface Surface(Component target) => target.GetComponent<PaperSurface>();
+        static RectTransform Face(Component target) => Surface(target).Face;
+
+        static void Position(Transform target,float x,float y,float w,float h) =>
+            Place(target,.5f,.5f,x,y,w,h);
+
+        static RectTransform Relative(Transform parent,string name,float x0,float y0,float x1,float y1)
+        {
+            var box=Box(parent,name);
+            box.anchorMin=new Vector2(x0,y0);
+            box.anchorMax=new Vector2(x1,y1);
+            box.offsetMin=box.offsetMax=Vector2.zero;
+            return box;
+        }
+
+        Image Sheet(Transform parent,string name,PaperRole kind,float w,float h,bool overlay=false)
+        {
+            var image=stock.Make(parent,name,kind,false);
+            Position(image.transform,0,0,w,h);
+            if (overlay) Surface(image).Style(atEdge:true);
+            return image;
+        }
+
+        Image Picture(Transform parent,string name,Sprite sprite)
+        {
+            var image=Box(parent,name).gameObject.AddComponent<Image>();
+            image.sprite=sprite;
+            image.preserveAspect=true;
+            image.raycastTarget=false;
+            image.material=stock.Print(3,picture:Array.IndexOf(art.coats,sprite)>=0 ||
+                sprite==art.Tool("crew_cookie") || sprite==art.Tool("crew_pepper") ?
+                Illustration.Portrait : Illustration.Food);
+            return image;
+        }
+
+        Image Draw(Transform parent,Sprite sprite,float x,float y,float w,float h,string name=null)
+        {
+            var picture=Picture(parent,name ?? sprite.name,sprite);
+            Position(picture.transform,x,y,w,h);
+            return picture;
+        }
+
+        Image Symbol(Transform parent,Sprite sprite,float x,float y,float size,Pigment accent=Cheese600)
+        {
+            var image=Draw(parent,sprite,x,y,size,size);
+            image.material=stock.Print(2,accent);
+            return image;
+        }
+
+        Text Caption(Transform parent,string words,int size,float x0,float y0,float x1,float y1,
+            TextAnchor align=TextAnchor.MiddleCenter,bool bold=false)
+        {
+            var text=Relative(parent,"Ink",x0,y0,x1,y1).gameObject.AddComponent<BakeryText>();
+            text.font=Theme.typeface;
+            text.fontStyle=bold && size*Unit*scale>=18 ? FontStyle.Bold : FontStyle.Normal;
+            text.Tracking=bold && size>=Theme.title ? Theme.tracking : 0;
+            int floor=Mathf.Max(Mathf.CeilToInt(11.6f/scale),Type(Theme.minimum));
+            var actual=Mathf.Max(floor,Type(size));
+            text.fontSize=actual;
+            text.resizeTextForBestFit=true;
+            text.resizeTextMinSize=floor;
+            text.resizeTextMaxSize=actual;
+            text.supportRichText=false;
+            text.lineSpacing=Theme.leading;
+            text.alignment=align;
+            text.raycastTarget=false;
+            text.color=Ink;
+            text.text=words;
+            return text;
+        }
+
+        Text Label(Transform parent,string words,int size,float x,float y,float w,float h,
+            TextAnchor align=TextAnchor.MiddleCenter,bool bold=false)
+        {
+            var label=Caption(parent,words,size,0,0,1,1,align,bold);
+            Position(label.transform,x,y,w,h);
+            return label;
+        }
+
+        T ButtonOn<T>(Transform parent,string name,PaperRole role,UnityAction call,bool hud=false)
+            where T : PaperButton
+        {
+            var image=stock.Make(parent,name,role,true);
+            if (hud) Surface(image).Style(atEdge:true);
+            var hit=image.gameObject.AddComponent<T>();
+            hit.targetGraphic=image;
+            hit.navigation=new Navigation {mode=Navigation.Mode.None};
+            hit.transition=Selectable.Transition.None;
+            var colours=hit.colors;
+            colours.fadeDuration=0;
+            hit.colors=colours;
+            hit.onClick.AddListener(call);
+            return hit;
+        }
+
+        Button Key(Transform parent,string id,UnityAction click,float x,float y,float w,float h,
+            string words=null,PaperRole role=PaperRole.Secondary,bool hud=false)
+        {
+            var hit=ButtonOn<PaperButton>(parent,id,role,click,hud);
+            Position(hit.transform,x,y,Mathf.Max(w,Touch),Mathf.Max(h,Touch));
+            if (words!=null) Caption(Face(hit),words,role==PaperRole.Tab || h<Theme.actionHeight ?
+                Theme.smallButton : Theme.button,.06f,.07f,.94f,.93f,TextAnchor.MiddleCenter,role==PaperRole.Primary);
+            return hit;
+        }
+
+        Button Close(Transform parent,string name,UnityAction dismiss)
+        {
+            float s=Touch;
+            var x=Key(parent,name,dismiss,0,0,s,s,null,PaperRole.Icon);
+            Place(x.transform,1,1,-s/2-Theme.padding,-s/2-Theme.padding,s,s);
+            Surface(x).Hint="닫기";
+            Symbol(Face(x),art.Tool("close"),0,0,U(32),Cocoa600);
+            return x;
+        }
+
+        void Selected(Button button,bool on)
+        {
+            Surface(button).Paint(Cream100,on);
+            var face=Face(button);
+            var current=face.Find("Chosen");
+            if (current)
+            {
+                current.gameObject.SetActive(on);
+                return;
+            }
+            if (!on) return;
+            float d=U(32);
+            var badge=Sheet(face,"Chosen",PaperRole.Gauge,d,d);
+            Surface(badge).Paint(Mint500);
+            Surface(badge).Style(noShadow:true);
+            Place(badge.transform,1,1,-d*.62f,-d*.62f,d,d);
+            Symbol(badge.transform,art.Tool("check"),0,0,.65f*d,Cocoa900);
+        }
+
+        void Disabled(Button button,string why)
+        {
+            Surface(button).Hint=why;
+            button.interactable=false;
+        }
+
+        Image Gauge(Transform parent,string name,float x,float y,float w,float h,Pigment ink)
+        {
+            var gauge=Sheet(parent,name,PaperRole.Gauge,w,h);
+            Surface(gauge).Paint(ink);
+            Surface(gauge).Style(noShadow:true);
+            Position(gauge.transform,x,y,w,h);
+            return gauge;
+        }
+
+        static void Level(Image bar,float n,float width,float height)
+        {
+            n=Mathf.Clamp01(n);
+            if (bar.gameObject.activeSelf!=(n>0)) bar.gameObject.SetActive(n>0);
+            Place(bar.transform,0,.5f,n*width*.5f,0,n*width,height);
+        }
+
+        Image message;
+        Text messageText, titleLine, hintLine, hiddenLabel;
+        Text panelGold;
+        string budgetNote;
+        int debit;
+        float spentAt;
+
+        void Budget(string note)
+        {
+            budgetNote=note.Length>0 ? "   ·   "+note : "";
+            panelGold=Line("",FirstY-.5f*TextRow,Theme.caption);
+            debit=0;
+            BalanceText(0);
+        }
+
+        void BalanceText(int change)
+        {
+            panelGold.text="보유 "+Count(Store.Cash+change)+"골드"+budgetNote;
+        }
+
+        void PurchaseNotice(string what,int price)
+        {
+            if (panelGold)
+            {
+                spentAt=Time.unscaledTime;
+                debit=price;
+                BalanceText(debit);
+            }
+            // Also keep the floor balance in sync if the player immediately steps back.
+            SetBalance(Store.Cash);
+            Toast(what+"  -"+Count(price)+"골드");
+        }
+
+        void FinishDebit()
+        {
+            if (debit<=0 || !panelGold) return;
+            float left=Mathf.Clamp01(1-(Time.unscaledTime-spentAt)/.28f);
+            BalanceText(Mathf.RoundToInt(debit*left*left));
+            if (left<=0) debit=0;
+        }
+        CanvasGroup ghost;
+        bool explaining;
+        float expires;
+        void ShowHint(string words)
+        {
+            explaining=words!=null;
+            if (words!=null) Toast(words);
+            else HideNotice();
+        }
+
+        void Toast(string words)
+        {
+            if (!message)
+            {
+                message=Sheet(Safe,"Notice",PaperRole.Toast,0,0);
+                Surface(message).Style(noShadow:true,alpha:.9f);
+                messageText=Caption(message.transform,"",Theme.smallButton,.05f,.06f,.95f,.94f);
+                messageText.color=Theme[Cream50];
+                ghost=message.gameObject.AddComponent<CanvasGroup>();
+                ghost.blocksRaycasts=false;
+            }
+            HideNotice();
+            message.gameObject.SetActive(true);
+            message.transform.SetAsLastSibling();
+            messageText.text=words;
+            float w=Mathf.Min(Safe.sizeDelta.x-2*Theme.padding,
+                Mathf.Max(U(194),messageText.preferredWidth*1.14f+2*Theme.padding));
+            float h=U(56);
+            // The toast never sits across prices or buttons. If there is no
+            // free row below a sheet, temporarily borrow its hint or heading.
+            float x=0,y=ActionHeight+Gap+h*.5f;
+            if (sheet && !StreetOpen)
+            {
+                float space=(Safe.sizeDelta.y-PanelH)*.5f;
+                y=h*.5f;
+                var slot=hintLine ? hintLine : titleLine;
+                if (slot && space<h+Gap)
+                {
+                    hiddenLabel=slot;
+                    var box=slot.rectTransform;
+                    x=box.anchoredPosition.x;
+                    y=Safe.sizeDelta.y*.5f+box.anchoredPosition.y;
+                    w=Mathf.Min(box.rect.width,w);
+                    h=Mathf.Min(U(48),box.rect.height+Gap*.6f);
+                    slot.gameObject.SetActive(false);
+                }
+            }
+            Place(message.transform,.5f,0,x,y,w,h);
+            ghost.alpha=1;
+            expires=Time.unscaledTime+2;
+        }
+
+        void HideNotice()
+        {
+            if (message) message.gameObject.SetActive(false);
+            if (hiddenLabel) hiddenLabel.gameObject.SetActive(true);
+            hiddenLabel=null;
+        }
+
+        void UpdateNotice()
+        {
+            FinishDebit();
+            if (!message || !message.gameObject.activeSelf || explaining) return;
+            float left=expires-Time.unscaledTime;
+            if (left<=0) HideNotice();
+            else ghost.alpha=Mathf.Clamp01(left/.16f);
+        }
+    }
+}

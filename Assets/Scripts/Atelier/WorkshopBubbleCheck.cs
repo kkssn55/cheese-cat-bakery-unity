@@ -1,4 +1,4 @@
-#if UNITY_STANDALONE_LINUX && !UNITY_EDITOR
+#if !UNITY_EDITOR && (UNITY_STANDALONE_LINUX || (UNITY_IOS && BAKERY_SIMULATOR_REVIEW))
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -19,9 +19,6 @@ namespace CheeseCat.Atelier
         // How many of each bread (OvenDay.Orderable) the guests of this pass order. One cake is the
         // longest order of all.
         static readonly int[] BubbleCounts = { 1, 2, 1, 3, 1, 1 };
-        // The clear paper inside speech.png's stitches, as shares of the paper's own picture from the
-        // bottom left. The paw badge is in the paper's right end (its border).
-        const float StitchLeft = .06f, StitchBottom = .25f, StitchTop = .785f;
         // The ring round the picture's box that must stay as it was, in pixels from the box.
         const int RingNear = 2, RingFar = 5;
         bool bubbleRun;
@@ -39,33 +36,29 @@ namespace CheeseCat.Atelier
             inner.xMin >= outer.xMin - slack && inner.xMax <= outer.xMax + slack &&
             inner.yMin >= outer.yMin - slack && inner.yMax <= outer.yMax + slack;
 
-        // A box of the screen as shares of the bubble's rectangle.
-        static Rect ShareOf(Rect box, Rect bubble) => Rect.MinMaxRect(
-            (box.xMin - bubble.xMin) / bubble.width, (box.yMin - bubble.yMin) / bubble.height,
-            (box.xMax - bubble.xMin) / bubble.width, (box.yMax - bubble.yMin) / bubble.height);
-
-        // The order bubble, wherever it is shown: the reviewed paper, the order in words, and the
-        // reviewed picture of that bread, whole, beside the words and clear of the stitches and the paw
-        // badge. Keeps the box the picture is drawn in (bubbleBox), empty when no order is shown.
+        // Keep the reviewed loaf, including its original aspect, inside the same
+        // nine-sliced stationery as the customer dialogue on the shop floor.
         void CheckBubble()
         {
             bubbleBox = default;
             var ticket = hud.Safe.Find("Shift/Ticket");
             if (ticket == null || !ticket.gameObject.activeInHierarchy) return;
-            var paper = ticket.GetComponent<Image>();
-            Need(paper.sprite == art.speech && paper.type == Image.Type.Sliced && paper.hasBorder &&
-                paper.color == Color.white, "Order bubble is not the reviewed paper");
+            var paper=ticket.GetComponent<PaperSurface>();
+            Need(paper && paper.role==PaperRole.Dialogue && paper.Radius==art.theme.panelRadius &&
+                paper.Ground.type==Image.Type.Sliced && paper.Ground.hasBorder &&
+                paper.Ground.sprite.texture==art.Tool("ivory").texture &&
+                paper.Thickness==art.theme.panelEdge && paper.fill==Pigment.Cream50,
+                "Wrong order paper");
             var words = Words(ticket);
             Need(words.text == ShopHud.Request(day) && words.text.Contains(day.Ticket.Name),
                 $"Order bubble says {words.text} for {day.Ticket.Name}");
             var picture = art.OrderPicture(day.Ticket.Id);
             Need(picture != null, "No reviewed picture for an order of " + day.Ticket.Id);
             var loaf = ticket.Find("Loaf").GetComponent<Image>();
-            // The reviewed picture itself, whole and untinted, and nothing generated in its place.
-            Need(loaf.gameObject.activeInHierarchy && loaf.sprite == picture && loaf.preserveAspect &&
-                loaf.type == Image.Type.Simple && loaf.color == Color.white && loaf.material == loaf.defaultMaterial,
-                "Not the reviewed picture of " + day.Ticket.Name);
-            Need(ticket.GetComponentsInChildren<Graphic>().Length == 3, "Something else is drawn in the order bubble");
+            Need(loaf.gameObject.activeInHierarchy && loaf.sprite==picture && loaf.preserveAspect &&
+                loaf.type==Image.Type.Simple && loaf.material.shader==art.theme.print &&
+                loaf.material.GetFloat("_Mode")==3,"Not the reviewed picture of "+day.Ticket.Name);
+            Need(ticket.GetComponentsInChildren<Graphic>().Length==6,"Unexpected art on the order");
 
             var bubble = BoundsOf(ticket);
             var ink = BoundsOf(words);
@@ -75,15 +68,9 @@ namespace CheeseCat.Atelier
                 $"Order bubble does not hold its picture and lettering {box} {ink} {bubble}");
             Need(!PaperBox.Overlap(BoundsOf(loaf),ink) && BoundsOf(loaf).xMax <= ink.xMin + Acceptance.SharedEdgePixels,
                 $"Bread picture under the lettering {BoundsOf(loaf)} {ink}");
-            // On the paper itself: inside the stitches, and left of the paper's right end with the badge.
-            float badge = 1 - paper.sprite.border.z / paper.sprite.rect.width;
-            foreach (var part in new[] { BoundsOf(loaf), ink })
-            {
-                var under = PaperBox.Under(paper,ShareOf(part,bubble));
-                Need(under.xMin >= StitchLeft && under.yMin >= StitchBottom && under.yMax <= StitchTop,
-                    $"Order bubble content on the stitches {under}");
-                Need(under.xMax <= badge + .001f, $"Order bubble content under the paw badge {under.xMax:F3} > {badge:F3}");
-            }
+            float inset=paper.Thickness*hud.Safe.lossyScale.x;
+            var inside=Rect.MinMaxRect(bubble.xMin+inset,bubble.yMin+inset,bubble.xMax-inset,bubble.yMax-inset);
+            Need(Within(ink,inside) && Within(box,inside),"Order on the paper edge");
             Need(Acceptance.FitsOrderPicture(box.width,box.height,Screen.height),
                 $"Bread picture too small in the order bubble {box.width:F1}x{box.height:F1}");
             float scale = (float)Acceptance.ReferenceHeight / Screen.height;
@@ -167,7 +154,7 @@ namespace CheeseCat.Atelier
                 return;
             }
             var folder = Directory.CreateDirectory(Path.Combine(captures,"bubble"));
-            File.WriteAllBytes(Path.Combine(folder.FullName,label + ".png"),frame.EncodeToPNG());
+            SaveFrame(folder.FullName,label);
             var review = Directory.CreateDirectory(Path.Combine(captures,"docs","renders","bubble"));
             File.WriteAllBytes(Path.Combine(review.FullName,label + ".jpg"),frame.EncodeToJPG(80));
             Need(label == BubbleName(OvenDay.Orderable[bubbleShots].Id), "Bubble shot out of order " + label);

@@ -1,4 +1,4 @@
-#if UNITY_STANDALONE_LINUX && !UNITY_EDITOR
+#if !UNITY_EDITOR && (UNITY_STANDALONE_LINUX || (UNITY_IOS && BAKERY_SIMULATOR_REVIEW))
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -227,7 +227,7 @@ namespace CheeseCat.Atelier
             frame.ReadPixels(new Rect(0,0,Screen.width,Screen.height),0,0,false);
             frame.Apply(false);
             var folder = Directory.CreateDirectory(Path.Combine(captures,"queue"));
-            File.WriteAllBytes(Path.Combine(folder.FullName,label + ".png"),frame.EncodeToPNG());
+            SaveFrame(folder.FullName,label);
             var review = Directory.CreateDirectory(Path.Combine(captures,"docs","renders","queue"));
             File.WriteAllBytes(Path.Combine(review.FullName,label + ".jpg"),frame.EncodeToJPG(80));
             Need(label == QueueShots[queueShots], "Queue shot out of order " + label);

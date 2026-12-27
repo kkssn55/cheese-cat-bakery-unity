@@ -1,0 +1,195 @@
+#if !UNITY_EDITOR && (UNITY_STANDALONE_LINUX || (UNITY_IOS && BAKERY_SIMULATOR_REVIEW))
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using UnityEngine;
+using UnityEngine.UI;
+using UnityEngine.EventSystems;
+
+namespace CheeseCat.Atelier
+{
+    // Only in the Linux QA player and a dedicated simulator export. Take lossless,
+    // whole-window prints along the actual input path, paired with the same scene
+    // without letters. Both sizes must cover the same named states, in the same order.
+    public sealed partial class WorkshopEntry
+    {
+        bool uiReview,storePaper;
+        string measure,metrics;
+        int skipped;
+        readonly HashSet<string> gallery=new HashSet<string>();
+        const string Header="file\tpage\twidth\theight\tsafeLeft\tsafeBottom\tsafeRight\tsafeTop\tscale\tdensity\tcontrols\tminTouchPt\tgap\tminText\tprimaries\tlabels\tcontrast\tweakest\n";
+        string Proof => Path.Combine(captures,"screens.tsv");
+
+        // Skip *rendering* only intermediate simulation steps in the high-resolution
+        // gallery. Every input, clock tick, motion check and order still runs.
+        bool NeedRenderedStep()
+        {
+            if (inStoreCheck || sharing || lessonRun && lessons.Step>=Lesson.Pot || day.Settling || ++skipped%25==0) return true;
+            // ForceUpdateCanvases cannot supply a sorting depth to a newly
+            // enabled graphic. Render it once before offering it to the raycaster.
+            if (hud.Safe.GetComponentsInChildren<Selectable>().Any(b=>b.targetGraphic && b.targetGraphic.depth<0))
+                return true;
+            if (queueRun || lessonRun || investRun || bubbleRun) return false;
+            if (First && (!fanCaptured && day.CanFan && day.Elapsed>=day.BakeMs/2 ||
+                !warningChecked && day.Phase==Service.Baking && day.RemainingMs<=500)) return true;
+            return !burntChecked && day.Phase==Service.Baking && day.Heat==BakeGrade.Burnt ||
+                day.Phase==Service.Serving && day.Elapsed>=820 && !handed.Contains(day.Ticket.Id);
+        }
+
+        void SaveFrame(string folder,string label,bool paired=false)
+        {
+            if (uiReview)
+            {
+                Need(measure==null,"Unfinished frame "+measure);
+                string prefix=folder==captures ? "" : Path.GetFileName(folder)+"/";
+                measure=prefix+label+".png";
+                storePaper=paired;
+                Need(gallery.Add(measure),"Repeated screen "+measure);
+                CheckVisibleHud(hud.PixelDensity);
+                metrics=MeasureLayout();
+            }
+            File.WriteAllBytes(Path.Combine(folder,label+".png"),frame.EncodeToPNG());
+        }
+
+        string MeasureLayout()
+        {
+            var theme=art.theme;
+            var buttons=hud.Safe.GetComponentsInChildren<Selectable>();
+            var surfaces=hud.Safe.GetComponentsInChildren<PaperSurface>();
+            var ink=hud.Safe.GetComponentsInChildren<Text>().Where(t=>t.isActiveAndEnabled && t.text.Length>0).ToArray();
+            int primary=surfaces.Count(s=>s.role==PaperRole.Primary);
+            Need(primary<=1,"Multiple primary buttons on "+measure);
+            foreach (var paper in surfaces)
+            {
+                var image=paper.Ground;
+                Need(image.sprite && image.type==Image.Type.Sliced && image.material.shader==theme.print,
+                    "Unsliced paper "+paper.name);
+                bool panel=paper.role==PaperRole.Panel || paper.role==PaperRole.Dialogue;
+                if (panel || paper.role==PaperRole.Card || paper.GetComponent<Button>() && paper.role!=PaperRole.Tab &&
+                    paper.role!=PaperRole.Chip)
+                    Need(paper.Radius==(panel ? theme.panelRadius :
+                        paper.role==PaperRole.Card ? theme.cardRadius : theme.buttonRadius),"Corner "+paper.name);
+            }
+            foreach (var label in ink)
+            {
+                Need(label.font==theme.typeface && label is BakeryText,"Mixed fonts on "+measure);
+                Need(!label.text.Any(char.IsSurrogate),"Unexpected pictogram on "+measure);
+                var colour=(Color32)label.color;
+                Need(colour.Equals(theme[Pigment.Cocoa900]) || colour.Equals(theme[Pigment.Cocoa600]) ||
+                    colour.Equals(theme[Pigment.Cream50]),"Unapproved ink "+label.text);
+            }
+            float scale=hud.Safe.lossyScale.x;
+            float target=float.PositiveInfinity,gap=float.PositiveInfinity;
+            for (int i=0;i<buttons.Length;i++)
+            {
+                var r=BoundsOf(buttons[i]);
+                target=Mathf.Min(target,r.width,r.height);
+                for (int j=0;j<i;j++)
+                {
+                    var b=BoundsOf(buttons[j]);
+                    gap=Mathf.Min(gap,Mathf.Max(r.xMin-b.xMax,b.xMin-r.xMax,r.yMin-b.yMax,b.yMin-r.yMax));
+                }
+            }
+            float min=ink.Min(t=>t.cachedTextGenerator.fontSizeUsedForBestFit/scale);
+            string F(float v) => float.IsInfinity(v) ? "-" : v.ToString("0.000",CultureInfo.InvariantCulture);
+            return string.Join("\t",measure,managing ? hud.ActivePage : "Rush",Screen.width,Screen.height,
+                F(Safe.xMin),F(Safe.yMin),F(Screen.width-Safe.xMax),F(Screen.height-Safe.yMax),
+                F(scale),F(hud.PixelDensity),buttons.Length,F(target/hud.PixelDensity),F(gap/scale),F(min),primary,ink.Length);
+        }
+
+        void HideLetters()
+        {
+            printed=frame.GetPixels32();
+            letters=hud.Safe.GetComponentsInChildren<Text>().Where(t=>t.enabled).ToArray();
+            foreach (var label in letters) label.enabled=false;
+        }
+
+        void MeasurePaper(Color32[] desk)
+        {
+            double ratio=TextContrast(letters,printed,desk,measure,out string at);
+            printed=null;
+            FinishMeasurement(ratio,at);
+        }
+
+        void FinishMeasurement(double ratio,string at)
+        {
+            Need(ratio>=art.theme.minContrast,"Low contrast on "+measure);
+            if (gallery.Count==1) File.WriteAllText(Proof,Header);
+            var row=metrics+"\t"+ratio.ToString("0.000",CultureInfo.InvariantCulture)+"\t"+
+                at.Replace('\n',' ').Replace('\r',' ').Replace('\t',' ');
+            File.AppendAllText(Proof,row+"\n");
+            Debug.Log("Bakery interface "+row);
+            measure=null;
+        }
+
+        IEnumerable<string> InspectPress(string id,string label,bool enabled)
+        {
+            var button=hud.Safe.GetComponentsInChildren<PaperButton>().Single(b=>b.name==id);
+            Need(enabled==button.IsInteractable(),"Wrong button state "+id);
+            var tap=new PointerEventData(EventSystem.current) { position=BoundsOf(button).center };
+            ExecuteEvents.Execute(button.gameObject,tap,ExecuteEvents.pointerDownHandler);
+            yield return label;
+            // Cancel the touch, same as dragging off the button before release.
+            ExecuteEvents.Execute(button.gameObject,tap,ExecuteEvents.pointerExitHandler);
+            ExecuteEvents.Execute(button.gameObject,tap,ExecuteEvents.pointerUpHandler);
+            Need(!button.GetComponent<PaperSurface>().Pressed,"Did not cancel press on "+id);
+        }
+
+        IEnumerable<string> InspectOptions()
+        {
+            foreach (var v in InspectPress("Rush","ui-pressed",true)) yield return v;
+            ShopClick("Switch sound");
+            var knob=hud.Safe.GetComponentInChildren<Slider>();
+            var area=BoundsOf(knob);
+            // Use the rendered track, so a bad hit area, wrong direction or
+            // disconnected listener fails even when a direct value assignment works.
+            foreach (int end in new[] { 0,100 })
+            {
+                var point=new Vector2(end==0 ? area.xMin+1 : area.xMax-1,area.center.y);
+                var press=new PointerEventData(EventSystem.current) { position=point };
+                var results=new List<RaycastResult>();
+                EventSystem.current.RaycastAll(press,results);
+                Need(results.Count>0 && results[0].gameObject==knob.gameObject,"Covered volume track");
+                ExecuteEvents.Execute(knob.gameObject,press,ExecuteEvents.pointerDownHandler);
+                ExecuteEvents.Execute(knob.gameObject,press,ExecuteEvents.pointerUpHandler);
+                Need(music.Mix.Percent==end,"Volume slider did not reach "+end);
+                yield return "ui-volume-"+end;
+            }
+            knob.value=VillageMix.DefaultPercent/10;
+            ShopClick("Preview music");
+            yield return "ui-preview";
+            ShopClick("Preview music");
+            ShopClick("Switch sound");
+            // Stop is a real 650 ms fade. Advance the audio envelope only,
+            // keeping both the business clock and the player preferences untouched.
+            for (int i=0;i<8;i++) music.Tick(hud.MusicWanted,audible,.1f);
+            Need(!music.Voice.isPlaying,"Preview did not fade out");
+        }
+
+        void CheckFailed(Exception e)
+        {
+            string error="Bakery check failed "+measure+" "+e;
+            Debug.LogError(error);
+            if (uiReview) File.WriteAllText(Path.Combine(captures,"error.txt"),error);
+#if UNITY_STANDALONE_LINUX
+            Application.Quit(1);
+#endif
+        }
+
+        void CheckDone()
+        {
+            Need(shopOnly || shotCount==Acceptance.ViewsPerSize,"Incomplete round");
+            if (uiReview)
+            {
+                Need(measure==null && gallery.Count>=132,"Incomplete UI gallery");
+                File.WriteAllText(Path.Combine(captures,"complete.txt"),gallery.Count.ToString(CultureInfo.InvariantCulture));
+            }
+#if UNITY_STANDALONE_LINUX
+            Application.Quit(0);
+#endif
+        }
+    }
+}
+#endif

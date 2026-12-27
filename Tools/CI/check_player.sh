@@ -45,16 +45,13 @@ for size in "$compact" "$wide"; do
     grep -q "^Bakery opening ${size%x*} guest=0 " "$log"
     for sample in 06-oven fan-ready heat-warning; do
         grep -q "^Bakery gauge ${size%x*} $sample " "$log"
-        # Issue #4: the fill is yellow until the tray is over-baked; 5,500 ms is 0.917T.
-        for cell in yellow grey green; do
+        # Check the theme pigments inside each independently projected region.
+        for cell in Cheese400 Cream200 Mint500; do
             grep -q "^Bakery cell ${size%x*} $sample $cell " "$log"
         done
-        for cell in grey green; do
-            grep -q "^Bakery texture ${size%x*} $sample $cell " "$log"
-        done
     done
-    # Red appears only on a burnt tray, sampled separately without the cell split.
     grep -q "^Bakery gauge ${size%x*} oven-burnt " "$log"
+    grep -q "^Bakery cell ${size%x*} oven-burnt Cocoa600 " "$log"
     grep -q "^Bakery day ${size%x*} " "$log"
     grep -q "^Bakery measurements ${size%x*} " "$log"
     # Issue #14: the onboarding pass after the regular day.

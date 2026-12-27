@@ -11,11 +11,28 @@ namespace CheeseCat.Atelier
     {
         partial void ConfigureCheck()
         {
+            var gallery=Path.Combine(Application.persistentDataPath,"BakeryInterfaceReview");
+            if (Directory.Exists(gallery))
+            {
+                isolated=uiReview=true;
+                testSafe=Screen.safeArea;
+                captures=gallery;
+                StartCoroutine(InterfaceReview());
+                return;
+            }
             var folder=Path.Combine(Application.persistentDataPath,"BakerySimulatorReview");
             if (!Directory.Exists(folder)) return;
             isolated=true;
             testSafe=Screen.safeArea;
             StartCoroutine(SimulatorReview(folder));
+        }
+
+        IEnumerator InterfaceReview()
+        {
+            yield return new WaitForSecondsRealtime(1);
+            testSafe=Screen.safeArea;
+            TickBakery(0);
+            yield return RunChecks();
         }
 
         IEnumerator SimulatorReview(string folder)

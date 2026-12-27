@@ -165,6 +165,7 @@ namespace CheeseCat.Atelier
             details=new VillageDetails(this);
         }
 
+        internal float GreetingRadius { get; set; }=28;
         public bool Greet(Vector2 pixel)
         {
             if (!streets || !streets.gameObject.activeSelf || still) return false;
@@ -174,7 +175,7 @@ namespace CheeseCat.Atelier
             {
                 Vector2 centre=Camera.WorldToScreenPoint(walkers[i].position+Vector3.up*(Stature[i]*.52f));
                 float d=(pixel-centre).sqrMagnitude;
-                float reach=Mathf.Max(20,Stature[i]*stroll.Pixels*.52f);
+                float reach=Mathf.Max(GreetingRadius,Stature[i]*stroll.Pixels*.52f);
                 if (d<best && d<=reach*reach) { target=i; best=d; }
             }
             if (target<0) return false;

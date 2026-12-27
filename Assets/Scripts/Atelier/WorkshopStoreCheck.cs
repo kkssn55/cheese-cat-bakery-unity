@@ -1,4 +1,4 @@
-#if UNITY_STANDALONE_LINUX && !UNITY_EDITOR
+#if !UNITY_EDITOR && (UNITY_STANDALONE_LINUX || (UNITY_IOS && BAKERY_SIMULATOR_REVIEW))
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -100,6 +100,17 @@ namespace CheeseCat.Atelier
 
         IEnumerable<string> Shot(string label)
         {
+            var talk=hud.Safe.GetComponentInChildren<CounterDialogue>();
+            if (talk)
+            {
+                // First tap reveals both lines without accepting the offer.
+                var customer=owner.Store.Customer;
+                var tap=new PointerEventData(EventSystem.current) { position=BoundsOf(talk).center };
+                ExecuteEvents.Execute(talk.gameObject,tap,ExecuteEvents.pointerClickHandler);
+                Need(hud.Blocked && talk.gameObject.activeInHierarchy && owner.Store.Customer==customer &&
+                    talk.GetComponentsInChildren<Text>().Any(t=>t.text.Contains("예산") && t.text.Contains("판매가")),
+                    "First tap did not reveal the order");
+            }
             yield return label;
             yield return BlankFrame;
         }
@@ -169,7 +180,7 @@ namespace CheeseCat.Atelier
             yield return null;
             ShopClick("Price -1");
             Need(owner.Store.PriceLevel(longStay.overBudget)==-1,"Changed another loaf's price");
-            yield return null;
+            yield return uiReview ? "ui-discount" : null;
             ShopClick("Close page");
             Need(!hud.Blocked && !owner.Store.ReturnSlip.Pending,"Price edit reopened the receipt");
             yield return null;
@@ -274,7 +285,7 @@ namespace CheeseCat.Atelier
         void CheckStations()
         {
             // Sample all four corners as well as the centre of each projected touch area.
-            float half = Acceptance.MinTouchPoints*.5f;
+            float half=art.theme.touch*hud.PixelDensity*.5f;
             for (var place=WorkPlace.Flour;place<=WorkPlace.Display;place++)
             {
                 Vector2 centre=lens.WorldToScreenPoint(BakehouseView.Centre(place));
@@ -283,7 +294,7 @@ namespace CheeseCat.Atelier
                 {
                     Vector2 test=centre+new Vector2(x,y)*half;
                     Need(Safe.Contains(test) && !HitsHud(test) && CounterAt(test)==place,
-                        $"Station {place} has no {2*half}pt hit area at {test}");
+                        $"Station {place} has no {2*half}px hit area at {test}");
                 }
             }
         }
@@ -292,13 +303,40 @@ namespace CheeseCat.Atelier
         {
             inStoreCheck=true;
             Need(owner.Store.Continuous && owner.Store.Customer==BuyerStep.Entering,"Expected live service");
+            if (uiReview)
+            {
+                hud.MainStore(true);
+                yield return "ui-read-only";
+                ShopClick("Play temporarily");
+                yield return "ui-guest";
+                hud.MainStore(false);
+                TickBakery(0);
+                yield return "ui-start";
+
+                ShopClick("Ledger");
+                yield return null;
+                ShopClick("Ledger today");
+                yield return "ui-live-ledger";
+                ShopClick("Close page");
+                yield return null;
+                ShopClick("Ledger");
+                yield return null;
+                ShopClick("Profit today");
+                yield return "ui-live-profit";
+                ShopClick("Close page");
+                yield return null;
+                ShopClick("Growth");
+                yield return "ui-growth-locked";
+                ShopClick("Close page");
+                yield return null;
+            }
             // Each page creates fresh graphics. Let the canvas render before the next raycast.
             ShopClick("Ledger");
             yield return "live-policy";
             ShopClick("Automation");
-            yield return null;
+            yield return uiReview ? "ui-automatic" : null;
             ShopClick("Targets");
-            yield return null;
+            yield return uiReview ? "ui-live-menu" : null;
             ShopClick("Recipe Cheese");
             yield return null;
             ShopClick("Goal");
@@ -358,6 +396,14 @@ namespace CheeseCat.Atelier
             foreach (var v in Shot("02-forecast")) yield return v;
             ShopClick("Ledger recipes");
             foreach (var v in Shot("03-recipes")) yield return v;
+            if (uiReview)
+            {
+                ShopClick("Recipe Melon");
+                yield return "ui-study";
+                foreach (var v in InspectPress("Learn","ui-shortfall",false)) yield return v;
+                ShopClick("Close page");
+                yield return null;
+            }
             ShopClick("Recipe Cheese");
             var sign=hud.Safe.GetComponentsInChildren<Button>().Single(b=>b.name=="Promote");
             Need(!sign.interactable && sign.colors.fadeDuration==0,"Today's loaf must appear in its final state");
@@ -477,7 +523,7 @@ namespace CheeseCat.Atelier
             ShopClick("Improve Showcase");
             foreach (var v in Shot("17-confirm")) yield return v;
             ShopClick("Buy equipment");
-            yield return null;
+            yield return uiReview ? "ui-installed" : null;
             Need(s.Owns(FitOut.Showcase) && s.Regulars==1 && s.Cash==28,"Day two");
             ShopClick("Close page");
             yield return null;
@@ -523,9 +569,11 @@ namespace CheeseCat.Atelier
             ShopClick("Options");
             foreach (var v in Shot("20-options")) yield return v;
             string beforeMusic=Serialize(owner);
+            if (uiReview)
+                foreach (var v in InspectOptions()) yield return v;
             ShopClick("Music up");
             ShopClick("Mute music");
-            yield return null;
+            yield return uiReview ? "ui-muted" : null;
             CheckVisibleHud(1);
             Need(music.Mix.Muted && music.Mix.Percent==40 && !music.Voice.isPlaying,"Incorrect muted music setting");
             ShopClick("Music down");
@@ -664,6 +712,7 @@ namespace CheeseCat.Atelier
         void CheckInk(Color32[] desk)
         {
             double lowest=TextContrast(letters,printed,desk,inkPage,out var at);
+            if (uiReview) FinishMeasurement(lowest,at);
             printed=null;
             if (inkPage.StartsWith("return-",StringComparison.Ordinal)) returnInk++;
             else if (inkPage.StartsWith("growth-",StringComparison.Ordinal)) growthInk++;
@@ -680,10 +729,10 @@ namespace CheeseCat.Atelier
             frame.ReadPixels(new Rect(0,0,Screen.width,Screen.height),0,0,false);
             frame.Apply(false);
             if (label==WalkFrame) { WriteWalkFrame(); return; }
-            if (label!=null && label.StartsWith("live-",StringComparison.Ordinal))
+            if (label!=null && (label.StartsWith("live-",StringComparison.Ordinal) || label.StartsWith("ui-",StringComparison.Ordinal)))
             {
-                var folder=Directory.CreateDirectory(Path.Combine(captures,"continuous"));
-                File.WriteAllBytes(Path.Combine(folder.FullName,label+".png"),frame.EncodeToPNG());
+                var folder=Directory.CreateDirectory(Path.Combine(captures,label.StartsWith("ui-",StringComparison.Ordinal) ? "interface" : "continuous"));
+                SaveFrame(folder.FullName,label);
                 CheckLayout();
                 return;
             }
@@ -695,7 +744,7 @@ namespace CheeseCat.Atelier
             bool returning=label.StartsWith("return-",StringComparison.Ordinal) || label.StartsWith("growth-",StringComparison.Ordinal)
                 || label.StartsWith("prep-",StringComparison.Ordinal) || label.StartsWith("village-",StringComparison.Ordinal);
             string folderName=returning ? "continuous" : "bakery";
-            File.WriteAllBytes(Path.Combine(captures,folderName,label+".png"),frame.EncodeToPNG());
+            SaveFrame(Path.Combine(captures,folderName),label,true);
             File.WriteAllBytes(Path.Combine(captures,folderName,label+".jpg"),frame.EncodeToJPG(85));
             printed=frame.GetPixels32();
             Need(printed.Count(c=>c.r>248 && c.b>248 && c.g<10)<=Acceptance.MaxMissingShaderPixels,"Missing shop shader "+label);

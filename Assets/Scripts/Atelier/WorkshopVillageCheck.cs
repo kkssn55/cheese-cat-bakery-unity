@@ -1,4 +1,4 @@
-#if UNITY_STANDALONE_LINUX && !UNITY_EDITOR
+#if !UNITY_EDITOR && (UNITY_STANDALONE_LINUX || (UNITY_IOS && BAKERY_SIMULATOR_REVIEW))
 using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
@@ -155,11 +155,11 @@ namespace CheeseCat.Atelier
                 foreach (var trace in gait) trace.Read(bakery.RiverClock);
                 bool tablet=Screen.width==Acceptance.TabletWidth && elapsedFrames>=126 && elapsedFrames<246;
                 elapsedFrames++;
-                if (Screen.width==Acceptance.WideWidth || tablet) yield return WalkFrame;
+                if (!uiReview && (Screen.width==Acceptance.WideWidth || tablet)) yield return WalkFrame;
             }
             Need(elapsedFrames==WalkLength && Serialize(owner)==frozen,"Village changed business state");
-            if (Screen.width==Acceptance.WideWidth) Need(walkFrame==WalkLength,"Incomplete village film");
-            if (Screen.width==Acceptance.TabletWidth) Need(walkFrame==120,"Incomplete tablet greeting");
+            if (!uiReview && Screen.width==Acceptance.WideWidth) Need(walkFrame==WalkLength,"Incomplete village film");
+            if (!uiReview && Screen.width==Acceptance.TabletWidth) Need(walkFrame==120,"Incomplete tablet greeting");
             foreach (var trace in gait) trace.Verify();
             yield return null;
             ShopClick("Close page");

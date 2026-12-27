@@ -1,4 +1,4 @@
-#if UNITY_STANDALONE_LINUX && !UNITY_EDITOR
+#if !UNITY_EDITOR && (UNITY_STANDALONE_LINUX || (UNITY_IOS && BAKERY_SIMULATOR_REVIEW))
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -70,7 +70,7 @@ namespace CheeseCat.Atelier
             var paper = BoundsOf(card);
             foreach (var t in card.GetComponentsInChildren<Graphic>())
             {
-                if (t.transform == card) continue;
+                if (t.transform==card || t==card.GetComponent<PaperSurface>().Shadow) continue;
                 var box = BoundsOf(t);
                 Need(box.xMin >= paper.xMin && box.xMax <= paper.xMax && box.yMin >= paper.yMin && box.yMax <= paper.yMax,
                     $"{t.name} of {t.transform.parent.name} leaves the {name} {box} {paper}");
@@ -106,14 +106,18 @@ namespace CheeseCat.Atelier
             {
                 var item = OvenDay.Investments[i];
                 // The reviewed picture itself, whole, and nothing generated in its place.
-                Need(hud.Shelf[i].image.sprite == art.loaves[i] && hud.Shelf[i].image.preserveAspect &&
-                    hud.Shelf[i].image.color == Color.white, "Not the reviewed picture of " + item.Name);
-                Need(hud.Shelf[i].transform.Find("Chosen").gameObject.activeSelf == (i == picked), "Wrong tick on " + item.Name);
+                var tile=hud.Shelf[i].GetComponent<PaperSurface>();
+                var bread=tile.Face.Find("Bread").GetComponent<Image>();
+                Need(bread.sprite==art.loaves[i] && bread.preserveAspect &&
+                    bread.material.shader==art.theme.print && bread.material.GetFloat("_Mode")==3,
+                    "Not the reviewed picture of "+item.Name);
+                Need(tile.Chosen==(i==picked) && tile.Face.Find("Chosen").gameObject.activeSelf==tile.Chosen,
+                    "Wrong tick on "+item.Name);
                 Need(words.Contains(item.Name), "Missing name " + item.Name);
-                Need(words.Contains(day.Owns(item.Id) ? ShopHud.OwnedWords : item.UnlockCost + "골드"), "Missing price of " + item.Name);
+                Need(words.Contains(day.Owns(item.Id) ? ShopHud.OwnedWords : ShopHud.Count(item.UnlockCost)+"골드"), "Missing price of " + item.Name);
             }
             var chosen = OvenDay.Investments[picked];
-            Need(words.Contains(ShopHud.Heading(day)) && ShopHud.Heading(day).EndsWith($"지갑 {day.Gold}골드"),
+            Need(words.Contains(ShopHud.Heading(day)) && ShopHud.Heading(day).EndsWith($"지갑 {ShopHud.Count(day.Gold)}골드"),
                 "Wallet is not on the investment card");
             Need(words.Contains(ShopHud.Detail(day,chosen)), "Missing what the purchase does");
             Need(Words(hud.Buy).text == ShopHud.BuyWords(day,chosen), "Wrong purchase button " + Words(hud.Buy).text);
@@ -185,7 +189,7 @@ namespace CheeseCat.Atelier
             frame.ReadPixels(new Rect(0,0,Screen.width,Screen.height),0,0,false);
             frame.Apply(false);
             var folder = Directory.CreateDirectory(Path.Combine(captures,"invest"));
-            File.WriteAllBytes(Path.Combine(folder.FullName,label + ".png"),frame.EncodeToPNG());
+            SaveFrame(folder.FullName,label);
             var review = Directory.CreateDirectory(Path.Combine(captures,"docs","renders","invest"));
             File.WriteAllBytes(Path.Combine(review.FullName,label + ".jpg"),frame.EncodeToJPG(80));
             Need(label == InvestShots[investShots], "Investment shot out of order " + label);
@@ -274,7 +278,7 @@ namespace CheeseCat.Atelier
             Simulate();
             yield return null;
             CheckShelf(2);
-            Need(!hud.Buy.IsInteractable() && Words(hud.Buy).text == $"{Recipe.Get(Bread.Donut).UnlockCost - wallet}골드 더 모으기",
+            Need(!hud.Buy.IsInteractable() && Words(hud.Buy).text == $"{ShopHud.Count(Recipe.Get(Bread.Donut).UnlockCost-wallet)}골드 더 모으기",
                 "Donut should be out of reach");
             // The round cannot be started from under the card.
             Tomorrow();
@@ -298,7 +302,7 @@ namespace CheeseCat.Atelier
             Click(hud.Back);
             Simulate();
             yield return null;
-            Need(ShopHud.Receipt(day,out _,out _).EndsWith($"지갑 {wallet - melon.UnlockCost}\n새 메뉴: {melon.Name} · 판매가 +{OvenDay.MenuBonusPercent}%"),
+            Need(ShopHud.Receipt(day,out _,out _).EndsWith($"지갑 {ShopHud.Count(wallet-melon.UnlockCost)}\n새 메뉴: {melon.Name} · 판매가 +{OvenDay.MenuBonusPercent}%"),
                 "Card does not show the purchase");
             yield return "invest-settled";
 

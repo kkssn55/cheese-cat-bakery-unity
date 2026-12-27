@@ -5,10 +5,10 @@ using UnityEngine.UI;
 
 namespace CheeseCat.Atelier
 {
-    // Positions are in points relative to the safe area. Ink bounds stay inside the paper artwork.
+    // All HUD coordinates and radii are canvas units. Safe is the interactive rectangle,
+    // not the camera viewport. The store and the village still fill the display.
     public sealed partial class ShopHud
     {
-        public static readonly Color32 Ink = new Color32(66, 30, 19, 255);
         public readonly RectTransform Safe;
         public readonly Button Open, Home;
         readonly Canvas canvas;
@@ -18,144 +18,118 @@ namespace CheeseCat.Atelier
         readonly RectTransform welcome, shop;
         Rect last, given;
         int width, height;
-        float scale;
+        float scale, pixelsPerPoint;
 
         public ShopHud(Transform parent, WorkshopArt art, UnityAction open, UnityAction home)
         {
-            this.art = art;
-            if (EventSystem.current == null)
+            this.art=art;
+            stock=new PaperStock(art,ShowHint);
+            if (EventSystem.current==null)
                 new GameObject("Controls",typeof(EventSystem),typeof(StandaloneInputModule)).transform.SetParent(parent,false);
-            canvas = new GameObject("Shop canvas",typeof(RectTransform),typeof(Canvas),typeof(GraphicRaycaster))
+            canvas=new GameObject("Shop canvas",typeof(RectTransform),typeof(Canvas),typeof(GraphicRaycaster))
                 .GetComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.renderMode=RenderMode.ScreenSpaceOverlay;
             canvas.transform.SetParent(parent,false);
-            // Span the whole display behind the safe-area controls, including both cutouts.
-            shade = Picture(canvas.transform,"Receipt shade",art.receiptPaper);
-            shade.raycastTarget = true;
-            shade.rectTransform.anchorMin = Vector2.zero;
-            shade.rectTransform.anchorMax = Vector2.one;
-            shade.rectTransform.sizeDelta = Vector2.zero;
-            shade.color = new Color(1,1,1,.35f);
-            Safe = Box(canvas.transform,"Safe area");
-            welcome = Layer("Welcome");
-            shop = Layer("Shift");
-            logo = Box(welcome,"치즈냥 베이커리").gameObject.AddComponent<RawImage>();
-            logo.texture = art.lettering;
-            logo.uvRect = new Rect(0,0,1,165f/art.lettering.height);
-            logo.raycastTarget = false;
-            Open = Press(welcome,"Open",art.door,open);
-            Open.transition = Selectable.Transition.SpriteSwap;
-            Open.spriteState = new SpriteState { pressedSprite = art.down };
-            Caption(Open.transform, "빵집 문 열기", 21, .18f,.18f,.82f,.52f);
-            Home = Press(shop,"Home",art.home,home);
-            Place(Home.transform,0,0,34,35,50,50);
+            var scaler=canvas.gameObject.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution=Theme.reference;
+            scaler.screenMatchMode=CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+            scaler.matchWidthOrHeight=Theme.match;
+
+            shade=Picture(canvas.transform,"Receipt shade",art.receiptPaper);
+            shade.preserveAspect=false;
+            shade.material=stock.Print(0);
+            shade.raycastTarget=true;
+            shade.rectTransform.anchorMin=Vector2.zero;
+            shade.rectTransform.anchorMax=Vector2.one;
+            shade.rectTransform.sizeDelta=Vector2.zero;
+            shade.color=Theme.Tint(Pigment.Cocoa900,Theme.dimOpacity);
+            Safe=Box(canvas.transform,"Safe area");
+            Fit(new Rect(0,0,Screen.width,Screen.height),Screen.width,Screen.height,Screen.dpi/160);
+            welcome=Layer("Welcome");
+            shop=Layer("Shift");
+            logo=Box(welcome,"치즈냥 베이커리").gameObject.AddComponent<RawImage>();
+            logo.texture=art.lettering;
+            logo.uvRect=new Rect(0,0,1,165f/art.lettering.height);
+            logo.material=stock.Print(3,picture:Illustration.Title);
+            logo.raycastTarget=false;
+            Open=Key(welcome,"Open",open,0,0,U(264),ActionHeight,"빵집 문 열기",PaperRole.Primary);
+            Home=Key(shop,"Home",home,0,0,IconSize,IconSize,null,PaperRole.Icon,true);
+            Surface(Home).Hint="첫 화면으로";
+            Symbol(Face(Home),art.home,0,0,U(36));
+            FitWelcome();
             Show(false);
         }
 
-        RectTransform Layer(string name)
-        {
-            var layer = Box(Safe,name);
-            layer.anchorMin = Vector2.zero;
-            layer.anchorMax = Vector2.one;
-            layer.sizeDelta = Vector2.zero;
-            return layer;
-        }
+        RectTransform Layer(string name) => Relative(Safe,name,0,0,1,1);
 
         public void Show(bool inside)
         {
             welcome.gameObject.SetActive(!inside);
             shop.gameObject.SetActive(inside);
-            shade.gameObject.SetActive(inside && report != null && report.gameObject.activeSelf);
+            shade.gameObject.SetActive(!inside || report && report.gameObject.activeSelf);
         }
 
-        static RectTransform Box(Transform parent, string name)
+        static RectTransform Box(Transform parent,string name)
         {
-            var rc = new GameObject(name,typeof(RectTransform)).GetComponent<RectTransform>();
+            var rc=new GameObject(name,typeof(RectTransform)).GetComponent<RectTransform>();
             rc.SetParent(parent,false);
             return rc;
         }
 
-        static void Place(Transform obj, float ax, float ay, float x, float y, float width, float height)
+        static void Place(Transform obj,float ax,float ay,float x,float y,float width,float height)
         {
-            var r = (RectTransform)obj;
-            r.anchorMin = r.anchorMax = new Vector2(ax,ay);
-            r.sizeDelta = new Vector2(width,height);
-            r.anchoredPosition = new Vector2(x,y);
+            var r=(RectTransform)obj;
+            r.anchorMin=r.anchorMax=new Vector2(ax,ay);
+            r.sizeDelta=new Vector2(width,height);
+            r.anchoredPosition=new Vector2(x,y);
         }
 
-        static Image Picture(Transform parent, string name, Sprite sprite)
+        public bool Contains(Vector2 pixel) => shop.gameObject.activeSelf && OnShopUI(pixel);
+
+        public static float EdgeGuide(float density) => Acceptance.WideCutout*Mathf.Max(1,density);
+
+        public void Fit(Rect safe,int screenWidth,int screenHeight,float density)
         {
-            var image = Box(parent,name).gameObject.AddComponent<Image>();
-            image.sprite = sprite;
-            image.raycastTarget = false;
-            return image;
+            UpdateNotice();
+            density=Mathf.Max(1,density);
+            // On a 3x iPhone the simulator reports the panel density, not the backing scale.
+            // Reserve the larger target even before the first scene orientation callback.
+            if (screenWidth>=2*screenHeight)
+                density=Mathf.Max(density,Mathf.Min(3,screenHeight/393f));
+            if (safe==given && screenWidth==width && screenHeight==height && density==pixelsPerPoint) return;
+            given=safe;
+            width=screenWidth;
+            height=screenHeight;
+            pixelsPerPoint=density;
+            float sx=width/Theme.reference.x,sy=height/Theme.reference.y;
+            // Same logarithmic match as CanvasScaler, also before its first pre-render pass.
+            canvas.scaleFactor=scale=Mathf.Pow(sx,1-Theme.match)*Mathf.Pow(sy,Theme.match);
+            Touch=Mathf.Max(Theme.touch,Mathf.Ceil(Theme.touch*density/scale));
+            Unit=Mathf.Max(1,Mathf.Max(.60f/scale,Touch/104f));
+            float margin=Mathf.Ceil(Theme.inset*scale)+1;
+            float guide=EdgeGuide(density)+1;
+            last=Rect.MinMaxRect(Mathf.Max(safe.xMin+margin,guide),safe.yMin+margin,
+                Mathf.Min(safe.xMax-margin,width-guide),safe.yMax-margin);
+            Safe.anchorMin=Safe.anchorMax=Vector2.zero;
+            Safe.pivot=Vector2.zero;
+            Safe.anchoredPosition=last.min/scale;
+            Safe.sizeDelta=last.size/scale;
+            if (logo) FitWelcome();
+            if (progress) FitBadges();
+            if (service)
+            {
+                FitBench();
+                if (Blocked) ShowPage(page);
+            }
         }
 
-        static Button Press(Transform parent, string name, Sprite sprite, UnityAction action) =>
-            Press<Button>(parent,name,sprite,action);
-
-        static T Press<T>(Transform parent, string name, Sprite sprite, UnityAction action) where T : Button
+        void FitWelcome()
         {
-            var image = Picture(parent,name,sprite);
-            image.raycastTarget = true;
-            var button = image.gameObject.AddComponent<T>();
-            button.targetGraphic = image;
-            button.navigation = new Navigation { mode = Navigation.Mode.None };
-            var palette = button.colors;
-            palette.highlightedColor = palette.selectedColor = Color.white;
-            palette.pressedColor = new Color(.94f,.86f,.79f,1);
-            palette.disabledColor = new Color(.89f,.89f,.89f,1);
-            button.colors = palette;
-            button.onClick.AddListener(action);
-            return button;
-        }
-
-        Text Caption(Transform parent, string words, int size, float x0, float y0, float x1, float y1)
-        {
-            var text = Box(parent,"Ink").gameObject.AddComponent<Text>();
-            text.rectTransform.anchorMin = new Vector2(x0,y0);
-            text.rectTransform.anchorMax = new Vector2(x1,y1);
-            text.rectTransform.offsetMin = text.rectTransform.offsetMax = Vector2.zero;
-            text.font = art.jua;
-            text.fontSize = size;
-            text.resizeTextForBestFit = true;
-            text.resizeTextMinSize = 13;
-            text.resizeTextMaxSize = size;
-            text.supportRichText = false;
-            text.alignment = TextAnchor.MiddleCenter;
-            text.raycastTarget = false;
-            text.color = Ink;
-            text.text = words;
-            return text;
-        }
-
-        public bool Contains(Vector2 pixel) =>
-            shop.gameObject.activeSelf && OnShopUI(pixel);
-
-        // Side clearance for every HUD control, in points: the deepest landscape cutout we
-        // test (59pt). A phone that reports a shallower inset still keeps the HUD this far in.
-        public static float EdgeGuide(float density) => Acceptance.WideCutout * Mathf.Max(1,density);
-
-        public void Fit(Rect safe, int screenWidth, int screenHeight, float density)
-        {
-            if (safe == given && screenWidth == width && screenHeight == height) return;
-            given = safe;
-            width = screenWidth;
-            height = screenHeight;
-            scale = Mathf.Min(safe.width / 562f, safe.height / Acceptance.CompactHeight);
-            float touch = Mathf.Max(1,density) * Acceptance.MinTouchPoints / 50f;
-            canvas.scaleFactor = scale = Mathf.Max(scale, Mathf.Min(touch, safe.width / 494, safe.height / 297));
-            // Sizes follow the reported safe area. Only the HUD's left and right edges move in.
-            float guide = EdgeGuide(density);
-            last = Rect.MinMaxRect(Mathf.Max(safe.xMin,guide), safe.yMin,
-                Mathf.Min(safe.xMax,screenWidth-guide), safe.yMax);
-            Safe.anchorMin = Safe.anchorMax = Vector2.zero;
-            Safe.pivot = Vector2.zero;
-            Safe.anchoredPosition = last.min / scale;
-            Safe.sizeDelta = last.size / scale;
-            if (progress != null) FitBadges();
-            Place(logo.transform,.5f,1,0,-32,233,233*165f/800);
-            Place(Open.transform,.5f,0,0,42,164,70);
+            float w=Mathf.Min(U(494),Safe.sizeDelta.x*.48f),h=w*165/800;
+            Place(logo.transform,.5f,1,0,-h*.5f,w,h);
+            Place(Open.transform,.5f,0,0,ActionHeight*.5f,U(264),ActionHeight);
+            Place(Home.transform,0,0,IconSize*.5f,IconSize*.5f,IconSize,IconSize);
         }
     }
 }

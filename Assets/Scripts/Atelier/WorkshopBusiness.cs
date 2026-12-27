@@ -232,7 +232,7 @@ namespace CheeseCat.Atelier
             var selected = WorkPlace.Floor;
             float best=1;
             float unit=Screen.height/(2*lens.orthographicSize);
-            float finger=Mathf.Max(1,Screen.dpi/160)*Acceptance.MinTouchPoints*.5f;
+            float finger=hud.FingerRadius;
             for (var i=WorkPlace.Flour;i<=WorkPlace.Display;i++)
             {
                 Vector2 centre=lens.WorldToScreenPoint(BakehouseView.Centre(i));
@@ -241,7 +241,7 @@ namespace CheeseCat.Atelier
                     i==WorkPlace.Board ? .94f : .81f;
                 float d=Mathf.Max(Mathf.Abs(centre.x-pixel.x)/Mathf.Max(finger,unit*dx),
                     Mathf.Abs(centre.y-pixel.y)/Mathf.Max(finger,unit*dz));
-                if (d>=best) continue;
+                if (d>best || d==best && selected!=WorkPlace.Floor) continue;
                 selected=i;
                 best=d;
             }
@@ -262,15 +262,15 @@ namespace CheeseCat.Atelier
                 for (int i=0;i<owner.Store.FloorLevel;i++)
                 {
                     var wing=(Vector2)bakery.WindowPoint(BakehouseView.WingX(i),.74f,-1.99f);
-                    if ((wing-pixel).magnitude < .082f*Safe.height) { hud.OpenWing(i); return; }
+                    if ((wing-pixel).magnitude<=Mathf.Max(hud.FingerRadius,.082f*Safe.height)) { hud.OpenWing(i); return; }
                 }
                 if (bakery.Visitor && owner.Store.Wanted!=Bread.None)
                 {
                     var guest = (Vector2)lens.WorldToScreenPoint(bakery.Visitor.position+Vector3.up*.45f);
-                    if ((guest-pixel).magnitude < .094f*Safe.height) { hud.CustomerPage(); return; }
+                    if ((guest-pixel).magnitude<=Mathf.Max(hud.FingerRadius,.094f*Safe.height)) { hud.CustomerPage(); return; }
                 }
                 var slate=(Vector2)bakery.WindowPoint(2.04f,.526f,-1.935f);
-                float finger=Mathf.Max(1,Screen.dpi/160)*Acceptance.MinTouchPoints*.5f;
+                float finger=hud.FingerRadius;
                 if (Mathf.Abs(pixel.x-slate.x)<=finger && Mathf.Abs(pixel.y-slate.y)<=finger)
                 {
                     hud.Today();
@@ -361,6 +361,7 @@ namespace CheeseCat.Atelier
                 Tone(Foley.Goal);
             }
             floor.Draw(owner,shopTime,dt);
+            bakery.GreetingRadius=hud.FingerRadius;
             bakery.Street(hud.StreetOpen,hud.Strolling,Safe,Screen.width,Screen.height,outside,isolated);
             hud.DrawBakery(bakery,shopTime,dt,audible);
         }

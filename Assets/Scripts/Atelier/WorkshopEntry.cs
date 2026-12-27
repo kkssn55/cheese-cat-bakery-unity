@@ -45,10 +45,10 @@ namespace CheeseCat.Atelier
             QualitySettings.antiAliasing = 2;
             sound = new ShopSound(gameObject,art.sounds);
             hud = new ShopHud(transform,art,() => SetOpen(true),() => SetOpen(false));
-            hud.Connect(Act,Tomorrow,ToggleSound,ToggleHaptics);
             ConfigureCheck();
             music = new VillageMusic(gameObject,art.villageMusic,isolated);
             hud.Fit(Safe,Screen.width,Screen.height,Screen.dpi / 160);
+            hud.Connect(Act,Tomorrow,ToggleSound,ToggleHaptics);
             day = LoadDay();
             PrepareLessons();
             PrepareInvest();

@@ -3,12 +3,128 @@ using UnityEngine.UI;
 
 namespace CheeseCat.Atelier
 {
-    // A single nine-sliced cut of BakeryKeys, or the end caps of the painted switch.
-    // All buttons, including those with a long-press action, keep a stable hit area.
-    [DisallowMultipleComponent, RequireComponent(typeof(Image))]
+    // The hit image never moves. The visible nine-slices and button contents move together.
+    [ExecuteAlways, DisallowMultipleComponent, RequireComponent(typeof(Image))]
     public sealed class PaperSurface : MonoBehaviour
     {
         public PaperRole role;
         public Pigment fill, edge;
+        public RectTransform Face { get; private set; }
+        public Image Ground { get; private set; }
+        public Image Rim { get; private set; }
+        public Image Shadow { get; private set; }
+        public bool Chosen { get; private set; }
+        public bool Pressed { get; private set; }
+        public bool Inactive { get; private set; }
+        public float Radius { get; private set; }
+        public float Thickness { get; private set; }
+        public float Drop { get; private set; }
+        public string Hint { get; set; }
+
+        PaperStock stock;
+        BakeryTheme Theme => stock.Theme;
+        bool hud, flat, hovered;
+        float opacity=1;
+        internal void HintText(string words) => stock.ShowHint(words);
+
+        internal void Bind(PaperStock paper,Image hit)
+        {
+            stock=paper;
+            hit.color=Theme.Tint(fill,0);
+            hit.material=stock.Print(0);
+            Face=Layer((RectTransform)transform,"Paper");
+            Shadow=Picture("Under");
+            Rim=Picture("Edge");
+            Ground=Picture("Face");
+            Refresh();
+        }
+
+        static RectTransform Layer(RectTransform parent,string label)
+        {
+            var r=new GameObject(label,typeof(RectTransform)).GetComponent<RectTransform>();
+            r.SetParent(parent,false);
+            r.anchorMin=Vector2.zero;
+            r.anchorMax=Vector2.one;
+            r.sizeDelta=Vector2.zero;
+            return r;
+        }
+
+        Image Picture(string label)
+        {
+            var picture=Layer(Face,label).gameObject.AddComponent<Image>();
+            picture.raycastTarget=false;
+            return picture;
+        }
+
+        public void Paint(Pigment colour,bool selected=false)
+        {
+            if (fill==colour && Chosen==selected) return;
+            fill=colour;
+            Chosen=selected;
+            Refresh();
+        }
+
+        internal void Style(bool atEdge=false,bool noShadow=false,float alpha=1)
+        {
+            hud=atEdge;
+            flat=noShadow;
+            opacity=alpha;
+            Refresh();
+        }
+
+        internal void State(bool down,bool disabled,bool over)
+        {
+            if (Pressed==down && Inactive==disabled && hovered==over) return;
+            Pressed=down;
+            Inactive=disabled;
+            hovered=over;
+            Refresh();
+        }
+
+        void OnRectTransformDimensionsChange()
+        {
+            if (Ground) Refresh();
+        }
+
+        void Refresh()
+        {
+            if (!Ground) return;
+            var t=Theme;
+            bool key=role==PaperRole.Primary || role==PaperRole.Secondary || role==PaperRole.Icon;
+            bool panel=role==PaperRole.Panel || role==PaperRole.Dialogue;
+            bool pill=role==PaperRole.Chip || role==PaperRole.Tab || role==PaperRole.Gauge;
+            bool toast=role==PaperRole.Toast;
+            var size=((RectTransform)transform).rect.size;
+            float limit=.5f*Mathf.Min(size.x,size.y);
+            Radius=pill ? limit : panel ? t.panelRadius : role==PaperRole.Card ? t.cardRadius : t.buttonRadius;
+            Thickness=toast || role==PaperRole.Gauge ? 0 : Chosen ? t.chosenEdge :
+                panel ? t.panelEdge : t.cardEdge;
+            float alpha=opacity*(hud ? t.hudOpacity : 1);
+            var ink=Inactive ? Pigment.Cream200 : fill;
+            if (Pressed || hovered && role==PaperRole.Primary)
+                ink=ink==Pigment.Cheese400 ? Pigment.Cheese500 : Pigment.Cream200;
+            var line=Chosen ? Pigment.Cheese600 : edge;
+            var softness=panel ? t.panelShadow : t.cardShadow;
+            Drop=Inactive || flat || toast ? 0 : key ? (Pressed ? t.pressedDrop : t.keyDrop) : softness.x;
+            Face.localScale=Vector3.one*(Pressed ? t.pressScale : 1);
+            Face.anchoredPosition=Pressed ? Vector2.down*(t.keyDrop-t.pressedDrop) : Vector2.zero;
+
+            void LayerStyle(Image image,Pigment tint,int mode,float inset,float offset,float strength)
+            {
+                image.enabled=strength>0;
+                if (!image.enabled && image.sprite) return;
+                var r=image.rectTransform;
+                r.offsetMin=new Vector2(inset,inset-offset);
+                r.offsetMax=new Vector2(-inset,-inset-offset);
+                image.material=stock.Print(mode);
+                image.color=t.Tint(tint,strength);
+                stock.Slice(image,Mathf.Min(Radius,limit)-inset,pill);
+            }
+            float spread=key ? 0 : softness.y*.17f;
+            LayerStyle(Shadow,key ? line : Pigment.Cocoa900,key ? 0 : 4,-spread,Drop,
+                Drop<=0 ? 0 : key ? alpha : softness.z);
+            LayerStyle(Rim,line,0,0,0,Thickness>0 ? alpha : 0);
+            LayerStyle(Ground,ink,panel || role==PaperRole.Card ? 1 : 0,Thickness,0,alpha);
+        }
     }
 }

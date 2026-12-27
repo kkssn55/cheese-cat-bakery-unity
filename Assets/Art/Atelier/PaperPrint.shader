@@ -5,6 +5,7 @@ Shader "CheeseCat/PaperPrint"
         [PerRendererData] _MainTex ("Painted sprite", 2D) = "white" {}
         _Fibre ("Stationery", 2D) = "white" {}
         _Mode ("Silhouette / paper / icon / illustration / shadow", Float) = 0
+        [HideInInspector] _Illustration ("General, portrait or title", Float) = 0
         _StencilComp ("Stencil comparison", Float) = 8
         _Stencil ("Stencil ID", Float) = 0
         _StencilOp ("Stencil operation", Float) = 0
@@ -45,7 +46,7 @@ Shader "CheeseCat/PaperPrint"
             sampler2D _MainTex, _Fibre;
             float4 _MainTex_TexelSize, _ClipRect;
             float4 _Ink, _Mid, _Light, _Toast, _Dough, _Crumb, _Herb, _Sky;
-            float _Mode;
+            float _Mode, _Illustration;
 
             struct App { float4 vertex : POSITION; float4 color : COLOR; float2 uv : TEXCOORD0; };
             struct Out
@@ -66,24 +67,45 @@ Shader "CheeseCat/PaperPrint"
                 return o;
             }
 
-            // Index original pencil marks, rather than keeping the baked glossy lighting.
-            // Uniforms are supplied in the active colour space from BakeryTheme.
+            // Classify the original brush strokes in perceptual space. Only theme
+            // pigments are printed. A narrow coverage band keeps tiny strokes and
+            // eyes stable on a fractional canvas scale, including on Metal.
             float3 printInk(float3 source)
             {
                 #ifndef UNITY_COLORSPACE_GAMMA
                     source = LinearToGammaSpace(source);
                 #endif
                 float tone = dot(source, float3(.299,.587,.114));
+                float w = clamp(fwidth(tone)*.55, .018, .072);
+                float warm = source.r - source.b;
+
+                if (_Illustration > 1.5)
+                {
+                    // The two words in the painted title have distinct fills.
+                    float3 lettering = lerp(_Light.rgb,_Dough.rgb,smoothstep(.28,.34,warm));
+                    return lerp(_Ink.rgb,lettering,smoothstep(.62-w,.62+w,tone));
+                }
+                if (_Illustration > .5)
+                {
+                    float3 fur = lerp(_Crumb.rgb,_Dough.rgb,smoothstep(.34,.405,warm));
+                    float3 coat = lerp(_Toast.rgb,fur,smoothstep(.52-w,.52+w,tone));
+                    coat = lerp(coat,_Light.rgb,smoothstep(.84-w,.84+w,tone));
+                    return lerp(_Ink.rgb,coat,smoothstep(.38-w,.38+w,tone));
+                }
+
                 if (_Mode < 2.5)
-                    return tone < .42 ? _Ink.rgb : tone < .82 ? _Mid.rgb : _Light.rgb;
-                if (tone < .26) return _Ink.rgb;
-                if (tone < .42) return _Toast.rgb;
-                if (source.b > source.r + .085) return _Sky.rgb;
-                if (source.g > source.r + .035) return _Herb.rgb;
-                if (tone < .57) return _Mid.rgb;
-                if (tone < .71) return source.r-source.b > .31 ? _Dough.rgb : _Crumb.rgb;
-                if (tone < .84) return source.r-source.b > .35 ? _Dough.rgb : _Crumb.rgb;
-                return _Light.rgb;
+                {
+                    float3 fill = lerp(_Mid.rgb,_Light.rgb,smoothstep(.85-w,.85+w,tone));
+                    return lerp(_Ink.rgb,fill,smoothstep(.42-w,.42+w,tone));
+                }
+
+                float3 crumb = lerp(_Crumb.rgb,_Dough.rgb,smoothstep(.31,.37,warm));
+                float3 mid = lerp(_Mid.rgb,crumb,smoothstep(.57-w,.57+w,tone));
+                mid = lerp(mid,_Light.rgb,smoothstep(.84-w,.84+w,tone));
+                mid = lerp(mid,_Sky.rgb,smoothstep(.06,.115,source.b-source.r));
+                mid = lerp(mid,_Herb.rgb,smoothstep(.025,.06,source.g-source.r));
+                float3 deep = lerp(_Ink.rgb,_Toast.rgb,smoothstep(.26-w,.26+w,tone));
+                return lerp(deep,mid,smoothstep(.42-w,.42+w,tone));
             }
 
             float4 frag(Out i) : SV_Target
@@ -102,12 +124,18 @@ Shader "CheeseCat/PaperPrint"
                 }
                 else if (_Mode >= 1.5)
                 {
-                    result.rgb = printInk(source.rgb);
-                    float2 stepUV = min(fwidth(i.uv)*1.25, _MainTex_TexelSize.xy*8);
-                    float2 a = float2(stepUV.x,0), b = float2(0,stepUV.y);
+                    // Source atlases have no mip chain. Average a subpixel
+                    // footprint for the fills, retaining the original alpha edge.
+                    float2 uv = min(fwidth(i.uv),_MainTex_TexelSize.xy*6);
+                    float2 d = uv*.32;
+                    float4 filtered = (source*4 + tex2D(_MainTex,i.uv+d) + tex2D(_MainTex,i.uv-d)
+                        + tex2D(_MainTex,i.uv+float2(d.x,-d.y)) + tex2D(_MainTex,i.uv+float2(-d.x,d.y)))*.125;
+                    alpha = filtered.a;
+                    result.rgb = printInk(filtered.rgb);
+                    float2 a = float2(uv.x*1.75,0), b = float2(0,uv.y*1.75);
                     float rim = min(min(tex2D(_MainTex,i.uv-a).a,tex2D(_MainTex,i.uv+a).a),
                                     min(tex2D(_MainTex,i.uv-b).a,tex2D(_MainTex,i.uv+b).a));
-                    if (rim < .32 && alpha > .35) result.rgb = _Ink.rgb;
+                    result.rgb = lerp(_Ink.rgb,result.rgb,smoothstep(.14,.71,rim));
                 }
                 else
                 {

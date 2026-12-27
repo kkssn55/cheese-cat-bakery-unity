@@ -1,4 +1,4 @@
-#if UNITY_STANDALONE_LINUX && !UNITY_EDITOR
+#if !UNITY_EDITOR && (UNITY_STANDALONE_LINUX || (UNITY_IOS && BAKERY_SIMULATOR_REVIEW))
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -13,7 +13,8 @@ namespace CheeseCat.Atelier
         void TapWing(int bay)
         {
             var point=(Vector2)bakery.WindowPoint(BakehouseView.WingX(bay),.74f,-1.99f);
-            Need(Safe.Contains(point) && !HitsHud(point),"Expansion hidden by controls "+bay);
+            Need(Safe.Contains(point) && !HitsHud(point),"Expansion hidden by controls "+bay+" "+point+" "+
+                (touchHits.Count==0 ? "edge" : touchHits[0].gameObject.name));
             bakeryInput.Pointer(point,true,false,Safe,HitsHud);
             bakeryInput.Pointer(point,false,true,Safe,HitsHud);
             Need(hud.Blocked,"Unreachable expansion "+bay);
@@ -49,11 +50,11 @@ namespace CheeseCat.Atelier
                 ShopClick("Grow "+item);
                 if (item==FitOut.Staff)
                     foreach (var v in Shot("growth-confirm")) yield return v;
-                else yield return null;
+                else yield return uiReview ? "ui-contract-"+item : null;
                 ShopClick("Confirm growth");
                 Need(s.Expanded && s.Cash==cash-cost && s.Guests==guests && s.Level(item)==2,"Failed to expand "+item);
                 RoundTrip();
-                yield return null;
+                yield return uiReview ? "ui-bought-"+item : null;
                 if (item==FitOut.Branch) break;
                 ShopClick("Close page");
                 int dayBefore=s.Day;
@@ -163,7 +164,11 @@ namespace CheeseCat.Atelier
             ShopClick("Back to shop");
             yield return null;
 
+#if UNITY_IOS
+            string path=captures;
+#else
             string path=Environment.GetEnvironmentVariable("BAKERY_BOOKS") ?? "Tools/CoreTests/Fixtures";
+#endif
             ShopRun Load(string name) => ReadShop(File.ReadAllText(Path.Combine(path,name+".json")),out _);
             owner=Load("V1Posted");
             Need(owner!=null && !owner.ResumeShop(2200001800L) && owner.Store.Cash==61,"V1 return replayed");

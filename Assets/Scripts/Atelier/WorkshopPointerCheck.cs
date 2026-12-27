@@ -10,6 +10,9 @@ namespace CheeseCat.Atelier
 {
     public sealed partial class ShopHud
     {
+        internal float PixelDensity => pixelsPerPoint;
+        internal string ActivePage => page.ToString();
+
         internal void InspectBusiness(ShopRun fixture)
         {
             run=fixture;
@@ -38,7 +41,10 @@ namespace CheeseCat.Atelier
 
         void CheckVisibleHud(float density)
         {
-            var rects = new List<Rect>();
+            density=Mathf.Max(density,hud.PixelDensity);
+            var rects=new List<(Rect box,string name)>();
+            var interior=BoundsOf(hud.Safe);
+            float scale=hud.Safe.lossyScale.x;
             int overlaps = 0;
             float guide = ShopHud.EdgeGuide(Screen.dpi/160);
             foreach (var button in hud.Safe.GetComponentsInChildren<Selectable>())
@@ -46,14 +52,24 @@ namespace CheeseCat.Atelier
                 var r = BoundsOf(button);
                 float target = Mathf.Min(r.width,r.height);
                 minTouch = Mathf.Min(minTouch,target);
-                Need(Acceptance.FitsTouch(target,density), $"Small target {button.name} {target:F2}");
+                Need(target+.01f>=art.theme.touch*density,$"Small target {button.name} {target:F2}");
                 Need(r.xMin >= Safe.xMin && r.xMax <= Safe.xMax && r.yMin >= Safe.yMin && r.yMax <= Safe.yMax,
                     "Unsafe target " + button.name);
                 Need(r.xMin >= guide && r.xMax <= Screen.width-guide, $"Target past the {guide}pt edge guide {button.name} {r}");
                 edgeLeft = Mathf.Min(edgeLeft,r.xMin);
                 edgeRight = Mathf.Max(edgeRight,r.xMax);
-                overlaps += rects.Count(other => other.Overlaps(r));
-                rects.Add(r);
+                Need(r.xMin>=interior.xMin-.1f && r.yMin>=interior.yMin-.1f &&
+                    r.xMax<=interior.xMax+.1f && r.yMax<=interior.yMax+.1f,
+                    $"Margin missing on {button.name} {r} vs {interior}");
+                foreach (var other in rects)
+                {
+                    if (other.box.Overlaps(r)) overlaps++;
+                    float gap=Mathf.Max(0,Mathf.Max(r.xMin-other.box.xMax,other.box.xMin-r.xMax),
+                        Mathf.Max(r.yMin-other.box.yMax,other.box.yMin-r.yMax));
+                    Need(gap+.1f>=art.theme.gap*scale,
+                        $"Gap {other.name} {button.name} = {gap:F2}px {other.box} vs {r}");
+                }
+                rects.Add((r,button.name));
             }
             Need(rects.Count > 0 && overlaps <= Acceptance.MaxLayoutViolations,"Overlapping controls");
             foreach (var t in hud.Safe.GetComponentsInChildren<Text>())
@@ -64,11 +80,11 @@ namespace CheeseCat.Atelier
                     "Text outside safe area " + t.transform.parent.name);
                 Need(box.xMin >= guide && box.xMax <= Screen.width-guide, $"Text past the {guide}pt edge guide {t.transform.parent.name}");
                 Need(gen.characterCountVisible >= t.text.Count(x => x != '\n') &&
-                    gen.lineCount <= t.text.Count(x => x == '\n')+1, "Text cut off or wrapped " + t.transform.parent.name);
-                int size = gen.fontSizeUsedForBestFit;
-                float reference = (float)size * Acceptance.ReferenceHeight / Screen.height;
+                    gen.lineCount <= t.text.Count(x => x == '\n')+1, "Text cut off or wrapped " + t.transform.parent.name + " " + t.text + " " + box + " " + gen.characterCountVisible + "/" + t.text.Length);
+                int size=t.resizeTextForBestFit ? gen.fontSizeUsedForBestFit : Mathf.RoundToInt(t.fontSize*t.pixelsPerUnit);
+                float reference = size/scale;
                 minText1080 = Mathf.Min(minText1080,reference);
-                Need(Acceptance.FitsText(size,Screen.height),
+                Need(size>=Mathf.FloorToInt(art.theme.minimum*hud.Safe.lossyScale.x),
                     $"Small text {t.transform.parent.name} {size}px ({reference:F2}px at 1080p)");
             }
         }
@@ -116,6 +132,7 @@ namespace CheeseCat.Atelier
 
         void Click(Button button)
         {
+            Canvas.ForceUpdateCanvases();
             var point = BoundsOf(button).center;
             Need(button.isActiveAndEnabled && button.IsInteractable(), "Inactive control " + button.name);
             var click = new PointerEventData(EventSystem.current) { position = point };
@@ -123,12 +140,18 @@ namespace CheeseCat.Atelier
             EventSystem.current.RaycastAll(click,hits);
             Need(hits.Count > 0 && hits[0].gameObject == button.gameObject, "Covered control " + button.name + " by " +
                 (hits.Count > 0 ? hits[0].gameObject.name : "nothing") + " in " + day.Phase);
+            var paper=button.GetComponent<PaperSurface>();
+            var hitBox=BoundsOf(button);
+            ExecuteEvents.Execute(button.gameObject,click,ExecuteEvents.pointerDownHandler);
+            Need(paper && paper.Pressed && Mathf.Approximately(paper.Face.localScale.x,art.theme.pressScale) &&
+                BoundsOf(button)==hitBox,"Press changed hit area or no feedback on "+button.name);
+            ExecuteEvents.Execute(button.gameObject,click,ExecuteEvents.pointerUpHandler);
+            Need(!paper.Pressed && paper.Face.localScale==Vector3.one,"Stuck button "+button.name);
             ExecuteEvents.Execute(button.gameObject, click, ExecuteEvents.pointerClickHandler);
         }
 
         void ShopClick(string id)
         {
-            Canvas.ForceUpdateCanvases();
             var target=hud.Safe.GetComponentsInChildren<Button>().SingleOrDefault(button=>button.name==id);
             Need(target, "Missing bakery button "+id);
             Click(target);

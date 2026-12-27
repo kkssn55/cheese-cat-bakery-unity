@@ -7,7 +7,7 @@ namespace CheeseCat.Atelier
 {
     // Commit on release, so a cancelled touch, slide outside or interruption
     // cannot measure ingredients. Keyboard submit keeps the single-scoop action.
-    public sealed class PantryButton : Button
+    public sealed class PantryButton : PaperButton
     {
         public const float HoldSeconds = .42f;
         public UnityAction Measure;

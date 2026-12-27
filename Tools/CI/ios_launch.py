@@ -13,6 +13,7 @@ Use a fresh, shut-down simulator. The control uses the production bundle ID.
    Unity's "-> application..." lines stay in the output buffer of a paused app, so the log cannot.
 4. A forced quit and a second cold start must also work.
 5. With --village, a separate simulator-only launch prepares a tray and walks through the square.
+6. With --interface, the first device also records a full UI comparison using isolated test books.
 Full screens, the walk recording, the app's output and a filtered crash summary go to the output folder.
 """
 import argparse
@@ -30,6 +31,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import NamedTuple
 
+import ui_review
 from verify_identity import APP_ID
 
 MANIFEST = "UIApplicationSceneManifest"
@@ -320,12 +322,51 @@ def expect_village(udid, out, tag):
     print(tag, "village and recipe screens", len(screens), "saved revision unchanged", before.revision)
 
 
+def expect_interface(udid, out, tag):
+    """Collect the phone's whole framebuffer at every checkpoint, with no simulator save writes."""
+    data = Path(simctl("get_app_container", udid, APP_ID, "data").strip())
+    directory = data / "Documents" / "BakeryInterfaceReview"
+    if not data.is_absolute() or not directory.parent.is_dir() or directory.exists():
+        raise ValueError("Expected a fresh simulator interface directory")
+    game = App(udid, out, tag + "-interface")
+    before = game.checkpoint()
+    if before.revision <= 0:
+        raise ValueError("No saved game before the interface check")
+    directory.mkdir()
+    try:
+        for name in ("V1Posted.json", "V5Posted.json"):
+            shutil.copyfile(Path(__file__).parents[1] / "CoreTests" / "Fixtures" / name, directory / name)
+        game.expect(game.start(), "could not open the interface review")
+        done, error = directory / "complete.txt", directory / "error.txt"
+        for tick in range(1200):
+            if error.is_file() or done.is_file() and done.stat().st_size:
+                break
+            if tick % 10 == 9:
+                if not game.alive() or game.lines("Unhandled Exception"):
+                    break
+                if tick % 60 == 59:
+                    print(tag, "interface review", tick + 1, "seconds", flush=True)
+            time.sleep(1)
+        if error.is_file():
+            game.expect(False, error.read_text(errors="replace"))
+        game.expect(done.is_file() and game.alive(), "incomplete interface review")
+        ui_review.collect(directory, out / "interface")
+    finally:
+        if game.pid:
+            simctl("terminate", udid, APP_ID, check=False)
+        shutil.rmtree(directory)
+    if game.checkpoint() != before:
+        raise ValueError("Interface review changed the saved game")
+    print(tag, "interface review saved revision unchanged", before.revision)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("app", type=Path)
     parser.add_argument("out", type=Path)
     parser.add_argument("--device", action="append")
     parser.add_argument("--village", action="store_true", help="also visit the simulator-only shop and village fixtures")
+    parser.add_argument("--interface", action="store_true", help="capture the UI checklist on the first device")
     args = parser.parse_args()
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
@@ -343,10 +384,13 @@ def main():
                     expect_crash(udid, without_manifest(args.app, Path(folder)), out)
             tag = re.sub(r"\W+", "-", name).strip("-").lower()
             expect_play(udid, args.app, out, tag)
-            if args.village:
+            if args.village or args.interface and index == 0:
                 # Let the last normal termination flush its preferences before comparison.
                 time.sleep(3)
+            if args.village:
                 expect_village(udid, out, tag)
+            if args.interface and index == 0:
+                expect_interface(udid, out, tag)
         finally:
             simctl("shutdown", udid, check=False)
 

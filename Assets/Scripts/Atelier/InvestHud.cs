@@ -11,9 +11,6 @@ namespace CheeseCat.Atelier
     public sealed partial class ShopHud
     {
         public const string InvestWords = "가게 투자", BackWords = "돌아가기", OwnedWords = "투자 완료";
-        // Card and bottom row, in points. The settlement card keeps its own size; only its button moves
-        // aside while there is something left to buy.
-        const float LedgerWidth = 430, LedgerHeight = 300, ShelfStep = 112;
         public Button Invest { get; private set; }
         public Button Buy { get; private set; }
         public Button Back { get; private set; }
@@ -22,7 +19,6 @@ namespace CheeseCat.Atelier
         public int Picked { get; private set; }
         public bool Investing => ledger != null && ledger.gameObject.activeSelf;
         Image ledger;
-        Image[] picks;
         Text purse, detail, buyLabel;
         Text[] prices;
         string cachedLedger;
@@ -32,39 +28,39 @@ namespace CheeseCat.Atelier
 
         public void ConnectInvest(UnityAction open, UnityAction<int> pick, UnityAction buy, UnityAction back)
         {
-            Invest = Press(report.transform,"Invest",art.mint,open);
-            Caption(Invest.transform,InvestWords,17,.24f,.23f,.89f,.74f);
+            Invest=Key(report.transform,"Invest",open,0,0,U(184),ActionHeight,InvestWords);
             Invest.gameObject.SetActive(false);
 
-            ledger = Picture(shop,"Invest card",art.paper);
-            Place(ledger.transform,.5f,.5f,0,0,LedgerWidth,LedgerHeight);
-            // One heading: the card's name and what there is to spend.
-            purse = Caption(ledger.transform,InvestWords,20,.12f,.775f,.88f,.885f);
-            int count = OvenDay.Investments.Count;
-            Shelf = new Button[count];
-            picks = new Image[count];
-            prices = new Text[count];
-            for (int i = 0; i < count; i++)
+            float chrome=ActionHeight+Touch+2*Theme.padding;
+            float h=Mathf.Min(U(353)+chrome,Safe.sizeDelta.y);
+            float tileH=Mathf.Min(U(200),h-chrome-U(89)-3*Gap);
+            float detailH=h-chrome-tileH-3*Gap;
+            ledger=Sheet(shop,"Invest card",PaperRole.Panel,GridW,h);
+            Close(ledger.transform,"Close invest",back);
+            purse=Label(ledger.transform,InvestWords,Theme.title,0,h/2-Theme.padding-Touch/2,GridW-2*Touch-3*Theme.padding,
+                Touch,TextAnchor.MiddleCenter,true);
+            int count=OvenDay.Investments.Count;
+            Shelf=new Button[count];
+            prices=new Text[count];
+            for (int i=0;i<count;i++)
             {
-                int index = i;
-                var recipe = OvenDay.Investments[i];
-                float x = (i - (count-1)*.5f) * ShelfStep, centre = .5f + x/LedgerWidth;
-                // The bread's own picture is the button, like the coat portraits of the onboarding.
-                Shelf[i] = Press(ledger.transform,"Loaf " + recipe.Id,art.loaves[i],() => pick(index));
-                Shelf[i].image.preserveAspect = true;
-                Place(Shelf[i].transform,.5f,0,x,196,100,62);
-                picks[i] = Picture(Shelf[i].transform,"Chosen",art.tick);
-                Place(picks[i].transform,1,0,-8,8,22,22);
-                Caption(ledger.transform,recipe.Name,16,centre-.125f,.46f,centre+.125f,.535f);
-                prices[i] = Caption(ledger.transform,recipe.UnlockCost + "골드",14,centre-.125f,.39f,centre+.125f,.455f);
+                int index=i;
+                var recipe=OvenDay.Investments[i];
+                float x=(i-(count-1)*.5f)*StepX;
+                float y=h/2-Theme.padding-Touch-Gap-tileH/2;
+                var tile=Key(ledger.transform,"Loaf "+recipe.Id,()=>pick(index),x,y,CardW,tileH,null,PaperRole.Card);
+                Draw(Face(tile),art.loaves[i],0,tileH*.245f,U(84),tileH*.36f,"Bread");
+                Label(Face(tile),recipe.Name,Theme.body,0,-tileH*.075f,CardW-24,TextRow);
+                Symbol(Face(tile),art.Tool("coin"),-CardW*.28f,-tileH*.295f,U(32),Pigment.Cheese400);
+                prices[i]=Label(Face(tile),Count(recipe.UnlockCost)+"골드",Theme.caption,CardW*.08f,-tileH*.295f,CardW*.59f,TextRow);
+                Shelf[i]=tile;
+                Selected(tile,true);
             }
-            detail = Caption(ledger.transform,"",15,.08f,.26f,.92f,.38f);
-            Buy = Press(ledger.transform,"Buy",art.honey,buy);
-            Place(Buy.transform,.5f,0,-56,46,196,56);
-            buyLabel = Caption(Buy.transform,"",18,.24f,.23f,.89f,.74f);
-            Back = Press(ledger.transform,"Back",art.mint,back);
-            Place(Back.transform,.5f,0,104,46,104,50);
-            Caption(Back.transform,BackWords,15,.24f,.23f,.89f,.74f);
+            detail=Label(ledger.transform,"",Theme.caption,0,-h/2+Theme.padding+ActionHeight+Gap+detailH/2,GridW-2*Theme.padding,detailH);
+            float wy=-h/2+Theme.padding+ActionHeight/2;
+            Buy=Key(ledger.transform,"Buy",buy,StepX*.5f,wy,CardW,ActionHeight,null,PaperRole.Primary);
+            buyLabel=Caption(Face(Buy),"",Theme.button,.05f,.06f,.95f,.94f,TextAnchor.MiddleCenter,true);
+            Back=Key(ledger.transform,"Back",back,-StepX*.5f,wy,CardW,ActionHeight,BackWords);
             ledger.gameObject.SetActive(false);
         }
 
@@ -110,11 +106,11 @@ namespace CheeseCat.Atelier
             return facts + (day.Fresh(recipe.Id) ? "다음 판부터 손님이 주문해요" : "손님이 주문하는 메뉴예요");
         }
 
-        public static string Heading(OvenDay day) => $"{InvestWords} · 지갑 {day.Gold}골드";
+        public static string Heading(OvenDay day) => $"{InvestWords} · 지갑 {Count(day.Gold)}골드";
 
         public static string BuyWords(OvenDay day, Recipe recipe) =>
             day.Owns(recipe.Id) ? OwnedWords : day.Gold < recipe.UnlockCost
-                ? $"{recipe.UnlockCost - day.Gold}골드 더 모으기" : $"{recipe.UnlockCost}골드로 투자";
+                ? $"{Count(recipe.UnlockCost-day.Gold)}골드 더 모으기" : $"{Count(recipe.UnlockCost)}골드로 투자";
 
         void ShowInvest(OvenDay day)
         {
@@ -127,11 +123,12 @@ namespace CheeseCat.Atelier
             for (int i = 0; i < Shelf.Length; i++)
             {
                 var item = OvenDay.Investments[i];
-                prices[i].text = day.Owns(item.Id) ? OwnedWords : item.UnlockCost + "골드";
-                picks[i].gameObject.SetActive(i == Picked);
+                prices[i].text = day.Owns(item.Id) ? OwnedWords : Count(item.UnlockCost)+"골드";
+                Selected(Shelf[i],i==Picked);
             }
             detail.text = Detail(day,recipe);
             buyLabel.text = BuyWords(day,recipe);
+            Surface(Buy).Hint=Buy.interactable ? null : buyLabel.text;
         }
 
         // Called by Display every frame, and again by the onboarding once it knows its step.
@@ -152,8 +149,9 @@ namespace CheeseCat.Atelier
             if (offer == offered) return;
             offered = offer;
             Invest.gameObject.SetActive(offer == 1);
-            Place(Tomorrow.transform,.5f,0,offer == 1 ? 69 : 0,58,187,56);
-            if (offer == 1) Place(Invest.transform,.5f,0,-98,58,130,52);
+            float w=(ReceiptWidth-2*Theme.padding-Gap)/2;
+            Place(Tomorrow.transform,.5f,0,offer==1 ? (w+Gap)/2 : 0,Theme.padding+ActionHeight/2,w,ActionHeight);
+            if (offer==1) Place(Invest.transform,.5f,0,-(w+Gap)/2,Theme.padding+ActionHeight/2,w,ActionHeight);
         }
 
         void GuideOffers(OvenDay day, bool lessonsActive)
