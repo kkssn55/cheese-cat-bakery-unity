@@ -31,7 +31,9 @@ namespace CheeseCat.Atelier
         {
             if (!Environment.GetCommandLineArgs().Contains("-bakery-check")) return;
             isolated = true;
-            uiReview=Environment.GetCommandLineArgs().Contains("-bakery-ui-check");
+            tradeOnly=Environment.GetCommandLineArgs().Contains("-bakery-trade-check");
+            tradeFilm=tradeOnly && Environment.GetEnvironmentVariable("BAKERY_TRADE_FILM")=="1";
+            uiReview=(!tradeFilm && tradeOnly) || Environment.GetCommandLineArgs().Contains("-bakery-ui-check");
             bool small = Screen.width == Acceptance.CompactWidth;
             // An iPad has no cutout beside the shop, only the home indicator below.
             bool button = Screen.width == Acceptance.SmallWidth;
@@ -513,7 +515,8 @@ namespace CheeseCat.Atelier
         IEnumerator RunChecks()
         {
             // By default the full rush runs at the two film sizes. UI review covers it on every device.
-            var frames = (shopOnly ? TradingDay() : Round()).GetEnumerator();
+            var frames = (tradeOnly ? InspectTrading() : shopOnly ? TradingDay() : Round()).GetEnumerator();
+            if (tradeFilm) Directory.CreateDirectory(Path.Combine(captures,"decisions"));
             var end = new WaitForEndOfFrame();
             frame = new Texture2D(Screen.width,Screen.height,TextureFormat.RGB24,false);
             var film = !uiReview && Screen.width == Acceptance.WideWidth;
@@ -540,7 +543,8 @@ namespace CheeseCat.Atelier
                 yield return end;
                 try
                 {
-                    Capture(frames.Current,film && First);
+                    if (tradeFilm) StoreDecisionFrame(frames.Current);
+                    else Capture(frames.Current,film && First);
                     if (uiReview && measure!=null && printed==null) HideLetters();
                 }
                 catch (Exception e)

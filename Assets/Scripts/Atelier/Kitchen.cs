@@ -5,6 +5,7 @@ namespace CheeseCat.Atelier
     public sealed partial class BakehouseView
     {
         readonly bool overhead;
+        internal readonly ShopCamera Framing=new ShopCamera();
         Transform secondShelf, flourBowl, ovenBadge;
         public const float CookScale = .80f;
         public const float Pitch = 51;
@@ -24,10 +25,12 @@ namespace CheeseCat.Atelier
                 {
                     case "KneadingTable":
                         EggDish(part);
+                        PlaceTables(art,part);
                         t.localPosition += World(ShopFloor.Board + 2.485f,0,ShopFloor.BoardZ - .35f);
                         break;
                     case "Fire":
                     case "Hearth":
+                        SecondHearth(part);
                         t.localPosition += World(ShopFloor.Hearth - BakerPath.HearthX,0,OvenFront - BakerPath.TrayZ);
                         break;
                     case "Service":
@@ -60,14 +63,24 @@ namespace CheeseCat.Atelier
             ovenBadge = Item("Medal");
             ovenBadge.localScale = Vector3.one*2.29f;
             ovenBadge.position = World(ShopFloor.Hearth,1.78f,-1.27f);
+            // Continue the hand-painted village meadow outside the shop, also at 0.8x.
+            // Sample the flowered north-west corner away from the river and road.
+            var grass=new Material(art.villageGround) { name="Bakery garden", mainTexture=art.square };
+            grass.SetTexture("_Paper",art.stationery);
+            grass.SetVector("_Square",new Vector4(.225f,.785f,-.0125f,-.0166f));
+            grass.SetVector("_Extent",new Vector4(0,0,.02f,.02f));
+            gardenBase=grass;
+            var lawn=Outdoor(Root,"Kitchen garden",art.village[0],grass).transform;
+            lawn.localScale=new Vector3(60,.06f,48);
+            lawn.localPosition=Vector3.down*.35f;
             Garden(art);
             PrepareGrowth(art);
             var pieces=new System.Collections.Generic.List<Transform>();
             foreach(var prop in Root.GetComponentsInChildren<MeshFilter>())
             {
-                if(prop.name=="Floorboards" || prop.name=="Saffron" || prop.name=="Fire" ||
+                if(prop.name=="Kitchen garden" || prop.name=="Floorboards" || prop.name=="Saffron" || prop.name=="Fire" ||
                     prop.name=="Wainscoting" || prop.name=="Door" || prop.name=="Windows") continue;
-                pieces.Add(prop.transform);
+                if (prop.GetComponent<Renderer>().sharedMaterial!=paperGhost) pieces.Add(prop.transform);
             }
             fixedPieces=pieces.ToArray();
         }
@@ -83,10 +96,15 @@ namespace CheeseCat.Atelier
         {
             // Move the camera, never the input hit geometry, when the notch changes sides.
             bool refit = FitGrowth(store);
-            float field = Mathf.Max(7.54f,(12.30f+AddedWidth)*safe.height/safe.width);
+            refit |= FitSeats(store);
+            float field = Mathf.Max(store.Continuous ? 9.67f : 7.54f,(12.30f+AddedWidth)*safe.height/safe.width);
+            if (!store.Continuous) Framing.Home();
+            Framing.Fit(safe.height/field,safe.center.x,height-safe.center.y,AddedWidth);
+            field/=Framing.Zoom;
             var rotation = Quaternion.Euler(Pitch,180,0);
             var shift = new Vector3(width*.5f-safe.center.x,height*.5f-safe.center.y,0);
-            var centre = World(-AddedWidth*.5f,.58f,.54f) + rotation * shift * (field / safe.height);
+            var centre = World(-AddedWidth*.5f,.58f,store.Continuous ? 1.03f : .54f) + rotation * shift * (field / safe.height);
+            centre+=rotation*new Vector3(Framing.X,-Framing.Y,0);
             Camera.orthographicSize = field * .5f * height / safe.height;
             Camera.transform.SetPositionAndRotation(centre + rotation * Vector3.back * 16,rotation);
             Baker.localScale = Vector3.one * CookScale;

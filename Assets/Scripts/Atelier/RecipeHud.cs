@@ -46,6 +46,7 @@ namespace CheeseCat.Atelier
         void RecipeCard(Recipe r,int index,int count,bool current,UnityEngine.Events.UnityAction tap)
         {
             bool costing=page==Page.PickBread;
+            bool listing=page==Page.Menu;
             int row=index/3;
             int inRow=System.Math.Min(3,count-row*3);
             float x=(index%3-(inRow-1)*.5f)*StepX;
@@ -55,7 +56,7 @@ namespace CheeseCat.Atelier
             bool hidden=Concealed(r), locked=!Store.Available(r.Id);
             var icon=hidden ? art.Tool("star") : art.MenuPicture(r.Id);
             string name=hidden ? "숨은 레시피" : r.Name;
-            string price=costing ? QuoteBatch(r) : hidden ? "힌트 보기" : locked ?
+            string price=listing ? $"목표 {Store.Goal(r.Id)}개" : costing ? QuoteBatch(r) : hidden ? "힌트 보기" : locked ?
                 Count(r.UnlockCost)+"골드" : page==Page.Book ? $"목표 {Store.Goal(r.Id)}개" :
                 $"{Store.Seconds(r)}초";
             bool landscape=recipeHeight<U(150);
@@ -68,7 +69,7 @@ namespace CheeseCat.Atelier
             }
             if (landscape)
             {
-                Caption(face,name,Theme.body,.345f,.46f,.97f,.87f);
+                Caption(face,name,Theme.body,.345f,.46f,current ? .83f : .97f,.87f);
                 Caption(face,price,Theme.caption,.33f,.1f,.98f,.49f);
             }
             else

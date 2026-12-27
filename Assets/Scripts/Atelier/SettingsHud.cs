@@ -87,10 +87,11 @@ namespace CheeseCat.Atelier
             Refresh();
         }
 
-        Slider VolumeBar(float left,float right,float y,float h)
+        Slider VolumeBar(float left,float right,float y,float h) => PaperSlider("Music volume",left,right,y,h,10);
+        Slider PaperSlider(string id,float left,float right,float y,float h,int maximum)
         {
             float w=right-left;
-            var hit=Picture(Leaf,"Music volume",art.receiptPaper);
+            var hit=Picture(Leaf,id,art.receiptPaper);
             hit.material=stock.Print(0);
             hit.preserveAspect=false;
             hit.color=Theme.Tint(Pigment.Cream50,0);
@@ -112,7 +113,7 @@ namespace CheeseCat.Atelier
             slider.handleRect=thumb.rectTransform;
             slider.fillRect=fill.rectTransform;
             slider.minValue=0;
-            slider.maxValue=10;
+            slider.maxValue=maximum;
             slider.wholeNumbers=true;
             return slider;
         }

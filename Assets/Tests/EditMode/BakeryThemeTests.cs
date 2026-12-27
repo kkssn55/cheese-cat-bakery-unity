@@ -72,6 +72,40 @@ namespace CheeseCat.Tests
         }
 
         [Test]
+        public void SlidingOffOrLiftingASecondFingerCannotCommitTheFirstTap()
+        {
+            var parent=new GameObject("Two fingers");
+            try
+            {
+                int taps=0;
+                using var hud=new ShopHud(parent.transform,WorkshopArt.Load(),()=>taps++,()=>{});
+                PaperContrast.Fit(hud,new Rect(0,0,1920,1080),1920,1080,1);
+                var key=hud.Open;
+                var face=key.GetComponent<PaperSurface>();
+                var first=new PointerEventData(EventSystem.current) { pointerId=7, eligibleForClick=true };
+                var other=new PointerEventData(EventSystem.current) { pointerId=8, eligibleForClick=true };
+                key.OnPointerDown(first);
+                key.OnPointerDown(other);
+                key.OnPointerUp(other);
+                key.OnPointerClick(other);
+                Assert.That(face.Pressed && taps==0);
+                key.OnPointerExit(first);
+                Assert.That(!face.Pressed && !first.eligibleForClick);
+                key.OnPointerEnter(first);
+                key.OnPointerUp(first);
+                key.OnPointerClick(first);
+                Assert.That(taps,Is.Zero);
+                first.eligibleForClick=true;
+                key.OnPointerDown(first);
+                key.OnPointerUp(first);
+                key.OnPointerClick(first);
+                key.OnPointerClick(first);
+                Assert.That(taps,Is.EqualTo(1));
+            }
+            finally { Object.DestroyImmediate(parent); }
+        }
+
+        [Test]
         public void TheFirstTapRevealsTheRestAndOnlyTheSecondTapLeaves()
         {
             var label=new GameObject("Buyer",typeof(RectTransform),typeof(BakeryText),typeof(CounterDialogue));

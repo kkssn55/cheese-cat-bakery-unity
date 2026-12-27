@@ -18,7 +18,7 @@ namespace CheeseCat.Atelier
         static string SiteName(int site) => site==0 ? "역 앞점" : "공원점";
         static readonly string[] Jobs={ "기본", "계산", "진열", "반죽", "재료", "휴식" };
         static readonly string[] JobTips={
-            "", "가격표는 유지하고 손님 예산에 맞춰 팔아요.",
+            "", "130%부터는 넉넉한 손님만 깎아 줘요.",
             "빵이 다 구워지고 2초 뒤에 대신 꺼내요.", "치즈가 반죽하는 시간을 최대 0.5초 줄여요.",
             "한 판에 최대 5골드까지 재료비를 아껴요.", "급여를 받지 않고 피로를 풀어요."
         };
@@ -34,7 +34,12 @@ namespace CheeseCat.Atelier
                 return $"본점 {guests}명 · {SiteName(i)} {offer}";
             }
             if (guests==0) return "이 빵을 찾는 손님이 없어요";
-            return Store.Cashier>=0 ? $"손님 {guests}명 · 계산 담당이 예산에 맞춰요" :
+            if (Store.Continuous)
+            {
+                var plan=Store.Estimate(id,Store.PricePercent(id));
+                return $"예상 {plan.Buyers}/{plan.Requests}명   ·   매출 {Count(plan.Receipts)}   ·   마진 {Signed(plan.Margin)}";
+            }
+            return Store.Cashier>=0 ? $"손님 {guests}명 · 계산 담당이 흥정해요" :
                 $"이 가격에 살 손님  {guests}명 중 {Store.Demand(id,true)}명";
         }
 
@@ -105,10 +110,9 @@ namespace CheeseCat.Atelier
             var buy=Footer("Confirm growth",ProjectName(item),()=>
             {
                 if (!Store.Improve(item)) return;
-                run.Cook.Expand(Store.FloorLevel);
-                Post(Foley.Upgrade);
+                Purchased(item);
                 ShowPage(Page.Growth);
-                PurchaseNotice("확장 완료",price);
+                PurchaseNotice(item==FitOut.Staff ? StaffName(Store.Staff-1)+" 출근" : "확장 완료",price);
             },1);
             if (!Store.CanExpand(item)) Disabled(buy,prompt);
         }
@@ -118,6 +122,7 @@ namespace CheeseCat.Atelier
             float h=Mathf.Max(U(120),ActionHeight+2*Theme.padding);
             Panel(MenuW,2*h+3*TextRow+Theme.cardGap,false);
             Title("알바 관리");
+            if (Store.Staff>0) TopLink("Schedule","업무 배치",()=>ShowPage(Page.Schedule));
             Line($"오늘 예상 급여 {Count(Store.Wages)}골드   ·   어제 지급 {Count(Store.YesterdayWages)}골드",
                 FirstY-.5f*TextRow,Theme.caption);
             for (int i=0;i<2;i++)
@@ -148,6 +153,58 @@ namespace CheeseCat.Atelier
                 if (busy || !hired && i!=Store.Staff) Disabled(edit,busy ? "빵을 옮기는 중이에요" : "쿠키부터 채용해요");
             }
             Line("자동 보충을 꺼도 일해요. 쉴 때는 급여가 나가지 않아요.",-Top+.62f*TextRow,Theme.caption);
+        }
+
+        void SchedulePage()
+        {
+            Panel(MenuW,3*Row+2*TextRow,false);
+            Title("업무 배치");
+            float y=FirstY-TextRow-Gap-ActionHeight/2;
+            bool active=worker<Store.Staff;
+            if (!active) worker=0;
+            if (Store.Staff==0)
+            {
+                Line("증축 후 쿠키를 채용해요.",FirstY-TextRow);
+                Footer("Start hiring","계약 보기",()=>{ selection=FitOut.Staff; ShowPage(Page.Contract); });
+                return;
+            }
+            hintLine=Line("얼굴을 끌어 놓거나 알바와 업무를 차례로 눌러요.",FirstY-TextRow/2,Theme.caption);
+            var targets=new Button[5];
+            void Assign(int index,Duty job)
+            {
+                bool moved=Store.Assign(index,job);
+                if (moved) { worker=index; Post(Foley.Page); }
+                ShowPage(Page.Schedule);
+                if (moved) Toast(StaffName(index)+" · "+Jobs[(int)job]);
+            }
+            for (int i=0;i<Store.Staff;i++)
+            {
+                int index=i;
+                var hit=Key(Leaf,"Assign "+index,()=>{ worker=index; ShowPage(Page.Schedule); },
+                    Store.Staff==1 ? 0 : (i-.5f)*StepX,y,CardW,ActionHeight,null,PaperRole.Card);
+                var portrait=Draw(Face(hit),StaffPortrait(i),-CardW*.32f,0,U(58),U(58));
+                Caption(Face(hit),StaffName(i)+" · "+Jobs[(int)Store.Role(i)],Theme.caption,.28f,.04f,.96f,.96f);
+                Surface(hit).Paint(worker==i ? Pigment.Cheese400 : Pigment.Cream100,worker==i);
+                if (Store.AtWorkWithTray(i)) Disabled(hit,"빵을 옮기는 중이에요");
+                var drag=hit.gameObject.AddComponent<RosterDrag>();
+                drag.picture=portrait;
+                drag.targets=targets;
+                drag.assign=d=>Assign(index,d);
+            }
+            for (int i=0;i<targets.Length;i++)
+            {
+                Duty job=(Duty)(i+1);
+                int on=Store.Employee(job);
+                string label=Jobs[(int)job]+(on<0 ? "" : " · "+StaffName(on));
+                var hit=targets[i]=Key(Leaf,"Slot "+job,()=>Assign(worker,job),
+                    StepX*(i%3-1),y-Row*(1+i/3),CardW,ActionHeight,null,PaperRole.Tab);
+                Caption(Face(hit),label,Theme.smallButton,.33f,.07f,.96f,.93f);
+                Symbol(Face(hit),on<0 ? art.Tool("check") : StaffPortrait(on),-CardW*.326f,0,U(43),
+                    on<0 ? Pigment.Cocoa300 : Pigment.Cocoa600);
+                if (Store.AtWorkWithTray(on)) Disabled(hit,"빵을 옮기는 중이에요");
+            }
+            Key(Leaf,"Go to work",()=>ShowPage(Page.Floor),StepX,y-2*Row,CardW,ActionHeight,"영업 계속",PaperRole.Primary);
+            Line("빈자리는 바로 배치하고, 담당이 있으면 서로 교대해요.",-Top+.55f*TextRow,Theme.caption);
         }
 
         void DutiesPage()

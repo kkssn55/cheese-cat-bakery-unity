@@ -33,6 +33,7 @@ namespace CheeseCat.Atelier
         readonly Dictionary<string, Transform> pastry = new Dictionary<string, Transform>();
         readonly Dictionary<(Texture, bool, string), Material> materials = new Dictionary<(Texture, bool, string), Material>();
         readonly Shader shader;
+        Material gardenBase;
         // One sprite material for the bread pictures that stand in for missing 3D models (issue #14).
         Material picture;
         readonly MaterialPropertyBlock lights = new MaterialPropertyBlock();
@@ -256,6 +257,8 @@ namespace CheeseCat.Atelier
             ReleaseVillage();
             foreach (var material in materials.Values) Release(material);
             if (picture) Release(picture);
+            if (gardenBase) Release(gardenBase);
+            if (paperGhost) Release(paperGhost);
             if (sunlight) { sunlight.Release(); Release(sunlight); }
             foreach (var m in fitted) Release(m);
             if (Root) Release(Root.gameObject);

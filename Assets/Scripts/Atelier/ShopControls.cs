@@ -14,11 +14,15 @@ namespace CheeseCat.Atelier
         readonly BakerPath path;
         readonly Action<Vector2,bool> touchKitchen;
         readonly Action<Station> request;
+        internal Action<Vector2> Begin;
+        internal Action End;
+        internal Func<Vector2,bool,bool,bool> Gesture;
         int finger = -1;
         bool pressed, dragging;
         Vector2 origin;
         float pressedAt;
-        public bool Held => pressed && !dragging && Time.unscaledTime-pressedAt >= PantryButton.HoldSeconds;
+        internal Func<float> Seconds=()=>Time.unscaledTime;
+        public bool Held => pressed && !dragging && Seconds()-pressedAt >= PantryButton.HoldSeconds;
 
         public ShopControls(BakehouseView view, BakerPath path, Action<Station> request)
         {
@@ -34,6 +38,7 @@ namespace CheeseCat.Atelier
 
         public void Release()
         {
+            if (pressed) End?.Invoke();
             finger = -1;
             pressed = dragging = false;
         }
@@ -74,16 +79,21 @@ namespace CheeseCat.Atelier
         {
             if (down)
             {
+                if (pressed) Release();
                 pressed = safe.Contains(point) && !onUI(point);
                 origin = point;
-                pressedAt = Time.unscaledTime;
+                pressedAt = Seconds();
                 dragging = false;
+                if (pressed) Begin?.Invoke(point);
             }
             if (!pressed) return;
-            if (!safe.Contains(point)) { Release(); return; }
+            if (!safe.Contains(point) || !down && onUI(point)) { Release(); return; }
             dragging |= Vector2.Distance(origin,point) > safe.height * .026f;
-            if (dragging) Aim(point,true);
-            else if (up && !onUI(point)) Aim(point,false);
+            if (Gesture==null || !Gesture(point,dragging,up))
+            {
+                if (dragging) Aim(point,true);
+                else if (up) Aim(point,false);
+            }
             if (up) Release();
         }
 

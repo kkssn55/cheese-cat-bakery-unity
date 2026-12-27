@@ -180,10 +180,11 @@ namespace CheeseCat.Atelier
 
         void CheckDone()
         {
-            Need(shopOnly || shotCount==Acceptance.ViewsPerSize,"Incomplete round");
+            ReportPresses();
+            Need(tradeOnly || shopOnly || shotCount==Acceptance.ViewsPerSize,"Incomplete round");
             if (uiReview)
             {
-                Need(measure==null && gallery.Count>=132,"Incomplete UI gallery");
+                Need(measure==null && gallery.Count>=(tradeOnly ? DecisionViews : 154+DecisionViews),"Incomplete UI gallery");
                 File.WriteAllText(Path.Combine(captures,"complete.txt"),gallery.Count.ToString(CultureInfo.InvariantCulture));
             }
 #if UNITY_STANDALONE_LINUX

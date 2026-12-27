@@ -45,6 +45,7 @@ namespace CheeseCat.Atelier
             QualitySettings.antiAliasing = 2;
             sound = new ShopSound(gameObject,art.sounds);
             hud = new ShopHud(transform,art,() => SetOpen(true),() => SetOpen(false));
+            hud.TapSound=()=>{ if (audible) sound.Play(1.94f,.055f); };
             ConfigureCheck();
             music = new VillageMusic(gameObject,art.villageMusic,isolated);
             hud.Fit(Safe,Screen.width,Screen.height,Screen.dpi / 160);

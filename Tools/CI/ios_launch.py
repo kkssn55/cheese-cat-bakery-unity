@@ -322,6 +322,34 @@ def expect_village(udid, out, tag):
     print(tag, "village and recipe screens", len(screens), "saved revision unchanged", before.revision)
 
 
+def wait_for_interface(game, directory, count, idle=240):
+    """Allow large displays to take longer per frame. A stalled review still fails fast."""
+    done, error = directory / "complete.txt", directory / "error.txt"
+    manifest = directory / "screens.tsv"
+    reached = last = 0
+    # The first boot, two reads per frame and a full oven rush can take over
+    # 20 minutes on a software-rendered simulator. Bound both total and idle time.
+    for tick in range(300 + 12 * count):
+        if error.is_file():
+            game.expect(False, error.read_text(errors="replace"))
+        if done.is_file() and done.stat().st_size:
+            game.expect(game.alive(), "process exited after interface review")
+            return
+        if tick % 10 == 0:
+            if manifest.is_file():
+                # Count fully committed rows, excluding the heading. Never log any save contents.
+                rows = manifest.read_bytes().count(b"\n") - 1
+                if rows > reached:
+                    reached, last = rows, tick
+            game.expect(game.alive() and not game.lines("Unhandled Exception"),
+                        f"interface review stopped after {reached}/{count} states")
+            game.expect(tick - last < idle, f"stalled interface review after {reached}/{count} states")
+            if tick % 60 == 0:
+                print(game.tag, "interface review", f"{reached}/{count}", tick, "seconds", flush=True)
+        time.sleep(1)
+    game.expect(False, f"incomplete interface review after {reached}/{count} states")
+
+
 def expect_interface(udid, out, tag):
     """Collect the phone's whole framebuffer at every checkpoint, with no simulator save writes."""
     data = Path(simctl("get_app_container", udid, APP_ID, "data").strip())
@@ -337,19 +365,8 @@ def expect_interface(udid, out, tag):
         for name in ("V1Posted.json", "V5Posted.json"):
             shutil.copyfile(Path(__file__).parents[1] / "CoreTests" / "Fixtures" / name, directory / name)
         game.expect(game.start(), "could not open the interface review")
-        done, error = directory / "complete.txt", directory / "error.txt"
-        for tick in range(1200):
-            if error.is_file() or done.is_file() and done.stat().st_size:
-                break
-            if tick % 10 == 9:
-                if not game.alive() or game.lines("Unhandled Exception"):
-                    break
-                if tick % 60 == 59:
-                    print(tag, "interface review", tick + 1, "seconds", flush=True)
-            time.sleep(1)
-        if error.is_file():
-            game.expect(False, error.read_text(errors="replace"))
-        game.expect(done.is_file() and game.alive(), "incomplete interface review")
+        states = Path(__file__).with_name("ui_states.tsv").read_text(encoding="utf-8").splitlines()
+        wait_for_interface(game, directory, len(states))
         ui_review.collect(directory, out / "interface")
     finally:
         if game.pid:

@@ -172,7 +172,10 @@ namespace CheeseCat.Atelier
             ResumeBakery(true);
             bakery = new BakehouseView(art,transform,lens,true);
             floor = new SellingFloor(bakery,art);
-            bakeryInput = new ShopControls(AimShop);
+            bakeryInput = new ShopControls(AimShop)
+            {
+                Begin=TakeHold, Gesture=RoomGesture, End=LetGoOfRoom
+            };
             hud.ConnectBakery(owner,StoreShop,Tone,Tone,StartChallenge,ReturnToBakery,ToggleSound,
                 music.Mix,music.SaveSettings);
             ReturnToBakery();
@@ -289,6 +292,7 @@ namespace CheeseCat.Atelier
         void PlayBakery(float dt)
         {
             if (Input.GetKeyDown(KeyCode.Escape)) hud.BackPage();
+            if (hud.Blocked && multi) ZoomRoom(0,default,default,true);
             if (hud.Strolling)
             {
                 bakeryInput.Release();
@@ -298,7 +302,7 @@ namespace CheeseCat.Atelier
             else if (hud.Blocked) bakeryInput.Release();
             else
             {
-                Vector2 axis=bakeryInput.Read(Safe,HitsHud);
+                Vector2 axis=AdjustView() ? Vector2.zero : bakeryInput.Read(Safe,HitsHud);
                 if (axis.sqrMagnitude>0)
                 {
                     var c=owner.Cook;
@@ -321,22 +325,33 @@ namespace CheeseCat.Atelier
         {
             hud.Fit(Safe,Screen.width,Screen.height,Screen.dpi/160);
             var store=owner.Store;
+            if (hud.FrameTables()) CameraPlan.Home();
+            if (!hud.Blocked) CameraPlan.Tick(dt);
             bakery.FitKitchen(store,Safe,Screen.width,Screen.height);
+            var investment=hud.TakeFocus();
+            if (investment.HasValue) FollowInvestment(investment.Value);
             float outside=dt;
-            if (hud.Blocked) dt=0;
+            if (hud.Blocked && !hud.Scheduling) dt=0;
             shopTime+=dt;
             shopPartial+=dt*1000;
             int ms=(int)shopPartial;
             shopPartial-=ms;
             var previous=store.Step;
+            bool hadMail=store.HasLetter;
             int sales=store.Sales, dayBefore=store.Day, missed=store.Missed, priced=store.PriceLosses;
             bool changed=store.Advance(ms);
             owner.Tick(dt);
-            if (changed || owner.Reached!=WorkPlace.Floor)
+            if (!hadMail && store.HasLetter)
+            {
+                changed=true;
+                hud.Notify("단골의 편지 · 위쪽 봉투를 열어 봐요");
+                Tone(Foley.Page);
+            }
+            if (changed || owner.SideStarted || owner.Reached!=WorkPlace.Floor)
             {
                 if (dayBefore!=store.Day)
                 {
-                    hud.Notify($"어제 매출 {store.YesterdaySales} · 이익 {store.YesterdayProfit}");
+                    hud.Notify(hud.EndNote(true));
                     Tone(Foley.Page);
                 }
                 else if (sales!=store.Sales) Tone(Foley.Coins);
@@ -346,6 +361,7 @@ namespace CheeseCat.Atelier
                     Tone(.74f);
                 }
                 else if (previous!=BakeStep.Ready && store.Step==BakeStep.Ready) Tone(1.54f);
+                else if (owner.SideStarted) Tone(Foley.Oven);
                 else if (owner.Reached!=WorkPlace.Floor) Tone(At(owner.Reached));
                 StoreShop();
             }

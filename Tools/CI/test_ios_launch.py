@@ -179,6 +179,39 @@ class VillageReviewTests(unittest.TestCase):
         self.folder = self.out / "Documents" / "BakerySimulatorReview"
         self.folder.parent.mkdir()
 
+    def interface(self, at, idle=20, alive=True):
+        game = ios_launch.App("sim", self.out, "phone")
+        t = 0
+
+        def step(_):
+            nonlocal t
+            t += 1
+            if t in at:
+                name, contents = at[t]
+                (self.out / name).write_text(contents)
+
+        with mock.patch.object(game, "shot"), mock.patch.object(game, "alive", return_value=alive), \
+                mock.patch.object(ios_launch.time, "sleep", side_effect=step):
+            ios_launch.wait_for_interface(game, self.out, 200, idle)
+
+    def test_gallery_extends_while_the_player_is_saving_new_frames(self):
+        self.interface({6: ("screens.tsv", "file\nfirst\n"), 13: ("screens.tsv", "file\nfirst\nsecond\n"),
+                        33: ("complete.txt", "2")})
+
+    def test_rewriting_a_row_is_not_progress(self):
+        with self.assertRaisesRegex(ValueError, "stalled interface review after 1/200"):
+            self.interface({4: ("screens.tsv", "file\nfirst\n"), 26: ("screens.tsv", "file\nfirst\nunfinished")})
+
+    def test_gallery_fails_immediately_on_app_exit(self):
+        with self.assertRaisesRegex(ValueError, "review stopped"):
+            self.interface({}, alive=False)
+
+    def test_gallery_error_precedes_done_marker(self):
+        (self.out / "complete.txt").write_text("200")
+        (self.out / "error.txt").write_text("low contrast")
+        with self.assertRaisesRegex(ValueError, "low contrast"):
+            self.interface({})
+
     def test_review_refuses_an_existing_folder(self):
         self.folder.mkdir()
         original = self.folder / "prep-ready"

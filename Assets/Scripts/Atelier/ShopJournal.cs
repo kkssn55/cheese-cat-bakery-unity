@@ -96,9 +96,13 @@ namespace CheeseCat.Atelier
 
         public void BackPage()
         {
-            if (!Blocked) ShowPage(Page.Options);
+            if (!Blocked && Arranging) ToggleLayout();
+            else if (!Blocked) ShowPage(Page.Options);
             else if (page==Page.Return) LeaveReturn(Page.Floor);
             else if (page==Page.Transfer) LeaveTransfer();
+            else if (page==Page.Tags) ShowPage(Page.Price);
+            else if (page==Page.Plan || page==Page.Menu || page==Page.Post || page==Page.Window) ShowPage(Page.Advice);
+            else if (page==Page.Schedule) ShowPage(Page.Team);
             else if (page==Page.Duties) ShowPage(Page.Team);
             else if (page==Page.Stroll) ShowPage(Page.Street);
             else if (page==Page.Street) ShowPage(streetFrom);
@@ -134,6 +138,13 @@ namespace CheeseCat.Atelier
                 Close(Leaf,"Close page",BackPage);
             switch (page)
             {
+                case Page.Advice: TradePage(); break;
+                case Page.Menu: MenuPage(); break;
+                case Page.Post: PostPage(); break;
+                case Page.Window: WindowPage(); break;
+                case Page.Plan: ProjectPage(); break;
+                case Page.Tags: TagsPage(); break;
+                case Page.Schedule: SchedulePage(); break;
                 case Page.Return: ReturnPage(); break;
                 case Page.Growth: GrowthPage(); break;
                 case Page.Contract: ContractPage(); break;
@@ -178,6 +189,7 @@ namespace CheeseCat.Atelier
         {
             Panel(GridW,2*Row+3*TextRow,false);
             Title("치즈의 자동 보충");
+            TopLink("Trade","영업 현황",()=>ShowPage(Page.Advice));
             float y=FirstY-ActionHeight*.5f;
             var toggle=Key(Leaf,"Automation",()=>
             {
@@ -188,7 +200,8 @@ namespace CheeseCat.Atelier
             },-StepX,y,CardW,ActionHeight,Store.Automatic ? "자동 끄기" : "자동 켜기",PaperRole.Primary);
             Key(Leaf,"Targets",OpenBook,0,y,CardW,ActionHeight,"메뉴와 재고");
             Key(Leaf,"Growth",()=>ShowPage(Page.Growth),StepX,y,CardW,ActionHeight,"매장 확장");
-            Line("목표 수량을 누르면 하나씩 늘어나요. 최대치 다음은 0개예요.",FirstY-Row-.55f*TextRow,Theme.caption);
+            Line(Store.HasSettlement ? EndNote() : "목표 수량을 누르면 하나씩 늘어나요. 최대치 다음은 0개예요.",
+                FirstY-Row-.55f*TextRow,Theme.caption);
             Line(!Store.HasSettlement ? "마지막 손님이 나가면 다음 날이 시작돼요." :
                 $"어제 매출 {Count(Store.YesterdaySales)}   ·   이익 {Count(Store.YesterdayProfit)}   ·   투자 {Count(Store.YesterdayPurchases)}",
                 FirstY-Row-1.75f*TextRow,Theme.caption);
@@ -253,11 +266,12 @@ namespace CheeseCat.Atelier
             }
             Ribbon(Forecast(r.Id),FirstY-U(133));
             float y=FooterY+Row;
-            Line("판매가",FirstY-U(174),Theme.caption);
+            Line(Store.Continuous ? $"적정가 {r.Price}  ·  판매가 {Store.Price(r.Id)}" : "판매가",FirstY-U(174),Theme.caption);
+            if (Store.Continuous) TopLink("Fine price","가격 비교",()=>ShowPage(Page.Tags));
             for(int i=-1;i<=1;i++)
             {
                 int tier=i;
-                bool on=Store.PriceLevel(r.Id)==tier;
+                bool on=Store.PricePercent(r.Id)==100+20*tier;
                 var price=Key(Leaf,"Price "+tier,()=>
                 {
                     if (!Store.SetPrice(r.Id,tier)) return;
@@ -278,13 +292,19 @@ namespace CheeseCat.Atelier
                     ShowPage(Page.Price);
                 },-StepX,FooterY,CardW,ActionHeight,"목표 "+goal+"개");
             }
+            bool special=Store.Continuous && Store.SuggestSpecial==r.Id;
+            bool active=special && Store.Special==r.Id;
             var sign=Key(Leaf,"Promote",()=>
             {
-                if (!Store.Promote(r.Id)) return;
+                if (!(special && !active ? Store.Recommend(r.Id) : Store.Promote(r.Id))) return;
                 Post(1.47f);
                 ShowPage(Page.Price);
-            },Store.Continuous ? 0 : -StepX/2,FooterY,CardW,ActionHeight,featured ? "오늘의 빵" : "오늘의 빵으로");
-            if (!Store.CanManage || featured) Disabled(sign,featured ? "오늘의 빵이에요" : "영업 준비 중에 골라요");
+            },Store.Continuous ? 0 : -StepX/2,FooterY,CardW,ActionHeight,
+                special ? active ? "추천 해제" : "추천 팁 +1" : featured ? "오늘의 빵" : "오늘의 빵으로");
+            if (!Store.Listed(r.Id)) Disabled(sign,"영업 현황에서 메뉴판에 먼저 올려요");
+            else if (!Store.CanManage || featured && !special)
+                Disabled(sign,featured ? "오늘의 빵이에요" : "영업 준비 중에 골라요");
+            if (active) Surface(sign).Paint(Pigment.Mint500,true);
             var pin=Key(Leaf,"Pin recipe",()=>ChooseBread(r.Id),Store.Continuous ? StepX : StepX/2,
                 FooterY,CardW,ActionHeight,run.CanReserve ? "다음 판 예약" : run.CanPrepare ? "재료 자동 담기" : "작업 중",PaperRole.Primary);
             if (!run.CanPrepare) Disabled(pin,"작업이 끝나면 담을 수 있어요");
@@ -369,7 +389,19 @@ namespace CheeseCat.Atelier
         void LedgerPage()
         {
             Panel(GridW,TextRow+U(242));
-            Title($"{Count(Store.Day)}일차 가게 장부");
+            if (Store.HasLetter)
+            {
+                // Keep the ledger shortcut stable. A letter never intercepts a
+                // trip to equipment or expansion, including after a reload.
+                titleLine=Label(Leaf,$"{Count(Store.Day)}일차 장부",Theme.title,0,HeadingY,
+                    Inner-2*(U(155)+Gap),Mathf.Min(Touch,U(52)),TextAnchor.MiddleCenter,true);
+                var post=Key(Leaf,"Open letter",()=>ShowPage(Page.Post),Inner/2-1.5f*Touch-Gap,
+                    HeadingY,Touch,Touch,null,PaperRole.Icon);
+                Symbol(Face(post),Theme.letter,0,0,U(36));
+                Surface(post).Paint(Pigment.Cheese400);
+                Surface(post).Hint="단골 편지";
+            }
+            else Title($"{Count(Store.Day)}일차 가게 장부");
             if (Store.Continuous) TopLink("Growth","확장",()=>ShowPage(Page.Growth));
             var list=Menu();
             if (offset>=list.Count) offset=0;
@@ -445,7 +477,7 @@ namespace CheeseCat.Atelier
             var buy=Footer("Buy equipment",cost>Store.Cash ? "골드 부족" : "설치하기",()=>
             {
                 if (!Store.Improve(selection)) return;
-                Post(Foley.Upgrade);
+                Purchased(selection);
                 ShowPage(Page.Equipment);
                 PurchaseNotice(UpgradeLabel(selection)+" 설치",cost);
             },1);
@@ -454,6 +486,7 @@ namespace CheeseCat.Atelier
 
         public void CustomerPage()
         {
+            if (HandOver()) return;
             if (Store.Customer==BuyerStep.Looking)
             {
                 Notify("예산은 "+Store.Limit+"골드예요");

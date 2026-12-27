@@ -12,6 +12,8 @@ namespace CheeseCat.Atelier
         public readonly RectTransform Safe;
         public readonly Button Open, Home;
         readonly Canvas canvas;
+        internal System.Action TapSound;
+        void ClickSound() => TapSound?.Invoke();
         readonly Image shade;
         readonly WorkshopArt art;
         readonly RawImage logo;

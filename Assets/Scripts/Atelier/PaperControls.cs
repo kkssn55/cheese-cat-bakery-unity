@@ -108,6 +108,7 @@ namespace CheeseCat.Atelier
             if (hud) Surface(image).Style(atEdge:true);
             var hit=image.gameObject.AddComponent<T>();
             hit.targetGraphic=image;
+            hit.PressSound=ClickSound;
             hit.navigation=new Navigation {mode=Navigation.Mode.None};
             hit.transition=Selectable.Transition.None;
             var colours=hit.colors;
@@ -242,6 +243,7 @@ namespace CheeseCat.Atelier
             HideNotice();
             message.gameObject.SetActive(true);
             message.transform.SetAsLastSibling();
+            messageText.enabled=true;
             messageText.text=words;
             float w=Mathf.Min(Safe.sizeDelta.x-2*Theme.padding,
                 Mathf.Max(U(194),messageText.preferredWidth*1.14f+2*Theme.padding));
@@ -282,8 +284,13 @@ namespace CheeseCat.Atelier
             FinishDebit();
             if (!message || !message.gameObject.activeSelf || explaining) return;
             float left=expires-Time.unscaledTime;
-            if (left<=0) HideNotice();
-            else ghost.alpha=Mathf.Clamp01(left/.16f);
+            if (left<=-.16f) HideNotice();
+            else if (left<=0)
+            {
+                // Keep the full text contrast for two seconds. Only the empty sheet fades.
+                messageText.enabled=false;
+                ghost.alpha=Mathf.SmoothStep(0,1,1+left/.16f);
+            }
         }
     }
 }

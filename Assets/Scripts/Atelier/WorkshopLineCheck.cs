@@ -34,7 +34,7 @@ namespace CheeseCat.Atelier
                 if (!card) continue;
                 var box=BoundsOf(card);
                 Need(box.xMin>=Safe.xMin && box.xMax<=Safe.xMax && box.yMin>=Safe.yMin && box.yMax<=Safe.yMax &&
-                    box.xMin>=guide && box.xMax<=Screen.width-guide,"Clipped order card "+place);
+                    box.xMin>=guide && box.xMax<=Screen.width-guide,$"Clipped order card {place} box={box} safe={Safe} guard={guide}");
                 foreach (var button in hud.Safe.GetComponentsInChildren<Selectable>())
                     Need(!BoundsOf(button).Overlaps(box),$"Order card {place} under {button.name}");
                 Need(!boxes.Any(other=>other.Overlaps(box)),"Order cards cover each other");
@@ -50,7 +50,7 @@ namespace CheeseCat.Atelier
         IEnumerable<string> InspectLine()
         {
             Need(art.sounds.Length==System.Enum.GetValues(typeof(Foley)).Length &&
-                art.sounds.All(c=>c && c.length>.08f && c.length<1.2f && c.channels==1),"Missing shop recordings");
+                art.sounds.All(c=>c && c.length>.08f && c.length<(c==art.sounds[(int)Foley.Purring] ? 2.5f : 1.2f) && c.channels==1),"Missing shop recordings");
             // The day goes on afterwards with the shop that was open.
             var open=owner;
             var seed=new BakeryBusiness();

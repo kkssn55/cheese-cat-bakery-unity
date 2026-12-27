@@ -130,6 +130,13 @@ namespace CheeseCat.Atelier
             return lowest;
         }
 
+        readonly List<double> presses=new List<double>();
+        void ReportPresses()
+        {
+            presses.Sort();
+            if (presses.Count==0) return;
+            Debug.Log($"Bakery presses {Screen.width} count={presses.Count} p95={presses[(presses.Count-1)*95/100]:F3}ms peak={presses[presses.Count-1]:F3}ms");
+        }
         void Click(Button button)
         {
             Canvas.ForceUpdateCanvases();
@@ -142,7 +149,10 @@ namespace CheeseCat.Atelier
                 (hits.Count > 0 ? hits[0].gameObject.name : "nothing") + " in " + day.Phase);
             var paper=button.GetComponent<PaperSurface>();
             var hitBox=BoundsOf(button);
+            long start=System.Diagnostics.Stopwatch.GetTimestamp();
             ExecuteEvents.Execute(button.gameObject,click,ExecuteEvents.pointerDownHandler);
+            double elapsed=1000.0*(System.Diagnostics.Stopwatch.GetTimestamp()-start)/System.Diagnostics.Stopwatch.Frequency;
+            presses.Add(elapsed);
             Need(paper && paper.Pressed && Mathf.Approximately(paper.Face.localScale.x,art.theme.pressScale) &&
                 BoundsOf(button)==hitBox,"Press changed hit area or no feedback on "+button.name);
             ExecuteEvents.Execute(button.gameObject,click,ExecuteEvents.pointerUpHandler);

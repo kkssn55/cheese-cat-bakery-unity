@@ -1,0 +1,430 @@
+using System;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace CheeseCat.Atelier
+{
+    public sealed partial class ShopHud
+    {
+        Text projectName, rate, kitchenStatus;
+        int seatHover=-1;
+        Image touchMark,dropMark;
+        readonly Image[] bayMarks=new Image[4];
+        float tapAge;
+        Vector2 mark;
+        internal bool Scheduling => page==Page.Schedule;
+
+        internal void TouchMark(Vector2 pixel)
+        {
+            tapAge=.18f;
+            mark=(pixel-last.min)/scale;
+            DrawTap(0);
+        }
+
+        void DrawTap(float dt)
+        {
+            if (tapAge<=0) return;
+            tapAge=Mathf.Max(0,tapAge-dt);
+            touchMark.gameObject.SetActive(tapAge>0);
+            float k=tapAge/.18f,size=U(51-21*k*k);
+            mark.x=Mathf.Clamp(mark.x,size/2,Safe.sizeDelta.x-size/2);
+            mark.y=Mathf.Clamp(mark.y,size/2,Safe.sizeDelta.y-size/2);
+            touchMark.color=Theme.Tint(Pigment.Cream50,k);
+            Place(touchMark.transform,0,0,mark.x,mark.y,size,size);
+        }
+
+        internal void SeatTarget(BakehouseView room,int bay,bool fits,Vector2 pixel)
+        {
+            var pos=((fits ? room.SeatPoint(bay) : pixel)-last.min)/scale;
+            seatHover=bay;
+            dropMark.gameObject.SetActive(true);
+            dropMark.sprite=art.Tool(fits ? "check" : "close");
+            dropMark.material=stock.Print(2,fits ? Pigment.Mint500 : Pigment.Danger500);
+            float u=U(26);
+            Place(dropMark.transform,0,0,Mathf.Clamp(pos.x,u,Safe.sizeDelta.x-u),
+                Mathf.Clamp(pos.y,ActionHeight+u,Safe.sizeDelta.y-u),2*u,2*u);
+        }
+
+        internal void HideTarget()
+        {
+            seatHover=-1;
+            dropMark.gameObject.SetActive(false);
+        }
+
+        void BayMarkers(BakehouseView room)
+        {
+            for (int i=0;i<4;i++)
+            {
+                var icon=bayMarks[i];
+                if (!Arranging || seatHover==i) { icon.gameObject.SetActive(false); continue; }
+                Vector2 p=(room.SeatPoint(i)-last.min)/scale+Vector2.up*U(27);
+                float u=U(18);
+                icon.gameObject.SetActive(p.x>=u && p.x<=Safe.sizeDelta.x-u &&
+                    p.y>=ActionHeight+u && p.y<=Safe.sizeDelta.y-IconSize-u);
+                Place(icon.transform,0,0,p.x,p.y,2*u,2*u);
+            }
+        }
+        Image flyingCoin, preview;
+        Button editTables;
+        int lastCash=-1,lastRate=int.MinValue,lastCompleted,seenDay,seenSales;
+        float coinTime=1;
+        Vector2 launch;
+        FitOut? shownProject, focusAfterClose;
+        public bool Arranging { get; private set; }
+
+        static string ShortProject(FitOut item) => item switch
+        {
+            FitOut.Tables => "테이블", FitOut.SideOven => "보조 화덕", FitOut.Floor => "증축",
+            FitOut.Staff => "채용", FitOut.Branch => "지점", _ => UpgradeLabel(item)
+        };
+
+        string TitleFor(FitOut item) => item switch
+        {
+            FitOut.Tables => "창가 테이블", FitOut.SideOven => "보조 화덕",
+            FitOut.Floor or FitOut.Staff or FitOut.Branch => ProjectName(item), _ => UpgradeLabel(item)
+        };
+
+        Sprite PictureFor(FitOut item) => item switch
+        {
+            FitOut.Tables => art.Tool("shop"), FitOut.SideOven => art.Tool("oven"),
+            FitOut.Floor or FitOut.Staff or FitOut.Branch => ProjectArt(item), _ => UpgradeArt(item)
+        };
+
+        string Benefit(FitOut item) => item switch
+        {
+            FitOut.Tables => "내일부터 손님 2명 추가 · 우유 세트 판매",
+            FitOut.SideOven => "자동 영업 중 두 종류를 함께 구워요",
+            FitOut.Floor => "손님 2명 · 알바 한 자리 · 메뉴 2종 추가",
+            FitOut.Staff => Store.Staff==0 ? "쿠키가 손님 예산에 맞춰 계산해요" : "후추가 구운 빵을 진열해요",
+            FitOut.Branch => Name(BakeryBusiness.BranchBread(Store.Branches))+" 납품 · 개당 "+
+                BakeryBusiness.BranchPrice(Store.Branches)+"골드",
+            _ => UpgradeEffect(item)
+        };
+
+        void BuildTrade()
+        {
+            for (int i=0;i<4;i++)
+            {
+                bayMarks[i]=Symbol(service,art.Tool("check"),0,0,U(30),Pigment.Mint500);
+                bayMarks[i].gameObject.SetActive(false);
+                bayMarks[i].transform.SetAsFirstSibling();
+            }
+            touchMark=Symbol(service,art.Tool("star"),0,0,U(40),Pigment.Cheese400);
+            touchMark.gameObject.SetActive(false);
+            touchMark.transform.SetAsFirstSibling();
+            dropMark=Symbol(service,art.Tool("check"),0,0,U(47),Pigment.Mint500);
+            dropMark.transform.SetAsFirstSibling();
+            HideTarget();
+            kitchenStatus=Caption(timerPaper.transform,"",Theme.caption,.12f,.08f,.88f,.48f);
+            flyingCoin=Symbol(service,art.Tool("coin"),0,0,U(33),Pigment.Cheese400);
+            flyingCoin.transform.SetAsFirstSibling();
+            flyingCoin.gameObject.SetActive(false);
+            preview=Picture(service,"Next addition",art.Tool("shop"));
+            preview.color=Theme.Tint(Pigment.Cream50,.59f);
+            preview.gameObject.SetActive(false);
+            editTables=Key(service,"Arrange",ToggleLayout,0,0,Touch,Touch,"배치",PaperRole.Secondary,true);
+            Surface(editTables).Hint="테이블을 다른 창가 자리로 옮겨요";
+            ResetTrade();
+        }
+
+        void ToggleLayout()
+        {
+            Arranging=!Arranging;
+            if (Arranging) frameTables=true;
+            ShowPage(Page.Floor);
+            editTables.GetComponentInChildren<Text>().text=Arranging ? "완료" : "배치";
+            Surface(editTables).Paint(Arranging ? Pigment.Mint500 : Pigment.Cream100);
+            HideNotice();
+            savedStep=-1;
+        }
+
+        bool frameTables;
+        internal bool FrameTables()
+        {
+            bool result=frameTables;
+            frameTables=false;
+            return result;
+        }
+
+        void ResetTrade()
+        {
+            frameTables=false;
+            lastRate=int.MinValue;
+            gateRest=priorDeal=0;
+            shownGold=lastCash=-1;
+            seenDay=Store.Day;
+            seenSales=Store.Sales;
+            lastCompleted=Store.Completed;
+            coinTime=1;
+            flyingCoin.gameObject.SetActive(false);
+            shownProject=focusAfterClose=null;
+            Arranging=false;
+            tapAge=0;
+            touchMark.gameObject.SetActive(false);
+            HideTarget();
+            if (editTables)
+            {
+                editTables.GetComponentInChildren<Text>().text="배치";
+                Surface(editTables).Paint(Pigment.Cream100);
+            }
+        }
+
+        internal FitOut? TakeFocus()
+        {
+            if (Blocked) return null;
+            var point=focusAfterClose;
+            focusAfterClose=null;
+            return point;
+        }
+
+        string TicketLine(Bread id,bool waiting)
+        {
+            if (Store.Wanted==Bread.None) return "+"+Store.LastPrice+" 골드";
+            if (Store.CanServe) return Store.WindowOrder(id,Store.Price(id))>0 ?
+                "우유 세트 건네기" : "눌러서 건네기";
+            if (waiting && priorWait>0)
+            {
+                if (Store.Stock(id)>0) return "비싸요 · "+Store.Limit+"골드\n남은 시간 "+priorWait+"초";
+                return Name(id)+" 품절\n"+Store.WaitingBehind+"명 대기 · "+priorWait+"초";
+            }
+            if (waiting && Store.Stock(id)>0) return Store.Limit+"골드까지요";
+            return Store.Special==id ? "추천 빵 주세요" : Name(id)+" 주세요";
+        }
+
+        void DrawTrade(BakehouseView room,float dt)
+        {
+            DrawTap(dt);
+            DrawMail();
+            BayMarkers(room);
+            bool live=Store.Continuous;
+            editTables.gameObject.SetActive(live);
+            var changed=seenDay==Store.Day && seenSales<Store.Sales;
+            if (changed && lastCash>=0)
+            {
+                var id=Store.Completed!=lastCompleted && room.Visitor ? room.Visitor.position+Vector3.up*.6f :
+                    BakehouseView.Centre(WorkPlace.Display);
+                launch=((Vector2)room.Camera.WorldToScreenPoint(id)-last.min)/scale;
+                coinTime=0;
+            }
+            seenDay=Store.Day;
+            seenSales=Store.Sales;
+            lastCompleted=Store.Completed;
+            if (coinTime<1)
+            {
+                coinTime=Mathf.Min(1,coinTime+dt/.38f);
+                flyingCoin.gameObject.SetActive(coinTime<1);
+                Vector2 end=new Vector2(goldCard.rectTransform.anchoredPosition.x-U(52),
+                    Safe.sizeDelta.y+goldCard.rectTransform.anchoredPosition.y);
+                float t=1-(1-coinTime)*(1-coinTime);
+                var point=Vector2.Lerp(launch,end,t);
+                point.y=Mathf.Min(Safe.sizeDelta.y-U(20),point.y+U(82)*4*t*(1-t));
+                Place(flyingCoin.transform,0,0,point.x,point.y,U(35),U(35));
+            }
+            if (lastRate!=Store.PerMinute)
+            {
+                lastRate=Store.PerMinute;
+                rate.text="분당 "+Signed(lastRate);
+            }
+            // Share the floor bottleneck with the calendar sheet. A spare
+            // showcase can be more urgent than the next room in the ladder.
+            var next=live ? Store.InspectCounter().Project : null;
+            if (lastCash!=Store.Cash || shownProject!=next)
+            {
+                lastCash=Store.Cash;
+                SetBalance(lastCash);
+                shownProject=next;
+                if (next.HasValue)
+                {
+                    var p=Store.Project(next.Value);
+                    projectName.text=ShortProject(p.Item)+" "+Count(p.Cost);
+                    preview.sprite=PictureFor(p.Item);
+                    preview.material=stock.Print(2,Pigment.Cocoa600);
+                    Surface(dateCard).Paint(p.Shortfall==0 ? Pigment.Cheese400 : Pigment.Cream100);
+                }
+                else
+                {
+                    Surface(dateCard).Paint(Pigment.Cream100);
+                    projectName.text=live ? "영업 현황" : "오늘 장부";
+                }
+            }
+            bool show=next.HasValue && next!=FitOut.Tables && Store.Project(next.Value).Preview && !Arranging;
+            preview.gameObject.SetActive(show);
+            if (show)
+            {
+                // Over the new wing. No input target, so the pantry remains usable.
+                float size=U(61);
+                var spot=room.WindowPoint(Store.FloorLevel==0 ? -4.85f : BakehouseView.WingX(0),.22f,1.16f);
+                float x=Mathf.Clamp((spot.x-last.xMin)/scale,IconSize+Gap+size/2,Safe.sizeDelta.x-size/2);
+                Place(preview.transform,0,0,x,Mathf.Clamp((spot.y-last.yMin)/scale,ActionHeight+Gap+size/2,
+                    Safe.sizeDelta.y-IconSize-Gap-size/2),size,size);
+            }
+            var bake=Store.SideBatch;
+            if (bake.Empty) kitchenStatus.text="";
+            else
+            {
+                int seconds=(bake.left+999)/1000;
+                if (sideSeconds!=seconds || kitchenStatus.text.Length==0)
+                    kitchenStatus.text=(Compact ? "보조 " : "보조 "+Name(bake.bread)+" ")+seconds+"초";
+                sideSeconds=seconds;
+            }
+            bool doubleBake=Store.Step==BakeStep.InOven && !bake.Empty;
+            if (doubleBake!=twoGauges)
+            {
+                twoGauges=doubleBake;
+                FitOvenStatus();
+            }
+        }
+        bool twoGauges;
+        int sideSeconds;
+
+        void FitOvenStatus()
+        {
+            var rect=timerPaper.rectTransform;
+            rect.sizeDelta=new Vector2(rect.sizeDelta.x,U(twoGauges ? 81 : 56));
+            foreach (var t in new[]{timeIcon.transform,timeTrack.transform,minutesLeft.transform})
+            {
+                var bar=(RectTransform)t;
+                bar.anchoredPosition=new Vector2(bar.anchoredPosition.x,twoGauges ? U(15) : 0);
+            }
+        }
+
+        string PressureNote(Advice a)
+        {
+            switch (a.Problem)
+            {
+                case Pressure.Price: return Store.Deal>0 ? $"예산 {Store.Deal}골드 · 이번만 깎아 줄까요?" :
+                    a.Bread!=Bread.None ? Name(a.Bread)+" 값이 예산을 넘어요." : "예산에 맞춰 줄 계산 담당이 필요해요.";
+                case Pressure.Full: return "빈칸이 없어요. 다른 빵을 권해 볼까요?";
+                case Pressure.OffMenu: return Name(a.Bread)+" 보충 목표가 0개예요.";
+                case Pressure.ShortOfFunds: return Store.Sample ? "밀가루 가게에서 치즈빵 한 개를 지원해요." : "재료비가 부족해요. 남은 빵을 권해요.";
+                case Pressure.SoldOut: return Name(a.Bread)+" 품절 · 지금 한 판 구워요.";
+                case Pressure.Ready: return "지금 빵을 건네면 기다리지 않아요.";
+                case Pressure.Busy: return "굽는 동안 손님이 기다리고 있어요.";
+                case Pressure.Late: return a.Action==Suggestion.Rest ? "쿠키가 지쳤어요. 잠깐 쉬게 해요." : "구운 빵을 꺼내 진열해요.";
+                default: return Store.Special!=Bread.None ? Name(Store.Special)+" 추천 판매마다 팁 1골드" :
+                    Name(Store.SuggestSpecial)+"을 추천하면 팁 1골드";
+            }
+        }
+
+        string ShortAction(Advice a) => a.Action switch
+        {
+            Suggestion.Price => "가격 비교", Suggestion.Goal => "재고 조정", Suggestion.Match => "이번만 할인",
+            Suggestion.Offer => "손님 응대", Suggestion.Assign or Suggestion.Rest => "업무 나누기",
+            Suggestion.Prepare => "재료 담기", Suggestion.Collect => "진열하기",
+            Suggestion.Send => "지점 납품", Suggestion.Serve => "빵 건네기", Suggestion.Ledger => "가게 장부", _ => "메뉴판 편집"
+        };
+
+        void HelpCounter(Advice a)
+        {
+            switch (a.Action)
+            {
+                case Suggestion.Price: prior=Page.Advice; chosenBread=a.Bread; ShowPage(Page.Tags); return;
+                case Suggestion.Goal: Select(a.Bread); return;
+                case Suggestion.Match:
+                    if (Store.Haggle()) { Post(Foley.Coins); gateRest=GateRest; }
+                    ShowPage(Page.Floor); return;
+                case Suggestion.Offer: ShowPage(Store.Customer==BuyerStep.Waiting ? Page.Customer : Page.Ledger); return;
+                case Suggestion.Assign: case Suggestion.Rest: ShowPage(Page.Schedule); return;
+                case Suggestion.Prepare:
+                    if (!run.CanPrepare) { ShowPage(Page.Floor); return; }
+                    ChooseBread(a.Bread); return;
+                case Suggestion.Collect:
+                    ShowPage(Page.Floor);
+                    Order(Store.Step==BakeStep.Ready ? WorkPlace.Oven : WorkPlace.Display);
+                    return;
+                case Suggestion.Send: ShowPage(Page.Dispatch); return;
+                case Suggestion.Serve: ShowPage(Page.Floor); HandOver(); return;
+                case Suggestion.Ledger: ShowPage(Page.Ledger); return;
+                default: proposed=Store.MenuSelection; ShowPage(Page.Menu); return;
+            }
+        }
+
+        public bool HandOver()
+        {
+            if (!Store.Serve()) return false;
+            Post(Foley.Coins);
+            gateRest=GateRest;
+            return true;
+        }
+
+        void TradePage()
+        {
+            var a=Store.InspectCounter();
+            Panel(MenuW,U(168)+Row);
+            if (Store.Tables==4)
+            {
+                titleLine=Label(Leaf,"가게 한눈에",Theme.title,0,HeadingY,
+                    Inner-2*(Mathf.Max(2*Touch+Gap,U(148))+Gap),Mathf.Min(Touch,U(52)),TextAnchor.MiddleCenter,true);
+                var window=Key(Leaf,"Milk sets",()=>ShowPage(Page.Window),Inner/2-1.5f*Touch-Gap,
+                    HeadingY,Touch,Touch,null,PaperRole.Icon);
+                Draw(Face(window),art.Tool("milk"),0,U(10),U(31),U(31));
+                Caption(Face(window),"세트",Theme.minimum,.05f,.02f,.95f,.42f);
+                Surface(window).Hint="창가 우유 세트와 판매 내역";
+                if (Store.OfferMilk) Surface(window).Paint(Pigment.Cheese400,true);
+            }
+            else Title("가게 한눈에");
+            TopLink("Edit menu","메뉴판",()=>{ proposed=Store.MenuSelection; ShowPage(Page.Menu); });
+            Line($"대기 {a.Queue}명   ·   재고 없는 주문 {a.Missing}건   ·   분당 {Signed(Store.PerMinute)}골드",
+                FirstY-TextRow*.5f,Theme.caption);
+            Ribbon(PressureNote(a),FirstY-U(64));
+            var r=Store.Report;
+            Line($"직접 건넴 {r.assists}개   ·   알바 계산 {Store.ClerkSales}개   ·   팁 {r.tips+r.neighbour}골드",
+                FirstY-U(106),Theme.caption);
+            var p=a.Project;
+            Line(p.HasValue ? Benefit(p.Value) : "모든 지점이 문을 열었어요.",FirstY-U(143),Theme.caption);
+            var y=FooterY+Row;
+            Key(Leaf,"Letter",()=>ShowPage(Page.Post),-StepX,y,CardW,ActionHeight,Store.HasLetter ? "새 편지" : "단골 편지");
+            Key(Leaf,"Work bench",()=>ShowPage(Page.Equipment),0,y,CardW,ActionHeight,"가게 설비");
+            Key(Leaf,"Special",()=>Select(Store.SuggestSpecial),StepX,y,CardW,ActionHeight,"추천 "+Name(Store.SuggestSpecial));
+            Footer("Quick help",ShortAction(a),()=>HelpCounter(a),-1,false);
+            if (p.HasValue)
+            {
+                var offer=Store.Project(p.Value);
+                Footer("Next project",ShortProject(offer.Item)+" "+Count(offer.Cost)+"골드",()=>
+                {
+                    selection=offer.Item;
+                    ShowPage(Page.Plan);
+                },1);
+            }
+            else Footer("View team","알바 관리",()=>ShowPage(Page.Team),1);
+        }
+
+        void ProjectPage()
+        {
+            var item=selection;
+            var p=Store.Project(item);
+            Panel(DialogW,U(268));
+            Title(TitleFor(item));
+            Draw(Leaf,PictureFor(item),0,FirstY-U(40),U(78),U(78));
+            Line(Benefit(item),FirstY-U(110),Theme.caption);
+            Line($"보유 {Count(Store.Cash)}   ·   비용 {Count(p.Cost)}골드",FirstY-U(151),Theme.caption);
+            string why=p.Shortfall>0 ? $"{p.Shortfall}골드 더 모아요" :
+                !p.Ready ? item<=FitOut.Oven ? "먼저 진열을 마쳐요" : "다음 영업일에 열려요" :
+                $"구매 후 {Count(p.Balance)}골드 · 치즈빵 한 개 원가 {Store.Cost(Recipe.Get(Bread.Cheese))}";
+            Ribbon(why,FirstY-U(197));
+            if (p.Ready && p.Balance<Store.Cost(Recipe.Get(Bread.Cheese)))
+                Line("사고 나면 치즈빵 한 개 값도 남지 않아요.",FirstY-U(240),Theme.caption);
+            else if (item==FitOut.Staff)
+                Line("근무 20초당 급여 1골드",FirstY-U(240),Theme.caption);
+            else if (item==FitOut.SideOven)
+                Line("수동으로 고른 다음 판을 먼저 챙겨요.",FirstY-U(240),Theme.caption);
+            Footer("Skip purchase","돌아가기",BackPage,-1,false);
+            var buy=Footer("Invest now",item==FitOut.Staff ? "채용하기" : "구매하기",()=>
+            {
+                if (!Store.Improve(item)) return;
+                Purchased(item);
+                ShowPage(Page.Floor);
+                Notify(item==FitOut.Staff ? StaffName(Store.Staff-1)+" 출근 · "+Jobs[(int)Store.Role(Store.Staff-1)] :
+                    ShortProject(item)+" 완성 · "+Count(Store.Cash)+"골드 남음");
+            },1);
+            if (!p.Ready) Disabled(buy,why);
+        }
+
+        void Purchased(FitOut item)
+        {
+            run.Cook.Expand(Store.FloorLevel);
+            focusAfterClose=item;
+            Post(Foley.Upgrade);
+        }
+    }
+}

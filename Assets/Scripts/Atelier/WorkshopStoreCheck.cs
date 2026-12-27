@@ -300,7 +300,8 @@ namespace CheeseCat.Atelier
                 {
                     Vector2 test=centre+new Vector2(x,y)*half;
                     Need(Safe.Contains(test) && !HitsHud(test) && CounterAt(test)==place,
-                        $"Station {place} has no {2*half}px hit area at {test}");
+                        $"Station {place} has no {2*half}px hit area at {test} by "+
+                        (touchHits.Count==0 ? CounterAt(test).ToString() : touchHits[0].gameObject.name));
                 }
             }
         }
@@ -383,6 +384,7 @@ namespace CheeseCat.Atelier
             foreach (var v in InspectVillage()) yield return v;
             foreach (var v in InspectGrowth()) yield return v;
             foreach (var v in InspectPreparation()) yield return v;
+            if (uiReview) foreach (var v in InspectTrading()) yield return v;
 
             // Keep the original manual day and all its reference shots reproducible.
             owner=new ShopRun(new BakeryBusiness());

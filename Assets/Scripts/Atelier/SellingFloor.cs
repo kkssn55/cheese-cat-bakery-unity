@@ -50,7 +50,9 @@ namespace CheeseCat.Atelier
         readonly BakehouseView room;
         readonly WorkshopArt art;
         readonly ShopMotion pose;
-        readonly Transform tray, roll, dough, heart, bowl;
+        readonly Transform tray, roll, dough, heart, bowl, affection;
+        float petAge,petDuration;
+        public bool Pleased => petAge>0;
         readonly Transform[] embers = new Transform[7];
         readonly Piece[] shelf = new Piece[10];
         readonly Piece baked = new Piece(), purchase = new Piece();
@@ -81,6 +83,8 @@ namespace CheeseCat.Atelier
             roll = room.Item("Pin");
             dough = room.Item("Dough");
             heart = room.Item("Heart");
+            affection=room.Item("Heart");
+            affection.gameObject.SetActive(false);
             for (int n=0; n<embers.Length; n++) embers[n] = room.Item("Ember");
             for (int n=0; n<crumbs.Length; n++) crumbs[n] = room.Item("Grain");
             supplies = new[] { art.Tool("flour"),art.Tool("milk"),art.Tool("egg") };
@@ -170,7 +174,7 @@ namespace CheeseCat.Atelier
                 room.Guest(next);
             }
             for (int place=1; place<GuestLine.Places; place++)
-                room.InLine(place,customer<0 || !s.Continuous ? default : GuestLine.At(place,s.VisitTime),
+                room.InLine(place,customer<0 || !s.Continuous ? default : GuestLine.At(place,s.LineTime),
                     Mathf.Max(0,customer)+place,time);
             bool leaving = stage==BuyerStep.Leaving;
             bool sale = leaving && s.LastSale!=Bread.None;
@@ -204,7 +208,7 @@ namespace CheeseCat.Atelier
                 sale ? Ease(elapsed*6) : 0);
             if (sale)
             {
-                float t = Ease(elapsed*5);
+                float t = Ease(elapsed*BakeryBusiness.Exit/320f);
                 var hands = guest.position + guest.forward*.345f + Vector3.up*.38f;
                 purchase.Place(room,art,s.LastSale,Arc(soldFrom,hands,t,.21f),
                     guest.rotation,.46f);
@@ -306,10 +310,28 @@ namespace CheeseCat.Atelier
                 Show(embers[i],oven+p,Quaternion.identity,1.42f*Mathf.Sin(t*Mathf.PI));
             }
         }
+        internal void Stroke(bool hold)
+        {
+            petAge=petDuration=hold ? 2.18f : .82f;
+        }
+
+        void Purr(float time,float dt)
+        {
+            if (petAge<=0) return;
+            petAge=Mathf.Max(0,petAge-dt);
+            if (petAge<=0) { affection.gameObject.SetActive(false); return; }
+            float t=1-petAge/petDuration;
+            float weight=Mathf.SmoothStep(0,1,Mathf.Min(t*8,(1-t)*5));
+            pose.Nuzzle(weight,time);
+            var centre=room.Baker.position+Vector3.up*(1.49f+.41f*t)+room.Camera.transform.right*.39f;
+            Show(affection,centre,room.Camera.transform.rotation,weight*(3.38f+Mathf.Sin(t*14)*.32f));
+        }
+
         float doughAt;
         public void Draw(ShopRun run,float time,float dt)
         {
             pose.Draw(run,time,dt);
+            Purr(time,dt);
             room.DrawTeam(run.Store,time,dt);
             var load=run.Store.Delivery;
             if (!load.Empty)

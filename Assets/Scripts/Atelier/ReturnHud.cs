@@ -26,7 +26,7 @@ namespace CheeseCat.Atelier
         {
             missionButton.gameObject.SetActive(Store.Continuous);
             float w=Mathf.Max(Touch,U(100)), h=Mathf.Max(Touch,U(78)+Theme.gaugeHeight+8);
-            float below=IconSize+Gap;
+            float below=Mathf.Max(IconSize,U(68))+Gap;
             if (room!=null && Store.Continuous)
             {
                 // The wing and the flour jar come under the goal when the camera
@@ -42,7 +42,7 @@ namespace CheeseCat.Atelier
                 for (int i=0;i<Store.FloorLevel;i++)
                     Avoid(Project(room.WindowPoint(BakehouseView.WingX(i),.74f,-1.99f)));
                 Avoid(Project(room.Camera.WorldToScreenPoint(BakehouseView.Centre(WorkPlace.Flour))));
-                below=Mathf.Min(below,Safe.sizeDelta.y-IconSize-ActionHeight-2*Gap-h);
+                below=Mathf.Min(below,Safe.sizeDelta.y-Mathf.Max(IconSize,U(68))-ActionHeight-2*Gap-h);
             }
             Place(missionButton.transform,0,1,w/2,-below-h/2,w,h);
         }
@@ -122,7 +122,7 @@ namespace CheeseCat.Atelier
             foreach (var r in ShopMenu.All)
             {
                 int goal=Store.Goal(r.Id);
-                if (goal==0) continue;
+                if (!Store.ActiveTarget(r.Id)) continue;
                 hasGoal=true;
                 int n=goal-Store.Reserved(r.Id);
                 if (n<=0) continue;
@@ -152,7 +152,7 @@ namespace CheeseCat.Atelier
             float line=Mathf.Min(TextRow,(FirstY-FooterY-ActionHeight/2-Gap-U(98))/(posted ? 7.2f : 6.2f));
             Title("자리 비운 동안");
             string state=!slip.Automatic ? "자동 꺼짐" : slip.Capped ?
-                $"최대 {BakeryBusiness.OfflineCap/3600}시간 정산" : "자동 영업";
+                $"최대 {slip.Limit/3600}시간 정산" : "자동 영업";
             Line($"{Duration(slip.elapsed)} 경과   ·   {state}",FirstY-line*.5f,Theme.caption);
             Line($"잔액 변화   {Signed(slip.Net)}골드",FirstY-line*1.5f);
             float step=(Inner+Theme.cardGap)/3;

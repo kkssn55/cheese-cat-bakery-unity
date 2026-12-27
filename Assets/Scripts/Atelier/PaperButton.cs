@@ -8,9 +8,12 @@ namespace CheeseCat.Atelier
     public class PaperButton : Button
     {
         PaperSurface paper;
-        int? held;
+        int? held, released;
+        internal System.Action PressSound;
+        bool cancelled;
         bool hinting;
         float start;
+        protected float HeldSeconds => Time.unscaledTime-start;
 
         protected override void DoStateTransition(SelectionState state,bool instant)
         {
@@ -22,12 +25,14 @@ namespace CheeseCat.Atelier
 
         public override void OnPointerDown(PointerEventData e)
         {
-            base.OnPointerDown(e);
-            if (e.button!=PointerEventData.InputButton.Left || held!=null || !paper ||
-                string.IsNullOrEmpty(paper.Hint)) return;
+            if (e.button!=PointerEventData.InputButton.Left || held.HasValue) return;
             held=e.pointerId;
+            released=null;
+            cancelled=false;
             start=Time.unscaledTime;
-            if (!IsInteractable()) Explain();
+            base.OnPointerDown(e);
+            PressSound?.Invoke();
+            if (!IsInteractable() && paper && !string.IsNullOrEmpty(paper.Hint)) Explain();
         }
 
         void Explain()
@@ -38,7 +43,8 @@ namespace CheeseCat.Atelier
 
         void Update()
         {
-            if (held.HasValue && !hinting && Time.unscaledTime-start>=.42f) Explain();
+            if (held.HasValue && !cancelled && !hinting && paper && !string.IsNullOrEmpty(paper.Hint) &&
+                Time.unscaledTime-start>=PantryButton.HoldSeconds) Explain();
         }
 
         void Clear()
@@ -50,22 +56,38 @@ namespace CheeseCat.Atelier
 
         public override void OnPointerUp(PointerEventData e)
         {
-            if (held==e.pointerId)
-            {
-                if (hinting) e.eligibleForClick=false;
-                Clear();
-            }
+            if (held!=e.pointerId) return;
+            if (hinting || cancelled) e.eligibleForClick=false;
+            else released=e.pointerId;
+            Clear();
             base.OnPointerUp(e);
         }
 
         public override void OnPointerExit(PointerEventData e)
         {
-            if (held==e.pointerId) Clear();
+            if (held==e.pointerId)
+            {
+                e.eligibleForClick=false;
+                cancelled=true;
+                if (hinting && paper) paper.HintText(null);
+                hinting=false;
+                base.OnPointerUp(e);
+            }
             base.OnPointerExit(e);
         }
 
+        public override void OnPointerClick(PointerEventData e)
+        {
+            if (released!=e.pointerId || cancelled) return;
+            released=null;
+            Activate(e);
+        }
+
+        protected virtual void Activate(PointerEventData e) => base.OnPointerClick(e);
+
         protected override void OnDisable()
         {
+            released=null;
             Clear();
             if (paper) paper.State(false,false,false);
             base.OnDisable();

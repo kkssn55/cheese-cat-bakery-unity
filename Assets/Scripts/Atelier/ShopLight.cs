@@ -42,6 +42,18 @@ namespace CheeseCat.Atelier
                 paint[i].a=1;
             }
             wood.colors = paint;
+            // Finish every staggered board flush against the cutaway. Leaving the
+            // imported offcuts outside the walls shows long strips over the lawn
+            // when the player zooms out. Keep the artist's bevels inside the room.
+            for (int i=0;i<vertices.Length;i++)
+            {
+                var v=vertices[i];
+                v.x=Mathf.Clamp(v.x,-5.57f,5.92f);
+                v.z=Mathf.Clamp(v.z,-1.73f,2.429f);
+                vertices[i]=v;
+            }
+            wood.vertices=vertices;
+            wood.RecalculateBounds();
         }
 
         void WidenAisle(MeshFilter part)

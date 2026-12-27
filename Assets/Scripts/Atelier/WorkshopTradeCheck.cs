@@ -1,0 +1,447 @@
+#if !UNITY_EDITOR && (UNITY_STANDALONE_LINUX || (UNITY_IOS && BAKERY_SIMULATOR_REVIEW))
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using UnityEngine;
+using UnityEngine.UI;
+using UnityEngine.EventSystems;
+
+namespace CheeseCat.Atelier
+{
+    public sealed partial class WorkshopEntry
+    {
+        bool tradeOnly, tradeFilm;
+        const int DecisionViews=50;
+        int decisionFrame;
+
+        // The optional film uses the same pointer events and 20 Hz shop ticks as the
+        // gallery. Never interpolate the stills or hide the HUD to make the recording.
+        void StoreDecisionFrame(string name)
+        {
+            frame.ReadPixels(new Rect(0,0,Screen.width,Screen.height),0,0,false);
+            frame.Apply(false);
+            var folder=Path.Combine(captures,"decisions");
+            if (name!=null) File.AppendAllText(Path.Combine(folder,"cues.tsv"),decisionFrame+"\t"+name+"\n");
+            File.WriteAllBytes(Path.Combine(folder,$"f{decisionFrame++:D5}.jpg"),frame.EncodeToJPG(95));
+        }
+
+        IEnumerable<string> InspectTrading()
+        {
+            inStoreCheck=true;
+            CameraPlan.Home();
+            shopTime=shopPartial=nextPurr=0;
+            bool before=audible;
+            audible=tradeFilm;
+            var seed=new BakeryBusiness();
+            seed.StartService();
+
+            BakeryBusiness Load(ShopBook book)
+            {
+                Need(BakeryBusiness.TryRestore(book,out var shop),"Invalid trade book "+book.day);
+                bakeryInput.Release();
+                CameraPlan.Home();
+                owner=new ShopRun(shop);
+                hud.InspectBusiness(owner);
+                TickBakery(0);
+                return shop;
+            }
+            void Pointer(Vector2 at,bool down=false,bool up=false)
+            {
+                Need(Safe.Contains(at) && !HitsHud(at),"Covered floor "+at+" by "+
+                    (touchHits.Count==0 ? "edge" : touchHits[0].gameObject.name));
+                bakeryInput.Pointer(at,down,up,Safe,HitsHud);
+            }
+            IEnumerable<string> Live(int ticks)
+            {
+                for (int i=0;i<ticks;i++)
+                {
+                    TickBakery(.05f);
+                    if (tradeFilm) yield return null;
+                }
+            }
+
+            var s=Load(seed.Snapshot());
+            yield return null;
+            Need(bakery.VisibleTables==2 && s.NextProject==FitOut.Tables,"Missing opening seats");
+            yield return "ui-trade-seats";
+            Need(!s.Automatic && Says("첫 판 자동"),"Fresh shop opted into auto");
+            ShopClick("Shop door");
+            Need(s.Automatic && !hud.Blocked,"First batch did not start");
+            int firstTicks=0;
+            while (s.Served==0 && ++firstTicks<=1200)
+            {
+                TickBakery(.05f);
+                if (tradeFilm) yield return null;
+            }
+            Need(s.Served==1 && s.Sales==10 && s.Materials>0,"No first sale in one minute");
+            RoundTrip();
+            foreach (var v in Live(3)) yield return v;
+            yield return "ui-trade-first";
+            Debug.Log($"Bakery first sale {Screen.width} timeMs={firstTicks*50} cash={s.Cash}");
+            s=Load(seed.Snapshot());
+            yield return null;
+            ShopClick("Arrange");
+            Need(hud.Arranging && !hud.Blocked,"No live layout");
+            yield return "ui-trade-layout";
+            Vector2 start=bakery.SeatPoint(0),end=bakery.SeatPoint(3);
+            Pointer(start,true);
+            for (int i=1;i<=9;i++)
+            {
+                Pointer(Vector2.Lerp(start,end,Mathf.SmoothStep(0,1,i/9f)));
+                TickBakery(.05f);
+                if (tradeFilm) yield return null;
+            }
+            yield return "ui-trade-moving";
+            var centre=(Vector2)lens.WorldToScreenPoint(bakery.Baker.position+Vector3.up*.59f);
+            Pointer(centre);
+            yield return "ui-trade-reject";
+            Pointer(centre,false,true);
+            Need(s.TableAt(0)==0 && s.TableAt(3)<0,"Invalid table drop changed the room");
+            Pointer(start,true);
+            Pointer(end);
+            Pointer(end,false,true);
+            foreach (var v in Live(3)) yield return v;
+            Need(s.TableAt(0)<0 && s.TableAt(3)==0 && s.VisitTime==600,"Layout paused arrivals");
+            RoundTrip();
+            yield return "ui-trade-moved";
+            ShopClick("Arrange");
+            yield return null;
+            var timer=bakeryInput.Seconds;
+            bakeryInput.Seconds=()=>shopTime;
+            Pointer(centre,true);
+            for (int i=0;i<13;i++)
+            {
+                TickBakery(.05f);
+                Pointer(centre);
+                if (tradeFilm) yield return null;
+            }
+            Pointer(centre,false,true);
+            bakeryInput.Seconds=timer;
+            Need(floor.Pleased && owner.Pending==0 && nextPurr>shopTime+1,"Long pet gave a command");
+            yield return "ui-trade-nuzzle";
+            foreach (var v in Live(46)) yield return v;
+            Need(!floor.Pleased && s.Customer==BuyerStep.Waiting && s.InspectCounter().Missing>0,"No shortage");
+            yield return "ui-trade-short";
+            ShopClick("Calendar");
+            yield return "ui-trade-advice";
+            ShopClick("Next project");
+            yield return "ui-trade-plan";
+            int cost=s.ExpansionPrice(FitOut.Tables);
+            ShopClick("Invest now");
+            foreach (var v in Live(6)) yield return v;
+            Need(bakery.VisibleTables==4 && s.Cash==40-cost && CameraPlan.Focusing && CameraPlan.Zoom>1.18f,"No focus on new seats");
+            yield return "ui-trade-focus";
+            foreach (var v in Live(12)) yield return v;
+            Need(!CameraPlan.Focusing && CameraPlan.Zoom==1,"Camera failed to return");
+            yield return "ui-trade-four";
+            ShopClick("Calendar");
+            yield return null;
+            ShopClick("Next project");
+            Need(!s.Project(FitOut.Floor).Ready,"Unexpected wings");
+            yield return "ui-trade-save";
+            ShopClick("Skip purchase");
+            yield return null;
+            ShopClick("Special");
+            yield return "ui-trade-suggested";
+            ShopClick("Promote");
+            Need(s.Special==Bread.Cheese,"No sign");
+            yield return "ui-trade-special";
+            ShopClick("Fine price");
+            yield return "ui-trade-price";
+            for (int i=0;i<3;i++) { ShopClick("Dearer"); if (tradeFilm) yield return null; }
+            Need(s.Price(Bread.Cheese)==10 && Says("적정가 10골드   ·   130%   ·   판매가 13골드"),"Preview changed the ledger");
+            yield return "ui-trade-higher";
+            for (int i=0;i<6;i++) { ShopClick("Cheaper"); if (tradeFilm) yield return null; }
+            yield return "ui-trade-cheap";
+            for (int i=0;i<6;i++) { ShopClick("Dearer"); if (tradeFilm) yield return null; }
+            ShopClick("Apply price");
+            Need(s.Price(Bread.Cheese)==13,"Price slider not committed");
+            yield return null;
+            ShopClick("Close page");
+            yield return null;
+            ShopClick("Close page");
+            Need(!hud.Blocked,"Incorrect back stack");
+
+            // Two paid loaves from the first batch. The budget cannot cover 130%.
+            var order=seed.Snapshot();
+            order.stock[1]=order.made[1]=2;
+            order.materials=10;
+            order.cash=30;
+            order.tags=s.Snapshot().tags;
+            order.price[1]=1;
+            s=Load(order);
+            yield return null;
+            foreach (var v in Live(68)) yield return v;
+            Need(s.Deal==10 && s.Price(Bread.Cheese)==13,"No reaction at 130%");
+            yield return "ui-trade-expensive";
+            ShopClick("Calendar");
+            yield return "ui-trade-deal";
+            ShopClick("Quick help");
+            foreach (var v in Live(3)) yield return v;
+            Need(s.Sales==10 && s.Cash==40 && s.Price(Bread.Cheese)==13,"One-off offer changed tag");
+            yield return "ui-trade-paid";
+
+            order.tags=null;
+            order.price[1]=0;
+            s=Load(order);
+            yield return null;
+            foreach (var v in Live(41)) yield return v;
+            Need(s.CanServe && Says("눌러서 건네기"),"No early service");
+            yield return "ui-trade-serve";
+            var cat=(Vector2)lens.WorldToScreenPoint(bakery.Visitor.position+Vector3.up*.45f);
+            Pointer(cat,true);
+            Pointer(cat,false,true);
+            foreach (var v in Live(3)) yield return v;
+            Need(s.Report.assists==1 && s.Sales==10 && !s.Serve() && !hud.Blocked,"Hand delivery failed");
+            RoundTrip();
+            yield return "ui-trade-arc";
+            foreach (var v in Live(20)) yield return v;
+            Need(s.SetTag(Bread.Cheese,130),"Price comparison");
+            for (int i=0;i<3400 && s.Day==1;i++) TickBakery(.05f);
+            Need(s.Day==2 && s.Yesterday.assists==1 && s.Yesterday.empty>0 && s.Yesterday.tooDear>0,"Report lost");
+            ShopClick("Ledger");
+            yield return "ui-trade-day";
+            ShopClick("Close page");
+
+            var list=seed.Snapshot();
+            list.unlocked=120; // all four recipe studies
+            list.known=384;    // both hidden pairs
+            s=Load(list);
+            yield return null;
+            ShopClick("Calendar");
+            yield return null;
+            ShopClick("Edit menu");
+            yield return "ui-trade-board";
+            ShopClick("Recipe Croissant");
+            yield return "ui-trade-sample";
+            Need(s.MenuSelection==0 && s.Wanted==Bread.Cheese,"Preview changed a ticket");
+            ShopClick("Recipe Melon");
+            yield return null;
+            ShopClick("Recipe Cookie");
+            yield return "ui-trade-three";
+            ShopClick("Recipe Baguette");
+            yield return null;
+            ShopClick("Post menu");
+            Need(BakeryBusiness.MenuCount(s.MenuSelection)==3 && !s.Listed(Bread.Baguette) &&
+                s.Listed(Bread.Cookie) && s.Wanted==Bread.Croissant,"Wrong choice posted");
+            RoundTrip();
+            yield return "ui-trade-posted";
+            ShopClick("Edit menu");
+            yield return "ui-trade-current";
+            ShopClick("Recipe Croissant");
+            yield return null;
+            ShopClick("Close page");
+            Need(s.Listed(Bread.Croissant),"Closing the menu posted pending edits");
+            yield return null;
+            ShopClick("Close page");
+            list.floor=2;
+            list.dining.menu=2+4+8+16+32+128+256;
+            s=Load(list);
+            yield return null;
+            ShopClick("Calendar");
+            yield return null;
+            ShopClick("Edit menu");
+            Need(s.MenuCapacity==7 && BakeryBusiness.MenuCount(s.MenuSelection)==7,"Menu expansion");
+            yield return "ui-trade-seven";
+            ShopClick("Close page");
+            yield return null;
+            ShopClick("Close page");
+
+            var dawn=seed.Snapshot();
+            dawn.dining.post.elapsed=BakeryBusiness.PostInterval-150;
+            dawn.stock[1]=dawn.made[1]=1;
+            dawn.materials=5;
+            dawn.cash=35;
+            s=Load(dawn);
+            foreach (var v in Live(5)) yield return v;
+            Need(s.HasLetter && !hud.Blocked,"New mail blocked service");
+            yield return "ui-trade-inbox";
+            ShopClick("Day");
+            yield return "ui-trade-unread";
+            ShopClick("Open letter");
+            yield return "ui-trade-invite";
+            ShopClick("First choice");
+            Need(!s.HasLetter && s.Cash==35 && s.Letter.left==4 && !s.Answer(0,true),"Letter gave money");
+            RoundTrip();
+            foreach (var v in Live(58)) yield return v;
+            Need(s.Cash==47 && s.Letter.left==3 && s.Report.neighbour==2,"Missing regular");
+            yield return "ui-trade-loyal";
+            ShopClick("Calendar");
+            yield return null;
+            ShopClick("Letter");
+            yield return "ui-trade-replied";
+            ShopClick("Return to counter");
+            yield return null;
+
+            var window=seed.Snapshot();
+            window.day=2;
+            window.dining.moreTables=true;
+            window.made[1]=window.stock[1]=1;
+            window.opening=window.cash+4;
+            window.materials=4;
+            s=Load(window);
+            yield return null;
+            ShopClick("Calendar");
+            yield return null;
+            ShopClick("Milk sets");
+            Need(s.OfferMilk && s.MilkCost==3,"No milk offer");
+            yield return "ui-trade-milk";
+            ShopClick("Change sets");
+            Need(!s.OfferMilk && s.Cash==40,"Milk switch changed sales");
+            RoundTrip();
+            yield return "ui-trade-plain";
+            ShopClick("Change sets");
+            yield return null;
+            ShopClick("Leave sets");
+            yield return null;
+            ShopClick("Close page");
+            foreach (var v in Live(42)) yield return v;
+            Need(s.CanServe && Says("우유 세트 건네기"),"Missing set handoff");
+            yield return "ui-trade-serving";
+            ShopClick("Shop door");
+            Need(s.Report.cups==1 && s.Cash==51 && s.Materials==7 && s.Sales==14,"Milk sold twice");
+            RoundTrip();
+            foreach (var v in Live(7)) yield return v;
+            ShopClick("Calendar");
+            yield return null;
+            ShopClick("Milk sets");
+            yield return "ui-trade-cups";
+            ShopClick("Leave sets");
+            yield return null;
+            ShopClick("Close page");
+            yield return null;
+
+            var staffed=seed.Snapshot();
+            staffed.day=4;
+            staffed.floor=1;
+            staffed.cash=staffed.opening=400;
+            staffed.dining.moreTables=true;
+            s=Load(staffed);
+            yield return null;
+            ShopClick("Calendar");
+            yield return null;
+            ShopClick("Next project");
+            yield return "ui-trade-hire";
+            ShopClick("Invest now");
+            foreach (var v in Live(15)) yield return v;
+            Need(s.Staff==1 && s.Cashier==0 && !hud.Blocked,"No cashier after hiring");
+            yield return "ui-trade-welcome";
+            TapWing(0);
+            yield return null;
+            ShopClick("Schedule");
+            yield return "ui-trade-roles";
+            Button KeyNamed(string name) => hud.Safe.GetComponentsInChildren<Button>().Single(x=>x.name==name);
+            var face=KeyNamed("Assign 0");
+            var p=BoundsOf(face).center;
+            var q=BoundsOf(KeyNamed("Slot Baking")).center;
+            var swap=new PointerEventData(EventSystem.current) { pointerId=4,position=p,pressPosition=p,eligibleForClick=true };
+            ExecuteEvents.Execute(face.gameObject,swap,ExecuteEvents.pointerDownHandler);
+            ExecuteEvents.Execute(face.gameObject,swap,ExecuteEvents.beginDragHandler);
+            int arrival=s.VisitTime;
+            for (int i=1;i<=10;i++)
+            {
+                swap.position=Vector2.Lerp(p,q,Mathf.SmoothStep(0,1,i/10f));
+                ExecuteEvents.Execute(face.gameObject,swap,ExecuteEvents.dragHandler);
+                TickBakery(.05f);
+                if (tradeFilm) yield return null;
+            }
+            Need(!swap.eligibleForClick && s.VisitTime==arrival+500,"Paused or duplicated assignment");
+            yield return "ui-trade-drag";
+            ExecuteEvents.Execute(face.gameObject,swap,ExecuteEvents.pointerUpHandler);
+            ExecuteEvents.Execute(face.gameObject,swap,ExecuteEvents.endDragHandler);
+            Need(s.Baker==0 && s.Cashier<0,"Drag did not assign baking duty");
+            yield return "ui-trade-baker";
+            ShopClick("Slot Register");
+            yield return null;
+            ShopClick("Go to work");
+            Need(s.Cashier==0 && !hud.Blocked,"Switch back");
+            Need(s.Add(Ingredient.Flour) && s.Add(Ingredient.Milk) && s.Knead(),"No team dough");
+            s.Advance(s.Remaining);
+            Need(s.UseOven(),"No team oven");
+            s.Advance(s.Remaining);
+            Need(s.UseOven() && s.Display() && s.SetTag(Bread.Cheese,150),"No team display");
+            for (int i=0;i<150 && s.ClerkSales==0;i++)
+            {
+                TickBakery(.05f);
+                if (tradeFilm) yield return null;
+            }
+            Need(s.ClerkSales==1 && s.Price(Bread.Cheese)==15 && s.Sales-s.Report.drinks==13 &&
+                s.Report.cups==1 && s.Report.drinks==4,"Clerk did not match the bread budget and milk order");
+            foreach (var v in Live(4)) yield return v;
+            yield return "ui-trade-clerk";
+            RoundTrip();
+
+            var equipped=staffed.Copy();
+            equipped.day=7;
+            equipped.staff=1;
+            equipped.equipment=5;
+            s=Load(equipped);
+            yield return null;
+            ShopClick("Calendar");
+            yield return null;
+            ShopClick("Next project");
+            Need(s.NextProject==FitOut.SideOven,"Wrong next machine");
+            yield return "ui-trade-second";
+            ShopClick("Invest now");
+            owner.Automate(true);
+            for (int i=0;i<400 && s.SideBatch.Empty;i++)
+            {
+                TickBakery(.05f);
+                if (tradeFilm) yield return null;
+            }
+            Need(bakery.Auxiliary && !s.SideBatch.Empty && s.Batch.Id!=s.SideBatch.bread && s.Space>=0,"No pair of ovens");
+            foreach (var v in Live(8)) yield return v;
+            RoundTrip();
+            yield return "ui-trade-pair";
+            Vector2 mid=Safe.center;
+            float pad=Safe.height*.12f;
+            int pending=owner.Pending;
+            var left=mid-Vector2.right*pad;
+            var right=mid+Vector2.right*pad;
+            Pointer(mid,true);
+            Pointer(mid+Vector2.right*pad);
+            Pointer(mid+Vector2.right*pad,false,true);
+            TickBakery(.05f);
+            Need(CameraPlan.X<0,"No expanded shop pan "+CameraPlan.X);
+            yield return "ui-trade-pan";
+            int progress=s.SideBatch.left;
+            ZoomRoom(2,left,right,false);
+            for (int i=1;i<=9;i++)
+            {
+                var width=Vector2.right*pad*Mathf.Lerp(1,1.75f,Mathf.SmoothStep(0,1,i/9f));
+                ZoomRoom(2,mid-width,mid+width,false);
+                TickBakery(.05f);
+                if (tradeFilm) yield return null;
+            }
+            Need(CameraPlan.Zoom==1.6f && s.SideBatch.left<progress,"Pinch stopped production");
+            CheckCards();
+            yield return "ui-trade-near";
+            for (int i=1;i<=12;i++)
+            {
+                var width=Vector2.right*pad*Mathf.Lerp(1.75f,.65f,Mathf.SmoothStep(0,1,i/12f));
+                ZoomRoom(2,mid-width,mid+width,false);
+                TickBakery(.05f);
+                if (tradeFilm) yield return null;
+            }
+            ZoomRoom(1,mid,default,false);
+            ZoomRoom(0,default,default,false);
+            foreach (var v in Live(6)) yield return v;
+            Need(CameraPlan.Zoom==.8f && pending==owner.Pending && !hud.Blocked,"Residual pinch ordered a batch");
+            CheckCards();
+            yield return "ui-trade-far";
+            ShopClick("Arrange");
+            Need(CameraPlan.Zoom==1 && CameraPlan.X==0 && CameraPlan.Y==0 && hud.Arranging,"Cannot reach every table");
+            ZoomRoom(2,left,right,false);
+            ZoomRoom(2,mid-Vector2.right*2*pad,mid+Vector2.right*2*pad,false);
+            ZoomRoom(0,default,default,false);
+            Need(CameraPlan.Zoom==1,"Pinching moved a table target");
+            yield return null;
+            ShopClick("Arrange");
+            Need(!hud.Arranging && !hud.Blocked,"Did not leave layout");
+            audible=before;
+            Debug.Log($"Bakery trading {Screen.width} screens={DecisionViews} assist=1 clerk=1 handoffMs=320 focusMs=600 zoom=0.8..1.6");
+        }
+    }
+}
+#endif

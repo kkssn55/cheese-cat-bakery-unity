@@ -2,9 +2,9 @@ using UnityEngine;
 
 namespace CheeseCat.Atelier
 {
-    // Recorded cues of the open shop, in the order of WorkshopArt.sounds. They are Kenney's, under
-    // CC0 (Assets/Audio/Kitchen/CC0.txt), and already share one loudness.
-    public enum Foley { Coins, Flour, Milk, Egg, Dough, Oven, Plate, Page, Goal, Reward, Upgrade }
+    // Recorded cues in the order of WorkshopArt.sounds. Kenney CC0 through Upgrade,
+    // original interaction sounds from Sound for Cheese. See docs/audio-sources.md.
+    public enum Foley { Coins, Flour, Milk, Egg, Dough, Oven, Plate, Page, Goal, Reward, Upgrade, Meow, Purring }
 
     // Taps and the oven rush use a short, original bell tone, reused at different pitches: every
     // feedback cue is this bell at the cue's pitch and volume. Platform haptics wait for the native bridge (gap A), so a

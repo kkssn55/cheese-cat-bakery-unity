@@ -57,7 +57,7 @@ namespace CheeseCat.Atelier
             wall.RecalculateBounds();
             westGarden.localPosition=Vector3.right*AddedWidth;
             planks.localPosition=Vector3.right*(AddedWidth*.5f);
-            planks.localScale=new Vector3(1.04f+AddedWidth*.08f,1,1.30f+AddedWidth*.13f);
+            planks.localScale=new Vector3(1.04f+AddedWidth*.08f,1,1.83f+AddedWidth*.13f);
             for(int i=0;i<extensions.Length;i++) extensions[i].gameObject.SetActive(i<bays);
             return true;
         }
@@ -66,6 +66,7 @@ namespace CheeseCat.Atelier
         public Vector3 HelperHands => staff[runner].position+Vector3.up*.44f+staff[runner].forward*.24f;
         public void DrawTeam(BakeryBusiness store,float seconds,float dt)
         {
+            AnimateSeats(store,seconds,dt);
             if (employees==0) return;
             for(int i=0;i<employees;i++)
             {

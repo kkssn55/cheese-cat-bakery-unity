@@ -28,6 +28,17 @@ namespace CheeseCat.Atelier
             tail3 = rig.Bone("Tail03");
         }
 
+        internal void Nuzzle(float amount,float time)
+        {
+            float sway=Mathf.Sin(9*time);
+            head.localRotation*=Quaternion.Euler(-13*amount,7*sway*amount,11*amount);
+            earL.localRotation*=Quaternion.Euler(0,-6*amount,15*amount);
+            earR.localRotation*=Quaternion.Euler(0,6*amount,-15*amount);
+            chest.localRotation*=Quaternion.Euler(-3*amount,0,5*sway*amount);
+            tail2.localRotation*=Quaternion.Euler(0,24*sway*amount,0);
+            tail3.localRotation*=Quaternion.Euler(0,18*sway*amount,0);
+        }
+
         static void Step(Transform hip,float cycle,float weight)
         {
             float swing = Mathf.Sin(cycle*2*Mathf.PI);
