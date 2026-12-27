@@ -21,12 +21,25 @@ namespace CheeseCat.Atelier
                 $"Card {place} does not show {id}");
             Need(card.GetComponentsInChildren<Image>().Any(i=>i.sprite==art.Tool("check"))==owner.Store.InCase(place),
                 "Wrong tick on card "+place);
-            var box=BoundsOf(card);
+        }
+
+        // On every screen with the shop in front, also after both extensions.
+        void CheckCards()
+        {
             float guide=ShopHud.EdgeGuide(Screen.dpi/160);
-            Need(box.xMin>=Safe.xMin && box.xMax<=Safe.xMax && box.yMin>=Safe.yMin && box.yMax<=Safe.yMax &&
-                box.xMin>=guide && box.xMax<=Screen.width-guide,"Clipped order card "+place);
-            foreach (var button in hud.Safe.GetComponentsInChildren<Selectable>())
-                Need(!BoundsOf(button).Overlaps(box),$"Order card {place} under {button.name}");
+            var boxes=new List<Rect>();
+            for (int place=1; place<GuestLine.Places; place++)
+            {
+                var card=Card(place);
+                if (!card) continue;
+                var box=BoundsOf(card);
+                Need(box.xMin>=Safe.xMin && box.xMax<=Safe.xMax && box.yMin>=Safe.yMin && box.yMax<=Safe.yMax &&
+                    box.xMin>=guide && box.xMax<=Screen.width-guide,"Clipped order card "+place);
+                foreach (var button in hud.Safe.GetComponentsInChildren<Selectable>())
+                    Need(!BoundsOf(button).Overlaps(box),$"Order card {place} under {button.name}");
+                Need(!boxes.Any(other=>other.Overlaps(box)),"Order cards cover each other");
+                boxes.Add(box);
+            }
         }
 
         IEnumerable<string> ReachTill()

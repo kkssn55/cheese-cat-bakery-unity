@@ -452,8 +452,11 @@ namespace CheeseCat.Atelier
             }
         }
 
+        const float CardWidth=33, CardHeight=28;
         void DrawCards(BakehouseView room)
         {
+            // The widest shop is drawn small enough for the two cards to touch.
+            float free=float.NegativeInfinity;
             for (int i=0; i<cards.Length; i++)
             {
                 int place=i+1;
@@ -468,7 +471,9 @@ namespace CheeseCat.Atelier
                 bool ready=Store.InCase(place);
                 if (cardChecks[i].gameObject.activeSelf!=ready) cardChecks[i].gameObject.SetActive(ready);
                 Vector2 at=((Vector2)room.WindowPoint(spot.X,.17f,spot.Z)-last.min)/scale;
-                Place(cards[i].transform,0,0,at.x,at.y,33,28);
+                at.x=Mathf.Max(at.x,free);
+                free=at.x+CardWidth+1;
+                Place(cards[i].transform,0,0,at.x,at.y,CardWidth,CardHeight);
             }
         }
 

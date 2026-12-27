@@ -718,6 +718,7 @@ namespace CheeseCat.Atelier
             CheckLayout();
             if (!hud.Blocked)
             {
+                CheckCards();
                 var feet=lens.WorldToScreenPoint(bakery.Baker.position);
                 var chest=lens.WorldToScreenPoint(bakery.Baker.position+Vector3.up*.54f);
                 Need(Safe.Contains(feet) && Safe.Contains(chest) && !HitsHud(feet) && !HitsHud(chest),
