@@ -3,7 +3,13 @@ using System;
 namespace CheeseCat
 {
     public enum MissionKind { Sell, Display, Revenue }
-    public enum MissionLevel { Unset, Standard, Equipped, Staffed, Expanded, OneOutlet, TwoOutlets }
+    // Saved by number, and an issued card keeps its goal: add new levels at the end. Every level
+    // before Brisk but Staffed is from when a guest over budget held the till for 30 seconds, not 14.
+    public enum MissionLevel
+    {
+        Unset, Standard, Equipped, Staffed, Expanded, OneOutlet, TwoOutlets,
+        Brisk, BriskEquipped, BriskExpanded, BriskOneOutlet, BriskTwoOutlets
+    }
 
     // The sequence number also identifies a particular claim. Reopening a completed
     // card or sending the previous card's click twice cannot collect the next prize.
@@ -25,6 +31,11 @@ namespace CheeseCat
                 MissionLevel.Expanded   => ((8,7),   (9,9),   (110,10)),
                 MissionLevel.OneOutlet  => ((9,8),   (11,10), (125,11)),
                 MissionLevel.TwoOutlets => ((12,10), (12,11), (155,13)),
+                MissionLevel.Brisk         => ((9,8),   (9,8),   (130,10)),
+                MissionLevel.BriskEquipped => ((10,9),  (10,9),  (160,10)),
+                MissionLevel.BriskExpanded   => ((10,9),  (10,9),  (145,10)),
+                MissionLevel.BriskOneOutlet  => ((12,10), (12,11), (165,13)),
+                MissionLevel.BriskTwoOutlets => ((14,12), (13,12), (185,14)),
                 _                       => ((7,6),   (7,8),   (120,10))
             };
             (Target, Reward) = (MissionKind)(id % 3) switch
@@ -44,16 +55,16 @@ namespace CheeseCat
         {
             get
             {
-                // A cashier can match the budget of every guest. Without one,
-                // a queue of over-budget orders can occupy the till for 30s each.
+                // A cashier can match the budget of every guest. Without one, each
+                // over-budget order occupies the till until someone answers or it leaves.
                 if (Cashier >= 0) return MissionLevel.Staffed;
-                if (FloorLevel == 0) return Equipped ? MissionLevel.Equipped : MissionLevel.Standard;
+                if (FloorLevel == 0) return Equipped ? MissionLevel.BriskEquipped : MissionLevel.Brisk;
                 int routes = 0;
                 if (Automatic)
                     for (int i = 0; i < Branches; i++)
                         if (AutoShip(i) && Goal(BranchBread(i)) > 0) routes++;
-                return routes == 2 ? MissionLevel.TwoOutlets : routes == 1 ?
-                    MissionLevel.OneOutlet : MissionLevel.Expanded;
+                return routes == 2 ? MissionLevel.BriskTwoOutlets : routes == 1 ?
+                    MissionLevel.BriskOneOutlet : MissionLevel.BriskExpanded;
             }
         }
 
@@ -63,11 +74,16 @@ namespace CheeseCat
         {
             MissionLevel.Unset => true,
             MissionLevel.Standard => true,
+            MissionLevel.Brisk => true,
             MissionLevel.Equipped => Equipped,
+            MissionLevel.BriskEquipped => Equipped,
             MissionLevel.Staffed => Staff > 0,
             MissionLevel.Expanded => FloorLevel > 0,
+            MissionLevel.BriskExpanded => FloorLevel > 0,
             MissionLevel.OneOutlet => Branches > 0,
+            MissionLevel.BriskOneOutlet => Branches > 0,
             MissionLevel.TwoOutlets => Branches == 2,
+            MissionLevel.BriskTwoOutlets => Branches == 2,
             _ => false
         };
 

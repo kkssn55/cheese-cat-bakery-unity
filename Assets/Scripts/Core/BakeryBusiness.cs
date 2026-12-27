@@ -216,12 +216,16 @@ namespace CheeseCat
             if (index < 0 || index >= Guests) return Bread.None;
             if (index == Completed && book.ticket != Bread.None) return book.ticket;
             if (index == 0 || index == Guests - 1) return book.featured;
-            if (Day == 1) return index == 2 ? Bread.Cheese : Bread.Croissant;
+            return Day == 1 ? index == 2 ? Bread.Cheese : Bread.Croissant : MenuFor(Day, index);
+        }
+
+        Bread MenuFor(int day, int index)
+        {
             int count = 0;
             var menu = Recipe.All;
             for (int j = 0; j < menu.Count; j++)
                 if (!menu[j].Hidden && Available(menu[j].Id)) count++;
-            int slot = (Day * 3 + index - 1) % count;
+            int slot = (day * 3 + index - 1) % count;
             for (int j = 0; j < menu.Count; j++)
                 if (!menu[j].Hidden && Available(menu[j].Id) && slot-- == 0) return menu[j].Id;
             return Bread.Cheese;
@@ -468,6 +472,7 @@ namespace CheeseCat
                 int old = VisitTime;
                 bool visiting = Customer != BuyerStep.None;
                 if (visiting && old >= Visit && Checkout()) { changed = true; continue; }
+                if (visiting && old >= Visit && ShortenWait()) { changed = true; continue; }
                 int dt = NextKitchenEvent(milliseconds);
                 if (visiting && old < Visit) dt = Math.Min(dt, (old < 0 ? 0 : Visit) - old);
                 else if (visiting && Continuous)

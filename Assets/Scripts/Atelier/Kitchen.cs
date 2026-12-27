@@ -50,8 +50,8 @@ namespace CheeseCat.Atelier
             Prop(fixedArt[0],2.16f,ShelfHeight,-.61f,.58f,-27);
             Prop(fixedArt[3],4.84f,0,-1.17f,1.61f,-72);
             Prop(art.chalkboard,2.04f,0,-2.03f,1.12f,14);
-            Prop(art.sunflowers,4.92f,0,2.53f,1.13f,-30);
-            Prop(art.pot,4.89f,0,1.22f,.93f,27);
+            Prop(art.sunflowers,5.09f,0,2.84f,1.0f,-30);
+            Prop(art.pot,5.02f,0,1.22f,.86f,27);
             secondShelf = Item("Tray");
             secondShelf.name = "Display extension";
             secondShelf.localScale = new Vector3(2.17f,1.6f,2.69f);

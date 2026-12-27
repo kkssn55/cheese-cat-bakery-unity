@@ -41,6 +41,7 @@ namespace CheeseCat.Atelier
         static readonly int BakerId = Shader.PropertyToID("_Baker");
         static readonly int GuestId = Shader.PropertyToID("_Customer");
         static readonly int WorkId = Shader.PropertyToID("_Work");
+        static readonly int[] LineId = { Shader.PropertyToID("_Next"), Shader.PropertyToID("_Last") };
         public Transform Visitor { get; private set; }
         public Vector3 WindowPoint(float x, float y, float z) => Camera.WorldToScreenPoint(World(x, y, z));
 
@@ -191,7 +192,25 @@ namespace CheeseCat.Atelier
             if (Visitor) Visitor.gameObject.SetActive(true);
         }
 
+        // Guests behind the one at the till of the open shop, places 1 and 2.
+        readonly Vector4[] queued = new Vector4[LineId.Length];
+        public void InLine(int place, GuestLine.Spot spot, int look, float seconds)
+        {
+            queued[place-1] = Vector4.zero;
+            look %= visitors.Length;
+            var guest = visitors[look];
+            if (guest == Visitor) return;
+            if (guest.gameObject.activeSelf != spot.Shown) guest.gameObject.SetActive(spot.Shown);
+            if (!spot.Shown) return;
+            guest.SetPositionAndRotation(World(spot.X,.018f,spot.Z),Quaternion.Euler(0,spot.Yaw,0));
+            queued[place-1] = new Vector4(guest.position.x,guest.position.z,0,1);
+            // Look round now and then, each in their own time.
+            float glance = .35f+.35f*Mathf.Sin(seconds*(.7f+.16f*place)+place*2);
+            guestMotion[look].Draw(seconds+place*1.7f,spot.Steps,spot.Pace>0 ? 0 : glance,spot.Pace,0,0);
+        }
+
         public int Looks => visitors.Length;
+        public Transform Shopper(int look) => visitors[look];
         public Transform Waiter(int look, int copy) => waiters[look % visitors.Length, copy];
 
         public void Illuminate(float seconds, bool baking)
@@ -205,6 +224,7 @@ namespace CheeseCat.Atelier
             lights.SetVector(BakerId, new Vector4(p.x, p.z, 0, 1));
             var g = Visitor ? Visitor.position : Vector3.zero;
             lights.SetVector(GuestId, new Vector4(g.x, g.z, 0, Visitor ? 1 : 0));
+            for (int i = 0; i < queued.Length; i++) lights.SetVector(LineId[i], queued[i]);
             foreach (var part in floor) part.SetPropertyBlock(lights);
         }
 

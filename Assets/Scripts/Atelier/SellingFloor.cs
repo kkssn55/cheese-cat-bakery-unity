@@ -61,7 +61,7 @@ namespace CheeseCat.Atelier
         readonly SpriteRenderer scoop, special;
         Bread featured;
         readonly Sprite[] supplies;
-        int customer = -1;
+        int customer = -1, visitDay, visitIndex;
         WorkPlace last;
         float setDown = 1;
         readonly int[] expected = new int[ShopMenu.Slots];
@@ -157,12 +157,21 @@ namespace CheeseCat.Atelier
         void Shopper(BakeryBusiness s,float time)
         {
             var stage = s.Customer;
-            int next = stage==BuyerStep.None ? -1 : (s.Day-1+s.Completed-(stage==BuyerStep.Leaving ? 1 : 0))%room.Looks;
+            // Everyone moves up one place at each visit, also overnight, so a guest keeps their
+            // coat from the end of the line to the till. The served one has left by then.
+            int index = s.Completed-(stage==BuyerStep.Leaving ? 1 : 0);
+            int next = stage==BuyerStep.None ? -1 : customer<0 ? (s.Day-1+index)%room.Looks :
+                visitDay!=s.Day || visitIndex!=index ? (customer+1)%room.Looks : customer;
+            visitDay=s.Day;
+            visitIndex=index;
             if (customer != next)
             {
                 customer = next;
                 room.Guest(next);
             }
+            for (int place=1; place<GuestLine.Places; place++)
+                room.InLine(place,customer<0 || !s.Continuous ? default : GuestLine.At(place,s.VisitTime),
+                    Mathf.Max(0,customer)+place,time);
             bool leaving = stage==BuyerStep.Leaving;
             bool sale = leaving && s.LastSale!=Bread.None;
             if (!sale)
@@ -178,12 +187,18 @@ namespace CheeseCat.Atelier
             float stride = Mathf.Clamp01(Mathf.Sin(Mathf.PI*atDoor)*2.7f);
             float heading = leaving ? Mathf.Lerp(62,188,Ease((elapsed-.045f)/.185f)) :
                 Mathf.Lerp(8,62,Ease((entering-.88f)/.12f));
-            float x = Mathf.Lerp(3.45f,WaitingLine.DoorX,atDoor);
-            float z = Mathf.Lerp(.99f,WaitingLine.DoorZ,atDoor);
+            float x = Mathf.Lerp(GuestLine.TillX,WaitingLine.DoorX,atDoor);
+            float z = Mathf.Lerp(GuestLine.TillZ,WaitingLine.DoorZ,atDoor);
             var guest = room.Visitor;
             float hello = sale ? Mathf.Max(0,Mathf.Sin(elapsed*17)) * look : 0;
+            float steps = leaving ? atDoor : 1-atDoor;
+            if (!leaving && s.Continuous)
+            {
+                var spot = GuestLine.At(0,s.VisitTime);
+                x=spot.X; z=spot.Z; heading=spot.Yaw; steps=spot.Steps; stride=spot.Pace;
+            }
             guest.SetPositionAndRotation(BakehouseView.World(x,.018f,z),Quaternion.Euler(0,heading,0));
-            room.GuestRig(customer).Draw(time,leaving ? atDoor : 1-atDoor,look,stride,hello,
+            room.GuestRig(customer).Draw(time,steps,look,stride,hello,
                 sale ? Ease(elapsed*6) : 0);
             if (sale)
             {

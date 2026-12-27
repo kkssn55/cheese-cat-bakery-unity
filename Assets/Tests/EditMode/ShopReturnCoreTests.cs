@@ -214,6 +214,38 @@ namespace CheeseCat.Tests
             Assert.That(cold.Pending, Is.Zero);
         }
 
+        // A stray tap just before locking the phone must not cost a night's baking.
+        [TestCase(false)]
+        [TestCase(true)]
+        public void StrollOrOvenTapAtDepartureLeavesTheKitchenRunning(bool oven)
+        {
+            ShopRun plain = Start(), tapped = Start();
+            foreach (var run in new[] { plain, tapped })
+            {
+                for (int i = 0; i < 1000 && (oven ? run.Store.Step != BakeStep.InOven : i < 1); i++)
+                {
+                    run.Store.Advance(50);
+                    run.Tick(.05f);
+                }
+                while (run.IsWorking) { run.Store.Advance(50); run.Tick(.05f); }
+            }
+            if (oven) Assert.That(tapped.Queue(WorkPlace.Oven));
+            else tapped.Walk(ShopFloor.Right, ShopFloor.Front);
+            Assert.That(tapped.ManualRoute);
+            plain.Checkpoint(Departure);
+            tapped.Checkpoint(Departure);
+            foreach (var current in new[] { tapped, Reload(tapped) })
+            {
+                Assert.That(current.ResumeShop(Departure + 1800));
+                Assert.That(current.Store.ReturnSlip.mode, Is.EqualTo(ShopAbsence.Auto));
+                Assert.That(current.Store.ReturnSlip.displayed, Is.Positive);
+                Assert.That(current.Pending, Is.Zero);
+            }
+            Assert.That(plain.ResumeShop(Departure + 1800));
+            Assert.That(tapped.Store.Cash, Is.EqualTo(plain.Store.Cash));
+            Assert.That(tapped.Store.ReturnSlip.sold, Is.EqualTo(plain.Store.ReturnSlip.sold));
+        }
+
         [Test]
         public void ObsoleteAutomaticWalkIsClearedOnceTheKitchenHasMovedOn()
         {

@@ -261,6 +261,148 @@ namespace CheeseCat.Tests
             Assert.That(Reload(s).Customer, Is.EqualTo(BuyerStep.Leaving));
         }
 
+        // Three cheese loaves in the case, tagged above the first guest's budget.
+        static BakeryBusiness TooDear()
+        {
+            var run = Start();
+            run.Automate(false);
+            var s = run.Store;
+            Assert.That(s.SetPrice(Bread.Cheese, 1));
+            Assert.That(s.Add(Ingredient.Flour) && s.Add(Ingredient.Milk) && s.Knead());
+            s.Advance(BakeryBusiness.KneadTime);
+            Assert.That(s.UseOven());
+            s.Advance(s.Remaining);
+            Assert.That(s.UseOven() && s.Display());
+            Assert.That(s.Stock(Bread.Cheese), Is.Positive);
+            return s;
+        }
+
+        static void ToTheTill(BakeryBusiness s)
+        {
+            for (int i = 0; i < 8000 && s.Customer != BuyerStep.Waiting; i++) s.Advance(10);
+            Assert.That(s.Customer, Is.EqualTo(BuyerStep.Waiting));
+        }
+
+        [Test]
+        public void GuestOverBudgetWaitsForAnAnswerInsteadOfBlockingTheTill()
+        {
+            var s = TooDear();
+            ToTheTill(s);
+            s.Advance(10);
+            int left = BakeryBusiness.Visit + BakeryBusiness.Patience - s.VisitTime;
+            Assert.That(s.Deal, Is.EqualTo(s.Limit).And.Positive);
+            Assert.That(left, Is.InRange(1, BakeryBusiness.PriceWait));
+            s = Reload(s); // The shortened wait is part of the one visit clock in the book.
+            s.Advance(left - 1);
+            Assert.That(s.Customer, Is.EqualTo(BuyerStep.Waiting));
+            s.Advance(1);
+            Assert.That(s.Customer, Is.EqualTo(BuyerStep.Leaving));
+            Assert.That(s.PriceLosses, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void ShorterWaitNeverGivesTimeBack()
+        {
+            var run = Start();
+            run.Automate(false);
+            var s = run.Store;
+            Assert.That(s.SetPrice(Bread.Cheese, 1));
+            Assert.That(s.Add(Ingredient.Flour) && s.Add(Ingredient.Milk) && s.Knead());
+            s.Advance(BakeryBusiness.KneadTime);
+            Assert.That(s.UseOven());
+            s.Advance(BakeryBusiness.Visit + BakeryBusiness.Patience - 5000 - s.VisitTime);
+            Assert.That(s.UseOven() && s.Display());
+            Assert.That(s.Deal, Is.Positive);
+            s.Advance(4999);
+            Assert.That(s.Customer, Is.EqualTo(BuyerStep.Waiting));
+            s.Advance(1);
+            Assert.That(s.PriceLosses, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void GuestWithNothingInTheCaseStillWaitsForTheOven()
+        {
+            var run = Start();
+            run.Automate(false);
+            var s = run.Store;
+            Assert.That(s.SetPrice(Bread.Cheese, 1));
+            s.Advance(BakeryBusiness.Visit + BakeryBusiness.Patience - 1);
+            Assert.That(s.Customer, Is.EqualTo(BuyerStep.Waiting));
+            Assert.That(s.Deal, Is.Zero);
+            Assert.That(s.Haggle(), Is.False);
+        }
+
+        [Test]
+        public void HaggleSellsOneLoafAtTheirPriceAndKeepsTheTag()
+        {
+            Assert.That(Start().Store.Haggle(), Is.False); // Nobody at the till yet.
+            var s = TooDear();
+            ToTheTill(s);
+            int stock = s.Stock(Bread.Cheese), cash = s.Cash, tag = s.Price(Bread.Cheese), deal = s.Deal;
+            Assert.That(deal, Is.InRange(1, tag - 1));
+            Assert.That(s.Haggle());
+            Assert.That(s.Haggle(), Is.False); // The second tap of a double tap.
+            Assert.That(s.Customer, Is.EqualTo(BuyerStep.Leaving));
+            Assert.That(s.Stock(Bread.Cheese), Is.EqualTo(stock - 1));
+            Assert.That(s.Cash, Is.EqualTo(cash + deal));
+            Assert.That(s.LastPrice, Is.EqualTo(deal));
+            Assert.That(s.Price(Bread.Cheese), Is.EqualTo(tag));
+            Assert.That(s.PriceLosses + s.Missed, Is.Zero);
+            Assert.That(s.Mission.Progress, Is.EqualTo(1));
+            Reload(s);
+        }
+
+        [Test]
+        public void AffordableOrFullWalletLeavesNothingToHaggle()
+        {
+            const int full = 999999999;
+            var s = TooDear();
+            var book = s.Snapshot();
+            book.opening = full;
+            book.missionId = 1; // One prize already paid, so the wallet is nearly full again.
+            book.missionGold = 8;
+            book.cash = full - book.materials + 8;
+            Assert.That(BakeryBusiness.TryRestore(book, out var rich));
+            ToTheTill(rich);
+            Assert.That(rich.Deal, Is.GreaterThan(full - rich.Cash));
+            Assert.That(rich.Haggle(), Is.False);
+            Assert.That(rich.Cash, Is.EqualTo(book.cash));
+            ToTheTill(s);
+            Assert.That(s.SetPrice(Bread.Cheese, -1));
+            Assert.That(s.Deal, Is.Zero);
+            Assert.That(s.Haggle(), Is.False);
+        }
+
+        // The line outside the till shows real orders: whoever is drawn next asks for that loaf.
+        [Test]
+        public void GuestsInLineLaterAskForTheBreadTheyShow()
+        {
+            var run = Start(400);
+            var s = run.Store;
+            Bread first = s.Upcoming(1), second = s.Upcoming(2);
+            int seen = 0, day = s.Day;
+            Assert.That(s.Upcoming(0), Is.EqualTo(Bread.None));
+            for (int i = 0; i < 24000 && s.Day < day + 3; i++)
+            {
+                var before = s.Customer;
+                Play(run, 1);
+                if (s.Customer == BuyerStep.Entering && before != BuyerStep.Entering)
+                {
+                    Assert.That(s.Wanted, Is.EqualTo(first), $"Day {s.Day}, guest {s.Completed}");
+                    Assert.That(s.Upcoming(1), Is.EqualTo(second), $"Day {s.Day}, guest {s.Completed}");
+                    seen++;
+                }
+                first = s.Upcoming(1);
+                second = s.Upcoming(2);
+                // A tick on the card is a loaf nobody in front of them has a claim to.
+                int free = s.Stock(first) - (s.Wanted == first ? 1 : 0);
+                Assert.That(s.InCase(1), Is.EqualTo(free > 0));
+                free = s.Stock(second) - (s.Wanted == second ? 1 : 0) - (first == second ? 1 : 0);
+                Assert.That(s.InCase(2), Is.EqualTo(free > 0));
+            }
+            Assert.That(seen, Is.GreaterThan(10));
+        }
+
         [Test]
         public void ManualDisplayKeepsItsOvenPickupAfterAutomationIsDisabled()
         {

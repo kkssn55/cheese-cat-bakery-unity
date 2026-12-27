@@ -72,8 +72,8 @@ namespace CheeseCat.Tests
             int wallet = s.Cash, sales = s.Sales, profit = s.Profit;
             Assert.That(s.ClaimMission(first.Id + 1), Is.False);
             Assert.That(s.ClaimMission(first.Id));
-            Assert.That(s.Cash, Is.EqualTo(wallet + 6));
-            Assert.That(s.MissionGold, Is.EqualTo(6));
+            Assert.That(s.Cash, Is.EqualTo(wallet + 8));
+            Assert.That(s.MissionGold, Is.EqualTo(8));
             Assert.That(s.Sales, Is.EqualTo(sales));
             Assert.That(s.Profit, Is.EqualTo(profit));
             Assert.That(s.ClaimMission(first.Id), Is.False);
@@ -119,17 +119,17 @@ namespace CheeseCat.Tests
             var book = new ShopBook { cash = 500, opening = 500 };
             Assert.That(BakeryBusiness.TryRestore(book, out var s));
             s.StartService();
-            Assert.That(s.Mission.Target, Is.EqualTo(7));
+            Assert.That(s.Mission.Target, Is.EqualTo(9));
             Assert.That(s.Improve(FitOut.Showcase) && s.Improve(FitOut.Oven) && s.Improve(FitOut.Mixer));
             var run = Reload(new ShopRun(s));
             run.Store.StartService();
-            Assert.That(run.Store.Mission.Target, Is.EqualTo(7));
-            Assert.That(run.Store.Mission.Reward, Is.EqualTo(6));
+            Assert.That(run.Store.Mission.Target, Is.EqualTo(9));
+            Assert.That(run.Store.Mission.Reward, Is.EqualTo(8));
             var next = run.Store.NextMission;
-            Assert.That(next.Target, Is.EqualTo(8));
+            Assert.That(next.Target, Is.EqualTo(10));
             Assert.That(next.Reward, Is.EqualTo(9));
             run.Automate(true);
-            PlayTo(run, 7);
+            PlayTo(run, 9);
             Assert.That(run.Store.ClaimMission(0));
             var restored = Reload(run).Store;
             Assert.That(restored.Mission.Id, Is.EqualTo(next.Id));
@@ -145,13 +145,54 @@ namespace CheeseCat.Tests
         {
             var raw = Live().Store.Snapshot();
             raw.opening = raw.cash = 999999998;
-            raw.missionProgress = 7;
+            raw.missionProgress = 9;
             Assert.That(BakeryBusiness.TryRestore(raw, out var s));
             Assert.That(s.CanClaimMission || s.ClaimMission(0), Is.False);
             Assert.That(s.Mission.Ready);
             Assert.That(s.Improve(FitOut.Showcase));
             Assert.That(s.CanClaimMission && s.ClaimMission(0));
-            Assert.That(s.Cash, Is.EqualTo(raw.cash - BakeryBusiness.UpgradePrice(FitOut.Showcase) + 6));
+            Assert.That(s.Cash, Is.EqualTo(raw.cash - BakeryBusiness.UpgradePrice(FitOut.Showcase) + 8));
+            Assert.That(BakeryBusiness.TryRestore(s.Snapshot(), out _));
+        }
+
+        // Cards from before guests stopped blocking the till for 30 seconds over a price.
+        [TestCase(MissionLevel.Standard, 0, 7, 6)]
+        [TestCase(MissionLevel.Standard, 1, 7, 8)]
+        [TestCase(MissionLevel.Standard, 2, 120, 10)]
+        [TestCase(MissionLevel.Equipped, 0, 10, 9)]
+        [TestCase(MissionLevel.Equipped, 1, 8, 9)]
+        [TestCase(MissionLevel.Equipped, 2, 120, 10)]
+        [TestCase(MissionLevel.Expanded, 0, 8, 7)]
+        [TestCase(MissionLevel.Expanded, 1, 9, 9)]
+        [TestCase(MissionLevel.Expanded, 2, 110, 10)]
+        [TestCase(MissionLevel.OneOutlet, 0, 9, 8)]
+        [TestCase(MissionLevel.OneOutlet, 1, 11, 10)]
+        [TestCase(MissionLevel.OneOutlet, 2, 125, 11)]
+        [TestCase(MissionLevel.TwoOutlets, 0, 12, 10)]
+        [TestCase(MissionLevel.TwoOutlets, 1, 12, 11)]
+        [TestCase(MissionLevel.TwoOutlets, 2, 155, 13)]
+        public void CardIssuedByAnEarlierVersionKeepsItsGoalAndPaysOnce(MissionLevel level, int id, int target, int reward)
+        {
+            var raw = Live().Store.Snapshot();
+            raw.missionId = id;
+            raw.missionLevel = level;
+            raw.missionProgress = target;
+            if (level == MissionLevel.Equipped) raw.equipment = 7; // Showcase, mixer and oven.
+            if (level >= MissionLevel.Expanded)
+            {
+                raw.floor = raw.staff = raw.branches = 2;
+                raw.team[0].duty = Duty.Pantry;
+                raw.team[1].duty = Duty.Rest;
+            }
+            Assert.That(BakeryBusiness.TryRestore(raw, out var s));
+            Assert.That(s.Mission.Target, Is.EqualTo(target));
+            Assert.That(s.Mission.Reward, Is.EqualTo(reward));
+            int wallet = s.Cash;
+            Assert.That(s.ClaimMission(id) && !s.ClaimMission(id));
+            Assert.That(s.Cash, Is.EqualTo(wallet + reward));
+            Assert.That(s.Snapshot().missionLevel, Is.EqualTo(
+                level == MissionLevel.Equipped ? MissionLevel.BriskEquipped :
+                level == MissionLevel.Standard ? MissionLevel.Brisk : MissionLevel.BriskExpanded));
             Assert.That(BakeryBusiness.TryRestore(s.Snapshot(), out _));
         }
 

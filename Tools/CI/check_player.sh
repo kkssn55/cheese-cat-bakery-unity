@@ -87,7 +87,7 @@ if [path.name[:2] for path in service] != [f'{index:02}' for index in range(1, 4
     raise ValueError('Missing bakery screen')
 returns = sorted((folder/'continuous').glob('return-*.png'))
 if [path.stem for path in returns] != ['return-capped', 'return-equipped', 'return-floor',
-                                      'return-funds', 'return-mission', 'return-next',
+                                      'return-funds', 'return-haggle', 'return-line', 'return-mission', 'return-next',
                                       'return-off', 'return-ready', 'return-summary']:
     raise ValueError('Missing return or mission screen')
 growth = sorted((folder/'continuous').glob('growth-*.png'))

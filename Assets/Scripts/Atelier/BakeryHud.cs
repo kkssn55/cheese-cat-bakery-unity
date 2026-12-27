@@ -18,6 +18,10 @@ namespace CheeseCat.Atelier
         Button gate, ticket;
         readonly Button[] bins = new Button[3];
         Image hotLoaf, nextMarker, timerPaper, timedFill, breadImage;
+        // What the guests waiting in line will ask for, held up in front of them.
+        readonly Image[] cards = new Image[GuestLine.Places-1];
+        readonly Image[] cardBreads = new Image[GuestLine.Places-1];
+        readonly Image[] cardChecks = new Image[GuestLine.Places-1];
         readonly Image[] supplies = new Image[3];
         readonly Text[] ratios = new Text[3];
         readonly Image[] checks = new Image[3];
@@ -104,6 +108,14 @@ namespace CheeseCat.Atelier
             Place(options.transform,1,1,-29,-30,50,50);
             options.image.preserveAspect=true;
 
+            // Below the rail and the buttons, so a guest never covers anything to tap.
+            for (int i=0; i<cards.Length; i++)
+            {
+                cards[i]=Picture(service,"Next order "+(i+1),art.Tool("tab"));
+                cardBreads[i]=Art(cards[i].transform,art.MenuPicture(Bread.Cheese),0,-2,23,19);
+                cardChecks[i]=Art(cards[i].transform,art.Tool("check"),11,8,13,13);
+                cards[i].gameObject.SetActive(false);
+            }
             var rail=Picture(service,"Baking bench",art.Tool("tray"));
             Place(rail.transform,0,0,188,36,370,70);
             var recipe=Paper(rail.transform,"Recipes",art.mint,OpenBook,-129,2,101,57);
@@ -215,6 +227,12 @@ namespace CheeseCat.Atelier
                 noticeLeft=0;
                 Post(1.6f);
             }
+            else if (Store.Deal>0)
+            {
+                // One tap, or they leave. Their ticket still opens the other choices.
+                if (Store.Haggle()) Post(1.65f);
+                else CustomerPage();
+            }
             else if (run.Guide==null && Store.InBowl>0) ShowPage(Page.Portions);
             else if (Store.Customer==BuyerStep.Waiting) CustomerPage();
             else if (Store.InBowl>0 || ShopRun.Pantry(run.Current)) ShowPage(Page.Portions);
@@ -262,6 +280,7 @@ namespace CheeseCat.Atelier
         string Cue()
         {
             if (noticeLeft>0) return note;
+            if (Store.Deal>0) return Gold(Store.Price(Store.Wanted))+"골드는 비싸대요";
             if (Store.PreviousBatches>0) return "이전 화덕에서 굽는 중";
             if (Store.Step==BakeStep.Ready && Store.RunnerCanCollect) return "직접 꺼내거나 알바에게";
             if (!Store.Delivery.Empty && Store.Step==BakeStep.Empty && !run.ManualRoute)
@@ -340,7 +359,7 @@ namespace CheeseCat.Atelier
                 action==WorkPlace.Oven ? Store.Step==BakeStep.Dough ? "화덕에 넣기" : "빵 꺼내기" :
                 action==WorkPlace.Display ? "진열하기" :
                 Store.CanClose ? "오늘 결산" : Store.CanOpen ? "문 열기" :
-                run.Guide==null && Store.InBowl>0 ? "재료 수정" : waiting ? "손님 응대" : Store.InBowl>0 || ShopRun.Pantry(run.Current) ? "재료 수정" :
+                Store.Deal>0 ? "깎아 팔기" : run.Guide==null && Store.InBowl>0 ? "재료 수정" : waiting ? "손님 응대" : Store.InBowl>0 || ShopRun.Pantry(run.Current) ? "재료 수정" :
                 run.Pending>0 ? (run.ManualRoute ? "이동 취소" : "자동 끄기") :
                 Store.Hours==ShopHours.Preparing ? "주문 예상" : "영업 현황";
             bool ticketOn=Store.Customer==BuyerStep.Looking || Store.Customer==BuyerStep.Waiting ||
@@ -367,6 +386,7 @@ namespace CheeseCat.Atelier
                 noticeLeft-=dt;
                 if (noticeLeft<=0) savedStep=-1;
             }
+            DrawCards(room);
             var nextStation=run.Suggest();
             var planned=run.Current;
             int wait=Store.Continuous && Store.Customer==BuyerStep.Waiting ?
@@ -421,6 +441,26 @@ namespace CheeseCat.Atelier
                 Place(ticket.transform,0,1,cx,-91,168,57);
                 ticket.gameObject.SetActive(Store.Customer!=BuyerStep.Leaving ||
                     Store.VisitTime < -BakeryBusiness.Exit/3);
+            }
+        }
+
+        void DrawCards(BakehouseView room)
+        {
+            for (int i=0; i<cards.Length; i++)
+            {
+                int place=i+1;
+                var spot=GuestLine.At(place,Store.VisitTime);
+                // The newcomer shows an order once in line. Before that it is a guest at the door.
+                var id=spot.Shown && Store.Customer!=BuyerStep.None && (place==1 || spot.Pace==0) ?
+                    Store.Upcoming(place) : Bread.None;
+                if (cards[i].gameObject.activeSelf!=(id!=Bread.None)) cards[i].gameObject.SetActive(id!=Bread.None);
+                if (id==Bread.None) continue;
+                var picture=art.MenuPicture(id);
+                if (cardBreads[i].sprite!=picture) cardBreads[i].sprite=picture;
+                bool ready=Store.InCase(place);
+                if (cardChecks[i].gameObject.activeSelf!=ready) cardChecks[i].gameObject.SetActive(ready);
+                Vector2 at=((Vector2)room.WindowPoint(spot.X,.17f,spot.Z)-last.min)/scale;
+                Place(cards[i].transform,0,0,at.x,at.y,33,28);
             }
         }
 

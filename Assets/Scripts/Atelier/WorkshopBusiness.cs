@@ -310,13 +310,18 @@ namespace CheeseCat.Atelier
             shopPartial-=ms;
             var previous=store.Step;
             bool ready=store.Mission.Ready;
-            int sales=store.Sales, dayBefore=store.Day;
+            int sales=store.Sales, dayBefore=store.Day, missed=store.Missed, priced=store.PriceLosses;
             bool changed=store.Advance(ms);
             owner.Tick(dt);
             if (changed || owner.Reached!=WorkPlace.Floor)
             {
                 if (dayBefore!=store.Day) hud.Notify($"어제 매출 {store.YesterdaySales} · 이익 {store.YesterdayProfit}");
                 else if (sales!=store.Sales) Tone(1.75f);
+                else if (missed!=store.Missed)
+                {
+                    hud.Notify(priced!=store.PriceLosses ? "비싸서 그냥 갔어요" : "빵이 없어 그냥 갔어요");
+                    Tone(.74f);
+                }
                 else if (previous!=BakeStep.Ready && store.Step==BakeStep.Ready) Tone(1.54f);
                 else if (owner.Reached!=WorkPlace.Floor) Tone(ShopRun.Pantry(owner.Reached) ? 1.12f : .86f);
                 StoreShop();
