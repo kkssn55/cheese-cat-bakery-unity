@@ -206,20 +206,20 @@ namespace CheeseCat.Tests
             Assert.That(BakeryBusiness.TryRestore(snapshot, out s));
             run = new ShopRun(s);
             var previous = s.Mission;
-            Assert.That(previous.Ready && previous.Target == 7 && s.NextMission.Target == 13);
+            Assert.That(previous.Ready && previous.Target == 9 && s.NextMission.Target == 13);
             Assert.That(s.Assign(0, Duty.Rest));
             Assert.That(s.SetAutoShip(0, true) && s.SetAutoShip(1, true));
-            Assert.That(s.NextMission.Target == 9); // Master switch is off.
+            Assert.That(s.NextMission.Target == 10); // Master switch is off.
             run.Automate(true);
-            Assert.That(s.NextMission.Target == 11); // Only cheese has a positive goal.
-            Assert.That(s.SetGoal(Bread.Loaf, 2) && s.NextMission.Target == 12);
+            Assert.That(s.NextMission.Target == 12); // Only cheese has a positive goal.
+            Assert.That(s.SetGoal(Bread.Loaf, 2) && s.NextMission.Target == 13);
             Assert.That(s.ClaimMission(previous.Id) && s.Cash == 420 + previous.Reward);
-            Assert.That(s.Mission.Target == 12 && s.Mission.Reward == 11 && s.NextMission.Target == 155);
+            Assert.That(s.Mission.Target == 13 && s.Mission.Reward == 12 && s.NextMission.Target == 185);
             run.Automate(false);
             Assert.That(s.Assign(0, Duty.Register) && s.NextMission.Target == 200);
             s = Reload(s);
-            Assert.That(s.Mission.Target == 12 && s.Mission.Reward == 11 && !s.ClaimMission(previous.Id));
-            Assert.That(s.Assign(0, Duty.Pantry) && s.NextMission.Target == 110);
+            Assert.That(s.Mission.Target == 13 && s.Mission.Reward == 12 && !s.ClaimMission(previous.Id));
+            Assert.That(s.Assign(0, Duty.Pantry) && s.NextMission.Target == 145);
             Reload(s);
         }
 
@@ -231,7 +231,7 @@ namespace CheeseCat.Tests
             b.missionProgress = 13;
             Assert.That(BakeryBusiness.TryRestore(b, out var s) && s.Assign(0, Duty.Rest));
             s = Reload(s);
-            Assert.That(s.Mission.Target == 14 && s.Mission.Progress == 13 && s.NextMission.Target == 9);
+            Assert.That(s.Mission.Target == 14 && s.Mission.Progress == 13 && s.NextMission.Target == 10);
             b = Shop(1, 1, 1).Store.Snapshot();
             b.missionLevel = MissionLevel.TwoOutlets;
             Assert.That(!BakeryBusiness.TryRestore(b, out _));

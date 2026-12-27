@@ -78,14 +78,27 @@ namespace CheeseCat
         public void Checkpoint(long utc, bool allowReturn = true)
         {
             Store.Stamp(utc, !allowReturn ? ShopAbsence.None : !Store.Automatic ? ShopAbsence.Off :
-                HoldingBowl || ManualRoute ? ShopAbsence.ManualWork : ShopAbsence.Auto);
+                HoldingBowl || Mixing ? ShopAbsence.ManualWork : ShopAbsence.Auto);
+        }
+
+        // Only a mix the owner has started is left for them. A stroll across the floor, or a tap on
+        // the oven or the counter, asks for nothing that the kitchen would not do alone.
+        bool Mixing
+        {
+            get
+            {
+                if (!autoStop)
+                    foreach (var job in pending)
+                        if (Pantry(job) || job == WorkPlace.Board) return true;
+                return false;
+            }
         }
 
         public bool ResumeShop(long utc)
         {
             if (!Store.Settle(utc)) return false;
             // The virtual kitchen may already have completed the trip that was on screen.
-            if (autoStop) StopRoute();
+            if (autoStop || Pending > 0 && Store.ReturnSlip.mode == ShopAbsence.Auto) StopRoute();
             Suggest();
             return true;
         }

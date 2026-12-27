@@ -16,15 +16,15 @@ namespace CheeseCat.Atelier
             missionCounter=Caption(missionButton.transform,"",15,.05f,.10f,.95f,.48f);
         }
 
-        // The bench ends at 373 and the door starts 121.5 points from the right.
-        // On narrower screens the card is still accessible through the policy page.
+        // The bench ends at 373 and the door starts 121.5 points from the right. An iPad and the
+        // smallest phones have no room between them, so there the goal hangs below the day.
         void FitMissionButton()
         {
             lastRailWidth=Safe.sizeDelta.x;
             float gap=lastRailWidth-373-121.5f;
-            bool visible=Store.Continuous && gap>=56;
-            missionButton.gameObject.SetActive(visible);
-            if (visible) Place(missionButton.transform,0,0,373+gap/2,39,Mathf.Min(96,gap-6),54);
+            missionButton.gameObject.SetActive(Store.Continuous);
+            if (gap>=56) Place(missionButton.transform,0,0,373+gap/2,39,Mathf.Min(96,gap-6),54);
+            else Place(missionButton.transform,0,1,52.5f,-87,96,54);
         }
 
         static string MissionName(ShopMission m) => m.Kind==MissionKind.Sell ? "판매" :
@@ -61,7 +61,7 @@ namespace CheeseCat.Atelier
                 Choice("Claim mission",$"{m.Reward}골드 받기",-92,-93,176,()=>
                 {
                     if (!Store.ClaimMission(m.Id)) return;
-                    Post(1.75f);
+                    Post(Foley.Reward);
                     Notify($"목표 보상 +{m.Reward}골드");
                     ShowPage(Page.Mission);
                 }).interactable=Store.CanClaimMission;

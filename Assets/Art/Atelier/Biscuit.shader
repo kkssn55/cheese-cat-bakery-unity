@@ -24,7 +24,7 @@ Shader "CheeseCat/Biscuit"
             sampler2D _MainTex, _Sun;
             float _ShadowPass;
             half _Painted, _Flame, _Floor;
-            float4 _Baker, _Customer, _Work;
+            float4 _Baker, _Customer, _Next, _Last, _Work;
             float _Clock;
             struct Vertex {
                 float4 vertex : POSITION;
@@ -99,7 +99,8 @@ Shader "CheeseCat/Biscuit"
                 col = lerp(col, paint * 1.14 + half3(.14,.028,.01), _Flame);
                 if (_Floor > .5)
                 {
-                    half ink = contact(i.world.xz, _Baker) + contact(i.world.xz, _Customer);
+                    half ink = contact(i.world.xz, _Baker) + contact(i.world.xz, _Customer)
+                        + contact(i.world.xz, _Next) + contact(i.world.xz, _Last);
                     if (_Work.y > .5)
                     {
                         float2 uv = i.world.xz / float2(20., 10.) + .5;

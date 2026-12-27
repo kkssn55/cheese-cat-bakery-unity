@@ -9,7 +9,19 @@ if [[ ! -x "$player" ]]; then
 fi
 test -x "$player"
 # Verify the exported files independently of the in-game acceptance checks.
-readonly compact=640x360 wide=852x393 views=12
+readonly compact=640x360 wide=852x393 tablet=1024x768 views=12
+
+# Screens of the open shop in the log as base64, to look at and to commit under docs/renders/bakery.
+# Also after a failed check, when they are needed most.
+show_shop() {
+    local shot size
+    for shot in player-check/{"$compact","$wide","$tablet"}/continuous/*.jpg player-check/{"$wide","$tablet"}/bakery/*.jpg; do
+        [[ -f "$shot" ]] || continue
+        size="${shot#player-check/}"
+        base64 -w 6000 "$shot" | sed "s|^|SHOPJPG ${size%%/*} $(basename "$shot") |"
+    done
+}
+trap show_shop EXIT
 export BAKERY_BOOKS="$PWD/Tools/CoreTests/Fixtures"
 for size in "$compact" "$wide"; do
     export BAKERY_FRAMES="$PWD/player-check/$size"
@@ -20,7 +32,7 @@ for size in "$compact" "$wide"; do
         "$player" -force-glcore -screen-fullscreen 0 -screen-width "${size%x*}" -screen-height "${size#*x}" \
         -logFile "$log" -bakery-check || status=$?
     # Only show test lines and runtime diagnostics. The raw log is not uploaded.
-    grep -E '^(Bakery (traffic|feet|store|view|opening|gauge|rail|cell|texture|sequence|day|measurements|lesson|lessons|queue|invest|bubble|framing|motion|complete|check failed)|[A-Za-z]+Exception:|Shader error|Error:)' "$log" || true
+    grep -E '^(Bakery (traffic|feet|store|line|view|opening|gauge|rail|cell|texture|sequence|day|measurements|lesson|lessons|queue|invest|bubble|framing|motion|complete|check failed)|[A-Za-z]+Exception:|Shader error|Error:)' "$log" || true
     test "$status" -eq 0
     grep -q "^Bakery traffic ${size%x*} arrival=[1-9].* departure=[1-9]" "$log"
     grep -q "^Bakery feet ${size%x*} routes=146 paws=292 maxSlip=" "$log"
@@ -87,7 +99,7 @@ if [path.name[:2] for path in service] != [f'{index:02}' for index in range(1, 4
     raise ValueError('Missing bakery screen')
 returns = sorted((folder/'continuous').glob('return-*.png'))
 if [path.stem for path in returns] != ['return-capped', 'return-equipped', 'return-floor',
-                                      'return-funds', 'return-mission', 'return-next',
+                                      'return-funds', 'return-haggle', 'return-line', 'return-mission', 'return-next',
                                       'return-off', 'return-ready', 'return-summary']:
     raise ValueError('Missing return or mission screen')
 growth = sorted((folder/'continuous').glob('growth-*.png'))
@@ -231,6 +243,21 @@ if sys.argv[1] == sys.argv[2]:
         raise ValueError('Missing motion review frames')
 PY
 done
+# The open shop on an iPad: every control, page and word again at 4:3.
+export BAKERY_FRAMES="$PWD/player-check/$tablet"
+mkdir -p "$BAKERY_FRAMES"
+log="$BAKERY_FRAMES/player.log"
+status=0
+LIBGL_ALWAYS_SOFTWARE=1 timeout 360s xvfb-run -a -s "-screen 0 1440x900x24" \
+    "$player" -force-glcore -screen-fullscreen 0 -screen-width "${tablet%x*}" -screen-height "${tablet#*x}" \
+    -logFile "$log" -bakery-check || status=$?
+grep -E '^(Bakery (traffic|store|line|complete|check failed)|[A-Za-z]+Exception:|Shader error|Error:)' "$log" || true
+test "$status" -eq 0
+grep -q "^Bakery store ${tablet%x*} complete shots=42 visits=5 sales=62 profit=33 " "$log"
+grep -q "^Bakery store ${tablet%x*} growth shots=13 v1=61 v5=5225 shipped=[1-9]" "$log"
+test "$(find "$BAKERY_FRAMES/bakery" -name '*.png' | wc -l)" -eq 42
+test "$(find "$BAKERY_FRAMES/continuous" -name 'return-*.png' -o -name 'growth-*.png' | wc -l)" -eq 24
+
 # The review JPEGs of the waiting line, in the log as base64, so they can be committed to
 # docs/renders/queue without downloading the artifact.
 for size in "$compact" "$wide"; do

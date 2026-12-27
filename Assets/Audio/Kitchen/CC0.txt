@@ -1,0 +1,18 @@
+Recordings by Kenney (https://kenney.nl), released under Creative Commons Zero (CC0 1.0):
+https://creativecommons.org/publicdomain/zero/1.0/
+Free for commercial use. No credit is required; it is given here anyway.
+
+Copied from the npm package game-sound-effects 0.2.6 (public/sounds), which publishes them under CC0 1.0.
+Changes: mono, silence cut, short fades, one loudness, Ogg Vorbis.
+
+coins.ogg    RPG Audio         handleCoins2
+flour.ogg    RPG Audio         handleSmallLeather
+dough.ogg    RPG Audio         cloth2
+oven.ogg     RPG Audio         metalLatch
+page.ogg     RPG Audio         bookFlip2
+milk.ogg     Impact Sounds     impactGlass_light_000
+egg.ogg      Impact Sounds     impactWood_light_000
+plate.ogg    Impact Sounds     impactPlate_light_000
+goal.ogg     Music Jingles     jingles_PIZZI16
+reward.ogg   Music Jingles     jingles_PIZZI02
+upgrade.ogg  Music Jingles     jingles_PIZZI10

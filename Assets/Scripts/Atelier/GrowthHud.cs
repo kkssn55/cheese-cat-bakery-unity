@@ -86,7 +86,7 @@ namespace CheeseCat.Atelier
             {
                 if (!Store.Improve(item)) return;
                 run.Cook.Expand(Store.FloorLevel);
-                Post(1.62f);
+                Post(Foley.Upgrade);
                 ShowPage(Page.Growth);
             }).interactable=Store.CanExpand(item);
         }
@@ -163,7 +163,7 @@ namespace CheeseCat.Atelier
                 {
                     if (!open) { selection=FitOut.Branch; ShowPage(Page.Contract); return; }
                     if (!Store.Ship(site)) return;
-                    Post(1.62f);
+                    Post(Foley.Coins);
                     ShowPage(Page.Dispatch);
                 },art.honey,16).interactable=open ? Store.CanShip(i) : i==Store.Branches;
                 Choice("Auto ship "+i,waiting ? "자동 대기" : auto ? "자동 켜짐" : "자동 꺼짐",151,y,111,()=>
@@ -220,7 +220,7 @@ namespace CheeseCat.Atelier
             Choice("Transfer claim",t.pending==0 ? "수령 완료" : Gold(t.pending)+"골드 받기",-96,-92,184,()=>
             {
                 if (!Store.ClaimTransfer()) return;
-                Post(1.65f);
+                Post(Foley.Coins);
                 ShowPage(Page.Transfer);
             }).interactable=Store.CanClaimTransfer;
             Choice("Transfer done",t.notice ? "영업 계속" : "돌아가기",96,-92,171,LeaveTransfer,art.mint);

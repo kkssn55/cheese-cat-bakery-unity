@@ -182,7 +182,7 @@ namespace CheeseCat.Atelier
                     funds ? $"{r.UnlockCost}골드로 배우기" : $"{r.UnlockCost}골드 필요",0,-87,243,()=>
                 {
                     if (!Store.Learn(r.Id)) return;
-                    Post(1.63f);
+                    Post(Foley.Upgrade);
                     ShowPage(Page.Price);
                 });
                 study.interactable=funds && Store.CanManage && Store.Step==BakeStep.Empty;
@@ -363,7 +363,7 @@ namespace CheeseCat.Atelier
             var buy=Choice("Buy equipment",cost>Store.Cash ? "골드 부족" : "설치하기",82,-90,161,()=>
             {
                 if (!Store.Improve(selection)) return;
-                Post(1.55f);
+                Post(Foley.Upgrade);
                 ShowPage(Page.Equipment);
             });
             buy.interactable=Store.Step==BakeStep.Empty && Store.CanManage && cost<=Store.Cash;
@@ -392,7 +392,7 @@ namespace CheeseCat.Atelier
                 Choice("Match budget",BakeryBusiness.Quote(id,tier)+"골드로 가격 바꾸기",0,-23,243,()=>
                 {
                     if (!Store.SetPrice(id,tier) || !Store.Offer(id)) return;
-                    Post(1.65f);
+                    Post(Foley.Coins);
                     ShowPage(Page.Floor);
                 });
             else
@@ -411,7 +411,7 @@ namespace CheeseCat.Atelier
                 Choice("Offer",Name(substitute)+" 권하기",-94,-88,201,()=>
                 {
                     if (!Store.Offer(substitute)) return;
-                    Post(1.52f);
+                    Post(Foley.Coins);
                     ShowPage(Page.Floor);
                 },art.mint);
             Choice("Goodbye","손님 보내기",substitute==Bread.None ? 0 : 112,-88,152,()=>
@@ -499,8 +499,8 @@ namespace CheeseCat.Atelier
             Title("영업 안내");
             Line("재료 그림을 차례로 누르면 치즈가 가져와요.",54);
             Line("왼쪽 반죽대에서 섞고 화덕에 넣어요.",21);
-            Line(Store.Continuous ? "손님은 30초 기다려요. 자동 버튼으로 보충을 켜요." : "다 구운 빵을 진열하고 문을 열면 손님이 와요.",-12);
-            Line("단골이 늘면 더 많은 손님이 찾아와요.",-45);
+            Line(Store.Continuous ? "빵이 없으면 30초, 비싸면 14초 기다려요." : "다 구운 빵을 진열하고 문을 열면 손님이 와요.",-12);
+            Line(Store.Continuous ? "자동 보충을 켜면 치즈가 알아서 빵을 채워요." : "단골이 늘면 더 많은 손님이 찾아와요.",-45);
             Choice("Read recipes","레시피 노트",0,-93,163,OpenBook);
         }
     }

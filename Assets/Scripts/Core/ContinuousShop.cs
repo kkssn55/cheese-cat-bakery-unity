@@ -20,6 +20,9 @@ namespace CheeseCat
     public sealed partial class BakeryBusiness
     {
         public const int Patience = 30000;
+        // Seconds left once a loaf is in the case but over their budget: enough to read the note
+        // and tap. Nobody blocks the till for half a minute over a price.
+        public const int PriceWait = 14000;
         public bool Continuous => book.continuous;
         public bool Automatic => book.automatic;
         public bool CanManage => Continuous || Hours == ShopHours.Preparing;
@@ -43,6 +46,45 @@ namespace CheeseCat
             book.hours = ShopHours.Open;
             if (Completed == Guests && VisitTime == 0) RollDay();
         }
+
+        // What the guest at the till would pay today for a loaf tagged above their budget.
+        // A hired cashier settles this alone, so there is nothing left to tap.
+        public int Deal => Continuous && Customer == BuyerStep.Waiting && Cashier < 0 && Stock(Wanted) > 0 &&
+            Price(Wanted) > Limit ? Limit : 0;
+
+        // One sale at the guest's price. The tag, and every later guest, keep the owner's price.
+        public bool Haggle() => Deal > 0 && Cash <= MaxCash - Deal && AtRegister(Wanted, Deal);
+
+        // Move the clock on once, instead of keeping a second deadline in the book. An absence keeps
+        // the full wait, because nobody is there to answer.
+        bool ShortenWait()
+        {
+            const int late = Visit + Patience - PriceWait;
+            if (settlingOffline || VisitTime >= late || Deal == 0) return false;
+            book.visitTime = late;
+            return true;
+        }
+
+        // The guests in line behind the one at the till, tomorrow's first ones after today's last.
+        // 1 is next. While the last guest walks out, the next one already heads the line.
+        public Bread Upcoming(int ahead)
+        {
+            if (!Continuous || ahead < 1) return Bread.None;
+            int i = Completed + ahead - (Customer == BuyerStep.Leaving ? 1 : 0);
+            return i < Guests ? Request(i) : NextDay(i - Guests);
+        }
+
+        // A loaf for that guest is already in the case, after everyone in front of them took theirs.
+        public bool InCase(int ahead)
+        {
+            var id = Upcoming(ahead);
+            if (id == Bread.None) return false;
+            int left = Stock(id) - (Wanted == id ? 1 : 0);
+            for (int i = 1; i < ahead; i++) if (Upcoming(i) == id) left--;
+            return left > 0;
+        }
+
+        Bread NextDay(int index) => index == 0 ? book.featured : MenuFor(Math.Min(MaxDay, Day + 1), index);
 
         void KeepTicket()
         {

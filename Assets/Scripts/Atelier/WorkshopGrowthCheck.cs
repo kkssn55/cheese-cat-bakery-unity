@@ -145,10 +145,10 @@ namespace CheeseCat.Atelier
             foreach (var v in Shot("growth-return")) yield return v;
             ShopClick("Continue service");
             yield return null;
-            // The pre-hire card was locked at seven sales. Only the card issued
+            // The pre-hire card was locked at nine sales. Only the card issued
             // after a live claim should use the new staff and outlet targets.
             var active=owner.Store;
-            Need(active.Mission.Target==7 && active.Mission.Progress==1,"Offline progress changed an issued card");
+            Need(active.Mission.Target==9 && active.Mission.Progress==1,"Offline progress changed an issued card");
             for (int i=0;i<3600 && !active.Mission.Ready;i++) TickBakery(.05f);
             Need(active.Mission.Ready,"First card stalled after hiring");
             yield return null;

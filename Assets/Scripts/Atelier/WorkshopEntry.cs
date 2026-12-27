@@ -42,7 +42,7 @@ namespace CheeseCat.Atelier
 #endif
             Application.targetFrameRate = 60;
             QualitySettings.antiAliasing = 2;
-            sound = new ShopSound(gameObject);
+            sound = new ShopSound(gameObject,art.sounds);
             hud = new ShopHud(transform,art,() => SetOpen(true),() => SetOpen(false));
             hud.Connect(Act,Tomorrow,ToggleSound,ToggleHaptics);
             ConfigureCheck();
@@ -80,6 +80,10 @@ namespace CheeseCat.Atelier
         void Tone(float pitch)
         {
             if (audible) sound.Play(pitch);
+        }
+        void Tone(Foley cue)
+        {
+            if (audible) sound.Play(cue);
         }
 
         void ToggleSound()

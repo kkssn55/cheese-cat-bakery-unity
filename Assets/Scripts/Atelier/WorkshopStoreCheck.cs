@@ -34,7 +34,8 @@ namespace CheeseCat.Atelier
         bool recordStore;
         int storeFrame, storeViews, shopSteps, inkFrames, returnInk;
         float shopAngle, guestAngle, shopMinTouch, shopMinText;
-        int walkingIn, walkingOut;
+        int walkingIn, walkingOut, movingUp;
+        ShopRun tracedShop;
         double storeContrast = double.PositiveInfinity;
         const string BlankFrame = "measure paper";
 
@@ -61,20 +62,26 @@ namespace CheeseCat.Atelier
             var cook=owner.Cook;
             var start=bakery.Baker.position;
             float x=cook.X, z=cook.Z;
-            var customer=bakery.Visitor;
-            Vector3 before=customer ? customer.position : Vector3.zero;
+            // Everyone on the shop floor, not only the guest at the till.
+            var stood=new Vector3?[bakery.Looks];
+            for (int i=0; i<stood.Length; i++)
+                if (bakery.Shopper(i).gameObject.activeSelf) stood[i]=bakery.Shopper(i).position;
+            bool sameShop=tracedShop==owner; // A new fixture puts its guests elsewhere.
+            tracedShop=owner;
             TickBakery(Step);
-            if (customer && customer==bakery.Visitor)
+            for (int i=0; sameShop && i<stood.Length; i++)
             {
-                Vector3 stride=customer.position-before;
+                var guest=bakery.Shopper(i);
+                if (stood[i]==null || !guest.gameObject.activeSelf) continue;
+                Vector3 stride=guest.position-stood[i].Value;
                 stride.y=0;
-                if (stride.sqrMagnitude>0)
-                {
-                    float angle=Vector3.Angle(stride,customer.forward);
-                    Need(Acceptance.HeadingMatches(angle),$"Customer heading off by {angle:F2}");
-                    guestAngle=Mathf.Max(guestAngle,angle);
-                    if (stride.z>0) walkingIn++; else walkingOut++;
-                }
+                if (stride.sqrMagnitude<=0) continue;
+                float angle=Vector3.Angle(stride,guest.forward);
+                Need(Acceptance.HeadingMatches(angle),$"Customer heading off by {angle:F2}");
+                guestAngle=Mathf.Max(guestAngle,angle);
+                if (guest==bakery.Visitor && owner.Store.Customer==BuyerStep.Leaving) walkingOut++;
+                else if (stride.z>0) walkingIn++;
+                else movingUp++;
             }
             Vector3 travel=bakery.Baker.position-start;
             travel.y=0;
@@ -332,6 +339,7 @@ namespace CheeseCat.Atelier
             Need(owner.Store.Sales==10,"No automatic cheese sale");
             RoundTrip();
             yield return "live-sale";
+            foreach (var v in InspectLine()) yield return v;
             foreach (var v in InspectMissions()) yield return v;
             foreach (var v in InspectEmptyWallet()) yield return v;
             foreach (var v in InspectGrowth()) yield return v;
@@ -535,9 +543,9 @@ namespace CheeseCat.Atelier
             ShopClick("Rush");
             yield return null;
             Need(!managing && !inside && hud.Open.isActiveAndEnabled,"Challenge inaccessible after playing");
-            Need(walkingIn>0 && walkingOut>0,"Missing customer movement");
-            Debug.Log($"Bakery traffic {Screen.width} arrival={walkingIn} departure={walkingOut} error={guestAngle:F2}");
-            Need(storeViews>=42 && inkFrames==storeViews && returnInk==9 && growthInk==13 && shopSteps>0 && Acceptance.Readable(storeContrast),
+            Need(walkingIn>0 && walkingOut>0 && movingUp>0,"Missing customer movement");
+            Debug.Log($"Bakery traffic {Screen.width} arrival={walkingIn} forward={movingUp} departure={walkingOut} error={guestAngle:F2}");
+            Need(storeViews>=42 && inkFrames==storeViews && returnInk==11 && growthInk==13 && shopSteps>0 && Acceptance.Readable(storeContrast),
                 "Incomplete bakery review");
             Debug.Log($"Bakery store {Screen.width} complete shots={storeViews} visits=5 sales=62 profit=33 " +
                 $"angles={shopAngle:F2} moving={shopSteps} minTouch={shopMinTouch:F2} minText={shopMinText:F2} contrast={storeContrast:F2}");
@@ -703,14 +711,14 @@ namespace CheeseCat.Atelier
             bool returning=label.StartsWith("return-",StringComparison.Ordinal) || label.StartsWith("growth-",StringComparison.Ordinal);
             string folderName=returning ? "continuous" : "bakery";
             File.WriteAllBytes(Path.Combine(captures,folderName,label+".png"),frame.EncodeToPNG());
-            if (returning)
-                File.WriteAllBytes(Path.Combine(captures,folderName,label+".jpg"),frame.EncodeToJPG(85));
+            File.WriteAllBytes(Path.Combine(captures,folderName,label+".jpg"),frame.EncodeToJPG(85));
             printed=frame.GetPixels32();
             Need(printed.Count(c=>c.r>248 && c.b>248 && c.g<10)<=Acceptance.MaxMissingShaderPixels,"Missing shop shader "+label);
             Need(printed.Where((c,i)=>i%149==0).Select(c=>c.r).Distinct().Count()>=Acceptance.MinRedLevels,"Blank shop "+label);
             CheckLayout();
             if (!hud.Blocked)
             {
+                CheckCards();
                 var feet=lens.WorldToScreenPoint(bakery.Baker.position);
                 var chest=lens.WorldToScreenPoint(bakery.Baker.position+Vector3.up*.54f);
                 Need(Safe.Contains(feet) && Safe.Contains(chest) && !HitsHud(feet) && !HitsHud(chest),
