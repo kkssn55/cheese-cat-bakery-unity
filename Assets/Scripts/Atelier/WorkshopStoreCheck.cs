@@ -522,6 +522,16 @@ namespace CheeseCat.Atelier
             yield return null;
             ShopClick("Options");
             foreach (var v in Shot("20-options")) yield return v;
+            string beforeMusic=Serialize(owner);
+            ShopClick("Music up");
+            ShopClick("Mute music");
+            yield return null;
+            CheckVisibleHud(1);
+            Need(music.Mix.Muted && music.Mix.Percent==40 && !music.Voice.isPlaying,"Incorrect muted music setting");
+            ShopClick("Music down");
+            ShopClick("Mute music");
+            Need(!music.Mix.Muted && music.Mix.Percent==VillageMix.DefaultPercent &&
+                beforeMusic==Serialize(owner),"Settings changed the shop");
             ShopClick("Help");
             foreach (var v in Shot("28-how-to")) yield return v;
             ShopClick("Close page");

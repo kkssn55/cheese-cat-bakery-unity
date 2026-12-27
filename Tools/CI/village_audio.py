@@ -1,0 +1,191 @@
+"""Record a real Linux player on its own Xvfb display and PulseAudio sink."""
+from array import array
+from contextlib import contextmanager
+import csv
+import json
+import math
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+import time
+import wave
+
+
+@contextmanager
+def sound_device(work):
+    # A private, local null sink. Never record a microphone or a user's desktop audio.
+    server = {**os.environ, 'PULSE_RUNTIME_PATH': str(work), 'PULSE_STATE_PATH': str(work),
+              'PULSE_COOKIE': str(work / 'cookie')}
+    env = {**server, 'PULSE_SERVER': 'unix:' + str(work / 'native'),
+           'PULSE_SINK': 'village', 'PULSE_LATENCY_MSEC': '50'}
+    with subprocess.Popen([
+        'pulseaudio', '-n', '--daemonize=no', '--exit-idle-time=-1', '--use-pid-file=no',
+        '--load=module-native-protocol-unix',
+        '--load=module-null-sink sink_name=village rate=48000 channels=2'], env=server) as pulse:
+        try:
+            for _ in range(100):
+                if pulse.poll() is not None:
+                    raise RuntimeError('Audio sink exited')
+                if (work / 'native').exists():
+                    sources = subprocess.run(['pactl', 'list', 'short', 'sources'], env=env, capture_output=True)
+                    if b'village.monitor' in sources.stdout:
+                        break
+                time.sleep(.1)
+            else:
+                raise RuntimeError('No private audio device')
+            # Keep the virtual sink at a fixed latency even before the player
+            # connects. Otherwise it can rewind seconds of idle PCM on startup.
+            with subprocess.Popen([
+                'pacat', '--playback', '--device=village', '--rate=48000', '--channels=2',
+                '--format=s16le', '--latency-msec=40', '/dev/zero'], env=env) as clock:
+                try:
+                    if clock.poll() is not None:
+                        raise RuntimeError('PulseAudio clock failed')
+                    yield env
+                finally:
+                    clock.terminate()
+        finally:
+            pulse.terminate()
+
+
+@contextmanager
+def capture(env, work, out):
+    # Both streams come from the running app. The single black row allows a
+    # 393-pixel game screen to be played on 4:2:0 hardware without cropping.
+    # Retain the same monitor's PCM separately for silence and loop checks.
+    cmd = [
+        'ffmpeg', '-nostdin', '-nostats', '-hide_banner', '-y',
+        '-thread_queue_size', '128', '-f', 'x11grab', '-probesize', '32', '-video_size', '852x393',
+        '-draw_mouse', '0', '-framerate', '12', '-i', env['DISPLAY'],
+        # Keep the wall-clock offset between the first screen and audio buffer.
+        '-isync', '0', '-thread_queue_size', '512', '-f', 'pulse', '-sample_rate', '48000',
+        '-channels', '2', '-fragment_size', '8192', '-i', 'village.monitor',
+        '-map', '0:v', '-map', '1:a', '-vf', 'pad=852:394:0:0:black',
+        '-c:v', 'libx264', '-threads', '3', '-pix_fmt', 'yuv420p',
+        '-preset', 'veryfast', '-crf', '19', '-r', '12', '-g', '24', '-c:a', 'aac',
+        '-b:a', '192k', '-movflags', '+faststart', str(out / 'village.mp4'),
+        '-map', '1:a', '-c:a', 'pcm_s16le', str(out / 'monitor.wav')]
+    log = work / 'ffmpeg.log'
+    with log.open('wb') as stream, subprocess.Popen(cmd, env=env, stderr=stream) as recorder:
+        try:
+            for _ in range(150):
+                if recorder.poll() is not None:
+                    raise RuntimeError('Recorder stopped')
+                if b'monitor.wav' in log.read_bytes():
+                    break
+                time.sleep(.1)
+            else:
+                raise RuntimeError('Recorder did not open the audio monitor')
+            yield
+        finally:
+            stopped = recorder.poll() is not None
+            if not stopped:
+                recorder.terminate()
+                try:
+                    recorder.wait(timeout=25)
+                except subprocess.TimeoutExpired:
+                    recorder.kill()
+                    recorder.wait()
+            if stopped or recorder.returncode not in (0, 255):
+                print(log.read_text(errors='replace')[-1600:])
+                raise RuntimeError('Recorder exited unexpectedly')
+    stamps = re.findall(r'start: (\d+\.\d+)', log.read_text(errors='replace'))
+    if len(stamps) != 2 or abs(float(stamps[0]) - float(stamps[1])) > 3:
+        raise ValueError('Expected two wall clock timestamps')
+    (out / 'starts.json').write_text(json.dumps(dict(video=float(stamps[0]), audio=float(stamps[1]))))
+
+
+def rms_db(pcm, second, length):
+    if second < 0:
+        raise ValueError('Sample precedes the recording')
+    n = round(length * pcm.getframerate())
+    pcm.setpos(round(second * pcm.getframerate()))
+    data = array('h', pcm.readframes(n))
+    if len(data) != n * 2:
+        raise ValueError('Short audio capture')
+    power = sum(x*x for x in data) / (n * 2 * 32768**2)
+    return round(10 * math.log10(max(1e-12, power)), 2)
+
+
+def measure(pcm, trace, start):
+    if (pcm.getnchannels(), pcm.getsampwidth(), pcm.getframerate()) != (2, 2, 48000):
+        raise ValueError('Expected 48 kHz stereo s16 PCM')
+    def at(row):
+        return int(row['utcMs']) / 1000 - start
+    pages = {}
+    wraps = []
+    last = 0
+    for row in trace:
+        page = row['page']
+        pages[page] = row
+        current = int(row['sample'])
+        if page in ('walking', 'map', 'square'):
+            if row['playing'] != 'True' or float(row['gain']) < .089:
+                raise ValueError('Playback interrupted in the village')
+            if last > 4500000 and current < 550000:
+                wraps.append(at(row))
+            elif current < last:
+                raise ValueError('Unexpected seek during play')
+        last = current
+    if len(wraps) != 1 or not {'walking', 'map', 'square'} <= set(pages):
+        raise ValueError('Expected a walk, a map return and a natural loop')
+    proof = {}
+    expected = {'preview': .09, 'louder': .16, 'muted': 0, 'restored': .16, 'master-off': 0,
+                'master-on': .09, 'floor': 0, 'entry': .09, 'exit': 0}
+    for page, gain in expected.items():
+        if page not in pages:
+            raise ValueError(f'Missing step {page}')
+        row = pages[page]
+        live = gain > 0
+        db = rms_db(pcm, at(row) - .65, .45)
+        if ((row['playing'] == 'True') != live or abs(float(row['gain']) - gain) > .0001
+                or (db < -65 if live else db > -75)):
+            raise ValueError(f'{page} does not match output {db} dBFS')
+        proof[page] = dict(end=round(at(row), 3), dBFS=db, gain=float(row['gain']))
+    # Inspect the real monitor on both sides of the first post-wrap frame.
+    seam = [rms_db(pcm, wraps[0] + i/10, .1) for i in range(-10, 10)]
+    if min(seam) < -78:
+        raise ValueError('Silent block at the loop boundary')
+    return dict(levels=proof, wrapSeconds=round(wraps[0], 3), seam100msDBFS=seam)
+
+
+def main():
+    players = list(Path('build/StandaloneLinux64').rglob('CheeseCatBakery.x86_64'))
+    if len(players) != 1 or not re.fullmatch(r':\d+(?:\.0)?', os.environ.get('DISPLAY', '')):
+        raise ValueError('Expected one Linux build in a private Xvfb job')
+    out = Path('player-music').resolve()
+    out.mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix='village-audio-') as temp:
+        work = Path(temp)
+        with sound_device(work) as env, capture(env, work, out):
+            log = work / 'player.log'
+            try:
+                subprocess.run([
+                    str(players[0].resolve()), '-force-glcore', '-screen-fullscreen', '0',
+                    '-screen-width', '852', '-screen-height', '393', '-logFile', str(log),
+                    '-bakery-check', '-village-music-check'], env={
+                        **env, 'BAKERY_FRAMES': str(out), 'LIBGL_ALWAYS_SOFTWARE': '1'},
+                    timeout=320, check=True)
+            finally:
+                if log.exists():
+                    for line in log.read_text(errors='replace').splitlines():
+                        if line.startswith(('Bakery music ', 'Bakery check failed', 'FMOD', 'AudioSettings')):
+                            print(line[:260])
+            # Let the device drain before finalising both output files.
+            time.sleep(1)
+    with (out / 'playback.csv').open() as rows, wave.open(str(out / 'monitor.wav')) as pcm:
+        data = measure(pcm, csv.DictReader(rows), json.loads((out / 'starts.json').read_text())['audio'])
+    print('Bakery music output', data)
+    (out / 'levels.json').write_text(json.dumps(data, indent=2) + '\n')
+
+
+if __name__ == '__main__':
+    # Always record a new, empty display, never an existing desktop.
+    if sys.argv[1:] == ['--inside-xvfb']:
+        main()
+    else:
+        subprocess.run(['xvfb-run', '-a', '-s', '-screen 0 852x393x24',
+                        sys.executable, __file__, '--inside-xvfb'], check=True)

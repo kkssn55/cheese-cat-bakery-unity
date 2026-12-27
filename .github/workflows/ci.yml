@@ -161,6 +161,21 @@ jobs:
             player-check/**/*.jpg
           if-no-files-found: error
           retention-days: 3
+      - name: Listen through one natural village loop in the running player
+        shell: bash
+        run: |
+          if ! (command -v pulseaudio && command -v pactl && command -v pacat && command -v ffmpeg); then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg pulseaudio pulseaudio-utils libasound2-plugins
+          fi
+          timeout 405s python3 Tools/CI/village_audio.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: village-playback
+          path: player-music/
+          if-no-files-found: warn
+          retention-days: 7
 
   build-apk:
     name: Android APK

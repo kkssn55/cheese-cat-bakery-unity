@@ -24,6 +24,9 @@ namespace CheeseCat.Atelier
             yield return new WaitForSecondsRealtime(1);
             testSafe=Screen.safeArea;
             Need(testSafe.width>testSafe.height && testSafe.height>0,"Missing landscape safe area");
+            // Isolated captures normally suppress all sounds. Use the default
+            // master setting and record the actual playback cursor on iOS.
+            ToggleSound();
             TickBakery(0);
 
             // Sample the exact backing of the glyphs for each village HUD
@@ -72,7 +75,8 @@ namespace CheeseCat.Atelier
                     CheckVisibleHud(density);
                     size+=$" safe={Safe.xMin:F0},{Safe.yMin:F0},{Safe.width:F0},{Safe.height:F0}"+
                         $" touchPx={minTouch:F1} density={density:F3} text1080={minText1080:F1}"+
-                        $" edges={edgeLeft:F0},{Screen.width-edgeRight:F0}";
+                        $" edges={edgeLeft:F0},{Screen.width-edgeRight:F0}"+
+                        $" musicPlaying={music.Voice.isPlaying} sample={music.Voice.timeSamples} gain={music.Voice.volume:F3}";
                 }
                 File.WriteAllText(marker,size+contrast);
                 contrast="";

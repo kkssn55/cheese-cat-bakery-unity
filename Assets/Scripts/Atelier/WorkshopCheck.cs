@@ -551,6 +551,11 @@ namespace CheeseCat.Atelier
         {
             if (!isolated) yield break;
             yield return null;
+            if (Environment.GetCommandLineArgs().Contains("-village-music-check"))
+            {
+                yield return RecordVillageMusic();
+                yield break;
+            }
             // The rush keeps its two phone sizes, with their fixed pixel samples. The open shop is all of it here.
             var frames = (shopOnly ? TradingDay() : Round()).GetEnumerator();
             var end = new WaitForEndOfFrame();

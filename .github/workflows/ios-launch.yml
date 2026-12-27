@@ -144,3 +144,41 @@ jobs:
             ${{ runner.temp }}/build.log
           if-no-files-found: ignore
           retention-days: 7
+
+  review:
+    # Keep the full simctl originals. The tablet and phone recordings together
+    # can exceed a gigabyte, so also offer the exact PNGs with shorter previews.
+    name: Full iOS screens and lightweight walk previews
+    needs: launch
+    if: ${{ !cancelled() && needs.launch.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Get only the completed launch artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -n ios-launch -D "$RUNNER_TEMP/take"
+      - name: Keep whole frames and record the preview timing
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          mkdir -p review/launch
+          cp "$RUNNER_TEMP"/take/launch/*-review-*.png review/launch/
+          for src in "$RUNNER_TEMP"/take/launch/*-review-walk.mp4; do
+            seconds=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$src")
+            [[ "$seconds" =~ ^[0-9]+([.][0-9]+)?$ ]]
+            rate=$(awk -v s="$seconds" 'BEGIN { print (s>48 ? 48/s : 1) }')
+            echo "$(basename "$src") sourceSeconds=$seconds durationMultiplier=$rate" | tee -a review/timing.txt
+            ffmpeg -nostdin -v error -i "$src" -an \
+              -vf "setpts=(PTS-STARTPTS)*$rate,fps=24,scale=1280:1280:force_original_aspect_ratio=decrease:force_divisible_by=2" \
+              -c:v libx264 -pix_fmt yuv420p -preset veryfast -crf 18 -movflags +faststart "review/launch/$(basename "$src")"
+          done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ios-review
+          path: review/
+          if-no-files-found: error
+          retention-days: 7
