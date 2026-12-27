@@ -144,7 +144,7 @@ namespace CheeseCat.Atelier
             var recipe=Paper(rail.transform,"Recipes",Mint,()=>ShowPage(Page.Prepare),-129,2,101,57);
             breadImage=Art(recipe.transform,art.MenuPicture(Bread.Cheese),-23,11,28,25);
             recipeTab=InkAt(recipe.transform,"레시피",15,13,11,44,20);
-            recipeLabel=InkAt(recipe.transform,"",16,0,-9,83,21);
+            recipeLabel=InkAt(recipe.transform,"",16,0,-7,83,21);
             for(int k=0; k<3; k++)
             {
                 var item=(WorkPlace)(k+1);
@@ -154,8 +154,8 @@ namespace CheeseCat.Atelier
                 Place(tap.transform,.5f,.5f,x,2,59,55);
                 Glaze(tap.image,55);
                 bins[k]=tap;
-                supplies[k]=Art(tap.transform,art.Tool(new[] { "flour","milk","egg" }[k]),0,10,31,28);
-                ratios[k]=InkAt(tap.transform,"",16,0,-10,43,19);
+                supplies[k]=Art(tap.transform,art.Tool(new[] { "flour","milk","egg" }[k]),0,11,29,25);
+                ratios[k]=InkAt(tap.transform,"",16,0,-7,43,19);
                 checks[k]=Art(tap.transform,art.Tool("check"),18,15,18,18);
             }
             var count=Paper(rail.transform,"Batch",art.Tool("sky"),()=>ShowPage(Page.Portions),146,2,60,55);

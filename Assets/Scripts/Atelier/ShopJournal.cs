@@ -244,10 +244,10 @@ namespace CheeseCat.Atelier
                         Post(1.01f);
                         ShowPage(Page.Portions);
                     },x,-90,67,50);
-                    Art(back.transform,supplies[i].sprite,-10,-2,27,26);
-                    InkAt(back.transform,n.ToString(),16,16,-3,21,25);
+                    Art(back.transform,supplies[i].sprite,-10,2,27,26);
+                    InkAt(back.transform,n.ToString(),16,15,2,21,25);
                     back.interactable=n>0;
-                    if (n==0) back.image.color=new Color(.86f,.79f,.74f,1);
+                    if (n==0) back.image.color=new Color(.95f,.93f,.89f,1);
                 }
                 Choice("Clear bowl","전부 빼기",110,-89,153,()=>
                 {
@@ -292,10 +292,10 @@ namespace CheeseCat.Atelier
                 Bread id=list[offset+j];
                 float x=(j-(shown-1)*.5f)*104;
                 var pick=Paper(Leaf,"Details "+id,art.Tool(id==Store.Featured.Id ? "mint" : "ivory"),()=>Select(id),x,4,99,95);
-                Art(pick.transform,art.MenuPicture(id),0,15,45,36);
+                Art(pick.transform,art.MenuPicture(id),0,21,43,34);
                 if(id==Store.Featured.Id) Art(pick.transform,art.Tool("star"),32,32,23,23);
-                InkAt(pick.transform,Name(id),16,0,-13,84,21);
-                InkAt(pick.transform,Store.Price(id)+"골드",14,0,-31,79,21);
+                InkAt(pick.transform,Name(id),16,0,-6,84,21);
+                InkAt(pick.transform,Store.Price(id)+"골드",14,0,-24,79,21);
                 InkAt(Leaf,$"진열 {Store.Stock(id)}  주문 {Store.Demand(id)}",14,x,-56,103,22);
             }
             if (list.Count>4)
