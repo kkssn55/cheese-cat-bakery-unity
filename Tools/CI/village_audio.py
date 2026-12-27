@@ -7,6 +7,7 @@ import math
 import os
 from pathlib import Path
 import re
+from statistics import median
 import subprocess
 import sys
 import tempfile
@@ -95,7 +96,34 @@ def capture(env, work, out):
     stamps = re.findall(r'start: (\d+\.\d+)', log.read_text(errors='replace'))
     if len(stamps) != 2 or abs(float(stamps[0]) - float(stamps[1])) > 3:
         raise ValueError('Expected two wall clock timestamps')
-    (out / 'starts.json').write_text(json.dumps(dict(video=float(stamps[0]), audio=float(stamps[1]))))
+    starts = recording_clocks(out / 'village.mp4', float(stamps[0]), float(stamps[1]))
+    (out / 'starts.json').write_text(json.dumps(starts, indent=2) + '\n')
+
+
+def monitor_offset(pts, initial):
+    # The MP4 preserves the PulseAudio buffer timestamps. A plain WAV stores
+    # only consecutive samples, losing gaps while the virtual sink warms up.
+    # Each FFmpeg AAC-LC packet covers 1,024 samples, including one packet of
+    # encoder delay before the first input sample. Measure the stable offset
+    # independently of the app or its sound levels. Reject subsequent gaps.
+    frame = 1024 / 48000
+    if len(pts) < 150 or abs(pts[0] + frame - initial) > .025:
+        raise ValueError('Incomplete or inconsistent AAC clock')
+    offsets = [value - (i - 1) * frame for i, value in enumerate(pts) if i * frame >= 2]
+    offset = median(offsets)
+    drift = max(offsets) - min(offsets)
+    if drift > .08 or abs(offset - initial) > 1.5:
+        raise ValueError(f'Unstable output clock, offset={offset:.4f} drift={drift:.4f}')
+    return offset, drift
+
+
+def recording_clocks(movie, video, initial_audio):
+    data = json.loads(subprocess.check_output([
+        'ffprobe', '-v', 'error', '-select_streams', 'a:0', '-show_packets',
+        '-show_entries', 'packet=pts_time', '-of', 'json', str(movie)]))
+    pts = [float(packet['pts_time']) for packet in data['packets']]
+    offset, drift = monitor_offset(pts, initial_audio - video)
+    return dict(video=video, initialAudio=initial_audio, audio=video+offset, driftSeconds=drift)
 
 
 def rms_db(pcm, second, length):

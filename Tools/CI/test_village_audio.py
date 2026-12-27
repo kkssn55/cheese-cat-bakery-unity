@@ -6,6 +6,23 @@ import wave
 import village_audio as audio
 
 
+class RecordingClockTests(unittest.TestCase):
+    def test_startup_gaps_are_missing_from_pcm_but_preserved_in_mp4(self):
+        pts = [1.25 + (i-1)*1024/48000 + min(i, 15)*.03 for i in range(400)]
+        offset, drift = audio.monitor_offset(pts, 1.25)
+        self.assertAlmostEqual(offset, 1.70)
+        self.assertAlmostEqual(drift, 0)
+
+    def test_a_later_dropout_is_not_a_startup_gap(self):
+        pts = [1.25 + (i-1)*1024/48000 + (.11 if i > 200 else 0) for i in range(400)]
+        with self.assertRaisesRegex(ValueError, 'Unstable'):
+            audio.monitor_offset(pts, 1.25)
+
+    def test_missing_packet_timestamps_fail(self):
+        with self.assertRaisesRegex(ValueError, 'Incomplete'):
+            audio.monitor_offset([], 1.25)
+
+
 class VillageAudioTests(unittest.TestCase):
     def setUp(self):
         self.trace = []
