@@ -196,9 +196,11 @@ namespace CheeseCat.Atelier
             {
                 var spot = GuestLine.At(0,s.VisitTime);
                 x=spot.X; z=spot.Z; heading=spot.Yaw; steps=spot.Steps; stride=spot.Pace;
+                // Still looking round as in the line, until they look up at the bread.
+                look=Mathf.Lerp(BakehouseView.Glance(customer,time)*(1-stride),1,look);
             }
             guest.SetPositionAndRotation(BakehouseView.World(x,.018f,z),Quaternion.Euler(0,heading,0));
-            room.GuestRig(customer).Draw(time,steps,look,stride,hello,
+            room.GuestRig(customer).Draw(BakehouseView.Rhythm(customer,time),steps,look,stride,hello,
                 sale ? Ease(elapsed*6) : 0);
             if (sale)
             {

@@ -51,6 +51,8 @@ namespace CheeseCat.Atelier
         {
             Need(art.sounds.Length==System.Enum.GetValues(typeof(Foley)).Length &&
                 art.sounds.All(c=>c && c.length>.08f && c.length<1.2f && c.channels==1),"Missing shop recordings");
+            // The day goes on afterwards with the shop that was open.
+            var open=owner;
             var seed=new BakeryBusiness();
             seed.StartService();
             var book=seed.Snapshot();
@@ -91,8 +93,10 @@ namespace CheeseCat.Atelier
             Need(closest>.7f,$"Guests walk through each other {closest:F2}");
 
             // Too dear: the big button settles it in one tap, and the tag stays.
+            // It is also the last sale of the goal.
             book=s.Snapshot();
-            Need(BakeryBusiness.TryRestore(book,out s) && s.Promote(Bread.Cheese),"Bad price fixture");
+            book.missionProgress=s.Mission.Target-1;
+            Need(BakeryBusiness.TryRestore(book,out s) && s.Mission.Kind==MissionKind.Sell && s.Promote(Bread.Cheese),"Bad price fixture");
             owner=new ShopRun(s);
             hud.InspectBusiness(owner);
             TickBakery(0);
@@ -114,6 +118,12 @@ namespace CheeseCat.Atelier
             ShopClick("Shop door");
             Need(!hud.Blocked && s.Cash==cash+deal && s.Stock(Bread.Cheese)==stock-1 && s.Price(Bread.Cheese)==tag &&
                 s.Customer==BuyerStep.Leaving && s.LastPrice==deal,"One tap did not settle the price");
+            Need(s.Mission.Ready && Says($"목표 달성 · {s.Mission.Reward}골드 받기"),"The goal passed without a word");
+            // The second tap of a double tap changes nothing.
+            int pending=owner.Pending;
+            bool automatic=s.Automatic;
+            ShopClick("Shop door");
+            Need(!hud.Blocked && owner.Pending==pending && s.Automatic==automatic && s.Cash==cash+deal,"A second tap on the price did something else");
             RoundTrip();
             for (int i=0; i<4000 && s.PriceLosses==0; i++)
             {
@@ -122,6 +132,9 @@ namespace CheeseCat.Atelier
             }
             Need(s.PriceLosses==1 && Says("비싸서 그냥 갔어요"),"A lost sale went unnoticed");
             Debug.Log($"Bakery line {Screen.width} visits=4 closest={closest:F2} deal={deal}/{tag}");
+            owner=open;
+            hud.InspectBusiness(owner);
+            TickBakery(0);
             yield return null;
         }
 

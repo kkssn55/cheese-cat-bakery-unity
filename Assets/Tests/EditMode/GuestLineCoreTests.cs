@@ -13,7 +13,7 @@ namespace CheeseCat.Tests
         [Test]
         public void EveryoneHasMovedUpBeforeTheTillCanSell()
         {
-            for (int t = GuestLine.InLine; t <= Last; t += 50)
+            for (int t = GuestLine.InLine; t <= Last; t += 10)
             {
                 var till = GuestLine.At(0, t);
                 Assert.That((till.X, till.Z), Is.EqualTo((GuestLine.TillX, GuestLine.TillZ)));
@@ -25,7 +25,8 @@ namespace CheeseCat.Tests
                     Assert.That(spot.Pace, Is.Zero);
                 }
             }
-            Assert.That(GuestLine.InLine, Is.LessThan(BakeryBusiness.Visit));
+            // A restock for a waiting guest takes the visit back this far. Nobody may start walking again.
+            Assert.That(GuestLine.InLine, Is.LessThanOrEqualTo(BakeryBusiness.Visit - BakeryBusiness.Restock));
         }
 
         // The served guest walks out while the clock is negative. The next visit starts where it ended.

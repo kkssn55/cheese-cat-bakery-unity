@@ -14,8 +14,9 @@ namespace CheeseCat
         public const float Stand = 62;
         // A guest walks 3.55 units between the door and the till. VisitorRig counts its steps by that.
         public const float Walk = 3.55f;
-        // The newcomer is at the end of the line before the earliest sale can call the next one forward.
-        public const int ComesIn = 250, InLine = 2950;
+        // The newcomer is at the end of the line before the earliest sale can call the next one forward,
+        // and before the moment a loaf put out for a waiting guest takes the visit back to.
+        public const int ComesIn = 100, InLine = 2630;
 
         public readonly struct Spot
         {

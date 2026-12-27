@@ -205,9 +205,13 @@ namespace CheeseCat.Atelier
             guest.SetPositionAndRotation(World(spot.X,.018f,spot.Z),Quaternion.Euler(0,spot.Yaw,0));
             queued[place-1] = new Vector4(guest.position.x,guest.position.z,0,1);
             // Look round now and then, each in their own time.
-            float glance = .35f+.35f*Mathf.Sin(seconds*(.7f+.16f*place)+place*2);
-            guestMotion[look].Draw(seconds+place*1.7f,spot.Steps,spot.Pace>0 ? 0 : glance,spot.Pace,0,0);
+            // The rhythm belongs to the guest, not to the place, and fades with the walk, so nobody
+            // twitches when the line moves up.
+            guestMotion[look].Draw(Rhythm(look,seconds),spot.Steps,Glance(look,seconds)*(1-spot.Pace),spot.Pace,0,0);
         }
+
+        public static float Rhythm(int look, float seconds) => seconds+look*1.7f;
+        public static float Glance(int look, float seconds) => .35f+.35f*Mathf.Sin(seconds*(.7f+.16f*look)+look*2);
 
         public int Looks => visitors.Length;
         public Transform Shopper(int look) => visitors[look];

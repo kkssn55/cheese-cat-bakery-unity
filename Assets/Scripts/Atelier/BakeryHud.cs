@@ -219,8 +219,14 @@ namespace CheeseCat.Atelier
             savedStep=-1;
         }
 
+        // After a deal the same button means something else at once. A second or late tap on the price
+        // must not switch the refill off or open the ledger.
+        const float GateRest=.6f;
+        float gateRest;
+        int priorDeal;
         void DoorAction()
         {
+            if (gateRest>0) return;
             var action=ThumbAction();
             if (action!=WorkPlace.Floor) { Order(action); return; }
             if (Store.CanClose)
@@ -238,7 +244,7 @@ namespace CheeseCat.Atelier
             else if (Store.Deal>0)
             {
                 // One tap, or they leave. Their ticket still opens the other choices.
-                if (Store.Haggle()) Post(Foley.Coins);
+                if (Store.Haggle()) { gateRest=GateRest; Post(Foley.Coins); }
                 else CustomerPage();
             }
             else if (run.Guide==null && Store.InBowl>0) ShowPage(Page.Portions);
@@ -394,6 +400,9 @@ namespace CheeseCat.Atelier
                 noticeLeft-=dt;
                 if (noticeLeft<=0) savedStep=-1;
             }
+            if (gateRest>0) gateRest-=dt;
+            if (priorDeal>0 && Store.Deal==0) gateRest=GateRest;
+            priorDeal=Store.Deal;
             DrawCards(room);
             var nextStation=run.Suggest();
             var planned=run.Current;

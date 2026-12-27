@@ -302,6 +302,8 @@ namespace CheeseCat.Atelier
             place==WorkPlace.Egg ? Foley.Egg : place==WorkPlace.Board ? Foley.Dough :
             place==WorkPlace.Oven ? Foley.Oven : Foley.Plate;
 
+        ShopRun goalShop;
+        bool goalReady;
         void TickBakery(float dt)
         {
             hud.Fit(Safe,Screen.width,Screen.height,Screen.dpi/160);
@@ -313,7 +315,6 @@ namespace CheeseCat.Atelier
             int ms=(int)shopPartial;
             shopPartial-=ms;
             var previous=store.Step;
-            bool ready=store.Mission.Ready;
             int sales=store.Sales, dayBefore=store.Day, missed=store.Missed, priced=store.PriceLosses;
             bool changed=store.Advance(ms);
             owner.Tick(dt);
@@ -335,7 +336,12 @@ namespace CheeseCat.Atelier
                 StoreShop();
             }
             if (owner.Notice!=null) hud.Notify(owner.Notice);
-            if (!ready && store.Mission.Ready)
+            // Compared with the last look, not with the start of this tick: a price settled with a tap
+            // completes a goal between two ticks.
+            if (goalShop!=owner) { goalShop=owner; goalReady=store.Mission.Ready; }
+            bool ready=goalReady;
+            goalReady=store.Mission.Ready;
+            if (!ready && goalReady)
             {
                 hud.Notify($"목표 달성 · {store.Mission.Reward}골드 받기");
                 Tone(Foley.Goal);
