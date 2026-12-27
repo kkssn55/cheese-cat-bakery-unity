@@ -10,7 +10,7 @@ Shader "CheeseCat/VillagePencil"
         _Clock ("Square clock", Float) = 0
         _Flex ("Branch and flower movement", Float) = 0
         _Water ("Fountain", Float) = 0
-        _Roof ("Warm roof, cool station, mint park", Float) = 0
+        _Roof ("Roof palette, negative before opening", Float) = 0
         _Fur ("Coat", Float) = 0
         _Bridge ("Deck", Float) = 0
         _Mill ("Gingerbread windmill", Float) = 0
@@ -47,7 +47,7 @@ Shader "CheeseCat/VillagePencil"
             Stroke o;
             float3 w=mul(unity_ObjectToWorld,v.vertex).xyz;
             float3 local=w-unity_ObjectToWorld._m03_m13_m23;
-            o.paper=mul((float3x3)UNITY_MATRIX_V,local).xy;
+            o.paper=mul((float3x3)UNITY_MATRIX_V,local).xy*(1.+.72*_Fur);
             if (_Flex>0.)
             {
                 // Roots stay planted. Each crown bends along the breeze with
@@ -119,11 +119,21 @@ Shader "CheeseCat/VillagePencil"
                 half tile=smoothstep(.08,.32,paint.r-paint.g)*smoothstep(1.8,2.9,i.w.y);
                 paint=lerp(paint,paint*half3(1.12,.91,.88)+half3(.035,.023,.056),tile);
             }
-            if (_Roof>1.5)
+            if (abs(_Roof)>1.5)
             {
+                bool station=abs(_Roof)<2.5;
+                half3 tint=station ? half3(.368,.70,.975) : half3(.475,.84,.65);
                 half tile=smoothstep(1.72,2.51,i.w.y)*smoothstep(-.095,.045,paint.g-paint.r);
-                half3 tint=_Roof<2.5 ? half3(.33,.677,.87) : half3(.48,.84,.635);
-                paint=lerp(paint,tint*(paint.g+.39),tile*.79);
+                half value=paint.g+.39;
+                if (_Roof<0.)
+                {
+                    // The cat-eared platform and rose garden precede the two
+                    // branches. Match the canopy, leaving timber and brass.
+                    tile=station ? smoothstep(2.09,2.38,i.w.y)*smoothstep(.19,.48,paint.g) :
+                        smoothstep(1.34,1.62,i.w.y)*smoothstep(.16,.29,paint.r-paint.g);
+                    value=dot(paint.rg,half2(.58,.42))+.35;
+                }
+                paint=lerp(paint,tint*value,tile*.84);
             }
             if (_Mill>.5)
             {

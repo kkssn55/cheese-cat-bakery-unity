@@ -146,8 +146,11 @@ namespace CheeseCat.Atelier
                     int hand=id%2==0 ? -1 : 1;
                     float wave=Mathf.Max(sign==hand ? greeting : 0,sign==nearPaw ? hello : 0);
                     float flick=Mathf.Sin(time*14)*wave;
+                    // The kitten's paw starts behind its belly. Lift it higher
+                    // for a clear silhouette without pulling the bigger coats.
+                    float liftArm=small ? 54 : 40;
                     joints[Shoulder+side].localRotation=Quaternion.Euler(
-                        sign*34*swing*(1-wave)-25*wave+5*flick,sign*42*wave,sign*(7+40*wave));
+                        sign*34*swing*(1-wave)-25*wave+5*flick,sign*42*wave,sign*(7+liftArm*wave));
                     joints[Elbow+side].localRotation=Quaternion.Euler(
                         -9-16*Mathf.Abs(swing)*(1-wave)-11*wave+15*flick,sign*5*wave,sign*(15*wave+38*flick));
                 }

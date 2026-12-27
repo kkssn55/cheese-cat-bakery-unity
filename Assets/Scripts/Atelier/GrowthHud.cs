@@ -8,6 +8,7 @@ namespace CheeseCat.Atelier
         int worker;
         Page streetFrom;
         Button village;
+        RectTransform villageGuide;
         readonly Button[] addresses=new Button[3];
         public bool StreetOpen => page==Page.Street || Strolling;
         public bool Strolling => page==Page.Stroll;
@@ -226,6 +227,7 @@ namespace CheeseCat.Atelier
             var mode=Sign("Walk",Strolling ? "마을 지도" : "둘러보기",104,art.villageLeaf,
                 ()=>ShowPage(Strolling ? Page.Street : Page.Stroll));
             Place(mode.transform,1,1,-133,-31,104,52);
+            villageGuide=(RectTransform)mode.transform;
             if (Strolling) return;
             var sign=Art(Leaf,art.door,0,0,166,52,false);
             // Leave the whole train visible above the post office.
@@ -250,7 +252,14 @@ namespace CheeseCat.Atelier
         void DrawAddresses(BakehouseView room)
         {
             sheet.rectTransform.sizeDelta=Safe.sizeDelta;
-            if (Strolling) return;
+            if (Strolling)
+            {
+                // Both buttons share the top right anchor. Use the actual left
+                // button and the same edge guide the HUD applies in Fit.
+                var corner=last.max+(villageGuide.anchoredPosition+villageGuide.rect.min)*scale;
+                room.FrameGreetings(given,corner);
+                return;
+            }
             for(int i=0;i<addresses.Length;i++)
             {
                 var target=(RectTransform)addresses[i].transform;

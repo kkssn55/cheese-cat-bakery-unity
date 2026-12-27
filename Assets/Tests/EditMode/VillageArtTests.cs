@@ -96,6 +96,53 @@ namespace CheeseCat.Tests
         }
 
         [Test]
+        public void AReplyStaysBesideTheEarWhenPannedAgainstTheMapButton()
+        {
+            var art=WorkshopArt.Load();
+            var parent=new GameObject("Crowded corner");
+            var lens=StreetCamera(parent);
+            var screen=new RenderTexture(667,375,0);
+            lens.targetTexture=screen;
+            lens.orthographic=true;
+            try
+            {
+                using (var room=new BakehouseView(art,parent.transform,lens,true))
+                {
+                    var safe=new Rect(0,0,667,375);
+                    var corner=new Vector2(415,317);
+                    room.Street(true,true,safe,667,375,1.61f,true);
+                    var heart=room.Root.Find("Riverside village").GetComponentsInChildren<SpriteRenderer>()
+                        .Single(s=>s.sprite==art.greeting && s.enabled);
+                    var original=heart.transform.position;
+                    room.FrameGreetings(safe,corner);
+                    Assert.That(heart.transform.position,Is.EqualTo(original));
+                    // The upper edge would now be inside the button.
+                    var crowded=new Vector3(467,corner.y-3,lens.WorldToScreenPoint(original).z);
+                    heart.transform.position=lens.ScreenToWorldPoint(crowded);
+                    room.FrameGreetings(safe,corner);
+                    var at=lens.WorldToScreenPoint(heart.transform.position);
+                    Assert.That(at.x,Is.LessThan(crowded.x-5));
+                    Assert.That(at.z,Is.EqualTo(crowded.z).Within(.001f));
+                    Assert.That(heart.color.a,Is.GreaterThan(.9f));
+                    var bounds=heart.localBounds;
+                    for (int i=0;i<4;i++)
+                    {
+                        var sign=new Vector3((i&1)==0 ? -1 : 1,(i&2)==0 ? -1 : 1,0);
+                        var vertex=bounds.center+Vector3.Scale(bounds.extents,sign);
+                        var p=lens.WorldToScreenPoint(heart.transform.TransformPoint(vertex));
+                        Assert.That(p.y,Is.LessThan(corner.y));
+                    }
+                }
+            }
+            finally
+            {
+                lens.targetTexture=null;
+                Object.DestroyImmediate(screen);
+                Object.DestroyImmediate(parent);
+            }
+        }
+
+        [Test]
         public void FourSailsTurnWithoutPullingTheDoorOrTheRoof()
         {
             var art=WorkshopArt.Load();

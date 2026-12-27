@@ -5,6 +5,34 @@ namespace CheeseCat.Atelier
 {
     public sealed partial class BakehouseView
     {
+        public void FrameGreetings(Rect safe,Vector2 buttons)
+        {
+            // Work in the camera plane, after the current pinch and pan. The
+            // heart stays at the cat's depth, even as it clears a screen edge.
+            for (int i=0;i<walkers.Length;i++)
+            {
+                var heart=details.Heart(i);
+                if (!heart.enabled) continue;
+                var p=Camera.WorldToScreenPoint(heart.transform.position);
+                float pixels=stroll.Pixels;
+                float radius=heart.sprite.bounds.extents.magnitude*heart.transform.lossyScale.x*pixels+1;
+                float near=Mathf.InverseLerp(buttons.x-radius-.48f*pixels,buttons.x-radius,p.x);
+                float limit=Mathf.SmoothStep(safe.yMax,buttons.y,near)-radius;
+                float drop=Mathf.Max(0,p.y-limit);
+                if (drop<=0) continue;
+                // Tuck beside the ear when the top is crowded. Let it fade as
+                // the head leaves the frame so it never sticks to the HUD.
+                float side=Mathf.Min(2*drop,.63f*pixels);
+                float fromLeft=(p.x-safe.xMin-radius)/pixels;
+                p.x+=side*Mathf.SmoothStep(1,-1,fromLeft);
+                p.y-=drop;
+                heart.transform.position=Camera.ScreenToWorldPoint(p);
+                var tint=heart.color;
+                tint.a*=Mathf.SmoothStep(1,0,Mathf.InverseLerp(.54f,.95f,drop/pixels));
+                heart.color=tint;
+            }
+        }
+
         // The illustrations live in the same depth buffer as the models. A train
         // passes behind the roofs, and falling petals disappear behind branches.
         sealed class VillageDetails
@@ -18,6 +46,7 @@ namespace CheeseCat.Atelier
             readonly Transform engine, carriage, flag;
             readonly Transform[] signs=new Transform[2];
             readonly SpriteRenderer[] hearts=new SpriteRenderer[VillageSquare.Residents];
+            public SpriteRenderer Heart(int id) => hearts[id];
             static readonly Quaternion Front=Quaternion.Euler(VillageCamera.Pitch,180,0);
 
             // Atlas coordinates are measured from the upper left of each

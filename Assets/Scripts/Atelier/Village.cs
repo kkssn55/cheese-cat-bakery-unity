@@ -48,6 +48,8 @@ namespace CheeseCat.Atelier
             if (cat) paint.SetFloat("_Fur",1);
             for (int i=0;i<VillageSquare.Shops.Count;i++)
                 if (model==VillageSquare.Shops[i].Model) paint.SetFloat("_Roof",i+1);
+            for (int i=0;i<VillageSquare.BeforeOpening.Count;i++)
+                if (model==VillageSquare.BeforeOpening[i].Model) paint.SetFloat("_Roof",-(i+2));
             if (model==VillageSquare.Bridge) paint.SetFloat("_Bridge",1);
             if (model=="hamlet_garden_fountain")
             {
