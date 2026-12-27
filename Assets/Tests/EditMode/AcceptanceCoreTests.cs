@@ -41,6 +41,7 @@ namespace CheeseCat.Tests
             Assert.That((Acceptance.CompactWidth, Acceptance.CompactHeight), Is.EqualTo((640, 360)));
             Assert.That((Acceptance.WideWidth, Acceptance.WideHeight), Is.EqualTo((852, 393)));
             Assert.That((Acceptance.TabletWidth, Acceptance.TabletHeight), Is.EqualTo((1024, 768)));
+            Assert.That((Acceptance.SmallWidth, Acceptance.SmallHeight), Is.EqualTo((667, 375)));
             Assert.That(Acceptance.ViewsPerSize, Is.EqualTo(12));
             Assert.That(Acceptance.MaxLayoutViolations, Is.Zero);
             Assert.That(Acceptance.MaxMissingShaderPixels, Is.Zero);

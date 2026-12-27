@@ -28,16 +28,18 @@ namespace CheeseCat.Atelier
         int ovenFrames;
         const float Step = 1f/30;
 
-        bool tablet;
+        bool shopOnly;
         partial void ConfigureCheck()
         {
             if (!Environment.GetCommandLineArgs().Contains("-bakery-check")) return;
             isolated = true;
             bool small = Screen.width == Acceptance.CompactWidth;
             // An iPad has no cutout beside the shop, only the home indicator below.
-            tablet = Screen.width == Acceptance.TabletWidth;
-            float inset = tablet ? 0 : small ? Acceptance.CompactCutout : Acceptance.WideCutout;
-            testSafe = new Rect(inset,Acceptance.BottomInset, Screen.width-2*inset, Screen.height-Acceptance.BottomInset);
+            bool button = Screen.width == Acceptance.SmallWidth;
+            shopOnly = button || Screen.width == Acceptance.TabletWidth;
+            float inset = shopOnly ? 0 : small ? Acceptance.CompactCutout : Acceptance.WideCutout;
+            float below = button ? 0 : Acceptance.BottomInset;
+            testSafe = new Rect(inset,below, Screen.width-2*inset, Screen.height-below);
             QualitySettings.vSyncCount = 0;
             Application.targetFrameRate = -1;
             Application.runInBackground = true;
@@ -609,7 +611,7 @@ namespace CheeseCat.Atelier
             if (!isolated) yield break;
             yield return null;
             // The rush keeps its two phone sizes, with their fixed pixel samples. The open shop is all of it here.
-            var frames = (tablet ? TradingDay() : Round()).GetEnumerator();
+            var frames = (shopOnly ? TradingDay() : Round()).GetEnumerator();
             var end = new WaitForEndOfFrame();
             frame = new Texture2D(Screen.width,Screen.height,TextureFormat.RGB24,false);
             var film = Screen.width == Acceptance.WideWidth;
@@ -629,7 +631,7 @@ namespace CheeseCat.Atelier
                     if (ovenFrame != null) Destroy(ovenFrame);
                     Debug.Log($"Bakery sequence {Screen.width} frames={ovenFrames}");
                     Debug.Log($"Bakery complete {Screen.width} shots {shotCount} film {movieFrame}");
-                    Application.Quit(tablet || shotCount == Acceptance.ViewsPerSize ? 0 : 1);
+                    Application.Quit(shopOnly || shotCount == Acceptance.ViewsPerSize ? 0 : 1);
                     break;
                 }
                 yield return end;

@@ -149,7 +149,7 @@ jobs:
           targetPlatform: StandaloneLinux64
           buildName: CheeseCatBakery
           versioning: None
-      - name: Walk through a complete day at two phone widths, and the open shop on a tablet
+      - name: Walk through a complete day at two phone widths, and the open shop on a tablet and a small phone
         shell: bash
         run: bash Tools/CI/check_player.sh
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

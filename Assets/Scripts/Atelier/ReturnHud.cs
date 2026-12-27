@@ -17,14 +17,15 @@ namespace CheeseCat.Atelier
         }
 
         // The bench ends at 373 and the door starts 121.5 points from the right. An iPad and the
-        // smallest phones have no room between them, so there the goal hangs below the day.
+        // smallest phones have no room between them, so there the goal stands on the bench's left end,
+        // over bare floor: clear of the ingredients, the table and the guests in every size of shop.
         void FitMissionButton()
         {
             lastRailWidth=Safe.sizeDelta.x;
             float gap=lastRailWidth-373-121.5f;
             missionButton.gameObject.SetActive(Store.Continuous);
             if (gap>=56) Place(missionButton.transform,0,0,373+gap/2,39,Mathf.Min(96,gap-6),54);
-            else Place(missionButton.transform,0,1,52.5f,-87,96,54);
+            else Place(missionButton.transform,0,0,30,101,54,54);
         }
 
         static string MissionName(ShopMission m) => m.Kind==MissionKind.Sell ? "판매" :
