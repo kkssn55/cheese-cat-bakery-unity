@@ -85,6 +85,7 @@ namespace CheeseCat.Atelier
             HideNotice();
             ReleasePhoto();
             titleLine=hintLine=panelGold=null;
+            roster=null;
             if (sheet)
             {
                 sheet.gameObject.SetActive(false);

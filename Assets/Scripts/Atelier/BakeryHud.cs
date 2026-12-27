@@ -482,6 +482,7 @@ namespace CheeseCat.Atelier
             if (room.Visitor) counterCoat=room.Visitor==room.Shopper(0) ? Coat.Calico :
                 room.Visitor==room.Shopper(1) ? Coat.Milk : Coat.Choco;
             if (StreetOpen) DrawAddresses(room);
+            if (Scheduling) ShiftStatus();
             RollBalance(dt);
             if (Blocked) return;
             if (village.gameObject.activeSelf!=Store.Continuous) village.gameObject.SetActive(Store.Continuous);

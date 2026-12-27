@@ -24,6 +24,7 @@ namespace CheeseCat
     public sealed partial class BakeryBusiness
     {
         public const int WageInterval = 20000, WorkPerPoint = 4000, OvernightRest = 20;
+        const int RestRate=8;
         public const int CarryMs = 2200, ReturnMs = 1500, PickupWindow = 2000;
         const int MaxFatigue = 100 * WorkPerPoint;
         public Timecard Worker(int i) => (uint)i < Staff ? book.team[i] : default;
@@ -45,9 +46,11 @@ namespace CheeseCat
         public int Cashier => Employee(Duty.Register);
         public int Fatigue(int i) => Worker(i).fatigue / WorkPerPoint;
         public int Efficiency(int i) => (uint)i >= Staff ? 0 : Fatigue(i) >= 80 ? 60 : Fatigue(i) >= 50 ? 80 : 100;
-        public int MixingTime => KneadTime - 5 * Efficiency(Baker);
-        public int CarryTime => CarryMs + 20 * (100 - Efficiency(Runner));
-        int TillDelay => Cashier < 0 ? 0 : 20 * (100 - Efficiency(Cashier));
+        int Delay(int i) => 20 * (100 - Efficiency(i));
+        int PantryLimit(int i) => Efficiency(i) / 20;
+        public int MixingTime => KneadAt(Baker);
+        public int CarryTime => CarryMs + Delay(Runner);
+        int TillDelay => Cashier < 0 ? 0 : Delay(Cashier);
         public int WageBill => Worker(0).worked / WageInterval + Worker(1).worked / WageInterval +
             (Transfer.active ? Transfer.unpaid : 0);
         public int Wages => Math.Min(Cash, WageBill);
@@ -58,23 +61,47 @@ namespace CheeseCat
         public int Space => Capacity - OnDisplay - Count - Delivery.count - PreviousBatches - SideBatch.count;
         public bool AtWorkWithTray(int i) => i >= 0 && i == Runner && (!Delivery.Empty || HelperReturn > 0);
 
+        public bool CanAssign(int i, Duty duty) => (uint)i < Staff && duty >= Duty.Register &&
+            duty <= Duty.Rest && Role(i) != duty && !AtWorkWithTray(i) &&
+            (duty == Duty.Rest || !AtWorkWithTray(Employee(duty)));
+
         public bool Assign(int i, Duty duty)
         {
-            if ((uint)i >= Staff || duty < Duty.Register || duty > Duty.Rest || Role(i) == duty ||
-                AtWorkWithTray(i)) return false;
+            if (!CanAssign(i, duty)) return false;
             int other = duty == Duty.Rest ? -1 : Employee(duty);
-            if (AtWorkWithTray(other)) return false;
             if (other >= 0) book.team[other].duty = Role(i);
             book.team[i].duty = duty;
             return true;
         }
+
+        // A forecast for this worker at their current fatigue. Nothing is clocked
+        // or reserved by hovering a duty. Ready stock and the kitchen queue are
+        // deliberately not a guarantee of sales, so count budget matches only.
+        public int ClerkMatches
+        {
+            get
+            {
+                int extra=0;
+                for (int j=Completed;j<Guests;j++)
+                {
+                    var id=Request(j);
+                    int cap=Budget(j);
+                    if (Price(id)>cap && CanMatch(id,PricePercent(id),cap)) extra++;
+                }
+                return extra;
+            }
+        }
+        public int KneadAt(int i) => KneadTime-5*Efficiency(i);
+        public int CarryAt(int i) => (uint)i<Staff ? CarryMs+Delay(i) : 0;
+        public int DiscountAt(int i) => Math.Min(BatchLimit,PantryLimit(i));
+        public int RestMs(int i) => (Worker(i).fatigue+RestRate-1)/RestRate;
 
         // A pantry worker saves one gold on the first 5 / 4 / 3 pieces, never
         // making an ingredient free. Previously purchased v5 supplies pay first.
         int Invoice(Recipe recipe, int count)
         {
             int unit = Cost(recipe);
-            int saved = unit == 1 ? 0 : Math.Min(count, Efficiency(Employee(Duty.Pantry)) / 20);
+            int saved = unit == 1 ? 0 : Math.Min(count, PantryLimit(Employee(Duty.Pantry)));
             return unit * count - saved;
         }
 
@@ -112,7 +139,7 @@ namespace CheeseCat
                 if (Role(i) == Duty.Rest)
                 {
                     w.breaks += dt;
-                    w.fatigue = Math.Max(0, w.fatigue - 8 * dt);
+                    w.fatigue = Math.Max(0, w.fatigue - RestRate * dt);
                 }
                 else
                 {

@@ -298,7 +298,9 @@ namespace CheeseCat.Atelier
         {
             switch (a.Problem)
             {
-                case Pressure.Price: return Store.Deal>0 ? $"예산 {Store.Deal}골드 · 이번만 깎아 줄까요?" :
+                case Pressure.Price: return a.Action==Suggestion.Assign ?
+                    $"계산 담당이 있으면 {Store.ClerkMatches}명 더 예산에 맞출 수 있어요." :
+                    Store.Deal>0 ? $"예산 {Store.Deal}골드 · 이번만 깎아 줄까요?" :
                     a.Bread!=Bread.None ? Name(a.Bread)+" 값이 예산을 넘어요." : "예산에 맞춰 줄 계산 담당이 필요해요.";
                 case Pressure.Full: return "빈칸이 없어요. 다른 빵을 권해 볼까요?";
                 case Pressure.OffMenu: return Name(a.Bread)+" 보충 목표가 0개예요.";
@@ -306,7 +308,7 @@ namespace CheeseCat.Atelier
                 case Pressure.SoldOut: return Name(a.Bread)+" 품절 · 지금 한 판 구워요.";
                 case Pressure.Ready: return "지금 빵을 건네면 기다리지 않아요.";
                 case Pressure.Busy: return "굽는 동안 손님이 기다리고 있어요.";
-                case Pressure.Late: return a.Action==Suggestion.Rest ? "쿠키가 지쳤어요. 잠깐 쉬게 해요." : "구운 빵을 꺼내 진열해요.";
+                case Pressure.Late: return a.Action==Suggestion.Rest ? StaffName(Store.NeedsRest)+"가 지쳤어요. 잠깐 쉬게 해요." : "구운 빵을 꺼내 진열해요.";
                 default: return Store.Special!=Bread.None ? Name(Store.Special)+" 추천 판매마다 팁 1골드" :
                     Name(Store.SuggestSpecial)+" 추천 시 팁 1골드";
             }
@@ -330,7 +332,11 @@ namespace CheeseCat.Atelier
                     if (Store.Haggle()) { Post(Foley.Coins); gateRest=GateRest; }
                     ShowPage(Page.Floor); return;
                 case Suggestion.Offer: ShowPage(Store.Customer==BuyerStep.Waiting ? Page.Customer : Page.Ledger); return;
-                case Suggestion.Assign: case Suggestion.Rest: ShowPage(Page.Schedule); return;
+                case Suggestion.Assign: case Suggestion.Rest:
+                    worker=a.Action==Suggestion.Rest ? Store.NeedsRest :
+                        Store.CanAssign(0,Duty.Register) ? 0 : 1;
+                    ShowPage(Page.Schedule);
+                    return;
                 case Suggestion.Prepare:
                     if (!run.CanPrepare) { ShowPage(Page.Floor); return; }
                     ChooseBread(a.Bread); return;

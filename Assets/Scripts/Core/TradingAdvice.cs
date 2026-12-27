@@ -73,6 +73,18 @@ namespace CheeseCat
         public int WaitingBehind => !Continuous || Customer==BuyerStep.None ? 0 :
             GuestLine.At(2,VisitTime).Shown ? 2 : 1;
 
+        public int NeedsRest
+        {
+            get
+            {
+                int tired=-1;
+                for (int i=0;i<Staff;i++)
+                    if (Fatigue(i)>=80 && Role(i)!=Duty.Rest && !AtWorkWithTray(i) &&
+                        (tired<0 || Fatigue(i)>Fatigue(tired))) tired=i;
+                return tired;
+            }
+        }
+
         public Advice InspectCounter()
         {
             var id=Wanted;
@@ -111,8 +123,9 @@ namespace CheeseCat
                 }
                 return Tip(Pressure.SoldOut,Suggestion.Prepare,id);
             }
-            if (Staff>0 && Cashier<0 && Report.tooDear>0) return Tip(Pressure.Price,Suggestion.Assign,id);
-            if (Staff>0 && Fatigue(0)>=80 && Role(0)!=Duty.Rest) return Tip(Pressure.Late,Suggestion.Rest,id);
+            if (Cashier<0 && Report.tooDear>0 && (CanAssign(0,Duty.Register) || CanAssign(1,Duty.Register)) && ClerkMatches>0)
+                return Tip(Pressure.Price,Suggestion.Assign,Report.priceMiss);
+            if (NeedsRest>=0) return Tip(Pressure.Late,Suggestion.Rest,id);
             for (int i=0;i<Branches;i++)
                 if (!AutoShip(i) && CanShip(i)) return Tip(Pressure.Clear,Suggestion.Send,Contract(i).Bread);
             return Tip(Pressure.Clear,next.HasValue ? Suggestion.Ledger : Suggestion.EditMenu,SuggestSpecial);

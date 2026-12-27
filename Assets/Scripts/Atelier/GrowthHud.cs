@@ -160,58 +160,6 @@ namespace CheeseCat.Atelier
             Line("자동 보충을 꺼도 일해요. 쉴 때는 급여가 나가지 않아요.",-Top+.62f*TextRow,Theme.caption);
         }
 
-        void SchedulePage()
-        {
-            Panel(MenuW,3*Row+2*TextRow,false);
-            Title("업무 배치");
-            float y=FirstY-TextRow-Gap-ActionHeight/2;
-            bool active=worker<Store.Staff;
-            if (!active) worker=0;
-            if (Store.Staff==0)
-            {
-                Line("증축 후 쿠키를 채용해요.",FirstY-TextRow);
-                Footer("Start hiring","계약 보기",()=>{ selection=FitOut.Staff; ShowPage(Page.Contract); });
-                return;
-            }
-            hintLine=Line("얼굴을 끌어 놓거나 알바와 업무를 차례로 눌러요.",FirstY-TextRow/2,Theme.caption);
-            var targets=new Button[5];
-            void Assign(int index,Duty job)
-            {
-                bool moved=Store.Assign(index,job);
-                if (moved) { worker=index; Post(Foley.Page); }
-                ShowPage(Page.Schedule);
-                if (moved) Toast(StaffName(index)+" · "+Jobs[(int)job]);
-            }
-            for (int i=0;i<Store.Staff;i++)
-            {
-                int index=i;
-                var hit=Key(Leaf,"Assign "+index,()=>{ worker=index; ShowPage(Page.Schedule); },
-                    Store.Staff==1 ? 0 : (i-.5f)*StepX,y,CardW,ActionHeight,null,PaperRole.Card);
-                var portrait=Draw(Face(hit),StaffPortrait(i),-CardW*.32f,0,U(58),U(58));
-                Caption(Face(hit),StaffName(i)+" · "+Jobs[(int)Store.Role(i)],Theme.caption,.28f,.04f,.96f,.96f);
-                Surface(hit).Paint(worker==i ? Pigment.Cheese400 : Pigment.Cream100,worker==i);
-                if (Store.AtWorkWithTray(i)) Disabled(hit,"빵을 옮기는 중이에요");
-                var drag=hit.gameObject.AddComponent<RosterDrag>();
-                drag.picture=portrait;
-                drag.targets=targets;
-                drag.assign=d=>Assign(index,d);
-            }
-            for (int i=0;i<targets.Length;i++)
-            {
-                Duty job=(Duty)(i+1);
-                int on=Store.Employee(job);
-                string label=Jobs[(int)job]+(on<0 ? "" : " · "+StaffName(on));
-                var hit=targets[i]=Key(Leaf,"Slot "+job,()=>Assign(worker,job),
-                    StepX*(i%3-1),y-Row*(1+i/3),CardW,ActionHeight,null,PaperRole.Tab);
-                Caption(Face(hit),label,Theme.smallButton,.33f,.07f,.96f,.93f);
-                Symbol(Face(hit),on<0 ? art.Tool("check") : StaffPortrait(on),-CardW*.326f,0,U(43),
-                    on<0 ? Pigment.Cocoa300 : Pigment.Cocoa600);
-                if (Store.AtWorkWithTray(on)) Disabled(hit,"빵을 옮기는 중이에요");
-            }
-            Key(Leaf,"Go to work",()=>ShowPage(Page.Floor),StepX,y-2*Row,CardW,ActionHeight,"영업 계속",PaperRole.Primary);
-            Line("빈자리는 바로 배치하고, 담당이 있으면 서로 교대해요.",-Top+.55f*TextRow,Theme.caption);
-        }
-
         void DutiesPage()
         {
             var current=Store.Role(worker);

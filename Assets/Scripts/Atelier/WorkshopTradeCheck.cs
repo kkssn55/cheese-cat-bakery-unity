@@ -12,7 +12,7 @@ namespace CheeseCat.Atelier
     public sealed partial class WorkshopEntry
     {
         bool tradeOnly, tradeFilm;
-        const int DecisionViews=84;
+        const int DecisionViews=88;
         int decisionFrame;
 
         // The optional film uses the same pointer events and 20 Hz shop ticks as the
@@ -442,6 +442,8 @@ namespace CheeseCat.Atelier
                 if (tradeFilm) yield return null;
             }
             Need(!swap.eligibleForClick && s.VisitTime==arrival+500,"Paused or duplicated assignment");
+            Need(Says("쿠키 · 반죽   다음 판 반죽 1.5초 → 1.0초") && s.Cashier==0,
+                "Hover changed the assignment or skipped its effect");
             yield return "ui-trade-drag";
             ExecuteEvents.Execute(face.gameObject,swap,ExecuteEvents.pointerUpHandler);
             ExecuteEvents.Execute(face.gameObject,swap,ExecuteEvents.endDragHandler);
@@ -480,6 +482,59 @@ namespace CheeseCat.Atelier
             yield return "ui-trade-register";
             foreach (var v in Live(15)) yield return v;
             Need(s.ClerkSales==1 && s.Sales==10 && s.Report.tooDear==0,"Delayed checkout billed twice");
+
+            var rota=staffed.Copy();
+            rota.floor=rota.staff=2;
+            rota.team[1].fatigue=85*BakeryBusiness.WorkPerPoint;
+            s=Load(rota);
+            Need(s.Add(Ingredient.Flour) && s.Add(Ingredient.Milk) && s.Knead(),"No test batch");
+            s.Advance(s.Remaining);
+            Need(s.UseOven(),"No tray for the runner");
+            s.Advance(s.Remaining+BakeryBusiness.PickupWindow);
+            Need(s.Runner==1 && s.AtWorkWithTray(1),"Runner did not pick up");
+            TickBakery(0);
+            yield return null;
+            TapWing(0);
+            yield return null;
+            ShopClick("Schedule");
+            yield return null;
+            var runner=KeyNamed("Assign 1");
+            var slot=KeyNamed("Slot Serving");
+            Need(!runner.interactable && !slot.interactable && Says("빵 옮기는 중"),"Unprotected runner");
+            yield return "ui-trade-in-transit";
+            foreach (var v in Live(64)) yield return v;
+            Need(s.Delivery.Empty && !runner.interactable,"A swap interrupted the way back");
+            foreach (var v in Live(30)) yield return v;
+            Need(runner.interactable && slot.interactable,"Tray lock persisted after the return");
+
+            // An interrupted drag, e.g. the second finger of a pinch, must not
+            // promote the selected employee or change a different assignment.
+            var one=KeyNamed("Assign 0");
+            var two=KeyNamed("Assign 1");
+            var first=new PointerEventData(EventSystem.current) { pointerId=9,position=BoundsOf(one).center };
+            var second=new PointerEventData(EventSystem.current) { pointerId=10,position=BoundsOf(two).center };
+            ExecuteEvents.Execute(one.gameObject,first,ExecuteEvents.beginDragHandler);
+            ExecuteEvents.Execute(two.gameObject,second,ExecuteEvents.beginDragHandler);
+            Need(one.GetComponent<RosterDrag>().Dragging && !two.GetComponent<RosterDrag>().Dragging,"Two roster drags");
+            second.position=BoundsOf(KeyNamed("Slot Rest")).center;
+            ExecuteEvents.Execute(two.gameObject,second,ExecuteEvents.endDragHandler);
+            first.position=Vector2.zero;
+            ExecuteEvents.Execute(one.gameObject,first,ExecuteEvents.endDragHandler);
+            Need(s.Runner==1 && s.Cashier==0,"Cancelled assignment committed");
+            ShopClick("Assign 1");
+            yield return "ui-trade-on-duty";
+            ShopClick("Slot Rest");
+            yield return null;
+            Need(s.Role(1)==Duty.Rest && s.Role(0)==Duty.Register,"Both cats moved to rest");
+            yield return "ui-trade-at-rest";
+            var energy=s.Fatigue(1);
+            foreach (var v in Live(22)) yield return v;
+            Need(s.Fatigue(1)<energy && s.Role(1)==Duty.Rest,"Rest time stopped with the roster open");
+            ShopClick("Slot Register");
+            Need(s.Cashier==1 && s.Role(0)==Duty.Rest,"Shift exchange failed");
+            yield return "ui-trade-rotate";
+            ShopClick("Go to work");
+            RoundTrip();
 
             var equipped=staffed.Copy();
             equipped.day=7;

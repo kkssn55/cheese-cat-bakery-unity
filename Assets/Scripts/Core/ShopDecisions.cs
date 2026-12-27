@@ -128,8 +128,10 @@ namespace CheeseCat
         // A clerk is authorised to meet a budget on regular tags. With a
         // premium label (130%+) they may only negotiate with a premium buyer.
         // The player can always make a one-off exception at the counter.
+        static bool CanMatch(Bread id,int percent,int budget) => percent<=120 || budget>=Quote(id,1);
+
         bool WillPay(Bread id,int percent,int budget) =>
-            TagPrice(id,percent)<=budget || Cashier>=0 && (percent<=120 || budget>=Quote(id,1));
+            TagPrice(id,percent)<=budget || Cashier>=0 && CanMatch(id,percent,budget);
 
         bool WillPay(Bread id,int budget) => WillPay(id,PricePercent(id),budget);
 

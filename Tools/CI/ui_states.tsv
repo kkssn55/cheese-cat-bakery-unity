@@ -107,6 +107,10 @@ interface/ui-trade-drag.png	Schedule
 interface/ui-trade-baker.png	Schedule
 interface/ui-trade-clerk.png	Floor
 interface/ui-trade-register.png	Floor
+interface/ui-trade-in-transit.png	Schedule
+interface/ui-trade-on-duty.png	Schedule
+interface/ui-trade-at-rest.png	Schedule
+interface/ui-trade-rotate.png	Schedule
 interface/ui-trade-second.png	Plan
 interface/ui-trade-pair.png	Floor
 interface/ui-trade-pan.png	Floor

@@ -12,6 +12,11 @@ namespace CheeseCat.Atelier
         internal Image picture;
         internal Button[] targets;
         internal Action<Duty> assign;
+        internal Action<Duty> preview;
+        internal Rect safe;
+        internal RosterDrag[] peers;
+        internal bool Dragging => finger.HasValue;
+        internal bool Over(Duty duty) => destination==(int)duty-1;
         RectTransform plane;
         Vector2 home;
         int? finger;
@@ -22,12 +27,14 @@ namespace CheeseCat.Atelier
             if (e.button!=PointerEventData.InputButton.Left || finger.HasValue ||
                 !GetComponent<Button>().IsInteractable()) return;
             e.eligibleForClick=false;
+            foreach (var drag in peers) if (drag && drag.Dragging) return;
             finger=e.pointerId;
             home=picture.rectTransform.anchoredPosition;
             plane=(RectTransform)picture.transform.parent;
             picture.transform.SetParent(plane.GetComponentInParent<Canvas>().transform,true);
             picture.transform.SetAsLastSibling();
-            var alpha=picture.gameObject.AddComponent<CanvasGroup>();
+            var alpha=picture.GetComponent<CanvasGroup>();
+            if (!alpha) alpha=picture.gameObject.AddComponent<CanvasGroup>();
             alpha.alpha=.75f;
             alpha.blocksRaycasts=false;
             OnDrag(e);
@@ -48,7 +55,7 @@ namespace CheeseCat.Atelier
             else
             {
                 Vector2 extent=picture.rectTransform.rect.size*(picture.canvas.scaleFactor*.51f);
-                var cutout=Screen.safeArea;
+                var cutout=safe;
                 Vector2 pos=e.position;
                 pos.x=Mathf.Clamp(pos.x,cutout.xMin+extent.x,cutout.xMax-extent.x);
                 pos.y=Mathf.Clamp(pos.y,cutout.yMin+extent.y,cutout.yMax-extent.y);
@@ -58,6 +65,7 @@ namespace CheeseCat.Atelier
             Highlight(false);
             destination=hit;
             Highlight(true);
+            preview((Duty)(hit+1));
         }
 
         void Highlight(bool on)
@@ -72,12 +80,13 @@ namespace CheeseCat.Atelier
             Highlight(false);
             destination=-1;
             finger=null;
+            preview(Duty.Automatic);
             if (!picture) return;
             if (!plane) { Destroy(picture.gameObject); return; }
             picture.transform.SetParent(plane,false);
             picture.rectTransform.anchoredPosition=home;
             var alpha=picture.GetComponent<CanvasGroup>();
-            if (alpha) { alpha.alpha=1; Destroy(alpha); }
+            if (alpha) alpha.alpha=1;
         }
 
         public void OnEndDrag(PointerEventData e)
@@ -94,6 +103,7 @@ namespace CheeseCat.Atelier
             if (selected>=0) assign((Duty)(selected+1));
         }
 
+        internal void StopDrag() => ResetPortrait();
         void OnDisable() => ResetPortrait();
     }
 }
