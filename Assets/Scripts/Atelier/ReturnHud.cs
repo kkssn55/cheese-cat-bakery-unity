@@ -61,7 +61,7 @@ namespace CheeseCat.Atelier
                 Choice("Claim mission",$"{m.Reward}골드 받기",-92,-93,176,()=>
                 {
                     if (!Store.ClaimMission(m.Id)) return;
-                    Post(1.75f);
+                    Post(Foley.Reward);
                     Notify($"목표 보상 +{m.Reward}골드");
                     ShowPage(Page.Mission);
                 }).interactable=Store.CanClaimMission;

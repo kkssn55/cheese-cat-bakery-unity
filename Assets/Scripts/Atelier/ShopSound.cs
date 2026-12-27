@@ -2,9 +2,12 @@ using UnityEngine;
 
 namespace CheeseCat.Atelier
 {
-    // A short, original bell tone, reused at different pitches. No audio bundle at startup.
-    // Until licensed clips arrive (docs/design-direction.md 8-1), every feedback cue is this bell
-    // at the cue's pitch and volume. Platform haptics wait for the native bridge (gap A), so a
+    // Recorded cues of the open shop, in the order of WorkshopArt.sounds. They are Kenney's, under
+    // CC0 (Assets/Audio/Kitchen/CC0.txt), and already share one loudness.
+    public enum Foley { Coins, Flour, Milk, Egg, Dough, Oven, Plate, Page, Goal, Reward, Upgrade }
+
+    // Taps and the oven rush use a short, original bell tone, reused at different pitches: every
+    // feedback cue is this bell at the cue's pitch and volume. Platform haptics wait for the native bridge (gap A), so a
     // pulse is accepted and dropped here; FeedbackRouter already honours the haptics setting.
     sealed class ShopSound : IFeedbackOutput
     {
@@ -13,10 +16,12 @@ namespace CheeseCat.Atelier
         // round) each take their own voice instead of retuning the one still ringing.
         readonly AudioSource[] voices = new AudioSource[3];
         int next;
+        readonly AudioClip[] foley;
         AudioClip bell;
 
-        public ShopSound(GameObject host)
+        public ShopSound(GameObject host, AudioClip[] foley)
         {
+            this.foley = foley;
             for (int i = 0; i < voices.Length; i++)
             {
                 var source = host.AddComponent<AudioSource>();
@@ -28,6 +33,16 @@ namespace CheeseCat.Atelier
 
         void IFeedbackOutput.Sound(CueStyle style) => Play(style.Pitch, style.Volume);
         void IFeedbackOutput.Haptic(Pulse pulse) { }
+
+        // The same coin or plate a little higher or lower each time does not wear out.
+        public void Play(Foley cue)
+        {
+            var source = voices[next];
+            next = (next + 1) % voices.Length;
+            source.pitch = cue >= Foley.Goal ? 1 : 1 + .035f * (++takes * 2 % 5 - 2);
+            source.PlayOneShot(foley[(int)cue]);
+        }
+        int takes;
 
         public void Play(float pitch, float volume = .28f)
         {

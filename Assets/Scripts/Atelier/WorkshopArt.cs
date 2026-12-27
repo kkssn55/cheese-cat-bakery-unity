@@ -38,6 +38,7 @@ namespace CheeseCat.Atelier
         // guest's order bubble shows it beside the lettering. None of them has a face.
         public Sprite[] orders;
         public Font jua;
+        public AudioClip[] sounds; // In the order of Foley.
 
         // The brush samples only the albedo. Keep import and runtime on the same slot:
         // glTFast's shader names it baseColorTexture, our compact materials use _MainTex.
@@ -156,6 +157,8 @@ namespace CheeseCat.Atelier
                 biscuit = brush,
                 lettering = Read<Texture2D>("Art/Interface/logo/logo_vertical.png"),
                 jua = Read<Font>("Fonts/Jua-Regular.ttf"),
+                sounds = Enum.GetNames(typeof(Foley))
+                    .Select(n => Read<AudioClip>("Audio/Kitchen/" + n.ToLowerInvariant() + ".ogg")).ToArray(),
                 door = Picture("interface/button_honey"), down = Picture("interface/button_honey_press"),
                 honey = Picture("mycat/ui/pill_yellow"), mint = Picture("mycat/ui/pill_green"),
                 speech = Picture("interface/speech"), home = Picture("mycat/ui/icon_home"),

@@ -13,6 +13,7 @@ namespace CheeseCat.Atelier
         BakeryBusiness Store => run.Store;
         UnityAction persist, rush, audioSwitch;
         Action<float> chime;
+        Action<Foley> foley;
         RectTransform service;
         Text calendar, tillGold, guidance, recipeLabel, number, gateLabel, minutesLeft, ticketInfo;
         Button gate, ticket;
@@ -80,13 +81,14 @@ namespace CheeseCat.Atelier
             return hit;
         }
 
-        public void ConnectBakery(ShopRun owner,UnityAction save,Action<float> tone,UnityAction challenge,
+        public void ConnectBakery(ShopRun owner,UnityAction save,Action<float> tone,Action<Foley> cue,UnityAction challenge,
             UnityAction back,UnityAction audio)
         {
             run=owner;
             persist=save;
             rush=challenge;
             chime=tone;
+            foley=cue;
             audioSwitch=audio;
             service=Layer("Storefront");
             var home=Press(welcome,"Return to bakery",art.mint,back);
@@ -186,6 +188,12 @@ namespace CheeseCat.Atelier
             chime(tone);
             persist();
         }
+        void Post(Foley cue)
+        {
+            savedStep=-1;
+            foley(cue);
+            persist();
+        }
         public void Order(WorkPlace target,bool measured=false)
         {
             if (Blocked) return;
@@ -230,7 +238,7 @@ namespace CheeseCat.Atelier
             else if (Store.Deal>0)
             {
                 // One tap, or they leave. Their ticket still opens the other choices.
-                if (Store.Haggle()) Post(1.65f);
+                if (Store.Haggle()) Post(Foley.Coins);
                 else CustomerPage();
             }
             else if (run.Guide==null && Store.InBowl>0) ShowPage(Page.Portions);

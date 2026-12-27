@@ -182,7 +182,7 @@ namespace CheeseCat.Atelier
                     funds ? $"{r.UnlockCost}골드로 배우기" : $"{r.UnlockCost}골드 필요",0,-87,243,()=>
                 {
                     if (!Store.Learn(r.Id)) return;
-                    Post(1.63f);
+                    Post(Foley.Upgrade);
                     ShowPage(Page.Price);
                 });
                 study.interactable=funds && Store.CanManage && Store.Step==BakeStep.Empty;
@@ -363,7 +363,7 @@ namespace CheeseCat.Atelier
             var buy=Choice("Buy equipment",cost>Store.Cash ? "골드 부족" : "설치하기",82,-90,161,()=>
             {
                 if (!Store.Improve(selection)) return;
-                Post(1.55f);
+                Post(Foley.Upgrade);
                 ShowPage(Page.Equipment);
             });
             buy.interactable=Store.Step==BakeStep.Empty && Store.CanManage && cost<=Store.Cash;
@@ -392,7 +392,7 @@ namespace CheeseCat.Atelier
                 Choice("Match budget",BakeryBusiness.Quote(id,tier)+"골드로 가격 바꾸기",0,-23,243,()=>
                 {
                     if (!Store.SetPrice(id,tier) || !Store.Offer(id)) return;
-                    Post(1.65f);
+                    Post(Foley.Coins);
                     ShowPage(Page.Floor);
                 });
             else
@@ -411,7 +411,7 @@ namespace CheeseCat.Atelier
                 Choice("Offer",Name(substitute)+" 권하기",-94,-88,201,()=>
                 {
                     if (!Store.Offer(substitute)) return;
-                    Post(1.52f);
+                    Post(Foley.Coins);
                     ShowPage(Page.Floor);
                 },art.mint);
             Choice("Goodbye","손님 보내기",substitute==Bread.None ? 0 : 112,-88,152,()=>

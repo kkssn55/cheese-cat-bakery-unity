@@ -173,7 +173,7 @@ namespace CheeseCat.Atelier
             bakery = new BakehouseView(art,transform,lens,true);
             floor = new SellingFloor(bakery,art);
             bakeryInput = new ShopControls(AimShop);
-            hud.ConnectBakery(owner,StoreShop,Tone,StartChallenge,ReturnToBakery,ToggleSound);
+            hud.ConnectBakery(owner,StoreShop,Tone,Tone,StartChallenge,ReturnToBakery,ToggleSound);
             ReturnToBakery();
         }
 
@@ -298,6 +298,10 @@ namespace CheeseCat.Atelier
             for (int i=0;i<steps;i++) TickBakery(dt/steps);
         }
 
+        static Foley At(WorkPlace place) => place==WorkPlace.Flour ? Foley.Flour : place==WorkPlace.Milk ? Foley.Milk :
+            place==WorkPlace.Egg ? Foley.Egg : place==WorkPlace.Board ? Foley.Dough :
+            place==WorkPlace.Oven ? Foley.Oven : Foley.Plate;
+
         void TickBakery(float dt)
         {
             hud.Fit(Safe,Screen.width,Screen.height,Screen.dpi/160);
@@ -315,19 +319,27 @@ namespace CheeseCat.Atelier
             owner.Tick(dt);
             if (changed || owner.Reached!=WorkPlace.Floor)
             {
-                if (dayBefore!=store.Day) hud.Notify($"어제 매출 {store.YesterdaySales} · 이익 {store.YesterdayProfit}");
-                else if (sales!=store.Sales) Tone(1.75f);
+                if (dayBefore!=store.Day)
+                {
+                    hud.Notify($"어제 매출 {store.YesterdaySales} · 이익 {store.YesterdayProfit}");
+                    Tone(Foley.Page);
+                }
+                else if (sales!=store.Sales) Tone(Foley.Coins);
                 else if (missed!=store.Missed)
                 {
                     hud.Notify(priced!=store.PriceLosses ? "비싸서 그냥 갔어요" : "빵이 없어 그냥 갔어요");
                     Tone(.74f);
                 }
                 else if (previous!=BakeStep.Ready && store.Step==BakeStep.Ready) Tone(1.54f);
-                else if (owner.Reached!=WorkPlace.Floor) Tone(ShopRun.Pantry(owner.Reached) ? 1.12f : .86f);
+                else if (owner.Reached!=WorkPlace.Floor) Tone(At(owner.Reached));
                 StoreShop();
             }
             if (owner.Notice!=null) hud.Notify(owner.Notice);
-            if (!ready && store.Mission.Ready) hud.Notify($"목표 달성 · {store.Mission.Reward}골드 받기");
+            if (!ready && store.Mission.Ready)
+            {
+                hud.Notify($"목표 달성 · {store.Mission.Reward}골드 받기");
+                Tone(Foley.Goal);
+            }
             floor.Draw(owner,shopTime,dt);
             bakery.Street(hud.StreetOpen,Safe,Screen.width,Screen.height);
             hud.DrawBakery(bakery,shopTime,dt,audible);

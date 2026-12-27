@@ -36,6 +36,8 @@ namespace CheeseCat.Atelier
 
         IEnumerable<string> InspectLine()
         {
+            Need(art.sounds.Length==System.Enum.GetValues(typeof(Foley)).Length &&
+                art.sounds.All(c=>c && c.length>.08f && c.length<1.2f && c.channels==1),"Missing shop recordings");
             var seed=new BakeryBusiness();
             seed.StartService();
             var book=seed.Snapshot();
