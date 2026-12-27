@@ -13,13 +13,15 @@ namespace CheeseCat.Atelier
         bool cancelled;
         bool hinting;
         float start;
+        int downFrame, flashed=-1;
         protected float HeldSeconds => Time.unscaledTime-start;
 
         protected override void DoStateTransition(SelectionState state,bool instant)
         {
             // One state machine for keyboard, touch, disabled and hover. No Selectable tint multiplier.
             if (!paper) paper=GetComponent<PaperSurface>();
-            if (paper) paper.State(state==SelectionState.Pressed,state==SelectionState.Disabled,
+            if (paper) paper.State(state==SelectionState.Pressed ||
+                flashed==Time.frameCount && state!=SelectionState.Disabled,state==SelectionState.Disabled,
                 state==SelectionState.Highlighted && Input.mousePresent && Input.touchCount==0);
         }
 
@@ -29,6 +31,8 @@ namespace CheeseCat.Atelier
             held=e.pointerId;
             released=null;
             cancelled=false;
+            flashed=-1;
+            downFrame=Time.frameCount;
             start=Time.unscaledTime;
             base.OnPointerDown(e);
             PressSound?.Invoke();
@@ -43,6 +47,11 @@ namespace CheeseCat.Atelier
 
         void Update()
         {
+            if (flashed>=0 && flashed!=Time.frameCount)
+            {
+                flashed=-1;
+                DoStateTransition(currentSelectionState,true);
+            }
             if (held.HasValue && !cancelled && !hinting && paper && !string.IsNullOrEmpty(paper.Hint) &&
                 Time.unscaledTime-start>=PantryButton.HoldSeconds) Explain();
         }
@@ -68,6 +77,11 @@ namespace CheeseCat.Atelier
         internal void CancelPress()
         {
             released=null;
+            if (flashed>=0)
+            {
+                flashed=-1;
+                DoStateTransition(currentSelectionState,true);
+            }
             if (!held.HasValue) return;
             cancelled=true;
             if (hinting && paper) paper.HintText(null);
@@ -90,6 +104,13 @@ namespace CheeseCat.Atelier
         {
             if (released!=e.pointerId || cancelled) return;
             released=null;
+            // Touch-down and release can arrive in one rendering frame. Show the
+            // press once without extending pointer ownership or delaying its action.
+            if (Application.isPlaying && downFrame==Time.frameCount && IsActive() && IsInteractable())
+            {
+                flashed=downFrame;
+                DoStateTransition(currentSelectionState,true);
+            }
             Activate(e);
         }
 
@@ -98,6 +119,7 @@ namespace CheeseCat.Atelier
         protected override void OnDisable()
         {
             released=null;
+            flashed=-1;
             Clear();
             if (paper) paper.State(false,false,false);
             base.OnDisable();

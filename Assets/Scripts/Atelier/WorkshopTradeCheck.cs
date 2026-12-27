@@ -79,6 +79,15 @@ namespace CheeseCat.Atelier
                 ShopClick("Close page");
                 yield return null;
                 Need(lens.enabled && !still && !hud.Blocked && s.VisitTime==0,"Menu hid the floor");
+                // A tap that takes less than one frame still gets its own visual response.
+                var tiny=hud.Safe.GetComponentsInChildren<Button>().Single(b=>b.name=="Arrange");
+                var instant=tiny.GetComponent<PaperSurface>();
+                ShopClick("Arrange");
+                Need(instant.Pressed && hud.Arranging,"No response to a one-frame tap");
+                yield return null;
+                Need(!instant.Pressed && hud.Arranging,"Lingering tap or duplicate action");
+                ShopClick("Arrange");
+                yield return null;
             }
             Need(bakery.VisibleTables==2 && s.NextProject==FitOut.Tables,"Missing opening seats");
             yield return "ui-trade-seats";

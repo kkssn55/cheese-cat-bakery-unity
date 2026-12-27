@@ -17,10 +17,21 @@ namespace CheeseCat.Atelier
         readonly AudioSource[] voices = new AudioSource[3];
         int next;
         readonly AudioClip[] foley;
-        AudioClip bell;
+        readonly AudioClip bell;
 
         public ShopSound(GameObject host, AudioClip[] foley)
         {
+            // Synthesize once during setup so even the first press only schedules playback.
+            var pcm = new float[Rate / 2];
+            for (int i = 0; i < pcm.Length; i++)
+            {
+                float t = (float)i / Rate;
+                float phase = t * Mathf.PI * 2 * 523.25f;
+                pcm[i] = Mathf.Min(1,t*185) * Mathf.Exp(-12*t) * Mathf.Min(1,(.5f-t)*20)
+                    * (.68f*Mathf.Sin(phase) + .22f*Mathf.Sin(2.01f*phase) + .1f*Mathf.Sin(3.85f*phase));
+            }
+            bell = AudioClip.Create("Porcelain",pcm.Length,1,Rate,false);
+            bell.SetData(pcm,0);
             this.foley = foley;
             for (int i = 0; i < voices.Length; i++)
             {
@@ -47,19 +58,6 @@ namespace CheeseCat.Atelier
         public void Play(float pitch, float volume = .28f)
         {
             if (volume <= 0) return;
-            if (!bell)
-            {
-                var pcm = new float[Rate / 2];
-                for (int i = 0; i < pcm.Length; i++)
-                {
-                    float t = (float)i / Rate;
-                    float phase = t * Mathf.PI * 2 * 523.25f;
-                    pcm[i] = Mathf.Min(1,t*185) * Mathf.Exp(-12*t) * Mathf.Min(1,(.5f-t)*20)
-                        * (.68f*Mathf.Sin(phase) + .22f*Mathf.Sin(2.01f*phase) + .1f*Mathf.Sin(3.85f*phase));
-                }
-                bell = AudioClip.Create("Porcelain",pcm.Length,1,Rate,false);
-                bell.SetData(pcm,0);
-            }
             var source = voices[next];
             next = (next + 1) % voices.Length;
             source.pitch = pitch;

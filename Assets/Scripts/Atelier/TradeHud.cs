@@ -11,11 +11,13 @@ namespace CheeseCat.Atelier
         Image touchMark,dropMark;
         readonly Image[] bayMarks=new Image[4];
         float tapAge;
+        int tapFrame;
         Vector2 mark;
         internal bool Scheduling => page==Page.Schedule;
 
         internal void TouchMark(Vector2 pixel)
         {
+            tapFrame=Time.frameCount;
             tapAge=.18f;
             mark=(pixel-last.min)/scale;
             DrawTap(0);
@@ -24,7 +26,8 @@ namespace CheeseCat.Atelier
         void DrawTap(float dt)
         {
             if (tapAge<=0) return;
-            tapAge=Mathf.Max(0,tapAge-dt);
+            // Several business ticks may be simulated before the first actual render.
+            if (Time.frameCount!=tapFrame) tapAge=Mathf.Max(0,tapAge-dt);
             touchMark.gameObject.SetActive(tapAge>0);
             float k=tapAge/.18f,size=U(51-21*k*k);
             mark.x=Mathf.Clamp(mark.x,size/2,Safe.sizeDelta.x-size/2);
