@@ -96,6 +96,7 @@ interface/ui-trade-supply.png	Supply
 interface/ui-trade-overfull.png	Supply
 interface/ui-trade-assort.png	Supply
 interface/ui-trade-new-goals.png	Advice
+interface/ui-trade-return-stock.png	Return
 interface/ui-trade-stranded.png	Advice
 interface/ui-trade-introduce.png	Introduce
 interface/ui-trade-last-option.png	Customer

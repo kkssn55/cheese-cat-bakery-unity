@@ -18,6 +18,7 @@ namespace CheeseCat
         public int FloorLevel => book.floor;
         public int Staff => book.staff;
         public int Branches => book.branches;
+        public Duty HiringRole => Staff == 0 || Role(0) == Duty.Serving ? Duty.Register : Duty.Serving;
         public bool Expanded => book.expanded;
         public int ClerkSales => book.clerkSales;
         public int AssistantBatches => book.deliveries;
@@ -68,7 +69,7 @@ namespace CheeseCat
             }
             else if (item == FitOut.Staff)
             {
-                var role = Staff == 0 || Role(0) == Duty.Serving ? Duty.Register : Duty.Serving;
+                var role = HiringRole;
                 book.team[book.staff++].duty = role;
             }
             else book.branches++;

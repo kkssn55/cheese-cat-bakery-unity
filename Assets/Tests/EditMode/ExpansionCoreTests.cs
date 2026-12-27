@@ -45,6 +45,25 @@ namespace CheeseCat.Tests
             Assert.That(s.Day, Is.EqualTo(today + 1));
         }
 
+        [TestCase(Duty.Serving, Duty.Register)]
+        [TestCase(Duty.Register, Duty.Serving)]
+        [TestCase(Duty.Pantry, Duty.Serving)]
+        [TestCase(Duty.Rest, Duty.Serving)]
+        public void HireStartsTheAdvertisedJobEvenAfterTheFirstWorkerChangesJobs(Duty first, Duty expected)
+        {
+            var s = Shop(2,0,0).Store;
+            Assert.That(s.HiringRole, Is.EqualTo(Duty.Register));
+            Assert.That(s.Improve(FitOut.Staff));
+            NextDay(s);
+            if (s.Role(0) != first) Assert.That(s.Assign(0, first));
+            s = Reload(s);
+            Assert.That(s.HiringRole, Is.EqualTo(expected));
+            Assert.That(s.Improve(FitOut.Staff));
+            s = Reload(s);
+            Assert.That(s.Role(0), Is.EqualTo(first));
+            Assert.That(s.Role(1), Is.EqualTo(expected));
+        }
+
         [Test]
         public void ExpandDuringServiceWithOneDecisionPerDayAndNoTicketReset()
         {

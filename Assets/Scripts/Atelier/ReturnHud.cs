@@ -197,6 +197,12 @@ namespace CheeseCat.Atelier
             }
             else if (slip.mode==ShopAbsence.ManualWork || Store.InBowl>0 || Store.Trial!=null)
                 tip="준비하던 반죽과 재료를 확인해요.";
+            else if (Store.Stranded!=Bread.None)
+            {
+                tip=Name(Store.Stranded)+" 재고를 다음 손님에게 소개해요.";
+                action="영업 현황";
+                destination=Page.Advice;
+            }
             else if (slip.overBudget!=Bread.None)
             {
                 tip=Name(slip.overBudget)+" 가격이 손님 예산을 넘었어요.";

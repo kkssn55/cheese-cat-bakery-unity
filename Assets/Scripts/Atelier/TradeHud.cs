@@ -95,10 +95,11 @@ namespace CheeseCat.Atelier
 
         string Benefit(FitOut item) => item switch
         {
-            FitOut.Tables => "내일부터 손님 2명 추가 · 우유 세트 판매",
+            FitOut.Tables => "다음 영업일부터 손님 2명 추가 · 우유 세트",
             FitOut.SideOven => "자동 영업 중 두 종류를 함께 구워요",
             FitOut.Floor => "손님 2명 · 알바 한 자리 · 메뉴 2종 추가",
-            FitOut.Staff => Store.Staff==0 ? "쿠키가 손님 예산에 맞춰 계산해요" : "후추가 구운 빵을 진열해요",
+            FitOut.Staff => StaffName(Store.Staff)+(Store.HiringRole==Duty.Register ?
+                "가 손님 예산에 맞춰 계산해요" : "가 구운 빵을 진열해요"),
             FitOut.Branch => Name(BakeryBusiness.BranchBread(Store.Branches))+" 납품 · 개당 "+
                 BakeryBusiness.BranchPrice(Store.Branches)+"골드",
             _ => UpgradeEffect(item)
@@ -422,6 +423,8 @@ namespace CheeseCat.Atelier
             Ribbon(why,FirstY-U(197));
             if (p.Ready && p.Balance<Store.Cost(Recipe.Get(Bread.Cheese)))
                 Line("사고 나면 치즈빵 한 개 값도 남지 않아요.",FirstY-U(240),Theme.caption);
+            else if (item==FitOut.Tables)
+                Line("적정가 이상에 팔아야 우유도 나가요.",FirstY-U(240),Theme.caption);
             else if (item==FitOut.Staff)
                 Line("근무 20초당 급여 1골드",FirstY-U(240),Theme.caption);
             else if (item==FitOut.SideOven)

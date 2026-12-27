@@ -12,7 +12,7 @@ namespace CheeseCat.Atelier
     public sealed partial class WorkshopEntry
     {
         bool tradeOnly, tradeFilm;
-        const int DecisionViews=99;
+        const int DecisionViews=100;
         int decisionFrame;
 
         // The optional film uses the same pointer events and 20 Hz shop ticks as the
@@ -424,6 +424,17 @@ namespace CheeseCat.Atelier
             packed.materials=6*seed.Cost(ShopMenu.Get(Bread.Melon));
             packed.opening=packed.cash+packed.materials;
             packed.visitTime=BakeryBusiness.Visit+100;
+            s=Load(packed);
+            ReopenShop(30);
+            s=owner.Store;
+            Need(s.ReturnSlip.Pending && s.ReturnSlip.sold==0 && s.Stranded==Bread.Melon,
+                "Could not recover the packed case");
+            yield return "ui-trade-return-stock";
+            ShopClick("Return action");
+            Need(!s.ReturnSlip.Pending && s.Stock(Bread.Melon)==6 && s.Completed==0 && hud.ActivePage=="Advice",
+                "Return accepted a trade on the player's behalf");
+            yield return null;
+            ShopClick("Close page");
             s=Load(packed);
             yield return null;
             Need(s.Stranded==Bread.Melon && s.Substitute==Bread.None && s.InspectCounter().Action==Suggestion.Introduce,
