@@ -107,7 +107,11 @@ if [path.stem for path in growth] != ['growth-confirm', 'growth-delivery', 'grow
                                     'growth-duty', 'growth-floor', 'growth-goal', 'growth-loaf', 'growth-plan',
                                     'growth-return', 'growth-street', 'growth-team', 'growth-transfer', 'growth-wait']:
     raise ValueError('Missing expansion, staff, branch or save migration screen')
-for screen in service + returns + growth:
+preparation = sorted((folder/'continuous').glob('prep-*.png'))
+if [path.stem for path in preparation] != ['prep-all', 'prep-board', 'prep-book', 'prep-choice',
+                                            'prep-expanded', 'prep-pickup', 'prep-ready', 'prep-reserved']:
+    raise ValueError('Missing recipe preparation screen')
+for screen in service + returns + growth + preparation:
     data = screen.read_bytes()
     if not data.startswith(b'\x89PNG\r\n\x1a\n') or struct.unpack_from('>II', data, 16) != expected:
         raise ValueError(f'Invalid bakery frame {screen.name}')
@@ -260,6 +264,7 @@ for size in "$tablet" "$small"; do
     grep -q "^Bakery store ${size%x*} growth shots=13 v1=61 v5=5225 shipped=[1-9]" "$log"
     test "$(find "$BAKERY_FRAMES/bakery" -name '*.png' | wc -l)" -eq 42
     test "$(find "$BAKERY_FRAMES/continuous" -name 'return-*.png' -o -name 'growth-*.png' | wc -l)" -eq 24
+    test "$(find "$BAKERY_FRAMES/continuous" -name 'prep-*.png' | wc -l)" -eq 8
 done
 test "$failed" -eq 0
 

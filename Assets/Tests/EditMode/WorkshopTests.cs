@@ -11,6 +11,41 @@ namespace CheeseCat.Tests
 {
     public sealed class WorkshopTests
     {
+        [Test]
+        public void ShopSpritesMatchTheMenuAndGlazedControlsHaveSliceBorders()
+        {
+            var art = WorkshopArt.Load();
+            Assert.That(art.menu.Length, Is.EqualTo(ShopMenu.All.Count));
+            foreach (var recipe in ShopMenu.All)
+            {
+                var sprite = art.MenuPicture(recipe.Id);
+                Assert.That(sprite.name, Is.EqualTo(recipe.Id.ToString()));
+                Assert.That(AssetDatabase.GetAssetPath(sprite), Is.EqualTo("Assets/Art/Atelier/BakeryBreads.png"));
+            }
+            var keys = new[] { "ivory", "honey", "mint", "rose", "sky", "maple" };
+            var icons = new[] { "flour", "milk", "egg", "book", "coin", "close", "star", "gear", "check",
+                "clock", "basket", "oven", "paw", "shop", "outlet", "crew_cookie", "crew_pepper" };
+            CollectionAssert.AreEquivalent(keys.Concat(icons), art.tools.Select(sprite => sprite.name));
+            foreach (var key in keys)
+            {
+                var sprite = art.Tool(key);
+                Assert.That(sprite.border.x > 0 && sprite.border.y > 0 &&
+                    sprite.border.z > 0 && sprite.border.w > 0, Is.True, key);
+            }
+            foreach (var group in art.tools.Concat(art.menu).GroupBy(sprite => sprite.texture))
+            {
+                Assert.That(group.Key.isReadable, Is.False, "Keep the atlases off the CPU");
+                var used = new List<Rect>();
+                foreach (var sprite in group)
+                {
+                    Assert.That(used.Any(rect => rect.Overlaps(sprite.rect)), Is.False, sprite.name);
+                    used.Add(sprite.rect);
+                }
+            }
+            Assert.That(art.shopBoard, Is.Not.EqualTo(art.paper));
+            Assert.That(art.shopBubble, Is.Not.EqualTo(art.speech));
+        }
+
         [TestCase("KneadingTable")]
         [TestCase("Service")]
         public void FabricHasNoCoincidentTrianglesOnEitherSide(string part)

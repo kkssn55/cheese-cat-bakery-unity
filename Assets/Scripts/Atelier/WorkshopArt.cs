@@ -20,7 +20,8 @@ namespace CheeseCat.Atelier
         public Texture2D[] shopPaints;
         // Issue #14 onboarding: the five coat portraits (Coat order), the chosen tick and the first pot.
         public Sprite[] coats;
-        public Sprite[] tools;
+        public Sprite[] tools, menu;
+        public Sprite shopBoard, shopBubble;
         public GameObject mixingBowl, chalkboard, sunflowers, bakeryPost;
         public GameObject cherryTree, appleTree, flowerHedge, whiteFence, roseBush;
         public GameObject cobble, gardenLight, topiary, flowerBed, vegetables;
@@ -45,16 +46,22 @@ namespace CheeseCat.Atelier
         internal static Texture Paint(Material source) => source != null && source.HasProperty("baseColorTexture")
             ? source.GetTexture("baseColorTexture") : (source == null ? null : source.mainTexture);
 
-        // Names of uploaded sprites, kept independent of the order of the packing list.
+        // Reading Unity object names allocates strings. Resolve the atlas once, before
+        // the first frame, rather than scanning it for the marker and tiles every tick.
+        [NonSerialized] System.Collections.Generic.Dictionary<string,Sprite> byName;
         public Sprite Tool(string name)
         {
-            foreach (var sprite in tools)
-                if (sprite.name == name) return sprite;
+            if (byName == null)
+            {
+                byName = new System.Collections.Generic.Dictionary<string,Sprite>(tools.Length);
+                foreach (var sprite in tools) byName.Add(sprite.name,sprite);
+            }
+            if (byName.TryGetValue(name,out var icon)) return icon;
             throw new InvalidOperationException("Missing bakery art " + name);
         }
 
-        public Sprite MenuPicture(Bread id) => id == Bread.Loaf ? Tool("bread_loaf") : id == Bread.Cookie ? Tool("cookie") :
-            id == Bread.Pudding ? Tool("pudding") : OrderPicture(id);
+        // The shop and its display use the same picture. Oven Rush retains its own order set.
+        public Sprite MenuPicture(Bread id) => id > Bread.None && (int)id <= menu.Length ? menu[(int)id-1] : null;
 
         // The picture for an order of this bread, or nothing for a bread no guest can order.
         public Sprite OrderPicture(Bread bread)
@@ -74,6 +81,8 @@ namespace CheeseCat.Atelier
 
         static GameObject Model(string name) => Read<GameObject>("Models/" + name + ".glb");
         static Sprite Picture(string name) => Read<Sprite>("Art/Interface/" + name + ".png");
+        static Sprite[] Sheet(string name) => AssetDatabase.LoadAllAssetsAtPath("Assets/Art/Atelier/Bakery" + name + ".png")
+            .OfType<Sprite>().ToArray();
 
         // The picture of a bread that can be bought, under Assets/Art. Cheese bread, croissant and cake
         // are 3D models.
@@ -140,6 +149,7 @@ namespace CheeseCat.Atelier
             }
 
             var street = new[] { "town_bakery_building", "town_station_bakery_kiosk", "town_h3d_cafe" };
+            var pastries = Sheet("Breads").ToDictionary(sprite => sprite.name);
             return new WorkshopArt
             {
                 team = new[] { Prop("town_hamlet_cat_cookie_baker"), Prop("town_hamlet_cat_grey_apron") },
@@ -171,15 +181,10 @@ namespace CheeseCat.Atelier
                 ribbon = Picture("mycat/ui/pill_yellow_long"),
                 coats = new[] { Picture("coats/coat_cheese"), Picture("coats/coat_calico"), Picture("coats/coat_choco"),
                     Picture("coats/coat_grey"), Picture("coats/coat_milk") },
-                tools = new[]
-                {
-                    Picture("icons/gear"), Picture("icons/bag"), Picture("icons/star"),
-                    Picture("icons/check"), Picture("interface/pin_bread"), Picture("interface/pin_star"),
-                    Picture("interface/tray"), Picture("interface/close"), Picture("mycat/ui/pill_pink"),
-                    Picture("mycat/ui/pill_green_long"), Picture("ingredients/flour"), Picture("ingredients/milk"),
-                    Picture("ingredients/egg"), Picture("desserts/pudding"), Picture("desserts/cookie"),
-                    Picture("interface/tab"), Picture("interface/tab_on"), Picture("desserts/bread_loaf")
-                },
+                tools = new[] { "Keys", "Tools", "Stations", "Team" }.SelectMany(Sheet).ToArray(),
+                menu = ShopMenu.All.OrderBy(r => r.Id).Select(r => pastries[r.Id.ToString()]).ToArray(),
+                shopBoard = Read<Sprite>("Art/Atelier/BakeryBoard.png"),
+                shopBubble = Read<Sprite>("Art/Atelier/BakeryBubble.png"),
                 mixingBowl = Prop("decor_mixing_bowl"),
                 chalkboard = Prop("decor_chalkboard"),
                 sunflowers = Prop("town_hamlet_sunflowers"),

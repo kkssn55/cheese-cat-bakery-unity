@@ -11,9 +11,10 @@ namespace CheeseCat.Atelier
 
         void AddMissionButton()
         {
-            missionButton=Press(service,"Mission",art.Tool("tab"),()=>ShowPage(Page.Mission));
-            missionLabel=Caption(missionButton.transform,"",15,.05f,.48f,.95f,.88f);
-            missionCounter=Caption(missionButton.transform,"",15,.05f,.10f,.95f,.48f);
+            missionButton=Press(service,"Mission",Ivory,()=>ShowPage(Page.Mission));
+            Glaze(missionButton.image,54);
+            missionLabel=Caption(missionButton.transform,"",15,.08f,.52f,.92f,.90f);
+            missionCounter=Caption(missionButton.transform,"",16,.07f,.16f,.93f,.54f);
         }
 
         // The bench ends at 373 and the door starts 121.5 points from the right. An iPad and the
@@ -38,7 +39,7 @@ namespace CheeseCat.Atelier
         {
             FitMissionButton();
             var m=Store.Mission;
-            missionButton.image.sprite=art.Tool(m.Ready ? "tab_on" : "tab");
+            missionButton.image.sprite=m.Ready ? Honey : Ivory;
             missionLabel.text=m.Ready ? "완료" : MissionName(m);
             missionCounter.text=m.Ready ? "받기" : m.Kind==MissionKind.Revenue ?
                 (100*m.Progress/m.Target)+"%" : $"{m.Progress}/{m.Target}";
@@ -49,7 +50,7 @@ namespace CheeseCat.Atelier
             var m=Store.Mission;
             Title("치즈의 작은 목표");
             var icon=m.Ready ? art.Tool("check") : m.Kind==MissionKind.Revenue ?
-                art.coin : art.MenuPicture(Store.Featured.Id);
+                art.Tool("coin") : art.MenuPicture(Store.Featured.Id);
             Art(Leaf,icon,-145,45,61,56);
             InkAt(Leaf,Objective(m),22,26,58,255,32);
             InkAt(Leaf,$"{m.Progress} / {m.Target}    ·    보상 {m.Reward}골드",18,26,26,268,27);
@@ -68,7 +69,7 @@ namespace CheeseCat.Atelier
                 }).interactable=Store.CanClaimMission;
             }
             else Choice("Mission policy","자동 설정",-92,-93,176,()=>ShowPage(Page.Policy));
-            Choice("Back to shop","영업 계속",92,-93,162,()=>ShowPage(Page.Floor),art.mint);
+            Choice("Back to shop","영업 계속",92,-93,162,()=>ShowPage(Page.Floor),Mint);
         }
 
         static string Duration(long seconds)
@@ -116,7 +117,7 @@ namespace CheeseCat.Atelier
             Line($"{Duration(slip.elapsed)} 경과  ·  {state}  ·  잔액 변화 {Signed(slip.Net)}골드",69,16);
             Art(Leaf,art.MenuPicture(Bread.Cheese),-182,34,32,29);
             InkAt(Leaf,$"판매 {slip.sold}개",17,-118,34,96,26);
-            Art(Leaf,art.coin,-52,34,23,23);
+            Art(Leaf,art.Tool("coin"),-52,34,23,23);
             InkAt(Leaf,$"매출 {slip.revenue}",17,10,34,101,26);
             Art(Leaf,art.Tool("flour"),82,34,29,29);
             InkAt(Leaf,$"재료비 {slip.costs}",17,151,34,105,26);
@@ -157,7 +158,7 @@ namespace CheeseCat.Atelier
                 destination=Page.Book;
             }
             Line(tip,posted ? -44 : -37,posted ? 16 : 17);
-            Choice("Return action",action,-92,-92,169,()=>LeaveReturn(destination),art.mint);
+            Choice("Return action",action,-92,-92,169,()=>LeaveReturn(destination),Mint);
             Choice("Continue service","영업 계속",92,-92,169,()=>LeaveReturn(Page.Floor));
         }
     }

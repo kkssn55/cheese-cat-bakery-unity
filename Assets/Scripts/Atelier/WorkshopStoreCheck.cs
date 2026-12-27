@@ -14,7 +14,7 @@ namespace CheeseCat.Atelier
         internal bool ShowsPuddingClue(bool filled)
         {
             string ratio=filled ? "1/1" : "0/1";
-            return recipeLabel.text=="숨은 조합" && breadImage.sprite==art.Tool("pin_star") &&
+            return recipeLabel.text=="숨은 조합" && breadImage.sprite==art.Tool("star") &&
                 ratios[0].text=="0" && ratios[1].text==ratio && ratios[2].text==ratio &&
                 !guidance.text.Contains(Recipe.Get(Bread.Pudding).Name);
         }
@@ -343,6 +343,7 @@ namespace CheeseCat.Atelier
             foreach (var v in InspectMissions()) yield return v;
             foreach (var v in InspectEmptyWallet()) yield return v;
             foreach (var v in InspectGrowth()) yield return v;
+            foreach (var v in InspectPreparation()) yield return v;
 
             // Keep the original manual day and all its reference shots reproducible.
             owner=new ShopRun(new BakeryBusiness());
@@ -373,7 +374,16 @@ namespace CheeseCat.Atelier
             ShopClick("Price 0");
             yield return null;
             ShopClick("Pin recipe");
-            yield return null; // Let the newly enabled canvas register its raycast targets.
+            Need(owner.Pending==2 && owner.Plan.Matches(s.Pinned.Ingredients) && s.Materials==0,
+                "Recipe detail did not plan both pickups");
+            yield return null;
+            // Clear the plan through the same controls as a player, then do the
+            // original manual day from scratch, including the deliberate wrong egg.
+            ShopClick("Batch");
+            yield return null;
+            ShopClick("Clear bowl");
+            Need(owner.Pending==0 && s.InBowl==0 && s.Materials==0,"Cannot resume manual play");
+            yield return null;
             Reach(WorkPlace.Flour);
             foreach (var v in ShopWait(12)) yield return v;
             ShopClick("Bin Milk");
@@ -545,7 +555,8 @@ namespace CheeseCat.Atelier
             Need(!managing && !inside && hud.Open.isActiveAndEnabled,"Challenge inaccessible after playing");
             Need(walkingIn>0 && walkingOut>0 && movingUp>0,"Missing customer movement");
             Debug.Log($"Bakery traffic {Screen.width} arrival={walkingIn} forward={movingUp} departure={walkingOut} error={guestAngle:F2}");
-            Need(storeViews>=42 && inkFrames==storeViews && returnInk==11 && growthInk==13 && shopSteps>0 && Acceptance.Readable(storeContrast),
+            Need(storeViews>=42 && inkFrames==storeViews && returnInk==11 && growthInk==13 && prepInk==8 &&
+                shopSteps>0 && Acceptance.Readable(storeContrast),
                 "Incomplete bakery review");
             Debug.Log($"Bakery store {Screen.width} complete shots={storeViews} visits=5 sales=62 profit=33 " +
                 $"angles={shopAngle:F2} moving={shopSteps} minTouch={shopMinTouch:F2} minText={shopMinText:F2} contrast={storeContrast:F2}");
@@ -685,6 +696,7 @@ namespace CheeseCat.Atelier
             printed=null;
             if (inkPage.StartsWith("return-",StringComparison.Ordinal)) returnInk++;
             else if (inkPage.StartsWith("growth-",StringComparison.Ordinal)) growthInk++;
+            else if (inkPage.StartsWith("prep-",StringComparison.Ordinal)) prepInk++;
             else inkFrames++;
             storeContrast=Math.Min(storeContrast,lowest);
             Debug.Log($"Bakery store {Screen.width} {inkPage} contrast={lowest:F2} glyph={at.Replace('\n',' ')}");
@@ -708,7 +720,8 @@ namespace CheeseCat.Atelier
                 File.WriteAllBytes(Path.Combine(captures,"service",$"f{storeFrame++:D5}.jpg"),frame.EncodeToJPG(94));
             if (label==null) return;
             if (recordStore) Debug.Log($"Bakery clip {label} {storeFrame-1}");
-            bool returning=label.StartsWith("return-",StringComparison.Ordinal) || label.StartsWith("growth-",StringComparison.Ordinal);
+            bool returning=label.StartsWith("return-",StringComparison.Ordinal) || label.StartsWith("growth-",StringComparison.Ordinal)
+                || label.StartsWith("prep-",StringComparison.Ordinal);
             string folderName=returning ? "continuous" : "bakery";
             File.WriteAllBytes(Path.Combine(captures,folderName,label+".png"),frame.EncodeToPNG());
             File.WriteAllBytes(Path.Combine(captures,folderName,label+".jpg"),frame.EncodeToJPG(85));
