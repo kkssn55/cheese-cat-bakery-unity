@@ -58,10 +58,27 @@ class IosLaunchTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "has no"):
                 ios_launch.without_manifest(app, Path(folder))
 
-    def run_app(self, before_alive, output, pids):
+    def test_only_matching_playerprefs_count(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(ios_launch, "simctl", return_value=folder):
+            file = Path(folder) / "Library/Preferences" / (ios_launch.APP_ID + ".plist")
+            file.parent.mkdir(parents=True)
+            raw = json.dumps({"revision": 12, "book": {"version": 6, "savedUtc": 200, "returnSlip": {"elapsed": 40}}})
+            for other in ("broken", raw):
+                file.write_bytes(plistlib.dumps({ios_launch.SHOP: raw, ios_launch.SHOP + ".backup": other},
+                                                fmt=plistlib.FMT_BINARY))
+                if other == raw:
+                    self.assertEqual(ios_launch.checkpoint("id"), (12, 200, 40))
+                else:
+                    with self.assertRaisesRegex(ValueError, "backup"):
+                        ios_launch.checkpoint("id")
+
+    def run_app(self, before_alive, output, pids, background=2, elapsed=47, final=4):
         """Play the two scenarios with a pretend simulator."""
+        cp = ios_launch.Checkpoint
+        saves = [cp(1, 10, 0), cp(2, 30, 0), cp(background, 30, 0), cp(3, 77, elapsed), cp(final, 82, elapsed)]
         with tempfile.TemporaryDirectory() as folder, \
                 mock.patch.object(ios_launch, "simctl") as simctl, mock.patch.object(ios_launch.time, "sleep"), \
+                mock.patch.object(ios_launch, "checkpoint", side_effect=saves), \
                 mock.patch.object(ios_launch.App, "alive", side_effect=before_alive), \
                 mock.patch.object(ios_launch.App, "lines", side_effect=output), \
                 mock.patch.object(ios_launch.App, "start", autospec=True) as start:
@@ -86,7 +103,18 @@ class IosLaunchTests(unittest.TestCase):
 
     def test_missing_pause_fails(self):
         with self.assertRaisesRegex(ValueError, "not paused"):
-            self.run_app([True], [1, 0], [7])
+            self.run_app([True, True], [1, 1, 1, 2], [7, 7], background=3)
+
+    def test_resumed_app_must_have_processed_the_elapsed_time(self):
+        with self.assertRaisesRegex(ValueError, "No return settlement"):
+            self.run_app([True, True], [1, 1, 1, 2], [7, 7], elapsed=0)
+
+    def test_buffered_log_does_not_mask_real_saves(self):
+        self.run_app([True, True, True], [1, 0, 0, 1, 1], [7, 7, 9])
+
+    def test_roll_back_on_restart_fails(self):
+        with self.assertRaisesRegex(ValueError, "Lost shop data"):
+            self.run_app([True, True, True], [1, 1, 1, 2, 1], [7, 7, 9], final=1)
 
     def test_restart_instead_of_return_fails(self):
         with self.assertRaisesRegex(ValueError, "restarted instead"):
