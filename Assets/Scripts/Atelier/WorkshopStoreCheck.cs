@@ -11,6 +11,15 @@ namespace CheeseCat.Atelier
 {
     public sealed partial class ShopHud
     {
+        internal bool ClearTrayLabels()
+        {
+            // Each ingredient and its number use the same button and centre
+            // anchor. Check the full glyph box, including the top of the ones.
+            for (int i=0;i<ratios.Length;i++)
+                if (supplies[i].rectTransform.offsetMin.y<=ratios[i].rectTransform.offsetMax.y) return false;
+            return true;
+        }
+
         internal bool ShowsPuddingClue(bool filled)
         {
             string ratio=filled ? "1/1" : "0/1";
@@ -710,6 +719,7 @@ namespace CheeseCat.Atelier
             if (!recordStore && label==null) return;
             frame.ReadPixels(new Rect(0,0,Screen.width,Screen.height),0,0,false);
             frame.Apply(false);
+            if (label==WalkFrame) { WriteWalkFrame(); return; }
             if (label!=null && label.StartsWith("live-",StringComparison.Ordinal))
             {
                 var folder=Directory.CreateDirectory(Path.Combine(captures,"continuous"));
@@ -733,6 +743,7 @@ namespace CheeseCat.Atelier
             CheckLayout();
             if (!hud.Blocked)
             {
+                Need(hud.ClearTrayLabels(),"Ingredient over its number on "+label);
                 CheckCards();
                 var feet=lens.WorldToScreenPoint(bakery.Baker.position);
                 var chest=lens.WorldToScreenPoint(bakery.Baker.position+Vector3.up*.54f);

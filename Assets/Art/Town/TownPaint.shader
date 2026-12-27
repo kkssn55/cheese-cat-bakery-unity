@@ -22,7 +22,7 @@ Shader "CheeseCat/TownPaint"
             #include "UnityCG.cginc"
 
             sampler2D _MainTex, _Lanes, _Shade;
-            float4 _Paving, _Extent;
+            float4 _Extent;
             float4 _MainTex_TexelSize;
             half4 _Clay;
             half _Ground;
@@ -44,13 +44,28 @@ Shader "CheeseCat/TownPaint"
                 half3 normal : TEXCOORD1;
                 float2 uv : TEXCOORD2;
             };
+            // Project the ground artwork once per vertex of the imported hill.
+            // In plan coordinates the fountain at (12.5,-7.5) is the centre of
+            // the paved circle at pixel (1072,355) of IslandLanes. Fit the lanes
+            // between the two rows of shops and keep the pond off the play area.
+            float2 LaneUV(float2 scene)
+            {
+                float2 p=float2(-scene.x,scene.y);
+                float2 pixels=float2(1072,355)+(p-float2(12.5,-7.5))*17.6;
+                float homes=smoothstep(-21.,0.,p.x)*smoothstep(-3.,8.,p.y);
+                float shops=smoothstep(13.,21.,p.x)*(1.-smoothstep(-2.,6.,p.y));
+                pixels+=homes*float2(-76.*(1.-smoothstep(12.,23.,p.y)),49.);
+                pixels+=shops*float2(-1.6*(p.x-14.),108.*smoothstep(-9.,-4.,p.y)-54.);
+                pixels.y-=12.*(1.-smoothstep(-9.,8.,p.x));
+                return float2(pixels.x/1448.,1.-pixels.y/1086.);
+            }
             Surface vert(Vertex v)
             {
                 Surface o;
                 o.world = mul(unity_ObjectToWorld, v.vertex).xyz;
                 o.pos = mul(UNITY_MATRIX_VP, float4(o.world, 1));
                 o.normal = UnityObjectToWorldNormal(v.normal);
-                o.uv = v.uv;
+                o.uv = _Ground>.5 ? LaneUV(o.world.xz) : v.uv;
                 return o;
             }
 
@@ -75,13 +90,12 @@ Shader "CheeseCat/TownPaint"
                 {
                     // Let the lanes fade into the original hillside towards the
                     // island rim. The pavement is fixed in the world as we zoom.
-                    float2 lanes = _Paving.xy + (i.world.xz + float2(12.5,7.5))*_Paving.zw;
-                    float2 edge = min(lanes,1.-lanes);
+                    float2 edge = min(i.uv,1.-i.uv);
                     half cover = smoothstep(.003,.078,min(edge.x,edge.y));
                     half3 hillside = (Spread(v, float2(.8910, .4540), float2(0, 0), 1.23)
                         + Spread(v, float2(.7880, -.6157), float2(13.7, -8.3), .77)
                         + Spread(v, float2(.2756, .9613), float2(-5.1, 21.3), .97)) / 3.;
-                    paint = lerp(hillside,tex2Dbias(_Lanes,float4(lanes,0,-.45)).rgb,cover);
+                    paint = lerp(hillside,tex2Dbias(_Lanes,float4(i.uv,0,-.45)).rgb,cover);
                     float2 p = (i.world.xz-_Extent.xy)*_Extent.zw+.5;
                     ink = .15*tex2Dlod(_Shade,float4(p,0,.4)).r + .19*tex2Dlod(_Shade,float4(p,0,2)).r
                           + .12*tex2Dlod(_Shade,float4(p,0,3.6)).r;

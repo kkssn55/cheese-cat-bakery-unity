@@ -118,6 +118,12 @@ for screen in service + returns + growth + preparation + village:
     data = screen.read_bytes()
     if not data.startswith(b'\x89PNG\r\n\x1a\n') or struct.unpack_from('>II', data, 16) != expected:
         raise ValueError(f'Invalid bakery frame {screen.name}')
+if expected == (852, 393):
+    walk = sorted((folder/'village').glob('walk-*.jpg'))
+    if [p.stem for p in walk] != [f'walk-{i:03}' for i in range(192)]:
+        raise ValueError('Missing village camera frames')
+    if walk[84].read_bytes() == walk[162].read_bytes():
+        raise ValueError('Station and park camera views are identical')
 shots = sorted(folder.glob('*.png'))
 if [s.name[:2] for s in shots] != [f'{n:02}' for n in range(1, views + 1)]:
     raise ValueError('Missing game screen')

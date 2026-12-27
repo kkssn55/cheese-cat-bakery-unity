@@ -76,6 +76,8 @@ namespace CheeseCat.Atelier
             TextAnchor align=TextAnchor.MiddleCenter)
         {
             var label=Caption(parent,message,font,0,0,1,1);
+            // Dark chocolate on glossy enamel, including its shaded lower edge.
+            label.color=new Color32(49,23,14,255);
             Place(label.transform,.5f,.5f,x,y,w,h);
             label.alignment=align;
             return label;
@@ -143,20 +145,21 @@ namespace CheeseCat.Atelier
             Place(rail.transform,0,0,188,36,370,70);
             Glaze(rail,70);
             var recipe=Paper(rail.transform,"Recipes",Mint,()=>ShowPage(Page.Prepare),-129,2,101,57);
-            breadImage=Art(recipe.transform,art.MenuPicture(Bread.Cheese),-23,11,28,25);
-            recipeTab=InkAt(recipe.transform,"레시피",15,13,11,44,20);
-            recipeLabel=InkAt(recipe.transform,"",16,0,-7,83,21);
+            breadImage=Art(recipe.transform,art.MenuPicture(Bread.Cheese),-25,12,26,22);
+            recipeTab=InkAt(recipe.transform,"레시피",15,14,12,44,18);
+            recipeLabel=InkAt(recipe.transform,"",16,0,-8,83,18);
             for(int k=0; k<3; k++)
             {
                 var item=(WorkPlace)(k+1);
                 float x=-45+63*k;
                 var tap=Press<PantryButton>(rail.transform,"Bin "+item,Ivory,()=>Order(item));
                 tap.Measure=()=>Order(item,true);
-                Place(tap.transform,.5f,.5f,x,2,59,55);
-                Glaze(tap.image,55);
+                Place(tap.transform,.5f,.5f,x,2,59,60);
+                Glaze(tap.image,60);
                 bins[k]=tap;
-                supplies[k]=Art(tap.transform,art.Tool(new[] { "flour","milk","egg" }[k]),0,11,29,25);
-                ratios[k]=InkAt(tap.transform,"",16,0,-7,43,19);
+                // Keep the complete icon above the entire number box at every scale.
+                supplies[k]=Art(tap.transform,art.Tool(new[] { "flour","milk","egg" }[k]),0,13,30,24);
+                ratios[k]=InkAt(tap.transform,"",16,0,-9,43,18);
                 checks[k]=Art(tap.transform,art.Tool("check"),18,15,18,18);
             }
             var count=Paper(rail.transform,"Batch",art.Tool("sky"),()=>ShowPage(Page.Portions),146,2,60,55);

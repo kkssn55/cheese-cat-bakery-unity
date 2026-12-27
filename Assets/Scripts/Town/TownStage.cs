@@ -77,10 +77,7 @@ namespace CheeseCat.Atelier
             // The approved hill, laid flat: wide enough to run under the fog, low enough to stand on.
             var ground = new Material(art.paint) { name = "Town ground", mainTexture = art.paints[TownPlan.GroundModel] };
             ground.SetFloat(FlatId, 1);
-            // Register the painted roundabout to the existing fountain, in
-            // scene axes. Mirrored X and image Y both run against UV space.
             ground.SetTexture("_Lanes",art.lanes);
-            ground.SetVector("_Paving",new Vector4(1072f/1448,1-355f/1086,-17.6f/1448,-17.6f/1086));
             Ground = Put("Ground", TownPlan.GroundModel, ground);
             Ground.SetPositionAndRotation(Scene(TownPlan.IsleX, TownPlan.GroundY, TownPlan.IsleZ),
                 Quaternion.LookRotation(new Vector3(depth.x, 0, depth.y), Vector3.up));

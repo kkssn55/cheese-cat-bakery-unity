@@ -1,5 +1,6 @@
 #if UNITY_STANDALONE_LINUX && !UNITY_EDITOR
 using System.Collections.Generic;
+using System.IO;
 using UnityEngine;
 
 namespace CheeseCat.Atelier
@@ -13,6 +14,29 @@ namespace CheeseCat.Atelier
     public sealed partial class WorkshopEntry
     {
         int villageInk;
+        int walkFrame;
+        const string WalkFrame="Record real village camera";
+
+        // Record the camera driven by the same finger samples as the check.
+        // A single wide pass is enough for a review clip, at 24 frames/second.
+        IEnumerable<string> Traverse(int duration,System.Action<float> gesture=null)
+        {
+            bool film=Screen.width==Acceptance.WideWidth;
+            int steps=film ? duration : 1;
+            for (int i=1;i<=steps;i++)
+            {
+                gesture?.Invoke(Mathf.SmoothStep(0,1,(float)i/steps));
+                TickBakery(1f/24);
+                if (film) yield return WalkFrame;
+            }
+        }
+
+        void WriteWalkFrame()
+        {
+            string folder=Path.Combine(captures,"village");
+            if (walkFrame==0) Directory.CreateDirectory(folder);
+            File.WriteAllBytes(Path.Combine(folder,$"walk-{walkFrame++:D3}.jpg"),frame.EncodeToJPG(95));
+        }
 
         void TapBuilding(int id)
         {
@@ -69,6 +93,7 @@ namespace CheeseCat.Atelier
         {
             var scene=bakery.Root.Find("Riverside village");
             var frozen=Serialize(owner);
+            foreach (var frameName in Traverse(24)) yield return frameName;
             ShopClick("Walk");
             Need(hud.Strolling,"Missing village walk");
             var controls=bakery.WalkingInput;
@@ -76,22 +101,29 @@ namespace CheeseCat.Atelier
             var mid=new Vector2(Safe.center.x,Screen.height-Safe.center.y);
             var span=new Vector2(60,0);
             controls.Feed(2,mid-span,mid+span,Step);
-            controls.Feed(2,mid-1.16f*span,mid+1.16f*span,Step);
-            TickBakery(0);
+            foreach (var frameName in Traverse(24,t=>
+            {
+                Vector2 spread=span*(1+.16f*t);
+                controls.Feed(2,mid-spread,mid+spread,Step);
+            })) yield return frameName;
             Need(lens.orthographicSize<before,"Village pinch ignored");
             var eye=lens.transform.position;
             controls.Feed(1,mid,mid,Step);
-            controls.Feed(1,mid+Vector2.right*(Safe.width*.23f),mid,Step);
+            foreach (var frameName in Traverse(36,t=>
+                controls.Feed(1,mid+Vector2.right*(Safe.width*.23f*t),mid,Step))) yield return frameName;
             controls.Feed(0,mid,mid,Step);
-            TickBakery(0);
             Need(Vector3.Distance(eye,lens.transform.position)>1,"Village drag ignored");
+            foreach (var frameName in Traverse(18)) yield return frameName;
             foreach (var v in Shot("village-walk")) yield return v;
             controls.Feed(1,mid,mid,Step);
-            controls.Feed(1,mid-Vector2.right*(Safe.width*.48f),mid,Step);
+            foreach (var frameName in Traverse(60,t=>
+                controls.Feed(1,mid-Vector2.right*(Safe.width*.48f*t),mid,Step))) yield return frameName;
             controls.Feed(0,mid,mid,Step);
-            TickBakery(.05f);
+            foreach (var frameName in Traverse(18)) yield return frameName;
             foreach (var v in Shot("village-park")) yield return v;
             ShopClick("Walk");
+            foreach (var frameName in Traverse(12)) yield return frameName;
+            if (Screen.width==Acceptance.WideWidth) Need(walkFrame==192,"Incomplete village film");
             yield return null;
             ShopClick("Close page");
             Need(hud.Blocked && !hud.StreetOpen && !scene.gameObject.activeSelf,"No dispatch to return to");
