@@ -556,6 +556,14 @@ namespace CheeseCat.Atelier
             ShopClick("Album");
             Need(s.AlbumSize==5 && s.Recognise(Familiar.Cookie),"Missing employee");
             yield return "ui-trade-album";
+            var faces=hud.Safe.GetComponentsInChildren<Image>().Where(i=>i.name=="Portrait").ToArray();
+            Need(faces.Length==6,"Incomplete portraits");
+            foreach (var portrait in faces)
+            {
+                float bottom=BoundsOf(portrait).yMin;
+                var captions=portrait.transform.parent.GetComponentsInChildren<Text>();
+                Need(captions.Length==2 && captions.All(t=>BoundsOf(t).yMax+2<=bottom),"Name on portrait");
+            }
             string pathBefore=hud.PhotoFile;
             string spot=Path.Combine(captures,"pictures","review-"+Guid.NewGuid().ToString("N")+".png");
             string afterSave=Serialize(owner);

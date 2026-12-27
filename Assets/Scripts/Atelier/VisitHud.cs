@@ -90,7 +90,7 @@ namespace CheeseCat.Atelier
 
         void FriendsPage()
         {
-            Panel(GridW,U(310));
+            Panel(GridW,U(366));
             Title($"고양이 수첩   ·   {Store.AlbumSize}/6");
             float height=(AlbumSpace-Theme.cardGap)*.5f;
             for (int i=0;i<6;i++)
@@ -98,11 +98,13 @@ namespace CheeseCat.Atelier
                 var cat=(Familiar)i;
                 bool known=Store.Recognise(cat);
                 var card=Note(Friends[i],(i%3-1)*StepX,FirstY-height*.5f-(height+Theme.cardGap)*(i/3),CardW,height).transform;
-                float size=height-U(62);
-                Draw(card,known ? FriendPicture(cat) : art.Tool("book"),0,U(26),size,size);
-                Label(card,known ? Friends[i] : "첫 만남",Theme.body,0,-height*.5f+U(43),CardW-U(20),U(30),
+                // Keep the tips of the paws above a separate band of plain paper.
+                // Every portrait (including undiscovered ones) uses the same crop.
+                float size=height-U(80);
+                Draw(card,known ? FriendPicture(cat) : art.Tool("book"),0,U(32),size,size,"Portrait");
+                Label(card,known ? Friends[i] : "첫 만남",Theme.body,0,-height*.5f+U(49),CardW-U(20),U(28),
                     TextAnchor.MiddleCenter,true);
-                Label(card,known ? Greetings[i] : FirstMeet[i],Theme.caption,0,-height*.5f+U(16),CardW-U(12),U(27));
+                Label(card,known ? Greetings[i] : FirstMeet[i],Theme.caption,0,-height*.5f+U(17),CardW-U(12),U(27));
             }
             Footer("Back to dates","하루 기록",BackPage,-1,false);
             bool exists=HasPhoto();
