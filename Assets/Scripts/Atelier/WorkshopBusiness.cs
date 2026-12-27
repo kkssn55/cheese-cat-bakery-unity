@@ -173,7 +173,8 @@ namespace CheeseCat.Atelier
             bakery = new BakehouseView(art,transform,lens,true);
             floor = new SellingFloor(bakery,art);
             bakeryInput = new ShopControls(AimShop);
-            hud.ConnectBakery(owner,StoreShop,Tone,Tone,StartChallenge,ReturnToBakery,ToggleSound);
+            hud.ConnectBakery(owner,StoreShop,Tone,Tone,StartChallenge,ReturnToBakery,ToggleSound,
+                music.Mix,music.SaveSettings);
             ReturnToBakery();
         }
 

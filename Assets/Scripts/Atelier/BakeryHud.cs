@@ -11,7 +11,10 @@ namespace CheeseCat.Atelier
     {
         ShopRun run;
         BakeryBusiness Store => run.Store;
-        UnityAction persist, rush, audioSwitch;
+        UnityAction persist, rush, audioSwitch, saveMusic;
+        VillageMix mix;
+        bool previewMusic;
+        internal bool MusicWanted => StreetOpen || page==Page.Options && previewMusic;
         Action<float> chime;
         Action<Foley> foley;
         RectTransform service;
@@ -99,7 +102,7 @@ namespace CheeseCat.Atelier
         }
 
         public void ConnectBakery(ShopRun owner,UnityAction save,Action<float> tone,Action<Foley> cue,UnityAction challenge,
-            UnityAction back,UnityAction audio)
+            UnityAction back,UnityAction audio,VillageMix music,UnityAction rememberMusic)
         {
             run=owner;
             persist=save;
@@ -107,6 +110,8 @@ namespace CheeseCat.Atelier
             chime=tone;
             foley=cue;
             audioSwitch=audio;
+            mix=music;
+            saveMusic=rememberMusic;
             service=Layer("Storefront");
             var home=Press(welcome,"Return to bakery",art.mint,back);
             Place(home.transform,1,0,-66,34,118,51);

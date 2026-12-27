@@ -16,6 +16,7 @@ namespace CheeseCat.Atelier
         ShopControls input;
         ShopHud hud;
         ShopSound sound;
+        VillageMusic music;
         readonly FeedbackRouter feedback = new FeedbackRouter();
         float clock, opening, partialMs;
         bool inside, paused, audible, buzzing;
@@ -46,6 +47,7 @@ namespace CheeseCat.Atelier
             hud = new ShopHud(transform,art,() => SetOpen(true),() => SetOpen(false));
             hud.Connect(Act,Tomorrow,ToggleSound,ToggleHaptics);
             ConfigureCheck();
+            music = new VillageMusic(gameObject,art.villageMusic,isolated);
             hud.Fit(Safe,Screen.width,Screen.height,Screen.dpi / 160);
             day = LoadDay();
             PrepareLessons();
@@ -156,6 +158,13 @@ namespace CheeseCat.Atelier
             Draw(0);
         }
 
+        // The ledger pauses the business clock, including while walking in the
+        // village. The music follows real foreground time and the final page.
+        void LateUpdate()
+        {
+            if (!paused) music?.Tick(managing && hud.MusicWanted,audible,Time.unscaledDeltaTime);
+        }
+
         void Update()
         {
             if (paused || isolated) return;
@@ -247,6 +256,7 @@ namespace CheeseCat.Atelier
             paused = background;
             if (background)
             {
+                music?.Suspend();
                 bakeryInput?.Release();
                 bakery?.StopPanning();
                 input?.Release();

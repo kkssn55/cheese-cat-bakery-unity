@@ -44,6 +44,7 @@ namespace CheeseCat.Atelier
         {
             RemoveSheet();
             page=nextPage;
+            if (page!=Page.Options) previewMusic=false;
             service.gameObject.SetActive(!Blocked);
             savedStep=-1;
             if (!Blocked) return;
@@ -462,15 +463,31 @@ namespace CheeseCat.Atelier
         void Options()
         {
             Title("가게 설정");
-            Choice("Switch sound",soundOn ? "소리 켜짐" : "소리 꺼짐",-92,42,167,()=>
+            void Change(UnityAction change)
+            {
+                change();
+                saveMusic();
+                ShowPage(Page.Options);
+            }
+            Choice("Music down","줄이기",-149,45,104,()=>Change(mix.Quieter));
+            InkAt(Leaf,$"마을 음악 {mix.Percent}%",19,0,46,180,29);
+            Choice("Music up","키우기",149,45,104,()=>Change(mix.Louder));
+            Choice("Mute music",mix.Muted ? "음소거 해제" : "음악 음소거",-140,-12,131,
+                ()=>Change(mix.ToggleMute),mix.Muted ? art.Tool("rose") : Ivory);
+            Choice("Preview music",previewMusic ? "듣기 중지" : "미리 듣기",0,-12,129,()=>
+            {
+                previewMusic=!previewMusic;
+                ShowPage(Page.Options);
+            },previewMusic ? Mint : Honey).interactable=previewMusic || soundOn && mix.Audible;
+            Choice("Switch sound",soundOn ? "전체 소리 켜짐" : "전체 소리 꺼짐",140,-12,131,()=>
             {
                 soundOn=!soundOn;
                 audioSwitch();
                 ShowPage(Page.Options);
-            },soundOn ? Mint : Honey);
-            Choice("Help","영업 안내",92,42,167,()=>ShowPage(Page.Tips));
-            Choice("Rush","오븐 러시",0,-31,185,rush,art.Tool("rose"));
-            Line(quietBook ? "체험 중인 영업은 저장되지 않아요." : "1분씩 세 판을 겨뤄요. 가게와 따로 저장돼요.",-86,16);
+            },soundOn ? Mint : Honey,16);
+            Choice("Help","영업 안내",-96,-69,178,()=>ShowPage(Page.Tips));
+            Choice("Rush","오븐 러시",96,-69,178,()=>{ previewMusic=false; rush(); },art.Tool("rose"));
+            Line(quietBook ? "체험 중인 영업은 저장되지 않아요." : "오븐 러시는 가게와 따로 저장돼요.",-110,16);
         }
 
         void Tips()
