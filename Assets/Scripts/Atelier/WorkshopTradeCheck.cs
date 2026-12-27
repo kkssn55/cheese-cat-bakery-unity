@@ -12,7 +12,7 @@ namespace CheeseCat.Atelier
     public sealed partial class WorkshopEntry
     {
         bool tradeOnly, tradeFilm;
-        const int DecisionViews=76;
+        const int DecisionViews=78;
         int decisionFrame;
 
         // The optional film uses the same pointer events and 20 Hz shop ticks as the
@@ -487,8 +487,11 @@ namespace CheeseCat.Atelier
             Need(s.Visits.Reward==19 && s.Visits.stamps==7,"Calendar bonus missing");
             RoundTrip();
             yield return null;
+            Need(Says("받기"),"No daily cue on the floor");
+            yield return "ui-trade-two-prizes";
             ShopClick("Mission");
-            yield return null;
+            Need(Says("왼쪽 위 ‘하루’에 보상 19골드가 있어요."),"No guide to the daily prize");
+            yield return "ui-trade-today-link";
             ShopClick("Today");
             yield return "ui-trade-week";
             int beforeClaim=s.Cash;

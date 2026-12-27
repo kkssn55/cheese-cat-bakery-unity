@@ -57,12 +57,14 @@ namespace CheeseCat.Atelier
         {
             FitMissionButton();
             var m=Store.Mission;
-            Surface(missionButton).Paint(m.Ready ? Pigment.Mint500 : Pigment.Cream100);
-            missionIcon.gameObject.SetActive(m.Ready);
+            bool daily=Store.Visits.Reward>0;
+            Surface(missionButton).Paint(m.Ready || daily ? Pigment.Mint500 : Pigment.Cream100);
+            Surface(missionButton).Hint=daily ? "작은 목표와 하루 보상" : Store.Visits.date>0 ? "작은 목표와 하루 기록" : "작은 목표";
+            missionIcon.gameObject.SetActive(m.Ready || daily);
             Surface(missionLevel).Paint(m.Ready ? Pigment.Mint500 : Pigment.Cheese400);
             Level(missionLevel,(float)m.Progress/m.Target,U(78),Theme.gaugeHeight);
-            missionLabel.text=m.Ready ? "완료" : MissionName(m);
-            missionCounter.text=m.Ready ? "받기" : m.Kind==MissionKind.Revenue ?
+            missionLabel.text=daily ? m.Ready ? "둘 다" : "하루" : m.Ready ? "완료" : MissionName(m);
+            missionCounter.text=m.Ready || daily ? "받기" : m.Kind==MissionKind.Revenue ?
                 (100*m.Progress/m.Target)+"%" : $"{m.Progress}/{m.Target}";
         }
 
@@ -95,7 +97,9 @@ namespace CheeseCat.Atelier
                 "지갑이 가득 찼어요. 골드를 먼저 써 주세요." :
                 $"오늘 받은 보상   {Count(Store.MissionGold)}골드",FirstY-U(159));
             Line($"다음 목표   {Objective(Store.NextMission)}",FirstY-U(196),Theme.caption);
-            hintLine=Line("직접 하거나 자동으로 채워도 돼요.",FirstY-U(240),Theme.caption);
+            hintLine=Line(Store.Visits.Reward>0 ? $"왼쪽 위 ‘하루’에 보상 {Store.Visits.Reward}골드가 있어요." :
+                Store.Visits.date>0 ? "왼쪽 위 ‘하루’에서 도장과 수첩을 봐요." :
+                "직접 하거나 자동으로 채워도 돼요.",FirstY-U(240),Theme.caption);
             if (m.Ready)
             {
                 Footer("Back to shop","영업 계속",()=>ShowPage(Page.Floor),-1,false);

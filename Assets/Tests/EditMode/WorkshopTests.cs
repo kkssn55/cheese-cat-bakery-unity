@@ -24,7 +24,8 @@ namespace CheeseCat.Tests
             }
             var keys = new[] { "ivory", "honey", "mint", "rose", "sky", "maple" };
             var icons = new[] { "flour", "milk", "egg", "book", "coin", "close", "star", "gear", "check",
-                "clock", "basket", "oven", "paw", "shop", "outlet", "crew_cookie", "crew_pepper", "calico" };
+                "clock", "basket", "oven", "paw", "shop", "outlet", "crew_cookie", "crew_pepper", "calico",
+                "round_table", "dessert_counter", "brick_oven", "pose_kneading" };
             CollectionAssert.AreEquivalent(keys.Concat(icons), art.tools.Select(sprite => sprite.name));
             foreach (var key in keys)
             {

@@ -238,7 +238,9 @@ namespace CheeseCat.Atelier
                 coats = new[] { Picture("coats/coat_cheese"), Picture("coats/coat_calico"), Picture("coats/coat_choco"),
                     Picture("coats/coat_grey"), Picture("coats/coat_milk") },
                 tools = new[] { "Keys", "Tools", "Stations", "Team" }.SelectMany(Sheet)
-                    .Concat(new[] { Picture("cats/calico") }).ToArray(),
+                    .Concat(new[] { Picture("cats/calico"), Picture("furniture/round_table"),
+                        Picture("furniture/dessert_counter"), Picture("furniture/brick_oven"),
+                        Picture("stickers/pose_kneading") }).ToArray(),
                 menu = ShopMenu.All.OrderBy(r => r.Id).Select(r => pastries[r.Id.ToString()]).ToArray(),
                 shopBoard = Read<Sprite>("Art/Atelier/BakeryBoard.png"),
                 shopBubble = Read<Sprite>("Art/Atelier/BakeryBubble.png"),

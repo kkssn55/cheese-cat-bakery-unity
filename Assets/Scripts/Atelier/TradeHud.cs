@@ -86,7 +86,7 @@ namespace CheeseCat.Atelier
 
         Sprite PictureFor(FitOut item) => item switch
         {
-            FitOut.Tables => art.Tool("shop"), FitOut.SideOven => art.Tool("oven"),
+            FitOut.Tables => art.Tool("round_table"), FitOut.SideOven => art.Tool("brick_oven"),
             FitOut.Floor or FitOut.Staff or FitOut.Branch => ProjectArt(item), _ => UpgradeArt(item)
         };
 
@@ -302,7 +302,7 @@ namespace CheeseCat.Atelier
                 case Pressure.Busy: return "굽는 동안 손님이 기다리고 있어요.";
                 case Pressure.Late: return a.Action==Suggestion.Rest ? "쿠키가 지쳤어요. 잠깐 쉬게 해요." : "구운 빵을 꺼내 진열해요.";
                 default: return Store.Special!=Bread.None ? Name(Store.Special)+" 추천 판매마다 팁 1골드" :
-                    Name(Store.SuggestSpecial)+"을 추천하면 팁 1골드";
+                    Name(Store.SuggestSpecial)+" 추천 시 팁 1골드";
             }
         }
 

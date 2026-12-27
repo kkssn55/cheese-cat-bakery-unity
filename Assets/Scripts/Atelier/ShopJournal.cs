@@ -453,8 +453,8 @@ namespace CheeseCat.Atelier
             option==FitOut.Mixer ? "반죽기" : "화덕";
         static string UpgradeEffect(FitOut option) => option==FitOut.Showcase ? "진열 6개에서 10개" :
             option==FitOut.Mixer ? "한 판 3개에서 5개" : "굽는 시간 단축";
-        Sprite UpgradeArt(FitOut option) => option==FitOut.Showcase ? art.Tool("basket") :
-            option==FitOut.Mixer ? supplies[0].sprite : art.Tool("oven");
+        Sprite UpgradeArt(FitOut option) => option==FitOut.Showcase ? art.Tool("dessert_counter") :
+            option==FitOut.Mixer ? art.Tool("pose_kneading") : art.Tool("oven");
 
         void EquipmentPage()
         {
