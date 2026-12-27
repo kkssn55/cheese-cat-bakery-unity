@@ -5,7 +5,7 @@ namespace CheeseCat
 {
     // Taps mark real stops. Only reaching the correct counter can change ingredients or bread.
     // A floor tap replaces unstarted stops. A queued pickup is a plan, not paid stock.
-    public sealed class ShopRun
+    public sealed partial class ShopRun
     {
         // Four flour, three milk and three eggs may be ordered before the first step.
         // Leave room to tap the board and oven during that walk.
@@ -39,7 +39,7 @@ namespace CheeseCat
         public void Automate(bool enabled)
         {
             if (enabled == Store.Automatic) return;
-            if (autoStop) Cancel();
+            if (autoStop) StopRoute();
             HoldingBowl = false;
             Store.SetAutomatic(enabled);
         }
@@ -78,7 +78,7 @@ namespace CheeseCat
         public void Checkpoint(long utc, bool allowReturn = true)
         {
             Store.Stamp(utc, !allowReturn ? ShopAbsence.None : !Store.Automatic ? ShopAbsence.Off :
-                HoldingBowl || Mixing ? ShopAbsence.ManualWork : ShopAbsence.Auto);
+                HoldingBowl || Mixing || NextRecipe != Bread.None ? ShopAbsence.ManualWork : ShopAbsence.Auto);
         }
 
         // Only a mix the owner has started is left for them. A stroll across the floor, or a tap on
@@ -207,6 +207,7 @@ namespace CheeseCat
         }
         public void Cancel()
         {
+            CancelReservation();
             HoldingBowl = false;
             StopRoute();
             Suggest();
@@ -214,6 +215,7 @@ namespace CheeseCat
         public void Walk(float x, float z)
         {
             if (!CanRoute || IsWorking) return;
+            CancelReservation();
             HoldingBowl = false;
             Store.Collecting = autoStop = waiting = false;
             pending.Clear();
@@ -279,6 +281,7 @@ namespace CheeseCat
                 if (Store.Trial!=null && !Store.Trial.Ingredients.Matches(Plan))
                     return Deny("숨은 조합의 재료를 확인해요");
                 if (Store.PreviousBatches > 0) return Deny("이전 화덕의 빵을 기다려요");
+                if (Choices().Multiple) return Deny("만들 빵을 골라 주세요");
                 if (Store.Match(Plan) == null) return Deny("레시피 노트에서 재료를 확인해요");
             }
             else if (job == WorkPlace.Oven)
@@ -297,7 +300,11 @@ namespace CheeseCat
             else return false;
 
             if (pending.Count == 0) Cook.Stop();
-            if (Pantry(job)) HoldingBowl = false;
+            if (Pantry(job))
+            {
+                CancelReservation();
+                HoldingBowl = false;
+            }
             pending.Enqueue(job);
             if (job == WorkPlace.Oven) Store.Collecting = true;
             Suggest();
@@ -340,6 +347,7 @@ namespace CheeseCat
                 if (Current == WorkPlace.Oven) Perform(Current);
                 return;
             }
+            StartReservedRecipe();
             Dispatch();
             if (Pending > 0 && !Cook.Active) Cook.Approach(Current);
             if (!Cook.Active) return;
@@ -365,7 +373,18 @@ namespace CheeseCat
             bool ok;
             if (Pantry(p)) ok = Store.Add(Type(p));
             else if (p == WorkPlace.Board) ok = refill ? Store.PrepareRefill() : Store.Knead();
-            else if (p == WorkPlace.Oven) ok = Store.UseOven();
+            else if (p == WorkPlace.Oven)
+            {
+                // UseOven normally suggests a new manual recipe. Keep a deliberate
+                // next-batch selection (and a hand-edited count) over that suggestion.
+                int pieces = Store.Portions;
+                ok = Store.UseOven();
+                if (ok && NextRecipe != Bread.None)
+                {
+                    Store.Mark(NextRecipe);
+                    Store.SetPortions(pieces);
+                }
+            }
             else ok = p == WorkPlace.Display && Store.Display();
             if (!ok)
             {

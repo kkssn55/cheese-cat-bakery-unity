@@ -262,15 +262,18 @@ namespace CheeseCat
             return null;
         }
 
-        public bool SetPlan(Bread id)
+        // The preview and confirmation use the same recommendation, without
+        // pinning a different bread just to show its price on the chooser.
+        public int SuggestedPortions(Bread id)
         {
-            if (!Mark(id)) return false;
+            if (!Known(id)) return 0;
             int need = Demand(id) - Reserved(id);
             int space = Space;
-            int affordable = Affordable(Pinned);
+            int affordable = Affordable(ShopMenu.Get(id));
             int target = Math.Min(need > 0 ? need : 1, Math.Min(space, affordable));
-            return SetPortions(Math.Max(1, Math.Min(BatchLimit,target)));
+            return Math.Max(1, Math.Min(BatchLimit,target));
         }
+        public bool SetPlan(Bread id) => Mark(id) && SetPortions(SuggestedPortions(id));
 
         public bool Add(Ingredient type)
         {

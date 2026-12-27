@@ -1,0 +1,141 @@
+namespace CheeseCat
+{
+    // A preview never changes the bowl, the pinned recipe or the cook's walk. The same
+    // ingredients can fit several known breads. Each persisted bread id has one bit.
+    public readonly struct RecipeChoices
+    {
+        readonly int mask;
+        public readonly Bread First;
+        public readonly int Count;
+        public bool Multiple => Count > 1;
+        public bool Includes(Bread id) => (uint)id < ShopMenu.Slots && (mask & (1 << (int)id)) != 0;
+
+        internal RecipeChoices(Bread first, int mask, int count)
+        {
+            First = first;
+            this.mask = mask;
+            Count = count;
+        }
+    }
+
+    public sealed partial class ShopRun
+    {
+        // A manual recipe can take over an unpaid automatic trip to the board.
+        // It must never steal a paid batch's route, or replace a queued knead.
+        bool CanPickUp => CanRoute && Store.CanMix &&
+            (autoStop ? Current == WorkPlace.Board :
+                !pending.Contains(WorkPlace.Board) && !pending.Contains(WorkPlace.Oven) &&
+                !pending.Contains(WorkPlace.Display));
+
+        // A paid tray can occupy Cheese's paws. One replaceable, unpaid reservation
+        // waits for the bowl. Like the walk itself it is local to the active visit.
+        public Bread NextRecipe { get; private set; }
+        public bool CanReserve => !CanPickUp && CanRoute && Store.Serving && Store.Batch != null &&
+            Store.InBowl == 0 && !Mixing;
+        public bool CanPrepare => CanPickUp || CanReserve;
+        public void CancelReservation()
+        {
+            if (NextRecipe != Bread.None) HoldingBowl = false;
+            NextRecipe = Bread.None;
+        }
+
+        BakeProblem CheckBatch(Recipe recipe,int pieces)
+        {
+            if (recipe == null || !Store.Known(recipe.Id)) return BakeProblem.Locked;
+            if (pieces > Store.Space) return BakeProblem.Full;
+            if (Store.BatchCost(recipe,pieces) > Store.Cash &&
+                !(Store.Sample && recipe.Id == Bread.Cheese && pieces == 1)) return BakeProblem.Funds;
+            return BakeProblem.None;
+        }
+
+        // None asks about the actual board tap. An explicit request includes the missing
+        // pickups for that recipe once, not another full recipe on top of the bowl.
+        public RecipeChoices Choices(Bread request = Bread.None)
+        {
+            if (!CanPickUp && (request == Bread.None || !CanReserve)) return default;
+            var available = Plan;
+            if (request != Bread.None)
+            {
+                var recipe = ShopMenu.Get(request);
+                if (CheckBatch(recipe,1) != BakeProblem.None) return default;
+                var need = recipe.Ingredients;
+                if (Fits(available, need)) return new RecipeChoices(request, 1 << (int)request, 1);
+                available.flour = System.Math.Max(available.flour, need.flour);
+                available.milk = System.Math.Max(available.milk, need.milk);
+                available.egg = System.Math.Max(available.egg, need.egg);
+            }
+            else
+            {
+                // Keep clue experiments and exact discoveries intact.
+                // A croissant prepared on purpose does not ask about cheese bread again.
+                if (Store.Trial != null || Fits(available, Store.Target.Ingredients)) return default;
+                var exact = Store.Match(available);
+                if (exact != null && exact.Hidden && !Store.Known(exact.Id)) return default;
+            }
+
+            int mask = 0, count = 0;
+            Bread first = Bread.None;
+            for (int i = 0; i < ShopMenu.All.Count; i++)
+            {
+                var r = ShopMenu.All[i];
+                if (!Fits(r.Ingredients, available) ||
+                    CheckBatch(r,request == Bread.None ? Store.Portions : 1) != BakeProblem.None) continue;
+                if (first == Bread.None || r.Id == request) first = r.Id;
+                mask |= 1 << (int)r.Id;
+                count++;
+            }
+            return new RecipeChoices(first, mask, count);
+        }
+
+        // Confirm against the live bowl. Only unpaid excess is put back. Reuse the
+        // existing stops, including a pickup under way, and queue only the differences.
+        // One bowl describes the ratio for the whole batch. Knead alone pays for it.
+        public bool Prepare(Bread request, Bread choice = Bread.None)
+        {
+            Notice = null;
+            if (request != Bread.None)
+            {
+                var problem = CheckBatch(ShopMenu.Get(request),1);
+                if (problem != BakeProblem.None) return Deny(Explain(problem));
+            }
+            var options = Choices(request);
+            if (choice == Bread.None && !options.Multiple) choice = options.First;
+            if (!options.Includes(choice)) return Deny(options.Multiple ? "만들 빵을 골라 주세요" : "지금은 담을 수 없어요");
+            var recipe = ShopMenu.Get(choice);
+            bool board = request == Bread.None;
+            if (board && (Store.Step != BakeStep.Empty || Store.PreviousBatches != 0))
+                return Deny(Explain(BakeProblem.Busy));
+            if (board ? !Store.Mark(choice) : !Store.SetPlan(choice)) return false;
+            if (CanReserve)
+            {
+                NextRecipe = choice;
+                return true;
+            }
+            CancelReservation();
+            if (autoStop) StopRoute();
+            for (int i = 0; i < 3; i++)
+            {
+                var item = (Ingredient)i;
+                int excess = Measure(Plan, item) - Measure(recipe.Ingredients, item);
+                for (int n = 0; n < excess; n++) PutBack(item);
+            }
+            // Even the largest recipe fits MaxStops, leaving room for the board and oven.
+            for (var bin = WorkPlace.Flour; bin <= WorkPlace.Egg; bin++)
+                if (Missing(bin) > 0 && !MeasureBin(bin)) return false;
+            Suggest();
+            return !board || Queue(WorkPlace.Board);
+        }
+
+        void StartReservedRecipe()
+        {
+            if (NextRecipe == Bread.None || !CanPickUp) return;
+            var id = NextRecipe;
+            CancelReservation();
+            // Recheck cash and space after the previous trip. A failed request
+            // is consumed once, not retried every frame by automatic dispatch.
+            int pieces = Store.Portions;
+            if (Prepare(id) && CheckBatch(Store.Pinned,pieces) == BakeProblem.None)
+                Store.SetPortions(pieces);
+        }
+    }
+}
