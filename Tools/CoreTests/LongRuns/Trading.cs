@@ -268,6 +268,62 @@ static class Trading
         output.WriteLine($"{s.Visits.Request}\t{tag}\t{staffed}\t{hands}\t{taps}\t{deals}\t{clerk}\t{served}\t{miss}\t{wage}\t{s.Cash-opening-s.Wages}\t{day/1000.0:F2}\t{weekGoal/1000.0:F2}");
     }
 
+    // Both branches are already open here. Compare policies from the same
+    // workday, kitchen and cash. No counter taps or extra income from goals.
+    static void Outlets(TextWriter output,int menu,int rail,int park,bool heat,bool adopt=false)
+    {
+        const int opening=420;
+        var b=Start().Store.Snapshot();
+        b.day=12;
+        b.floor=b.staff=b.branches=2;
+        b.cash=b.opening=opening;
+        b.equipment=7;
+        b.regulars=2;
+        b.unlocked=1<<(int)Bread.Melon;
+        b.dining.moreTables=true;
+        b.dining.sideOven=heat;
+        if (!BakeryBusiness.TryRestore(b,out var s) || !s.PostMenu(menu)) throw new Exception("outlets");
+        var run=new ShopRun(s);
+        s.SetGoal(Bread.Loaf,2);
+        s.SetGoal(Bread.Melon,2);
+        bool enabled=rail>=0;
+        if (enabled && !(s.Order(0,rail) && s.Order(1,park) && s.SetAutoShip(0,true) && s.SetAutoShip(1,true)))
+            throw new Exception("contract offer");
+        if (adopt)
+            for (int i=0;i<2;i++)
+            {
+                var id=s.Contract(i).Bread;
+                if (s.Goal(id)<s.DispatchGoal(id) && !s.SetGoal(id,s.DispatchGoal(id))) throw new Exception("dispatch goal");
+            }
+        int station=0,picnic=0,income=0,served=0,missed=0,gross=0,wages=0,bill=0;
+        for (int t=Step;t<=1200000;t+=Step)
+        {
+            int day=s.Day,paid=s.Served,lost=s.Missed,takings=s.Sales,cost=s.Materials;
+            int a=s.Dispatches(0),baskets=s.Dispatches(1),outlet=s.BranchIncome;
+            s.Advance(Step);
+            run.Tick(Step*.001f);
+            bool rollover=s.Day!=day;
+            if (rollover)
+            {
+                wages+=s.YesterdayWages;
+                gross+=s.YesterdaySales-takings;
+                bill+=s.Snapshot().yesterdayMaterials-cost;
+            }
+            station+=s.Dispatches(0)-(rollover ? 0 : a);
+            picnic+=s.Dispatches(1)-(rollover ? 0 : baskets);
+            income+=s.BranchIncome-(rollover ? 0 : outlet);
+            served+=s.Served-(rollover ? 0 : paid);
+            missed+=s.Missed-(rollover ? 0 : lost);
+            gross+=s.Sales-(rollover ? 0 : takings);
+            bill+=s.Materials-(rollover ? 0 : cost);
+            if (t%5000==0) Check(s,t);
+        }
+        int net=s.Cash-opening-s.Wages;
+        if (net!=gross-bill-wages-s.Wages || station*s.Contract(0).Price+picnic*s.Contract(1).Price!=income ||
+            (station+picnic==0)!=(income==0) || !enabled && income>0 || adopt && (station==0 || picnic==0)) throw new Exception($"outlet ledger menu={menu} side={heat} rail={rail} park={park} sent={station}/{picnic} income={income} net={net} gross={gross} paid={bill} wages={wages+s.Wages} onDisplay={s.OnDisplay} store={served}");
+        output.WriteLine($"{menu}\t{heat}\t{rail}\t{park}\t{station}\t{picnic}\t{income}\t{served}\t{missed}\t{gross}\t{bill}\t{wages+s.Wages}\t{net}\t{s.OnDisplay}\t{adopt}");
+    }
+
     public static void Run()
     {
         CultureInfo.CurrentCulture=CultureInfo.InvariantCulture;
@@ -302,6 +358,20 @@ static class Trading
                 CounterWork(counter,tag,false,true,week);
                 CounterWork(counter,tag,true,false,week);
             }
+        using var outlets=File.CreateText("contracts.tsv");
+        outlets.AutoFlush=true;
+        outlets.WriteLine("menu\theat\trail\tpark\tcommute\tpicnic\toutletSales\tserved\tmissed\tgross\tmaterials\twages\tnet\tstock\tadopt");
+        foreach (int menu in new[]{0,1<<(int)Bread.Cheese,1<<(int)Bread.Melon,1<<(int)Bread.Croissant})
+        foreach (bool heat in new[]{false,true})
+        {
+            Outlets(outlets,menu,-1,-1,heat);
+            for (int rail=0;rail<3;rail++)
+            for (int park=0;park<3;park++)
+            {
+                Outlets(outlets,menu,rail,park,heat);
+                Outlets(outlets,menu,rail,park,heat,true);
+            }
+        }
         Console.WriteLine($"Snapshots checked={checks}");
     }
 }

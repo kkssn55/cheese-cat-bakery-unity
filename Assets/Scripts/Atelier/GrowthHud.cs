@@ -26,11 +26,16 @@ namespace CheeseCat.Atelier
         string Forecast(Bread id)
         {
             int guests=Store.Demand(id);
+            if (Store.Branches==2 && Store.Contract(0).Bread==id && Store.Contract(1).Bread==id)
+            {
+                int pieces=Store.Contract(0).Pieces+Store.Contract(1).Pieces-Store.Dispatches(0)-Store.Dispatches(1);
+                return $"본점 {guests}명 · 두 지점에 {pieces}개 남음";
+            }
             for (int i=0;i<Store.Branches;i++)
             {
-                if (BakeryBusiness.BranchBread(i)!=id) continue;
-                int left=BakeryBusiness.BranchLimit(i)-Store.Dispatches(i);
-                string offer=left==0 ? "오늘 완료" : $"{left}개 남음 · 개당 {BakeryBusiness.BranchPrice(i)}골드";
+                if (Store.Contract(i).Bread!=id) continue;
+                int left=Store.Contract(i).Pieces-Store.Dispatches(i);
+                string offer=left==0 ? "오늘 완료" : $"{left}개 남음 · 개당 {Store.Contract(i).Price}골드";
                 return $"본점 {guests}명 · {SiteName(i)} {offer}";
             }
             if (guests==0) return "이 빵을 찾는 손님이 없어요";
@@ -239,22 +244,41 @@ namespace CheeseCat.Atelier
             Title("지점 납품");
             TopLink("Street","마을 보기",OpenVillage);
             string missing=null;
+            Bread low=Bread.None;
             for (int i=0;i<2;i++)
             {
                 int site=i;
-                var id=BakeryBusiness.BranchBread(i);
+                var id=Store.Contract(i).Bread;
                 bool open=i<Store.Branches, auto=Store.AutoShip(i);
                 bool waiting=auto && (!Store.Automatic || Store.Goal(id)==0);
-                if (auto && Store.Goal(id)==0 && missing==null) missing=Name(id);
+                if (auto && Store.Dispatches(i)<Store.Contract(i).Pieces && Store.Goal(id)<Store.DispatchGoal(id))
+                {
+                    if (Store.DispatchGoal(id)>1) low=id;
+                    else if (missing==null) missing=Name(id);
+                }
                 var row=Note("Branch "+i,0,FirstY-h/2-(h+Theme.cardGap)*i,Inner,h).transform;
-                Draw(row,art.MenuPicture(id),-Inner*.424f,0,U(58),U(56));
-                Caption(row,SiteName(i)+"   ·   "+(open ? $"{Store.Dispatches(i)}/{BakeryBusiness.BranchLimit(i)}" : "준비 중"),
-                    Theme.body,.15f,.5f,.517f,.92f,TextAnchor.MiddleLeft);
-                Caption(row,$"{Name(id)} {Store.Stock(id)}개   ·   {BakeryBusiness.BranchPrice(i)}골드",Theme.caption,
-                    .15f,.08f,.517f,.5f,TextAnchor.MiddleLeft);
-                string label=Store.CanShip(i) ? "1개 납품" : Store.Dispatches(i)>=BakeryBusiness.BranchLimit(i) ?
+                if (open)
+                {
+                    var offers=Key(row,"Orders "+site,()=>
+                    {
+                        outlet=site;
+                        proposedOrder=Store.Orders(site).next;
+                        raiseTarget=false;
+                        ShowPage(Page.Offers);
+                    },-Inner*.42f,0,Mathf.Max(U(88),Touch),ActionHeight,null,PaperRole.Tab);
+                    Draw(Face(offers),art.MenuPicture(id),0,ActionHeight*.155f,U(41),U(35));
+                    Caption(Face(offers),"조건",Theme.minimum,.03f,.03f,.97f,.42f);
+                    Surface(offers).Hint="메뉴와 납품 조건 고르기";
+                    if (Store.Orders(i).current!=Store.Orders(i).next) Surface(offers).Paint(Pigment.Cheese400,true);
+                }
+                else Draw(row,art.MenuPicture(id),-Inner*.424f,0,U(58),U(56));
+                Caption(row,SiteName(i)+"   ·   "+(open ? $"{Store.Dispatches(i)}/{Store.Contract(i).Pieces}" : "준비 중"),
+                    Theme.body,.167f,.5f,.517f,.92f,TextAnchor.MiddleLeft);
+                Caption(row,$"{Name(id)} {Store.Stock(id)}개   ·   {Store.Contract(i).Price}골드",Theme.caption,
+                    .167f,.08f,.517f,.5f,TextAnchor.MiddleLeft);
+                string label=Store.CanShip(i) ? "1개 납품" : Store.Dispatches(i)>=Store.Contract(i).Pieces ?
                     "오늘 완료" : Store.Stock(id)==0 ? "재고 없음" :
-                    Store.Stock(id)==1 && Store.Wanted==id ? "손님 몫" : "지갑 가득";
+                    Store.Spare(id)==0 ? "손님 몫" : "지갑 가득";
                 float w=(Inner*.45f-Gap)/2;
                 var send=Key(row,"Ship "+i,()=>
                 {
@@ -276,12 +300,16 @@ namespace CheeseCat.Atelier
                 else if (auto) Surface(deliver).Paint(Pigment.Cheese400,true);
             }
             string tip=!Store.Automatic ? "자동 납품은 자동 보충을 켜야 시작해요." :
+                low!=Bread.None ? $"본점도 {Name(low)}만 팔아요 · 납품하려면 목표 {Store.DispatchGoal(low)}개를 추천해요." :
                 missing!=null ? missing+" 목표를 1개 이상 정하면 자동 납품해요." :
                 "목표가 있는 빵을 본점 판매마다 최대 1개 더 보내요.";
             Line(tip,FooterY+ActionHeight/2+TextRow,Theme.caption);
-            if (Store.Known(Bread.Loaf))
-                Footer("Loaf goal","식빵 목표 "+Store.Goal(Bread.Loaf)+"개",()=>Select(Bread.Loaf),-1,false);
-            Footer("Cheese goal","치즈빵 목표 "+Store.Goal(Bread.Cheese)+"개",()=>Select(Bread.Cheese),Store.Known(Bread.Loaf) ? 1 : 0);
+            var rail=Store.Contract(0).Bread;
+            var park=Store.Contract(1).Bread;
+            bool two=Store.Known(rail) && rail!=park;
+            if (two)
+                Footer("Loaf goal",Name(rail)+" 목표 "+Store.Goal(rail)+"개",()=>Select(rail),-1,false);
+            Footer("Cheese goal",Name(park)+" 목표 "+Store.Goal(park)+"개",()=>Select(park),two ? 1 : 0);
         }
 
         void AddVillageButton()
@@ -332,7 +360,7 @@ namespace CheeseCat.Atelier
             {
                 int site=i;
                 bool open=i<Store.Branches;
-                string status=open ? $" {Store.Dispatches(i)}/{BakeryBusiness.BranchLimit(i)}" : " 준비";
+                string status=open ? $" {Store.Dispatches(i)}/{Store.Contract(i).Pieces}" : " 준비";
                 var address=Key(Leaf,"Visit "+i,()=>Visit(site+1),0,0,U(184),Touch,
                     SiteName(i)+status,PaperRole.Chip,true);
                 if (open) Surface(address).Paint(Pigment.Cream50);

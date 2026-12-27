@@ -64,7 +64,7 @@ namespace CheeseCat
                 int routes = 0;
                 if (Automatic)
                     for (int i = 0; i < Branches; i++)
-                        if (AutoShip(i) && Goal(BranchBread(i)) > 0) routes++;
+                        if (AutoShip(i) && Goal(Contract(i).Bread) > 0) routes++;
                 // A premium menu with active outlets has both more deliveries
                 // and larger receipts. Scale only newly issued cards. Never put
                 // an artificial minimum duration on a goal the player has met.

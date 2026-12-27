@@ -114,7 +114,8 @@ namespace CheeseCat
             int wages = ticks==0 || Staff==0 ? 0 : 60 + Staff*((620000+ticks*ServiceMs)/WageInterval);
             return (uint)r.sold <= ticks * 2 && (uint)counter <= ticks && (uint)r.shipped <= counter &&
                 (r.shipped == 0 || Branches > 0 && r.mode == ShopAbsence.Auto) &&
-                r.branchRevenue >= r.shipped * BranchPrice(0) && r.branchRevenue <= r.shipped * BranchPrice(1) &&
+                r.branchRevenue >= r.shipped * BranchPrice(0) &&
+                r.branchRevenue <= r.shipped * (r.limit==0 ? BranchPrice(1) : OutletCeiling) &&
                 r.branchRevenue <= r.revenue && (uint)r.wages <= wages &&
                 (uint)r.cups <= counter && (r.cups == 0 || Tables==4 && r.mode==ShopAbsence.Auto && r.costs>=2*r.cups) &&
                 (uint)r.displayed <= (ticks == 0 ? 0 : ticks * BatchLimit + Capacity) &&

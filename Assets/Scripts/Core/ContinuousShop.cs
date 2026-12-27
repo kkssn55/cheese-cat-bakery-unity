@@ -171,8 +171,9 @@ namespace CheeseCat
             }
             for (int i = 0; i < Branches; i++)
             {
-                var id = BranchBread(i);
-                int left = BranchLimit(i) - Dispatches(i);
+                var order = Contract(i);
+                var id = order.Bread;
+                int left = order.Pieces - Dispatches(i);
                 if (!AutoShip(i) || left <= 0 || Reserved(id) > 0) continue;
                 var plan = BatchFor(id, Math.Min(space, left));
                 if (plan.Count > 0) return plan;

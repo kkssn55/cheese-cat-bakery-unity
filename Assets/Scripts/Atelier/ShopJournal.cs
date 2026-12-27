@@ -107,6 +107,7 @@ namespace CheeseCat.Atelier
             else if (page==Page.Camera || page==Page.Picture) ShowPage(Page.Friends);
             else if (page==Page.Daily) ShowPage(Page.Mission);
             else if (page==Page.Friends) ShowPage(Page.Daily);
+            else if (page==Page.Offers) ShowPage(Page.Dispatch);
             else if (page==Page.Schedule) ShowPage(Page.Team);
             else if (page==Page.Duties) ShowPage(Page.Team);
             else if (page==Page.Stroll) ShowPage(Page.Street);
@@ -149,6 +150,7 @@ namespace CheeseCat.Atelier
             switch (page)
             {
                 case Page.Advice: TradePage(); break;
+                case Page.Offers: OffersPage(); break;
                 case Page.Menu: MenuPage(); break;
                 case Page.Post: PostPage(); break;
                 case Page.Window: WindowPage(); break;

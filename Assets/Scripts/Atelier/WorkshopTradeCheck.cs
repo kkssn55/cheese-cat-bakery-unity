@@ -12,7 +12,7 @@ namespace CheeseCat.Atelier
     public sealed partial class WorkshopEntry
     {
         bool tradeOnly, tradeFilm;
-        const int DecisionViews=63;
+        const int DecisionViews=76;
         int decisionFrame;
 
         // The optional film uses the same pointer events and 20 Hz shop ticks as the
@@ -547,6 +547,119 @@ namespace CheeseCat.Atelier
             yield return "ui-trade-market";
             ShopClick("Continue sales");
             RoundTrip();
+            var branches=seed.Snapshot();
+            branches.floor=branches.staff=branches.branches=2;
+            branches.day=12;
+            branches.opening=90;
+            branches.stock[1]=branches.made[1]=3;
+            // Day 12 has a milk discount.
+            branches.materials=12;
+            branches.cash=78;
+            s=Load(branches);
+            yield return null;
+            ShopClick("Day");
+            yield return null;
+            ShopClick("Growth");
+            yield return null;
+            ShopClick("Dispatch");
+            yield return "ui-trade-ship";
+            ShopClick("Orders 0");
+            yield return "ui-trade-rail";
+            ShopClick("Offer 1");
+            Need(s.Contract(0).Bread==Bread.Loaf && s.Shipped==0,"An estimate spent real stock");
+            yield return "ui-trade-alternate";
+            ShopClick("Sign order");
+            Need(s.Contract(0).Bread==Bread.Cheese && s.Spare(Bread.Cheese)==2,"No new contract");
+            yield return "ui-trade-joined";
+            ShopClick("Ship 0");
+            Need(s.Stock(Bread.Cheese)==2 && s.BranchIncome==11 && s.Dispatches(0)==1,"Transfer missed the till");
+            yield return null;
+            ShopClick("Orders 0");
+            yield return null;
+            ShopClick("Offer 2");
+            yield return "ui-trade-orders";
+            ShopClick("Sign order");
+            Need(s.Orders(0).current==1 && s.Orders(0).next==2 && s.BranchIncome==11,"Repriced deliveries");
+            RoundTrip();
+            yield return "ui-trade-pending";
+            ShopClick("Orders 1");
+            yield return "ui-trade-park";
+            ShopClick("Close page");
+            yield return null;
+            ShopClick("Ship 1");
+            Need(!s.CanShip(0) && !s.CanShip(1) && s.Stock(Bread.Cheese)==1,"Lost the guest's loaf");
+            RoundTrip();
+            yield return "ui-trade-protected";
+            ShopClick("Close page");
+            yield return null;
+            ShopClick("Close page");
+            owner.Automate(true);
+            for (int i=0;i<12000 && s.Day==12;i++) TickBakery(.05f);
+            Need(s.Day==13 && s.Contract(0).Bread==Bread.Croissant && s.Dispatches(0)==0,"Tomorrow was not applied");
+            RoundTrip();
+            yield return null;
+            ShopClick("Day");
+            yield return null;
+            ShopClick("Growth");
+            yield return null;
+            ShopClick("Dispatch");
+            yield return "ui-trade-next-day";
+            ShopClick("Close page");
+            yield return null;
+            ShopClick("Close page");
+
+            var focused=seed.Snapshot();
+            focused.floor=focused.staff=focused.branches=2;
+            focused.equipment=7;
+            focused.day=12;
+            focused.opening=focused.cash=420;
+            s=Load(focused);
+            Need(s.PostMenu(1<<(int)Bread.Croissant) && s.Order(0,2) && s.Order(1,1) &&
+                s.SetAutoShip(0,true) && s.SetAutoShip(1,true),"Cannot set aside stock");
+            owner.Automate(true);
+            yield return null;
+            ShopClick("Day");
+            yield return null;
+            ShopClick("Growth");
+            yield return null;
+            ShopClick("Dispatch");
+            Need(s.Goal(Bread.Croissant)==2 && Says("본점도 크루아상만 팔아요 · 납품하려면 목표 5개를 추천해요."),"Small target went unnoticed");
+            yield return "ui-trade-tight";
+            ShopClick("Orders 0");
+            yield return "ui-trade-replenish";
+            ShopClick("Order target");
+            Need(s.Goal(Bread.Croissant)==2,"Advice silently changed the target");
+            yield return "ui-trade-more";
+            ShopClick("Close page");
+            Need(s.Goal(Bread.Croissant)==2 && s.Shipped==0,"Cancel placed an order");
+            yield return null;
+            ShopClick("Orders 0");
+            yield return null;
+            ShopClick("Order target");
+            yield return null;
+            ShopClick("Sign order");
+            Need(s.Goal(Bread.Croissant)==5 && s.Stock(Bread.Croissant)==0 && s.Shipped==0,"Goal or invoice drifted");
+            RoundTrip();
+            yield return null;
+            ShopClick("Close page");
+            yield return null;
+            ShopClick("Close page");
+            for (int i=0;i<3200 && (s.Dispatches(0)==0 || s.Dispatches(1)==0);i++) TickBakery(.05f);
+            Need(s.Served>=2 && s.Dispatches(0)>0 && s.Dispatches(1)>0 && s.BranchIncome==37,
+                "Both outlets did not get a surplus piece");
+            RoundTrip();
+            yield return null;
+            ShopClick("Day");
+            yield return null;
+            ShopClick("Growth");
+            yield return null;
+            ShopClick("Dispatch");
+            Need(s.Stock(Bread.Croissant)==1 && !s.CanShip(0) && !s.CanShip(1) && Says("손님 몫"),
+                "Manual button released the next customer's bread");
+            yield return "ui-trade-balanced";
+            ShopClick("Close page");
+            yield return null;
+            ShopClick("Close page");
             audible=before;
             Debug.Log($"Bakery trading {Screen.width} screens={DecisionViews} assist=1 clerk=1 handoffMs=320 focusMs=600 zoom=0.8..1.6");
         }

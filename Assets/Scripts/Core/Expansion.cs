@@ -81,7 +81,7 @@ namespace CheeseCat
         public int Dispatches(int branch) => (branch == 0 ? book.station : book.park) +
             (Transfer.active ? (branch == 0 ? Transfer.station : Transfer.park) : 0);
         public int Shipped => book.station + book.park;
-        public int BranchIncome => book.station * BranchPrice(0) + book.park * BranchPrice(1) +
+        public int BranchIncome => book.station * Contract(0).Price + book.park * Contract(1).Price +
             (Transfer.active ? Transfer.branchIncome : 0);
         public bool AutoShip(int branch) => (uint)branch < Branches && (book.automaticBranches & (1 << branch)) != 0;
         public bool SetAutoShip(int branch, bool enabled)
@@ -94,17 +94,17 @@ namespace CheeseCat
 
         public bool CanShip(int branch)
         {
-            if (!Continuous || (uint)branch >= Branches || Dispatches(branch) >= BranchLimit(branch) ||
-                Cash > MaxCash - BranchPrice(branch)) return false;
-            var id = BranchBread(branch);
-            return Stock(id) > (Wanted == id ? 1 : 0);
+            if (!Continuous || (uint)branch >= Branches) return false;
+            var offer = Contract(branch);
+            return Dispatches(branch) < offer.Pieces && Cash <= MaxCash - offer.Price && Spare(offer.Bread) > 0;
         }
 
         public bool Ship(int branch)
         {
             if (!CanShip(branch)) return false;
-            int price = BranchPrice(branch);
-            Sell(BranchBread(branch), price);
+            var offer = Contract(branch);
+            int price = offer.Price;
+            Sell(offer.Bread, price);
             if (branch == 0) book.station++;
             else book.park++;
             if (settlingOffline)
@@ -120,10 +120,16 @@ namespace CheeseCat
         void DispatchSurplus()
         {
             if (!Automatic || (settlingOffline && ReturnSlip.mode == ShopAbsence.ManualWork)) return;
-            for (int i = 0; i < Branches; i++)
+            // When two outlets share a tray, give the next spare piece to
+            // the less supplied shop. Alternate the first tray each day so a
+            // single surplus piece per day need not always go to the station.
+            bool parkFirst = Branches == 2 && Contract(0).Bread == Contract(1).Bread &&
+                (Dispatches(1) < Dispatches(0) || Dispatches(1) == Dispatches(0) && Day % 2 == 1);
+            for (int n = 0; n < Branches; n++)
             {
-                var id = BranchBread(i);
-                if (!AutoShip(i) || Goal(id) == 0 || Stock(id) <= (Request(Completed) == id ? 1 : 0)) continue;
+                int i = parkFirst ? 1 - n : n;
+                var id = Contract(i).Bread;
+                if (!AutoShip(i) || Goal(id) == 0) continue;
                 if (Ship(i)) break;
             }
         }
@@ -138,8 +144,10 @@ namespace CheeseCat
             for (int i = 0; i < 2; i++)
             {
                 int n = i == 0 ? book.station : book.park;
-                if ((uint)n > BranchLimit(i) || Dispatches(i) > BranchLimit(i) || i >= Branches && Dispatches(i) != 0 ||
-                    n > Sold(BranchBread(i))) return false;
+                if (!ValidOrder(i)) return false;
+                var order = Contract(i);
+                if ((uint)n > order.Pieces || Dispatches(i) > order.Pieces || i >= Branches && Dispatches(i) != 0 ||
+                    OutletCount(order.Bread) > Sold(order.Bread)) return false;
             }
             return ValidTeam();
         }

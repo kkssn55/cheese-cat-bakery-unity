@@ -62,7 +62,7 @@ namespace CheeseCat
         bool ForOutlet(Bread id)
         {
             for (int i=0;i<Branches;i++)
-                if (BranchBread(i)==id && AutoShip(i) && Dispatches(i)<BranchLimit(i)) return true;
+                if (Contract(i).Bread==id && AutoShip(i) && Dispatches(i)<Contract(i).Pieces) return true;
             return false;
         }
 

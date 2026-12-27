@@ -16,7 +16,7 @@ static class Soak
         1800, 3600, 10799, 10800, 10801, 28799, 28800, 28801, 86400, 172800
     };
     static int saves, claims, posts, backwards, capped, ticks, sold, prepaid, days, shipped, wages;
-    static int shop, visit;
+    static int shop, visit, swaps, dateClaims;
     static ShopRun run;
     static readonly int[] Modes = new int[4];
 
@@ -76,6 +76,7 @@ static class Soak
         if (s.HasLetter && Chance(2)) s.Answer(s.Letter.issue,Chance(2));
         if (Chance(3)) s.Assign(Random.Next(2), (Duty)Random.Next(1, 6));
         if (Chance(3)) s.Ship(Random.Next(2));
+        if (Chance(4) && s.Order(Random.Next(2),Random.Next(3))) swaps++;
         if (Chance(4)) s.SetAutoShip(Random.Next(2), Chance(2));
         if (Chance(5)) s.Learn((Bread)Random.Next(3, 7));
         if (Chance(7)) run.HoldBowl();
@@ -129,8 +130,9 @@ static class Soak
         Check(s.SavedUtc >= before.savedUtc && s.Day >= day, "backwards");
         Check(s.Cash >= 0 && s.Space >= 0 && s.Count <= s.BatchLimit, "bounds");
         Check(s.Letter.Equals(before.dining.post), "offline post");
+        Check(s.Visits.Equals(before.visits), "offline stamps");
         Check(s.Mission.Progress == progress && s.Mission.Id == before.missionId, "offline mission");
-        Check(s.Cash == s.Opening + s.Sales + s.MissionGold - s.Materials - s.Purchases, "till");
+        Check(s.Cash == s.Opening + s.Sales + s.MissionGold + s.VisitGold - s.Materials - s.Purchases, "till");
         if (posted)
         {
             var r = s.ReturnSlip;
@@ -146,8 +148,8 @@ static class Soak
             Check(r.mode == ShopAbsence.Auto || (r.costs == 0 && r.displayed <= before.delivery.count+before.dining.batch.count &&
                 r.shipped == 0), "intervention");
             Check(before.delivery.count > 0 || s.Delivery.Empty || before.step != BakeStep.Empty, "carrying");
-            Check(r.sold >= 2*r.shipped && r.branchRevenue >= 8*r.shipped && r.branchRevenue <= 12*r.shipped, "branch");
-            Check(s.Dispatches(0) <= 3 && s.Dispatches(1) <= 5, "quota");
+            Check(r.sold >= 2*r.shipped && r.branchRevenue >= 8*r.shipped && r.branchRevenue <= 30*r.shipped, "branch");
+            Check(s.Dispatches(0) <= s.Contract(0).Pieces && s.Dispatches(1) <= s.Contract(1).Pieces, "quota");
             shipped += r.shipped;
             wages += r.wages;
         }
@@ -166,15 +168,25 @@ static class Soak
         {
             run = Start();
             long utc = 2200000000L;
+            run.Store.VisitDay(utc);
             for (visit = 0; visit < Returns; visit++)
             {
                 utc += Live();
                 Resume(ref utc);
+                var s=run.Store;
+                s.VisitDay(utc);
+                if (!s.CanCollectVisit) continue;
+                var stamp=s.Visits;
+                int before=s.Cash;
+                Check(s.CollectVisit(stamp.date,stamp.Reward) && s.Cash==before+stamp.Reward &&
+                    !s.CollectVisit(stamp.date,stamp.Reward), "calendar prize");
+                dateClaims++;
+                Reload();
             }
         }
         Console.WriteLine($"seed={Seed} sessions={Shops*Returns} ticks={ticks} saves={saves} receipts={posts} " +
             $"auto={Modes[(int)ShopAbsence.Auto]} manual={Modes[(int)ShopAbsence.ManualWork]} " +
             $"off={Modes[(int)ShopAbsence.Off]} capped={capped} backwards={backwards} prepaid={prepaid} " +
-            $"offlineDays={days} sold={sold} shipped={shipped} wages={wages} claims={claims} PASS");
+            $"offlineDays={days} sold={sold} shipped={shipped} wages={wages} claims={claims} contracts={swaps} dateClaims={dateClaims} PASS");
     }
 }

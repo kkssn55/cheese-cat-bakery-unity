@@ -52,6 +52,7 @@ namespace CheeseCat
         public int transferredGold;
         // Optional value types. A v1, v5 or earlier v6 book opens with the original two tables.
         public DiningRoom dining;
+        public OrderBook railOrder, parkOrder;
         public VisitBook visits;
         public int visitGold;
         public CounterReport report, previous;
@@ -642,13 +643,13 @@ namespace CheeseCat
                     continue;
                 }
                 var id=(Bread)i;
-                int outlet = id == Bread.Loaf ? record.station : id == Bread.Cheese ? record.park : 0;
+                int outlet = store.OutletCount(id);
                 int counter = record.sold[i] - outlet;
                 int cups=store.Cups(id);
-                int breadRevenue=record.takings[i]-cups*MilkPrice(id);
-                if (counter < cups || breadRevenue < (counter-cups)*TagPrice(id,70) + cups*Quote(id,0) + outlet*Quote(id,1) ||
+                long breadRevenue=(long)record.takings[i]-cups*MilkPrice(id)-store.OutletRevenue(id);
+                if (counter < cups || breadRevenue < (counter-cups)*TagPrice(id,70) + cups*Quote(id,0) ||
                     breadRevenue > counter*TagPrice(id,160) + Math.Min(counter,store.Report.tips) +
-                        Math.Min(3*counter,store.Report.neighbour) + outlet*Quote(id,1)) return false;
+                        Math.Min(3*counter,store.Report.neighbour)) return false;
                 int spent=store.Spent(id);
                 if (spent<0) return false;
                 ingredients+=spent;

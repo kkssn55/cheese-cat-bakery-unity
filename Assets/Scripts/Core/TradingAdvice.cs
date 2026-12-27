@@ -114,7 +114,7 @@ namespace CheeseCat
             if (Staff>0 && Cashier<0 && Report.tooDear>0) return Tip(Pressure.Price,Suggestion.Assign,id);
             if (Staff>0 && Fatigue(0)>=80 && Role(0)!=Duty.Rest) return Tip(Pressure.Late,Suggestion.Rest,id);
             for (int i=0;i<Branches;i++)
-                if (!AutoShip(i) && CanShip(i)) return Tip(Pressure.Clear,Suggestion.Send,BranchBread(i));
+                if (!AutoShip(i) && CanShip(i)) return Tip(Pressure.Clear,Suggestion.Send,Contract(i).Bread);
             return Tip(Pressure.Clear,next.HasValue ? Suggestion.Ledger : Suggestion.EditMenu,SuggestSpecial);
         }
     }

@@ -134,6 +134,8 @@ namespace CheeseCat
                 w.fatigue = Math.Max(0, w.fatigue - OvernightRest * WorkPerPoint);
                 w.breaks = w.worked = w.tasks = 0;
             }
+            book.railOrder.current=book.railOrder.next;
+            book.parkOrder.current=book.parkOrder.next;
             book.station = book.park = book.deliveries = book.clerkSales = 0;
             book.expanded = book.widened = book.transfer.active = false;
             book.transferredGold = 0;
