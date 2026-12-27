@@ -96,6 +96,89 @@ namespace CheeseCat.Tests
         }
 
         [Test]
+        public void ProjectedSpaceCountsAPaidBatchOnceAndKeepsOldTickets()
+        {
+            var s=Open();
+            Assert.That(s.TargetSpace(Roll|Melon,Melon),Is.EqualTo(s.Capacity-3));
+            Assert.That(s.Add(Ingredient.Milk) && s.Add(Ingredient.Flour) && s.Knead());
+            int count=s.Count;
+            Assert.That(s.TargetSpace(Roll|Melon,Melon),Is.EqualTo(s.Capacity-3-count));
+            s.Advance(BakeryBusiness.Visit);
+            Assert.That(s.TargetSpace(Roll|Melon,Melon),Is.EqualTo(s.Capacity-3-System.Math.Max(count,3)));
+            int old=s.Cash;
+            Assert.That(s.PostMenu(Roll|Melon,Melon));
+            s=Read(s);
+            Assert.That(s.Wanted==Bread.Cheese && s.Count==count && s.Cash==old);
+            Assert.That(s.Goal(Bread.Cheese)==3 && s.Goal(Bread.Croissant)==2 && s.Goal(Bread.Melon)==1);
+        }
+
+        [Test]
+        public void OptInLeavesOtherRecipesManualAndNeverManufacturesStock()
+        {
+            var s=Open();
+            int baguette=1<<(int)Bread.Baguette, mask=Melon|baguette;
+            int old=s.Cash;
+            Assert.That(s.ManualItems(0),Is.Zero);
+            Assert.That(s.ManualItems(mask|Roll),Is.EqualTo(mask));
+            Assert.That(s.PostMenu(mask) && s.Refill().Count==0);
+            Assert.That(s.PostMenu(mask,Melon));
+            s=Read(s);
+            Assert.That(s.ManualItems(mask)==baguette && s.Goal(Bread.Baguette)==0);
+            Assert.That(s.Cash==old && s.Reserved(Bread.Melon)==0);
+            Assert.That(s.Refill().Id==Bread.Melon && s.Refill().Count==1);
+            Assert.That(!s.PostMenu(mask,Melon),"Replaying a stale edit");
+            Assert.That(s.PostMenu(0) && Read(s).Goal(Bread.Melon)==1);
+        }
+
+        [TestCase(-1)]
+        [TestCase(1)]
+        [TestCase(Melon|Cheese)]
+        [TestCase(Melon|Roll)]
+        [TestCase(1<<(int)Bread.Baguette)]
+        [TestCase(1<<(int)Bread.Cookie)]
+        [TestCase(1<<28)]
+        public void BadTargetDoesNotPartlyPostOrClearTheSign(int choices)
+        {
+            var s=Open();
+            Assert.That(s.Recommend(Bread.Cheese));
+            Assert.That(!s.PostMenu(Roll|Melon,choices));
+            s=Read(s);
+            Assert.That(s.MenuSelection==0 && s.Special==Bread.Cheese);
+            Assert.That(s.Goal(Bread.Melon)==0 && s.Goal(Bread.Croissant)==2);
+        }
+
+        [Test]
+        public void ManualPostCannotBeTurnedOnByAStalePrompt()
+        {
+            var s=Open();
+            var run=new ShopRun(s);
+            run.Automate(false);
+            Assert.That(s.ManualItems(Melon),Is.Zero);
+            Assert.That(!s.PostMenu(Melon,Melon) && s.PostMenu(Melon));
+            Assert.That(!Read(s).Automatic && s.Goal(Bread.Melon)==0);
+            run.Automate(true);
+            Assert.That(s.ManualItems(Melon),Is.EqualTo(Melon));
+            Assert.That(s.SetGoal(Bread.Melon,4) && !s.PostMenu(Melon,Melon));
+            Assert.That(Read(s).Goal(Bread.Melon),Is.EqualTo(4));
+        }
+
+        [Test]
+        public void MoreGoalsThanShelvesWarnButDoNotReserveOrIncreaseCapacity()
+        {
+            var s=Open();
+            Assert.That(s.SetGoal(Bread.Cheese,s.Capacity));
+            Assert.That(s.TargetSpace(Cheese|Roll|Melon,Melon),Is.EqualTo(-3));
+            Assert.That(s.PostMenu(Cheese|Roll|Melon,Melon));
+            s=Read(s);
+            Assert.That(s.Space==s.Capacity && s.Refill().Count<=s.Space);
+            var book=s.Snapshot();
+            book.floor=book.staff=book.branches=1;
+            Assert.That(BakeryBusiness.TryRestore(book,out s));
+            Assert.That(s.SetAutoShip(0,true) && s.SetGoal(Bread.Loaf,2));
+            Assert.That(s.TargetSpace(Melon,0),Is.EqualTo(s.Capacity-3));
+        }
+
+        [Test]
         public void SingleBreadEstimateAgreesWithEveryRemainingRequestAtEveryPrice()
         {
             var s=Open();

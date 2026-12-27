@@ -56,7 +56,7 @@ namespace CheeseCat.Atelier
             bool hidden=Concealed(r), locked=!Store.Available(r.Id);
             var icon=hidden ? art.Tool("star") : art.MenuPicture(r.Id);
             string name=hidden ? "숨은 레시피" : r.Name;
-            string price=listing ? $"목표 {Store.Goal(r.Id)}개" : costing ? QuoteBatch(r) : hidden ? "힌트 보기" : locked ?
+            string price=page==Page.Supply ? (current ? "목표 1개" : "목표 0개") : listing ? $"목표 {Store.Goal(r.Id)}개" : costing ? QuoteBatch(r) : hidden ? "힌트 보기" : locked ?
                 Count(r.UnlockCost)+"골드" : page==Page.Book ? $"목표 {Store.Goal(r.Id)}개" :
                 $"{Store.Seconds(r)}초";
             bool landscape=recipeHeight<U(150);

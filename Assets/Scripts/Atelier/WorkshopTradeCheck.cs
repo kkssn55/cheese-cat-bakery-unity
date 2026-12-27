@@ -12,7 +12,7 @@ namespace CheeseCat.Atelier
     public sealed partial class WorkshopEntry
     {
         bool tradeOnly, tradeFilm;
-        const int DecisionViews=88;
+        const int DecisionViews=93;
         int decisionFrame;
 
         // The optional film uses the same pointer events and 20 Hz shop ticks as the
@@ -341,6 +341,58 @@ namespace CheeseCat.Atelier
             yield return "ui-trade-seven";
             ShopClick("Close page");
             yield return null;
+            ShopClick("Close page");
+
+            var manual=list.Copy();
+            manual.automatic=true;
+            manual.dining.menu=0;
+            manual.targets[(int)Bread.Cheese]=manual.targets[(int)Bread.Croissant]=0;
+            s=Load(manual);
+            yield return null;
+            ShopClick("Calendar");
+            yield return null;
+            ShopClick("Edit menu");
+            var seven=new[] { Bread.Cheese,Bread.Croissant,Bread.Melon,Bread.Baguette,Bread.Donut,Bread.Pudding,Bread.Cookie };
+            foreach (var id in seven)
+            {
+                yield return null;
+                ShopClick("Recipe "+id);
+            }
+            yield return "ui-trade-review-goals";
+            ShopClick("Post menu");
+            yield return "ui-trade-supply";
+            foreach (var id in seven)
+            {
+                ShopClick("Recipe "+id);
+                yield return null;
+            }
+            Need(Says("선택한 7종만 목표 1개   ·   진열 1칸 부족 · 팔리면 보충") && s.MenuSelection==0 && s.Goal(Bread.Cheese)==0,"Goals preview");
+            yield return "ui-trade-overfull";
+            ShopClick("Close page");
+            yield return null;
+            ShopClick("Post menu");
+            yield return null;
+            ShopClick("Post goals");
+            Need(s.MenuSelection==list.dining.menu && s.ManualItems(s.MenuSelection)==s.MenuSelection,
+                "Cancel or keep manual");
+            yield return null;
+            ShopClick("Edit menu");
+            yield return null;
+            ShopClick("Post menu");
+            yield return null;
+            ShopClick("Recipe Cheese");
+            yield return null;
+            ShopClick("Recipe Cookie");
+            yield return null;
+            ShopClick("Recipe Cookie");
+            yield return null;
+            ShopClick("Recipe Melon");
+            yield return "ui-trade-assort";
+            ShopClick("Post goals");
+            Need(s.Refill().Count==1 && s.Refill().Id==Bread.Cheese && s.Goal(Bread.Melon)==1 &&
+                s.Goal(Bread.Cookie)==0 && s.Cash==manual.cash,"Selective top up");
+            RoundTrip();
+            yield return "ui-trade-new-goals";
             ShopClick("Close page");
 
             var dawn=seed.Snapshot();

@@ -91,6 +91,11 @@ interface/ui-trade-three.png	Menu
 interface/ui-trade-posted.png	Advice
 interface/ui-trade-current.png	Menu
 interface/ui-trade-seven.png	Menu
+interface/ui-trade-review-goals.png	Menu
+interface/ui-trade-supply.png	Supply
+interface/ui-trade-overfull.png	Supply
+interface/ui-trade-assort.png	Supply
+interface/ui-trade-new-goals.png	Advice
 interface/ui-trade-inbox.png	Floor
 interface/ui-trade-unread.png	Ledger
 interface/ui-trade-invite.png	Post

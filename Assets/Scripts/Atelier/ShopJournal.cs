@@ -105,6 +105,7 @@ namespace CheeseCat.Atelier
             else if (page==Page.Transfer) LeaveTransfer();
             else if (page==Page.Tags) ShowPage(Page.Price);
             else if (page==Page.Review) ShowPage(Page.Policy);
+            else if (page==Page.Supply) ShowPage(Page.Menu);
             else if (page==Page.Plan || page==Page.Menu || page==Page.Post || page==Page.Window) ShowPage(Page.Advice);
             else if (page==Page.Camera || page==Page.Picture) ShowPage(Page.Friends);
             else if (page==Page.Daily) ShowPage(Page.Mission);
@@ -154,6 +155,7 @@ namespace CheeseCat.Atelier
                 case Page.Advice: TradePage(); break;
                 case Page.Offers: OffersPage(); break;
                 case Page.Menu: MenuPage(); break;
+                case Page.Supply: SupplyPage(); break;
                 case Page.Post: PostPage(); break;
                 case Page.Window: WindowPage(); break;
                 case Page.Plan: ProjectPage(); break;

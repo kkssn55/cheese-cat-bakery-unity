@@ -37,14 +37,47 @@ namespace CheeseCat
             return Bread.None;
         }
 
-        public bool PostMenu(int selection)
+        // The rotating board (zero) is the original recipe book. Never turn its
+        // intentionally manual recipes into production targets by opening a preview.
+        public int ManualItems(int selection)
         {
-            if (!CanList(selection)) return false;
-            if (MenuSelection==selection) return true;
-            KeepTicket();
-            book.featured=Headliner(selection);
-            if (book.featured!=Special) book.dining.special=Bread.None;
-            book.dining.menu=selection;
+            if (!Automatic || selection==0 || !CanList(selection)) return 0;
+            int mask=0;
+            for (int i=1;i<ShopMenu.Slots;i++)
+                if ((selection & (1<<i))!=0 && Goal((Bread)i)==0) mask|=1<<i;
+            return mask;
+        }
+
+        // Count paid pieces even if the recipe is leaving the menu. A target is a
+        // desired level, so a piece already in the oven occupies its slot only once.
+        public int TargetSpace(int selection,int refill)
+        {
+            int remaining=Capacity;
+            for (int i=1;i<ShopMenu.Slots;i++)
+            {
+                var id=(Bread)i;
+                int goal=(refill & (1<<i))!=0 ? 1 : Goal(id);
+                bool active=selection==0 || (selection & (1<<i))!=0 ||
+                    HasTicket(Completed) && Wanted==id || ForOutlet(id);
+                remaining-=Math.Max(Reserved(id),active ? goal : 0);
+            }
+            return remaining;
+        }
+
+        public bool PostMenu(int selection,int refill=0)
+        {
+            // Validate the whole edit first. Stale previews cannot overwrite a goal,
+            // opt the owner into automation, or partly change a sign or a ticket.
+            if (!CanList(selection) || (refill & ~ManualItems(selection))!=0) return false;
+            if (MenuSelection!=selection)
+            {
+                KeepTicket();
+                book.featured=Headliner(selection);
+                if (book.featured!=Special) book.dining.special=Bread.None;
+                book.dining.menu=selection;
+            }
+            for (int i=1;i<ShopMenu.Slots;i++)
+                if ((refill & (1<<i))!=0) book.targets[i]=1;
             return true;
         }
 
