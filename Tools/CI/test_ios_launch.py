@@ -190,7 +190,7 @@ class VillageReviewTests(unittest.TestCase):
         self.assertEqual(original.read_text(), "existing")
 
     def review(self, *, duplicate=False, changed=False, stuck=False):
-        scenes = iter(ios_launch.REVIEW)
+        scenes = iter(ios_launch.REVIEW + ios_launch.WALK)
         before = ios_launch.Checkpoint(16, 1234, 41)
         after = before._replace(revision=17) if changed else before
 
@@ -212,20 +212,58 @@ class VillageReviewTests(unittest.TestCase):
             return "game: 77"
 
         with mock.patch.object(ios_launch, "simctl", side_effect=simulate) as simctl, \
+             mock.patch.object(ios_launch, "record_walk") as recorder, \
              mock.patch.object(ios_launch.App, "checkpoint", side_effect=[before, after]), \
              mock.patch.object(ios_launch.App, "alive", return_value=not stuck), \
              mock.patch.object(ios_launch.time, "sleep"), mock.patch("builtins.print"):
             try:
                 ios_launch.expect_village("sim", self.out, "test")
+                recorder.assert_called_once_with("sim", self.out / "test-review-walk.mp4")
             finally:
                 self.assertFalse(self.folder.exists())
                 simctl.assert_called_with("terminate", "sim", ios_launch.APP_ID, check=False)
 
-    def test_six_simulator_screens_with_unchanged_save(self):
+    def test_twelve_simulator_screens_with_unchanged_save(self):
         self.review()
         files = {p.name for p in self.out.glob("*.png")}
-        self.assertEqual(len(files), 6)
-        self.assertEqual(files, {f"test-review-{name}.png" for name in ios_launch.REVIEW})
+        self.assertEqual(len(files), 12)
+        self.assertEqual(files, {f"test-review-{name}.png" for name in ios_launch.REVIEW + ios_launch.WALK})
+
+    def test_recording_includes_return_to_map_and_flushes(self):
+        with mock.patch.object(ios_launch.subprocess, "Popen") as launch, mock.patch.object(ios_launch.time, "sleep"):
+            path = self.out / "walk.mp4"
+            process = launch.return_value
+            process.poll.return_value = None
+            process.wait.side_effect = lambda **kw: path.write_bytes(b"\0\0\0\x18ftyp" + bytes(4096))
+            with ios_launch.record_walk("sim", path):
+                self.assertEqual(launch.call_args.args[0][2:6], ["io", "sim", "recordVideo", "--codec=h264"])
+                process.send_signal.assert_not_called()
+            process.send_signal.assert_called_once_with(ios_launch.signal.SIGINT)
+            process.wait.assert_called_once_with(timeout=30)
+
+    def test_partial_movie_never_passes(self):
+        with mock.patch.object(ios_launch.subprocess, "Popen") as launch, mock.patch.object(ios_launch.time, "sleep"):
+            path = self.out / "walk.mp4"
+            process = launch.return_value
+            process.poll.side_effect = [None, 1, 1]
+            with self.assertRaisesRegex(ValueError, "stopped during"):
+                with ios_launch.record_walk("sim", path):
+                    path.write_bytes(b"ftyp" + bytes(4096))
+            process.poll.side_effect = None
+            process.poll.return_value = None
+            with self.assertRaisesRegex(ValueError, "Missing walk video"):
+                with ios_launch.record_walk("sim", path):
+                    path.write_bytes(b"ftyp")
+
+    def test_recording_stops_even_if_a_screenshot_fails(self):
+        with mock.patch.object(ios_launch.subprocess, "Popen") as launch, mock.patch.object(ios_launch.time, "sleep"):
+            process = launch.return_value
+            process.poll.return_value = None
+            with self.assertRaisesRegex(ValueError, "missing frame"):
+                with ios_launch.record_walk("sim", self.out / "walk.mp4"):
+                    raise ValueError("missing frame")
+            process.send_signal.assert_called_once()
+            process.wait.assert_called_once()
 
     def test_repeated_screen_fails(self):
         with self.assertRaisesRegex(ValueError, "repeated screen"):

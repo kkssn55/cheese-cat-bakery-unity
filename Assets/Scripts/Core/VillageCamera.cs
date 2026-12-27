@@ -6,7 +6,7 @@ namespace CheeseCat
     // edges on the terrain, but align the three destinations to the safe area.
     public sealed class VillageCamera : ITownLens
     {
-        public const float Pitch = 42.5f, Closest = 2.45f, HomeZ = -.5f;
+        public const float Pitch = 37f, Closest = 3.05f, HomeZ = -.5f;
         public static readonly float Tilt = (float)Math.Sin(Pitch*Math.PI/180);
         public float X { get; private set; }
         public float Z { get; private set; } = HomeZ;

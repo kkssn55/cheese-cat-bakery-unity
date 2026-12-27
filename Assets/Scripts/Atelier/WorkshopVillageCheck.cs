@@ -5,39 +5,15 @@ using UnityEngine;
 
 namespace CheeseCat.Atelier
 {
-    public sealed partial class BakehouseView
-    {
-        internal TownControls WalkingInput => gestures;
-        internal Transform Neighbour(int i) => walkers[i];
-        internal void ReduceVillageMotion(bool reduced) => still=reduced;
-        internal float RiverClock => square.GetFloat(ClockId);
-    }
-
     public sealed partial class WorkshopEntry
     {
-        int villageInk;
-        int walkFrame;
-        const string WalkFrame="Record real village camera";
-
-        // Record the camera driven by the same finger samples as the check.
-        // A single wide pass is enough for a review clip, at 24 frames/second.
-        IEnumerable<string> Traverse(int duration,System.Action<float> gesture=null)
-        {
-            bool film=Screen.width==Acceptance.WideWidth;
-            int steps=film ? duration : 1;
-            for (int i=1;i<=steps;i++)
-            {
-                gesture?.Invoke(Mathf.SmoothStep(0,1,(float)i/steps));
-                TickBakery(1f/24);
-                if (film) yield return WalkFrame;
-            }
-        }
+        int villageInk, walkFrame;
 
         void WriteWalkFrame()
         {
             string folder=Path.Combine(captures,"village");
             if (walkFrame==0) Directory.CreateDirectory(folder);
-            File.WriteAllBytes(Path.Combine(folder,$"walk-{walkFrame++:D3}.jpg"),frame.EncodeToJPG(95));
+            File.WriteAllBytes(Path.Combine(folder,$"walk-{walkFrame++:D3}.jpg"),frame.EncodeToJPG(92));
         }
 
         void TapBuilding(int id)
@@ -98,43 +74,86 @@ namespace CheeseCat.Atelier
             yield return null;
         }
 
+        sealed class Gait
+        {
+            readonly int id;
+            readonly Transform paw, knee, arm, head, tail;
+            readonly Quaternion kneeStep, armStep, headStep, tailStep;
+            readonly SkinnedMeshRenderer skin;
+            Vector3 prior;
+            bool planted;
+            public float Slip, Bend, Wave, Look, Swish;
+            public int Contacts;
+
+            public Gait(BakehouseView view,int id)
+            {
+                this.id=id;
+                skin=view.Neighbour(id).GetComponentInChildren<SkinnedMeshRenderer>();
+                Need(skin && skin.bones.Length==15 && skin.sharedMesh.bindposes.Length==15,"Unbound village skin "+id);
+                var bones=skin.bones;
+                Transform Joint(string name)=>System.Array.Find(bones,t=>t.name==name);
+                paw=Joint("Paw L");
+                knee=Joint("Knee L");
+                arm=Joint(id%2==0 ? "Elbow L" : "Elbow R");
+                head=Joint("Look");
+                tail=Joint("Tail end");
+                kneeStep=knee.localRotation;
+                armStep=arm.localRotation;
+                headStep=head.localRotation;
+                tailStep=tail.localRotation;
+            }
+
+            public void Read(float t)
+            {
+                var at=VillageSquare.Walk(id,t);
+                bool contact=Mathf.Repeat(6*at.Steps,1)<.5f && at.Pace>.999f;
+                var point=paw.position;
+                if (planted && contact)
+                {
+                    Contacts++;
+                    Slip=Mathf.Max(Slip,Vector2.Distance(new Vector2(prior.x,prior.z),new Vector2(point.x,point.z)));
+                }
+                planted=contact;
+                prior=point;
+                Bend=Mathf.Max(Bend,Quaternion.Angle(kneeStep,knee.localRotation));
+                Wave=Mathf.Max(Wave,Quaternion.Angle(armStep,arm.localRotation));
+                Look=Mathf.Max(Look,Quaternion.Angle(headStep,head.localRotation));
+                Swish=Mathf.Max(Swish,Quaternion.Angle(tailStep,tail.localRotation));
+            }
+
+            public void Verify()
+            {
+                Debug.Log($"Bakery village {Screen.width} cat={id} contacts={Contacts} slip={Slip:F5} "+
+                    $"knee={Bend:F1} elbow={Wave:F1} head={Look:F1} tail={Swish:F1}");
+                Need(Contacts>100 && Slip<.012f,"Slipping stance "+id);
+                Need(Bend>16 && Look>7 && Swish>16,"Frozen village joints "+id);
+                if (id!=5) Need(Wave>10,"Frozen elbow "+id);
+            }
+        }
+
         IEnumerable<string> InspectWalk()
         {
             var scene=bakery.Root.Find("Riverside village");
             var frozen=Serialize(owner);
-            foreach (var frameName in Traverse(24)) yield return frameName;
-            ShopClick("Walk");
-            Need(hud.Strolling,"Missing village walk");
-            var controls=bakery.WalkingInput;
-            float before=lens.orthographicSize;
-            var mid=new Vector2(Safe.center.x,Screen.height-Safe.center.y);
-            var span=new Vector2(60,0);
-            controls.Feed(2,mid-span,mid+span,Step);
-            foreach (var frameName in Traverse(24,t=>
+            int elapsedFrames=0;
+            var gait=new Gait[VillageSquare.Residents];
+            for (int i=0;i<gait.Length;i++) gait[i]=new Gait(bakery,i);
+            foreach (string v in VillageTour())
             {
-                Vector2 spread=span*(1+.16f*t);
-                controls.Feed(2,mid-spread,mid+spread,Step);
-            })) yield return frameName;
-            Need(lens.orthographicSize<before,"Village pinch ignored");
-            var eye=lens.transform.position;
-            controls.Feed(1,mid,mid,Step);
-            // Follow the upper lane so that the closest roofs stay below the controls.
-            var lane=new Vector2(Safe.width*.23f,Safe.height*.18f);
-            foreach (var frameName in Traverse(36,t=>
-                controls.Feed(1,mid+lane*t,mid,Step))) yield return frameName;
-            controls.Feed(0,mid,mid,Step);
-            Need(Vector3.Distance(eye,lens.transform.position)>1,"Village drag ignored");
-            foreach (var frameName in Traverse(18)) yield return frameName;
-            foreach (var v in Shot("village-walk")) yield return v;
-            controls.Feed(1,mid,mid,Step);
-            foreach (var frameName in Traverse(60,t=>
-                controls.Feed(1,mid-Vector2.right*(Safe.width*.48f*t),mid,Step))) yield return frameName;
-            controls.Feed(0,mid,mid,Step);
-            foreach (var frameName in Traverse(18)) yield return frameName;
-            foreach (var v in Shot("village-park")) yield return v;
-            ShopClick("Walk");
-            foreach (var frameName in Traverse(12)) yield return frameName;
-            if (Screen.width==Acceptance.WideWidth) Need(walkFrame==192,"Incomplete village film");
+                if (v!=WalkFrame)
+                {
+                    foreach (var shot in Shot(v)) yield return shot;
+                    continue;
+                }
+                foreach (var trace in gait) trace.Read(bakery.RiverClock);
+                bool tablet=Screen.width==Acceptance.TabletWidth && elapsedFrames>=126 && elapsedFrames<246;
+                elapsedFrames++;
+                if (Screen.width==Acceptance.WideWidth || tablet) yield return WalkFrame;
+            }
+            Need(elapsedFrames==WalkLength && Serialize(owner)==frozen,"Village changed business state");
+            if (Screen.width==Acceptance.WideWidth) Need(walkFrame==WalkLength,"Incomplete village film");
+            if (Screen.width==Acceptance.TabletWidth) Need(walkFrame==120,"Incomplete tablet greeting");
+            foreach (var trace in gait) trace.Verify();
             yield return null;
             ShopClick("Close page");
             Need(hud.Blocked && !hud.StreetOpen && !scene.gameObject.activeSelf,"No dispatch to return to");

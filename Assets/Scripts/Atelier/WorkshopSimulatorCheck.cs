@@ -71,10 +71,26 @@ namespace CheeseCat.Atelier
             yield return null;
             var frozen=Serialize(owner);
             ShopClick("Village");
+            for (int i=0;i<48;i++) TickBakery(WalkStep);
             yield return Hold("village-open");
-            ShopClick("Walk");
-            Need(hud.Strolling && Serialize(owner)==frozen,"Changed the ledger while exploring");
-            yield return Hold("village-walk");
+
+            float due=Time.realtimeSinceStartup;
+            int frames=0;
+            foreach (string marker in VillageTour())
+            {
+                if (marker!=WalkFrame)
+                {
+                    yield return Hold(marker);
+                    due=Time.realtimeSinceStartup;
+                    continue;
+                }
+                frames++;
+                due+=WalkStep;
+                do { yield return null; } while (Time.realtimeSinceStartup<due);
+            }
+            Need(frames==WalkLength && hud.StreetOpen && !hud.Strolling && Serialize(owner)==frozen,
+                "Incomplete walk or changed ledger while exploring");
+            yield return Hold("village-back");
         }
     }
 }

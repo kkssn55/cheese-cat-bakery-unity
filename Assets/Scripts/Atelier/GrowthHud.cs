@@ -195,8 +195,8 @@ namespace CheeseCat.Atelier
             village=Press(service,"Village",art.villageButton,OpenVillage);
             Place(village.transform,0,.55f,33,0,60,66);
             village.image.preserveAspect=true;
-            var plate=Art(village.transform,Mint,0,-23,55,28,false);
-            InkAt(plate.transform,"마을",15,0,2,41,20);
+            var plate=Art(village.transform,art.villageLeaf,0,-22,57,34,false);
+            InkAt(plate.transform,"마을",15,0,-3,41,20);
         }
 
         void OpenVillage()
@@ -217,26 +217,32 @@ namespace CheeseCat.Atelier
             sheet.enabled=false;
             shade.gameObject.SetActive(false);
             Place(Leaf.Find("Close page"),1,1,-30,-31,50,50);
-            var mode=Choice("Walk",Strolling ? "마을 지도" : "둘러보기",0,0,101,
-                ()=>ShowPage(Strolling ? Page.Street : Page.Stroll),Mint);
-            Place(mode.transform,1,1,-112,-31,101,52);
+            Button Sign(string id,string text,float width,Sprite cloth,UnityEngine.Events.UnityAction hit)
+            {
+                var control=Paper(Leaf,id,cloth,hit,0,0,width,52);
+                InkAt(control.transform,text,17,0,-5,width-12,25);
+                return control;
+            }
+            var mode=Sign("Walk",Strolling ? "마을 지도" : "둘러보기",104,art.villageLeaf,
+                ()=>ShowPage(Strolling ? Page.Street : Page.Stroll));
+            Place(mode.transform,1,1,-113,-31,104,52);
             if (Strolling) return;
-            var sign=Art(Leaf,Ivory,0,0,166,52,false);
+            var sign=Art(Leaf,art.door,0,0,166,52,false);
             Place(sign.transform,0,1,88,-31,166,52);
-            if (Store.Branches==0) InkAt(sign.transform,"치즈 마을",19,0,2,132,26);
+            if (Store.Branches==0) InkAt(sign.transform,"치즈 마을",19,0,-5,132,26);
             else
             {
-                Art(sign.transform,art.Tool("coin"),-57,2,26,26);
-                InkAt(sign.transform,$"지점 매출 {Store.BranchIncome}골드",16,14,2,119,26);
+                Art(sign.transform,art.coin,-57,-5,28,28);
+                InkAt(sign.transform,$"지점 매출 {Store.BranchIncome}골드",16,14,-5,119,26);
             }
-            addresses[0]=Choice("Head office","본점",0,0,78,()=>Visit(0),Mint);
+            addresses[0]=Sign("Head office","본점",78,art.villageRose,()=>Visit(0));
             for (int i=0;i<2;i++)
             {
                 int site=i;
                 bool open=i<Store.Branches;
                 string status=open ? $" {Store.Dispatches(i)}/{BakeryBusiness.BranchLimit(i)}" : " 준비";
-                addresses[i+1]=Choice("Visit "+i,SiteName(i)+status,0,0,120,()=>Visit(site+1),
-                    open ? Honey : Ivory,16);
+                addresses[i+1]=Sign("Visit "+i,SiteName(i)+status,120,open ? art.door : art.villageLeaf,
+                    ()=>Visit(site+1));
             }
         }
 
@@ -250,6 +256,8 @@ namespace CheeseCat.Atelier
                 var at=(room.Address(i)-last.center)/scale;
                 float edge=.5f*(Safe.sizeDelta.x-target.sizeDelta.x)-3;
                 at.x=Mathf.Clamp(at.x,-edge,edge);
+                float top=.5f*(Safe.sizeDelta.y-target.sizeDelta.y)-3;
+                at.y=Mathf.Clamp(at.y,-top,top);
                 target.anchoredPosition=at;
             }
         }

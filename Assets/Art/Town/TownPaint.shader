@@ -5,7 +5,8 @@ Shader "CheeseCat/TownPaint"
         _MainTex ("Paint", 2D) = "white" {}
         _Lanes ("Island paths", 2D) = "white" {}
         _Shade ("Eaves", 2D) = "black" {}
-        _Clay ("Clay colour (sRGB)", Vector) = (1,1,1,1)
+        _Paper ("Coloured pencil", 2D) = "white" {}
+        _Clay ("Local tint (sRGB)", Vector) = (1,1,1,1)
         _Ground ("Laid flat as the ground", Float) = 0
         _Cull ("Faces hidden (0 none, 2 back)", Float) = 2
     }
@@ -20,6 +21,7 @@ Shader "CheeseCat/TownPaint"
             #pragma vertex vert
             #pragma fragment frag
             #include "UnityCG.cginc"
+            #include "Pencil.cginc"
 
             sampler2D _MainTex, _Lanes, _Shade;
             float4 _Extent;
@@ -63,6 +65,9 @@ Shader "CheeseCat/TownPaint"
             {
                 Surface o;
                 o.world = mul(unity_ObjectToWorld, v.vertex).xyz;
+                // The imported hills rise higher than their own trees. Reduce
+                // just their relief, preserving the outlines and plan coordinates.
+                if (_Ground>1.5) o.world.y*=.055;
                 o.pos = mul(UNITY_MATRIX_VP, float4(o.world, 1));
                 o.normal = UnityObjectToWorldNormal(v.normal);
                 o.uv = _Ground>.5 ? LaneUV(o.world.xz) : v.uv;
@@ -101,14 +106,14 @@ Shader "CheeseCat/TownPaint"
                           + .12*tex2Dlod(_Shade,float4(p,0,3.6)).r;
                     n = half3(0, 1, 0);
                 }
-                #ifndef UNITY_COLORSPACE_GAMMA
-                paint = LinearToGammaSpace(paint);
-                #endif
-                paint *= _Clay.rgb;
-                half sun = saturate(dot(n, normalize(half3(.107, .8, .6))) * .5 + .5);
-                half3 light = lerp(half3(.70, .66, .74), half3(1.08, 1.04, .97), sun);
-                half3 col = paint * light;
-                if (_Ground > .5) col *= half3(.952,.927,1.) - ink * half3(.78,.88,.75);
+                paint=Pigment(paint)*_Clay.rgb;
+                half grain=PaperGrain(v*.35);
+                half3 col=Wash(paint,n,dot(n,UNITY_MATRIX_V[2].xyz),grain*.78,0.);
+                if (_Ground>.5)
+                {
+                    col=Meadow(paint,grain,smoothstep(.04,.24,paint.b-paint.r));
+                    col*=1.-ink*half3(.69,.74,.57);
+                }
                 col *= lerp(half3(1, 1, 1), _TownNight.rgb, _TownFog.z);
 
                 // How far inside the island outline this point of the ground is (TownMap.Depth), as

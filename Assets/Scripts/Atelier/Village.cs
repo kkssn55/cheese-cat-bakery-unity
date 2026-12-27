@@ -12,9 +12,12 @@ namespace CheeseCat.Atelier
         Transform streets;
         readonly MeshRenderer[] storefronts=new MeshRenderer[3];
         readonly MeshRenderer[] gardens=new MeshRenderer[2];
-        readonly Transform[] walkers=new Transform[3];
-        readonly VisitorRig[] neighbours=new VisitorRig[3];
-        readonly Dictionary<Texture2D,Material> outdoor=new Dictionary<Texture2D,Material>();
+        readonly Transform[] walkers=new Transform[VillageSquare.Residents];
+        readonly VillageCat[] neighbours=new VillageCat[VillageSquare.Residents];
+        readonly Dictionary<Texture,Material> outdoor=new Dictionary<Texture,Material>();
+        readonly List<Material> breezes=new List<Material>();
+        VillageFootprints footprints;
+        VillageDetails details;
         readonly VillageCamera stroll=new VillageCamera();
         TownControls gestures;
         Material square;
@@ -22,7 +25,7 @@ namespace CheeseCat.Atelier
         int built=-1;
         bool exploring, still;
         float riverTime;
-        static readonly int[] Passers = { Shader.PropertyToID("_Cat0"),Shader.PropertyToID("_Cat1"),Shader.PropertyToID("_Cat2") };
+        static readonly float[] Stature={ 1.72f,1.56f,1.64f,1.61f,1.53f,1.44f };
 
         MeshRenderer Outdoor(Transform parent, string name, Mesh mesh, Material paint)
         {
@@ -37,20 +40,61 @@ namespace CheeseCat.Atelier
             return item;
         }
 
-        MeshRenderer Landmark(Transform parent,VillageSquare.Piece piece,Mesh mesh,Texture2D texture)
+        Material Pencil(string model,Texture texture,bool cat=false)
         {
-            if (!outdoor.TryGetValue(texture,out var paint))
-                outdoor.Add(texture,paint=new Material(shader) { name=piece.Model, mainTexture=texture });
-            var item=Outdoor(parent,piece.Model,mesh,paint);
+            if (outdoor.TryGetValue(texture,out var paint)) return paint;
+            paint=new Material(streetArt.villagePencil) { name=model,mainTexture=texture };
+            paint.SetTexture("_Paper",streetArt.stationery);
+            if (cat) paint.SetFloat("_Fur",1);
+            for (int i=0;i<VillageSquare.Shops.Count;i++)
+                if (model==VillageSquare.Shops[i].Model) paint.SetFloat("_Roof",i+1);
+            if (model==VillageSquare.Bridge) paint.SetFloat("_Bridge",1);
+            if (model=="hamlet_garden_fountain")
+            {
+                paint.SetFloat("_Water",1);
+                breezes.Add(paint);
+            }
+            if (model=="ground_cherry_tree")
+            {
+                paint.SetTexture("_Blossom",streetArt.blossom.texture);
+                paint.SetFloat("_Cherry",1);
+            }
+            if (model=="ground_cherry_tree" || model=="ground_pine_trees" ||
+                model=="ground_flower_hedge" || model=="ground_rose_shrub")
+            {
+                paint.SetFloat("_Flex",model=="ground_pine_trees" ? .52f : 1);
+                breezes.Add(paint);
+            }
+            outdoor.Add(texture,paint);
+            return paint;
+        }
+
+        // Remove the meadow discs modelled under the original ornaments by
+        // seating their roots, not the bottom of the discs, at ground level.
+        static float Foundation(string model)
+        {
+            switch (model)
+            {
+                case "ground_pine_trees": case "ground_cherry_tree":
+                case "ground_gazebo": case "ground_mailbox": case "ground_rose_bush":
+                case "ground_rose_shrub": case "ground_flower_hedge":
+                case "hamlet_cream_windmill": case "farm_flower_barrow": return .125f;
+                case "park_picnic_set": case "ground_market_stall": return .13f;
+                case "hamlet_green_roof_bakery": return .065f;
+                default: return .02f;
+            }
+        }
+
+        MeshRenderer Landmark(Transform parent,VillageSquare.Piece piece,Mesh mesh,Texture texture)
+        {
+            var item=Outdoor(parent,piece.Model,mesh,Pencil(piece.Model,texture));
             // Some imported models are two units tall and pivot at the waist.
             // Set every foot and door on the lane, independent of the GLB root.
             var b=mesh.bounds;
             float size=piece.Size/Mathf.Max(b.size.x,b.size.y,b.size.z);
             var facing=Quaternion.Euler(0,-piece.Turn,0);
             var foot=new Vector3(b.center.x,b.min.y,b.center.z);
-            // The miniature plinths have rounded undersides. Embed the bottom
-            // two percent so the entire base rests on the grass.
-            float y=piece.Model==VillageSquare.Bridge ? VillageSquare.BridgeFoot : -.02f*piece.Size;
+            float y=piece.Model==VillageSquare.Bridge ? VillageSquare.BridgeFoot : -Foundation(piece.Model)*piece.Size;
             item.transform.localPosition=World(piece.X,y,piece.Z)-facing*foot*size;
             item.transform.localRotation=facing;
             item.transform.localScale=Vector3.one*size;
@@ -62,8 +106,9 @@ namespace CheeseCat.Atelier
             var art=streetArt;
             streets=Anchor("Riverside village",Root);
             streets.position=World(0,0,StreetZ);
-            gestures=new TownControls(stroll);
+            gestures=new TownControls(stroll,point=>Greet(new Vector2(point.x,Screen.height-point.y)));
             square=new Material(art.villageGround) { name="Fountain square", mainTexture=art.square };
+            square.SetTexture("_Paper",art.stationery);
             square.SetVector("_Square",new Vector4(VillageSquare.PixelX/1448,1-VillageSquare.PixelY/1086,
                 -VillageSquare.Pixels/1448,-VillageSquare.Pixels/1086));
             var lawn=Outdoor(streets,"Meadow",art.village[0],square).transform;
@@ -81,18 +126,58 @@ namespace CheeseCat.Atelier
             for(int i=0;i<storefronts.Length;i++)
                 storefronts[i]=Landmark(blocks,VillageSquare.Shops[i],art.shops[i],art.shopPaints[i]);
             for(int i=0;i<gardens.Length;i++) gardens[i]=Place(VillageSquare.BeforeOpening[i]);
-            foreach (var piece in VillageSquare.Surroundings) Place(piece);
+            Material deck=null;
+            foreach (var piece in VillageSquare.Surroundings)
+            {
+                var prop=Place(piece);
+                if (piece.Model==VillageSquare.Bridge) deck=prop.sharedMaterial;
+            }
+            foreach (var piece in VillageSquare.Fixtures)
+            {
+                var source=piece.Model=="hamlet_street_lamp" ? art.gardenLight :
+                    piece.Model=="ground_market_stall" ? art.marketStall : art.gardenFountain;
+                var filter=source.GetComponentInChildren<MeshFilter>(true);
+                var material=filter.GetComponent<MeshRenderer>().sharedMaterial;
+                Landmark(blocks,piece,filter.sharedMesh,WorkshopArt.Paint(material));
+            }
             shade=new TownShade(art.villageGround,square,blocks.GetComponentsInChildren<MeshFilter>(),StreetZ,32);
             for(int i=0;i<walkers.Length;i++)
             {
-                walkers[i]=Prop(art.visitors[i],0,0,StreetZ,1.08f,0);
-                walkers[i].SetParent(streets,true);
-                neighbours[i]=new VisitorRig(this,walkers[i]);
+                var walker=Prop(art.residents[i],0,0,StreetZ,Stature[i],0);
+                walker.SetParent(streets,true);
+                walkers[i]=walker;
+                var texture=walker.GetComponentInChildren<MeshRenderer>().sharedMaterial.mainTexture;
+                neighbours[i]=new VillageCat(this,i,walker,Pencil(walker.name,texture,true),Stature[i]);
             }
+            footprints=new VillageFootprints(Camera,square,deck,neighbours);
+            details=new VillageDetails(this);
+        }
+
+        public bool Greet(Vector2 pixel)
+        {
+            if (!streets || !streets.gameObject.activeSelf || still) return false;
+            int target=-1;
+            float best=float.PositiveInfinity;
+            for (int i=0;i<walkers.Length;i++)
+            {
+                Vector2 centre=Camera.WorldToScreenPoint(walkers[i].position+Vector3.up*(Stature[i]*.52f));
+                float d=(pixel-centre).sqrMagnitude;
+                float reach=Mathf.Max(20,Stature[i]*stroll.Pixels*.52f);
+                if (d<best && d<=reach*reach) { target=i; best=d; }
+            }
+            if (target<0) return false;
+            neighbours[target].Greet(riverTime);
+            return true;
         }
 
         MeshRenderer Location(int id) => id<=built ? storefronts[id] : gardens[id-1];
-        public Vector2 Door(int id) => Camera.WorldToScreenPoint(Location(id).bounds.center);
+        public Vector2 Door(int id)
+        {
+            var bounds=Location(id).bounds;
+            var entrance=bounds.center;
+            entrance.y-=bounds.extents.y*.37f;
+            return Camera.WorldToScreenPoint(entrance);
+        }
         public int Destination(Vector2 pixel)
         {
             if (!streets || !streets.gameObject.activeSelf || exploring) return -1;
@@ -105,28 +190,30 @@ namespace CheeseCat.Atelier
         public Vector2 Address(int id)
         {
             var site=VillageSquare.Shops[id];
-            // Leave room for the cat at the fountain and the two passing walkers.
-            return Camera.WorldToScreenPoint(World(site.X,0,StreetZ+(id==0 ? -2.93f : 1.77f)));
+            // The red roof leaves the bakery door and the baker's head free.
+            // Both branch labels sit on the grass south of the pedestrian lane.
+            return Camera.WorldToScreenPoint(id==0 ? World(0,3.24f,StreetZ-5.14f) :
+                World(site.X,0,StreetZ+2.85f));
         }
 
         void DrawVillage(float dt)
         {
             if (!still) riverTime+=dt;
             square.SetFloat(ClockId,riverTime);
+            foreach (var paint in breezes) paint.SetFloat(ClockId,riverTime);
             for(int i=0;i<walkers.Length;i++)
             {
                 var at=VillageSquare.Walk(i,riverTime);
                 float deck=VillageSquare.Deck(at.Z);
                 walkers[i].localPosition=World(at.X,deck,at.Z);
                 walkers[i].localRotation=Quaternion.Euler(0,at.Yaw,0);
-                neighbours[i].Draw(riverTime+i,at.Steps,.31f*(1-at.Pace),at.Pace,0,0);
-                var p=walkers[i].position;
-                square.SetVector(Passers[i],new Vector4(p.x,p.z,0,deck>0 ? 0 : 1));
+                neighbours[i].Draw(at,riverTime);
             }
+            details.Draw(riverTime);
         }
 
         public void PanVillage(float dt) => gestures?.Poll(dt);
-        public void StopPanning() => gestures?.Feed(0,default,default,0);
+        public void StopPanning() => gestures?.Cancel();
 
         public void Street(bool show,bool walk,Rect safe,float width,float height,float dt,bool isolated)
         {
@@ -135,6 +222,7 @@ namespace CheeseCat.Atelier
                 if (streets && streets.gameObject.activeSelf)
                 {
                     StopPanning();
+                    footprints.Active(false);
                     streets.gameObject.SetActive(false);
                 }
                 return;
@@ -163,6 +251,7 @@ namespace CheeseCat.Atelier
                 }
             }
             shade.Refresh(changed);
+            footprints.Active(true);
             DrawVillage(dt);
             stroll.Fit(width,height,safe.center.x,height-safe.center.y,safe.width,safe.height);
             var rotation=Quaternion.Euler(VillageCamera.Pitch,180,0);
@@ -174,6 +263,8 @@ namespace CheeseCat.Atelier
 
         void ReleaseVillage()
         {
+            footprints?.Dispose();
+            details?.Dispose();
             shade?.Dispose();
             if (square) Release(square);
             foreach (var paint in outdoor.Values) Release(paint);

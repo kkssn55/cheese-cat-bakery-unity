@@ -12,8 +12,8 @@ Use a fresh, shut-down simulator. The control uses the production bundle ID.
    the same process and save the return. The saved time in the simulator's own preferences proves both:
    Unity's "-> application..." lines stay in the output buffer of a paused app, so the log cannot.
 4. A forced quit and a second cold start must also work.
-5. With --village, a separate simulator-only launch visits the square and prepares a tray.
-Screenshots, the app's output and a filtered crash summary go to the output folder.
+5. With --village, a separate simulator-only launch prepares a tray and walks through the square.
+Full screens, the walk recording, the app's output and a filtered crash summary go to the output folder.
 """
 import argparse
 import hashlib
@@ -21,10 +21,12 @@ import json
 import plistlib
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
 import time
+from contextlib import contextmanager
 from pathlib import Path
 from typing import NamedTuple
 
@@ -32,7 +34,9 @@ from verify_identity import APP_ID
 
 MANIFEST = "UIApplicationSceneManifest"
 SAVE = "cheesecat.bakery.business.v1"
-REVIEW = ("village-first", "prep-book", "prep-choice", "prep-ready", "village-open", "village-walk")
+REVIEW = ("village-first", "prep-book", "prep-choice", "prep-ready", "village-open")
+WALK = ("village-walk", "village-hello", "village-pair", "village-fountain",
+        "village-park", "village-bridge", "village-back")
 REPORTS = Path.home() / "Library/Logs/DiagnosticReports"
 
 
@@ -234,6 +238,35 @@ def expect_play(udid, app, out, tag):
     print(tag, "opened, paused, came back and started again after a forced quit")
 
 
+@contextmanager
+def record_walk(udid, path):
+    """Keep recording through the held screenshot frames. Stop before terminating the app."""
+    with path.with_suffix(".log").open("wb") as log:
+        video = subprocess.Popen(["xcrun", "simctl", "io", udid, "recordVideo", "--codec=h264", str(path)],
+                                 stdout=log, stderr=subprocess.STDOUT)
+        try:
+            time.sleep(1)
+            if video.poll() is not None:
+                raise ValueError(f"Could not start {path.name}")
+            yield
+            if video.poll() is not None:
+                raise ValueError(f"Recording stopped during {path.name}")
+        finally:
+            if video.poll() is None:
+                video.send_signal(signal.SIGINT)
+                try:
+                    video.wait(timeout=30)
+                except subprocess.TimeoutExpired:
+                    video.kill()
+                    video.wait()
+                    raise ValueError(f"Recorder did not finish {path.name}")
+    if not path.is_file() or path.stat().st_size < 4096:
+        raise ValueError(f"Missing walk video {path.name}")
+    with path.open("rb") as movie:
+        if b"ftyp" not in movie.read(32):
+            raise ValueError(f"Invalid walk video {path.name}")
+
+
 def expect_village(udid, out, tag):
     """Use only a new folder in this run's fresh, already stopped simulator app."""
     data = Path(simctl("get_app_container", udid, APP_ID, "data").strip())
@@ -248,7 +281,8 @@ def expect_village(udid, out, tag):
     try:
         game.expect(game.start(), "could not open the village review")
         screens = set()
-        for scene in REVIEW:
+
+        def capture(scene):
             marker = directory / scene
             for tick in range(120):
                 if marker.is_file():
@@ -265,12 +299,20 @@ def expect_village(udid, out, tag):
                         "missing or repeated screen " + scene)
             screens.add(digest)
             print(tag, scene, marker.read_text().strip(), len(png), "bytes", flush=True)
-            marker.unlink()
+            return marker
+
+        for scene in REVIEW[:-1]:
+            capture(scene).unlink()
+        start = capture(REVIEW[-1])
+        with record_walk(udid, out / f"{tag}-review-walk.mp4"):
+            start.unlink()
+            for scene in WALK:
+                capture(scene).unlink()
         game.expect("Exception" not in game.log.read_text(errors="replace"), "exception during village review")
     finally:
         if game.pid:
             simctl("terminate", udid, APP_ID, check=False)
-        for scene in REVIEW:
+        for scene in REVIEW + WALK:
             (directory / scene).unlink(missing_ok=True)
         directory.rmdir()
     if game.checkpoint() != before:

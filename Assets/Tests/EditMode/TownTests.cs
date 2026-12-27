@@ -34,7 +34,7 @@ namespace CheeseCat.Tests
                 Assert.That(data.FindProperty("lens").objectReferenceValue,
                     Is.EqualTo(roots.SelectMany(r => r.GetComponentsInChildren<Camera>()).Single()));
                 var field = data.FindProperty("art");
-                foreach (var name in new[] { "paint", "haze", "day", "night", "shade", "lanes" })
+                foreach (var name in new[] { "paint", "haze", "day", "night", "shade", "lanes", "paper" })
                     Assert.That(field.FindPropertyRelative(name).objectReferenceValue, Is.Not.Null, name);
                 var meshes = field.FindPropertyRelative("meshes");
                 var paints = field.FindPropertyRelative("paints");

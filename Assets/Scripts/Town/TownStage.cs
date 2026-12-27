@@ -79,6 +79,7 @@ namespace CheeseCat.Atelier
             var ground = new Material(art.paint) { name = "Town ground", mainTexture = art.paints[TownPlan.GroundModel] };
             ground.SetFloat(FlatId, 1);
             ground.SetTexture("_Lanes",art.lanes);
+            ground.SetTexture("_Paper",art.paper);
             Ground = Put("Ground", TownPlan.GroundModel, ground);
             Ground.SetPositionAndRotation(Scene(TownPlan.IsleX, TownPlan.GroundY, TownPlan.IsleZ),
                 Quaternion.LookRotation(new Vector3(depth.x, 0, depth.y), Vector3.up));
@@ -123,6 +124,13 @@ namespace CheeseCat.Atelier
             material.mainTexture = art.paints[index] ? art.paints[index] : Texture2D.whiteTexture;
             material.SetVector(ClayId, new Vector4(model.TintR, model.TintG, model.TintB, 1));
             material.SetFloat(CullId, model.TwoSided ? 0 : 2);
+            material.SetTexture("_Paper",art.paper);
+            if (index==TownPlan.GroundModel)
+            {
+                // Keep a continuous wash under the three distant ridges.
+                material.SetFloat(FlatId,2);
+                material.SetTexture("_Lanes",art.lanes);
+            }
             return materials[index] = material;
         }
 
@@ -166,6 +174,12 @@ namespace CheeseCat.Atelier
             Camera.transform.SetPositionAndRotation(focus + q * Vector3.back * Distance, q);
             Detail(scale);
             shade.Refresh();
+            var hills=materials[TownPlan.GroundModel];
+            if (hills && hills.GetTexture("_Shade")!=groundPaint.GetTexture("_Shade"))
+            {
+                hills.SetTexture("_Shade",groundPaint.GetTexture("_Shade"));
+                hills.SetVector("_Extent",groundPaint.GetVector("_Extent"));
+            }
         }
 
         // Give every piece the mesh that its size on this screen calls for (TownDetail). True when a

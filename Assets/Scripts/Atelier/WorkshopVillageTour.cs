@@ -1,0 +1,115 @@
+#if !UNITY_EDITOR && (UNITY_STANDALONE_LINUX || (UNITY_IOS && BAKERY_SIMULATOR_REVIEW))
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace CheeseCat.Atelier
+{
+    public sealed partial class BakehouseView
+    {
+        internal TownControls WalkingInput => gestures;
+        internal VillageCamera WalkingLens => stroll;
+        internal float Response(int i) => neighbours[i].Reply;
+        internal float GreetingTime(int i) => neighbours[i].GreetedAt;
+        internal Transform Neighbour(int i) => walkers[i];
+        internal void ReduceVillageMotion(bool reduced) => still=reduced;
+        internal float RiverClock => square.GetFloat(ClockId);
+    }
+
+    public sealed partial class WorkshopEntry
+    {
+        const float WalkStep=1f/24;
+        const int WalkLength=576;
+        const string WalkFrame="Record real village camera";
+
+        // One set of gesture samples for all aspect ratios on both platforms.
+        // Only the capture cadence differs between the player and Simulator.
+        IEnumerable<string> Traverse(int duration,System.Action<float> gesture=null)
+        {
+            for (int i=1;i<=duration;i++)
+            {
+                gesture?.Invoke(Mathf.SmoothStep(0,1,(float)i/duration));
+                TickBakery(WalkStep);
+                yield return WalkFrame;
+            }
+        }
+
+        Vector2 WalkCentre => new Vector2(Safe.center.x,Screen.height-Safe.center.y);
+        IEnumerable<string> PinchVillage(int frames,float zoom)
+        {
+            var controls=bakery.WalkingInput;
+            var centre=WalkCentre;
+            float factor=zoom/bakery.WalkingLens.Zoom;
+            var finger=Vector2.right*60;
+            controls.Feed(2,centre-finger,centre+finger,WalkStep);
+            foreach (var name in Traverse(frames,t=>
+            {
+                var span=finger*Mathf.Lerp(1,factor,t);
+                controls.Feed(2,centre-span,centre+span,WalkStep);
+            })) yield return name;
+            controls.Feed(0,centre,centre,WalkStep);
+            Need(Mathf.Abs(zoom-bakery.WalkingLens.Zoom)<.002f,"Village pinch ignored");
+        }
+
+        IEnumerable<string> DragVillage(int frames,float x,float z)
+        {
+            var controls=bakery.WalkingInput;
+            var lens=bakery.WalkingLens;
+            var delta=new Vector2(lens.X-x,(lens.Z-z)*VillageCamera.Tilt)*lens.Pixels;
+            var start=WalkCentre-delta*.5f;
+            controls.Feed(1,start,start,WalkStep);
+            foreach (var name in Traverse(frames,t=>controls.Feed(1,start+delta*t,start,WalkStep)))
+                yield return name;
+            controls.Feed(0,start,start,WalkStep);
+        }
+
+        IEnumerable<string> VillageTour()
+        {
+            Need(Mathf.Abs(bakery.RiverClock-2)<.001f,"Unexpected start of village walk");
+            foreach (var v in Traverse(18)) yield return v;
+            ShopClick("Walk");
+            Need(hud.Strolling,"Missing village walk");
+            var eye=lens.transform.position;
+            foreach (var v in PinchVillage(16,1.88f)) yield return v;
+            foreach (var v in DragVillage(29,-6.25f,-3.2f)) yield return v;
+            Need(Vector3.Distance(eye,lens.transform.position)>1,"Village drag ignored");
+            yield return "village-walk";
+            foreach (var v in Traverse(39)) yield return v;
+            foreach (var v in DragVillage(26,-4.89f,-.36f)) yield return v;
+            foreach (var v in PinchVillage(27,3)) yield return v;
+
+            // A tap at the head of the approaching neighbour should be the
+            // first manual greeting. Pinches and drags never count as taps.
+            for (int i=0;i<VillageSquare.Residents;i++) Need(bakery.GreetingTime(i)<0,"Gesture greeted cat "+i);
+            Vector2 at=lens.WorldToScreenPoint(bakery.Neighbour(0).position+Vector3.up*.93f);
+            Need(Safe.Contains(at),"Resident outside safe area");
+            at.y=Screen.height-at.y;
+            bakery.WalkingInput.Feed(1,at,at,WalkStep);
+            bakery.WalkingInput.Feed(0,at,at,WalkStep);
+            foreach (var v in Traverse(12)) yield return v;
+            Need(bakery.GreetingTime(0)>0 && bakery.Response(0)>.9f,"Missing paw wave");
+            yield return "village-hello";
+            foreach (var v in Traverse(37)) yield return v;
+            Need(bakery.Response(0)>.5f && bakery.Response(3)>.5f,"Neighbours did not greet each other");
+            yield return "village-pair";
+            foreach (var v in Traverse(17)) yield return v;
+            foreach (var v in PinchVillage(19,1.97f)) yield return v;
+            foreach (var v in DragVillage(31,0,-1.2f)) yield return v;
+            yield return "village-fountain";
+            foreach (var v in DragVillage(52,6.66f,-1.25f)) yield return v;
+            foreach (var v in Traverse(26)) yield return v;
+            yield return "village-park";
+            foreach (var v in DragVillage(50,0,4.55f)) yield return v;
+            foreach (var v in PinchVillage(20,3)) yield return v;
+            Need(bakery.Neighbour(2).localPosition.y>.35f,"Walker left the bridge");
+            yield return "village-bridge";
+            foreach (var v in DragVillage(55,0,6.05f)) yield return v;
+            foreach (var v in Traverse(11)) yield return v;
+            foreach (var v in PinchVillage(22,2.05f)) yield return v;
+            foreach (var v in DragVillage(40,0,0)) yield return v;
+            foreach (var v in Traverse(12)) yield return v;
+            ShopClick("Walk");
+            foreach (var v in Traverse(17)) yield return v;
+        }
+    }
+}
+#endif

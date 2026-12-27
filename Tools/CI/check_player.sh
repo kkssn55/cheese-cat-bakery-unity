@@ -28,13 +28,17 @@ for size in "$compact" "$wide"; do
     mkdir -p "$BAKERY_FRAMES"
     log="$BAKERY_FRAMES/player.log"
     status=0
-    LIBGL_ALWAYS_SOFTWARE=1 timeout 360s xvfb-run -a -s "-screen 0 1440x900x24" \
+    # The wide software render also encodes every frame of the 24 s walk.
+    limit=360s
+    if [[ "$size" == "$wide" ]]; then limit=540s; fi
+    LIBGL_ALWAYS_SOFTWARE=1 timeout "$limit" xvfb-run -a -s "-screen 0 1440x900x24" \
         "$player" -force-glcore -screen-fullscreen 0 -screen-width "${size%x*}" -screen-height "${size#*x}" \
         -logFile "$log" -bakery-check || status=$?
     # Only show test lines and runtime diagnostics. The raw log is not uploaded.
-    grep -E '^(Bakery (traffic|feet|store|line|view|opening|gauge|rail|cell|texture|sequence|day|measurements|lesson|lessons|queue|invest|bubble|framing|motion|complete|check failed)|[A-Za-z]+Exception:|Shader error|Error:)' "$log" || true
+    grep -E '^(Bakery (traffic|feet|store|village|line|view|opening|gauge|rail|cell|texture|sequence|day|measurements|lesson|lessons|queue|invest|bubble|framing|motion|complete|check failed)|[A-Za-z]+Exception:|Shader error|Error:)' "$log" || true
     test "$status" -eq 0
     grep -q "^Bakery traffic ${size%x*} arrival=[1-9].* departure=[1-9]" "$log"
+    test "$(grep -c "^Bakery village ${size%x*} cat=" "$log")" -eq 6
     grep -q "^Bakery feet ${size%x*} routes=146 paws=292 maxSlip=" "$log"
     grep -q "^Bakery store ${size%x*} complete shots=42 visits=5 sales=62 profit=33 " "$log"
     grep -q "^Bakery store ${size%x*} growth shots=13 v1=61 v5=5225 shipped=[1-9]" "$log"
@@ -112,7 +116,8 @@ if [path.stem for path in preparation] != ['prep-all', 'prep-board', 'prep-book'
                                             'prep-expanded', 'prep-pickup', 'prep-ready', 'prep-reserved']:
     raise ValueError('Missing recipe preparation screen')
 village = sorted((folder/'continuous').glob('village-*.png'))
-if [path.stem for path in village] != ['village-entry', 'village-first', 'village-park', 'village-walk']:
+if [path.stem for path in village] != ['village-bridge', 'village-entry', 'village-first', 'village-fountain',
+                                       'village-hello', 'village-pair', 'village-park', 'village-walk']:
     raise ValueError('Missing village, station or park screen')
 for screen in service + returns + growth + preparation + village:
     data = screen.read_bytes()
@@ -120,9 +125,9 @@ for screen in service + returns + growth + preparation + village:
         raise ValueError(f'Invalid bakery frame {screen.name}')
 if expected == (852, 393):
     walk = sorted((folder/'village').glob('walk-*.jpg'))
-    if [p.stem for p in walk] != [f'walk-{i:03}' for i in range(192)]:
+    if [p.stem for p in walk] != [f'walk-{i:03}' for i in range(576)]:
         raise ValueError('Missing village camera frames')
-    if walk[84].read_bytes() == walk[162].read_bytes():
+    if walk[62].read_bytes() == walk[348].read_bytes():
         raise ValueError('Station and park camera views are identical')
 shots = sorted(folder.glob('*.png'))
 if [s.name[:2] for s in shots] != [f'{n:02}' for n in range(1, views + 1)]:
@@ -267,14 +272,18 @@ for size in "$tablet" "$small"; do
     LIBGL_ALWAYS_SOFTWARE=1 timeout 360s xvfb-run -a -s "-screen 0 1440x900x24" \
         "$player" -force-glcore -screen-fullscreen 0 -screen-width "${size%x*}" -screen-height "${size#*x}" \
         -logFile "$log" -bakery-check || status=$?
-    grep -E '^(Bakery (traffic|store|line|complete|check failed)|[A-Za-z]+Exception:|Shader error|Error:)' "$log" || true
+    grep -E '^(Bakery (traffic|store|village|line|complete|check failed)|[A-Za-z]+Exception:|Shader error|Error:)' "$log" || true
     if [[ "$status" -ne 0 ]]; then failed=1; continue; fi
     grep -q "^Bakery store ${size%x*} complete shots=42 visits=5 sales=62 profit=33 " "$log"
     grep -q "^Bakery store ${size%x*} growth shots=13 v1=61 v5=5225 shipped=[1-9]" "$log"
     test "$(find "$BAKERY_FRAMES/bakery" -name '*.png' | wc -l)" -eq 42
     test "$(find "$BAKERY_FRAMES/continuous" -name 'return-*.png' -o -name 'growth-*.png' | wc -l)" -eq 24
     test "$(find "$BAKERY_FRAMES/continuous" -name 'prep-*.png' | wc -l)" -eq 8
-    test "$(find "$BAKERY_FRAMES/continuous" -name 'village-*.png' | wc -l)" -eq 4
+    test "$(find "$BAKERY_FRAMES/continuous" -name 'village-*.png' | wc -l)" -eq 8
+    test "$(grep -c "^Bakery village ${size%x*} cat=" "$log")" -eq 6
+    if [[ "$size" == "$tablet" ]]; then
+        test "$(find "$BAKERY_FRAMES/village" -name 'walk-*.jpg' | wc -l)" -eq 120
+    fi
 done
 test "$failed" -eq 0
 

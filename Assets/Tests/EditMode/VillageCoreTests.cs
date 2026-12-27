@@ -42,6 +42,9 @@ namespace CheeseCat.Tests
         [TestCase(0)]
         [TestCase(1)]
         [TestCase(2)]
+        [TestCase(3)]
+        [TestCase(4)]
+        [TestCase(5)]
         public void WalkersTurnWithoutJumpingOrWalkingThroughTheFountain(int cat)
         {
             var before=VillageSquare.Walk(cat,0);
@@ -64,12 +67,87 @@ namespace CheeseCat.Tests
                 highest=Math.Max(highest,VillageSquare.Deck(p.Z));
                 before=p;
             }
-            Assert.That(distance,Is.GreaterThan(28));
+            Assert.That(distance,Is.GreaterThan(cat==5 ? 26 : 28));
             Assert.That(nearest,Is.GreaterThan(1.6));
             Assert.That(biggestStep,Is.LessThan(.021));
             Assert.That(sliding,Is.Zero.Within(.0001));
             Assert.That(headingError,Is.LessThan(.2f));
             Assert.That(highest,Is.EqualTo(cat==2 ? .41f : 0).Within(.001));
+        }
+
+        [Test]
+        public void NeighboursShareAConversationWithoutSharingAFootprint()
+        {
+            double closest=double.MaxValue;
+            var replies=new int[2];
+            var spots=new GuestLine.Spot[VillageSquare.Residents];
+            for (int i=0;i<7200;i++)
+            {
+                float t=i/60f;
+                for (int a=0;a<spots.Length;a++)
+                {
+                    var p=spots[a]=VillageSquare.Walk(a,t);
+                    for (int b=0;b<a;b++)
+                    {
+                        float x=spots[b].X-p.X, z=spots[b].Z-p.Z;
+                        closest=Math.Min(closest,Math.Sqrt(x*x+z*z));
+                    }
+                }
+                for (int j=0;j<2;j++)
+                {
+                    if (VillageSquare.Greeting(j,t)<.82f || VillageSquare.Greeting(j+3,t)<.82f) continue;
+                    var visitor=spots[j];
+                    var neighbour=spots[j+3];
+                    Assert.That(visitor.Pace+neighbour.Pace,Is.Zero);
+                    Assert.That(Math.Abs(visitor.X-neighbour.X),Is.InRange(1.35f,1.4f));
+                    Assert.That(Math.Abs(BakerPath.Delta(visitor.Yaw,neighbour.Yaw)),Is.GreaterThan(150f));
+                    replies[j]++;
+                }
+            }
+            Assert.That(closest,Is.GreaterThan(1.4));
+            Assert.That(replies[0],Is.GreaterThan(80));
+            Assert.That(replies[1],Is.GreaterThan(80));
+            Assert.That(VillageSquare.Greeting(2,5),Is.Zero);
+            Assert.That(VillageSquare.Walk(-1,2).Shown,Is.False);
+            Assert.That(VillageSquare.Walk(spots.Length,2).Shown,Is.False);
+            Assert.That(VillageSquare.Walk(0,float.NaN).Shown,Is.False);
+        }
+
+        [Test]
+        public void RepliesHaveAnAnticipationAHoldAndAnEnd()
+        {
+            Assert.That(VillageSquare.Wave(0,1.44f),Is.Zero);
+            Assert.That(VillageSquare.Wave(.2f,1.44f),Is.InRange(.1f,.9f));
+            Assert.That(VillageSquare.Wave(.5f,1.44f),Is.EqualTo(1));
+            Assert.That(VillageSquare.Wave(1.34f,1.44f),Is.InRange(.01f,.35f));
+            Assert.That(VillageSquare.Wave(1.44f,1.44f),Is.Zero);
+            Assert.That(VillageSquare.Wave(8,1.44f),Is.Zero);
+        }
+
+        [Test]
+        public void TrainSlowsAtThePlatformAndOnlyLoopsOutOfView()
+        {
+            Assert.That(VillageSquare.Train(0),Is.GreaterThan(VillageSquare.Platform));
+            Assert.That(VillageSquare.Train(1),Is.EqualTo(VillageSquare.Platform));
+            Assert.That(VillageSquare.Train(5),Is.EqualTo(VillageSquare.Platform));
+            Assert.That(VillageSquare.Train(7),Is.LessThan(VillageSquare.Platform));
+            int loops=0;
+            float previous=VillageSquare.Train(0);
+            for (int i=1;i<=2880;i++)
+            {
+                float t=i/60f;
+                float current=VillageSquare.Train(t);
+                if (current>previous)
+                {
+                    Assert.That(previous,Is.LessThan(-20));
+                    Assert.That(current,Is.GreaterThan(17));
+                    loops++;
+                }
+                else Assert.That(previous-current,Is.LessThan(.042f));
+                previous=current;
+            }
+            Assert.That(loops,Is.EqualTo(2));
+            Assert.That(previous,Is.EqualTo(VillageSquare.Train(0)).Within(.0001f));
         }
 
         [TestCase(640,360,320,170,552,339)]

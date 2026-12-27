@@ -1,0 +1,137 @@
+using System.Linq;
+using CheeseCat.Atelier;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+
+namespace CheeseCat.Tests
+{
+    public sealed class VillageArtTests
+    {
+        [Test]
+        public void InkIsBoundOnlyToVillageMeshesAndAllCoatsAreOriginal()
+        {
+            var art=WorkshopArt.Load();
+            Assert.That(art.villagePencil.name,Is.EqualTo("CheeseCat/VillagePencil"));
+            Assert.That(art.villagePencil.isSupported && art.villageGround.isSupported);
+            Assert.That(ShaderUtil.ShaderHasError(art.villagePencil),Is.False);
+            Assert.That(ShaderUtil.ShaderHasError(art.villageGround),Is.False);
+            Assert.That(art.station.width,Is.EqualTo(1536));
+            Assert.That(art.station.height,Is.EqualTo(1024));
+            Assert.That(art.residents.Length,Is.EqualTo(VillageSquare.Residents));
+            Assert.That(art.residents.Distinct().Count(),Is.EqualTo(VillageSquare.Residents));
+            Assert.That(art.residents[0],Is.SameAs(art.visitors[0]));
+            Assert.That(art.residents[4],Is.SameAs(art.visitors[1]));
+            var models=VillageSquare.Fixtures.Select(p=>"town_"+p.Model).Distinct();
+            var sources=new[] { art.gardenFountain,art.marketStall,art.gardenLight };
+            Assert.That(sources.Select(item=>System.IO.Path.GetFileNameWithoutExtension(
+                AssetDatabase.GetAssetPath(item))),Is.EquivalentTo(models));
+            foreach (var item in sources.Concat(art.residents))
+                Assert.That(item.GetComponentInChildren<MeshFilter>(true).sharedMesh.vertexCount,Is.GreaterThan(500));
+        }
+
+        [Test]
+        public void RealSkinnedPawsMoveInMeshSpaceAndTheSameStreetReopens()
+        {
+            var art=WorkshopArt.Load();
+            var parent=new GameObject("Village skin test");
+            var lens=parent.AddComponent<Camera>();
+            lens.enabled=false;
+            var scratch=new Mesh();
+            try
+            {
+                using (var room=new BakehouseView(art,parent.transform,lens,true))
+                {
+                    void Draw(float dt,bool show=true) =>
+                        room.Street(show,false,new Rect(59,21,734,372),852,393,dt,true);
+                    Draw(0);
+                    var street=room.Root.Find("Riverside village");
+                    var skins=street.GetComponentsInChildren<SkinnedMeshRenderer>();
+                    Assert.That(skins.Length,Is.EqualTo(VillageSquare.Residents));
+                    foreach (var skin in skins)
+                    {
+                        Assert.That(skin.bones.Length,Is.EqualTo(15));
+                        Assert.That(skin.quality,Is.EqualTo(SkinQuality.Bone4));
+                        Assert.That(skin.sharedMaterial.shader,Is.SameAs(art.villagePencil));
+                        Assert.That(skin.sharedMesh.bindposes.Length,Is.EqualTo(skin.bones.Length));
+                        Assert.That(skin.bones.Single(t=>t.name=="Paw L").parent.name,Is.EqualTo("Knee L"));
+                        Assert.That(skin.bones.Single(t=>t.name=="Elbow R").parent.name,Is.EqualTo("Shoulder R"));
+                        Assert.That(skin.bones.Single(t=>t.name=="Look").parent.name,Is.EqualTo("Chest"));
+                        VerifyStitches(skin);
+                    }
+                    var source=art.residents[0].GetComponentInChildren<MeshFilter>(true).sharedMesh;
+                    var cat=skins.Single(s=>s.sharedMaterial.name==art.residents[0].name);
+                    Assert.That(cat.sharedMesh,Is.Not.SameAs(source));
+                    var bones=cat.bones;
+                    var weights=cat.sharedMesh.boneWeights;
+                    SkinPositions(cat,scratch,out var start);
+                    float lift=0, swing=0;
+                    for (int frame=0;frame<54;frame++)
+                    {
+                        Draw(1f/24);
+                        SkinPositions(cat,scratch,out var pose);
+                        for (int i=0;i<weights.Length;i++)
+                        {
+                            string joint=bones[weights[i].boneIndex0].name;
+                            float motion=Vector3.Distance(pose[i],start[i]);
+                            if (joint=="Paw L" || joint=="Paw R") lift=Mathf.Max(lift,motion);
+                            if (joint=="Elbow L" || joint=="Elbow R") swing=Mathf.Max(swing,motion);
+                        }
+                    }
+                    Assert.That(lift,Is.GreaterThan(.025f));
+                    Assert.That(swing,Is.GreaterThan(.025f));
+                    Draw(0,false);
+                    Assert.That(street.gameObject.activeSelf,Is.False);
+                    Draw(0);
+                    Assert.That(room.Root.Find("Riverside village"),Is.SameAs(street));
+                    Assert.That(art.visitors[0].GetComponentInChildren<SkinnedMeshRenderer>(true),Is.Null);
+                }
+            }
+            finally { Object.DestroyImmediate(scratch); Object.DestroyImmediate(parent); }
+        }
+
+        static void VerifyStitches(SkinnedMeshRenderer skin)
+        {
+            var mesh=skin.sharedMesh;
+            var points=mesh.vertices;
+            var weights=mesh.boneWeights;
+            Assert.That(weights.Length,Is.EqualTo(points.Length));
+            var seen=new System.Collections.Generic.Dictionary<Vector3,BoneWeight>();
+            for (int i=0;i<points.Length;i++)
+            {
+                var w=weights[i];
+                float sum=w.weight0+w.weight1+w.weight2+w.weight3;
+                if (!(Mathf.Abs(sum-1)<.0001f && w.weight0>=w.weight1 &&
+                    w.weight1>=w.weight2 && w.weight2>=w.weight3 && w.weight3>=0))
+                    Assert.Fail($"Invalid influence on {mesh.name} at {i}");
+                if (seen.TryGetValue(points[i],out var other) && !other.Equals(w))
+                    Assert.Fail($"Split seam on {mesh.name} at {i}");
+                seen[points[i]]=w;
+            }
+            Assert.That(seen.Count,Is.LessThan(points.Length));
+        }
+
+        static void SkinPositions(SkinnedMeshRenderer cat,Mesh scratch,out Vector3[] pose)
+        {
+            cat.BakeMesh(scratch,false);
+            pose=scratch.vertices;
+        }
+
+        [Test]
+        public void GreetingRequiresASingleTapNotAPinchPanHoldOrCancellation()
+        {
+            int count=0;
+            var controls=new TownControls(new VillageCamera(),_=>count++);
+            Vector2 here=new Vector2(250,140);
+            void Touch(int n,float y=0,float dt=.016f) =>
+                controls.Feed(n,here+Vector2.up*y,here+Vector2.right*30,dt);
+            Touch(1); Touch(2); Touch(1); Touch(0);
+            Touch(1); Touch(1,22); Touch(1); Touch(0);
+            Touch(1); Touch(1,0,1); Touch(0);
+            Touch(1); controls.Cancel();
+            Assert.That(count,Is.Zero);
+            Touch(1); Touch(1,1); Touch(0); Touch(0);
+            Assert.That(count,Is.EqualTo(1));
+        }
+    }
+}

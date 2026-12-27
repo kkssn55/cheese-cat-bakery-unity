@@ -21,8 +21,21 @@ namespace CheeseCat.Atelier
         public Mesh[] village;
         public Texture2D[] villagePaints;
         public Texture2D square;
-        public Shader villageGround;
-        public Sprite villageButton;
+        public Shader villageGround, villagePencil;
+        public Texture2D stationery, station, storyHouses, storyProps, storySigns;
+        public Sprite villageButton, villageClose, villageLeaf, villageRose, greeting, blossom;
+        public GameObject gardenFountain, marketStall;
+        public GameObject[] residents;
+        [SerializeField] VillageBinding[] bindings;
+
+        internal BoneWeight[] Coat(int id,int count)
+        {
+#if UNITY_EDITOR
+            if (bindings==null || bindings.Length==0) return VillageBinding.Bake(residents[id],id).Weights(count);
+#endif
+            return bindings[id].Weights(count);
+        }
+
         // Issue #14 onboarding: the five coat portraits (Coat order), the chosen tick and the first pot.
         public Sprite[] coats;
         public Sprite[] tools, menu;
@@ -156,6 +169,11 @@ namespace CheeseCat.Atelier
             var street = VillageSquare.Shops.Select(p => "town_"+p.Model).ToArray();
             var village = new[] { VillageSquare.Ground }.Concat(VillageSquare.BeforeOpening
                 .Concat(VillageSquare.Surroundings).Select(p => p.Model)).Distinct().Select(n => "town_"+n).ToArray();
+            var guests = new[] { Prop("town_hamlet_cat_calico_plump"), Prop("town_hamlet_cat_white"),
+                Prop("town_hamlet_cat_black") };
+            var neighbours = new[] { guests[0], Prop("town_hamlet_cat_white_kitten"),
+                    Prop("town_hamlet_cat_calico_round"), Prop("town_hamlet_cat_calico_glasses"),
+                    guests[1], Prop("town_hamlet_cat_orange_baker") };
             var pastries = Sheet("Breads").ToDictionary(sprite => sprite.name);
             return new WorkshopArt
             {
@@ -166,13 +184,23 @@ namespace CheeseCat.Atelier
                 villagePaints = village.Select(n => Read<Texture2D>("Art/Town/" + n + ".jpg")).ToArray(),
                 square = Read<Texture2D>("Art/Town/BakerySquare.png"),
                 villageGround = Read<Shader>("Art/Town/VillageGround.shader"),
-                villageButton = Read<Sprite>("Art/Atelier/BakeryVillage.png"),
+                villagePencil = Read<Shader>("Art/Town/VillagePencil.shader"),
+                stationery = Read<Texture2D>("Art/Interface/interface/stationery.png"),
+                station = Read<Texture2D>("Art/Town/BlossomExpress.png"),
+                storyHouses = Read<Texture2D>("Art/Interface/story/sheet_buildings.png"),
+                storyProps = Read<Texture2D>("Art/Interface/story/sheet_props.png"),
+                storySigns = Read<Texture2D>("Art/Interface/story/sheet_signs.png"),
+                villageButton = Picture("icons/home"), villageClose = Picture("interface/close"),
+                villageLeaf = Picture("interface/button_mint"), villageRose = Picture("interface/button_rose"),
+                greeting = Picture("pet/heart"), blossom = Picture("interface/flower"),
+                gardenFountain = Prop("town_hamlet_garden_fountain"), marketStall = Prop("town_ground_market_stall"),
+                residents = neighbours,
+                bindings = stock ? neighbours.Select(VillageBinding.Bake).ToArray() : null,
                 shop = Model("Atelier/Bakehouse"), cheese = Model("Atelier/Cheese"),
                 bakingTools = Model("Atelier/Pastries"),
                 clips = AssetDatabase.LoadAllAssetsAtPath("Assets/Models/Atelier/Cheese.glb")
                     .OfType<AnimationClip>().ToArray(),
-                visitors = new[] { Prop("town_hamlet_cat_calico_plump"), Prop("town_hamlet_cat_white"),
-                    Prop("town_hamlet_cat_black") },
+                visitors = guests,
                 furniture = new[] { Prop("decor_register"), Prop("decor_pastry_dome"),
                     Prop("decor_cookie_jar"), Prop("decor_jam_shelf"), Prop("town_farm_flour_sacks"),
                     Prop("town_ground_milk_crate") },

@@ -252,7 +252,7 @@ namespace CheeseCat.Atelier
             if (!managing || !Safe.Contains(pixel)) return;
             if (hud.StreetOpen)
             {
-                if (!drag) hud.Visit(bakery.Destination(pixel));
+                if (!drag && !bakery.Greet(pixel)) hud.Visit(bakery.Destination(pixel));
                 return;
             }
             if (hud.Blocked) return;

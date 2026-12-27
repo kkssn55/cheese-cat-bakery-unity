@@ -141,11 +141,14 @@ namespace CheeseCat.Tests
                 Assert.That(build.villageGround.name,Is.EqualTo("CheeseCat/VillageGround"));
                 Assert.That(build.visitors.Concat(build.team).Select(t =>
                     t.GetComponentInChildren<MeshFilter>(true).sharedMesh).Distinct().Count(), Is.EqualTo(5));
-                // Both staff models must pass the same mesh, paint and visibility
-                // checks as all 24 pre-existing props.
-                var originals = Props(sourceArt).Concat(sourceArt.team).ToArray();
-                var templates = Props(build).Concat(build.team).ToArray();
-                Assert.That(templates.Length, Is.EqualTo(26));
+                // The village adds four residents and two fixtures. Two neighbours
+                // and the lantern already have source models in the shop.
+                GameObject[] Packed(WorkshopArt art) => Props(art).Concat(art.team).Concat(art.residents)
+                    .Append(art.marketStall).Append(art.gardenFountain).Distinct().ToArray();
+                var originals = Packed(sourceArt);
+                var templates = Packed(build);
+                Assert.That(templates.Length, Is.EqualTo(32));
+                Assert.That(originals.Length, Is.EqualTo(templates.Length));
                 Assert.That(root.GetComponentsInChildren<Renderer>(), Is.Empty);
                 Assert.That(root.GetComponentsInChildren<MeshRenderer>(true).Length, Is.EqualTo(templates.Length));
                 for (int i = 0; i < templates.Length; i++)
