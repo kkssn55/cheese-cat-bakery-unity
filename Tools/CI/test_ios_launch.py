@@ -58,10 +58,25 @@ class IosLaunchTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "has no"):
                 ios_launch.without_manifest(app, Path(folder))
 
-    def run_app(self, before_alive, output, pids):
-        """Play the two scenarios with a pretend simulator."""
+    def test_saved_time_needs_both_copies(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(ios_launch, "simctl", return_value=folder + "\n"):
+            game = ios_launch.App("sim", Path(folder), "test")
+            self.assertEqual(game.saved(), 0)
+            path = Path(folder) / "Library/Preferences" / f"{ios_launch.APP_ID}.plist"
+            path.parent.mkdir(parents=True)
+            book = json.dumps({"book": {"savedUtc": 1700000000}})
+            path.write_bytes(plistlib.dumps({ios_launch.SAVE: book, ios_launch.SAVE + ".backup": book}))
+            self.assertEqual(game.saved(), 1700000000)
+            path.write_bytes(plistlib.dumps({ios_launch.SAVE: book, ios_launch.SAVE + ".backup": "old"}))
+            self.assertEqual(game.saved(), 0)
+
+    def run_app(self, before_alive, output, pids, saves=(1000, 1000, 1000, 2000)):
+        """Play the two scenarios with a pretend simulator. The player leaves at 1000 and returns at 2000."""
+        saves = list(saves)
         with tempfile.TemporaryDirectory() as folder, \
                 mock.patch.object(ios_launch, "simctl") as simctl, mock.patch.object(ios_launch.time, "sleep"), \
+                mock.patch.object(ios_launch.time, "time", side_effect=[1000, 2000]), \
+                mock.patch.object(ios_launch.App, "saved", side_effect=lambda: saves.pop(0) if len(saves) > 1 else saves[0]), \
                 mock.patch.object(ios_launch.App, "alive", side_effect=before_alive), \
                 mock.patch.object(ios_launch.App, "lines", side_effect=output), \
                 mock.patch.object(ios_launch.App, "start", autospec=True) as start:
@@ -74,23 +89,35 @@ class IosLaunchTests(unittest.TestCase):
             ios_launch.expect_play("id", Path("Game.app"), Path(folder), "iphone")
 
     def test_whole_visit_passes(self):
-        self.run_app([True, True, True], [1, 1, 1, 2, 1], [7, 7, 9])
+        self.run_app([True] * 4, [1, 1], [7, 7, 9])
 
     def test_process_without_unity_on_second_visit_fails(self):
         with self.assertRaisesRegex(ValueError, "Unity did not become active"):
-            self.run_app([True, True, True], [1, 1, 1, 2, 0], [7, 7, 9])
+            self.run_app([True] * 4, [1, 0], [7, 7, 9])
 
     def test_dead_app_fails(self):
         with self.assertRaisesRegex(ValueError, "not running 40 seconds"):
             self.run_app([False], [], [7])
 
-    def test_missing_pause_fails(self):
-        with self.assertRaisesRegex(ValueError, "not paused"):
-            self.run_app([True], [1, 0], [7])
+    def test_leaving_without_a_save_fails(self):
+        with self.assertRaisesRegex(ValueError, "did not save the shop"):
+            self.run_app([True], [1], [7], [999])
+
+    def test_game_running_behind_another_app_fails(self):
+        with self.assertRaisesRegex(ValueError, "died or kept running behind"):
+            self.run_app([True, True], [1], [7], [1000, 1000, 1010])
+
+    def test_app_dying_behind_another_app_fails(self):
+        with self.assertRaisesRegex(ValueError, "died or kept running behind"):
+            self.run_app([True, False], [1], [7])
 
     def test_restart_instead_of_return_fails(self):
         with self.assertRaisesRegex(ValueError, "restarted instead"):
-            self.run_app([True], [1, 1, 1], [7, 8])
+            self.run_app([True, True], [1], [7, 8])
+
+    def test_frozen_return_fails(self):
+        with self.assertRaisesRegex(ValueError, "did not come back"):
+            self.run_app([True, True], [1], [7, 7], [1000])
 
 
 if __name__ == "__main__":
