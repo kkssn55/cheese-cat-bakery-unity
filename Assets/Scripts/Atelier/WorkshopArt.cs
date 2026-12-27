@@ -24,7 +24,7 @@ namespace CheeseCat.Atelier
         public Shader villageGround, villagePencil;
         public Texture2D stationery, station, storyHouses, storyProps, storySigns;
         public Sprite villageButton, villageLeaf, villageRose, greeting, blossom;
-        public GameObject gardenFountain, marketStall;
+        public GameObject gardenFountain, marketStall, stationClock;
         public GameObject[] residents;
         [SerializeField] VillageBinding[] bindings;
         [SerializeField] internal float[] bridgeLandings;
@@ -201,6 +201,7 @@ namespace CheeseCat.Atelier
                 villageLeaf = Picture("interface/button_mint"), villageRose = Picture("interface/button_rose"),
                 greeting = Picture("pet/heart"), blossom = Picture("interface/flower"),
                 gardenFountain = Prop("town_hamlet_garden_fountain"), marketStall = Prop("town_ground_market_stall"),
+                stationClock = Prop("town_hamlet_cookie_clock_tower"),
                 residents = neighbours,
                 bindings = stock ? neighbours.Select(VillageBinding.Bake).ToArray() : null,
                 bridgeLandings = VillageFooting.Bake(neighbours[VillageSquare.BridgeWalker],deck),

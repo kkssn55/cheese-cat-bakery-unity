@@ -28,7 +28,7 @@ namespace CheeseCat.Tests
             Assert.That(art.residents[0],Is.SameAs(art.visitors[0]));
             Assert.That(art.residents[4],Is.SameAs(art.visitors[1]));
             var models=VillageSquare.Fixtures.Select(p=>"town_"+p.Model).Distinct();
-            var sources=new[] { art.gardenFountain,art.marketStall,art.gardenLight };
+            var sources=new[] { art.gardenFountain,art.marketStall,art.gardenLight,art.stationClock };
             Assert.That(sources.Select(item=>System.IO.Path.GetFileNameWithoutExtension(
                 AssetDatabase.GetAssetPath(item))),Is.EquivalentTo(models));
             foreach (var item in sources.Concat(art.residents))

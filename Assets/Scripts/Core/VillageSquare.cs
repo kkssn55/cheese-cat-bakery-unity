@@ -41,11 +41,12 @@ namespace CheeseCat
             new Piece("ground_gazebo",     5.86f,-2.09f, 3.94f,-12)
         };
 
-        // The fountain, stall and lamps already have paint embedded in the
-        // workshop prefabs. They don't need extra copies in the island atlas.
+        // Use the original GLB paint for these street landmarks. The narrow
+        // clock with a tiled roof leaves both the post office and train clear.
         public static readonly IReadOnlyList<Piece> Fixtures = new[]
         {
             new Piece("hamlet_garden_fountain", 0,0,2.17f,-8),
+            new Piece("hamlet_cookie_clock_tower",-8.36f,-2.85f,3.09f,9),
             new Piece("ground_market_stall",-8.52f,-.48f,1.94f,8),
             new Piece("hamlet_street_lamp", -3.51f,-1.57f,1.93f,16),
             new Piece("hamlet_street_lamp",  3.58f,-1.58f,1.95f,-13),
@@ -72,7 +73,6 @@ namespace CheeseCat
             new Piece("ground_pine_trees",4.53f,-8.86f,4.45f,-31),
 
             // Keep the sight line across the two low platforms to the train clear.
-            new Piece("station_clock",-8.78f,-2.81f,2.84f,15),
             new Piece("h3d_post_office",-10.99f,-2.57f,3.55f,13),
             new Piece("ground_mailbox",-9.92f,-.67f,1.46f,14),
             new Piece("hamlet_white_fence",-11.73f,-.56f,1.9f,-6),

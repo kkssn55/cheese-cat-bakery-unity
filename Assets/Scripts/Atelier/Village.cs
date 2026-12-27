@@ -134,8 +134,14 @@ namespace CheeseCat.Atelier
             }
             foreach (var piece in VillageSquare.Fixtures)
             {
-                var source=piece.Model=="hamlet_street_lamp" ? art.gardenLight :
-                    piece.Model=="ground_market_stall" ? art.marketStall : art.gardenFountain;
+                var source=piece.Model switch
+                {
+                    "hamlet_street_lamp" => art.gardenLight,
+                    "hamlet_cookie_clock_tower" => art.stationClock,
+                    "ground_market_stall" => art.marketStall,
+                    "hamlet_garden_fountain" => art.gardenFountain,
+                    _ => throw new System.InvalidOperationException("Missing village model "+piece.Model)
+                };
                 var filter=source.GetComponentInChildren<MeshFilter>(true);
                 var material=filter.GetComponent<MeshRenderer>().sharedMaterial;
                 Landmark(blocks,piece,filter.sharedMesh,WorkshopArt.Paint(material));
