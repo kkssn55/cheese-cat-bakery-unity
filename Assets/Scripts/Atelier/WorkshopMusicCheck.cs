@@ -103,6 +103,18 @@ namespace CheeseCat.Atelier
             Need(musicLoops==1 && music.Mix.Percent==30 && !music.Mix.Muted,"Missing natural loop");
         }
 
+        void CaptureMusicPage(string label)
+        {
+            // Preserve the same full frame the listener saw, including the HUD.
+            var picture=new Texture2D(Screen.width,Screen.height,TextureFormat.RGB24,false);
+            try
+            {
+                picture.ReadPixels(new Rect(0,0,Screen.width,Screen.height),0,0,false);
+                File.WriteAllBytes(Path.Combine(captures,label+".png"),picture.EncodeToPNG());
+            }
+            finally { Destroy(picture); }
+        }
+
         IEnumerator RecordVillageMusic()
         {
             int oldSample=0;
@@ -135,6 +147,8 @@ namespace CheeseCat.Atelier
                         if (label!=previous)
                         {
                             CheckVisibleHud(Mathf.Max(1,Screen.dpi/160));
+                            if (label=="settings" || label=="muted" || label=="master-off")
+                                CaptureMusicPage(label);
                             Debug.Log($"Bakery music {label} time={now:F3} sample={sample}");
                             previous=label;
                         }
