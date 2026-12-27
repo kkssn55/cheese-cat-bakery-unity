@@ -149,6 +149,16 @@ jobs:
           targetPlatform: StandaloneLinux64
           buildName: CheeseCatBakery
           versioning: None
+      # Let QA replay the exact Linux player at native screen sizes, without an Editor seat or a new build.
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: linux-review-player
+          path: |
+            build/StandaloneLinux64/
+            !build/StandaloneLinux64/**/*_BackUpThisFolder_ButDontShipItWithYourGame/**
+            !build/StandaloneLinux64/**/*_BurstDebugInformation_DoNotShip/**
+          if-no-files-found: error
+          retention-days: 3
       - name: Walk through a complete day at two phone widths, and the open shop on a tablet and a small phone
         id: walk
         shell: bash
