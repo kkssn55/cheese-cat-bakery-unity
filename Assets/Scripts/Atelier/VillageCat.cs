@@ -10,6 +10,7 @@ namespace CheeseCat.Atelier
         // and the Oven Rush models never inherit these joints or materials.
         sealed class VillageCat
         {
+            const float HelloSeconds=1.44f;
             readonly Transform[] joints=new Transform[Count];
             readonly Vector3 sole;
             readonly float height, reach, ankle, footZ;
@@ -82,7 +83,8 @@ namespace CheeseCat.Atelier
 
             public void Greet(float clock)
             {
-                if (clock-GreetedAt<=.45f) return;
+                // Repeated taps must not snap a raised paw back to its side.
+                if (clock-GreetedAt<HelloSeconds) return;
                 GreetedAt=clock;
                 // Pick the paw facing the camera once, before the resident turns.
                 nearPaw=model.forward.x>0 ? -1 : 1;
@@ -120,7 +122,7 @@ namespace CheeseCat.Atelier
                 float time=clock+id*1.67f;
                 float swing=Mathf.Cos(2*Mathf.PI*phase)*path.Pace;
                 float greeting=VillageSquare.Greeting(id,clock);
-                float hello=VillageSquare.Wave(clock-GreetedAt,1.44f);
+                float hello=VillageSquare.Wave(clock-GreetedAt,HelloSeconds);
                 Reply=Mathf.Max(greeting,hello);
                 float breath=.009f*Mathf.Sin(time*3.1f);
                 float lift=breath+.02f*Mathf.Abs(swing)+.018f*Reply;
@@ -139,8 +141,10 @@ namespace CheeseCat.Atelier
                 for (int side=0;side<=Mirror;side+=Mirror)
                 {
                     int sign=side==0 ? -1 : 1;
-                    int hand=hello>greeting ? nearPaw : (id%2==0 ? -1 : 1);
-                    float wave=sign==hand ? Reply : 0;
+                    // A tap during a neighbour's greeting can reach the other
+                    // paw. Let each finish its own motion through the overlap.
+                    int hand=id%2==0 ? -1 : 1;
+                    float wave=Mathf.Max(sign==hand ? greeting : 0,sign==nearPaw ? hello : 0);
                     float flick=Mathf.Sin(time*14)*wave;
                     joints[Shoulder+side].localRotation=Quaternion.Euler(
                         sign*34*swing*(1-wave)-25*wave+5*flick,sign*42*wave,sign*(7+40*wave));

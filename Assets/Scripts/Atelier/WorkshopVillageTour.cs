@@ -100,13 +100,20 @@ namespace CheeseCat.Atelier
             // A tap at the head of the approaching neighbour should be the
             // first manual greeting. Pinches and drags never count as taps.
             for (int i=0;i<VillageSquare.Residents;i++) Need(bakery.GreetingTime(i)<0,"Gesture greeted cat "+i);
-            Vector2 at=lens.WorldToScreenPoint(bakery.Neighbour(0).position+Vector3.up*.93f);
-            Need(Safe.Contains(at),"Resident outside safe area");
-            at.y=Screen.height-at.y;
-            bakery.WalkingInput.Feed(1,at,at,WalkStep);
-            bakery.WalkingInput.Feed(0,at,at,WalkStep);
+            void TapResident()
+            {
+                Vector2 at=lens.WorldToScreenPoint(bakery.Neighbour(0).position+Vector3.up*.93f);
+                Need(Safe.Contains(at),"Resident outside safe area");
+                at.y=Screen.height-at.y;
+                bakery.WalkingInput.Feed(1,at,at,WalkStep);
+                bakery.WalkingInput.Feed(0,at,at,WalkStep);
+            }
+            TapResident();
+            float first=bakery.GreetingTime(0);
             foreach (var v in Traverse(12)) yield return v;
-            Need(bakery.GreetingTime(0)>0 && bakery.Response(0)>.9f,"Missing paw wave");
+            Need(first>0 && bakery.Response(0)>.9f,"Missing paw wave");
+            TapResident();
+            Need(bakery.GreetingTime(0)==first,"A second tap interrupted the wave");
             yield return "village-hello";
             foreach (var v in Traverse(37)) yield return v;
             Need(bakery.Response(0)>.5f && bakery.Response(3)>.5f,"Neighbours did not greet each other");
