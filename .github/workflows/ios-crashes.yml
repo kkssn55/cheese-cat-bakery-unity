@@ -1,0 +1,29 @@
+name: iOS crash reports (GET only)
+run-name: 'Check 202612270255 and 202612261326 crash signatures · GET only'
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    name: Compare the released iOS builds without disclosing feedback or raw logs
+    if: >-
+      github.actor == github.repository_owner &&
+      github.repository == 'kkssn55/cheese-cat-bakery-unity' &&
+      github.ref == 'refs/heads/codex/testflight-launch-diagnostics-202612270255'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: Tools/TestFlight
+      - run: |
+          echo "2fc2395ab7202909dd3184c4571c2e17fe53800f2893452c64417e7c01b19684  Tools/TestFlight/reports.mjs" | sha256sum -c -
+          node --check Tools/TestFlight/reports.mjs
+      - name: Read build totals and allowlisted failure categories
+        env:
+          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY || secrets.APP_STORE_CONNECT_PRIVATE_KEY_BASE64 }}
+        run: node Tools/TestFlight/reports.mjs
