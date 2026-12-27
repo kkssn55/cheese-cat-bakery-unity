@@ -651,43 +651,9 @@ namespace CheeseCat.Atelier
         Color32[] printed;
         Text[] letters;
         string inkPage;
-        static double Relative(Color32 c)
-        {
-            double Linear(byte n)
-            {
-                double v=n/255.0;
-                return v<=.04045 ? v/12.92 : Math.Pow((v+.055)/1.055,2.4);
-            }
-            return .2126*Linear(c.r)+.7152*Linear(c.g)+.0722*Linear(c.b);
-        }
-
-        // Read the actual paper behind each glyph on a second frame with the same
-        // time and camera. The anti-aliased edge is not the intended foreground colour.
         void CheckInk(Color32[] desk)
         {
-            double lowest=double.PositiveInfinity;
-            string at="";
-            foreach (var label in letters)
-            {
-                label.enabled=true;
-                if (label.text.Length==0) continue;
-                var box=BoundsOf(label);
-                double front=Relative(label.color);
-                int changed=0;
-                for (int y=Mathf.FloorToInt(box.yMin);y<Mathf.CeilToInt(box.yMax);y++)
-                for (int x=Mathf.FloorToInt(box.xMin);x<Mathf.CeilToInt(box.xMax);x++)
-                {
-                    int i=y*Screen.width+x;
-                    var p=printed[i];
-                    var b=desk[i];
-                    if (Math.Abs(p.r-b.r)+Math.Abs(p.g-b.g)+Math.Abs(p.b-b.b)<32) continue;
-                    changed++;
-                    double back=Relative(b);
-                    double ratio=(Math.Max(front,back)+.05)/(Math.Min(front,back)+.05);
-                    if (ratio<lowest) { lowest=ratio; at=label.text+" at "+x+","+y; }
-                }
-                Need(changed>0,"Invisible text "+label.text+" on "+inkPage);
-            }
+            double lowest=TextContrast(letters,printed,desk,inkPage,out var at);
             printed=null;
             if (inkPage.StartsWith("return-",StringComparison.Ordinal)) returnInk++;
             else if (inkPage.StartsWith("growth-",StringComparison.Ordinal)) growthInk++;
@@ -696,7 +662,6 @@ namespace CheeseCat.Atelier
             else inkFrames++;
             storeContrast=Math.Min(storeContrast,lowest);
             Debug.Log($"Bakery store {Screen.width} {inkPage} contrast={lowest:F2} glyph={at.Replace('\n',' ')}");
-            Need(!double.IsInfinity(lowest) && Acceptance.Readable(lowest),$"Text contrast {inkPage} {at} {lowest:F3}");
         }
 
         void StoreShot(string label)

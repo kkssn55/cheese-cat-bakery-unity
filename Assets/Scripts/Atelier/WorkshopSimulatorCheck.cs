@@ -26,6 +26,36 @@ namespace CheeseCat.Atelier
             Need(testSafe.width>testSafe.height && testSafe.height>0,"Missing landscape safe area");
             TickBakery(0);
 
+            // Sample the exact backing of the glyphs for each village HUD
+            // before simctl starts recording. No blank text frames in the film.
+            string contrast="";
+            IEnumerator InspectLetters(string view)
+            {
+                yield return null;
+                yield return new WaitForEndOfFrame();
+                var letters=hud.Safe.GetComponentsInChildren<UnityEngine.UI.Text>();
+                var page=new Texture2D(Screen.width,Screen.height,TextureFormat.RGB24,false);
+                Color32[] Pixels()
+                {
+                    page.ReadPixels(new Rect(0,0,Screen.width,Screen.height),0,0,false);
+                    return page.GetPixels32();
+                }
+                try
+                {
+                    var printed=Pixels();
+                    foreach (var label in letters) label.enabled=false;
+                    yield return null;
+                    yield return new WaitForEndOfFrame();
+                    double ratio=TextContrast(letters,printed,Pixels(),view,out _);
+                    contrast+=$" {view}Contrast={ratio:F2}";
+                }
+                finally
+                {
+                    foreach (var label in letters) label.enabled=true;
+                    Destroy(page);
+                }
+            }
+
             IEnumerator Hold(string name)
             {
                 // simctl captures the display. It removes the marker after the
@@ -38,16 +68,19 @@ namespace CheeseCat.Atelier
                 {
                     minTouch=minText1080=edgeLeft=float.PositiveInfinity;
                     edgeRight=float.NegativeInfinity;
-                    CheckVisibleHud(Mathf.Max(1,Screen.dpi/160));
+                    float density=Mathf.Max(1,Screen.dpi/160);
+                    CheckVisibleHud(density);
                     size+=$" safe={Safe.xMin:F0},{Safe.yMin:F0},{Safe.width:F0},{Safe.height:F0}"+
-                        $" touchPx={minTouch:F1} text1080={minText1080:F1}"+
+                        $" touchPx={minTouch:F1} density={density:F3} text1080={minText1080:F1}"+
                         $" edges={edgeLeft:F0},{Screen.width-edgeRight:F0}";
                 }
-                File.WriteAllText(marker,size);
+                File.WriteAllText(marker,size+contrast);
+                contrast="";
                 while (File.Exists(marker)) yield return new WaitForSecondsRealtime(.1f);
             }
 
             ShopClick("Village");
+            yield return InspectLetters("first");
             yield return Hold("village-first");
             ShopClick("Head office");
             yield return null;
@@ -82,6 +115,10 @@ namespace CheeseCat.Atelier
             var frozen=Serialize(owner);
             ShopClick("Village");
             for (int i=0;i<48;i++) TickBakery(WalkStep);
+            yield return InspectLetters("map");
+            ShopClick("Walk");
+            yield return InspectLetters("stroll");
+            ShopClick("Walk");
             yield return Hold("village-open");
 
             float due=Time.realtimeSinceStartup;
