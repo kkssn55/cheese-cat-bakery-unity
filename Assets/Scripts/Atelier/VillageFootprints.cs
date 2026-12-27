@@ -5,7 +5,7 @@ namespace CheeseCat.Atelier
 {
     public sealed partial class BakehouseView
     {
-        // Capture only the six moving silhouettes after Unity updates the bones.
+        // Capture the six residents and the mill after Unity updates the bones.
         // The terrain, roofs and plants use the original one-shot TownShade.
         sealed class VillageFootprints
         {
@@ -16,7 +16,8 @@ namespace CheeseCat.Atelier
             readonly CommandBuffer projection;
             bool attached;
 
-            public VillageFootprints(Camera camera,Material ground,Material bridge,VillageCat[] cats)
+            public VillageFootprints(Camera camera,Material ground,Material bridge,VillageCat[] cats,
+                SkinnedMeshRenderer mill)
             {
                 if (SystemInfo.graphicsDeviceType==GraphicsDeviceType.Null) return;
                 this.camera=camera;
@@ -36,6 +37,7 @@ namespace CheeseCat.Atelier
                 projection=new CommandBuffer { name="Village contact shadows" };
                 projection.SetRenderTarget(mask);
                 projection.ClearRenderTarget(false,true,Color.black);
+                projection.DrawRenderer(mill,graphite,0,0);
                 foreach (var cat in cats) projection.DrawRenderer(cat.Skin,graphite,0,0);
                 projection.GenerateMips(mask);
                 projection.SetRenderTarget(BuiltinRenderTextureType.CameraTarget);

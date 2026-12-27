@@ -13,6 +13,7 @@ Shader "CheeseCat/VillagePencil"
         _Roof ("Warm roof, cool station, mint park", Float) = 0
         _Fur ("Coat", Float) = 0
         _Bridge ("Deck", Float) = 0
+        _Mill ("Gingerbread windmill", Float) = 0
     }
     SubShader
     {
@@ -23,13 +24,14 @@ Shader "CheeseCat/VillagePencil"
         sampler2D _MainTex, _Moving, _Blossom;
         float4 _Extent;
         float _Clock;
-        half _Flex, _Water, _Fur, _Bridge, _Cherry, _Roof;
+        half _Flex, _Water, _Fur, _Bridge, _Cherry, _Roof, _Mill;
 
         struct InputVertex
         {
             float4 vertex : POSITION;
             float3 normal : NORMAL;
             float2 uv : TEXCOORD0;
+            half4 colour : COLOR;
         };
         struct Stroke
         {
@@ -38,6 +40,7 @@ Shader "CheeseCat/VillagePencil"
             half3 n : TEXCOORD1;
             float2 uv : TEXCOORD2;
             float2 paper : TEXCOORD3;
+            half sail : TEXCOORD4;
         };
         Stroke draw(InputVertex v)
         {
@@ -63,6 +66,7 @@ Shader "CheeseCat/VillagePencil"
             o.pos=mul(UNITY_MATRIX_VP,float4(w,1.));
             o.n=UnityObjectToWorldNormal(v.normal);
             o.uv=v.uv;
+            o.sail=v.colour.r;
             return o;
         }
 
@@ -120,6 +124,12 @@ Shader "CheeseCat/VillagePencil"
                 half tile=smoothstep(1.72,2.51,i.w.y)*smoothstep(-.095,.045,paint.g-paint.r);
                 half3 tint=_Roof<2.5 ? half3(.33,.677,.87) : half3(.48,.84,.635);
                 paint=lerp(paint,tint*(paint.g+.39),tile*.79);
+            }
+            if (_Mill>.5)
+            {
+                half3 biscuit=paint*half3(.93,.82,.86);
+                half3 icing=paint*.51+half3(.62,.58,.43);
+                paint=lerp(biscuit,icing,i.sail);
             }
             half3 col=Wash(paint,n,dot(n,UNITY_MATRIX_V[2].xyz),grain,_Fur);
             if (_Water>0.)

@@ -78,7 +78,7 @@ namespace CheeseCat.Atelier
                 case "ground_pine_trees": case "ground_cherry_tree":
                 case "ground_gazebo": case "ground_mailbox": case "ground_rose_bush":
                 case "ground_rose_shrub": case "ground_flower_hedge":
-                case "hamlet_cream_windmill": case "farm_flower_barrow": return .125f;
+                case "farm_flower_barrow": return .125f;
                 case "park_picnic_set": case "ground_market_stall": return .13f;
                 case "hamlet_green_roof_bakery": return .065f;
                 default: return .02f;
@@ -121,16 +121,20 @@ namespace CheeseCat.Atelier
             MeshRenderer Place(VillageSquare.Piece piece)
             {
                 int n=index["town_"+piece.Model];
-                return Landmark(blocks,piece,art.village[n],art.villagePaints[n]);
+                // Moving blades cast their own shadow with the residents.
+                return Landmark(piece.Model==VillageSquare.Windmill ? streets : blocks,
+                    piece,art.village[n],art.villagePaints[n]);
             }
             for(int i=0;i<storefronts.Length;i++)
                 storefronts[i]=Landmark(blocks,VillageSquare.Shops[i],art.shops[i],art.shopPaints[i]);
             for(int i=0;i<gardens.Length;i++) gardens[i]=Place(VillageSquare.BeforeOpening[i]);
             Material deck=null;
+            SkinnedMeshRenderer mill=null;
             foreach (var piece in VillageSquare.Surroundings)
             {
                 var prop=Place(piece);
                 if (piece.Model==VillageSquare.Bridge) deck=prop.sharedMaterial;
+                if (piece.Model==VillageSquare.Windmill) mill=Mill(prop);
             }
             foreach (var piece in VillageSquare.Fixtures)
             {
@@ -155,7 +159,7 @@ namespace CheeseCat.Atelier
                 var texture=walker.GetComponentInChildren<MeshRenderer>().sharedMaterial.mainTexture;
                 neighbours[i]=new VillageCat(this,i,walker,Pencil(walker.name,texture,true),Stature[i]);
             }
-            footprints=new VillageFootprints(Camera,square,deck,neighbours);
+            footprints=new VillageFootprints(Camera,square,deck,neighbours,mill);
             details=new VillageDetails(this);
         }
 
@@ -206,6 +210,7 @@ namespace CheeseCat.Atelier
         {
             if (!still) riverTime+=dt;
             square.SetFloat(ClockId,riverTime);
+            sails.localRotation=Quaternion.AngleAxis(22*riverTime+4*Mathf.Sin(riverTime*1.3f),Shaft);
             foreach (var paint in breezes) paint.SetFloat(ClockId,riverTime);
             for(int i=0;i<walkers.Length;i++)
             {

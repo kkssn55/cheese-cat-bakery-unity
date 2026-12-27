@@ -51,7 +51,8 @@ namespace CheeseCat.Tests
                         room.Street(show,false,new Rect(59,21,734,372),852,393,dt,true);
                     Draw(0);
                     var street=room.Root.Find("Riverside village");
-                    var skins=street.GetComponentsInChildren<SkinnedMeshRenderer>();
+                    var skins=street.GetComponentsInChildren<SkinnedMeshRenderer>()
+                        .Where(s=>s.sharedMaterial.name!=VillageSquare.Windmill).ToArray();
                     Assert.That(skins.Length,Is.EqualTo(VillageSquare.Residents));
                     foreach (var skin in skins)
                     {
@@ -90,6 +91,54 @@ namespace CheeseCat.Tests
                     Draw(0);
                     Assert.That(room.Root.Find("Riverside village"),Is.SameAs(street));
                     Assert.That(art.visitors[0].GetComponentInChildren<SkinnedMeshRenderer>(true),Is.Null);
+                }
+            }
+            finally { Object.DestroyImmediate(scratch); Object.DestroyImmediate(parent); }
+        }
+
+        [Test]
+        public void FourSailsTurnWithoutPullingTheDoorOrTheRoof()
+        {
+            var art=WorkshopArt.Load();
+            var parent=new GameObject("Mill test");
+            var lens=parent.AddComponent<Camera>();
+            lens.enabled=false;
+            var scratch=new Mesh();
+            try
+            {
+                using (var room=new BakehouseView(art,parent.transform,lens,true))
+                {
+                    void Draw(float dt) => room.Street(true,false,new Rect(0,0,852,393),852,393,dt,true);
+                    Draw(0);
+                    var mill=room.Root.Find("Riverside village/"+VillageSquare.Windmill);
+                    var skin=mill.GetComponentInChildren<SkinnedMeshRenderer>();
+                    Assert.That(skin.bones.Length,Is.EqualTo(2));
+                    SkinPositions(skin,scratch,out var start);
+                    Draw(2);
+                    SkinPositions(skin,scratch,out var end);
+                    var weights=skin.sharedMesh.boneWeights;
+                    var blades=new int[4];
+                    float wall=0;
+                    var centre=skin.bones[1].localPosition;
+                    for (int i=0;i<start.Length;i++)
+                    {
+                        var delta=start[i]-centre;
+                        float movement=Vector3.Distance(start[i],end[i]);
+                        if (weights[i].boneIndex0==0) wall=Mathf.Max(wall,movement);
+                        else if (movement>.18f) blades[(delta.x>0 ? 1 : 0)+(delta.y>0 ? 2 : 0)]++;
+                    }
+                    Assert.That(wall,Is.LessThan(.0001f));
+                    Assert.That(blades.Min(),Is.GreaterThan(25));
+                    // Only faces inside the axle may bridge moving and fixed wood.
+                    var triangles=skin.sharedMesh.triangles;
+                    for (int i=0;i<triangles.Length;i+=3)
+                    {
+                        int a=triangles[i],b=triangles[i+1],c=triangles[i+2];
+                        int moving=weights[a].boneIndex0+weights[b].boneIndex0+weights[c].boneIndex0;
+                        if (moving==0 || moving==3) continue;
+                        for (int j=0;j<3;j++)
+                            Assert.That(((Vector2)(start[triangles[i+j]]-centre)).magnitude,Is.LessThan(.12f));
+                    }
                 }
             }
             finally { Object.DestroyImmediate(scratch); Object.DestroyImmediate(parent); }

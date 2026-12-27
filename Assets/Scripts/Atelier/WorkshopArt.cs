@@ -28,6 +28,7 @@ namespace CheeseCat.Atelier
         public GameObject[] residents;
         [SerializeField] VillageBinding[] bindings;
         [SerializeField] internal float[] bridgeLandings;
+        [SerializeField] internal byte[] millSails;
 
         internal BoneWeight[] Coat(int id,int count)
         {
@@ -177,6 +178,7 @@ namespace CheeseCat.Atelier
                     guests[1], Prop("town_hamlet_cat_orange_baker") };
             var landmarks = village.Select(n => Model(n).GetComponentInChildren<MeshFilter>().sharedMesh).ToArray();
             var deck = landmarks[Array.IndexOf(village,"town_"+VillageSquare.Bridge)];
+            var mill = landmarks[Array.IndexOf(village,"town_"+VillageSquare.Windmill)];
             var pastries = Sheet("Breads").ToDictionary(sprite => sprite.name);
             return new WorkshopArt
             {
@@ -205,6 +207,7 @@ namespace CheeseCat.Atelier
                 residents = neighbours,
                 bindings = stock ? neighbours.Select(VillageBinding.Bake).ToArray() : null,
                 bridgeLandings = VillageFooting.Bake(neighbours[VillageSquare.BridgeWalker],deck),
+                millSails = BakehouseView.MillWeights(mill),
                 shop = Model("Atelier/Bakehouse"), cheese = Model("Atelier/Cheese"),
                 bakingTools = Model("Atelier/Pastries"),
                 clips = AssetDatabase.LoadAllAssetsAtPath("Assets/Models/Atelier/Cheese.glb")

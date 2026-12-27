@@ -52,13 +52,16 @@ namespace CheeseCat.Atelier
             yield return null;
             bakery.ReduceVillageMotion(true);
             var start=bakery.Neighbour(2).position;
+            var sails=bakery.Root.Find("Riverside village/"+VillageSquare.Windmill+"/Sails");
+            var parked=sails.localRotation;
             var clock=bakery.RiverClock;
             for(int i=0;i<24;i++) TickBakery(.05f);
-            Need(start==bakery.Neighbour(2).position && clock==bakery.RiverClock,
-                "Reduced motion moved a neighbour or the stream");
+            Need(start==bakery.Neighbour(2).position && clock==bakery.RiverClock && parked==sails.localRotation,
+                "Reduced motion moved a neighbour, the mill or the stream");
             bakery.ReduceVillageMotion(false);
             for(int i=0;i<40;i++) TickBakery(.05f);
-            Need(Vector3.Distance(start,bakery.Neighbour(2).position)>.5f && bakery.RiverClock>clock,
+            Need(Vector3.Distance(start,bakery.Neighbour(2).position)>.5f && bakery.RiverClock>clock &&
+                Quaternion.Angle(parked,sails.localRotation)>35,
                 "Village motion did not resume");
             ShopClick("Close page");
             Need(!hud.Blocked && Serialize(owner)==frozen && pending>0 && owner.Pending==pending,

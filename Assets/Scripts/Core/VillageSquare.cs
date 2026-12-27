@@ -12,6 +12,7 @@ namespace CheeseCat
         public const float PixelX = 724, PixelY = 526, Pixels = 50;
         public const string Ground = "ground_hill_mound";
         public const string Bridge = "park_paw_bridge";
+        public const string Windmill = "homes_gingerbread_windmill";
         public const float BridgeLength = 3.43f, BridgeFoot = -.39f;
         public const int BridgeWalker = 2, CrossingStrides = 14;
         // Place the step centres on the wood in both directions, clear of the gaps.
@@ -89,7 +90,7 @@ namespace CheeseCat
             new Piece("homes_flower_arch",8.72f,-1.57f,2.41f,-23),
             new Piece("hamlet_white_fence",10.96f,-1.99f,2.33f,-10),
             new Piece("ground_cherry_tree",10.34f,-3.55f,4.37f,22),
-            new Piece("hamlet_cream_windmill",7.58f,-5.36f,3.55f,-16),
+            new Piece(Windmill,8.02f,-5.25f,3.25f,-14),
             new Piece("hamlet_rose_gate",8.26f,-9.54f,2.55f,20),
             new Piece("ground_pine_trees",11.21f,-9.57f,4.57f,23),
             new Piece("ground_rose_bush",7.45f,-.27f,1.24f,-31),
