@@ -59,7 +59,7 @@ namespace CheeseCat.Atelier
             PrepareBakery();
         }
 
-        // Compiled only into the standalone verification player.
+        // Implemented only in the Linux verifier and the simulator review export.
         partial void ConfigureCheck();
 
         OvenDay LoadDay()

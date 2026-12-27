@@ -125,7 +125,7 @@ jobs:
         run: |
           APP=$(find "$RUNNER_TEMP/derived/Build/Products" -maxdepth 2 -name '*.app' | head -1)
           python3 Tools/CI/verify_result.py ios-app "$APP"
-          python3 Tools/CI/ios_launch.py "$APP" "$RUNNER_TEMP/launch" --device "iPhone 17" --device "iPad (A16)"
+          python3 Tools/CI/ios_launch.py "$APP" "$RUNNER_TEMP/launch" --device "iPhone 17" --device "iPad (A16)" --village
       # 결과를 받지 않고도 화면을 볼 수 있게 기록에 남긴다. 실패한 화면도 남는다.
       - name: Show the screens
         if: always()

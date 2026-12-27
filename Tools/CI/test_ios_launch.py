@@ -171,5 +171,74 @@ class IosLaunchTests(unittest.TestCase):
             self.run_app([True] * 4, [1, 1], [7, 7, 9], final=5)
 
 
+class VillageReviewTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.out = Path(temp.name)
+        self.folder = self.out / "Documents" / "BakerySimulatorReview"
+        self.folder.parent.mkdir()
+
+    def test_review_refuses_an_existing_folder(self):
+        self.folder.mkdir()
+        original = self.folder / "prep-ready"
+        original.write_text("existing")
+        with mock.patch.object(ios_launch, "simctl", return_value=str(self.out)) as simctl:
+            with self.assertRaisesRegex(ValueError, "fresh simulator"):
+                ios_launch.expect_village("sim", self.out, "test")
+            simctl.assert_called_once_with("get_app_container", "sim", ios_launch.APP_ID, "data")
+        self.assertEqual(original.read_text(), "existing")
+
+    def review(self, *, duplicate=False, changed=False, stuck=False):
+        scenes = iter(ios_launch.REVIEW)
+        before = ios_launch.Checkpoint(16, 1234, 41)
+        after = before._replace(revision=17) if changed else before
+
+        def simulate(command, *args, **kwargs):
+            if command == "get_app_container":
+                return str(self.out)
+            if command == "terminate":
+                return ""
+            if command == "launch":
+                (self.out / "test-review.log").write_text("ready")
+            else:
+                self.assertEqual(command, "io")
+                path = args[-1]
+                frame = b"same" if duplicate else path.name.encode()
+                path.write_bytes(b"\x89PNG\r\n\x1a\n" + frame)
+            name = next(scenes, None)
+            if name and not stuck:
+                (self.folder / name).write_text("2360x1640")
+            return "game: 77"
+
+        with mock.patch.object(ios_launch, "simctl", side_effect=simulate) as simctl, \
+             mock.patch.object(ios_launch.App, "checkpoint", side_effect=[before, after]), \
+             mock.patch.object(ios_launch.App, "alive", return_value=not stuck), \
+             mock.patch.object(ios_launch.time, "sleep"), mock.patch("builtins.print"):
+            try:
+                ios_launch.expect_village("sim", self.out, "test")
+            finally:
+                self.assertFalse(self.folder.exists())
+                simctl.assert_called_with("terminate", "sim", ios_launch.APP_ID, check=False)
+
+    def test_six_simulator_screens_with_unchanged_save(self):
+        self.review()
+        files = {p.name for p in self.out.glob("*.png")}
+        self.assertEqual(len(files), 6)
+        self.assertEqual(files, {f"test-review-{name}.png" for name in ios_launch.REVIEW})
+
+    def test_repeated_screen_fails(self):
+        with self.assertRaisesRegex(ValueError, "repeated screen"):
+            self.review(duplicate=True)
+
+    def test_interrupted_review_fails_and_removes_markers(self):
+        with self.assertRaisesRegex(ValueError, "did not reach"):
+            self.review(stuck=True)
+
+    def test_review_must_not_write_the_live_book(self):
+        with self.assertRaisesRegex(ValueError, "changed the saved game"):
+            self.review(changed=True)
+
+
 if __name__ == "__main__":
     unittest.main()

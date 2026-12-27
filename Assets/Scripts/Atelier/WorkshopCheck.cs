@@ -5,7 +5,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace CheeseCat.Atelier
@@ -45,30 +44,6 @@ namespace CheeseCat.Atelier
             Application.runInBackground = true;
             captures = Environment.GetEnvironmentVariable("BAKERY_FRAMES");
             Directory.CreateDirectory(captures);
-        }
-
-        static void Need(bool ok, string message)
-        {
-            if (!ok) throw new InvalidOperationException(message);
-        }
-
-        static Rect BoundsOf(Component c)
-        {
-            var v = new Vector3[4];
-            ((RectTransform)c.transform).GetWorldCorners(v);
-            return Rect.MinMaxRect(v[0].x,v[0].y,v[2].x,v[2].y);
-        }
-
-        void Click(Button button)
-        {
-            var point = BoundsOf(button).center;
-            Need(button.isActiveAndEnabled && button.IsInteractable(), "Inactive control " + button.name);
-            var click = new PointerEventData(EventSystem.current) { position = point };
-            var hits = new List<RaycastResult>();
-            EventSystem.current.RaycastAll(click,hits);
-            Need(hits.Count > 0 && hits[0].gameObject == button.gameObject, "Covered control " + button.name + " by " +
-                (hits.Count > 0 ? hits[0].gameObject.name : "nothing") + " in " + day.Phase);
-            ExecuteEvents.Execute(button.gameObject, click, ExecuteEvents.pointerClickHandler);
         }
 
         void Tap(Station station, Vector3 pixel)

@@ -12,9 +12,11 @@ Use a fresh, shut-down simulator. The control uses the production bundle ID.
    the same process and save the return. The saved time in the simulator's own preferences proves both:
    Unity's "-> application..." lines stay in the output buffer of a paused app, so the log cannot.
 4. A forced quit and a second cold start must also work.
+5. With --village, a separate simulator-only launch visits the square and prepares a tray.
 Screenshots, the app's output and a filtered crash summary go to the output folder.
 """
 import argparse
+import hashlib
 import json
 import plistlib
 import re
@@ -30,6 +32,7 @@ from verify_identity import APP_ID
 
 MANIFEST = "UIApplicationSceneManifest"
 SAVE = "cheesecat.bakery.business.v1"
+REVIEW = ("village-first", "prep-book", "prep-choice", "prep-ready", "village-open", "village-walk")
 REPORTS = Path.home() / "Library/Logs/DiagnosticReports"
 
 
@@ -231,11 +234,56 @@ def expect_play(udid, app, out, tag):
     print(tag, "opened, paused, came back and started again after a forced quit")
 
 
+def expect_village(udid, out, tag):
+    """Use only a new folder in this run's fresh, already stopped simulator app."""
+    data = Path(simctl("get_app_container", udid, APP_ID, "data").strip())
+    directory = data / "Documents" / "BakerySimulatorReview"
+    if not data.is_absolute() or not directory.parent.is_dir() or directory.exists():
+        raise ValueError("Expected a fresh simulator review directory")
+    game = App(udid, out, tag + "-review")
+    before = game.checkpoint()
+    if before.revision <= 0:
+        raise ValueError("No saved game before the village check")
+    directory.mkdir()
+    try:
+        game.expect(game.start(), "could not open the village review")
+        screens = set()
+        for scene in REVIEW:
+            marker = directory / scene
+            for tick in range(120):
+                if marker.is_file():
+                    break
+                time.sleep(.5)
+                if tick % 10 == 9 and not game.alive():
+                    break
+            game.expect(marker.is_file() and game.alive(), "did not reach " + scene)
+            # Let the simulator compositor present the held Unity frame.
+            time.sleep(.4)
+            png = game.shot(scene).read_bytes()
+            digest = hashlib.sha256(png).digest()
+            game.expect(png.startswith(b"\x89PNG\r\n\x1a\n") and digest not in screens,
+                        "missing or repeated screen " + scene)
+            screens.add(digest)
+            print(tag, scene, marker.read_text().strip(), len(png), "bytes", flush=True)
+            marker.unlink()
+        game.expect("Exception" not in game.log.read_text(errors="replace"), "exception during village review")
+    finally:
+        if game.pid:
+            simctl("terminate", udid, APP_ID, check=False)
+        for scene in REVIEW:
+            (directory / scene).unlink(missing_ok=True)
+        directory.rmdir()
+    if game.checkpoint() != before:
+        raise ValueError("Review changed the saved game")
+    print(tag, "village and recipe screens", len(screens), "saved revision unchanged", before.revision)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("app", type=Path)
     parser.add_argument("out", type=Path)
     parser.add_argument("--device", action="append")
+    parser.add_argument("--village", action="store_true", help="also visit the simulator-only shop and village fixtures")
     args = parser.parse_args()
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
@@ -251,7 +299,12 @@ def main():
             if index == 0:
                 with tempfile.TemporaryDirectory() as folder:
                     expect_crash(udid, without_manifest(args.app, Path(folder)), out)
-            expect_play(udid, args.app, out, re.sub(r"\W+", "-", name).strip("-").lower())
+            tag = re.sub(r"\W+", "-", name).strip("-").lower()
+            expect_play(udid, args.app, out, tag)
+            if args.village:
+                # Let the last normal termination flush its preferences before comparison.
+                time.sleep(3)
+                expect_village(udid, out, tag)
         finally:
             simctl("shutdown", udid, check=False)
 

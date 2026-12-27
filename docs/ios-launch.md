@@ -31,6 +31,14 @@ Xcode 27.3에서 iOS 15.0 이상을 대상으로 arm64 아카이브를 만들었
 | --- | --- |
 | [![iPhone의 첫 매장](renders/ios-launch/iphone-17-40s.png)](renders/ios-launch/iphone-17-40s.png) | [![58초 뒤 정산 화면](renders/ios-launch/iphone-17-back.png)](renders/ios-launch/iphone-17-back.png) |
 
+## 마을과 재료 준비 화면
+
+[iOS launch](../.github/workflows/ios-launch.yml)는 일반 실행과 복귀, 강제 종료 후 재실행 검사까지 끝낸 시뮬레이터에서만 [별도 촬영](../Tools/CI/ios_launch.py)을 시작한다. 검사용 앱이라도 일반 실행은 실제 저장을 사용한다. [시뮬레이터 내보내기](../Assets/Editor/IosScene.cs)가 해당 빌드에만 `BAKERY_SIMULATOR_REVIEW`를 지정한다. 배포용 프로젝트의 플레이어 설정에는 추가하지 않는다.
+
+`--village`를 사용하면 테스트가 빈 촬영 폴더를 만들고 앱을 다시 실행한다. [이 실행의 매장](../Assets/Scripts/Atelier/WorkshopSimulatorCheck.cs)은 실제 저장을 읽거나 쓰지 않는다. 새 가게에서 [실제 버튼에 포인터 입력](../Assets/Scripts/Atelier/WorkshopPointerCheck.cs)을 보내 출점 전 마을, 레시피, 치즈빵과 크루아상 선택, 계량 완료를 확인한다. 이어서 지점 두 곳을 연 검사용 장부로 지도와 둘러보기를 확인한다.
+
+게임이 한 장면을 그리면 `simctl io screenshot`이 화면을 저장할 때까지 기다린다. `ios-launch` 산출물에서 기기별 `*-review-*.png` 여섯 장을 확인한다. 동일한 화면이 반복되거나 앱이 종료되거나 촬영 전후의 장부 번호·저장 시각·정산 시간이 달라지면 실패한다. 시뮬레이터 입력으로 실기기 터치감이나 발열을 판단할 수는 없다.
+
 ## 배포 전 확인
 
 1. 일반 CI의 `iOS Xcode project`에서 번들 ID, 게임 창 선언, UnityFramework 빌드 대상에 들어간 델리게이트, 스토어 아이콘을 확인한다. 기존 내보내기를 재사용할 때도 `prepare_ios_upload.py`로 같은 검사를 거친다.

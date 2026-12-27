@@ -27,13 +27,6 @@ namespace CheeseCat.Atelier
                 ratios[0].text=="0" && ratios[1].text==ratio && ratios[2].text==ratio &&
                 !guidance.text.Contains(Recipe.Get(Bread.Pudding).Name);
         }
-
-        internal void InspectBusiness(ShopRun fixture)
-        {
-            run=fixture;
-            offset=0;
-            MainStore(false);
-        }
     }
 
     // Check live service first, then replay the legacy film and challenge fixtures.
@@ -48,14 +41,6 @@ namespace CheeseCat.Atelier
         double storeContrast = double.PositiveInfinity;
         const string BlankFrame = "measure paper";
 
-        void ShopClick(string id)
-        {
-            Canvas.ForceUpdateCanvases();
-            var target=hud.Safe.GetComponentsInChildren<Button>().SingleOrDefault(button=>button.name==id);
-            Need(target, "Missing bakery button "+id);
-            Click(target);
-            if (managing) TickBakery(0);
-        }
         void Reach(WorkPlace place)
         {
             Vector2 pixel = lens.WorldToScreenPoint(BakehouseView.Centre(place));

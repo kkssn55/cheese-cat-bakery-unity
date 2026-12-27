@@ -44,6 +44,8 @@ public static class IosSimulatorExport
             scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray(),
             locationPathName = "build/iOS/CheeseCatBakery",
             target = BuildTarget.iOS,
+            // Per-export only. Never write the symbol into the project's player settings.
+            extraScriptingDefines = new[] { "BAKERY_SIMULATOR_REVIEW" },
         });
         if (report.summary.result != BuildResult.Succeeded)
             throw new BuildFailedException("iOS simulator export " + report.summary.result);
