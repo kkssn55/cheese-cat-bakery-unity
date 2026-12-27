@@ -9,6 +9,11 @@ namespace CheeseCat
         // At the counter only. Counts are actual outcomes, never attributed to an
         // unobserved alternative. An unstaffed till can miss for either reason.
         public int tooDear, empty, premium, discounted, tips, assists, neighbour, cups, drinks;
+
+        // Most recent example per cause. Old saves contain only totals.
+        // Remember yesterday's tag, even if the player immediately changes today's.
+        public Bread priceMiss, stockMiss;
+        public int refusedTag, refusedLimit;
     }
 
     public readonly struct MenuEstimate
@@ -168,6 +173,21 @@ namespace CheeseCat
 
         bool ValidReport(CounterReport r,int served)
         {
+            if (r.stockMiss!=Bread.None && (r.empty==0 || !Known(r.stockMiss))) return false;
+            if (r.priceMiss==Bread.None)
+            {
+                if (r.refusedTag!=0 || r.refusedLimit!=0) return false;
+            }
+            else
+            {
+                var id=r.priceMiss;
+                if (r.tooDear==0 || !Known(id) || r.refusedTag%10!=0 || r.refusedLimit>=TagPrice(id,r.refusedTag))
+                    return false;
+                // The seats or sign may have changed. Check against every possible budget.
+                int cap=r.refusedLimit;
+                if (cap!=Quote(id,-1) && cap!=Quote(id,0) && cap!=Quote(id,1) &&
+                    cap!=TagPrice(id,130) && cap!=TagPrice(id,140) && cap!=TagPrice(id,150)) return false;
+            }
             return (uint)r.cups<=served && r.drinks>=4*r.cups && r.drinks<=36*r.cups &&
                 (uint)r.tooDear<=17 && (uint)r.empty<=17-r.tooDear && (uint)r.assists<=served &&
                 (uint)r.tips<=served && (uint)r.neighbour<=3*served && (uint)r.premium<=72*served && (uint)r.discounted<=36*served;

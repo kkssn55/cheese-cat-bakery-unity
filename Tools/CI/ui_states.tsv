@@ -80,6 +80,11 @@ interface/ui-trade-paid.png	Floor
 interface/ui-trade-serve.png	Floor
 interface/ui-trade-arc.png	Floor
 interface/ui-trade-day.png	Policy
+interface/ui-trade-misses.png	Review
+interface/ui-trade-reprice.png	Tags
+interface/ui-trade-restock.png	Price
+interface/ui-trade-revised.png	Review
+interface/ui-trade-totals.png	Review
 interface/ui-trade-board.png	Menu
 interface/ui-trade-sample.png	Menu
 interface/ui-trade-three.png	Menu
@@ -101,6 +106,7 @@ interface/ui-trade-roles.png	Schedule
 interface/ui-trade-drag.png	Schedule
 interface/ui-trade-baker.png	Schedule
 interface/ui-trade-clerk.png	Floor
+interface/ui-trade-register.png	Floor
 interface/ui-trade-second.png	Plan
 interface/ui-trade-pair.png	Floor
 interface/ui-trade-pan.png	Floor

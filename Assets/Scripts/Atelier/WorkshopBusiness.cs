@@ -373,7 +373,7 @@ namespace CheeseCat.Atelier
             {
                 if (dayBefore!=store.Day)
                 {
-                    hud.Notify(hud.EndNote(true));
+                    hud.Notify(hud.EndNote());
                     Tone(Foley.Page);
                 }
                 else if (sales!=store.Sales) Tone(Foley.Coins);

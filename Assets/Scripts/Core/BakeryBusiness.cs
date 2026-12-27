@@ -476,9 +476,16 @@ namespace CheeseCat
             {
                 book.priceLosses++;
                 book.report.tooDear++;
+                book.report.priceMiss = Wanted;
+                book.report.refusedTag = PricePercent(Wanted);
+                book.report.refusedLimit = Limit;
                 if (settlingOffline) book.returnSlip.overBudget = Wanted;
             }
-            if (Stock(Wanted) == 0) book.report.empty++;
+            if (Stock(Wanted) == 0)
+            {
+                book.report.empty++;
+                book.report.stockMiss = Wanted;
+            }
             book.missed++;
             book.ticket = Bread.None;
             book.completed++;

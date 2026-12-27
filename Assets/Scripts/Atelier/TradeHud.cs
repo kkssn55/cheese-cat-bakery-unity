@@ -188,7 +188,9 @@ namespace CheeseCat.Atelier
                 "우유 세트 건네기" : "눌러서 건네기";
             if (waiting && priorWait>0)
             {
-                if (Store.Stock(id)>0) return "비싸요 · "+Store.Limit+"골드\n남은 시간 "+priorWait+"초";
+                if (Store.Deal>0) return "비싸요 · "+Store.Limit+"골드\n남은 시간 "+priorWait+"초";
+                if (Store.Stock(id)>0)
+                    return Store.Cashier>=0 ? StaffName(Store.Cashier)+"가 계산 중이에요" : "금고가 가득 찼어요";
                 return Name(id)+" 품절\n"+Store.WaitingBehind+"명 대기 · "+priorWait+"초";
             }
             if (waiting && Store.Stock(id)>0) return Store.Limit+"골드까지요";

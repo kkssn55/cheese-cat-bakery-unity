@@ -5,18 +5,73 @@ namespace CheeseCat.Atelier
 {
     public sealed partial class ShopHud
     {
-        public string EndNote(bool brief=false)
+        public string EndNote()
         {
             var r=Store.Yesterday;
             string money="이익 "+Signed(Store.YesterdayProfit);
-            if (r.tooDear>0) return money+" · 가격에 "+r.tooDear+"명 떠남";
+            string difference="빵값 차이 "+Signed(r.premium-r.discounted);
+            if (r.tooDear>0) return (r.premium==r.discounted ? money : difference)+" · 예산 초과 "+r.tooDear+"명";
             if (r.empty>0) return money+" · 품절 "+r.empty+"건";
             if (r.neighbour>0) return money+" · 단골 팁 +"+r.neighbour;
             if (r.cups>0) return money+" · 우유 세트 "+r.cups+"개";
             if (r.tips>0) return money+" · 추천 팁 +"+r.tips;
-            if (r.premium>r.discounted) return money+" · 정가보다 "+Signed(r.premium-r.discounted);
-            if (r.discounted>0) return money+" · 할인 "+r.discounted;
-            return (brief ? "" : "어제 ")+$"매출 {Count(Store.YesterdaySales)} · "+money;
+            if (r.premium!=r.discounted) return money+" · "+difference;
+            return $"매출 {Count(Store.YesterdaySales)} · "+money;
+        }
+
+        void LastShift()
+        {
+            var row=Key(Leaf,"Last shift",()=>ShowPage(Page.Review),0,FirstY-Row-1.43f*TextRow,
+                Inner,Mathf.Max(Touch,2.76f*TextRow),null,PaperRole.Card);
+            var face=Face(row);
+            var r=Store.Yesterday;
+            string tip=r.tooDear+r.empty>0 ? $"예산 초과 {r.tooDear}명 · 품절 {r.empty}명" :
+                $"직접 서빙 {r.assists}명 · 팁 {r.neighbour+r.tips}골드";
+            Label(face,"어제 장부 보기   ·   "+tip,Theme.caption,0,.48f*TextRow,Inner-U(20),TextRow,
+                TextAnchor.MiddleCenter,true);
+            Label(face,$"매출 {Count(Store.YesterdaySales)}   ·   이익 {Signed(Store.YesterdayProfit)}   ·   투자 {Count(Store.YesterdayPurchases)}",
+                Theme.caption,0,-.48f*TextRow,Inner-U(20),TextRow);
+        }
+
+        void ReviewPage()
+        {
+            var r=Store.Yesterday;
+            bool price=r.priceMiss!=Bread.None, stock=r.stockMiss!=Bread.None;
+            Panel(MenuW,U(294));
+            Title(r.tooDear+r.empty>0 ? "어제 놓친 주문" : "어제의 빵 판매");
+            int paid=r.premium-r.discounted;
+            Line($"팔린 빵은 정가 대비 {Signed(paid)}골드   ·   팁 {r.tips+r.neighbour}골드   ·   우유 {r.drinks}골드",
+                FirstY-U(20),Theme.caption);
+            float w=(Inner-Theme.cardGap)*.5f,h=Mathf.Min(U(186),AlbumSpace-U(98));
+            float y=FirstY-U(48)-h*.5f;
+            void Cause(int side,Bread id,int count,string title,string amount)
+            {
+                var card=Note(title,side*(w+Theme.cardGap)*.5f,y,w,h).transform;
+                Label(card,title+"   "+count+"명",Theme.body,0,h/2-U(26),w-U(12),U(34),TextAnchor.MiddleCenter,true);
+                if (id!=Bread.None)
+                {
+                    float size=Mathf.Min(U(62),h-U(98));
+                    Draw(card,art.MenuPicture(id),-w*.30f,0,size,size);
+                    Label(card,Name(id),Theme.body,w*.10f,0,w*.72f,TextRow);
+                }
+                else Label(card,count==0 ? "한 명도 놓치지 않았어요" : "이전 장부에는 빵 이름이 없어요",
+                    Theme.caption,0,-U(8),w-U(12),TextRow);
+                Label(card,amount,Theme.caption,0,-h/2+U(28),w-U(16),TextRow);
+            }
+            Cause(-1,r.priceMiss,r.tooDear,"예산 초과",price ?
+                $"빵값 {BakeryBusiness.TagPrice(r.priceMiss,r.refusedTag)}골드 · 예산 {r.refusedLimit}골드" : "");
+            Cause(1,r.stockMiss,r.empty,"품절",stock ?
+                $"지금 {Store.Stock(r.stockMiss)}개 · 보충 목표 {Store.Goal(r.stockMiss)}개" : "");
+            Line(!price && !stock ? $"어제 이익 {Signed(Store.YesterdayProfit)}골드" :
+                "이유별로 마지막 주문을 적었어요.",y-h*.5f-U(26),Theme.caption);
+            if (price) Footer("Review price","가격 비교",()=>
+            {
+                prior=Page.Review;
+                chosenBread=r.priceMiss;
+                ShowPage(Page.Tags);
+            },stock ? -1 : 0);
+            if (stock) Footer("Review stock","보충 목표 보기",()=>Select(r.stockMiss),price ? 1 : 0,!price);
+            if (!price && !stock) Footer("Back to policy","돌아가기",BackPage);
         }
 
         void TagsPage()

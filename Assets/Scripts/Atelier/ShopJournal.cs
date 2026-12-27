@@ -103,6 +103,7 @@ namespace CheeseCat.Atelier
             else if (page==Page.Return) LeaveReturn(Page.Floor);
             else if (page==Page.Transfer) LeaveTransfer();
             else if (page==Page.Tags) ShowPage(Page.Price);
+            else if (page==Page.Review) ShowPage(Page.Policy);
             else if (page==Page.Plan || page==Page.Menu || page==Page.Post || page==Page.Window) ShowPage(Page.Advice);
             else if (page==Page.Camera || page==Page.Picture) ShowPage(Page.Friends);
             else if (page==Page.Daily) ShowPage(Page.Mission);
@@ -156,6 +157,7 @@ namespace CheeseCat.Atelier
                 case Page.Window: WindowPage(); break;
                 case Page.Plan: ProjectPage(); break;
                 case Page.Tags: TagsPage(); break;
+                case Page.Review: ReviewPage(); break;
                 case Page.Schedule: SchedulePage(); break;
                 case Page.Return: ReturnPage(); break;
                 case Page.Growth: GrowthPage(); break;
@@ -214,11 +216,12 @@ namespace CheeseCat.Atelier
             },-StepX,y,CardW,ActionHeight,Store.Automatic ? "자동 끄기" : "자동 켜기",PaperRole.Primary);
             Key(Leaf,"Targets",OpenBook,0,y,CardW,ActionHeight,"메뉴와 재고");
             Key(Leaf,"Growth",()=>ShowPage(Page.Growth),StepX,y,CardW,ActionHeight,"매장 확장");
-            Line(Store.HasSettlement ? EndNote() : "목표 수량을 누르면 하나씩 늘어나요. 최대치 다음은 0개예요.",
-                FirstY-Row-.55f*TextRow,Theme.caption);
-            Line(!Store.HasSettlement ? "마지막 손님이 나가면 다음 날이 시작돼요." :
-                $"어제 매출 {Count(Store.YesterdaySales)}   ·   이익 {Count(Store.YesterdayProfit)}   ·   투자 {Count(Store.YesterdayPurchases)}",
-                FirstY-Row-1.75f*TextRow,Theme.caption);
+            if (Store.HasSettlement) LastShift();
+            else
+            {
+                Line("목표 수량을 누르면 하나씩 늘어나요. 최대치 다음은 0개예요.",FirstY-Row-.55f*TextRow,Theme.caption);
+                Line("마지막 손님이 나가면 다음 날이 시작돼요.",FirstY-Row-1.75f*TextRow,Theme.caption);
+            }
             Key(Leaf,"Ledger today",()=>ShowPage(Page.Ledger),-StepX,FooterY,CardW,ActionHeight,"오늘 장부");
             Key(Leaf,"Small goals",()=>ShowPage(Page.Mission),0,FooterY,CardW,ActionHeight,"짧은 목표");
             Key(Leaf,"Profit today",()=>{ reportFrom=0; ShowPage(Page.Breakdown); },StepX,FooterY,CardW,ActionHeight,"빵별 손익");

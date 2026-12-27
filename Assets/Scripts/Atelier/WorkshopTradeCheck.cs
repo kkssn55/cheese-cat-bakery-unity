@@ -12,7 +12,7 @@ namespace CheeseCat.Atelier
     public sealed partial class WorkshopEntry
     {
         bool tradeOnly, tradeFilm;
-        const int DecisionViews=78;
+        const int DecisionViews=84;
         int decisionFrame;
 
         // The optional film uses the same pointer events and 20 Hz shop ticks as the
@@ -257,6 +257,46 @@ namespace CheeseCat.Atelier
             Need(s.Day==2 && s.Yesterday.assists==1 && s.Yesterday.empty>0 && s.Yesterday.tooDear>0,"Report lost");
             ShopClick("Ledger");
             yield return "ui-trade-day";
+            RoundTrip();
+            ShopClick("Last shift");
+            var receipt=s.Yesterday;
+            Need(receipt.priceMiss==Bread.Cheese && receipt.stockMiss==Bread.Croissant &&
+                Says("빵값 13골드 · 예산 12골드"),"Lost the last declined ticket");
+            yield return "ui-trade-misses";
+            ShopClick("Review price");
+            yield return "ui-trade-reprice";
+            ShopClick("Cheaper");
+            yield return null;
+            ShopClick("Apply price");
+            yield return null;
+            ShopClick("Close page");
+            yield return null;
+            Need(s.Price(Bread.Cheese)==12 && s.Yesterday.Equals(receipt) && Says("빵값 13골드 · 예산 12골드"),
+                "Today's price rewrote yesterday's tag");
+            ShopClick("Review stock");
+            yield return null;
+            int beforeGoal=s.Goal(Bread.Croissant);
+            ShopClick("Goal");
+            Need(s.Goal(Bread.Croissant)==beforeGoal+1,"Changed the wrong target");
+            yield return "ui-trade-restock";
+            ShopClick("Close page");
+            Need(s.Yesterday.Equals(receipt) && Says("지금 0개 · 보충 목표 3개"),"No feedback after restock");
+            yield return "ui-trade-revised";
+            ShopClick("Close page");
+            yield return null;
+            ShopClick("Close page");
+            Need(!hud.Blocked,"Trapped in the report");
+            var historic=s.Snapshot();
+            historic.previous=new CounterReport { tooDear=receipt.tooDear, empty=receipt.empty };
+            s=Load(historic);
+            yield return null;
+            ShopClick("Ledger");
+            yield return null;
+            ShopClick("Last shift");
+            Need(Says("이전 장부에는 빵 이름이 없어요"),"Invented a missing ticket");
+            yield return "ui-trade-totals";
+            ShopClick("Back to policy");
+            yield return null;
             ShopClick("Close page");
 
             var list=seed.Snapshot();
@@ -426,6 +466,20 @@ namespace CheeseCat.Atelier
             foreach (var v in Live(4)) yield return v;
             yield return "ui-trade-clerk";
             RoundTrip();
+
+            // A tired clerk takes a moment to match a regular tag. That wait is not a rejection.
+            var delay=order.Copy();
+            delay.floor=delay.staff=1;
+            delay.team[0].fatigue=85*BakeryBusiness.WorkPerPoint;
+            delay.price[1]=1;
+            s=Load(delay);
+            for (int i=0;i<62;i++) TickBakery(.05f);
+            yield return null;
+            Need(s.Customer==BuyerStep.Waiting && s.Deal==0 && s.Cashier==0 &&
+                Says("쿠키가 계산 중이에요"),"Misreported a slow checkout as a lost sale");
+            yield return "ui-trade-register";
+            foreach (var v in Live(15)) yield return v;
+            Need(s.ClerkSales==1 && s.Sales==10 && s.Report.tooDear==0,"Delayed checkout billed twice");
 
             var equipped=staffed.Copy();
             equipped.day=7;
