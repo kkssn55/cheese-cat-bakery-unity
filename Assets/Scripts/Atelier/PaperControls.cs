@@ -52,7 +52,7 @@ namespace CheeseCat.Atelier
             image.preserveAspect=true;
             image.raycastTarget=false;
             image.material=stock.Print(3,picture:Array.IndexOf(art.coats,sprite)>=0 ||
-                sprite==art.Tool("crew_cookie") || sprite==art.Tool("crew_pepper") ?
+                sprite==art.Tool("crew_cookie") || sprite==art.Tool("crew_pepper") || sprite==art.Tool("calico") ?
                 Illustration.Portrait : Illustration.Food);
             return image;
         }
@@ -250,8 +250,8 @@ namespace CheeseCat.Atelier
             float h=U(56);
             // The toast never sits across prices or buttons. If there is no
             // free row below a sheet, temporarily borrow its hint or heading.
-            float x=0,y=ActionHeight+Gap+h*.5f;
-            if (sheet && !StreetOpen)
+            float x=0,y=ActionHeight+Gap+h*.5f+(Posing ? Theme.padding : 0);
+            if (sheet && !StreetOpen && !Posing)
             {
                 float space=(Safe.sizeDelta.y-PanelH)*.5f;
                 y=h*.5f;

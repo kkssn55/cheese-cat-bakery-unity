@@ -165,6 +165,7 @@ namespace CheeseCat.Atelier
             details=new VillageDetails(this);
         }
 
+        internal System.Action<int> Greeted;
         internal float GreetingRadius { get; set; }=28;
         public bool Greet(Vector2 pixel)
         {
@@ -180,6 +181,7 @@ namespace CheeseCat.Atelier
             }
             if (target<0) return false;
             neighbours[target].Greet(riverTime);
+            Greeted?.Invoke(target);
             return true;
         }
 

@@ -42,7 +42,7 @@ namespace CheeseCat.Atelier
         void CheckVisibleHud(float density)
         {
             density=Mathf.Max(density,hud.PixelDensity);
-            var rects=new List<(Rect box,string name)>();
+            var rects=new List<(Rect box,string name,Transform target)>();
             var interior=BoundsOf(hud.Safe);
             float scale=hud.Safe.lossyScale.x;
             int overlaps = 0;
@@ -69,13 +69,31 @@ namespace CheeseCat.Atelier
                     Need(gap+.1f>=art.theme.gap*scale,
                         $"Gap {other.name} {button.name} = {gap:F2}px {other.box} vs {r}");
                 }
-                rects.Add((r,button.name));
+                rects.Add((r,button.name,button.transform));
             }
             Need(rects.Count > 0 && overlaps <= Acceptance.MaxLayoutViolations,"Overlapping controls");
             foreach (var t in hud.Safe.GetComponentsInChildren<Text>())
             {
                 var box = BoundsOf(t);
                 var gen = t.cachedTextGenerator;
+                // A valid text box may still be hidden by another button. Use
+                // actual glyph bounds, not the typically much larger text area.
+                if (t.enabled && !string.IsNullOrEmpty(t.text))
+                    foreach (var touch in rects)
+                    {
+                        if (!touch.box.Overlaps(box) || t.transform.IsChildOf(touch.target)) continue;
+                        var vertices=gen.verts;
+                        for (int i=0;i+3<vertices.Count;i+=4)
+                        {
+                            var p=t.transform.TransformPoint(vertices[i].position/t.pixelsPerUnit);
+                            var q=t.transform.TransformPoint(vertices[i+2].position/t.pixelsPerUnit);
+                            float w=Mathf.Min(touch.box.xMax,Mathf.Max(p.x,q.x))-Mathf.Max(touch.box.xMin,Mathf.Min(p.x,q.x));
+                            float h=Mathf.Min(touch.box.yMax,Mathf.Max(p.y,q.y))-Mathf.Max(touch.box.yMin,Mathf.Min(p.y,q.y));
+                            if (w<=1 || h<=1) continue;
+                            Need(false,"Text under "+touch.name+" on "+hud.ActivePage+": "+t.text);
+                            break;
+                        }
+                    }
                 Need(box.xMin >= Safe.xMin && box.xMax <= Safe.xMax && box.yMin >= Safe.yMin && box.yMax <= Safe.yMax,
                     "Text outside safe area " + t.transform.parent.name);
                 Need(box.xMin >= guide && box.xMax <= Screen.width-guide, $"Text past the {guide}pt edge guide {t.transform.parent.name}");

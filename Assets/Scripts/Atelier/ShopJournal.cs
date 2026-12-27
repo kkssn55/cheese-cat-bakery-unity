@@ -83,6 +83,7 @@ namespace CheeseCat.Atelier
         void RemoveSheet()
         {
             HideNotice();
+            ReleasePhoto();
             titleLine=hintLine=panelGold=null;
             if (sheet)
             {
@@ -96,12 +97,16 @@ namespace CheeseCat.Atelier
 
         public void BackPage()
         {
+            if (exposing) return;
             if (!Blocked && Arranging) ToggleLayout();
             else if (!Blocked) ShowPage(Page.Options);
             else if (page==Page.Return) LeaveReturn(Page.Floor);
             else if (page==Page.Transfer) LeaveTransfer();
             else if (page==Page.Tags) ShowPage(Page.Price);
             else if (page==Page.Plan || page==Page.Menu || page==Page.Post || page==Page.Window) ShowPage(Page.Advice);
+            else if (page==Page.Camera || page==Page.Picture) ShowPage(Page.Friends);
+            else if (page==Page.Daily) ShowPage(Page.Mission);
+            else if (page==Page.Friends) ShowPage(Page.Daily);
             else if (page==Page.Schedule) ShowPage(Page.Team);
             else if (page==Page.Duties) ShowPage(Page.Team);
             else if (page==Page.Stroll) ShowPage(Page.Street);
@@ -123,6 +128,11 @@ namespace CheeseCat.Atelier
             service.gameObject.SetActive(!Blocked);
             savedStep=-1;
             if (!Blocked) return;
+            if (page==Page.Camera || page==Page.Picture)
+            {
+                PhotoPage();
+                return;
+            }
             if (StreetOpen)
             {
                 sheet=Picture(Safe,"Village",art.receiptPaper);
@@ -153,6 +163,8 @@ namespace CheeseCat.Atelier
                 case Page.Dispatch: DispatchPage(); break;
                 case Page.Transfer: TransferPage(); break;
                 case Page.Mission: MissionPage(); break;
+                case Page.Daily: DailyPage(); break;
+                case Page.Friends: FriendsPage(); break;
                 case Page.Policy: PolicyPage(); break;
                 case Page.Book: case Page.Prepare: Recipes(); break;
                 case Page.PickBread: BreadChoices(); break;
@@ -232,8 +244,9 @@ namespace CheeseCat.Atelier
             }
             bool known=Store.Available(r.Id);
             Panel(GridW,known ? U(197)+Row : U(211));
+            float squeeze=known ? Mathf.Max(0,U(190)-(FirstY-FooterY-Row-Mathf.Max(Touch,Theme.tabHeight)*.5f)) : 0;
             Title(r.Name);
-            Draw(Leaf,art.MenuPicture(r.Id),-Inner*.35f,FirstY-U(58),U(96),U(85));
+            Draw(Leaf,art.MenuPicture(r.Id),-Inner*.35f,FirstY-U(58)+squeeze*.5f,U(96),U(85));
             float x=-Inner*.15f;
             for (int i=0;i<3;i++)
             {
@@ -246,7 +259,7 @@ namespace CheeseCat.Atelier
             string stats=known ?
                 $"원가 {Store.Cost(r)}   ·   이익 {Signed(Store.Price(r.Id)-Store.Cost(r))}   ·   굽기 {Store.Seconds(r)}초" :
                 $"한 개 원가 {Store.Cost(r)}골드   ·   굽기 {Store.Seconds(r)}초";
-            Label(Leaf,stats,Theme.caption,Inner*.117f,FirstY-U(91),Inner*.684f,TextRow);
+            Label(Leaf,stats,Theme.caption,Inner*.117f,FirstY-U(91)+squeeze*.65f,Inner*.684f,TextRow);
             if (!known)
             {
                 Line($"판매가 {r.Price}골드    ·    보유 {Gold(Store.Cash)}골드",FirstY-U(142));
@@ -264,9 +277,9 @@ namespace CheeseCat.Atelier
                 if (why!="") Disabled(study,why);
                 return;
             }
-            Ribbon(Forecast(r.Id),FirstY-U(133));
+            Ribbon(Forecast(r.Id),FirstY-U(133)+squeeze);
             float y=FooterY+Row;
-            Line(Store.Continuous ? $"적정가 {r.Price}  ·  판매가 {Store.Price(r.Id)}" : "판매가",FirstY-U(174),Theme.caption);
+            Line(Store.Continuous ? $"적정가 {r.Price}  ·  판매가 {Store.Price(r.Id)}" : "판매가",FirstY-U(174)+squeeze,Theme.caption);
             if (Store.Continuous) TopLink("Fine price","가격 비교",()=>ShowPage(Page.Tags));
             for(int i=-1;i<=1;i++)
             {

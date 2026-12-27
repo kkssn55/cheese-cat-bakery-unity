@@ -160,6 +160,7 @@ namespace CheeseCat.Atelier
             if (isolated || readOnlyBook || owner == null) return false;
             long now=UtcSeconds;
             bool posted=owner.ResumeShop(now);
+            if (owner.Store.VisitDay(now) && onFloor) hud.NewDate();
             // Post cash, stock, receipt and consumed time in a single save before showing it.
             SaveShopAt(now,onFloor);
             return posted;
@@ -172,10 +173,15 @@ namespace CheeseCat.Atelier
             ResumeBakery(true);
             bakery = new BakehouseView(art,transform,lens,true);
             floor = new SellingFloor(bakery,art);
+            bakery.Greeted=visitor=>
+            {
+                if (visitor==3) AddFriend(Familiar.Spectacles);
+            };
             bakeryInput = new ShopControls(AimShop)
             {
                 Begin=TakeHold, Gesture=RoomGesture, End=LetGoOfRoom
             };
+            PreparePhotos();
             hud.ConnectBakery(owner,StoreShop,Tone,Tone,StartChallenge,ReturnToBakery,ToggleSound,
                 music.Mix,music.SaveSettings);
             ReturnToBakery();
@@ -289,8 +295,28 @@ namespace CheeseCat.Atelier
             owner.Walk(-ground.x,ground.z);
         }
 
+        long calendarSecond;
+        void UpdateCalendar()
+        {
+            if (isolated || readOnlyBook) return;
+            var utc=UtcSeconds;
+            if (utc==calendarSecond) return;
+            calendarSecond=utc;
+            if (!owner.Store.VisitDay(utc)) return;
+            SaveShopAt(utc,true);
+            hud.NewDate();
+        }
+
+        void AddFriend(Familiar cat)
+        {
+            if (!owner.Store.Meet(cat)) return;
+            StoreShop();
+            hud.NewFriend(cat);
+        }
+
         void PlayBakery(float dt)
         {
+            UpdateCalendar();
             if (Input.GetKeyDown(KeyCode.Escape)) hud.BackPage();
             if (hud.Blocked && multi) ZoomRoom(0,default,default,true);
             if (hud.Strolling)
@@ -376,7 +402,20 @@ namespace CheeseCat.Atelier
                 hud.Notify($"목표 달성 · {store.Mission.Reward}골드 받기");
                 Tone(Foley.Goal);
             }
-            floor.Draw(owner,shopTime,dt);
+            floor.Draw(owner,shopTime,dt,hud.Posing);
+            if (hud.Posing)
+            {
+                var rotation=Quaternion.Euler(28,183,0);
+                var point=bakery.Baker.position+Vector3.up*.85f;
+                lens.orthographicSize=2.32f*Screen.height/Safe.height;
+                lens.transform.SetPositionAndRotation(point+rotation*Vector3.back*16,rotation);
+            }
+            if (store.Visits.date!=0 && store.Customer==BuyerStep.Leaving && store.LastSale!=Bread.None && bakery.Visitor)
+            {
+                var cat=bakery.Visitor==bakery.Shopper(0) ? Familiar.Calico :
+                    bakery.Visitor==bakery.Shopper(1) ? Familiar.Milk : Familiar.Choco;
+                AddFriend(cat);
+            }
             bakery.GreetingRadius=hud.FingerRadius;
             bakery.Street(hud.StreetOpen,hud.Strolling,Safe,Screen.width,Screen.height,outside,isolated);
             hud.DrawBakery(bakery,shopTime,dt,audible);

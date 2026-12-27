@@ -12,7 +12,7 @@ namespace CheeseCat.Atelier
     public sealed partial class WorkshopEntry
     {
         bool tradeOnly, tradeFilm;
-        const int DecisionViews=50;
+        const int DecisionViews=63;
         int decisionFrame;
 
         // The optional film uses the same pointer events and 20 Hz shop ticks as the
@@ -439,6 +439,114 @@ namespace CheeseCat.Atelier
             yield return null;
             ShopClick("Arrange");
             Need(!hud.Arranging && !hud.Blocked,"Did not leave layout");
+            // Run a real first sale to record the coat the buyer wore. Then exercise
+            // the same daily card before and after a seventh stamp and a week change.
+            const long monday=1798383600;
+            s=Load(order);
+            Need(s.VisitDay(monday),"Missing calendar");
+            yield return null;
+            foreach (var v in Live(61)) yield return v;
+            Need(s.Visits.stamps==1 && s.AlbumSize==1,"First customer was not recognised");
+            yield return "ui-trade-greeting";
+            ShopClick("Mission");
+            yield return "ui-trade-goals";
+            ShopClick("Today");
+            yield return "ui-trade-today";
+            ShopClick("Album");
+            yield return "ui-trade-notes";
+            ShopClick("Close page");
+            Need(hud.ActivePage=="Daily","Album lost its place");
+            yield return null;
+            ShopClick("Continue sales");
+            RoundTrip();
+
+            yield return null;
+            // Register a real greeting via the same village target as a tap.
+            ShopClick("Village");
+            yield return null;
+            for (int i=0;i<180 && !s.Recognise(Familiar.Spectacles);i++)
+            {
+                TickBakery(.05f);
+                var hello=(Vector2)lens.WorldToScreenPoint(bakery.Neighbour(3).position+Vector3.up*.48f);
+                if (Safe.Contains(hello) && !HitsHud(hello)) bakery.Greet(hello);
+            }
+            Need(s.Recognise(Familiar.Spectacles),"No visit from the neighbour with glasses");
+            RoundTrip();
+            yield return "ui-trade-neighbour";
+            ShopClick("Close page");
+            var festival=equipped.Copy();
+            festival.stock[1]=festival.made[1]=1;
+            festival.materials=5;
+            festival.cash-=5;
+            festival.day=7;
+            festival.visits=new VisitBook { stamps=6, faces=15 };
+            festival.visits.date=s.Visits.date;
+            s=Load(festival);
+            owner.Automate(true);
+            for (int i=0;i<6200 && s.Visits.Reward!=19;i++) TickBakery(.05f);
+            Need(s.Visits.Reward==19 && s.Visits.stamps==7,"Calendar bonus missing");
+            RoundTrip();
+            yield return null;
+            ShopClick("Mission");
+            yield return null;
+            ShopClick("Today");
+            yield return "ui-trade-week";
+            int beforeClaim=s.Cash;
+            int stamp=s.Visits.date;
+            ShopClick("Claim today");
+            Need(s.Cash==beforeClaim+19 && !s.CollectVisit(stamp,19),"Paid twice");
+            RoundTrip();
+            yield return "ui-trade-collected";
+            ShopClick("Album");
+            Need(s.AlbumSize==5 && s.Recognise(Familiar.Cookie),"Missing employee");
+            yield return "ui-trade-album";
+            string pathBefore=hud.PhotoFile;
+            string spot=Path.Combine(captures,"pictures","review-"+Guid.NewGuid().ToString("N")+".png");
+            string afterSave=Serialize(owner);
+            hud.PhotoFile=spot;
+            ShopClick("Camera");
+            yield return "ui-trade-camera";
+            ShopClick("Take photo");
+            for (int i=0;i<20 && hud.Exposing;i++) yield return null;
+            Need(hud.ActivePage=="Picture" && File.Exists(spot),"No local picture");
+            byte[] original=File.ReadAllBytes(spot);
+            Need(original.Length>10000 && Says("이 기기에 보관한 사진"),"Unreadable picture");
+            yield return "ui-trade-picture";
+            ShopClick("Retake");
+            yield return "ui-trade-replace";
+            ShopClick("Close page");
+            Need(hud.ActivePage=="Friends" && original.SequenceEqual(File.ReadAllBytes(spot)),"Lost saved picture");
+            yield return null;
+            ShopClick("Camera");
+            Need(hud.ActivePage=="Picture","Picture did not reopen from the album");
+            yield return null;
+            ShopClick("Retake");
+            yield return null;
+            ShopClick("Take photo");
+            for (int i=0;i<20 && hud.Exposing;i++) yield return null;
+            Need(hud.ActivePage=="Picture" && File.Exists(spot) && !File.Exists(spot+".previous"),"Could not replace picture");
+            yield return null;
+            ShopClick("Close page");
+            yield return null;
+            // Existing file as the parent directory simulates a storage failure.
+            hud.PhotoFile=Path.Combine(spot,"shop.png");
+            ShopClick("Camera");
+            yield return null;
+            ShopClick("Take photo");
+            for (int i=0;i<20 && hud.Exposing;i++) yield return null;
+            Need(!hud.Exposing && hud.ActivePage=="Camera" && File.Exists(spot),"No way back from failed photo");
+            yield return "ui-trade-photo-space";
+            ShopClick("Close page");
+            Need(Serialize(owner)==afterSave,"Photo changed the till or timer");
+            hud.PhotoFile=pathBefore;
+            yield return null;
+            ShopClick("Back to dates");
+            Need(s.VisitDay(monday+7*86400),"Calendar did not turn");
+            hud.NewDate();
+            Need(s.Visits.stamps==7 && s.Visits.festival==0 && !s.CanCollectVisit,"Sunday reward survived reset");
+            yield return "ui-trade-market";
+            ShopClick("Continue sales");
+            RoundTrip();
             audible=before;
             Debug.Log($"Bakery trading {Screen.width} screens={DecisionViews} assist=1 clerk=1 handoffMs=320 focusMs=600 zoom=0.8..1.6");
         }

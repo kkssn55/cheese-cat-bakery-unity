@@ -237,7 +237,8 @@ namespace CheeseCat.Atelier
                 ribbon = Picture("mycat/ui/pill_yellow_long"),
                 coats = new[] { Picture("coats/coat_cheese"), Picture("coats/coat_calico"), Picture("coats/coat_choco"),
                     Picture("coats/coat_grey"), Picture("coats/coat_milk") },
-                tools = new[] { "Keys", "Tools", "Stations", "Team" }.SelectMany(Sheet).ToArray(),
+                tools = new[] { "Keys", "Tools", "Stations", "Team" }.SelectMany(Sheet)
+                    .Concat(new[] { Picture("cats/calico") }).ToArray(),
                 menu = ShopMenu.All.OrderBy(r => r.Id).Select(r => pastries[r.Id.ToString()]).ToArray(),
                 shopBoard = Read<Sprite>("Art/Atelier/BakeryBoard.png"),
                 shopBubble = Read<Sprite>("Art/Atelier/BakeryBubble.png"),

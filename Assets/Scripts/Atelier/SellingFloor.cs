@@ -328,9 +328,17 @@ namespace CheeseCat.Atelier
         }
 
         float doughAt;
-        public void Draw(ShopRun run,float time,float dt)
+        public void Draw(ShopRun run,float time,float dt,bool portrait=false)
         {
-            pose.Draw(run,time,dt);
+            // Pose only the rig. The baker's route, oven timer and inventory
+            // stay frozen just as they do on other journal pages.
+            if (portrait)
+            {
+                room.Baker.SetPositionAndRotation(BakehouseView.World(0,.006f,1.1f),Quaternion.Euler(0,6,0));
+                room.Baker.localScale=Vector3.one*1.15f;
+                room.Pose.Play("Wave",.57f,.15f);
+            }
+            else pose.Draw(run,time,dt);
             Purr(time,dt);
             room.DrawTeam(run.Store,time,dt);
             var load=run.Store.Delivery;
@@ -346,6 +354,16 @@ namespace CheeseCat.Atelier
                 delivery.Hide();
             }
             Hands(run,time);
+            if (portrait)
+            {
+                bowl.gameObject.SetActive(false);
+                if (run.Store.Step==BakeStep.Dough || run.Store.Step==BakeStep.OnTray)
+                {
+                    tray.gameObject.SetActive(false);
+                    dough.gameObject.SetActive(false);
+                    baked.Hide();
+                }
+            }
             Shelves(run.Store,dt);
             Shopper(run.Store,time);
             room.Illuminate(time,run.Store.Step == BakeStep.InOven);

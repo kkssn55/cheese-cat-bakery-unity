@@ -70,7 +70,16 @@ namespace CheeseCat.Atelier
         {
             var m=Store.Mission;
             Panel(DialogW,U(274));
-            Title("치즈의 작은 목표");
+            if (Store.Visits.date==0) Title("치즈의 작은 목표");
+            else
+            {
+                titleLine=Label(Leaf,"작은 목표",Theme.title,0,HeadingY,Inner-2*(Touch+Gap),Touch,
+                    TextAnchor.MiddleCenter,true);
+                var daily=Key(Leaf,"Today",()=>ShowPage(Page.Daily),-Inner*.5f+Touch*.5f,
+                    HeadingY,Touch,Touch,"하루",PaperRole.Tab);
+                Surface(daily).Hint="하루 기록과 주간 장터";
+                if (Store.Visits.Reward>0) Surface(daily).Paint(Pigment.Mint500,true);
+            }
             var card=Note("Goal",0,FirstY-U(70),Inner,U(126));
             var icon=m.Ready ? Theme.gift : m.Kind==MissionKind.Revenue ?
                 art.Tool("coin") : art.MenuPicture(Store.Featured.Id);

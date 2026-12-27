@@ -72,7 +72,11 @@ namespace CheeseCat.Atelier
             nextLabel=Caption(Face(Tomorrow),"내일 문 열기",Theme.button,.04f,.08f,.96f,.92f,TextAnchor.MiddleCenter,true);
         }
 
-        public void Dispose() => stock.Dispose();
+        public void Dispose()
+        {
+            ReleasePhoto();
+            stock.Dispose();
+        }
 
         void FitBadges()
         {
