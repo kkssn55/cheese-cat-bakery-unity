@@ -9,6 +9,8 @@ namespace CheeseCat.Atelier
     {
         internal TownControls WalkingInput => gestures;
         internal Transform Neighbour(int i) => walkers[i];
+        internal void ReduceVillageMotion(bool reduced) => still=reduced;
+        internal float RiverClock => square.GetFloat(ClockId);
     }
 
     public sealed partial class WorkshopEntry
@@ -72,9 +74,16 @@ namespace CheeseCat.Atelier
             string frozen=Serialize(owner);
             ShopClick("Village");
             yield return null;
+            bakery.ReduceVillageMotion(true);
             var start=bakery.Neighbour(2).position;
+            var clock=bakery.RiverClock;
+            for(int i=0;i<24;i++) TickBakery(.05f);
+            Need(start==bakery.Neighbour(2).position && clock==bakery.RiverClock,
+                "Reduced motion moved a neighbour or the stream");
+            bakery.ReduceVillageMotion(false);
             for(int i=0;i<40;i++) TickBakery(.05f);
-            Need(Vector3.Distance(start,bakery.Neighbour(2).position)>.5f,"No one crossed the bridge");
+            Need(Vector3.Distance(start,bakery.Neighbour(2).position)>.5f && bakery.RiverClock>clock,
+                "Village motion did not resume");
             ShopClick("Close page");
             Need(!hud.Blocked && Serialize(owner)==frozen && pending>0 && owner.Pending==pending,
                 "A village visit changed the sale, oven, bowl or route");

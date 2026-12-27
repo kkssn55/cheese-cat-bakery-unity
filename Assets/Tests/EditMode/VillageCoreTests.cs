@@ -46,11 +46,18 @@ namespace CheeseCat.Tests
         {
             var before=VillageSquare.Walk(cat,0);
             double distance=0, nearest=double.MaxValue, biggestStep=0;
-            float highest=0;
+            float highest=0, headingError=0;
+            double sliding=0;
             for (int i=1;i<=3600;i++)
             {
                 var p=VillageSquare.Walk(cat,i/60f);
                 double step=Math.Sqrt(Math.Pow(p.X-before.X,2)+Math.Pow(p.Z-before.Z,2));
+                if (p.Pace==0 && before.Pace==0) sliding+=step;
+                if (step>.001)
+                {
+                    float direction=BakerPath.Heading(before.X-p.X,p.Z-before.Z);
+                    headingError=Math.Max(headingError,Math.Abs(BakerPath.Delta(direction,p.Yaw)));
+                }
                 distance+=step;
                 biggestStep=Math.Max(biggestStep,step);
                 nearest=Math.Min(nearest,Math.Sqrt(p.X*p.X+p.Z*p.Z));
@@ -60,6 +67,8 @@ namespace CheeseCat.Tests
             Assert.That(distance,Is.GreaterThan(28));
             Assert.That(nearest,Is.GreaterThan(1.6));
             Assert.That(biggestStep,Is.LessThan(.021));
+            Assert.That(sliding,Is.Zero.Within(.0001));
+            Assert.That(headingError,Is.LessThan(.2f));
             Assert.That(highest,Is.EqualTo(cat==2 ? .41f : 0).Within(.001));
         }
 

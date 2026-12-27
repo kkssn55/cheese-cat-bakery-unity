@@ -360,7 +360,7 @@ namespace CheeseCat.Atelier
                 Tone(Foley.Goal);
             }
             floor.Draw(owner,shopTime,dt);
-            bakery.Street(hud.StreetOpen,hud.Strolling,Safe,Screen.width,Screen.height,outside);
+            bakery.Street(hud.StreetOpen,hud.Strolling,Safe,Screen.width,Screen.height,outside,isolated);
             hud.DrawBakery(bakery,shopTime,dt,audible);
         }
     }

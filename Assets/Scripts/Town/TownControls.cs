@@ -3,7 +3,8 @@ using UnityEngine;
 namespace CheeseCat.Atelier
 {
     // Fingers and the mouse steer the town camera: one finger drags, two pinch, the wheel zooms.
-    // The town has its own input; the shop's floor taps (ShopControls) do not exist in this scene.
+    // Shared by the island and the bakery's village walk. Only the labelled
+    // map, not the walk, uses ShopControls to reach a building.
     public sealed class TownControls
     {
         readonly ITownLens view;

@@ -34,7 +34,9 @@
 dotnet run --project Tools/CoreTests -c Release -- --workers=0 --noresult --test=CheeseCat.Tests.VillageCoreTests
 ```
 
-[단위 검사](../Assets/Tests/EditMode/VillageCoreTests.cs)는 다리 높이, 산책 경로, 확대 중심과 이동 경계를 확인한다. [Unity 플레이어 검사](../Assets/Scripts/Atelier/WorkshopVillageCheck.cs)는 출점 전후의 건물과 버튼을 직접 누르고 화면 전환 전후에 같은 장부와 준비 중인 재료가 유지되는지 살핀다. 두 손가락 확대와 드래그에는 실제 게임과 같은 입력 경로를 쓴다. [CI](../Tools/CI/check_player.sh)는 네 가지 해상도에서 `continuous/village-*.png`와 `continuous/growth-street.png`를 남긴다.
+[단위 검사](../Assets/Tests/EditMode/VillageCoreTests.cs)는 다리 높이, 확대 중심과 이동 경계를 확인한다. 세 고양이의 산책을 각각 60초씩 따라가며 걷는 방향과 몸이 향하는 방향의 차이가 0.2° 미만인지, 방향을 돌릴 때 제자리에서 미끄러지지 않는지도 확인한다.
+
+[Unity 플레이어 검사](../Assets/Scripts/Atelier/WorkshopVillageCheck.cs)는 출점 전후의 건물과 버튼을 직접 누르고 화면 전환 전후에 같은 장부와 준비 중인 재료가 유지되는지 살핀다. 두 손가락 확대와 드래그에는 실제 게임과 같은 입력 경로를 쓴다. 동작 줄이기는 플레이어 안에서 켜고 꺼서 이웃과 물결이 멈추고 다시 움직이는지 확인한다. 기기 설정은 바꾸지 않는다. [CI](../Tools/CI/check_player.sh)는 네 가지 해상도에서 `continuous/village-*.png`와 `continuous/growth-street.png`를 남긴다.
 
 852×393 검사에는 24fps로 8초 동안 실제 게임 카메라를 움직이는 구간이 있다. `workshop-frames` 압축을 푼 뒤 아래 명령을 실행하면 역에서 공원까지 이동하는 영상을 볼 수 있다. 영상 재생 호환성을 위해 아래쪽에 한 줄을 더한다. 촬영 코드는 Linux 검증 플레이어에서만 실행한다.
 

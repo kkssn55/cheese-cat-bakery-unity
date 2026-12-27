@@ -4,6 +4,7 @@ Shader "CheeseCat/VillageGround"
     {
         _MainTex ("Village square", 2D) = "white" {}
         _Shade ("Trees and eaves", 2D) = "black" {}
+        _Clock ("Time on the water", Float) = 0
         _Cast ("Project onto ground", Float) = 0
     }
     SubShader

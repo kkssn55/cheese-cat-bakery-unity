@@ -125,7 +125,7 @@ namespace CheeseCat.Atelier
         public void PanVillage(float dt) => gestures?.Poll(dt);
         public void StopPanning() => gestures?.Feed(0,default,default,0);
 
-        public void Street(bool show,bool walk,Rect safe,float width,float height,float dt)
+        public void Street(bool show,bool walk,Rect safe,float width,float height,float dt,bool isolated)
         {
             if (!show)
             {
@@ -141,7 +141,7 @@ namespace CheeseCat.Atelier
             if (opening)
             {
                 streets.gameObject.SetActive(true);
-                still=SystemMotion.Wanted(SystemMotion.Reduced(),PlayerPrefs.GetInt(TownEntry.ReducedKey,0)!=0);
+                still=!isolated && SystemMotion.Wanted(SystemMotion.Reduced(),PlayerPrefs.GetInt(TownEntry.ReducedKey,0)!=0);
             }
             if (opening || exploring!=walk)
             {

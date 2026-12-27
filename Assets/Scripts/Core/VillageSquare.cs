@@ -117,18 +117,28 @@ namespace CheeseCat
             float time=(seconds+(cat==2 ? 2.3f : cat==1 ? 6.6f : 1.6f))%(2*(leg+1));
             bool back=time>=leg+1;
             float phase=back ? time-leg-1 : time;
-            float progress=Math.Min(1,phase/leg);
+            // Integrate the same short acceleration and braking ramp that the
+            // paws use. The root comes to rest before turning on the spot.
+            const float ramp=1f/6;
+            float edge=Math.Max(0,Math.Min(phase,leg-phase));
+            float pace=Math.Min(1,edge/ramp);
+            float progress=(edge<ramp ? edge*pace*.5f : edge-ramp*.5f)/(leg-ramp);
+            if (phase>leg*.5f) progress=1-progress;
             float u=back ? 1-progress : progress;
             float turn=Math.Max(0,phase-leg);
             turn=turn*turn*(3-2*turn);
             float heading=back ? 1-turn : turn;
-            float pace=Math.Max(0,Math.Min(1,Math.Min(phase,leg-phase)*6));
             float distance=cat==2 ? 7 : 2.54f;
-            float steps=(back ? 1+progress : progress)*distance/(cat==2 ? 3.5f : 3.048f);
+            // VisitorRig plays six strides per unit of Steps. The village cats
+            // cover about half a unit per stride, ending on a whole stride.
+            float steps=(back ? 1+progress : progress)*(cat==2 ? 14 : 5)/6;
             if (cat==2) return new GuestLine.Spot(0,1.87f+distance*u,180*heading,steps,pace);
             int side=cat==0 ? -1 : 1;
+            // Follow the tangent of the curve around the fountain. World X
+            // is reversed in the scene, just as in the queue at the bakery.
+            float yaw=BakerPath.Heading(-side*distance,-1.1f*(1-u));
             return new GuestLine.Spot(side*(1.78f+distance*u),.11f+.55f*(1-u)*(1-u),
-                side*(-89+178*heading),steps,pace);
+                yaw+side*180*heading,steps,pace);
         }
     }
 }
