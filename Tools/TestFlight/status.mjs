@@ -76,7 +76,7 @@ async function main(){
   const credentials=teamKey();
   const get=appleClient(credentials);
   const build=process.env.VERIFIED_BUILD;
-  if (!/^\d{12}$/.test(build||'') || !['202612261326'].includes(build)) fail('Unexpected Apple build requested');
+  if (!/^\d{12}$/.test(build||'') || !['202612270255','202612261326'].includes(build)) fail('Unexpected Apple build requested');
   const apps=await get('apps',{'filter[bundleId]':bundle,'fields[apps]':'bundleId',limit:'2'});
   if (apps.length!==1 || apps[0].attributes.bundleId!==bundle) fail('Exact App Store Connect app not found');
   const app=apps[0].id;
@@ -124,6 +124,7 @@ async function main(){
       if(entry.attributes.expired!==false) fail('Apple did not confirm an active build');
       const encryption=entry.attributes.usesNonExemptEncryption;
       console.log('TestFlight usesNonExemptEncryption',typeof encryption==='boolean'? encryption : 'unset');
+      if(build===previous && encryption!==false) fail('Apple prior app metadata changed');
       const audience = entry.attributes.buildAudienceType;
       if (/^[A-Z_]{1,48}$/.test(audience || '')) console.log('TestFlight build audience', audience);
       console.log('TestFlight build URL https://appstoreconnect.apple.com/apps/'+app+'/testflight/ios/'+entry.id);

@@ -1,53 +1,204 @@
 name: iOS TestFlight
-run-name: 'Check latest build before iOS 27 fix · GET only'
-# Manual, single-build verification of 51954107813. No archive, upload, invitations or review.
+run-name: 'PR #32 · iOS 27 · ${{ inputs.stage }} 0.1.0 (202612270255)'
+# Pinned manual delivery of a single launch fix. Internal testing only.
 on:
   workflow_dispatch:
     inputs:
-      upload_run:
-        description: 'Verify the existing PR #32 upload 51954107813'
-        type: string
+      stage:
+        description: 'Archive, upload the checked build once, or read its processing state'
+        type: choice
+        options: [archive, upload, status]
+        default: archive
         required: true
-
 permissions:
   contents: read
   actions: read
+concurrency:
+  group: cheesecat-ios-launch-fix
+  cancel-in-progress: false
+env:
+  BUILD: '202612270255'
+  VERSION: '0.1.0'
+  EXPORT_RUN: '52041851612'
+  SIMULATOR_RUN: '52044010530'
+  SOURCE: '7301dd77a200ed612ca6729c03583dd6931e921f'
 
 jobs:
-  verify:
-    name: Check previous build and current TestFlight status
+  ship:
+    name: Check device archive and deliver to internal TestFlight
     if: >-
-      github.repository == 'kkssn55/cheese-cat-bakery-unity' &&
-      github.ref == 'refs/heads/codex/testflight-ios27-7301dd7' &&
-      github.actor == github.repository_owner &&
-      github.run_attempt == 1 &&
-      inputs.upload_run == '51954107813'
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
+      github.actor == github.repository_owner && github.repository == 'kkssn55/cheese-cat-bakery-unity' &&
+      github.ref == 'refs/heads/codex/testflight-ios27-7301dd7' && github.run_attempt == 1 &&
+      (inputs.stage == 'archive' || inputs.stage == 'upload')
+    runs-on: ${{ vars.IOS_RUNNER || 'xcode-27' }}
+    timeout-minutes: 60
     steps:
-      - name: Confirm upload run and source CI
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            Tools/CI
+            Tools/TestFlight
+            ProjectSettings
+      - name: Verify PR, simulator evidence and device export
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$REPO/actions/runs/$EXPORT_RUN" |
+            jq -e --arg sha "$SOURCE" '.conclusion=="success" and .head_sha==$sha and .path==".github/workflows/ci.yml" and .head_branch=="feature/continuous-bakery" and .pull_requests[0].number==32'
+          gh api "repos/$REPO/actions/runs/$SIMULATOR_RUN" |
+            jq -e '.conclusion=="success" and .head_sha=="f4e15a2098fbb1a85ffdb7894ff8ac7c65c3151a" and .path==".github/workflows/ios-launch.yml"'
+          # Ship the isolated iOS fix, before the newer guest queue gameplay. Confirm the reviewed PR ancestry.
+          REVIEWED_HEAD='48b9ad49113511ab19dcd86ffad64c6f6c00dd3f'
+          gh api "repos/$REPO/branches/feature%2Fcontinuous-bakery" |
+            jq -e --arg sha "$REVIEWED_HEAD" '.commit.sha==$sha'
+          gh api "repos/$REPO/compare/$SOURCE...$REVIEWED_HEAD" |
+            jq -e --arg sha "$SOURCE" --arg head "$REVIEWED_HEAD" '
+              .status=="ahead" and .behind_by==0 and .merge_base_commit.sha==$sha and
+              .commits[-1].sha==$head and ([.files[].filename | select(test("^(Assets/Plugins/iOS/|Assets/Editor/Ios|ProjectSettings/|Packages/)"))]|length==0)'
+          gh api "repos/$REPO/actions/runs/$EXPORT_RUN/artifacts?per_page=100" |
+            jq -e '[.artifacts[] | select(.name=="ios-xcode" and .expired==false and .digest=="sha256:f97213ac76cc163df1ab004e3f633c506df2d3c296ce6216b8378738970a878f")] | length==1'
+          echo "CI $EXPORT_RUN $SOURCE simulator $SIMULATOR_RUN"
+          gh run download "$EXPORT_RUN" -R "$REPO" -n ios-xcode -D "$RUNNER_TEMP/unity"
+      - name: Select stable Xcode
+        run: |
+          XCODE=$(ls -d /Applications/Xcode*.app | grep -vi beta | sort -V | tail -1)
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+      - name: Verify packaging scripts and iOS export
+        id: prep
+        run: |
+          set -euo pipefail
+          shasum -a 256 -c Tools/TestFlight/verified.sha256
+          python3 Tools/TestFlight/package.py "$RUNNER_TEMP/unity" "$BUILD" "$VERSION"
+      - name: Archive arm64 for iPhone and iPad
+        env:
+          PROJECT: ${{ steps.prep.outputs.project }}
+        run: |
+          set -euo pipefail
+          xcodebuild archive \
+            -project "$PROJECT" -scheme Unity-iPhone -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$BUILD" IPHONEOS_DEPLOYMENT_TARGET=15.0 \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            > "$RUNNER_TEMP/archive.log" 2>&1 || { grep -E "error:|\*\* ARCHIVE" "$RUNNER_TEMP/archive.log" | tail -40; exit 1; }
+          grep -F "ARCHIVE SUCCEEDED" "$RUNNER_TEMP/archive.log"
+          apps=("$RUNNER_TEMP"/App.xcarchive/Products/Applications/*.app)
+          test "${#apps[@]}" -eq 1
+          APP="${apps[0]}"
+          python3 Tools/CI/verify_result.py ios-app "$APP"
+          test "$(plutil -extract CFBundleShortVersionString raw "$APP/Info.plist")" = "$VERSION"
+          test "$(plutil -extract CFBundleVersion raw "$APP/Info.plist")" = "$BUILD"
+          test "$(plutil -extract CFBundleSupportedPlatforms.0 raw "$APP/Info.plist")" = iPhoneOS
+          test -s "$APP/Data/level0" || test -s "$APP/Frameworks/UnityFramework.framework/Data/level0"
+          lipo "$APP/Frameworks/UnityFramework.framework/UnityFramework" -verify_arch arm64
+          lipo "$APP/$(plutil -extract CFBundleExecutable raw "$APP/Info.plist")" -verify_arch arm64
+          test "$(plutil -extract ITSAppUsesNonExemptEncryption raw "$APP/Info.plist")" = false
+          echo "Device archive verified $VERSION $BUILD"
+      - name: Ensure there is no overlapping iOS delivery
+        if: inputs.stage == 'upload'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh api repos/kkssn55/cheese-cat-bakery-unity/actions/runs/51954107813 |
-            jq -e '.conclusion == "success" and .head_sha == "02b11496f1e7c08ee209c38fd084c9bc728e017d" and .run_attempt == 1'
-          gh api repos/kkssn55/cheese-cat-bakery-unity/actions/runs/51907708671 |
-            jq -e '.conclusion == "success" and .head_sha == "9092d6c9b8e2e20bf2e40a2aabbaab636ca6569f"'
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          persist-credentials: false
-          sparse-checkout-cone-mode: false
-          sparse-checkout: /Tools/TestFlight/status.mjs
-      - name: Validate the read-only script
-        run: |
-          set -euo pipefail
-          echo "a16b4217a4fabcb58aafebbf3bcf185a4714634741513e52733711cd5b50ee86  Tools/TestFlight/status.mjs" | sha256sum -c -
-          node --check Tools/TestFlight/status.mjs
-      - name: Read this build's status and group counts from Apple
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs?status=in_progress&per_page=100" |
+            jq -e --argjson self "$GITHUB_RUN_ID" '
+              [.workflow_runs[] | select(.id != $self and (.path | test("testflight|ios[-_]upload";"i")))] | length == 0'
+      - name: Stop if another TestFlight delivery has appeared
+        if: inputs.stage == 'upload'
         env:
           ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
           ASC_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY || secrets.APP_STORE_CONNECT_PRIVATE_KEY_BASE64 }}
           VERIFIED_BUILD: '202612261326'
+        run: |
+          shasum -a 256 -c Tools/TestFlight/verified.sha256
+          node Tools/TestFlight/status.mjs
+      - name: Check the App Store Connect key, bundle and team
+        id: asc
+        if: inputs.stage == 'upload'
+        env:
+          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+          APP_STORE_CONNECT_PRIVATE_KEY_BASE64: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY_BASE64 }}
+          IOS_BUNDLE_ID: com.studioashbell.cheesecatbakery
+          APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+        run: node Tools/CI/asc_resolve.mjs
+      - name: Prepare temporary distribution signing
+        if: inputs.stage == 'upload'
+        env:
+          ASC_KEY_ID: ${{ steps.asc.outputs.key_id }}
+          ASC_ISSUER_ID: ${{ steps.asc.outputs.issuer_id }}
+          ASC_KEY_PATH: ${{ steps.asc.outputs.key_path }}
+          BUNDLE_ID: ${{ steps.asc.outputs.bundle_id }}
+          TEAM_ID: ${{ steps.asc.outputs.team_id }}
+        run: |
+          set -euo pipefail
+          node Tools/CI/asc_signing.mjs setup
+          /usr/libexec/PlistBuddy -c 'Add :testFlightInternalTestingOnly bool true' "$RUNNER_TEMP/export.plist"
+          test "$(plutil -extract testFlightInternalTestingOnly raw "$RUNNER_TEMP/export.plist")" = true
+
+      - name: Sign and upload to TestFlight
+        if: inputs.stage == 'upload'
+        env:
+          ASC_KEY_ID: ${{ steps.asc.outputs.key_id }}
+          ASC_ISSUER_ID: ${{ steps.asc.outputs.issuer_id }}
+          ASC_KEY_PATH: ${{ steps.asc.outputs.key_path }}
+        run: |
+          set -o pipefail
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/export.plist" \
+            -exportPath "$RUNNER_TEMP/export" \
+            -authenticationKeyPath "$ASC_KEY_PATH" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            > "$RUNNER_TEMP/export.log" 2>&1 || {
+              grep -Ei '^(error:|.*Validation failed|.*UPLOAD FAILED|.*EXPORT FAILED)' "$RUNNER_TEMP/export.log" | cut -c 1-260 | head -20
+              exit 1
+            }
+          grep -E 'Progress 100%: Uploaded package is processing|Uploaded Unity-iPhone|EXPORT SUCCEEDED' "$RUNNER_TEMP/export.log"
+          grep -q "EXPORT SUCCEEDED" "$RUNNER_TEMP/export.log"
+
+      - name: Remove the temporary certificate and profile
+        if: always() && inputs.stage == 'upload' && steps.asc.outputs.key_path != ''
+        env:
+          ASC_KEY_ID: ${{ steps.asc.outputs.key_id }}
+          ASC_ISSUER_ID: ${{ steps.asc.outputs.issuer_id }}
+          ASC_KEY_PATH: ${{ steps.asc.outputs.key_path }}
+          BUNDLE_ID: ${{ steps.asc.outputs.bundle_id }}
+          TEAM_ID: ${{ steps.asc.outputs.team_id }}
+        run: node Tools/CI/asc_signing.mjs cleanup
+      - name: Delete temporary key file
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/asc"
+
+  verify:
+    name: Read processing and tester availability for 202612270255
+    needs: ship
+    if: >-
+      always() && !cancelled() && github.actor == github.repository_owner &&
+      github.repository == 'kkssn55/cheese-cat-bakery-unity' &&
+      github.ref == 'refs/heads/codex/testflight-ios27-7301dd7' && github.run_attempt == 1 &&
+      (inputs.stage == 'status' || (inputs.stage == 'upload' && needs.ship.result == 'success'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: Tools/TestFlight
+      - name: Check read-only status code
+        run: |
+          echo "4699a5ebb1ad207a0c361c0b4d60f7b65131dd942ee3adfd5c4e4bbb894eb17b  Tools/TestFlight/status.mjs" | sha256sum -c -
+          node --check Tools/TestFlight/status.mjs
+      - name: Confirm exact release, processing and group status
+        env:
+          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY || secrets.APP_STORE_CONNECT_PRIVATE_KEY_BASE64 }}
+          VERIFIED_BUILD: '202612270255'
         run: node Tools/TestFlight/status.mjs
