@@ -14,7 +14,7 @@ def check_bubble_crop(size, screen):
     scale = math.sqrt(width * height / (1920 * 1080))
     # ShiftHud uses a 339 x 94 ticket. ShopHud.Fit enlarges its contents on
     # small screens. The crop includes 4 px of the shop on all four sides.
-    unit = max(scale, .60, math.ceil(56 / scale) * scale / 104)
+    unit = max(scale, height / 1080, .60, math.ceil(56 / scale) * scale / 104)
     for pixels, length in zip(size, (339, 94)):
         # Independent floor(min) and ceil(max) can add one extra pixel.
         minimum = math.ceil(length * unit) + 8

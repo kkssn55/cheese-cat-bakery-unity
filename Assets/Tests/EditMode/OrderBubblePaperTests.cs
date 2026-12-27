@@ -60,6 +60,7 @@ namespace CheeseCat.Tests
 
         [TestCase(Acceptance.CompactWidth, Acceptance.CompactHeight, Acceptance.CompactCutout)]
         [TestCase(Acceptance.WideWidth, Acceptance.WideHeight, Acceptance.WideCutout)]
+        [TestCase(Acceptance.TabletWidth, Acceptance.TabletHeight, 0)]
         public void TheOrderBubbleShowsThePictureBesideTheLetteringOnClearPaper(int width, int height, int cutout)
         {
             var parent = new GameObject("Order bubble review");

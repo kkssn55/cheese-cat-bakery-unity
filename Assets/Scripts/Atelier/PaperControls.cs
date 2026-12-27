@@ -78,7 +78,10 @@ namespace CheeseCat.Atelier
             text.font=Theme.typeface;
             text.fontStyle=bold && size*Unit*scale>=18 ? FontStyle.Bold : FontStyle.Normal;
             text.Tracking=bold && size>=Theme.title ? Theme.tracking : 0;
-            int floor=Mathf.Max(Mathf.CeilToInt(11.6f/scale),Type(Theme.minimum));
+            // TextGenerator fits in integer device pixels. On a 1024x768 tablet
+            // 19 canvas units can truncate to 11 px, just under the 18-unit floor.
+            int minPixels=Mathf.CeilToInt(Theme.minimum*scale-.0001f);
+            int floor=Mathf.Max(Mathf.CeilToInt(Mathf.Max(11.6f,minPixels)/scale-.0001f),Type(Theme.minimum));
             var actual=Mathf.Max(floor,Type(size));
             text.fontSize=actual;
             text.resizeTextForBestFit=true;

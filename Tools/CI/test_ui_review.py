@@ -17,6 +17,11 @@ class TicketTests(unittest.TestCase):
         for screen, size in [((640, 360), (213, 66)), ((852, 393), (212, 66)), ((1920, 1080), (347, 102))]:
             ui_review.check_bubble_crop(size, screen)
 
+    def test_tablet_ticket_includes_space_for_the_whole_bread(self):
+        ui_review.check_bubble_crop((250, 76), (1024, 768))
+        with self.assertRaisesRegex(ValueError, "crop"):
+            ui_review.check_bubble_crop((217, 66), (1024, 768))
+
     def test_missing_edges_and_unrelated_crops_are_rejected(self):
         for size in [(211, 66), (214, 66), (212, 64), (212, 67), (182, 64), (640, 360)]:
             with self.subTest(size=size), self.assertRaisesRegex(ValueError, "crop"):

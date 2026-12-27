@@ -102,8 +102,8 @@ namespace CheeseCat.Atelier
                 int size=t.resizeTextForBestFit ? gen.fontSizeUsedForBestFit : Mathf.RoundToInt(t.fontSize*t.pixelsPerUnit);
                 float reference = size/scale;
                 minText1080 = Mathf.Min(minText1080,reference);
-                Need(size>=Mathf.FloorToInt(art.theme.minimum*hud.Safe.lossyScale.x),
-                    $"Small text {t.transform.parent.name} {size}px ({reference:F2}px at 1080p)");
+                Need(reference+.0001f>=art.theme.minimum,
+                    $"Small text {t.transform.parent.name} {size}px ({reference:F2}px at 1080p) {t.text}");
             }
         }
 

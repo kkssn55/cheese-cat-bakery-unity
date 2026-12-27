@@ -16,8 +16,12 @@ namespace CheeseCat.Atelier
         float GaugeHeight => U(64);
         float RailWidth => U(131);
         float ActionClearance => ActionHeight+Gap;
-        float BubbleWidth => U(339);
-        float BubbleHeight => U(94);
+        // The reviewed loaf has a minimum size relative to screen height. On
+        // 4:3 tablets the canvas matches both axes and falls below that size.
+        // Grow the whole ticket so the words keep their gap beside the loaf.
+        float BubbleUnit => Mathf.Max(Unit,height/(Theme.reference.y*scale));
+        float BubbleWidth => 339*BubbleUnit;
+        float BubbleHeight => 94*BubbleUnit;
         float ReceiptWidth => DialogW;
         float ReceiptHeight => U(315)+ActionHeight;
         public const float LoafLeft = .033f, LoafRight = .265f, InkLeft = .279f, InkRight = .96f;
