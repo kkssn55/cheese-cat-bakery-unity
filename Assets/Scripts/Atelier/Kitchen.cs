@@ -66,6 +66,9 @@ namespace CheeseCat.Atelier
             // Continue the hand-painted village meadow outside the shop, also at 0.8x.
             // Sample the flowered north-west corner away from the river and road.
             var grass=new Material(art.villageGround) { name="Bakery garden", mainTexture=art.square };
+            // The garden has no village tree or paw masks. Use the same painted
+            // wash without sampling five empty shadow layers behind the shop.
+            grass.EnableKeyword("BAKE_GARDEN");
             grass.SetTexture("_Paper",art.stationery);
             grass.SetVector("_Square",new Vector4(.225f,.785f,-.0125f,-.0166f));
             grass.SetVector("_Extent",new Vector4(0,0,.02f,.02f));

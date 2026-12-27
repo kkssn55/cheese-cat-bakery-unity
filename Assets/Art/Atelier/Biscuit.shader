@@ -4,10 +4,7 @@ Shader "CheeseCat/Biscuit"
     {
         _MainTex ("Albedo", 2D) = "white" {}
         _Painted ("Vertex pigment", Float) = 0
-        _Flame ("Hearth", Float) = 0
-        _Floor ("Receives footsteps", Float) = 0
         _Sun ("Window light", 2D) = "black" {}
-        _ShadowPass ("Project furniture", Float) = 0
     }
     SubShader
     {
@@ -19,13 +16,15 @@ Shader "CheeseCat/Biscuit"
             #pragma target 3.0
             #pragma vertex vert
             #pragma fragment frag
+            // Never evaluate the flame, contact shadows or silhouette pass
+            // on every cat and furnishing. Runtime materials select one mode.
+            #pragma multi_compile_local _ BAKE_FLOOR BAKE_FIRE BAKE_SHADOW
+            #pragma multi_compile_local _ BAKE_PLAIN
             #include "UnityCG.cginc"
 
             sampler2D _MainTex, _Sun;
-            float _ShadowPass;
-            half _Painted, _Flame, _Floor;
+            half _Painted;
             float4 _Baker, _Customer, _Next, _Last, _Work;
-            float _Clock;
             struct Vertex {
                 float4 vertex : POSITION;
                 float3 normal : NORMAL;
@@ -43,24 +42,27 @@ Shader "CheeseCat/Biscuit"
             {
                 Surface o;
                 float3 w = mul(unity_ObjectToWorld, v.vertex).xyz;
-                float h = max(0.0, w.y - .71) * _Flame;
-                w.x += h * .14 * sin(_Clock * 5.4 + w.x * 17.);
-                w.y += h * .13 * sin(_Clock * 7.3 + w.x * 20.);
-                o.world = w;
-                o.pos = mul(UNITY_MATRIX_VP, float4(w, 1));
-                // On opening the bakery, project the imported furniture once onto a horizontal
-                // receiver. The diagonal is the same on Metal, Vulkan and OpenGL.
-                if (_ShadowPass > .5)
-                {
+                #ifdef BAKE_SHADOW
+                    // Project the imported furniture on the shop floor once.
+                    UNITY_INITIALIZE_OUTPUT(Surface, o);
                     float2 uv = (w.xz + w.y * float2(-.31, .41)) / float2(10., 5.);
                     #if UNITY_UV_STARTS_AT_TOP
                         uv.y = -uv.y;
                     #endif
                     o.pos = float4(uv, .5, 1.);
-                }
-                o.normal = UnityObjectToWorldNormal(v.normal);
-                o.pigment = lerp(half3(1,1,1), LinearToGammaSpace(v.color.rgb), _Painted);
-                o.uv = v.uv;
+                #else
+                    #ifdef BAKE_FIRE
+                        float h = max(0.0, w.y - .71);
+                        w.x += h * .14 * sin(_Work.z * 5.4 + w.x * 17.);
+                        w.y += h * .13 * sin(_Work.z * 7.3 + w.x * 20.);
+                    #endif
+                    o.world = w;
+                    o.pos = mul(UNITY_MATRIX_VP, float4(w, 1));
+                    o.normal = UnityObjectToWorldNormal(v.normal);
+                    o.pigment = half3(1,1,1);
+                    if (_Painted > .5) o.pigment = LinearToGammaSpace(v.color.rgb);
+                    o.uv = v.uv;
+                #endif
                 return o;
             }
 
@@ -77,12 +79,21 @@ Shader "CheeseCat/Biscuit"
             }
             half4 frag(Surface i) : SV_Target
             {
-                if (_ShadowPass > .5) return 1;
-                half3 paint = tex2Dbias(_MainTex, float4(i.uv,0,-1.65)).rgb;
-                #ifndef UNITY_COLORSPACE_GAMMA
-                paint = LinearToGammaSpace(paint);
+                #ifdef BAKE_SHADOW
+                    return 1;
+                #else
+                #ifdef BAKE_PLAIN
+                    half3 paint = i.pigment;
+                #else
+                    half3 paint = tex2Dbias(_MainTex, float4(i.uv,0,-1.65)).rgb;
+                    #ifndef UNITY_COLORSPACE_GAMMA
+                        paint = LinearToGammaSpace(paint);
+                    #endif
+                    paint *= i.pigment;
                 #endif
-                paint *= i.pigment;
+                #ifdef BAKE_FIRE
+                    half3 col = paint * 1.14 + half3(.14,.028,.01);
+                #else
                 half3 n = normalize(i.normal);
                 half3 v = normalize(UNITY_MATRIX_V[2].xyz);
                 half sun = saturate(dot(n, normalize(half3(.52,.78,.50))) * .50 + .48);
@@ -93,12 +104,10 @@ Shader "CheeseCat/Biscuit"
                 col += half3(.40,.31,.21) * pow(1. - saturate(dot(n,v)),2.5) * rim;
                 col += half3(.039,.034,.026) * pow(saturate(dot(normalize(v+half3(.6,.9,.6)),n)),7.);
                 float3 fire = i.world - lerp(float3(.243, .98, -1.04), float3(-.28, .98, -1.34), _Work.y);
-                float warmth = (.83+.064*sin(_Clock*6.)+.037*sin(_Clock*9.4)+.26*_Work.x)
-                    * exp2(-dot(fire,fire)*2.1);
+                float warmth = _Work.x * exp2(-dot(fire,fire)*2.1);
                 col += warmth * half3(.64,.246,.048);
-                col = lerp(col, paint * 1.14 + half3(.14,.028,.01), _Flame);
-                if (_Floor > .5)
-                {
+                #endif
+                #ifdef BAKE_FLOOR
                     half ink = contact(i.world.xz, _Baker) + contact(i.world.xz, _Customer)
                         + contact(i.world.xz, _Next) + contact(i.world.xz, _Last);
                     if (_Work.y > .5)
@@ -119,8 +128,9 @@ Shader "CheeseCat/Biscuit"
                         ink += .18 * pool(i.world.xz - float2(4.38,1.048),float2(2.1,3.5));
                     }
                     col *= 1. - saturate(ink) * half3(.83,1.,1.05);
-                }
-                else col *= lerp(.78,1.,smoothstep(.0,.134,i.world.y));
+                #else
+                    col *= lerp(.78,1.,smoothstep(.0,.134,i.world.y));
+                #endif
                 if (_Work.y > .5)
                 {
                     // A warm key light with cooler ambient fill. Keep flour, sugar and
@@ -139,6 +149,7 @@ Shader "CheeseCat/Biscuit"
                 col = GammaToLinearSpace(max(0.,col));
                 #endif
                 return half4(col, 1);
+                #endif
             }
             ENDCG
         }

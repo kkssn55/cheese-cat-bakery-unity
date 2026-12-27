@@ -23,6 +23,7 @@ Shader "CheeseCat/VillageGround"
             #pragma target 3.0
             #pragma vertex vert
             #pragma fragment frag
+            #pragma multi_compile_local _ BAKE_GARDEN
             #include "UnityCG.cginc"
             #include "Pencil.cginc"
             sampler2D _MainTex, _Shade, _Moving;
@@ -85,6 +86,7 @@ Shader "CheeseCat/VillageGround"
                 half3 color=Meadow(lerp(paint,foam,.8*water),PaperGrain(local),water);
                 color+=water*.052*sin(phase*1.9)*sin(local.x*4.2-_Clock*2.3);
 
+                #ifndef BAKE_GARDEN
                 // The broad tree shadow is cached. A second, smaller mask
                 // projects the actual moving skins, including ears, paws and tails.
                 float2 shade=local*_Extent.zw+.5;
@@ -95,6 +97,7 @@ Shader "CheeseCat/VillageGround"
                 ink+=.197*paws+.15*smoothstep(.54,.97,paws)
                     +.185*tex2Dlod(_Moving,float4(shade,0,2.05)).r;
                 color*=1.-saturate(ink)*half3(.84,1.,.72);
+                #endif
                 return half4(Daylight(color),1);
             }
             ENDCG

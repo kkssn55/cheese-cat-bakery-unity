@@ -174,7 +174,7 @@ namespace CheeseCat.Atelier
             }
             if (!sunlight.IsCreated() && !sunlight.Create()) return;
             var stamp = new Material(shader);
-            stamp.SetFloat("_ShadowPass",1);
+            stamp.EnableKeyword("BAKE_SHADOW");
             using (var draw = new CommandBuffer { name="Window light on shop floor" })
             {
                 draw.SetRenderTarget(sunlight);

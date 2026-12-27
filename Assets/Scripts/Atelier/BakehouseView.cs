@@ -151,8 +151,9 @@ namespace CheeseCat.Atelier
                     material = new Material(shader) { name = type };
                     if (texture != null) material.mainTexture = texture;
                     material.SetFloat("_Painted", painted ? 1 : 0);
-                    material.SetFloat("_Floor", type == "floor" ? 1 : 0);
-                    material.SetFloat("_Flame", type == "fire" ? 1 : 0);
+                    if (type == "fire") material.EnableKeyword("BAKE_FIRE");
+                    else if (type == "floor") material.EnableKeyword("BAKE_FLOOR");
+                    if (!texture) material.EnableKeyword("BAKE_PLAIN");
                     materials.Add((texture, painted, type), material);
                 }
                 part.sharedMaterial = material;
@@ -220,11 +221,11 @@ namespace CheeseCat.Atelier
 
         public void Illuminate(float seconds, bool baking)
         {
-            foreach (var material in materials.Values)
-            {
-                material.SetFloat(ClockId, seconds);
-                material.SetVector(WorkId, new Vector4(baking ? 1 : 0, overhead ? 1 : 0, 0, 0));
-            }
+            // All surfaces share one hearth. Its brightness varies with the frame,
+            // not the fragment. Only fire vertices need the time component.
+            var glow=.83f+.064f*Mathf.Sin(seconds*6f)+.037f*Mathf.Sin(seconds*9.4f)+(baking ? .26f : 0);
+            var work=new Vector4(glow,overhead ? 1 : 0,seconds,0);
+            foreach (var material in materials.Values) material.SetVector(WorkId,work);
             var p = Baker.position;
             lights.SetVector(BakerId, new Vector4(p.x, p.z, 0, 1));
             var g = Visitor ? Visitor.position : Vector3.zero;

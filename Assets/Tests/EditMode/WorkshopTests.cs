@@ -185,6 +185,54 @@ namespace CheeseCat.Tests
             }
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void OnlyTheFireAndFloorUseTheirOwnLightingPasses(bool overhead)
+        {
+            var art=WorkshopArt.Load();
+            Assert.That(art.biscuit.isSupported);
+            Assert.That(ShaderUtil.ShaderHasError(art.biscuit),Is.False);
+            var parent=new GameObject("Warm shop");
+            var camera=parent.AddComponent<Camera>();
+            camera.enabled=false;
+            try
+            {
+                using (var view=new BakehouseView(art,parent.transform,camera,overhead))
+                {
+                    var items=view.Root.GetComponentsInChildren<Renderer>();
+                    var fire=items.Where(r=>r.name=="Fire").Select(r=>r.sharedMaterial).Distinct().Single();
+                    var floor=items.Single(r=>r.name=="Floorboards").sharedMaterial;
+                    var oven=items.Where(r=>r.name=="Hearth").Select(r=>r.sharedMaterial).Distinct().Single();
+                    Assert.That(fire.IsKeywordEnabled("BAKE_FIRE"));
+                    Assert.That(floor.IsKeywordEnabled("BAKE_FLOOR"));
+                    Assert.That(items.Single(r=>r.name=="Saffron").sharedMaterial.IsKeywordEnabled("BAKE_FLOOR"));
+                    Assert.That(!fire.IsKeywordEnabled("BAKE_FLOOR") && !floor.IsKeywordEnabled("BAKE_FIRE"));
+                    Assert.That(!oven.IsKeywordEnabled("BAKE_FLOOR") && !oven.IsKeywordEnabled("BAKE_FIRE"));
+                    Assert.That(!items.Any(r=>r.sharedMaterial.IsKeywordEnabled("BAKE_SHADOW")));
+                    foreach (var material in items.Select(r=>r.sharedMaterial).Distinct())
+                    {
+                        if (material.shader!=art.biscuit) continue;
+                        if (material.mainTexture && !string.IsNullOrEmpty(AssetDatabase.GetAssetPath(material.mainTexture)))
+                            Assert.That(!material.IsKeywordEnabled("BAKE_PLAIN"));
+                    }
+                    if (overhead)
+                    {
+                        var grass=items.Single(r=>r.name=="Kitchen garden").sharedMaterial;
+                        Assert.That(grass.IsKeywordEnabled("BAKE_GARDEN"));
+                    }
+                    view.Illuminate(0,false);
+                    Assert.That(oven.GetVector("_Work").x,Is.EqualTo(.83f).Within(.0001f));
+                    view.Illuminate(2.8f,true);
+                    var work=fire.GetVector("_Work");
+                    Assert.That(work.x,Is.EqualTo(1.09f+.064f*Mathf.Sin(16.8f)+.037f*Mathf.Sin(26.32f)).Within(.0001f));
+                    Assert.That(work.y,Is.EqualTo(overhead ? 1f : 0f));
+                    Assert.That(work.z,Is.EqualTo(2.8f));
+                    Assert.That(floor.GetVector("_Work"),Is.EqualTo(work));
+                }
+            }
+            finally { Object.DestroyImmediate(parent); }
+        }
+
         [Test]
         public void IdleBakerLeavesTheCentreOfTheHotTrayVisible()
         {
