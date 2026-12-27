@@ -48,7 +48,9 @@ namespace CheeseCat.Atelier
             float size=piece.Size/Mathf.Max(b.size.x,b.size.y,b.size.z);
             var facing=Quaternion.Euler(0,-piece.Turn,0);
             var foot=new Vector3(b.center.x,b.min.y,b.center.z);
-            float y=piece.Model==VillageSquare.Bridge ? VillageSquare.BridgeFoot : 0;
+            // The miniature plinths have rounded undersides. Embed the bottom
+            // two percent so the entire base rests on the grass.
+            float y=piece.Model==VillageSquare.Bridge ? VillageSquare.BridgeFoot : -.02f*piece.Size;
             item.transform.localPosition=World(piece.X,y,piece.Z)-facing*foot*size;
             item.transform.localRotation=facing;
             item.transform.localScale=Vector3.one*size;
@@ -103,7 +105,8 @@ namespace CheeseCat.Atelier
         public Vector2 Address(int id)
         {
             var site=VillageSquare.Shops[id];
-            return Camera.WorldToScreenPoint(World(site.X,0,StreetZ+(id==0 ? -2.28f : 1.28f)));
+            // Leave room for the cat at the fountain and the two passing walkers.
+            return Camera.WorldToScreenPoint(World(site.X,0,StreetZ+(id==0 ? -2.93f : 1.77f)));
         }
 
         void DrawVillage(float dt)

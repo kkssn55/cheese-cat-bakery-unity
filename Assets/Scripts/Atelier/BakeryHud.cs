@@ -153,13 +153,19 @@ namespace CheeseCat.Atelier
                 var item=(WorkPlace)(k+1);
                 float x=-45+63*k;
                 var tap=Press<PantryButton>(rail.transform,"Bin "+item,Ivory,()=>Order(item));
+                // A long press changes both the number and the glaze on release.
+                // Do not fade the darker pressed tint across that new number.
+                var tint=tap.colors;
+                tint.pressedColor=new Color(1,.95f,.87f,1);
+                tint.fadeDuration=0;
+                tap.colors=tint;
                 tap.Measure=()=>Order(item,true);
                 Place(tap.transform,.5f,.5f,x,2,59,60);
                 Glaze(tap.image,60);
                 bins[k]=tap;
                 // Keep the complete icon above the entire number box at every scale.
-                supplies[k]=Art(tap.transform,art.Tool(new[] { "flour","milk","egg" }[k]),0,13,30,24);
-                ratios[k]=InkAt(tap.transform,"",16,0,-9,43,18);
+                supplies[k]=Art(tap.transform,art.Tool(new[] { "flour","milk","egg" }[k]),0,15,30,24);
+                ratios[k]=InkAt(tap.transform,"",16,0,-7,43,18);
                 checks[k]=Art(tap.transform,art.Tool("check"),18,15,18,18);
             }
             var count=Paper(rail.transform,"Batch",art.Tool("sky"),()=>ShowPage(Page.Portions),146,2,60,55);

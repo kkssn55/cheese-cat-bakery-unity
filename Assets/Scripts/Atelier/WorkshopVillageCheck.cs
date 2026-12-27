@@ -118,8 +118,10 @@ namespace CheeseCat.Atelier
             Need(lens.orthographicSize<before,"Village pinch ignored");
             var eye=lens.transform.position;
             controls.Feed(1,mid,mid,Step);
+            // Follow the upper lane so that the closest roofs stay below the controls.
+            var lane=new Vector2(Safe.width*.23f,Safe.height*.18f);
             foreach (var frameName in Traverse(36,t=>
-                controls.Feed(1,mid+Vector2.right*(Safe.width*.23f*t),mid,Step))) yield return frameName;
+                controls.Feed(1,mid+lane*t,mid,Step))) yield return frameName;
             controls.Feed(0,mid,mid,Step);
             Need(Vector3.Distance(eye,lens.transform.position)>1,"Village drag ignored");
             foreach (var frameName in Traverse(18)) yield return frameName;
