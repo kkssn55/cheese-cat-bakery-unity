@@ -11,6 +11,17 @@ import ios_launch
 import ui_review
 
 
+class TicketTests(unittest.TestCase):
+    def test_ticket_scale_and_outward_rounding(self):
+        for screen, size in [((640, 360), (213, 66)), ((852, 393), (212, 66)), ((1920, 1080), (347, 102))]:
+            ui_review.check_bubble_crop(size, screen)
+
+    def test_missing_edges_and_unrelated_crops_are_rejected(self):
+        for size in [(211, 66), (214, 66), (212, 64), (212, 67), (182, 64), (640, 360)]:
+            with self.subTest(size=size), self.assertRaisesRegex(ValueError, "crop"):
+                ui_review.check_bubble_crop(size, (640, 360))
+
+
 class ScreenTests(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()

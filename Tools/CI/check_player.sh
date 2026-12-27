@@ -91,6 +91,7 @@ import os
 from pathlib import Path
 import struct
 import sys
+from Tools.CI.ui_review import check_bubble_crop
 
 folder = Path(os.environ['BAKERY_FRAMES'])
 expected = tuple(map(int, sys.argv[1].split('x')))
@@ -223,8 +224,8 @@ for name in bubble:
         raise ValueError(f'Invalid order bubble JPEG: {name}')
     close = (folder/'docs'/'renders'/'bubble'/f'{name}-close.png').read_bytes()
     size = struct.unpack_from('>II', close, 16)
-    # The bubble is 182 by 64 units of the canvas, with four pixels of the room on every side.
-    if not close.startswith(b'\x89PNG\r\n\x1a\n') or not (150 <= size[0] <= 210 and 55 <= size[1] <= 80):
+    check_bubble_crop(size, expected)
+    if not close.startswith(b'\x89PNG\r\n\x1a\n'):
         raise ValueError(f'Invalid order bubble close-up: {name} {size}')
 print(f'Bakery bubble files {sys.argv[1]} shots={len(bubble)}')
 
