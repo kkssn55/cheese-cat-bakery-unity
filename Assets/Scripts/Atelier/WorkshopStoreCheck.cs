@@ -98,7 +98,7 @@ namespace CheeseCat.Atelier
             if (arrive!=null) Need(arrive(), $"Shop stuck at {owner.Store.Step} heading for {owner.Current} on {owner.Store.Customer}");
         }
 
-        IEnumerable<string> Shot(string label)
+        void RevealOrder()
         {
             var talk=hud.Safe.GetComponentInChildren<CounterDialogue>();
             if (talk)
@@ -111,6 +111,11 @@ namespace CheeseCat.Atelier
                     talk.GetComponentsInChildren<Text>().Any(t=>t.text.Contains("예산") && t.text.Contains("판매가")),
                     "First tap did not reveal the order");
             }
+        }
+
+        IEnumerable<string> Shot(string label)
+        {
+            RevealOrder();
             yield return label;
             yield return BlankFrame;
         }

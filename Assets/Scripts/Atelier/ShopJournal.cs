@@ -106,6 +106,7 @@ namespace CheeseCat.Atelier
             else if (page==Page.Tags) ShowPage(Page.Price);
             else if (page==Page.Review) ShowPage(Page.Policy);
             else if (page==Page.Supply) ShowPage(Page.Menu);
+            else if (page==Page.Introduce) ShowPage(choiceOrigin);
             else if (page==Page.Plan || page==Page.Menu || page==Page.Post || page==Page.Window) ShowPage(Page.Advice);
             else if (page==Page.Camera || page==Page.Picture) ShowPage(Page.Friends);
             else if (page==Page.Daily) ShowPage(Page.Mission);
@@ -156,6 +157,7 @@ namespace CheeseCat.Atelier
                 case Page.Offers: OffersPage(); break;
                 case Page.Menu: MenuPage(); break;
                 case Page.Supply: SupplyPage(); break;
+                case Page.Introduce: IntroductionPage(); break;
                 case Page.Post: PostPage(); break;
                 case Page.Window: WindowPage(); break;
                 case Page.Plan: ProjectPage(); break;
@@ -544,10 +546,7 @@ namespace CheeseCat.Atelier
 
             bool stocked=Store.Stock(id)>0;
             int tier=BakeryBusiness.BudgetTier(id,Store.Limit);
-            var substitute=Bread.None;
-            foreach (var r in ShopMenu.All)
-                if (r.Id!=id && Store.CanOffer(r.Id) && (substitute==Bread.None || Store.Price(r.Id)>Store.Price(substitute)))
-                    substitute=r.Id;
+            var substitute=Store.Substitute;
             float y=h/2+Gap+row/2;
             float size=U(332);
             Button Answer(string key,string label,UnityAction act,bool main=false)
@@ -576,6 +575,8 @@ namespace CheeseCat.Atelier
                     Post(Foley.Coins);
                     ShowPage(Page.Floor);
                 },true);
+            else if (Store.Stranded!=Bread.None)
+                Answer("Window pick","다음 손님에게 소개",Introduce,true);
             else
             {
                 var make=Answer("Make order",run.CanPrepare ? Name(id)+" 재료 담기" : "먼저 작업을 마쳐요",

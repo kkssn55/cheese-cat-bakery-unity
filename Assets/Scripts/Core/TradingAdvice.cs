@@ -3,7 +3,7 @@ using System;
 namespace CheeseCat
 {
     public enum Pressure { Clear, Busy, SoldOut, Full, ShortOfFunds, OffMenu, Price, Late, Ready }
-    public enum Suggestion { Prepare, Goal, Price, Match, Offer, Ledger, Assign, Collect, Rest, EditMenu, Send, Serve }
+    public enum Suggestion { Prepare, Goal, Price, Match, Offer, Ledger, Assign, Collect, Rest, EditMenu, Send, Serve, Introduce }
 
     // This observation makes no changes to the store, even while drawing previews.
     public readonly struct Advice
@@ -96,6 +96,21 @@ namespace CheeseCat
             Advice Tip(Pressure problem,Suggestion action,Bread bread) =>
                 new Advice(problem,action,bread,WaitingBehind,seconds,missing,next);
 
+            if (id!=Bread.None && Reserved(id)==0)
+            {
+                bool full=Space==0;
+                if (full || BatchCost(ShopMenu.Get(id),1)>Cash)
+                {
+                    if (full && !Owns(FitOut.Showcase)) next=FitOut.Showcase;
+                    var blocked=full ? Pressure.Full : Pressure.ShortOfFunds;
+                    var offer=Substitute;
+                    if (offer!=Bread.None) return Tip(blocked,Suggestion.Offer,offer);
+                    var pick=Stranded;
+                    if (pick!=Bread.None) return Tip(blocked,Suggestion.Introduce,pick);
+                    if (!full && Sample) return Tip(blocked,Suggestion.Prepare,Bread.Cheese);
+                    return Tip(blocked,Suggestion.EditMenu,id);
+                }
+            }
             if (id!=Bread.None && !WillPay(id,Limit))
             {
                 if (Staff==0 && Tables>2) next=FloorLevel==0 ? FitOut.Floor : FitOut.Staff;
@@ -104,13 +119,6 @@ namespace CheeseCat
             if (CanServe) return Tip(Pressure.Ready,Suggestion.Serve,id);
             if (id!=Bread.None && Stock(id)==0)
             {
-                if (Reserved(id)==0 && Space==0)
-                {
-                    if (!Owns(FitOut.Showcase)) next=FitOut.Showcase;
-                    return Tip(Pressure.Full,Customer==BuyerStep.Waiting ? Suggestion.Offer : Suggestion.Goal,id);
-                }
-                if (Reserved(id)==0 && BatchCost(ShopMenu.Get(id),1)>Cash)
-                    return Tip(Pressure.ShortOfFunds,Sample ? Suggestion.Prepare : Suggestion.Offer,Sample ? Bread.Cheese : id);
                 if (Automatic && Goal(id)==0 && Reserved(id)==0)
                     return Tip(Pressure.OffMenu,Suggestion.Goal,id);
                 if (Step==BakeStep.Ready || Step==BakeStep.OnTray)

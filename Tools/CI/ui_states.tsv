@@ -96,6 +96,12 @@ interface/ui-trade-supply.png	Supply
 interface/ui-trade-overfull.png	Supply
 interface/ui-trade-assort.png	Supply
 interface/ui-trade-new-goals.png	Advice
+interface/ui-trade-stranded.png	Advice
+interface/ui-trade-introduce.png	Introduce
+interface/ui-trade-last-option.png	Customer
+interface/ui-trade-pick.png	Floor
+interface/ui-trade-open-slot.png	Floor
+interface/ui-trade-risk.png	Introduce
 interface/ui-trade-inbox.png	Floor
 interface/ui-trade-unread.png	Ledger
 interface/ui-trade-invite.png	Post

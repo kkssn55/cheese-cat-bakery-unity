@@ -84,7 +84,8 @@ namespace CheeseCat
             return left > 0;
         }
 
-        Bread NextDay(int index) => index == 0 ? book.featured :
+        Bread NextDay(int index) => index == 0 ?
+            (Completed==Guests && WindowPick!=Bread.None ? WindowPick : book.featured) :
             MenuSelection==0 ? MenuFor(Math.Min(MaxDay, Day + 1), index) :
             BoardOrder(MenuSelection,Math.Min(MaxDay,Day+1),index);
 
@@ -192,6 +193,7 @@ namespace CheeseCat
             if (outlet.Count > 0) return outlet;
             for (int i = Completed; i < Guests; i++)
             {
+                if (i==Completed && WindowPick!=Bread.None) continue;
                 var id = Request(i);
                 if (second && id == book.batch || !WillPay(id, Budget(i))) continue;
                 var plan = BatchFor(id, space);

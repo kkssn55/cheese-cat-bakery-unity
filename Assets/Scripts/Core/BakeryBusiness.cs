@@ -225,6 +225,7 @@ namespace CheeseCat
         public Bread Request(int index)
         {
             if (index < 0 || index >= Guests) return Bread.None;
+            if (index == Completed && WindowPick != Bread.None) return WindowPick;
             if (index == Completed && book.ticket != Bread.None) return book.ticket;
             if (index == 0 || index == Guests - 1) return book.featured;
             return MenuSelection==0 ? UsualOrder(index) : BoardOrder(MenuSelection,Day,index);
@@ -463,6 +464,7 @@ namespace CheeseCat
             Sell(id, price);
             book.lastSale = id;
             book.lastPrice = price;
+            book.dining.windowPick = Bread.None;
             book.ticket = Bread.None;
             book.completed++;
             book.visitTime = -Exit;
@@ -487,6 +489,7 @@ namespace CheeseCat
                 book.report.stockMiss = Wanted;
             }
             book.missed++;
+            book.dining.windowPick = Bread.None;
             book.ticket = Bread.None;
             book.completed++;
             book.lastSale = Bread.None;

@@ -302,9 +302,13 @@ namespace CheeseCat.Atelier
                     $"계산 담당이 있으면 {Store.ClerkMatches}명 더 예산에 맞출 수 있어요." :
                     Store.Deal>0 ? $"예산 {Store.Deal}골드 · 이번만 깎아 줄까요?" :
                     a.Bread!=Bread.None ? Name(a.Bread)+" 값이 예산을 넘어요." : "예산에 맞춰 줄 계산 담당이 필요해요.";
-                case Pressure.Full: return "빈칸이 없어요. 다른 빵을 권해 볼까요?";
                 case Pressure.OffMenu: return Name(a.Bread)+" 보충 목표가 0개예요.";
-                case Pressure.ShortOfFunds: return Store.Sample ? "밀가루 가게에서 치즈빵 한 개를 지원해요." : "재료비가 부족해요. 남은 빵을 권해요.";
+                case Pressure.Full: case Pressure.ShortOfFunds:
+                    if (Store.Sample) return "밀가루 가게에서 치즈빵 한 개를 지원해요.";
+                    var why=a.Problem==Pressure.Full ? "빈칸 없음" : "재료비 부족";
+                    if (a.Action==Suggestion.Offer) return why+" · "+Name(a.Bread)+"은 예산에 맞아요.";
+                    if (a.Action==Suggestion.Introduce) return $"{why} · {Name(a.Bread)} {Store.Stock(a.Bread)}개 남았어요.";
+                    return why+" · 남은 빵을 메뉴에 올려요.";
                 case Pressure.SoldOut: return Name(a.Bread)+" 품절 · 지금 한 판 구워요.";
                 case Pressure.Ready: return "지금 빵을 건네면 기다리지 않아요.";
                 case Pressure.Busy: return "굽는 동안 손님이 기다리고 있어요.";
@@ -317,7 +321,8 @@ namespace CheeseCat.Atelier
         string ShortAction(Advice a) => a.Action switch
         {
             Suggestion.Price => "가격 비교", Suggestion.Goal => "재고 조정", Suggestion.Match => "이번만 할인",
-            Suggestion.Offer => "손님 응대", Suggestion.Assign or Suggestion.Rest => "업무 나누기",
+            Suggestion.Offer => "손님 응대", Suggestion.Introduce => "다음 손님에게 소개",
+            Suggestion.Assign or Suggestion.Rest => "업무 나누기",
             Suggestion.Prepare => "재료 담기", Suggestion.Collect => "진열하기",
             Suggestion.Send => "지점 납품", Suggestion.Serve => "빵 건네기", Suggestion.Ledger => "가게 장부", _ => "메뉴판 편집"
         };
@@ -331,6 +336,7 @@ namespace CheeseCat.Atelier
                 case Suggestion.Match:
                     if (Store.Haggle()) { Post(Foley.Coins); gateRest=GateRest; }
                     ShowPage(Page.Floor); return;
+                case Suggestion.Introduce: Introduce(); return;
                 case Suggestion.Offer: ShowPage(Store.Customer==BuyerStep.Waiting ? Page.Customer : Page.Ledger); return;
                 case Suggestion.Assign: case Suggestion.Rest:
                     worker=a.Action==Suggestion.Rest ? Store.NeedsRest :

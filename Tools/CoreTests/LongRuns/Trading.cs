@@ -324,6 +324,61 @@ static class Trading
         output.WriteLine($"{menu}\t{heat}\t{rail}\t{park}\t{station}\t{picnic}\t{income}\t{served}\t{missed}\t{gross}\t{bill}\t{wages+s.Wages}\t{net}\t{s.OnDisplay}\t{adopt}");
     }
 
+    // Three minutes after taking a high-value recipe off a full display.
+    // Always start with the same paid stock. No upgrades, bonuses or extra visits.
+    static void ReopenCase(TextWriter output,Bread id,int day,int percent,string choice)
+    {
+        var model=Start().Store.Snapshot();
+        model.day=day;
+        model.unlocked=1<<(int)Bread.Melon;
+        model.dining.menu=1<<(int)Bread.Cheese;
+        model.targets[(int)id]=0;
+        if (!BakeryBusiness.TryRestore(model,out var shell)) throw new Exception("window date");
+        model.made[(int)id]=model.stock[(int)id]=shell.Capacity;
+        model.materials=shell.Cost(ShopMenu.Get(id))*shell.Capacity;
+        model.opening=model.cash+model.materials;
+        if (!BakeryBusiness.TryRestore(model,out var s) || !s.SetTag(id,percent)) throw new Exception("window stock");
+        var run=new ShopRun(s);
+        int first=0,picks=0,offers=0,deals=0,paid=0,lost=0,opening=s.Cash,excess=0;
+        int previous=0;
+        for (int t=Step;t<=180000;t+=Step)
+        {
+            s.Advance(Step);
+            run.Tick(Step*.001f);
+            if (choice!="wait" && s.Customer==BuyerStep.Waiting && t%500==0)
+            {
+                if (s.Substitute!=Bread.None && s.Offer(s.Substitute)) offers++;
+                else if (s.Stranded==id)
+                {
+                    if (choice=="relist")
+                    {
+                        if (!s.PostMenu((1<<(int)id)|(1<<(int)Bread.Cheese))) throw new Exception("post leftovers");
+                    }
+                    else
+                    {
+                        if (!s.ShowNext(id)) throw new Exception("next refused");
+                        picks++;
+                        Check(s,t);
+                    }
+                }
+                else if (choice=="next+deal" && s.Haggle()) deals++;
+            }
+            if (s.Completed>previous)
+            {
+                if (s.LastSale==Bread.None) lost++;
+                else { paid++; if (s.LastSale==id) excess++; }
+            }
+            if (first==0 && paid>0) first=t;
+            previous=s.Completed;
+            if (t%5000==0) Check(s,t);
+        }
+        if (choice=="wait" && (paid!=0 || s.Cash!=opening) ||
+            choice=="next+deal" && (first==0 || first>45000 || excess==0) ||
+            choice!="relist" && (s.MenuSelection!=2 || s.Goal(id)!=0 || s.PricePercent(id)!=percent))
+            throw new Exception($"Blocked case {choice} {id} day={day} tag={percent} first={first} stock={s.Stock(id)}");
+        output.WriteLine($"{id}\t{day}\t{percent}\t{choice}\t{first*.001:F2}\t{picks}\t{offers}\t{deals}\t{paid}\t{lost}\t{excess}\t{s.Stock(id)}\t{s.Cash-opening}");
+    }
+
     public static void Run()
     {
         CultureInfo.CurrentCulture=CultureInfo.InvariantCulture;
@@ -372,6 +427,13 @@ static class Trading
                 Outlets(outlets,menu,rail,park,heat,true);
             }
         }
+        using var cases=File.CreateText("leftovers.tsv");
+        cases.WriteLine("bread\tday\tprice\tchoice\tfirstSec\tintroductions\toffers\tdeals\tserved\tmissed\toldSales\toldStock\tcashChange");
+        foreach (var id in new[]{ Bread.Melon,Bread.Croissant })
+            for (int day=1;day<=5;day++)
+                foreach (var tag in new[]{80,100,120,160})
+                    foreach (var action in new[]{"wait","relist","next","next+deal"})
+                        ReopenCase(cases,id,day,tag,action);
         Console.WriteLine($"Snapshots checked={checks}");
     }
 }

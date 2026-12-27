@@ -66,7 +66,7 @@ namespace CheeseCat
         // The old customer is still walking out when the next ticket becomes
         // visible. Manual and automatic shipments must agree during that gap.
         public int Spare(Bread id) => !Known(id) ? 0 :
-            Math.Max(0,Stock(id)-(Request(Completed)==id ? 1 : 0));
+            Math.Max(0,Stock(id)-(WindowPick==id || Request(Completed)==id ? 1 : 0));
         public int OutletCount(Bread id) =>
             (Contract(0).Bread==id ? book.station : 0)+(Contract(1).Bread==id ? book.park : 0);
         int OutletRevenue(Bread id) =>

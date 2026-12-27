@@ -117,11 +117,13 @@ namespace CheeseCat
             return true;
         }
 
-        int Allowance(Bread id,int band,bool special)
+        int Allowance(Bread id,int band,bool special) => AllowanceOn(id,band,special,Day,TableGuests);
+
+        static int AllowanceOn(Bread id,int band,bool special,int day,int tables)
         {
             // Most guests pay the ordinary price. Only one band will go past 120%
             // after the seating upgrade, and the premium varies by trading day.
-            if (TableGuests>0 && band==4) return TagPrice(id,130+10*(Day%4));
+            if (tables>0 && band==4) return TagPrice(id,130+10*(day%4));
             return Quote(id,band==0 && !special ? -1 : band>=3 ? 1 : 0);
         }
 
@@ -138,7 +140,7 @@ namespace CheeseCat
         int SignTip(Bread id,int price) =>
             id==Special && id==Wanted && price<=Limit && Cash<MaxCash-price ? 1 : 0;
 
-        bool HasTicket(int index) => index==Completed && (Customer==BuyerStep.Looking || Customer==BuyerStep.Waiting);
+        bool HasTicket(int index) => index==Completed && (WindowPick!=Bread.None || Customer==BuyerStep.Looking || Customer==BuyerStep.Waiting);
 
         public MenuEstimate Estimate(Bread id,int percent,bool recommend=false)
         {

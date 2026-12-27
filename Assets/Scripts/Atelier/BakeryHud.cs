@@ -39,7 +39,7 @@ namespace CheeseCat.Atelier
         Text automationLabel, recipeTab;
         enum Page { Floor, Policy, Book, Portions, Ledger, Equipment, Price, Customer, Summary, Breakdown, Options,
             Tips, Upgrade, ReadOnly, Return, Mission, Growth, Contract, Team, Duties, Dispatch, Street, Transfer,
-            Prepare, PickBread, Stroll, Advice, Plan, Tags, Schedule, Menu, Post, Window, Daily, Friends, Camera, Picture, Offers, Review, Supply }
+            Prepare, PickBread, Stroll, Advice, Plan, Tags, Schedule, Menu, Post, Window, Daily, Friends, Camera, Picture, Offers, Review, Supply, Introduce }
         Page page;
         Image sheet;
         public bool Blocked => page!=Page.Floor;
@@ -367,8 +367,11 @@ namespace CheeseCat.Atelier
             if (run.HoldingBowl) return "직접 준비 · 바닥 탭 해제";
             var next=Store.Refill();
             if (next.Count>0) return Name(next.Id)+" "+next.Count+"개 반죽";
+            if (Store.Stranded!=Bread.None) return Name(Store.Stranded)+" · 다음 손님 소개";
             if (next.Problem==BakeProblem.Full) return "진열 공간 대기";
             if (next.Problem==BakeProblem.Funds) return "재료비 부족";
+            if (Store.Wanted!=Bread.None && Store.Reserved(Store.Wanted)==0 && Store.Goal(Store.Wanted)==0)
+                return Name(Store.Wanted)+" 목표 0개";
             return "목표 충족 · 판매 대기";
         }
 

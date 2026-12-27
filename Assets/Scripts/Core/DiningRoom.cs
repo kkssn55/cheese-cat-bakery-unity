@@ -8,7 +8,7 @@ namespace CheeseCat
         public bool moreTables, openedToday, sideOven, breadOnly;
         public int layout, handoff, menu;
         public OvenLoad batch;
-        public Bread special;
+        public Bread special, windowPick;
         public NeighbourPost post;
     }
 
@@ -107,7 +107,7 @@ namespace CheeseCat
                 d.handoff!=0 && (d.handoff<Arrival || d.handoff>=GuestLine.InLine || VisitTime>=0 ||
                     LastSale==Bread.None || book.report.assists==0) ||
                 d.special != Bread.None && (d.special != book.featured || !Known(d.special)) ||
-                !ValidTags() || !ValidCups() || !ValidPost() || !ValidReport(book.report,Served) || !ValidReport(book.previous,17) ||
+                !ValidPick || !ValidTags() || !ValidCups() || !ValidPost() || !ValidReport(book.report,Served) || !ValidReport(book.previous,17) ||
                 book.report.tooDear>PriceLosses || book.report.empty>Missed-PriceLosses) return false;
             if (!ValidLoad(d.batch,false)) return false;
             if (d.batch.Empty) return true;

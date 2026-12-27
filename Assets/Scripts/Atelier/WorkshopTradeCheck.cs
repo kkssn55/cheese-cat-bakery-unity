@@ -12,7 +12,7 @@ namespace CheeseCat.Atelier
     public sealed partial class WorkshopEntry
     {
         bool tradeOnly, tradeFilm;
-        const int DecisionViews=93;
+        const int DecisionViews=99;
         int decisionFrame;
 
         // The optional film uses the same pointer events and 20 Hz shop ticks as the
@@ -393,6 +393,59 @@ namespace CheeseCat.Atelier
                 s.Goal(Bread.Cookie)==0 && s.Cash==manual.cash,"Selective top up");
             RoundTrip();
             yield return "ui-trade-new-goals";
+            ShopClick("Close page");
+
+            // The owner took melon bread off the board with a full paid case.
+            // No substitute fits. Letting one shopper leave is an explicit cost.
+            var packed=seed.Snapshot();
+            packed.automatic=true;
+            packed.dining.menu=2;
+            packed.unlocked=8;
+            packed.made[3]=packed.stock[3]=6;
+            packed.materials=6*seed.Cost(ShopMenu.Get(Bread.Melon));
+            packed.opening=packed.cash+packed.materials;
+            packed.visitTime=BakeryBusiness.Visit+100;
+            s=Load(packed);
+            yield return null;
+            Need(s.Stranded==Bread.Melon && s.Substitute==Bread.None && s.InspectCounter().Action==Suggestion.Introduce,
+                "Bad substitute advice");
+            ShopClick("Calendar");
+            yield return "ui-trade-stranded";
+            ShopClick("Quick help");
+            yield return "ui-trade-introduce";
+            ShopClick("Keep guest");
+            Need(s.Completed==0 && s.Sales==0 && hud.ActivePage=="Advice","Cancel sent a shopper away");
+            yield return null;
+            ShopClick("Close page");
+            yield return null;
+            ShopClick("Shop door");
+            RevealOrder();
+            yield return "ui-trade-last-option";
+            ShopClick("Window pick");
+            yield return null;
+            ShopClick("Send and introduce");
+            Need(s.Sales==0 && s.Missed==1 && s.Upcoming(1)==Bread.Melon && s.Stock(Bread.Melon)==6,"Free sale");
+            RoundTrip();
+            foreach (var t in Live(49)) yield return t;
+            Need(s.Wanted==Bread.Melon && s.WindowPick==Bread.Melon && s.MenuSelection==2,"Lost window pick");
+            yield return "ui-trade-pick";
+            foreach (var t in Live(64)) yield return t;
+            Need(s.WindowPick==Bread.None && s.LastSale==Bread.Melon && s.Sales==30 && s.Stock(Bread.Melon)==5 &&
+                s.MenuSelection==2 && s.Upcoming(1)==Bread.Cheese,"Introduction changed the board");
+            RoundTrip();
+            yield return "ui-trade-open-slot";
+            packed.price[3]=1;
+            packed.tags=new int[ShopMenu.Slots];
+            packed.tags[3]=160;
+            s=Load(packed);
+            yield return null;
+            ShopClick("Calendar");
+            yield return null;
+            ShopClick("Quick help");
+            Need(!s.PickInBudget(Bread.Melon),"Over budget window pick");
+            yield return "ui-trade-risk";
+            ShopClick("Close page");
+            yield return null;
             ShopClick("Close page");
 
             var dawn=seed.Snapshot();

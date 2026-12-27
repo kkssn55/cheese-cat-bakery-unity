@@ -58,7 +58,7 @@ namespace CheeseCat
                 var id=(Bread)i;
                 int goal=(refill & (1<<i))!=0 ? 1 : Goal(id);
                 bool active=selection==0 || (selection & (1<<i))!=0 ||
-                    HasTicket(Completed) && Wanted==id || ForOutlet(id);
+                    WindowPick==Bread.None && HasTicket(Completed) && Request(Completed)==id || ForOutlet(id);
                 remaining-=Math.Max(Reserved(id),active ? goal : 0);
             }
             return remaining;
@@ -90,7 +90,7 @@ namespace CheeseCat
         }
 
         public bool ActiveTarget(Bread id) =>
-            Goal(id)>0 && (Listed(id) || ForOutlet(id) || Wanted==id);
+            Goal(id)>0 && (Listed(id) || ForOutlet(id) || WindowPick==Bread.None && Wanted==id);
 
         bool ForOutlet(Bread id)
         {
@@ -106,7 +106,7 @@ namespace CheeseCat
             var first=Headliner(selection);
             for (int i=Completed;i<Guests;i++)
             {
-                var id=HasTicket(i) ? Wanted :
+                var id=HasTicket(i) ? Request(i) :
                     i==0 || i==Guests-1 ? first : selection!=0 ? BoardOrder(selection,Day,i) : UsualOrder(i);
                 bool special=first==Special && id==Special;
                 int budget=Allowance(id,(Day+i*3)%5,special);
