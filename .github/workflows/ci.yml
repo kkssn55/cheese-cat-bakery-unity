@@ -150,6 +150,7 @@ jobs:
           buildName: CheeseCatBakery
           versioning: None
       - name: Walk through a complete day at two phone widths, and the open shop on a tablet and a small phone
+        id: walk
         shell: bash
         run: bash Tools/CI/check_player.sh
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -162,6 +163,7 @@ jobs:
           if-no-files-found: error
           retention-days: 3
       - name: Listen through one natural village loop in the running player
+        if: ${{ !cancelled() && (steps.walk.outcome == 'success' || steps.walk.outcome == 'failure') }}
         shell: bash
         run: |
           if ! (command -v pulseaudio && command -v pactl && command -v pacat && command -v ffmpeg); then

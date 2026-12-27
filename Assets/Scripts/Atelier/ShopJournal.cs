@@ -463,28 +463,44 @@ namespace CheeseCat.Atelier
         void Options()
         {
             Title("가게 설정");
+            // Preserve the buttons and their raycast targets across rapid taps.
+            var volume=InkAt(Leaf,"",19,0,46,180,29);
+            Button mute=null,listen=null,master=null;
+            void SetLabel(Button button,string words,Sprite paper)
+            {
+                button.GetComponentInChildren<Text>().text=words;
+                button.image.sprite=paper;
+                Glaze(button.image,52);
+            }
+            void Refresh()
+            {
+                volume.text=$"마을 음악 {mix.Percent}%";
+                SetLabel(mute,mix.Muted ? "음소거 해제" : "음악 음소거",mix.Muted ? art.Tool("rose") : Ivory);
+                SetLabel(listen,previewMusic ? "듣기 중지" : "미리 듣기",previewMusic ? Mint : Honey);
+                listen.interactable=previewMusic || soundOn && mix.Audible;
+                SetLabel(master,soundOn ? "전체 소리 켜짐" : "전체 소리 꺼짐",soundOn ? Mint : Honey);
+            }
             void Change(UnityAction change)
             {
                 change();
                 saveMusic();
-                ShowPage(Page.Options);
+                Refresh();
             }
             Choice("Music down","줄이기",-149,45,104,()=>Change(mix.Quieter));
-            InkAt(Leaf,$"마을 음악 {mix.Percent}%",19,0,46,180,29);
             Choice("Music up","키우기",149,45,104,()=>Change(mix.Louder));
-            Choice("Mute music",mix.Muted ? "음소거 해제" : "음악 음소거",-140,-12,131,
-                ()=>Change(mix.ToggleMute),mix.Muted ? art.Tool("rose") : Ivory);
-            Choice("Preview music",previewMusic ? "듣기 중지" : "미리 듣기",0,-12,129,()=>
+            mute=Choice("Mute music","",-140,-12,131,()=>Change(mix.ToggleMute));
+            listen=Choice("Preview music","",0,-12,129,()=>
             {
                 previewMusic=!previewMusic;
-                ShowPage(Page.Options);
-            },previewMusic ? Mint : Honey).interactable=previewMusic || soundOn && mix.Audible;
-            Choice("Switch sound",soundOn ? "전체 소리 켜짐" : "전체 소리 꺼짐",140,-12,131,()=>
+                Refresh();
+            });
+            master=Choice("Switch sound","",140,-12,131,()=>
             {
                 soundOn=!soundOn;
                 audioSwitch();
-                ShowPage(Page.Options);
-            },soundOn ? Mint : Honey,16);
+                Refresh();
+            },Honey,16);
+            Refresh();
             Choice("Help","영업 안내",-96,-69,178,()=>ShowPage(Page.Tips));
             Choice("Rush","오븐 러시",96,-69,178,()=>{ previewMusic=false; rush(); },art.Tool("rose"));
             Line(quietBook ? "체험 중인 영업은 저장되지 않아요." : "오븐 러시는 가게와 따로 저장돼요.",-110,16);
