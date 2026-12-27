@@ -10,6 +10,8 @@ namespace CheeseCat.Atelier
         PaperSurface paper;
         int? held, released;
         internal System.Action PressSound;
+        internal bool RepeatPreview;
+        StepRepeat steps;
         bool cancelled;
         bool hinting;
         float start;
@@ -29,6 +31,7 @@ namespace CheeseCat.Atelier
         {
             if (e.button!=PointerEventData.InputButton.Left || held.HasValue) return;
             held=e.pointerId;
+            steps=default;
             released=null;
             cancelled=false;
             flashed=-1;
@@ -52,6 +55,12 @@ namespace CheeseCat.Atelier
                 flashed=-1;
                 DoStateTransition(currentSelectionState,true);
             }
+            if (RepeatPreview && held.HasValue && !cancelled && !hinting)
+            {
+                if (Input.touchCount>1) CancelPress();
+                else if (IsInteractable() && steps.Tick(HeldSeconds)) onClick.Invoke();
+                return;
+            }
             if (held.HasValue && !cancelled && !hinting && paper && !string.IsNullOrEmpty(paper.Hint) &&
                 Time.unscaledTime-start>=PantryButton.HoldSeconds) Explain();
         }
@@ -66,7 +75,7 @@ namespace CheeseCat.Atelier
         public override void OnPointerUp(PointerEventData e)
         {
             if (held!=e.pointerId) return;
-            if (hinting || cancelled) e.eligibleForClick=false;
+            if (hinting || cancelled || steps.Repeated) e.eligibleForClick=false;
             else released=e.pointerId;
             Clear();
             base.OnPointerUp(e);

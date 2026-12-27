@@ -91,6 +91,7 @@ namespace CheeseCat.Atelier
             var plus=Key(Leaf,"Dearer",()=>{},edge,y,Touch,ActionHeight,"+");
             var bar=PaperSlider("Selling price",-edge+Touch/2+Gap,edge-Touch/2-Gap,y,ActionHeight,9);
             bar.SetValueWithoutNotify((current-70)/10);
+            minus.RepeatPreview=plus.RepeatPreview=true;
             minus.onClick.AddListener(()=>bar.value--);
             plus.onClick.AddListener(()=>bar.value++);
             float middle=y-ActionHeight/2-Gap;
@@ -121,7 +122,12 @@ namespace CheeseCat.Atelier
                 quantities[0].text=$"{plan.Buyers}/{plan.Requests}명  ({Signed(plan.Buyers-old.Buyers)})";
                 quantities[1].text=$"{Signed(plan.Margin)}  ({Signed(plan.Margin-old.Margin)})";
                 Level(levels[0],(float)plan.Buyers/Mathf.Max(1,plan.Requests),space,Theme.gaugeHeight);
-                int peak=Mathf.Max(1,(BakeryBusiness.TagPrice(id,160)+1-Store.Cost(recipe))*plan.Requests);
+                // Keep the scale fixed across tags. A drink and the chosen
+                // room can increase the per-ticket ceiling used for the graph.
+                int drink=Store.OfferMilk ? BakeryBusiness.MilkPrice(id)-Store.MilkCost : 0;
+                int tip=Store.Decor==WindowStyle.FlowerShop ? 2 :
+                    Store.Decor==WindowStyle.TeaRoom && drink>0 ? 3 : 0;
+                int peak=Mathf.Max(1,(BakeryBusiness.TagPrice(id,160)+1+drink+tip-Store.Cost(recipe))*plan.Requests);
                 Level(levels[1],(float)plan.Margin/peak,space,Theme.gaugeHeight);
                 minus.interactable=step>0;
                 plus.interactable=step<9;

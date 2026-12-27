@@ -82,6 +82,11 @@ interface/ui-trade-arc.png	Floor
 interface/ui-trade-day.png	Policy
 interface/ui-trade-misses.png	Review
 interface/ui-trade-reprice.png	Tags
+interface/ui-trade-target.png	Target
+interface/ui-trade-target-full.png	Target
+interface/ui-trade-target-zero.png	Target
+interface/ui-trade-target-less.png	Target
+interface/ui-trade-target-more.png	Target
 interface/ui-trade-restock.png	Price
 interface/ui-trade-revised.png	Review
 interface/ui-trade-totals.png	Review

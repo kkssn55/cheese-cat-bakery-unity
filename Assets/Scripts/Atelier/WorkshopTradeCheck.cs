@@ -12,7 +12,7 @@ namespace CheeseCat.Atelier
     public sealed partial class WorkshopEntry
     {
         bool tradeOnly, tradeFilm;
-        const int DecisionViews=113;
+        const int DecisionViews=118;
         int decisionFrame;
 
         // The optional film uses the same pointer events and 20 Hz shop ticks as the
@@ -296,6 +296,43 @@ namespace CheeseCat.Atelier
             yield return null;
             int beforeGoal=s.Goal(Bread.Croissant);
             ShopClick("Goal");
+            yield return "ui-trade-target";
+            var track=hud.Safe.GetComponentInChildren<PaperTrack>();
+            var trackArea=BoundsOf(track);
+            var drag=new PointerEventData(EventSystem.current)
+                { position=new Vector2(trackArea.xMax-1,trackArea.center.y),pointerId=3 };
+            var stray=new PointerEventData(EventSystem.current)
+                { position=new Vector2(trackArea.xMin+1,trackArea.center.y),pointerId=4 };
+            var ray=new List<RaycastResult>();
+            EventSystem.current.RaycastAll(drag,ray);
+            Need(ray.Count>0 && ray[0].gameObject==track.gameObject,"Covered stock slider");
+            ExecuteEvents.Execute(track.gameObject,drag,ExecuteEvents.pointerDownHandler);
+            ExecuteEvents.Execute(track.gameObject,stray,ExecuteEvents.pointerDownHandler);
+            ExecuteEvents.Execute(track.gameObject,stray,ExecuteEvents.dragHandler);
+            ExecuteEvents.Execute(track.gameObject,stray,ExecuteEvents.pointerUpHandler);
+            Need(track.Knob.Pressed && track.value==s.Capacity && BoundsOf(track)==trackArea &&
+                s.Goal(Bread.Croissant)==beforeGoal,"Stock slider lost its owner or spent stock");
+            yield return "ui-trade-target-full";
+            drag.position=stray.position;
+            ExecuteEvents.Execute(track.gameObject,drag,ExecuteEvents.dragHandler);
+            ExecuteEvents.Execute(track.gameObject,drag,ExecuteEvents.pointerUpHandler);
+            Need(!track.Knob.Pressed && track.value==0 && Says("이 빵은 직접 구울 때만 만들어요."),
+                "Could not drag back to manual baking");
+            yield return "ui-trade-target-zero";
+            ShopClick("Keep target");
+            Need(s.Goal(Bread.Croissant)==beforeGoal,"Cancelled preview committed a change");
+            yield return null;
+            ShopClick("Goal");
+            yield return null;
+            ShopClick("Fewer loaves");
+            Need(s.Goal(Bread.Croissant)==beforeGoal && Says("지금 목표 2개   ·   새 목표 1개"),
+                "Reducing the goal changed the till");
+            yield return "ui-trade-target-less";
+            ShopClick("More loaves");
+            yield return null;
+            ShopClick("More loaves");
+            yield return "ui-trade-target-more";
+            ShopClick("Set target");
             Need(s.Goal(Bread.Croissant)==beforeGoal+1,"Changed the wrong target");
             yield return "ui-trade-restock";
             ShopClick("Close page");

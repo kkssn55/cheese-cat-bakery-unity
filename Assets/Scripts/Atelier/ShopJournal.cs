@@ -103,7 +103,7 @@ namespace CheeseCat.Atelier
             else if (!Blocked) ShowPage(Page.Options);
             else if (page==Page.Return) LeaveReturn(Page.Floor);
             else if (page==Page.Transfer) LeaveTransfer();
-            else if (page==Page.Tags) ShowPage(Page.Price);
+            else if (page==Page.Tags || page==Page.Target) ShowPage(Page.Price);
             else if (page==Page.Review) ShowPage(Page.Policy);
             else if (page==Page.Interiors) ShowPage(styleOrigin);
             else if (page==Page.Fitting) ShowPage(Page.Interiors);
@@ -166,6 +166,7 @@ namespace CheeseCat.Atelier
                 case Page.Fitting: FittingPage(); break;
                 case Page.Plan: ProjectPage(); break;
                 case Page.Tags: TagsPage(); break;
+                case Page.Target: TargetPage(); break;
                 case Page.Review: ReviewPage(); break;
                 case Page.Schedule: SchedulePage(); break;
                 case Page.Return: ReturnPage(); break;
@@ -312,12 +313,7 @@ namespace CheeseCat.Atelier
             if (Store.Continuous)
             {
                 int goal=Store.Goal(r.Id);
-                Key(Leaf,"Goal",()=>
-                {
-                    Store.SetGoal(r.Id,(goal+1)%(Store.Capacity+1));
-                    Post();
-                    ShowPage(Page.Price);
-                },-StepX,FooterY,CardW,ActionHeight,"목표 "+goal+"개");
+                Key(Leaf,"Goal",()=>ShowPage(Page.Target),-StepX,FooterY,CardW,ActionHeight,"보충 목표 "+goal+"개");
             }
             bool special=Store.Continuous && Store.SuggestSpecial==r.Id;
             bool active=special && Store.Special==r.Id;

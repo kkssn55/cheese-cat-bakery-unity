@@ -112,7 +112,11 @@ namespace CheeseCat.Atelier
             yield return null;
             ShopClick("Goal");
             yield return null;
-            ShopClick("Goal");
+            ShopClick("More loaves");
+            yield return null;
+            ShopClick("More loaves");
+            yield return null;
+            ShopClick("Set target");
             Need(s.Goal(Bread.Loaf)==2 && s.AutoShip(0) && s.AutoShip(1),"Lost branch policy");
             foreach (var v in Shot("growth-loaf")) yield return v;
             ShopClick("Close page");

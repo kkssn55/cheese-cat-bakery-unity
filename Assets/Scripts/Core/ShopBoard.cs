@@ -2,6 +2,26 @@ using System;
 
 namespace CheeseCat
 {
+    // A single prospective edit. No mixing, new reservations or automatic
+    // work begin until the player confirms a different saved goal.
+    public readonly struct GoalEstimate
+    {
+        public readonly bool Active;
+        public readonly int Stock, Making, Missing, SpaceAtTargets, Batch, Bill;
+        public int Paid => Stock+Making;
+
+        internal GoalEstimate(bool active,int stock,int making,int missing,int space,int batch,int bill)
+        {
+            Active=active;
+            Stock=stock;
+            Making=making;
+            Missing=missing;
+            SpaceAtTargets=space;
+            Batch=batch;
+            Bill=bill;
+        }
+    }
+
     // Zero keeps the rotating menu of legacy stores. A curated counter affects
     // future requests and automatic surplus only, never an order already shown,
     // the player's mix, a paid oven, or a standing delivery to another shop.
@@ -50,18 +70,33 @@ namespace CheeseCat
 
         // Count paid pieces even if the recipe is leaving the menu. A target is a
         // desired level, so a piece already in the oven occupies its slot only once.
-        public int TargetSpace(int selection,int refill)
+        public int TargetSpace(int selection,int refill) => SpaceWith(selection,refill,Bread.None,0);
+
+        bool Planned(int selection,Bread id) => selection==0 || (selection & Bit(id))!=0 ||
+            WindowPick==Bread.None && HasTicket(Completed) && Request(Completed)==id || ForOutlet(id);
+
+        int SpaceWith(int selection,int refill,Bread edit,int target)
         {
             int remaining=Capacity;
             for (int i=1;i<ShopMenu.Slots;i++)
             {
                 var id=(Bread)i;
-                int goal=(refill & (1<<i))!=0 ? 1 : Goal(id);
-                bool active=selection==0 || (selection & (1<<i))!=0 ||
-                    WindowPick==Bread.None && HasTicket(Completed) && Request(Completed)==id || ForOutlet(id);
-                remaining-=Math.Max(Reserved(id),active ? goal : 0);
+                int goal=edit==id ? target : (refill & (1<<i))!=0 ? 1 : Goal(id);
+                remaining-=Math.Max(Reserved(id),Planned(selection,id) ? goal : 0);
             }
             return remaining;
+        }
+
+        public GoalEstimate EstimateGoal(Bread id,int target)
+        {
+            if (!Continuous || (uint)target>Capacity || !Known(id)) return default;
+            int paid=Reserved(id);
+            bool active=Planned(MenuSelection,id);
+            int missing=active ? Math.Max(0,target-paid) : 0;
+            var recipe=ShopMenu.Get(id);
+            int batch=Math.Min(Math.Min(missing,Space),Affordable(recipe));
+            return new GoalEstimate(active,Stock(id),paid-Stock(id),missing,
+                SpaceWith(MenuSelection,0,id,target),batch,batch==0 ? 0 : BatchCost(recipe,batch));
         }
 
         public bool PostMenu(int selection,int refill=0)

@@ -352,6 +352,10 @@ namespace CheeseCat.Atelier
             ShopClick("Recipe Cheese");
             yield return null;
             ShopClick("Goal");
+            yield return null;
+            ShopClick("More loaves");
+            yield return null;
+            ShopClick("Set target");
             yield return "live-target";
             ShopClick("Close page");
             yield return null;
