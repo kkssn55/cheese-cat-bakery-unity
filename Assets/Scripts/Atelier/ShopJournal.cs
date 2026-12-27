@@ -29,7 +29,8 @@ namespace CheeseCat.Atelier
             else if (page==Page.Return) LeaveReturn(Page.Floor);
             else if (page==Page.Transfer) LeaveTransfer();
             else if (page==Page.Duties) ShowPage(Page.Team);
-            else if (page==Page.Street) ShowPage(Page.Dispatch);
+            else if (page==Page.Stroll) ShowPage(Page.Street);
+            else if (page==Page.Street) ShowPage(streetFrom);
             else if (page==Page.Contract || page==Page.Team || page==Page.Dispatch) ShowPage(Page.Growth);
             else if (page==Page.PickBread) ShowPage(choiceOrigin);
             else if (page==Page.Price) ShowPage(prior);
@@ -63,7 +64,7 @@ namespace CheeseCat.Atelier
                 case Page.Team: TeamPage(); break;
                 case Page.Duties: DutiesPage(); break;
                 case Page.Dispatch: DispatchPage(); break;
-                case Page.Street: StreetPage(); break;
+                case Page.Street: case Page.Stroll: StreetPage(); break;
                 case Page.Transfer: TransferPage(); break;
                 case Page.Mission: MissionPage(); break;
                 case Page.Policy: PolicyPage(); break;

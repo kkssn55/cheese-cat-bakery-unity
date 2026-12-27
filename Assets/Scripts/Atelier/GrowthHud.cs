@@ -1,11 +1,16 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace CheeseCat.Atelier
 {
     public sealed partial class ShopHud
     {
         int worker;
-        public bool StreetOpen => page==Page.Street;
+        Page streetFrom;
+        Button village;
+        readonly Button[] addresses=new Button[3];
+        public bool StreetOpen => page==Page.Street || Strolling;
+        public bool Strolling => page==Page.Stroll;
         public void OpenWing(int wing) => ShowPage(wing==0 ? Page.Team : Page.Dispatch);
 
         static string StaffName(int index) => index==0 ? "쿠키" : "후추";
@@ -143,7 +148,7 @@ namespace CheeseCat.Atelier
         void DispatchPage()
         {
             Title("지점 납품");
-            Choice("Street","거리 보기",-156,104,110,()=>ShowPage(Page.Street),Mint,16);
+            Choice("Street","마을 보기",-156,104,110,OpenVillage,Mint,16);
             string missing=null;
             for (int i=0;i<2;i++)
             {
@@ -183,20 +188,69 @@ namespace CheeseCat.Atelier
             Choice("Cheese goal","치즈빵 목표 "+Store.Goal(Bread.Cheese)+"개",92,-100,199,()=>Select(Bread.Cheese),Mint,16);
         }
 
+        void AddVillageButton()
+        {
+            // Clear the west extension at the top and the goal at the bottom
+            // even on a narrow phone. The labelled island is one touch target.
+            village=Press(service,"Village",art.villageButton,OpenVillage);
+            Place(village.transform,0,.55f,33,0,60,66);
+            village.image.preserveAspect=true;
+            var plate=Art(village.transform,Mint,0,-23,55,28,false);
+            InkAt(plate.transform,"마을",15,0,2,41,20);
+        }
+
+        void OpenVillage()
+        {
+            streetFrom=page;
+            ShowPage(Page.Street);
+        }
+
+        public void Visit(int id)
+        {
+            if (page!=Page.Street || (uint)id>=addresses.Length) return;
+            if (id==0) ShowPage(Page.Floor);
+            else ShowPage(id<=Store.Branches ? Page.Dispatch : Page.Growth);
+        }
+
         void StreetPage()
         {
-            // The street is drawn by the shop's camera. Keep the paper only under text.
             sheet.enabled=false;
             shade.gameObject.SetActive(false);
-            var ribbon=Art(Leaf,art.Tool("ivory"),0,106,260,51,false);
-            InkAt(ribbon.transform,$"오늘 지점 매출 {Store.BranchIncome}골드",18,0,0,199,30);
-            Choice("Head office","본점",-146,-106,136,()=>ShowPage(Page.Floor),Mint);
+            Place(Leaf.Find("Close page"),1,1,-30,-31,50,50);
+            var mode=Choice("Walk",Strolling ? "마을 지도" : "둘러보기",0,0,101,
+                ()=>ShowPage(Strolling ? Page.Street : Page.Stroll),Mint);
+            Place(mode.transform,1,1,-112,-31,101,52);
+            if (Strolling) return;
+            var sign=Art(Leaf,Ivory,0,0,166,52,false);
+            Place(sign.transform,0,1,88,-31,166,52);
+            if (Store.Branches==0) InkAt(sign.transform,"치즈 마을",19,0,2,132,26);
+            else
+            {
+                Art(sign.transform,art.Tool("coin"),-57,2,26,26);
+                InkAt(sign.transform,$"지점 매출 {Store.BranchIncome}골드",16,14,2,119,26);
+            }
+            addresses[0]=Choice("Head office","본점",0,0,78,()=>Visit(0),Mint);
             for (int i=0;i<2;i++)
             {
                 int site=i;
                 bool open=i<Store.Branches;
-                Choice("Visit "+i,SiteName(i)+(open ? "" : " 준비"),i*146,-106,136,
-                    ()=>ShowPage(site<Store.Branches ? Page.Dispatch : Page.Growth),open ? Honey : art.Tool("ivory"),16);
+                string status=open ? $" {Store.Dispatches(i)}/{BakeryBusiness.BranchLimit(i)}" : " 준비";
+                addresses[i+1]=Choice("Visit "+i,SiteName(i)+status,0,0,120,()=>Visit(site+1),
+                    open ? Honey : Ivory,16);
+            }
+        }
+
+        void DrawAddresses(BakehouseView room)
+        {
+            sheet.rectTransform.sizeDelta=Safe.sizeDelta;
+            if (Strolling) return;
+            for(int i=0;i<addresses.Length;i++)
+            {
+                var target=(RectTransform)addresses[i].transform;
+                var at=(room.Address(i)-last.center)/scale;
+                float edge=.5f*(Safe.sizeDelta.x-target.sizeDelta.x)-3;
+                at.x=Mathf.Clamp(at.x,-edge,edge);
+                target.anchoredPosition=at;
             }
         }
 

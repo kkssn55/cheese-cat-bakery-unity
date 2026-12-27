@@ -128,6 +128,17 @@ namespace CheeseCat.Tests
                 Assert.That(build.shopPaints.Length, Is.EqualTo(build.shops.Length));
                 Assert.That(build.shops.Distinct().Count(), Is.EqualTo(3));
                 Assert.That(build.shopPaints.Distinct().Count(), Is.EqualTo(3));
+                var scenery=VillageSquare.Surroundings.Concat(VillageSquare.BeforeOpening)
+                    .Select(piece=>"town_"+piece.Model).Append("town_"+VillageSquare.Ground).Distinct().ToArray();
+                Assert.That(build.villagePaints.Select(p=>p.name),Is.EquivalentTo(scenery));
+                Assert.That(build.village.Distinct().Count(),Is.EqualTo(scenery.Length));
+                Assert.That(build.village[0].bounds.size.z,Is.EqualTo(TownPlan.GroundDeep).Within(.002f));
+                var squareSource=(TextureImporter)AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(build.square));
+                squareSource.GetSourceTextureWidthAndHeight(out int pixelWidth,out int pixelHeight);
+                Assert.That(pixelWidth,Is.EqualTo(1448));
+                Assert.That(pixelHeight,Is.EqualTo(1086));
+                Assert.That(build.villageButton.texture.width,Is.LessThanOrEqualTo(256));
+                Assert.That(build.villageGround.name,Is.EqualTo("CheeseCat/VillageGround"));
                 Assert.That(build.visitors.Concat(build.team).Select(t =>
                     t.GetComponentInChildren<MeshFilter>(true).sharedMesh).Distinct().Count(), Is.EqualTo(5));
                 // Both staff models must pass the same mesh, paint and visibility

@@ -118,6 +118,7 @@ namespace CheeseCat.Atelier
             foreach (var v in Shot("growth-wait")) yield return v;
             ShopClick("Street");
             foreach (var v in Shot("growth-street")) yield return v;
+            foreach (var v in InspectWalk()) yield return v;
             ShopClick("Visit 0");
             yield return null;
             ShopClick("Street");

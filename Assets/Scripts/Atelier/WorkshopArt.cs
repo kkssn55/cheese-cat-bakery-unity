@@ -18,6 +18,11 @@ namespace CheeseCat.Atelier
         public GameObject[] team;
         public Mesh[] shops;
         public Texture2D[] shopPaints;
+        public Mesh[] village;
+        public Texture2D[] villagePaints;
+        public Texture2D square;
+        public Shader villageGround;
+        public Sprite villageButton;
         // Issue #14 onboarding: the five coat portraits (Coat order), the chosen tick and the first pot.
         public Sprite[] coats;
         public Sprite[] tools, menu;
@@ -148,13 +153,20 @@ namespace CheeseCat.Atelier
                 return stock ? Pack(model, stock, brush) : model;
             }
 
-            var street = new[] { "town_bakery_building", "town_station_bakery_kiosk", "town_h3d_cafe" };
+            var street = VillageSquare.Shops.Select(p => "town_"+p.Model).ToArray();
+            var village = new[] { VillageSquare.Ground }.Concat(VillageSquare.BeforeOpening
+                .Concat(VillageSquare.Surroundings).Select(p => p.Model)).Distinct().Select(n => "town_"+n).ToArray();
             var pastries = Sheet("Breads").ToDictionary(sprite => sprite.name);
             return new WorkshopArt
             {
                 team = new[] { Prop("town_hamlet_cat_cookie_baker"), Prop("town_hamlet_cat_grey_apron") },
                 shops = street.Select(n => Model(n).GetComponentInChildren<MeshFilter>().sharedMesh).ToArray(),
                 shopPaints = street.Select(n => Read<Texture2D>("Art/Town/" + n + ".jpg")).ToArray(),
+                village = village.Select(n => Model(n).GetComponentInChildren<MeshFilter>().sharedMesh).ToArray(),
+                villagePaints = village.Select(n => Read<Texture2D>("Art/Town/" + n + ".jpg")).ToArray(),
+                square = Read<Texture2D>("Art/Town/BakerySquare.png"),
+                villageGround = Read<Shader>("Art/Town/VillageGround.shader"),
+                villageButton = Read<Sprite>("Art/Atelier/BakeryVillage.png"),
                 shop = Model("Atelier/Bakehouse"), cheese = Model("Atelier/Cheese"),
                 bakingTools = Model("Atelier/Pastries"),
                 clips = AssetDatabase.LoadAllAssetsAtPath("Assets/Models/Atelier/Cheese.glb")

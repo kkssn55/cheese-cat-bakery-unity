@@ -253,6 +253,7 @@ namespace CheeseCat.Atelier
 
         public void Dispose()
         {
+            ReleaseVillage();
             foreach (var material in materials.Values) Release(material);
             if (picture) Release(picture);
             if (sunlight) { sunlight.Release(); Release(sunlight); }

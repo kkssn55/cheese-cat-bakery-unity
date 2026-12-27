@@ -6,12 +6,12 @@ namespace CheeseCat.Atelier
     // The town has its own input; the shop's floor taps (ShopControls) do not exist in this scene.
     public sealed class TownControls
     {
-        readonly TownCamera view;
+        readonly ITownLens view;
         int fingers;
         Vector2 last;
         public const float WheelStep = 1.1f;
 
-        public TownControls(TownCamera view)
+        public TownControls(ITownLens view)
         {
             this.view = view;
         }

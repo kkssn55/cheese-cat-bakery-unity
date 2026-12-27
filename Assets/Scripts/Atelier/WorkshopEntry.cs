@@ -248,6 +248,7 @@ namespace CheeseCat.Atelier
             if (background)
             {
                 bakeryInput?.Release();
+                bakery?.StopPanning();
                 input?.Release();
                 StoreShop();
                 if (!managing) Save();

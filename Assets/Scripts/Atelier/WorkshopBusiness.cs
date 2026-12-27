@@ -217,7 +217,7 @@ namespace CheeseCat.Atelier
 
         bool HitsHud(Vector2 pixel)
         {
-            if (hud.Blocked) return true;
+            if (hud.Blocked && (!hud.StreetOpen || hud.Strolling)) return true;
             touchHits.Clear();
             EventSystem.current.RaycastAll(new PointerEventData(EventSystem.current) { position=pixel },touchHits);
             return touchHits.Count!=0;
@@ -249,7 +249,13 @@ namespace CheeseCat.Atelier
 
         void AimShop(Vector2 pixel,bool drag)
         {
-            if (!managing || hud.Blocked || !Safe.Contains(pixel)) return;
+            if (!managing || !Safe.Contains(pixel)) return;
+            if (hud.StreetOpen)
+            {
+                if (!drag) hud.Visit(bakery.Destination(pixel));
+                return;
+            }
+            if (hud.Blocked) return;
             if (!drag)
             {
                 for (int i=0;i<owner.Store.FloorLevel;i++)
@@ -282,7 +288,13 @@ namespace CheeseCat.Atelier
         void PlayBakery(float dt)
         {
             if (Input.GetKeyDown(KeyCode.Escape)) hud.BackPage();
-            if (hud.Blocked) bakeryInput.Release();
+            if (hud.Strolling)
+            {
+                bakeryInput.Release();
+                bakery.PanVillage(dt);
+            }
+            else if (hud.StreetOpen) bakeryInput.Read(Safe,HitsHud);
+            else if (hud.Blocked) bakeryInput.Release();
             else
             {
                 Vector2 axis=bakeryInput.Read(Safe,HitsHud);
@@ -309,6 +321,7 @@ namespace CheeseCat.Atelier
             hud.Fit(Safe,Screen.width,Screen.height,Screen.dpi/160);
             var store=owner.Store;
             bakery.FitKitchen(store,Safe,Screen.width,Screen.height);
+            float outside=dt;
             if (hud.Blocked) dt=0;
             shopTime+=dt;
             shopPartial+=dt*1000;
@@ -347,7 +360,7 @@ namespace CheeseCat.Atelier
                 Tone(Foley.Goal);
             }
             floor.Draw(owner,shopTime,dt);
-            bakery.Street(hud.StreetOpen,Safe,Screen.width,Screen.height);
+            bakery.Street(hud.StreetOpen,hud.Strolling,Safe,Screen.width,Screen.height,outside);
             hud.DrawBakery(bakery,shopTime,dt,audible);
         }
     }

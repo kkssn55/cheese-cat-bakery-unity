@@ -34,7 +34,7 @@ namespace CheeseCat.Atelier
         Text automationLabel, recipeTab;
         enum Page { Floor, Policy, Book, Portions, Ledger, Equipment, Price, Customer, Summary, Breakdown, Options,
             Tips, Upgrade, ReadOnly, Return, Mission, Growth, Contract, Team, Duties, Dispatch, Street, Transfer,
-            Prepare, PickBread }
+            Prepare, PickBread, Stroll }
         Page page;
         Image sheet;
         public bool Blocked => page!=Page.Floor;
@@ -116,6 +116,7 @@ namespace CheeseCat.Atelier
             calendar=InkAt(day.transform,"",16,-41,2,52,24);
             Art(day.transform,art.Tool("coin"),2,2,27,27);
             tillGold=InkAt(day.transform,"",18,41,2,48,25);
+            AddVillageButton();
             var help=Picture(service,"Task",Ivory);
             Place(help.transform,.5f,1,-4,-30,179,44);
             Glaze(help,44);
@@ -425,7 +426,9 @@ namespace CheeseCat.Atelier
         public void DrawBakery(BakehouseView room,float time,float dt,bool audible)
         {
             soundOn=audible;
+            if (StreetOpen) DrawAddresses(room);
             if (Blocked) return;
+            if (village.gameObject.activeSelf!=Store.Continuous) village.gameObject.SetActive(Store.Continuous);
             if (lastRailWidth!=Safe.sizeDelta.x) FitMissionButton();
             if (noticeLeft>0)
             {

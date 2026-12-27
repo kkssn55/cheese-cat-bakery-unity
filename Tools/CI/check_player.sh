@@ -111,7 +111,10 @@ preparation = sorted((folder/'continuous').glob('prep-*.png'))
 if [path.stem for path in preparation] != ['prep-all', 'prep-board', 'prep-book', 'prep-choice',
                                             'prep-expanded', 'prep-pickup', 'prep-ready', 'prep-reserved']:
     raise ValueError('Missing recipe preparation screen')
-for screen in service + returns + growth + preparation:
+village = sorted((folder/'continuous').glob('village-*.png'))
+if [path.stem for path in village] != ['village-entry', 'village-first', 'village-park', 'village-walk']:
+    raise ValueError('Missing village, station or park screen')
+for screen in service + returns + growth + preparation + village:
     data = screen.read_bytes()
     if not data.startswith(b'\x89PNG\r\n\x1a\n') or struct.unpack_from('>II', data, 16) != expected:
         raise ValueError(f'Invalid bakery frame {screen.name}')
@@ -265,6 +268,7 @@ for size in "$tablet" "$small"; do
     test "$(find "$BAKERY_FRAMES/bakery" -name '*.png' | wc -l)" -eq 42
     test "$(find "$BAKERY_FRAMES/continuous" -name 'return-*.png' -o -name 'growth-*.png' | wc -l)" -eq 24
     test "$(find "$BAKERY_FRAMES/continuous" -name 'prep-*.png' | wc -l)" -eq 8
+    test "$(find "$BAKERY_FRAMES/continuous" -name 'village-*.png' | wc -l)" -eq 4
 done
 test "$failed" -eq 0
 
