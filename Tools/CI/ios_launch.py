@@ -67,7 +67,9 @@ def run(*command, check=True):
     # A stuck Simulator service used to consume the entire job, including
     # the time needed to upload the last successful screenshots.
     tool = " ".join(map(str, command[:3])) if command[0] == "xcrun" else command[0]
-    limit = 300 if tool == "xcrun simctl bootstatus" else 90
+    # Signing and installing the whole Unity player scale with the size
+    # of its resources. Neither operation is safe to repeat on timeout.
+    limit = 300 if tool in ("codesign", "xcrun simctl bootstatus", "xcrun simctl install") else 90
     try:
         result = subprocess.run([str(c) for c in command], capture_output=True, text=True, timeout=limit)
     except subprocess.TimeoutExpired as exc:
@@ -231,7 +233,7 @@ def without_manifest(app, folder):
     copy = folder / "before" / app.name
     shutil.copytree(app, copy, symlinks=True)
     (copy / "Info.plist").write_bytes(plistlib.dumps(data))
-    run("codesign", "--force", "--sign", "-", copy)
+    run("codesign", "--force", "--sign", "-", "--timestamp=none", copy)
     return copy
 
 
@@ -486,23 +488,28 @@ def main():
     args = parser.parse_args()
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
-    listing = json.loads(simctl("list", "devices", "available", "-j"))
-    for index, name in enumerate(args.device or ["iPhone 17"]):
-        with booted(listing, name, args.temporary) as udid:
-            if index == 0:
-                with tempfile.TemporaryDirectory() as folder:
-                    expect_crash(udid, without_manifest(args.app, Path(folder)), out)
-            tag = re.sub(r"\W+", "-", name).strip("-").lower()
-            expect_play(udid, args.app, out, tag)
-            if args.village or args.interface and index == 0:
-                # Let the last normal termination flush its preferences before comparison.
-                time.sleep(3)
-            if args.village:
-                print(tag, "begin village walk", flush=True)
-                expect_village(udid, out, tag)
-            if args.interface and index == 0:
-                print(tag, "begin interface review", flush=True)
-                expect_interface(udid, out, tag)
+    # Finish the ad hoc signature before the first simulator starts its
+    # background services. Keep the copy alive until the control is tested.
+    with tempfile.TemporaryDirectory() as folder:
+        print("Preparing the control copy before boot", flush=True)
+        control = without_manifest(args.app, Path(folder))
+        listing = json.loads(simctl("list", "devices", "available", "-j"))
+        for index, name in enumerate(args.device or ["iPhone 17"]):
+            with booted(listing, name, args.temporary) as udid:
+                if index == 0:
+                    print("Installing the control copy", flush=True)
+                    expect_crash(udid, control, out)
+                tag = re.sub(r"\W+", "-", name).strip("-").lower()
+                expect_play(udid, args.app, out, tag)
+                if args.village or args.interface and index == 0:
+                    # Let the last normal termination flush its preferences before comparison.
+                    time.sleep(3)
+                if args.village:
+                    print(tag, "begin village walk", flush=True)
+                    expect_village(udid, out, tag)
+                if args.interface and index == 0:
+                    print(tag, "begin interface review", flush=True)
+                    expect_interface(udid, out, tag)
 
 
 if __name__ == "__main__":

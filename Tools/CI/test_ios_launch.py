@@ -77,13 +77,31 @@ class TemporaryDeviceTests(unittest.TestCase):
 
 class IosLaunchTests(unittest.TestCase):
     def test_stuck_simulator_command_preserves_an_artifact_window(self):
-        for cmd, limit in (("bootstatus", 300), ("io", 90), ("spawn", 90), ("launch", 90), ("install", 90)):
+        for cmd, limit in (("bootstatus", 300), ("io", 90), ("spawn", 90), ("launch", 90), ("install", 300)):
             timeout = ios_launch.subprocess.TimeoutExpired("xcrun", limit)
             with mock.patch.object(ios_launch.subprocess, "run", side_effect=timeout) as run:
                 with self.assertRaisesRegex(ValueError, f"simctl {cmd} did not finish in {limit}s"):
                     ios_launch.simctl(cmd, "sim", check=False)
                 self.assertEqual(run.call_args.kwargs["timeout"], limit)
                 self.assertEqual(run.call_count, 1)
+
+    def test_control_signature_timeout_stops_before_boot_and_cleans_up(self):
+        with tempfile.TemporaryDirectory() as folder:
+            app = Path(folder) / "Game.app"
+            app.mkdir()
+            raw = plistlib.dumps({ios_launch.MANIFEST: {}})
+            (app / "Info.plist").write_bytes(raw)
+            timeout = ios_launch.subprocess.TimeoutExpired("codesign", 300)
+            with mock.patch.object(ios_launch.sys, "argv", ["test", str(app), folder, "--temporary"]), \
+                    mock.patch.object(ios_launch.subprocess, "run", side_effect=timeout) as run, \
+                    mock.patch.object(ios_launch, "simctl") as simctl:
+                with self.assertRaisesRegex(ios_launch.SimulatorTimeout, "codesign did not finish in 300s"):
+                    ios_launch.main()
+                simctl.assert_not_called()
+                self.assertEqual(run.call_count, 1)
+                self.assertEqual(run.call_args.kwargs["timeout"], 300)
+                self.assertFalse(Path(run.call_args.args[0][-1]).exists())
+                self.assertEqual((app / "Info.plist").read_bytes(), raw)
 
     def test_only_retry_stuck_read_queries_once(self):
         timeout = ios_launch.subprocess.TimeoutExpired("xcrun", 90)
@@ -180,7 +198,7 @@ class IosLaunchTests(unittest.TestCase):
             copy = ios_launch.without_manifest(app, Path(folder))
             self.assertEqual(plistlib.loads((copy / "Info.plist").read_bytes()), {"CFBundleName": "Game"})
             self.assertIn(ios_launch.MANIFEST, plistlib.loads((app / "Info.plist").read_bytes()))
-            run.assert_called_once()
+            run.assert_called_once_with("codesign", "--force", "--sign", "-", "--timestamp=none", copy)
             (app / "Info.plist").write_bytes(plistlib.dumps({}))
             with self.assertRaisesRegex(ValueError, "has no"):
                 ios_launch.without_manifest(app, Path(folder))
