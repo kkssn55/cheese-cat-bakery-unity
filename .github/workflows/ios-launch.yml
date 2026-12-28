@@ -11,6 +11,10 @@ on:
         description: '게임 소스가 같은 앞선 실행의 번호. 넣으면 그 실행이 내보낸 Xcode 프로젝트를 다시 쓴다'
         type: string
         default: ''
+      compare_runs:
+        description: '재촬영 없이 두 원본을 비교할 때만 CI 실행 번호와 iOS 실행 번호를 쉼표로 구분해 입력'
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -19,7 +23,7 @@ permissions:
 jobs:
   export:
     name: iOS simulator export
-    if: inputs.export_run == ''
+    if: inputs.export_run == '' && inputs.compare_runs == ''
     runs-on: ubuntu-latest
     timeout-minutes: 120
     # ci.yml과 같은 Unity 좌석을 쓴다.
@@ -85,7 +89,7 @@ jobs:
           - device: iPad (A16)
             tag: ipad-a16
     needs: export
-    if: ${{ !cancelled() && (needs.export.result == 'success' || inputs.export_run != '') }}
+    if: ${{ !cancelled() && inputs.compare_runs == '' && (needs.export.result == 'success' || inputs.export_run != '') }}
     # TestFlight 업로드와 같은 Xcode 27 러너(GitHub 표준 러너).
     runs-on: ${{ vars.IOS_RUNNER || 'xcode-27' }}
     timeout-minutes: 145
@@ -217,3 +221,61 @@ jobs:
           path: review/
           if-no-files-found: error
           retention-days: 7
+
+  compare:
+    name: Compare the original desktop and phone galleries
+    if: inputs.compare_runs != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Verify both original digests and every full frame
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUNS: ${{ inputs.compare_runs }}
+        run: bash Tools/CI/compare_runs.sh "$RUNS" "$RUNNER_TEMP/pair"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ui-comparison
+          path: ${{ runner.temp }}/pair/report/
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 1
+      # Keep exact bytes for reviewers on connections with a per-file limit.
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: reference-interface.zip.1
+          path: ${{ runner.temp }}/pair/reference-interface.zip.1
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 1
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: reference-interface.zip.2
+          path: ${{ runner.temp }}/pair/reference-interface.zip.2
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 1
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ios-interface.zip.1
+          path: ${{ runner.temp }}/pair/ios-interface.zip.1
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 1
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ios-interface.zip.2
+          path: ${{ runner.temp }}/pair/ios-interface.zip.2
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 1
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ios-interface.zip.3
+          path: ${{ runner.temp }}/pair/ios-interface.zip.3
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 1

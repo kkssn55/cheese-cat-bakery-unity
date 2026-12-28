@@ -115,6 +115,17 @@ python3 Tools/CI/compare_interface.py reference-interface.zip ios-interface.zip 
 
 ZIP은 촬영 목록의 PNG, 장면별 기록, 완료 수, 누름 표본만 포함해야 한다. [비교 도구](../Tools/CI/compare_interface.py)는 압축을 푼 원본 PNG의 SHA-256을 기록한다. 합성된 화면 전체의 변화와 배치 변화를 구별할 수 있도록 기준본의 같은 파일·크기에서 값이 바뀐 열 이름, 해상도 간 차이는 `responsive-labels`, `responsive-art`, `responsive-surfaces`로 따로 남긴다. 최저 대비 지점은 Unity 기준 왼쪽 아래가 원점이다. PNG 위에서 보려면 세로 위치를 `높이 - 1 - y`로 바꾼다.
 
+CI 원본이 커서 전송이 불안정하면 [iOS launch](../.github/workflows/ios-launch.yml)의 `compare_runs`에 같은 커밋에서 나온 CI 실행 번호와 iOS 실행 번호를 쉼표로 잇는다. `export_run`은 비운다. 이 경로는 Unity와 시뮬레이터를 다시 실행하지 않는다. [검사 스크립트](../Tools/CI/compare_runs.sh)가 실행 출처, 커밋, 전체 크기, SHA-256을 확인한 뒤 같은 비교기를 돌린다. 원본을 두 조각과 세 조각으로 나눠 전송한다. `ui-comparison`과 조각들을 **같은 빈 폴더에 각각 풀고** `project`를 검사 스크립트가 있는 저장소의 절대 경로로 정한다. 아래를 실행하면 원본 두 개와 비교 결과를 독립적으로 확인할 수 있다. 조각과 비교표는 1일, 최초 촬영 ZIP은 7일 동안 보관한다.
+
+```sh
+sha256sum -c parts.sha256
+cat reference-interface.zip.1 reference-interface.zip.2 > reference-interface.zip
+cat ios-interface.zip.1 ios-interface.zip.2 ios-interface.zip.3 > ios-interface.zip
+sha256sum -c archives.sha256
+python3 "$project/Tools/CI/compare_interface.py" reference-interface.zip ios-interface.zip checked.tsv
+cmp metrics.tsv checked.tsv
+```
+
 직접 촬영할 때는 프로젝트 루트에서 Linux 플레이어와 빈 출력 경로를 지정한다. 화면 수집에는 Xvfb가 필요하다. 별도 포인터 실험에는 Python 3.10 이상, NumPy, Pillow, python-xlib, XTest와 PulseAudio 도구가 필요하고 영상에는 FFmpeg도 쓴다. iPhone 17 시뮬레이터 원본은 해당 CI 작업의 `ios-interface`다.
 
 ```sh
