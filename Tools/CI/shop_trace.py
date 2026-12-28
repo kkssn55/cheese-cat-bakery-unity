@@ -335,6 +335,81 @@ def verify_break(rows):
           worker(sale)["practice"]["register"] == 48, "Missing register practice")
 
 
+def verify_supply(rows, fill):
+    """A day with only cheese, then the default menu with one replenishment rule changed."""
+    events = ["terms", "board", "first-batch"] + [f"first-{i}" for i in range(1, 6)]
+    events += ["closing", "forecast", "trial", "cancelled"]
+    if fill:
+        events.append("applied")
+    events += ["restored", "second"]
+    for j in range(1, 9):
+        if j in (3, 5, 7):
+            events.append(f"roll-{j}")
+        events.append(f"next-{j}")
+    events += ["closing-two", "total"]
+    check([r["event"] for r in rows] == events, "Not every guest was accounted for")
+    at = dict(zip(events, rows))
+    restore = events.index("restored")
+    for i, r in enumerate(rows):
+        event = r["event"]
+        check(r["day"] == (1 if i <= restore else 2) and r["menu"] == (2 if 1 <= i < restore else 0),
+              "Wrong day or menu at " + event)
+        check(r["automatic"] == (i >= 2) and r["targets"][1:3] == [3, 2 if fill and i >= restore - 1 else 0]
+              and r["price"][1:3] == [0, -1] and not any(r["tags"]), "Not the same bread prices or targets")
+        c = r["change"]
+        terms = (1, 2, 100, 80) if i == 0 else (2, 0, 0, 2) if i < restore else (2, 0, 2, 0)
+        check((c["kind"], c["bread"], c["before"], c["after"]) == terms, "Lost price or menu history")
+        check(r["cash"] == r["opening"] + r["sales"] - r["materials"] >= 0 and
+              r["missionGold"] == r["purchases"] == 0, "Gold outside service")
+        check(0 <= sum(r["stock"]) <= 6 and min(r["stock"] + r["sold"]) >= 0 and
+              all(m - n == left for m, n, left in zip(r["made"], r["sold"], r["stock"])),
+              "Missing loaves or overstock")
+        check(sum(r["sold"][3:]) == sum(r["stock"][3:]) == 0 and r["sales"] == 10 * r["sold"][1] + 14 * r["sold"][2], "Wrong price")
+        q = r["report"]
+        check(q["assists"] == q["tips"] == q["neighbour"] == q["cups"] == q["drinks"] == q["bouquets"] == q["teas"] == 0 and
+              sum(r["sold"]) + q["empty"] + q["tooDear"] == r["completed"], "Missing checkout")
+        if r["day"] == 1 or not fill:
+            check(r["stock"][2] == r["made"][2] == r["sold"][2] == 0, "Unordered production")
+    for j in range(1, 6):
+        r = at[f"first-{j}"]
+        check(r["completed"] == j and r["sold"][1] == j - int(j >= 4) and r["change"]["guests"] == j - 1,
+              "Lost the original cheese ticket or counted it twice")
+    before = at["closing"]
+    check(before["cash"] == 50 and before["sales"] == 40 and before["completed"] == 5
+          and before["stock"][1] == 2 and before["change"]["guests"] == 4, "Different opening day")
+    stable = ("cash", "completed", "sales", "materials", "stock", "sold", "report", "step")
+    same(at["first-5"], before, "cash", "completed", "sales", "stock", "sold", "report", "change")
+    for event in events[events.index("forecast"):restore]:
+        same(before, at[event], *stable, "change", "menu", "price", "tags", "made")
+    same(before, at["cancelled"], "targets")
+    if fill:
+        target = before["targets"].copy()
+        target[2] = 2
+        check(at["applied"]["targets"] == target, "Replenished unrelated bread")
+    same(before, at["restored"], *stable)
+    check(at["restored"]["change"]["guests"] == 0, "Old results reused")
+    check(at["second"]["opening"] == 45 and at["second"]["sales"] == at["second"]["completed"] == 0, "Day two was already traded")
+    for j in range(1, 9):
+        if j in (3, 5, 7):
+            same(at[f"next-{j - 1}"], at[f"roll-{j}"], "completed", "sold", "report", "sales")
+        row = at[f"next-{j}"]
+        check(row["completed"] == j and row["sold"][1] == sum(k <= j for k in (1, 4, 6, 8))
+              and row["sold"][2] == (sum(k <= j for k in (3, 5, 7)) if fill else 0),
+              "The guests got different bread")
+    last = at["total"]
+    # The oven can advance between the last sale and the pause tap.
+    same(at["next-8"], last, "completed", "sales", "sold", "report", "change")
+    same(at["closing-two"], last, *stable, "change")
+    check(last["report"]["empty"] == (0 if fill else 3) and last["report"]["tooDear"] == 1 and
+          last["change"]["receipts"] == (34 if fill else 20), "Did not distinguish the first four orders")
+    check(last["change"]["guests"] == last["change"]["orders"] == 4 and
+          last["change"]["bought"] == (3 if fill else 2) and last["change"]["tooDear"] == 1 and
+          last["change"]["empty"] == (0 if fill else 1), "Mixed the last guests into the short sample")
+    check(last["sales"] == (82 if fill else 40) and
+          last["sales"] - 4 * last["sold"][1] - 5 * last["sold"][2] == (51 if fill else 24),
+          "Realized replacement margin disagrees with preview")
+
+
 def verify_invitation(rows, other):
     """Fresh 40-gold shop. Distinguish accepting mail from checkout.
 

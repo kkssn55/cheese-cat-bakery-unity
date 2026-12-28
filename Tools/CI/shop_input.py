@@ -18,7 +18,7 @@ import time
 import numpy as np
 from PIL import Image
 from Xlib import X, display
-from shop_trace import read_both, verify_break, verify_carry, verify_invitation, verify_kitchen, verify_recovery, verify_staffing
+from shop_trace import read_both, verify_break, verify_carry, verify_invitation, verify_kitchen, verify_recovery, verify_staffing, verify_supply
 import village_audio
 
 SIZE = (852, 393)
@@ -222,6 +222,88 @@ class Shop:
                 raise RuntimeError("Quote changed " + key)
         if live["dining"]["menu"] != previous["dining"]["menu"]:
             raise RuntimeError("Quote changed menu")
+
+    def replenishment(self, home, fill):
+        # Same opening, menu and prices. Both players cancel the first
+        # preview. Only the second tries again and saves the new target.
+        samples = []
+
+        def record(label, predicate, timeout=12):
+            b = self.book_after(home, predicate, label, timeout)
+            keys = ("day", "opening", "cash", "sales", "materials", "purchases", "completed", "automatic",
+                    "sold", "stock", "made", "targets", "price", "tags", "change", "report", "missionGold", "step")
+            samples.append({"event": label, "menu": b["dining"]["menu"], **{k: b[k] for k in keys}})
+            (self.out / "supply.json").write_text(json.dumps(samples, indent=2) + "\n")
+            print(label, b["day"], b["completed"], b["cash"], b["sales"], b["stock"][1:3],
+                  b["dining"]["menu"], b["report"]["empty"], flush=True)
+            return b
+
+        # Let the guest reach the counter first. Both runs see the same ticket.
+        time.sleep(1.75)
+        self.tap("automatic", (620, 41))
+        self.tap("book", (421, 152))
+        self.tap("croissant", (427, 154))
+        self.tap("target", (302, 312))
+        self.slide("preview-zero", 379, 287)
+        self.tap("choose-target", (546, 330))
+        self.tap("set-eighty", (299, 249))
+        record("terms", lambda b: b["targets"][1:3] == [3, 0] and b["price"][2] == -1)
+        self.tap("leave-roll", (588, 63))
+        self.tap("leave-book", (588, 63))
+        self.tap("advice", (110, 49))
+        self.tap("menu", (253, 71))
+        self.tap("single", (360, 197))
+        self.tap("one-board", (278, 106))
+        record("board", lambda b: b["dining"]["menu"] == 2)
+        self.tap("leave-menu", (612, 72))
+        self.tap("start-auto", (741, 343))
+        record("first-batch", lambda b: b["automatic"] and b["materials"] > 0)
+        for guests in range(1, 6):
+            record(f"first-{guests}", lambda b: b["day"] == 1 and b["completed"] == guests, 55)
+            self.save(f"first-{guests}")
+        self.tap("end-day", (111, 52))
+        self.tap("report", (333, 66))
+        latest = record("closing", lambda b: b["change"]["guests"] == 4)
+        time.sleep(1.7)
+        self.compare(home, latest, "two-menus")
+        record("forecast", lambda b: b["completed"] == 5 and b["day"] == 1)
+        time.sleep(1.3)
+        self.tap("try-fill", (548, 249), .2, 1.55)
+        check_body = self.pixels(250, 130, 351, 52).astype(np.int16)
+        self.tap("twice", (612, 150), .2, 2)
+        if np.mean(np.abs(check_body - self.pixels(250, 130, 351, 52))) < 1:
+            raise RuntimeError("The replenishment slider did not move")
+        record("trial", lambda b: b["targets"][2] == 0)
+        self.tap("cancel-trial", (314, 333), .2, 1.4)
+        record("cancelled", lambda b: b["targets"][2] == 0)
+        if fill:
+            self.tap("try-again", (548, 249))
+            self.tap("set-two", (612, 150))
+            self.tap("goal-only", (545, 332), .2, 2.4)
+            latest = record("applied", lambda b: b["targets"][2] == 2)
+        self.tap("restore-menu", (310, 315))
+        self.check_reversal(home, latest, 0)
+        record("restored", lambda b: b["dining"]["menu"] == 0)
+        self.tap("reopen", (614, 66))
+        record("second", lambda b: b["day"] == 2)
+        self.save("morning")
+        for guests in range(1, 9):
+            if guests in (3, 5, 7):
+                # A quick checkout can fall between two autosaves. The order
+                # itself lasts at least three seconds from arrival to sale.
+                time.sleep(4.12)
+                record(f"roll-{guests}", lambda b: b["day"] == 2 and b["completed"] == guests - 1, 1)
+                self.save(f"roll-{guests}")
+            record(f"next-{guests}", lambda b: b["day"] == 2 and b["completed"] == guests, 55)
+            self.save(f"next-{guests}")
+        self.tap("pause", (111, 52))
+        self.tap("result", (332, 68), .2, 2)
+        record("closing-two", lambda b: b["day"] == 2 and b["completed"] == 8)
+        self.tap("finish-sample", (540, 314))
+        self.tap("day-ledger", (314, 314), .2, 2.5)
+        record("total", lambda b: b["day"] == 2 and b["completed"] == 8)
+        time.sleep(2)
+        verify_supply(samples, fill)
 
     def decisions(self, home):
         # Keep the initial customer. Raise the price, accept one new customer's
@@ -679,7 +761,9 @@ class Shop:
         capture = json.loads((self.out / "starts.json").read_text())
         offset = self.wall - capture["video"]
         times = {name: at for at, name in self.events}
-        if "expanded" in times:
+        if "two-menus" in times:
+            steps = ("start-auto", "first-5", "two-menus", "restore-menu", "morning", "next-8", "result")
+        elif "expanded" in times:
             steps = ("first-sale", "buy-up", "expanded")
         elif "own-shelf" in times:
             steps = ("clerk-sale", "paid", "shelf-duty", "first-shelf", "own-board", "own-oven", "own-shelf")
@@ -781,7 +865,7 @@ def exercise(exe, out, mode):
         with subprocess.Popen(command, env=env, stdout=subprocess.DEVNULL) as player:
             shop = None
             try:
-                if mode in ("opening", "decisions", "manual", "staffing", "rotation", "carry", "invitation", "alternative", "recovery"):
+                if mode in ("opening", "decisions", "manual", "staffing", "rotation", "carry", "invitation", "alternative", "sparse", "stocked", "recovery"):
                     with village_audio.capture(env, Path(work), out):
                         shop = Shop(out)
                         shop.focus(exe)
@@ -789,6 +873,8 @@ def exercise(exe, out, mode):
                             shop.opening()
                         elif mode in ("invitation", "alternative"):
                             shop.invitation(home, mode == "alternative")
+                        elif mode in ("sparse", "stocked"):
+                            shop.replenishment(home, mode == "stocked")
                         elif mode == "recovery":
                             shop.recovery(home)
                         elif mode == "manual":
@@ -824,7 +910,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("player", type=Path, help="Linux player executable")
     parser.add_argument("out", type=Path, help="A new output directory")
-    parser.add_argument("mode", choices=["opening", "latency", "decisions", "manual", "staffing", "rotation", "carry", "invitation", "alternative", "recovery"])
+    parser.add_argument("mode", choices=["opening", "latency", "decisions", "manual", "staffing", "rotation", "carry", "invitation", "alternative", "sparse", "stocked", "recovery"])
     args = parser.parse_args()
     exe = args.player.resolve(strict=True)
     if exe.name != "CheeseCatBakery.x86_64" or not os.access(exe, os.X_OK):

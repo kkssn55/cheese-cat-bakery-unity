@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from shop_trace import (SAVE, read_both, verify_break, verify_carry, verify_invitation, verify_kitchen, verify_payout,
-                        verify_receipt_frames, verify_recovery, verify_returns, verify_staffing)
+                        verify_receipt_frames, verify_recovery, verify_returns, verify_staffing, verify_supply)
 
 
 class SnapshotTests(unittest.TestCase):
@@ -100,6 +100,71 @@ class ReturnTraceTests(unittest.TestCase):
             again["missionGold"] += 8
             with self.assertRaises(RuntimeError):
                 verify_payout(paid, again)
+
+
+class SupplyTests(unittest.TestCase):
+    def setUp(self):
+        root = Path(__file__).resolve().parents[2] / "docs/renders/interface"
+        self.sparse, self.stocked = (json.loads((root / f"{name}.json").read_text(encoding="utf8"))
+                                     for name in ("sparse", "stocked"))
+        self.at = {r["event"]: r for r in self.stocked}
+
+    def test_two_complete_days_with_only_one_goal_changed(self):
+        verify_supply(self.sparse, False)
+        verify_supply(self.stocked, True)
+        a = next(r for r in self.sparse if r["event"] == "cancelled")
+        self.assertEqual(a, self.at["cancelled"])
+        self.assertEqual(self.stocked[-1]["sales"] - self.sparse[-1]["sales"], 42)
+
+    def test_cancel_does_not_save_or_start_a_tray(self):
+        self.at["cancelled"]["targets"][2] = 2
+        with self.assertRaisesRegex(RuntimeError, "prices or targets"):
+            verify_supply(self.stocked, True)
+
+    def test_must_apply_separately_and_leave_the_menu_alone(self):
+        self.at["applied"]["menu"] = 0
+        with self.assertRaisesRegex(RuntimeError, "Wrong day or menu"):
+            verify_supply(self.stocked, True)
+
+    def test_adjusting_one_target_cannot_change_another(self):
+        self.at["applied"]["targets"][3] = 1
+        with self.assertRaisesRegex(RuntimeError, "unrelated"):
+            verify_supply(self.stocked, True)
+
+    def test_preview_cannot_move_the_oven_or_invent_a_guest(self):
+        self.at["trial"]["step"] += 1
+        with self.assertRaisesRegex(RuntimeError, "step changed"):
+            verify_supply(self.stocked, True)
+
+    def test_skipping_a_lost_guest_invalidates_the_pair(self):
+        with self.assertRaisesRegex(RuntimeError, "every guest"):
+            verify_supply([r for r in self.sparse if r["event"] != "roll-5"], False)
+
+    def test_first_four_do_not_include_later_checkouts(self):
+        self.at["total"]["change"]["receipts"] += 14
+        with self.assertRaisesRegex(RuntimeError, "change changed"):
+            verify_supply(self.stocked, True)
+
+    def test_lower_price_is_not_a_refill(self):
+        self.at["next-3"]["tags"] = [0, 0, 70] + [0] * 7
+        with self.assertRaisesRegex(RuntimeError, "prices or targets"):
+            verify_supply(self.stocked, True)
+
+    def test_cannot_credit_an_extra_drink(self):
+        self.at["next-5"]["report"].update(cups=1, drinks=4)
+        with self.assertRaisesRegex(RuntimeError, "Missing checkout"):
+            verify_supply(self.stocked, True)
+
+    def test_swapping_day_two_customers_invalidates_the_pair(self):
+        i = self.stocked.index(self.at["next-4"])
+        self.stocked[i], self.stocked[i+1] = self.stocked[i+1], self.stocked[i]
+        with self.assertRaisesRegex(RuntimeError, "every guest"):
+            verify_supply(self.stocked, True)
+
+    def test_a_report_cannot_hide_two_sales_for_one_guest(self):
+        self.at["next-5"].update(sales=self.at["next-5"]["sales"] + 14, cash=self.at["next-5"]["cash"] + 14)
+        with self.assertRaisesRegex(RuntimeError, "Wrong price"):
+            verify_supply(self.stocked, True)
 
 
 class PriceRecoveryTests(unittest.TestCase):
