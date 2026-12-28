@@ -269,6 +269,108 @@ static class CounterQuotes
         Console.WriteLine($"markets.tsv · {pairs} weekly choices, {checks} restores");
     }
 
+    // Carry the same genuine refusal into each branch of tomorrow's
+    // counter. No manual discounts, cash injection or changes to the
+    // customer's budget while playing either day.
+    public static void Receipts()
+    {
+        CultureInfo.CurrentCulture=CultureInfo.InvariantCulture;
+        checks=0;
+        int pair=0,unchanged=0;
+        using var table=File.CreateText("receipts.tsv");
+        table.WriteLine("pair\tbread\tday\tmenu\tclerk\tgoal\told\tbudget\tdecision\ttag\tprice\torders\tbuyers\tstock\tmargin\tsold\trefused\tempty\treceipts\trealMargin\topening\tclosing\tleft\tms");
+        foreach (int day in new[]{1,4,12})
+        foreach (bool clerk in new[]{false,true})
+        foreach (var bread in new[]{Bread.Cheese,Bread.Croissant})
+        foreach (bool single in new[]{false,true})
+        foreach (int high in new[]{110,120,130,140,150,160})
+        foreach (int goal in new[]{1,2,3})
+        {
+            var first=new BakeryBusiness();
+            first.StartService();
+            var opening=first.Snapshot();
+            opening.day=day;
+            if (day>1 || clerk) opening.opening=opening.cash=180;
+            if (day>1) { opening.dining.moreTables=true; opening.regulars=2; }
+            if (clerk) opening.staff=opening.floor=1;
+            var s=Restore(opening);
+            var run=new ShopRun(s);
+            run.Automate(true);
+            if (!s.PostMenu(single ? 1<<(int)bread : 0) || !s.SetTag(bread,high) || !s.SetGoal(bread,goal))
+                throw new Exception("Cannot prepare the first day");
+            for (int n=0;n<18000 && s.Day==day;n++) Tick(run);
+            if (s.Day!=day+1 || s.Completed!=0) throw new Exception("No closing report");
+            var last=s.Yesterday;
+            var at=Restore(s.Snapshot());
+            if (last.priceMiss!=bread)
+            {
+                if (at.CompareLostOrder(bread,out _)) throw new Exception("Unrelated budget");
+                unchanged++;
+                continue;
+            }
+            if (!at.CompareLostOrder(bread,out var q) || q.Tomorrow || !at.Yesterday.Equals(last) ||
+                q.Gold!=last.refusedLimit || q.Current!=high || q.Match>=high ||
+                q.Gold!=BakeryBusiness.TagPrice(bread,q.Match) || q.Keep.Requests!=q.Change.Requests)
+                throw new Exception("Not the original budget");
+            pair++;
+            var save=at.Snapshot();
+            ReceiptDay(table,pair,save,bread,"keep",q.Current,q.Keep);
+            ReceiptDay(table,pair,save,bread,"budget",q.Match,q.Change);
+            if (at.FirstBuyerBelow(bread,q.Match,out var lower,out var plan))
+            {
+                int tag=q.Match-10;
+                while (tag>BakeryBusiness.MinPercent && BakeryBusiness.TagPrice(bread,tag)>lower) tag-=10;
+                if (q.Change.Buyers!=0 || plan.Buyers==0 || BakeryBusiness.TagPrice(bread,tag)!=lower ||
+                    at.Estimate(bread,tag+10).Buyers>0) throw new Exception("Wrong alternative");
+                ReceiptDay(table,pair,save,bread,"first",tag,plan);
+            }
+            else if (q.Change.Buyers==0) throw new Exception("No customer at minimum price");
+        }
+        Console.WriteLine($"receipts.tsv · {pair} comparisons, {unchanged} other reports, {checks} restores");
+    }
+
+    static void ReceiptDay(TextWriter file,int pair,ShopBook save,Bread bread,string action,int tag,MenuEstimate q)
+    {
+        var s=Restore(save);
+        if (tag!=s.PricePercent(bread) && !s.SetTag(bread,tag)) throw new Exception("Cannot post");
+        s=Restore(s.Snapshot());
+        if (!q.Equals(s.Estimate(bread,tag)) || !s.Yesterday.Equals(save.previous) || s.Cash!=save.cash ||
+            s.Goal(bread)!=save.targets[(int)bread] || s.VisitTime!=save.visitTime) throw new Exception("Stale preview");
+        int opening=s.Cash, at=s.Day, elapsed=0, orders=0, sold=0, refused=0, empty=0;
+        int gross=0, costs=0, available=s.Reserved(bread);
+        var run=new ShopRun(s);
+        while (!s.PreviewTomorrow)
+        {
+            var wanted=s.Wanted;
+            int prev=s.Completed, till=s.Sales, over=s.PriceLosses, bare=s.Report.empty, cups=s.Cups(bread);
+            Tick(run);
+            elapsed+=Step;
+            if (elapsed>900000 || s.Day!=at || s.Space<0 || s.Cash<0) throw new Exception("Quote day overflow");
+            if (prev==s.Completed || wanted!=bread) continue;
+            orders++;
+            if (s.Sales>till)
+            {
+                sold++;
+                gross+=s.Sales-till;
+                costs+=s.Cost(ShopMenu.Get(bread))+s.MilkCost*(s.Cups(bread)-cups);
+            }
+            else
+            {
+                refused+=s.PriceLosses-over;
+                empty+=s.Report.empty-bare;
+            }
+        }
+        if (orders!=q.Requests || sold+empty+refused!=orders || sold!=s.Sold(bread) ||
+            sold>q.Covered || !s.Yesterday.Equals(save.previous) ||
+            s.Cash!=s.Opening+s.Sales-s.Materials || s.Purchases!=0 ||
+            sold==q.Buyers && (gross!=q.Receipts || gross-costs!=q.Margin))
+            throw new Exception($"Different order, money or forecast at {pair} {action}");
+        Restore(s.Snapshot());
+        file.WriteLine(string.Join("\t",pair,bread,at,s.MenuSelection,save.staff,s.Goal(bread),
+            save.previous.refusedTag,save.previous.refusedLimit,action,tag,s.Price(bread),orders,q.Buyers,
+            available,q.Margin,sold,refused,empty,gross,gross-costs,opening,s.Cash,s.Reserved(bread),elapsed));
+    }
+
     public static void Discounts()
     {
         CultureInfo.CurrentCulture=CultureInfo.InvariantCulture;

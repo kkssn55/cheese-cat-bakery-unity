@@ -20,6 +20,7 @@ static class Program
             case "soak": Soak.Run(); return 0;
             case "replay": return Replay.Run();
             case "markets": CounterQuotes.Markets(); return 0;
+            case "receipts": CounterQuotes.Receipts(); return 0;
             case "discounts": CounterQuotes.Discounts(); return 0;
             case "quotes": CounterQuotes.Run(); return 0;
             case "service": Trading.Service(); return 0;

@@ -12,7 +12,7 @@ namespace CheeseCat.Atelier
     public sealed partial class WorkshopEntry
     {
         bool tradeOnly, tradeFilm;
-        const int DecisionViews=273;
+        const int DecisionViews=276;
         int decisionFrame;
 
         // The optional film uses the same pointer events and 20 Hz shop ticks as the
@@ -563,6 +563,44 @@ namespace CheeseCat.Atelier
             yield return "ui-trade-misses";
             ShopClick("Review price");
             yield return "ui-trade-reprice";
+            var earlierSample=s.RecentChange;
+            int earlierCash=s.Cash;
+            Need(Says("예산 12골드") && s.CompareLostOrder(Bread.Cheese,out _),
+                "Cannot try yesterday's budget");
+            ShopClick("Try budget");
+            yield return null;
+            Need(Says("현재 13골드") && Says("적정가 10골드   ·   120%   ·   판매가 12골드") &&
+                s.Price(Bread.Cheese)==13 && s.Yesterday.Equals(receipt) && s.RecentChange.Equals(earlierSample) &&
+                earlierCash==s.Cash && s.Sales==0,"A comparison was booked as a sale or changed the tag");
+            Need(s.FirstBuyerBelow(Bread.Cheese,120,out var lowerTag,out var possible) &&
+                lowerTag==10 && possible.Buyers>0 && possible.Uncovered>0 &&
+                Says($"어제 예산 12골드도 0명 · 10골드면 {possible.Buyers}명 · {possible.Uncovered}개 더 구워요"),
+                "Yesterday's quote failed to explain today's empty demand");
+            yield return "ui-trade-try-budget";
+            ShopClick("Cheaper");
+            yield return null;
+            ShopClick("Cheaper");
+            yield return null;
+            Need(Says($"적정가 10골드   ·   100%   ·   판매가 {lowerTag}골드") &&
+                Says($"{possible.Buyers}/{possible.Requests}명  (+{possible.Buyers})") &&
+                s.RecentChange.Equals(earlierSample) && s.Sales==0,"An exploratory discount changed the shop");
+            yield return "ui-trade-next-buyer";
+            ShopClick("Try budget");
+            yield return null;
+            ShopClick("Try budget");
+            yield return null;
+            Need(Says("예산 12골드") && !KeyNamed("Apply price").interactable &&
+                s.RecentChange.Equals(earlierSample),"The original price didn't return");
+            ShopClick("Try budget");
+            yield return null;
+            ShopClick("Undo price");
+            yield return null;
+            ShopClick("Close page");
+            yield return null;
+            Need(hud.ActivePage=="Review" && s.Price(Bread.Cheese)==13 &&
+                s.RecentChange.Equals(earlierSample),"Cancelled budget trial didn't return to the report");
+            ShopClick("Review price");
+            yield return null;
             var heldPrice=hud.Safe.GetComponentInChildren<PaperTrack>();
             var boundsPrice=BoundsOf(heldPrice);
             var priceFinger=new PointerEventData(EventSystem.current)
@@ -570,12 +608,25 @@ namespace CheeseCat.Atelier
             ExecuteEvents.Execute(heldPrice.gameObject,priceFinger,ExecuteEvents.pointerDownHandler);
             OtherFinger("Apply price");
             OtherFinger("Cheaper");
+            OtherFinger("Try budget");
             Need(heldPrice.value==9 && s.Price(Bread.Cheese)==13,"Saved an unfinished price");
             ExecuteEvents.Execute(heldPrice.gameObject,priceFinger,ExecuteEvents.pointerUpHandler);
             heldPrice.value=6;
             ShopClick("Cheaper");
             yield return null;
+            Need(Says("현재 13골드"),"Step and quick trial diverged");
+            ShopClick("Try budget");
+            yield return null;
+            ShopClick("Try budget");
+            yield return null;
             ShopClick("Apply price");
+            yield return null;
+            ShopClick("Fine price");
+            yield return null;
+            Need(!hud.Safe.GetComponentsInChildren<Button>().Any(x=>x.name=="Try budget") &&
+                s.Price(Bread.Cheese)==12 && s.RecentChange.before==130 && s.RecentChange.after==120,
+                "Already matched budget was proposed twice");
+            ShopClick("Close page");
             yield return null;
             ShopClick("Close page");
             yield return null;
@@ -2773,6 +2824,31 @@ namespace CheeseCat.Atelier
                     s.YesterdayWages==tomorrowCash.Wages && s.NextPiece().cost==4,"Double charge at rollover");
                 RoundTrip();
             }
+            // Another customer need not be worth the discount. Keep the
+            // two quotes on the same real morning, before the first sale.
+            s=Load(seed.Snapshot());
+            owner.Automate(true);
+            Need(s.PostMenu(0) && s.SetTag(Bread.Croissant,110) && s.SetGoal(Bread.Croissant,2),
+                "Could not set the croissant price");
+            for (int i=0;i<3400 && s.Day==1;i++) TickBakery(.05f);
+            Need(s.Day==2 && s.Yesterday.priceMiss==Bread.Croissant && s.Yesterday.refusedLimit==14,
+                "Lost yesterday's croissant budget");
+            yield return null;
+            ShopClick("Ledger");
+            yield return null;
+            ShopClick("Last shift");
+            yield return null;
+            ShopClick("Review price");
+            yield return null;
+            ShopClick("Try budget");
+            yield return null;
+            Need(Says("어제 예산 14골드로 바꾸면 수요 +1명 · 이익 -3골드") &&
+                Says("3/3명  (+1)") && Says("+27  (-3)") && s.Price(Bread.Croissant)==20 && s.Sales==0,
+                "A larger volume hid the loss per batch");
+            yield return "ui-trade-more-for-less";
+            ShopClick("Undo price");
+            Need(s.Price(Bread.Croissant)==20 && s.Sales==0,"Checking another volume changed the price");
+            RoundTrip();
             audible=before;
             Debug.Log($"Bakery trading {Screen.width} screens={DecisionViews} assist=1 clerk=1 handoffMs=320 focusMs=600 zoom=0.8..1.6");
         }

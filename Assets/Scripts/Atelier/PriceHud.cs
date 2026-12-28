@@ -75,14 +75,31 @@ namespace CheeseCat.Atelier
             if (!price && !stock) Footer("Back to policy","돌아가기",BackPage);
         }
 
+        string YesterdayComparison(Bread id,BudgetChoice offer)
+        {
+            int people=offer.Change.Buyers-offer.Keep.Buyers;
+            int profit=offer.Change.Margin-offer.Keep.Margin;
+            string price=$"어제 예산 {offer.Gold}골드";
+            if (offer.Change.Buyers==0 && offer.Keep.Buyers==0 &&
+                Store.FirstBuyerBelow(id,offer.Match,out var lower,out var more))
+            {
+                string shortage=more.Uncovered>0 ? $" · {more.Uncovered}개 더 구워요" : "";
+                return $"{price}도 0명 · {lower}골드면 {more.Buyers}명"+shortage;
+            }
+            string stock=offer.Change.Uncovered>0 ? $" · 빵 {offer.Change.Uncovered}개 부족" : "";
+            if (people==0 && profit==0) return price+"로 바꿔도 수요와 이익은 같아요"+stock;
+            return $"{price}로 바꾸면 수요 {Signed(people)}명 · 이익 {Signed(profit)}골드"+stock;
+        }
+
         void TagsPage()
         {
             var id=chosenBread;
             var recipe=ShopMenu.Get(id);
             Panel(MenuW,2*Row+4*TextRow);
-            Title((Store.PreviewTomorrow ? "내일 " : "")+recipe.Name+" 가격 비교");
+            bool compare=Store.CompareLostOrder(id,out var yesterday);
+            Title((Store.PreviewTomorrow ? "내일 " : "")+recipe.Name+" 가격 비교",compare);
             int current=Store.PricePercent(id);
-            var old=Store.Estimate(id,current);
+            var old=compare ? yesterday.Keep : Store.Estimate(id,current);
             float w=Inner;
             var line=Line("",FirstY-.5f*TextRow);
             float y=FirstY-TextRow-Gap-ActionHeight/2;
@@ -107,7 +124,20 @@ namespace CheeseCat.Atelier
                 quantities[i]=Label(Leaf,"",Theme.caption,w*.32f,row,.355f*w,TextRow,TextAnchor.MiddleRight);
             }
             var hint=Line("",middle-2.68f*TextRow,Theme.caption);
+            string comparison=compare ? YesterdayComparison(id,yesterday) : null;
             int percent=current;
+            Text jump=null;
+            PaperSurface budgetKey=null;
+            if (compare)
+            {
+                var button=TopLink("Try budget","어제 예산",()=>
+                {
+                    int next=percent==yesterday.Match ? current : yesterday.Match;
+                    bar.value=(next-BakeryBusiness.MinPercent)/10;
+                });
+                jump=Face(button).GetComponentInChildren<Text>();
+                budgetKey=Surface(button);
+            }
             Footer("Undo price","유지하기",BackPage,-1,false);
             var change=Footer("Apply price","가격 바꾸기",()=>
             {
@@ -118,7 +148,8 @@ namespace CheeseCat.Atelier
                 percent=70+10*Mathf.RoundToInt(step);
                 int price=BakeryBusiness.TagPrice(id,percent);
                 line.text=$"적정가 {recipe.Price}골드   ·   {percent}%   ·   판매가 {price}골드";
-                var plan=Store.Estimate(id,percent);
+                var plan=percent==current ? old :
+                    compare && percent==yesterday.Match ? yesterday.Change : Store.Estimate(id,percent);
                 quantities[0].text=$"{plan.Buyers}/{plan.Requests}명  ({Signed(plan.Buyers-old.Buyers)})";
                 quantities[1].text=$"{Signed(plan.Margin)}  ({Signed(plan.Margin-old.Margin)})";
                 Level(levels[0],(float)plan.Buyers/Mathf.Max(1,plan.Requests),space,Theme.gaugeHeight);
@@ -135,6 +166,24 @@ namespace CheeseCat.Atelier
                 Surface(plus).Hint="적정가의 160%가 가장 높아요";
                 change.interactable=current!=percent;
                 Surface(change).Hint=change.interactable ? null : "지금 가격이에요";
+                if (compare)
+                {
+                    bool matched=percent==yesterday.Match;
+                    jump.text=matched ? $"현재 {Store.Price(id)}골드" : $"예산 {yesterday.Gold}골드";
+                    budgetKey.Hint=matched ? "현재 가격으로 돌아가요" : "어제 놓친 주문의 예산으로 비교해요";
+                    if (percent==current || percent==yesterday.Match)
+                    {
+                        hint.text=comparison;
+                        return;
+                    }
+                }
+                if (plan.Requests>0 && plan.Buyers==0 &&
+                    Store.FirstBuyerBelow(id,percent,out var nextPrice,out var lower))
+                {
+                    string more=lower.Uncovered>0 ? $" · 빵 {lower.Uncovered}개 부족" : "";
+                    hint.text=$"{plan.Requests}명 모두 예산 초과 · {nextPrice}골드면 {lower.Buyers}명"+more;
+                    return;
+                }
                 string orders=Store.PreviewTomorrow ? "내일 주문" : "남은 주문";
                 hint.text=plan.Requests==0 ? (Store.PreviewTomorrow ? "내일은 이 빵을 찾는 손님이 없어요." : "오늘 이 빵을 찾는 손님이 더 없어요.") :
                     plan.Uncovered>0 && Store.Automatic ? $"자동 보충 없음 · 지금 {plan.Covered}명까지 · {plan.Uncovered}개 더 구워야 해요." :

@@ -66,6 +66,23 @@ namespace CheeseCat
         }
     }
 
+    public readonly struct BudgetChoice
+    {
+        public readonly int Current, Match, Gold;
+        public readonly bool Tomorrow;
+        public readonly MenuEstimate Keep, Change;
+
+        internal BudgetChoice(int current,int match,int gold,bool tomorrow,MenuEstimate keep,MenuEstimate change)
+        {
+            Current=current;
+            Match=match;
+            Gold=gold;
+            Tomorrow=tomorrow;
+            Keep=keep;
+            Change=change;
+        }
+    }
+
     public readonly struct CounterDeal
     {
         public readonly int Day,Guest,Original,Match,Payment;
@@ -128,6 +145,56 @@ namespace CheeseCat
             return true;
         }
 
+        // A receipt is evidence of a lost sale, not a promise that the
+        // next guest has the same budget. Compare both prices against
+        // the same remaining orders. This action only moves a slider.
+        public bool CompareLostOrder(Bread id,out BudgetChoice choice)
+        {
+            choice=default;
+            var r=Yesterday;
+            if (!Continuous || !HasSettlement || id==Bread.None || id!=r.priceMiss ||
+                !Known(id) || r.refusedLimit<=0) return false;
+            int current=PricePercent(id);
+            int match=MatchingTag(id,r.refusedTag,r.refusedLimit);
+            if (match==0 || TagPrice(id,current)==r.refusedLimit) return false;
+            bool tomorrow=PreviewTomorrow;
+            var counter=tomorrow ? NextCounter() : this;
+            var keep=counter.Estimate(id,current);
+            if (keep.Requests==0) return false;
+            choice=new BudgetChoice(current,match,r.refusedLimit,tomorrow,keep,counter.Estimate(id,match));
+            return true;
+        }
+
+        // When yesterday's budget still attracts nobody, show the first
+        // lower tick that changes that. Count demand separately from the
+        // loaves already prepared or eligible for automatic replenishment.
+        public bool FirstBuyerBelow(Bread id,int percent,out int price,out MenuEstimate plan)
+        {
+            price=0;
+            plan=default;
+            if (!Continuous || !Known(id) || percent<=MinPercent || percent>MaxPercent || percent%10!=0)
+                return false;
+            var counter=PreviewTomorrow ? NextCounter() : this;
+            var current=counter.Estimate(id,percent);
+            if (current.Requests==0 || current.Buyers>0) return false;
+            for (int step=percent-10;step>=MinPercent;step-=10)
+            {
+                var lower=counter.Estimate(id,step);
+                if (lower.Buyers==0) continue;
+                price=TagPrice(id,step);
+                plan=lower;
+                return true;
+            }
+            return false;
+        }
+
+        static int MatchingTag(Bread id,int original,int amount)
+        {
+            int match=original-10;
+            while (match>=MinPercent && TagPrice(id,match)>amount) match-=10;
+            return match>=MinPercent && TagPrice(id,match)==amount ? match : 0;
+        }
+
         // A discount at the counter and a new price tag can settle the
         // same ticket, but only one of them changes the next orders.
         // All offered budgets come from the existing 10% price grid.
@@ -138,9 +205,8 @@ namespace CheeseCat
             if (amount<=0 || Cash>MaxCash-amount) return false;
             var id=Wanted;
             int tag=PricePercent(id);
-            int match=tag-10;
-            while (match>=MinPercent && TagPrice(id,match)>amount) match-=10;
-            if (match<MinPercent || TagPrice(id,match)!=amount) return false;
+            int match=MatchingTag(id,tag,amount);
+            if (match==0) return false;
 
             // Use the real checkout, including extras, reservations and
             // dispatch, on a copy. Both alternatives pay the same amount
