@@ -11,6 +11,7 @@ namespace CheeseCat.Atelier
     public sealed partial class ShopHud
     {
         internal float PixelDensity => pixelsPerPoint;
+        internal Func<double> InputClock { set => contact.TestClock=value; }
         internal string ActivePage => page.ToString();
 
         internal void InspectBusiness(ShopRun fixture)
@@ -205,10 +206,16 @@ namespace CheeseCat.Atelier
             ExecuteEvents.Execute(key.gameObject,second,ExecuteEvents.pointerClickHandler);
         }
 
-        void Click(Button button)
+        // The review drives several different purchases in one frame.
+        // Supply explicit tap intervals even on a very fast renderer.
+        double pointerTime;
+
+        void Click(Button button,Vector2? at=null,double elapsedSeconds=.65)
         {
+            pointerTime+=elapsedSeconds;
+            hud.InputClock=()=>pointerTime;
             Canvas.ForceUpdateCanvases();
-            var point = BoundsOf(button).center;
+            var point = at ?? BoundsOf(button).center;
             Need(button.isActiveAndEnabled && button.IsInteractable(), "Inactive control " + button.name);
             var click = new PointerEventData(EventSystem.current) { position = point };
             var hits = new List<RaycastResult>();

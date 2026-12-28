@@ -78,7 +78,7 @@ namespace CheeseCat.Atelier
                 Inner-Touch-Gap,TextRow,TextAnchor.MiddleCenter,true);
             Footer("Compare rooms","다시 고르기",BackPage,-1,false);
             string apply=same ? "이대로 두기" : cost==0 ? "교체하기" : Count(cost)+"골드로 꾸미기";
-            var confirm=Footer("Apply style",apply,()=>
+            void Apply()
             {
                 if (!same)
                 {
@@ -88,7 +88,8 @@ namespace CheeseCat.Atelier
                 }
                 ShowPage(Page.Floor);
                 if (!same) Notify(StyleName(style)+(cost==0 ? " · 무료 교체" : " · "+Count(cost)+"골드 사용"));
-            },1);
+            }
+            var confirm=cost>0 ? Payment("Apply style",apply,Apply,1) : Footer("Apply style",apply,Apply,1);
             if (after<0) Disabled(confirm,amount);
         }
     }

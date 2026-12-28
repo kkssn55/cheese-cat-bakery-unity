@@ -12,7 +12,7 @@ namespace CheeseCat.Atelier
     public sealed partial class WorkshopEntry
     {
         bool tradeOnly, tradeFilm;
-        const int DecisionViews=268;
+        const int DecisionViews=273;
         int decisionFrame;
 
         // The optional film uses the same pointer events and 20 Hz shop ticks as the
@@ -2692,6 +2692,85 @@ namespace CheeseCat.Atelier
                 ShopClick("Close page");
                 for (int i=0;i<60 && s.Customer==BuyerStep.Leaving;i++) TickBakery(.05f);
                 Need(s.CheckoutBranch==-1 && !Says(amounts) && s.Sales==sold,"Stale dispatch receipt");
+                RoundTrip();
+            }
+            // A second tap at the same location would buy a table before
+            // the price can be read. Exercise the intersection of the two
+            // real, raycastable buttons, including compact and tablet layouts.
+            s=Load(seed.Snapshot());
+            yield return null;
+            ShopClick("Calendar");
+            yield return null;
+            var openEstimate=KeyNamed("Next project");
+            var area=BoundsOf(openEstimate);
+            ShopClick("Next project");
+            yield return null;
+            var payArea=BoundsOf(KeyNamed("Invest now"));
+            float x1=Math.Max(area.xMin,payArea.xMin),x2=Math.Min(area.xMax,payArea.xMax);
+            float y1=Math.Max(area.yMin,payArea.yMin),y2=Math.Min(area.yMax,payArea.yMax);
+            Need(x2>x1 && y2>y1,"Expected overlapping button positions across pages");
+            var common=new Vector2((x1+x2)/2,(y1+y2)/2);
+            ShopClick("Skip purchase");
+            yield return null;
+            Click(KeyNamed("Next project"),common);
+            yield return null;
+            Click(KeyNamed("Invest now"),common,.184);
+            Need(s.Tables==2 && s.Cash==40 && s.Purchases==0 && hud.ActivePage=="Plan" &&
+                Says("한 번 더 눌러 확인해요"),"Double tap spent the table budget");
+            yield return "ui-trade-repeat";
+            Click(KeyNamed("Invest now"),common,.21);
+            Need(s.Tables==2 && s.Cash==40 && s.Purchases==0 && hud.ActivePage=="Plan",
+                "A third fast tap spent the table budget");
+            Click(KeyNamed("Invest now"),common,.61);
+            Need(s.Tables==4 && s.Purchases==30 && s.Cash==10 && !hud.Blocked,"Explicit purchase blocked");
+            RoundTrip();
+
+            // Same prices, different order of operations. Don't let the
+            // purchase drown out the counter when it leaves no ingredient cash.
+            s=Load(tight);
+            yield return null;
+            foreach (var v in Live(44)) yield return v;
+            ShopClick("Calendar");
+            Need(Says("구매하면 크루아상 원가 3골드 부족") && Says("빵 건네기") &&
+                KeyNamed("Quick help").GetComponent<PaperSurface>().fill==Pigment.Sky400 &&
+                KeyNamed("Next project").GetComponent<PaperSurface>().role==PaperRole.Secondary,
+                "No immediate choice to cover the ingredient cost");
+            yield return "ui-trade-earmark";
+            ShopClick("Quick help");
+            Need(s.Cash==44 && s.Purchases==0 && s.Served==1 && s.Tables==2,"Sold and invested together");
+            yield return null;
+            ShopClick("Calendar");
+            Need(!Says("구매하면 크루아상 원가 3골드 부족") &&
+                KeyNamed("Next project").GetComponent<PaperSurface>().role==PaperRole.Primary,
+                "Investment did not recover after the counter sale");
+            yield return "ui-trade-cleared";
+
+            // The last visitor is still on screen. The following day's
+            // closing figures must match an isolated quote exactly.
+            foreach (bool staff in new[]{false,true})
+            {
+                var dusk=seed.Snapshot();
+                dusk.opening=dusk.cash=34;
+                if (staff) dusk.staff=dusk.floor=1;
+                s=Load(dusk);
+                for (int i=0;i<5000 && !s.PreviewTomorrow;i++) TickBakery(.1f);
+                var tomorrowCash=s.BudgetFor(FitOut.Tables);
+                int departure=s.VisitTime;
+                Need(s.PreviewTomorrow && s.Day==1 && tomorrowCash.Available==(staff ? 0 : 4) &&
+                    tomorrowCash.Ingredient==4 && tomorrowCash.Missing==(staff ? 4 : 0),"Wrong cash at exit");
+                yield return null;
+                ShopClick("Calendar");
+                if (staff) Need(Says("구매하면 내일 치즈빵 원가 4골드 부족"),"Missing tomorrow's shortfall");
+                yield return null;
+                ShopClick("Next project");
+                Need(Says(staff ? "내일 0골드 · 치즈빵 1개에 4골드" : "내일 4골드 · 치즈빵 1개에 4골드") &&
+                    (!staff || Says("급여 4골드 차감 · 재료비 4골드 부족")) && departure==s.VisitTime,
+                    "Closing estimate changed the books or ignored wages");
+                yield return staff ? "ui-trade-paid-night" : "ui-trade-next-piece";
+                ShopClick("Invest now");
+                TickBakery(-departure/1000f+.1f);
+                Need(s.Day==2 && s.Cash==tomorrowCash.Available && s.YesterdayPurchases==30 &&
+                    s.YesterdayWages==tomorrowCash.Wages && s.NextPiece().cost==4,"Double charge at rollover");
                 RoundTrip();
             }
             audible=before;

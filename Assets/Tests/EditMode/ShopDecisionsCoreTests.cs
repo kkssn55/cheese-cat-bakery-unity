@@ -453,6 +453,96 @@ namespace CheeseCat.Tests
             Assert.That(BakeryBusiness.TryRestore(b,out var s) && s.TrackedProject==null);
         }
 
+        static BakeryBusiness LastExit(int gold=34,bool hire=false)
+        {
+            var b=Open(gold,0,false).Store.Snapshot();
+            if (hire) b.floor=b.staff=1;
+            Assert.That(BakeryBusiness.TryRestore(b,out var s));
+            for (int i=0;i<5000 && !s.PreviewTomorrow;i++) s.Advance(100);
+            Assert.That(s.PreviewTomorrow && s.Day==1 && s.Cash==gold);
+            return s;
+        }
+
+        [TestCase(30)]
+        [TestCase(31)]
+        [TestCase(33)]
+        [TestCase(34)]
+        [TestCase(100)]
+        public void LastExitDoesNotTreatTomorrowAsAnEmptyQueue(int gold)
+        {
+            var s=LastExit(gold);
+            int wait=s.VisitTime;
+            Assert.That(s.NextPiece(),Is.EqualTo((Bread.Cheese,4)));
+            var q=s.BudgetFor(FitOut.Tables);
+            Assert.That(q.Tomorrow && q.Offer.Ready && q.Offer.Balance==gold-30 &&
+                q.Missing==Math.Max(0,34-gold) && q.Wages==0 && q.Bread==Bread.Cheese);
+            Assert.That(s.Day==1 && s.VisitTime==wait && s.Purchases==0 && s.Tables==2 && s.Cash==gold);
+            s=Check(s);
+            Assert.That(s.BudgetFor(FitOut.Tables),Is.EqualTo(q));
+            Assert.That(s.Improve(FitOut.Tables) && s.Advance(-wait) && s.Day==2);
+            Assert.That((s.NextPiece(),s.Cash),Is.EqualTo(((q.Bread,q.Ingredient),q.Available)));
+            Assert.That(s.Guests>5 && !s.PreviewTomorrow);
+            Check(s);
+        }
+
+        [TestCase(30)]
+        [TestCase(31)]
+        [TestCase(35)]
+        [TestCase(70)]
+        public void WagesAtTheLastExitUseOnlyTheCashLeftAfterPaying(int gold)
+        {
+            var s=LastExit(gold,true);
+            int due=s.WageBill;
+            Assert.That(due,Is.GreaterThan(5));
+            var q=s.BudgetFor(FitOut.Tables);
+            Assert.That(q.Wages==Math.Min(due,gold-30) && q.Available==gold-30-q.Wages &&
+                q.Missing==Math.Max(0,q.Ingredient-q.Available));
+            Assert.That(s.PreviewTomorrow && s.Cash==gold && s.WageBill==due && s.YesterdayWages==0);
+            Assert.That(s.Improve(FitOut.Tables) && s.Advance(-s.VisitTime));
+            Assert.That((s.Cash,s.YesterdayWages,s.NextPiece()),
+                Is.EqualTo((q.Available,q.Wages,(q.Bread,q.Ingredient))));
+            Check(s);
+        }
+
+        [Test]
+        public void AnUnaffordableQuotationNeverShowsASpuriousIngredientWarning()
+        {
+            var s=LastExit(18);
+            var q=s.BudgetFor(FitOut.Tables);
+            Assert.That(!q.Offer.Ready && q.Offer.Shortfall==12 && q.Missing==0 && q.Tomorrow);
+            Assert.Throws<ArgumentOutOfRangeException>(()=>s.BudgetFor((FitOut)int.MaxValue));
+            Assert.That(Check(s).Day==1 && s.Cash==18);
+        }
+
+        [Test]
+        public void AServedTicketRestoresTheInvestmentBudgetWithoutBuying()
+        {
+            var s=Open(34,1,false).Store;
+            s.Advance(BakeryBusiness.Arrival);
+            var before=s.BudgetFor(FitOut.Tables);
+            Assert.That(before.Missing==3 && before.Bread==Bread.Croissant && before.Available==4 &&
+                !before.Tomorrow && s.InspectCounter().CounterFirst);
+            Assert.That(s.Serve() && !s.Serve());
+            s=Check(s);
+            var funded=s.BudgetFor(FitOut.Tables);
+            Assert.That(funded.Missing==0 && funded.Available==14 && funded.Ingredient==7 &&
+                !s.InspectCounter().CounterFirst && s.Purchases==0 && s.Tables==2);
+        }
+
+        [Test]
+        public void ATrackedProjectNeverDisplacesAnUnservedCustomer()
+        {
+            var s=AtDiscount();
+            Assert.That(s.TrackProject(FitOut.Mixer));
+            var advice=Check(s).InspectCounter();
+            Assert.That(advice.CounterFirst && advice.Action==Suggestion.Match && advice.Project==FitOut.Mixer);
+            Assert.That(s.Haggle() && !s.InspectCounter().CounterFirst && s.TrackedProject==FitOut.Mixer);
+            s=Open().Store;
+            Assert.That(s.InspectCounter().CounterFirst && s.SetGoal(Bread.Cheese,0));
+            Assert.That(s.InspectCounter().CounterFirst && s.InspectCounter().Action==Suggestion.Goal);
+            Assert.That(Open(0).Store.InspectCounter().CounterFirst);
+        }
+
         [Test]
         public void QuoteTheFirstOrderNotCoveredByStockEvenWhenTheFirstBreadRepeats()
         {

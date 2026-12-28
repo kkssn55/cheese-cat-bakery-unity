@@ -99,19 +99,21 @@ static class PurchaseTiming
             if (t>0 && log.Advance(run,t,help) && timeBought>=0 && nextSale<0) nextSale=t;
             if (t%cadence==0 && timeBought<0)
             {
-                var p=s.Project(FitOut.Tables);
-                var next=s.NextPiece();
-                if (p.Ready && Buy(policy,t,log.First,p.Balance,next.cost))
+                var next=s.BudgetFor(FitOut.Tables);
+                var p=next.Offer;
+                if (p.Ready && Buy(policy,t,log.First,next.Available,next.Ingredient))
                 {
                     stock=s.Capacity-s.Space;
                     timeBought=t;
                     paid=p.Cost;
-                    bread=next.bread;
-                    cost=next.cost;
+                    bread=next.Bread;
+                    cost=next.Ingredient;
                     if (!s.Improve(FitOut.Tables) || s.Cash!=p.Balance || s.Tables!=4 ||
                         s.Improve(FitOut.Tables))
                         throw new InvalidOperationException("Invalid table purchase");
                     after=s.Cash;
+                    if (next.Wages!=0 || after!=next.Available || s.NextPiece()!=(bread,cost))
+                        throw new InvalidOperationException("Displayed quote changed after paying");
                     Verify(s,t);
                 }
             }

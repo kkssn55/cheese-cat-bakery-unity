@@ -11,6 +11,10 @@ namespace CheeseCat.Atelier
         Component owner;
         PointerEventData pointer;
         public bool Pinching;
+        public System.Func<double> TestClock;
+        public double Clock() => TestClock?.Invoke() ?? Time.realtimeSinceStartupAsDouble;
+        public double PollInterval => TestClock==null ? Time.unscaledDeltaTime : 0;
+        public PurchaseTap OpeningTap;
 
         public bool Begin(Component control,PointerEventData touch)
         {
@@ -60,6 +64,29 @@ namespace CheeseCat.Atelier
         internal bool ShowingDisabledHint => hinting && !IsInteractable();
         internal System.Action PressSound;
         internal bool RepeatPreview;
+        float purchaseRadius;
+        PurchaseTap openingTap;
+        System.Action showPriceAgain;
+
+        internal void ProtectPayment(float radius,System.Action explain)
+        {
+            // Bound only when a release creates a new paid confirmation.
+            // The other keys on the same sheet don't reset the timer.
+            purchaseRadius=radius;
+            openingTap=Contact.OpeningTap;
+            showPriceAgain=explain;
+            if (Application.isPlaying) StartCoroutine(FirstPaint());
+        }
+
+        // Start() can run before Unity has drawn the quote. On a slow
+        // device, count the interval from the end of that first render.
+        System.Collections.IEnumerator FirstPaint()
+        {
+            yield return new WaitForEndOfFrame();
+            openingTap=openingTap.ShownAt(Contact.Clock());
+        }
+
+        bool repeatedPurchase;
         StepRepeat steps;
         bool cancelled;
         bool hinting;
@@ -88,6 +115,10 @@ namespace CheeseCat.Atelier
             flashed=-1;
             downFrame=Time.frameCount;
             start=Time.unscaledTime;
+            // Decide on press, not release. Holding the second tap does
+            // not turn an accidental purchase into consent.
+            repeatedPurchase=purchaseRadius>0 && IsInteractable() &&
+                openingTap.Repeats(Contact.Clock(),e.position.x,e.position.y,purchaseRadius,Contact.PollInterval);
             base.OnPointerDown(e);
             PressSound?.Invoke();
             if (!IsInteractable())
@@ -177,7 +208,17 @@ namespace CheeseCat.Atelier
                 flashed=downFrame;
                 DoStateTransition(currentSelectionState,true);
             }
-            Activate(e);
+            if (repeatedPurchase)
+            {
+                openingTap=openingTap.ShownAt(Contact.Clock());
+                showPriceAgain?.Invoke();
+                return;
+            }
+            if (Contact==null) { Activate(e); return; }
+            var previous=Contact.OpeningTap;
+            Contact.OpeningTap=new PurchaseTap(Contact.Clock(),e.position.x,e.position.y);
+            try { Activate(e); }
+            finally { Contact.OpeningTap=previous; }
         }
 
         protected virtual void Activate(PointerEventData e) => base.OnPointerClick(e);

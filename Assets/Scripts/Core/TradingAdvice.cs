@@ -13,6 +13,16 @@ namespace CheeseCat
         public readonly Bread Bread;
         public readonly int Queue, Seconds, Missing;
         public readonly FitOut? Project;
+        // The left-hand shortcut changes a waiting order or addresses an
+        // immediate blocker. Don't promote a passive ledger or a rest report.
+        public bool CounterFirst => Action switch
+        {
+            Suggestion.Match or Suggestion.Price or Suggestion.Goal or Suggestion.Serve or
+                Suggestion.Collect or Suggestion.Prepare or Suggestion.Introduce or Suggestion.Assign => true,
+            Suggestion.Offer => Seconds>0,
+            Suggestion.EditMenu => Problem==Pressure.Full || Problem==Pressure.ShortOfFunds,
+            _ => false
+        };
 
         public Advice(Pressure problem,Suggestion action,Bread bread,int queue,int seconds,int missing,FitOut? project)
         {
@@ -39,6 +49,28 @@ namespace CheeseCat
             Shortfall=Math.Max(0,price-cash);
             Balance=cash-price;
             Ready=ready;
+        }
+    }
+
+    // Captured only when reading an open estimate. Keep the current till
+    // and the next opening balance separate through the final guest's exit.
+    public readonly struct InvestmentBudget
+    {
+        public readonly Investment Offer;
+        public readonly Bread Bread;
+        public readonly int Ingredient, Available, Wages;
+        public readonly bool Tomorrow;
+        public int Missing => Offer.Ready ? Math.Max(0,Ingredient-Available) : 0;
+
+        internal InvestmentBudget(Investment offer, (Bread bread,int cost) piece,
+            int available, int wages, bool tomorrow)
+        {
+            Offer=offer;
+            Bread=piece.bread;
+            Ingredient=piece.cost;
+            Available=available;
+            Wages=wages;
+            Tomorrow=tomorrow;
         }
     }
 
@@ -71,7 +103,25 @@ namespace CheeseCat
 
         // Price just one piece for the earliest ticket the paid trays cannot
         // cover. This estimate does not set a goal or promise a future sale.
-        public (Bread bread,int cost) NextPiece()
+        public (Bread bread,int cost) NextPiece() =>
+            (PreviewTomorrow ? NextCounter() : this).UncoveredPiece();
+
+        public InvestmentBudget BudgetFor(FitOut option)
+        {
+            var offer=Project(option);
+            if (!PreviewTomorrow || !offer.Ready)
+                return new InvestmentBudget(offer,NextPiece(),offer.Balance,0,PreviewTomorrow);
+
+            // A new table can change tomorrow's orders, and pay is capped
+            // by the cash left after the purchase. Run the same closing
+            // tick on an isolated book. Never forecast a sale or a bonus.
+            var store=new BakeryBusiness(Snapshot());
+            if (!store.Improve(option)) throw new InvalidOperationException("Invalid investment preview");
+            store.Advance(-VisitTime);
+            return new InvestmentBudget(offer,store.UncoveredPiece(),store.Cash,store.YesterdayWages,true);
+        }
+
+        (Bread bread,int cost) UncoveredPiece()
         {
             for (int i=Completed;i<Guests;i++)
             {

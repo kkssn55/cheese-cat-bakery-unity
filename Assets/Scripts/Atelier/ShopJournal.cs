@@ -53,6 +53,13 @@ namespace CheeseCat.Atelier
                 primary ? PaperRole.Primary : PaperRole.Secondary);
         }
 
+        Button Payment(string id,string words,UnityAction action,int side=0,bool primary=true)
+        {
+            var key=(PaperButton)Footer(id,words,action,side,primary);
+            key.ProtectPayment(2*FingerRadius,()=>Notify("한 번 더 눌러 확인해요"));
+            return key;
+        }
+
         Button TopLink(string id,string words,UnityAction action)
         {
             float w=LinkWidth;
@@ -73,11 +80,12 @@ namespace CheeseCat.Atelier
             Label(parent,Count(price),Theme.smallButton,x+U(21),y,U(78),TextRow);
         }
 
-        void Ribbon(string text,float y,float reserveRight=0)
+        void Ribbon(string text,float y,float reserveRight=0,bool information=false)
         {
             float w=Inner-reserveRight;
             var bar=Sheet(Leaf,"Next",PaperRole.Chip,w,TextRow+10);
             Surface(bar).Style(noShadow:true);
+            if (information) Surface(bar).Paint(Pigment.Sky400);
             Position(bar.transform,-reserveRight*.5f,y,w,TextRow+10);
             Caption(bar.transform,text,Theme.caption,.04f,.03f,.96f,.97f);
         }
@@ -314,7 +322,7 @@ namespace CheeseCat.Atelier
                 string why=!Store.CanManage ? "영업 준비 중에 배워요" : Store.Step!=BakeStep.Empty ?
                     "진열 후 배울 수 있어요" : !funds ? Count(r.UnlockCost-Store.Cash)+"골드 더 필요해요" : "";
                 if (why!="") hintLine=Line(why,FirstY-U(182),Theme.caption);
-                var study=Footer("Learn",Count(r.UnlockCost)+"골드로 배우기",()=>
+                var study=Payment("Learn",Count(r.UnlockCost)+"골드로 배우기",()=>
                 {
                     if (!Store.Learn(r.Id)) return;
                     Post(Foley.Upgrade);
@@ -530,7 +538,7 @@ namespace CheeseCat.Atelier
         {
             int cost=BakeryBusiness.UpgradePrice(selection);
             bool idle=Store.CanManage && Store.Step==BakeStep.Empty;
-            string warning=idle ? IngredientWarning(cost) : null;
+            string warning=idle ? IngredientWarning(selection) : null;
             Panel(DialogW,U(warning==null ? 174 : 228));
             bool shelf=selection==FitOut.Showcase && Store.Continuous;
             Title(UpgradeLabel(selection)+" 바꾸기",shelf && ShelfLink());
@@ -540,7 +548,7 @@ namespace CheeseCat.Atelier
                 "굽는 빵이 없을 때 바꿀 수 있어요.",FirstY-U(153),Theme.caption);
             if (warning!=null) Ribbon(warning,FirstY-U(198));
             Footer("Cancel","돌아가기",()=>ShowPage(Page.Equipment),-1,false);
-            var buy=Footer("Buy equipment",cost>Store.Cash ? "골드 부족" : "설치하기",()=>
+            var buy=Payment("Buy equipment",cost>Store.Cash ? "골드 부족" : "설치하기",()=>
             {
                 if (!Store.Improve(selection)) return;
                 Purchased(selection);

@@ -92,6 +92,44 @@ namespace CheeseCat.Tests
             Assert.That(s.Wanted==Cheese && active.Active && active.Missing==4 && active.Batch==3 && active.SpaceAtTargets==0);
         }
 
+        [TestCase(.000,0,0,true)]
+        [TestCase(.184,0,0,true)]
+        [TestCase(.319,20,21,true)]
+        [TestCase(.320,0,0,false)]
+        [TestCase(.370,0,0,false)]
+        [TestCase(.184,36,48,false)]
+        [TestCase(.184,57,0,false)]
+        [TestCase(-1,0,0,false)]
+        public void OnlyAFastPurchaseAtTheSamePlaceNeedsAnotherTap(double pause,int x,int y,bool blocked)
+        {
+            var last=new PurchaseTap(100,480,321);
+            Assert.That(last.Repeats(100+pause,480+x,321+y,56),Is.EqualTo(blocked));
+            Assert.That(default(PurchaseTap).Repeats(.01,0,0,56),Is.False);
+        }
+
+        [TestCase(.410,.406,0,true)]
+        [TestCase(.505,.298,0,true)]
+        [TestCase(.710,.545,0,true)]
+        [TestCase(.421,.045,0,false)]
+        [TestCase(.570,.400,96,false)]
+        public void APendingPressDuringASlowFrameCannotBuy(double gap,double frame,int x,bool blocked)
+        {
+            var press=new PurchaseTap(1,489,84);
+            Assert.That(press.Repeats(1+gap,489+x,84,56,frame),Is.EqualTo(blocked));
+        }
+
+        [Test]
+        public void PaymentWaitsForThePriceToAppearAfterASlowFrame()
+        {
+            var press=new PurchaseTap(60,489,84).ShownAt(60.39);
+            Assert.That(press.Repeats(60.397,489,84,56));
+            Assert.That(press.Repeats(60.58,486,81,56));
+            Assert.That(!press.Repeats(60.71,489,84,56));
+            Assert.That(!press.Repeats(60.58,363,84,56));
+            Assert.That(!default(PurchaseTap).ShownAt(0).Repeats(.01,0,0,56));
+            Assert.That(!press.Repeats(double.NaN,489,84,56));
+        }
+
         [Test]
         public void HoldingAdvancesOnlyOneStepAfterAFrameDrop()
         {

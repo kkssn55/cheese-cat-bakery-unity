@@ -497,6 +497,25 @@ namespace CheeseCat.Atelier
             return true;
         }
 
+        // Keep service on the left and investment on the right. Highlight
+        // the shortcut with the same ink as its explanation, never a passive
+        // trip to the ledger when a tray is already on its way.
+        bool CanHelpNow(Advice a)
+        {
+            if (FollowDough(a)) return true;
+            if (!a.CounterFirst) return false;
+            if (a.Action==Suggestion.Collect) return run.Pending==0;
+            if (a.Action!=Suggestion.Prepare || run.CanAskMill) return true;
+            return run.Ticket==TicketPrep.Missing ? run.CanPrepare : run.TicketStop!=WorkPlace.Floor;
+        }
+
+        string AfterPurchase(InvestmentBudget budget)
+        {
+            string day=budget.Tomorrow ? "내일 " : "";
+            string cost=Name(budget.Bread)+" 원가";
+            return $"{day}{cost} {budget.Missing}골드 부족";
+        }
+
         void TradePage()
         {
             var a=Store.InspectCounter();
@@ -532,13 +551,17 @@ namespace CheeseCat.Atelier
             float shiftWidth=Mathf.Max(Touch,U(178)), side=review<0 ? 0 : shiftWidth+Gap;
             void Summary(string words,int row) =>
                 Label(Leaf,words,Theme.caption,-side*.5f,FirstY-U(row),Inner-side,TextRow);
+            bool help=CanHelpNow(a);
             Summary($"대기 {a.Queue}명   ·   재고 없는 주문 {a.Missing}건   ·   분당 {Signed(Store.PerMinute)}골드",18);
-            Ribbon(PressureNote(a),FirstY-U(64),side);
+            Ribbon(PressureNote(a),FirstY-U(64),side,help);
             var r=Store.Report;
             string delivered=Store.AssistantBatches>0 ? $" · 진열 {Store.AssistantBatches}판" : "";
             Summary($"직접 건넴 {r.assists}개 · 알바 계산 {Store.ClerkSales}개{delivered} · 팁 {r.AllTips}골드",106);
             var p=a.Project;
-            Summary(p.HasValue ? (Store.TrackedProject.HasValue ? "내 목표 · " : "")+Benefit(p.Value) : Store.CanDecorate ?
+            var budget=p.HasValue ? Store.BudgetFor(p.Value) : default;
+            bool low=budget.Missing>0;
+            Summary(low ? "구매하면 "+AfterPurchase(budget) :
+                p.HasValue ? (Store.TrackedProject.HasValue ? "내 목표 · " : "")+Benefit(p.Value) : Store.CanDecorate ?
                 StyleName(Store.Decor)+" · 단품과 세트에 맞춰 창가를 꾸며요." : "모든 지점이 문을 열었어요.",143);
             var y=FooterY+Row;
             if (review>=0)
@@ -552,18 +575,23 @@ namespace CheeseCat.Atelier
                 (Store.PreviewTomorrow ? "내일 " : "추천 ")+Name(featured));
             if (a.Action==Suggestion.Rest && review==Store.NeedsRest)
                 Footer("Quick help","가게 장부",()=>ShowPage(Page.Ledger),-1,false);
-            else Footer("Quick help",ShortAction(a),()=>HelpCounter(a),-1,false);
+            else
+            {
+                var counter=Footer("Quick help",ShortAction(a),()=>HelpCounter(a),-1,false);
+                if (help) Surface(counter).Paint(Pigment.Sky400);
+            }
             if (p.HasValue)
             {
-                var offer=Store.Project(p.Value);
-                Footer("Next project",ShortProject(offer.Item)+" "+Count(offer.Cost)+"골드",()=>
+                var offer=budget.Offer;
+                string price=offer.Shortfall>0 ? $"{offer.Shortfall}골드 더" : Count(offer.Cost)+"골드";
+                Footer("Next project",ShortProject(offer.Item)+" "+price,()=>
                 {
                     selection=offer.Item;
                     ShowPage(Page.Plan);
-                },1);
+                },1,!help && !low && offer.Ready);
             }
-            else if (Store.CanDecorate) Footer("Window styles","창가 꾸미기",OpenStyles,1);
-            else Footer("View team","알바 관리",()=>ShowPage(Page.Team),1);
+            else if (Store.CanDecorate) Footer("Window styles","창가 꾸미기",OpenStyles,1,!help);
+            else Footer("View team","알바 관리",()=>ShowPage(Page.Team),1,!help);
         }
 
         static string MenuSummary(int menu)
@@ -790,18 +818,20 @@ namespace CheeseCat.Atelier
 
         // The calendar, equipment and growth pages all use the same
         // next uncovered order. This is advice, never a purchase veto.
-        string IngredientWarning(int cost)
+        string IngredientWarning(FitOut item)
         {
-            int after=Store.Cash-cost;
-            if (!Store.Continuous || after<0) return null;
-            var next=Store.NextPiece();
-            return after<next.cost ? $"구매 후 {Count(after)}골드 · {Name(next.bread)} 원가 {next.cost-after}골드 부족" : null;
+            if (!Store.Continuous) return null;
+            var budget=Store.BudgetFor(item);
+            if (budget.Missing==0) return null;
+            string when=budget.Wages>0 ? "급여 정산 후" : "구매 후";
+            return $"{when} {Count(budget.Available)}골드 · {AfterPurchase(budget)}";
         }
 
         void ProjectPage()
         {
             var item=selection;
-            var p=Store.Project(item);
+            var budget=Store.BudgetFor(item);
+            var p=budget.Offer;
             Panel(DialogW,U(268));
             Title(TitleFor(item),item==FitOut.Showcase && ShelfLink());
             Draw(Leaf,PictureFor(item),0,FirstY-U(40),U(78),U(78));
@@ -810,17 +840,22 @@ namespace CheeseCat.Atelier
                 $"보유 {Count(Store.Cash)}   ·   비용 {Count(p.Cost)}골드",FirstY-U(151),Theme.caption);
             string wait=item<=FitOut.Oven && Store.Step!=BakeStep.Empty ? "먼저 진열을 마쳐요" :
                 item>=FitOut.Floor && item<=FitOut.Branch && Store.Expanded ? "다음 영업일에 열려요" : null;
-            var next=Store.NextPiece();
-            string reserve=next.bread==Bread.None ? "남은 주문분 확보" : $"{Name(next.bread)} 1개에 {next.cost}골드";
-            string why=p.Shortfall>0 ? $"{p.Shortfall}골드 더 모아요" :
-                wait ?? $"구매 후 {Count(p.Balance)}골드 · {reserve}";
-            Ribbon(why,FirstY-U(197));
-            int missing=next.cost-p.Balance;
-            bool low=p.Ready && missing>0;
+            string reserve=budget.Bread==Bread.None ? "남은 주문분 확보" :
+                $"{Name(budget.Bread)} 1개에 {budget.Ingredient}골드";
+            string balance=budget.Tomorrow ? $"내일 {Count(budget.Available)}골드" : $"구매 후 {Count(p.Balance)}골드";
+            string why=p.Shortfall>0 ? $"{p.Shortfall}골드 더 모아요" : wait ?? $"{balance} · {reserve}";
+            int missing=budget.Missing;
+            bool low=missing>0;
+            Ribbon(why,FirstY-U(197),information:low);
             var sale=Store.InspectCounter();
             int first=sale.Action==Suggestion.Serve ? Store.Price(Store.Wanted) :
                 sale.Action==Suggestion.Match ? Store.Deal : 0;
-            if (low)
+            if (budget.Wages>0)
+            {
+                string net=low ? $"재료비 {missing}골드 부족" : $"구매 직후 {Count(p.Balance)}골드";
+                Line($"급여 {budget.Wages}골드 차감 · {net}",FirstY-U(240),Theme.caption);
+            }
+            else if (low)
             {
                 string tip=first>0 ? $"{Name(Store.Wanted)} 먼저 팔면 {first}골드" :
                     Store.OnDisplay>0 ? "진열한 빵을 먼저 팔아요." :
@@ -846,17 +881,19 @@ namespace CheeseCat.Atelier
             if (low && first>0)
             {
                 // An explicit counter action, never a deferred or automatic purchase.
-                Footer("Sell first",sale.Action==Suggestion.Match ? "빵 할인 판매" : "빵 먼저 팔기",()=>HelpCounter(sale),-1,false);
+                var sell=Footer("Sell first",sale.Action==Suggestion.Match ? "빵 할인 판매" : "빵 먼저 팔기",
+                    ()=>HelpCounter(sale),-1,false);
+                Surface(sell).Paint(Pigment.Sky400);
             }
             else Footer("Skip purchase","돌아가기",BackPage,-1,false);
-            var buy=Footer("Invest now",item==FitOut.Staff ? "채용하기" : "구매하기",()=>
+            var buy=Payment("Invest now",item==FitOut.Staff ? "채용하기" : "구매하기",()=>
             {
                 if (!Store.Improve(item)) return;
                 Purchased(item);
                 ShowPage(Page.Floor);
                 Notify(item==FitOut.Staff ? StaffName(Store.Staff-1)+" 출근 · "+Jobs[(int)Store.Role(Store.Staff-1)] :
                     ShortProject(item)+" 완성 · "+Count(p.Cost)+"골드 사용");
-            },1);
+            },1,!low);
             if (!p.Ready) Disabled(buy,why);
         }
 
