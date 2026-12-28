@@ -81,6 +81,15 @@ def check_screen(row, root):
         edges = [float(row["safe" + name]) for name in axis]
         if not all(math.isfinite(e) and e >= 0 for e in edges) or sum(edges) >= limit:
             raise ValueError(f"Invalid safe area on {name}")
+    # TextContrast records the pixel under the weakest glyph, measured from
+    # the lower left. Keep it usable in a side-by-side review, even for "0".
+    point = re.fullmatch(r"([^\t\r\n]+) at ([0-9]{1,4}),([0-9]{1,4})", row.get("weakest") or "")
+    if not point or not point[1].strip():
+        raise ValueError(f"Missing contrast location on {name}")
+    x, y = int(point[2]) + .5, int(point[3]) + .5
+    if not (float(row["safeLeft"]) <= x < width - float(row["safeRight"])
+            and float(row["safeBottom"]) <= y < height - float(row["safeTop"])):
+        raise ValueError(f"Contrast location outside safe area on {name}")
     for key, low, high in (
         ("controls", 1, 200), ("labels", 1, 500), ("primaries", 0, 1),
         ("minTouchPt", 56, 2000), ("minText", 18, 120), ("contrast", 4.5, 21),
