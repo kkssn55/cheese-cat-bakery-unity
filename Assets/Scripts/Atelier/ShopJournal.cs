@@ -71,15 +71,16 @@ namespace CheeseCat.Atelier
             Label(parent,Count(price),Theme.smallButton,x+U(21),y,U(78),TextRow);
         }
 
-        void Ribbon(string text,float y)
+        void Ribbon(string text,float y,float reserveRight=0)
         {
-            var bar=Sheet(Leaf,"Next",PaperRole.Chip,Inner,TextRow+10);
+            float w=Inner-reserveRight;
+            var bar=Sheet(Leaf,"Next",PaperRole.Chip,w,TextRow+10);
             Surface(bar).Style(noShadow:true);
-            Position(bar.transform,0,y,Inner,TextRow+10);
+            Position(bar.transform,-reserveRight*.5f,y,w,TextRow+10);
             Caption(bar.transform,text,Theme.caption,.04f,.03f,.96f,.97f);
         }
 
-        Page prior;
+        Page prior, scheduleFrom;
         void RemoveSheet()
         {
             HideNotice();
@@ -114,7 +115,7 @@ namespace CheeseCat.Atelier
             else if (page==Page.Daily) ShowPage(Page.Mission);
             else if (page==Page.Friends) ShowPage(Page.Daily);
             else if (page==Page.Offers) ShowPage(Page.Dispatch);
-            else if (page==Page.Schedule) ShowPage(Page.Team);
+            else if (page==Page.Schedule) ShowPage(scheduleFrom);
             else if (page==Page.Pins) ShowPage(pinFrom);
             else if (page==Page.Duties) ShowPage(Page.Team);
             else if (page==Page.Stroll) ShowPage(Page.Street);
@@ -130,6 +131,8 @@ namespace CheeseCat.Atelier
 
         void ShowPage(Page nextPage)
         {
+            if (nextPage==Page.Schedule && page!=Page.Schedule && page!=Page.Pins)
+                scheduleFrom=page==Page.Advice ? Page.Advice : Page.Team;
             RemoveSheet();
             page=nextPage;
             if (page!=Page.Options) previewMusic=false;

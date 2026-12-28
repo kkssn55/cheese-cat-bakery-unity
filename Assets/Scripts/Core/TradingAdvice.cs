@@ -122,15 +122,32 @@ namespace CheeseCat
         public int WaitingBehind => !Continuous || Customer==BuyerStep.None ? 0 :
             GuestLine.At(2,VisitTime).Shown ? 2 : 1;
 
+        public bool NeedsRestAt(int i) => (uint)i<Staff && Fatigue(i)>=80 && Efficiency(i)<100 &&
+            Role(i)!=Duty.Rest && !AtWorkWithTray(i);
+
         public int NeedsRest
         {
             get
             {
                 int tired=-1;
                 for (int i=0;i<Staff;i++)
-                    if (Fatigue(i)>=80 && Efficiency(i)<100 && Role(i)!=Duty.Rest && !AtWorkWithTray(i) &&
-                        (tired<0 || Fatigue(i)>Fatigue(tired))) tired=i;
+                    if (NeedsRestAt(i) && (tired<0 || Fatigue(i)>Fatigue(tired))) tired=i;
                 return tired;
+            }
+        }
+
+        // A rested cat can relieve a tired colleague. Keep a delivery
+        // uninterrupted, and never change the roster just by reading the hint.
+        public int ShiftReview
+        {
+            get
+            {
+                int resting=-1;
+                for (int i=0;i<Staff;i++)
+                    if (Role(i)==Duty.Rest && (resting<0 || RestMs(i)<RestMs(resting))) resting=i;
+                if (resting>=0 && RestMs(resting)==0) return resting;
+                int tired=NeedsRest;
+                return tired>=0 ? tired : resting;
             }
         }
 

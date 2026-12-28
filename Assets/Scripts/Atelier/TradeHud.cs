@@ -156,6 +156,7 @@ namespace CheeseCat.Atelier
         {
             frameTables=false;
             lastRate=int.MinValue;
+            calendarDay=0;
             gateRest=0;
             priorCounter=default;
             shownGold=lastCash=-1;
@@ -203,9 +204,24 @@ namespace CheeseCat.Atelier
             return Store.Special==id ? "추천 빵 주세요" : Name(id)+" 주세요";
         }
 
+        int calendarDay, shiftHint;
+        void DrawCalendar()
+        {
+            int at=Store.Continuous ? Store.ShiftReview : -1;
+            int hint=at<0 ? 0 : Store.Role(at)!=Duty.Rest ? 1 : Store.RestMs(at)>0 ? 2 : 3;
+            if (calendarDay==Store.Day && hint==shiftHint) return;
+            calendarDay=Store.Day;
+            shiftHint=hint;
+            string prompt=hint==1 ? "교대" : hint==2 ? "휴식" : "복귀";
+            calendar.text=hint!=0 && Store.Day<10000 ? Store.Day+"일 · "+prompt :
+                Store.Day<100 ? Store.Day+"일차" : Gold(Store.Day)+"일";
+            Surface(dateCard).Hint=hint==0 ? "다음 투자와 손님 대기" : "알바 "+prompt+"와 다음 투자";
+        }
+
         void DrawTrade(BakehouseView room,float dt)
         {
             DrawTap(dt);
+            DrawCalendar();
             DrawMail();
             BayMarkers(room);
             bool live=Store.Continuous;
@@ -340,7 +356,14 @@ namespace CheeseCat.Atelier
                 case Pressure.SoldOut: return Name(a.Bread)+" 품절 · 지금 한 판 구워요.";
                 case Pressure.Ready: return "지금 빵을 건네면 기다리지 않아요.";
                 case Pressure.Busy: return "굽는 동안 손님이 기다리고 있어요.";
-                case Pressure.Late: return a.Action==Suggestion.Rest ? StaffName(Store.NeedsRest)+"가 지쳤어요. 잠깐 쉬게 해요." : "구운 빵을 꺼내 진열해요.";
+                case Pressure.Late:
+                    if (a.Action!=Suggestion.Rest) return a.Action==Suggestion.Assign ?
+                        "진열 담당이 있으면 화덕에서 꺼내 줘요." : "구운 빵을 꺼내 진열해요.";
+                    int tired=Store.NeedsRest;
+                    return Store.Cashier==tired && Store.ClerkMatches>0 ?
+                        $"쉬면 계산대가 비어요 · 할인 가능 {Store.ClerkMatches}건" :
+                        $"{StaffName(tired)} 휴식 {RestSeconds(tired)}초면 피로가 풀려요.";
+                case Pressure.Clear when a.Action==Suggestion.Send: return Name(a.Bread)+" · 지점에 보낼 수 있어요.";
                 default: return Store.PreviewTomorrow ? "내일 첫 주문 · "+Name(Store.Upcoming(1)) :
                     Store.Special!=Bread.None ? Name(Store.Special)+" 추천 판매마다 팁 1골드" :
                     Name(Store.SuggestSpecial)+" 추천 시 "+MarginChange(Store.SuggestSpecial,true);
@@ -368,8 +391,8 @@ namespace CheeseCat.Atelier
                 case Suggestion.Introduce: Introduce(); return;
                 case Suggestion.Offer: ShowPage(Store.Customer==BuyerStep.Waiting ? Page.Customer : Page.Ledger); return;
                 case Suggestion.Assign: case Suggestion.Rest:
-                    worker=a.Action==Suggestion.Rest ? Store.NeedsRest :
-                        Store.CanAssign(0,Duty.Register) ? 0 : 1;
+                    var duty=a.Problem==Pressure.Late ? Duty.Serving : Duty.Register;
+                    worker=a.Action==Suggestion.Rest ? Store.NeedsRest : Store.CanAssign(0,duty) ? 0 : 1;
                     ShowPage(Page.Schedule);
                     return;
                 case Suggestion.Prepare:
@@ -397,6 +420,7 @@ namespace CheeseCat.Atelier
         void TradePage()
         {
             var a=Store.InspectCounter();
+            int review=Store.ShiftReview;
             Panel(MenuW,U(168)+Row);
             var sample=Store.RecentChange;
             if (sample.Active)
@@ -425,16 +449,19 @@ namespace CheeseCat.Atelier
                 if (Store.OfferMilk) Surface(window).Paint(Pigment.Cheese400,true);
             }
             TopLink("Edit menu","메뉴판",()=>{ proposed=Store.MenuSelection; ShowPage(Page.Menu); });
-            Line($"대기 {a.Queue}명   ·   재고 없는 주문 {a.Missing}건   ·   분당 {Signed(Store.PerMinute)}골드",
-                FirstY-TextRow*.5f,Theme.caption);
-            Ribbon(PressureNote(a),FirstY-U(64));
+            float shiftWidth=Mathf.Max(Touch,U(178)), side=review<0 ? 0 : shiftWidth+Gap;
+            void Summary(string words,int row) =>
+                Label(Leaf,words,Theme.caption,-side*.5f,FirstY-U(row),Inner-side,TextRow);
+            Summary($"대기 {a.Queue}명   ·   재고 없는 주문 {a.Missing}건   ·   분당 {Signed(Store.PerMinute)}골드",18);
+            Ribbon(PressureNote(a),FirstY-U(64),side);
             var r=Store.Report;
-            Line($"직접 건넴 {r.assists}개   ·   알바 계산 {Store.ClerkSales}개   ·   팁 {r.AllTips}골드",
-                FirstY-U(106),Theme.caption);
+            Summary($"직접 건넴 {r.assists}개   ·   알바 계산 {Store.ClerkSales}개   ·   팁 {r.AllTips}골드",106);
             var p=a.Project;
-            Line(p.HasValue ? (Store.TrackedProject.HasValue ? "내 목표 · " : "")+Benefit(p.Value) : Store.CanDecorate ?
-                StyleName(Store.Decor)+" · 단품과 세트에 맞춰 창가를 꾸며요." : "모든 지점이 문을 열었어요.",FirstY-U(143),Theme.caption);
+            Summary(p.HasValue ? (Store.TrackedProject.HasValue ? "내 목표 · " : "")+Benefit(p.Value) : Store.CanDecorate ?
+                StyleName(Store.Decor)+" · 단품과 세트에 맞춰 창가를 꾸며요." : "모든 지점이 문을 열었어요.",143);
             var y=FooterY+Row;
+            if (review>=0)
+                ShiftLink(review,(FirstY+y+ActionHeight*.5f+Gap)*.5f,shiftWidth,Mathf.Max(Touch,2*TextRow));
             Key(Leaf,"Letter",()=>ShowPage(Page.Post),-StepX,y,CardW,ActionHeight,Store.HasLetter ? "새 편지" : "단골 편지");
             if (p.HasValue)
                 Key(Leaf,"Compare projects",()=>ShowPage(Page.Investments),0,y,CardW,ActionHeight,"투자 비교");
@@ -442,7 +469,9 @@ namespace CheeseCat.Atelier
             var featured=Store.PreviewTomorrow ? Store.Featured.Id : Store.SuggestSpecial;
             Key(Leaf,"Special",()=>Select(featured),StepX,y,CardW,ActionHeight,
                 (Store.PreviewTomorrow ? "내일 " : "추천 ")+Name(featured));
-            Footer("Quick help",ShortAction(a),()=>HelpCounter(a),-1,false);
+            if (a.Action==Suggestion.Rest && review==Store.NeedsRest)
+                Footer("Quick help","가게 장부",()=>ShowPage(Page.Ledger),-1,false);
+            else Footer("Quick help",ShortAction(a),()=>HelpCounter(a),-1,false);
             if (p.HasValue)
             {
                 var offer=Store.Project(p.Value);

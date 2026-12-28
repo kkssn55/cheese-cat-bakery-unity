@@ -224,6 +224,14 @@ interface/ui-trade-owned.png	Interiors
 interface/ui-trade-back-to-flowers.png	Fitting
 interface/ui-trade-unfurnished.png	Fitting
 interface/ui-trade-decor-return.png	Return
+interface/ui-trade-sign-cost.png	Advice
+interface/ui-trade-sign-compare.png	Price
+interface/ui-trade-shift-alert.png	Floor
+interface/ui-trade-shift-check.png	Advice
+interface/ui-trade-clerk-cover.png	Schedule
+interface/ui-trade-break-time.png	Advice
+interface/ui-trade-back-ready.png	Advice
+interface/ui-trade-recovered.png	Schedule
 bakery/01-kitchen.png	Floor
 bakery/02-forecast.png	Ledger
 bakery/03-recipes.png	Book

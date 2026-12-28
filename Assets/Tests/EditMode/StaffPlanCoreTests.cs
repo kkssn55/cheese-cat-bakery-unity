@@ -75,6 +75,56 @@ namespace CheeseCat.Tests
         }
 
         [Test]
+        public void ShiftReviewWaitsForActualRecoveryAndNeverReassignsAnyone()
+        {
+            var s=Team(80,90);
+            Assert.That(s.ShiftReview,Is.EqualTo(1));
+            Assert.That(s.Assign(1,Duty.Rest));
+            Assert.That(s.ShiftReview,Is.EqualTo(0));
+            Assert.That(s.Assign(0,Duty.Rest));
+            Assert.That(s.ShiftReview,Is.EqualTo(0));
+            s.Advance(s.RestMs(0)-1);
+            Assert.That(s.RestMs(0),Is.EqualTo(1));
+            Assert.That(s.Fatigue(0),Is.Zero);
+            Assert.That(BakeryBusiness.TryRestore(s.Snapshot(),out var saved));
+            Assert.That(saved.ShiftReview==0 && saved.RestMs(0)==1);
+            saved.Advance(1);
+            Assert.That(saved.ShiftReview==0 && saved.RestMs(0)==0 && saved.Cashier<0 && saved.Runner<0);
+            Assert.That(saved.Assign(0,Duty.Register) && saved.ShiftReview==1 && saved.RestMs(1)>0);
+            Assert.That(saved.Assign(1,Duty.Serving) && saved.ShiftReview==-1);
+        }
+
+        [Test]
+        public void ARecoveredCatCanTakeOverBeforeAnotherCatGoesOnBreak()
+        {
+            var s=Team(0,92);
+            Assert.That(s.NeedsRest==1 && s.Assign(0,Duty.Rest));
+            Assert.That(s.ShiftReview==0 && s.NeedsRest==1 && s.Runner==1);
+            Assert.That(s.Assign(s.ShiftReview,Duty.Serving));
+            Assert.That(s.Runner==0 && s.Role(1)==Duty.Rest && s.ShiftReview==1 && s.RestMs(1)==46000);
+            Assert.That(s.NeedsRest,Is.EqualTo(-1));
+        }
+
+        [Test]
+        public void BadgeEfficiencyAndTrayLocksHideUnnecessaryShiftPrompts()
+        {
+            var s=Team(95,79);
+            var book=s.Snapshot();
+            book.team[0].practice.register=Practice.GoldPin;
+            book.team[0].practice.favourite=Duty.Register;
+            Assert.That(BakeryBusiness.TryRestore(book,out s));
+            Assert.That(s.Efficiency(0)==100 && s.ShiftReview==-1);
+            Assert.That(s.Add(Ingredient.Flour) && s.Add(Ingredient.Milk) && s.Knead());
+            s.Advance(s.Remaining);
+            Assert.That(s.UseOven());
+            s.Advance(s.Remaining+BakeryBusiness.PickupWindow);
+            Assert.That(s.AtWorkWithTray(1) && s.Fatigue(1)>=80 && s.ShiftReview==-1);
+            s.Advance(s.Delivery.left+s.HelperReturn);
+            if (s.HelperReturn>0) s.Advance(s.HelperReturn);
+            Assert.That(s.ShiftReview,Is.EqualTo(1));
+        }
+
+        [Test]
         public void NoSwapWhileServingAndBothTargetsAreAvailableAfterTheReturn()
         {
             var s=Team(82,98);

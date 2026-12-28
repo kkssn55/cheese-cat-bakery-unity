@@ -12,7 +12,7 @@ namespace CheeseCat.Atelier
     public sealed partial class WorkshopEntry
     {
         bool tradeOnly, tradeFilm;
-        const int DecisionViews=168;
+        const int DecisionViews=176;
         int decisionFrame;
 
         // The optional film uses the same pointer events and 20 Hz shop ticks as the
@@ -1563,6 +1563,80 @@ namespace CheeseCat.Atelier
             int restored=s.Cash;
             ShopClick("Close page");
             Need(!s.ReturnSlip.Pending && s.Cash==restored,"The room's tips were posted twice");
+            RoundTrip();
+            yield return null;
+
+            // Per-piece tips can cost more in displaced orders. Offer a
+            // comparison, not an automatic promotion or a free reward.
+            var sign=seed.Snapshot();
+            sign.stock[(int)Bread.Croissant]=sign.made[(int)Bread.Croissant]=1;
+            sign.materials=seed.Cost(ShopMenu.Get(Bread.Croissant));
+            sign.cash-=sign.materials;
+            s=Load(sign);
+            Need(s.Promote(Bread.Croissant),"Missing plain sign");
+            yield return null;
+            ShopClick("Calendar");
+            Need(Says("치즈빵 추천 시 전체 마진 +38→+29"),"No forewarning on the calendar");
+            yield return "ui-trade-sign-cost";
+            ShopClick("Special");
+            Need(Says("적정가 10 · 판매가 10 · 추천 시 전체 마진 +38→+29") &&
+                s.Featured.Id==Bread.Croissant && s.Special==Bread.None && s.Cash==sign.cash,
+                "Tip hid the displaced croissant or a quote committed the change");
+            yield return "ui-trade-sign-compare";
+            ShopClick("Close page");
+            yield return null;
+            ShopClick("Close page");
+
+            // A day change, the clerk's actual job and a price sample must
+            // not displace each other's controls. The roster is live.
+            var shift=beforeTag.Copy();
+            shift.floor=shift.staff=1;
+            shift.team[0].fatigue=80*BakeryBusiness.WorkPerPoint;
+            shift.dining.moreTables=true;
+            s=Load(shift);
+            Need(s.SetTag(Bread.Cheese,120),"No changed tag for a tired clerk");
+            foreach (var v in Live(3)) yield return v;
+            Need(Says("1일 · 교대") && s.Cashier==0 && !hud.Blocked,"Missing shift hint");
+            yield return "ui-trade-shift-alert";
+            ShopClick("Calendar");
+            Need(Says("쿠키 · 효율 60%") && Says("교대 보기") && s.ShiftReview==0 &&
+                KeyNamed("Read reaction") && KeyNamed("Milk sets") && KeyNamed("Compare projects"),
+                "No choice between staff and counter actions");
+            yield return "ui-trade-shift-check";
+            ShopClick("Review shift");
+            yield return null;
+            Need(s.ClerkMatches>0 && Says($"쿠키 · 계산   할인 가능 {s.ClerkMatches}건 · 회복에 41초"),
+                "No budget/rest trade-off for the clerk");
+            yield return "ui-trade-clerk-cover";
+            ShopClick("Slot Rest");
+            Need(s.Role(0)==Duty.Rest && s.RestMs(0)>0,"No break after explicit assignment");
+            RoundTrip();
+            yield return null;
+            ShopClick("Close page");
+            Need(hud.ActivePage=="Advice" && Says("휴식 중"),"Lost the route back to the calendar");
+            yield return "ui-trade-break-time";
+            ShopClick("Close page");
+            yield return null;
+            Need(Says("1일 · 휴식"),"No break on the calendar");
+            for (int i=0;i<1000 && s.RestMs(0)>0;i++)
+            {
+                TickBakery(.05f);
+                if (tradeFilm) yield return null;
+            }
+            Need(s.RestMs(0)==0 && s.Cashier<0 && s.ShiftReview==0 &&
+                s.Completed>0 && Says("1일 · 복귀"),"Clock, day or work changed on a break");
+            RoundTrip();
+            yield return null;
+            ShopClick("Calendar");
+            Need(Says("업무 복귀") && s.Role(0)==Duty.Rest,"Changed duty by reading the calendar");
+            yield return "ui-trade-back-ready";
+            ShopClick("Review shift");
+            Need(Says("회복 완료") && s.Cashier<0,"Recovered worker not selectable");
+            yield return "ui-trade-recovered";
+            ShopClick("Slot Register");
+            yield return null;
+            ShopClick("Go to work");
+            Need(!hud.Blocked && s.Cashier==0 && s.ShiftReview==-1 && Says("1일차"),"No return to work");
             RoundTrip();
             audible=before;
             Debug.Log($"Bakery trading {Screen.width} screens={DecisionViews} assist=1 clerk=1 handoffMs=320 focusMs=600 zoom=0.8..1.6");

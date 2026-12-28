@@ -441,7 +441,6 @@ namespace CheeseCat.Atelier
             UpdateMissionButton();
             automationLabel.text=!Store.Continuous ? "가게 장부" : Store.Automatic ? "자동 켜짐" : "자동 꺼짐";
             Surface(manage).Paint(Store.Automatic ? Pigment.Mint500 : Pigment.Cream100);
-            calendar.text=Store.Day<100 ? Store.Day+"일차" : Gold(Store.Day)+"일";
             SetBalance(Store.Cash);
             var first=run.OpeningBatch;
             openingOffer=first.Count>0;
