@@ -12,7 +12,7 @@ namespace CheeseCat.Atelier
     public sealed partial class WorkshopEntry
     {
         bool tradeOnly, tradeFilm;
-        const int DecisionViews=239;
+        const int DecisionViews=255;
         int decisionFrame;
 
         // The optional film uses the same pointer events and 20 Hz shop ticks as the
@@ -2331,6 +2331,148 @@ namespace CheeseCat.Atelier
             Need(s.Day==2 && s.Sales==0 && s.YesterdaySales==endQuote.Payment &&
                 s.Estimate(endQuote.Bread,endQuote.Match).Equals(endQuote.Change),"Wrong next-day quote");
             yield return "ui-trade-discount-next";
+            RoundTrip();
+            // The two previews do not place an order. Prices are independent of
+            // the menu choice and a repeat tap must not undo an accepted change.
+            s=Load(seed.Snapshot());
+            Need(s.VisitDay(monday),"No weekly market");
+            owner.Automate(true);
+            yield return null;
+            ShopClick("Mission");
+            yield return null;
+            ShopClick("Today");
+            yield return "ui-trade-fair-shortcut";
+            ShopClick("Plan fair");
+            Need(s.CompareFair(out var market) && market.NowBread.Requests==2 &&
+                market.OtherBread.Requests==5 && market.OtherBread.Covered==4 &&
+                Says("장터 빵 5건 · 최대 4개"),"Missing roll forecast");
+            yield return "ui-trade-fair-choice";
+            ShopClick("Fair recipe");
+            Need(hud.ActivePage=="Price","Missing market price editor");
+            yield return "ui-trade-fair-price";
+            ShopClick("Price 1");
+            yield return null;
+            ShopClick("Close page");
+            Need(hud.ActivePage=="Fair" && s.CompareFair(out var dear) &&
+                dear.OtherBread.Covered<market.OtherBread.Covered && !s.PostFair(market),
+                "Old market after editing the price");
+            yield return "ui-trade-fair-dear";
+            ShopClick("Keep fair board");
+            Need(s.MenuSelection==0 && s.PricePercent(Bread.Croissant)==120 && s.VisitGold==0,
+                "Keep erased a separate price change");
+            yield return null;
+            ShopClick("Plan fair");
+            yield return null;
+            ShopClick("Fair recipe");
+            yield return null;
+            ShopClick("Price -1");
+            yield return null;
+            ShopClick("Close page");
+            Need(s.CompareFair(out var low) && low.OtherBread.Covered==5 && s.Cash==40,"Lower quote");
+            yield return "ui-trade-fair-low";
+            ShopClick("Accept fair board");
+            Need(hud.ActivePage=="Daily" && s.MenuSelection==4 && !s.PostFair(low) &&
+                s.Visits.Reward==0 && s.Sales==0 && s.Automatic,"Market paid for a forecast");
+            yield return "ui-trade-fair-accepted";
+            ShopClick("Plan fair");
+            Need(s.CompareFair(out var backToBoth) && backToBoth.Current==4 &&
+                backToBoth.Alternative==0 && s.MenuSelection==4,"No way back to the mixed menu");
+            yield return "ui-trade-fair-return";
+            ShopClick("Close page");
+            yield return null;
+            ShopClick("Continue sales");
+            for (int i=0;i<5000 && s.Visits.festival<2;i++) TickBakery(.05f);
+            Need(s.Visits.festival==2 && !s.CanCollectVisit,"Two orders paid the festival");
+            RoundTrip();
+            yield return "ui-trade-fair-selling";
+            ShopClick("Mission");
+            yield return null;
+            ShopClick("Today");
+            yield return null;
+            ShopClick("Plan fair");
+            Need(s.CompareFair(out var half) && half.Need==2,"Wrong market progress");
+            yield return "ui-trade-fair-half";
+            ShopClick("Keep fair board");
+            yield return null;
+            ShopClick("Continue sales");
+            for (int i=0;i<5000 && !s.Visits.FairComplete;i++) TickBakery(.05f);
+            Need(s.Visits.Reward==5 && !s.CompareFair(out _),"Fair did not finish");
+            yield return null;
+            ShopClick("Mission");
+            yield return null;
+            ShopClick("Today");
+            yield return "ui-trade-fair-prize";
+            int beforeMarket=s.Cash;
+            ShopClick("Claim today");
+            Need(s.Cash==beforeMarket+5 && !s.CollectVisit(market.Date,5) && s.VisitGold==5,
+                "Paid twice for four rolls");
+            RoundTrip();
+            yield return "ui-trade-fair-paid";
+            s=Load(seed.Snapshot());
+            Need(s.VisitDay(monday+7*86400) && s.PostMenu(4) && s.SetGoal(Bread.Cheese,0),
+                "Could not set up next week's market");
+            foreach (var v in Live(64)) yield return v;
+            Need(s.Wanted==Bread.Croissant,"No existing order");
+            yield return null;
+            ShopClick("Mission");
+            yield return null;
+            ShopClick("Today");
+            yield return null;
+            ShopClick("Plan fair");
+            Need(s.CompareFair(out var off) && off.OtherBread.Requests==4 &&
+                off.OtherBread.Covered==0 && !off.Automatic,"Missing manual market hint");
+            yield return "ui-trade-fair-manual";
+            ShopClick("Accept fair board");
+            Need(!s.Automatic && s.MenuSelection==2 && s.Wanted==Bread.Croissant &&
+                s.Goal(Bread.Cheese)==0 && s.VisitGold==0,"Market replaced the order or enabled baking");
+            yield return null;
+            ShopClick("Continue sales");
+            yield return "ui-trade-fair-hold";
+            RoundTrip();
+            // Price and menu estimates are a ceiling. See preparation costs, a
+            // full tray or a prior customer's reservation before accepting.
+            var poor=seed.Snapshot();
+            poor.automatic=true;
+            poor.cash=poor.opening=5;
+            s=Load(poor);
+            Need(s.VisitDay(monday),"No low cash market");
+            yield return null;
+            ShopClick("Mission");
+            yield return null;
+            ShopClick("Today");
+            yield return null;
+            ShopClick("Plan fair");
+            Need(Says("한 개 더 구우려면 재료비 2골드가 더 필요해요.") && s.Cash==5,"No cost warning");
+            yield return "ui-trade-fair-cost";
+            var jammed=seed.Snapshot();
+            jammed.automatic=true;
+            jammed.stock[1]=jammed.made[1]=6;
+            jammed.materials=30;
+            jammed.cash=10;
+            s=Load(jammed);
+            Need(s.VisitDay(monday),"No full case market");
+            yield return null;
+            ShopClick("Mission");
+            yield return null;
+            ShopClick("Today");
+            yield return null;
+            ShopClick("Plan fair");
+            Need(Says("진열대가 꽉 찼어요. 먼저 남은 빵을 팔아요.") && s.Space==0,"No full case warning");
+            yield return "ui-trade-fair-full";
+            s=Load(crowded.Copy());
+            Need(s.VisitDay(monday),"No crowded market");
+            s.Advance(BakeryBusiness.Visit);
+            TickBakery(0);
+            yield return null;
+            ShopClick("Mission");
+            yield return null;
+            ShopClick("Today");
+            yield return null;
+            ShopClick("Plan fair");
+            Need(Says("바꾸면 진열대가 3칸 모자라요. 수량을 조절해요.") &&
+                s.Wanted==Bread.Cheese && s.Goal(Bread.Croissant)==5,"Missing reserved spaces");
+            yield return "ui-trade-fair-room";
+            ShopClick("Keep fair board");
             RoundTrip();
             audible=before;
             Debug.Log($"Bakery trading {Screen.width} screens={DecisionViews} assist=1 clerk=1 handoffMs=320 focusMs=600 zoom=0.8..1.6");

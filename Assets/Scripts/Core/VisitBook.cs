@@ -44,10 +44,70 @@ namespace CheeseCat
         }
     }
 
+    // Compare the active board with one featuring only the requested
+    // loaf. If already on that board, compare going back to rotation.
+    // None of these counts can award a stamp or book the weekly bonus.
+    public readonly struct FairPlan
+    {
+        public readonly Bread Bread;
+        public readonly int Date,Day,Guest,Need,Current,Alternative,Price,Goal,Stock,Preparing;
+        public readonly bool Automatic,Tomorrow;
+        public readonly int Cost;
+        public readonly GoalEstimate Supply;
+        public readonly MenuEstimate Now,Other,NowBread,OtherBread;
+
+        internal FairPlan(BakeryBusiness store,BakeryBusiness trial,bool tomorrow,MenuEstimate now,
+            MenuEstimate other,MenuEstimate nowBread,MenuEstimate otherBread)
+        {
+            var v=store.Visits;
+            Bread=v.Request;
+            Date=v.date;
+            Day=store.Day;
+            Guest=store.Completed;
+            Need=VisitBook.FestivalOrders-v.festival;
+            Current=store.MenuSelection;
+            Alternative=trial.MenuSelection;
+            Cost=trial.BatchCost(ShopMenu.Get(Bread),1);
+            Supply=trial.EstimateGoal(Bread,store.Goal(Bread));
+            Price=store.Price(Bread);
+            Goal=store.Goal(Bread);
+            Stock=Supply.Stock;
+            Preparing=Supply.Making;
+            Automatic=store.Automatic;
+            Tomorrow=tomorrow;
+            Now=now;
+            Other=other;
+            NowBread=nowBread;
+            OtherBread=otherBread;
+        }
+    }
+
     public sealed partial class BakeryBusiness
     {
         public VisitBook Visits => book.visits;
         public int VisitGold => book.visitGold;
+
+        public bool CompareFair(out FairPlan plan)
+        {
+            plan=default;
+            var v=Visits;
+            if (!Continuous || v.date==0 || v.FairComplete || !Known(v.Request)) return false;
+            int selected=Bit(v.Request);
+            if (MenuSelection==selected) selected=0;
+            var now=PreviewTomorrow ? NextCounter() : this;
+            var trial=new BakeryBusiness(now.Snapshot());
+            if (!trial.PostMenu(selected)) return false;
+            int tag=now.PricePercent(v.Request);
+            plan=new FairPlan(this,trial,PreviewTomorrow,
+                now.EstimateBoard(MenuSelection),trial.EstimateBoard(selected),
+                now.Estimate(v.Request,tag),trial.Estimate(v.Request,tag));
+            return true;
+        }
+
+        // Keep the promised loaf and hand-picked goals. The caller must
+        // return to the calendar to collect after the actual payments.
+        public bool PostFair(FairPlan shown) =>
+            CompareFair(out var current) && current.Equals(shown) && PostMenu(shown.Alternative);
 
         public bool VisitDay(long utc)
         {

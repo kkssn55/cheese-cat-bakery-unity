@@ -147,6 +147,140 @@ namespace CheeseCat.Tests
             Assert.That(!s.Meet(Familiar.Spectacles) && s.Recognise(Familiar.Spectacles));
         }
 
+        [TestCase(0,Bread.Croissant)]
+        [TestCase(7,Bread.Cheese)]
+        public void MarketComparesTheWeeklyLoafAndTheWholeCounter(int later,Bread bread)
+        {
+            var s=Shop(Monday+later*Day);
+            new ShopRun(s).Automate(true);
+            var current=s.EstimateBoard(s.MenuSelection);
+            int mask=1<<(int)bread;
+            var visits=s.Visits;
+            Assert.That(s.CompareFair(out var q));
+            Assert.That(q.Bread==bread && q.Date==visits.date && q.Need==4 && q.Current==0 &&
+                q.Now.Equals(current) && q.Alternative==mask && q.Other.Requests==s.Guests &&
+                q.OtherBread.Requests==s.Guests && q.Other.Covered==q.OtherBread.Covered &&
+                q.NowBread.Requests<q.OtherBread.Requests);
+            Assert.That(s.MenuSelection==0 && !s.RecentChange.Active && s.Visits.Equals(visits));
+            s=Reload(s);
+            Assert.That(s.PostFair(q) && !s.PostFair(q));
+            Assert.That(s.MenuSelection==mask && s.EstimateBoard(mask).Equals(q.Other) &&
+                s.Estimate(bread,s.PricePercent(bread)).Equals(q.OtherBread) && s.Cash==40 &&
+                s.Sales==0 && !s.CanCollectVisit && s.Visits.Equals(visits));
+            Assert.That(s.RecentChange.kind==ChangeKind.Menu && s.RecentChange.guests==0);
+            Assert.That(s.CompareFair(out var next) && next.Alternative==0);
+            s=Reload(s);
+            Assert.That(s.RevertChange(s.RecentChange) && s.MenuSelection==0);
+        }
+
+        [Test]
+        public void TheCustomerInFrontKeepsTheOriginalOrderDuringFairPreparation()
+        {
+            var s=Shop();
+            new ShopRun(s).Automate(true);
+            Assert.That(s.PostMenu(2) && s.SetGoal(Bread.Croissant,0));
+            Assert.That(s.CompareFair(out var early));
+            s.Advance(BakeryBusiness.Visit);
+            Assert.That(s.Wanted==Bread.Cheese && !s.PostFair(early));
+            Assert.That(s.CompareFair(out var q));
+            Assert.That(q.NowBread.Requests==0 && q.OtherBread.Requests==s.Guests-1 &&
+                q.OtherBread.Buyers>0 && q.OtherBread.Covered==0);
+            Assert.That(s.PostFair(q) && s.Wanted==Bread.Cheese && s.Goal(Bread.Croissant)==0 &&
+                s.RecentChange.skipTicket && s.VisitTime==BakeryBusiness.Visit);
+            Assert.That(Reload(s).Wanted==Bread.Cheese);
+        }
+
+        [Test]
+        public void EditingPriceQuantityOrCalendarCannotConfirmAnOldFair()
+        {
+            var s=Shop();
+            new ShopRun(s).Automate(true);
+            Assert.That(s.CompareFair(out var q));
+            Assert.That(s.SetGoal(q.Bread,0) && !s.PostFair(q));
+            Assert.That(s.CompareFair(out var recost));
+            Assert.That(s.SetTag(q.Bread,160) && !s.PostFair(recost));
+            Assert.That(s.CompareFair(out var high));
+            Assert.That(high.OtherBread.Buyers==0 && s.VisitDay(Monday+Day) && !s.PostFair(high));
+            Assert.That(s.CompareFair(out var sunday));
+            Assert.That(s.VisitDay(Monday+7*Day) && !s.PostFair(sunday) && s.MenuSelection==0);
+            Assert.That(Reload(s).Visits.Request!=sunday.Bread && s.Cash==40 && s.Visits.Reward==0);
+        }
+
+        [Test]
+        public void MissingCashOrRoomIsVisibleBeforeSwitchingEvenWhenCustomersWouldPay()
+        {
+            var b=Shop().Snapshot();
+            b.automatic=true;
+            b.opening=b.cash=5;
+            Assert.That(BakeryBusiness.TryRestore(b,out var s));
+            Assert.That(s.CompareFair(out var cash) && cash.OtherBread.Covered==4 &&
+                cash.Supply.Batch==0 && cash.Supply.Missing>0 && cash.Supply.CashAfter==5 &&
+                cash.Cost==7 && cash.Supply.FreeSpace==6);
+            // A different purse or occupied shelf invalidates the displayed next batch.
+            b.opening=b.cash=40;
+            Assert.That(BakeryBusiness.TryRestore(b,out s) && !s.PostFair(cash));
+            Assert.That(s.CompareFair(out var free) && free.Supply.Batch>0);
+            b.stock[1]=b.made[1]=6;
+            b.materials=6*s.Cost(ShopMenu.Get(Bread.Cheese));
+            b.cash-=b.materials;
+            Assert.That(BakeryBusiness.TryRestore(b,out s) && !s.PostFair(free));
+            Assert.That(s.CompareFair(out var full) && full.Supply.FreeSpace==0 &&
+                full.Supply.SpaceAtTargets<0 && full.Supply.Batch==0 && full.OtherBread.Buyers==4);
+            Assert.That(s.Cash==10 && s.MenuSelection==0 && s.Stock(Bread.Cheese)==6);
+        }
+
+        [Test]
+        public void RemovingAMenuDoesNotFreeASlotPromisedToTheCustomerAtTheCounter()
+        {
+            var s=Shop();
+            new ShopRun(s).Automate(true);
+            Assert.That(s.SetGoal(Bread.Cheese,4) && s.SetGoal(Bread.Croissant,5));
+            Assert.That(s.CompareFair(out var early) && early.Supply.SpaceAtTargets==1);
+            s.Advance(BakeryBusiness.Visit);
+            Assert.That(s.CompareFair(out var late) && late.Supply.SpaceAtTargets==-3);
+            Assert.That(s.PostFair(late) && s.Wanted==Bread.Cheese &&
+                s.InspectShelf().Remaining==late.Supply.SpaceAtTargets);
+        }
+
+        [Test]
+        public void NewMenuDoesNotRepriceOrDiscardDoughOrEnableAutomaticBaking()
+        {
+            var s=Shop();
+            var run=new ShopRun(s);
+            Assert.That(run.Prepare(Bread.Cheese) && run.Queue(WorkPlace.Board));
+            for (int i=0;i<400 && s.Step==BakeStep.Empty;i++) run.Tick(.05f);
+            Assert.That(s.Step==BakeStep.Kneading && s.Batch.Id==Bread.Cheese);
+            var b=s.Snapshot();
+            Assert.That(s.CompareFair(out var q) && q.OtherBread.Covered==0 && !q.Automatic);
+            Assert.That(s.PostFair(q) && !s.Automatic && s.Batch.Id==Bread.Cheese && s.Cash==b.cash &&
+                s.Materials==b.materials && s.Count==b.count && s.Goal(Bread.Cheese)==3);
+            Assert.That(Reload(s).Step==s.Step);
+        }
+
+        [Test]
+        public void WeeklyPlanAtTheLastExitCountsOnlyNextDayAndPaysAfterFourRealSales()
+        {
+            var s=Shop();
+            for (int i=0;i<36*s.Guests && s.Completed<s.Guests;i++) s.Advance(1000);
+            Assert.That(s.PreviewTomorrow);
+            new ShopRun(s).Automate(true);
+            Assert.That(s.CompareFair(out var q));
+            Assert.That(q.Tomorrow && q.Day==1 && q.OtherBread.Buyers>=4 && s.Day==1);
+            Assert.That(s.PostFair(q) && s.PreviewTomorrow && s.Visits.Reward==0);
+            s.Advance(-s.VisitTime);
+            Assert.That(s.Day==2 && s.EstimateBoard(s.MenuSelection).Equals(q.Other));
+            var game=new ShopRun(s);
+            for (int i=0;i<5000 && !s.Visits.FairComplete;i++)
+            {
+                Assert.That(!s.CanCollectVisit);
+                s.Advance(50);
+                game.Tick(.05f);
+            }
+            Assert.That(s.Visits.festival==4 && !s.CompareFair(out _) && !s.PostFair(q));
+            int cash=s.Cash;
+            Assert.That(s.CollectVisit(q.Date,5) && !Reload(s).CollectVisit(q.Date,5) && s.Cash==cash+5);
+        }
+
         [Test]
         public void RejectUnbalancedClaimsAndImpossibleAlbumOrCalendarStates()
         {

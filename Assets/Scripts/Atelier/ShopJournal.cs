@@ -120,7 +120,7 @@ namespace CheeseCat.Atelier
             else if (page==Page.Plan || page==Page.Investments || page==Page.Reaction || page==Page.Menu || page==Page.Post || page==Page.Window) ShowPage(Page.Advice);
             else if (page==Page.Camera || page==Page.Picture) ShowPage(Page.Friends);
             else if (page==Page.Daily) ShowPage(Page.Mission);
-            else if (page==Page.Friends) ShowPage(Page.Daily);
+            else if (page==Page.Friends || page==Page.Fair) ShowPage(Page.Daily);
             else if (page==Page.Offers) ShowPage(Page.Dispatch);
             else if (page==Page.Schedule) ShowPage(scheduleFrom);
             else if (page==Page.Pins) ShowPage(pinFrom);
@@ -197,6 +197,7 @@ namespace CheeseCat.Atelier
                 case Page.Transfer: TransferPage(); break;
                 case Page.Mission: MissionPage(); break;
                 case Page.Daily: DailyPage(); break;
+                case Page.Fair: FairPage(); break;
                 case Page.Friends: FriendsPage(); break;
                 case Page.Policy: PolicyPage(); break;
                 case Page.Book: case Page.Prepare: Recipes(); break;

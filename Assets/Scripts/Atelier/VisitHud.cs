@@ -11,7 +11,9 @@ namespace CheeseCat.Atelier
 
         internal void NewDate()
         {
-            if (run!=null && (page==Page.Daily || page==Page.Mission)) ShowPage(page);
+            if (run==null) return;
+            if (page==Page.Fair) ShowPage(Page.Daily);
+            else if (page==Page.Daily || page==Page.Mission) ShowPage(page);
         }
 
         internal void NewFriend(Familiar cat) => Toast(Friends[(int)cat]+" · 수첩에 첫 인사를 적었어요");
@@ -69,7 +71,9 @@ namespace CheeseCat.Atelier
                 Inner*.07f,-U(17),Inner*.8f,TextRow);
 
             Footer("Continue sales","영업 계속",()=>ShowPage(Page.Floor),-1,false);
-            if (v.Reward==0)
+            if (v.Reward==0 && v.date!=0 && !v.FairComplete)
+                Footer("Plan fair","장터 메뉴 비교",()=>ShowPage(Page.Fair),1);
+            else if (v.Reward==0)
                 Footer("Prepare fair","빵 준비",()=>ShowPage(Page.Prepare),1);
             else
             {
@@ -82,6 +86,63 @@ namespace CheeseCat.Atelier
                 },1);
                 if (!Store.CanCollectVisit) Disabled(prize,"지갑에 자리가 필요해요");
             }
+        }
+
+        void FairPage()
+        {
+            if (!Store.CompareFair(out var plan)) { ShowPage(Page.Daily); return; }
+            var id=plan.Bread;
+            Panel(MenuW,U(287));
+            Title("이번 주 장터",true);
+            TopLink("Fair recipe","빵값과 수량",()=>Select(id));
+            string when=plan.Tomorrow ? "다음 영업일" : "남은 주문";
+            Line($"{Name(id)} {plan.Price}골드 · {plan.Need}개 더 팔면 {VisitBook.FestivalGold}골드 · {when}",
+                FirstY-U(17),Theme.caption);
+            float w=(Inner-Theme.cardGap)/2;
+            void Choice(int side,int menu,MenuEstimate fair,MenuEstimate all)
+            {
+                bool current=side<0;
+                bool one=BakeryBusiness.MenuCount(menu)==1;
+                var bread=id;
+                if (one)
+                    for (int i=1;i<ShopMenu.Slots;i++)
+                        if ((menu & (1<<i))!=0) { bread=(Bread)i; break; }
+                string label=menu==0 ? "기본 메뉴" : one ? Name(bread)+"만" : BakeryBusiness.MenuCount(menu)+"종";
+                var card=Note(current ? "Fair now" : "Fair option",side*(w+Theme.cardGap)/2,FirstY-U(110),w,U(141)).transform;
+                Draw(card,one ? art.MenuPicture(bread) : art.Tool("basket"),-w*.5f+U(35),U(42),U(46),U(44));
+                Label(card,(current ? "지금 · " : "변경 · ")+label,Theme.body,U(22),U(42),w-U(77),TextRow,TextAnchor.MiddleCenter,true);
+                Label(card,$"장터 빵 {fair.Requests}건 · 최대 {fair.Covered}개",Theme.caption,0,0,w-U(16),TextRow);
+                Label(card,$"전체 예상 이익 {Signed(all.CoveredMargin)}골드",Theme.caption,0,-U(42),w-U(16),TextRow);
+            }
+            Choice(-1,plan.Current,plan.NowBread,plan.Now);
+            Choice(1,plan.Alternative,plan.OtherBread,plan.Other);
+            var supply=plan.Supply;
+            int gap=plan.Other.CoveredMargin-plan.Now.CoveredMargin;
+            string advice=plan.OtherBread.Requests==0 ? "이미 받은 주문은 메뉴를 바꿔도 그대로예요." :
+                plan.OtherBread.Buyers==0 ? "장터 빵값이 손님 예산을 넘어요." :
+                !plan.Automatic || plan.Goal==0 ? $"진열 {plan.Stock}개 · 준비 {plan.Preparing}개 · 더 팔려면 직접 구워요" :
+                supply.Missing>0 && supply.FreeSpace==0 ? "진열대가 꽉 찼어요. 먼저 남은 빵을 팔아요." :
+                supply.Missing>0 && supply.Batch==0 ? $"한 개 더 구우려면 재료비 {plan.Cost-supply.CashAfter}골드가 더 필요해요." :
+                supply.SpaceAtTargets<0 ? $"바꾸면 진열대가 {-supply.SpaceAtTargets}칸 모자라요. 수량을 조절해요." :
+                plan.NowBread.Covered>=plan.Need ? "지금 메뉴로도 가능해요. 보상은 따로 받아요." :
+                plan.OtherBread.Covered>=plan.Need ? $"바꾸면 예상 이익 {Signed(gap)}골드 · 보상은 따로 받아요" :
+                plan.OtherBread.Buyers<plan.OtherBread.Requests ? "예산을 넘는 손님이 있어요. 빵값을 살펴봐요." :
+                "이번 주문만으로 모자라요. 다음 영업일에 이어져요.";
+            Ribbon(advice,FirstY-U(228));
+            Footer("Keep fair board","지금 메뉴 유지",BackPage,-1,false);
+            string label=plan.Alternative==0 ? "기본 메뉴로" : Name(id)+"만 팔기";
+            Footer("Accept fair board",label,()=>
+            {
+                if (!Store.PostFair(plan))
+                {
+                    ShowPage(Page.Daily);
+                    Toast("장터가 바뀌었어요. 다시 확인해요.");
+                    return;
+                }
+                Post(Foley.Page);
+                ShowPage(Page.Daily);
+                Toast(plan.Alternative==0 ? "기본 메뉴로 돌아왔어요" : "새 주문부터 "+Name(id)+"만 팔아요");
+            },1);
         }
 
         Sprite FriendPicture(Familiar cat) => cat==Familiar.Spectacles ? art.Tool("calico") :
