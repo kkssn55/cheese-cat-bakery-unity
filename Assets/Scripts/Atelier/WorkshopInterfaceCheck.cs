@@ -137,6 +137,20 @@ namespace CheeseCat.Atelier
                     check.GetComponent<PaperSurface>().fill==Pigment.Mint500 &&
                     check.GetComponentsInChildren<Image>().Any(i=>i.sprite==art.Tool("check"))),
                     "Selection badge on "+paper.name);
+                if (paper.Chosen)
+                {
+                    // The check sprite is smaller than its mint backing. Measure
+                    // the full backing against the rendered text, even mid-press.
+                    var badge=BoundsOf(check);
+                    foreach (var label in paper.Face.GetComponentsInChildren<Text>())
+                        if (label.isActiveAndEnabled)
+                            foreach (var glyph in PrintedQuads(label))
+                                if (glyph.width>0 && glyph.height>0)
+                                    Need(!glyph.Overlaps(badge),"Selection covers "+label.text+" on "+measure);
+                    var portrait=paper.Face.Find("Portrait");
+                    if (portrait)
+                        Need(!BoundsOf(portrait).Overlaps(badge),"Selection covers "+paper.name+" on "+measure);
+                }
             }
             if (paper.Shadow.enabled)
                 Need(paper.Drop>0 && paper.Shadow.rectTransform.anchoredPosition.y<0 && !paper.Inactive,

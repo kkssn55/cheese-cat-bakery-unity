@@ -60,8 +60,9 @@ namespace CheeseCat.Atelier
                 var coat=(Coat)i;
                 var key=Key(profile.transform,"Coat "+coat,()=>Choose(coat),0,0,tile,tile,null,PaperRole.Card);
                 Place(key.transform,.5f,0,(i-2)*(tile+g),Theme.padding+tile/2,tile,tile);
-                Draw(Face(key),art.coats[i],0,0,tile*.81f,tile*.81f,"Portrait");
-                Selected(key,true);
+                // Leave the right ear clear of the check on every coat.
+                Draw(Face(key),art.coats[i],-tile*.095f,-tile*.018f,tile*.66f,tile*.66f,"Portrait");
+                Selected(key,true,portrait:true);
                 Coats[i]=key;
             }
             Choose(Coat.Cheese);

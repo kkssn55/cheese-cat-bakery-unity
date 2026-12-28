@@ -8,7 +8,7 @@ using Object = UnityEngine.Object;
 
 namespace CheeseCat.Tests
 {
-    // Issue #14: the onboarding keeps the shop's paper rules (contrast 4.5 on opaque paper, 44 px
+    // Issue #14: the onboarding keeps the shop's paper rules (contrast 4.5 on opaque paper, 56 pt
     // targets, no overlaps) at the compact 640×360 size, in every lesson state.
     public sealed class LessonPaperTests
     {
@@ -80,6 +80,8 @@ namespace CheeseCat.Tests
                     {
                         var image=hud.Coats[i].transform.Find("Paper/Portrait").GetComponent<Image>();
                         Assert.That(image.sprite,Is.SameAs(art.coats[i]));
+                        var badge=hud.Coats[i].transform.Find("Paper/Chosen");
+                        Assert.That(Bounds(image).xMax,Is.LessThan(Bounds(badge).xMin),image.sprite.name);
                         Assert.That(image.preserveAspect);
                     }
                     hud.Choose(Coat.Calico);

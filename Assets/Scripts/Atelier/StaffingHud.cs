@@ -240,8 +240,11 @@ namespace CheeseCat.Atelier
                 var hit=r.people[i]=Key(Leaf,"Assign "+i,()=>{ worker=index; ShowPage(Page.Schedule); },
                     Store.Staff==1 ? 0 : (i-.5f)*StepX,y,CardW,ActionHeight,null,PaperRole.Card);
                 var portrait=Draw(Face(hit),StaffPortrait(i),-CardW*.32f,0,U(55),U(55));
-                Caption(Face(hit),StaffName(i)+" · "+Jobs[(int)Store.Role(i)],Theme.caption,.29f,.48f,.96f,.94f);
-                r.names[i]=Caption(Face(hit),"",Theme.minimum,.29f,.05f,.96f,.49f);
+                // Keep the name and its changing status in one column. Reserve
+                // the entire mint badge, even when the other employee is selected.
+                float edge=1-U(40)/CardW;
+                Caption(Face(hit),StaffName(i)+" · "+Jobs[(int)Store.Role(i)],Theme.caption,.29f,.48f,edge,.94f);
+                r.names[i]=Caption(Face(hit),"",Theme.minimum,.29f,.05f,edge,.49f);
                 Selected(hit,worker==i);
                 var drag=r.drag[i]=hit.gameObject.AddComponent<RosterDrag>();
                 drag.peers=r.drag;

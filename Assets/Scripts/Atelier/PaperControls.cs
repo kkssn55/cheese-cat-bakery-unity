@@ -169,7 +169,7 @@ namespace CheeseCat.Atelier
             return x;
         }
 
-        void Selected(Button button,bool on)
+        void Selected(Button button,bool on,bool portrait=false)
         {
             Surface(button).Paint(Cream100,on);
             var face=Face(button);
@@ -180,11 +180,12 @@ namespace CheeseCat.Atelier
                 return;
             }
             if (!on) return;
-            float d=U(32);
+            float d=U(portrait ? 24 : 32);
             var badge=Sheet(face,"Chosen",PaperRole.Gauge,d,d);
             Surface(badge).Paint(Mint500);
             Surface(badge).Style(noShadow:true);
-            Place(badge.transform,1,1,-d*.62f,-d*.62f,d,d);
+            float inset=d*(portrait ? .52f : .62f);
+            Place(badge.transform,1,1,-inset,-inset,d,d);
             Symbol(badge.transform,art.Tool("check"),0,0,.65f*d,Cocoa900);
         }
 
