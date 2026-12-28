@@ -176,7 +176,7 @@ namespace CheeseCat.Atelier
             if (line.Length > 0)
             {
                 if (line != cachedCoach) coachLine.text = cachedCoach = line;
-                float w=Mathf.Min(U(282),Safe.sizeDelta.x/2-U(114)-2*Gap);
+                float w=Mathf.Min(U(282),(Safe.sizeDelta.x-WorkWidth)/2-2*Gap);
                 Place(coach.transform,1,0,-w/2,ActionHeight/2,w,U(56));
             }
             // Hidden while the oven gauge shares the top edge, and over the settlement cards.

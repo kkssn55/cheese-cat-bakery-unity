@@ -276,6 +276,79 @@ namespace CheeseCat.Tests
             finally { Object.DestroyImmediate(parent); }
         }
 
+        [TestCase(640,360,1f)]
+        [TestCase(1136,640,2f)]
+        [TestCase(1136,640,2.0375f)]
+        [TestCase(1334,750,2.0375f)]
+        [TestCase(1920,1080,1f)]
+        [TestCase(2622,1206,3f)]
+        public void TheLongestRecipeAndAllFiveQuantitiesFitAboveTheTouchFloor(int w,int h,float density)
+        {
+            var parent=new GameObject("Small shop");
+            try
+            {
+                var art=WorkshopArt.Load();
+                using var hud=new ShopHud(parent.transform,art,()=>{},()=>{});
+                PaperContrast.Fit(hud,new Rect(0,0,w,h),w,h,density);
+                var book=new ShopBook {equipment=1<<(int)FitOut.Mixer};
+                Assert.That(BakeryBusiness.TryRestore(book,out var store));
+                store.StartService();
+                hud.ConnectBakery(new ShopRun(store),()=>{},v=>{},v=>{},()=>{},()=>{},()=>{},new VillageMix(),()=>{});
+                hud.MainStore(false);
+                PaperButton Button(string name) =>
+                    Array.Find(hud.Safe.GetComponentsInChildren<PaperButton>(),b=>b.name==name);
+                Canvas.ForceUpdateCanvases();
+                void Fits(Text label,string words)
+                {
+                    using var letters=new TextGenerator();
+                    letters.Populate(words,label.GetGenerationSettings(label.rectTransform.rect.size));
+                    Assert.That(letters.lineCount,Is.EqualTo(1),words);
+                    Assert.That(letters.characterCountVisible,Is.EqualTo(words.Length),words);
+                    Assert.That(letters.fontSizeUsedForBestFit/label.pixelsPerUnit,
+                        Is.GreaterThanOrEqualTo(art.theme.minimum-.01f),words);
+                }
+
+                Fits(Button("Shop door").GetComponentInChildren<Text>(),"첫 판 자동");
+                var recipe=Button("Recipes").transform.Find("Paper/Bread name").GetComponent<Text>();
+                var oven=hud.Safe.Find("Storefront/Baking/Second oven").GetComponent<Text>();
+                foreach (var bread in ShopMenu.All)
+                {
+                    Fits(recipe,bread.Name);
+                    Fits(oven,(w<=1136 ? "" : "보조 ")+bread.Name+" 48초");
+                }
+
+                Button("Batch").onClick.Invoke();
+                Canvas.ForceUpdateCanvases();
+                RectTransform Row(string name) => (RectTransform)Button(name).transform;
+                Assert.That(store.BatchLimit,Is.EqualTo(5));
+                var previous=Row("Quantity 1");
+                for (int n=2;n<=store.BatchLimit;n++)
+                {
+                    var current=Row("Quantity "+n);
+                    float gap=current.anchoredPosition.x-previous.anchoredPosition.x-
+                        (current.rect.width+previous.rect.width)*.5f;
+                    Assert.That(gap,Is.GreaterThanOrEqualTo(art.theme.gap));
+                    previous=current;
+                }
+                hud.BackPage();
+
+                store.Advance(store.Guests*(BakeryBusiness.Visit+BakeryBusiness.Patience+BakeryBusiness.Exit));
+                Assert.That(store.HasSettlement);
+                Button("Ledger").onClick.Invoke();
+                Canvas.ForceUpdateCanvases();
+                var top=Row("Automation");
+                var yesterday=Row("Last shift");
+                var bottom=Row("Ledger today");
+                float Space(RectTransform above,RectTransform below) =>
+                    above.anchoredPosition.y-below.anchoredPosition.y-(above.rect.height+below.rect.height)*.5f;
+                Assert.That(Space(top,yesterday),Is.GreaterThanOrEqualTo(art.theme.gap));
+                Assert.That(Space(yesterday,bottom),Is.GreaterThanOrEqualTo(art.theme.gap));
+                foreach (var row in new[]{top,yesterday,bottom})
+                    Assert.That(row.rect.height,Is.GreaterThanOrEqualTo(hud.Touch));
+            }
+            finally { Object.DestroyImmediate(parent); }
+        }
+
         [TestCase(640,360,1)]
         [TestCase(1920,1080,1)]
         [TestCase(2622,1206,3)]

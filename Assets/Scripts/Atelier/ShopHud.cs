@@ -143,7 +143,10 @@ namespace CheeseCat.Atelier
             // Same logarithmic match as CanvasScaler, also before its first pre-render pass.
             canvas.scaleFactor=scale=Mathf.Pow(sx,1-Theme.match)*Mathf.Pow(sy,Theme.match);
             Touch=Mathf.Max(Theme.touch,Mathf.Ceil(Theme.touch*density/scale));
-            Unit=Mathf.Max(1,Mathf.Max(.60f/scale,Touch/104f));
+            // At 568 x 320 pt the two rows have space for full-size taps,
+            // but growing all the words by that factor wraps the first action.
+            float fit=Mathf.Min(1,screenWidth/(density*Acceptance.CompactWidth));
+            Unit=Mathf.Max(1,Mathf.Max(.60f/scale,Touch/104f*fit));
             float margin=Mathf.Ceil(Theme.inset*scale)+1;
             float guide=EdgeGuide(density)+1;
             last=Rect.MinMaxRect(Mathf.Max(safe.xMin+margin,guide),safe.yMin+margin,

@@ -305,7 +305,9 @@ namespace CheeseCat.Atelier
 
         void PolicyPage()
         {
-            Panel(GridW,2*Row+3*TextRow,false);
+            float middle=3*TextRow;
+            if (Store.HasSettlement) middle=Mathf.Max(middle,Touch);
+            Panel(GridW,2*Row+middle,false);
             Title("치즈의 자동 보충",true);
             TopLink("Trade","영업 현황",()=>ShowPage(Page.Advice));
             float y=FirstY-ActionHeight*.5f;
@@ -501,7 +503,8 @@ namespace CheeseCat.Atelier
         {
             var r=run.Guide;
             int space=Store.Space;
-            Panel(GridW,U(165)+Row);
+            float counts=Store.BatchLimit*Touch+(Store.BatchLimit-1)*Gap;
+            Panel(Mathf.Max(GridW,counts+2*Theme.padding),U(165)+Row);
             Title("한 번에 구울 수량");
             if (r==null)
                 Line(Store.Trial?.Hint ?? "아직 맞는 조합이 없어요. 재료를 바꿔 보세요.",FirstY-.5f*TextRow,Theme.caption);

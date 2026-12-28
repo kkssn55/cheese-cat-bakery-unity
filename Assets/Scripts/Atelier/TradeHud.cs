@@ -122,7 +122,8 @@ namespace CheeseCat.Atelier
             dropMark=Symbol(service,art.Tool("check"),0,0,U(47),Pigment.Mint500);
             dropMark.transform.SetAsFirstSibling();
             HideTarget();
-            kitchenStatus=Caption(timerPaper.transform,"",Theme.caption,.12f,.08f,.88f,.48f);
+            kitchenStatus=Caption(timerPaper.transform,"",Theme.caption,.07f,.08f,.93f,.48f);
+            kitchenStatus.name="Second oven";
             flyingCoin=Symbol(service,art.Tool("coin"),0,0,U(33),Pigment.Cheese400);
             flyingCoin.transform.SetAsFirstSibling();
             flyingCoin.gameObject.SetActive(false);
@@ -361,13 +362,15 @@ namespace CheeseCat.Atelier
             bool baking=Store.Step==BakeStep.InOven;
             int runner=baking && bake.Empty && Store.RunnerCanCollect ? Store.Runner : -1;
             int seconds=bake.Empty ? 0 : (bake.left+999)/1000;
-            if (seconds!=sideSeconds || statusRunner!=runner || sideBread!=bake.bread || sideCompact!=Compact)
+            if (seconds!=sideSeconds || statusRunner!=runner || sideBread!=bake.bread || sideNarrow!=narrowCue)
             {
                 sideSeconds=seconds;
                 statusRunner=runner;
                 sideBread=bake.bread;
-                sideCompact=Compact;
-                kitchenStatus.text=!bake.Empty ? (Compact ? "보조 " : "보조 "+Name(bake.bread)+" ")+seconds+"초" :
+                sideNarrow=narrowCue;
+                // Preserve the bread and seconds even on a short phone. The
+                // second line already separates this timer from the main one.
+                kitchenStatus.text=!bake.Empty ? (narrowCue ? "" : "보조 ")+Name(bake.bread)+" "+seconds+"초" :
                     runner>=0 ? StaffName(runner)+" 진열" : "";
             }
             bool twoLines=baking && (!bake.Empty || runner>=0);
@@ -380,7 +383,7 @@ namespace CheeseCat.Atelier
         bool twoGauges;
         int sideSeconds, statusRunner=-1;
         Bread sideBread;
-        bool sideCompact;
+        bool sideNarrow;
 
         void FitOvenStatus()
         {
@@ -699,19 +702,24 @@ namespace CheeseCat.Atelier
             var c=Store.RecentChange;
             if (!Store.CompareChange(c,out var keep,out var undo)) { ShowPage(Page.Advice); return; }
             bool price=c.kind==ChangeKind.Price;
-            Panel(MenuW,U(280));
+            bool stocked=Store.Automatic && (undo.Uncovered>0 || keep.Uncovered>0);
+            // Reserve the complete refill target below the two comparison cards.
+            // At 320 pt high, a fixed row otherwise cuts into their bottom edge.
+            float cardHeight=U(stocked ? 126 : 136);
+            float cardCenter=U(39)+cardHeight*.5f;
+            float refill=Mathf.Max(U(226),cardCenter+cardHeight*.5f+Gap+Touch*.5f);
+            Panel(MenuW,stocked ? Mathf.Max(U(280),refill+Touch*.5f) : U(280));
             Title("유지할까, 되돌릴까?",true);
             TopLink("See reaction","실제 반응",BackPage);
             string when=Store.PreviewTomorrow ? "내일 주문" : "남은 주문";
             string bread=price ? Name(c.bread) : "전체 메뉴";
-            bool stocked=Store.Automatic && (undo.Uncovered>0 || keep.Uncovered>0);
             string basis=stocked ? " · 현재 보충 기준" : Store.Automatic ? "" : " · 모두 구우면";
             Line($"{when} · {bread} {keep.Requests}건{basis}",
                 FirstY-U(17),Theme.caption);
             float w=(Inner-Theme.cardGap)/2;
             void Choice(int side,string label,int selection,MenuEstimate quote)
             {
-                var card=Note(label,side*(w+Theme.cardGap)/2,FirstY-U(stocked ? 102 : 107),w,U(stocked ? 126 : 136)).transform;
+                var card=Note(label,side*(w+Theme.cardGap)/2,FirstY-cardCenter,w,cardHeight).transform;
                 string tag=price ? Count(BakeryBusiness.TagPrice(c.bread,selection))+"골드" :
                     selection==0 ? "기본 메뉴" : BakeryBusiness.MenuCount(selection)+"종";
                 ComparisonLabel(card,price ? art.MenuPicture(c.bread) : art.Tool("basket"),label+" · "+tag,w);
@@ -729,7 +737,7 @@ namespace CheeseCat.Atelier
             if (stocked)
             {
                 var missing=keep.Uncovered>0 ? keep.FirstMissing : undo.FirstMissing;
-                float y=FirstY-U(226), width=Inner*.44f;
+                float y=FirstY-refill, width=Inner*.44f;
                 Label(Leaf,$"되돌리면 {Signed(people)}명 · {Signed(gold)}골드",Theme.caption,-(width+Gap)*.5f,
                     y,Inner-width-Gap,TextRow);
                 var change=Key(Leaf,"Test refill",()=>

@@ -102,6 +102,7 @@ namespace CheeseCat.Atelier
             recipeTab=Caption(Face(recipeButton),"레시피",Theme.caption,.4f,.5f,.96f,.95f);
             recipeTab.color=Theme[Pigment.Cocoa600];
             recipeLabel=Caption(Face(recipeButton),"",Theme.smallButton,.36f,.045f,.97f,.5f);
+            recipeLabel.name="Bread name";
             for(int k=0; k<3; k++)
             {
                 var item=(WorkPlace)(k+1);
@@ -176,9 +177,12 @@ namespace CheeseCat.Atelier
                 action=Mathf.Max(tile,room*.49f);
                 recipe=Mathf.Max(tile,room-action);
             }
-            // Leave a gutter for the first glyph of longer names, including
-            // strawberry cake, even at the smallest width shared by the five keys.
-            Position(breadImage.transform,-recipe*.31f,0,recipe*.274f,U(50));
+            // Keep the loaf beside its name. On a shorter row make room for
+            // long bread names without shrinking the touch target.
+            bool shortKey=recipe<U(156);
+            float loaf=shortKey ? .226f : .274f;
+            Position(breadImage.transform,recipe*(shortKey ? -.34f : -.31f),0,recipe*loaf,U(50));
+            recipeLabel.rectTransform.anchorMin=new Vector2(shortKey ? .3f : .36f,.045f);
             float cursor=0;
             void PlaceKey(Button key,float w)
             {

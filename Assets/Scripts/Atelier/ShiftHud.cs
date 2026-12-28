@@ -16,6 +16,9 @@ namespace CheeseCat.Atelier
         float GaugeHeight => U(64);
         float RailWidth => U(131);
         float ActionClearance => ActionHeight+Gap;
+        // Leave a full touch row for Home, Sound and Haptics on the left.
+        // Keep the oven action centred, including on the 568 pt landscape view.
+        float WorkWidth => Mathf.Clamp(Safe.sizeDelta.x-2*(IconSize+2*Touch+3*Gap),Touch,U(228));
         // The reviewed loaf has a minimum size relative to screen height. On
         // 4:3 tablets the canvas matches both axes and falls below that size.
         // Grow the whole ticket so the words keep their gap beside the loaf.
@@ -58,7 +61,7 @@ namespace CheeseCat.Atelier
             Gauge(meter.transform,"Perfect interval",x+(RailWidth+window)*.5f,0,window,h,Pigment.Mint500);
             seconds=Caption(meter.transform,"",Theme.smallButton,.772f,.07f,.956f,.93f);
             meter.gameObject.SetActive(false);
-            Action=Key(shop,"Work",act,0,0,U(228),ActionHeight,null,PaperRole.Primary);
+            Action=Key(shop,"Work",act,0,0,WorkWidth,ActionHeight,null,PaperRole.Primary);
             Action.gameObject.SetActive(false);
             next=Caption(Face(Action),"",Theme.button,.055f,.09f,.945f,.91f,TextAnchor.MiddleCenter,true);
             Sound=Key(shop,"Sound",sound,0,0,Touch,Touch,null,PaperRole.Secondary,true);
@@ -91,7 +94,7 @@ namespace CheeseCat.Atelier
 
         void FitSwitches()
         {
-            float remaining=Safe.sizeDelta.x/2-U(114)-IconSize-3*Gap;
+            float remaining=(Safe.sizeDelta.x-WorkWidth)/2-IconSize-3*Gap;
             float w=Mathf.Clamp(remaining/2,Touch,U(144)),cx=IconSize+Gap+w/2;
             Place(Sound.transform,0,0,cx,Touch/2,w,Touch);
             Place(Haptics.transform,0,0,cx+w+Gap,Touch/2,w,Touch);
@@ -248,7 +251,7 @@ namespace CheeseCat.Atelier
             if (available)
             {
                 // Keep the pickup action clear of the queue and of the sound controls.
-                Place(Action.transform,.5f,0,0,ActionHeight/2,U(228),ActionHeight);
+                Place(Action.transform,.5f,0,0,ActionHeight/2,WorkWidth,ActionHeight);
                 Surface(Action).Paint(perfect ? Pigment.Mint500 : urgent ? Pigment.Cheese500 : Pigment.Cheese400);
             }
             bool guide = available && !oven;

@@ -380,6 +380,12 @@ namespace CheeseCat.Atelier
                     CheckLoafCaption(button,false);
                 if (managing && hud.ActivePage=="Offers" && button.name.StartsWith("Offer ",StringComparison.Ordinal))
                     CheckLoafCaption(button,true);
+                if (managing && hud.ActivePage=="Compare" && button.name=="Test refill")
+                {
+                    var above=surfaces.Where(p=>p.role==PaperRole.Card).ToArray();
+                    Need(above.Length==2 && above.All(p=>BoundsOf(p).yMin-BoundsOf(button).yMax+.1f>=
+                        theme.gap*hud.Safe.lossyScale.x),"Refill touches the comparison cards on "+measure);
+                }
                 if (button.name!="Close page" && button.name!="Close invest") continue;
                 var r=(RectTransform)button.transform;
                 Need(r.anchorMin==Vector2.one && r.anchorMax==Vector2.one &&

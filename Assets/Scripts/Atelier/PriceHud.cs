@@ -22,7 +22,7 @@ namespace CheeseCat.Atelier
 
         void LastShift()
         {
-            var row=Key(Leaf,"Last shift",()=>ShowPage(Page.Review),0,FirstY-Row-1.43f*TextRow,
+            var row=Key(Leaf,"Last shift",()=>ShowPage(Page.Review),0,FirstY-Row-Mathf.Max(Touch*.5f,1.43f*TextRow),
                 Inner,Mathf.Max(Touch,2.76f*TextRow),null,PaperRole.Card);
             var face=Face(row);
             var r=Store.Yesterday;

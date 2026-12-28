@@ -210,7 +210,12 @@ namespace CheeseCat.Atelier
             Panel(MenuW,3*Row+2*TextRow,false);
             VisitHeading("업무 배치");
             if (Store.Staff>0) TopLink("Training","일솜씨",()=>SeePins(worker));
-            float y=FirstY-.9f*TextRow-Gap-ActionHeight/2;
+            // Balance the two captions around the three touch rows when
+            // the panel needs all the height of a shorter display.
+            float spare=Top+FirstY-3*ActionHeight-2*Gap;
+            float above=.9f*TextRow+Gap;
+            if (spare<above+TextRow) above=spare*.5f;
+            float y=FirstY-above-ActionHeight*.5f;
             if ((uint)worker>=Store.Staff) worker=0;
             if (Store.Staff==0)
             {
@@ -219,7 +224,7 @@ namespace CheeseCat.Atelier
                 return;
             }
             var r=roster=new Roster();
-            r.comparison=Line(MoveHelp,FirstY-TextRow*.43f,Theme.caption);
+            r.comparison=Line(MoveHelp,FirstY-Mathf.Min(TextRow*.43f,above*.5f),Theme.caption);
             void Assign(int index,Duty job)
             {
                 if (r!=roster) return;
@@ -273,7 +278,7 @@ namespace CheeseCat.Atelier
                 Draw(Face(hit),on<0 ? JobPicture(job) : StaffPortrait(on),-CardW*.326f,0,U(43),U(43));
             }
             Key(Leaf,"Go to work",()=>ShowPage(Page.Floor),StepX,y-2*Row,CardW,ActionHeight,"영업 계속",PaperRole.Primary);
-            r.detail=Line("",-Top+.50f*TextRow,Theme.caption);
+            r.detail=Line("",-Top+Mathf.Min(TextRow,spare-above)*.5f,Theme.caption);
             ShiftStatus();
         }
     }

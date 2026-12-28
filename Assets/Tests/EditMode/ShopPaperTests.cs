@@ -212,9 +212,11 @@ namespace CheeseCat.Tests
             finally { Object.DestroyImmediate(parent); }
         }
 
-        [TestCase(Acceptance.CompactWidth, Acceptance.CompactHeight)]
-        [TestCase(Acceptance.WideWidth, Acceptance.WideHeight)]
-        public void HapticsToggleFollowsTheSoundToggle(int width, int height)
+        [TestCase(Acceptance.CompactWidth, Acceptance.CompactHeight, 1f)]
+        [TestCase(Acceptance.WideWidth, Acceptance.WideHeight, 1f)]
+        [TestCase(1136, 640, 2.0375f)]
+        [TestCase(2622, 1206, 3f)]
+        public void HapticsToggleFollowsTheSoundToggle(int width, int height, float density)
         {
             var parent = new GameObject("Haptics review");
             var camera = parent.AddComponent<Camera>();
@@ -226,7 +228,7 @@ namespace CheeseCat.Tests
                 {
                     int sounds = 0, pulses = 0;
                     using var hud = new ShopHud(parent.transform, art, () => { }, () => { });
-                    PaperContrast.Fit(hud,new Rect(0,0,width,height),width,height,1);
+                    PaperContrast.Fit(hud,new Rect(0,0,width,height),width,height,density);
                     hud.Connect(() => { }, () => { }, () => sounds++, () => pulses++);
                     hud.Show(true);
 
@@ -261,12 +263,17 @@ namespace CheeseCat.Tests
                         Canvas.ForceUpdateCanvases();
                         Assert.That(hud.Haptics.gameObject.activeInHierarchy, Is.True, day.Phase.ToString());
                         var mine = Bounds(hud.Haptics);
-                        Assert.That(Mathf.Min(mine.width,mine.height), Is.GreaterThanOrEqualTo(art.theme.touch-.01f));
+                        Assert.That(Mathf.Min(mine.width,mine.height), Is.GreaterThanOrEqualTo(art.theme.touch*density-.01f));
                         // Fixed-anchor neighbours only. The paw guide follows the 3D camera, which is not
                         // framed here; the player check counts overlaps of every button on real frames.
                         foreach (var other in new[] { hud.Home, hud.Sound, hud.Action })
                             if (other.gameObject.activeInHierarchy)
-                                Assert.That(mine.Overlaps(Bounds(other)), Is.False, other.name + " in " + day.Phase);
+                            {
+                                var box=Bounds(other);
+                                float gap=Mathf.Max(mine.xMin-box.xMax,box.xMin-mine.xMax);
+                                Assert.That(gap+.1f,Is.GreaterThanOrEqualTo(art.theme.gap*hud.Safe.lossyScale.x),
+                                    other.name+" in "+day.Phase);
+                            }
                     }
                     NoOverlap();
                     Assert.That(day.Use(Station.Board));
