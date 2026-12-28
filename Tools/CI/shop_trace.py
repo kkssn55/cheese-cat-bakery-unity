@@ -335,6 +335,57 @@ def verify_break(rows):
           worker(sale)["practice"]["register"] == 48, "Missing register practice")
 
 
+def verify_display(rows):
+    """A price quote and a target preview must not buy any equipment."""
+    order = ["rolls", "nine", "on", "kept", "six", "sale", "second"]
+    check([r["event"] for r in rows] == order, "Shelf sequence")
+    for i, r in enumerate(rows):
+        check(r["day"] == 1 and r["menu"] == 0 and not any(r["price"] + r["tags"]), "Different menu")
+        check(r["automatic"] == (i >= 2) and not r["missionGold"], "Automatic operation or rewards changed")
+        check(r["targets"][1:3] == [3 if i == 0 else 4, 5 if i < 4 else 2] and not any(r["targets"][3:]),
+              "Wrong target after cancelling or accepting")
+        check(not r["equipment"] and not r["purchases"], "Unintended upgrade")
+        check(not r["substituted"], "Unexpected substitute order")
+        sold = [int(i >= 5), int(i == 6)]
+        check(r["completed"] == sum(sold) == sum(r["sold"]) and r["sold"][1:3] == sold, "Wrong buyers")
+        check(r["sales"] == 10 * sold[0] + 18 * sold[1] and r["cash"] == 40 + r["sales"] - r["materials"],
+              "Shelf accounting")
+        if i < 3:
+            check(not r["materials"] and not r["count"], "Preview started work")
+        elif i < 5:
+            check(r["batch"] == 1 and r["count"] == 3 and r["materials"] == 15, "Paid dough changed")
+    same(rows[3], rows[4], "batch", "count", "step", "stock", "made", "sold", "report")
+    last = rows[-1]
+    check(last["made"][1:3] == [3, 2] and last["stock"][1:3] == [2, 1] and last["materials"] == 29 and
+          last["cash"] == 39, "Stock or cost after editing")
+
+
+def verify_mill(rows):
+    """Buy a case with the last 45 gold. One free loaf at the mill, no free money."""
+    order = ["small", "single", "ready-dough", "baked", "carrying", "first", "no-funds",
+             "gift", "supported", "on", "restock", "back-in-business"]
+    check([r["event"] for r in rows] == order, "Mill sequence")
+    stages = [(0,), (0,), (2,), (4,), (5,), (0,), (0,), (1, 2), (2,), (2, 3), (0,), (0,)]
+    for i, r in enumerate(rows):
+        check(r["day"] == 1 and not r["menu"] and not any(r["price"] + r["tags"]) and not r["missionGold"],
+              "Different menu or reward")
+        check(r["automatic"] == (i >= 9) and r["targets"][1:3] == [3, 2] and not any(r["targets"][3:]),
+              "Automatic operation or goals changed")
+        check(r["equipment"] == int(i >= 6) and r["purchases"] == 45 * int(i >= 6), "Wrong case payment")
+        paid = int(i >= 2)
+        made = int(i >= 5) + int(i >= 10)
+        sold = int(i >= 5) + int(i == 11)
+        check(r["materials"] == 5 * paid and r["sales"] == 10 * sold and
+              r["cash"] == 40 + r["sales"] - r["materials"] - r["purchases"], "Unexpected mill payment")
+        working = 2 <= i <= 4 or 7 <= i <= 9
+        check(r["step"] in stages[i], "Wrong kitchen step")
+        check(r["batch"] == r["count"] == int(working), "Wrong tray")
+        check(r["made"][1] == sum(r["made"]) == made and r["sold"][1] == sum(r["sold"]) == sold and
+              r["stock"][1] == sum(r["stock"]) == made - sold and r["completed"] == sold, "Wrong loaf or guest")
+    check(rows[1]["portions"] == 1 and rows[-1]["cash"] == 10, "Missing manual sale or recovery")
+    check([r["substituted"] for r in rows] == [0] * 11 + [1], "Missing substitute order")
+
+
 def verify_waiting(rows):
     """One currently waiting customer and one single refill with no sale on editing."""
     events = ["stopped", "auto", "preview", "cancelled", "one", "charged", "baking", "sale"]

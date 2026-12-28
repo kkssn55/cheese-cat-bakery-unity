@@ -18,7 +18,8 @@ import time
 import numpy as np
 from PIL import Image
 from Xlib import X, display
-from shop_trace import read_both, verify_break, verify_carry, verify_invitation, verify_kitchen, verify_recovery, verify_staffing, verify_supply, verify_waiting
+from shop_trace import (read_both, verify_break, verify_carry, verify_display, verify_invitation, verify_kitchen,
+                        verify_mill, verify_recovery, verify_staffing, verify_supply, verify_waiting)
 import village_audio
 
 SIZE = (852, 393)
@@ -304,6 +305,105 @@ class Shop:
         record("total", lambda b: b["day"] == 2 and b["completed"] == 8)
         time.sleep(2)
         verify_supply(samples, fill)
+
+    def case_record(self, home, mode, samples, event, condition, timeout=14):
+        book = self.book_after(home, condition, event, timeout)
+        fields = ("day", "completed", "cash", "sales", "materials", "automatic", "stock",
+                  "made", "sold", "step", "batch", "count", "targets", "portions", "bowl",
+                  "missionGold", "equipment", "purchases", "report", "tags", "price", "substituted")
+        samples.append({"event": event, "menu": book["dining"]["menu"], **{k: book[k] for k in fields}})
+        path = self.out / (mode + ".json")
+        path.write_text(json.dumps(samples, indent=2) + "\n")
+        print(event, book["cash"], book["step"], book["sales"], book["targets"][1:3], flush=True)
+        self.save(event)
+        return book
+
+    def mill(self, home):
+        # Serve one loaf by hand. After paying for a larger shelf with
+        # every last coin, explicitly ask for the sample on the HUD.
+        samples = []
+
+        def record(event, condition, timeout=14):
+            return self.case_record(home, "mill", samples, event, condition, timeout)
+
+        action = (743, 328)
+        self.tap("recipes", (432, 318))
+        self.tap("cheese", (295, 152))
+        record("small", lambda b: b["bowl"]["milk"] == 1 and b["pinned"] == 1)
+        self.tap("portions", (116, 343))
+        self.tap("one", (294, 164))
+        record("single", lambda b: b["portions"] == 1)
+        self.tap("make", action)
+        record("ready-dough", lambda b: b["step"] == 2 and b["materials"] == 5)
+        self.tap("load", action)
+        record("baked", lambda b: b["step"] == 4)
+        self.tap("take", action)
+        record("carrying", lambda b: b["step"] == 5)
+        self.tap("shelf", action)
+        record("first", lambda b: b["sales"] == 10 and b["cash"] == 45)
+        self.tap("ledger", (700, 46))
+        self.tap("equipment", (515, 318))
+        self.tap("warning", (295, 303), .2, 1.9)
+        self.tap("buy-case", (493, 293))
+        record("no-funds", lambda b: b["purchases"] == 45 and b["cash"] == 0)
+        self.tap("exit", (588, 77), .18, 1.75)
+        self.tap("request", action)
+        record("gift", lambda b: b["step"] in (1, 2) and b["materials"] == 5, 24)
+        record("supported", lambda b: b["step"] == 2)
+        self.tap("automation", (620, 41))
+        self.tap("enable", (296, 157))
+        record("on", lambda b: b["automatic"])
+        self.tap("close", (590, 103))
+        record("restock", lambda b: b["stock"][1] == 1, 24)
+        self.tap("second-ticket", (616, 112), .18, 1.9)
+        self.tap("offer", (642, 143), .19, .28)
+        record("back-in-business", lambda b: b["completed"] == 2 and b["sales"] == 20, 8)
+        time.sleep(2)
+        self.save("more")
+        verify_mill(samples)
+
+    def shelf(self, home):
+        # Compare on a clean shop, with no money for the expansion yet.
+        samples = []
+
+        def record(event, condition, timeout=14):
+            return self.case_record(home, "shelf", samples, event, condition, timeout)
+
+        self.tap("policy", (620, 41))
+        self.tap("book", (421, 152))
+        self.tap("roll", (427, 154))
+        self.tap("target-roll", (302, 312))
+        self.slide("five", 379, 520)
+        self.tap("five-rolls", (546, 330))
+        record("rolls", lambda b: b["targets"][1:3] == [3, 5])
+        self.tap("back-roll", (588, 63))
+        self.tap("cheese", (295, 154))
+        self.tap("target-cheese", (302, 312))
+        self.slide("four", 426, 473)
+        self.tap("four-cheese", (546, 330))
+        record("nine", lambda b: b["targets"][1:3] == [4, 5])
+        self.tap("back-cheese", (588, 63))
+        self.tap("back", (588, 63))
+        self.tap("automation", (620, 41))
+        self.tap("enable", (296, 157))
+        record("on", lambda b: b["automatic"])
+        self.tap("close", (590, 103))
+        self.tap("advice", (110, 49))
+        self.tap("investments", (426, 243))
+        self.tap("estimate", (591, 158), .18, 2)
+        self.tap("review", (333, 81), .18, 1.75)
+        self.tap("more", (612, 150))
+        self.tap("cancel", (315, 333))
+        record("kept", lambda b: b["targets"][1:3] == [4, 5])
+        self.tap("again", (333, 81))
+        self.tap("lower", (546, 330))
+        record("six", lambda b: b["targets"][1:3] == [4, 2])
+        self.tap("back-floor", (615, 70))
+        record("sale", lambda b: b["sales"] >= 10, 34)
+        record("second", lambda b: b["completed"] >= 2 and b["sales"] >= 20, 32)
+        time.sleep(2)
+        self.save("after-sales")
+        verify_display(samples)
 
     def waiting(self, home):
         # A single real waiting guest. Stop both goals before turning auto
@@ -816,7 +916,11 @@ class Shop:
         capture = json.loads((self.out / "starts.json").read_text())
         offset = self.wall - capture["video"]
         times = {name: at for at, name in self.events}
-        if "zero-cheese" in times:
+        if "back-in-business" in times:
+            steps = ("single", "first", "warning", "no-funds", "gift", "on", "restock", "back-in-business")
+        elif "six" in times:
+            steps = ("nine", "on", "estimate", "review", "cancel", "kept", "six", "sale", "second")
+        elif "zero-cheese" in times:
             steps = ("zero-cheese", "enable", "request", "two", "cancel", "set-one", "making", "oven", "paid")
         elif "two-menus" in times:
             steps = ("start-auto", "first-5", "two-menus", "restore-menu", "morning", "next-8", "result")
@@ -922,7 +1026,7 @@ def exercise(exe, out, mode):
         with subprocess.Popen(command, env=env, stdout=subprocess.DEVNULL) as player:
             shop = None
             try:
-                if mode in ("opening", "decisions", "manual", "staffing", "rotation", "carry", "invitation", "alternative", "waiting", "sparse", "stocked", "recovery"):
+                if mode in ("opening", "decisions", "manual", "staffing", "rotation", "carry", "invitation", "alternative", "waiting", "mill", "shelf", "sparse", "stocked", "recovery"):
                     with village_audio.capture(env, Path(work), out):
                         shop = Shop(out)
                         shop.focus(exe)
@@ -930,6 +1034,10 @@ def exercise(exe, out, mode):
                             shop.opening()
                         elif mode in ("invitation", "alternative"):
                             shop.invitation(home, mode == "alternative")
+                        elif mode == "mill":
+                            shop.mill(home)
+                        elif mode == "shelf":
+                            shop.shelf(home)
                         elif mode == "waiting":
                             shop.waiting(home)
                         elif mode in ("sparse", "stocked"):
@@ -969,7 +1077,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("player", type=Path, help="Linux player executable")
     parser.add_argument("out", type=Path, help="A new output directory")
-    parser.add_argument("mode", choices=["opening", "latency", "decisions", "manual", "staffing", "rotation", "carry", "invitation", "alternative", "waiting", "sparse", "stocked", "recovery"])
+    parser.add_argument("mode", choices=["opening", "latency", "decisions", "manual", "staffing", "rotation", "carry", "invitation", "alternative", "waiting", "mill", "shelf", "sparse", "stocked", "recovery"])
     args = parser.parse_args()
     exe = args.player.resolve(strict=True)
     if exe.name != "CheeseCatBakery.x86_64" or not os.access(exe, os.X_OK):

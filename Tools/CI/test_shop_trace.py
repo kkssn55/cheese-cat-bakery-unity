@@ -5,7 +5,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from shop_trace import (SAVE, read_both, verify_break, verify_carry, verify_invitation, verify_kitchen, verify_payout,
+from shop_trace import (SAVE, read_both, verify_break, verify_carry, verify_display, verify_invitation, verify_kitchen,
+                        verify_mill, verify_payout,
                         verify_receipt_frames, verify_recovery, verify_returns, verify_staffing, verify_supply, verify_waiting)
 
 
@@ -100,6 +101,54 @@ class ReturnTraceTests(unittest.TestCase):
             again["missionGold"] += 8
             with self.assertRaises(RuntimeError):
                 verify_payout(paid, again)
+
+
+class DisplayCaseTests(unittest.TestCase):
+    def setUp(self):
+        root = Path(__file__).resolve().parents[2] / "docs/renders/interface"
+        self.shelf = json.loads((root / "shelf.json").read_text(encoding="utf-8"))
+        self.mill = json.loads((root / "mill.json").read_text(encoding="utf-8"))
+
+    def test_cancel_then_change_just_one_goal_while_baking(self):
+        verify_display(self.shelf)
+
+    def test_cannot_buy_an_upgrade_from_the_target_page(self):
+        self.shelf[4].update(purchases=45, equipment=1)
+        with self.assertRaisesRegex(RuntimeError, "Unintended upgrade"):
+            verify_display(self.shelf)
+
+    def test_cannot_apply_a_cancelled_goal(self):
+        self.shelf[3]["targets"][2] = 3
+        with self.assertRaisesRegex(RuntimeError, "Wrong target"):
+            verify_display(self.shelf)
+
+    def test_cannot_drop_a_paid_tray_when_changing_goals(self):
+        self.shelf[4]["count"] = 0
+        with self.assertRaisesRegex(RuntimeError, "Paid dough"):
+            verify_display(self.shelf)
+
+    def test_one_paid_tray_then_one_free_loaf_after_installation(self):
+        verify_mill(self.mill)
+
+    def test_cannot_charge_for_the_sample(self):
+        self.mill[-1].update(materials=10, cash=5)
+        with self.assertRaisesRegex(RuntimeError, "Unexpected mill payment"):
+            verify_mill(self.mill)
+
+    def test_cannot_claim_extra_loaves(self):
+        self.mill[8]["count"] = 3
+        with self.assertRaisesRegex(RuntimeError, "Wrong tray"):
+            verify_mill(self.mill)
+
+    def test_cannot_count_a_different_customer(self):
+        self.mill[-1].update(completed=3)
+        with self.assertRaisesRegex(RuntimeError, "Wrong loaf or guest"):
+            verify_mill(self.mill)
+
+    def test_cannot_overwrite_the_requested_bread(self):
+        self.mill[-1]["substituted"] = 0
+        with self.assertRaisesRegex(RuntimeError, "Missing substitute"):
+            verify_mill(self.mill)
 
 
 class WaitingTests(unittest.TestCase):
