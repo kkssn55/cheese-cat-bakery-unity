@@ -63,28 +63,32 @@ namespace CheeseCat.Atelier
                 page==Page.Prepare && Store.Customer==BuyerStep.Waiting && r.Id==Store.Wanted &&
                 run.Ticket==TicketPrep.Missing ? $"주문 · {Store.Seconds(r)}초" : $"{Store.Seconds(r)}초";
             bool landscape=recipeHeight<U(150);
-            float size=U(56);
-            var picture=Draw(face,icon,landscape ? -CardW*.315f : 0,landscape ? 0 : recipeHeight*.245f,size,size);
+            // Short screens used to drop the entire selling price. Keep the
+            // drawing beside the name and reserve a full row for the same
+            // coin and figures on either layout. Never reveal a hidden sale.
+            float size=landscape ? UnityEngine.Mathf.Min(U(50),recipeHeight*.47f) : U(56);
+            var picture=Draw(face,icon,landscape ? -CardW*.317f : 0,
+                recipeHeight*(landscape ? .185f : .245f),size,size);
             if (locked)
             {
                 picture.material=stock.Print(2,Pigment.Cocoa300);
-                Symbol(face,Theme.padlock,-CardW*.35f,recipeHeight*.28f,U(30),Pigment.Cocoa600);
+                Symbol(face,Theme.padlock,CardW*(landscape ? .385f : -.35f),recipeHeight*.28f,U(30),Pigment.Cocoa600);
             }
             if (landscape)
-            {
-                Caption(face,name,Theme.body,.345f,.46f,current ? .83f : .97f,.87f);
-                Caption(face,price,Theme.caption,.33f,.1f,.98f,.49f);
-            }
+                Caption(face,name,Theme.body,.315f,.48f,current || locked ? .815f : .965f,.895f);
+            else Caption(face,name,Theme.body,.04f,.34f,.96f,.56f);
+
+            if (hidden)
+                Caption(face,price,Theme.caption,.04f,.06f,.96f,.365f);
             else
             {
-                Caption(face,name,Theme.body,.04f,.34f,.96f,.56f);
-                if (locked || costing || hidden)
-                    Caption(face,price,Theme.caption,.04f,.08f,.96f,.32f);
-                else
-                {
-                    Symbol(face,art.Tool("coin"),-CardW*.275f,-recipeHeight*.26f,U(28),Pigment.Cheese400);
-                    Caption(face,Count(Store.Price(r.Id))+"  ·  "+price,Theme.caption,.28f,.105f,.92f,.36f);
-                }
+                string words=locked || costing ? price : Count(Store.Price(r.Id))+" · "+price;
+                float d=U(landscape ? 24 : 28), slot=d+U(7);
+                var tag=Label(face,words,Theme.caption,0,0,CardW-slot-U(16),TextRow);
+                float width=UnityEngine.Mathf.Min(CardW-slot-U(16),tag.preferredWidth+U(9));
+                float yPrice=-recipeHeight*.265f;
+                Symbol(face,art.Tool("coin"),-(width+slot-d)*.5f,yPrice,d,Pigment.Cheese400);
+                Position(tag.transform,slot*.5f,yPrice,width,TextRow);
             }
             Selected(tile,current);
         }

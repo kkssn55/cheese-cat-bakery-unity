@@ -143,6 +143,49 @@ namespace CheeseCat.Atelier
                     "Unexpected shadow on "+paper.name);
         }
 
+        // A clipped or missing price can leave the same number of labels
+        // on the card. Check what each visible recipe actually tells the player.
+        void CheckRecipes(PaperSurface[] surfaces)
+        {
+            string page=hud.ActivePage;
+            if (page!="Book" && page!="Menu" && page!="Prepare" && page!="PickBread" && page!="Supply") return;
+            var store=owner.Store;
+            var cards=surfaces.Where(p=>p.role==PaperRole.Card).ToArray();
+            Need(cards.Length>0,"No recipe cards on "+measure);
+            foreach (var card in cards)
+            {
+                string prefix=page=="PickBread" ? "Choose " : "Recipe ";
+                var r=ShopMenu.All.Single(recipe=>card.name==prefix+recipe.Id);
+                var artOnCard=card.Face.GetComponentsInChildren<Image>();
+                var labels=card.Face.GetComponentsInChildren<Text>();
+                var coin=artOnCard.SingleOrDefault(i=>i.sprite==art.Tool("coin"));
+                bool hidden=r.Hidden && !store.Known(r.Id);
+                Need(labels.Length==2 && labels[0].text==(hidden ? "숨은 레시피" : r.Name),
+                    "Wrong recipe on "+card.name);
+                string words=labels[1].text;
+                if (hidden)
+                {
+                    Need(!coin && words=="힌트 보기" && artOnCard.Any(i=>i.sprite==art.Tool("star")),
+                        "Disclosed a hidden recipe on "+measure);
+                    continue;
+                }
+                Need(coin && coin.isActiveAndEnabled && coin.color.a>0 &&
+                    BoundsOf(coin).xMax<=BoundsOf(labels[1]).xMin+.1f,"Missing or covered coin on "+card.name);
+                if (!store.Available(r.Id))
+                    Need(words==ShopHud.Count(r.UnlockCost)+"골드" && artOnCard.Any(i=>i.sprite==art.theme.padlock),
+                        "Missing unlock price on "+card.name);
+                else if (page=="PickBread")
+                    Need(words.Contains("개 ") && words.EndsWith("골드"),"Missing batch price on "+card.name);
+                else
+                {
+                    string detail=page=="Prepare" ? store.Seconds(r)+"초" :
+                        page=="Supply" ? (card.Chosen ? "목표 1개" : "목표 0개") : "목표 "+store.Goal(r.Id)+"개";
+                    Need(words.StartsWith(ShopHud.Count(store.Price(r.Id))+" · ") && words.EndsWith(detail),
+                        "Missing price or goal on "+card.name+" at "+measure);
+                }
+            }
+        }
+
         int CheckArt()
         {
             var theme=art.theme;
@@ -175,6 +218,7 @@ namespace CheeseCat.Atelier
             int primary=surfaces.Count(s=>s.role==PaperRole.Primary);
             Need(primary<=1,"Multiple primary buttons on "+measure);
             foreach (var paper in surfaces) CheckPaper(paper);
+            if (managing) CheckRecipes(surfaces);
             int pictures=CheckArt();
             int panels=surfaces.Count(s=>s.role==PaperRole.Panel);
             int dialogues=surfaces.Count(s=>s.role==PaperRole.Dialogue);

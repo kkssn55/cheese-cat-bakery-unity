@@ -1254,6 +1254,21 @@ namespace CheeseCat.Atelier
             foreach (var v in Live(8)) yield return v;
             RoundTrip();
             yield return "ui-trade-pair";
+            if (uiReview && !tradeFilm)
+            {
+                // The purchase notice expires in wall time. PNG encoding takes
+                // longer at 3x scale, so do not race that timer while comparing
+                // the three camera positions. The preceding frame records the
+                // purchase and the next three show the unobstructed shop.
+                var notice=hud.Safe.Find("Notice");
+                double limit=Time.unscaledTimeAsDouble+2.5;
+                while (notice && notice.gameObject.activeInHierarchy && Time.unscaledTimeAsDouble<limit)
+                {
+                    yield return null;
+                    hud.Fit(Safe,Screen.width,Screen.height,Screen.dpi/160);
+                }
+                Need(!notice || !notice.gameObject.activeInHierarchy,"Purchase notice covered the camera review");
+            }
             Vector2 mid=Safe.center;
             float pad=Safe.height*.12f;
             int pending=owner.Pending;
