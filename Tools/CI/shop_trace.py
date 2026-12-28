@@ -665,6 +665,29 @@ def verify_receipt_choice(rows, lower):
     same(closed, result, "previous", "cash", "sales", "change")
 
 
+def verify_signs(rows):
+    """Editing a public sign must not change orders, the owner's recipe or cash."""
+    steps = [("original", 2, 0, 0), ("signed", 1, 1, 2), ("both-exits", 1, 1, 2),
+             ("unchanged", 1, 1, 2), ("restored-roll", 2, 0, 0), ("second-look", 1, 1, 2),
+             ("just-cheese", 1, 0, 0), ("first-ticket", 1, 0, 0)]
+    check([(r["event"], r["featured"], r["special"], r["previous"]) for r in rows] == steps,
+          "Different recommendation history")
+    for row in rows:
+        check(row["day"] == 1 and row["opening"] == 40 and not row["menu"] and
+              row["targets"][1:3] == [3, 2] and row["price"] == rows[0]["price"] and
+              row["tags"] == rows[0]["tags"], "Sign changed policy")
+        check(row["missed"] == row["purchases"] == row["tips"] == row["missionGold"] == row["visitGold"] == 0
+              and row["cash"] == 40 + row["sales"] - row["materials"], "Unexpected balance")
+        if row["event"] == "first-ticket":
+            check(row["automatic"] and row["sales"] == 10 and row["completed"] == 1 and
+                  row["sold"][1] == sum(row["sold"]) == 1, "Lost the first ticket")
+        else:
+            check(not row["automatic"] and row["completed"] == row["materials"] == row["sales"] == 0
+                  and row["ticket"] == 1 and row["pinned"] == 2 and not any(row["stock"]) and
+                  all(row[k] == rows[0][k] for k in ("visitTime", "step", "bowl", "portions")),
+                  "Applied a recipe, waited out a guest or changed an order")
+
+
 def verify_ticket(rows):
     """At 25 gold, serve a guest instead of buying. Buy separately after the next sale."""
     events = ["bread-ready", "one-order", "same-budget", "same-quote", "only-sale",

@@ -7,7 +7,7 @@ import unittest
 
 from shop_trace import (SAVE, read_both, verify_break, verify_carry, verify_discount, verify_display, verify_invitation, verify_kitchen,
                         verify_ladder, verify_market, verify_mill, verify_payment, verify_payout, verify_purchase,
-                        verify_receipt_choice, verify_receipt_frames, verify_recovery, verify_returns, verify_staffing, verify_supply, verify_ticket, verify_waiting)
+                        verify_receipt_choice, verify_receipt_frames, verify_recovery, verify_returns, verify_staffing, verify_signs, verify_supply, verify_ticket, verify_waiting)
 
 
 class SnapshotTests(unittest.TestCase):
@@ -148,6 +148,35 @@ class ReceiptChoiceTests(unittest.TestCase):
                       {"stock": self.low[0]["stock"]}, {"cash": 78, "opening": 78}):
             with self.subTest(fields=list(patch)), self.assertRaises(RuntimeError):
                 verify_receipt_choice(self.low[:-1] + [{**self.low[-1], **patch}], True)
+
+
+class SignTests(unittest.TestCase):
+    def setUp(self):
+        root = Path(__file__).resolve().parents[2] / "docs" / "renders" / "interface"
+        self.rows = json.loads((root / "signs.json").read_text(encoding="utf-8"))
+
+    def test_two_exits_have_distinct_headliners(self):
+        verify_signs(self.rows)
+
+    def test_closed_comparison_keeps_the_sign_and_history(self):
+        for field in ("special", "previous"):
+            with self.subTest(field=field), self.assertRaisesRegex(RuntimeError, "history"):
+                verify_signs([{**r, field: 0} if i == 3 else r for i, r in enumerate(self.rows)])
+
+    def test_restore_does_not_move_a_guest_or_pick_a_recipe(self):
+        for key, value in (("ticket", 2), ("pinned", 1), ("visitTime", 0), ("automatic", True)):
+            with self.subTest(key=key), self.assertRaisesRegex(RuntimeError, "recipe"):
+                verify_signs([{**r, key: value} if i == 4 else r for i, r in enumerate(self.rows)])
+
+    def test_no_payment_for_editing_the_sign(self):
+        self.rows[2]["tips"] = 1
+        with self.assertRaisesRegex(RuntimeError, "balance"):
+            verify_signs(self.rows)
+
+    def test_no_tip_or_second_sale_after_both_exits(self):
+        for patch in ({"tips": 1}, {"sales": 11}, {"completed": 2}):
+            with self.subTest(patch=patch), self.assertRaises(RuntimeError):
+                verify_signs(self.rows[:-1] + [{**self.rows[-1], **patch}])
 
 
 class TicketTests(unittest.TestCase):
