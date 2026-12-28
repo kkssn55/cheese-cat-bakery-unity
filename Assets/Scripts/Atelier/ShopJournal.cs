@@ -82,7 +82,7 @@ namespace CheeseCat.Atelier
             Caption(bar.transform,text,Theme.caption,.04f,.03f,.96f,.97f);
         }
 
-        Page prior, scheduleFrom;
+        Page prior, scheduleFrom, ticketFrom;
         void RemoveSheet()
         {
             HideNotice();
@@ -109,6 +109,7 @@ namespace CheeseCat.Atelier
             else if (page==Page.Tags || page==Page.Target) ShowPage(Page.Price);
             else if (page==Page.Review) ShowPage(Page.Policy);
             else if (page==Page.CompareGoal) ShowPage(Page.Compare);
+            else if (page==Page.TicketGoal) ShowPage(Store.Customer==BuyerStep.Waiting ? ticketFrom : Page.Floor);
             else if (page==Page.Compare) ShowPage(Page.Reaction);
             else if (page==Page.Interiors) ShowPage(styleOrigin);
             else if (page==Page.Fitting) ShowPage(Page.Interiors);
@@ -176,9 +177,10 @@ namespace CheeseCat.Atelier
                 case Page.Investments: InvestmentsPage(); break;
                 case Page.Reaction: ReactionPage(); break;
                 case Page.Compare: CompareReaction(); break;
-                case Page.CompareGoal: TargetPage(); break;
-                case Page.Tags: TagsPage(); break;
+                case Page.CompareGoal:
+                case Page.TicketGoal:
                 case Page.Target: TargetPage(); break;
+                case Page.Tags: TagsPage(); break;
                 case Page.Review: ReviewPage(); break;
                 case Page.Schedule: SchedulePage(); break;
                 case Page.Return: ReturnPage(); break;
@@ -616,6 +618,10 @@ namespace CheeseCat.Atelier
                 var make=Answer("Make order",run.CanPrepare ? Name(id)+" 재료 담기" : "먼저 작업을 마쳐요",
                     ()=>ChooseBread(id),true);
                 if (!run.CanPrepare) Disabled(make,"먼저 작업을 마쳐요");
+                // Keep the primary manual response and any available
+                // substitute. A dialogue never has more than three answers.
+                if (substitute==Bread.None && run.CanRefillTicket)
+                    Answer("Refill order","보충 목표 정하기",TicketGoal);
             }
         }
 

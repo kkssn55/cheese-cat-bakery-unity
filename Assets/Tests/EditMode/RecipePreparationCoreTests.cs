@@ -29,6 +29,74 @@ namespace CheeseCat.Tests
             Assert.That(run.Pending,Is.Zero);
         }
 
+        static ShopRun EmptyTicket(int gold=40,bool auto=true)
+        {
+            var run=Start(gold);
+            var s=run.Store;
+            Assert.That(s.SetGoal(Bread.Cheese,0));
+            run.Automate(auto);
+            s.Advance(BakeryBusiness.Visit);
+            Assert.That(s.Customer==BuyerStep.Waiting && s.Wanted==Bread.Cheese && s.Goal(Bread.Cheese)==0);
+            return run;
+        }
+
+        [Test]
+        public void AWaitingBuyerCanReopenOneGoalWithoutPayingBeforeTheKnead()
+        {
+            var run=EmptyTicket();
+            var s=run.Store;
+            int roll=s.Goal(Bread.Croissant), time=s.VisitTime;
+            Assert.That(run.CanRefillTicket && s.InspectCounter().Action==Suggestion.Goal);
+            Assert.That(!run.SetTicketGoal(s.Day,s.Completed,Bread.Cheese,0));
+            Assert.That(!run.SetTicketGoal(s.Day,s.Completed,Bread.Cheese,s.Capacity+1));
+            Assert.That(!run.SetTicketGoal(s.Day,s.Completed,Bread.Croissant,1));
+            Assert.That(!run.SetTicketGoal(s.Day+1,s.Completed,Bread.Cheese,1));
+            Assert.That(!run.SetTicketGoal(s.Day,s.Completed+1,Bread.Cheese,1));
+            Assert.That(run.SetTicketGoal(s.Day,s.Completed,Bread.Cheese,1));
+            Assert.That(!run.CanRefillTicket && !run.SetTicketGoal(s.Day,s.Completed,Bread.Cheese,2));
+            Assert.That(s.Goal(Bread.Croissant)==roll && s.MenuSelection==0 && s.Price(Bread.Cheese)==10 &&
+                s.Goal(Bread.Cheese)==1 && s.Cash==40 && s.VisitTime==time && s.Materials==0 && run.Pending==0);
+            Assert.That(BakeryBusiness.TryRestore(s.Snapshot(),out var copy));
+            Assert.That(copy.Goal(Bread.Cheese)==1 && copy.Customer==BuyerStep.Waiting);
+            for (int i=0;i<700 && s.Completed==0;i++)
+            {
+                s.Advance(50);
+                run.Tick(.05f);
+                Assert.That(!run.CanRefillTicket);
+            }
+            Assert.That(s.Served==1 && s.Sales==10 && s.Materials==5 && s.Cash==45);
+        }
+
+        [Test]
+        public void NeitherAHeldBowlNorAnUnrelatedManualWalkIsAnOfferToChangeTargets()
+        {
+            var run=EmptyTicket();
+            run.HoldBowl();
+            Assert.That(!run.CanRefillTicket && !run.SetTicketGoal(1,0,Bread.Cheese,1));
+            run=EmptyTicket();
+            Assert.That(run.Prepare(Bread.Croissant) && run.ManualRoute && run.Ticket==TicketPrep.Missing);
+            Assert.That(!run.CanRefillTicket && !run.SetTicketGoal(1,0,Bread.Cheese,1));
+            Arrive(run);
+            Assert.That(!run.CanRefillTicket && run.Store.InBowl==3 && run.Store.Cash==40);
+            Assert.That(run.Store.Goal(Bread.Cheese)==0 && run.Choices(Bread.Cheese).Multiple);
+        }
+
+        [Test]
+        public void TheCustomerShortcutCannotEnableAutomationRepriceOrReplaceAnOrder()
+        {
+            var run=EmptyTicket(auto:false);
+            Assert.That(!run.SetTicketGoal(1,0,Bread.Cheese,1) && !run.Store.Automatic);
+            run=EmptyTicket(0);
+            Assert.That(!run.CanRefillTicket && !run.SetTicketGoal(1,0,Bread.Cheese,1));
+            run=EmptyTicket();
+            var s=run.Store;
+            Assert.That(s.SetTag(Bread.Cheese,160));
+            Assert.That(!run.CanRefillTicket && !run.SetTicketGoal(1,0,Bread.Cheese,1));
+            Assert.That(s.SetTag(Bread.Cheese,100) && s.LetGo());
+            Assert.That(!run.CanRefillTicket && !run.SetTicketGoal(1,0,Bread.Cheese,1));
+            Assert.That(s.Goal(Bread.Cheese)==0 && s.Cash==40 && s.Sales==0);
+        }
+
         [Test]
         public void OneTicketCanFollowEachStationWithoutStartingASecondBatch()
         {

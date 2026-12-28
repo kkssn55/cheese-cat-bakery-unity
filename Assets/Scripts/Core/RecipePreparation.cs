@@ -58,6 +58,18 @@ namespace CheeseCat
             }
         }
 
+        // Only offer a persistent refill when an actual guest would buy
+        // this loaf. Never take an unpaid mix or an already promised tray
+        // from the owner. A separate choice to bake by hand remains valid.
+        public bool CanRefillTicket => Store.Automatic && Store.Customer==BuyerStep.Waiting &&
+            Ticket==TicketPrep.Missing && !ManualRoute && !HoldingBowl && !Mixing &&
+            NextRecipe==Bread.None && Store.InBowl==0 && Store.Trial==null &&
+            Store.InspectCounter().Action==Suggestion.Goal;
+
+        public bool SetTicketGoal(int day,int completed,Bread id,int count) =>
+            count>0 && Store.Day==day && Store.Completed==completed && Store.Wanted==id &&
+            CanRefillTicket && Store.SetGoal(id,count);
+
         // The response on a customer card forwards at most one station
         // command. Don't take over a manual route or a second oven.
         public WorkPlace TicketStop

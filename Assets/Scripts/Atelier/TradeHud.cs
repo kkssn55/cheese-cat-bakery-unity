@@ -451,7 +451,10 @@ namespace CheeseCat.Atelier
             switch (a.Action)
             {
                 case Suggestion.Price: prior=Page.Advice; chosenBread=a.Bread; ShowPage(Page.Tags); return;
-                case Suggestion.Goal: Select(a.Bread); return;
+                case Suggestion.Goal:
+                    if (run.CanRefillTicket) TicketGoal();
+                    else Select(a.Bread);
+                    return;
                 case Suggestion.Match:
                     if (Store.Haggle()) { Post(Foley.Coins); gateRest=GateRest; }
                     ShowPage(Page.Floor); return;

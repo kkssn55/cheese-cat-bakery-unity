@@ -12,7 +12,7 @@ namespace CheeseCat.Atelier
     public sealed partial class WorkshopEntry
     {
         bool tradeOnly, tradeFilm;
-        const int DecisionViews=203;
+        const int DecisionViews=210;
         int decisionFrame;
 
         // The optional film uses the same pointer events and 20 Hz shop ticks as the
@@ -1983,6 +1983,67 @@ namespace CheeseCat.Atelier
             ShopClick("Keep change");
             yield return null;
             ShopClick("Close page");
+            RoundTrip();
+
+            // Return to the same order after preview. Let the real cook
+            // and till finish it without directly crediting a single loaf.
+            var pausedBread=seed.Snapshot();
+            pausedBread.automatic=true;
+            pausedBread.targets[1]=pausedBread.targets[2]=0;
+            s=Load(pausedBread);
+            s.Advance(BakeryBusiness.Visit);
+            TickBakery(0);
+            yield return null;
+            int waitingSince=s.VisitTime;
+            Need(s.Customer==BuyerStep.Waiting && owner.CanRefillTicket && s.Wanted==Bread.Cheese && s.Cash==40,
+                "No waiting guest with a stopped target");
+            yield return "ui-trade-wait-short";
+            ShopClick("Order");
+            RevealOrder();
+            Need(KeyNamed("Make order") && KeyNamed("Refill order") && KeyNamed("Goodbye"),
+                "Missing a choice between a one-off batch and future refills");
+            yield return "ui-trade-wait-choice";
+            ShopClick("Refill order");
+            Need(Says("지금 목표 0개   ·   새 목표 1개") && Says("지금 한 판 1개 · 재료비 5 · 잔액 35골드"),
+                "Wrong bill for a waiting guest");
+            yield return "ui-trade-wait-target";
+            ShopClick("More loaves");
+            Need(Says("지금 한 판 2개 · 재료비 10 · 잔액 30골드") && s.Goal(Bread.Cheese)==0 && s.Cash==40,
+                "Target preview paid for the batch");
+            yield return "ui-trade-wait-two";
+            ShopClick("Keep target");
+            RevealOrder();
+            Need(hud.ActivePage=="Customer" && KeyNamed("Refill order") && s.Goal(Bread.Cheese)==0,
+                "Cancelled target lost the customer");
+            yield return null;
+            ShopClick("Close page");
+            yield return null;
+            ShopClick("Calendar");
+            Need(Says("치즈빵 보충 목표가 0개예요.") && Says("재고 조정"),"Missing shortage on the calendar");
+            yield return "ui-trade-wait-link";
+            ShopClick("Quick help");
+            Need(hud.ActivePage=="TicketGoal" && Says("지금 목표 0개   ·   새 목표 1개"),"Stale target or wrong page");
+            yield return null;
+            ShopClick("Close page");
+            Need(hud.ActivePage=="Advice" && s.VisitTime==waitingSince,"Lost the route back or advanced time");
+            yield return null;
+            ShopClick("Close page");
+            yield return null;
+            ShopClick("Order");
+            RevealOrder();
+            yield return null;
+            ShopClick("Refill order");
+            yield return null;
+            ShopClick("Set target");
+            Need(!hud.Blocked && s.Goal(Bread.Cheese)==1 && s.Goal(Bread.Croissant)==0 && s.Cash==40 &&
+                s.Materials==0 && s.VisitTime==waitingSince && !owner.CanRefillTicket,"Extra payment or skipped order");
+            yield return "ui-trade-wait-on";
+            for (int i=0;i<700 && s.Completed==0;i++)
+                foreach (var v in Live(1)) yield return v;
+            Need(s.Sales==10 && s.Materials==5 && s.Cash==45 && s.Served==1 && s.Completed==1 &&
+                s.Stock(Bread.Cheese)==0 && s.Goal(Bread.Croissant)==0,"Wrong sale or duplicate batch");
+            foreach (var v in Live(7)) yield return v;
+            yield return "ui-trade-wait-sale";
             RoundTrip();
             audible=before;
             Debug.Log($"Bakery trading {Screen.width} screens={DecisionViews} assist=1 clerk=1 handoffMs=320 focusMs=600 zoom=0.8..1.6");

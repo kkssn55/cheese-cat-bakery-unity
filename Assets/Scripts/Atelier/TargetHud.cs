@@ -4,13 +4,22 @@ namespace CheeseCat.Atelier
 {
     public sealed partial class ShopHud
     {
+        void TicketGoal()
+        {
+            if (!run.CanRefillTicket) return;
+            ticketFrom=page;
+            chosenBread=Store.Wanted;
+            ShowPage(Page.TicketGoal);
+        }
+
         void TargetPage()
         {
             var id=chosenBread;
-            bool compare=page==Page.CompareGoal;
+            bool compare=page==Page.CompareGoal, ticket=page==Page.TicketGoal;
+            int day=Store.Day, completed=Store.Completed;
             var c=Store.RecentChange;
             if (compare && !Store.CompareRefill(c,id,0,out _,out _,out _)) { ShowPage(Page.Compare); return; }
-            int current=Store.Goal(id), selected=compare ? 1 : current;
+            int current=Store.Goal(id), selected=compare || ticket ? 1 : current;
             Panel(MenuW,2*Row+4*TextRow);
             Title(Name(id)+(compare ? " 보충 비교" : " 보충 목표"));
             var quantity=Line("",FirstY-.5f*TextRow);
@@ -27,9 +36,17 @@ namespace CheeseCat.Atelier
             var accounted=Line("",row-.5f*TextRow,Theme.caption);
             var bill=Line("",row-1.56f*TextRow,Theme.caption);
             var notice=hintLine=Line("",row-2.62f*TextRow,Theme.caption);
-            Footer("Keep target",compare ? "취소" : "유지하기",BackPage,-1,false);
-            var set=Footer("Set target",compare ? "목표만 바꾸기" : "목표 바꾸기",()=>
+            Footer("Keep target",compare || ticket ? "취소" : "유지하기",BackPage,-1,false);
+            var set=Footer("Set target",compare ? "목표만 바꾸기" : ticket ? "자동 보충 시작" : "목표 바꾸기",()=>
             {
+                if (ticket)
+                {
+                    bool applied=run.SetTicketGoal(day,completed,id,selected);
+                    ShowPage(Page.Floor);
+                    if (applied) Post(Foley.Page);
+                    Notify(applied ? $"{Name(id)} · 자동 보충 목표 {selected}개" : "주문이 달라졌어요. 다시 확인해요.");
+                    return;
+                }
                 if (compare)
                 {
                     bool changed=Store.ApplyRefill(c,id,selected);
@@ -74,6 +91,8 @@ namespace CheeseCat.Atelier
                 notice.text=selected<plan.Paid ? "이미 만든 빵과 굽는 중인 빵은 그대로 둬요." :
                     !Store.Automatic ? "자동 보충이 꺼져 있어요. 목표만 바뀌어요." :
                     plan.SpaceAtTargets<0 ? $"전체 목표까지 진열 {-plan.SpaceAtTargets}칸 부족 · 팔리면 보충" :
+                    ticket && !Store.Listed(id) ? "지금 받은 주문은 메뉴가 바뀌어도 챙겨요." :
+                    ticket && selected>0 ? "다음 주문에도 이 목표에 맞춰 구워요." :
                     previous ? "이전 메뉴로 돌아가야 이 빵을 보충해요." :
                     compare ? "가격과 메뉴는 그대로 두고 목표만 바꿔요." :
                     plan.SpaceAtTargets==0 ? "전체 목표를 채우면 진열대가 꽉 차요." :
