@@ -1,10 +1,12 @@
 """Verify whole player frames and per-screen UI measurements without image libraries."""
 import argparse
 import csv
+import hashlib
 import math
 import re
 import shutil
 import struct
+import zipfile
 import zlib
 from pathlib import Path
 
@@ -26,12 +28,18 @@ def check_bubble_crop(size, screen):
 STYLE = ("panels", "dialogues", "cards", "selected", "surfaces", "art", "close")
 
 
+def capture_size(path):
+    if isinstance(path, zipfile.Path):
+        return path.root.getinfo(path.at).file_size
+    return path.stat().st_size
+
+
 def check_png(path, size):
     """Check each unmodified Unity RGB/RGBA capture, including the pixel data between the two markers."""
     def bad():
         raise ValueError(f"Not a complete PNG {path.name}")
 
-    if path.stat().st_size > 64 * 1024 * 1024:
+    if capture_size(path) > 64 * 1024 * 1024:
         bad()
     data = memoryview(path.read_bytes())
     if data[:8] != b"\x89PNG\r\n\x1a\n" or data[8:16] != b"\0\0\0\rIHDR":
@@ -63,7 +71,7 @@ def check_png(path, size):
         elif tag == b"IEND":
             if length or end + 4 != len(data) or not decoder.eof or remaining:
                 bad()
-            return
+            return hashlib.sha256(data).hexdigest()
         pos = end + 4
     bad()
 
@@ -73,10 +81,11 @@ def check_screen(row, root):
     if not re.fullmatch(r"(?:[a-z]+/)?[A-Za-z0-9-]+\.png", name):
         raise ValueError(f"Unexpected capture name {name}")
     source = root / name
-    if not source.is_file() or source.is_symlink() or not source.resolve().is_relative_to(root.resolve()):
+    if not source.is_file() or (isinstance(source, Path) and (
+            source.is_symlink() or not source.resolve().is_relative_to(root.resolve()))):
         raise ValueError(f"Missing or invalid frame {name}")
     width, height = int(row["width"]), int(row["height"])
-    check_png(source, (width, height))
+    row["sha256"] = check_png(source, (width, height))
     for axis, limit in ((("Left", "Right"), width), (("Top", "Bottom"), height)):
         edges = [float(row["safe" + name]) for name in axis]
         if not all(math.isfinite(e) and e >= 0 for e in edges) or sum(edges) >= limit:
@@ -113,14 +122,18 @@ def check_screen(row, root):
     return width, height
 
 
+def capture_list():
+    return Path(__file__).with_name("ui_states.tsv").read_text(encoding="utf-8").splitlines()
+
+
 def validate(source, expected=None):
+    if expected is None:
+        expected = capture_list()
     with (source / "screens.tsv").open(encoding="utf-8-sig", newline="") as table:
         rows = list(csv.DictReader(table, delimiter="\t"))
     count = int((source / "complete.txt").read_text(encoding="utf-8-sig"))
     if len(rows) != count or len({r["file"] for r in rows}) != count:
         raise ValueError("Incomplete or repeated UI states")
-    if expected is None:
-        expected = Path(__file__).with_name("ui_states.tsv").read_text(encoding="utf-8").splitlines()
     if [r["file"] + "\t" + r["page"] for r in rows] != expected or not rows:
         raise ValueError("UI coverage changed. Review every added or missing state before updating ui_states.tsv.")
     sizes = {check_screen(r, source) for r in rows}
@@ -134,7 +147,7 @@ def validate(source, expected=None):
 
 def tap_probes(path):
     """Export only named controls and bounded, finite timing and pixel counts."""
-    if path.is_symlink() or not path.is_file() or path.stat().st_size > 4096:
+    if not path.is_file() or (isinstance(path, Path) and path.is_symlink()) or capture_size(path) > 4096:
         raise ValueError("Missing or invalid tap probes")
     fields = ["button", "callbackMs", "readbackMs", "changed", "pixels"]
     with path.open(encoding="utf-8-sig", newline="") as table:

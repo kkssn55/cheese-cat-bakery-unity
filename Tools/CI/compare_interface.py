@@ -1,7 +1,7 @@
 """Pair the two complete UI runs, report changed frames and compare with an optional prior run."""
 import argparse
 import csv
-import hashlib
+import zipfile
 from pathlib import Path
 
 import ui_review
@@ -14,14 +14,30 @@ FIELDS = ("file", "page", "size", "safeLeft", "safeBottom", "safeRight", "safeTo
           *METRICS, *ui_review.STYLE, "weakest", "sha256", "changes")
 
 
+def archive_rows(path, expected=None):
+    """Validate an original Actions ZIP in place, reading only the expected members."""
+    if expected is None:
+        expected = ui_review.capture_list()
+    files = {line.partition("\t")[0] for line in expected}
+    files.update(("screens.tsv", "complete.txt", "response.tsv"))
+    with zipfile.ZipFile(path) as archive:
+        # Check before constructing zipfile.Path, which adds implied folders.
+        if sorted(archive.namelist()) != sorted(files):
+            raise ValueError(f"Unexpected, missing or duplicate member in {path.name}")
+        if archive.getinfo("screens.tsv").file_size > 2**21 or archive.getinfo("complete.txt").file_size > 32:
+            raise ValueError(f"Oversized screen index in {path.name}")
+        root = zipfile.Path(archive)
+        ui_review.tap_probes(root / "response.tsv")
+        return ui_review.validate(root, expected)
+
+
 def measurements(root, screen, expected=None):
-    rows = ui_review.validate(root, expected)
+    rows = archive_rows(root, expected) if root.is_file() else ui_review.validate(root, expected)
     width, height = screen
     for row in rows:
         if (int(row["width"]), int(row["height"])) != screen:
             raise ValueError(f"Expected {width}x{height} for {row['file']}")
         row["size"] = f"{width}x{height}"
-        row["sha256"] = hashlib.sha256((root / row["file"]).read_bytes()).hexdigest()
     return rows
 
 
@@ -70,16 +86,20 @@ def save(rows, target):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("reference", type=Path, help="Extracted reference-interface artifact")
-    parser.add_argument("phone", type=Path, help="Extracted ios-interface artifact")
+    parser.add_argument("reference", type=Path, help="reference-interface ZIP or extracted folder")
+    parser.add_argument("phone", type=Path, help="ios-interface ZIP or extracted folder")
     parser.add_argument("output", type=Path)
     parser.add_argument("--baseline", type=Path, help="Previous TSV, never overwritten")
     parser.add_argument("--phone-size", default="2622x1206", help="iPhone landscape pixels")
     args = parser.parse_args()
+    for path in (args.reference, args.phone, args.baseline):
+        if path is None:
+            continue
+        if (args.output.resolve().is_relative_to(path.resolve()) or
+                (args.output.exists() and path.exists() and args.output.samefile(path))):
+            parser.error("Keep comparison separate from original captures and baseline")
     prior = None
     if args.baseline:
-        if args.output.resolve() == args.baseline.resolve():
-            parser.error("Keep the baseline and the new run separate")
         with args.baseline.open(newline="", encoding="utf-8-sig") as table:
             prior = list(csv.DictReader(table, delimiter="\t"))
     sides = (measurements(args.reference, (1920, 1080)),

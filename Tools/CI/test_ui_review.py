@@ -1,9 +1,12 @@
 import csv
+import hashlib
 import math
+import os
 import re
 import struct
 import tempfile
 import unittest
+import zipfile
 import zlib
 from pathlib import Path
 from unittest import mock
@@ -154,6 +157,51 @@ class ScreenTests(unittest.TestCase):
             ui_review.check_screen(dict(self.row, controls=1), self.source)
         self.write(dict(self.row, controls=1, gap="-"))
         ui_review.validate(self.source, self.expected)
+
+    def test_pairing_uses_the_same_frames_from_actions_zips_and_directories(self):
+        # The PNG checksum is for the uncompressed archive member.
+        path = self.root / "reference-interface.zip"
+        expected = compare_interface.measurements(self.source, (1920, 1080), self.expected)
+        self.assertEqual(expected[0]["sha256"], hashlib.sha256(self.png).hexdigest())
+        for method in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED):
+            with zipfile.ZipFile(path, "w", compression=method) as z:
+                for entry in self.source.iterdir():
+                    z.write(entry, entry.name)
+            with self.subTest(method=method):
+                self.assertEqual(compare_interface.measurements(path, (1920, 1080), self.expected), expected)
+        self.assertFalse((self.root / "options.png").exists())
+
+    def test_original_artifacts_require_exact_coverage_valid_samples_and_whole_images(self):
+        path = self.root / "ios-interface.zip"
+        for changed, data, message in (
+            ("../spare.png", self.png, "member"),
+            ("options.png", None, "member"),
+            ("response.tsv", b"", "tap"),
+            ("complete.txt", b"4"*33, "Oversized"),
+            ("options.png", self.png[:-2], "PNG"),
+        ):
+            members = {p.name: p.read_bytes() for p in self.source.iterdir()}
+            members[changed] = data
+            with zipfile.ZipFile(path, "w") as z:
+                for key, payload in members.items():
+                    if payload is not None:
+                        z.writestr(key, payload)
+            with self.subTest(changed=changed), self.assertRaisesRegex(ValueError, message):
+                compare_interface.measurements(path, (1920, 1080), self.expected)
+
+    def test_comparison_cannot_overwrite_inputs(self):
+        baseline = self.root / "prior.tsv"
+        baseline.write_text("prior")
+        linked = self.root / "copy.tsv"
+        os.link(baseline, linked)
+        for output in (self.source / "screens.tsv", self.taps, baseline, linked):
+            with self.subTest(output=output), mock.patch("sys.argv", [
+                "compare_interface.py", str(self.source), str(self.root / "iphone.zip"),
+                str(output), "--baseline", str(baseline),
+            ]), mock.patch("sys.stderr"), self.assertRaises(SystemExit):
+                compare_interface.main()
+        self.assertEqual(baseline.read_text(), "prior")
+        self.assertEqual(self.taps.read_text(), self.baseline)
 
     def test_pairing_and_regression_report(self):
         left, = compare_interface.measurements(self.source, (1920, 1080), self.expected)
