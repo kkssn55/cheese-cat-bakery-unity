@@ -145,6 +145,74 @@ namespace CheeseCat.Tests
         }
 
         [Test]
+        public void AOneGoldTipCanDisplaceTwoMoreProfitableOrders()
+        {
+            var s=Open().Store;
+            Assert.That(s.Promote(Bread.Croissant));
+            var before=s.EstimateBoard(s.MenuSelection);
+            var after=s.EstimateSign(Bread.Cheese,true);
+            Assert.That((before.Buyers,before.Margin,after.Buyers,after.Margin),Is.EqualTo((4,38,4,29)));
+            Assert.That(s.Featured.Id==Bread.Croissant && s.Special==Bread.None && s.Wanted==Bread.Croissant);
+            Assert.That(s.Target.Id==Bread.Croissant && s.Cash==40 && s.Report.tips==0);
+            Assert.That(s.Recommend(Bread.Cheese));
+            s=Check(s);
+            Assert.That(s.EstimateBoard(s.MenuSelection),Is.EqualTo(after));
+            // Removing the tip leaves cheese in the window, not the previous croissant.
+            var plain=s.EstimateSign(Bread.Cheese,false);
+            Assert.That(plain.Margin,Is.EqualTo(26));
+            Assert.That(s.Special==Bread.Cheese && s.Promote(Bread.Cheese));
+            Assert.That(s.EstimateBoard(s.MenuSelection),Is.EqualTo(plain));
+        }
+
+        [TestCase(0,100,false)]
+        [TestCase(BakeryBusiness.Arrival,100,false)]
+        [TestCase(BakeryBusiness.Visit,120,true)]
+        [TestCase(BakeryBusiness.Visit,130,false)]
+        public void SignQuoteUsesTheSameTicketsTablesAndClerkAsTheChangedBoard(int time,int tag,bool clerk)
+        {
+            var b=Open().Store.Snapshot();
+            if (clerk) b.floor=b.staff=1;
+            b.dining.moreTables=true;
+            Assert.That(BakeryBusiness.TryRestore(b,out var s));
+            Assert.That(s.Promote(Bread.Croissant) && s.SetTag(Bread.Cheese,tag));
+            s.Advance(time);
+            var order=s.Wanted;
+            var estimate=s.EstimateSign(Bread.Cheese,true);
+            Assert.That(s.Special==Bread.None && s.Wanted==order && s.Sales==0 && s.Cash==40);
+            Assert.That(s.Recommend(Bread.Cheese));
+            Assert.That(s.Wanted,Is.EqualTo(time>=BakeryBusiness.Arrival ? order : Bread.Cheese));
+            Assert.That(estimate,Is.EqualTo(Check(s).EstimateBoard(s.MenuSelection)));
+            if (tag==100) Assert.That(estimate.Cups,Is.Positive);
+        }
+
+        [Test]
+        public void OnlyTodaysListedCandidateCanBeQuotedWithATip()
+        {
+            var s=Open().Store;
+            Assert.That(s.EstimateSign(Bread.None,true),Is.EqualTo(default(MenuEstimate)));
+            Assert.That(s.EstimateSign(Bread.Croissant,true),Is.EqualTo(default(MenuEstimate)));
+            Assert.That(s.EstimateSign(Bread.Croissant,false).Requests,Is.Positive);
+            Assert.That(s.PostMenu(1<<(int)Bread.Croissant));
+            Assert.That(s.EstimateSign(Bread.Cheese,false),Is.EqualTo(default(MenuEstimate)));
+            Assert.That(s.EstimateSign(Bread.Croissant,true).Requests,Is.EqualTo(s.Guests));
+        }
+
+        [Test]
+        public void LastExitQuotesTomorrowsWindowWithoutAWrongDayTip()
+        {
+            var s=Open().Store;
+            for (int i=0;i<36*s.Guests && s.Completed<s.Guests;i++) s.Advance(1000);
+            Assert.That(s.PreviewTomorrow);
+            var quote=s.EstimateSign(Bread.Croissant,false);
+            Assert.That(s.EstimateSign(Bread.Cheese,true),Is.EqualTo(default(MenuEstimate)));
+            Assert.That(s.Featured.Id==Bread.Cheese && s.Day==1 && s.Special==Bread.None);
+            Assert.That(s.Promote(Bread.Croissant));
+            s.Advance(-s.VisitTime);
+            Assert.That(s.Day,Is.EqualTo(2));
+            Assert.That(Check(s).EstimateBoard(s.MenuSelection),Is.EqualTo(quote));
+        }
+
+        [Test]
         public void SpecialPaysOnlyOnTheNextSaleAndCannotBeCollectedByChangingTheSign()
         {
             var s=Open(40,2).Store;

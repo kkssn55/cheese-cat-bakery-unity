@@ -343,7 +343,7 @@ namespace CheeseCat.Atelier
                 case Pressure.Late: return a.Action==Suggestion.Rest ? StaffName(Store.NeedsRest)+"가 지쳤어요. 잠깐 쉬게 해요." : "구운 빵을 꺼내 진열해요.";
                 default: return Store.PreviewTomorrow ? "내일 첫 주문 · "+Name(Store.Upcoming(1)) :
                     Store.Special!=Bread.None ? Name(Store.Special)+" 추천 판매마다 팁 1골드" :
-                    Name(Store.SuggestSpecial)+" 추천 시 팁 1골드";
+                    Name(Store.SuggestSpecial)+" 추천 시 "+MarginChange(Store.SuggestSpecial,true);
             }
         }
 

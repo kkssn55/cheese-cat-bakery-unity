@@ -155,21 +155,37 @@ namespace CheeseCat
         {
             if (PreviewTomorrow) return NextCounter().EstimateBoard(selection,milk,style);
             if (!CanList(selection)) return default;
-            int requested=0,buyers=0,receipts=0,materials=0,cups=0,styleTips=0;
             var first=Headliner(selection);
+            return EstimateOrders(selection,first,first==Special,milk ?? OfferMilk,style ?? Decor);
+        }
+
+        // Forecast the whole counter. A new sign can displace a more profitable
+        // loaf, even if every buyer of the special leaves a tip. Never Promote on
+        // the shop being viewed: that would also pick a recipe for an empty bowl.
+        public MenuEstimate EstimateSign(Bread id,bool recommend)
+        {
+            if (!Continuous || !Listed(id)) return default;
+            if (PreviewTomorrow) return recommend ? default : NextCounter().EstimateSign(id,false);
+            if (recommend && id!=SuggestSpecial) return default;
+            return EstimateOrders(MenuSelection,id,recommend,OfferMilk,Decor);
+        }
+
+        MenuEstimate EstimateOrders(int selection,Bread first,bool signed,bool milk,WindowStyle style)
+        {
+            int requested=0,buyers=0,receipts=0,materials=0,cups=0,styleTips=0;
             for (int i=Completed;i<Guests;i++)
             {
                 var id=HasTicket(i) ? Request(i) :
                     i==0 || i==Guests-1 ? first : selection!=0 ? BoardOrder(selection,Day,i) : UsualOrder(i);
-                bool special=first==Special && id==Special;
+                bool special=signed && id==first;
                 int budget=Allowance(id,(Day+i*3)%5,special);
                 requested++;
                 if (!WillPay(id,budget)) continue;
                 buyers++;
                 int paid=Math.Min(Price(id),budget);
-                int drink=MilkFor(i,id,paid,milk ?? OfferMilk);
+                int drink=MilkFor(i,id,paid,milk);
                 if (drink>0) cups++;
-                styleTips+=StyleTip(style ?? Decor,drink);
+                styleTips+=StyleTip(style,drink);
                 receipts+=paid+drink+(special ? 1 : 0);
                 materials+=Cost(ShopMenu.Get(id));
             }

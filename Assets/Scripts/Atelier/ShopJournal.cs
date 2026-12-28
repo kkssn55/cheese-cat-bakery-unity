@@ -242,6 +242,13 @@ namespace CheeseCat.Atelier
             Key(Leaf,"Profit today",()=>{ reportFrom=0; ShowPage(Page.Breakdown); },StepX,FooterY,CardW,ActionHeight,"빵별 손익");
         }
 
+        string MarginChange(Bread id,bool recommend)
+        {
+            int before=Store.EstimateBoard(Store.MenuSelection).Margin;
+            int after=Store.EstimateSign(id,recommend).Margin;
+            return $"전체 마진 {Signed(before)}→{Signed(after)}";
+        }
+
         void RecipeDetails()
         {
             var r=ShopMenu.Get(chosenBread);
@@ -301,7 +308,16 @@ namespace CheeseCat.Atelier
             }
             Ribbon(Forecast(r.Id),FirstY-U(133)+squeeze);
             float y=FooterY+Row;
-            Line(Store.Continuous ? $"적정가 {r.Price}  ·  판매가 {Store.Price(r.Id)}" : "판매가",FirstY-U(174)+squeeze,Theme.caption);
+            bool featured=Store.Featured.Id==r.Id;
+            bool special=Store.Continuous && !Store.PreviewTomorrow && Store.SuggestSpecial==r.Id;
+            bool active=special && Store.Special==r.Id;
+            string priceLine=Store.Continuous ? $"적정가 {r.Price} · 판매가 {Store.Price(r.Id)}" : "판매가";
+            if (Store.Continuous && Store.Listed(r.Id) && (special || !featured))
+            {
+                string action=active ? "해제" : special ? "추천" : "교체";
+                priceLine+=" · "+action+" 시 "+MarginChange(r.Id,special && !active);
+            }
+            Line(priceLine,FirstY-U(174)+squeeze,Theme.caption);
             if (Store.Continuous) TopLink("Fine price","가격 비교",()=>ShowPage(Page.Tags));
             for(int i=-1;i<=1;i++)
             {
@@ -316,14 +332,11 @@ namespace CheeseCat.Atelier
                     BakeryBusiness.Quote(r.Id,tier)+"골드",PaperRole.Tab);
                 if (on) Surface(price).Paint(Pigment.Cheese400,true);
             }
-            bool featured=Store.Featured.Id==r.Id;
             if (Store.Continuous)
             {
                 int goal=Store.Goal(r.Id);
                 Key(Leaf,"Goal",()=>ShowPage(Page.Target),-StepX,FooterY,CardW,ActionHeight,"보충 목표 "+goal+"개");
             }
-            bool special=Store.Continuous && !Store.PreviewTomorrow && Store.SuggestSpecial==r.Id;
-            bool active=special && Store.Special==r.Id;
             var sign=Key(Leaf,"Promote",()=>
             {
                 if (!(special && !active ? Store.Recommend(r.Id) : Store.Promote(r.Id))) return;

@@ -397,9 +397,12 @@ namespace CheeseCat.Atelier
             ShopClick("Skip purchase");
             yield return null;
             ShopClick("Special");
+            Need(s.Special==Bread.None && Says("적정가 10 · 판매가 10 · 추천 시 전체 마진 +26→+29"),
+                "Missing whole-shop comparison for the suggested loaf");
             yield return "ui-trade-suggested";
             ShopClick("Promote");
-            Need(s.Special==Bread.Cheese,"No sign");
+            Need(s.Special==Bread.Cheese && Says("적정가 10 · 판매가 10 · 해제 시 전체 마진 +29→+26"),
+                "No sign or missing cost of removing it");
             yield return "ui-trade-special";
             ShopClick("Fine price");
             yield return "ui-trade-price";
