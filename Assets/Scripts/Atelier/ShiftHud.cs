@@ -70,6 +70,7 @@ namespace CheeseCat.Atelier
             report=Sheet(shop,"Till receipt",PaperRole.Panel,ReceiptWidth,ReceiptHeight);
             summary=Label(report.transform,"",Theme.title,0,ReceiptHeight/2-U(56),
                 ReceiptWidth-2*Theme.padding,U(57),TextAnchor.MiddleCenter,true);
+            BakerySign(summary,U(56),true);
             score=Label(report.transform,"",Theme.body,0,ActionHeight/2-U(32),ReceiptWidth-2*Theme.padding,U(180));
             Tomorrow=Key(report.transform,"Next day",tomorrow,0,0,U(220),ActionHeight,null,PaperRole.Primary);
             Place(Tomorrow.transform,.5f,0,0,Theme.padding+ActionHeight/2,U(220),ActionHeight);

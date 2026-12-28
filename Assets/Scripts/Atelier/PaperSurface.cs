@@ -36,6 +36,21 @@ namespace CheeseCat.Atelier
             Shadow=Picture("Under");
             Rim=Picture("Edge");
             Ground=Picture("Face");
+            if (role==PaperRole.Panel)
+            {
+                // Retain the corners of the tray's woven border. Only the band
+                // below the text stretches horizontally; wheat stalks stay out.
+                var hem=Picture("Linen");
+                hem.sprite=stock.Linen;
+                hem.material=stock.Print(3,Pigment.Cream200,Illustration.Linen);
+                hem.type=Image.Type.Sliced;
+                hem.pixelsPerUnitMultiplier=stock.Linen.rect.height/(Theme.padding*.55f);
+                var r=hem.rectTransform;
+                r.anchorMax=Vector2.right;
+                r.pivot=new Vector2(.5f,0);
+                r.sizeDelta=new Vector2(-2*Theme.panelRadius,Theme.padding*.55f);
+                r.anchoredPosition=new Vector2(0,Theme.panelEdge);
+            }
             Refresh();
         }
 
@@ -118,7 +133,7 @@ namespace CheeseCat.Atelier
                 r.offsetMax=new Vector2(-inset,-inset-offset);
                 image.material=stock.Print(mode);
                 image.color=t.Tint(tint,strength);
-                stock.Slice(image,Mathf.Min(Radius,limit)-inset,pill);
+                stock.Slice(image,Mathf.Min(Radius,limit)-inset);
             }
             float spread=key ? 0 : softness.y*.17f;
             LayerStyle(Shadow,key ? line : Pigment.Cocoa900,key ? 0 : 4,-spread,Drop,

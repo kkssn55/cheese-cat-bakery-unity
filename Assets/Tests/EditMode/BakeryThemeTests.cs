@@ -36,6 +36,12 @@ namespace CheeseCat.Tests
             Assert.That(style.inset, Is.EqualTo(48));
             Assert.That(style.pressScale, Is.EqualTo(.96f));
             Assert.That(style.minContrast, Is.EqualTo(4.5f));
+            Assert.That(style.gap, Is.EqualTo(16));
+            Assert.That(style.panelShadow,Is.EqualTo(new Vector3(8,24,.18f)));
+            Assert.That(style.cardShadow,Is.EqualTo(new Vector3(4,12,.12f)));
+            Assert.That(new[] {style.panelEdge,style.cardEdge,style.chosenEdge},Is.EqualTo(new[] {3,2,4}));
+            Assert.That(style.hudOpacity,Is.EqualTo(.92f));
+            Assert.That(style.dimOpacity,Is.EqualTo(.45f));
         }
 
         [Test]
@@ -53,6 +59,11 @@ namespace CheeseCat.Tests
                 var tap=new PointerEventData(EventSystem.current) {button=PointerEventData.InputButton.Left};
                 Assert.That(area.height,Is.EqualTo(art.theme.actionHeight));
                 Assert.That(skin.Radius,Is.EqualTo(16));
+                Assert.That(skin.Rim.sprite.texture,Is.SameAs(art.theme.capsule.texture));
+                Assert.That(skin.Ground.sprite,Is.SameAs(skin.Rim.sprite));
+                Assert.That(skin.Rim.sprite.border.x/skin.Rim.pixelsPerUnitMultiplier,Is.EqualTo(16).Within(.01f));
+                Assert.That(skin.Ground.sprite.border.x/skin.Ground.pixelsPerUnitMultiplier,
+                    Is.EqualTo(16-art.theme.cardEdge).Within(.01f));
                 key.OnPointerDown(tap);
                 Assert.That(skin.Pressed);
                 Assert.That(skin.Face.localScale.x,Is.EqualTo(.96f));

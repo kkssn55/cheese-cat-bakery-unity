@@ -68,7 +68,7 @@ namespace CheeseCat.Atelier
         void GrowthPage()
         {
             Panel(GridW,U(266));
-            Title("우리 가게 키우기");
+            Title("우리 가게 키우기",Store.Transfer.day>0);
             if (Store.Transfer.day>0) TopLink("Previous book","이전 장부",()=>ShowPage(Page.Transfer));
             string when=Store.Expanded ? "내일 또 확장할 수 있어요" : "하루에 한 가지를 골라요";
             Budget(when);
@@ -98,8 +98,8 @@ namespace CheeseCat.Atelier
                 }
                 else Amount(face,price,0,-U(52),price>Store.Cash);
             }
-            Footer("Team","알바 관리",()=>ShowPage(Page.Team),-1,false);
-            Footer("Dispatch","지점 납품",()=>ShowPage(Page.Dispatch),1);
+            WithSymbol(Footer("Team","알바 관리",()=>ShowPage(Page.Team),-1,false),art.Tool("crew_cookie"));
+            WithSymbol(Footer("Dispatch","지점 납품",()=>ShowPage(Page.Dispatch),1),art.Tool("outlet"));
         }
 
         void ContractPage()
@@ -138,7 +138,7 @@ namespace CheeseCat.Atelier
         {
             float h=Mathf.Max(U(120),ActionHeight+2*Theme.padding);
             Panel(MenuW,2*h+3*TextRow+Theme.cardGap,false);
-            Title("알바 관리");
+            Title("알바 관리",Store.Staff>0);
             if (Store.Staff>0) TopLink("Schedule","업무 배치",()=>ShowPage(Page.Schedule));
             Line($"오늘 예상 급여 {Count(Store.Wages)}골드   ·   어제 지급 {Count(Store.YesterdayWages)}골드",
                 FirstY-.5f*TextRow,Theme.caption);
@@ -196,10 +196,11 @@ namespace CheeseCat.Atelier
                     Post();
                     ShowPage(Page.Duties);
                 },(i%3-1)*StepX,i<3 ? y : y-Row,CardW,ActionHeight,label,PaperRole.Tab);
+                WithSymbol(hit,JobPicture(job));
                 if (job==current) Surface(hit).Paint(Pigment.Cheese400,true);
                 else if (Store.AtWorkWithTray(Store.Employee(job))) Disabled(hit,"빵을 옮기는 중이에요");
             }
-            Key(Leaf,"Roster",()=>ShowPage(Page.Team),StepX,y-Row,CardW,ActionHeight,"알바 관리",PaperRole.Primary);
+            WithSymbol(Key(Leaf,"Roster",()=>ShowPage(Page.Team),StepX,y-Row,CardW,ActionHeight,"알바 관리"),StaffPortrait(worker));
             if (compare) Footer("Compare till","자동 할인 비교",()=>ShowPage(Page.Till),0,false);
             else Line("다른 알바가 맡은 업무를 고르면 서로 교대해요.",-Top+TextRow*.65f,Theme.caption);
         }
@@ -368,8 +369,12 @@ namespace CheeseCat.Atelier
             if (Strolling) return;
             float w=Store.Branches==0 ? U(170) : U(272);
             var sign=Sheet(Leaf,"Village balance",PaperRole.Chip,w,U(56),true);
-            Place(sign.transform,0,0,w/2,U(28),w,U(56));
-            if (Store.Branches==0) Caption(sign.transform,"치즈 마을",Theme.body,.05f,.08f,.95f,.92f);
+            Place(sign.transform,0,1,w/2,-U(28),w,U(56));
+            if (Store.Branches==0)
+            {
+                Draw(sign.transform,art.Tool("shop"),-U(50),0,U(38),U(38));
+                Caption(sign.transform,"치즈 마을",Theme.body,.29f,.08f,.95f,.92f);
+            }
             else
             {
                 Symbol(sign.transform,art.Tool("coin"),-w*.37f,0,U(36),Pigment.Cheese400);
@@ -444,6 +449,7 @@ namespace CheeseCat.Atelier
                 Post(Foley.Coins);
                 ShowPage(Page.Transfer);
             },claim ? 1 : -1,claim);
+            WithSymbol(collect,art.Tool("coin"));
             if (!claim) Disabled(collect,t.pending==0 ? "이미 받았어요" : "먼저 지갑을 비워 주세요");
             Footer("Transfer done",t.notice ? "영업 계속" : "돌아가기",LeaveTransfer,claim ? -1 : 1,!claim);
         }

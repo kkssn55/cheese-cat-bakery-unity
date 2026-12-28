@@ -56,7 +56,7 @@ namespace CheeseCat.Atelier
             Need(matches,key+" changed the kitchen");
         }
         readonly HashSet<string> gallery=new HashSet<string>();
-        const string Header="file\tpage\twidth\theight\tsafeLeft\tsafeBottom\tsafeRight\tsafeTop\tscale\tdensity\tcontrols\tminTouchPt\tgap\tminText\tprimaries\tlabels\tcontrast\tweakest\n";
+        const string Header="file\tpage\twidth\theight\tsafeLeft\tsafeBottom\tsafeRight\tsafeTop\tscale\tdensity\tcontrols\tminTouchPt\tgap\tminText\tprimaries\tlabels\tpanels\tdialogues\tcards\tselected\tsurfaces\tart\tclose\tcontrast\tweakest\n";
         string Proof => Path.Combine(captures,"screens.tsv");
 
         // Skip *rendering* only intermediate simulation steps in the high-resolution
@@ -90,6 +90,82 @@ namespace CheeseCat.Atelier
             File.WriteAllBytes(Path.Combine(folder,label+".png"),frame.EncodeToPNG());
         }
 
+        static bool IsSymbol(char c) => char.IsSurrogate(c) || c=='\ufe0f' || c=='\u20e3' ||
+            c>='\u2600' && c<='\u27bf' || c>='\u2b00' && c<='\u2bff';
+
+        // Verify the rendered nine-slice. A correct role on a prefab does not
+        // detect a swapped sprite or a wrong pixels-per-unit override.
+        void CheckPaper(PaperSurface paper)
+        {
+            var theme=art.theme;
+            var size=((RectTransform)paper.transform).rect.size;
+            float limit=.5f*Mathf.Min(size.x,size.y);
+            bool panel=paper.role==PaperRole.Panel || paper.role==PaperRole.Dialogue;
+            bool card=paper.role==PaperRole.Card;
+            bool capsule=paper.role==PaperRole.Tab || paper.role==PaperRole.Chip || paper.role==PaperRole.Gauge;
+            float radius=capsule ? limit : panel ? theme.panelRadius : card ? theme.cardRadius : theme.buttonRadius;
+            float stroke=paper.role==PaperRole.Toast || paper.role==PaperRole.Gauge ? 0 :
+                paper.Chosen ? theme.chosenEdge : panel ? theme.panelEdge : theme.cardEdge;
+            void Slice(Image layer,float inset)
+            {
+                Need(layer.enabled && layer.sprite && layer.type==Image.Type.Sliced && layer.hasBorder &&
+                    layer.sprite.texture==theme.capsule.texture && layer.sprite.border.x==layer.sprite.border.w &&
+                    Mathf.Approximately(layer.sprite.border.x/layer.pixelsPerUnitMultiplier,
+                        Mathf.Max(.5f,Mathf.Min(radius,limit)-inset)), "Wrong corner on "+paper.name);
+            }
+            Need(Mathf.Approximately(paper.Radius,radius) && paper.Thickness==stroke,"Style on "+paper.name);
+            // A switch has a stationary, transparent hit target. Its track
+            // and grip are both visible nine-slices, checked separately.
+            if (!paper.Ground.enabled)
+            {
+                Need(paper.role==PaperRole.Chip && !paper.Rim.enabled &&
+                    paper.Face.Find("Toggle/Knob") && paper.Face.Find("Toggle").GetComponent<PaperSurface>(),
+                    "Invisible surface on "+paper.name);
+                return;
+            }
+            if (stroke>0) Slice(paper.Rim,0);
+            Slice(paper.Ground,stroke);
+            if (paper.Chosen)
+                Need(((Color32)paper.Rim.color).Equals(theme.Tint(Pigment.Cheese600,paper.Rim.color.a)),
+                    "Selection border on "+paper.name);
+            if (panel)
+                Need(paper.fill==Pigment.Cream50 && paper.edge==Pigment.Cocoa300,"Panel ink on "+paper.name);
+            if (card)
+            {
+                var check=paper.Face.Find("Chosen");
+                Need(paper.Chosen==(check && check.gameObject.activeInHierarchy) && (!paper.Chosen ||
+                    check.GetComponent<PaperSurface>().fill==Pigment.Mint500 &&
+                    check.GetComponentsInChildren<Image>().Any(i=>i.sprite==art.Tool("check"))),
+                    "Selection badge on "+paper.name);
+            }
+            if (paper.Shadow.enabled)
+                Need(paper.Drop>0 && paper.Shadow.rectTransform.anchoredPosition.y<0 && !paper.Inactive,
+                    "Unexpected shadow on "+paper.name);
+        }
+
+        int CheckArt()
+        {
+            var theme=art.theme;
+            int pictures=0;
+            foreach (var image in hud.Safe.parent.GetComponentsInChildren<Image>())
+            {
+                if (!image.isActiveAndEnabled || image.color.a==0) continue;
+                Need(image.sprite && image.material.shader==theme.print,"Unprinted image "+image.name);
+                float pass=image.material.GetFloat("_Mode");
+                if (pass>=1.5f && pass<3.5f)
+                {
+                    pictures++;
+                    continue;
+                }
+                Color32 c=image.color;
+                c.a=255;
+                bool known=false;
+                for (int n=0;n<theme.Colours;n++) known|=theme[(Pigment)n].Equals(c);
+                Need(known,"Unlisted colour on "+image.name);
+            }
+            return pictures;
+        }
+
         string MeasureLayout()
         {
             var theme=art.theme;
@@ -98,24 +174,33 @@ namespace CheeseCat.Atelier
             var ink=hud.Safe.GetComponentsInChildren<Text>().Where(t=>t.isActiveAndEnabled && t.text.Length>0).ToArray();
             int primary=surfaces.Count(s=>s.role==PaperRole.Primary);
             Need(primary<=1,"Multiple primary buttons on "+measure);
-            foreach (var paper in surfaces)
+            foreach (var paper in surfaces) CheckPaper(paper);
+            int pictures=CheckArt();
+            int panels=surfaces.Count(s=>s.role==PaperRole.Panel);
+            int dialogues=surfaces.Count(s=>s.role==PaperRole.Dialogue);
+            int cards=surfaces.Count(s=>s.role==PaperRole.Card);
+            int chosen=surfaces.Count(s=>s.role==PaperRole.Card && s.Chosen);
+            int close=0;
+            foreach (var button in buttons)
             {
-                var image=paper.Ground;
-                Need(image.sprite && image.type==Image.Type.Sliced && image.material.shader==theme.print,
-                    "Unsliced paper "+paper.name);
-                bool panel=paper.role==PaperRole.Panel || paper.role==PaperRole.Dialogue;
-                if (panel || paper.role==PaperRole.Card || paper.GetComponent<Button>() && paper.role!=PaperRole.Tab &&
-                    paper.role!=PaperRole.Chip)
-                    Need(paper.Radius==(panel ? theme.panelRadius :
-                        paper.role==PaperRole.Card ? theme.cardRadius : theme.buttonRadius),"Corner "+paper.name);
+                if (button is Button) Need(button is PaperButton,"Unstyled button "+button.name);
+                if (button.name!="Close page" && button.name!="Close invest") continue;
+                var r=(RectTransform)button.transform;
+                Need(r.anchorMin==Vector2.one && r.anchorMax==Vector2.one &&
+                    r.offsetMax.x<=.01f && r.offsetMax.x>=-theme.padding-.01f &&
+                    r.offsetMax.y<=.01f && r.offsetMax.y>=-theme.padding-.01f &&
+                    button.GetComponentsInChildren<Image>().Any(i=>i.sprite==art.Tool("close")),
+                    "Exit position on "+measure);
+                close++;
             }
+            Need(close<=1,"Duplicate close button on "+measure);
             foreach (var paper in surfaces)
                 if (paper.role==PaperRole.Toast)
                     Need(ink.Any(t=>t.transform.IsChildOf(paper.transform)),"Empty notice on "+measure);
             foreach (var label in ink)
             {
-                Need(label.font==theme.typeface && label is BakeryText,"Mixed fonts on "+measure);
-                Need(!label.text.Any(char.IsSurrogate),"Unexpected pictogram on "+measure);
+                Need(label.font==theme.typeface && label is BakeryText && !label.supportRichText,"Mixed fonts on "+measure);
+                Need(!label.text.Any(IsSymbol),"Unexpected pictogram on "+measure);
                 var colour=(Color32)label.color;
                 Need(colour.Equals(theme[Pigment.Cocoa900]) || colour.Equals(theme[Pigment.Cocoa600]) ||
                     colour.Equals(theme[Pigment.Cream50]),"Unapproved ink "+label.text);
@@ -136,7 +221,8 @@ namespace CheeseCat.Atelier
             string F(float v) => float.IsInfinity(v) ? "-" : v.ToString("0.000",CultureInfo.InvariantCulture);
             return string.Join("\t",measure,managing ? hud.ActivePage : "Rush",Screen.width,Screen.height,
                 F(Safe.xMin),F(Safe.yMin),F(Screen.width-Safe.xMax),F(Screen.height-Safe.yMax),
-                F(scale),F(hud.PixelDensity),buttons.Length,F(target/hud.PixelDensity),F(gap/scale),F(min),primary,ink.Length);
+                F(scale),F(hud.PixelDensity),buttons.Length,F(target/hud.PixelDensity),F(gap/scale),F(min),primary,ink.Length,
+                panels,dialogues,cards,chosen,surfaces.Length,pictures,close);
         }
 
         void HideLetters()

@@ -166,8 +166,11 @@ namespace CheeseCat.Atelier
             Title("자리 비운 동안");
             string state=!slip.Automatic ? "자동 꺼짐" : slip.Capped ?
                 $"최대 {slip.Limit/3600}시간 정산" : "자동 영업";
-            Line($"{Duration(slip.elapsed)} 경과   ·   {state}",FirstY-line*.5f,Theme.caption);
-            Line($"잔액 변화   {Signed(slip.Net)}골드",FirstY-line*1.5f);
+            float offset=U(30), head=Inner-U(84);
+            var cat=art.Tool(slip.Automatic ? "pose_wave" : "pose_sleepy");
+            Draw(Leaf,cat,-Inner*.5f+offset,FirstY-line,line*1.72f,line*1.72f,"Cheese");
+            Label(Leaf,$"{Duration(slip.elapsed)} 경과   ·   {state}",Theme.caption,offset,FirstY-line*.5f,head,line);
+            Label(Leaf,$"잔액 변화   {Signed(slip.Net)}골드",Theme.body,offset,FirstY-line*1.5f,head,line);
             float step=(Inner+Theme.cardGap)/3;
             void Account(int column,Sprite icon,string key,string amount)
             {

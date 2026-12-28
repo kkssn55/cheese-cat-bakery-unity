@@ -40,14 +40,15 @@ namespace CheeseCat.Atelier
             Surface(quieter).Hint="음악 10% 줄이기";
             Surface(louder).Hint="음악 10% 키우기";
             float cell=(Inner+Gap)/3;
-            Key(Leaf,"Help",()=>ShowPage(Page.Tips),-cell,FooterY,cell-Gap,ActionHeight,"영업 안내");
+            WithSymbol(Key(Leaf,"Help",()=>ShowPage(Page.Tips),-cell,FooterY,cell-Gap,ActionHeight,"영업 안내"),art.Tool("book"));
             listen=Key(Leaf,"Preview music",()=>
             {
                 previewMusic=!previewMusic;
                 Refresh();
             },0,FooterY,cell-Gap,ActionHeight,"미리 듣기");
-            Key(Leaf,"Rush",()=>{ previewMusic=false; rush(); },cell,FooterY,cell-Gap,ActionHeight,
-                "오븐 러시",PaperRole.Primary);
+            WithSymbol(listen,art.Tool("pose_wave"));
+            WithSymbol(Key(Leaf,"Rush",()=>{ previewMusic=false; rush(); },cell,FooterY,cell-Gap,ActionHeight,
+                "오븐 러시",PaperRole.Primary),art.Tool("oven"));
 
             void Refresh()
             {

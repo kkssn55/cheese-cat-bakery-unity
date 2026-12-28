@@ -76,7 +76,9 @@ namespace CheeseCat.Atelier
         {
             var text=Relative(parent,"Ink",x0,y0,x1,y1).gameObject.AddComponent<BakeryText>();
             text.font=Theme.typeface;
-            text.fontStyle=bold && size*Unit*scale>=18 ? FontStyle.Bold : FontStyle.Normal;
+            // At phone scale a second synthetic stroke closes Jua's counters.
+            // Keep the same face, size and tracking; only embolden above 22 px.
+            text.fontStyle=bold && size*Unit*scale>=22 ? FontStyle.Bold : FontStyle.Normal;
             text.Tracking=bold && size>=Theme.title ? Theme.tracking : 0;
             // TextGenerator fits in integer device pixels. On a 1024x768 tablet
             // 19 canvas units can truncate to 11 px, just under the 18-unit floor.
@@ -130,6 +132,31 @@ namespace CheeseCat.Atelier
             if (words!=null) Caption(Face(hit),words,role==PaperRole.Tab || h<Theme.actionHeight ?
                 Theme.smallButton : Theme.button,.06f,.07f,.94f,.93f,TextAnchor.MiddleCenter,role==PaperRole.Primary);
             return hit;
+        }
+
+        // Keep ink and the printed symbol on the moving face. When a finger target
+        // is taller than the normal button, use that height for the icon.
+        void WithSymbol(Button key,Sprite icon)
+        {
+            var face=Face(key);
+            var label=face.GetComponentInChildren<Text>();
+            if (!label) return;
+            var size=((RectTransform)key.transform).sizeDelta;
+            float d=U(32), space=U(12);
+            bool standing=size.y>=U(79) && size.x<size.y*3;
+            if (standing)
+            {
+                float top=size.y*.205f;
+                Draw(face,icon,0,top,d,d,"Action picture");
+                Position(label.transform,0,-top,size.x-U(14),size.y*.38f);
+            }
+            else
+            {
+                float w=Mathf.Min(size.x-U(22)-d-space,label.preferredWidth+U(8));
+                if (w<label.preferredWidth*.77f) return;
+                Draw(face,icon,-(w+space)*.5f,0,d,d,"Action picture");
+                Position(label.transform,(d+space)*.5f,0,w,size.y*.86f);
+            }
         }
 
         Button Close(Transform parent,string name,UnityAction dismiss)
@@ -271,7 +298,33 @@ namespace CheeseCat.Atelier
                     var box=slot.rectTransform;
                     x=box.anchoredPosition.x;
                     y=Safe.sizeDelta.y*.5f+box.anchoredPosition.y;
-                    w=Mathf.Min(box.rect.width,w);
+                    float available=box.rect.width;
+                    if (slot==titleLine && w>available)
+                    {
+                        // A centred, short title may have much less room than
+                        // the purchase reminder. Reclaim only vacant header
+                        // space; never draw over a tab or a close control.
+                        float left=-Inner*.5f,right=Inner*.5f;
+                        foreach (var key in sheet.GetComponentsInChildren<Selectable>())
+                        {
+                            var rect=(RectTransform)key.transform;
+                            // Close is anchored to the top right. Compare in panel
+                            // coordinates even before the next Canvas rebuild.
+                            if (rect.parent!=Leaf) continue;
+                            var center=(Vector2)rect.localPosition+rect.rect.center;
+                            if (Mathf.Abs(center.y-box.anchoredPosition.y)>(rect.rect.height+box.rect.height)*.5f) continue;
+                            float edge=rect.rect.width*.5f+Gap;
+                            if (center.x<x) left=Mathf.Max(left,center.x+edge);
+                            else right=Mathf.Min(right,center.x-edge);
+                        }
+                        if (right-left>available)
+                        {
+                            available=right-left;
+                            float half=Mathf.Min(available,w)*.5f;
+                            x=Mathf.Clamp(x,left+half,right-half);
+                        }
+                    }
+                    w=Mathf.Min(available,w);
                     h=Mathf.Min(U(48),box.rect.height+Gap*.6f);
                     slot.gameObject.SetActive(false);
                 }

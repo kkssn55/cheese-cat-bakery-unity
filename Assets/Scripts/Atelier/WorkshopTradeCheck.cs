@@ -2783,7 +2783,8 @@ namespace CheeseCat.Atelier
             foreach (var v in Live(44)) yield return v;
             ShopClick("Calendar");
             Need(Says("구매하면 크루아상 원가 3골드 부족") && Says("빵 건네기") &&
-                KeyNamed("Quick help").GetComponent<PaperSurface>().fill==Pigment.Sky400 &&
+                KeyNamed("Quick help").GetComponent<PaperSurface>().role==PaperRole.Primary &&
+                KeyNamed("Quick help").GetComponent<PaperSurface>().fill==Pigment.Cheese400 &&
                 KeyNamed("Next project").GetComponent<PaperSurface>().role==PaperRole.Secondary,
                 "No immediate choice to cover the ingredient cost");
             yield return "ui-trade-earmark";

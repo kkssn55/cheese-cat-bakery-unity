@@ -5,7 +5,7 @@ Shader "CheeseCat/PaperPrint"
         [PerRendererData] _MainTex ("Painted sprite", 2D) = "white" {}
         _Fibre ("Stationery", 2D) = "white" {}
         _Mode ("Silhouette / paper / icon / illustration / shadow", Float) = 0
-        [HideInInspector] _Illustration ("General, portrait or title", Float) = 0
+        [HideInInspector] _Illustration ("General, portrait, title, awning or linen", Float) = 0
         _StencilComp ("Stencil comparison", Float) = 8
         _Stencil ("Stencil ID", Float) = 0
         _StencilOp ("Stencil operation", Float) = 0
@@ -79,6 +79,17 @@ Shader "CheeseCat/PaperPrint"
                 float w = clamp(fwidth(tone)*.55, .018, .072);
                 float warm = source.r - source.b;
 
+                if (_Illustration > 2.5)
+                {
+                    // Separate the painted stripes from the ivory canvas. The
+                    // tray's gingham uses a warmer ground than the shop sign.
+                    float linen = step(3.5, _Illustration);
+                    float dye = lerp(.168, .317, linen);
+                    float3 cloth = lerp(_Light.rgb, _Mid.rgb, smoothstep(dye-.018, dye+.018, warm));
+                    float3 seam = lerp(_Ink.rgb, _Toast.rgb, smoothstep(.37-w, .37+w, tone));
+                    float hem = lerp(.674, .574, linen);
+                    return lerp(seam, cloth, smoothstep(hem-w, hem+w, tone));
+                }
                 if (_Illustration > 1.5)
                 {
                     // The two words in the painted title have distinct fills.
@@ -117,8 +128,8 @@ Shader "CheeseCat/PaperPrint"
                 float alpha = source.a;
                 if (_Mode > 3.5)
                 {
-                    float2 dx = float2(_MainTex_TexelSize.x*12,0);
-                    float2 dy = float2(0,_MainTex_TexelSize.y*12);
+                    float2 dx = float2(_MainTex_TexelSize.x*8,0);
+                    float2 dy = float2(0,_MainTex_TexelSize.y*8);
                     alpha = (alpha*4 + tex2D(_MainTex,i.uv+dx).a + tex2D(_MainTex,i.uv-dx).a
                           + tex2D(_MainTex,i.uv+dy).a + tex2D(_MainTex,i.uv-dy).a) * .125;
                 }
@@ -145,7 +156,15 @@ Shader "CheeseCat/PaperPrint"
                     if (_Mode > .5)
                     {
                         float fibre = tex2D(_Fibre,frac(i.pos.xy / float2(520,208))).b;
-                        result.rgb = lerp(result.rgb,_Crumb.rgb,saturate((.9-fibre)*.32));
+                        #ifndef UNITY_COLORSPACE_GAMMA
+                            fibre = LinearToGammaSpace(float3(fibre,fibre,fibre)).b;
+                        #endif
+                        // The same fine flecks of cream on every sheet. Leave
+                        // coloured selections, toggles and the HUD untouched.
+                        float white = step(distance(result.rgb,_Light.rgb),.003);
+                        float ivory = step(distance(result.rgb,_Crumb.rgb),.003);
+                        float3 paper = lerp(_Light.rgb,_Crumb.rgb,white);
+                        result.rgb = lerp(result.rgb,paper,(white+ivory)*step(fibre,.872));
                     }
                 }
                 result.a *= alpha;

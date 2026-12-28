@@ -5,29 +5,33 @@ using UnityEngine.UI;
 
 namespace CheeseCat.Atelier
 {
-    enum Illustration { Food, Portrait, Title }
+    enum Illustration { Food, Portrait, Title, Awning, Linen }
 
     // One set of masks and materials per canvas. Share the original art with the shop,
     // keeping its import settings, menu IDs and every painted mark intact.
     sealed class PaperStock : IDisposable
     {
         public readonly BakeryTheme Theme;
-        readonly Sprite corner, cap;
+        readonly Sprite cap;
+        public readonly Sprite Awning, Linen;
         readonly Dictionary<(int,Pigment,Illustration),Material> sheets=new Dictionary<(int,Pigment,Illustration),Material>();
-        readonly float cornerPixels;
         public readonly Action<PaperSurface,string> ShowHint;
 
         public PaperStock(WorkshopArt art,Action<PaperSurface,string> showHint)
         {
             Theme=art.theme;
             ShowHint=showHint;
-            // BakeryKeys/ivory has a 76-pixel brush turn after trimming its transparent
-            // margin. Unity may import the source at half size on a phone.
-            var key=art.Tool("ivory");
-            float k=key.rect.width/872;
-            cornerPixels=76*k;
-            corner=Cut(key,new Vector4(12,10,11,12)*k,cornerPixels);
+            // The painted pill has circular ends. Its same corner quadrants
+            // are nine-sliced to the panel, card and button radii.
             cap=Cut(Theme.capsule,new Vector4(2,3,3,3),47.9f);
+
+            // The awning above the shop, and the printed linen around the paper.
+            // Cut in source coordinates so import size overrides keep the same marks.
+            var shop=art.Tool("frame_cream");
+            var cloth=art.Tool("tray");
+            Awning=Cut(shop,new Vector4(0,372,0,0)*(shop.rect.width/473),0);
+            float weave=cloth.rect.width/1450;
+            Linen=Cut(cloth,new Vector4(4,4,4,298)*weave,30*weave);
         }
 
         static Sprite Cut(Sprite source,Vector4 trim,float border)
@@ -61,18 +65,18 @@ namespace CheeseCat.Atelier
             Ink("_Light",mode==3 && picture==Illustration.Food ? Pigment.Cream200 : Pigment.Cream50);
             Ink("_Toast",Pigment.Cocoa600);
             Ink("_Dough",picture==Illustration.Portrait ? Pigment.Cheese500 : Pigment.Cheese400);
-            Ink("_Crumb",Pigment.Cocoa300);
+            Ink("_Crumb",mode==1 ? Pigment.Cream100 : Pigment.Cocoa300);
             Ink("_Herb",Pigment.Mint500);
             Ink("_Sky",Pigment.Sky400);
             sheets.Add(key,m);
             return m;
         }
 
-        public void Slice(Image image,float radius,bool rounded)
+        public void Slice(Image image,float radius)
         {
-            image.sprite=rounded ? cap : corner;
+            image.sprite=cap;
             image.type=Image.Type.Sliced;
-            image.pixelsPerUnitMultiplier=(rounded ? cap.border.x : cornerPixels)/Mathf.Max(.5f,radius);
+            image.pixelsPerUnitMultiplier=cap.border.x/Mathf.Max(.5f,radius);
         }
 
         public Image Make(Transform parent,string name,PaperRole role,bool hit)
@@ -94,8 +98,9 @@ namespace CheeseCat.Atelier
             }
             foreach (var m in sheets.Values) Discard(m);
             sheets.Clear();
-            Discard(corner);
             Discard(cap);
+            Discard(Linen);
+            Discard(Awning);
         }
     }
 }

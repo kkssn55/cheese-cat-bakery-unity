@@ -34,7 +34,7 @@ namespace CheeseCat.Atelier
                 return;
             }
             Panel(MenuW,U(253));
-            Title("단골의 편지");
+            Title("단골의 편지",true);
             TopLink("Open ledger","오늘 장부",()=>ShowPage(Page.Ledger));
             Line("다음 손님 4명의 주문과 예산을 살펴봐요.",FirstY-TextRow*.5f,Theme.body);
             int issue=letter.issue;

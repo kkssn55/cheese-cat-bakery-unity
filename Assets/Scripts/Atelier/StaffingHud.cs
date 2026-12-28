@@ -171,7 +171,7 @@ namespace CheeseCat.Atelier
             void Side(int side,string label,MenuEstimate q)
             {
                 var card=Note(label,side*(w+Theme.cardGap)/2,FirstY-U(111),w,U(138)).transform;
-                Label(card,label,Theme.body,0,U(41),w-U(20),TextRow,TextAnchor.MiddleCenter,true);
+                ComparisonLabel(card,side<0 ? StaffPortrait(worker) : JobPicture(next),label,w);
                 Label(card,$"예상 판매 {q.Covered}개 · 매출 {q.CoveredReceipts}",Theme.caption,0,0,w-U(20),TextRow);
                 Label(card,$"판매 이익 {Signed(q.CoveredMargin)}골드",Theme.body,0,-U(41),w-U(20),TextRow);
             }
@@ -242,7 +242,7 @@ namespace CheeseCat.Atelier
                 var portrait=Draw(Face(hit),StaffPortrait(i),-CardW*.32f,0,U(55),U(55));
                 Caption(Face(hit),StaffName(i)+" · "+Jobs[(int)Store.Role(i)],Theme.caption,.29f,.48f,.96f,.94f);
                 r.names[i]=Caption(Face(hit),"",Theme.minimum,.29f,.05f,.96f,.49f);
-                Surface(hit).Paint(worker==i ? Pigment.Cheese400 : Pigment.Cream100,worker==i);
+                Selected(hit,worker==i);
                 var drag=r.drag[i]=hit.gameObject.AddComponent<RosterDrag>();
                 drag.peers=r.drag;
                 drag.picture=portrait;

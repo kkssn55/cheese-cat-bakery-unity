@@ -71,11 +71,11 @@ namespace CheeseCat.Atelier
             dateCard=calendarTab.GetComponent<Image>();
             Surface(calendarTab).Hint="다음 투자와 손님 대기";
             goldCard=Sheet(service,"Balance",PaperRole.Chip,0,0,true);
-            calendar=Caption(Face(calendarTab),"",Theme.caption,.07f,.47f,.93f,.965f);
-            projectName=Caption(Face(calendarTab),"",Theme.caption,.06f,.04f,.94f,.515f);
+            calendar=Caption(Face(calendarTab),"",Theme.smallButton,.07f,.48f,.93f,.95f);
+            projectName=Caption(Face(calendarTab),"",Theme.caption,.06f,.05f,.94f,.52f);
             Symbol(goldCard.transform,art.Tool("coin"),-U(52),0,U(36),Pigment.Cheese400);
-            tillGold=Caption(goldCard.transform,"",Theme.body,.29f,.46f,.93f,.965f);
-            rate=Caption(goldCard.transform,"",Theme.caption,.23f,.045f,.935f,.515f);
+            tillGold=Caption(goldCard.transform,"",Theme.body,.29f,.47f,.93f,.95f);
+            rate=Caption(goldCard.transform,"",Theme.caption,.26f,.05f,.935f,.51f);
             tipPaper=Sheet(service,"Task",PaperRole.Chip,0,0,true);
             guidance=Caption(tipPaper.transform,"",Theme.caption,.05f,.08f,.95f,.92f);
             manage=Key(service,"Ledger",()=>ShowPage(Store.Continuous ? Page.Policy : Page.Ledger),
@@ -116,7 +116,7 @@ namespace CheeseCat.Atelier
             batchButton=Key(service,"Batch",()=>ShowPage(Page.Portions),0,0,0,0,null,PaperRole.Secondary,true);
             Caption(Face(batchButton),"수량",Theme.caption,.05f,.49f,.95f,.94f);
             number=Caption(Face(batchButton),"",Theme.smallButton,.05f,.055f,.95f,.52f);
-            gate=Key(service,"Shop door",DoorAction,0,0,0,0,null,PaperRole.Primary);
+            gate=Key(service,"Shop door",DoorAction,0,0,0,0,null,PaperRole.Primary,true);
             gateLabel=Caption(Face(gate),"",Theme.button,.06f,.1f,.94f,.9f,TextAnchor.MiddleCenter,true);
             nextMarker=Picture(service,"Next stop",art.Tool("star"));
             nextMarker.material=stock.Print(2,Pigment.Cheese400);
@@ -134,7 +134,7 @@ namespace CheeseCat.Atelier
 
         void FitBench()
         {
-            float top=Mathf.Max(IconSize,U(68));
+            float top=IconSize;
             float tile=Touch;
             float h=ActionHeight;
             float space=Safe.sizeDelta.x;
@@ -146,9 +146,12 @@ namespace CheeseCat.Atelier
             float task=space-right-autoWidth-3*Gap-date-gold;
             narrowCue=task<U(250);
             savedStep=-1;
-            Place(dateCard.transform,0,1,date/2,-top/2,date,top);
-            Place(goldCard.transform,0,1,date+Gap+gold/2,-top/2,gold,U(68));
-            Place(tipPaper.transform,0,1,date+gold+2*Gap+task/2,-top/2,Mathf.Min(task,U(360)),U(56));
+            // Coin first on every HUD. Keep the guidance in the same row as the
+            // project, even when a high-density display grows the touch layer.
+            float pill=Mathf.Max(Touch,U(56));
+            Place(goldCard.transform,0,1,gold/2,-top/2,gold,pill);
+            Place(dateCard.transform,0,1,gold+Gap+date/2,-top/2,date,pill);
+            Place(tipPaper.transform,0,1,date+gold+2*Gap+task/2,-top/2,Mathf.Min(task,U(360)),pill);
             float clock=Mathf.Min(task,U(260));
             float clockIcon=clock>=U(202) ? U(44) : 0;
             float padding=U(17), count=U(58);
@@ -471,7 +474,7 @@ namespace CheeseCat.Atelier
             guidance.text=Cue(first);
             if (narrowCue)
                 tipPaper.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,
-                    guidance.text.Contains("\n") ? Mathf.Max(Touch,U(81)) : U(56));
+                    Mathf.Max(Touch,guidance.text.Contains("\n") ? U(81) : U(56)));
             bool carrying=run.NextRecipe==Bread.None && (Store.Step==BakeStep.Kneading || Store.Step==BakeStep.Dough);
             var recipe=carrying ? Store.Batch : run.Guide ?? Store.Target;
             var list=run.Plan;

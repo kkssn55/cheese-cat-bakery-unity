@@ -88,7 +88,9 @@ namespace CheeseCat.Tests
                     var words = ticket.GetComponentInChildren<Text>();
 
                     var backdrop=sheet.GetComponent<PaperSurface>();
-                    Assert.That(backdrop.Ground.sprite.texture,Is.SameAs(art.Tool("ivory").texture));
+                    Assert.That(backdrop.Ground.sprite.texture,Is.SameAs(art.theme.capsule.texture));
+                    Assert.That(backdrop.Ground.sprite.border.x/backdrop.Ground.pixelsPerUnitMultiplier,
+                        Is.EqualTo(art.theme.panelRadius-art.theme.panelEdge).Within(.01f));
                     Assert.That(backdrop.Ground.type,Is.EqualTo(Image.Type.Sliced));
                     Assert.That(backdrop.Ground.hasBorder && backdrop.Rim.hasBorder);
                     Assert.That(backdrop.Thickness,Is.EqualTo(art.theme.panelEdge));

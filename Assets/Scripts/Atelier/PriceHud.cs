@@ -26,12 +26,13 @@ namespace CheeseCat.Atelier
                 Inner,Mathf.Max(Touch,2.76f*TextRow),null,PaperRole.Card);
             var face=Face(row);
             var r=Store.Yesterday;
+            Draw(face,art.Tool(r.empty+r.tooDear>0 ? "pose_surprise" : "pose_wave"),-Inner*.5f+U(64),0,U(78),U(78),"Cheese");
             string tip=r.tooDear+r.empty>0 ? $"예산 초과 {r.tooDear}명 · 품절 {r.empty}명" :
                 $"직접 서빙 {r.assists}명 · 팁 {r.AllTips}골드";
-            Label(face,"어제 장부 보기   ·   "+tip,Theme.caption,0,.48f*TextRow,Inner-U(20),TextRow,
+            Label(face,"어제 장부 보기   ·   "+tip,Theme.caption,U(49),.48f*TextRow,Inner-U(146),TextRow,
                 TextAnchor.MiddleCenter,true);
             Label(face,$"매출 {Count(Store.YesterdaySales)}   ·   이익 {Signed(Store.YesterdayProfit)}   ·   투자 {Count(Store.YesterdayPurchases)}",
-                Theme.caption,0,-.48f*TextRow,Inner-U(20),TextRow);
+                Theme.caption,U(49),-.48f*TextRow,Inner-U(146),TextRow);
         }
 
         void ReviewPage()
@@ -101,7 +102,7 @@ namespace CheeseCat.Atelier
             int current=Store.PricePercent(id);
             var old=compare ? yesterday.Keep : Store.Estimate(id,current);
             float w=Inner;
-            var line=Line("",FirstY-.5f*TextRow);
+            var line=BreadRow(id);
             float y=FirstY-TextRow-Gap-ActionHeight/2;
             float edge=w/2-Touch/2;
             var minus=Key(Leaf,"Cheaper",()=>{},-edge,y,Touch,ActionHeight,"-");
@@ -147,7 +148,7 @@ namespace CheeseCat.Atelier
             {
                 percent=70+10*Mathf.RoundToInt(step);
                 int price=BakeryBusiness.TagPrice(id,percent);
-                line.text=$"적정가 {recipe.Price}골드   ·   {percent}%   ·   판매가 {price}골드";
+                line($"적정가 {recipe.Price}골드   ·   {percent}%   ·   판매가 {price}골드");
                 var plan=percent==current ? old :
                     compare && percent==yesterday.Match ? yesterday.Change : Store.Estimate(id,percent);
                 quantities[0].text=$"{plan.Buyers}/{plan.Requests}명  ({Signed(plan.Buyers-old.Buyers)})";

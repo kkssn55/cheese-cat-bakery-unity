@@ -39,6 +39,7 @@ namespace CheeseCat.Atelier
             Close(ledger.transform,"Close invest",back);
             purse=Label(ledger.transform,InvestWords,Theme.title,0,h/2-Theme.padding-Touch/2,GridW-2*Touch-3*Theme.padding,
                 Touch,TextAnchor.MiddleCenter,true);
+            BakerySign(purse,Theme.padding+Touch*.5f,true);
             int count=OvenDay.Investments.Count;
             Shelf=new Button[count];
             prices=new Text[count];

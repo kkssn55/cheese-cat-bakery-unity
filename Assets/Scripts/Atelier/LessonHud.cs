@@ -29,7 +29,9 @@ namespace CheeseCat.Atelier
             float h=U(88)+tile+Touch+Theme.padding+g;
             profile=Sheet(welcome,"Profile card",PaperRole.Panel,w,h);
             Place(profile.transform,0,.5f,w/2,0,w,h);
-            Label(profile.transform,"내 고양이",Theme.title,0,h/2-U(46),w-2*Theme.padding,U(64),TextAnchor.MiddleCenter,true);
+            var profileTitle=Label(profile.transform,"내 고양이",Theme.title,0,h/2-U(46),
+                w-2*Theme.padding,U(64),TextAnchor.MiddleCenter,true);
+            BakerySign(profileTitle,U(46),true);
             var field=Sheet(profile.transform,"Name",PaperRole.Chip,w-2*Theme.padding,Touch);
             field.raycastTarget=true;
             Place(field.transform,.5f,0,0,Theme.padding+tile+g+Touch/2,w-2*Theme.padding,Touch);
@@ -75,6 +77,7 @@ namespace CheeseCat.Atelier
             lesson=Sheet(shop,"Lesson card",PaperRole.Panel,lw,lh);
             Place(lesson.transform,0,.5f,lw/2,0,lw,lh);
             lessonTitle=Label(lesson.transform,"",Theme.title,0,lh/2-U(49),lw-2*Theme.padding,U(64),TextAnchor.MiddleCenter,true);
+            BakerySign(lessonTitle,U(49),true);
             lessonBody=Caption(lesson.transform,"",Theme.body,.06f,.35f,.94f,.74f);
             portrait=Draw(lesson.transform,art.coats[0],lw*.259f,(ActionHeight-U(60))*.5f,U(117),U(117),"Portrait");
             float size=(lw-2*Theme.padding-g)/2;

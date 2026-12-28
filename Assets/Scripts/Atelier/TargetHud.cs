@@ -56,7 +56,7 @@ namespace CheeseCat.Atelier
             int current=Store.Goal(id), selected=shelf ? offer.Suggested : compare || ticket ? 1 : current;
             Panel(MenuW,2*Row+4*TextRow);
             Title(Name(id)+(shelf ? " 목표 조정" : compare ? " 보충 비교" : " 보충 목표"));
-            var quantity=Line("",FirstY-.5f*TextRow);
+            var quantity=BreadRow(id);
             float y=FirstY-TextRow-Gap-ActionHeight/2;
             float edge=Inner/2-Touch/2;
             var less=Key(Leaf,"Fewer loaves",()=>{},-edge,y,Touch,ActionHeight,"-");
@@ -111,7 +111,7 @@ namespace CheeseCat.Atelier
             void Refresh(float value)
             {
                 selected=Mathf.RoundToInt(value);
-                quantity.text=$"지금 목표 {current}개   ·   새 목표 {selected}개";
+                quantity($"지금 목표 {current}개   ·   새 목표 {selected}개");
                 GoalEstimate plan;
                 if (shelf)
                 {

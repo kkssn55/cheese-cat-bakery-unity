@@ -70,12 +70,12 @@ namespace CheeseCat.Atelier
                 string line=!known ? "레시피 필요" : i==current.next ? tomorrow ? "내일 계약" : "오늘 계약" :
                     $"최대 매출 {offer.Pieces*offer.Price}";
                 Label(row,line,Theme.caption,0,-h/2+U(18),CardW-U(12),U(27));
-                if (!known) Disabled(card,Name(offer.Bread)+"을 먼저 배워요");
-                else if (i==proposedOrder)
+                if (!known)
                 {
-                    Surface(card).Paint(Pigment.Cheese400,true);
-                    Symbol(row,art.Tool("check"),CardW*.355f,h*.5f-U(22),U(29),Pigment.Cocoa900);
+                    Symbol(row,Theme.padlock,-CardW*.35f,h*.5f-U(22),U(30),Pigment.Cocoa600);
+                    Disabled(card,Name(offer.Bread)+"을 먼저 배워요");
                 }
+                else Selected(card,i==proposedOrder);
             }
 
             int margin=choice.Pieces*(choice.Price-Store.Cost(ShopMenu.Get(choice.Bread)));

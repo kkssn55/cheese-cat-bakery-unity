@@ -37,10 +37,14 @@ namespace CheeseCat.Atelier
                 for (int j=start;j<end;j++)
                 {
                     float more=Extra(j);
+                    // Jua is rasterised at device size. A fractional shift
+                    // for tracking or a tabular digit would blur a whole syllable.
+                    // Round the offset, not the advance or the four glyph corners.
+                    float shift=Mathf.Round((dx+more*.5f)/unit)*unit;
                     for (int k=4*j;k<4*j+4;k++)
                     {
                         mesh.PopulateUIVertex(ref v,k);
-                        v.position.x+=dx+more*.5f;
+                        v.position.x+=shift;
                         mesh.SetUIVertex(v,k);
                     }
                     dx+=tracking+more;

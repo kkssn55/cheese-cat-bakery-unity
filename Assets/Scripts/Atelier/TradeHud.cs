@@ -42,7 +42,7 @@ namespace CheeseCat.Atelier
             seatHover=bay;
             dropMark.gameObject.SetActive(true);
             dropMark.sprite=art.Tool(fits ? "check" : "close");
-            dropMark.material=stock.Print(2,fits ? Pigment.Mint500 : Pigment.Danger500);
+            dropMark.material=stock.Print(2,fits ? Pigment.Mint500 : Pigment.Cocoa600);
             float u=U(26);
             Place(dropMark.transform,0,0,Mathf.Clamp(pos.x,u,Safe.sizeDelta.x-u),
                 Mathf.Clamp(pos.y,ActionHeight+u,Safe.sizeDelta.y-u),2*u,2*u);
@@ -131,6 +131,11 @@ namespace CheeseCat.Atelier
             preview.gameObject.SetActive(false);
             editTables=Key(service,"Arrange",ToggleLayout,0,0,Touch,Touch,"배치",PaperRole.Secondary,true);
             Surface(editTables).Hint="테이블을 다른 창가 자리로 옮겨요";
+            var label=editTables.GetComponentInChildren<Text>().rectTransform;
+            label.anchorMin=new Vector2(.04f,.04f);
+            label.anchorMax=new Vector2(.96f,.48f);
+            var table=Draw(Face(editTables),art.Tool("round_table"),0,0,U(32),U(32));
+            Place(table.transform,.5f,.71f,0,0,U(32),U(32));
             ResetTrade();
         }
 
@@ -575,19 +580,19 @@ namespace CheeseCat.Atelier
             var y=FooterY+Row;
             if (review>=0)
                 ShiftLink(review,(FirstY+y+ActionHeight*.5f+Gap)*.5f,shiftWidth,Mathf.Max(Touch,2*TextRow));
-            Key(Leaf,"Letter",()=>ShowPage(Page.Post),-StepX,y,CardW,ActionHeight,Store.HasLetter ? "새 편지" : "단골 편지");
+            WithSymbol(Key(Leaf,"Letter",()=>ShowPage(Page.Post),-StepX,y,CardW,ActionHeight,
+                Store.HasLetter ? "새 편지" : "단골 편지"),Theme.letter);
             if (p.HasValue)
-                Key(Leaf,"Compare projects",()=>ShowPage(Page.Investments),0,y,CardW,ActionHeight,"투자 비교");
-            else Key(Leaf,"Work bench",()=>ShowPage(Page.Equipment),0,y,CardW,ActionHeight,"가게 설비");
+                WithSymbol(Key(Leaf,"Compare projects",()=>ShowPage(Page.Investments),0,y,CardW,ActionHeight,"투자 비교"),art.Tool("shop"));
+            else WithSymbol(Key(Leaf,"Work bench",()=>ShowPage(Page.Equipment),0,y,CardW,ActionHeight,"가게 설비"),art.Tool("oven"));
             var featured=Store.PreviewTomorrow ? Store.Featured.Id : Store.SuggestSpecial;
-            Key(Leaf,"Special",()=>Select(featured),StepX,y,CardW,ActionHeight,
-                (Store.PreviewTomorrow ? "내일 " : "추천 ")+Name(featured));
+            WithSymbol(Key(Leaf,"Special",()=>Select(featured),StepX,y,CardW,ActionHeight,
+                (Store.PreviewTomorrow ? "내일 " : "추천 ")+Name(featured)),art.MenuPicture(featured));
             if (a.Action==Suggestion.Rest && review==Store.NeedsRest)
                 Footer("Quick help","가게 장부",()=>ShowPage(Page.Ledger),-1,false);
             else
             {
-                var counter=Footer("Quick help",ShortAction(a),()=>HelpCounter(a),-1,false);
-                if (help) Surface(counter).Paint(Pigment.Sky400);
+                Footer("Quick help",ShortAction(a),()=>HelpCounter(a),-1,help);
             }
             if (p.HasValue)
             {
@@ -656,7 +661,7 @@ namespace CheeseCat.Atelier
             void Option(int side,string label,int price,MenuEstimate next)
             {
                 var card=Note(label,side*(w+Theme.cardGap)/2,FirstY-U(111),w,U(138)).transform;
-                Label(card,label,Theme.body,0,U(41),w-U(20),TextRow,TextAnchor.MiddleCenter,true);
+                ComparisonLabel(card,side<0 ? art.Tool("book") : art.MenuPicture(offer.Bread),label,w);
                 Label(card,$"다음부터 {price}골드",Theme.body,0,0,w-U(20),TextRow);
                 Label(card,$"수요 {next.Buyers}명 · 판매 가능 {next.Covered}명",Theme.caption,0,-U(41),w-U(20),TextRow);
             }
@@ -708,7 +713,7 @@ namespace CheeseCat.Atelier
                 var card=Note(label,side*(w+Theme.cardGap)/2,FirstY-U(stocked ? 102 : 107),w,U(stocked ? 126 : 136)).transform;
                 string tag=price ? Count(BakeryBusiness.TagPrice(c.bread,selection))+"골드" :
                     selection==0 ? "기본 메뉴" : BakeryBusiness.MenuCount(selection)+"종";
-                Label(card,label+" · "+tag,Theme.body,0,U(40),w-U(20),TextRow,TextAnchor.MiddleCenter,true);
+                ComparisonLabel(card,price ? art.MenuPicture(c.bread) : art.Tool("basket"),label+" · "+tag,w);
                 string buyers=stocked ? $"수요 {quote.Buyers}명 · 가능 {quote.Covered}명" : $"예상 구매 {quote.Buyers}명";
                 Label(card,buyers,Theme.body,0,0,w-U(20),TextRow);
                 Label(card,$"원가 뺀 이익 {Signed(stocked ? quote.CoveredMargin : quote.Margin)}골드",Theme.caption,0,-U(40),w-U(20),TextRow);
@@ -930,9 +935,8 @@ namespace CheeseCat.Atelier
             if (sellNow)
             {
                 // An explicit counter action, never a deferred or automatic purchase.
-                var sell=Footer("Sell first",sale.Discount ? "빵 할인 판매" : "빵 먼저 팔기",
-                    ()=>SellForProject(sale),-1,false);
-                Surface(sell).Paint(Pigment.Sky400);
+                Footer("Sell first",sale.Discount ? "빵 할인 판매" : "빵 먼저 팔기",
+                    ()=>SellForProject(sale),-1,low);
             }
             else Footer("Skip purchase","돌아가기",BackPage,-1,false);
             var buy=Payment("Invest now",item==FitOut.Staff ? "채용하기" : "구매하기",()=>

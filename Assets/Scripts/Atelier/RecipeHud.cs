@@ -40,7 +40,7 @@ namespace CheeseCat.Atelier
             float available=Safe.sizeDelta.y-2*Theme.padding-Header-TextRow-Theme.gap;
             recipeHeight=UnityEngine.Mathf.Min(U(rows==1 ? 224 : 184),(available-(rows-1)*gap)/rows);
             Panel(GridW,rows*recipeHeight+(rows-1)*gap+TextRow+Theme.gap,false);
-            Title(title);
+            Title(title,page!=Page.PickBread);
             Line(hint,FirstY-TextRow/2,Theme.caption);
             recipeTop=FirstY-TextRow-Theme.gap-recipeHeight/2;
         }

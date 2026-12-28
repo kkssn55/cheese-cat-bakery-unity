@@ -46,7 +46,9 @@ namespace CheeseCat.Atelier
             var paper=ticket.GetComponent<PaperSurface>();
             Need(paper && paper.role==PaperRole.Dialogue && paper.Radius==art.theme.panelRadius &&
                 paper.Ground.type==Image.Type.Sliced && paper.Ground.hasBorder &&
-                paper.Ground.sprite.texture==art.Tool("ivory").texture &&
+                paper.Ground.sprite.texture==art.theme.capsule.texture &&
+                Mathf.Approximately(paper.Ground.sprite.border.x/paper.Ground.pixelsPerUnitMultiplier,
+                    art.theme.panelRadius-art.theme.panelEdge) &&
                 paper.Thickness==art.theme.panelEdge && paper.fill==Pigment.Cream50,
                 "Wrong order paper");
             var words = Words(ticket);
