@@ -111,6 +111,7 @@ namespace CheeseCat.Atelier
             if (hud) Surface(image).Style(atEdge:true);
             var hit=image.gameObject.AddComponent<T>();
             hit.targetGraphic=image;
+            hit.Contact=contact;
             hit.PressSound=ClickSound;
             hit.navigation=new Navigation {mode=Navigation.Mode.None};
             hit.transition=Selectable.Transition.None;

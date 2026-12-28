@@ -24,8 +24,9 @@ namespace CheeseCat.Atelier
 
         public void OnBeginDrag(PointerEventData e)
         {
+            var key=GetComponent<PaperButton>();
             if (e.button!=PointerEventData.InputButton.Left || finger.HasValue ||
-                !GetComponent<Button>().IsInteractable()) return;
+                !key.IsInteractable() || !key.Owns(e.pointerId)) return;
             e.eligibleForClick=false;
             foreach (var drag in peers) if (drag && drag.Dragging) return;
             finger=e.pointerId;

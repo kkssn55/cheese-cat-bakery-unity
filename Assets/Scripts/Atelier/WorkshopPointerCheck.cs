@@ -191,6 +191,20 @@ namespace CheeseCat.Atelier
             if (presses.Count==0) return;
             Debug.Log($"Bakery presses {Screen.width} count={presses.Count} p95={presses[(presses.Count-1)*95/100]:F3}ms peak={presses[presses.Count-1]:F3}ms");
         }
+        // Go through the same dispatch route as the touch module. Even a
+        // queued click after the original control regains focus must do nothing.
+        void OtherFinger(string id,int pointer=21)
+        {
+            var key=hud.Safe.GetComponentsInChildren<PaperButton>().Single(b=>b.name==id);
+            var second=new PointerEventData(EventSystem.current)
+                { pointerId=pointer,position=BoundsOf(key).center,eligibleForClick=true };
+            ExecuteEvents.Execute(key.gameObject,second,ExecuteEvents.pointerDownHandler);
+            Need(!second.eligibleForClick && !key.GetComponent<PaperSurface>().Pressed,
+                "A second control took the active finger: "+id);
+            ExecuteEvents.Execute(key.gameObject,second,ExecuteEvents.pointerUpHandler);
+            ExecuteEvents.Execute(key.gameObject,second,ExecuteEvents.pointerClickHandler);
+        }
+
         void Click(Button button)
         {
             Canvas.ForceUpdateCanvases();

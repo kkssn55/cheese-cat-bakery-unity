@@ -179,6 +179,23 @@ namespace CheeseCat.Atelier
         IEnumerable<string> InspectOptions()
         {
             foreach (var v in InspectPress("Rush","ui-pressed",true)) yield return v;
+            // Read-only hints can replace each other even though a second
+            // finger can never confirm or change an active edit.
+            var down=hud.Safe.GetComponentsInChildren<PaperButton>().Single(b=>b.name=="Music down");
+            var up=hud.Safe.GetComponentsInChildren<PaperButton>().Single(b=>b.name=="Music up");
+            var a=new PointerEventData(EventSystem.current) { pointerId=16 };
+            var b=new PointerEventData(EventSystem.current) { pointerId=17 };
+            down.interactable=up.interactable=false;
+            down.OnPointerDown(a);
+            up.OnPointerDown(b);
+            down.OnPointerUp(a);
+            Need(Says("음악 10% 키우기"),"An old hint hid the new one");
+            hud.Notify("첫 판매");
+            up.OnPointerUp(b);
+            Need(Says("첫 판매"),"An old hint hid the sale");
+            down.OnPointerDown(a);
+            down.OnPointerUp(a);
+            Need(!Says("첫 판매") && !Says("음악 10% 줄이기"),"Hint survived release");
             ShopClick("Switch sound");
             var knob=hud.Safe.GetComponentInChildren<Slider>();
             var area=BoundsOf(knob);
@@ -192,6 +209,7 @@ namespace CheeseCat.Atelier
                 EventSystem.current.RaycastAll(press,results);
                 Need(results.Count>0 && results[0].gameObject==knob.gameObject,"Covered volume track");
                 ExecuteEvents.Execute(knob.gameObject,press,ExecuteEvents.pointerDownHandler);
+                OtherFinger(end==0 ? "Music up" : "Music down");
                 ExecuteEvents.Execute(knob.gameObject,press,ExecuteEvents.pointerUpHandler);
                 Need(music.Mix.Percent==end,"Volume slider did not reach "+end);
                 yield return "ui-volume-"+end;

@@ -130,6 +130,7 @@ namespace CheeseCat.Atelier
         internal bool ZoomRoom(int count,Vector2 a,Vector2 b,bool cancelled)
         {
             if (count<2 && !multi) return false;
+            hud.Pinching(count>0);
             bakeryInput.Release();
             if (count==0)
             {

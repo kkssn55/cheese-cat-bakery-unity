@@ -253,18 +253,30 @@ namespace CheeseCat.Atelier
             Lessons();
         }
 
+        void OnApplicationFocus(bool focused)
+        {
+            if (!focused) InterruptInput();
+        }
+
+        void InterruptInput()
+        {
+            hud?.InterruptTouch();
+            bakeryInput?.Release();
+            bakery?.StopPanning();
+            input?.Release();
+            if (multi) ZoomRoom(0,default,default,true);
+        }
+
         void OnApplicationPause(bool background)
         {
             if (paused == background) return;
             paused = background;
             if (background)
             {
+                InterruptInput();
                 ReleaseShift();
                 ReleasePaper();
                 music?.Suspend();
-                bakeryInput?.Release();
-                bakery?.StopPanning();
-                input?.Release();
                 StoreShop();
                 if (!managing) Save();
             }

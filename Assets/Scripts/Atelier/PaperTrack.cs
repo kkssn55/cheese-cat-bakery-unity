@@ -8,12 +8,14 @@ namespace CheeseCat.Atelier
     public sealed class PaperTrack : Slider
     {
         internal PaperSurface Knob;
+        internal PaperContact Contact;
         internal System.Action PressSound;
         int? active;
 
         public override void OnPointerDown(PointerEventData e)
         {
             if (active.HasValue || e.button!=PointerEventData.InputButton.Left || !IsInteractable()) return;
+            if (Contact!=null && !Contact.Begin(this,e)) return;
             active=e.pointerId;
             if (Knob) Knob.State(true,false,false);
             PressSound?.Invoke();
@@ -35,6 +37,7 @@ namespace CheeseCat.Atelier
         void Release()
         {
             active=null;
+            Contact?.End(this);
             if (Knob) Knob.State(false,false,false);
         }
 

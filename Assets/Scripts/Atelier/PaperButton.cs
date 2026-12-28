@@ -4,11 +4,60 @@ using UnityEngine.UI;
 
 namespace CheeseCat.Atelier
 {
+    // One active gesture per canvas. Buttons on a different page, even an
+    // entirely different store, must not share static pointer state.
+    internal sealed class PaperContact
+    {
+        Component owner;
+        PointerEventData pointer;
+        public bool Pinching;
+
+        public bool Begin(Component control,PointerEventData touch)
+        {
+            // Let another disabled key replace a read-only hint. A live
+            // control never takes over an active press or a pending slider.
+            if (!Pinching && owner is PaperButton prior && prior.ShowingDisabledHint &&
+                control is PaperButton next && !next.IsInteractable()) Interrupt();
+            if (Pinching || owner)
+            {
+                touch.eligibleForClick=false;
+                return false;
+            }
+            owner=control;
+            pointer=touch;
+            return true;
+        }
+
+        public void End(Component control)
+        {
+            if (owner!=control) return;
+            owner=null;
+            pointer=null;
+        }
+
+        // A phone call or leaving the app can swallow pointer-up. Restore
+        // the selectable's internal state too, without sending a click.
+        public void Interrupt()
+        {
+            if (!owner) return;
+            pointer.eligibleForClick=false;
+            if (owner is PaperButton key) key.CancelPress();
+            if (owner is IPointerUpHandler target) target.OnPointerUp(pointer);
+            owner=null;
+            pointer=null;
+        }
+    }
+
     [RequireComponent(typeof(PaperSurface))]
     public class PaperButton : Button
     {
         PaperSurface paper;
         int? held, released;
+        internal PaperContact Contact;
+        // A quick drag can leave the portrait before BeginDrag. It still
+        // belongs to this finger until release, even though a tap cannot fire.
+        internal bool Owns(int pointerId) => held==pointerId && !hinting;
+        internal bool ShowingDisabledHint => hinting && !IsInteractable();
         internal System.Action PressSound;
         internal bool RepeatPreview;
         StepRepeat steps;
@@ -29,7 +78,9 @@ namespace CheeseCat.Atelier
 
         public override void OnPointerDown(PointerEventData e)
         {
-            if (e.button!=PointerEventData.InputButton.Left || held.HasValue) return;
+            if (e.button!=PointerEventData.InputButton.Left) return;
+            if (held.HasValue) { e.eligibleForClick=false; return; }
+            if (Contact!=null && !Contact.Begin(this,e)) return;
             held=e.pointerId;
             steps=default;
             released=null;
@@ -39,7 +90,12 @@ namespace CheeseCat.Atelier
             start=Time.unscaledTime;
             base.OnPointerDown(e);
             PressSound?.Invoke();
-            if (!IsInteractable() && paper && !string.IsNullOrEmpty(paper.Hint)) Explain();
+            if (!IsInteractable())
+            {
+                e.eligibleForClick=false;
+                if (paper && !string.IsNullOrEmpty(paper.Hint)) Explain();
+                else cancelled=true;
+            }
         }
 
         void Explain()
@@ -70,6 +126,7 @@ namespace CheeseCat.Atelier
             if (hinting && paper) paper.HintText(null);
             hinting=false;
             held=null;
+            Contact?.End(this);
         }
 
         public override void OnPointerUp(PointerEventData e)

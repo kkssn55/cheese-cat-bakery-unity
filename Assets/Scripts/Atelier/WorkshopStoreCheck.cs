@@ -105,7 +105,9 @@ namespace CheeseCat.Atelier
             {
                 // First tap reveals both lines without accepting the offer.
                 var customer=owner.Store.Customer;
-                var tap=new PointerEventData(EventSystem.current) { position=BoundsOf(talk).center };
+                var tap=new PointerEventData(EventSystem.current) { position=BoundsOf(talk).center, eligibleForClick=true };
+                ExecuteEvents.Execute(talk.gameObject,tap,ExecuteEvents.pointerDownHandler);
+                ExecuteEvents.Execute(talk.gameObject,tap,ExecuteEvents.pointerUpHandler);
                 ExecuteEvents.Execute(talk.gameObject,tap,ExecuteEvents.pointerClickHandler);
                 Need(hud.Blocked && talk.gameObject.activeInHierarchy && owner.Store.Customer==customer &&
                     talk.GetComponentsInChildren<Text>().Any(t=>t.text.Contains("예산") && t.text.Contains("판매가")),

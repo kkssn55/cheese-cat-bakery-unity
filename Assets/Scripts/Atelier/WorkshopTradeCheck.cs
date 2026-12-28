@@ -563,6 +563,16 @@ namespace CheeseCat.Atelier
             yield return "ui-trade-misses";
             ShopClick("Review price");
             yield return "ui-trade-reprice";
+            var heldPrice=hud.Safe.GetComponentInChildren<PaperTrack>();
+            var boundsPrice=BoundsOf(heldPrice);
+            var priceFinger=new PointerEventData(EventSystem.current)
+                { pointerId=32,position=new Vector2(boundsPrice.xMax-1,boundsPrice.center.y) };
+            ExecuteEvents.Execute(heldPrice.gameObject,priceFinger,ExecuteEvents.pointerDownHandler);
+            OtherFinger("Apply price");
+            OtherFinger("Cheaper");
+            Need(heldPrice.value==9 && s.Price(Bread.Cheese)==13,"Saved an unfinished price");
+            ExecuteEvents.Execute(heldPrice.gameObject,priceFinger,ExecuteEvents.pointerUpHandler);
+            heldPrice.value=6;
             ShopClick("Cheaper");
             yield return null;
             ShopClick("Apply price");
@@ -585,6 +595,13 @@ namespace CheeseCat.Atelier
             var ray=new List<RaycastResult>();
             EventSystem.current.RaycastAll(drag,ray);
             Need(ray.Count>0 && ray[0].gameObject==track.gameObject,"Covered stock slider");
+            ExecuteEvents.Execute(track.gameObject,drag,ExecuteEvents.pointerDownHandler);
+            OtherFinger("Set target");
+            OtherFinger("Close page");
+            Need(hud.ActivePage=="Target" && s.Goal(Bread.Croissant)==beforeGoal,"Applied a moving target");
+            drag.eligibleForClick=true;
+            hud.InterruptTouch();
+            Need(!drag.eligibleForClick && !track.Knob.Pressed,"No release on focus loss");
             ExecuteEvents.Execute(track.gameObject,drag,ExecuteEvents.pointerDownHandler);
             ExecuteEvents.Execute(track.gameObject,stray,ExecuteEvents.pointerDownHandler);
             ExecuteEvents.Execute(track.gameObject,stray,ExecuteEvents.dragHandler);
@@ -1021,12 +1038,29 @@ namespace CheeseCat.Atelier
             var two=KeyNamed("Assign 1");
             var first=new PointerEventData(EventSystem.current) { pointerId=9,position=BoundsOf(one).center };
             var second=new PointerEventData(EventSystem.current) { pointerId=10,position=BoundsOf(two).center };
+            ExecuteEvents.Execute(one.gameObject,first,ExecuteEvents.pointerDownHandler);
+            ExecuteEvents.Execute(two.gameObject,second,ExecuteEvents.pointerDownHandler);
             ExecuteEvents.Execute(one.gameObject,first,ExecuteEvents.beginDragHandler);
             ExecuteEvents.Execute(two.gameObject,second,ExecuteEvents.beginDragHandler);
             Need(one.GetComponent<RosterDrag>().Dragging && !two.GetComponent<RosterDrag>().Dragging,"Two roster drags");
             second.position=BoundsOf(KeyNamed("Slot Rest")).center;
             ExecuteEvents.Execute(two.gameObject,second,ExecuteEvents.endDragHandler);
+            ExecuteEvents.Execute(two.gameObject,second,ExecuteEvents.pointerUpHandler);
+            ExecuteEvents.Execute(two.gameObject,second,ExecuteEvents.pointerClickHandler);
+            OtherFinger("Slot Rest");
             first.position=Vector2.zero;
+            ExecuteEvents.Execute(one.gameObject,first,ExecuteEvents.pointerUpHandler);
+            ExecuteEvents.Execute(one.gameObject,first,ExecuteEvents.endDragHandler);
+            // The OS can suspend while a valid destination is highlighted.
+            first.position=BoundsOf(one).center;
+            ExecuteEvents.Execute(one.gameObject,first,ExecuteEvents.pointerDownHandler);
+            ExecuteEvents.Execute(one.gameObject,first,ExecuteEvents.pointerExitHandler);
+            ExecuteEvents.Execute(one.gameObject,first,ExecuteEvents.beginDragHandler);
+            first.position=BoundsOf(KeyNamed("Slot Rest")).center;
+            ExecuteEvents.Execute(one.gameObject,first,ExecuteEvents.dragHandler);
+            Need(one.GetComponent<RosterDrag>().Dragging,"Fast drag lost its origin");
+            hud.InterruptTouch();
+            Need(!one.GetComponent<RosterDrag>().Dragging,"Lost focus while dragging");
             ExecuteEvents.Execute(one.gameObject,first,ExecuteEvents.endDragHandler);
             Need(s.Runner==1 && s.Cashier==0,"Cancelled assignment committed");
             ShopClick("Assign 1");
@@ -1202,12 +1236,24 @@ namespace CheeseCat.Atelier
                 TickBakery(.05f);
                 if (tradeFilm) yield return null;
             }
+            OtherFinger("Arrange");
             ZoomRoom(1,mid,default,false);
+            OtherFinger("Options");
             ZoomRoom(0,default,default,false);
             foreach (var v in Live(6)) yield return v;
             Need(CameraPlan.Zoom==.8f && pending==owner.Pending && !hud.Blocked,"Residual pinch ordered a batch");
             CheckCards();
             yield return "ui-trade-far";
+            var pinchStart=hud.Safe.GetComponentsInChildren<PaperButton>().Single(b=>b.name=="Arrange");
+            var heldOverHud=new PointerEventData(EventSystem.current)
+                { pointerId=14,position=BoundsOf(pinchStart).center,eligibleForClick=true };
+            ExecuteEvents.Execute(pinchStart.gameObject,heldOverHud,ExecuteEvents.pointerDownHandler);
+            ZoomRoom(2,heldOverHud.position,mid,false);
+            ExecuteEvents.Execute(pinchStart.gameObject,heldOverHud,ExecuteEvents.pointerUpHandler);
+            ExecuteEvents.Execute(pinchStart.gameObject,heldOverHud,ExecuteEvents.pointerClickHandler);
+            Need(!hud.Arranging && !heldOverHud.eligibleForClick && ignorePinch,"Pinch activated a HUD command");
+            InterruptInput();
+            Need(!multi && !ignorePinch,"Pinch left a lock on the next tap");
             ShopClick("Arrange");
             Need(CameraPlan.Zoom==1 && CameraPlan.X==0 && CameraPlan.Y==0 && hud.Arranging,"Cannot reach every table");
             ZoomRoom(2,left,right,false);
@@ -2268,6 +2314,16 @@ namespace CheeseCat.Atelier
             ShopClick("Order");
             RevealOrder();
             Need(KeyNamed("Compare discount").interactable,"Order lacks price comparison");
+            var lineTap=hud.Safe.GetComponentInChildren<CounterDialogue>();
+            var holdLine=new PointerEventData(EventSystem.current)
+                { pointerId=13,position=BoundsOf(lineTap).center,eligibleForClick=true };
+            ExecuteEvents.Execute(lineTap.gameObject,holdLine,ExecuteEvents.pointerDownHandler);
+            OtherFinger("Goodbye");
+            OtherFinger("Compare discount");
+            InterruptInput();
+            ExecuteEvents.Execute(lineTap.gameObject,holdLine,ExecuteEvents.pointerClickHandler);
+            Need(!holdLine.eligibleForClick && hud.ActivePage=="Customer" && s.Completed==0,
+                "Another finger dismissed the customer");
             yield return "ui-trade-discount-order";
             ShopClick("Compare discount");
             Need(Says("다음에 팔 빵이 없어요. 한 판 더 구워 주세요.") && Says("다음부터 16골드") &&
@@ -2347,6 +2403,17 @@ namespace CheeseCat.Atelier
                 market.OtherBread.Requests==5 && market.OtherBread.Covered==4 &&
                 Says("장터 빵 5건 · 최대 4개"),"Missing roll forecast");
             yield return "ui-trade-fair-choice";
+            var confirmMarket=KeyNamed("Accept fair board");
+            var heldMarket=new PointerEventData(EventSystem.current)
+                { pointerId=12,position=BoundsOf(confirmMarket).center,eligibleForClick=true };
+            ExecuteEvents.Execute(confirmMarket.gameObject,heldMarket,ExecuteEvents.pointerDownHandler);
+            OtherFinger("Fair recipe");
+            OtherFinger("Keep fair board");
+            hud.InterruptTouch();
+            ExecuteEvents.Execute(confirmMarket.gameObject,heldMarket,ExecuteEvents.pointerUpHandler);
+            ExecuteEvents.Execute(confirmMarket.gameObject,heldMarket,ExecuteEvents.pointerClickHandler);
+            Need(s.MenuSelection==0 && !heldMarket.eligibleForClick && hud.ActivePage=="Fair",
+                "Applied during interruption");
             ShopClick("Fair recipe");
             Need(hud.ActivePage=="Price","Missing market price editor");
             yield return "ui-trade-fair-price";

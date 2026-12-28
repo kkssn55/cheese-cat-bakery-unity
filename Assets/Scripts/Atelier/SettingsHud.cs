@@ -107,6 +107,7 @@ namespace CheeseCat.Atelier
             thumb.rectTransform.sizeDelta=new Vector2(knob,knob-Theme.gaugeHeight);
             var grip=Gauge(thumb.transform,"Knob",0,0,knob-6,knob-6,Pigment.Cheese400);
             var slider=hit.gameObject.AddComponent<PaperTrack>();
+            slider.Contact=contact;
             slider.Knob=Surface(grip);
             slider.PressSound=ClickSound;
             slider.transition=Selectable.Transition.None;

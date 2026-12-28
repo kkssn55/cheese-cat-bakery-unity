@@ -193,6 +193,36 @@ namespace CheeseCat.Tests
         }
 
         [Test]
+        public void AnotherKeyCannotCommitDuringAPressAndDisablingReleasesOwnership()
+        {
+            var parent=new GameObject("Switch controls");
+            try
+            {
+                int opened=0,home=0;
+                using var hud=new ShopHud(parent.transform,WorkshopArt.Load(),()=>opened++,()=>home++);
+                PaperContrast.Fit(hud,new Rect(0,0,1920,1080),1920,1080,1);
+                // Exercise the common key factory without adding a test-only control.
+                hud.Home.transform.parent.gameObject.SetActive(true);
+                var first=new PointerEventData(EventSystem.current) { pointerId=11, eligibleForClick=true };
+                var other=new PointerEventData(EventSystem.current) { pointerId=12, eligibleForClick=true };
+                hud.Open.OnPointerDown(first);
+                hud.Home.OnPointerDown(other);
+                Assert.That(!other.eligibleForClick && hud.Open.GetComponent<PaperSurface>().Pressed &&
+                    !hud.Home.GetComponent<PaperSurface>().Pressed);
+                hud.Open.gameObject.SetActive(false);
+                hud.Home.OnPointerUp(other);
+                hud.Home.OnPointerClick(other);
+                Assert.That(home==0 && opened==0);
+                other.eligibleForClick=true;
+                hud.Home.OnPointerDown(other);
+                hud.Home.OnPointerUp(other);
+                hud.Home.OnPointerClick(other);
+                Assert.That(home==1 && opened==0);
+            }
+            finally { Object.DestroyImmediate(parent); }
+        }
+
+        [Test]
         public void TheFirstTapRevealsTheRestAndOnlyTheSecondTapLeaves()
         {
             var label=new GameObject("Buyer",typeof(RectTransform),typeof(BakeryText),typeof(CounterDialogue));
@@ -206,10 +236,15 @@ namespace CheeseCat.Tests
                 Assert.That(theme.charactersPerSecond,Is.EqualTo(30));
                 dialogue.Begin(caption,message,theme.charactersPerSecond,()=>turns++);
                 Assert.That(caption.text,Is.EqualTo("치"));
-                var tap=new PointerEventData(EventSystem.current);
+                var tap=new PointerEventData(EventSystem.current) { pointerId=3, eligibleForClick=true };
+                dialogue.OnPointerDown(tap);
+                dialogue.OnPointerUp(tap);
                 dialogue.OnPointerClick(tap);
                 Assert.That(caption.text,Is.EqualTo(message));
+                dialogue.OnPointerClick(tap);
                 Assert.That(turns,Is.Zero);
+                dialogue.OnPointerDown(tap);
+                dialogue.OnPointerUp(tap);
                 dialogue.OnPointerClick(tap);
                 Assert.That(turns,Is.EqualTo(1));
             }

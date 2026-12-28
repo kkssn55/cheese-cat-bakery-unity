@@ -5,8 +5,11 @@ using UnityEngine.UI;
 namespace CheeseCat.Atelier
 {
     // A line may be completed or dismissed, never accepted by tapping the text.
-    public sealed class CounterDialogue : MonoBehaviour, IPointerClickHandler
+    public sealed class CounterDialogue : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerClickHandler
     {
+        internal PaperContact Contact;
+        internal System.Action PressSound;
+        int? held, released;
         Text body;
         string line;
         int speed, visible;
@@ -38,9 +41,33 @@ namespace CheeseCat.Atelier
             }
         }
 
+        public void OnPointerDown(PointerEventData tap)
+        {
+            if (tap.button!=PointerEventData.InputButton.Left || held.HasValue) return;
+            if (Contact!=null && !Contact.Begin(this,tap)) return;
+            held=tap.pointerId;
+            released=null;
+            PressSound?.Invoke();
+        }
+
+        public void OnPointerUp(PointerEventData tap)
+        {
+            if (held!=tap.pointerId) return;
+            if (tap.eligibleForClick) released=tap.pointerId;
+            held=null;
+            Contact?.End(this);
+        }
+
+        void OnDisable()
+        {
+            held=released=null;
+            Contact?.End(this);
+        }
+
         public void OnPointerClick(PointerEventData tap)
         {
-            if (tap.button!=PointerEventData.InputButton.Left) return;
+            if (tap.button!=PointerEventData.InputButton.Left || released!=tap.pointerId) return;
+            released=null;
             if (visible<line.Length) Write(line.Length);
             else next();
         }

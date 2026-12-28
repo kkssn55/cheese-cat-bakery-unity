@@ -12,6 +12,21 @@ namespace CheeseCat.Atelier
         public readonly RectTransform Safe;
         public readonly Button Open, Home;
         readonly Canvas canvas;
+        readonly PaperContact contact=new PaperContact();
+        internal void Pinching(bool active)
+        {
+            if (contact.Pinching==active) return;
+            contact.Pinching=active;
+            if (active) InterruptTouch();
+        }
+
+        internal void InterruptTouch()
+        {
+            contact.Interrupt();
+            if (roster!=null)
+                foreach (var drag in roster.drag) if (drag) drag.StopDrag();
+        }
+
         internal System.Action TapSound;
         void ClickSound() => TapSound?.Invoke();
         readonly Image shade;
@@ -102,6 +117,7 @@ namespace CheeseCat.Atelier
             if (screenWidth>=2*screenHeight)
                 density=Mathf.Max(density,Mathf.Min(3,screenHeight/393f));
             if (safe==given && screenWidth==width && screenHeight==height && density==pixelsPerPoint) return;
+            InterruptTouch();
             given=safe;
             width=screenWidth;
             height=screenHeight;

@@ -585,6 +585,8 @@ namespace CheeseCat.Atelier
             var speech=Label(Leaf,"",Theme.button,end-textWidth/2,0,textWidth,U(108),TextAnchor.MiddleLeft);
             string line=Name(id)+" 주세요.\n예산 "+Count(Store.Limit)+"골드   ·   판매가 "+Count(Store.Price(id))+"골드";
             var talk=sheet.gameObject.AddComponent<CounterDialogue>();
+            talk.Contact=contact;
+            talk.PressSound=ClickSound;
             talk.Begin(speech,line,Theme.charactersPerSecond,BackPage);
 
             bool stocked=Store.Stock(id)>0;
