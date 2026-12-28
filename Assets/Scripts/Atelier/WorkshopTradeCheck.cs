@@ -83,7 +83,8 @@ namespace CheeseCat.Atelier
                 for (int i=0;i<4;i++) cadence.Present(.08f,true,false);
                 yield return null;
                 yield return SecondFloor;
-                if (SystemInfo.graphicsDeviceType==UnityEngine.Rendering.GraphicsDeviceType.Metal)
+                bool metal=SystemInfo.graphicsDeviceType==UnityEngine.Rendering.GraphicsDeviceType.Metal;
+                if (metal)
                     Need(lens.enabled && !livePaper && !lens.targetTexture && !kitchenView && !gardenColour,
                         "Metal changed the live camera target");
                 if (kitchenView)
@@ -132,14 +133,26 @@ namespace CheeseCat.Atelier
                 yield return LiveMenu;
                 for (int i=0;i<2;i++) yield return null;
                 yield return CachedMenu;
-                Need(still && !lens.enabled && !kitchenView && !lens.targetTexture && backdrop && !backdrop.raycastTarget,
-                    "Missing or interactive background on the ledger");
+                void CheckMenuView()
+                {
+                    Need(!kitchenView && !livePaper && !lens.targetTexture && hud.Blocked && s.VisitTime==0,
+                        "Opening the ledger changed the live shop");
+                    if (metal)
+                        Need(lens.enabled && !still && !backdrop,"Metal switched camera target under the ledger");
+                    else
+                        Need(still && !lens.enabled && backdrop && !backdrop.raycastTarget,
+                            "Missing or interactive background on the ledger");
+                }
+                CheckMenuView();
                 foreach (var mark in ProbeTaps("Close page")) yield return mark;
-                still.Release(); // Lost GPU context on return from background
+                // Metal has no offscreen surface to lose. Its normal background
+                // cleanup must also leave the camera working after the pause.
+                if (metal) ReleasePaper();
+                else still.Release();
                 yield return null;
                 Need(!still && lens.enabled,"Camera lost on resume");
                 for (int i=0;i<3;i++) yield return null;
-                Need(still && !lens.enabled,"Menu not restored");
+                CheckMenuView();
                 ShopClick("Close page");
                 yield return null;
                 Need(lens.enabled && !still && !hud.Blocked && s.VisitTime==0,"Menu hid the floor");

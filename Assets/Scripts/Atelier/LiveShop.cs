@@ -76,13 +76,12 @@ namespace CheeseCat.Atelier
             return true;
         }
 
-        // Metal's backbuffer and the live multisample texture differed at
-        // 72,250 pixels on iPhone 17. Keep the scene on the native drawable.
-        // The overlay and tap response still run every frame. A paused ledger
-        // uses its own, independently verified resolve in DrawBehindPaper.
+        // Both the live and paused MSAA resolves can shift edges on Metal.
+        // Keep the camera on the native drawable while switching pages.
+        static bool DirectKitchen => SystemInfo.graphicsDeviceType==GraphicsDeviceType.Metal;
         void DrawShift()
         {
-            if (SystemInfo.graphicsDeviceType==GraphicsDeviceType.Metal) return;
+            if (DirectKitchen) return;
             if (memoryWarning || shiftUnsupported || paused || !managing || hud.Blocked || hud.Arranging || !owner.Store.Continuous ||
                 lens.targetTexture!=kitchenView || !lens.enabled && !skippedScene ||
                 kitchenView && (!kitchenView.IsCreated() || kitchenView.width!=Screen.width ||

@@ -46,12 +46,12 @@ namespace CheeseCat.Atelier
             ReleasePaper();
         }
 
-        // The ledger stops the shop clock. Once its page has settled, render that
-        // exact view into the overlay only once. Never hold this still over a live
-        // shift, staff schedule, village or portrait camera.
+        // The ledger stops the shop clock even when we draw the room directly.
+        // Reuse a settled view only on backends with matching edge coverage.
+        // Never hold it over a live shift, staff schedule, village or photo.
         void DrawBehindPaper()
         {
-            if (memoryWarning) return;
+            if (memoryWarning || DirectKitchen) return;
             var page=managing && !paused ? hud.StillPage : null;
             if (!page && still==null && steadyFrames==0 && !heldPage) return;
             if (!page || heldPage!=page || Safe!=heldSafe ||
