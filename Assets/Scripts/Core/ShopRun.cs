@@ -23,7 +23,7 @@ namespace CheeseCat
         public WorkPlace Current => pending.Count != 0 ? pending.Peek() : WorkPlace.Floor;
         public string Notice { get; private set; }
 
-        bool autoStop;
+        bool autoStop, millOrder;
         public bool ManualRoute => !autoStop && (Pending > 0 || Cook.Active);
         public bool HoldingBowl { get; private set; }
 
@@ -200,6 +200,7 @@ namespace CheeseCat
             }
             if (skip<0 && !Store.ReturnOne(type)) return false;
             bool mixing=pending.Contains(WorkPlace.Board);
+            if (mixing) millOrder=false;
             var prior=Current;
             int size=Pending;
             for (i=0;i<size;i++)
@@ -220,7 +221,7 @@ namespace CheeseCat
         void StopRoute()
         {
             Store.Collecting = false;
-            autoStop = false;
+            millOrder = autoStop = false;
             pending.Clear();
             waiting = false;
             Cook.Stop();
@@ -237,7 +238,7 @@ namespace CheeseCat
             if (!CanRoute || IsWorking) return;
             CancelReservation();
             HoldingBowl = false;
-            Store.Collecting = autoStop = waiting = false;
+            Store.Collecting = millOrder = autoStop = waiting = false;
             pending.Clear();
             Cook.Expand(Store.FloorLevel);
             Cook.Walk(x,z);
@@ -389,6 +390,16 @@ namespace CheeseCat
         {
             pending.Dequeue();
             if (p == WorkPlace.Oven) Store.Collecting = false;
+            if (p==WorkPlace.Board && millOrder)
+            {
+                millOrder=false;
+                if (!Store.UsingSample)
+                {
+                    Cancel();
+                    Deny("무료 재료 조건이 바뀌었어요. 반죽을 확인해요.");
+                    return;
+                }
+            }
             bool refill = autoStop && p == WorkPlace.Board;
             autoStop = false;
             bool ok;

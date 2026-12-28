@@ -12,7 +12,7 @@ namespace CheeseCat.Atelier
     public sealed partial class WorkshopEntry
     {
         bool tradeOnly, tradeFilm;
-        const int DecisionViews=210;
+        const int DecisionViews=231;
         int decisionFrame;
 
         // The optional film uses the same pointer events and 20 Hz shop ticks as the
@@ -2044,6 +2044,200 @@ namespace CheeseCat.Atelier
                 s.Stock(Bread.Cheese)==0 && s.Goal(Bread.Croissant)==0,"Wrong sale or duplicate batch");
             foreach (var v in Live(7)) yield return v;
             yield return "ui-trade-wait-sale";
+            RoundTrip();
+
+            // Two alternatives for the same shop. Trimming replenishment
+            // never spends the case budget. Confirming a purchase never
+            // rewrites the owner's goals.
+            var crowded=seed.Snapshot();
+            crowded.automatic=true;
+            crowded.cash=crowded.opening=70;
+            crowded.targets[1]=4;
+            crowded.targets[2]=5;
+            s=Load(crowded.Copy());
+            yield return null;
+            ShopClick("Calendar");
+            yield return null;
+            ShopClick("Compare projects");
+            Need(Says("목표 9칸 · 현재 6칸"),"Cannot compare demand to existing shelf");
+            yield return "ui-trade-case-compare";
+            ShopClick("Track Showcase");
+            Need(Says("목표까지 3칸 부족 · 설치하면 1칸 여유") &&
+                s.TrackedProject==FitOut.Showcase && KeyNamed("Invest now").interactable,"Wrong case proposal");
+            yield return "ui-trade-case-offer";
+            ShopClick("Review shelf");
+            Need(Says("지금 목표 5개   ·   새 목표 2개") && Says("지금 진열대에 꼭 맞아요.") &&
+                !KeyNamed("Fewer loaves").interactable && s.Goal(Bread.Croissant)==5,"Unprotected shelf reduction");
+            yield return "ui-trade-case-fit";
+            ShopClick("More loaves");
+            Need(Says("조정해도 1칸 부족해요. 팔면 빈자리가 생겨요."),"No residual shortage");
+            yield return "ui-trade-case-part";
+            ShopClick("Keep target");
+            Need(hud.ActivePage=="Plan" && s.Goal(Bread.Croissant)==5 && s.Cash==70,"Cancel spent funds or changed goal");
+            yield return null;
+            ShopClick("Review shelf");
+            yield return null;
+            ShopClick("Set target");
+            Need(hud.ActivePage=="Advice" && s.Goal(Bread.Croissant)==2 && s.Goal(Bread.Cheese)==4 &&
+                s.Cash==70 && s.Purchases==0 && s.Materials==0 && s.InspectShelf().Remaining==0 &&
+                s.TrackedProject==FitOut.Showcase && Says("내 목표 · 목표까지 6칸 · 지금 6칸으로 충분해요") &&
+                !hud.Safe.GetComponentsInChildren<Button>().Any(x=>x.name=="Invest now"),
+                "Saving the goal revealed the buy button or spent cash");
+            yield return "ui-trade-case-kept";
+            RoundTrip();
+            ShopClick("Next project");
+            Need(!hud.Safe.GetComponentsInChildren<Button>().Any(x=>x.name=="Review shelf") &&
+                Says("목표까지 6칸 · 지금 6칸으로 충분해요"),"Kept proposing more reductions");
+            yield return "ui-trade-case-spare";
+            ShopClick("Skip purchase");
+            yield return null;
+            ShopClick("Close page");
+            yield return null;
+
+            s=Load(crowded.Copy());
+            yield return null;
+            ShopClick("Day");
+            yield return null;
+            ShopClick("Equipment");
+            Need(Says("목표 9칸 · 현재 6칸"),"Missing shelf pressure on the equipment card");
+            yield return "ui-trade-case-tools";
+            ShopClick("Improve Showcase");
+            Need(KeyNamed("Buy equipment").interactable && Says("목표까지 3칸 부족 · 설치하면 1칸 여유"),
+                "Different case quote from equipment");
+            yield return "ui-trade-case-tool-offer";
+            ShopClick("Review shelf");
+            yield return null;
+            ShopClick("Close page");
+            Need(hud.ActivePage=="Upgrade" && s.Cash==70 && s.Goal(Bread.Croissant)==5,"Lost return path to equipment");
+            yield return null;
+            ShopClick("Buy equipment");
+            Need(s.Capacity==10 && s.Cash==25 && s.Purchases==45 && s.Materials==0 &&
+                s.Goal(Bread.Cheese)==4 && s.Goal(Bread.Croissant)==5 && s.InspectShelf().Remaining==1,
+                "Equipment purchase also edited a goal or ordered extra bread");
+            // Freeze the shop while the real balance animation finishes.
+            for (int i=0;i<1800 && !Says("보유 25골드");i++)
+            {
+                yield return null;
+                TickBakery(0);
+            }
+            Need(Says("보유 25골드") && s.VisitTime==0 && s.Cash==25,"Case debit did not settle");
+            yield return "ui-trade-case-large";
+            RoundTrip();
+
+            var beyond=crowded.Copy();
+            beyond.targets[1]=beyond.targets[2]=6;
+            s=Load(beyond);
+            yield return null;
+            ShopClick("Calendar");
+            yield return null;
+            ShopClick("Compare projects");
+            yield return null;
+            ShopClick("Track Showcase");
+            Need(Says("목표까지 6칸 부족 · 설치해도 2칸 부족"),"Suggested buying would solve the whole problem");
+            yield return "ui-trade-case-over";
+            ShopClick("Review shelf");
+            Need(Says("조정해도 2칸 부족해요. 팔면 빈자리가 생겨요."),"Overpromised the single change");
+            yield return "ui-trade-case-first-cut";
+            ShopClick("Set target");
+            Need(s.InspectShelf().Choice==Bread.Cheese && s.Cash==70,"Should offer another option");
+            yield return null;
+            ShopClick("Next project");
+            Need(Says("목표까지 2칸 부족 · 설치하면 2칸 여유"),"Second shelf quote did not adapt");
+            yield return "ui-trade-case-second";
+            ShopClick("Review shelf");
+            Need(Says("지금 목표 6개   ·   새 목표 4개") && Says("지금 진열대에 꼭 맞아요."),
+                "Did not select the other bread");
+            yield return "ui-trade-case-next-cut";
+            ShopClick("Set target");
+            Need(s.InspectShelf().Remaining==0 && !s.InspectShelf().CanTrim && s.Cash==70 && s.Purchases==0 &&
+                s.Goal(Bread.Cheese)==4 && s.Goal(Bread.Croissant)==2 && s.Sales==0 && s.Completed==0,
+                "Two manual decisions also committed an investment");
+            yield return null;
+            ShopClick("Close page");
+            RoundTrip();
+            beyond=crowded.Copy();
+            beyond.automatic=false;
+            s=Load(beyond);
+            yield return null;
+            ShopClick("Calendar");
+            yield return null;
+            ShopClick("Compare projects");
+            yield return null;
+            ShopClick("Track Showcase");
+            Need(Says("지금 0/6칸 사용 · 설치하면 10칸") &&
+                !hud.Safe.GetComponentsInChildren<Button>().Any(x=>x.name=="Review shelf"),
+                "An inactive goal demanded physical shelf space");
+            yield return "ui-trade-case-manual";
+            ShopClick("Skip purchase");
+            yield return null;
+            ShopClick("Close page");
+            RoundTrip();
+
+            // The same material warning belongs to direct equipment and
+            // expansion quotes, not only the investment pinned on the HUD.
+            var millBook=seed.Snapshot();
+            millBook.opening=millBook.cash=120;
+            s=Load(millBook.Copy());
+            yield return null;
+            ShopClick("Day");
+            yield return null;
+            ShopClick("Growth");
+            yield return null;
+            ShopClick("Grow Floor");
+            Need(Says("구매 후 0골드 · 치즈빵 원가 5골드 부족") && KeyNamed("Confirm growth").interactable,
+                "No working capital warning from the expansion route");
+            yield return "ui-trade-mill-floor";
+            ShopClick("Keep shop");
+            yield return null;
+            ShopClick("Close page");
+            Need(s.Cash==120 && s.FloorLevel==0,"The expansion preview committed an investment");
+            yield return null;
+
+            millBook.opening=millBook.cash=45;
+            millBook.automatic=true;
+            s=Load(millBook.Copy());
+            yield return null;
+            ShopClick("Day");
+            yield return null;
+            ShopClick("Equipment");
+            yield return null;
+            ShopClick("Improve Showcase");
+            Need(Says("구매 후 0골드 · 치즈빵 원가 5골드 부족") && KeyNamed("Buy equipment").interactable,
+                "No working capital warning from equipment");
+            yield return "ui-trade-mill-case";
+            ShopClick("Buy equipment");
+            Need(s.Cash==0 && s.Purchases==45 && s.Capacity==10 && !s.Snapshot().assisted,
+                "Purchase included unrequested ingredients");
+            yield return null;
+            ShopClick("Close page");
+            foreach (var v in Live(BakeryBusiness.Visit/50+1)) yield return v;
+            Need(Says("무료 반죽") && s.Automatic && s.Customer==BuyerStep.Waiting && owner.CanAskMill &&
+                s.Materials==0 && s.Step==BakeStep.Empty && owner.Pending==0,"Missing opt-in or free batch started itself");
+            yield return "ui-trade-mill-door";
+            ShopClick("Order");
+            RevealOrder();
+            Need(KeyNamed("Mill order").interactable && Says("무료 재료로 치즈빵 반죽"),"No free route in the order");
+            yield return "ui-trade-mill-guest";
+            ShopClick("Close page");
+            yield return null;
+            ShopClick("Shop door");
+            ShopClick("Shop door");
+            Need(owner.Pending==3 && !owner.CanAskMill && s.InBowl==0 && s.Automatic &&
+                s.Cash==0 && s.Materials==0 && !s.Snapshot().assisted,"Repeated tap began another route");
+            foreach (var v in Live(3)) yield return v;
+            yield return "ui-trade-mill-flour";
+            for (int i=0;i<300 && s.Step==BakeStep.Empty;i++)
+                foreach (var v in Live(1)) yield return v;
+            Need(s.Step==BakeStep.Kneading && s.Cash==0 && s.Count==1 && s.Batch.Id==Bread.Cheese &&
+                s.Snapshot().assisted && s.Materials==0,"Wrong charge or sample size");
+            yield return "ui-trade-mill-mix";
+            RoundTrip();
+            for (int i=0;i<600 && s.Completed==0;i++)
+                foreach (var v in Live(1)) yield return v;
+            Need(s.Served==1 && s.Completed==1 && s.Cash==10 && s.Sales==10 && s.Purchases==45 &&
+                s.Materials==0 && !owner.CanAskMill,"First cash after emptying the till");
+            foreach (var v in Live(5)) yield return v;
+            yield return "ui-trade-mill-first-sale";
             RoundTrip();
             audible=before;
             Debug.Log($"Bakery trading {Screen.width} screens={DecisionViews} assist=1 clerk=1 handoffMs=320 focusMs=600 zoom=0.8..1.6");

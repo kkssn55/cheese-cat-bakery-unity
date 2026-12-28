@@ -2,6 +2,29 @@ using System;
 
 namespace CheeseCat
 {
+    // One footprint for today's paid pieces plus any still missing at
+    // the owner's goals. A smaller target never discards prepaid dough.
+    public readonly struct ShelfPlan
+    {
+        public readonly int Capacity, Used, Needed;
+        public readonly Bread Choice;
+        public readonly int Current, Minimum;
+        public int Remaining => Capacity-Needed;
+        public int AfterUpgrade => BakeryBusiness.LargeCase-Needed;
+        public int Suggested => Math.Max(Minimum,Current+Math.Min(0,Remaining));
+        public bool CanTrim => Choice!=Bread.None;
+
+        internal ShelfPlan(int capacity,int used,int needed,Bread id,int current,int minimum)
+        {
+            Capacity=capacity;
+            Used=used;
+            Needed=needed;
+            Choice=id;
+            Current=current;
+            Minimum=minimum;
+        }
+    }
+
     // A single prospective edit. No mixing, new reservations or automatic
     // work begin until the player confirms a different saved goal.
     public readonly struct GoalEstimate
@@ -88,6 +111,36 @@ namespace CheeseCat
             }
             return remaining;
         }
+
+        // Keep every pending ticket, every paid item and at least one
+        // piece of each active recipe. Do not trim a supplier's standing
+        // order. A goal is a level, not another order for that many loaves.
+        public ShelfPlan InspectShelf()
+        {
+            if (!Continuous) return default;
+            int room=TargetSpace(MenuSelection,0);
+            Bread choice=Bread.None;
+            int most=0, minimum=0;
+            if (Automatic && room<0 && !Owns(FitOut.Showcase))
+                for (int i=1;i<ShopMenu.Slots;i++)
+                {
+                    var id=(Bread)i;
+                    if (Goal(id)<=1 || !Planned(MenuSelection,id) || ForOutlet(id)) continue;
+                    int keep=Math.Max(1,Math.Max(Reserved(id),Demand(id)));
+                    int spare=Goal(id)-keep;
+                    if (spare<=most) continue;
+                    most=spare;
+                    minimum=keep;
+                    choice=id;
+                }
+            return new ShelfPlan(Capacity,Capacity-Space,Capacity-room,choice,Goal(choice),minimum);
+        }
+
+        // The offer is valid only for the figures that the owner saw.
+        // Even after agreeing, buying a new case is a separate decision.
+        public bool TrimShelf(ShelfPlan shown,int target) =>
+            shown.CanTrim && target>=shown.Minimum && target<shown.Current &&
+            shown.Equals(InspectShelf()) && SetGoal(shown.Choice,target);
 
         public GoalEstimate EstimateGoal(Bread id,int target)
         {

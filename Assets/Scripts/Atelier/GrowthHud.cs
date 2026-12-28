@@ -120,7 +120,8 @@ namespace CheeseCat.Atelier
             Line(benefit,FirstY-U(185),Theme.caption);
             string prompt=Store.Expanded ? "오늘은 이미 확장했어요." :
                 !Store.RoomFor(item) ? (item==FitOut.Staff ? "먼저 매장을 증축해 주세요." : "먼저 알바를 채용해 주세요.") :
-                price>Store.Cash ? Count(price-Store.Cash)+"골드 더 모아 주세요." : "오늘의 확장 기회를 사용해요.";
+                price>Store.Cash ? Count(price-Store.Cash)+"골드 더 모아 주세요." :
+                IngredientWarning(price) ?? "오늘의 확장 기회를 사용해요.";
             Ribbon(prompt,FirstY-U(236));
             Footer("Keep shop","돌아가기",BackPage,-1,false);
             var buy=Footer("Confirm growth",ProjectName(item),()=>

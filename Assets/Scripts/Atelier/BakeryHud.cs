@@ -39,7 +39,7 @@ namespace CheeseCat.Atelier
         Text automationLabel, recipeTab;
         enum Page { Floor, Policy, Book, Portions, Ledger, Equipment, Price, Customer, Summary, Breakdown, Options,
             Tips, Upgrade, ReadOnly, Return, Mission, Growth, Contract, Team, Duties, Dispatch, Street, Transfer,
-            Prepare, PickBread, Stroll, Advice, Plan, Tags, Schedule, Menu, Post, Window, Daily, Friends, Camera, Picture, Offers, Review, Supply, Introduce, Interiors, Fitting, Target, Pins, Investments, Reaction, Compare, CompareGoal, TicketGoal }
+            Prepare, PickBread, Stroll, Advice, Plan, Tags, Schedule, Menu, Post, Window, Daily, Friends, Camera, Picture, Offers, Review, Supply, Introduce, Interiors, Fitting, Target, Pins, Investments, Reaction, Compare, CompareGoal, TicketGoal, ShelfGoal }
         Page page;
         Image sheet;
         public bool Blocked => page!=Page.Floor;
@@ -298,10 +298,26 @@ namespace CheeseCat.Atelier
         {
             if (priorCounter==Counter) CustomerPage();
         }
-        bool openingOffer, narrowCue;
+        bool openingOffer, millOffer, narrowCue;
+
+        void AskMill()
+        {
+            if (!run.AskMill(priorCounter.day,priorCounter.guest)) return;
+            if (Blocked) ShowPage(Page.Floor);
+            gateRest=GateRest;
+            savedStep=-1;
+            Post(Foley.Page);
+            Notify("밀가루 가게에서 재료를 받았어요.");
+        }
+
         void DoorAction()
         {
             if (gateRest>0 || priorCounter!=Counter) return;
+            if (millOffer)
+            {
+                AskMill();
+                return;
+            }
             if (openingOffer)
             {
                 if (run.OpeningBatch.Count==0) return;
@@ -386,6 +402,7 @@ namespace CheeseCat.Atelier
         string Cue(RefillPlan first)
         {
             if (Arranging) return "탁자를 끌어요";
+            if (millOffer) return TaskText("재료비 부족","치즈빵 한 개 지원"," · ");
             if (first.Count>0)
             {
                 int cost=Store.BatchCost(ShopMenu.Get(first.Id),first.Count);
@@ -448,6 +465,7 @@ namespace CheeseCat.Atelier
             SetBalance(Store.Cash);
             var first=run.OpeningBatch;
             openingOffer=first.Count>0;
+            millOffer=run.CanAskMill;
             guidance.text=Cue(first);
             if (narrowCue)
                 tipPaper.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,
@@ -471,7 +489,7 @@ namespace CheeseCat.Atelier
             }
             bool waiting=Store.Customer==BuyerStep.Waiting;
             var action=ThumbAction();
-            string actionText=openingOffer ? "첫 판 자동" : Store.CanServe ?
+            string actionText=millOffer ? "무료 반죽" : openingOffer ? "첫 판 자동" : Store.CanServe ?
                 Store.WindowOrder(Store.Wanted,Store.Price(Store.Wanted))>0 ? "세트 건네기" : "빵 건네기" :
                 action==WorkPlace.Board ? (run.Choices().Multiple ? "빵 고르기" : "반죽하기") :
                 action==WorkPlace.Oven ? Store.Step==BakeStep.Dough ? "화덕에 넣기" : "빵 꺼내기" :
@@ -521,7 +539,7 @@ namespace CheeseCat.Atelier
                 (BakeryBusiness.Visit+BakeryBusiness.Patience-Store.VisitTime+999)/1000 : 0;
             int carried=Store.Delivery.count+Store.PreviousBatches;
             var ticketState=wait>0 ? run.Ticket : TicketPrep.Missing;
-            if (shownTicket!=ticketState || priorSide!=Store.SideBatch.count || priorCarried!=carried || priorWait!=wait || priorManual!=run.ManualRoute ||
+            if (millOffer!=run.CanAskMill || shownTicket!=ticketState || priorSide!=Store.SideBatch.count || priorCarried!=carried || priorWait!=wait || priorManual!=run.ManualRoute ||
                 priorReservation!=run.NextRecipe ||
                 nextStation!=direction || run.Reached!=WorkPlace.Floor || savedStep!=(int)Store.Step ||
                 priorCounter!=now || wasWorking!=run.IsWorking || queueTip!=planned)
@@ -547,7 +565,7 @@ namespace CheeseCat.Atelier
             }
             FitMissionButton(room);
             var stop=planned==WorkPlace.Floor ? direction : planned;
-            bool mark=!Arranging && !openingOffer && stop!=WorkPlace.Floor && !run.IsWorking && !(stop==WorkPlace.Oven && Store.Step==BakeStep.InOven);
+            bool mark=!Arranging && !openingOffer && !millOffer && stop!=WorkPlace.Floor && !run.IsWorking && !(stop==WorkPlace.Oven && Store.Step==BakeStep.InOven);
             nextMarker.gameObject.SetActive(mark);
             if (mark)
             {

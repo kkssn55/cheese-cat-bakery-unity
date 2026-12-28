@@ -97,6 +97,7 @@ namespace CheeseCat.Atelier
 
         string Benefit(FitOut item) => item switch
         {
+            FitOut.Showcase => ShelfImpact(),
             FitOut.Tables => "다음 영업일부터 손님 2명 추가 · 우유 세트",
             FitOut.SideOven => "자동 영업 중 두 종류를 함께 구워요",
             FitOut.Floor => "손님 2명 · 알바 한 자리 · 메뉴 2종 추가",
@@ -434,6 +435,7 @@ namespace CheeseCat.Atelier
 
         string ShortAction(Advice a) => a.Action switch
         {
+            Suggestion.Prepare when run.CanAskMill => "무료 반죽",
             Suggestion.Price => "가격 비교", Suggestion.Goal => "재고 조정", Suggestion.Match => "이번만 할인",
             Suggestion.Offer => "손님 응대", Suggestion.Introduce => "다음 손님에게 소개",
             Suggestion.Assign => a.Problem==Pressure.Price ? "계산 담당 보기" : "진열 담당 보기",
@@ -466,6 +468,7 @@ namespace CheeseCat.Atelier
                     ShowPage(Page.Schedule);
                     return;
                 case Suggestion.Prepare:
+                    if (run.CanAskMill) { AskMill(); return; }
                     if (a.Bread==Store.Wanted && run.Ticket!=TicketPrep.Missing) { ContinueTicket(); return; }
                     if (!run.CanPrepare) { ShowPage(Page.Floor); return; }
                     ChooseBread(a.Bread); return;
@@ -673,7 +676,7 @@ namespace CheeseCat.Atelier
 
         string InvestmentLabel(FitOut item) => item switch
         {
-            FitOut.Tables => "좌석 2개 추가", FitOut.Showcase => "진열 10칸",
+            FitOut.Tables => "좌석 2개 추가", FitOut.Showcase => ShelfSummary(),
             FitOut.Floor => "메뉴 2종 추가", FitOut.Staff => Store.HiringRole==Duty.Register ? "계산 맡기기" : "진열 맡기기",
             FitOut.Branch => Name(BakeryBusiness.BranchBread(Store.Branches))+" 납품",
             FitOut.Mixer => "한 판 5개", FitOut.Oven => "굽기 단축", _ => "두 종류 함께"
@@ -735,12 +738,22 @@ namespace CheeseCat.Atelier
             }
         }
 
+        // The calendar, equipment and growth pages all use the same
+        // next uncovered order. This is advice, never a purchase veto.
+        string IngredientWarning(int cost)
+        {
+            int after=Store.Cash-cost;
+            if (!Store.Continuous || after<0) return null;
+            var next=Store.NextPiece();
+            return after<next.cost ? $"구매 후 {Count(after)}골드 · {Name(next.bread)} 원가 {next.cost-after}골드 부족" : null;
+        }
+
         void ProjectPage()
         {
             var item=selection;
             var p=Store.Project(item);
             Panel(DialogW,U(268));
-            Title(TitleFor(item));
+            Title(TitleFor(item),item==FitOut.Showcase && ShelfLink());
             Draw(Leaf,PictureFor(item),0,FirstY-U(40),U(78),U(78));
             Line(Benefit(item),FirstY-U(110),Theme.caption);
             Line((Store.TrackedProject==item ? "내 목표   ·   " : "")+
@@ -768,6 +781,12 @@ namespace CheeseCat.Atelier
             else if (p.Shortfall>0 && wait!=null) Line(wait,FirstY-U(240),Theme.caption);
             else if (p.Shortfall>0 && Store.OnDisplay>0)
                 Line($"진열된 빵 {Store.OnDisplay}개 · 가격표 합계 {Count(Store.ShelfValue)}골드",FirstY-U(240),Theme.caption);
+            else if (item==FitOut.Showcase)
+            {
+                var footprint=Store.InspectShelf();
+                Line($"진열 {Store.OnDisplay}개 · 만드는 중 {footprint.Used-Store.OnDisplay}개 · 설치 후 {BakeryBusiness.LargeCase}칸",
+                    FirstY-U(240),Theme.caption);
+            }
             else if (item==FitOut.Tables)
                 Line("적정가 이상에 팔아야 우유도 나가요.",FirstY-U(240),Theme.caption);
             else if (item==FitOut.Staff)

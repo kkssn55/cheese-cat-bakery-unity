@@ -29,6 +29,82 @@ namespace CheeseCat.Tests
             Assert.That(run.Pending,Is.Zero);
         }
 
+        [TestCase(true)]
+        [TestCase(false)]
+        public void OnlyAnExplicitRequestSchedulesTheSingleFreeLoaf(bool automatic)
+        {
+            var run=Start(0);
+            var s=run.Store;
+            run.Automate(automatic);
+            for (int i=0;i<50;i++) { s.Advance(50); run.Tick(.05f); }
+            Assert.That(run.CanAskMill && run.Pending==0 && run.Actions==0 && s.Cash==0);
+            Assert.That(!run.AskMill(s.Day+1,s.Completed) && !run.AskMill(s.Day,s.Completed+1));
+            Assert.That(run.AskMill(s.Day,s.Completed) && !run.CanAskMill && !run.AskMill(s.Day,s.Completed));
+            Assert.That(run.Pending==3 && s.InBowl==0 && s.Step==BakeStep.Empty && s.Portions==1);
+            run.Checkpoint(1700000000);
+            Assert.That(s.Snapshot().savedMode==(automatic ? ShopAbsence.ManualWork : ShopAbsence.Off));
+            Arrive(run);
+            Assert.That(s.Step==BakeStep.Kneading && s.Count==1 && s.Batch.Id==Bread.Cheese);
+            Assert.That(s.Materials==0 && s.Cash==0 && s.Automatic==automatic && s.Snapshot().assisted);
+            Assert.That(BakeryBusiness.TryRestore(s.Snapshot(),out var restored));
+            Assert.That(!restored.Sample && !new ShopRun(restored).CanAskMill && restored.Reserved(Bread.Cheese)==1);
+            if (!automatic) return;
+            for (int i=0;i<600 && s.Completed==0;i++) { s.Advance(50); run.Tick(.05f); }
+            Assert.That(s.Completed==1 && s.Served==1 && s.Cash==10 && s.Sales==10 && s.Materials==0 && !s.Sample);
+        }
+
+        [Test]
+        public void AnEditedBowlOrWalkDoesNotReceiveAnotherFreeLoaf()
+        {
+            var run=Start(4);
+            var s=run.Store;
+            run.Automate(true);
+            run.HoldBowl();
+            Assert.That(s.Sample && !run.CanAskMill && !run.AskMill(1,0));
+            run.Cancel();
+            Assert.That(run.AskMill(1,0));
+            run.Cancel();
+            Assert.That(s.Sample && !s.Snapshot().assisted && run.AskMill(1,0));
+            Assert.That(run.PutBack(Ingredient.Milk) && !run.CanAskMill);
+            Arrive(run);
+            Assert.That(s.InBowl==1 && s.Cash==4 && s.Sample && s.Step==BakeStep.Empty && !run.CanAskMill);
+            Assert.That(!run.AskMill(1,0) && s.InBowl==1 && !s.Snapshot().assisted);
+            Assert.That(!Start(5).CanAskMill);
+        }
+
+        [Test]
+        public void CollectingGoldOnTheWayCannotConvertFreeIngredientsIntoAPaidBatch()
+        {
+            var seed=Start(0).Store;
+            var book=seed.Snapshot();
+            book.missionProgress=seed.Mission.Target;
+            Assert.That(BakeryBusiness.TryRestore(book,out var s));
+            var run=new ShopRun(s);
+            run.Automate(true);
+            Assert.That(run.AskMill(1,0) && s.ClaimMission(s.Mission.Id));
+            int reward=s.Cash;
+            Arrive(run);
+            Assert.That(reward>=5 && s.Cash==reward && s.Materials==0 && !s.Snapshot().assisted);
+            Assert.That(s.Step==BakeStep.Empty && s.InBowl==2 && s.MixResult.Id==Bread.Cheese && !s.Sample);
+            Assert.That(!run.CanAskMill && !run.AskMill(1,0) && run.Notice!=null);
+            Assert.That(BakeryBusiness.TryRestore(s.Snapshot(),out _));
+        }
+
+        [Test]
+        public void FreeLoafAtTheCounterSurvivesARealSettlementOnlyOnce()
+        {
+            var run=Start(0);
+            var s=run.Store;
+            run.Automate(true);
+            Assert.That(run.AskMill(1,0));
+            run.Checkpoint(1700000000);
+            Assert.That(run.ResumeShop(1700000120) && s.ReturnSlip.mode==ShopAbsence.ManualWork);
+            Assert.That(s.ReturnSlip.sold==0 && s.ReturnSlip.costs==0 && s.Cash==0 && !s.Snapshot().assisted);
+            Assert.That(!run.ResumeShop(1700000120) && s.Cash==0 && s.Materials==0);
+            Arrive(run);
+            Assert.That(s.Count==1 && s.Snapshot().assisted && s.Materials==0 && !run.CanAskMill);
+        }
+
         static ShopRun EmptyTicket(int gold=40,bool auto=true)
         {
             var run=Start(gold);

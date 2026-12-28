@@ -109,6 +109,7 @@ namespace CheeseCat.Atelier
             else if (page==Page.Tags || page==Page.Target) ShowPage(Page.Price);
             else if (page==Page.Review) ShowPage(Page.Policy);
             else if (page==Page.CompareGoal) ShowPage(Page.Compare);
+            else if (page==Page.ShelfGoal) ShowPage(shelfFrom);
             else if (page==Page.TicketGoal) ShowPage(Store.Customer==BuyerStep.Waiting ? ticketFrom : Page.Floor);
             else if (page==Page.Compare) ShowPage(Page.Reaction);
             else if (page==Page.Interiors) ShowPage(styleOrigin);
@@ -178,6 +179,7 @@ namespace CheeseCat.Atelier
                 case Page.Reaction: ReactionPage(); break;
                 case Page.Compare: CompareReaction(); break;
                 case Page.CompareGoal:
+                case Page.ShelfGoal:
                 case Page.TicketGoal:
                 case Page.Target: TargetPage(); break;
                 case Page.Tags: TagsPage(); break;
@@ -511,7 +513,8 @@ namespace CheeseCat.Atelier
                 float y=h/2;
                 Draw(card.transform,UpgradeArt(item),0,y-U(48),U(56),U(56));
                 Label(card.transform,UpgradeLabel(item),Theme.body,0,y-U(100),CardW-24,TextRow);
-                Label(card.transform,UpgradeEffect(item),Theme.caption,0,y-U(136),CardW-24,TextRow);
+                string detail=item==FitOut.Showcase && Store.Continuous ? ShelfSummary() : UpgradeEffect(item);
+                Label(card.transform,detail,Theme.caption,0,y-U(136),CardW-24,TextRow);
                 Amount(card.transform,BakeryBusiness.UpgradePrice(item),0,y-U(174));
                 bool owned=Store.Owns(item);
                 var change=Key(card.transform,"Improve "+item,()=>{ selection=item; ShowPage(Page.Upgrade); },
@@ -522,14 +525,17 @@ namespace CheeseCat.Atelier
 
         void PurchasePage()
         {
-            Panel(DialogW,U(174));
-            Title(UpgradeLabel(selection)+" 바꾸기");
-            Draw(Leaf,UpgradeArt(selection),0,FirstY-U(45),U(80),U(80));
-            Line(UpgradeEffect(selection),FirstY-U(113));
             int cost=BakeryBusiness.UpgradePrice(selection);
             bool idle=Store.CanManage && Store.Step==BakeStep.Empty;
+            string warning=idle ? IngredientWarning(cost) : null;
+            Panel(DialogW,U(warning==null ? 174 : 228));
+            bool shelf=selection==FitOut.Showcase && Store.Continuous;
+            Title(UpgradeLabel(selection)+" 바꾸기",shelf && ShelfLink());
+            Draw(Leaf,UpgradeArt(selection),0,FirstY-U(45),U(80),U(80));
+            Line(shelf ? ShelfImpact() : UpgradeEffect(selection),FirstY-U(113),shelf ? Theme.caption : Theme.body);
             Line(idle ? $"보유 {Gold(Store.Cash)}골드   ·   설비비 {Count(cost)}골드" :
                 "굽는 빵이 없을 때 바꿀 수 있어요.",FirstY-U(153),Theme.caption);
+            if (warning!=null) Ribbon(warning,FirstY-U(198));
             Footer("Cancel","돌아가기",()=>ShowPage(Page.Equipment),-1,false);
             var buy=Footer("Buy equipment",cost>Store.Cash ? "골드 부족" : "설치하기",()=>
             {
@@ -609,6 +615,8 @@ namespace CheeseCat.Atelier
                     Post(Foley.Coins);
                     ShowPage(Page.Floor);
                 },true);
+            else if (run.CanAskMill && id==Bread.Cheese)
+                Answer("Mill order","무료 재료로 치즈빵 반죽",AskMill,true);
             else if (run.Ticket!=TicketPrep.Missing)
                 Answer("Continue order",FollowTicket(),ContinueTicket,true);
             else if (Store.Stranded!=Bread.None)

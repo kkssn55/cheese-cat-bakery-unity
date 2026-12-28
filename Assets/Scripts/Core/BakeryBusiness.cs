@@ -130,7 +130,8 @@ namespace CheeseCat
         public bool CanOpen => Hours == ShopHours.Preparing && OnDisplay > 0;
         public bool CanClose => !Continuous && Hours == ShopHours.Open && Completed == Guests &&
             Customer == BuyerStep.None && Step == BakeStep.Empty;
-        public int Capacity => Owns(FitOut.Showcase) ? 10 : 6;
+        public const int LargeCase=10;
+        public int Capacity => Owns(FitOut.Showcase) ? LargeCase : 6;
         public int BatchLimit => Owns(FitOut.Mixer) ? 5 : 3;
         public int OnDisplay => Sum(book.stock);
         public int UnitsSold => Sum(book.sold);

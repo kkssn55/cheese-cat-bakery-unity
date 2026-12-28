@@ -4,6 +4,37 @@ namespace CheeseCat.Atelier
 {
     public sealed partial class ShopHud
     {
+        Page shelfFrom;
+
+        string ShelfSummary()
+        {
+            var s=Store.InspectShelf();
+            return Store.Automatic ? $"목표 {s.Needed}칸 · 현재 {s.Capacity}칸" : $"사용 {s.Used}칸 · 현재 {s.Capacity}칸";
+        }
+
+        string ShelfImpact()
+        {
+            var s=Store.InspectShelf();
+            if (!Store.Automatic) return $"지금 {s.Used}/{s.Capacity}칸 사용 · 설치하면 {BakeryBusiness.LargeCase}칸";
+            if (s.Remaining>=0) return $"목표까지 {s.Needed}칸 · 지금 {s.Capacity}칸으로 충분해요";
+            string after=s.AfterUpgrade<0 ? $"설치해도 {-s.AfterUpgrade}칸 부족" :
+                s.AfterUpgrade==0 ? "설치하면 꼭 맞아요" : $"설치하면 {s.AfterUpgrade}칸 여유";
+            return $"목표까지 {-s.Remaining}칸 부족 · {after}";
+        }
+
+        bool ShelfLink()
+        {
+            var plan=Store.InspectShelf();
+            if (!plan.CanTrim) return false;
+            TopLink("Review shelf","목표 조정",()=>
+            {
+                shelfFrom=page;
+                chosenBread=plan.Choice;
+                ShowPage(Page.ShelfGoal);
+            });
+            return true;
+        }
+
         void TicketGoal()
         {
             if (!run.CanRefillTicket) return;
@@ -17,17 +48,25 @@ namespace CheeseCat.Atelier
             var id=chosenBread;
             bool compare=page==Page.CompareGoal, ticket=page==Page.TicketGoal;
             int day=Store.Day, completed=Store.Completed;
+            bool shelf=page==Page.ShelfGoal;
+            var offer=shelf ? Store.InspectShelf() : default;
+            if (shelf && (!offer.CanTrim || offer.Choice!=id)) { ShowPage(shelfFrom); return; }
             var c=Store.RecentChange;
             if (compare && !Store.CompareRefill(c,id,0,out _,out _,out _)) { ShowPage(Page.Compare); return; }
-            int current=Store.Goal(id), selected=compare || ticket ? 1 : current;
+            int current=Store.Goal(id), selected=shelf ? offer.Suggested : compare || ticket ? 1 : current;
             Panel(MenuW,2*Row+4*TextRow);
-            Title(Name(id)+(compare ? " 보충 비교" : " 보충 목표"));
+            Title(Name(id)+(shelf ? " 목표 조정" : compare ? " 보충 비교" : " 보충 목표"));
             var quantity=Line("",FirstY-.5f*TextRow);
             float y=FirstY-TextRow-Gap-ActionHeight/2;
             float edge=Inner/2-Touch/2;
             var less=Key(Leaf,"Fewer loaves",()=>{},-edge,y,Touch,ActionHeight,"-");
             var more=Key(Leaf,"More loaves",()=>{},edge,y,Touch,ActionHeight,"+");
             var bar=PaperSlider("Target stock",-edge+Touch/2+Gap,edge-Touch/2-Gap,y,ActionHeight,Store.Capacity);
+            if (shelf)
+            {
+                bar.minValue=offer.Minimum;
+                bar.maxValue=current;
+            }
             bar.SetValueWithoutNotify(selected);
             less.RepeatPreview=more.RepeatPreview=true;
             less.onClick.AddListener(()=>bar.value--);
@@ -36,9 +75,18 @@ namespace CheeseCat.Atelier
             var accounted=Line("",row-.5f*TextRow,Theme.caption);
             var bill=Line("",row-1.56f*TextRow,Theme.caption);
             var notice=hintLine=Line("",row-2.62f*TextRow,Theme.caption);
-            Footer("Keep target",compare || ticket ? "취소" : "유지하기",BackPage,-1,false);
-            var set=Footer("Set target",compare ? "목표만 바꾸기" : ticket ? "자동 보충 시작" : "목표 바꾸기",()=>
+            Footer("Keep target",compare || ticket || shelf ? "취소" : "유지하기",BackPage,-1,false);
+            var set=Footer("Set target",compare || shelf ? "목표만 바꾸기" : ticket ? "자동 보충 시작" : "목표 바꾸기",()=>
             {
+                if (shelf)
+                {
+                    bool changed=Store.TrimShelf(offer,selected);
+                    if (changed) Post(Foley.Page);
+                    // A quick second tap must never buy the case.
+                    ShowPage(shelfFrom==Page.Plan ? Page.Advice : Page.Equipment);
+                    Toast(changed ? $"{Name(id)} 목표 {selected}개 · 지출 없음" : "진열 수량이 달라졌어요.");
+                    return;
+                }
                 if (ticket)
                 {
                     bool applied=run.SetTicketGoal(day,completed,id,selected);
@@ -65,6 +113,21 @@ namespace CheeseCat.Atelier
                 selected=Mathf.RoundToInt(value);
                 quantity.text=$"지금 목표 {current}개   ·   새 목표 {selected}개";
                 GoalEstimate plan;
+                if (shelf)
+                {
+                    int rest=Store.EstimateGoal(id,selected).SpaceAtTargets;
+                    accounted.text=$"남은 주문 {Store.Demand(id)}개 · 이미 준비한 빵 {Store.Reserved(id)}개";
+                    bill.text=$"진열대 {offer.Capacity}칸 · 필요한 자리 {offer.Needed}칸에서 {offer.Capacity-rest}칸으로";
+                    notice.text=rest<0 ? $"조정해도 {-rest}칸 부족해요. 팔면 빈자리가 생겨요." :
+                        rest==0 ? "지금 진열대에 꼭 맞아요." : $"진열대를 안 사도 {rest}칸 남아요.";
+                    less.interactable=selected>offer.Minimum;
+                    more.interactable=selected<current;
+                    Surface(less).Hint=$"주문과 준비한 빵을 위해 {offer.Minimum}개는 남겨요";
+                    Surface(more).Hint="원래 목표까지 올릴 수 있어요";
+                    set.interactable=current!=selected;
+                    Surface(set).Hint=set.interactable ? null : "지금 설정과 같아요";
+                    return;
+                }
                 bool previous=compare && c.kind==ChangeKind.Menu && !Store.EstimateGoal(id,0).Active;
                 if (compare)
                 {

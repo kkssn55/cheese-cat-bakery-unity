@@ -58,6 +58,23 @@ namespace CheeseCat
             }
         }
 
+        // The mill already pays for one cheese loaf if the last coin
+        // is spent. Only take this path on a deliberate press. Never use
+        // the offer to replace a hand-picked bowl, route, or another job.
+        public bool CanAskMill => Store.Continuous && CanChangeOrder && !HoldingBowl &&
+            Store.InBowl==0 && Store.Trial==null && NextRecipe==Bread.None &&
+            Store.Sample && Store.FirstBatchQuote().Count==0;
+
+        public bool AskMill(int day,int guest)
+        {
+            if (day!=Store.Day || guest!=Store.Completed || !CanAskMill) return false;
+            if (!Prepare(Bread.Cheese) || !Queue(WorkPlace.Board)) return false;
+            // A reward or policy edit while collecting flour must never
+            // turn a free loaf into a charge. Only the walk is transient.
+            millOrder=true;
+            return true;
+        }
+
         // Only offer a persistent refill when an actual guest would buy
         // this loaf. Never take an unpaid mix or an already promised tray
         // from the owner. A separate choice to bake by hand remains valid.

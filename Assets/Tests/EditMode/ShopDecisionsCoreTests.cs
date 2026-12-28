@@ -362,6 +362,103 @@ namespace CheeseCat.Tests
         }
 
         [Test]
+        public void CaseExplainsTheActualShortfallAndCanSaveAnUnneededPurchase()
+        {
+            var s=Open(70).Store;
+            Assert.That(s.TrackProject(FitOut.Showcase));
+            var plan=s.InspectShelf();
+            Assert.That(plan.Capacity==6 && plan.Used==0 && plan.Needed==5 && plan.Remaining==1 &&
+                plan.AfterUpgrade==5 && !plan.CanTrim);
+            Assert.That(s.SetGoal(Bread.Croissant,5) && s.SetGoal(Bread.Cheese,4));
+            plan=s.InspectShelf();
+            Assert.That(plan.Needed==9 && plan.Remaining==-3 && plan.AfterUpgrade==1);
+            Assert.That(plan.Choice==Bread.Croissant && plan.Current==5 && plan.Minimum==2 && plan.Suggested==2);
+            Assert.That(s.EstimateGoal(plan.Choice,2).SpaceAtTargets==0);
+            Assert.That(s.Cash==70 && s.Capacity==6 && s.Materials==0 && s.Purchases==0);
+            Assert.That(!s.TrimShelf(plan,1) && !s.TrimShelf(plan,5) && !s.TrimShelf(default,2));
+            Assert.That(s.TrimShelf(plan,2) && !s.TrimShelf(plan,3));
+            s=Check(s);
+            Assert.That(s.InspectShelf().Remaining==0 && !s.InspectShelf().CanTrim);
+            Assert.That(s.Goal(Bread.Cheese)==4 && s.Goal(Bread.Croissant)==2 && s.TrackedProject==FitOut.Showcase &&
+                s.Cash==70 && s.Purchases==0 && s.Materials==0 && s.Automatic && s.MenuSelection==0);
+            Assert.That(s.Improve(FitOut.Showcase) && !s.TrimShelf(plan,3));
+            s=Check(s);
+            Assert.That(s.Capacity==10 && s.InspectShelf().Remaining==4 && s.Purchases==45 && s.Cash==25);
+        }
+
+        [Test]
+        public void CountPaidLoavesAndUnlistedBreadExactlyOnceInTheCase()
+        {
+            var s=Open(100,2).Store;
+            Assert.That(s.SetGoal(Bread.Cheese,6) && s.SetGoal(Bread.Croissant,5));
+            Assert.That(s.Add(Ingredient.Flour) && s.Add(Ingredient.Milk) && s.Knead());
+            Assert.That(s.Reserved(Bread.Cheese)==5 && s.OnDisplay==2);
+            var before=s.InspectShelf();
+            Assert.That(before.Capacity==6 && before.Used==5 && before.Needed==11 && before.AfterUpgrade==-1);
+            Assert.That(before.Choice==Bread.Croissant && before.Suggested==2);
+            Assert.That(s.PostMenu(1<<(int)Bread.Croissant) && !s.TrimShelf(before,2));
+            var next=Check(s).InspectShelf();
+            Assert.That(next.Used==5 && next.Needed==10 && next.AfterUpgrade==0);
+            Assert.That(!next.CanTrim && s.Demand(Bread.Croissant)==5);
+            Assert.That(s.Reserved(Bread.Cheese)==5 && s.Goal(Bread.Cheese)==6 && s.Goal(Bread.Croissant)==5);
+        }
+
+        [Test]
+        public void AvoidCuttingAutoDispatchOrInactiveOrManualTargets()
+        {
+            var b=Open().Store.Snapshot();
+            b.staff=b.floor=b.branches=1;
+            Assert.That(BakeryBusiness.TryRestore(b,out var s));
+            Assert.That(s.Order(0,2) && s.SetAutoShip(0,true));
+            Assert.That(s.SetGoal(Bread.Croissant,6));
+            var pressure=s.InspectShelf();
+            Assert.That(!pressure.CanTrim && pressure.Needed==9);
+            Assert.That(s.PostMenu(2) && s.InspectShelf().Needed==9 && !s.InspectShelf().CanTrim);
+            Assert.That(s.SetAutoShip(0,false) && s.InspectShelf().Needed==3);
+            Assert.That(s.PostMenu(0));
+            var offer=s.InspectShelf();
+            Assert.That(offer.CanTrim);
+            Assert.That(s.SetAutoShip(0,true) && !s.TrimShelf(offer,2));
+            Assert.That(s.SetAutoShip(0,false) && s.InspectShelf().CanTrim);
+            var run=new ShopRun(s);
+            run.Automate(false);
+            Assert.That(!s.InspectShelf().CanTrim && !s.TrimShelf(offer,2));
+            Assert.That(Check(s).Goal(Bread.Croissant)==6 && !s.Automatic && s.Shipped==0);
+        }
+
+        [Test]
+        public void GoalReductionNeverErasesAWaitingTicketOrTrimsBelowOne()
+        {
+            var s=Open().Store;
+            s.Advance(BakeryBusiness.Visit);
+            Assert.That(s.Wanted==Bread.Cheese);
+            Assert.That(s.PostMenu(1<<(int)Bread.Croissant) && s.SetGoal(Bread.Cheese,6));
+            var plan=s.InspectShelf();
+            Assert.That(s.Demand(Bread.Cheese)==1 && plan.Choice==Bread.Cheese && plan.Needed==8 &&
+                plan.Minimum==1 && plan.Suggested==4);
+            Assert.That(!s.TrimShelf(plan,0) && s.TrimShelf(plan,1));
+            var copy=Check(s);
+            Assert.That(copy.Wanted==Bread.Cheese && copy.Goal(Bread.Cheese)==1 && copy.Completed==0 &&
+                copy.VisitTime==BakeryBusiness.Visit && copy.InspectShelf().Needed==3);
+        }
+
+        [Test]
+        public void PrioritizeTheMostFreeableSlotsAndRespectSupplyAlreadyInTheCase()
+        {
+            var s=Open(110,4).Store;
+            Assert.That(s.SetGoal(Bread.Cheese,6) && s.SetGoal(Bread.Croissant,6));
+            var plan=s.InspectShelf();
+            Assert.That(plan.Remaining==-6 && plan.AfterUpgrade==-2 && plan.Choice==Bread.Croissant &&
+                plan.Suggested==2);
+            Assert.That(s.TrimShelf(plan,2));
+            plan=s.InspectShelf();
+            Assert.That(plan.Remaining==-2 && plan.Choice==Bread.Cheese && plan.Minimum==4 && plan.Suggested==4);
+            Assert.That(!s.TrimShelf(plan,3) && s.TrimShelf(plan,4));
+            s=Check(s);
+            Assert.That(s.Stock(Bread.Cheese)==4 && s.InspectShelf().Remaining==0 && s.Materials==20 && s.Cash==110);
+        }
+
+        [Test]
         public void PurchaseQuoteCountsEveryPaidPieceOnlyOnceAndIncludesPantrySavings()
         {
             var s=Open(34,2,false).Store;
