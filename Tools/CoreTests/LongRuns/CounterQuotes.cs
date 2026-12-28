@@ -23,18 +23,29 @@ static class CounterQuotes
         run.Tick(Step/1000f);
     }
 
-    static void Play(TextWriter table,int pair,ShopBook save,bool undo)
+    static void Play(TextWriter table,int pair,ShopBook save,bool undo,int refill=0)
     {
         var s=Restore(save);
         var change=s.RecentChange;
         if (!s.CompareChange(change,out var keep,out var other)) throw new Exception("Missing comparison");
-        var quote=undo ? other : keep;
         int wallet=s.Cash, sold=s.Served, free=s.Space;
+        GoalEstimate plan=default;
+        if (refill!=0)
+        {
+            // Re-use the very same decision point. A higher goal at the start
+            // of the day would already have changed cash, stock and oven time.
+            if (!s.CompareRefill(change,Bread.Croissant,refill,out keep,out other,out plan) ||
+                !s.ApplyRefill(change,Bread.Croissant,refill) ||
+                s.ApplyRefill(change,Bread.Croissant,refill) || s.MenuSelection!=save.dining.menu ||
+                !s.RecentChange.Equals(change)) throw new Exception("Cannot test one single edit");
+            s=Restore(s.Snapshot());
+        }
+        var quote=undo ? other : keep;
         if (undo && !s.RevertChange(change)) throw new Exception("Cannot restore policy");
         bool menu=change.kind==ChangeKind.Menu;
         var live=menu ? s.EstimateBoard(s.MenuSelection) : s.Estimate(change.bread,s.PricePercent(change.bread));
         if (!quote.Equals(live) || s.Served!=sold || s.Cash!=wallet || s.Space!=free ||
-            s.Goal(Bread.Cheese)!=save.targets[1] || s.Goal(Bread.Croissant)!=save.targets[2])
+            s.Goal(Bread.Cheese)!=save.targets[1] || s.Goal(Bread.Croissant)!=(refill==0 ? save.targets[2] : refill))
             throw new Exception("Preview and actual decision disagree");
         var run=new ShopRun(s);
         bool tomorrow=s.PreviewTomorrow;
@@ -73,6 +84,13 @@ static class CounterQuotes
             bought==quote.Buyers && receipts!=quote.Receipts)
             throw new Exception($"Wrong forecast at pair {pair}, undo={undo} expected={quote.Requests}/{quote.Buyers}/{quote.Margin}, got={orders}/{bought}/{margin}");
         Restore(s.Snapshot());
+        if (refill!=0)
+        {
+            table.WriteLine(string.Join("\t",pair,refill,undo?1:0,plan.Batch,plan.Bill,plan.CashAfter,plan.FreeSpace,
+                plan.SpaceAtTargets,quote.Covered,quote.CoveredMargin,bought,margin,empty,dear,receipts,
+                duration,s.Reserved(Bread.Cheese),s.Reserved(Bread.Croissant),s.Cash));
+            return;
+        }
         table.WriteLine(string.Join("\t",pair,change.kind,change.bread,change.before,change.after,
             menu ? s.PricePercent(Bread.Croissant) : change.after,
             save.day,save.completed,save.cash,save.targets[1],save.targets[2],save.staff,save.dining.moreTables?1:0,
@@ -87,6 +105,9 @@ static class CounterQuotes
         int pair=0;
         using var table=File.CreateText("quotes.tsv");
         table.WriteLine("pair\tkind\tbread\told\tcurrent\ttag\tday\tdone\tcash\tcheese\troll\tclerk\ttables\tundo\tquotedDay\torders\tforecast\tmargin\tbuyers\trealMargin\tempty\tover\tsales\telapsedMs\tcovered\tplanMargin\tfirstMissing");
+        using var targets=File.CreateText("refills.tsv");
+        targets.WriteLine("pair\tgoal\tundo\tbatch\tbill\tafterTray\tspace\tremaining\tcovered\tplanMargin\tbuyers\trealMargin\tempty\tover\tsales\telapsedMs\tcheeseLeft\trollLeft\tcash");
+        int retries=0;
         foreach (int day in new[]{1,4,12})
         foreach (bool clerk in new[]{false,true})
         foreach (int target in new[]{1,3})
@@ -126,7 +147,15 @@ static class CounterQuotes
             pair++;
             Play(table,pair,save,false);
             Play(table,pair,save,true);
+            if (!s.CompareChange(s.RecentChange,out var current,out var previous)) throw new Exception("Lost note");
+            if (current.FirstMissing==Bread.None && previous.FirstMissing==Bread.None) continue;
+            for (int goal=1;goal<=s.Capacity;goal++)
+            {
+                Play(targets,pair,save,false,goal);
+                Play(targets,pair,save,true,goal);
+                retries++;
+            }
         }
-        Console.WriteLine($"quotes.tsv · {pair} pairs from {checks} restored books");
+        Console.WriteLine($"quotes.tsv · {pair} pairs, refills.tsv · {retries} more pairs from {checks} restored books");
     }
 }

@@ -34,8 +34,52 @@ def read(root):
     return rows
 
 
+def compare_refills(root, rows):
+    # Same in-progress stock, same guest at the counter. Do not compare
+    # against a different shop that had its goal set earlier in the day.
+    missing = {pair for (pair, _), r in rows.items() if r["firstMissing"] != "None"}
+    assert len(missing) == 310
+    trials = {}
+    with (root / "refills.tsv").open(encoding="utf-8") as stream:
+        for entry in csv.DictReader(stream, delimiter="\t"):
+            r = {k: int(v) for k, v in entry.items()}
+            pair, goal, undo = key = r["pair"], r["goal"], r["undo"]
+            assert key not in trials and pair in missing and 1 <= goal <= 6 and undo in (0, 1), key
+            q = rows[pair, undo]
+            assert q["roll"] == 0 and r["batch"] == min(3, goal, r["space"])
+            unit = {1: 7, 2: 5, 4: 7, 5: 5, 12: 6, 13: 7}[q["quotedDay"]]
+            assert r["bill"] == unit * r["batch"] and r["afterTray"] >= 0
+            assert min(r["cheeseLeft"], r["rollLeft"], r["sales"], r["cash"], r["empty"], r["over"]) >= 0
+            assert r["cheeseLeft"] + r["rollLeft"] <= 6 and r["elapsedMs"] > 0
+            assert r["buyers"] + r["empty"] + r["over"] == q["orders"]
+            # These particular runs have room for a first tray and enough cash.
+            assert r["buyers"] == r["covered"] == q["forecast"], key
+            assert r["realMargin"] == r["planMargin"] == q["margin"], key
+            trials[key] = r
+    assert set(trials) == set(product(missing, range(1, 7), (0, 1)))
+    summary = Counter()
+    for (pair, goal, undo), r in trials.items():
+        single = trials[pair, 1, undo]
+        assert single["sales"] == r["sales"] and single["remaining"] + 1 == r["remaining"] + goal
+        assert single["afterTray"] + single["bill"] == r["afterTray"] + r["bill"]
+        assert r["remaining"] == trials[pair, goal, 1 - undo]["remaining"]
+        delta = r["cash"] - single["cash"]
+        summary[goal, "short"] += r["remaining"] < 0
+        summary[goal, "less"] += delta < 0
+        summary[goal, "more"] += delta > 0
+        summary[goal, "improved"] += r["realMargin"] > rows[pair, undo]["realMargin"]
+        if undo:
+            before = rows[pair, 1]["realMargin"] - rows[pair, 0]["realMargin"]
+            after = r["realMargin"] - trials[pair, goal, 0]["realMargin"]
+            summary[goal, "reverse"] += before * after < 0
+    for goal in range(1, 7):
+        print("goal", goal, *(f"{key}={summary[goal, key]}" for key in (
+            "short", "less", "more", "improved", "reverse")))
+
+
 def compare(root):
     rows = read(root)
+    compare_refills(root, rows)
     tally = Counter()
     profiles = set()
     fields = ("kind", "bread", "old", "current", "tag", "day", "done", "cash", "cheese",
