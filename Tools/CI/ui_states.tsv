@@ -232,6 +232,9 @@ interface/ui-trade-clerk-cover.png	Schedule
 interface/ui-trade-break-time.png	Advice
 interface/ui-trade-back-ready.png	Advice
 interface/ui-trade-recovered.png	Schedule
+interface/ui-trade-preassign.png	Floor
+interface/ui-trade-cover-cost.png	Advice
+interface/ui-trade-covered.png	Advice
 bakery/01-kitchen.png	Floor
 bakery/02-forecast.png	Ledger
 bakery/03-recipes.png	Book

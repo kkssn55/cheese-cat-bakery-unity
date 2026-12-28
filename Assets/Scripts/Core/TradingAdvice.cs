@@ -151,6 +151,26 @@ namespace CheeseCat
             }
         }
 
+        // Offer the main oven before Cheese sets off. The side oven and a
+        // tray in someone's hands never need another pickup. Prefer keeping
+        // the till covered and don't interrupt a break that's still running.
+        public int RunnerCandidate
+        {
+            get
+            {
+                if (!Automatic || Staff==0 || Runner>=0 || Collecting ||
+                    Step!=BakeStep.InOven && Step!=BakeStep.Ready || Batch.Id!=Wanted) return -1;
+                int backup=-1;
+                for (int i=0;i<Staff;i++)
+                {
+                    if (!CanAssign(i,Duty.Serving) || Role(i)==Duty.Rest && RestMs(i)>0) continue;
+                    if (Role(i)!=Duty.Register) return i;
+                    backup=i;
+                }
+                return backup;
+            }
+        }
+
         public Advice InspectCounter()
         {
             var id=Wanted;
@@ -188,12 +208,13 @@ namespace CheeseCat
                 if (Automatic && Goal(id)==0 && Reserved(id)==0)
                     return Tip(Pressure.OffMenu,Suggestion.Goal,id);
                 if (Step==BakeStep.Ready || Step==BakeStep.OnTray)
-                    return Tip(Pressure.Late,Runner<0 && Staff>0 && Automatic ? Suggestion.Assign : Suggestion.Collect,id);
+                    return Tip(Pressure.Late,RunnerCandidate>=0 ? Suggestion.Assign : Suggestion.Collect,id);
                 if (Reserved(id)>0 || Step==BakeStep.InOven)
                 {
                     if (Tables>2 && Staff>0 && !Owns(FitOut.SideOven))
                         next=Owns(FitOut.Oven) ? FitOut.SideOven : FitOut.Oven;
-                    return Tip(Pressure.Busy,next.HasValue ? Suggestion.Ledger : Suggestion.EditMenu,id);
+                    return Tip(Pressure.Busy,RunnerCandidate>=0 ? Suggestion.Assign :
+                        next.HasValue ? Suggestion.Ledger : Suggestion.EditMenu,id);
                 }
                 return Tip(Pressure.SoldOut,Suggestion.Prepare,id);
             }

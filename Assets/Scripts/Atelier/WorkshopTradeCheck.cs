@@ -12,7 +12,7 @@ namespace CheeseCat.Atelier
     public sealed partial class WorkshopEntry
     {
         bool tradeOnly, tradeFilm;
-        const int DecisionViews=176;
+        const int DecisionViews=179;
         int decisionFrame;
 
         // The optional film uses the same pointer events and 20 Hz shop ticks as the
@@ -1637,6 +1637,40 @@ namespace CheeseCat.Atelier
             yield return null;
             ShopClick("Go to work");
             Need(!hud.Blocked && s.Cashier==0 && s.ShiftReview==-1 && Says("1일차"),"No return to work");
+            RoundTrip();
+
+            var handoff=seed.Snapshot();
+            handoff.floor=handoff.staff=1;
+            s=Load(handoff);
+            Need(s.SetPortions(1) && s.Add(Ingredient.Flour) && s.Add(Ingredient.Milk) && s.Knead(),
+                "No opening order");
+            s.Advance(s.Remaining);
+            Need(s.UseOven(),"No fresh loaf");
+            owner.Automate(true);
+            foreach (var v in Live(13)) yield return v;
+            Need(Says("1일 · 진열") && s.Step==BakeStep.InOven && s.RunnerCandidate==0,
+                "No advance offer to help before the bell");
+            yield return "ui-trade-preassign";
+            ShopClick("Calendar");
+            Need(Says("진열 담당 보기") && s.Runner<0 && s.Cashier==0 && s.Materials==5,
+                $"Runner preview changed clerk {s.Cashier}, runner {s.Runner} or bill {s.Materials}");
+            yield return "ui-trade-cover-cost";
+            ShopClick("Quick help");
+            yield return null;
+            ShopClick("Slot Serving");
+            yield return null;
+            ShopClick("Go to work");
+            for (int i=0;i<210 && s.Delivery.Empty;i++)
+            {
+                TickBakery(.05f);
+                if (i%10==0) yield return null;
+            }
+            Need(s.Runner==0 && s.Cashier<0 && s.Delivery.Pieces(Bread.Cheese)==1 &&
+                s.RunnerCandidate<0 && !Says("1일 · 진열"),"Missed or duplicated the pickup");
+            ShopClick("Calendar");
+            Need(Says("진열 담당이 빵을 옮기고 있어요.") && !Says("진열 담당 보기"),"A second job for one loaf");
+            yield return "ui-trade-covered";
+            ShopClick("Close page");
             RoundTrip();
             audible=before;
             Debug.Log($"Bakery trading {Screen.width} screens={DecisionViews} assist=1 clerk=1 handoffMs=320 focusMs=600 zoom=0.8..1.6");

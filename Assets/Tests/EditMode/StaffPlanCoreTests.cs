@@ -124,6 +124,64 @@ namespace CheeseCat.Tests
             Assert.That(s.ShiftReview,Is.EqualTo(1));
         }
 
+        static ShopRun WaitingAtOven(int staff=1,bool cheese=true)
+        {
+            var run=ExpansionCoreTests.Shop(2,staff,0,day:1);
+            var s=run.Store;
+            Assert.That(s.Wanted,Is.EqualTo(Bread.Cheese));
+            Assert.That(s.Add(Ingredient.Flour) && (cheese || s.Add(Ingredient.Flour)) &&
+                s.Add(Ingredient.Milk) && s.Knead());
+            s.Advance(s.Remaining);
+            Assert.That(s.UseOven());
+            return run;
+        }
+
+        [Test]
+        public void SuggestARunnerDuringTheBakeWithoutTakingTheTillOrChargingAgain()
+        {
+            var run=WaitingAtOven();
+            var s=run.Store;
+            Assert.That(s.RunnerCandidate,Is.EqualTo(-1));
+            run.Automate(true);
+            int paid=s.Materials;
+            Assert.That(s.InspectCounter().Problem==Pressure.Busy && s.InspectCounter().Action==Suggestion.Assign);
+            Assert.That(s.RunnerCandidate==0 && s.Cashier==0 && s.Runner<0);
+            Assert.That(s.Assign(s.RunnerCandidate,Duty.Serving));
+            s.Advance(s.Remaining+BakeryBusiness.PickupWindow);
+            Assert.That(s.AtWorkWithTray(0) && s.RunnerCandidate==-1 && s.Delivery.bread==Bread.Cheese);
+            Assert.That(s.InspectCounter().Action!=Suggestion.Assign && s.Materials==paid);
+        }
+
+        [Test]
+        public void LeaveAPromisedPickupAndAnUnrelatedBatchAlone()
+        {
+            var run=WaitingAtOven();
+            var s=run.Store;
+            run.Automate(true);
+            Assert.That(run.Queue(WorkPlace.Oven) && s.RunnerCandidate<0);
+            s.Advance(s.Remaining);
+            Assert.That(s.InspectCounter().Action==Suggestion.Collect && s.RunnerCandidate<0);
+            var other=WaitingAtOven(cheese:false);
+            other.Automate(true);
+            Assert.That(other.Store.RunnerCandidate<0);
+            other.Store.Advance(other.Store.Remaining);
+            Assert.That(other.Store.UseOven() && other.Store.Step==BakeStep.OnTray && other.Store.RunnerCandidate<0);
+        }
+
+        [Test]
+        public void PreferAnAvailableColleagueAndRespectAnUnfinishedBreak()
+        {
+            var run=WaitingAtOven(2);
+            var s=run.Store;
+            run.Automate(true);
+            Assert.That(s.RunnerCandidate==-1 && s.Assign(1,Duty.Pantry));
+            Assert.That(s.RunnerCandidate==1 && s.Assign(1,Duty.Rest));
+            Assert.That(s.RestMs(1)>0 && s.RunnerCandidate==0 && s.Cashier==0);
+            Assert.That(s.Assign(0,Duty.Rest) && s.RunnerCandidate==-1);
+            s.Advance(s.RestMs(1));
+            Assert.That(s.Role(1)==Duty.Rest && s.RunnerCandidate>=0);
+        }
+
         [Test]
         public void NoSwapWhileServingAndBothTargetsAreAvailableAfterTheReturn()
         {

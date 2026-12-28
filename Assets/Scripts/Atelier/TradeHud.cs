@@ -205,23 +205,23 @@ namespace CheeseCat.Atelier
         }
 
         int calendarDay, shiftHint;
-        void DrawCalendar()
+        void DrawCalendar(bool canDelegate)
         {
             int at=Store.Continuous ? Store.ShiftReview : -1;
-            int hint=at<0 ? 0 : Store.Role(at)!=Duty.Rest ? 1 : Store.RestMs(at)>0 ? 2 : 3;
+            int hint=at<0 ? canDelegate ? 4 : 0 : Store.Role(at)!=Duty.Rest ? 1 : Store.RestMs(at)>0 ? 2 : 3;
             if (calendarDay==Store.Day && hint==shiftHint) return;
             calendarDay=Store.Day;
             shiftHint=hint;
-            string prompt=hint==1 ? "교대" : hint==2 ? "휴식" : "복귀";
+            string prompt=hint switch { 1 => "교대", 2 => "휴식", 3 => "복귀", _ => "진열" };
             calendar.text=hint!=0 && Store.Day<10000 ? Store.Day+"일 · "+prompt :
                 Store.Day<100 ? Store.Day+"일차" : Gold(Store.Day)+"일";
-            Surface(dateCard).Hint=hint==0 ? "다음 투자와 손님 대기" : "알바 "+prompt+"와 다음 투자";
+            Surface(dateCard).Hint=hint==0 ? "다음 투자와 손님 대기" : hint==4 ?
+                "진열 담당과 다음 투자" : "알바 "+prompt+"와 다음 투자";
         }
 
         void DrawTrade(BakehouseView room,float dt)
         {
             DrawTap(dt);
-            DrawCalendar();
             DrawMail();
             BayMarkers(room);
             bool live=Store.Continuous;
@@ -262,7 +262,9 @@ namespace CheeseCat.Atelier
             }
             // Share the floor bottleneck with the calendar sheet. A spare
             // showcase can be more urgent than the next room in the ladder.
-            var next=live ? Store.InspectCounter().Project : null;
+            var advice=live ? Store.InspectCounter() : default;
+            DrawCalendar(advice.Action==Suggestion.Assign && advice.Problem!=Pressure.Price);
+            var next=advice.Project;
             var style=next.HasValue ? WindowStyle.Original : Store.NextStyle;
             int styleCost=Store.StyleCost(style);
             var project=next.HasValue ? Store.Project(next.Value) : default;
@@ -355,10 +357,17 @@ namespace CheeseCat.Atelier
                     return why+" · 남은 빵을 메뉴에 올려요.";
                 case Pressure.SoldOut: return Name(a.Bread)+" 품절 · 지금 한 판 구워요.";
                 case Pressure.Ready: return "지금 빵을 건네면 기다리지 않아요.";
-                case Pressure.Busy: return "굽는 동안 손님이 기다리고 있어요.";
+                case Pressure.Late when a.Action==Suggestion.Assign:
+                case Pressure.Busy when a.Action==Suggestion.Assign:
+                    int runner=Store.RunnerCandidate;
+                    return runner==Store.Cashier && Store.ClerkMatches>0 ?
+                        $"진열로 옮기면 계산대가 비어요 · 할인 {Store.ClerkMatches}건" :
+                        $"{StaffName(runner)}에게 맡기면 구운 빵을 진열해요.";
+                case Pressure.Busy: return Store.Delivery.Pieces(a.Bread)>0 ?
+                    "진열 담당이 빵을 옮기고 있어요." : "굽는 동안 손님이 기다리고 있어요.";
                 case Pressure.Late:
-                    if (a.Action!=Suggestion.Rest) return a.Action==Suggestion.Assign ?
-                        "진열 담당이 있으면 화덕에서 꺼내 줘요." : "구운 빵을 꺼내 진열해요.";
+                    if (a.Action!=Suggestion.Rest) return Store.Step==BakeStep.OnTray ?
+                        "치즈가 든 빵을 진열대에 놓아요." : "구운 빵을 꺼내 진열해요.";
                     int tired=Store.NeedsRest;
                     return Store.Cashier==tired && Store.ClerkMatches>0 ?
                         $"쉬면 계산대가 비어요 · 할인 가능 {Store.ClerkMatches}건" :
@@ -374,7 +383,8 @@ namespace CheeseCat.Atelier
         {
             Suggestion.Price => "가격 비교", Suggestion.Goal => "재고 조정", Suggestion.Match => "이번만 할인",
             Suggestion.Offer => "손님 응대", Suggestion.Introduce => "다음 손님에게 소개",
-            Suggestion.Assign or Suggestion.Rest => "업무 나누기",
+            Suggestion.Assign => a.Problem==Pressure.Price ? "계산 담당 보기" : "진열 담당 보기",
+            Suggestion.Rest => "업무 나누기",
             Suggestion.Prepare => "재료 담기", Suggestion.Collect => "진열하기",
             Suggestion.Send => "지점 납품", Suggestion.Serve => "빵 건네기", Suggestion.Ledger => "가게 장부", _ => "메뉴판 편집"
         };
@@ -391,8 +401,8 @@ namespace CheeseCat.Atelier
                 case Suggestion.Introduce: Introduce(); return;
                 case Suggestion.Offer: ShowPage(Store.Customer==BuyerStep.Waiting ? Page.Customer : Page.Ledger); return;
                 case Suggestion.Assign: case Suggestion.Rest:
-                    var duty=a.Problem==Pressure.Late ? Duty.Serving : Duty.Register;
-                    worker=a.Action==Suggestion.Rest ? Store.NeedsRest : Store.CanAssign(0,duty) ? 0 : 1;
+                    worker=a.Action==Suggestion.Rest ? Store.NeedsRest :
+                        a.Problem!=Pressure.Price ? Store.RunnerCandidate : Store.CanAssign(0,Duty.Register) ? 0 : 1;
                     ShowPage(Page.Schedule);
                     return;
                 case Suggestion.Prepare:
