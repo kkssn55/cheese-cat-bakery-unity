@@ -68,7 +68,7 @@ namespace CheeseCat.Atelier
                 float size=Mathf.Min(U(56),h-U(102));
                 Draw(row,art.MenuPicture(offer.Bread),0,(h-size)*.5f-U(7),size,size);
                 Label(row,Name(offer.Bread),Theme.body,0,-h/2+U(72),CardW-U(14),U(32),TextAnchor.MiddleCenter,true);
-                Label(row,$"{offer.Price}골드 × {offer.Pieces}개",Theme.caption,0,-h/2+U(44),CardW-U(10),U(27));
+                CoinLabel(row,$"{offer.Price}골드 × {offer.Pieces}개",0,-h/2+U(44),CardW-U(14),U(22),Theme.caption,U(27));
                 string line=!known ? "레시피 필요" : i==current.next ? tomorrow ? "내일 계약" : "오늘 계약" :
                     $"최대 매출 {offer.Pieces*offer.Price}";
                 Label(row,line,Theme.caption,0,-h/2+U(18),CardW-U(12),U(27));

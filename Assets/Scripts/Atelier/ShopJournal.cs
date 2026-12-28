@@ -103,12 +103,21 @@ namespace CheeseCat.Atelier
             };
         }
 
-        void Amount(Transform parent,int price,float x,float y,bool shortfall=false)
+        // Price and coin always travel together on the paper, including
+        // a disabled purchase, a quantity quote or a two-digit selling price.
+        void CoinLabel(Transform parent,string words,float x,float y,float width,float diameter,
+            int typeSize,float height,bool shortfall=false)
         {
-            float size=U(32);
-            Symbol(parent,art.Tool("coin"),x-U(36),y,size,shortfall ? Pigment.Cocoa600 : Pigment.Cheese400);
-            Label(parent,Count(price),Theme.smallButton,x+U(21),y,U(78),TextRow);
+            float slot=diameter+U(7);
+            var tag=Label(parent,words,typeSize,0,0,width-slot,height);
+            float w=Mathf.Min(width-slot,tag.preferredWidth+U(9));
+            Symbol(parent,art.Tool("coin"),x-(w+slot-diameter)*.5f,y,diameter,
+                shortfall ? Pigment.Cocoa600 : Pigment.Cheese400);
+            Position(tag.transform,x+slot*.5f,y,w,height);
         }
+
+        void Amount(Transform parent,int price,float x,float y,bool shortfall=false) =>
+            CoinLabel(parent,Count(price),x,y,U(130),U(32),Theme.smallButton,TextRow,shortfall);
 
         void Ribbon(string text,float y,float reserveRight=0,bool information=false)
         {

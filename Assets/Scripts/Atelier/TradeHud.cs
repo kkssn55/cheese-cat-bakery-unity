@@ -804,12 +804,13 @@ namespace CheeseCat.Atelier
                 var picture=Draw(face,option.HasValue ? PictureFor(item) : art.Tool("paw"),
                     -w/2+U(43),0,U(58),U(58));
                 string name="자동 추천",effect="지금 필요한 것";
+                int price=0;
                 if (option.HasValue)
                 {
                     name=ShortProject(item);
                     if (can)
                     {
-                        name+=" "+Store.Project(item).Cost+"골드";
+                        price=Store.Project(item).Cost;
                         effect=InvestmentLabel(item);
                     }
                     else
@@ -825,7 +826,16 @@ namespace CheeseCat.Atelier
                 }
                 bool tracked=Store.TrackedProject==option;
                 Selected(card,tracked);
-                Label(face,name,Theme.body,U(tracked ? 18 : 34),U(16),w-U(tracked ? 124 : 92),TextRow);
+                float left=-w/2+U(80), right=w/2-U(tracked ? 41 : 12);
+                if (price>0)
+                {
+                    // Allow three digits after the picture. Leave the top right
+                    // free for the same selection mark as on the recipe cards.
+                    float bill=U(price>=100 ? 74 : 62);
+                    CoinLabel(face,Count(price),right-bill/2,U(16),bill,U(22),Theme.caption,TextRow);
+                    right-=bill+U(4);
+                }
+                Label(face,name,Theme.body,(left+right)/2,U(16),right-left,TextRow);
                 Label(face,effect,Theme.caption,U(34),-U(17),w-U(92),TextRow);
             }
         }

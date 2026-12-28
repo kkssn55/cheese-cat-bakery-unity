@@ -83,12 +83,7 @@ namespace CheeseCat.Atelier
             else
             {
                 string words=locked || costing ? price : Count(Store.Price(r.Id))+" · "+price;
-                float d=U(landscape ? 24 : 28), slot=d+U(7);
-                var tag=Label(face,words,Theme.caption,0,0,CardW-slot-U(16),TextRow);
-                float width=UnityEngine.Mathf.Min(CardW-slot-U(16),tag.preferredWidth+U(9));
-                float yPrice=-recipeHeight*.265f;
-                Symbol(face,art.Tool("coin"),-(width+slot-d)*.5f,yPrice,d,Pigment.Cheese400);
-                Position(tag.transform,slot*.5f,yPrice,width,TextRow);
+                CoinLabel(face,words,0,-recipeHeight*.265f,CardW-U(16),U(landscape ? 24 : 28),Theme.caption,TextRow);
             }
             Selected(tile,current);
         }
