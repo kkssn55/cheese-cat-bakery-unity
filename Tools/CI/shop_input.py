@@ -1280,7 +1280,10 @@ class Shop:
         capture = json.loads((self.out / "starts.json").read_text())
         offset = self.wall - capture["video"]
         times = {name: at for at, name in self.events}
-        if "work-preview" in times:
+        if "map-again" in times:
+            steps = ("options", "listen", "turn-up", "mute", "master-off", "map", "stroll",
+                     "map-again", "back-to-shop", "reopen", "continue")
+        elif "work-preview" in times:
             steps = ("hire-built", "clerk-sale", "paused-pantry", "paused-till", "current-role", "no-change", "worker-rest",
                      "work-preview", "till-back", "next-charge")
         elif "first-ticket" in times:
@@ -1411,11 +1414,14 @@ def exercise(exe, out, mode):
         with subprocess.Popen(command, env=env, stdout=subprocess.DEVNULL) as player:
             shop = None
             try:
-                if mode in ("ladder", "historical", "affordable", "signs", "ticket", "payment", "opening", "reprice", "once", "market", "decisions", "manual", "staffing", "rotation", "carry", "register", "invitation", "alternative", "waiting", "mill", "shelf", "sparse", "stocked", "recovery"):
+                if mode in ("settings", "ladder", "historical", "affordable", "signs", "ticket", "payment", "opening", "reprice", "once", "market", "decisions", "manual", "staffing", "rotation", "carry", "register", "invitation", "alternative", "waiting", "mill", "shelf", "sparse", "stocked", "recovery"):
                     with village_audio.capture(env, Path(work), out, long_session=mode == "ladder"):
                         shop = Shop(out)
                         shop.focus(exe)
-                        if mode == "ladder":
+                        if mode == "settings":
+                            from journey_settings import play, measure
+                            play(shop, home)
+                        elif mode == "ladder":
                             from journey_ladder import play
                             try:
                                 play(shop, home)
@@ -1458,6 +1464,8 @@ def exercise(exe, out, mode):
                             shop.decisions(home)
                     (out / "village.mp4").rename(out / (mode + ".mp4"))
                     shop.report_journey()
+                    if mode == "settings":
+                        measure(out, shop.wall, shop.events)
                 else:
                     shop = Shop(out)
                     shop.focus(exe)
@@ -1485,7 +1493,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("player", type=Path, help="Linux player executable")
     parser.add_argument("out", type=Path, help="A new output directory")
-    parser.add_argument("mode", choices=["ladder", "historical", "affordable", "signs", "ticket", "payment", "opening", "latency", "reprice", "once", "market", "decisions", "manual", "staffing", "rotation", "carry", "register", "invitation", "alternative", "waiting", "mill", "shelf", "sparse", "stocked", "recovery"])
+    parser.add_argument("mode", choices=["settings", "ladder", "historical", "affordable", "signs", "ticket", "payment", "opening", "latency", "reprice", "once", "market", "decisions", "manual", "staffing", "rotation", "carry", "register", "invitation", "alternative", "waiting", "mill", "shelf", "sparse", "stocked", "recovery"])
     args = parser.parse_args()
     exe = args.player.resolve(strict=True)
     if exe.name != "CheeseCatBakery.x86_64" or not os.access(exe, os.X_OK):

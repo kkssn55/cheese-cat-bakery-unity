@@ -271,7 +271,7 @@ class InterfaceLaunchTests(unittest.TestCase):
                 ios_launch.expect_interface("sim", self.root, "iphone")
         self.assertTrue(self.directory.exists())
 
-    def run_review(self, *, fault=False, changed=False):
+    def run_review(self, *, fault=False, changed=False, density="2.000"):
         def start():
             self.assertTrue((self.directory / "V1Posted.json").is_file())
             self.assertTrue((self.directory / "V5Posted.json").is_file())
@@ -284,13 +284,19 @@ class InterfaceLaunchTests(unittest.TestCase):
                 mock.patch.object(ios_launch.App, "shot"), \
                 mock.patch.object(ios_launch.App, "checkpoint", side_effect=[
                     self.book, ios_launch.Checkpoint(15, 1235, 56) if changed else self.book]), \
-                mock.patch.object(ui_review, "collect") as collect:
-            ios_launch.expect_interface("sim", self.root, "iphone")
+                mock.patch.object(ui_review, "collect", return_value=[
+                    {"density": density, "minTouchPt": "56.014"}]) as collect:
+            ios_launch.expect_interface("sim", self.root, "ipad-a16")
             collect.assert_called_once_with(self.directory, self.root / "interface")
             simctl.assert_called_once_with("get_app_container", "sim", ios_launch.APP_ID, "data")
 
     def test_only_fixtures_are_installed(self):
         self.run_review()
+        self.assertFalse(self.directory.exists())
+
+    def test_tablet_check_rejects_the_panel_dpi_conversion(self):
+        with self.assertRaisesRegex(ValueError, "UIKit points"):
+            self.run_review(density="1.650")
         self.assertFalse(self.directory.exists())
 
     def test_failed_player_check_is_reported(self):

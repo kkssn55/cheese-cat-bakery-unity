@@ -217,7 +217,7 @@ namespace CheeseCat.Atelier
                 input = new ShopControls(view,path,Request);
             }
             view.Root.gameObject.SetActive(true);
-            view.Frame(0,Safe,Screen.width,Screen.height);
+            view.Frame(0,Safe,Screen.width,Screen.height,hud.PixelDensity);
             view.Pose.Play("Wave",0,0);
             view.Illuminate(0,false);
             clock=opening=0;

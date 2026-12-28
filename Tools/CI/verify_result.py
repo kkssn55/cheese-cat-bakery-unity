@@ -56,6 +56,9 @@ def ios(folder):
     bridge = list(project.parent.parent.rglob(MOTION_BRIDGE))
     require(len(bridge) == 1 and "UIAccessibilityIsReduceMotionEnabled" in bridge[0].read_text(errors="replace"),
             "Reduce Motion bridge missing from the iOS export")
+    source = bridge[0].read_text(errors="replace")
+    require("CheeseCatViewScale" in source and "contentScaleFactor" in source,
+            "View scale bridge missing from the iOS export")
     require(MOTION_BRIDGE + " in Sources" in project.read_text(errors="replace"),
             "Reduce Motion bridge is not compiled")
     print("UIScene delegate", prepare_ios_upload.scene_delegate(project.parent.parent))

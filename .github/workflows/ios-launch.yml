@@ -86,8 +86,10 @@ jobs:
         include:
           - device: iPhone 17
             tag: iphone-17
+            gallery: ios-interface
           - device: iPad (A16)
             tag: ipad-a16
+            gallery: ios-tablet-interface
     needs: export
     if: ${{ !cancelled() && inputs.compare_runs == '' && (needs.export.result == 'success' || inputs.export_run != '') }}
     # TestFlight 업로드와 같은 Xcode 27 러너(GitHub 표준 러너).
@@ -140,15 +142,11 @@ jobs:
         timeout-minutes: 110
         env:
           MODEL: ${{ matrix.device }}
-          DEVICE_TAG: ${{ matrix.tag }}
         run: |
           APP=$(find "$RUNNER_TEMP/derived/Build/Products" -maxdepth 2 -name '*.app' | head -1)
           python3 Tools/CI/verify_result.py ios-app "$APP"
-          set -- --device "$MODEL" --temporary --village
-          if [ "$DEVICE_TAG" = iphone-17 ]; then
-            set -- "$@" --interface
-          fi
-          python3 -u Tools/CI/ios_launch.py "$APP" "$RUNNER_TEMP/launch" "$@"
+          python3 -u Tools/CI/ios_launch.py "$APP" "$RUNNER_TEMP/launch" \
+            --device "$MODEL" --temporary --village --interface
       # 결과를 받지 않고도 화면을 볼 수 있게 기록에 남긴다. 실패한 화면도 남는다.
       - name: Show the screens
         if: always()
@@ -170,11 +168,29 @@ jobs:
           retention-days: 7
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: always() && matrix.tag == 'iphone-17'
+        if: always()
         with:
-          name: ios-interface
+          name: ${{ matrix.gallery }}
           path: ${{ runner.temp }}/launch/interface/
           if-no-files-found: warn
+          retention-days: 7
+      # Keep the native tablet records with the walk, independently of the large PNG archive.
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: success() && matrix.tag == 'ipad-a16'
+        with:
+          name: ios-tablet-records
+          path: |
+            ${{ runner.temp }}/launch/interface/screens.tsv
+            ${{ runner.temp }}/launch/interface/response.tsv
+            ${{ runner.temp }}/launch/interface/complete.txt
+            ${{ runner.temp }}/launch/interface/interface/ui-start.png
+            ${{ runner.temp }}/launch/interface/interface/ui-live-menu.png
+            ${{ runner.temp }}/launch/interface/interface/ui-trade-roles.png
+            ${{ runner.temp }}/launch/interface/continuous/return-summary.png
+            ${{ runner.temp }}/launch/interface/bakery/20-options.png
+            ${{ runner.temp }}/launch/interface/bakery/25-recommend.png
+            ${{ runner.temp }}/launch/interface/lessons/lesson-01-profile.png
+          if-no-files-found: error
           retention-days: 7
 
   review:

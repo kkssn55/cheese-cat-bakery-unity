@@ -87,7 +87,7 @@ namespace CheeseCat.Atelier
                 {
                     minTouch=minText1080=edgeLeft=float.PositiveInfinity;
                     edgeRight=float.NegativeInfinity;
-                    float density=Mathf.Max(1,Screen.dpi/160);
+                    float density=hud.PixelDensity;
                     CheckVisibleHud(density);
                     size+=$" safe={Safe.xMin:F0},{Safe.yMin:F0},{Safe.width:F0},{Safe.height:F0}"+
                         $" touchPx={minTouch:F1} density={density:F3} text1080={minText1080:F1}"+

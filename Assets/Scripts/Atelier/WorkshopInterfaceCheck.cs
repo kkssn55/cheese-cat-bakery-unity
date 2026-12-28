@@ -221,20 +221,50 @@ namespace CheeseCat.Atelier
             }
         }
 
+        static readonly string[] Inks={"_Ink","_Mid","_Light","_Toast","_Dough","_Crumb","_Herb","_Sky"};
+
         int CheckArt()
         {
             var theme=art.theme;
             int pictures=0;
             var coin=art.Tool("coin");
-            Color gold=theme[Pigment.Cheese400];
-            if (QualitySettings.activeColorSpace==ColorSpace.Linear) gold=gold.linear;
+            var allowed=new HashSet<Vector4>();
+            var verified=new HashSet<Material>();
+            Vector4 Colour(Pigment pigment)
+            {
+                Color ink=theme[pigment];
+                return QualitySettings.activeColorSpace==ColorSpace.Linear ? ink.linear : ink;
+            }
+            for (int i=0;i<theme.Colours;i++) allowed.Add(Colour((Pigment)i));
+            void CheckMaterial(Material material)
+            {
+                if (!verified.Add(material)) return;
+                Need(material.shader==theme.print && material.GetTexture("_Fibre")==theme.fibre,
+                    "Mixed stationery on "+measure);
+                // The illustration shader replaces RGB. Checking only the
+                // Image tint would miss a foreign ink on a portrait or icon.
+                foreach (var ink in Inks)
+                    Need(allowed.Contains(material.GetVector(ink)),"Unlisted "+ink+" on "+material.name);
+            }
+            foreach (var raw in hud.Safe.parent.GetComponentsInChildren<RawImage>())
+            {
+                if (!raw.isActiveAndEnabled || raw.color.a==0) continue;
+                // The rendered room and the player's saved photograph are
+                // scene captures. Only the hand-lettered title is printed UI.
+                if (raw==livePaper || raw==backdrop || (hud.PhotoPrint && raw.texture==hud.PhotoPrint)) continue;
+                Need(raw.texture==art.lettering && raw.material.GetFloat("_Mode")==3 &&
+                    raw.material.GetFloat("_Illustration")==(float)Illustration.Title,
+                    "Unexpected raw image "+raw.name+" on "+measure);
+                CheckMaterial(raw.material);
+            }
             foreach (var image in hud.Safe.parent.GetComponentsInChildren<Image>())
             {
                 if (!image.isActiveAndEnabled || image.color.a==0) continue;
-                Need(image.sprite && image.material.shader==theme.print,"Unprinted image "+image.name);
+                Need(image.sprite,"Missing sprite "+image.name);
+                CheckMaterial(image.material);
                 float pass=image.material.GetFloat("_Mode");
                 if (image.sprite==coin)
-                    Need(pass==2 && image.material.GetVector("_Mid")==((Vector4)gold),
+                    Need(pass==2 && image.material.GetVector("_Mid")==Colour(Pigment.Cheese400),
                         "Wrong coin colour on "+measure);
                 if (pass>=1.5f && pass<3.5f)
                 {

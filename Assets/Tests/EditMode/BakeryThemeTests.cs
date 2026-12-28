@@ -59,6 +59,34 @@ namespace CheeseCat.Tests
             Assert.That(style.dimOpacity,Is.EqualTo(.45f));
         }
 
+        [TestCase(2360,1640,1.65f,2f,2f)]
+        [TestCase(2622,1206,2.038f,3f,3f)]
+        [TestCase(2340,1080,2.038f,3f,3f)]
+        [TestCase(1334,750,2.038f,2f,2.038f)]
+        [TestCase(2622,1206,0f,0f,3f)]
+        [TestCase(1920,1080,0f,0f,1f)]
+        public void PointMinimumUsesTheViewEvenWhenDpiIsLower(int width,int height,
+            float physical,float view,float expected)
+        {
+            var density=ShopHud.TouchDensity(width,height,physical,view);
+            Assert.That(density,Is.EqualTo(expected).Within(.0001f));
+            var parent=new GameObject("Point scale");
+            try
+            {
+                using var hud=new ShopHud(parent.transform,WorkshopArt.Load(),()=>{},()=>{});
+                PaperContrast.Fit(hud,new Rect(0,0,width,height),width,height,density);
+                var scale=hud.Safe.GetComponentInParent<Canvas>().scaleFactor;
+                Assert.That(hud.Touch*scale,Is.GreaterThanOrEqualTo(56*expected-.001f));
+                foreach (var key in new[] {hud.Open,hud.Home})
+                {
+                    var area=((RectTransform)key.transform).rect;
+                    Assert.That(Mathf.Min(area.width,area.height)*scale/expected,
+                        Is.GreaterThanOrEqualTo(55.999f),key.name);
+                }
+            }
+            finally { Object.DestroyImmediate(parent); }
+        }
+
         [Test]
         public void PressMovesThePrintAndKeepsTheOriginalTouchArea()
         {

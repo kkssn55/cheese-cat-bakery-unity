@@ -240,11 +240,17 @@ namespace CheeseCat.Atelier
             foreach (var part in floor) part.SetPropertyBlock(lights);
         }
 
-        public void Frame(float opening, Rect safe, float width, float height)
+        public void Frame(float opening, Rect safe, float width, float height, float density=1)
         {
             float t = Mathf.SmoothStep(0,1,opening);
             float fit = safe.width / safe.height;
             float field = Mathf.Max(Mathf.Lerp(5.24f,5.38f,t),DisplayWidth/fit);
+            // The outermost place in Oven Rush needs the same edge clearance as
+            // its order card, even on a 2x screen without a cutout. Reserve room
+            // for sway and the two-degree turn before anyone joins the line.
+            float reach = WaitingLine.PlaceX[WaitingLine.Places-1] + WaitingLine.Reach + .04f;
+            float room = Mathf.Min(safe.center.x,width-safe.center.x)-ShopHud.EdgeGuide(density);
+            if (room>0) field = Mathf.Max(field,reach*safe.height/room);
             float compact = Mathf.InverseLerp(5.24f,6.36f,field);
             float pitch = Mathf.Lerp(21+3*compact,26,t);
             float turn = Mathf.Lerp(0,-2,t);

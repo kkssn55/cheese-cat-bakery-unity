@@ -31,7 +31,8 @@ class IdentityTests(unittest.TestCase):
         add_scene_delegate(path.parent.parent)
         bridge = path.parent.parent / "Libraries/Plugins/iOS/CheeseCatMotion.mm"
         bridge.parent.mkdir(parents=True, exist_ok=True)
-        bridge.write_text("int CheeseCatReduceMotion(void) { return UIAccessibilityIsReduceMotionEnabled(); }\n")
+        bridge.write_text("int CheeseCatReduceMotion(void) { return UIAccessibilityIsReduceMotionEnabled(); }\n"
+                          "float CheeseCatViewScale(void) { return GetAppController().rootView.contentScaleFactor; }\n")
 
         if icon:
             add_icon(path.parent.parent)
@@ -138,6 +139,9 @@ class IdentityTests(unittest.TestCase):
             ios(self.root)
         bridge.write_text("// empty\n")
         with self.assertRaisesRegex(ValueError, "Reduce Motion bridge missing"):
+            ios(self.root)
+        bridge.write_text(text.splitlines()[0])
+        with self.assertRaisesRegex(ValueError, "View scale bridge missing"):
             ios(self.root)
         bridge.write_text(text)
         self.assertGreater(ios(self.root), 0)

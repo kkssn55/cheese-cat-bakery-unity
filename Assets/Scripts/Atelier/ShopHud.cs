@@ -107,15 +107,32 @@ namespace CheeseCat.Atelier
         public bool Contains(Vector2 pixel) => shop.gameObject.activeSelf && OnShopUI(pixel);
 
         public static float EdgeGuide(float density) => Acceptance.WideCutout*Mathf.Max(1,density);
+        internal float PixelDensity => pixelsPerPoint;
+
+#if UNITY_IOS && !UNITY_EDITOR
+        [System.Runtime.InteropServices.DllImport("__Internal")]
+        static extern float CheeseCatViewScale();
+#endif
+
+        public static float TouchDensity(int width,int height,float density,float viewScale)
+        {
+            // Keep the physical minimum on dense displays and the full 56
+            // UIKit points. For example, an iPad reports 264/160 but draws at 2x.
+            density=Mathf.Max(1,density);
+            if (viewScale>0) return Mathf.Max(density,viewScale);
+            // Preserve the wide-screen fallback before the first iOS view
+            // becomes available and in the Linux gallery.
+            return width>=2*height ? Mathf.Max(density,Mathf.Min(3,height/393f)) : density;
+        }
 
         public void Fit(Rect safe,int screenWidth,int screenHeight,float density)
         {
             UpdateNotice();
-            density=Mathf.Max(1,density);
-            // On a 3x iPhone the simulator reports the panel density, not the backing scale.
-            // Reserve the larger target even before the first scene orientation callback.
-            if (screenWidth>=2*screenHeight)
-                density=Mathf.Max(density,Mathf.Min(3,screenHeight/393f));
+            float viewScale=0;
+#if UNITY_IOS && !UNITY_EDITOR
+            viewScale=CheeseCatViewScale();
+#endif
+            density=TouchDensity(screenWidth,screenHeight,density,viewScale);
             if (safe==given && screenWidth==width && screenHeight==height && density==pixelsPerPoint) return;
             InterruptTouch();
             given=safe;

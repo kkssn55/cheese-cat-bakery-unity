@@ -195,7 +195,7 @@ namespace CheeseCat.Atelier
             clock += dt;
             hud.Fit(Safe,Screen.width,Screen.height,Screen.dpi/160);
             opening = Mathf.MoveTowards(opening,inside ? 1 : 0,dt / .64f);
-            view.Frame(opening,Safe,Screen.width,Screen.height);
+            view.Frame(opening,Safe,Screen.width,Screen.height,hud.PixelDensity);
             if (inside)
             {
                 var before = day.Phase;

@@ -10,9 +10,9 @@ namespace CheeseCat.Atelier
 {
     public sealed partial class ShopHud
     {
-        internal float PixelDensity => pixelsPerPoint;
         internal Func<double> InputClock { set => contact.TestClock=value; }
         internal string ActivePage => page.ToString();
+        internal Texture2D PhotoPrint => print;
 
         internal void InspectBusiness(ShopRun fixture)
         {
@@ -47,7 +47,7 @@ namespace CheeseCat.Atelier
             var interior=BoundsOf(hud.Safe);
             float scale=hud.Safe.lossyScale.x;
             int overlaps = 0;
-            float guide = ShopHud.EdgeGuide(Screen.dpi/160);
+            float guide = ShopHud.EdgeGuide(density);
             foreach (var button in hud.Safe.GetComponentsInChildren<Selectable>())
             {
                 var r = BoundsOf(button);

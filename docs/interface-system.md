@@ -1,6 +1,6 @@
 # 가게와 마을의 공통 UI
 
-[비교 화면과 측정표](renders/interface/README.md) · [처음 1분](renders/interface/first-minute.webm) · [경영과 재미 검증](trading.md#재미-검증-체크리스트)
+[비교 화면과 측정표](renders/interface/README.md) · [처음 1분](renders/interface/opening.webm) · [설정과 산책](renders/interface/settings.webm) · [경영과 재미 검증](trading.md#재미-검증-체크리스트)
 
 주문과 치즈의 동선이 먼저 보이도록 가게 가운데를 비웠다. 위에는 잔액과 최근 분당 수익, 날짜와 다음 투자 비용, 치즈가 하는 일, 자동 상태, 수첩과 설정이 있다. 아래에는 선택한 빵과 다음에 할 수 있는 행동을 놓았다. 창을 닫으면 보던 가게로 돌아온다. 설정·장부를 읽는 동안에는 시간이 멈춘다. 매장 안에서 둘러보거나 가구를 옮기는 중에는 손님도 움직인다.
 
@@ -54,7 +54,7 @@
 
 1. [공통 프리팹 10종](../Assets/Art/Atelier/Paper)은 Panel, Dialogue, Card, Chip, Gauge, Tab, Primary, Secondary, Icon, Toast다. [PaperSurface](../Assets/Scripts/Atelier/PaperSurface.cs)가 모서리를 유지하는 아홉 구간 스프라이트를 붙인다. 패널·대화는 반경 24, 테두리 3이며 카드는 20과 2, 버튼은 반경 16이다. 선택선은 4다. 칩은 짧은 변의 절반만큼 둥글게 만든다. 그림자의 아래 이동량, 번짐, 불투명도는 패널 8/24/18%, 카드 4/12/12%다.
 2. [PaperButton](../Assets/Scripts/Atelier/PaperButton.cs)은 누르는 순간 그림을 96%로 줄이고 색을 진하게 바꾸며 아래 그림자를 4에서 1로 줄인다. 효과음이 켜져 있으면 소리도 낸다. 손을 뗄 때까지 터치 판정 크기는 그대로다. 짧게 눌러도 한 프레임은 보여 준다. 밖으로 끈 뒤 놓거나 대상이 바뀐 경우에는 새 기능을 실행하지 않는다. 길게 눌러 설명을 읽었다면 바로 선택되지 않는다.
-3. [ShopHud.Fit](../Assets/Scripts/Atelier/ShopHud.cs)은 1920×1080 기준, 너비와 높이 비율을 절반씩 반영한다. `Screen.safeArea` 안에 기준 여백 48을 두고 양옆 절개부도 피한다. 터치 하한 56은 화면 밀도를 반영한 포인트로 검사한다. 버튼 사이 16과 텍스트 크기는 기준 캔버스 단위다. 작은 창에서 아이콘을 줄여도 터치 영역은 지킨다.
+3. [ShopHud.Fit](../Assets/Scripts/Atelier/ShopHud.cs)은 1920×1080 기준, 너비와 높이 비율을 절반씩 반영한다. `Screen.safeArea` 안에 기준 여백 48을 두고 양옆 절개부도 피한다. 터치 하한 56은 실제 뷰의 픽셀 배율을 반영한 포인트로 검사한다. 버튼 사이 16과 텍스트 크기는 기준 캔버스 단위다. 작은 창에서 아이콘을 줄여도 터치 영역은 지킨다.
 4. 가게·오븐 러시·마을, 복귀 정산, 가게 장부와 목표, 상점·확장·채용, 수첩·설정·대화에서 같은 부품을 쓴다. 가로 폭이 좁으면 긴 내역을 넘겨 보고 잠시 뜨는 말은 기존 머리글 자리에 보인다. 확인 전까지 목표 수량과 가격을 올려 보아도 실제 판매 조건이 바뀌지 않는다.
 5. **가게 한눈에**는 매장 상황에 따라 상단에 메뉴판과 손님 반응, 창가 세트를 나란히 놓는다. `반응 4/4`처럼 인원과 색을 함께 쓰고 아직 없는 항목 자리는 비워 둔다. 메뉴를 바꾼 순간에는 바뀐 메뉴 수와 적용 시점을 짧게 알린다. [손님 네 명의 반응](trading.md#바꾼-뒤-찾아온-손님-네-명)에서 유지하거나 이전 값으로 돌아간다.
 6. **구매 알림**은 코코아 바탕 90% 위에 밝은 크림 글씨로 2초 동안 보인다. 끝의 0.16초 동안 바탕과 글자를 한 묶음으로 유지한다. 영업 화면에서는 6단위 떠오르고 알림 전체의 불투명도가 98%까지 내려간 뒤 동시에 사라진다. 1024×768에서 글자가 먼저 사라지고 빈 띠가 남던 장면을 회귀 검사에 포함했다. 다른 손가락이 연 도움말이나 판매 알림은 먼저 누른 버튼에서 손을 떼도 유지된다.
@@ -86,6 +86,7 @@
 
 - [WorkshopPointerCheck](../Assets/Scripts/Atelier/WorkshopPointerCheck.cs)는 Unity 안에서 입력 처리부터 눌린 화면의 픽셀을 읽을 때까지 잰다. 운영체제의 입력 대기와 실제 디스플레이 지연은 포함하지 않는다.
 - [shop_input.py](../Tools/CI/shop_input.py)는 빈 저장 폴더, 가상 X11 화면과 전용 오디오 장치에 일반 플레이어를 띄운다. 테스트 모드나 시간 가속 없이 설정 버튼을 누르는 포인터 이벤트부터 40×40 영역이 어두워질 때까지 잰다. 밖으로 끌어서 취소한 뒤 마지막 한 번만 열거나 닫는다. 가상 화면 결과에는 소프트웨어 렌더링의 부하가 포함된다. 실기에서 엄지로 누르는 검사는 별도다.
+- [`settings`](../Tools/CI/journey_settings.py)는 설정에서 음량을 30%에서 80%로 끌어 올리고 음악과 전체 소리를 따로 끈다. 다시 30%로 복원하고 지도·산책·가게·설정으로 이동한다. 버튼과 손잡이의 출력 색, 다시 연 설정, 저장한 값, 전용 장치의 19개 구간을 확인한다. [완주 기록과 재현 조건](renders/interface/README.md#설정에서-마을까지-직접-누르기)에서 5ms 이상 음이 끊긴 경우도 볼 수 있다.
 - `opening`은 새 가게에서 첫 판을 굽고 테이블 구매 전후로 미리보기와 배치, 진열 상태를 확인한다. `decisions`는 치즈빵 가격을 올렸다 되돌리고 메뉴를 한 종으로 줄인다. 두 번의 손님 반응과 되돌리기 전후를 화면 녹화와 임시 저장 폴더에서 확인한다. 게임에 장부나 시각을 주입하지 않는다. 녹화와 함께 `journey.tsv`에 HUD가 보인 뒤 지난 시간과 원본 영상 시각을 남긴다.
 
 - `manual`은 자동을 끈 새 가게에서 크루아상 재료를 모은 뒤 치즈빵을 고른다. 선택창을 닫았을 때 재료가 남는지, 다시 선택했을 때 남은 밀가루가 빠지는지, 반죽할 때 한 번만 비용을 내는지와 첫 결제를 [장부](renders/interface/kitchen.json)에서 확인한다.
@@ -105,6 +106,12 @@
 ## 다시 확인하기
 
 [장면 목록](../Tools/CI/ui_states.tsv)에는 가게와 마을의 55개 페이지와 오븐 러시를 포함한 451개 상태가 있다. 저장을 보호하는 첫 화면부터 버튼을 누르는 순간, 주문과 보상, 결산, 마을, 첫 영업, 바쁜 가게까지 같은 순서로 검수한다. [기기별 결과](renders/interface/README.md#두-해상도에서-같은-장면-찾기)에서 번호를 찾을 수 있다.
+
+터치 영역은 버튼을 누르는 동안에도 가로·세로 모두 **56pt** 이상이어야 한다. 화면의 인치당 픽셀 수를 160으로 나눈 값만으로 iOS의 1pt를 구할 수 없다. 예를 들어 iPad A16에서 이 방법은 1.65배를 주지만 실제 창은 2배다. 수정 전에는 마을의 92.9픽셀짜리 버튼이 46.45pt에 그쳤다. [iOS 연동 코드](../Assets/Plugins/iOS/CheeseCatMotion.mm)에서 Unity의 실제 창을 표시하는 뷰의 `contentScaleFactor`를 읽는다. [ShopHud](../Assets/Scripts/Atelier/ShopHud.cs)는 1, 이 배율, `Screen.dpi / 160` 중 큰 값으로 최소 크기를 구하고 기준 캔버스 단위로 올림한다. 뷰가 아직 없는 첫 프레임과 Linux 촬영에서는 기존 가로 화면 보정을 쓴다. [시뮬레이터 검사](../Tools/CI/ios_launch.py)는 HUD 측정이 끝나면 iPhone 17에서 3배·168px, iPad A16에서 2배·112px 하한을 별도로 확인한다. 실기기에서 손으로 누르는 검증은 따로 진행해야 한다.
+
+**오븐 러시 대기 줄**에도 같은 배율을 적용한다. 양옆 59pt 안쪽으로 주문표와 대기 중인 손님의 전체 윤곽을 맞추는 추가 여백이다. 버튼 자체의 최소 크기 56pt나 안전영역 안의 기준 여백 48과는 별개다. 절개부가 없는 1334×750에서 세 번째 손님이 화면 끝에 48픽셀까지 붙었다. [가게 카메라](../Assets/Scripts/Atelier/BakehouseView.cs)는 개점하기 전부터 맨 뒤 손님의 자리와 카메라가 돌아가는 폭을 확보한다. 줄이 길어져도 화면이 갑자기 움직이지 않는다. [프레이밍 테스트](../Assets/Tests/EditMode/ShopFramingTests.cs)는 다섯 화면에서 세 자리의 모서리를 투영해 확인한다.
+
+**그림과 글자**는 다른 경로로 확인한다. 일반 종이와 버튼은 잘라 쓴 스프라이트, 색상과 반경을 대조한다. 아이콘과 삽화는 셰이더가 원래의 RGB를 덮어쓰기 때문에 각 재질에 넘긴 여덟 가지 잉크도 팔레트와 대조한다. 제목 원본과 같은 종이 결을 사용하는지 검사한다. 따로 인쇄하지 않는 것은 카메라가 그린 매장과 플레이어가 저장한 가게 사진이다. 사용자 이름은 시스템 이모지를 입력할 수 없으며 화면 글자는 지정한 글꼴에 실제로 있는지 확인한다.
 
 CI에서 받은 두 ZIP은 풀지 않고 바로 비교할 수 있다. Python 3.10 이상을 사용한다. 기본 크기는 각각 1920×1080, 2622×1206이다. 해상도가 다른 휴대폰에는 `--phone-size 가로x세로`를 지정한다. 처음 비교할 때는 `--baseline`을 생략한다. 검수 자료와 승인된 기준본을 구별하고, 이전 파일을 덮어쓰지 않는다.
 
@@ -126,14 +133,14 @@ python3 "$project/Tools/CI/compare_interface.py" reference-interface.zip ios-int
 cmp metrics.tsv checked.tsv
 ```
 
-직접 촬영할 때는 프로젝트 루트에서 Linux 플레이어와 빈 출력 경로를 지정한다. 화면 수집에는 Xvfb가 필요하다. 별도 포인터 실험에는 Python 3.10 이상, NumPy, Pillow, python-xlib, XTest와 PulseAudio 도구가 필요하고 영상에는 FFmpeg도 쓴다. iPhone 17 시뮬레이터 원본은 해당 CI 작업의 `ios-interface`다.
+직접 촬영할 때는 프로젝트 루트에서 Linux 플레이어와 빈 출력 경로를 지정한다. 화면 수집에는 Xvfb가 필요하다. 별도 포인터 실험에는 Python 3.10 이상, NumPy, Pillow, python-xlib, XTest와 PulseAudio 도구가 필요하고 영상에는 FFmpeg도 쓴다. 시뮬레이터 원본은 iPhone 17이 `ios-interface`, iPad A16이 `ios-tablet-interface`다. iPad 기록과 대표 화면 일곱 장은 `ios-tablet-records`로도 받을 수 있다. iPad 원본을 대조할 때는 두 번째 인자에 해당 ZIP을 주고 `--phone-size 2360x1640`을 붙인다.
 
 ```sh
 bash Tools/CI/check_interface.sh "$build" "$reference"
 python3 Tools/CI/compare_interface.py "$reference" "$phone" comparison.tsv
 evidence="$(mktemp -d)"
 player="$build/CheeseCatBakery.x86_64"
-for part in latency opening decisions manual recovery invitation alternative sparse stocked waiting staffing rotation carry shelf mill once reprice market historical affordable payment ticket signs register ladder
+for part in latency settings opening decisions manual recovery invitation alternative sparse stocked waiting staffing rotation carry shelf mill once reprice market historical affordable payment ticket signs register ladder
 do
     python3 Tools/CI/shop_input.py "$player" "$evidence/$part" "$part" || exit 1
 done

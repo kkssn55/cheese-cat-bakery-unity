@@ -26,7 +26,7 @@ namespace CheeseCat.Atelier
         // On every screen with the shop in front, also after both extensions.
         void CheckCards()
         {
-            float guide=ShopHud.EdgeGuide(Screen.dpi/160);
+            float guide=ShopHud.EdgeGuide(hud.PixelDensity);
             var boxes=new List<Rect>();
             for (int place=1; place<GuestLine.Places; place++)
             {

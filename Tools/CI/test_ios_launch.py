@@ -8,6 +8,17 @@ from unittest import mock
 import ios_launch
 
 
+class PointScaleTests(unittest.TestCase):
+    def test_physical_dpi_is_not_uikit_scale(self):
+        for device, scale, ppi in (("ipad-a16", 2, 1.65), ("iphone-17", 3, 2.038)):
+            with self.subTest(device=device):
+                ios_launch.check_point_scale(device, scale, 56 * scale)
+                for density, touch in ((ppi, 56 * ppi), (ppi, 56 * scale), (scale, 56 * scale - .1),
+                                       (float("nan"), 56 * scale), (scale, float("nan"))):
+                    with self.assertRaisesRegex(ValueError, "UIKit points"):
+                        ios_launch.check_point_scale(device, density, touch)
+
+
 class TemporaryDeviceTests(unittest.TestCase):
     runtime = "com.apple.CoreSimulator.SimRuntime.iOS-27-2"
     pad = "com.apple.CoreSimulator.SimDeviceType.iPad-A16"
@@ -444,7 +455,7 @@ class VillageReviewTests(unittest.TestCase):
                 path.write_bytes(b"\x89PNG\r\n\x1a\n" + frame)
             name = next(scenes, None)
             if name and not stuck:
-                (self.folder / name).write_text("2360x1640")
+                (self.folder / name).write_text("2360x1640 touchPx=112.0 density=2.000")
             return "game: 77"
 
         with mock.patch.object(ios_launch, "simctl", side_effect=simulate) as simctl, \

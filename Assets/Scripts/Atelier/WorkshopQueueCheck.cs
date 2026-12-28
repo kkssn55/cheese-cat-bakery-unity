@@ -43,7 +43,7 @@ namespace CheeseCat.Atelier
         Rect ScreenBox(Transform model, string name)
         {
             float xMin = float.MaxValue, yMin = float.MaxValue, xMax = float.MinValue, yMax = float.MinValue;
-            float guide = ShopHud.EdgeGuide(Screen.dpi/160);
+            float guide = ShopHud.EdgeGuide(hud.PixelDensity);
             foreach (var part in model.GetComponentsInChildren<Renderer>())
             {
                 Need(part.isVisible, "Not rendered " + name);

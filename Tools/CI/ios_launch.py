@@ -364,6 +364,15 @@ def record_walk(udid, path):
             raise ValueError(f"Invalid walk video {path.name}")
 
 
+def check_point_scale(tag, density, shortest_px):
+    """Check known UIKit scales independently of Unity's reported panel DPI."""
+    scale = {"iphone-17": 3, "ipad-a16": 2}.get(tag)
+    if scale is None:
+        return
+    if not scale <= density <= 10 or not 56 * scale <= shortest_px <= 8192:
+        raise ValueError(f"{tag}: {shortest_px}px at {density} must fit 56 UIKit points at {scale}x")
+
+
 def expect_village(udid, out, tag):
     """Use only a new folder in this run's fresh, already stopped simulator app."""
     data = Path(simctl("get_app_container", udid, APP_ID, "data").strip())
@@ -395,7 +404,13 @@ def expect_village(udid, out, tag):
             game.expect(png.startswith(b"\x89PNG\r\n\x1a\n") and digest not in screens,
                         "missing or repeated screen " + scene)
             screens.add(digest)
-            print(tag, scene, marker.read_text().strip(), len(png), "bytes", flush=True)
+            detail = marker.read_text().strip()
+            if scene.startswith("village-"):
+                touch = re.search(r"\btouchPx=([0-9.]+) density=([0-9.]+)\b", detail)
+                if not touch:
+                    raise ValueError(f"Missing touch measurement on {scene}")
+                check_point_scale(tag, float(touch[2]), float(touch[1]))
+            print(tag, scene, detail, len(png), "bytes", flush=True)
             return marker
 
         for scene in REVIEW[:-1]:
@@ -480,7 +495,10 @@ def expect_interface(udid, out, tag):
         game.expect(game.start(), "could not open the interface review")
         states = Path(__file__).with_name("ui_states.tsv").read_text(encoding="utf-8").splitlines()
         wait_for_interface(game, directory, len(states))
-        ui_review.collect(directory, out / "interface")
+        rows = ui_review.collect(directory, out / "interface")
+        for row in rows:
+            density = float(row["density"])
+            check_point_scale(tag, density, density * float(row["minTouchPt"]))
     except Exception:
         try:
             keep_render_comparison(directory, out, tag)
