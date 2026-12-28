@@ -272,6 +272,86 @@ static class CounterQuotes
     // Carry the same genuine refusal into each branch of tomorrow's
     // counter. No manual discounts, cash injection or changes to the
     // customer's budget while playing either day.
+    // Put up a recommendation once. Starting from the same ledger either leave
+    // it up, remove only the tip, or restore the previous headliner. Never seed
+    // inventory. The locked-order cases let the first guest read the old sign.
+    public static void Signs()
+    {
+        CultureInfo.CurrentCulture=CultureInfo.InvariantCulture;
+        checks=0;
+        int pair=0;
+        using var table=File.CreateText("signs.tsv");
+        table.WriteLine("pair\tday\tstaff\tspecial\ttag\totherTag\tgoal\totherGoal\tlocked\tchoice\torders\tbuyers\tcovered\tmargin\tceiling\tsold\trefused\tempty\ttips\treceipts\trealMargin\topening\trestock\tclosing\tms");
+        foreach (int day in new[]{1,2,5})
+        foreach (bool staff in new[]{false,true})
+        foreach (bool locked in new[]{false,true})
+        foreach (int tag in new[]{80,100,120,130})
+        foreach (int otherTag in new[]{80,100,120})
+        foreach (int goal in new[]{0,1,3})
+        foreach (int otherGoal in new[]{1,2})
+        {
+            var first=new BakeryBusiness();
+            first.StartService();
+            var b=first.Snapshot();
+            b.day=day;
+            if (day>1 || staff) b.cash=b.opening=180;
+            if (day>1) { b.dining.moreTables=true; b.regulars=2; }
+            if (staff) b.staff=b.floor=1;
+            var s=Restore(b);
+            var run=new ShopRun(s);
+            run.Automate(true);
+            var id=s.SuggestSpecial;
+            var other=id==Bread.Cheese ? Bread.Croissant : Bread.Cheese;
+            if (!s.Promote(other) || !s.SetTag(id,tag) || !s.SetTag(other,otherTag) ||
+                !s.SetGoal(id,goal) || !s.SetGoal(other,otherGoal)) throw new Exception("Invalid sign fixture");
+            if (locked)
+                for (int i=0;i<BakeryBusiness.Arrival;i+=Step) Tick(run);
+            if (!s.Recommend(id) || !s.CompareSpecial(out var offer) ||
+                offer.Ticket!=(locked ? other : Bread.None)) throw new Exception("Wrong ticket at sign");
+            var save=s.Snapshot();
+            pair++;
+            foreach (string choice in new[]{"keep","plain","restore"})
+                SignDay(table,pair,save,choice,offer);
+        }
+        Console.WriteLine($"signs {pair} triples, {pair*3} paths, {checks} restores");
+    }
+
+    static void SignDay(TextWriter file,int pair,ShopBook save,string choice,SignChoice shown)
+    {
+        var s=Restore(save);
+        bool restore=choice=="restore";
+        if (!s.CompareSpecial(out var same) || !shown.Equals(same) ||
+            choice!="keep" && (!s.EndSpecial(shown,restore) || s.EndSpecial(shown,!restore)))
+            throw new Exception("Reusing a sign");
+        var q=choice=="keep" ? shown.Keep : restore ? shown.Original : shown.Plain;
+        s=Restore(s.Snapshot());
+        if (!s.EstimateBoard(s.MenuSelection).Equals(q) || s.Cash!=save.cash ||
+            s.VisitTime!=save.visitTime || s.Pinned.Id!=save.pinned ||
+            shown.Ticket!=Bread.None && s.Wanted!=shown.Ticket) throw new Exception("Quote changed on reload");
+        int elapsed=0, bill=s.Materials;
+        var run=new ShopRun(s);
+        while (!s.PreviewTomorrow)
+        {
+            Tick(run);
+            elapsed+=Step;
+            if (elapsed>900000 || s.Day!=save.day || s.Space<0 || s.Cash<0) throw new Exception("Sign day overflow");
+        }
+        int costs=0;
+        foreach (var recipe in ShopMenu.All)
+            costs+=s.Sold(recipe.Id)*s.Cost(recipe)+s.Cups(recipe.Id)*s.MilkCost;
+        if (s.Completed!=q.Requests || s.Served+s.PriceLosses+s.Report.empty!=s.Completed ||
+            s.Served>q.Covered || s.Cash!=save.cash+s.Sales-(s.Materials-bill) ||
+            choice!="keep" && s.Report.tips!=0 ||
+            s.Served==q.Buyers && (s.Sales!=q.Receipts || s.Sales-costs!=q.Margin))
+            throw new Exception($"Sign ledger mismatch {pair} {choice} {s.Sales} {q.Receipts}");
+        Restore(s.Snapshot());
+        file.WriteLine(string.Join("\t",pair,s.Day,save.staff,shown.Active,s.PricePercent(shown.Active),
+            s.PricePercent(shown.Previous),s.Goal(shown.Active),s.Goal(shown.Previous),
+            shown.Ticket==Bread.None?0:1,choice,q.Requests,q.Buyers,q.Covered,q.Margin,q.CoveredMargin,
+            s.Served,s.PriceLosses,s.Report.empty,s.Report.tips,s.Sales,s.Sales-costs,
+            save.cash,s.Materials-bill,s.Cash,elapsed));
+    }
+
     public static void Receipts()
     {
         CultureInfo.CurrentCulture=CultureInfo.InvariantCulture;
