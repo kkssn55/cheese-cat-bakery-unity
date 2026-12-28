@@ -43,6 +43,8 @@
 - [WorkshopPointerCheck](../Assets/Scripts/Atelier/WorkshopPointerCheck.cs)는 Unity 안에서 입력 처리부터 눌린 화면의 픽셀을 읽을 때까지 잰다. 운영체제의 입력 대기와 실제 디스플레이 지연은 포함하지 않는다.
 - [shop_input.py](../Tools/CI/shop_input.py)는 빈 저장 폴더, 가상 X11 화면과 전용 오디오 장치에 일반 플레이어를 띄운다. 테스트 모드나 시간 가속 없이 설정 버튼을 누르는 포인터 이벤트부터 40×40 영역이 어두워질 때까지 잰다. 밖으로 끌어서 취소한 뒤 마지막 한 번만 열거나 닫는다. 가상 화면 결과에는 소프트웨어 렌더링의 부하가 포함된다. 실기에서 엄지로 누르는 검사는 별도다.
 
+- `opening`은 새 가게에서 첫 판을 굽고 테이블 구매 전후로 미리보기와 배치, 진열 상태를 확인한다. `decisions`는 치즈빵 가격을 올렸다 되돌리고 메뉴를 한 종으로 줄인다. 두 번의 손님 반응과 되돌리기 전후를 화면 녹화와 임시 저장 폴더에서 확인한다. 게임에 장부나 시각을 주입하지 않는다. 녹화와 함께 `journey.tsv`에 HUD가 보인 뒤 지난 시간과 원본 영상 시각을 남긴다.
+
 ## 다시 확인하기
 
 프로젝트 루트에서 Linux 플레이어와 빈 출력 경로를 지정한다. 화면 수집에는 Xvfb가 필요하다. 별도 포인터 실험에는 Python 3, NumPy, Pillow, python-xlib, XTest와 PulseAudio 도구가 필요하고 영상에는 FFmpeg도 쓴다. 기기용 압축본은 iOS 시뮬레이터 작업의 `ios-interface`다.
@@ -51,6 +53,7 @@
 bash Tools/CI/check_interface.sh "$build" "$reference"
 python3 Tools/CI/compare_interface.py "$reference" "$phone" comparison.tsv
 python3 Tools/CI/shop_input.py "$build/CheeseCatBakery.x86_64" "$opening" opening
+python3 Tools/CI/shop_input.py "$build/CheeseCatBakery.x86_64" "$decisions" decisions
 python3 Tools/CI/shop_input.py "$build/CheeseCatBakery.x86_64" "$latency" latency
 ```
 

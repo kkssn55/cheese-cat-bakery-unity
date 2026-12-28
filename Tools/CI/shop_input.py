@@ -1,10 +1,11 @@
 """Walk a clean Linux build using X11 pointer events, outside Unity.
 
-Optional QA tool. It never opens a real desktop or microphone. Both modes
+Optional QA tool. It never opens a real desktop or microphone. All modes
 create an isolated home, a private Xvfb screen and a null PulseAudio sink.
 Use the 852x393 layout so a change to the shop's controls is visible here.
 """
 import argparse
+import base64
 import csv
 import json
 import os
@@ -14,6 +15,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import time
+from xml.etree import ElementTree
 
 import numpy as np
 from PIL import Image
@@ -129,7 +131,7 @@ class Shop:
     def opening(self):
         self.tap("pet", (405, 192), .98, .28)
         self.tap("auto", (742, 345), .21, .5)
-        wait_for(lambda: self.colour(602, 40, MINT), "auto on")
+        wait_for(lambda: self.colour(614, 40, MINT), "auto on")
         wait_for(lambda: not self.colour(83, 41, YELLOW), "first ingredients", 12)
         wait_for(lambda: self.progress() >= 28, "first sale", 28)
         self.save("first-sale")
@@ -145,7 +147,7 @@ class Shop:
         wait_for(lambda: self.colour(516, 312, YELLOW), "purchase button")
         time.sleep(1.25)
         self.tap("buy", (493, 301), .21, .28)
-        wait_for(lambda: self.colour(602, 40, MINT) and not self.colour(83, 41, YELLOW),
+        wait_for(lambda: self.colour(614, 40, MINT) and not self.colour(83, 41, YELLOW),
                  "return to live service")
         time.sleep(.73)
         self.save("expanded")
@@ -175,18 +177,122 @@ class Shop:
         time.sleep(1.6)
         self.save("continue")
 
-    def report_opening(self):
+    def read_book(self, home):
+        # Observe only the primary save of the isolated, freshly created
+        # profile. Never write data into the game or inject a new order.
+        saves = list(home.rglob("prefs"))
+        if len(saves) != 1:
+            return None
+        try:
+            root = ElementTree.parse(saves[0]).getroot()
+            pref = root.find("pref[@name='cheesecat.bakery.business.v1']")
+            if pref is None or not pref.text:
+                return None
+            return json.loads(base64.b64decode(pref.text))["book"]
+        except (OSError, ElementTree.ParseError, ValueError, KeyError):
+            # PlayerPrefs can be flushing a new revision just as we read.
+            return None
+
+    def book_after(self, home, predicate, label, timeout=12):
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            book = self.read_book(home)
+            if book is not None and predicate(book):
+                return book
+            time.sleep(.12)
+        raise RuntimeError("Save did not show " + label)
+
+    def check_sample(self, book, choice, expected):
+        sample = book["change"]
+        fields = ("guests", "orders", "bought", "cheaper", "receipts", "tooDear", "empty")
+        observed = tuple(sample[k] for k in fields)
+        if observed != expected:
+            raise RuntimeError(f"Unexpected {choice} counter {observed}")
+        print(choice, "sample", *observed, "sales", book["sales"], "cash", book["cash"])
+
+    def check_reversal(self, home, previous, original):
+        book = self.book_after(home, lambda b: b["change"]["after"] == original and
+                               b["change"]["before"] == previous["change"]["after"] and
+                               b["change"]["guests"] == 0, "policy restored")
+        for key in ("cash", "sales", "stock", "sold", "materials", "targets", "day", "completed"):
+            if book[key] != previous[key]:
+                raise RuntimeError("Undo changed " + key)
+        if original == 100 and (book["tags"][1] != 0 or book["price"][1] != 0):
+            raise RuntimeError("Unexpected cheese price after undo")
+        if original == 0 and book["dining"]["menu"] != 0:
+            raise RuntimeError("Unexpected board after undo")
+
+    def decisions(self, home):
+        # Keep the initial customer. Raise the price, accept one new customer's
+        # budget, let one leave, then put a single item on tomorrow's board.
+        self.tap("turn-on", (740, 344), .19, .6)
+        wait_for(lambda: self.colour(614, 40, MINT), "auto on")
+        self.tap("read-counter", (111, 52))
+        self.tap("choose-cheese", (571, 239))
+        self.tap("forecast", (278, 60))
+        for i in range(3):
+            self.tap(f"raise-{i+1}", (611, 149), .15, .38)
+        self.tap("apply", (567, 306))
+        self.tap("return-calendar", (587, 61))
+        self.tap("continue", (616, 65))
+        self.book_after(home, lambda b: b["change"]["after"] == 130 and b["change"]["skipTicket"],
+                        "the price applied after an existing guest")
+        for index in range(5):
+            if index in (0, 2, 3):
+                self.book_after(home, lambda b: b["completed"] == index and
+                                b["stock"][1 + (index % 2)] > 0 and b["visitTime"] >= 3000,
+                                f"negotiation {index}", 35)
+                time.sleep(.9)
+                self.save(f"now-{index}")
+                self.tap(f"deal-{index}", (726, 345))
+            latest = self.book_after(home, lambda b: b["completed"] == index + 1,
+                                     f"resolve first day guest {index}", 35)
+            self.save(f"guest-{index+1}")
+        time.sleep(.78)
+        self.save("message")
+        self.tap("first-set", (111, 52))
+        self.tap("report", (333, 66))
+        latest = self.book_after(home, lambda b: b["change"]["guests"] == 4, "price review")
+        self.check_sample(latest, "price", (4, 2, 1, 1, 10, 1, 0))
+        time.sleep(2.5)
+        self.tap("revert", (319, 313))
+        self.check_reversal(home, latest, 100)
+        self.tap("menu", (249, 71))
+        time.sleep(.7)
+        self.tap("single", (360, 197))
+        self.tap("post-menu", (278, 106))
+        self.book_after(home, lambda b: b["change"]["after"] == 2 and b["dining"]["menu"] == 2,
+                        "single cheese menu")
+        self.tap("next-day", (612, 72))
+        for guests in range(1, 5):
+            latest = self.book_after(home, lambda b: b["change"]["guests"] == guests,
+                                     f"menu guest {guests}", 45)
+            time.sleep(.36)
+            self.save(f"board-{guests}")
+        self.tap("see-board", (111, 52))
+        self.tap("reaction-board", (331, 69))
+        latest = self.book_after(home, lambda b: b["change"]["guests"] == 4, "menu review")
+        self.check_sample(latest, "menu", (4, 4, 3, 0, 30, 1, 0))
+        time.sleep(2.5)
+        self.tap("undo-board", (306, 316))
+        self.check_reversal(home, latest, 0)
+        self.tap("back-floor", (617, 69))
+        time.sleep(2.5)
+        self.save("day-two")
+
+    def report_journey(self):
         capture = json.loads((self.out / "starts.json").read_text())
         offset = self.wall - capture["video"]
         times = {name: at for at, name in self.events}
-        for event in ("first-sale", "buy-up", "expanded"):
+        steps = ("first-sale", "buy-up", "expanded") if "expanded" in times else ("report", "reaction-board")
+        for event in steps:
             print(event, round(times[event] - times["ready"], 3), "seconds from HUD")
         with (self.out / "journey.tsv").open("w") as f:
             rows = csv.writer(f, delimiter="\t", lineterminator="\n")
             rows.writerow(["event", "gameWallSeconds", "videoSeconds"])
             for at, name in self.events:
                 rows.writerow([name, f'{at-times["ready"]:.3f}', f'{at+offset:.3f}'])
-        if times["expanded"] - times["ready"] >= 60:
+        if "expanded" in times and times["expanded"] - times["ready"] >= 60:
             raise RuntimeError("Opening took over a minute")
 
     def probe(self, page, point, count):
@@ -265,13 +371,16 @@ def exercise(exe, out, mode):
         with subprocess.Popen(command, env=env, stdout=subprocess.DEVNULL) as player:
             shop = None
             try:
-                if mode == "opening":
+                if mode in ("opening", "decisions"):
                     with village_audio.capture(env, Path(work), out):
                         shop = Shop(out)
                         shop.focus(exe)
-                        shop.opening()
-                    (out / "village.mp4").rename(out / "opening.mp4")
-                    shop.report_opening()
+                        if mode == "opening":
+                            shop.opening()
+                        else:
+                            shop.decisions(home)
+                    (out / "village.mp4").rename(out / (mode + ".mp4"))
+                    shop.report_journey()
                 else:
                     shop = Shop(out)
                     shop.focus(exe)
@@ -297,7 +406,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("player", type=Path, help="Linux player executable")
     parser.add_argument("out", type=Path, help="A new output directory")
-    parser.add_argument("mode", choices=["opening", "latency"])
+    parser.add_argument("mode", choices=["opening", "latency", "decisions"])
     args = parser.parse_args()
     exe = args.player.resolve(strict=True)
     if exe.name != "CheeseCatBakery.x86_64" or not os.access(exe, os.X_OK):
