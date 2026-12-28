@@ -665,6 +665,39 @@ def verify_receipt_choice(rows, lower):
     same(closed, result, "previous", "cash", "sales", "change")
 
 
+def verify_ticket(rows):
+    """At 25 gold, serve a guest instead of buying. Buy separately after the next sale."""
+    events = ["bread-ready", "one-order", "same-budget", "same-quote", "only-sale",
+              "next-order", "real-cost", "four-seats"]
+    check([r["event"] for r in rows] == events, "Incomplete investment journey")
+    for i, row in enumerate(rows):
+        sold = 0 if i < 4 else 1 if i == 4 else 2
+        cost = 30 if i == 7 else 0
+        check(row["automatic"] and row["day"] == 1 and row["opening"] == 40 and
+              row["targets"][1:3] == [3, 2] and not row["menu"] and row["investment"] == 0,
+              "Different opening policy")
+        check(row["sales"] == (0, 10, 28)[sold] and row["completed"] == sold and
+              row["sold"][1:3] == [int(sold > 0), int(sold > 1)] and sum(row["sold"]) == sold and
+              row["missed"] == row["substituted"] == row["visitGold"] == row["missionGold"] == 0,
+              "Unexpected settlement")
+        check(row["tags"][1] == 130 and row["price"][1] == 1 and row["change"]["after"] == 130 and
+              row["change"]["skipTicket"] == (not sold), "One sale reset the price")
+        check(row["purchases"] == cost and row["tables"] == bool(cost),
+              "Buying and selling must be different actions")
+        check(row["cash"] == 40 + row["sales"] - cost - row["materials"] >= 0 and
+              min(row["stock"]) >= 0, "Cash or stock mismatch")
+        if i < 5:
+            check(row["materials"] == 15 and row["made"][1:3] == [3, 0] and row["stock"][1:3] == [3 - sold, 0],
+                  "Cheese budget mismatch")
+        else:
+            check(row["materials"] >= 29 and row["made"][2] == 2 and row["stock"][2] == 1,
+                  "Roll missing from second order")
+    for before, after in ((1, 2), (2, 3)):
+        same(rows[before], rows[after], "cash", "materials", "sales", "report", "change", "stock", "tags")
+    check(rows[6]["cash"] >= 30 and rows[7]["materials"] >= rows[6]["materials"],
+          "Stale estimate funded the purchase")
+
+
 def verify_payment(rows):
     """Only the final, separate confirmation may spend the opening 40 gold."""
     order = ["wallet", "quick-protected", "held-protected", "read-price", "one-table", "still-one"]

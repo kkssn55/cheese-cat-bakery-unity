@@ -7,7 +7,7 @@ import unittest
 
 from shop_trace import (SAVE, read_both, verify_break, verify_carry, verify_discount, verify_display, verify_invitation, verify_kitchen,
                         verify_ladder, verify_market, verify_mill, verify_payment, verify_payout, verify_purchase,
-                        verify_receipt_choice, verify_receipt_frames, verify_recovery, verify_returns, verify_staffing, verify_supply, verify_waiting)
+                        verify_receipt_choice, verify_receipt_frames, verify_recovery, verify_returns, verify_staffing, verify_supply, verify_ticket, verify_waiting)
 
 
 class SnapshotTests(unittest.TestCase):
@@ -148,6 +148,41 @@ class ReceiptChoiceTests(unittest.TestCase):
                       {"stock": self.low[0]["stock"]}, {"cash": 78, "opening": 78}):
             with self.subTest(fields=list(patch)), self.assertRaises(RuntimeError):
                 verify_receipt_choice(self.low[:-1] + [{**self.low[-1], **patch}], True)
+
+
+class TicketTests(unittest.TestCase):
+    def setUp(self):
+        root = Path(__file__).resolve().parents[2] / "docs" / "renders" / "interface"
+        self.rows = json.loads((root / "ticket.json").read_text(encoding="utf-8"))
+
+    def test_discount_and_new_tables_use_separate_actions(self):
+        verify_ticket(self.rows)
+
+    def test_reading_a_quote_never_sells_stock(self):
+        self.rows[2]["stock"][1] -= 1
+        with self.assertRaisesRegex(RuntimeError, "Cheese budget"):
+            verify_ticket(self.rows)
+
+    def test_just_one_discount_keeps_the_next_tag_and_the_wallet(self):
+        self.rows[4]["tags"][1] = 100
+        with self.assertRaisesRegex(RuntimeError, "reset the price"):
+            verify_ticket(self.rows)
+
+    def test_first_sale_cannot_also_buy_the_tables(self):
+        self.rows[4].update(tables=True, purchases=30, cash=5)
+        with self.assertRaisesRegex(RuntimeError, "different actions"):
+            verify_ticket(self.rows)
+
+    def test_new_order_must_recalculate_ingredient_costs(self):
+        self.rows[6]["materials"] = 15
+        self.rows[6]["cash"] = 53
+        with self.assertRaisesRegex(RuntimeError, "Roll missing"):
+            verify_ticket(self.rows)
+
+    def test_sale_cannot_apply_twice(self):
+        self.rows[4]["cash"] += 10
+        with self.assertRaisesRegex(RuntimeError, "Cash or stock"):
+            verify_ticket(self.rows)
 
 
 class PaymentTests(unittest.TestCase):
