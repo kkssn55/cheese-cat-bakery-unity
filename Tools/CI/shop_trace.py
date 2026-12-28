@@ -335,6 +335,30 @@ def verify_break(rows):
           worker(sale)["practice"]["register"] == 48, "Missing register practice")
 
 
+def verify_waiting(rows):
+    """One currently waiting customer and one single refill with no sale on editing."""
+    events = ["stopped", "auto", "preview", "cancelled", "one", "charged", "baking", "sale"]
+    check([r["event"] for r in rows] == events, "Missing or repeated handoff")
+    for i, r in enumerate(rows):
+        check(r["day"] == 1 and r["menu"] == 0 and not any(r["price"] + r["tags"]),
+              "Changed a price or re-opened a different shop")
+        check(r["automatic"] == (i > 0) and r["targets"][1:3] == [int(i >= 4), 0] and
+              not any(r["targets"][3:]), "Wrong order goal")
+        paid, sold = int(i >= 5), int(i == 7)
+        check(r["completed"] == sold and r["sales"] == 10 * sold and r["materials"] == 5 * paid and
+              r["cash"] == 40 - 5 * paid + 10 * sold and r["purchases"] == r["missionGold"] == 0,
+              "Wrong timing or amount of gold")
+        check(r["sold"][1] == sold and sum(r["sold"]) == sold and
+              not any(r["stock"]) and r["made"][1] == sold and sum(r["made"]) == sold, "Wrong customer or duplicate batch")
+        check(r["step"] == (1 if i == 5 else 3 if i == 6 else 0) and
+              r["count"] == paid - sold and (not r["count"] or r["batch"] == 1), "Wrong tray")
+        q = r["report"]
+        check(q["empty"] == q["tooDear"] == q["assists"] == q["neighbour"] == q["cups"] == 0,
+              "Order abandoned or sold by hand")
+    for r in rows[2:4]:
+        same(rows[1], r, *(field for field in r if field != "event"))
+
+
 def verify_supply(rows, fill):
     """A day with only cheese, then the default menu with one replenishment rule changed."""
     events = ["terms", "board", "first-batch"] + [f"first-{i}" for i in range(1, 6)]

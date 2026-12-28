@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from shop_trace import (SAVE, read_both, verify_break, verify_carry, verify_invitation, verify_kitchen, verify_payout,
-                        verify_receipt_frames, verify_recovery, verify_returns, verify_staffing, verify_supply)
+                        verify_receipt_frames, verify_recovery, verify_returns, verify_staffing, verify_supply, verify_waiting)
 
 
 class SnapshotTests(unittest.TestCase):
@@ -100,6 +100,46 @@ class ReturnTraceTests(unittest.TestCase):
             again["missionGold"] += 8
             with self.assertRaises(RuntimeError):
                 verify_payout(paid, again)
+
+
+class WaitingTests(unittest.TestCase):
+    def setUp(self):
+        path = Path(__file__).resolve().parents[2] / "docs/renders/interface/waiting.json"
+        self.rows = json.loads(path.read_text(encoding="utf-8"))
+        self.at = {r["event"]: r for r in self.rows}
+
+    def test_one_automation_target_one_paid_tray_one_waiting_guest(self):
+        verify_waiting(self.rows)
+
+    def test_cannot_charge_for_a_slider_change(self):
+        self.at["preview"].update(cash=30, materials=10)
+        with self.assertRaisesRegex(RuntimeError, "timing or amount"):
+            verify_waiting(self.rows)
+
+    def test_cannot_reopen_all_goals(self):
+        self.at["one"]["targets"][2] = 2
+        with self.assertRaisesRegex(RuntimeError, "Wrong order goal"):
+            verify_waiting(self.rows)
+
+    def test_cannot_replace_the_guest_to_make_the_sale(self):
+        self.at["sale"].update(completed=2)
+        with self.assertRaisesRegex(RuntimeError, "timing or amount"):
+            verify_waiting(self.rows)
+
+    def test_cannot_sneak_in_a_second_batch(self):
+        self.at["baking"].update(count=2)
+        with self.assertRaisesRegex(RuntimeError, "Wrong tray"):
+            verify_waiting(self.rows)
+
+    def test_cannot_add_an_extra_cheese_without_paying(self):
+        self.at["sale"]["made"][1] += 1
+        with self.assertRaisesRegex(RuntimeError, "duplicate batch"):
+            verify_waiting(self.rows)
+
+    def test_no_manual_checkout_mixed_into_the_sale(self):
+        self.at["sale"]["report"]["assists"] = 1
+        with self.assertRaisesRegex(RuntimeError, "sold by hand"):
+            verify_waiting(self.rows)
 
 
 class SupplyTests(unittest.TestCase):
