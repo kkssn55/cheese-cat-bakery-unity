@@ -106,18 +106,23 @@ namespace CheeseCat.Atelier
         // Price and coin always travel together on the paper, including
         // a disabled purchase, a quantity quote or a two-digit selling price.
         void CoinLabel(Transform parent,string words,float x,float y,float width,float diameter,
-            int typeSize,float height,bool shortfall=false)
+            int typeSize,float height)
         {
             float slot=diameter+U(7);
             var tag=Label(parent,words,typeSize,0,0,width-slot,height);
             float w=Mathf.Min(width-slot,tag.preferredWidth+U(9));
-            Symbol(parent,art.Tool("coin"),x-(w+slot-diameter)*.5f,y,diameter,
-                shortfall ? Pigment.Cocoa600 : Pigment.Cheese400);
+            Symbol(parent,art.Tool("coin"),x-(w+slot-diameter)*.5f,y,diameter,Pigment.Cheese400);
             Position(tag.transform,x+slot*.5f,y,w,height);
         }
 
-        void Amount(Transform parent,int price,float x,float y,bool shortfall=false) =>
-            CoinLabel(parent,Count(price),x,y,U(130),U(32),Theme.smallButton,TextRow,shortfall);
+        // A preview stays available even when payment is disabled. Keep the
+        // same yellow coin and print how much is missing next to the full cost.
+        void QuoteCost(Transform parent,int cost,float x,float y,float width)
+        {
+            int missing=cost-Store.Cash;
+            string words=missing>0 ? $"{Count(cost)} · {Count(missing)} 부족" : Count(cost);
+            CoinLabel(parent,words,x,y,width,U(24),Theme.caption,TextRow);
+        }
 
         void Ribbon(string text,float y,float reserveRight=0,bool information=false)
         {
@@ -603,7 +608,7 @@ namespace CheeseCat.Atelier
                 var face=Face(pick);
                 Draw(face,art.MenuPicture(id),0,U(62),U(62),U(58));
                 Label(face,Name(id),Theme.body,0,U(11),CardW-24,TextRow);
-                Amount(face,Store.Price(id),0,-U(27));
+                CoinLabel(face,Count(Store.Price(id)),0,-U(27),U(130),U(32),Theme.smallButton,TextRow);
                 Label(face,$"진열 {Store.Stock(id)}   주문 {Store.Demand(id)}",Theme.caption,0,-U(70),CardW-24,TextRow);
                 Selected(pick,id==Store.Featured.Id);
             }
@@ -641,8 +646,10 @@ namespace CheeseCat.Atelier
                 Label(card.transform,UpgradeLabel(item),Theme.body,0,y-U(100),CardW-24,TextRow);
                 string detail=item==FitOut.Showcase && Store.Continuous ? ShelfSummary() : UpgradeEffect(item);
                 Label(card.transform,detail,Theme.caption,0,y-U(136),CardW-24,TextRow);
-                Amount(card.transform,BakeryBusiness.UpgradePrice(item),0,y-U(174));
                 bool owned=Store.Owns(item);
+                int cost=BakeryBusiness.UpgradePrice(item);
+                if (owned) CoinLabel(card.transform,Count(cost),0,y-U(174),U(130),U(24),Theme.caption,TextRow);
+                else QuoteCost(card.transform,cost,0,y-U(174),CardW-U(12));
                 var change=Key(card.transform,"Improve "+item,()=>{ selection=item; ShowPage(Page.Upgrade); },
                     0,-y+ActionHeight/2+Theme.padding,CardW-2*Theme.padding,ActionHeight,owned ? "설치함" : "설치 보기");
                 if (owned) Disabled(change,"이미 설치했어요");

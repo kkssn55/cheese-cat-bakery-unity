@@ -224,11 +224,17 @@ namespace CheeseCat.Atelier
         {
             var theme=art.theme;
             int pictures=0;
+            var coin=art.Tool("coin");
+            Color gold=theme[Pigment.Cheese400];
+            if (QualitySettings.activeColorSpace==ColorSpace.Linear) gold=gold.linear;
             foreach (var image in hud.Safe.parent.GetComponentsInChildren<Image>())
             {
                 if (!image.isActiveAndEnabled || image.color.a==0) continue;
                 Need(image.sprite && image.material.shader==theme.print,"Unprinted image "+image.name);
                 float pass=image.material.GetFloat("_Mode");
+                if (image.sprite==coin)
+                    Need(pass==2 && image.material.GetVector("_Mid")==((Vector4)gold),
+                        "Wrong coin colour on "+measure);
                 if (pass>=1.5f && pass<3.5f)
                 {
                     pictures++;

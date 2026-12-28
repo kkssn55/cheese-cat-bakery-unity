@@ -96,7 +96,7 @@ namespace CheeseCat.Atelier
                     Symbol(face,Theme.padlock,-CardW*.30f,U(53),U(38),Pigment.Cocoa600);
                     Label(face,item==FitOut.Staff ? "증축 필요" : "채용 필요",Theme.caption,0,-U(52),CardW-24,TextRow);
                 }
-                else Amount(face,price,0,-U(52),price>Store.Cash);
+                else QuoteCost(face,price,0,-U(52),CardW-U(12));
             }
             WithSymbol(Footer("Team","알바 관리",()=>ShowPage(Page.Team),-1,false),art.Tool("crew_cookie"));
             WithSymbol(Footer("Dispatch","지점 납품",()=>ShowPage(Page.Dispatch),1),art.Tool("outlet"));

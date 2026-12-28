@@ -1578,6 +1578,7 @@ namespace CheeseCat.Atelier
             ShopClick("Calendar");
             yield return "ui-trade-interior-link";
             ShopClick("Window styles");
+            Need(Says("650 · 195 부족") && Says("850 · 395 부족"),"Missing balances for window previews");
             yield return "ui-trade-interiors";
             ShopClick("Try FlowerShop");
             Need(bakery.ShownStyle==WindowStyle.FlowerShop && s.Decor==WindowStyle.Original &&
@@ -2215,6 +2216,8 @@ namespace CheeseCat.Atelier
             yield return null;
             ShopClick("Equipment");
             Need(Says("목표 9칸 · 현재 6칸"),"Missing shelf pressure on the equipment card");
+            Need(Says("45") && Says("90 · 20 부족") && Says("150 · 80 부족"),
+                "A shelf fits the budget, but the mixer and oven still need savings");
             yield return "ui-trade-case-tools";
             ShopClick("Improve Showcase");
             Need(KeyNamed("Buy equipment").interactable && Says("목표까지 3칸 부족 · 설치하면 1칸 여유"),

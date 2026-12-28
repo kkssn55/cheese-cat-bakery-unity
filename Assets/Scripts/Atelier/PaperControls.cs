@@ -51,7 +51,8 @@ namespace CheeseCat.Atelier
             image.sprite=sprite;
             image.preserveAspect=true;
             image.raycastTarget=false;
-            image.material=stock.Print(3,picture:Array.IndexOf(art.coats,sprite)>=0 ||
+            image.material=sprite==art.Tool("coin") ? stock.Print(2,Cheese400) :
+                stock.Print(3,picture:Array.IndexOf(art.coats,sprite)>=0 ||
                 sprite==art.Tool("crew_cookie") || sprite==art.Tool("crew_pepper") || sprite==art.Tool("calico") ?
                 Illustration.Portrait : Illustration.Food);
             return image;

@@ -42,7 +42,7 @@ namespace CheeseCat.Atelier
                 Draw(face,StyleArt(style),-w*.31f,U(50),U(58),U(58));
                 Label(face,StyleName(style),Theme.body,w*.065f,U(62),w*.53f,TextRow);
                 if (cost>0)
-                    CoinLabel(face,Count(cost),w*.065f,U(30),w*.53f,U(24),Theme.caption,TextRow,cost>Store.Cash);
+                    QuoteCost(face,cost,w*.065f,U(30),w*.53f);
                 else Label(face,dressed ? "사용 중" : "보유 중",Theme.caption,w*.065f,U(30),w*.53f,TextRow);
                 string perk=side<0 ? "빵만 사면 팁 2골드" : "우유 세트에 팁 3골드";
                 Label(face,perk,Theme.caption,0,-U(15),w-U(22),TextRow);

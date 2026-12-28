@@ -340,6 +340,8 @@ namespace CheeseCat.Atelier
                 ShopClick("Close page");
                 yield return null;
                 ShopClick("Growth");
+                Need(Says("120 · 80 부족") && hud.Safe.GetComponentsInChildren<Button>().Any(b=>b.name=="Grow Floor" && b.interactable),
+                    "Expansion quote must show what is missing and still open");
                 yield return "ui-growth-locked";
                 ShopClick("Close page");
                 yield return null;
