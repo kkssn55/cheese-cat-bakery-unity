@@ -18,8 +18,65 @@ namespace CheeseCat
         }
     }
 
+    // Status for one visitor. A paid job (including a runner or auxiliary
+    // oven) covers a ticket once. A manual reservation is not paid stock.
+    public enum TicketPrep { None, Missing, Shelf, Reserved, Picking, Bowl, Kneading, Dough, Baking, Ready, Tray, Delivery }
+
     public sealed partial class ShopRun
     {
+        public TicketPrep Ticket
+        {
+            get
+            {
+                var id=Store.Wanted;
+                if (id==Bread.None) return TicketPrep.None;
+                if (Store.Stock(id)>0) return TicketPrep.Shelf;
+                if (Store.Delivery.Pieces(id)>0) return TicketPrep.Delivery;
+                if (Store.Batch?.Id==id)
+                {
+                    switch (Store.Step)
+                    {
+                        case BakeStep.Kneading: return TicketPrep.Kneading;
+                        case BakeStep.Dough: return TicketPrep.Dough;
+                        case BakeStep.InOven: return TicketPrep.Baking;
+                        case BakeStep.Ready: return TicketPrep.Ready;
+                        case BakeStep.OnTray: return TicketPrep.Tray;
+                    }
+                }
+                if (Store.Reserved(id)>0) return TicketPrep.Baking;
+                if (NextRecipe==id) return TicketPrep.Reserved;
+                // Until the board is reached, the automatic trip has no bill.
+                // Re-read the policy, since players can edit it on the way.
+                if (autoStop && Current==WorkPlace.Board && Store.Refill().Id==id)
+                    return TicketPrep.Picking;
+                // A subset, an oversized mix, or a discovery must still offer
+                // the normal recipe picker. Never change a hand-edited amount.
+                var pinned=Store.Pinned;
+                if (Store.Trial!=null || pinned?.Id!=id || !pinned.Ingredients.Matches(Plan))
+                    return TicketPrep.Missing;
+                return Mixing ? TicketPrep.Picking : TicketPrep.Bowl;
+            }
+        }
+
+        // The response on a customer card forwards at most one station
+        // command. Don't take over a manual route or a second oven.
+        public WorkPlace TicketStop
+        {
+            get
+            {
+                if (Pending>0 || !CanRoute) return WorkPlace.Floor;
+                switch (Ticket)
+                {
+                    case TicketPrep.Bowl when Store.Step==BakeStep.Empty && Store.PreviousBatches==0:
+                        return WorkPlace.Board;
+                    case TicketPrep.Dough:
+                    case TicketPrep.Ready: return WorkPlace.Oven;
+                    case TicketPrep.Tray: return WorkPlace.Display;
+                    default: return WorkPlace.Floor;
+                }
+            }
+        }
+
         // A manual recipe can take over an unpaid automatic trip to the board.
         // It must never steal a paid batch's route, or replace a queued knead.
         bool CanPickUp => CanRoute && Store.CanMix &&

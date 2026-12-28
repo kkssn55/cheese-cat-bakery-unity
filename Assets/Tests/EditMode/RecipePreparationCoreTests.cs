@@ -30,6 +30,131 @@ namespace CheeseCat.Tests
         }
 
         [Test]
+        public void OneTicketCanFollowEachStationWithoutStartingASecondBatch()
+        {
+            var run=Start();
+            var s=run.Store;
+            s.Advance(BakeryBusiness.Visit);
+            Assert.That(s.Customer==BuyerStep.Waiting && s.Wanted==Bread.Cheese);
+            Assert.That(run.Ticket,Is.EqualTo(TicketPrep.Missing));
+            Assert.That(run.Prepare(Bread.Cheese) && s.SetPortions(2));
+            Assert.That(run.Ticket==TicketPrep.Picking && run.TicketStop==WorkPlace.Floor);
+            Arrive(run);
+            Assert.That(run.Ticket==TicketPrep.Bowl && s.Materials==0);
+            void Next(WorkPlace stop)
+            {
+                Assert.That(run.TicketStop==stop && run.Queue(run.TicketStop),stop.ToString());
+                Assert.That(run.TicketStop,Is.EqualTo(WorkPlace.Floor));
+                Arrive(run);
+                Assert.That(s.Materials,Is.EqualTo(10));
+            }
+            Next(WorkPlace.Board);
+            Assert.That(run.Ticket,Is.EqualTo(TicketPrep.Kneading));
+            s.Advance(s.Remaining);
+            Assert.That(run.Ticket,Is.EqualTo(TicketPrep.Dough));
+            Next(WorkPlace.Oven);
+            Assert.That(run.Ticket==TicketPrep.Baking && run.TicketStop==WorkPlace.Floor);
+            s.Advance(s.Remaining);
+            Assert.That(run.Ticket,Is.EqualTo(TicketPrep.Ready));
+            Next(WorkPlace.Oven);
+            Assert.That(run.Ticket,Is.EqualTo(TicketPrep.Tray));
+            Next(WorkPlace.Display);
+            Assert.That(run.Ticket,Is.EqualTo(TicketPrep.Shelf));
+            s.Advance(1000);
+            Assert.That(s.Served==1 && s.Stock(Bread.Cheese)==1 && run.Ticket==TicketPrep.None);
+        }
+
+        [Test]
+        public void AnUnrelatedPlanOrExtraFlourStillOffersTheRecipePicker()
+        {
+            var run=Start();
+            var s=run.Store;
+            s.Advance(BakeryBusiness.Visit);
+            Assert.That(run.Prepare(Bread.Croissant));
+            Arrive(run);
+            Assert.That(run.Ticket==TicketPrep.Missing && run.Choices(Bread.Cheese).Multiple);
+            Assert.That(!run.Prepare(Bread.Cheese) && s.InBowl==3 && s.Materials==0);
+            Assert.That(run.Queue(WorkPlace.Board));
+            Arrive(run);
+            Assert.That(run.Ticket,Is.EqualTo(TicketPrep.Missing));
+            int bill=s.Materials;
+            Assert.That(run.Prepare(Bread.Cheese));
+            Assert.That(run.Ticket==TicketPrep.Reserved && run.TicketStop==WorkPlace.Floor);
+            run.CancelReservation();
+            Assert.That(run.Ticket==TicketPrep.Missing && s.Materials==bill && s.Batch.Id==Bread.Croissant);
+        }
+
+        [Test]
+        public void ADeliveryIsCoveredEvenAfterReloadAndCannotRequestAnotherPickup()
+        {
+            var run=ExpansionCoreTests.Shop(2,2,0,day:1);
+            var s=run.Store;
+            ExpansionCoreTests.Bake(s,Bread.Cheese,1);
+            s.Advance(BakeryBusiness.PickupWindow);
+            var copy=new ShopRun(ExpansionCoreTests.Reload(s));
+            Assert.That(copy.Ticket,Is.EqualTo(TicketPrep.Delivery));
+            Assert.That(copy.TicketStop==WorkPlace.Floor && copy.Store.Reserved(Bread.Cheese)==1);
+            copy.Store.Advance(copy.Store.Delivery.left+1000);
+            Assert.That(copy.Store.Served==1 && copy.Store.AssistantBatches==1 &&
+                copy.Store.Materials==s.Materials && copy.Store.Reserved(Bread.Cheese)==0);
+        }
+
+        [Test]
+        public void TheSecondOvenCoversTheTicketWithoutRedirectingTheMainOven()
+        {
+            var run=ExpansionCoreTests.Shop(1,0,0,day:1);
+            var s=run.Store;
+            Assert.That(s.Improve(FitOut.SideOven) && run.Prepare(Bread.Croissant));
+            Arrive(run);
+            Assert.That(s.SetPortions(1) && s.Knead());
+            s.Advance(s.Remaining);
+            Assert.That(s.UseOven());
+            run.Automate(true);
+            for (int i=0;i<20 && s.SideBatch.Empty;i++) run.Tick(.05f);
+            Assert.That(s.SideBatch.Pieces(Bread.Cheese),Is.GreaterThan(0));
+            Assert.That(run.Ticket==TicketPrep.Baking && run.TicketStop==WorkPlace.Floor);
+            Assert.That(new ShopRun(ExpansionCoreTests.Reload(s)).Ticket,Is.EqualTo(TicketPrep.Baking));
+            Assert.That(s.Batch.Id==Bread.Croissant && s.Materials==7+5*s.Reserved(Bread.Cheese));
+        }
+
+        [Test]
+        public void AutomaticPickupTracksTheLivePlanAndYieldsToAManualChoice()
+        {
+            var run=Start();
+            var s=run.Store;
+            s.Advance(BakeryBusiness.Visit);
+            run.Automate(true);
+            run.Tick(.01f);
+            Assert.That(run.Ticket==TicketPrep.Picking && run.TicketStop==WorkPlace.Floor);
+            Assert.That(s.SetGoal(Bread.Cheese,0));
+            Assert.That(run.Ticket,Is.EqualTo(TicketPrep.Missing));
+            Assert.That(s.SetGoal(Bread.Cheese,2));
+            Assert.That(run.Ticket==TicketPrep.Picking && s.Materials==0);
+            Assert.That(run.Prepare(Bread.Croissant) && run.ManualRoute);
+            Assert.That(run.Ticket==TicketPrep.Missing && run.Choices(Bread.Cheese).Multiple);
+            Arrive(run);
+            Assert.That(s.InBowl==3 && s.Materials==0 && s.Cash==40);
+        }
+
+        [Test]
+        public void APartiallyEditedBowlIsNotMistakenForThePaidOrCompleteOrder()
+        {
+            var run=Start();
+            var s=run.Store;
+            s.Advance(BakeryBusiness.Visit);
+            Assert.That(run.Prepare(Bread.Cheese));
+            Arrive(run);
+            Assert.That(run.TicketStop,Is.EqualTo(WorkPlace.Board));
+            Assert.That(run.PutBack(Ingredient.Milk));
+            Assert.That(run.Ticket==TicketPrep.Missing && run.TicketStop==WorkPlace.Floor);
+            Assert.That(run.Prepare(Bread.Cheese) && run.Pending==1 && run.Current==WorkPlace.Milk);
+            Arrive(run);
+            Assert.That(run.Ticket==TicketPrep.Bowl && s.Add(Ingredient.Flour));
+            Assert.That(run.Ticket==TicketPrep.Missing && run.Choices(Bread.Cheese).Multiple);
+            Assert.That(s.InBowl==3 && s.Materials==0);
+        }
+
+        [Test]
         public void CollectOnlyTheMissingStopsAndChargeOnceAtTheBoard()
         {
             var run=Start();

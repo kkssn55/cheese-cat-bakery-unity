@@ -240,6 +240,15 @@ interface/ui-trade-carry-time.png	Schedule
 interface/ui-trade-carry-clock.png	Floor
 interface/ui-trade-carry-choice.png	Floor
 interface/ui-trade-carry-done.png	Advice
+interface/ui-trade-ticket-delivery.png	Customer
+interface/ui-trade-ticket-menu.png	Prepare
+interface/ui-trade-ticket-bowl.png	Customer
+interface/ui-trade-ticket-dough.png	Advice
+interface/ui-trade-ticket-baking.png	Floor
+interface/ui-trade-ticket-progress.png	Customer
+interface/ui-trade-ticket-pickup.png	Customer
+interface/ui-trade-ticket-display.png	Customer
+interface/ui-trade-ticket-sale.png	Floor
 bakery/01-kitchen.png	Floor
 bakery/02-forecast.png	Ledger
 bakery/03-recipes.png	Book

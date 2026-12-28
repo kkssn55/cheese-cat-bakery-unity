@@ -599,6 +599,8 @@ namespace CheeseCat.Atelier
                     Post(Foley.Coins);
                     ShowPage(Page.Floor);
                 },true);
+            else if (run.Ticket!=TicketPrep.Missing)
+                Answer("Continue order",FollowTicket(),ContinueTicket,true);
             else if (Store.Stranded!=Bread.None)
                 Answer("Window pick","다음 손님에게 소개",Introduce,true);
             else

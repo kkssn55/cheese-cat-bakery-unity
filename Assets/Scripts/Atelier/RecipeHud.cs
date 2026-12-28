@@ -14,6 +14,8 @@ namespace CheeseCat.Atelier
             bool quick=page==Page.Prepare;
             int count=Store.Known(Bread.Loaf) ? ShopMenu.All.Count : Recipe.All.Count;
             Grid(count,quick ? "미리 만들 빵" : "메뉴와 가격",!quick ? "빵을 눌러 가격과 목표 재고를 정해요." :
+                run.CanPrepare && Store.Customer==BuyerStep.Waiting && run.Ticket==TicketPrep.Missing ?
+                    "손님 주문 · "+Name(Store.Wanted)+"   만들 빵을 골라요." :
                 run.CanReserve ? "지금 하는 일을 마치고 다음 재료를 담아요." :
                 run.CanPrepare ? "빵을 고르면 치즈가 재료를 담아요." : "작업 중에는 레시피를 확인할 수 있어요.");
             TopLink("Recipe mode",quick ? "가격과 목표" : "미리 준비",
@@ -58,7 +60,8 @@ namespace CheeseCat.Atelier
             string name=hidden ? "숨은 레시피" : r.Name;
             string price=page==Page.Supply ? (current ? "목표 1개" : "목표 0개") : listing ? $"목표 {Store.Goal(r.Id)}개" : costing ? QuoteBatch(r) : hidden ? "힌트 보기" : locked ?
                 Count(r.UnlockCost)+"골드" : page==Page.Book ? $"목표 {Store.Goal(r.Id)}개" :
-                $"{Store.Seconds(r)}초";
+                page==Page.Prepare && Store.Customer==BuyerStep.Waiting && r.Id==Store.Wanted &&
+                run.Ticket==TicketPrep.Missing ? $"주문 · {Store.Seconds(r)}초" : $"{Store.Seconds(r)}초";
             bool landscape=recipeHeight<U(150);
             float size=U(56);
             var picture=Draw(face,icon,landscape ? -CardW*.315f : 0,landscape ? 0 : recipeHeight*.245f,size,size);

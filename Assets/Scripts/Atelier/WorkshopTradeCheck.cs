@@ -12,7 +12,7 @@ namespace CheeseCat.Atelier
     public sealed partial class WorkshopEntry
     {
         bool tradeOnly, tradeFilm;
-        const int DecisionViews=184;
+        const int DecisionViews=193;
         int decisionFrame;
 
         // The optional film uses the same pointer events and 20 Hz shop ticks as the
@@ -1722,6 +1722,99 @@ namespace CheeseCat.Atelier
                 $"Missing single delivery {s.Step}, count {s.AssistantBatches}, bill {s.Materials}");
             yield return "ui-trade-carry-done";
             ShopClick("Close page");
+            RoundTrip();
+            // A ticket follows the tray that covers this customer's order.
+            // A runner is informational. Never start a refill from that card.
+            s=Load(handoff.Copy());
+            Need(s.Assign(0,Duty.Serving) && s.SetPortions(1) && s.Add(Ingredient.Flour) &&
+                s.Add(Ingredient.Milk) && s.Knead(),"No staff pickup");
+            s.Advance(s.Remaining);
+            Need(s.UseOven(),"No pickup batch");
+            s.Advance(s.Remaining+BakeryBusiness.PickupWindow);
+            foreach (var v in Live(2)) yield return v;
+            yield return null;
+            ShopClick("Order");
+            RevealOrder();
+            Need(Says("옮기는 중 · 주방 보기") && owner.Ticket==TicketPrep.Delivery,
+                "The delivery looks like a missing order");
+            yield return "ui-trade-ticket-delivery";
+            ShopClick("Continue order");
+            foreach (var v in Live(69)) yield return v;
+            Need(s.Materials==5 && s.Served==1 && s.AssistantBatches==1 && owner.Pending==0 &&
+                owner.NextRecipe==Bread.None,"Checking a delivery bought more ingredients");
+            RoundTrip();
+
+            s=Load(seed.Snapshot());
+            foreach (var v in Live(65)) yield return v;
+            yield return null;
+            ShopClick("Recipes");
+            Need(Says("손님 주문 · 치즈빵   만들 빵을 골라요."),"Missing order in recipe book");
+            yield return "ui-trade-ticket-menu";
+            ShopClick("Close page");
+            yield return null;
+            ShopClick("Order");
+            RevealOrder();
+            yield return null;
+            ShopClick("Make order");
+            IEnumerable<string> WalkToJob()
+            {
+                for (int i=0;i<220 && owner.Pending>0;i++)
+                {
+                    TickBakery(.05f);
+                    if (tradeFilm) yield return null;
+                }
+                Need(owner.Pending==0,"The next station is unreachable");
+                yield return null;
+            }
+            foreach (var v in WalkToJob()) yield return v;
+            Need(owner.Ticket==TicketPrep.Bowl && s.Materials==0,"The order isn't in the bowl");
+            ShopClick("Order");
+            RevealOrder();
+            Need(Says("반죽하기"),"No station for prepared ingredients");
+            yield return "ui-trade-ticket-bowl";
+            ShopClick("Continue order");
+            foreach (var v in WalkToJob()) yield return v;
+            Need(owner.Ticket==TicketPrep.Kneading,"A second trip for ingredients");
+            int charged=s.Materials, pieces=s.Count;
+            foreach (var v in Live(34)) yield return v;
+            yield return null;
+            ShopClick("Calendar");
+            Need(Says("화덕에 넣기"),"The queue has no action for the waiting dough");
+            yield return "ui-trade-ticket-dough";
+            ShopClick("Quick help");
+            foreach (var v in WalkToJob()) yield return v;
+            Need(owner.Ticket==TicketPrep.Baking && hud.Safe.GetComponentsInChildren<Text>().Any(
+                t=>t.text.StartsWith("치즈빵 굽는 중")),"The oven still says sold out");
+            yield return "ui-trade-ticket-baking";
+            ShopClick("Order");
+            RevealOrder();
+            Need(Says("굽는 중 · 주방 보기"),"The order can start a second batch");
+            yield return "ui-trade-ticket-progress";
+            ShopClick("Continue order");
+            Need(owner.Pending==0 && owner.NextRecipe==Bread.None,"Repeated an order while baking");
+            for (int i=0;i<190 && s.Step==BakeStep.InOven;i++)
+            {
+                TickBakery(.05f);
+                if (tradeFilm) yield return null;
+            }
+            yield return null;
+            ShopClick("Order");
+            RevealOrder();
+            Need(Says("직접 꺼내기"),"Cannot pick up the finished order");
+            yield return "ui-trade-ticket-pickup";
+            ShopClick("Continue order");
+            foreach (var v in WalkToJob()) yield return v;
+            ShopClick("Order");
+            RevealOrder();
+            Need(Says("진열하기"),"Cannot put the order on the shelf");
+            yield return "ui-trade-ticket-display";
+            ShopClick("Continue order");
+            foreach (var v in WalkToJob()) yield return v;
+            foreach (var v in Live(20)) yield return v;
+            Need(!s.Automatic && s.Served==1 && s.Materials==charged && charged==5*pieces &&
+                s.Stock(Bread.Cheese)==pieces-1 && owner.NextRecipe==Bread.None,
+                "One order must use one paid batch and serve one visitor");
+            yield return "ui-trade-ticket-sale";
             RoundTrip();
             audible=before;
             Debug.Log($"Bakery trading {Screen.width} screens={DecisionViews} assist=1 clerk=1 handoffMs=320 focusMs=600 zoom=0.8..1.6");

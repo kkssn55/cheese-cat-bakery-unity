@@ -188,6 +188,37 @@ namespace CheeseCat.Atelier
             return point;
         }
 
+        static string OrderProgress(TicketPrep state) => state switch
+        {
+            TicketPrep.Picking => "준비 중", TicketPrep.Reserved => "다음 판",
+            TicketPrep.Bowl => "준비됨", TicketPrep.Kneading => "반죽 중",
+            TicketPrep.Dough => "반죽 끝", TicketPrep.Baking => "굽는 중",
+            TicketPrep.Ready => "완성", TicketPrep.Tray => "진열 전",
+            TicketPrep.Delivery => "운반 중", _ => "품절"
+        };
+
+        string FollowTicket() => run.TicketStop switch
+        {
+            WorkPlace.Board => Store.Problem==BakeProblem.None ? "반죽하기" : "수량 확인",
+            WorkPlace.Oven => Store.Step==BakeStep.Dough ? "화덕에 넣기" : "직접 꺼내기",
+            WorkPlace.Display => "진열하기",
+            _ => run.Ticket switch
+            {
+                TicketPrep.Kneading => "반죽 중 · 주방 보기",
+                TicketPrep.Reserved => "다음 판 · 주방 보기",
+                TicketPrep.Baking => "굽는 중 · 주방 보기",
+                TicketPrep.Delivery => "옮기는 중 · 주방 보기",
+                _ => "준비 중 · 주방 보기"
+            }
+        };
+
+        void ContinueTicket()
+        {
+            var job=run.TicketStop;
+            ShowPage(Page.Floor);
+            if (job!=WorkPlace.Floor) Order(job);
+        }
+
         string TicketLine(Bread id,bool waiting)
         {
             if (Store.Wanted==Bread.None) return ticketTip>0 ?
@@ -199,7 +230,7 @@ namespace CheeseCat.Atelier
                 if (Store.Deal>0) return "비싸요 · "+Store.Limit+"골드\n남은 시간 "+priorWait+"초";
                 if (Store.Stock(id)>0)
                     return Store.Cashier>=0 ? StaffName(Store.Cashier)+"가 계산 중이에요" : "금고가 가득 찼어요";
-                return Name(id)+" 품절\n"+Store.WaitingBehind+"명 대기 · "+priorWait+"초";
+                return Name(id)+" "+OrderProgress(run.Ticket)+"\n"+Store.WaitingBehind+"명 대기 · "+priorWait+"초";
             }
             if (waiting && Store.Stock(id)>0) return Store.Limit+"골드까지요";
             return Store.Special==id ? "추천 빵 주세요" : Name(id)+" 주세요";
@@ -364,7 +395,11 @@ namespace CheeseCat.Atelier
                     if (a.Action==Suggestion.Offer) return why+" · "+Name(a.Bread)+"은 예산에 맞아요.";
                     if (a.Action==Suggestion.Introduce) return $"{why} · {Name(a.Bread)} {Store.Stock(a.Bread)}개 남았어요.";
                     return why+" · 남은 빵을 메뉴에 올려요.";
-                case Pressure.SoldOut: return Name(a.Bread)+" 품절 · 지금 한 판 구워요.";
+                case Pressure.SoldOut:
+                    if (run.Ticket==TicketPrep.Reserved) return Name(a.Bread)+" 다음 판을 예약했어요.";
+                    if (run.Ticket==TicketPrep.Picking) return Name(a.Bread)+" 재료를 담고 있어요.";
+                    if (run.Ticket==TicketPrep.Bowl) return Name(a.Bread)+" 재료가 준비됐어요.";
+                    return Name(a.Bread)+" 품절 · 지금 한 판 구워요.";
                 case Pressure.Ready: return "지금 빵을 건네면 기다리지 않아요.";
                 case Pressure.Late when a.Action==Suggestion.Assign:
                 case Pressure.Busy when a.Action==Suggestion.Assign:
@@ -375,6 +410,8 @@ namespace CheeseCat.Atelier
                         $"{StaffName(runner)}에게 꺼내기와 진열을 맡길 수 있어요.";
                 case Pressure.Busy:
                     if (Store.Delivery.Pieces(a.Bread)>0) return "진열 담당이 빵을 옮기고 있어요.";
+                    if (run.Ticket==TicketPrep.Kneading) return Name(a.Bread)+" 반죽을 만들고 있어요.";
+                    if (run.Ticket==TicketPrep.Dough) return "반죽이 끝났어요. 화덕에 넣어 주세요.";
                     if (Store.Step==BakeStep.InOven && Store.Batch.Id==a.Bread && Store.RunnerCanCollect)
                         return StaffName(Store.Runner)+"가 꺼내서 진열해요. 직접 꺼내도 돼요.";
                     return "굽는 동안 손님이 기다리고 있어요.";
@@ -392,18 +429,25 @@ namespace CheeseCat.Atelier
             }
         }
 
+        bool FollowDough(Advice a) => a.Problem==Pressure.Busy && a.Bread==Store.Wanted &&
+            run.Ticket==TicketPrep.Dough && run.TicketStop==WorkPlace.Oven;
+
         string ShortAction(Advice a) => a.Action switch
         {
             Suggestion.Price => "가격 비교", Suggestion.Goal => "재고 조정", Suggestion.Match => "이번만 할인",
             Suggestion.Offer => "손님 응대", Suggestion.Introduce => "다음 손님에게 소개",
             Suggestion.Assign => a.Problem==Pressure.Price ? "계산 담당 보기" : "진열 담당 보기",
             Suggestion.Rest => "업무 나누기",
-            Suggestion.Prepare => "재료 담기", Suggestion.Collect => "진열하기",
+            _ when FollowDough(a) => FollowTicket(),
+            Suggestion.Collect when run.Pending>0 => "주방 보기",
+            Suggestion.Prepare when a.Bread==Store.Wanted && run.Ticket!=TicketPrep.Missing => FollowTicket(),
+            Suggestion.Prepare => "재료 담기", Suggestion.Collect => Store.Step==BakeStep.Ready ? "직접 꺼내기" : "진열하기",
             Suggestion.Send => "지점 납품", Suggestion.Serve => "빵 건네기", Suggestion.Ledger => "가게 장부", _ => "메뉴판 편집"
         };
 
         void HelpCounter(Advice a)
         {
+            if (FollowDough(a)) { ContinueTicket(); return; }
             switch (a.Action)
             {
                 case Suggestion.Price: prior=Page.Advice; chosenBread=a.Bread; ShowPage(Page.Tags); return;
@@ -419,11 +463,12 @@ namespace CheeseCat.Atelier
                     ShowPage(Page.Schedule);
                     return;
                 case Suggestion.Prepare:
+                    if (a.Bread==Store.Wanted && run.Ticket!=TicketPrep.Missing) { ContinueTicket(); return; }
                     if (!run.CanPrepare) { ShowPage(Page.Floor); return; }
                     ChooseBread(a.Bread); return;
                 case Suggestion.Collect:
                     ShowPage(Page.Floor);
-                    Order(Store.Step==BakeStep.Ready ? WorkPlace.Oven : WorkPlace.Display);
+                    if (run.Pending==0) Order(Store.Step==BakeStep.Ready ? WorkPlace.Oven : WorkPlace.Display);
                     return;
                 case Suggestion.Send: ShowPage(Page.Dispatch); return;
                 case Suggestion.Serve: ShowPage(Page.Floor); HandOver(); return;

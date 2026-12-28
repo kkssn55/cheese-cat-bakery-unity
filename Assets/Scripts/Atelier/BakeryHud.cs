@@ -494,6 +494,7 @@ namespace CheeseCat.Atelier
         }
 
         int priorCarried,priorSide;
+        TicketPrep shownTicket;
         public void DrawBakery(BakehouseView room,float time,float dt,bool audible)
         {
             soundOn=audible;
@@ -519,11 +520,13 @@ namespace CheeseCat.Atelier
             int wait=Store.Continuous && Store.Customer==BuyerStep.Waiting ?
                 (BakeryBusiness.Visit+BakeryBusiness.Patience-Store.VisitTime+999)/1000 : 0;
             int carried=Store.Delivery.count+Store.PreviousBatches;
-            if (priorSide!=Store.SideBatch.count || priorCarried!=carried || priorWait!=wait || priorManual!=run.ManualRoute ||
+            var ticketState=wait>0 ? run.Ticket : TicketPrep.Missing;
+            if (shownTicket!=ticketState || priorSide!=Store.SideBatch.count || priorCarried!=carried || priorWait!=wait || priorManual!=run.ManualRoute ||
                 priorReservation!=run.NextRecipe ||
                 nextStation!=direction || run.Reached!=WorkPlace.Floor || savedStep!=(int)Store.Step ||
                 priorCounter!=now || wasWorking!=run.IsWorking || queueTip!=planned)
             {
+                shownTicket=ticketState;
                 priorSide=Store.SideBatch.count;
                 priorReservation=run.NextRecipe;
                 priorCarried=carried;
