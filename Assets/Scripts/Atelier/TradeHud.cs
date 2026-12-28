@@ -392,9 +392,14 @@ namespace CheeseCat.Atelier
         {
             switch (a.Problem)
             {
-                case Pressure.Price: return a.Action==Suggestion.Assign ?
-                    $"계산 담당이 있으면 {Store.ClerkMatches}명 더 예산에 맞출 수 있어요." :
-                    Store.Deal>0 ? $"예산 {Store.Deal}골드 · 이번만 깎아 줄까요?" :
+                case Pressure.Price:
+                    if (a.Action==Suggestion.Assign)
+                    {
+                        var till=Store.CompareRegister();
+                        return till.Pieces==0 && till.Margin==0 ? "할인해도 지금 팔 수 있는 빵은 늘지 않아요." :
+                            $"계산을 맡기면 판매 {Signed(till.Pieces)}개 · 예상 이익 {Signed(till.Margin)}골드";
+                    }
+                    return Store.Deal>0 ? $"예산 {Store.Deal}골드 · 이번만 깎아 줄까요?" :
                     a.Bread!=Bread.None ? Name(a.Bread)+" 값이 예산을 넘어요." : "예산에 맞춰 줄 계산 담당이 필요해요.";
                 case Pressure.OffMenu: return Name(a.Bread)+" 보충 목표가 0개예요.";
                 case Pressure.Full: case Pressure.ShortOfFunds:

@@ -213,7 +213,7 @@ namespace CheeseCat
             if (PreviewTomorrow) return NextCounter().EstimateBoard(selection,milk,style,refill);
             if (!CanList(selection) || (refill & ~ManualItems(selection))!=0) return default;
             var first=Headliner(selection);
-            return EstimateOrders(selection,first,first==Special,milk ?? OfferMilk,style ?? Decor,refill);
+            return EstimateOrders(selection,first,first==Special,milk ?? OfferMilk,style ?? Decor,Cashier>=0,refill);
         }
 
         // Forecast the whole counter. A new sign can displace a more profitable
@@ -224,13 +224,25 @@ namespace CheeseCat
             if (!Continuous || !Listed(id)) return default;
             if (PreviewTomorrow) return recommend ? default : NextCounter().EstimateSign(id,false);
             if (recommend && id!=SuggestSpecial) return default;
-            return EstimateOrders(MenuSelection,id,recommend,OfferMilk,Decor);
+            return EstimateOrders(MenuSelection,id,recommend,OfferMilk,Decor,Cashier>=0);
         }
 
-        MenuEstimate EstimateOrders(int selection,Bread first,bool signed,bool milk,WindowStyle style,int refill=0)
+        // Simulate the same sequence twice. Matching the first low budget can
+        // consume the only loaf that a later guest would buy at the full price.
+        // No order, wage, fatigue or staff member is changed by a preview.
+        public RegisterImpact CompareRegister()
+        {
+            if (!Continuous || Staff==0 || PreviewTomorrow) return default;
+            var first=Headliner(MenuSelection);
+            MenuEstimate With(bool clerk) =>
+                EstimateOrders(MenuSelection,first,first==Special,OfferMilk,Decor,clerk);
+            return new RegisterImpact(With(false),With(true));
+        }
+
+        MenuEstimate EstimateOrders(int selection,Bread first,bool signed,bool milk,WindowStyle style,bool clerk,int refill=0)
         {
             int requested=0,buyers=0,receipts=0,materials=0,cups=0,styleTips=0;
-            int missed=0, missingMargin=0;
+            int missed=0, missingMargin=0, missingIncome=0;
             Bread firstMissing=Bread.None;
             // Consume each already paid piece at most once, in ticket order.
             // A buyer who refuses a price leaves the piece for the next guest.
@@ -242,7 +254,7 @@ namespace CheeseCat
                 bool special=signed && id==first;
                 int budget=Allowance(id,(Day+i*3)%5,special);
                 requested++;
-                if (!WillPay(id,budget)) continue;
+                if (!WillPay(id,PricePercent(id),budget,clerk)) continue;
                 buyers++;
                 int paid=Math.Min(Price(id),budget);
                 int drink=MilkFor(i,id,paid,milk);
@@ -257,10 +269,11 @@ namespace CheeseCat
                 if (++claimed[(int)id]<=Reserved(id)) continue;
                 if (missed==0) firstMissing=id;
                 missed++;
+                missingIncome+=income+tip;
                 missingMargin+=income+tip-cost-(drink>0 ? MilkCost : 0);
             }
             return new MenuEstimate(requested,buyers,receipts+styleTips,materials+MilkCost*cups,cups,styleTips,
-                missed,missingMargin,firstMissing);
+                missed,missingMargin,firstMissing,missingIncome);
         }
     }
 }

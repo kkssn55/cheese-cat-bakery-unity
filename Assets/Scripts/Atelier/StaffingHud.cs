@@ -12,7 +12,10 @@ namespace CheeseCat.Atelier
             public readonly Button[] people=new Button[2], slots=new Button[5];
             public readonly RosterDrag[] drag=new RosterDrag[2];
             public readonly Text[] names=new Text[2];
-            public Text detail;
+            public Text detail, comparison;
+            public int day=-1,completed;
+            public readonly int[] reserved=new int[ShopMenu.Slots];
+            public RegisterImpact impact;
             public int focus, preview=-1, seconds, matches, fatigue=-1, tray=-1, firstRest, secondRest;
             public Duty job;
         }
@@ -25,7 +28,7 @@ namespace CheeseCat.Atelier
         string JobResult(int i,Duty role) => role switch
         {
             Duty.Register when TiredClerk(i) => $"할인 가능 {Store.ClerkMatches}건 · 회복에 {RestSeconds(i)}초",
-            Duty.Register => Store.ClerkMatches==0 ? "지금은 깎아 줄 주문이 없어요." : $"남은 주문 {Store.ClerkMatches}건을 예산에 맞춰 줘요.",
+            Duty.Register => Store.ClerkMatches==0 ? "지금은 깎아 줄 주문이 없어요." : $"할인 가능 {Store.ClerkMatches}건 · 예산에 맞춰요.",
             Duty.Serving => $"직접 꺼낼 시간 {BakeryBusiness.PickupWindow/1000}초 · 운반 {Store.CarryAt(i)*.001f:0.0}초",
             Duty.Baking => $"다음 판 반죽 {BakeryBusiness.KneadTime*.001f:0.0}초 → {Store.KneadAt(i)*.001f:0.0}초",
             Duty.Pantry => $"다음 판 재료비 최대 {Store.DiscountAt(i)}골드 절약",
@@ -52,6 +55,30 @@ namespace CheeseCat.Atelier
             if (resting && seconds==0) Surface(review).Paint(Pigment.Mint500);
         }
 
+        const string MoveHelp="끌거나 차례로 눌러요. 담당이 있으면 서로 교대해요.";
+
+        // Leave the job's own speed/cost on the bottom line. The top line
+        // compares just the remaining orders at the till against no clerk.
+        string RegisterNote(Roster r,int i,Duty role)
+        {
+            var impact=r.impact;
+            if (i==r.tray || impact.Matched==0) return MoveHelp;
+            int now=Store.Cashier;
+            int next=Store.CashierAfter(i,role);
+            if (now>=0 && next>=0 && now!=next)
+                return StaffName(next)+"가 계산을 이어받아요. 자동 할인은 그대로예요.";
+            bool before=r.preview<0;
+            if (now>=0 && i!=now && next==now) return MoveHelp;
+            if (!before && next==now && role!=Duty.Register) return MoveHelp;
+            bool leaving=now>=0 && next<0;
+            string how=before ? "끌어서 비교 · " : "";
+            if (impact.Receipts==0 && impact.Margin==0)
+                return how+"지금은 할인해도 판매 이익이 같아요.";
+            string action=leaving ? "계산을 쉬면" : now<0 ? "계산을 맡기면" : "자동 할인";
+            int sign=leaving ? -1 : 1;
+            return $"{how}{action} · 예상 매출 {Signed(sign*impact.Receipts)} · 판매 이익 {Signed(sign*impact.Margin)}골드";
+        }
+
         void ShiftStatus()
         {
             var r=roster;
@@ -76,7 +103,25 @@ namespace CheeseCat.Atelier
 
             int i=r.preview<0 ? worker : r.preview;
             Duty role=r.preview<0 ? Store.Role(i) : r.job;
-            int matches=role==Duty.Register ? Store.ClerkMatches : 0;
+            // The service clock stays live during a drag. Requote when the
+            // next guest arrives or a paid batch changes available stock,
+            // without allocating two forecasts per rendered frame.
+            bool refresh=r.day!=Store.Day || r.completed!=Store.Completed;
+            for (int j=1;j<ShopMenu.Slots;j++)
+            {
+                int reserved=Store.Reserved((Bread)j);
+                if (r.reserved[j]==reserved) continue;
+                r.reserved[j]=reserved;
+                refresh=true;
+            }
+            if (refresh)
+            {
+                r.day=Store.Day;
+                r.completed=Store.Completed;
+                r.impact=Store.CompareRegister();
+                r.focus=-1;
+            }
+            int matches=r.impact.Matched;
             int seconds=role==Duty.Rest || role==Duty.Register && TiredClerk(i) ? RestSeconds(i) : 0;
             int fatigue=Store.Fatigue(0)+101*Store.Fatigue(1);
             int Left(int at) => Store.Role(at)==Duty.Rest ? RestSeconds(at) : 0;
@@ -96,6 +141,7 @@ namespace CheeseCat.Atelier
                 r.names[j].text=j==tray ? "빵 옮기는 중" : Store.Role(j)==Duty.Rest ?
                     left==0 ? "회복 완료" : "휴식 "+left+"초" : "효율 "+Store.Efficiency(j)+"%";
             }
+            r.comparison.text=RegisterNote(r,i,role);
             string note=r.tray==i ? "빵을 진열하고 돌아오면 업무를 바꿀 수 있어요." : JobResult(i,role);
             string pace=Store.Record(i).Pin>0 && role!=Duty.Rest && r.tray!=i ?
                 $" {Store.EfficiencyFor(i,role)}%" : "";
@@ -107,6 +153,57 @@ namespace CheeseCat.Atelier
             Duty.Register => "coin", Duty.Serving => "basket", Duty.Baking => "pose_kneading",
             Duty.Pantry => "flour", _ => "clock"
         });
+
+        // This comparison is opened from the paused, individual staff card.
+        // Keep the timed drag view live. A look at either view never assigns a job.
+        void TillPage()
+        {
+            var offer=Store.CompareRegister();
+            var current=Store.Role(worker);
+            var next=current==Duty.Register ? Duty.Rest : Duty.Register;
+            if (offer.Alone.Requests==0 || !Store.CanAssign(worker,next) ||
+                next==Duty.Register && Store.Cashier>=0) { ShowPage(Page.Duties); return; }
+            Panel(MenuW,U(280));
+            Title("계산을 맡기면?");
+            Line($"남은 주문 {offer.Alone.Requests}건 · 할인 가능 {offer.Matched}건 · 보충과 재고 기준",
+                FirstY-U(18),Theme.caption);
+            float w=(Inner-Theme.cardGap)/2;
+            void Side(int side,string label,MenuEstimate q)
+            {
+                var card=Note(label,side*(w+Theme.cardGap)/2,FirstY-U(111),w,U(138)).transform;
+                Label(card,label,Theme.body,0,U(41),w-U(20),TextRow,TextAnchor.MiddleCenter,true);
+                Label(card,$"예상 판매 {q.Covered}개 · 매출 {q.CoveredReceipts}",Theme.caption,0,0,w-U(20),TextRow);
+                Label(card,$"판매 이익 {Signed(q.CoveredMargin)}골드",Theme.body,0,-U(41),w-U(20),TextRow);
+            }
+            // The left action always keeps this job. Put the current
+            // forecast directly above it, even when the clerk is working.
+            if (current==Duty.Register)
+            {
+                Side(-1,"지금 · 자동 할인",offer.Staffed);
+                Side(1,"가격표대로",offer.Alone);
+            }
+            else
+            {
+                Side(-1,"지금 · 가격표대로",offer.Alone);
+                Side(1,"자동 할인",offer.Staffed);
+            }
+            Ribbon($"급여는 별도예요. 근무 {BakeryBusiness.WageInterval/1000}초당 1골드 · 휴식은 무급",FirstY-U(227));
+            Footer("Keep till","그대로 두기",BackPage,-1,false);
+            string name=StaffName(worker);
+            Payment("Change till",next==Duty.Rest ? name+" 쉬게 하기" : name+"에게 계산 맡기기",()=>
+            {
+                if (Store.Role(worker)!=current || !Store.CompareRegister().Equals(offer) ||
+                    next==Duty.Register && Store.Cashier>=0 || !Store.Assign(worker,next))
+                {
+                    ShowPage(Page.Duties);
+                    Notify("업무가 달라졌어요. 다시 비교해요.");
+                    return;
+                }
+                Post(Foley.Page);
+                ShowPage(Page.Duties);
+                Notify(name+" · "+Jobs[(int)next]);
+            },1,false);
+        }
 
         void SchedulePage()
         {
@@ -121,8 +218,8 @@ namespace CheeseCat.Atelier
                 Footer("Start hiring","계약 보기",()=>{ selection=FitOut.Staff; ShowPage(Page.Contract); });
                 return;
             }
-            Line("끌거나 차례로 눌러요. 담당이 있으면 서로 교대해요.",FirstY-TextRow*.43f,Theme.caption);
             var r=roster=new Roster();
+            r.comparison=Line(MoveHelp,FirstY-TextRow*.43f,Theme.caption);
             void Assign(int index,Duty job)
             {
                 if (r!=roster) return;

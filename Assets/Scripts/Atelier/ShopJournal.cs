@@ -132,6 +132,7 @@ namespace CheeseCat.Atelier
             else if (page==Page.Offers) ShowPage(Page.Dispatch);
             else if (page==Page.Schedule) ShowPage(scheduleFrom);
             else if (page==Page.Pins) ShowPage(pinFrom);
+            else if (page==Page.Till) ShowPage(Page.Duties);
             else if (page==Page.Duties) ShowPage(Page.Team);
             else if (page==Page.Stroll) ShowPage(Page.Street);
             else if (page==Page.Street) ShowPage(streetFrom);
@@ -201,6 +202,7 @@ namespace CheeseCat.Atelier
                 case Page.Team: TeamPage(); break;
                 case Page.Pins: PinsPage(); break;
                 case Page.Duties: DutiesPage(); break;
+                case Page.Till: TillPage(); break;
                 case Page.Dispatch: DispatchPage(); break;
                 case Page.Transfer: TransferPage(); break;
                 case Page.Mission: MissionPage(); break;

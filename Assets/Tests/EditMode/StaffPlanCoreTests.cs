@@ -40,6 +40,113 @@ namespace CheeseCat.Tests
             Assert.That(s.RestMs(1),Is.Zero);
         }
 
+        static BakeryBusiness OneLoaf(int ready=1,int day=1)
+        {
+            var s=new BakeryBusiness();
+            s.StartService();
+            var b=s.Snapshot();
+            b.staff=b.floor=1;
+            b.day=day;
+            b.opening=b.cash=180;
+            Assert.That(BakeryBusiness.TryRestore(b,out s));
+            b=s.Snapshot();
+            b.stock[1]=b.made[1]=ready;
+            b.materials=ready*s.Cost(ShopMenu.Get(Bread.Cheese));
+            b.cash-=b.materials;
+            Assert.That(BakeryBusiness.TryRestore(b,out s) && s.PostMenu(2) && s.SetTag(Bread.Cheese,120));
+            return s;
+        }
+
+        [Test]
+        public void MatchingTheFirstBudgetCanDisplaceAFullPriceSale()
+        {
+            var s=OneLoaf();
+            var q=s.CompareRegister();
+            Assert.That(q.Matched==s.ClerkMatches && q.Matched>0);
+            Assert.That(q.Pieces==0 && q.Alone.Covered==1 && q.Staffed.Covered==1);
+            Assert.That(q.Receipts==-2 && q.Margin==-2);
+            Assert.That(q.Alone.CoveredReceipts==12 && q.Staffed.CoveredReceipts==10);
+            Assert.That(s.Cashier==0 && s.Completed==0 && s.Sales==0 && s.Stock(Bread.Cheese)==1);
+            Assert.That(s.Assign(0,Duty.Baking) && s.CompareRegister().Equals(q));
+            Assert.That(s.EstimateBoard(s.MenuSelection),Is.EqualTo(q.Alone));
+            Assert.That(s.Assign(0,Duty.Register) && ExpansionCoreTests.Reload(s).CompareRegister().Equals(q));
+        }
+
+        [TestCase(0,false,0)]
+        [TestCase(1,false,0)]
+        [TestCase(2,false,0)]
+        [TestCase(3,false,0)]
+        [TestCase(0,true,0)]
+        [TestCase(0,true,1)]
+        public void ClerkMatchesAndExtraSalesDependOnDifferentLimits(int ready,bool auto,int target)
+        {
+            var s=OneLoaf(ready);
+            var run=new ShopRun(s);
+            run.Automate(auto);
+            Assert.That(s.SetGoal(Bread.Cheese,target));
+            var q=s.CompareRegister();
+            Assert.That(q.Matched>0 && q.Matched==s.ClerkMatches);
+            if (target==0)
+            {
+                Assert.That(q.Pieces==ready-q.Alone.Covered && q.Staffed.Covered==ready);
+                Assert.That(q.Staffed.CoveredReceipts==s.Estimate(Bread.Cheese,120).CoveredReceipts);
+                if (ready==0) Assert.That(q.Margin==0 && q.Receipts==0);
+            }
+            else Assert.That(q.Pieces==q.Matched && q.Margin>0 && q.Receipts>q.Margin);
+            Assert.That(s.Cashier==0 && s.Sales==0 && s.WageBill==0);
+        }
+
+        [TestCase(70,false,0)]
+        [TestCase(100,true,1200)]
+        [TestCase(110,false,BakeryBusiness.Arrival)]
+        [TestCase(120,true,BakeryBusiness.Visit)]
+        [TestCase(130,true,0)]
+        [TestCase(160,false,BakeryBusiness.Visit)]
+        public void RegisterForecastAgreesWithBothRostersWithoutChangingTheTicket(int tag,bool milk,int time)
+        {
+            var first=Team().Snapshot();
+            first.dining.moreTables=true;
+            Assert.That(BakeryBusiness.TryRestore(first,out var s));
+            var run=new ShopRun(s);
+            run.Automate(true);
+            if (!milk) Assert.That(s.SetMilk(false));
+            Assert.That(s.Promote(Bread.Croissant) && s.SetTag(Bread.Croissant,tag));
+            s.Advance(time);
+            Assert.That(s.Recommend(s.SuggestSpecial));
+            int cash=s.Cash, clock=s.VisitTime;
+            var guest=s.Wanted;
+            var q=s.CompareRegister();
+            Assert.That(q.Staffed,Is.EqualTo(s.EstimateBoard(s.MenuSelection)));
+            Assert.That(q.Matched,Is.EqualTo(s.ClerkMatches));
+            Assert.That(s.Assign(0,Duty.Rest));
+            Assert.That(q.Alone,Is.EqualTo(s.EstimateBoard(s.MenuSelection)));
+            Assert.That(ExpansionCoreTests.Reload(s).CompareRegister(),Is.EqualTo(q));
+            Assert.That(s.Wanted==guest && s.VisitTime==clock && s.Cash==cash && s.YesterdayWages==0);
+        }
+
+        [Test]
+        public void RegisterForecastEndsWithTheLastOrderAndResumesOnTheNextDay()
+        {
+            var s=OneLoaf();
+            for (int i=0;i<640 && !s.PreviewTomorrow;i++) s.Advance(1000);
+            Assert.That(s.PreviewTomorrow && s.CompareRegister().Equals(default(RegisterImpact)));
+            s.Advance(-s.VisitTime);
+            Assert.That(s.Day==2 && s.CompareRegister().Staffed.Requests==s.Guests);
+            Assert.That(ExpansionCoreTests.Shop(0,0,0).Store.CompareRegister().Equals(default(RegisterImpact)));
+        }
+
+        [Test]
+        public void SwappingJobsKeepsTheTillStaffedAndRestNeverSwaps()
+        {
+            var s=Team();
+            Assert.That(s.CashierAfter(0,Duty.Serving)==1 && s.Cashier==0);
+            Assert.That(s.CashierAfter(1,Duty.Register)==1 && s.CashierAfter(1,Duty.Baking)==0);
+            Assert.That(s.CashierAfter(0,Duty.Rest)==-1 && s.CashierAfter(0,Duty.Pantry)==-1);
+            Assert.That(s.CashierAfter(3,Duty.Register)==0 && s.CashierAfter(-1,Duty.Register)==0);
+            Assert.That(s.Assign(1,Duty.Rest) && s.CashierAfter(0,Duty.Rest)==-1 && s.Cashier==0);
+            Assert.That(s.Assign(0,Duty.Rest) && s.CashierAfter(1,Duty.Register)==1 && s.Cashier<0);
+        }
+
         [TestCase(70)]
         [TestCase(100)]
         [TestCase(120)]
@@ -246,6 +353,7 @@ namespace CheeseCat.Tests
             Assert.That(s.NeedsRest,Is.EqualTo(0));
             Assert.That(!s.CanAssign(1,Duty.Rest) && !s.CanAssign(0,Duty.Serving));
             Assert.That(!s.Assign(0,Duty.Serving));
+            Assert.That(s.CashierAfter(0,Duty.Serving)==0 && s.CashierAfter(1,Duty.Register)==0);
             s.Advance(s.Delivery.left);
             Assert.That(!s.CanAssign(1,Duty.Rest));
             s.Advance(s.HelperReturn);

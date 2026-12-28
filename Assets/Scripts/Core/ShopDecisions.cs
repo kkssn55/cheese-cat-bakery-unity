@@ -24,16 +24,18 @@ namespace CheeseCat
         // Demand ignores supply. Covered counts only buyers reachable without
         // starting a manual batch. This is a ceiling, not a sale guarantee:
         // time, wages, available cash, deliveries and shelf space may bind too.
-        public readonly int Uncovered, UncoveredMargin;
+        public readonly int Uncovered, UncoveredMargin, UncoveredReceipts;
         public readonly Bread FirstMissing;
         public int Covered => Buyers-Uncovered;
         public int CoveredMargin => Margin-UncoveredMargin;
+        public int CoveredReceipts => Receipts-UncoveredReceipts;
 
         public MenuEstimate(int requests,int buyers,int receipts,int materials,int cups=0,int styleTips=0,
-            int uncovered=0,int uncoveredMargin=0,Bread firstMissing=Bread.None)
+            int uncovered=0,int uncoveredMargin=0,Bread firstMissing=Bread.None,int uncoveredReceipts=0)
         {
             Uncovered=uncovered;
             UncoveredMargin=uncoveredMargin;
+            UncoveredReceipts=uncoveredReceipts;
             FirstMissing=firstMissing;
             Cups=cups;
             StyleTips=styleTips;
@@ -321,8 +323,10 @@ namespace CheeseCat
         // The player can always make a one-off exception at the counter.
         static bool CanMatch(Bread id,int percent,int budget) => percent<=120 || budget>=Quote(id,1);
 
-        bool WillPay(Bread id,int percent,int budget) =>
-            TagPrice(id,percent)<=budget || Cashier>=0 && CanMatch(id,percent,budget);
+        static bool WillPay(Bread id,int percent,int budget,bool clerk) =>
+            TagPrice(id,percent)<=budget || clerk && CanMatch(id,percent,budget);
+
+        bool WillPay(Bread id,int percent,int budget) => WillPay(id,percent,budget,Cashier>=0);
 
         bool WillPay(Bread id,int budget) => WillPay(id,PricePercent(id),budget);
 
@@ -338,7 +342,7 @@ namespace CheeseCat
             int requested=0,buyers=0,total=0,cups=0,styleTips=0,tag=TagPrice(id,percent);
             bool special=recommend || Special==id;
             int ready=Automatic && Goal(id)>0 ? int.MaxValue : Reserved(id);
-            int cost=Cost(ShopMenu.Get(id)), missed=0, missingMargin=0;
+            int cost=Cost(ShopMenu.Get(id)), missed=0, missingMargin=0, missingIncome=0;
             for (int i=Completed;i<Guests;i++)
             {
                 // The ticket in a customer's paws cannot be rewritten by a preview.
@@ -357,13 +361,14 @@ namespace CheeseCat
                 if (buyers>ready)
                 {
                     missed++;
+                    missingIncome+=income+tip;
                     missingMargin+=income+tip-cost-(drink>0 ? MilkCost : 0);
                 }
             }
             // A forecast of a fresh batch at today's unit price. Existing stock,
             // donated supplies, wages and dispatches are outside this comparison.
             return new MenuEstimate(requested,buyers,total+styleTips,cost*buyers+MilkCost*cups,cups,styleTips,
-                missed,missingMargin,missed==0 ? Bread.None : id);
+                missed,missingMargin,missed==0 ? Bread.None : id,missingIncome);
         }
 
         void RecordCounter(Bread id,int price,int extra)

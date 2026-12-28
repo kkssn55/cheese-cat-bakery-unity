@@ -22,6 +22,23 @@ namespace CheeseCat
         public int Pieces(Bread id) => bread == id ? count : 0;
     }
 
+    // Compare automatic discounts with unattended checkout. Only tickets that
+    // can be supplied are counted. A price match is not necessarily an extra sale.
+    public readonly struct RegisterImpact
+    {
+        public readonly MenuEstimate Alone,Staffed;
+        public int Matched => Staffed.Buyers-Alone.Buyers;
+        public int Pieces => Staffed.Covered-Alone.Covered;
+        public int Receipts => Staffed.CoveredReceipts-Alone.CoveredReceipts;
+        public int Margin => Staffed.CoveredMargin-Alone.CoveredMargin;
+
+        internal RegisterImpact(MenuEstimate alone,MenuEstimate staffed)
+        {
+            Alone=alone;
+            Staffed=staffed;
+        }
+    }
+
     public sealed partial class BakeryBusiness
     {
         public const int WageInterval = 20000, WorkPerPoint = 4000, OvernightRest = 20;
@@ -76,6 +93,15 @@ namespace CheeseCat
         public bool CanAssign(int i, Duty duty) => (uint)i < Staff && duty >= Duty.Register &&
             duty <= Duty.Rest && Role(i) != duty && !AtWorkWithTray(i) &&
             (duty == Duty.Rest || !AtWorkWithTray(Employee(duty)));
+
+        // Assign swaps two occupied jobs. Rest has no exclusive slot.
+        public int CashierAfter(int i,Duty job)
+        {
+            if (!CanAssign(i,job)) return Cashier;
+            if (job==Duty.Register) return i;
+            if (Cashier!=i) return Cashier;
+            return job==Duty.Rest ? -1 : Employee(job);
+        }
 
         public bool Assign(int i, Duty duty)
         {

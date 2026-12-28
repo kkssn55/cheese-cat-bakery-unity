@@ -18,7 +18,7 @@ namespace CheeseCat.Atelier
         static string SiteName(int site) => site==0 ? "역 앞점" : "공원점";
         static readonly string[] Jobs={ "기본", "계산", "진열", "반죽", "재료", "휴식" };
         static readonly string[] JobTips={
-            "", "130%부터는 넉넉한 손님만 깎아 줘요.",
+            "", "빵값이 130% 이상이면 예산이 120% 이상일 때만 할인해요.",
             "빵이 다 구워지고 2초 뒤에 대신 꺼내요.", "치즈가 반죽하는 시간을 최대 0.5초 줄여요.",
             "한 판에 최대 5골드까지 재료비를 아껴요.", "급여를 받지 않고 피로를 풀어요."
         };
@@ -177,7 +177,10 @@ namespace CheeseCat.Atelier
         void DutiesPage()
         {
             var current=Store.Role(worker);
-            Panel(GridW,2*Row+3*TextRow,false);
+            bool compare=Store.Continuous && !Store.PreviewTomorrow &&
+                (current==Duty.Register || Store.Cashier<0) && !Store.AtWorkWithTray(worker);
+            if (compare) Panel(GridW,2*Row+TextRow+Gap);
+            else Panel(GridW,2*Row+3*TextRow,false);
             VisitHeading(StaffName(worker)+"의 업무");
             TopLink("Skill pins","일솜씨",()=>SeePins(worker));
             Line(JobTips[(int)current],FirstY-TextRow*.5f,Theme.caption);
@@ -197,7 +200,8 @@ namespace CheeseCat.Atelier
                 else if (Store.AtWorkWithTray(Store.Employee(job))) Disabled(hit,"빵을 옮기는 중이에요");
             }
             Key(Leaf,"Roster",()=>ShowPage(Page.Team),StepX,y-Row,CardW,ActionHeight,"알바 관리",PaperRole.Primary);
-            Line("다른 알바가 맡은 업무를 고르면 서로 교대해요.",-Top+TextRow*.65f,Theme.caption);
+            if (compare) Footer("Compare till","자동 할인 비교",()=>ShowPage(Page.Till),0,false);
+            else Line("다른 알바가 맡은 업무를 고르면 서로 교대해요.",-Top+TextRow*.65f,Theme.caption);
         }
 
         // A closed outlet previews the route to opening it. Only active

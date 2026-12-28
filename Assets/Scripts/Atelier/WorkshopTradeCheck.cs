@@ -12,7 +12,7 @@ namespace CheeseCat.Atelier
     public sealed partial class WorkshopEntry
     {
         bool tradeOnly, tradeFilm;
-        const int DecisionViews=286;
+        const int DecisionViews=297;
         int decisionFrame;
 
         // The optional film uses the same pointer events and 20 Hz shop ticks as the
@@ -2980,6 +2980,143 @@ namespace CheeseCat.Atelier
                 Says("추천 팁 +1"),"Removing just the tip undid another choice");
             yield return "ui-trade-tip-removed";
             RoundTrip();
+
+            // Compare the last piece with automatic discounts on and off.
+            // Occupied slots exchange duties; they do not shut the till.
+            var single=seed.Snapshot();
+            single.floor=single.staff=1;
+            single.stock[1]=single.made[1]=1;
+            single.opening=180;
+            single.materials=5;
+            single.cash=175;
+            s=Load(single.Copy());
+            Need(s.PostMenu(2) && s.SetTag(Bread.Cheese,120),"No limited cheese board");
+            yield return null;
+            TapWing(0);
+            yield return null;
+            ShopClick("Schedule");
+            Need(s.Cashier==0 && s.CompareRegister().Pieces==0 &&
+                Says("끌어서 비교 · 자동 할인 · 예상 매출 -2 · 판매 이익 -2골드"),"A discount was counted as a new buyer");
+            yield return "ui-trade-lone-cheese";
+            PointerEventData OverJob(Button start,Duty job)
+            {
+                var point=BoundsOf(start).center;
+                var evt=new PointerEventData(EventSystem.current) { pointerId=6,position=point,pressPosition=point,eligibleForClick=true };
+                ExecuteEvents.Execute(start.gameObject,evt,ExecuteEvents.pointerDownHandler);
+                ExecuteEvents.Execute(start.gameObject,evt,ExecuteEvents.beginDragHandler);
+                evt.position=BoundsOf(KeyNamed("Slot "+job)).center;
+                ExecuteEvents.Execute(start.gameObject,evt,ExecuteEvents.dragHandler);
+                TickBakery(.05f);
+                return evt;
+            }
+            void DropJob(Button start,PointerEventData evt)
+            {
+                ExecuteEvents.Execute(start.gameObject,evt,ExecuteEvents.pointerUpHandler);
+                ExecuteEvents.Execute(start.gameObject,evt,ExecuteEvents.endDragHandler);
+            }
+            var who=KeyNamed("Assign 0");
+            var over=OverJob(who,Duty.Baking);
+            Need(Says("계산을 쉬면 · 예상 매출 +2 · 판매 이익 +2골드") && s.Cashier==0 &&
+                s.Sales==0 && s.Stock(Bread.Cheese)==1,"Hover consumed the only loaf");
+            yield return "ui-trade-open-till";
+            DropJob(who,over);
+            Need(s.Cashier<0 && s.Baker==0 && Says("끌어서 비교 · 계산을 맡기면 · 예상 매출 -2 · 판매 이익 -2골드"),
+                "Till comparison kept the old role");
+            yield return "ui-trade-keep-price";
+            RoundTrip();
+            single.floor=single.staff=2;
+            s=Load(single.Copy());
+            Need(s.PostMenu(2) && s.SetTag(Bread.Cheese,120),"No partner");
+            yield return null;
+            TapWing(0);
+            yield return null;
+            ShopClick("Schedule");
+            yield return null;
+            who=KeyNamed("Assign 0");
+            over=OverJob(who,Duty.Serving);
+            Need(s.Cashier==0 && Says("후추가 계산을 이어받아요. 자동 할인은 그대로예요."),"A swap emptied the till");
+            yield return "ui-trade-share-till";
+            DropJob(who,over);
+            Need(s.Cashier==1 && s.Runner==0 && s.Sales==0,"Wrong colleague");
+            RoundTrip();
+
+            single.floor=single.staff=1;
+            single.made[1]=single.stock[1]=single.materials=0;
+            single.cash=single.opening;
+            s=Load(single.Copy());
+            owner.Automate(true);
+            Need(s.PostMenu(2) && s.SetTag(Bread.Cheese,120),"No automatic order");
+            yield return null;
+            TapWing(0);
+            yield return null;
+            ShopClick("Schedule");
+            var impact=s.CompareRegister();
+            Need(impact.Pieces>0 && impact.Margin>0 &&
+                Says($"끌어서 비교 · 자동 할인 · 예상 매출 +{impact.Receipts} · 판매 이익 +{impact.Margin}골드"),
+                "Did not include auto production");
+            yield return "ui-trade-auto-till";
+            s=Load(single.Copy());
+            Need(!s.Automatic && s.PostMenu(2) && s.SetTag(Bread.Cheese,120),"Wrong unattended order");
+            yield return null;
+            TapWing(0);
+            yield return null;
+            ShopClick("Schedule");
+            Need(s.ClerkMatches>0 && Says("끌어서 비교 · 지금은 할인해도 판매 이익이 같아요."),"Unfunded sale");
+            yield return "ui-trade-no-bread";
+
+            // An individual role card is paused. Closing a comparison and
+            // opening it twice must not spend time, take a tip or reassign anyone.
+            single.stock[1]=single.made[1]=1;
+            single.materials=5;
+            single.cash=175;
+            s=Load(single.Copy());
+            Need(s.PostMenu(2) && s.SetTag(Bread.Cheese,120),"No last loaf on the card");
+            yield return null;
+            TapWing(0);
+            yield return null;
+            ShopClick("Worker 0");
+            Need(Says("자동 할인 비교") && s.Cashier==0,"No individual register comparison");
+            yield return "ui-trade-till-card";
+            ShopClick("Compare till");
+            foreach (var v in Live(12)) yield return v;
+            Need(Says("예상 판매 1개 · 매출 12") && Says("예상 판매 1개 · 매출 10") &&
+                Says("지금 · 자동 할인") && Says("판매 이익 +7골드") && Says("판매 이익 +5골드") && Says("쿠키 쉬게 하기") &&
+                s.VisitTime==single.visitTime && s.Cashier==0,"Wrong before/after the price match");
+            yield return "ui-trade-displace";
+            ShopClick("Keep till");
+            Need(s.Cashier==0 && s.Cash==175 && s.Stock(Bread.Cheese)==1,"Kept choice reassigned the clerk");
+            yield return null;
+            ShopClick("Compare till");
+            yield return null;
+            ShopClick("Change till");
+            Need(s.Cashier<0 && s.Role(0)==Duty.Rest && s.ClerkSales==0 && s.Sales==0,"No explicit rest");
+            yield return "ui-trade-rest-till";
+            RoundTrip();
+            ShopClick("Compare till");
+            Need(Says("지금 · 가격표대로") && Says("쿠키에게 계산 맡기기"),"No return option");
+            yield return "ui-trade-return-till";
+            ShopClick("Change till");
+            Need(s.Cashier==0 && s.Cash==175 && s.VisitTime==single.visitTime,
+                "Returning to the register altered an order");
+            RoundTrip();
+            single.stock[1]=single.made[1]=single.materials=0;
+            single.cash=single.opening;
+            s=Load(single.Copy());
+            owner.Automate(true);
+            Need(s.PostMenu(2) && s.SetTag(Bread.Cheese,120) && s.SetGoal(Bread.Cheese,2),
+                "No automatic register card");
+            yield return null;
+            TapWing(0);
+            yield return null;
+            ShopClick("Worker 0");
+            yield return null;
+            ShopClick("Compare till");
+            Need(Says("예상 판매 3개 · 매출 36") && Says("예상 판매 7개 · 매출 74") &&
+                Says("판매 이익 +21골드") && Says("판매 이익 +39골드") && s.Sales==0 && s.Cash==180,
+                "No comparison with refills or quoted sales were paid");
+            yield return "ui-trade-refill-till";
+            ShopClick("Close page");
+            Need(s.Cashier==0 && hud.ActivePage=="Duties" && s.Cash==180,"Close lost the register");
 
             audible=before;
             Debug.Log($"Bakery trading {Screen.width} screens={DecisionViews} assist=1 clerk=1 handoffMs=320 focusMs=600 zoom=0.8..1.6");
