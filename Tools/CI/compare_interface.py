@@ -57,6 +57,15 @@ def compare(reference, phone, prior=None):
         for key in ("file", "page", "controls", "primaries", "panels", "dialogues", "cards", "selected", "close"):
             if left[key] != right[key]:
                 raise ValueError(f"Different {key} across devices on {name}")
+        # The same number of controls can mask a missing button, blocked
+        # slider or enabled purchase on just one device.
+        def receivers(row):
+            if "contacts" not in row:
+                return None
+            return {name: state for name, (state, *_) in ui_review.contact_map(row).items()}
+
+        if receivers(left) != receivers(right):
+            raise ValueError(f"Different touch receivers on {name}")
         if left["size"] == right["size"]:
             raise ValueError("Expected two different resolutions")
         for row in left, right:

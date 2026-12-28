@@ -57,6 +57,9 @@ class ScreenTests(unittest.TestCase):
                         minText=18, gap=16, density=1, scale=1, contrast=4.5, controls=3, primaries=1, labels=3,
                         panels=1, dialogues=0, cards=1, selected=1, surfaces=6, art=4, close=1,
                         safeLeft=0, safeTop=0, safeBottom=0, safeRight=0, weakest="주문 at 900,550")
+        self.contacts = ("Mute music:on:9:150.000:75.000:168.000:56.000|"
+                         "Switch sound:on:9:334.000:75.000:200.000:56.000|"
+                         "Preview music:off:9:550.000:75.000:86.000:56.000")
         self.expected = ["options.png\tOptions"]
         self.taps = self.source / "response.tsv"
         self.baseline = ("button\tcallbackMs\treadbackMs\tchanged\tpixels\n"
@@ -83,8 +86,52 @@ class ScreenTests(unittest.TestCase):
     def test_only_whole_frames_are_exported(self):
         (self.source / "V5Posted.json").write_text("{}")
         (self.source / "crop.png").write_bytes(self.png)
+        self.row["contacts"] = self.contacts
+        self.write(self.row)
         ui_review.collect(self.source, self.out, self.expected)
         self.assertEqual({p.name for p in self.out.iterdir()}, {"options.png", "screens.tsv", "complete.txt", "response.tsv"})
+
+    def test_hit_locations_are_measured_independently_of_the_minimum(self):
+        base = dict(self.row, contacts=self.contacts)
+        expected = {"Mute music": ("on", 150, 75, 168, 56), "Switch sound": ("on", 334, 75, 200, 56),
+                    "Preview music": ("off", 550, 75, 86, 56)}
+        self.assertEqual(ui_review.contact_map(base), expected)
+        for old, new in (("on:9", "on:8"), ("off:9", "off:0"), ("off:9", "pass:0"), ("on:9", "on:99"),
+                         ("56.000", "55.000"), ("75.000", "47.000"), ("75.000", "nan"),
+                         ("550.000", "1830.000"), ("334.000", "333.000"),
+                         ("Preview music", "Mute music"), ("Mute music", "Mute music<")):
+            with self.subTest(damage=new), self.assertRaises(ValueError):
+                ui_review.contact_map(dict(base, contacts=self.contacts.replace(old, new, 1)))
+        for change in (dict(controls=4), dict(minTouchPt=58), dict(gap=18), dict(contacts=""),
+                       dict(safeLeft=104), dict(density=2), dict(contacts=None)):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                ui_review.contact_map(dict(base, **change))
+
+    def test_touchless_date_is_confined_to_the_legacy_kitchen(self):
+        legacy = dict(self.row, file="bakery/01-kitchen.png", page="Floor",
+                      contacts=self.contacts.replace("Mute music:on:9", "Calendar:pass:0"))
+        self.assertEqual(ui_review.contact_map(legacy)["Calendar"][0], "pass")
+        for change in (dict(file="interface/ui-start.png"), dict(page="Options"),
+                       dict(contacts=legacy["contacts"].replace("pass:0", "on:9"))):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                ui_review.contact_map(dict(legacy, **change))
+
+    def test_a_new_run_cannot_skip_touch_tests_but_historical_captures_still_open(self):
+        self.assertEqual(len(ui_review.validate(self.source, self.expected)), 1)
+        with self.assertRaisesRegex(ValueError, "Missing touch map"):
+            ui_review.collect(self.source, self.out, self.expected)
+
+    def test_button_identity_and_state_must_match_even_with_equal_counts(self):
+        left, = compare_interface.measurements(self.source, (1920, 1080), self.expected)
+        left["contacts"] = self.contacts
+        right = dict(left, size="2622x1206", contacts="|".join(reversed(self.contacts.split("|"))))
+        self.assertEqual(len(compare_interface.compare([left], [right])), 2)
+        for old, new in (("Mute music", "Another name"), ("off:9", "on:9")):
+            with self.subTest(damage=new), self.assertRaisesRegex(ValueError, "Different touch"):
+                compare_interface.compare([left], [dict(right, contacts=self.contacts.replace(old, new))])
+        del right["contacts"]
+        with self.assertRaisesRegex(ValueError, "Different touch"):
+            compare_interface.compare([left], [right])
 
     def test_all_tap_samples_must_reach_rendered_pixels(self):
         self.assertEqual(len(ui_review.tap_probes(self.taps)), 24)

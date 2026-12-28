@@ -8,6 +8,7 @@ namespace CheeseCat.Atelier
     // (panel, pills, coat portraits, the tick) with Jua lettering; nothing is drawn in code.
     public sealed partial class ShopHud
     {
+        static readonly string[] CoatNames={"치즈","삼색","초코","회색","우유"};
         public const string SkipWords = "건너뛰기", PaydayWords = "첫 선물 받기";
         public Button SkipWelcome { get; private set; }
         public Button SkipShift { get; private set; }
@@ -61,7 +62,8 @@ namespace CheeseCat.Atelier
                 var key=Key(profile.transform,"Coat "+coat,()=>Choose(coat),0,0,tile,tile,null,PaperRole.Card);
                 Place(key.transform,.5f,0,(i-2)*(tile+g),Theme.padding+tile/2,tile,tile);
                 // Leave the right ear clear of the check on every coat.
-                Draw(Face(key),art.coats[i],-tile*.095f,-tile*.018f,tile*.66f,tile*.66f,"Portrait");
+                Draw(Face(key),art.coats[i],-tile*.095f,tile*.135f,tile*.61f,tile*.61f,"Portrait");
+                Caption(Face(key),CoatNames[i],Theme.caption,.04f,.035f,.96f,.30f);
                 Selected(key,true,portrait:true);
                 Coats[i]=key;
             }

@@ -56,7 +56,7 @@ namespace CheeseCat.Atelier
             Need(matches,key+" changed the kitchen");
         }
         readonly HashSet<string> gallery=new HashSet<string>();
-        const string Header="file\tpage\twidth\theight\tsafeLeft\tsafeBottom\tsafeRight\tsafeTop\tscale\tdensity\tcontrols\tminTouchPt\tgap\tminText\tprimaries\tlabels\tpanels\tdialogues\tcards\tselected\tsurfaces\tart\tclose\tcontrast\tweakest\n";
+        const string Header="file\tpage\twidth\theight\tsafeLeft\tsafeBottom\tsafeRight\tsafeTop\tscale\tdensity\tcontrols\tminTouchPt\tgap\tminText\tprimaries\tlabels\tpanels\tdialogues\tcards\tselected\tsurfaces\tart\tclose\tcontacts\tcontrast\tweakest\n";
         string Proof => Path.Combine(captures,"screens.tsv");
 
         // Skip *rendering* only intermediate simulation steps in the high-resolution
@@ -280,6 +280,82 @@ namespace CheeseCat.Atelier
             return pictures;
         }
 
+        // A correctly sized RectTransform may still be covered by another image.
+        // Query Unity's frontmost receiver one pixel inside the four corners, on
+        // each edge and at the centre. Never click, switch pages or alter a save.
+        string HitMap(Selectable[] controls)
+        {
+            var probe=new PointerEventData(EventSystem.current);
+            var hits=new List<RaycastResult>();
+            var records=new List<string>();
+            foreach (var control in controls)
+            {
+                Rect r=BoundsOf(control);
+                Vector2 extent=r.size*.5f-Vector2.one;
+                bool passive=managing && !owner.Store.Continuous && control.name=="Calendar";
+                Need(control.targetGraphic && control.targetGraphic.raycastTarget!=passive,
+                    "Unexpected input state "+control.name+" on "+measure);
+                var skin=control.GetComponent<PaperSurface>();
+                if (control is Button && (!control.IsInteractable() ||
+                    !control.GetComponentsInChildren<Text>().Any(t=>t.isActiveAndEnabled && !string.IsNullOrWhiteSpace(t.text))))
+                    Need(skin && !string.IsNullOrWhiteSpace(skin.Hint),"Missing hint on "+control.name+" in "+measure);
+                int received=0;
+                for (int x=-1;x<=1;x++)
+                for (int y=-1;y<=1;y++)
+                {
+                    probe.position=r.center+new Vector2(x*extent.x,y*extent.y);
+                    EventSystem.current.RaycastAll(probe,hits);
+                    var first=hits.Count==0 ? null : hits[0].gameObject;
+                    if (passive) Need(!first,"The legacy date must pass touches through to the room");
+                    else if (first==control.gameObject) received++;
+                    else throw new InvalidOperationException($"{measure} {control.name} at {probe.position} blocked by {first}");
+                }
+                string state=passive ? "pass" : control.IsInteractable() ? "on" : "off";
+                // Only static control IDs and geometry. Never record the player name or other input.
+                records.Add(FormattableString.Invariant(
+                    $"{control.name}:{state}:{received}:{r.xMin:F3}:{r.yMin:F3}:{r.width:F3}:{r.height:F3}"));
+            }
+            return string.Join("|",records);
+        }
+
+        void CheckPrintSpacing(Text[] labels)
+        {
+            // Use actual letter quads. The empty padding of a text block may
+            // intentionally overlap the next one. Compare only distinct labels.
+            var words=labels.Select(t=>(label:t,area:BoundsOf(t),marks:PrintedQuads(t))).ToArray();
+            for (int i=1;i<words.Length;i++)
+            for (int j=0;j<i;j++)
+            {
+                if (!words[i].area.Overlaps(words[j].area)) continue;
+                foreach (var a in words[i].marks)
+                foreach (var b in words[j].marks)
+                    if (a.width>0 && a.height>0 && b.width>0 && b.height>0 && a.Overlaps(b))
+                        throw new InvalidOperationException($"Touching labels {words[i].label.text} / {words[j].label.text} on {measure}");
+            }
+            // Room markers and the coin flying behind the HUD are below the paper.
+            // Inspect the illustrations inside cards, buttons, panels and dialogues.
+            foreach (var image in hud.Safe.GetComponentsInChildren<Image>())
+            {
+                if (!image.isActiveAndEnabled || image.color.a==0) continue;
+                float pass=image.material.GetFloat("_Mode");
+                if (pass<1.5f || pass>=3.5f || !image.GetComponentInParent<PaperSurface>()) continue;
+                var area=BoundsOf(image);
+                if (image.preserveAspect)
+                {
+                    var sprite=image.sprite.rect.size;
+                    var size=sprite*Mathf.Min(area.width/sprite.x,area.height/sprite.y);
+                    area=new Rect(area.center-.5f*size,size);
+                }
+                foreach (var word in words)
+                {
+                    if (!word.area.Overlaps(area)) continue;
+                    foreach (var glyph in word.marks)
+                        if (glyph.width>0 && glyph.height>0 && glyph.Overlaps(area))
+                            throw new InvalidOperationException($"Picture {image.name} touches {word.label.text} on {measure}");
+                }
+            }
+        }
+
         string MeasureLayout()
         {
             var theme=art.theme;
@@ -291,6 +367,7 @@ namespace CheeseCat.Atelier
             foreach (var paper in surfaces) CheckPaper(paper);
             if (managing) CheckRecipes(surfaces);
             int pictures=CheckArt();
+            CheckPrintSpacing(ink);
             int panels=surfaces.Count(s=>s.role==PaperRole.Panel);
             int dialogues=surfaces.Count(s=>s.role==PaperRole.Dialogue);
             int cards=surfaces.Count(s=>s.role==PaperRole.Card);
@@ -347,7 +424,7 @@ namespace CheeseCat.Atelier
             return string.Join("\t",measure,managing ? hud.ActivePage : "Rush",Screen.width,Screen.height,
                 F(Safe.xMin),F(Safe.yMin),F(Screen.width-Safe.xMax),F(Screen.height-Safe.yMax),
                 F(scale),F(hud.PixelDensity),buttons.Length,F(target/hud.PixelDensity),F(gap/scale),F(min),primary,ink.Length,
-                panels,dialogues,cards,chosen,surfaces.Length,pictures,close);
+                panels,dialogues,cards,chosen,surfaces.Length,pictures,close,HitMap(buttons));
         }
 
         void HideLetters()

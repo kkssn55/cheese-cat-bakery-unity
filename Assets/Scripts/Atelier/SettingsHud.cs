@@ -37,8 +37,6 @@ namespace CheeseCat.Atelier
             });
             quieter=Key(Leaf,"Music down",()=>Change(mix.Quieter),left-Gap-step/2,y,step,step,"-");
             louder=Key(Leaf,"Music up",()=>Change(mix.Louder),right+Gap+step/2,y,step,step,"+");
-            Surface(quieter).Hint="음악 10% 줄이기";
-            Surface(louder).Hint="음악 10% 키우기";
             float cell=(Inner+Gap)/3;
             WithSymbol(Key(Leaf,"Help",()=>ShowPage(Page.Tips),-cell,FooterY,cell-Gap,ActionHeight,"영업 안내"),art.Tool("book"));
             listen=Key(Leaf,"Preview music",()=>
@@ -57,7 +55,9 @@ namespace CheeseCat.Atelier
                 UpdateSwitch(mute,mix.Muted);
                 UpdateSwitch(master,soundOn);
                 quieter.interactable=mix.Percent>0;
+                Surface(quieter).Hint=quieter.interactable ? "음악 10% 줄이기" : "음악이 가장 작아요";
                 louder.interactable=mix.Percent<100;
+                Surface(louder).Hint=louder.interactable ? "음악 10% 키우기" : "음악이 가장 커요";
                 listen.GetComponentInChildren<Text>().text=previewMusic ? "듣기 중지" : "미리 듣기";
                 Surface(listen).Paint(previewMusic ? Pigment.Mint500 : Pigment.Cream100);
                 listen.interactable=previewMusic || soundOn && mix.Audible;
@@ -66,7 +66,8 @@ namespace CheeseCat.Atelier
                     mix.Muted ? "음악만 껐어요. 효과음은 그대로예요." :
                     mix.Percent==0 ? "미리 들으려면 음악을 키우세요." :
                     "오븐 러시는 1분씩 세 판, 가게와 따로 저장돼요.";
-                Surface(listen).Hint=listen.interactable ? null : hint.text;
+                Surface(listen).Hint=listen.interactable ? null : !soundOn ? "전체 소리를 켜면 들을 수 있어요." :
+                    mix.Muted ? "음악 음소거를 풀면 들을 수 있어요." : "음악을 키우면 들을 수 있어요.";
             }
             void Change(UnityAction change)
             {
@@ -125,14 +126,16 @@ namespace CheeseCat.Atelier
         Button Switch(string id,string label,float x,float y,float width,float h,UnityAction toggle)
         {
             float w=U(Theme.toggleWidth);
-            float center=x+(width-Mathf.Max(w,Touch))/2;
-            var box=Key(Leaf,id,toggle,center,y,w,Touch,null,PaperRole.Chip);
-            var target=Surface(box);
-            target.Style(noShadow:true,alpha:0);
+            // The name, state and switch share one stationary hit area. Nothing
+            // moves to a different control while a finger crosses this row.
+            float center=(width-Mathf.Max(w,Touch))/2;
+            var box=Key(Leaf,id,toggle,x,y,width,h,null,PaperRole.Chip);
+            Surface(box).Style(noShadow:true,alpha:0);
+            var face=Face(box);
             float usable=width-Mathf.Max(w,Touch)-Gap;
-            Label(Leaf,label,Theme.body,x-width/2+usable*.33f,y,usable*.66f,h,TextAnchor.MiddleLeft);
-            Label(Face(box),"",Theme.caption,-Mathf.Max(w,Touch)/2-Gap-usable*.17f,0,usable*.34f,h);
-            var bed=Gauge(Face(box),"Toggle",0,0,w,U(Theme.toggleHeight),Pigment.Cream200);
+            Label(face,label,Theme.body,-width/2+usable*.33f,0,usable*.66f,h,TextAnchor.MiddleLeft);
+            Label(face,"",Theme.caption,-width/2+usable*.83f,0,usable*.34f,h).name="State";
+            var bed=Gauge(face,"Toggle",center,0,w,U(Theme.toggleHeight),Pigment.Cream200);
             Gauge(bed.transform,"Knob",0,0,U(Theme.thumb),U(Theme.thumb),Pigment.Cream50);
             return box;
         }
@@ -144,7 +147,7 @@ namespace CheeseCat.Atelier
             Surface(bed).Paint(on ? Pigment.Mint500 : Pigment.Cocoa300);
             var knob=(RectTransform)bed.Find("Knob");
             knob.anchoredPosition=Vector2.right*((on ? 1 : -1)*U(Theme.toggleWidth-Theme.toggleHeight)*.5f);
-            face.GetComponentInChildren<Text>().text=on ? "켜짐" : "꺼짐";
+            face.Find("State").GetComponent<Text>().text=on ? "켜짐" : "꺼짐";
         }
     }
 }

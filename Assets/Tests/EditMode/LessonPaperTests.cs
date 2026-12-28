@@ -80,6 +80,9 @@ namespace CheeseCat.Tests
                     {
                         var image=hud.Coats[i].transform.Find("Paper/Portrait").GetComponent<Image>();
                         Assert.That(image.sprite,Is.SameAs(art.coats[i]));
+                        var caption=hud.Coats[i].GetComponentInChildren<Text>();
+                        Assert.That(caption.text,Is.EqualTo(new[]{"치즈","삼색","초코","회색","우유"}[i]));
+                        Assert.That(Bounds(caption).yMax,Is.LessThan(Bounds(image).yMin),caption.text);
                         var badge=hud.Coats[i].transform.Find("Paper/Chosen");
                         Assert.That(Bounds(image).xMax,Is.LessThan(Bounds(badge).xMin),image.sprite.name);
                         Assert.That(image.preserveAspect);

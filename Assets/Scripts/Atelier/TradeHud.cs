@@ -632,7 +632,8 @@ namespace CheeseCat.Atelier
             void Result(int side,Sprite picture,string title,string amount,string detail)
             {
                 var card=Note(title,side*(w+Theme.cardGap)/2,FirstY-U(109),w,U(138)).transform;
-                Draw(card,picture,-w*.33f,U(34),U(52),U(52));
+                // Keep the book and loaf within the heading band on the narrow cards.
+                Draw(card,picture,-w*.33f,U(38),U(44),U(44));
                 Label(card,title,Theme.body,w*.08f,U(37),w*.65f,TextRow,TextAnchor.MiddleCenter,true);
                 Label(card,amount,Theme.body,0,-U(4),w-U(26),TextRow);
                 Label(card,detail,Theme.caption,0,-U(42),w-U(26),TextRow);

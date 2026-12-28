@@ -276,6 +276,79 @@ namespace CheeseCat.Tests
             finally { Object.DestroyImmediate(parent); }
         }
 
+        [TestCase(640,360,1)]
+        [TestCase(1920,1080,1)]
+        [TestCase(2622,1206,3)]
+        [TestCase(2360,1640,2)]
+        public void SoundRowsOwnTheirWordsAndCancelAReleaseOnTheOtherRow(int w,int h,int density)
+        {
+            var parent=new GameObject("Sound controls");
+            try
+            {
+                int saves=0,masterChanges=0;
+                using var hud=new ShopHud(parent.transform,WorkshopArt.Load(),()=>{},()=>{});
+                PaperContrast.Fit(hud,new Rect(0,0,w,h),w,h,density);
+                var mix=new VillageMix();
+                hud.ConnectBakery(new ShopRun(new BakeryBusiness()),()=>{},v=>{},v=>{},()=>{},()=>{},
+                    ()=>masterChanges++,mix,()=>saves++);
+                hud.MainStore(false);
+                hud.BackPage();
+                Canvas.ForceUpdateCanvases();
+                var rows=hud.Safe.GetComponentsInChildren<PaperButton>();
+                PaperButton Row(string id) => Array.Find(rows,b=>b.name==id);
+                var mute=Row("Mute music");
+                var master=Row("Switch sound");
+                Text State(PaperButton row) => row.transform.Find("Paper/State").GetComponent<Text>();
+                RectTransform Knob(PaperButton row) => (RectTransform)row.transform.Find("Paper/Toggle/Knob");
+                foreach (var row in new[]{mute,master})
+                {
+                    Assert.That(row,Is.Not.Null);
+                    var labels=row.GetComponentsInChildren<Text>();
+                    Assert.That(labels.Length,Is.EqualTo(2));
+                    Assert.That(Array.Exists(labels,t=>t.text==(row==mute ? "음악 음소거" : "전체 소리")));
+                    foreach (var label in labels)
+                    {
+                        Assert.That(label.raycastTarget,Is.False);
+                        var rect=(RectTransform)row.transform;
+                        Assert.That(rect.rect.Contains(rect.InverseTransformPoint(label.transform.position)),label.text);
+                    }
+                    Assert.That(row.GetComponentsInChildren<Selectable>().Length,Is.EqualTo(1));
+                    Assert.That(State(row).text,Is.EqualTo("꺼짐"));
+                    Assert.That(Knob(row).anchoredPosition.x,Is.Negative);
+                }
+
+                var tap=new PointerEventData(EventSystem.current){pointerId=5,eligibleForClick=true};
+                mute.OnPointerDown(tap);
+                mute.OnPointerExit(tap);
+                master.OnPointerEnter(tap);
+                mute.OnPointerUp(tap);
+                master.OnPointerClick(tap);
+                mute.OnPointerClick(tap);
+                Assert.That(tap.eligibleForClick,Is.False);
+                Assert.That(masterChanges+saves,Is.Zero);
+                Assert.That(mix.Muted,Is.False);
+
+                void Press(PaperButton row)
+                {
+                    tap.eligibleForClick=true;
+                    row.OnPointerDown(tap);
+                    row.OnPointerUp(tap);
+                    row.OnPointerClick(tap);
+                    row.OnPointerClick(tap);
+                    Assert.That(State(row).text,Is.EqualTo("켜짐"));
+                    Assert.That(Knob(row).anchoredPosition.x,Is.Positive);
+                }
+                Press(mute);
+                Assert.That(mix.Muted);
+                Assert.That(masterChanges,Is.Zero);
+                Press(master);
+                Assert.That(saves,Is.EqualTo(1));
+                Assert.That(masterChanges,Is.EqualTo(1));
+                Assert.That(Row("Preview music").interactable,Is.False);
+            }
+            finally { Object.DestroyImmediate(parent); }
+        }
+
         [Test]
         public void AnotherKeyCannotCommitDuringAPressAndDisablingReleasesOwnership()
         {

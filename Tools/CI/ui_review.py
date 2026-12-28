@@ -76,6 +76,49 @@ def check_png(path, size):
     bad()
 
 
+def contact_map(row):
+    """Read Unity's nine hit tests per control, in bottom-left screen coordinates."""
+    actual = {}
+    for record in (row.get("contacts") or "").split("|"):
+        fields = record.split(":")
+        if len(fields) != 7:
+            raise ValueError(f"Invalid touch record on {row['file']}")
+        name, state, count, *rect = fields
+        passive = (name == "Calendar" and row["page"] == "Floor"
+                   and row["file"].startswith("bakery/"))
+        valid = (state == "pass" and count == "0") if passive else (state in ("on", "off") and count == "9")
+        if (not re.fullmatch(r"[A-Za-z][A-Za-z0-9 -]{0,47}", name) or name in actual
+                or not valid
+                or any(not re.fullmatch(r"[0-9]{1,4}\.[0-9]{3}", q) for q in rect)):
+            raise ValueError(f"Invalid touch result on {row['file']}")
+        actual[name] = (state, *map(float, rect))
+    if len(actual) != int(row["controls"]):
+        raise ValueError(f"Touch count on {row['file']}")
+
+    scale = math.sqrt(int(row["width"]) * int(row["height"]) / (1920 * 1080))
+    density = float(row["density"])
+    narrowest = spacing = math.inf
+    rectangles = []
+    for name, (_, x, y, w, h) in actual.items():
+        # Rects, scale and DPI are rounded to 3 decimals when exported.
+        if (min(w, h) + .031 < 56 * density
+                or min(x - float(row["safeLeft"]), y - float(row["safeBottom"]),
+                       int(row["width"]) - float(row["safeRight"]) - x - w,
+                       int(row["height"]) - float(row["safeTop"]) - y - h) + .01 < 48 * scale):
+            raise ValueError(f"Unsafe touch area on {row['file']} ({name})")
+        narrowest = min(narrowest, w, h)
+        for u, v, right, top in rectangles:
+            spacing = min(spacing, max(x - right, u - x - w, y - top, v - y - h))
+        rectangles.append((x, y, x + w, y + h))
+    minimum = float(row["minTouchPt"])
+    if abs(narrowest - minimum * density) > .002 + .00051 * (density + minimum):
+        raise ValueError(f"Touch minimum differs on {row['file']}")
+    if len(actual) > 1 and (spacing + .003 < 16 * scale
+                            or abs(spacing - float(row["gap"]) * scale) > .003 + .00051 * scale):
+        raise ValueError(f"Touch gap differs on {row['file']}")
+    return actual
+
+
 def check_screen(row, root):
     name = row["file"]
     if not re.fullmatch(r"(?:[a-z]+/)?[A-Za-z0-9-]+\.png", name):
@@ -119,6 +162,9 @@ def check_screen(row, root):
         raise ValueError(f"Control gap on {name} was {row['gap']}")
     if not math.isclose(float(row["scale"]), math.sqrt(width * height / (1920 * 1080)), abs_tol=.00051):
         raise ValueError(f"Unexpected canvas scale on {name}")
+    # Earlier galleries are still readable. Newly captured ones require contacts in collect().
+    if "contacts" in row:
+        contact_map(row)
     return width, height
 
 
@@ -167,7 +213,12 @@ def tap_probes(path):
 def collect(source, target, expected=None):
     """Export only validated full frames. Never include user data or cropped test assets."""
     rows = validate(source, expected)
+    if "contacts" not in rows[0]:
+        raise ValueError("Missing touch map in the new gallery")
     samples = tap_probes(source / "response.tsv")
+    touches = [record.split(":")[1] for row in rows for record in row["contacts"].split("|")]
+    print("Unity touch map", *(f"{kind}={touches.count(kind)}" for kind in ("on", "off", "pass")),
+          f"probes={9*len(touches)}")
     for name in ("Options", "Close page"):
         times = sorted(float(r[2]) for r in samples if r[0] == name)
         median = (times[5]+times[6])/2
