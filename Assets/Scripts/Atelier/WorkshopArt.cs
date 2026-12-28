@@ -182,6 +182,7 @@ namespace CheeseCat.Atelier
             var deck = landmarks[Array.IndexOf(village,"town_"+VillageSquare.Bridge)];
             var mill = landmarks[Array.IndexOf(village,"town_"+VillageSquare.Windmill)];
             var pastries = Sheet("Breads").ToDictionary(sprite => sprite.name);
+            var style=Read<BakeryTheme>("Art/Atelier/BakeryTheme.asset");
             return new WorkshopArt
             {
                 team = new[] { Prop("town_hamlet_cat_cookie_baker"), Prop("town_hamlet_cat_grey_apron") },
@@ -220,8 +221,8 @@ namespace CheeseCat.Atelier
                     Prop("town_ground_milk_crate") },
                 biscuit = brush,
                 lettering = Read<Texture2D>("Art/Interface/logo/logo_vertical.png"),
-                theme = Read<BakeryTheme>("Art/Atelier/BakeryTheme.asset"),
-                jua = Read<Font>("Fonts/Jua-Regular.ttf"),
+                theme = style,
+                jua = style.typeface,
                 villageMusic = Read<AudioClip>("Audio/Village/AcousticWalk.ogg"),
                 sounds = Enum.GetNames(typeof(Foley))
                     .Select(n => Read<AudioClip>("Audio/Kitchen/" + n.ToLowerInvariant() + ".ogg")).ToArray(),

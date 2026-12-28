@@ -24,6 +24,9 @@ namespace CheeseCat.Tests
             for (int i=0;i<inks.Length;i++)
                 Assert.That(ColorUtility.ToHtmlStringRGB(style[(Pigment)i]), Is.EqualTo(inks[i]));
             Assert.That(style.typeface, Is.EqualTo(library.jua));
+            Assert.That(AssetDatabase.GetAssetPath(style.typeface),Is.EqualTo("Assets/Fonts/BakeryPaper-Regular.ttf"));
+            foreach (var mark in "·×→‘’")
+                Assert.That(style.typeface.HasCharacter(mark),Is.True,mark.ToString());
             Assert.That(style.fibre, Is.EqualTo(library.stationery));
             Assert.That(style.print && style.capsule && style.calendar && style.letter && style.padlock && style.gift, Is.True);
             Assert.That(ShaderUtil.ShaderHasError(style.print), Is.False);
@@ -32,6 +35,18 @@ namespace CheeseCat.Tests
             Assert.That(new[] { style.panelRadius,style.cardRadius,style.buttonRadius }, Is.EqualTo(new[] {24,20,16}));
             Assert.That(new[] { style.heading,style.title,style.body,style.button,style.caption,style.minimum },
                 Is.EqualTo(new[] {40,32,24,26,20,18}));
+            Assert.That(new[] {style.actionHeight,style.iconSize,style.rowHeight,style.smallButton},
+                Is.EqualTo(new[] {72,64,72,22}));
+            Assert.That(new[] {style.cardWidth,style.cardGap,style.padding,style.popupWidth},
+                Is.EqualTo(new[] {300,24,24,720}));
+            Assert.That(new[] {style.tabHeight,style.chipHeight,style.gaugeHeight,style.thumb},
+                Is.EqualTo(new[] {60,48,24,44}));
+            Assert.That(new[] {style.toggleWidth,style.toggleHeight,style.dialogueHeight,style.portrait,style.charactersPerSecond},
+                Is.EqualTo(new[] {96,52,220,160,30}));
+            Assert.That(style.keyDrop,Is.EqualTo(4));
+            Assert.That(style.pressedDrop,Is.EqualTo(1));
+            Assert.That(style.leading,Is.EqualTo(1.35f));
+            Assert.That(style.tracking,Is.EqualTo(-.01f));
             Assert.That(style.touch, Is.EqualTo(56));
             Assert.That(style.inset, Is.EqualTo(48));
             Assert.That(style.pressScale, Is.EqualTo(.96f));

@@ -9,7 +9,7 @@ using Object = UnityEngine.Object;
 namespace CheeseCat.Tests
 {
     // Issue #14: the investment card and the settlement card's investment button keep the shop's paper
-    // rules (contrast 4.5 on opaque paper, 44 px targets, nothing overlapping or leaving its card) at
+    // rules (contrast 4.5 on opaque paper, 56 pt targets, nothing overlapping or leaving its card) at
     // both check sizes, and show only the reviewed bread pictures.
     public sealed class InvestPaperTests
     {

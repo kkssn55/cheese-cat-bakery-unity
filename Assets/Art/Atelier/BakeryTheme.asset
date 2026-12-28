@@ -26,7 +26,7 @@ MonoBehaviour:
   - {r: 0.435294118, g: 0.749019608, b: 0.603921569, a: 1}
   - {r: 0.494117647, g: 0.764705882, b: 0.909803922, a: 1}
   - {r: 0.850980392, g: 0.325490196, b: 0.309803922, a: 1}
-  typeface: {fileID: 12800000, guid: 0628681f33a42e41ecc9261d5bd37b4f, type: 3}
+  typeface: {fileID: 12800000, guid: 2add1937081e4890bb7eeac94cee06c9, type: 3}
   print: {fileID: 4800000, guid: b2fca11f8fc4406f8504884de03842b8, type: 3}
   fibre: {fileID: 2800000, guid: 01a7ccb8cb74dc7c9d262a9e25ee6c44, type: 3}
   capsule: {fileID: 21300000, guid: 794c8345c5fae139e5b9ecfa819c8e04, type: 3}

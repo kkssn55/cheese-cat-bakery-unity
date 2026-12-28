@@ -90,6 +90,7 @@ namespace CheeseCat.Atelier
             File.WriteAllBytes(Path.Combine(folder,label+".png"),frame.EncodeToPNG());
         }
 
+        readonly HashSet<char> checkedLetters=new HashSet<char>();
         static bool IsSymbol(char c) => char.IsSurrogate(c) || c=='\ufe0f' || c=='\u20e3' ||
             c>='\u2600' && c<='\u27bf' || c>='\u2b00' && c<='\u2bff';
 
@@ -289,6 +290,12 @@ namespace CheeseCat.Atelier
             {
                 Need(label.font==theme.typeface && label is BakeryText && !label.supportRichText,"Mixed fonts on "+measure);
                 Need(!label.text.Any(IsSymbol),"Unexpected pictogram on "+measure);
+                foreach (char c in label.text)
+                    if (!char.IsWhiteSpace(c) && !checkedLetters.Contains(c))
+                    {
+                        Need(theme.typeface.HasCharacter(c),"Missing letter "+c+" on "+measure);
+                        checkedLetters.Add(c);
+                    }
                 var colour=(Color32)label.color;
                 Need(colour.Equals(theme[Pigment.Cocoa900]) || colour.Equals(theme[Pigment.Cocoa600]) ||
                     colour.Equals(theme[Pigment.Cream50]),"Unapproved ink "+label.text);
