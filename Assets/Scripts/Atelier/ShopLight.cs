@@ -131,7 +131,9 @@ namespace CheeseCat.Atelier
         {
             // Lift the crate off its outdoor plinth. The grass and daisies in the
             // source mesh belong in the garden, not on the counter.
-            LiftMilkCrate(Prop(source,ShopFloor.Milk,PantryTop-.247f,ShopFloor.Bins,1.72f,-5));
+            var crate=Prop(source,ShopFloor.Milk,PantryTop-.247f,ShopFloor.Bins,1.72f,-5);
+            LiftMilkCrate(crate);
+            FixedBackdrop(crate);
         }
 
         void LiftMilkCrate(Transform crate)
@@ -144,10 +146,16 @@ namespace CheeseCat.Atelier
         const int GardenLayer=28;
         internal const int GardenMask=1<<GardenLayer;
 
+        // Only stationary, opaque pieces well outside the hearth light can
+        // share the colour and depth of the planted border. Tag renderers
+        // after making any movable copies, never the shared prefab.
+        static void FixedBackdrop(Transform piece)
+        {
+            foreach (var r in piece.GetComponentsInChildren<MeshRenderer>()) r.gameObject.layer=GardenLayer;
+        }
+
         void Garden(WorkshopArt art,Transform lawn)
         {
-            // Only the planted borders and the lawn are static. The shop floor
-            // receives live paw shadows and must stay with the moving actors.
             var garden=Anchor("Outside the kitchen",Root);
             lawn.SetParent(garden,true);
             westGarden=Anchor("Orchard",garden);
@@ -171,7 +179,7 @@ namespace CheeseCat.Atelier
             West(art.topiary,-7.29f,0,3.68f,2.01f,-7);
             East(art.flowerHedge,6.84f,-.04f,3.13f,2.78f,36);
             East(art.cherryTree,8.68f,-.01f,4.24f,4.87f,9);
-            foreach (var r in garden.GetComponentsInChildren<MeshRenderer>()) r.gameObject.layer=GardenLayer;
+            FixedBackdrop(garden);
         }
 
         void CatchSunlight()

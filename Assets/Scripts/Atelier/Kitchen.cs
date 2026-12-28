@@ -26,8 +26,10 @@ namespace CheeseCat.Atelier
                     case "KneadingTable":
                         EggDish(part);
                         PlaceTables(art,part);
+                        part.gameObject.layer=GardenLayer;
                         t.localPosition += World(ShopFloor.Board + 2.485f,0,ShopFloor.BoardZ - .35f);
                         break;
+                    case "Door": part.gameObject.layer=GardenLayer; break;
                     case "Fire":
                     case "Hearth":
                         SecondHearth(part);
@@ -48,13 +50,13 @@ namespace CheeseCat.Atelier
                 }
             }
             var fixedArt = art.furniture;
-            Prop(fixedArt[4],ShopFloor.Flour,PantryTop,ShopFloor.Bins,1.08f,7);
+            FixedBackdrop(Prop(fixedArt[4],ShopFloor.Flour,PantryTop,ShopFloor.Bins,1.08f,7));
             MilkCrate(fixedArt[5]);
             Prop(fixedArt[0],2.16f,ShelfHeight,-.61f,.58f,-27);
-            Prop(fixedArt[3],4.84f,0,-1.17f,1.61f,-72);
+            FixedBackdrop(Prop(fixedArt[3],4.84f,0,-1.17f,1.61f,-72));
             Prop(art.chalkboard,2.04f,0,-2.03f,1.12f,14);
-            Prop(art.sunflowers,5.09f,0,2.84f,1.0f,-30);
-            Prop(art.pot,5.02f,0,1.22f,.86f,27);
+            FixedBackdrop(Prop(art.sunflowers,5.09f,0,2.84f,1.0f,-30));
+            FixedBackdrop(Prop(art.pot,5.02f,0,1.22f,.86f,27));
             secondShelf = Item("Tray");
             secondShelf.name = "Display extension";
             secondShelf.localScale = new Vector3(2.17f,1.6f,2.69f);

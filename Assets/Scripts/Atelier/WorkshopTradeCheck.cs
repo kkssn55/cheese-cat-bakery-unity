@@ -65,6 +65,16 @@ namespace CheeseCat.Atelier
             yield return null;
             if (uiReview)
             {
+                // The worktop is fixed, its table copies move. Floors receive
+                // moving contacts and fire and hearth change with the bake.
+                var room=bakery.Root.GetComponentsInChildren<MeshRenderer>(true);
+                bool InBackdrop(MeshRenderer r) => ((1<<r.gameObject.layer)&BakehouseView.GardenMask)!=0;
+                Need(room.Any(r=>r.name=="KneadingTable" && InBackdrop(r)) &&
+                    room.Any(r=>r.name=="Door" && InBackdrop(r)) &&
+                    room.Count(r=>r.name=="Linen and oak" && !InBackdrop(r))>=4 &&
+                    !room.Any(r=>(r.name=="Hearth" || r.name=="Fire" || r.name=="Floorboards" ||
+                        r.name=="Linen and oak" || r.name=="Saffron") && InBackdrop(r)),
+                    "Shift confused fixed and moving furnishings");
                 ReleaseShift();
                 yield return LiveFloor;
                 // The first slow frame must match the direct camera exactly.
@@ -91,9 +101,14 @@ namespace CheeseCat.Atelier
                         gardenDepth.Release();
                         for (int i=0;i<3;i++) yield return null;
                         Need(GardenValid || !gardenColour,"Partial garden after context loss");
+                        // Compare after the hearth has gone from idle to hot.
+                        // Do not change the clock or customer between the two reads.
+                        bakery.Illuminate(.25f,true);
+                        pictured=null;
                         yield return LiveFloor;
                         ReleaseShift();
                         yield return SecondFloor;
+                        bakery.Illuminate(shopTime,false);
                         Need(!gardenColour && !gardenDepth && !roomDepth,"Garden survived release");
                         for (int i=0;i<4;i++) cadence.Present(.08f,true,false);
                         yield return null;

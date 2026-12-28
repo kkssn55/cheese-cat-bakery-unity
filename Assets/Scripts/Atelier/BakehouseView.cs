@@ -152,7 +152,13 @@ namespace CheeseCat.Atelier
                     if (texture != null) material.mainTexture = texture;
                     material.SetFloat("_Painted", painted ? 1 : 0);
                     if (type == "fire") material.EnableKeyword("BAKE_FIRE");
-                    else if (type == "floor") material.EnableKeyword("BAKE_FLOOR");
+                    else if (type == "floor")
+                    {
+                        material.EnableKeyword("BAKE_FLOOR");
+                        // Let opaque furniture reject covered samples before
+                        // shading planks and paw shadows. Keep the lawn last.
+                        if (overhead) material.renderQueue=(int)RenderQueue.GeometryLast-1;
+                    }
                     if (!texture) material.EnableKeyword("BAKE_PLAIN");
                     materials.Add((texture, painted, type), material);
                 }

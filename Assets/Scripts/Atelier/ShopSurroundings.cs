@@ -5,8 +5,8 @@ namespace CheeseCat.Atelier
 {
     public sealed partial class WorkshopEntry
     {
-        // Reuse only the static garden outside the kitchen, and only on the slow
-        // path. The orchard crosses in front of the walls. Colour alone would
+        // Reuse the garden and distant fixed furnishings on the slow path.
+        // The orchard crosses in front of the walls. Colour alone would
         // paint the wall over its branches. Keep the full multisample depth too.
         RenderTexture gardenColour, gardenDepth, roomDepth;
         Matrix4x4 gardenView;
