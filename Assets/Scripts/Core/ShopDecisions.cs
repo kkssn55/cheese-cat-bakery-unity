@@ -105,6 +105,30 @@ namespace CheeseCat
         }
     }
 
+    // Three forecasts from the same point in service. Both exit choices remove
+    // the tip. Neither should change the recipe, reprice a sale or replay a day.
+    public readonly struct SignChoice
+    {
+        public readonly int Day,Guest,Menu;
+        public readonly Bread Active,Previous,Ticket;
+        public readonly bool Automatic;
+        public readonly MenuEstimate Keep,Plain,Original;
+
+        internal SignChoice(BakeryBusiness shop,Bread ticket,Bread previous)
+        {
+            Day=shop.Day;
+            Guest=shop.Completed;
+            Menu=shop.MenuSelection;
+            Active=shop.Special;
+            Previous=previous;
+            Ticket=ticket;
+            Automatic=shop.Automatic;
+            Keep=shop.EstimateBoard(Menu);
+            Plain=shop.EstimateSign(Active,false);
+            Original=shop.EstimateSign(previous,false);
+        }
+    }
+
     public sealed partial class BakeryBusiness
     {
         MinuteLedger pulse;
@@ -255,8 +279,30 @@ namespace CheeseCat
         public Bread Special => book.dining.special;
         public bool Recommend(Bread id)
         {
-            if (!Continuous || id!=SuggestSpecial || !Promote(id)) return false;
-            book.dining.special=id;
+            if (!Continuous || PreviewTomorrow || id!=SuggestSpecial || !Listed(id)) return false;
+            if (Special==id) return true;
+            KeepTicket();
+            book.dining.previousFeature=book.featured==id ? Bread.None : book.featured;
+            book.featured=book.dining.special=id;
+            return true;
+        }
+
+        public bool CompareSpecial(out SignChoice offer)
+        {
+            offer=default;
+            var previous=book.dining.previousFeature;
+            if (!Continuous || PreviewTomorrow || Special==Bread.None || previous==Bread.None ||
+                !Listed(previous)) return false;
+            offer=new SignChoice(this,HasTicket(Completed) ? Wanted : Bread.None,previous);
+            return true;
+        }
+
+        public bool EndSpecial(SignChoice shown,bool restore)
+        {
+            if (!CompareSpecial(out var live) || !live.Equals(shown)) return false;
+            KeepTicket();
+            book.featured=restore ? live.Previous : live.Active;
+            book.dining.special=book.dining.previousFeature=Bread.None;
             return true;
         }
 

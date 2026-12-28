@@ -215,9 +215,10 @@ namespace CheeseCat
         {
             if (!CanManage || !Listed(id)) return false;
             KeepTicket();
+            bool removingTip = Special == id;
             book.featured = id;
-            book.dining.special = Bread.None;
-            if (Step == BakeStep.Empty && InBowl == 0) SetPlan(id);
+            book.dining.special = book.dining.previousFeature = Bread.None;
+            if (!removingTip && Step == BakeStep.Empty && InBowl == 0) SetPlan(id);
             return true;
         }
         public bool SetPrice(Bread id, int tier)

@@ -12,7 +12,7 @@ namespace CheeseCat.Atelier
     public sealed partial class WorkshopEntry
     {
         bool tradeOnly, tradeFilm;
-        const int DecisionViews=282;
+        const int DecisionViews=286;
         int decisionFrame;
 
         // The optional film uses the same pointer events and 20 Hz shop ticks as the
@@ -2928,6 +2928,57 @@ namespace CheeseCat.Atelier
             Need(Says("구매 후 0골드 · 크루아상 1개에 7골드") && KeyNamed("Invest now").interactable &&
                 KeyNamed("Skip purchase"),"Paid ticket was still available after checkout");
             yield return "ui-trade-combined-after";
+            RoundTrip();
+
+            // Confirm both exits with the same stock and cash. Dismissing the
+            // forecast must leave the sign up. A sign never changes the bowl.
+            s=Load(sign);
+            Need(s.Promote(Bread.Croissant),"Could not put up the original sign");
+            yield return null;
+            ShopClick("Calendar");
+            yield return null;
+            ShopClick("Special");
+            yield return null;
+            ShopClick("Promote");
+            Need(s.Special==Bread.Cheese && s.Target.Id==Bread.Croissant && Says("추천 바꾸기"),
+                "Lost the recipe or cannot revisit the recommendation");
+            yield return "ui-trade-reconsider";
+            ShopClick("Promote");
+            Need(Says("지금 · 치즈빵 추천 · 예상 이익 +29골드") && Says("예상 이익 +38골드") &&
+                Says("예상 이익 +26골드") && s.Cash==sign.cash && s.Sales==0,"Sign options disagree");
+            yield return "ui-trade-sign-decisions";
+            ShopClick("Close page");
+            Need(s.Special==Bread.Cheese && s.Featured.Id==Bread.Cheese && Says("추천 바꾸기"),
+                "Dismissing the forecast removed the sign");
+            yield return null;
+            ShopClick("Promote");
+            yield return null;
+            ShopClick("Restore sign");
+            Need(s.Special==Bread.None && s.Featured.Id==Bread.Croissant && s.Cash==sign.cash &&
+                s.EstimateBoard(s.MenuSelection).Margin==38 && s.Target.Id==Bread.Croissant &&
+                Says("오늘의 빵 · 크루아상"),"Original loaf not restored");
+            // A small sheet lends its heading to the success toast. Ensure the
+            // heading returns when the toast expires, without changing the sign.
+            double afterNotice=Time.unscaledTimeAsDouble+2.25;
+            while (Time.unscaledTimeAsDouble<afterNotice) yield return null;
+            hud.Fit(Safe,Screen.width,Screen.height,Screen.dpi/160);
+            Need(Says("크루아상") && !Says("오늘의 빵 · 크루아상") && s.Featured.Id==Bread.Croissant,
+                "Restored title still covered by the notice");
+            yield return "ui-trade-original-menu";
+            RoundTrip();
+            ShopClick("Close page");
+            yield return null;
+            ShopClick("Special");
+            yield return null;
+            ShopClick("Promote");
+            yield return null;
+            ShopClick("Promote");
+            yield return null;
+            ShopClick("Clear tip");
+            Need(s.Special==Bread.None && s.Featured.Id==Bread.Cheese && s.Cash==sign.cash &&
+                s.EstimateBoard(s.MenuSelection).Margin==26 && s.Target.Id==Bread.Croissant &&
+                Says("추천 팁 +1"),"Removing just the tip undid another choice");
+            yield return "ui-trade-tip-removed";
             RoundTrip();
 
             audible=before;

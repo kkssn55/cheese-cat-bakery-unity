@@ -114,7 +114,7 @@ namespace CheeseCat.Atelier
             else if (!Blocked) ShowPage(Page.Options);
             else if (page==Page.Return) LeaveReturn(Page.Floor);
             else if (page==Page.Transfer) LeaveTransfer();
-            else if (page==Page.Tags || page==Page.Target) ShowPage(Page.Price);
+            else if (page==Page.Tags || page==Page.Target || page==Page.Sign) ShowPage(Page.Price);
             else if (page==Page.Review) ShowPage(Page.Policy);
             else if (page==Page.CompareGoal) ShowPage(Page.Compare);
             else if (page==Page.ShelfGoal) ShowPage(shelfFrom);
@@ -211,6 +211,7 @@ namespace CheeseCat.Atelier
                 case Page.Book: case Page.Prepare: Recipes(); break;
                 case Page.PickBread: BreadChoices(); break;
                 case Page.Price: RecipeDetails(); break;
+                case Page.Sign: SignPage(); break;
                 case Page.Portions: BatchSize(); break;
                 case Page.Ledger: LedgerPage(); break;
                 case Page.Equipment: EquipmentPage(); break;
@@ -338,7 +339,10 @@ namespace CheeseCat.Atelier
             bool special=Store.Continuous && !Store.PreviewTomorrow && Store.SuggestSpecial==r.Id;
             bool active=special && Store.Special==r.Id;
             string priceLine=Store.Continuous ? $"적정가 {r.Price} · 판매가 {Store.Price(r.Id)}" : "판매가";
-            if (Store.Continuous && Store.Listed(r.Id) && (special || !featured))
+            bool compareSign=active && Store.CompareSpecial(out _);
+            if (compareSign)
+                priceLine+=" · 추천 해제 전 두 빵을 비교해요";
+            else if (Store.Continuous && Store.Listed(r.Id) && (special || !featured))
             {
                 string action=active ? "해제" : special ? "추천" : "교체";
                 priceLine+=" · "+action+" 시 "+MarginChange(r.Id,special && !active);
@@ -365,11 +369,12 @@ namespace CheeseCat.Atelier
             }
             var sign=Key(Leaf,"Promote",()=>
             {
+                if (compareSign) { ShowPage(Page.Sign); return; }
                 if (!(special && !active ? Store.Recommend(r.Id) : Store.Promote(r.Id))) return;
                 Post(1.47f);
                 ShowPage(Page.Price);
             },Store.Continuous ? 0 : -StepX/2,FooterY,CardW,ActionHeight,
-                special ? active ? "추천 해제" : "추천 팁 +1" : Store.PreviewTomorrow ?
+                special ? active ? compareSign ? "추천 바꾸기" : "추천 해제" : "추천 팁 +1" : Store.PreviewTomorrow ?
                     featured ? "내일의 빵" : "내일의 빵으로" : featured ? "오늘의 빵" : "오늘의 빵으로");
             if (!Store.Listed(r.Id)) Disabled(sign,"영업 현황에서 메뉴판에 먼저 올려요");
             else if (!Store.CanManage || featured && !special)
@@ -378,6 +383,46 @@ namespace CheeseCat.Atelier
             var pin=Key(Leaf,"Pin recipe",()=>ChooseBread(r.Id),Store.Continuous ? StepX : StepX/2,
                 FooterY,CardW,ActionHeight,run.CanReserve ? "다음 판 예약" : run.CanPrepare ? "재료 자동 담기" : "작업 중",PaperRole.Primary);
             if (!run.CanPrepare) Disabled(pin,"작업이 끝나면 담을 수 있어요");
+        }
+
+        void SignPage()
+        {
+            if (!Store.CompareSpecial(out var offer)) { ShowPage(Page.Price); return; }
+            Panel(MenuW,U(280));
+            Title("추천을 내리면?");
+            int Gain(MenuEstimate estimate) => offer.Automatic ? estimate.CoveredMargin : estimate.Margin;
+            Line($"지금 · {Name(offer.Active)} 추천 · 예상 이익 {Signed(Gain(offer.Keep))}골드",
+                FirstY-U(18),Theme.caption);
+            float w=(Inner-Theme.cardGap)/2;
+            void Option(int side,Bread bread,MenuEstimate forecast)
+            {
+                string name=Name(bread);
+                var card=Note(name,side*(w+Theme.cardGap)/2,FirstY-U(111),w,U(138)).transform;
+                Label(card,name,Theme.body,0,U(41),w-U(20),TextRow,TextAnchor.MiddleCenter,true);
+                Label(card,$"예상 이익 {Signed(Gain(forecast))}골드",Theme.body,0,0,w-U(20),TextRow);
+                Label(card,$"수요 {forecast.Buyers}명 · 판매 가능 {forecast.Covered}명",
+                    Theme.caption,0,-U(41),w-U(20),TextRow);
+            }
+            Option(-1,offer.Previous,offer.Original);
+            Option(1,offer.Active,offer.Plain);
+            Ribbon((offer.Automatic ? "자동 보충 기준" : "모두 구울 때 기준")+" · 이미 받은 주문은 그대로예요.",
+                FirstY-U(227));
+
+            void Choose(bool restore)
+            {
+                if (!Store.EndSpecial(offer,restore))
+                {
+                    ShowPage(Page.Price);
+                    Notify("주문이 달라졌어요. 다시 비교해요.");
+                    return;
+                }
+                chosenBread=Store.Featured.Id;
+                Post(1.47f);
+                ShowPage(Page.Price);
+                Notify(restore ? "오늘의 빵 · "+Name(chosenBread) : "추천만 내렸어요.");
+            }
+            Payment("Restore sign","이전 빵으로",()=>Choose(true),-1,false);
+            Payment("Clear tip","추천만 해제",()=>Choose(false),1,false);
         }
 
         void BatchSize()

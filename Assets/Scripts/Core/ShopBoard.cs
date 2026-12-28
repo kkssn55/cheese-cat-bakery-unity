@@ -166,6 +166,8 @@ namespace CheeseCat
                 book.featured=Headliner(selection);
                 if (book.featured!=Special) book.dining.special=Bread.None;
                 book.dining.menu=selection;
+                if (Special==Bread.None || !Listed(book.dining.previousFeature))
+                    book.dining.previousFeature=Bread.None;
             }
             for (int i=1;i<ShopMenu.Slots;i++)
                 if ((refill & (1<<i))!=0) book.targets[i]=1;

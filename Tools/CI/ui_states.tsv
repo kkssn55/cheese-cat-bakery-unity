@@ -338,6 +338,10 @@ interface/ui-trade-one-away.png	Plan
 interface/ui-trade-table-covered.png	Floor
 interface/ui-trade-combined-sale.png	Plan
 interface/ui-trade-combined-after.png	Plan
+interface/ui-trade-reconsider.png	Price
+interface/ui-trade-sign-decisions.png	Sign
+interface/ui-trade-original-menu.png	Price
+interface/ui-trade-tip-removed.png	Price
 bakery/01-kitchen.png	Floor
 bakery/02-forecast.png	Ledger
 bakery/03-recipes.png	Book

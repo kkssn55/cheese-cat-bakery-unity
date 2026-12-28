@@ -11,6 +11,8 @@ namespace CheeseCat
         public int layout, handoff, menu;
         public OvenLoad batch;
         public Bread special, windowPick;
+        // Optional for older saves. Only the current sign can be undone.
+        public Bread previousFeature;
         public NeighbourPost post;
     }
 
@@ -92,7 +94,7 @@ namespace CheeseCat
         void CloseDining()
         {
             book.dining.openedToday = false;
-            book.dining.special = Bread.None;
+            book.dining.special = book.dining.previousFeature = Bread.None;
             RecordWages(Wages);
             book.cups = null;
             book.previous = book.report;
@@ -109,6 +111,8 @@ namespace CheeseCat
                 d.handoff!=0 && (d.handoff<Arrival || d.handoff>=GuestLine.InLine || VisitTime>=0 ||
                     LastSale==Bread.None || book.report.assists==0) ||
                 d.special != Bread.None && (d.special != book.featured || !Known(d.special)) ||
+                d.previousFeature!=Bread.None &&
+                    (d.special==Bread.None || d.previousFeature==d.special || !Listed(d.previousFeature)) ||
                 !ValidStyle() || !ValidPick || !ValidTags() || !ValidCups() || !ValidPost() || !ValidReport(book.report,Served) || !ValidReport(book.previous,17) ||
                 book.report.tooDear>PriceLosses || book.report.empty>Missed-PriceLosses) return false;
             if (!ValidLoad(d.batch,false)) return false;

@@ -250,6 +250,100 @@ namespace CheeseCat.Tests
             Assert.That(Check(s).Customer,Is.EqualTo(BuyerStep.Leaving));
         }
 
+        [TestCase(true,true)]
+        [TestCase(true,false)]
+        [TestCase(false,true)]
+        [TestCase(false,false)]
+        public void SignComparisonSurvivesReloadAndAppliesOnlyTheChosenAlternative(bool automatic,bool restore)
+        {
+            var s=Open(40,1,automatic).Store;
+            Assert.That(s.Promote(Bread.Croissant) && s.SetPlan(Bread.Croissant));
+            Assert.That(s.Recommend(Bread.Cheese) && s.Recommend(Bread.Cheese));
+            Assert.That(s.CompareSpecial(out var choice));
+            Assert.That((choice.Keep.Margin,choice.Plain.Margin,choice.Original.Margin),Is.EqualTo((29,26,38)));
+            Assert.That(choice.Active==Bread.Cheese && choice.Previous==Bread.Croissant && choice.Automatic==automatic);
+            if (!automatic) Assert.That(choice.Keep.Covered==1 && choice.Original.Covered==1);
+            s=Check(s);
+            Assert.That(s.CompareSpecial(out var saved) && saved.Equals(choice) && s.Target.Id==Bread.Croissant);
+            Assert.That(s.EndSpecial(choice,restore));
+            Assert.That(s.EstimateBoard(s.MenuSelection),Is.EqualTo(restore ? choice.Original : choice.Plain));
+            Assert.That(s.Featured.Id==(restore ? Bread.Croissant : Bread.Cheese));
+            Assert.That(s.Target.Id==Bread.Croissant && s.Special==Bread.None && s.Cash==40 && s.Sales==0);
+            Assert.That(!s.EndSpecial(choice,!restore) && !Check(s).CompareSpecial(out _));
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void SignChoiceProtectsTheNewOrderAndTheHandsInTheBowl(bool restore)
+        {
+            var s=Open(40,1,false).Store;
+            Assert.That(s.Promote(Bread.Croissant) && s.Add(Ingredient.Flour) && s.Recommend(Bread.Cheese));
+            Assert.That(s.CompareSpecial(out var early) && early.Ticket==Bread.None);
+            s.Advance(BakeryBusiness.Arrival);
+            Assert.That(!s.EndSpecial(early,restore) && s.Wanted==Bread.Cheese && s.Special==Bread.Cheese);
+            Assert.That(s.CompareSpecial(out var fresh) && fresh.Ticket==Bread.Cheese);
+            var bowl=s.Bowl;
+            Assert.That(s.EndSpecial(fresh,restore));
+            s=Check(s);
+            Assert.That(s.Wanted==Bread.Cheese && s.Bowl.Equals(bowl) && s.Target.Id==Bread.Croissant);
+            Assert.That(s.EstimateBoard(s.MenuSelection),Is.EqualTo(restore ? fresh.Original : fresh.Plain));
+            s.Advance(BakeryBusiness.Visit-BakeryBusiness.Arrival);
+            Assert.That(s.Sales==10 && s.Report.tips==0 && s.Cash==50);
+            Check(s);
+        }
+
+        [Test]
+        public void RemovingTheSignDoesNotTakeBackPaidTipsOrRestoreRemovedItems()
+        {
+            var s=Open(40,1).Store;
+            Assert.That(s.Promote(Bread.Croissant) && s.Recommend(Bread.Cheese));
+            Assert.That(s.CompareSpecial(out var early));
+            s.Advance(BakeryBusiness.Visit);
+            Assert.That(!s.EndSpecial(early,true) && s.Sales==11);
+            Assert.That(s.CompareSpecial(out var after) && s.EndSpecial(after,true));
+            Assert.That(s.Report.tips==1 && s.Cash==51 && s.Sales==11);
+            Assert.That(s.Recommend(Bread.Cheese) && s.PostMenu(1<<(int)Bread.Cheese));
+            Assert.That(!Check(s).CompareSpecial(out _) && s.PostMenu(0) && !s.CompareSpecial(out _));
+            Assert.That(s.Featured.Id==Bread.Cheese && s.Special==Bread.Cheese);
+            Assert.That(s.Promote(Bread.Cheese) && s.Special==Bread.None);
+            Assert.That(Check(s).Report.tips==1 && s.Sales==11);
+        }
+
+        [Test]
+        public void SignComparisonExpiresOnPriceChangeOrDayRollover()
+        {
+            var s=Open(40,2).Store;
+            Assert.That(s.Promote(Bread.Croissant) && s.Recommend(Bread.Cheese));
+            Assert.That(s.CompareSpecial(out var shown));
+            Assert.That(s.SetTag(Bread.Cheese,130) && !s.EndSpecial(shown,true) && s.Special==Bread.Cheese);
+            for (int i=0;i<180 && !s.PreviewTomorrow;i++) s.Advance(1000);
+            Assert.That(s.PreviewTomorrow && !s.Recommend(Bread.Cheese) && !s.CompareSpecial(out _));
+            for (int i=0;i<12 && s.Day==1;i++) s.Advance(1000);
+            Assert.That(s.Day==2 && s.Special==Bread.None && !s.EndSpecial(shown,true));
+            Assert.That(Check(s).Snapshot().dining.previousFeature==Bread.None);
+        }
+
+        [Test]
+        public void SignHistoryIsOptionalAndMustPointToAnotherListedLoaf()
+        {
+            var s=Open().Store;
+            Assert.That(!s.EndSpecial(default,true));
+            var b=s.Snapshot();
+            b.dining.previousFeature=Bread.Croissant;
+            Assert.That(!BakeryBusiness.TryRestore(b,out _));
+            Assert.That(s.Recommend(Bread.Cheese) && !s.CompareSpecial(out _));
+            b=s.Snapshot();
+            Assert.That(b.dining.previousFeature==Bread.None && Check(s).Special==Bread.Cheese);
+            foreach (var id in new[]{ Bread.Cheese,Bread.Cake,(Bread)999 })
+            {
+                b.dining.previousFeature=id;
+                Assert.That(!BakeryBusiness.TryRestore(b,out _));
+            }
+            b.dining.previousFeature=Bread.Croissant;
+            b.dining.menu=1<<(int)Bread.Cheese;
+            Assert.That(!BakeryBusiness.TryRestore(b,out _));
+        }
+
         [Test]
         public void AOneGoldTipCanDisplaceTwoMoreProfitableOrders()
         {
