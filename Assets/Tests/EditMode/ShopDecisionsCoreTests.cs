@@ -279,6 +279,35 @@ namespace CheeseCat.Tests
             Assert.That(BakeryBusiness.TryRestore(b,out var s) && s.TrackedProject==null);
         }
 
+        [Test]
+        public void QuoteTheFirstOrderNotCoveredByStockEvenWhenTheFirstBreadRepeats()
+        {
+            var s=Open(34,1,false).Store;
+            Assert.That(s.Request(0)==Bread.Cheese && s.Request(1)==Bread.Croissant &&
+                s.Request(2)==Bread.Cheese);
+            Assert.That(s.NextPiece(),Is.EqualTo((Bread.Croissant,7)));
+            Assert.That(s.Project(FitOut.Tables).Balance==4 && s.OnDisplay==1 && s.Sales==0);
+            s.Advance(BakeryBusiness.Arrival);
+            Assert.That(s.CanServe && s.NextPiece().cost==7);
+            Assert.That(s.Serve() && !s.Serve() && s.Cash==44 && s.Tables==2 && s.Purchases==0);
+            Assert.That(Check(s).NextPiece(),Is.EqualTo((Bread.Croissant,7)));
+        }
+
+        [Test]
+        public void PurchaseQuoteCountsEveryPaidPieceOnlyOnceAndIncludesPantrySavings()
+        {
+            var s=Open(34,2,false).Store;
+            Assert.That(s.PostMenu(1<<(int)Bread.Cheese) && s.NextPiece().cost==5);
+            Assert.That(s.Add(Ingredient.Flour) && s.Add(Ingredient.Milk) && s.Knead());
+            Assert.That(s.Reserved(Bread.Cheese)==5 && s.OnDisplay==2);
+            Assert.That(Check(s).NextPiece(),Is.EqualTo((Bread.None,0)));
+            var b=Open(34,1).Store.Snapshot();
+            b.staff=b.floor=1;
+            Assert.That(BakeryBusiness.TryRestore(b,out s) && s.Assign(0,Duty.Pantry));
+            Assert.That(s.NextPiece(),Is.EqualTo((Bread.Croissant,6)));
+            Assert.That(Check(s).Cash==34 && s.Materials==5 && s.OnDisplay==1);
+        }
+
         [TestCase(20,false)]
         [TestCase(21,true)]
         [TestCase(30,true)]

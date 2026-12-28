@@ -233,7 +233,8 @@ namespace CheeseCat.Atelier
             if (Store.HasSettlement) LastShift();
             else
             {
-                Line("목표 수량을 누르면 하나씩 늘어나요. 최대치 다음은 0개예요.",FirstY-Row-.55f*TextRow,Theme.caption);
+                Line(Store.Automatic ? "메뉴와 재고에서 보충 목표를 정해요. 0개면 그 빵만 쉬어요." :
+                    "자동을 켜면 치즈가 목표에 모자란 빵을 구워요.",FirstY-Row-.55f*TextRow,Theme.caption);
                 Line("마지막 손님이 나가면 다음 날이 시작돼요.",FirstY-Row-1.75f*TextRow,Theme.caption);
             }
             Key(Leaf,"Ledger today",()=>ShowPage(Page.Ledger),-StepX,FooterY,CardW,ActionHeight,"오늘 장부");

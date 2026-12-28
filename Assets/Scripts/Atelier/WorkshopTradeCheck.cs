@@ -12,7 +12,7 @@ namespace CheeseCat.Atelier
     public sealed partial class WorkshopEntry
     {
         bool tradeOnly, tradeFilm;
-        const int DecisionViews=154;
+        const int DecisionViews=161;
         int decisionFrame;
 
         // The optional film uses the same pointer events and 20 Hz shop ticks as the
@@ -208,6 +208,76 @@ namespace CheeseCat.Atelier
             yield return null;
             Need(Says("증축 "+(120-s.Cash)+" 더"),"Did not show three digits");
             yield return "ui-trade-first-plan";
+
+            // Buying would leave 4, but the next empty slot in the queue
+            // is a croissant costing 7. Sell first without accepting a quote.
+            var tight=seed.Snapshot();
+            tight.opening=39;
+            tight.cash=34;
+            tight.stock[1]=tight.made[1]=1;
+            tight.materials=5;
+            s=Load(tight);
+            yield return null;
+            foreach (var v in Live(44)) yield return v;
+            Need(s.CanServe && s.NextPiece().bread==Bread.Croissant,"No ticket for the reserve comparison");
+            ShopClick("Calendar");
+            yield return null;
+            ShopClick("Next project");
+            Need(Says("구매 후 4골드 · 크루아상 1개에 7골드") && Says("3골드 부족 · 치즈빵 먼저 팔면 10골드") &&
+                s.Cash==34 && s.OnDisplay==1 && s.Tables==2 && KeyNamed("Invest now").interactable,
+                "Cannot see the live cost or cannot choose to buy");
+            yield return "ui-trade-reserve";
+            ShopClick("Sell first");
+            Need(!hud.Blocked && s.Tables==2 && s.Purchases==0 && s.Cash==44 && s.Served==1,
+                "Selling a loaf bought a table or charged twice");
+            foreach (var v in Live(3)) yield return v;
+            yield return "ui-trade-sold-first";
+            RoundTrip();
+            ShopClick("Calendar");
+            yield return null;
+            ShopClick("Next project");
+            Need(Says("구매 후 14골드 · 크루아상 1개에 7골드"),"Prior sale didn't fund the next bake");
+            yield return "ui-trade-funded";
+            ShopClick("Invest now");
+            Need(!hud.Blocked && s.Tables==4 && s.Cash==14 && s.Purchases==30 && s.Sales==10,
+                "Failed to fund tables after selling");
+            foreach (var v in Live(14)) yield return v;
+
+            s=Load(tight);
+            Need(s.SetTag(Bread.Cheese,130),"No tag for reserve deal");
+            yield return null;
+            foreach (var v in Live(68)) yield return v;
+            ShopClick("Calendar");
+            yield return null;
+            ShopClick("Next project");
+            Need(Says("빵 할인 판매") && s.Deal==10,"Could not distinguish discounted sale");
+            yield return "ui-trade-fund-deal";
+            ShopClick("Sell first");
+            Need(!hud.Blocked && s.Sales==10 && s.Price(Bread.Cheese)==13 && s.Tables==2 &&
+                s.RecentChange.cheaper==1 && s.Purchases==0 && !s.Haggle(),"One-off from the quote changed a tag");
+            yield return "ui-trade-fund-paid";
+            RoundTrip();
+
+            var bare=seed.Snapshot();
+            bare.opening=bare.cash=30;
+            s=Load(bare);
+            yield return null;
+            ShopClick("Calendar");
+            yield return null;
+            ShopClick("Next project");
+            Need(Says("5골드 부족 · 빵부터 구워 둘까요?") && KeyNamed("Skip purchase"),
+                "No warning for spending the last coin");
+            yield return "ui-trade-last-coin";
+            ShopClick("Invest now");
+            Need(s.Tables==4 && s.Cash==0 && s.Purchases==30 && s.Sample,"No mill sample after purchase");
+            foreach (var v in Live(47)) yield return v;
+            yield return null;
+            ShopClick("Calendar");
+            Need(Says("밀가루 가게에서 치즈빵 한 개를 지원해요."),"Unclear way out at zero cash");
+            yield return "ui-trade-mill";
+            ShopClick("Close page");
+            yield return null;
+            RoundTrip();
 
             // Taking flour by hand, even before the first sale, must retire
             // the automatic shortcut without spending the offered gold.

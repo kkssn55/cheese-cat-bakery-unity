@@ -69,6 +69,22 @@ namespace CheeseCat
             return new Investment(option,cost,Cash,machine ? !Owns(option) && CanInvest(cost) : CanExpand(option));
         }
 
+        // Price just one piece for the earliest ticket the paid trays cannot
+        // cover. This estimate does not set a goal or promise a future sale.
+        public (Bread bread,int cost) NextPiece()
+        {
+            for (int i=Completed;i<Guests;i++)
+            {
+                var bread=Request(i);
+                int alreadyClaimed=0;
+                for (int earlier=Completed;earlier<i;earlier++)
+                    if (Request(earlier)==bread) alreadyClaimed++;
+                if (Reserved(bread)<=alreadyClaimed)
+                    return (bread,BatchCost(ShopMenu.Get(bread),1));
+            }
+            return (Bread.None,0);
+        }
+
         // Shelf tickets alone. A reference for the next purchase, not an
         // earnings forecast. Paid trays, tips and future costs stay out of it.
         public int ShelfValue

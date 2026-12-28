@@ -571,11 +571,24 @@ namespace CheeseCat.Atelier
                 $"보유 {Count(Store.Cash)}   ·   비용 {Count(p.Cost)}골드",FirstY-U(151),Theme.caption);
             string wait=item<=FitOut.Oven && Store.Step!=BakeStep.Empty ? "먼저 진열을 마쳐요" :
                 item>=FitOut.Floor && item<=FitOut.Branch && Store.Expanded ? "다음 영업일에 열려요" : null;
+            var next=Store.NextPiece();
+            string reserve=next.bread==Bread.None ? "남은 주문분 확보" : $"{Name(next.bread)} 1개에 {next.cost}골드";
             string why=p.Shortfall>0 ? $"{p.Shortfall}골드 더 모아요" :
-                wait ?? $"구매 후 {Count(p.Balance)}골드 · 치즈빵 한 개 원가 {Store.Cost(Recipe.Get(Bread.Cheese))}";
+                wait ?? $"구매 후 {Count(p.Balance)}골드 · {reserve}";
             Ribbon(why,FirstY-U(197));
-            if (p.Ready && p.Balance<Store.Cost(Recipe.Get(Bread.Cheese)))
-                Line("사고 나면 치즈빵 한 개 구울 돈이 모자라요.",FirstY-U(240),Theme.caption);
+            int missing=next.cost-p.Balance;
+            bool low=p.Ready && missing>0;
+            var sale=Store.InspectCounter();
+            int first=sale.Action==Suggestion.Serve ? Store.Price(Store.Wanted) :
+                sale.Action==Suggestion.Match ? Store.Deal : 0;
+            if (low)
+            {
+                string tip=first>0 ? $"{Name(Store.Wanted)} 먼저 팔면 {first}골드" :
+                    Store.OnDisplay>0 ? "진열한 빵을 먼저 팔아요." :
+                    Store.Space<Store.Capacity ? "만들던 빵을 먼저 팔아요." :
+                    "빵부터 구워 둘까요?";
+                Line($"{missing}골드 부족 · {tip}",FirstY-U(240),Theme.caption);
+            }
             else if (p.Shortfall>0 && wait!=null) Line(wait,FirstY-U(240),Theme.caption);
             else if (p.Shortfall>0 && Store.OnDisplay>0)
                 Line($"진열된 빵 {Store.OnDisplay}개 · 가격표 합계 {Count(Store.ShelfValue)}골드",FirstY-U(240),Theme.caption);
@@ -585,7 +598,12 @@ namespace CheeseCat.Atelier
                 Line("근무 20초당 급여 1골드",FirstY-U(240),Theme.caption);
             else if (item==FitOut.SideOven)
                 Line("수동으로 고른 다음 판을 먼저 챙겨요.",FirstY-U(240),Theme.caption);
-            Footer("Skip purchase","돌아가기",BackPage,-1,false);
+            if (low && first>0)
+            {
+                // An explicit counter action, never a deferred or automatic purchase.
+                Footer("Sell first",sale.Action==Suggestion.Match ? "빵 할인 판매" : "빵 먼저 팔기",()=>HelpCounter(sale),-1,false);
+            }
+            else Footer("Skip purchase","돌아가기",BackPage,-1,false);
             var buy=Footer("Invest now",item==FitOut.Staff ? "채용하기" : "구매하기",()=>
             {
                 if (!Store.Improve(item)) return;

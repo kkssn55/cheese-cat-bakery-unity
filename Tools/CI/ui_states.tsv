@@ -65,6 +65,13 @@ interface/ui-trade-first-growth.png	Floor
 interface/ui-trade-first-floor.png	Floor
 interface/ui-trade-first-estimate.png	Plan
 interface/ui-trade-first-plan.png	Floor
+interface/ui-trade-reserve.png	Plan
+interface/ui-trade-sold-first.png	Floor
+interface/ui-trade-funded.png	Plan
+interface/ui-trade-fund-deal.png	Plan
+interface/ui-trade-fund-paid.png	Floor
+interface/ui-trade-last-coin.png	Plan
+interface/ui-trade-mill.png	Advice
 interface/ui-trade-hand-pick.png	Floor
 interface/ui-trade-milk-next.png	Floor
 interface/ui-trade-layout.png	Floor
