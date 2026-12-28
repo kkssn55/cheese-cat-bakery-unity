@@ -1,0 +1,130 @@
+"""Read the Linux player's private test save and check its economic history.
+
+Only the player ever writes PlayerPrefs. These checks run on the captured
+timeline as well as during a live replay. No X server or Unity needed here.
+"""
+import base64
+import hashlib
+import json
+from xml.etree import ElementTree
+
+SAVE = "cheesecat.bakery.business.v1"
+
+
+def read_both(profile):
+    """A file may be mid-flush. Wait for two identical, readable copies."""
+    paths = list(profile.rglob("prefs"))
+    if len(paths) != 1:
+        return None
+    try:
+        prefs = ElementTree.parse(paths[0])
+        copies = [prefs.findall(f"pref[@name='{k}']") for k in (SAVE, SAVE + ".backup")]
+        if not all(len(group) == 1 for group in copies):
+            return None
+        primary, backup = (group[0].text for group in copies)
+        if not primary or primary != backup:
+            return None
+        data = json.loads(base64.b64decode(primary, validate=True))
+        if isinstance(data, dict) and isinstance(data.get("book"), dict) and "revision" in data:
+            return data
+    except (ValueError, OSError, ElementTree.ParseError):
+        return None
+    return None
+
+
+def check(condition, reason):
+    if not condition:
+        raise RuntimeError(reason)
+
+
+def same(before, after, *fields):
+    for key in fields:
+        check(before[key] == after[key], f"{key} changed from {before[key]} to {after[key]}")
+
+
+def verify_payout(paid, current):
+    """No upgrades, other rewards or wages during this new-shop scenario."""
+    same(paid, current, "missionId")
+    delta = current["day"] - paid["day"]
+    check(delta in (0, 1), "Unexpected date after restart")
+    if not delta:
+        same(paid, current, "opening", "missionGold")
+    else:
+        # The daily report resets. The new opening balance already contains the award.
+        check(current["opening"] == paid["cash"] and current["missionGold"] == 0, "Reward carry-over")
+    balance = current["opening"] + current["sales"] + current["missionGold"] - current["materials"]
+    check(current["cash"] == balance, "Unexpected cash after restart")
+
+
+def verify_receipt_frames(frames):
+    """Compare unmodified full X11 screenshots before and after reopening."""
+    check(len(frames) == 3, "Expected both frames and the reopened receipt")
+    hashes = []
+    for frame in frames:
+        data = frame.read_bytes()
+        check(data[:8] == b"\x89PNG\r\n\x1a\n" and
+              int.from_bytes(data[16:20], "big") == 852 and int.from_bytes(data[20:24], "big") == 393,
+              "Not a full receipt frame")
+        hashes.append(hashlib.sha256(data).hexdigest())
+    check(len(set(hashes)) == 1, "Receipt changed on screen")
+    return hashes[0]
+
+
+def verify_returns(rows):
+    """Check both reopens, including the first *new* sale after a repeated tap."""
+    events = ["automatic-off", "one-closed", "off-return", "cooking", "two-closed",
+              "first-receipt", "three-closed", "receipt-reopened", "dismissed"]
+    events.extend(f"sale-{i}" for i in range(1, 10))
+    events.extend(("before-reward", "reward", "four-closed", "reward-restored",
+                   "no-double-claim", "next-sale", "five-closed"))
+    check([row["label"] for row in rows] == events, "Incomplete or reordered visits")
+    at = dict(zip(events, rows))
+    for prev, row in zip(rows, rows[1:]):
+        check(row["revision"] >= prev["revision"] and row["savedUtc"] >= prev["savedUtc"],
+              "Old save at " + row["label"])
+        if row["revision"] == prev["revision"]:
+            same(prev, row, *(k for k in prev if k not in ("observedUtc", "label")))
+    for row in rows:
+        check(row["cash"] == row["opening"] + row["sales"] + row["missionGold"] - row["materials"],
+              "Unexplained cash at " + row["label"])
+
+    off = at["off-return"]
+    same(at["one-closed"], off, "cash", "materials", "sales", "stock", "completed", "day")
+    same(at["automatic-off"], off, "day", "cash", "sales", "materials", "missionProgress")
+    slip = off["slip"]
+    check(not off["automatic"] and slip["mode"] == 1 and slip["elapsed"] >= 30 and
+          not any(slip[k] for k in ("sold", "displayed", "revenue", "costs")), "Manual shop traded")
+
+    paid, first = at["two-closed"], at["first-receipt"]
+    check(paid["automatic"] and paid["cash"] == 25 and paid["materials"] == 15 and
+          paid["count"] == 3 and paid["step"] in (3, 4), "Missing prepaid batch")
+    slip = first["slip"]
+    check(slip["mode"] == 2 and 180 <= slip["elapsed"] < 210 and slip["sold"] == 1 and
+          slip["displayed"] == 3 and slip["revenue"] == 10 and slip["costs"] == 0 and
+          first["cash"] == paid["cash"] + 10 and first["sales"] == 10 and first["completed"] == 1 and
+          first["step"] == first["count"] == 0 and first["stock"][1] == 2 and
+          sum(first["stock"]) == 2, "Unexpected settlement")
+    same(paid, first, "day", "materials", "missionId", "missionProgress", "missionGold")
+    for label in ("three-closed", "receipt-reopened"):
+        same(first, at[label], "slip", "cash", "stock", "materials", "sales", "day", "completed",
+             "missionId", "missionProgress", "missionGold")
+    check(at["receipt-reopened"]["revision"] > at["three-closed"]["revision"], "Missing fourth launch")
+    check(not any(at["dismissed"]["slip"].values()), "Receipt not cleared")
+    same(first, at["dismissed"], "cash", "sales", "stock", "completed", "materials", "missionProgress")
+    for i in range(1, 10):
+        sale = at[f"sale-{i}"]
+        check(sale["missionId"] == 0 and sale["missionProgress"] == i and sale["missionGold"] == 0,
+              "Incorrect live progress")
+
+    before, reward = at["before-reward"], at["reward"]
+    same(before, reward, "opening", "day", "materials", "stock", "sales")
+    check(before["missionId"] == 0 and before["missionProgress"] == 9 and before["missionGold"] == 0 and
+          reward["missionId"] == 1 and reward["missionProgress"] == 0 and reward["missionGold"] == 8 and
+          reward["cash"] == before["cash"] + 8, "Unexpected mission reward")
+    for row in rows[events.index("four-closed"):]:
+        verify_payout(reward, row)
+        check(row["slip"]["elapsed"] == 0, "Receipt reappeared after collection")
+    check(at["reward-restored"]["revision"] > at["four-closed"]["revision"], "Missing fifth launch")
+    last, sale = at["no-double-claim"], at["next-sale"]
+    check(sale["revision"] > last["revision"] and sale["sales"] > last["sales"],
+          "No fresh sale after returning from the goal card")

@@ -5,7 +5,6 @@ create an isolated home, a private Xvfb screen and a null PulseAudio sink.
 Use the 852x393 layout so a change to the shop's controls is visible here.
 """
 import argparse
-import base64
 import csv
 import json
 import os
@@ -15,11 +14,11 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import time
-from xml.etree import ElementTree
 
 import numpy as np
 from PIL import Image
 from Xlib import X, display
+from shop_trace import read_both
 import village_audio
 
 SIZE = (852, 393)
@@ -59,9 +58,12 @@ class Shop:
         return np.mean((np.abs(sample - rgb) < 16).all(axis=2)) >= minimum
 
     def focus(self, binary):
+        self.focus_when(binary, lambda: self.colour(83, 41, YELLOW) and self.colour(714, 332, YELLOW),
+                        "new-shop")
+
+    def focus_when(self, binary, state, label="start"):
         self.move(NEUTRAL)
-        wait_for(lambda: self.colour(83, 41, YELLOW) and self.colour(714, 332, YELLOW),
-                 "both the calendar and opening proposal", 45)
+        wait_for(state, label, 45)
         windows = [child for child in self.root.query_tree().children
                    if binary.name in (child.get_wm_class() or ())]
         if len(windows) != 1:
@@ -70,7 +72,7 @@ class Shop:
         self.connection.sync()
         self.mark("ready")
         time.sleep(1.4)
-        self.save("new-shop")
+        self.save(label)
 
     def mark(self, name):
         self.events.append((time.monotonic() - self.start, name))
@@ -177,28 +179,12 @@ class Shop:
         time.sleep(1.6)
         self.save("continue")
 
-    def read_book(self, home):
-        # Observe only the primary save of the isolated, freshly created
-        # profile. Never write data into the game or inject a new order.
-        saves = list(home.rglob("prefs"))
-        if len(saves) != 1:
-            return None
-        try:
-            root = ElementTree.parse(saves[0]).getroot()
-            pref = root.find("pref[@name='cheesecat.bakery.business.v1']")
-            if pref is None or not pref.text:
-                return None
-            return json.loads(base64.b64decode(pref.text))["book"]
-        except (OSError, ElementTree.ParseError, ValueError, KeyError):
-            # PlayerPrefs can be flushing a new revision just as we read.
-            return None
-
     def book_after(self, home, predicate, label, timeout=12):
         deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:
-            book = self.read_book(home)
-            if book is not None and predicate(book):
-                return book
+            save = read_both(home)
+            if save and predicate(save["book"]):
+                return save["book"]
             time.sleep(.12)
         raise RuntimeError("Save did not show " + label)
 
@@ -280,11 +266,150 @@ class Shop:
         time.sleep(2.5)
         self.save("day-two")
 
+    def manual(self, home):
+        # Pick a recipe, close a surplus proposal without changing the bowl,
+        # then ask for the smaller recipe again. No automatic operation.
+        samples = []
+
+        def expect(name, condition, timeout=18):
+            book = self.book_after(home, condition, name, timeout)
+            if book["automatic"] or book["day"] != 1 or book["cash"] + book["materials"] != 40 + book["sales"]:
+                raise RuntimeError("Unexpected first-day balance during " + name)
+            row = {k: book[k] for k in ("cash", "materials", "sales", "automatic", "step", "pinned",
+                                        "bowl", "portions", "batch", "count", "stock", "missionProgress")}
+            samples.append({"event": name, **row})
+            (self.out / "kitchen.json").write_text(json.dumps(samples, indent=2) + "\n")
+            self.save(name)
+            return book
+
+        recipes, croissant, cheese = (432, 318), (424, 154), (295, 152)
+        switch, close, action = (349, 220), (588, 102), (743, 328)
+        large = {"flour": 2, "milk": 1, "egg": 0}
+        small = {"flour": 1, "milk": 1, "egg": 0}
+
+        def has_choices():
+            # A selected left card (mint check on the two-column choice)
+            # and an unselected cream card to the right.
+            marks = self.pixels(397, 174, 25, 25).astype(np.int16)
+            check = np.mean((np.abs(marks - MINT) < 19).all(axis=2))
+            return check > .14 and self.colour(532, 282, (255, 241, 214))
+
+        self.tap("recipes", recipes)
+        self.tap("croissant", croissant, .18, .41)
+        expect("flour-and-milk", lambda b: b["bowl"] == large and b["pinned"] == 2 and b["materials"] == 0)
+        time.sleep(.56)
+        self.tap("read-again", recipes)
+        self.tap("ask", cheese)
+        wait_for(has_choices, "choice of two recipes")
+        time.sleep(.88)
+        self.tap("keep", close)
+        self.tap("close", (587, 57))
+        expect("still-croissant", lambda b: b["bowl"] == large and b["pinned"] == 2 and b["materials"] == 0)
+        self.tap("select", recipes)
+        self.tap("choice", cheese)
+        wait_for(has_choices, "second proposal")
+        time.sleep(1)
+        self.tap("switch", switch)
+        expect("only-cheese", lambda b: b["bowl"] == small and b["pinned"] == 1 and b["materials"] == 0)
+        time.sleep(.8)
+        self.tap("make", action, .19, .24)
+        expect("on-board", lambda b: b["step"] in (1, 2) and b["materials"] == 15 and
+               b["batch"] == 1 and b["count"] == 3)
+        expect("dough", lambda b: b["step"] == 2 and b["materials"] == 15)
+        self.tap("load", action)
+        expect("bake", lambda b: b["step"] == 3 and b["materials"] == 15)
+        expect("ring", lambda b: b["step"] == 4 and b["materials"] == 15)
+        self.tap("take", action)
+        expect("carrying", lambda b: b["step"] == 5 and b["materials"] == 15)
+        self.tap("shelf", action)
+        sale = expect("manual-sale", lambda b: b["completed"] == 1 and b["sales"] == 10, 12)
+        if sale["cash"] != 35 or sale["stock"][1] != 2 or sale["missionProgress"] != 1:
+            raise RuntimeError("Expected two unsold loaves and one live sale")
+        time.sleep(1.6)
+        self.save("next-in-line")
+
+    def staffing(self, home):
+        # Follow one new book through the first two expansion gates. No save
+        # or time injection, test flags, one-off discounts or bonus claims.
+        records = []
+
+        def latest(label, predicate, wait=14):
+            b = self.book_after(home, predicate, label, wait)
+            values = {k: b[k] for k in ("day", "cash", "opening", "sales", "materials", "purchases", "completed",
+                                         "automatic", "floor", "staff", "expanded", "clerkSales", "missionId",
+                                         "dining", "team", "stock", "missionGold", "savedUtc")}
+            records.append({"event": label, **values})
+            (self.out / "staffing.json").write_text(json.dumps(records, indent=2) + "\n")
+            print(label, b["day"], b["cash"], b["completed"], b["clerkSales"], b["team"][0]["duty"], flush=True)
+            if b["cash"] != b["opening"] + b["sales"] + b["missionGold"] - b["purchases"] - b["materials"]:
+                raise RuntimeError("Cash drift during " + label)
+            self.save(label)
+            return b
+
+        def buy(name, cost, check):
+            self.tap(name + "-overview", (113, 49))
+            self.tap(name + "-quote", (519, 300))
+            before = latest(name + "-estimate", lambda b: b["cash"] >= cost)
+            time.sleep(1.5)
+            self.tap(name + "-pay", (486, 300), .21, .27)
+            after = latest(name + "-built", check)
+            if after["day"] != before["day"] or after["purchases"] != before["purchases"] + cost:
+                raise RuntimeError("Charge did not match the proposal for " + name)
+            time.sleep(1.5)
+            self.save(name + "-floor")
+
+        self.tap("start", (740, 344), .18, .52)
+        latest("two-sales", lambda b: b["cash"] >= 37 and b["sales"] >= 25 and b["automatic"], 65)
+        buy("tables", 30, lambda b: b["dining"]["moreTables"])
+        latest("waiting-for-floor", lambda b: b["cash"] >= 85, 240)
+        latest("can-expand", lambda b: b["cash"] >= 137 and not b["expanded"], 180)
+        buy("floor", 120, lambda b: b["floor"] == 1)
+        latest("can-hire", lambda b: b["cash"] >= 117 and not b["expanded"], 260)
+        buy("hire", 100, lambda b: b["staff"] == 1)
+        first = latest("clerk-sale", lambda b: b["clerkSales"] > 0, 90)
+        if first["team"][0]["duty"] != 1:
+            raise RuntimeError("Cookie did not automatically take the till")
+        time.sleep(2)
+        self.tap("policy", (615, 47))
+        self.tap("wing", (562, 143))
+        self.tap("team", (347, 297))
+        self.tap("roster", (258, 67))
+        origin, destination = (417, 163), (555, 214)
+        self.move(origin)
+        time.sleep(.32)
+        self.mark("move-down")
+        self.press(True)
+        time.sleep(.35)
+        for f in np.linspace(0, 1, 42):
+            self.move(tuple(round(x + (y - x) * f) for x, y in zip(origin, destination)))
+            time.sleep(.026)
+        time.sleep(.5)
+        self.save("drag")
+        self.mark("move-up")
+        self.press(False)
+        time.sleep(.7)
+        self.move(NEUTRAL)
+        latest("baker", lambda b: b["team"][0]["duty"] == 3)
+        time.sleep(1.8)
+        self.tap("return", (305, 215))
+        latest("register", lambda b: b["team"][0]["duty"] == 1)
+        self.tap("resume", (564, 280))
+        wait_for(lambda: self.colour(614, 40, MINT), "automatic floor resumed")
+        time.sleep(2.2)
+        self.save("after-shift")
+
     def report_journey(self):
         capture = json.loads((self.out / "starts.json").read_text())
         offset = self.wall - capture["video"]
         times = {name: at for at, name in self.events}
-        steps = ("first-sale", "buy-up", "expanded") if "expanded" in times else ("report", "reaction-board")
+        if "expanded" in times:
+            steps = ("first-sale", "buy-up", "expanded")
+        elif "hire-built" in times:
+            steps = ("tables-built", "floor-built", "hire-built", "clerk-sale", "baker", "register")
+        elif "manual-sale" in times:
+            steps = ("only-cheese", "manual-sale")
+        else:
+            steps = ("report", "reaction-board")
         for event in steps:
             print(event, round(times[event] - times["ready"], 3), "seconds from HUD")
         with (self.out / "journey.tsv").open("w") as f:
@@ -371,12 +496,16 @@ def exercise(exe, out, mode):
         with subprocess.Popen(command, env=env, stdout=subprocess.DEVNULL) as player:
             shop = None
             try:
-                if mode in ("opening", "decisions"):
+                if mode in ("opening", "decisions", "manual", "staffing"):
                     with village_audio.capture(env, Path(work), out):
                         shop = Shop(out)
                         shop.focus(exe)
                         if mode == "opening":
                             shop.opening()
+                        elif mode == "manual":
+                            shop.manual(home)
+                        elif mode == "staffing":
+                            shop.staffing(home)
                         else:
                             shop.decisions(home)
                     (out / "village.mp4").rename(out / (mode + ".mp4"))
@@ -406,7 +535,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("player", type=Path, help="Linux player executable")
     parser.add_argument("out", type=Path, help="A new output directory")
-    parser.add_argument("mode", choices=["opening", "latency", "decisions"])
+    parser.add_argument("mode", choices=["opening", "latency", "decisions", "manual", "staffing"])
     args = parser.parse_args()
     exe = args.player.resolve(strict=True)
     if exe.name != "CheeseCatBakery.x86_64" or not os.access(exe, os.X_OK):

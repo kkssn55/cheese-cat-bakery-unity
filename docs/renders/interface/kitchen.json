@@ -1,0 +1,272 @@
+[
+  {
+    "event": "flour-and-milk",
+    "cash": 40,
+    "materials": 0,
+    "sales": 0,
+    "automatic": false,
+    "step": 0,
+    "pinned": 2,
+    "bowl": {
+      "flour": 2,
+      "milk": 1,
+      "egg": 0
+    },
+    "portions": 2,
+    "batch": 0,
+    "count": 0,
+    "stock": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missionProgress": 0
+  },
+  {
+    "event": "still-croissant",
+    "cash": 40,
+    "materials": 0,
+    "sales": 0,
+    "automatic": false,
+    "step": 0,
+    "pinned": 2,
+    "bowl": {
+      "flour": 2,
+      "milk": 1,
+      "egg": 0
+    },
+    "portions": 2,
+    "batch": 0,
+    "count": 0,
+    "stock": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missionProgress": 0
+  },
+  {
+    "event": "only-cheese",
+    "cash": 40,
+    "materials": 0,
+    "sales": 0,
+    "automatic": false,
+    "step": 0,
+    "pinned": 1,
+    "bowl": {
+      "flour": 1,
+      "milk": 1,
+      "egg": 0
+    },
+    "portions": 3,
+    "batch": 0,
+    "count": 0,
+    "stock": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missionProgress": 0
+  },
+  {
+    "event": "on-board",
+    "cash": 25,
+    "materials": 15,
+    "sales": 0,
+    "automatic": false,
+    "step": 1,
+    "pinned": 1,
+    "bowl": {
+      "flour": 0,
+      "milk": 0,
+      "egg": 0
+    },
+    "portions": 3,
+    "batch": 1,
+    "count": 3,
+    "stock": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missionProgress": 0
+  },
+  {
+    "event": "dough",
+    "cash": 25,
+    "materials": 15,
+    "sales": 0,
+    "automatic": false,
+    "step": 2,
+    "pinned": 1,
+    "bowl": {
+      "flour": 0,
+      "milk": 0,
+      "egg": 0
+    },
+    "portions": 3,
+    "batch": 1,
+    "count": 3,
+    "stock": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missionProgress": 0
+  },
+  {
+    "event": "bake",
+    "cash": 25,
+    "materials": 15,
+    "sales": 0,
+    "automatic": false,
+    "step": 3,
+    "pinned": 2,
+    "bowl": {
+      "flour": 0,
+      "milk": 0,
+      "egg": 0
+    },
+    "portions": 2,
+    "batch": 1,
+    "count": 3,
+    "stock": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missionProgress": 0
+  },
+  {
+    "event": "ring",
+    "cash": 25,
+    "materials": 15,
+    "sales": 0,
+    "automatic": false,
+    "step": 4,
+    "pinned": 2,
+    "bowl": {
+      "flour": 0,
+      "milk": 0,
+      "egg": 0
+    },
+    "portions": 2,
+    "batch": 1,
+    "count": 3,
+    "stock": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missionProgress": 0
+  },
+  {
+    "event": "carrying",
+    "cash": 25,
+    "materials": 15,
+    "sales": 0,
+    "automatic": false,
+    "step": 5,
+    "pinned": 2,
+    "bowl": {
+      "flour": 0,
+      "milk": 0,
+      "egg": 0
+    },
+    "portions": 2,
+    "batch": 1,
+    "count": 3,
+    "stock": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missionProgress": 0
+  },
+  {
+    "event": "manual-sale",
+    "cash": 35,
+    "materials": 15,
+    "sales": 10,
+    "automatic": false,
+    "step": 0,
+    "pinned": 2,
+    "bowl": {
+      "flour": 0,
+      "milk": 0,
+      "egg": 0
+    },
+    "portions": 2,
+    "batch": 0,
+    "count": 0,
+    "stock": [
+      0,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missionProgress": 1
+  }
+]
