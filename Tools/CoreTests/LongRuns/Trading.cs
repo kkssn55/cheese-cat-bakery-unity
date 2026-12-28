@@ -1,12 +1,11 @@
 using System;
-using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using CheeseCat;
 
 // Starts at the ordinary till. No time skips, seed cash, grants, free refills,
 // or mission farming. Each decision sees only fields available to the player.
-static class Trading
+static partial class Trading
 {
     const int Step=50;
     static int checks;
@@ -31,19 +30,22 @@ static class Trading
         return run;
     }
 
-    static void Ladder(TextWriter output,bool help,bool sign,int interval,bool post)
+    static void Ladder(TextWriter output,bool help,bool sign,int interval,bool post,
+        TextWriter shifts=null,ShiftPolicy policy=ShiftPolicy.Keep)
     {
         var run=Start();
         var s=run.Store;
         string profile=(help ? "help" : "auto")+(sign ? "+sign" : "")+(post ? "+post" : "");
-        var decisions=new List<int>();
+        int lastDecision=0;
         int day=0,first=0,total=0,counter=0,last=0,both=0,claims=0,assists=0,discounts=0;
         int maxGap=0,maxInvestment=0,letters=0,postIncome=0,secondPicks=0;
+        var comparison=shifts==null ? null : new ShiftComparison(s,policy);
         bool bought=false;
         void Decision(int at)
         {
-            maxGap=Math.Max(maxGap,at-(decisions.Count==0 ? 0 : decisions[^1]));
-            decisions.Add(at);
+            maxGap=Math.Max(maxGap,at-lastDecision);
+            lastDecision=at;
+            comparison?.Opportunity(at);
         }
         for (int t=Step;t<=7200000;t+=Step)
         {
@@ -54,6 +56,7 @@ static class Trading
                 if (sign) Decision(t);
             }
             int before=s.Cash;
+            int served=s.Served,refused=s.Report.tooDear,unhappy=s.Missed,gross=s.Sales;
             int initialTips=s.Report.neighbour;
             s.Advance(Step);
             if (s.Day==day) postIncome+=s.Report.neighbour-initialTips;
@@ -64,6 +67,7 @@ static class Trading
                 if (s.Serve()) assists++;
                 else if (s.Haggle()) discounts++;
             }
+            comparison?.Record(t,day,served,refused,unhappy,gross);
             if (s.Cash>before)
             {
                 counter++;
@@ -76,6 +80,7 @@ static class Trading
                 Decision(t);
                 claims++;
             }
+            if (t%interval==0) comparison?.Observe(t,total,sign,post);
             if (post && t%interval==0 && s.HasLetter)
             {
                 var often=s.ReadLetter(false);
@@ -95,6 +100,7 @@ static class Trading
                 letters++;
                 Decision(t);
             }
+            if (t%interval==0) comparison?.Review(t,Decision);
             if (t%1000==0) Check(s,t);
             if (first==0 || t%interval!=0) continue;
             var item=s.NextProject;
@@ -130,7 +136,8 @@ static class Trading
             last=t;
             bought=true;
         }
-        Console.WriteLine($"{profile} check={interval}ms first={first/1000.0:F2}s end={last/1000.0:F2}s maxGap={maxGap/1000.0:F2}s largestWait={maxInvestment/1000.0:F2}s signs={day} claims={claims} letters={letters} wild={secondPicks} tips={postIncome} purchases={total} salesFrames={counter} assisted={assists}+{discounts} jointBaking={both/1000.0:F2}s");
+        if (comparison!=null) comparison.Write(shifts,profile,interval,last,maxGap,total,claims,postIncome,day);
+        else Console.WriteLine($"{profile} check={interval}ms first={first/1000.0:F2}s end={last/1000.0:F2}s maxGap={maxGap/1000.0:F2}s largestWait={maxInvestment/1000.0:F2}s signs={day} claims={claims} letters={letters} wild={secondPicks} tips={postIncome} purchases={total} salesFrames={counter} assisted={assists}+{discounts} jointBaking={both/1000.0:F2}s");
         if (post && (letters==0 || postIncome==0 || maxGap>120000)) throw new Exception("missing decisions");
         if (s.NextStyle!=WindowStyle.Original || s.NextProject!=null || both==0 || first<=0 || first>=60000 || maxInvestment>1800000)
             throw new Exception("Unfinished ladder");
