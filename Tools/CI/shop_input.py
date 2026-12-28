@@ -19,7 +19,7 @@ import numpy as np
 from PIL import Image
 from Xlib import X, display
 from shop_trace import (read_both, verify_break, verify_carry, verify_discount, verify_display, verify_invitation, verify_kitchen, verify_market,
-                        verify_mill, verify_recovery, verify_staffing, verify_supply, verify_waiting)
+                        verify_mill, verify_payment, verify_recovery, verify_staffing, verify_supply, verify_waiting)
 import village_audio
 
 SIZE = (852, 393)
@@ -130,6 +130,69 @@ class Shop:
 
     def seats(self):
         return self.pixels(247, 268, 251, 35).astype(np.int16)
+
+    def payment(self, home):
+        # The next-project and investment buttons overlap on this phone.
+        # Use a new profile, no CLI scenario flags, no save writes.
+        rows = []
+        point = (489, 308)
+
+        def observe(event, check):
+            book = self.book_after(home, check, event)
+            fields = ("day", "opening", "cash", "sales", "materials", "purchases", "automatic",
+                      "completed", "missionGold", "visitGold", "staff", "stock", "equipment", "branches")
+            rows.append({"event": event, "moreTables": book["dining"]["moreTables"],
+                         **{k: book[k] for k in fields}})
+            self.save(event)
+            (self.out / "payment.json").write_text(json.dumps(rows, indent=2) + "\n")
+
+        def quoted():
+            return self.colour(302, 93, (255, 249, 239)) and self.colour(531, 315, YELLOW)
+
+        def protected():
+            # A dropped input also leaves the sheet up. Require the actual
+            # second tap's toast (cocoa over cream) on the price page.
+            corner = self.pixels(323, 72, 8, 15).astype(np.int16)
+            return quoted() and np.mean((np.abs(corner - (110, 98, 89)) < 15).all(axis=2)) > .8
+
+        def paid():
+            return self.colour(715, 340, YELLOW) and not quoted()
+
+        observe("wallet", lambda b: b["cash"] == 40)
+        self.tap("calendar", (107, 54))
+        for name, gap, duration in (("quick", .184, .2), ("held", .119, .55)):
+            self.move(point)
+            time.sleep(.24)
+            for action, hold in (("quote", .118), ("repeat", duration)):
+                self.press(True)
+                self.mark(name + "-" + action + "-down")
+                time.sleep(hold)
+                self.press(False)
+                self.mark(name + "-" + action + "-up")
+                if action == "quote":
+                    time.sleep(gap)
+            time.sleep(.32)
+            self.move(NEUTRAL)
+            wait_for(protected, name + " confirmation still visible with repeat hint")
+            time.sleep(.34)
+            observe(name + "-protected", lambda b: True)
+            times = {event: t for t, event in self.events}
+            elapsed = times[name + "-repeat-down"] - times[name + "-quote-up"]
+            print(name, "gap", round(1000 * elapsed, 2), "ms")
+            if not 0 < elapsed < .32:
+                raise RuntimeError("Repeat was not a double tap")
+            if name == "quick":
+                self.tap("reconsider", (347, 312))
+        time.sleep(1.85)
+        wait_for(lambda: quoted() and not protected(), "price readable after the repeat")
+        observe("read-price", lambda b: True)
+        self.tap("explicit", point, .19, .58)
+        wait_for(paid, "confirmed table")
+        observe("one-table", lambda b: b["dining"]["moreTables"])
+        time.sleep(2.05)
+        observe("still-one", lambda b: True)
+        verify_payment(rows)
+        time.sleep(.74)
 
     def opening(self):
         self.tap("pet", (405, 192), .98, .28)
@@ -530,19 +593,35 @@ class Shop:
         self.tap("start-auto", (740, 344), .19, .7)
         wait_for(lambda: self.colour(614, 40, MINT), "auto on")
         wait_for(lambda: not self.colour(83, 41, YELLOW), "ingredients", 12)
-        self.tap("goals", (108, 105))
-        self.tap("daily", (319, 70))
+        # Each of these three sheets has a yellow primary in a different
+        # place. Do not take a tap on a slow frame for an accepted choice.
+        def daily():
+            return self.colour(610, 321, YELLOW) and not self.colour(479, 298, YELLOW)
+
+        def comparing():
+            return self.colour(610, 321, YELLOW) and self.colour(479, 298, YELLOW)
+
+        self.tap("goals", (108, 105), .31)
+        wait_for(lambda: self.colour(482, 294, YELLOW) and not self.colour(610, 321, YELLOW), "goals")
+        self.tap("daily", (319, 70), .28)
+        wait_for(daily, "daily")
         self.tap("market-board", (531, 311))
+        wait_for(comparing, "market board")
         entry = record("choices", lambda b: b["automatic"] and b["visits"]["date"] > 0)
         week = (entry["visits"]["date"] + 2) // 7 + 1
         bread = 2 if week % 2 else 1
         self.tap("market-recipe", (268, 71))
+        wait_for(lambda: self.colour(450, 246, YELLOW), "regular price")
         self.tap("lower", (301, 237))
+        wait_for(lambda: self.colour(295, 247, YELLOW), "market price")
         self.tap("to-market", (585, 66))
+        wait_for(comparing, "revised forecast")
         record("lowered", lambda b: b["price"][bread] == -1)
         self.tap("keep-menu", (315, 298))
+        wait_for(daily, "cancelled board")
         record("unchanged", lambda b: b["dining"]["menu"] == 0)
         self.tap("compare-again", (531, 311))
+        wait_for(comparing, "second comparison")
         self.tap("choose-week", (532, 319))
         selected = lambda b: b["dining"]["menu"] == 1 << bread
         record("accepted", selected)
@@ -1017,7 +1096,12 @@ class Shop:
         capture = json.loads((self.out / "starts.json").read_text())
         offset = self.wall - capture["video"]
         times = {name: at for at, name in self.events}
-        if "choices" in times:
+        if "still-one" in times:
+            steps = ("wallet", "quick-protected", "held-protected", "read-price", "one-table", "still-one")
+        elif "finished" in times:
+            steps = ("first-sale", "tables-bought", "cookie-bought", "side-bought", "station-supplied",
+                     "park-supplied", "finished")
+        elif "choices" in times:
             steps = ("choices", "lowered", "unchanged", "accepted", "safe", "market-1", "market-4", "festival-paid")
         elif "same-guest" in times:
             steps = ("changed", "customer", "quote", "same-guest", "paid", "roll", "third", "actual")
@@ -1131,11 +1215,21 @@ def exercise(exe, out, mode):
         with subprocess.Popen(command, env=env, stdout=subprocess.DEVNULL) as player:
             shop = None
             try:
-                if mode in ("opening", "reprice", "once", "market", "decisions", "manual", "staffing", "rotation", "carry", "invitation", "alternative", "waiting", "mill", "shelf", "sparse", "stocked", "recovery"):
-                    with village_audio.capture(env, Path(work), out):
+                if mode in ("ladder", "payment", "opening", "reprice", "once", "market", "decisions", "manual", "staffing", "rotation", "carry", "invitation", "alternative", "waiting", "mill", "shelf", "sparse", "stocked", "recovery"):
+                    with village_audio.capture(env, Path(work), out, long_session=mode == "ladder"):
                         shop = Shop(out)
                         shop.focus(exe)
-                        if mode == "opening":
+                        if mode == "ladder":
+                            from journey_ladder import play
+                            try:
+                                play(shop, home)
+                            finally:
+                                # Preserve input times even if the recording fails at shutdown.
+                                (out / "ladder-clock.json").write_text(json.dumps(
+                                    {"wall": shop.wall, "events": shop.events}, indent=2) + "\n")
+                        elif mode == "payment":
+                            shop.payment(home)
+                        elif mode == "opening":
                             shop.opening()
                         elif mode in ("invitation", "alternative"):
                             shop.invitation(home, mode == "alternative")
@@ -1186,7 +1280,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("player", type=Path, help="Linux player executable")
     parser.add_argument("out", type=Path, help="A new output directory")
-    parser.add_argument("mode", choices=["opening", "latency", "reprice", "once", "market", "decisions", "manual", "staffing", "rotation", "carry", "invitation", "alternative", "waiting", "mill", "shelf", "sparse", "stocked", "recovery"])
+    parser.add_argument("mode", choices=["ladder", "payment", "opening", "latency", "reprice", "once", "market", "decisions", "manual", "staffing", "rotation", "carry", "invitation", "alternative", "waiting", "mill", "shelf", "sparse", "stocked", "recovery"])
     args = parser.parse_args()
     exe = args.player.resolve(strict=True)
     if exe.name != "CheeseCatBakery.x86_64" or not os.access(exe, os.X_OK):

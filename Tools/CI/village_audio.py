@@ -55,10 +55,20 @@ def sound_device(work):
 
 
 @contextmanager
-def capture(env, work, out):
+def capture(env, work, out, *, long_session=False):
     # Both streams come from the running app. The single black row allows a
     # 393-pixel game screen to be played on 4:2:0 hardware without cropping.
     # Retain the same monitor's PCM separately for silence and loop checks.
+    # At 40 minutes a 40 ppm difference between PulseAudio and X11 is
+    # already a tenth of a second. Follow the monitor timestamps for the
+    # long economy playthrough. Split only after the same resampling for
+    # both outputs. Leave the raw PCM used for music checks untouched.
+    sync = []
+    audio = reference = '1:a'
+    if long_session:
+        sync = ['-filter_complex_threads', '1', '-filter_complex',
+                '[1:a]aresample=48000:async=100:min_hard_comp=0.04,asplit=2[mix][pcm]']
+        audio, reference = '[mix]', '[pcm]'
     cmd = [
         'ffmpeg', '-nostdin', '-nostats', '-hide_banner', '-y',
         '-thread_queue_size', '128', '-f', 'x11grab', '-probesize', '32', '-video_size', '852x393',
@@ -66,11 +76,11 @@ def capture(env, work, out):
         # Keep the wall-clock offset between the first screen and audio buffer.
         '-isync', '0', '-thread_queue_size', '512', '-f', 'pulse', '-sample_rate', '48000',
         '-channels', '2', '-fragment_size', '8192', '-i', 'village.monitor',
-        '-map', '0:v', '-map', '1:a', '-vf', 'pad=852:394:0:0:black',
+        *sync, '-map', '0:v', '-map', audio, '-vf', 'pad=852:394:0:0:black',
         '-c:v', 'libx264', '-threads', '2', '-pix_fmt', 'yuv420p',
         '-preset', 'veryfast', '-crf', '19', '-r', '12', '-g', '24', '-c:a', 'aac',
         '-b:a', '192k', '-movflags', '+faststart', str(out / 'village.mp4'),
-        '-map', '1:a', '-c:a', 'pcm_s16le', str(out / 'monitor.wav')]
+        '-map', reference, '-c:a', 'pcm_s16le', str(out / 'monitor.wav')]
     log = work / 'ffmpeg.log'
     with log.open('wb') as stream, subprocess.Popen(cmd, env=env, stderr=stream) as recorder:
         try:
@@ -98,6 +108,9 @@ def capture(env, work, out):
     stamps = re.findall(r'start: (\d+\.\d+)', log.read_text(errors='replace'))
     if len(stamps) != 2 or abs(float(stamps[0]) - float(stamps[1])) > 3:
         raise ValueError('Expected two wall clock timestamps')
+    if long_session:
+        (out / 'capture-clock.json').write_text(json.dumps(dict(
+            video=float(stamps[0]), initialAudio=float(stamps[1]))) + '\n')
     starts = recording_clocks(out / 'village.mp4', float(stamps[0]), float(stamps[1]))
     (out / 'starts.json').write_text(json.dumps(starts, indent=2) + '\n')
 

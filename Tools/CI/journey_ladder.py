@@ -1,0 +1,145 @@
+"""Drive one new bakery through both outlets without changing the clock or save."""
+import json
+import time
+
+from shop_trace import LADDER, verify_ladder, verify_purchase
+
+# Position on the 852 x 393 comparison sheet and proof of ownership.
+PLANS = {
+    "tables": ((426, 156), lambda b: b["dining"]["moreTables"]),
+    "floor": ((246, 228), lambda b: b["floor"] == 1),
+    "cookie": ((423, 226), lambda b: b["staff"] == 1),
+    "case": ((591, 158), lambda b: b["equipment"] & 1),
+    "oven": ((420, 304), lambda b: b["equipment"] & 4),
+    "side": ((587, 302), lambda b: b["dining"]["sideOven"]),
+    "mixer": ((250, 303), lambda b: b["equipment"] & 2),
+    "station": ((588, 227), lambda b: b["branches"] == 1),
+    "bigger": ((246, 228), lambda b: b["floor"] == 2),
+    "pepper": ((423, 226), lambda b: b["staff"] == 2),
+    "park": ((588, 227), lambda b: b["branches"] == 2),
+}
+FIELDS = ("cash", "sales", "opening", "purchases", "materials", "day", "completed", "automatic",
+          "stock", "equipment", "step", "targets", "ticket", "sold", "made", "batch", "count", "delivery",
+          "clerkSales", "team", "deliveries", "floor", "branches", "staff", "report", "expanded",
+          "dining", "railOrder", "parkOrder", "station", "park", "automaticBranches", "investment",
+          "missionGold", "visitGold", "transferredGold", "yesterdayWages", "yesterdaySales", "yesterdayPurchases", "regulars",
+          "savedUtc", "missionId", "takings", "missed", "visits", "lastSale", "lastPrice", "visitTime")
+
+
+def play(scene, home):
+    tap = scene.tap
+    samples = []
+    trace = scene.out / "ladder.json"
+
+    def record(event, test=lambda b: True, seconds=12):
+        b = scene.book_after(home, test, event, seconds)
+        row = {"event": event, **{k: b[k] for k in FIELDS}}
+        row["dining"] = {k: b["dining"][k] for k in ("moreTables", "sideOven", "flowers", "tea", "style", "batch")}
+        row["visits"] = {k: b["visits"][k] for k in ("date", "stamps", "festival")}
+        row["report"] = {k: b["report"][k] for k in ("bouquets", "teas", "cups", "tooDear", "empty")}
+        row["team"] = [{k: member[k] for k in ("duty", "tasks", "worked")} for member in b["team"]]
+        samples.append(row)
+        lines = (json.dumps(s, separators=(",", ":")) for s in samples)
+        trace.write_text("[\n" + ",\n".join(lines) + "\n]\n", encoding="utf-8")
+        if b["cash"] != b["opening"] + b["sales"] - b["purchases"] - b["materials"]:
+            raise RuntimeError("Unexpected money at " + event)
+        scene.save(event)
+        print(event, round(time.monotonic() - scene.start, 1), b["day"], b["completed"],
+              b["cash"], b["investment"], b["step"], b["station"], b["park"], flush=True)
+        return b
+
+    def open_outlet(spot):
+        tap(spot + "-book", (615, 47))
+        tap(spot + "-growth", (562, 143))
+        tap(spot + "-dispatch", (516, 300))
+
+    def close_outlet(spot):
+        tap(spot + "-back", (617, 59))
+        tap(spot + "-resume", (590, 70))
+
+    def set_contract(spot):
+        # Station takes a cheese loaf, park takes a croissant. These are
+        # regular items, so the counter has first call on the stock.
+        station = spot == "station"
+        y = 123 if station else 202
+        open_outlet(spot)
+        tap(spot + "-terms", (241, y))
+        tap(spot + "-loaf", (426, 179), .18, 1.25)
+        tap(spot + "-accept", (530, 310))
+        key = "railOrder" if station else "parkOrder"
+        record(spot + "-signed", lambda b: b[key]["current"] == 1)
+        tap(spot + "-automatic", (582, y))
+        record(spot + "-enabled", lambda b: b["automaticBranches"] == (1 if station else 3))
+        close_outlet(spot)
+        # The first delivery lands with a live sale. Let the player draw
+        # the ticket, then take the receipt shortcut before the guest exits.
+        receipt = record(spot + "-supplied", lambda b: b[spot] > 0 and b["visitTime"] < -1500, 360)
+        time.sleep(.28)
+        scene.save(spot + "-ticket")
+        tap(spot + "-receipt-dispatch", (616, 112), .22, .9)
+        # The primary goal button is centered for one outlet, right
+        # aligned for two. Use the shared inset of the real window and the
+        # shorter notch fixture. The room cannot contain a village tab here.
+        if not (scene.colour(362 if station else 455, 311, (255, 201, 60)) and
+                scene.colour(222, 58, (255, 227, 179))):
+            raise RuntimeError(spot + " ticket did not open the outlet sheet")
+        record(spot + "-checked", lambda b: b["day"] == receipt["day"] and b["sales"] == receipt["sales"])
+        close_outlet(spot + "-receipt")
+
+    tap("start-auto", (740, 344), .18, .52)
+    record("first-sale", lambda b: b["sales"] > 0 and b["automatic"], 48)
+
+    for name, pin, cost in LADDER:
+        if not pin:
+            continue
+        where, owns = PLANS[name]
+        # Open the comparison even when supply pressure changes the suggestion.
+        record(name + "-ready", lambda b: b["cash"] >= cost + 7 and
+               (pin not in (4, 5, 6) or not b["expanded"]) and (pin > 3 or b["step"] == 0), 950)
+        for attempt in range(8):
+            stem = name if not attempt else name + "-" + str(attempt)
+            tap(stem + "-advice", (113, 49), .14, .65)
+            tap(stem + "-choose", (426, 243), .18, .78)
+            tap(stem + "-quote", where, .18, .82)
+            before = record(stem + "-before", lambda b: b["investment"] == pin)
+            if (before["cash"] >= cost + 7 and (pin > 3 or before["step"] == 0)
+                    and (pin not in (4, 5, 6) or not before["expanded"])):
+                break
+            tap(stem + "-defer", (535, 73))
+            tap(stem + "-leave", (616, 71))
+            scene.book_after(home, lambda b: b["cash"] >= cost + 7 and
+                             (pin > 3 or b["step"] == 0) and
+                             (pin not in (4, 5, 6) or not b["expanded"]), stem + "-reserve", 180)
+        else:
+            raise RuntimeError("No safe opportunity to buy " + name)
+        tap(name + "-pay", (491, 301), .21, .28)
+        bought = record(name + "-bought", owns)
+        verify_purchase(before, bought, cost)
+        time.sleep(2.0)
+        scene.save(name + "-floor")
+        if name in ("station", "park"):
+            set_contract(name)
+        elif name == "cookie":
+            record("clerk", lambda b: b["clerkSales"] > 0, 135)
+        elif name == "side":
+            record("both-ovens", lambda b: b["step"] == 3 and b["dining"]["batch"]["count"] > 0, 210)
+
+    for name, pin, cost in LADDER:
+        if pin:
+            continue
+        style, x = (2, 531) if name == "tea" else (1, 307)
+        record(name + "-ready", lambda b: b["cash"] >= cost + 28, 1500)
+        tap(name + "-open", (113, 49))
+        tap(name + "-windows", (535, 305))
+        tap(name + "-preview", (x, 188), .18, 2)
+        before = record(name + "-before")
+        tap(name + "-pay", (536, 126), .2, .35)
+        after = record(name + "-bought", lambda b: b["dining"]["style"] == style)
+        verify_purchase(before, after, cost)
+        time.sleep(2.0)
+        scene.save(name + "-floor")
+        if cost:
+            kind = "teas" if style == 2 else "bouquets"
+            record(name + "-tip", lambda b: b["report"][kind] > 0, 390)
+    record("finished")
+    verify_ladder(samples)

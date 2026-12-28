@@ -599,3 +599,150 @@ def verify_invitation(rows, other):
           and final["sold"][1:3] == [3, 2], "Missing four checkouts")
     same(at["quote"], final, "day", "opening", "sold", "stock", "sales", "materials")
     check(at["quote"]["cash"] - final["cash"] == 45, "Cabinet charged twice")
+
+
+# Items in the long no-gift playthrough. Keep costs and saved ids here so
+# that recording a changed economy requires reviewing the old receipts.
+LADDER = (
+    ("tables", 7, 30), ("floor", 4, 120), ("cookie", 5, 100),
+    ("case", 1, 45), ("oven", 3, 150), ("side", 8, 280),
+    ("mixer", 2, 90), ("station", 6, 240), ("bigger", 4, 260),
+    ("pepper", 5, 200), ("park", 6, 440), ("florist", 0, 650),
+    ("tea", 0, 850), ("return", 0, 0),
+)
+
+
+def verify_payment(rows):
+    """Only the final, separate confirmation may spend the opening 40 gold."""
+    order = ["wallet", "quick-protected", "held-protected", "read-price", "one-table", "still-one"]
+    check([r["event"] for r in rows] == order, "Missing or repeated table taps")
+    first = rows[0]
+    for i, row in enumerate(rows):
+        same(first, row, "day", "opening", "sales", "materials", "automatic", "completed",
+             "missionGold", "visitGold", "staff", "stock", "equipment", "branches")
+        check(row["day"] == 1 and row["opening"] == 40 and not row["automatic"] and
+              not any(row[k] for k in ("sales", "materials", "missionGold", "visitGold", "completed")),
+              "Not the new, unassisted bakery")
+        cost = 30 if i >= 4 else 0
+        check(row["cash"] == 40 - cost and row["purchases"] == cost and row["moreTables"] == (cost > 0),
+              "Incorrect debit or table at " + order[i])
+
+
+def verify_purchase(before, bought, cost):
+    # The sheet pauses the till until the player confirms. A last customer
+    # may finish exiting before both save copies reach disk.
+    days = bought["day"] - before["day"]
+    expected = before["purchases"] + cost
+    if days == 0:
+        check(bought["purchases"] == expected, "Unexpected investment cost")
+    else:
+        check(days == 1 and bought["yesterdayPurchases"] == expected and bought["purchases"] == 0,
+              "Investment posted in the wrong shift")
+
+
+def verify_ladder(rows):
+    """Check one normal player session, from the first 40 gold to a free refit."""
+    at = {r["event"]: r for r in rows}
+    check(len(at) == len(rows) and rows and rows[0]["event"] == "first-sale", "Missing or repeated visit")
+    first = rows[0]
+    check(first["opening"] == 40 and first["day"] == 1 and first["sales"] > 0 and
+          not first["purchases"] and not first["equipment"], "Not a new shop")
+    path = ["first-sale"]
+    def get(name):
+        check(name in at, "Missing " + name)
+        return at[name]
+
+    level = {"floor": 0, "staff": 0, "branches": 0, "equipment": 0}
+    dining = {"moreTables": False, "sideOven": False, "flowers": False, "tea": False, "style": 0}
+
+    def owned(r):
+        check(all(r[k] == v for k, v in level.items()) and all(r["dining"][k] == v for k, v in dining.items()),
+              "Unexpected property at " + r["event"])
+
+    owned(first)
+    for name, pin, cost in LADDER:
+        ready, paid = name+"-ready", name+"-bought"
+        check(ready in at and paid in at, "Missing milestone " + name)
+        path.append(ready)
+        owned(at[ready])
+        check(at[ready]["cash"] >= cost + 7, "Missing reserve")
+        for attempt in range(8):
+            event = (name if not attempt else f"{name}-{attempt}") + "-before"
+            if event not in at:
+                break
+            path.append(event)
+            quote = at[event]
+            owned(quote)
+            check(quote["investment"] == pin, "Wrong quote")
+        check(path[-1] != ready, "No quotation")
+        check(quote["cash"] >= cost + 7 and (pin not in (4, 5, 6) or not quote["expanded"]) and
+              (pin not in (1, 2, 3) or quote["step"] == 0), "Purchase blocked at confirmation")
+        verify_purchase(quote, at[paid], cost)
+        path.append(paid)
+        if pin in (1, 2, 3):
+            level["equipment"] |= 1 << (pin-1)
+        elif pin in (4, 5, 6):
+            level[("floor", "staff", "branches")[pin-4]] += 1
+        elif pin in (7, 8):
+            dining["moreTables" if pin == 7 else "sideOven"] = True
+        elif name == "florist":
+            dining.update(flowers=True, style=1)
+        elif name == "tea":
+            dining.update(tea=True, style=2)
+        else:
+            dining["style"] = 1
+        owned(at[paid])
+        if name == "cookie":
+            path.append("clerk")
+            clerk = get("clerk")
+            check(clerk["clerkSales"] > 0 and clerk["team"][0]["duty"] == 1, "No clerk sale")
+        if name == "side":
+            path.append("both-ovens")
+            oven = get("both-ovens")
+            side = oven["dining"]["batch"]
+            check(oven["step"] == 3 and oven["count"] > 0 and side["count"] > 0 and side["left"] > 0
+                  and {side["bread"], oven["batch"]} == {1, 2}, "Ovens did not bake different items together")
+        if name in ("station", "park"):
+            path.extend(name+"-"+step for step in ("signed", "enabled", "supplied"))
+            signed, enabled, receipt = (get(k) for k in path[-3:])
+            path.append(name+"-checked")
+            read = get(path[-1])
+            same(receipt, read, "day", "cash", "sales", "sold", "completed", "station", "park", "lastPrice",
+                 "stock", "automaticBranches", "railOrder", "parkOrder")
+            # Opening the sheet need not force a new save.
+            check(receipt["visitTime"] <= read["visitTime"] < 0 and receipt["lastPrice"] > 0 and
+                  read["lastSale"] in (1, 2), "Expected a live ticket and a paused guest")
+            bit, order = (1, "railOrder") if name == "station" else (2, "parkOrder")
+            same(signed, enabled, "cash", "opening", "day", "sales", "stock", "sold", "materials", "station", "park")
+            check(signed["automaticBranches"] == bit-1 and not signed[name] and
+                  enabled["automaticBranches"] == receipt["automaticBranches"] == bit*2-1,
+                  "Contract committed or lost the switch")
+            check(all(r[order] == {"current": 1, "next": 1} for r in (signed, enabled, receipt)),
+                  "Wrong branch contract")
+            check(0 < receipt[name] <= (3 if bit == 1 else 4) and receipt["sold"][bit] >= receipt[name] and
+                  receipt["takings"][bit] >= receipt[name]*(11 if bit == 1 else 18), "No outlet receipt")
+        if name in ("florist", "tea"):
+            path.append(name+"-tip")
+            tip = get(path[-1])
+            owned(tip)
+            check(tip["report"]["bouquets" if name == "florist" else "teas"] > 0, "No tip in this window")
+    path.append("finished")
+    check(path == list(at), "Incomplete or unordered visits")
+    owned(rows[-1])
+    day, wages, timestamp = 1, False, 0
+    for r in rows:
+        check(day <= r["day"] and timestamp <= r["savedUtc"] and r["automatic"], "Clock or automation changed")
+        timestamp = r["savedUtc"]
+        day, wages = r["day"], wages or r["yesterdayWages"] > 0
+        check(not (r["missionId"] or r["missionGold"] or r["visitGold"] or r["transferredGold"]), "Extra award")
+        check(r["sales"] == sum(r["takings"]), "Receipt and revenue disagree")
+        check(r["cash"] >= 0 and r["cash"] == r["opening"] + r["sales"] - r["purchases"] - r["materials"],
+              "Unexplained cash")
+        check(len(r["stock"]) == len(r["sold"]) == len(r["made"]) == 10 and
+              all(m == s+n and min(s, n) >= 0 for m, s, n in zip(r["made"], r["stock"], r["sold"])),
+              "Unexplained stock")
+        taken = sum(r["stock"]) + r["count"] + r["dining"]["batch"]["count"] + r["delivery"]["count"]
+        check(0 <= taken <= (10 if r["equipment"] & 1 else 6), "Overfilled showcase")
+    last = rows[-1]
+    check(wages and last["automaticBranches"] == 3 and last["railOrder"]["current"] ==
+          last["parkOrder"]["current"] == 1, "Unstaffed or missing routes")

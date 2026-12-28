@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from shop_trace import (SAVE, read_both, verify_break, verify_carry, verify_discount, verify_display, verify_invitation, verify_kitchen,
-                        verify_market, verify_mill, verify_payout,
+                        verify_ladder, verify_market, verify_mill, verify_payment, verify_payout, verify_purchase,
                         verify_receipt_frames, verify_recovery, verify_returns, verify_staffing, verify_supply, verify_waiting)
 
 
@@ -101,6 +101,121 @@ class ReturnTraceTests(unittest.TestCase):
             again["missionGold"] += 8
             with self.assertRaises(RuntimeError):
                 verify_payout(paid, again)
+
+
+class PaymentTests(unittest.TestCase):
+    def setUp(self):
+        root = Path(__file__).resolve().parents[2] / "docs" / "renders" / "interface"
+        self.rows = json.loads((root / "payment.json").read_text(encoding="utf-8"))
+
+    def test_one_explicit_confirmation(self):
+        verify_payment(self.rows)
+
+    def test_a_double_tap_charged_on_the_quote_or_hold(self):
+        for index in (1, 2):
+            with self.subTest(index=index), self.assertRaises(RuntimeError):
+                rows = list(self.rows)
+                rows[index] = {**rows[index], "cash": 10, "purchases": 30, "moreTables": True}
+                verify_payment(rows)
+
+    def test_rejected_payment_does_not_change_the_table_or_the_wallet(self):
+        for field, value in (("cash", 10), ("moreTables", True), ("purchases", 30)):
+            with self.subTest(field=field), self.assertRaises(RuntimeError):
+                rows = list(self.rows)
+                rows[3] = {**rows[3], field: value}
+                verify_payment(rows)
+
+    def test_no_phantom_table_free_upgrade_or_double_debit(self):
+        for patch in ({"moreTables": False}, {"cash": 40}, {"purchases": 60},
+                      {"cash": -20, "purchases": 60}, {"sales": 30, "cash": 40}):
+            with self.subTest(patch=patch), self.assertRaises(RuntimeError):
+                verify_payment(self.rows[:-1] + [{**self.rows[-1], **patch}])
+
+    def test_skipped_hold_or_out_of_order_confirmation_is_not_a_pass(self):
+        with self.assertRaises(RuntimeError):
+            verify_payment(self.rows[:2] + self.rows[3:])
+        self.rows[3], self.rows[4] = self.rows[4], self.rows[3]
+        with self.assertRaises(RuntimeError):
+            verify_payment(self.rows)
+
+
+class LadderTests(unittest.TestCase):
+    def setUp(self):
+        root = Path(__file__).resolve().parents[2] / "docs" / "renders" / "interface"
+        self.rows = json.loads((root / "ladder.json").read_text(encoding="utf-8"))
+        self.at = {item["event"]: item for item in self.rows}
+
+    def test_actual_no_gift_session(self):
+        verify_ladder(self.rows)
+
+    def test_reordered_or_missing_quote_and_stale_backup(self):
+        with self.assertRaises(RuntimeError):
+            verify_ladder(self.rows[:-1])
+        with self.assertRaises(RuntimeError):
+            verify_ladder([self.rows[0], *self.rows])
+        self.at["oven-before"]["savedUtc"] = 1
+        with self.assertRaisesRegex(RuntimeError, "Clock"):
+            verify_ladder(self.rows)
+
+    def test_both_ovens_cannot_charge_for_the_same_bread(self):
+        self.at["both-ovens"]["dining"]["batch"]["bread"] = self.at["both-ovens"]["batch"]
+        with self.assertRaisesRegex(RuntimeError, "Ovens"):
+            verify_ladder(self.rows)
+
+    def test_wrong_automatic_branch(self):
+        self.at["park-enabled"]["automaticBranches"] = 1
+        with self.assertRaisesRegex(RuntimeError, "switch"):
+            verify_ladder(self.rows)
+
+    def test_no_phantom_sale(self):
+        self.at["station-supplied"]["takings"][1] = 0
+        with self.assertRaisesRegex(RuntimeError, "receipt"):
+            verify_ladder(self.rows)
+
+    def test_no_extra_stock(self):
+        self.at["finished"]["stock"][1] += 1
+        with self.assertRaisesRegex(RuntimeError, "stock"):
+            verify_ladder(self.rows)
+
+    def test_tapping_a_ticket_does_not_add_another_payment(self):
+        row = self.at["park-checked"]
+        row["cash"] += row["lastPrice"]
+        row["sales"] += row["lastPrice"]
+        row["takings"][2] += row["lastPrice"]
+        with self.assertRaisesRegex(RuntimeError, "cash"):
+            verify_ladder(self.rows)
+
+    def test_no_oversubscribed_showcase(self):
+        row = self.at["finished"]
+        row["stock"][1] += 10
+        row["made"][1] += 10
+        with self.assertRaisesRegex(RuntimeError, "Overfilled"):
+            verify_ladder(self.rows)
+
+    def test_window_tip_must_match_the_style(self):
+        self.at["tea-tip"]["report"]["teas"] = 0
+        with self.assertRaisesRegex(RuntimeError, "tip"):
+            verify_ladder(self.rows)
+
+    def test_reinstalling_an_owned_style_is_free(self):
+        row = self.at["return-bought"]
+        row["purchases"] += 650
+        row["cash"] -= 650
+        with self.assertRaisesRegex(RuntimeError, "investment|shift"):
+            verify_ladder(self.rows)
+
+    def test_no_hidden_award(self):
+        self.at["clerk"]["visitGold"] = 5
+        with self.assertRaisesRegex(RuntimeError, "award"):
+            verify_ladder(self.rows)
+
+    def test_one_charge_during_a_day_rollover(self):
+        before = {"day": 17, "purchases": 30}
+        after = {"day": 18, "yesterdayPurchases": 230, "purchases": 0}
+        verify_purchase(before, after, 200)
+        after["purchases"] = 200
+        with self.assertRaisesRegex(RuntimeError, "wrong shift"):
+            verify_purchase(before, after, 200)
 
 
 class MarketTests(unittest.TestCase):
