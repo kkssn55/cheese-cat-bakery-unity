@@ -25,7 +25,7 @@ namespace CheeseCat.Atelier
         BakeryTheme Theme => stock.Theme;
         bool hud, flat, hovered;
         float opacity=1;
-        internal void HintText(string words) => stock.ShowHint(words);
+        internal void HintText(string words) => stock.ShowHint(this,words);
 
         internal void Bind(PaperStock paper,Image hit)
         {

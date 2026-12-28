@@ -109,6 +109,9 @@ namespace CheeseCat.Atelier
                     Need(paper.Radius==(panel ? theme.panelRadius :
                         paper.role==PaperRole.Card ? theme.cardRadius : theme.buttonRadius),"Corner "+paper.name);
             }
+            foreach (var paper in surfaces)
+                if (paper.role==PaperRole.Toast)
+                    Need(ink.Any(t=>t.transform.IsChildOf(paper.transform)),"Empty notice on "+measure);
             foreach (var label in ink)
             {
                 Need(label.font==theme.typeface && label is BakeryText,"Mixed fonts on "+measure);

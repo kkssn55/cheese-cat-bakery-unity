@@ -156,6 +156,8 @@ namespace CheeseCat.Atelier
             {
                 if (label.text.Length==0) continue;
                 double front=Relative(label.color);
+                var group=label.GetComponentInParent<CanvasGroup>();
+                double alpha=label.color.a*(group ? group.alpha : 1);
                 int changed=0;
                 foreach (var box in glyphs)
                 {
@@ -171,7 +173,8 @@ namespace CheeseCat.Atelier
                         if (Math.Abs(p.r-b.r)+Math.Abs(p.g-b.g)+Math.Abs(p.b-b.b)<32) continue;
                         changed++;
                         double back=Relative(b);
-                        double ratio=(Math.Max(front,back)+.05)/(Math.Min(front,back)+.05);
+                        double ink=front*alpha+back*(1-alpha);
+                        double ratio=(Math.Max(ink,back)+.05)/(Math.Min(ink,back)+.05);
                         if (ratio<lowest) { lowest=ratio; at=label.text+" at "+x+","+y; }
                     }
                 }

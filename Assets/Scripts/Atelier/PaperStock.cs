@@ -15,9 +15,9 @@ namespace CheeseCat.Atelier
         readonly Sprite corner, cap;
         readonly Dictionary<(int,Pigment,Illustration),Material> sheets=new Dictionary<(int,Pigment,Illustration),Material>();
         readonly float cornerPixels;
-        public readonly Action<string> ShowHint;
+        public readonly Action<PaperSurface,string> ShowHint;
 
-        public PaperStock(WorkshopArt art,Action<string> showHint)
+        public PaperStock(WorkshopArt art,Action<PaperSurface,string> showHint)
         {
             Theme=art.theme;
             ShowHint=showHint;

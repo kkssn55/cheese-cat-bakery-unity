@@ -222,17 +222,21 @@ namespace CheeseCat.Atelier
             BalanceText(Mathf.RoundToInt(debit*left*left));
             if (left<=0) debit=0;
         }
+        readonly Func<double> noticeTime;
+        const double NoticeSeconds=2, SettleSeconds=.16;
         CanvasGroup ghost;
-        bool explaining;
-        float expires;
-        void ShowHint(string words)
+        PaperSurface hintOwner;
+        double expires;
+        float noticeY;
+
+        void ShowHint(PaperSurface owner,string words)
         {
-            explaining=words!=null;
-            if (words!=null) Toast(words);
-            else HideNotice();
+            // Another finger or a sale may already have replaced this hint.
+            if (words!=null) Toast(words,owner);
+            else if (ReferenceEquals(hintOwner,owner)) HideNotice();
         }
 
-        void Toast(string words)
+        void Toast(string words,PaperSurface owner=null)
         {
             if (!message)
             {
@@ -244,6 +248,7 @@ namespace CheeseCat.Atelier
                 ghost.blocksRaycasts=false;
             }
             HideNotice();
+            hintOwner=owner;
             message.gameObject.SetActive(true);
             message.transform.SetAsLastSibling();
             messageText.enabled=true;
@@ -272,7 +277,8 @@ namespace CheeseCat.Atelier
             }
             Place(message.transform,.5f,0,x,y,w,h);
             ghost.alpha=1;
-            expires=Time.unscaledTime+2;
+            noticeY=y;
+            expires=noticeTime()+NoticeSeconds;
         }
 
         void HideNotice()
@@ -280,19 +286,26 @@ namespace CheeseCat.Atelier
             if (message) message.gameObject.SetActive(false);
             if (hiddenLabel) hiddenLabel.gameObject.SetActive(true);
             hiddenLabel=null;
+            hintOwner=null;
         }
 
         void UpdateNotice()
         {
             FinishDebit();
-            if (!message || !message.gameObject.activeSelf || explaining) return;
-            float left=expires-Time.unscaledTime;
-            if (left<=-.16f) HideNotice();
-            else if (left<=0)
+            if (!message || !message.gameObject.activeSelf || hintOwner) return;
+            double elapsed=noticeTime()-expires;
+            if (elapsed<0) return;
+            if (elapsed>=SettleSeconds) { HideNotice(); return; }
+
+            // Keep ink and paper together. With 90% cocoa on a white scene a
+            // full alpha fade would cross 4.5:1. Finish with a short lift and
+            // remove both in one frame, leaving a borrowed heading in place.
+            float t=Mathf.SmoothStep(0,1,(float)(elapsed/SettleSeconds));
+            ghost.alpha=1-.02f*t;
+            if (!sheet)
             {
-                // Keep the full text contrast for two seconds. Only the empty sheet fades.
-                messageText.enabled=false;
-                ghost.alpha=Mathf.SmoothStep(0,1,1+left/.16f);
+                var box=message.rectTransform;
+                box.anchoredPosition=new Vector2(box.anchoredPosition.x,noticeY+U(6)*t);
             }
         }
     }

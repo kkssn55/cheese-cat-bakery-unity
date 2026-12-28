@@ -22,9 +22,11 @@ namespace CheeseCat.Atelier
         int width, height;
         float scale, pixelsPerPoint;
 
-        public ShopHud(Transform parent, WorkshopArt art, UnityAction open, UnityAction home)
+        public ShopHud(Transform parent, WorkshopArt art, UnityAction open, UnityAction home,
+            System.Func<double> noticeClock=null)
         {
             this.art=art;
+            noticeTime=noticeClock ?? (()=>Time.unscaledTimeAsDouble);
             stock=new PaperStock(art,ShowHint);
             if (EventSystem.current==null)
                 new GameObject("Controls",typeof(EventSystem),typeof(StandaloneInputModule)).transform.SetParent(parent,false);

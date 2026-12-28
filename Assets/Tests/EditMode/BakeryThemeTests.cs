@@ -72,6 +72,93 @@ namespace CheeseCat.Tests
         }
 
         [Test]
+        public void PurchaseNoticeKeepsItsInkThroughTheLastVisibleFrame()
+        {
+            var parent=new GameObject("Receipt time");
+            try
+            {
+                double now=100;
+                var art=WorkshopArt.Load();
+                using var hud=new ShopHud(parent.transform,art,()=>{},()=>{},()=>now);
+                var safe=new Rect(0,0,1024,768);
+                PaperContrast.Fit(hud,safe,1024,768,1);
+                hud.Notify("보조 화덕 완성 · 280골드 사용");
+                var notice=hud.Safe.Find("Notice");
+                var group=notice.GetComponent<CanvasGroup>();
+                var label=notice.GetComponentInChildren<BakeryText>();
+                var paper=notice.GetComponent<PaperSurface>().Ground;
+                Assert.That(group.blocksRaycasts,Is.False);
+                Assert.That((Color32)label.color,Is.EqualTo(art.theme[Pigment.Cream50]));
+                Assert.That((Color32)paper.color,Is.EqualTo(art.theme.Tint(Pigment.Cocoa900,.9f)));
+                double Light(Color32 c) => PictureTone.Luminance(c.r,c.g,c.b);
+                float start=((RectTransform)notice).anchoredPosition.y;
+                for (int i=0;i<160;i++)
+                {
+                    now=102+i*.001;
+                    hud.Fit(safe,1024,768,1);
+                    Assert.That(label.isActiveAndEnabled && paper.isActiveAndEnabled);
+                    Assert.That(label.text,Is.EqualTo("보조 화덕 완성 · 280골드 사용"));
+                    // Conservative linear-light blend over a white scene, rounding
+                    // both alphas down to eight bits before applying the ink.
+                    double bg=Math.Floor(255*paper.color.a*group.alpha)/255;
+                    double fg=Math.Floor(255*label.color.a*group.alpha)/255;
+                    double back=Light(paper.color)*bg+1-bg;
+                    double front=Light(label.color)*fg+back*(1-fg);
+                    Assert.That(PictureTone.Contrast(front,back),Is.GreaterThanOrEqualTo(art.theme.minContrast));
+                    if (i==0) Assert.That(group.alpha,Is.EqualTo(1));
+                }
+                Assert.That(group.alpha,Is.LessThan(1));
+                Assert.That(((RectTransform)notice).anchoredPosition.y,Is.GreaterThan(start));
+                hud.Notify("쿠키 출근 · 계산");
+                Assert.That(label.text,Is.EqualTo("쿠키 출근 · 계산"));
+                Assert.That(group.alpha,Is.EqualTo(1));
+                Assert.That(((RectTransform)notice).anchoredPosition.y,Is.EqualTo(start));
+                now+=1.99;
+                hud.Fit(safe,1024,768,1);
+                Assert.That(label.isActiveAndEnabled && group.alpha==1);
+                now+=.18;
+                hud.Fit(safe,1024,768,1);
+                Assert.That(!notice.gameObject.activeSelf && !label.isActiveAndEnabled && !paper.isActiveAndEnabled);
+            }
+            finally { Object.DestroyImmediate(parent); }
+        }
+
+        [Test]
+        public void ReleasingAnOldHintCannotDismissANewerSaleOrAnotherFinger()
+        {
+            var parent=new GameObject("Hint owner");
+            try
+            {
+                double now=0;
+                using var hud=new ShopHud(parent.transform,WorkshopArt.Load(),()=>{},()=>{},()=>now);
+                PaperContrast.Fit(hud,new Rect(0,0,1920,1080),1920,1080,1);
+                var first=hud.Open;
+                var second=hud.Home;
+                second.transform.parent.gameObject.SetActive(true);
+                first.interactable=second.interactable=false;
+                first.GetComponent<PaperSurface>().Hint="진열대가 가득 찼어요";
+                second.GetComponent<PaperSurface>().Hint="치즈빵이 없어요";
+                var a=new PointerEventData(EventSystem.current){pointerId=7};
+                var b=new PointerEventData(EventSystem.current){pointerId=8};
+                first.OnPointerDown(a);
+                var label=hud.Safe.Find("Notice").GetComponentInChildren<BakeryText>();
+                Assert.That(label.text,Is.EqualTo("진열대가 가득 찼어요"));
+                second.OnPointerDown(b);
+                first.OnPointerUp(a);
+                now=4;
+                hud.Fit(new Rect(0,0,1920,1080),1920,1080,1);
+                Assert.That(label.isActiveAndEnabled && label.text=="치즈빵이 없어요");
+                hud.Notify("목표 보상 +8골드");
+                second.OnPointerUp(b);
+                Assert.That(label.isActiveAndEnabled && label.text=="목표 보상 +8골드");
+                first.OnPointerDown(a);
+                first.OnPointerUp(a);
+                Assert.That(label.isActiveAndEnabled,Is.False);
+            }
+            finally { Object.DestroyImmediate(parent); }
+        }
+
+        [Test]
         public void SlidingOffOrLiftingASecondFingerCannotCommitTheFirstTap()
         {
             var parent=new GameObject("Two fingers");
