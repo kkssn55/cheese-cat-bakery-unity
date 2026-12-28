@@ -22,6 +22,9 @@ def check_bubble_crop(size, screen):
             raise ValueError(f"Unexpected order bubble crop {size} on {screen}")
 
 
+STYLE = ("panels", "dialogues", "cards", "selected", "surfaces", "art", "close")
+
+
 def check_screen(row, root):
     name = row["file"]
     if not re.fullmatch(r"(?:[a-z]+/)?[A-Za-z0-9-]+\.png", name):
@@ -45,6 +48,13 @@ def check_screen(row, root):
     ):
         if not low <= float(row[key]) <= high:
             raise ValueError(f"{key} on {name} was {row[key]}")
+    for key in ("controls", "labels", "primaries", *STYLE):
+        if not re.fullmatch(r"[0-9]{1,4}", str(row.get(key, ""))):
+            raise ValueError(f"Missing or invalid {key} on {name}")
+    panels, dialogues, cards, selected, surfaces, art, close = (int(row[key]) for key in STYLE)
+    if (not 0 < surfaces <= 500 or panels + dialogues + cards > surfaces or selected > cards
+            or close > 1 or art < close + selected or panels + dialogues > 2):
+        raise ValueError(f"Inconsistent paper counts on {name}")
     if int(row["controls"]) > 1 and not 16 <= float(row["gap"]) < width / float(row["scale"]):
         raise ValueError(f"Control gap on {name} was {row['gap']}")
     if not math.isclose(float(row["scale"]), math.sqrt(width * height / (1920 * 1080)), abs_tol=.00051):

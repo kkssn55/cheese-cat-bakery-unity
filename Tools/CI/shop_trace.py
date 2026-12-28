@@ -220,6 +220,29 @@ def verify_hiring(rows, end=()):
                   "Register practice without a matching checkout")
 
 
+def verify_register(rows):
+    """A paused role comparison must not simulate, pay, serve or change a guest."""
+    verify_hiring(rows[:11])
+    edits = rows[11:-1]
+    check([r["event"] for r in edits] == ["current-role", "no-change", "worker-rest",
+                                            "work-preview", "till-back"], "Missing till comparison")
+    base = edits[0]
+    for r, duty in zip(edits, (1, 1, 5, 5, 1)):
+        same(base, r, "day", "cash", "sales", "opening", "materials", "purchases", "completed", "automatic",
+             "clerkSales", "dining", "stock", "missionGold", "visitGold", "missed", "step", "visitTime", "ticket",
+             "price", "tags", "sold", "targets", "staff", "delivery", "batch", "remaining")
+        same(base["team"][0], r["team"][0], "worked", "fatigue", "breaks", "tasks", "practice")
+        check(r["team"][0]["duty"] == duty, "Comparison changed a duty")
+    next_sale = rows[-1]
+    check(next_sale["event"] == "next-charge" and next_sale["team"][0]["duty"] == 1
+          and next_sale["clerkSales"] > 0 and next_sale["sales"] > 0
+          and (next_sale["day"] > base["day"] or next_sale["clerkSales"] > base["clerkSales"]
+               and next_sale["sales"] > base["sales"]), "No sale after return")
+    check(next_sale["cash"] == next_sale["opening"] + next_sale["sales"] - next_sale["purchases"]
+          - next_sale["materials"] and next_sale["visitGold"] == next_sale["missionGold"] == 0,
+          "Unexpected end balance")
+
+
 def verify_staffing(rows):
     verify_hiring(rows, ("baker", "register"))
 

@@ -12,7 +12,7 @@ import ui_review
 # platform, or a change of font rasterizer can alter pixels without changing layout.
 METRICS = ("minTouchPt", "gap", "minText", "contrast", "controls", "primaries", "labels")
 FIELDS = ("file", "page", "size", "safeLeft", "safeBottom", "safeRight", "safeTop",
-          *METRICS, "weakest", "sha256", "changes")
+          *METRICS, *ui_review.STYLE, "weakest", "sha256", "changes")
 
 
 def measurements(root, screen, expected=None):
@@ -43,7 +43,7 @@ def compare(reference, phone, prior=None):
 
     for left, right in zip(reference, phone):
         name = left["file"]
-        for key in ("file", "page", "controls", "primaries"):
+        for key in ("file", "page", "controls", "primaries", "panels", "dialogues", "cards", "selected", "close"):
             if left[key] != right[key]:
                 raise ValueError(f"Different {key} across devices on {name}")
         if left["size"] == right["size"]:
@@ -52,7 +52,7 @@ def compare(reference, phone, prior=None):
             changes = []
             old = previous.pop((name, row["size"]), None)
             if old:
-                changes.extend(k for k in FIELDS if k != "changes" and old[k] != row[k])
+                changes.extend(k for k in FIELDS if k != "changes" and k in old and old[k] != row[k])
             elif prior is not None:
                 changes.append("added")
             # Count label changes for review. Compact layouts reuse a heading

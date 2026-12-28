@@ -38,6 +38,7 @@ class ScreenTests(unittest.TestCase):
         self.out = self.root / "gallery"
         self.row = dict(file="options.png", width=1920, height=1080, page="Options", minTouchPt=56,
                         minText=18, gap=16, density=1, scale=1, contrast=4.5, controls=3, primaries=1, labels=3,
+                        panels=1, dialogues=0, cards=1, selected=1, surfaces=6, art=4, close=1,
                         safeLeft=0, safeTop=0, safeBottom=0, safeRight=0, weakest="주문")
         self.expected = ["options.png\tOptions"]
         self.taps = self.source / "response.tsv"
@@ -107,6 +108,15 @@ class ScreenTests(unittest.TestCase):
             with self.subTest(key=key), self.assertRaises(ValueError):
                 ui_review.check_screen(dict(self.row, **{key: value}), self.source)
 
+    def test_count_slices_checks_and_exits(self):
+        for key, value in dict(art=1, cards=0, selected=2, panels=3, surfaces=1, close=2,
+                               primaries=.5, dialogues=-1).items():
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                ui_review.check_screen(dict(self.row, **{key: value}), self.source)
+        for key in ui_review.STYLE:
+            with self.subTest(missing=key), self.assertRaises(ValueError):
+                ui_review.check_screen({k: v for k, v in self.row.items() if k != key}, self.source)
+
     def test_single_button_has_no_neighbour(self):
         self.write(dict(self.row, controls=1, gap="-"))
         ui_review.validate(self.source, self.expected)
@@ -123,7 +133,9 @@ class ScreenTests(unittest.TestCase):
         new = compare_interface.compare([dict(left, minTouchPt="72", sha256="changed")], [right], earlier)
         self.assertEqual(new[0]["changes"], "minTouchPt,sha256,responsive-labels")
         self.assertEqual(new[1]["changes"], "responsive-labels")
-        for key in ("controls", "file", "page", "primaries"):
+        legacy = [{k: v for k, v in row.items() if k not in ui_review.STYLE} for row in earlier]
+        self.assertEqual(compare_interface.compare([left], [right], legacy), first)
+        for key in ("controls", "file", "page", "primaries", "panels", "dialogues", "cards", "selected", "close"):
             with self.subTest(key=key), self.assertRaisesRegex(ValueError, "Different"):
                 compare_interface.compare([left], [dict(right, **{key: "changed"})])
         with self.assertRaisesRegex(ValueError, "Duplicate"):

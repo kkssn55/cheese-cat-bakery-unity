@@ -98,7 +98,7 @@ def play(scene, home):
                (pin not in (4, 5, 6) or not b["expanded"]) and (pin > 3 or b["step"] == 0), 950)
         for attempt in range(8):
             stem = name if not attempt else name + "-" + str(attempt)
-            tap(stem + "-advice", (113, 49), .14, .65)
+            tap(stem + "-advice", (242, 49), .14, .65)
             tap(stem + "-choose", (426, 243), .18, .78)
             tap(stem + "-quote", where, .18, .82)
             before = record(stem + "-before", lambda b: b["investment"] == pin)
@@ -129,7 +129,7 @@ def play(scene, home):
             continue
         style, x = (2, 531) if name == "tea" else (1, 307)
         record(name + "-ready", lambda b: b["cash"] >= cost + 28, 1500)
-        tap(name + "-open", (113, 49))
+        tap(name + "-open", (242, 49))
         tap(name + "-windows", (535, 305))
         tap(name + "-preview", (x, 188), .18, 2)
         before = record(name + "-before")
