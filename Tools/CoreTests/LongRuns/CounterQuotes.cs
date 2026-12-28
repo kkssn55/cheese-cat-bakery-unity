@@ -98,6 +98,108 @@ static class CounterQuotes
             quote.Covered,quote.CoveredMargin,quote.FirstMissing));
     }
 
+    // Serve the same customer on two copies, then count only requests
+    // for this loaf in the quoted interval. The present ticket is separate.
+    static void CheckDeal(TextWriter file,int pair,ShopBook saved,bool edit)
+    {
+        var s=Restore(saved);
+        var run=new ShopRun(s);
+        var prior=s.RecentChange;
+        if (!s.CompareDeal(out var offer) || !s.CompareDeal(out var twice) || !offer.Equals(twice) ||
+            !s.RecentChange.Equals(prior) || s.Cash!=saved.cash || s.Completed!=saved.completed ||
+            s.VisitTime!=saved.visitTime || !s.AcceptDeal(offer,edit) || s.AcceptDeal(offer,!edit) || s.Haggle())
+            throw new Exception("Non-atomic comparison");
+        var id=offer.Bread;
+        int tag=edit ? offer.Match : offer.Original;
+        if (s.Stock(id)!=saved.stock[(int)id]-1 || s.Completed!=saved.completed+1 ||
+            s.Sales-saved.sales!=offer.Payment || s.PricePercent(id)!=tag ||
+            edit && (s.RecentChange.guests!=0 || s.RecentChange.skipTicket))
+            throw new Exception("Unexpected price decision");
+        Restore(s.Snapshot());
+        var quote=edit ? offer.Change : offer.Keep;
+        for (int i=0;i<100 && s.PreviewTomorrow;i++) Tick(run);
+        if (s.Day!=saved.day+(offer.Tomorrow ? 1 : 0) || !s.Estimate(id,tag).Equals(quote))
+            throw new Exception($"Changed order after checkout {pair}");
+        int day=s.Day, cash=s.Cash, gross=s.Sales, cost=s.Materials, bought=0, lost=0, refused=0;
+        int receipts=0, materials=0, ticks=0;
+        while (s.Completed<s.Guests)
+        {
+            var wanted=s.Wanted;
+            int done=s.Completed, sales=s.Sales, over=s.Report.tooDear, empty=s.Report.empty, cups=s.Cups(wanted);
+            Tick(run);
+            if (++ticks>18000 || s.Day!=day || s.Space<0 || s.Cash<0)
+                throw new Exception("Checkout did not end");
+            if (s.Completed==done || wanted!=id) continue;
+            if (sales==s.Sales)
+            {
+                lost+=s.Report.empty-empty;
+                refused+=s.Report.tooDear-over;
+            }
+            else
+            {
+                bought++;
+                receipts+=s.Sales-sales;
+                materials+=s.Cost(ShopMenu.Get(id))+s.MilkCost*(s.Cups(id)-cups);
+            }
+        }
+        int profit=receipts-materials;
+        if (s.Cash!=cash+s.Sales-gross-(s.Materials-cost) || bought+lost+refused!=quote.Requests ||
+            bought>quote.Covered || bought==quote.Covered && profit!=quote.CoveredMargin)
+            throw new Exception($"Mismatched follow-up {pair} {edit} {bought}/{quote.Covered} {profit}/{quote.CoveredMargin}");
+        Restore(s.Snapshot());
+        file.WriteLine(string.Join("\t",pair,id,saved.day,saved.completed,saved.dining.menu,saved.staff,
+            saved.targets[(int)id],saved.stock[(int)id],offer.Original,offer.Match,offer.Payment,edit?1:0,tag,
+            day,quote.Requests,quote.Buyers,quote.Covered,quote.CoveredMargin,bought,refused,lost,receipts,
+            profit,cash,s.Cash,s.Reserved(id),ticks*Step));
+    }
+
+    public static void Discounts()
+    {
+        CultureInfo.CurrentCulture=CultureInfo.InvariantCulture;
+        checks=0;
+        int pairs=0;
+        using var table=File.CreateText("discounts.tsv");
+        table.WriteLine("pair\tbread\tday\tdone\tmenu\tclerk\ttarget\tstock\told\tmatch\tpayment\tchange\ttag\tquotedDay\trequests\tbuyers\tcovered\tmargin\tsold\trefused\tempty\treceipts\trealMargin\topening\tcash\tleft\tdurationMs");
+        foreach (int day in new[]{1,4,12})
+        foreach (var id in new[]{Bread.Cheese,Bread.Croissant})
+        foreach (int tag in new[]{110,120,130,140,160})
+        foreach (bool clerk in new[]{false,true})
+        foreach (bool single in new[]{false,true})
+        foreach (int goal in new[]{0,1,3})
+        {
+            var opened=new BakeryBusiness();
+            opened.StartService();
+            var b=opened.Snapshot();
+            b.day=day;
+            b.opening=b.cash=180;
+            if (day>1) { b.dining.moreTables=true; b.regulars=2; }
+            if (clerk) b.floor=b.staff=1;
+            var s=Restore(b);
+            var run=new ShopRun(s);
+            run.Automate(true);
+            if (!s.PostMenu(single ? 1<<(int)id : 0) || !s.SetTag(id,tag) || !s.SetGoal(id,goal==0 ? 3 : goal))
+                throw new Exception("Cannot post test price");
+            // First eligible guest and final guest, if the shop actually
+            // reaches that choice. Do not manufacture tickets or inventory.
+            int first=-1;
+            for (int n=0;n<18000 && !s.PreviewTomorrow;n++)
+            {
+                Tick(run);
+                if (s.Deal==0 || s.Wanted!=id || s.Completed==first ||
+                    first>=0 && s.Completed<s.Guests-1) continue;
+                first=s.Completed;
+                var copy=Restore(s.Snapshot());
+                if (!copy.SetGoal(id,goal)) throw new Exception("Invalid target");
+                var save=copy.Snapshot();
+                pairs++;
+                CheckDeal(table,pairs,save,false);
+                CheckDeal(table,pairs,save,true);
+            }
+            if (!s.PreviewTomorrow) throw new Exception("Incomplete price day");
+        }
+        Console.WriteLine($"discounts.tsv · {pairs} decisions, {checks} restores");
+    }
+
     public static void Run()
     {
         CultureInfo.CurrentCulture=CultureInfo.InvariantCulture;
