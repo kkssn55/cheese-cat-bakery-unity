@@ -5,7 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from shop_trace import (SAVE, read_both, verify_break, verify_carry, verify_display, verify_invitation, verify_kitchen,
+from shop_trace import (SAVE, read_both, verify_break, verify_carry, verify_discount, verify_display, verify_invitation, verify_kitchen,
                         verify_mill, verify_payout,
                         verify_receipt_frames, verify_recovery, verify_returns, verify_staffing, verify_supply, verify_waiting)
 
@@ -101,6 +101,45 @@ class ReturnTraceTests(unittest.TestCase):
             again["missionGold"] += 8
             with self.assertRaises(RuntimeError):
                 verify_payout(paid, again)
+
+
+class DiscountTests(unittest.TestCase):
+    def setUp(self):
+        root = Path(__file__).resolve().parents[2] / "docs/renders/interface"
+        self.once = json.loads((root / "once.json").read_text(encoding="utf-8"))
+        self.reprice = json.loads((root / "reprice.json").read_text(encoding="utf-8"))
+
+    def test_one_sale_and_a_new_price_tag_begin_with_the_same_payment(self):
+        verify_discount(self.once, False)
+        verify_discount(self.reprice, True)
+        for field in ("sales", "materials", "stock", "sold", "cash", "completed"):
+            self.assertEqual(self.once[4][field], self.reprice[4][field])
+        self.assertEqual(self.reprice[-1]["sales"] - self.once[-1]["sales"], 10)
+
+    def test_disallow_other_guest_in_the_quote(self):
+        self.once[3]["visitTime"] += 500
+        with self.assertRaisesRegex(RuntimeError, "visitTime"):
+            verify_discount(self.once, False)
+
+    def test_cannot_turn_one_discount_into_a_new_tag(self):
+        self.once[4]["tags"][1] = 0
+        with self.assertRaisesRegex(RuntimeError, "wrong price"):
+            verify_discount(self.once, False)
+
+    def test_cannot_receive_twice(self):
+        self.reprice[4]["sales"] += 10
+        with self.assertRaisesRegex(RuntimeError, "payment"):
+            verify_discount(self.reprice, True)
+
+    def test_no_sample_before_next_ticket(self):
+        self.reprice[4]["change"]["guests"] = 1
+        with self.assertRaisesRegex(RuntimeError, "old ticket"):
+            verify_discount(self.reprice, True)
+
+    def test_next_guest_cannot_leave_with_a_free_loaf(self):
+        self.once[-1]["stock"][1] -= 1
+        with self.assertRaisesRegex(RuntimeError, "stock"):
+            verify_discount(self.once, False)
 
 
 class DisplayCaseTests(unittest.TestCase):

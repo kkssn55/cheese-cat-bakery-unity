@@ -335,6 +335,37 @@ def verify_break(rows):
           worker(sale)["practice"]["register"] == 48, "Missing register practice")
 
 
+def verify_discount(rows, change_tag):
+    """The first guest pays the same, the third responds to the chosen tag."""
+    events = ["changed", "customer", "quote", "same-guest", "paid", "roll", "third", "actual"]
+    check([r["event"] for r in rows] == events, "Discount history")
+    for i, r in enumerate(rows):
+        done = min(max(i - 3, 0), 3)
+        sales = (0, 10, 28, 38 if change_tag else 28)[done]
+        check(r["automatic"] and not r["menu"] and r["day"] == 1 and r["targets"][1:3] == [3, 2],
+              "Different store in price comparison")
+        check(r["purchases"] == r["substituted"] == r["missionGold"] == 0 and r["completed"] == done and
+              r["sales"] == sales and r["cash"] == 40 - r["materials"] + sales, "Unexpected order or payment")
+        switched = bool(done and change_tag)
+        check(r["price"][1] == int(not switched) and not any(r["price"][2:] + r["tags"][2:]) and
+              r["tags"][1] == (0 if switched else 130),
+              "Sale changed the wrong price")
+        c = r["change"]
+        check(c["kind"] == c["bread"] == 1 and c["skipTicket"] == (done == 0) and
+              (c["before"], c["after"]) == ((130, 100) if switched else (100, 130)), "Wrong price sample")
+        check(c["guests"] == max(0, done - 1) and c["orders"] == int(done == 3) and c["cheaper"] == 0 and
+              c["bought"] == int(done == 3 and switched) and c["receipts"] == 10 * c["bought"] and
+              c["tooDear"] == int(done == 3 and not switched) and r["report"]["tooDear"] == c["tooDear"],
+              "The old ticket was sampled or the next visitor reacted incorrectly")
+        check(r["sold"][1:3] == [int(done >= 1) + c["bought"], int(done >= 2)] and
+              r["made"][1:3] == [a + b for a, b in zip(r["stock"][1:3], r["sold"][1:3])],
+              "Unexpected stock after checkout")
+    same(rows[2], rows[3], *[k for k in rows[2] if k != "event"])
+    check(rows[2]["stock"][1] == 3 and rows[2]["materials"] == 15 and rows[4]["stock"][1] == 2,
+          "Preview consumed a loaf")
+    same(rows[-2], rows[-1], "sales", "change", "report", "completed", "sold")
+
+
 def verify_display(rows):
     """A price quote and a target preview must not buy any equipment."""
     order = ["rolls", "nine", "on", "kept", "six", "sale", "second"]
