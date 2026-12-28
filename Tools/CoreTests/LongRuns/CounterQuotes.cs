@@ -352,6 +352,86 @@ static class CounterQuotes
             save.cash,s.Materials-bill,s.Cash,elapsed));
     }
 
+    // Same employee, starting stock, tag and guests. Only the assigned
+    // duty changes. The owner never helps at checkout during these trials.
+    public static void Register()
+    {
+        CultureInfo.CurrentCulture=CultureInfo.InvariantCulture;
+        checks=0;
+        int pair=0;
+        using var table=File.CreateText("register.tsv");
+        table.WriteLine("pair\tday\tbread\ttag\tseats\tgoal\tready\tfatigue\tduty\torders\tmatches\tdemand\tcovered\tquote\tmargin\tsold\trefused\tempty\treceipts\trealMargin\tpaid\topening\trestock\tclosing\twages\tms");
+        foreach (int day in new[]{1,2,5})
+        foreach (var id in new[]{Bread.Cheese,Bread.Croissant})
+        foreach (int tag in new[]{80,100,110,120,130,160})
+        foreach (bool seats in new[]{false,true})
+        foreach (int goal in new[]{0,2})
+        foreach (int ready in new[]{0,1,3})
+        foreach (int fatigue in new[]{0,80})
+        {
+            var first=new BakeryBusiness();
+            first.StartService();
+            var b=first.Snapshot();
+            b.day=day;
+            b.staff=b.floor=1;
+            b.dining.moreTables=seats;
+            b.team[0].fatigue=fatigue*BakeryBusiness.WorkPerPoint;
+            b.opening=b.cash=180;
+            var s=Restore(b);
+            b.stock[(int)id]=b.made[(int)id]=ready;
+            b.cash-=b.materials=ready*s.Cost(ShopMenu.Get(id));
+            s=Restore(b);
+            var run=new ShopRun(s);
+            run.Automate(true);
+            if (!s.PostMenu(1<<(int)id) || !s.SetGoal(id,goal) || !s.SetTag(id,tag))
+                throw new Exception("Invalid register fixture");
+            var q=s.CompareRegister();
+            var saved=s.Snapshot();
+            pair++;
+            foreach (var duty in new[]{Duty.Rest,Duty.Register})
+                RegisterDay(table,pair,saved,id,duty,q);
+        }
+        Console.WriteLine($"register {pair} pairs, {pair*2} paths, {checks} restores");
+    }
+
+    static void RegisterDay(TextWriter table,int pair,ShopBook b,Bread id,Duty job,RegisterImpact offer)
+    {
+        var s=Restore(b);
+        bool clerk=job==Duty.Register;
+        if (!clerk && !s.Assign(0,job)) throw new Exception("No vacant till");
+        var q=clerk ? offer.Staffed : offer.Alone;
+        if (!s.CompareRegister().Equals(offer) || !s.EstimateBoard(s.MenuSelection).Equals(q) ||
+            s.ClerkMatches!=offer.Matched || s.Materials!=b.materials || s.WageBill>0)
+            throw new Exception("Roster forecast changed with the assignment");
+        var run=new ShopRun(s);
+        int elapsed=0;
+        while (!s.PreviewTomorrow)
+        {
+            Tick(run);
+            elapsed+=Step;
+            if (elapsed>900000 || s.Day!=b.day || s.Space<0 || s.Cash<0) throw new Exception("Till day overflow");
+        }
+        int margin=s.Sales-s.Sold(id)*s.Cost(ShopMenu.Get(id))-s.Cups(id)*s.MilkCost;
+        if (s.Completed!=q.Requests || s.Sold(id)!=s.Served || s.Served+s.PriceLosses+s.Report.empty!=s.Completed ||
+            s.Served!=q.Covered || s.Sales!=q.CoveredReceipts || margin!=q.CoveredMargin ||
+            s.Cash!=b.cash+s.Sales-(s.Materials-b.materials) || s.Staff!=1 || s.Role(0)!=job ||
+            s.ClerkSales!=(clerk ? s.Served : 0) || !clerk && s.Wages!=0)
+            throw new Exception($"Register mismatch {pair} {job} {s.Sales} {q.CoveredReceipts} {s.Served}/{q.Covered}");
+        // The employee is still on the clock until the last guest exits.
+        int closing=elapsed-s.VisitTime;
+        int wages=clerk ? Math.Min(s.Cash,closing/BakeryBusiness.WageInterval) : 0;
+        Restore(s.Snapshot());
+        table.WriteLine(string.Join("\t",pair,b.day,id,s.PricePercent(id),s.Tables,s.Goal(id),b.stock[(int)id],
+            b.team[0].fatigue/BakeryBusiness.WorkPerPoint,job,q.Requests,offer.Matched,q.Buyers,q.Covered,
+            q.CoveredReceipts,q.CoveredMargin,s.Served,s.PriceLosses,s.Report.empty,s.Sales,margin,s.ClerkSales,
+            b.cash,s.Materials-b.materials,s.Cash-wages,wages,closing));
+        int cash=s.Cash;
+        s.Advance(-s.VisitTime);
+        if (s.YesterdayWages!=wages || s.Cash!=cash-wages || s.Day!=b.day+1)
+            throw new Exception($"Closing payroll {pair} {job} cash={s.Cash}/{cash} wage={s.YesterdayWages}/{wages} at {closing}");
+        Restore(s.Snapshot());
+    }
+
     public static void Receipts()
     {
         CultureInfo.CurrentCulture=CultureInfo.InvariantCulture;
