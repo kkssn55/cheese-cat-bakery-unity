@@ -7,7 +7,7 @@ import sys
 
 
 COST = {"Leave": 0, "Seats": 30, "Shelf": 45, "SeatsFirst": 75, "ShelfFirst": 75}
-REPLIES = ("None", "Popular", "Other", "Estimate")
+REPLIES = ("None", "Popular", "Other", "Estimate", "Budget")
 GOALS = {
     0: [(1, 1), (3, 2), (5, 4), (6, 1), (1, 6)],
     2: [(n, 2) for n in (1, 2, 3, 4, 6)],
@@ -39,7 +39,7 @@ def check(row):
         raise ValueError("stock, time or set sale")
     n = row["letters"]
     if (n != (0 if reply == "None" else 6) or not 0 <= row["other"] <= n
-            or reply != "Estimate" and row["other"] != (n if reply == "Other" else 0)
+            or reply not in ("Estimate", "Budget") and row["other"] != (n if reply == "Other" else 0)
             or not 0 <= row["tips"] <= 3 * min(4 * n, row["served"])):
         raise ValueError("letter replies or tips")
 
@@ -82,11 +82,12 @@ def main(root):
     data = read(root)
     print(len(data), "checked")
     for a, b in (("Shelf", "Seats"), ("ShelfFirst", "SeatsFirst"), ("Other", "Popular"),
-                 ("Popular", "Estimate"), ("None", "Estimate")):
+                 ("Popular", "Estimate"), ("None", "Estimate"), ("Estimate", "Budget"), ("None", "Budget")):
         compare(data, a, b)
     for board in GOALS:
         compare(data, "ShelfFirst", "SeatsFirst", board=board)
         compare(data, "Other", "Popular", board=board)
+        compare(data, "Estimate", "Budget", board=board)
     for order in COST:
         for reply in REPLIES:
             row = data[0, 100, 3, 2, 0, order, reply]

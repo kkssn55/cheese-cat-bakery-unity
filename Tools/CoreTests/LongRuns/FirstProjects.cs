@@ -9,7 +9,7 @@ static class FirstProjects
 {
     const int Step=50, Duration=600000;
     enum Order { Leave, Seats, Shelf, SeatsFirst, ShelfFirst }
-    enum Reply { None, Popular, Other, Estimate }
+    enum Reply { None, Popular, Other, Estimate, Budget }
     static int checks;
 
     static void Verify(BakeryBusiness s)
@@ -34,11 +34,20 @@ static class FirstProjects
         Verify(s);
     }
 
-    static int Estimate(BakeryBusiness s,Invitation offer)
+    static int Estimate(BakeryBusiness s,Invitation offer,bool budget)
     {
-        int orders=offer.InLine;
+        // Same stock heuristic in both branches. Change only whether
+        // the suggested buyer count or all four tickets drive the reply.
+        int pieces=offer.OnShelf+offer.Preparing;
+        int orders=budget ? offer.Buyers : offer.InLine;
+        if (offer.InLine<offer.Buyers || offer.Buyers<0 || pieces>s.Capacity)
+            throw new Exception("Impossible invitation");
         if (offer.Bread!=Bread.None)
-            orders=Math.Min(orders,s.Reserved(offer.Bread)+(s.Goal(offer.Bread)>0 ? 1 : 0));
+        {
+            if (pieces!=s.Reserved(offer.Bread) || offer.OnShelf!=s.Stock(offer.Bread))
+                throw new Exception("Incorrect tray count");
+            orders=Math.Min(orders,pieces+(s.Goal(offer.Bread)>0 ? 1 : 0));
+        }
         return orders*offer.Tip;
     }
 
@@ -85,7 +94,9 @@ static class FirstProjects
                 Verify(s);
                 var a=s.ReadLetter(false);
                 var b=s.ReadLetter(true);
-                bool other=reply==Reply.Other || reply==Reply.Estimate && Estimate(s,b)>Estimate(s,a);
+                bool budget=reply==Reply.Budget;
+                bool other=reply==Reply.Other || (budget || reply==Reply.Estimate) &&
+                    Estimate(s,b,budget)>Estimate(s,a,budget);
                 int issue=s.Letter.issue,before=s.Cash;
                 if (!s.Answer(issue,other) || s.Answer(issue,!other) || s.Cash!=before ||
                     s.Letter.left!=BakeryBusiness.PostSales) throw new Exception("Replayed or prepaid letter");
