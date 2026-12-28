@@ -156,3 +156,65 @@ def verify_recovery(rows):
     check(sale["automatic"] and sale["sales"] == 10 and sale["cash"] + sale["materials"] == 50
           and sale["stock"][1:3] == [2, 1] and sale["change"]["receipts"] == 10
           and sale["change"]["bought"] == 1, "Expected a single first sale")
+
+
+def verify_kitchen(rows):
+    """Follow the same bowl through a cancelled proposal, a switch and the first tray."""
+    events = ["flour-and-milk", "still-croissant", "only-cheese", "on-board", "dough",
+              "bake", "ring", "carrying", "manual-sale"]
+    check([r["event"] for r in rows] == events, "Incomplete manual bake")
+    steps = (0, 0, 0, 1, 2, 3, 4, 5, 0)
+    for i, r in enumerate(rows):
+        check(not r["automatic"], "Automatic production during manual bake")
+        expected_flour = 2 if i < 2 else int(i == 2)
+        check(r["bowl"] == {"flour": expected_flour, "milk": int(i < 3), "egg": 0}, "Unexpected bowl")
+        if i < 3:
+            check(r["pinned"] == (2 if i < 2 else 1) and r["portions"] == (2 if i < 2 else 3),
+                  "Wrong recipe or portions after choice")
+        # A slow first prefs flush can include the end of kneading.
+        check(r["step"] == steps[i] or (i == 3 and r["step"] == 2), "Unexpected baking step")
+        on_tray = 3 <= i < 8
+        check((r["batch"], r["count"]) == ((1, 3) if on_tray else (0, 0)), "Lost or duplicated batch")
+        sold = int(i == 8)
+        check(r["materials"] == (15 if i >= 3 else 0) and r["sales"] == 10 * sold
+              and r["cash"] == 40 - r["materials"] + r["sales"], "Incorrect charge or sale")
+        check(r["stock"] == [0, 2 * sold] + [0] * 8 and r["missionProgress"] == sold, "Extra stock or credit")
+
+
+def verify_staffing(rows):
+    """Use the paused quote, not the earlier live HUD, as the purchase baseline."""
+    events = ["two-sales", "tables-estimate", "tables-built", "waiting-for-floor",
+              "can-expand", "floor-estimate", "floor-built", "can-hire", "hire-estimate",
+              "hire-built", "clerk-sale", "baker", "register"]
+    check([r["event"] for r in rows] == events, "Incomplete staffing journey")
+    at = dict(zip(events, rows))
+    tables = floor = staff = False
+    for i, r in enumerate(rows):
+        tables |= r["event"] == "tables-built"
+        floor |= r["event"] == "floor-built"
+        staff |= r["event"] == "hire-built"
+        check(r["automatic"] and r["missionId"] == r["missionGold"] == 0
+              and r["cash"] == r["opening"] + r["sales"] - r["purchases"] - r["materials"]
+              and r["cash"] >= 0, "Unexpected funding at " + r["event"])
+        check(r["dining"]["moreTables"] == tables and r["floor"] == int(floor)
+              and r["staff"] == int(staff), "Upgrade changed at the wrong time")
+        if i:
+            check(r["day"] >= rows[i-1]["day"] and r["savedUtc"] >= rows[i-1]["savedUtc"], "Stale record")
+    for name, cost in (("tables", 30), ("floor", 120), ("hire", 100)):
+        quote, bought = at[name + "-estimate"], at[name + "-built"]
+        same(quote, bought, "day", "opening")
+        check(bought["purchases"] - quote["purchases"] == cost, "Unexpected charge for " + name)
+    check(at["floor-built"]["expanded"] and at["hire-built"]["expanded"]
+          and at["hire-built"]["day"] > at["floor-built"]["day"], "Two expansions on the same day")
+
+    # The shop clock keeps running on the duty board. A second customer can
+    # check out before the last snapshot, but a job switch cannot mint stamps.
+    hire, first, maker, till = rows[-4:]
+    check(not hire["clerkSales"] and first["clerkSales"] > 0 and
+          (first["day"] > hire["day"] or first["sales"] > hire["sales"]), "Missing first checkout")
+    for r, duty in zip((hire, first, maker, till), (1, 1, 3, 1)):
+        worker = r["team"][0]
+        check(worker["duty"] == duty, "Wrong duty after hire, drag or tap")
+        if r["day"] == hire["day"]:
+            check(worker["practice"]["register"] == 2 * r["clerkSales"],
+                  "Register practice without a matching checkout")

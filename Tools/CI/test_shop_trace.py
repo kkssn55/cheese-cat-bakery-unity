@@ -5,7 +5,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from shop_trace import SAVE, read_both, verify_payout, verify_receipt_frames, verify_recovery, verify_returns
+from shop_trace import (SAVE, read_both, verify_kitchen, verify_payout, verify_receipt_frames,
+                        verify_recovery, verify_returns, verify_staffing)
 
 
 class SnapshotTests(unittest.TestCase):
@@ -134,3 +135,49 @@ class PriceRecoveryTests(unittest.TestCase):
         self.rows[-1].update(sales=20, cash=38)
         with self.assertRaisesRegex(RuntimeError, "first sale"):
             verify_recovery(self.rows)
+
+
+class PlayerJourneyTests(unittest.TestCase):
+    def setUp(self):
+        directory = Path(__file__).resolve().parents[2] / "docs/renders/interface"
+        self.tray = json.loads((directory / "kitchen.json").read_text(encoding="utf-8"))
+        self.staff = json.loads((directory / "staffing.json").read_text(encoding="utf-8"))
+
+    def test_cancel_change_and_bake_once(self):
+        verify_kitchen(self.tray)
+
+    def test_dismissing_the_proposal_cannot_return_flour(self):
+        self.tray[1]["bowl"]["flour"] -= 1
+        with self.assertRaisesRegex(RuntimeError, "bowl"):
+            verify_kitchen(self.tray)
+
+    def test_no_second_debit_when_collecting_the_tray(self):
+        self.tray[-2].update(cash=10, materials=30)
+        with self.assertRaisesRegex(RuntimeError, "charge"):
+            verify_kitchen(self.tray)
+
+    def test_only_two_buns_remain_after_the_sale(self):
+        self.tray[-1]["stock"][1] += 1
+        with self.assertRaisesRegex(RuntimeError, "stock"):
+            verify_kitchen(self.tray)
+
+    def test_live_ingredients_before_the_quote_are_not_a_hiring_fee(self):
+        self.assertGreater(self.staff[8]["materials"], self.staff[7]["materials"])
+        verify_staffing(self.staff)
+
+    def test_correct_balance_cannot_hide_a_second_purchase(self):
+        purchase = self.staff[2]
+        purchase["purchases"] += 5
+        purchase["cash"] -= 5
+        with self.assertRaisesRegex(RuntimeError, "charge for tables"):
+            verify_staffing(self.staff)
+
+    def test_drag_must_change_the_existing_cats_job(self):
+        self.staff[-2]["team"][0]["duty"] = 1
+        with self.assertRaisesRegex(RuntimeError, "duty"):
+            verify_staffing(self.staff)
+
+    def test_drag_cannot_create_paid_work(self):
+        self.staff[-2]["team"][0]["practice"]["register"] += 2
+        with self.assertRaisesRegex(RuntimeError, "matching checkout"):
+            verify_staffing(self.staff)

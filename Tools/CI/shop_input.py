@@ -18,7 +18,7 @@ import time
 import numpy as np
 from PIL import Image
 from Xlib import X, display
-from shop_trace import read_both, verify_recovery
+from shop_trace import read_both, verify_kitchen, verify_recovery, verify_staffing
 import village_audio
 
 SIZE = (852, 393)
@@ -419,6 +419,7 @@ class Shop:
         sale = expect("manual-sale", lambda b: b["completed"] == 1 and b["sales"] == 10, 12)
         if sale["cash"] != 35 or sale["stock"][1] != 2 or sale["missionProgress"] != 1:
             raise RuntimeError("Expected two unsold loaves and one live sale")
+        verify_kitchen(samples)
         time.sleep(1.6)
         self.save("next-in-line")
 
@@ -487,6 +488,7 @@ class Shop:
         time.sleep(1.8)
         self.tap("return", (305, 215))
         latest("register", lambda b: b["team"][0]["duty"] == 1)
+        verify_staffing(records)
         self.tap("resume", (564, 280))
         wait_for(lambda: self.colour(614, 40, MINT), "automatic floor resumed")
         time.sleep(2.2)
