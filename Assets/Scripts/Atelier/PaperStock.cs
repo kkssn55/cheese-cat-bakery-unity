@@ -12,6 +12,7 @@ namespace CheeseCat.Atelier
     sealed class PaperStock : IDisposable
     {
         public readonly BakeryTheme Theme;
+        public bool Disposed { get; private set; }
         readonly Sprite cap;
         public readonly Sprite Awning, Linen;
         readonly Dictionary<(int,Pigment,Illustration),Material> sheets=new Dictionary<(int,Pigment,Illustration),Material>();
@@ -91,6 +92,10 @@ namespace CheeseCat.Atelier
 
         public void Dispose()
         {
+            // In EditMode the shared sprites are destroyed immediately, before
+            // the owner's child buttons receive their final OnDisable.
+            if (Disposed) return;
+            Disposed=true;
             void Discard(UnityEngine.Object value)
             {
                 if (Application.isPlaying) UnityEngine.Object.Destroy(value);

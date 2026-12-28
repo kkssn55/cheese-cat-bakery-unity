@@ -83,6 +83,36 @@ namespace CheeseCat.Tests
         }
 
         [Test]
+        public void ClosingWithAFingerDownDoesNotReprintReleasedPaper()
+        {
+            var parent=new GameObject("Close during press");
+            try
+            {
+                var art=WorkshopArt.Load();
+                using var hud=new ShopHud(parent.transform,art,()=>{},()=>{});
+                PaperContrast.Fit(hud,new Rect(0,0,1920,1080),1920,1080,1);
+                var key=hud.Open;
+                var skin=key.GetComponent<PaperSurface>();
+                var sprite=skin.Ground.sprite;
+                var material=skin.Ground.material;
+                key.OnPointerDown(new PointerEventData(EventSystem.current)
+                    { button=PointerEventData.InputButton.Left });
+                Assert.That(skin.Pressed);
+                Assert.That(sprite && material);
+
+                // The parent owns the canvas and can outlive the HUD resources.
+                hud.Dispose();
+                Assert.That(!sprite && !material);
+                ((RectTransform)key.transform).sizeDelta+=Vector2.one;
+                parent.SetActive(false);
+                Assert.That(skin.Pressed,Is.False);
+                Assert.That(skin.Ground.sprite==null);
+                Assert.That(art.theme.capsule!=null);
+            }
+            finally { Object.DestroyImmediate(parent); }
+        }
+
+        [Test]
         public void PurchaseNoticeKeepsItsInkThroughTheLastVisibleFrame()
         {
             var parent=new GameObject("Receipt time");

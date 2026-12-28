@@ -25,7 +25,10 @@ namespace CheeseCat.Atelier
         BakeryTheme Theme => stock.Theme;
         bool hud, flat, hovered;
         float opacity=1;
-        internal void HintText(string words) => stock.ShowHint(this,words);
+        internal void HintText(string words)
+        {
+            if (stock!=null && !stock.Disposed) stock.ShowHint(this,words);
+        }
 
         internal void Bind(PaperStock paper,Image hit)
         {
@@ -103,7 +106,9 @@ namespace CheeseCat.Atelier
 
         void Refresh()
         {
-            if (!Ground) return;
+            // A late release or resize still clears state, but must not
+            // recreate materials or slice the disposed canvas's sprite.
+            if (!Ground || stock==null || stock.Disposed) return;
             var t=Theme;
             bool key=role==PaperRole.Primary || role==PaperRole.Secondary || role==PaperRole.Icon;
             bool panel=role==PaperRole.Panel || role==PaperRole.Dialogue;
