@@ -67,11 +67,15 @@ namespace CheeseCat.Atelier
             {
                 ReleaseShift();
                 yield return LiveFloor;
-                // A low frame rate warrants a second chance to sample input. The
-                // first draw in this mode must match the direct camera exactly.
+                // The first slow frame must match the direct camera exactly.
+                // On Metal even a forced slow spell must leave the native
+                // camera and the normal input path in control of the floor.
                 for (int i=0;i<4;i++) cadence.Present(.08f,true,false);
                 yield return null;
                 yield return SecondFloor;
+                if (SystemInfo.graphicsDeviceType==UnityEngine.Rendering.GraphicsDeviceType.Metal)
+                    Need(lens.enabled && !livePaper && !lens.targetTexture && !kitchenView && !gardenColour,
+                        "Metal changed the live camera target");
                 if (kitchenView)
                 {
                     Need(livePaper && !livePaper.raycastTarget && lens.targetTexture==kitchenView,
@@ -913,7 +917,7 @@ namespace CheeseCat.Atelier
             Need(s.TrackProject(FitOut.SideOven),"Could not save for another oven");
             TickBakery(0);
             yield return null;
-            Need(Says("보조화덕 263 더"),"Wrong amount left for second oven");
+            Need(Says("보조 화덕 263 더"),"Wrong amount left for second oven");
             yield return "ui-trade-long-goal";
             ShopClick("Calendar");
             yield return null;

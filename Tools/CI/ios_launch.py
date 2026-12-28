@@ -363,6 +363,18 @@ def wait_for_interface(game, directory, count, idle=240):
     game.expect(False, f"incomplete interface review after {reached}/{count} states")
 
 
+def keep_render_comparison(directory, out, tag):
+    """Keep just the two review frames on a GPU mismatch, even after app cleanup."""
+    for kind in ("shift", "menu"):
+        for phase in ("baseline", "actual"):
+            frame = directory / f"{kind}-{phase}.png"
+            if frame.is_file() and not frame.is_symlink() and frame.stat().st_size <= 32 * 1024 * 1024:
+                with frame.open("rb") as source:
+                    if source.read(8) != b"\x89PNG\r\n\x1a\n":
+                        continue
+                shutil.copyfile(frame, out / f"{tag}-{frame.name}")
+
+
 def expect_interface(udid, out, tag):
     """Collect the phone's whole framebuffer at every checkpoint, with no simulator save writes."""
     data = Path(simctl("get_app_container", udid, APP_ID, "data").strip())
@@ -381,6 +393,12 @@ def expect_interface(udid, out, tag):
         states = Path(__file__).with_name("ui_states.tsv").read_text(encoding="utf-8").splitlines()
         wait_for_interface(game, directory, len(states))
         ui_review.collect(directory, out / "interface")
+    except Exception:
+        try:
+            keep_render_comparison(directory, out, tag)
+        except OSError as error:
+            print(tag, "failed to keep render comparison", type(error).__name__, flush=True)
+        raise
     finally:
         try:
             if game.pid:

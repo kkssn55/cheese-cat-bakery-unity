@@ -251,8 +251,7 @@ namespace CheeseCat.Atelier
                     var p=project;
                     string amount=!shownPin.HasValue ? Count(p.Cost) : p.Shortfall>0 ? p.Shortfall+" 더" :
                         p.Ready ? "가능" : p.Item<=FitOut.Oven ? "대기" : "내일";
-                    var projectTitle=shownPin==FitOut.SideOven ? "보조화덕" : ShortProject(p.Item);
-                    projectName.text=projectTitle+" "+amount;
+                    projectName.text=ShortProject(p.Item)+" "+amount;
                     preview.sprite=PictureFor(p.Item);
                     preview.material=stock.Print(2,Pigment.Cocoa600);
                     Surface(dateCard).Paint(p.Ready ? Pigment.Cheese400 : Pigment.Cream100);

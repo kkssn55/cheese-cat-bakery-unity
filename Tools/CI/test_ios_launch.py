@@ -206,6 +206,21 @@ class VillageReviewTests(unittest.TestCase):
         self.interface({6: ("screens.tsv", "file\nfirst\n"), 13: ("screens.tsv", "file\nfirst\nsecond\n"),
                         33: ("complete.txt", "2")})
 
+    def test_gpu_failure_only_keeps_comparison_images(self):
+        self.folder.mkdir()
+        png = b"\x89PNG\r\n\x1a\n"
+        (self.folder / "shift-actual.png").write_bytes(png + b"full")
+        (self.folder / "shift-baseline.png").write_bytes(png + b"direct")
+        (self.folder / "menu-actual.png").symlink_to(self.folder / "shift-actual.png")
+        (self.folder / "menu-baseline.png").write_text("not a picture")
+        (self.folder / "V1Posted.json").write_text("test save")
+        (self.folder / "other.png").write_bytes(png)
+        ios_launch.keep_render_comparison(self.folder, self.out, "phone")
+        self.assertEqual(sorted(p.name for p in self.out.glob("phone-*")),
+                         ["phone-shift-actual.png", "phone-shift-baseline.png"])
+        self.assertEqual((self.out / "phone-shift-baseline.png").read_bytes(), png + b"direct")
+        self.assertEqual((self.out / "phone-shift-actual.png").read_bytes(), png + b"full")
+
     def test_only_count_complete_states_in_the_failure_trace(self):
         with self.assertRaisesRegex(ValueError, "stalled interface"):
             self.interface({5: ("screens.tsv", "file\nprivate label\nunfinished")})

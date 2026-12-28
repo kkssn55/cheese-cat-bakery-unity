@@ -39,10 +39,21 @@ namespace CheeseCat.Atelier
                 var y=cached[i];
                 if (Math.Abs(x.r-y.r)>5 || Math.Abs(x.g-y.g)>5 || Math.Abs(x.b-y.b)>5) drift++;
             }
-            renderedRoom=null;
             string key=label==CachedMenu ? "menu" : "shift";
-            Debug.Log($"Bakery {key} {Screen.width} changed={drift}/{cached.Length}");
-            Need(drift<cached.Length/100,key+" changed the kitchen");
+            bool matches=drift<cached.Length/100;
+            Debug.Log($"Bakery {key} {Screen.width} changed={drift}/{cached.Length} "+
+                $"api={SystemInfo.graphicsDeviceType} live={kitchenView!=null} menu={still!=null}");
+            if (!matches)
+            {
+                // Keep both ends of the comparison on failure. No real saves
+                // or physical-device builds enter this isolated capture path.
+                File.WriteAllBytes(Path.Combine(captures,key+"-actual.png"),frame.EncodeToPNG());
+                frame.SetPixels32(renderedRoom);
+                frame.Apply(false);
+                File.WriteAllBytes(Path.Combine(captures,key+"-baseline.png"),frame.EncodeToPNG());
+            }
+            renderedRoom=null;
+            Need(matches,key+" changed the kitchen");
         }
         readonly HashSet<string> gallery=new HashSet<string>();
         const string Header="file\tpage\twidth\theight\tsafeLeft\tsafeBottom\tsafeRight\tsafeTop\tscale\tdensity\tcontrols\tminTouchPt\tgap\tminText\tprimaries\tlabels\tcontrast\tweakest\n";

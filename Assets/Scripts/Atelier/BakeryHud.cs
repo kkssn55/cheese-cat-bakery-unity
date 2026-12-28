@@ -139,8 +139,11 @@ namespace CheeseCat.Atelier
             float h=ActionHeight;
             float space=Safe.sizeDelta.x;
             float right=2*top+2*Gap;
-            float autoWidth=Mathf.Max(tile,U(133));
-            float date=U(152), gold=U(174), task=space-right-autoWidth-3*Gap-date-gold;
+            // Leave space for a goal and three digits inside the round
+            // corners. Keep the money and recipe cues fixed for every plan.
+            float autoWidth=Mathf.Max(tile,U(113));
+            float date=U(172), gold=U(174);
+            float task=space-right-autoWidth-3*Gap-date-gold;
             narrowCue=task<U(250);
             savedStep=-1;
             Place(dateCard.transform,0,1,date/2,-top/2,date,top);
