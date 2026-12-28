@@ -67,13 +67,20 @@ def run(*command, check=True):
     # A stuck Simulator service used to consume the entire job, including
     # the time needed to upload the last successful screenshots.
     tool = " ".join(map(str, command[:3])) if command[0] == "xcrun" else command[0]
-    # Signing and installing the whole Unity player scale with the size
-    # of its resources. Neither operation is safe to repeat on timeout.
-    limit = 300 if tool in ("codesign", "xcrun simctl bootstatus", "xcrun simctl install") else 90
+    # A cold simulator can spend several minutes registering and then
+    # launching a Unity app. Never issue a second install or launch on a
+    # timeout. Keep the in-game readiness and save checks independent.
+    slow = tool in ("codesign", "xcrun simctl bootstatus", "xcrun simctl install", "xcrun simctl launch")
+    limit = 300 if slow else 90
+    if slow:
+        started = time.monotonic()
+        print(tool, "started", flush=True)
     try:
         result = subprocess.run([str(c) for c in command], capture_output=True, text=True, timeout=limit)
     except subprocess.TimeoutExpired as exc:
         raise SimulatorTimeout(f"{tool} did not finish in {limit}s") from exc
+    if slow:
+        print(tool, f"exit={result.returncode} elapsed={time.monotonic() - started:.1f}s", flush=True)
     if check and result.returncode:
         raise ValueError(f"{' '.join(map(str, command))}\n{result.stdout}{result.stderr}")
     return result.stdout
@@ -172,7 +179,17 @@ class App:
 
     def start(self):
         """Cold start, or bring the running app to the front (simctl gives the same pid then)."""
-        text = simctl("launch", f"--stdout={self.log}", f"--stderr={self.log}.err", self.udid, APP_ID, check=False)
+        self.pid = None
+        try:
+            text = simctl("launch", f"--stdout={self.log}", f"--stderr={self.log}.err", self.udid, APP_ID, check=False)
+        except SimulatorTimeout:
+            # A simctl timeout alone isn't evidence of a crash. A resumed
+            # app can also have an old log. Preserve the partial output and
+            # record only whether files exist, without another simctl call.
+            print(self.tag, "launch timed out",
+                  f"stdout={self.log.is_file()} stderr={Path(str(self.log) + '.err').is_file()}",
+                  flush=True)
+            raise
         match = re.search(r": (\d+)\s*$", text)
         self.pid = int(match[1]) if match else None
         return self.pid

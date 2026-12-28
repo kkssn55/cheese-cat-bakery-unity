@@ -77,13 +77,44 @@ class TemporaryDeviceTests(unittest.TestCase):
 
 class IosLaunchTests(unittest.TestCase):
     def test_stuck_simulator_command_preserves_an_artifact_window(self):
-        for cmd, limit in (("bootstatus", 300), ("io", 90), ("spawn", 90), ("launch", 90), ("install", 300)):
+        for cmd, limit in (("bootstatus", 300), ("io", 90), ("spawn", 90), ("launch", 300), ("install", 300)):
             timeout = ios_launch.subprocess.TimeoutExpired("xcrun", limit)
             with mock.patch.object(ios_launch.subprocess, "run", side_effect=timeout) as run:
                 with self.assertRaisesRegex(ValueError, f"simctl {cmd} did not finish in {limit}s"):
                     ios_launch.simctl(cmd, "sim", check=False)
                 self.assertEqual(run.call_args.kwargs["timeout"], limit)
                 self.assertEqual(run.call_count, 1)
+
+    def test_slow_launch_must_return_a_real_pid(self):
+        for stdout, expected in ((f"{ios_launch.APP_ID}: 882\n", 882), ("", None)):
+            result = ios_launch.subprocess.CompletedProcess("xcrun", 0, stdout, "")
+            with self.subTest(pid=expected), mock.patch.object(
+                    ios_launch.subprocess, "run", return_value=result) as run, \
+                    mock.patch.object(ios_launch.time, "monotonic", side_effect=[1, 167.5]), \
+                    mock.patch("builtins.print") as output:
+                game = ios_launch.App("sim", Path("."), "ipad")
+                self.assertEqual(game.start(), expected)
+                self.assertEqual(run.call_count, 1)
+                self.assertEqual(run.call_args.kwargs["timeout"], 300)
+                output.assert_any_call("xcrun simctl launch", "exit=0 elapsed=166.5s", flush=True)
+
+    def test_launch_timeout_preserves_diagnostics_without_second_launch(self):
+        for logging in (False, True):
+            with self.subTest(logging=logging), tempfile.TemporaryDirectory() as folder, \
+                    mock.patch.object(ios_launch.subprocess, "run", side_effect=
+                                      ios_launch.subprocess.TimeoutExpired("xcrun", 300)) as run, \
+                    mock.patch("builtins.print") as output:
+                game = ios_launch.App("sim", Path(folder), "ipad")
+                game.pid = 33
+                if logging:
+                    game.log.write_text("earlier launch")
+                with self.assertRaisesRegex(ios_launch.SimulatorTimeout, "launch did not finish in 300s"):
+                    game.start()
+                self.assertIsNone(game.pid)
+                self.assertEqual(run.call_count, 1)
+                output.assert_any_call("ipad", "launch timed out", f"stdout={logging} stderr=False", flush=True)
+                if logging:
+                    self.assertEqual(game.log.read_text(), "earlier launch")
 
     def test_control_signature_timeout_stops_before_boot_and_cleans_up(self):
         with tempfile.TemporaryDirectory() as folder:
