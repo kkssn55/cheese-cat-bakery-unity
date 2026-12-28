@@ -21,8 +21,20 @@ namespace CheeseCat
     public readonly struct MenuEstimate
     {
         public readonly int Requests, Buyers, Receipts, Margin, Cups, StyleTips;
-        public MenuEstimate(int requests,int buyers,int receipts,int materials,int cups=0,int styleTips=0)
+        // Demand ignores supply. Covered counts only buyers reachable without
+        // starting a manual batch. This is a ceiling, not a sale guarantee:
+        // time, wages, available cash, deliveries and shelf space may bind too.
+        public readonly int Uncovered, UncoveredMargin;
+        public readonly Bread FirstMissing;
+        public int Covered => Buyers-Uncovered;
+        public int CoveredMargin => Margin-UncoveredMargin;
+
+        public MenuEstimate(int requests,int buyers,int receipts,int materials,int cups=0,int styleTips=0,
+            int uncovered=0,int uncoveredMargin=0,Bread firstMissing=Bread.None)
         {
+            Uncovered=uncovered;
+            UncoveredMargin=uncoveredMargin;
+            FirstMissing=firstMissing;
             Cups=cups;
             StyleTips=styleTips;
             Requests=requests;
@@ -152,6 +164,8 @@ namespace CheeseCat
             if (!Known(id) || TagPrice(id,percent)==0 || recommend && id!=SuggestSpecial) return default;
             int requested=0,buyers=0,total=0,cups=0,styleTips=0,tag=TagPrice(id,percent);
             bool special=recommend || Special==id;
+            int ready=Automatic && Goal(id)>0 ? int.MaxValue : Reserved(id);
+            int cost=Cost(ShopMenu.Get(id)), missed=0, missingMargin=0;
             for (int i=Completed;i<Guests;i++)
             {
                 // The ticket in a customer's paws cannot be rewritten by a preview.
@@ -164,12 +178,19 @@ namespace CheeseCat
                 int paid=Math.Min(limit,tag);
                 int drink=MilkFor(i,id,paid,OfferMilk);
                 if (drink>0) cups++;
-                styleTips+=StyleTip(Decor,drink);
-                total+=paid+drink+(special ? 1 : 0);
+                int tip=StyleTip(Decor,drink), income=paid+drink+(special ? 1 : 0);
+                styleTips+=tip;
+                total+=income;
+                if (buyers>ready)
+                {
+                    missed++;
+                    missingMargin+=income+tip-cost-(drink>0 ? MilkCost : 0);
+                }
             }
             // A forecast of a fresh batch at today's unit price. Existing stock,
             // donated supplies, wages and dispatches are outside this comparison.
-            return new MenuEstimate(requested,buyers,total+styleTips,Cost(ShopMenu.Get(id))*buyers+MilkCost*cups,cups,styleTips);
+            return new MenuEstimate(requested,buyers,total+styleTips,cost*buyers+MilkCost*cups,cups,styleTips,
+                missed,missingMargin,missed==0 ? Bread.None : id);
         }
 
         void RecordCounter(Bread id,int price,int extra)

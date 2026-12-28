@@ -137,6 +137,8 @@ namespace CheeseCat.Atelier
                 Surface(change).Hint=change.interactable ? null : "지금 가격이에요";
                 string orders=Store.PreviewTomorrow ? "내일 주문" : "남은 주문";
                 hint.text=plan.Requests==0 ? (Store.PreviewTomorrow ? "내일은 이 빵을 찾는 손님이 없어요." : "오늘 이 빵을 찾는 손님이 더 없어요.") :
+                    plan.Uncovered>0 && Store.Automatic ? $"자동 보충 없음 · 지금 {plan.Covered}명까지 · {plan.Uncovered}개 더 구워야 해요." :
+                    plan.Uncovered>0 ? $"전부 팔려면 {plan.Uncovered}개 더 구워요. 예산 초과 {plan.Requests-plan.Buyers}명" :
                     Store.Cashier>=0 && percent>=130 ? $"예산 120% 이상만 흥정 · {plan.Requests-plan.Buyers}명은 예산 초과" :
                     Store.Cashier>=0 ? "계산 담당이 손님 예산에 맞춰 팔아요." :
                     $"{orders} 기준 · 매출 {Count(plan.Receipts)}골드 · {plan.Requests-plan.Buyers}명은 예산 초과";

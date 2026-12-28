@@ -23,6 +23,141 @@ namespace CheeseCat.Tests
             return Read(b);
         }
 
+        static void CheckPreview(BakeryBusiness store)
+        {
+            var shown=store.RecentChange;
+            int money=store.Cash, day=store.Day, visit=store.VisitTime;
+            var ticket=store.Wanted;
+            var copy=Read(store.Snapshot());
+            Assert.That(store.CompareChange(shown,out var keep,out var revert));
+            MenuEstimate Quote(BakeryBusiness s) => shown.kind==ChangeKind.Price ?
+                s.Estimate(shown.bread,s.PricePercent(shown.bread)) : s.EstimateBoard(s.MenuSelection);
+            Assert.That(keep,Is.EqualTo(Quote(copy)));
+            Assert.That(copy.RevertChange(shown));
+            Assert.That(revert,Is.EqualTo(Quote(copy)));
+            Assert.That(!copy.CompareChange(shown,out var a,out var b));
+            Assert.That(a.Requests==0 && b.Requests==0);
+            Assert.That(store.Wanted==ticket && store.Cash==money && store.Day==day &&
+                store.VisitTime==visit && store.RecentChange.Equals(shown));
+            Read(store.Snapshot());
+        }
+
+        [Test]
+        public void UndoQuoteUsesTheRemainingOrdersAtBothTagsEvenAfterFourGuests()
+        {
+            var s=Begin(6);
+            Assert.That(!s.CompareChange(s.RecentChange,out _,out _));
+            Assert.That(s.PostMenu(Cheese) && s.SetTag(Bread.Cheese,130));
+            CheckPreview(s);
+            Assert.That(s.CompareChange(s.RecentChange,out var keep,out var revert));
+            Assert.That(keep.Requests==5 && keep.Buyers==0 && keep.Margin==0);
+            Assert.That(revert.Requests==5 && revert.Buyers==4 && revert.Margin==20);
+            for (int i=0;i<4;i++)
+            {
+                s.Advance(BakeryBusiness.Visit);
+                Assert.That(s.Haggle());
+                s.Advance(BakeryBusiness.Exit);
+            }
+            Assert.That(s.RecentChange.Complete && s.Completed==4);
+            CheckPreview(s);
+            Assert.That(s.CompareChange(s.RecentChange,out keep,out revert));
+            Assert.That(keep.Buyers==0 && revert.Buyers==1 && revert.Margin==5);
+            s.Advance(BakeryBusiness.Visit);
+            Assert.That(s.Haggle() && s.PreviewTomorrow);
+            CheckPreview(s);
+            Assert.That(s.CompareChange(s.RecentChange,out keep,out revert));
+            Assert.That(keep.Requests>5 && keep.Buyers==0 && revert.Margin==6*revert.Buyers);
+            Assert.That(s.Day==1 && s.PreviewTomorrow && s.RecentChange.Complete);
+        }
+
+        [Test]
+        public void ComparingTwoMenusRespectsTheTicketAndDoesNotRestoreAnOldRecommendation()
+        {
+            var s=Begin(1);
+            Assert.That(s.Recommend(Bread.Cheese));
+            s.Advance(BakeryBusiness.Arrival);
+            Assert.That(s.PostMenu(Roll) && s.RecentChange.skipTicket && s.Special==Bread.None);
+            CheckPreview(s);
+            Assert.That(s.CompareChange(s.RecentChange,out var keep,out var revert));
+            Assert.That(keep.Requests==5 && revert.Requests==5 && s.Wanted==Bread.Cheese);
+            Assert.That(keep.Receipts!=revert.Receipts);
+            Assert.That(s.MenuSelection==Roll && s.Special==Bread.None && s.Stock(Bread.Cheese)==1);
+            Assert.That(s.Serve());
+            CheckPreview(s);
+            Assert.That(s.RecentChange.guests==0 && s.Served==1 && s.Cash==50);
+        }
+
+        [Test]
+        public void CoverageOnlySpendsAPrepaidPieceOnceAndSkipsOverBudgetCustomers()
+        {
+            var s=Begin(1);
+            var run=new ShopRun(s);
+            run.Automate(true);
+            Assert.That(s.SetGoal(Bread.Cheese,0) && s.PostMenu(Cheese));
+            var full=s.EstimateBoard(Cheese);
+            Assert.That(full.Buyers==4 && full.Covered==1 && full.CoveredMargin==5);
+            Assert.That(full.FirstMissing==Bread.Cheese && full.Uncovered==3 && full.Margin==20);
+            Assert.That(s.Estimate(Bread.Cheese,100),Is.EqualTo(full));
+            Assert.That(s.SetTag(Bread.Cheese,130));
+            Assert.That(s.CompareChange(s.RecentChange,out var high,out var normal));
+            Assert.That(high.Uncovered==0 && high.Covered==0 && high.FirstMissing==Bread.None);
+            Assert.That(normal,Is.EqualTo(full));
+            CheckPreview(s);
+            Assert.That(s.Stock(Bread.Cheese)==1 && s.Cash==40 && s.Completed==0);
+        }
+
+        [Test]
+        public void CommittedDoughCountsBeforeItReachesTheShelfAndASliderCannotStartABatch()
+        {
+            var s=Begin(0);
+            Assert.That(s.Add(Ingredient.Milk) && s.Add(Ingredient.Flour) && s.Knead());
+            int dough=s.Count, money=s.Cash;
+            Assert.That(s.PostMenu(Cheese) && s.SetGoal(Bread.Cheese,0));
+            var run=new ShopRun(s);
+            run.Automate(true);
+            var current=s.EstimateBoard(Cheese);
+            Assert.That(dough>0 && current.Buyers>dough && current.Covered==dough);
+            Assert.That(current.CoveredMargin==dough*5 && current.UncoveredMargin==current.Margin-dough*5);
+            var more=s.EstimateBoard(Cheese,refill:Cheese);
+            Assert.That(more.Covered==current.Buyers && more.Margin==current.Margin && more.Uncovered==0);
+            Assert.That(s.EstimateBoard(Cheese,refill:Roll),Is.EqualTo(default(MenuEstimate)));
+            Assert.That(s.Stock(Bread.Cheese)==0 && s.Goal(Bread.Cheese)==0 && s.Cash==money && s.Count==dough);
+            Assert.That(s.PostMenu(Cheese,Cheese) && s.EstimateBoard(Cheese).Equals(more));
+            run.Automate(false);
+            Assert.That(s.EstimateBoard(Cheese),Is.EqualTo(current));
+            Read(s.Snapshot());
+        }
+
+        [Test]
+        public void PricesForUnfilledOrdersDoNotCountTheirDrinksOrTipsAsReachableMargin()
+        {
+            var b=Begin(1).Snapshot();
+            b.dining.moreTables=true;
+            var s=Read(b);
+            new ShopRun(s).Automate(true);
+            Assert.That(s.OfferMilk && s.SetGoal(Bread.Cheese,0) && s.PostMenu(Cheese));
+            var plan=s.EstimateBoard(Cheese);
+            Assert.That(plan.Cups>1 && plan.Covered==1 && plan.CoveredMargin>5);
+            Assert.That(plan,Is.EqualTo(s.Estimate(Bread.Cheese,100)));
+            int cash=s.Cash;
+            s.Advance(BakeryBusiness.Arrival);
+            Assert.That(s.Serve() && s.Cups(Bread.Cheese)==1);
+            Assert.That(plan.CoveredMargin,Is.EqualTo(s.Cash-cash-s.Cost(ShopMenu.Get(Bread.Cheese))));
+            var after=s.EstimateBoard(Cheese);
+            Assert.That(after.Covered==0 && after.CoveredMargin==0 && after.Margin==plan.UncoveredMargin);
+            Read(s.Snapshot());
+        }
+
+        [Test]
+        public void APriceWithNoRequestsIsNotMistakenForARefusal()
+        {
+            var s=Begin();
+            Assert.That(s.PostMenu(Cheese) && s.SetTag(Bread.Croissant,160));
+            Assert.That(s.CompareChange(s.RecentChange,out var keep,out var revert));
+            Assert.That(keep.Requests==0 && revert.Requests==0 && s.RecentChange.tooDear==0);
+            CheckPreview(s);
+        }
+
         [Test]
         public void SameTagOrAnotherPreviewCannotWipeTheRecordOrChargeAnotherSale()
         {

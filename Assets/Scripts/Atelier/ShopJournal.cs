@@ -31,13 +31,15 @@ namespace CheeseCat.Atelier
             sheet.rectTransform.sizeDelta=new Vector2(Mathf.Min(w,Safe.sizeDelta.x),Mathf.Min(h,Safe.sizeDelta.y));
         }
 
-        void Title(string words)
+        float LinkWidth => Mathf.Max(Touch,U(148));
+
+        void Title(string words,bool link=false)
         {
             bool narrow=PanelW<=DialogW && Compact;
             bool exit=page!=Page.Summary && page!=Page.ReadOnly;
             float side=exit ? Touch+Gap : 0;
-            float spare=narrow ? side : 0;
-            titleLine=Label(Leaf,words,Theme.title,-spare/2,HeadingY,Inner-2*side+spare,
+            float left=link ? LinkWidth+Gap : narrow ? 0 : side;
+            titleLine=Label(Leaf,words,Theme.title,(left-side)/2,HeadingY,Inner-left-side,
                 Mathf.Min(Touch,U(52)),TextAnchor.MiddleCenter,true);
         }
 
@@ -53,7 +55,7 @@ namespace CheeseCat.Atelier
 
         Button TopLink(string id,string words,UnityAction action)
         {
-            float w=Mathf.Max(Touch,U(148));
+            float w=LinkWidth;
             return Key(Leaf,id,action,-Inner*.5f+w*.5f,HeadingY,w,Touch,words,PaperRole.Tab);
         }
 
@@ -106,6 +108,7 @@ namespace CheeseCat.Atelier
             else if (page==Page.Transfer) LeaveTransfer();
             else if (page==Page.Tags || page==Page.Target) ShowPage(Page.Price);
             else if (page==Page.Review) ShowPage(Page.Policy);
+            else if (page==Page.Compare) ShowPage(Page.Reaction);
             else if (page==Page.Interiors) ShowPage(styleOrigin);
             else if (page==Page.Fitting) ShowPage(Page.Interiors);
             else if (page==Page.Supply) ShowPage(Page.Menu);
@@ -171,6 +174,7 @@ namespace CheeseCat.Atelier
                 case Page.Plan: ProjectPage(); break;
                 case Page.Investments: InvestmentsPage(); break;
                 case Page.Reaction: ReactionPage(); break;
+                case Page.Compare: CompareReaction(); break;
                 case Page.Tags: TagsPage(); break;
                 case Page.Target: TargetPage(); break;
                 case Page.Review: ReviewPage(); break;

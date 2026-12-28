@@ -56,11 +56,13 @@ namespace CheeseCat.Atelier
             int choices=Store.ManualItems(proposed);
             int count=BakeryBusiness.MenuCount(choices), selected=BakeryBusiness.MenuCount(topUp);
             int space=Store.TargetSpace(proposed,topUp);
-            string capacity=space<0 ? $"진열 {-space}칸 부족 · 팔리면 보충" :
+            string capacity=space<0 ? $"진열 {-space}칸 부족" :
                 space==0 ? "진열대가 꽉 차요" : $"진열 여유 {space}칸";
+            var plain=Store.EstimateBoard(proposed);
+            var plan=topUp==0 ? plain : Store.EstimateBoard(proposed,refill:topUp);
             Grid(count,"보충할 빵",selected==0 ?
-                "목표가 0개예요. 눌러서 1개씩 보충하거나 그대로 적용해요." :
-                $"선택한 {selected}종만 목표 1개   ·   {capacity}");
+                $"보충 없이 최대 {plain.Covered}명 · 빵을 누르면 목표가 1개가 돼요." :
+                $"목표 1개씩 {selected}종 · 판매 최대 {plain.Covered}→{plan.Covered}명 · {capacity}");
             var apply=TopLink("Post goals",selected==0 ? "그대로 적용" : "보충 적용",()=>PostBoard(topUp));
             Surface(apply).Paint(Pigment.Cheese400);
             int index=0;
@@ -91,7 +93,13 @@ namespace CheeseCat.Atelier
             if (proposed==Store.MenuSelection)
                 hint=proposed==0 ?  $"최대 {Store.MenuCapacity}종 · 고르지 않으면 기본 메뉴예요." :
                     "모두 내리면 기본 메뉴로 돌아가요.";
+            else if (Store.Automatic && (from.Uncovered>0 || to.Uncovered>0))
+                hint=$"{when}판매 최대 {from.Covered}→{to.Covered}명 · 이익 {Signed(from.CoveredMargin)}→{Signed(to.CoveredMargin)}";
+            else if (!Store.Automatic && (from.Uncovered>0 || to.Uncovered>0))
+                hint=$"{when}모두 구우면 {from.Buyers}→{to.Buyers}명 · 이익 {Signed(from.Margin)}→{Signed(to.Margin)}";
             if (noGoal!=0) hint+=$"   ·   {noGoal}종 목표 0개";
+            else if (Store.Automatic && proposed!=Store.MenuSelection && to.Uncovered>0)
+                hint+=$" · {Name(to.FirstMissing)} 등 보충 필요";
             Grid(count,title,hint);
             var post=TopLink("Post menu",noGoal>0 ? "보충 검토" : "적용하기",()=>
             {

@@ -249,6 +249,10 @@ interface/ui-trade-ticket-progress.png	Customer
 interface/ui-trade-ticket-pickup.png	Customer
 interface/ui-trade-ticket-display.png	Customer
 interface/ui-trade-ticket-sale.png	Floor
+interface/ui-trade-compare-price.png	Compare
+interface/ui-trade-compare-none.png	Compare
+interface/ui-trade-compare-tomorrow.png	Compare
+interface/ui-trade-compare-menu.png	Compare
 bakery/01-kitchen.png	Floor
 bakery/02-forecast.png	Ledger
 bakery/03-recipes.png	Book

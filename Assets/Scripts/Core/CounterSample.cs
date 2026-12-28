@@ -89,6 +89,27 @@ namespace CheeseCat
             }
         }
 
+        // Re-price remaining orders on the same book. The old menu is applied
+        // as a new choice today: it must not resurrect yesterday's sign,
+        // change a ticket already held by a visitor, or undo any actual sale.
+        public bool CompareChange(CounterSample shown,out MenuEstimate keep,out MenuEstimate revert)
+        {
+            keep=revert=default;
+            if (!shown.Active || !shown.Equals(RecentChange)) return false;
+            var shop=PreviewTomorrow ? NextCounter() : this;
+            if (shown.kind==ChangeKind.Price)
+            {
+                keep=shop.Estimate(shown.bread,shown.after);
+                revert=shop.Estimate(shown.bread,shown.before);
+            }
+            else
+            {
+                keep=shop.EstimateBoard(shown.after);
+                revert=shop.EstimateBoard(shown.before);
+            }
+            return true;
+        }
+
         // Only undo the named choice. Leave stock, targets, money, today's
         // tickets and other adjustments alone, then observe the next four.
         public bool RevertChange(CounterSample shown)

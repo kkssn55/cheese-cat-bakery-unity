@@ -12,7 +12,7 @@ namespace CheeseCat.Atelier
     public sealed partial class WorkshopEntry
     {
         bool tradeOnly, tradeFilm;
-        const int DecisionViews=193;
+        const int DecisionViews=197;
         int decisionFrame;
 
         // The optional film uses the same pointer events and 20 Hz shop ticks as the
@@ -483,7 +483,9 @@ namespace CheeseCat.Atelier
             yield return null;
             ShopClick("Recipe Cheese");
             var tomorrow=s.EstimateBoard(1<<(int)Bread.Cheese);
-            Need(tomorrow.Buyers>0 && hud.Safe.GetComponentsInChildren<Text>().Any(t=>t.text.StartsWith("내일 예상 ")),
+            Need(!s.Automatic && tomorrow.Buyers>0 && tomorrow.Uncovered>0 &&
+                hud.Safe.GetComponentsInChildren<Text>().Any(t=>t.text.StartsWith("내일 모두 구우면 ") &&
+                    t.text.Contains("→"+tomorrow.Buyers+"명") && t.text.EndsWith("→+"+tomorrow.Margin)),
                 "No next-day menu forecast");
             yield return "ui-trade-evening-menu";
             ShopClick("Post menu");
@@ -726,13 +728,14 @@ namespace CheeseCat.Atelier
             }
             yield return "ui-trade-review-goals";
             ShopClick("Post menu");
+            Need(Says("보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요."),"Oversold a manual menu");
             yield return "ui-trade-supply";
             foreach (var id in seven)
             {
                 ShopClick("Recipe "+id);
                 yield return null;
             }
-            Need(Says("선택한 7종만 목표 1개   ·   진열 1칸 부족 · 팔리면 보충") && s.MenuSelection==0 && s.Goal(Bread.Cheese)==0,"Goals preview");
+            Need(Says("목표 1개씩 7종 · 판매 최대 0→7명 · 진열 1칸 부족") && s.MenuSelection==0 && s.Goal(Bread.Cheese)==0,"Goals preview");
             yield return "ui-trade-overfull";
             ShopClick("Close page");
             yield return null;
@@ -1815,6 +1818,94 @@ namespace CheeseCat.Atelier
                 s.Stock(Bread.Cheese)==pieces-1 && owner.NextRecipe==Bread.None,
                 "One order must use one paid batch and serve one visitor");
             yield return "ui-trade-ticket-sale";
+            RoundTrip();
+            // Read actual results first, then price the *same remaining*
+            // customers both ways. Opening a quote is never a decision.
+            s=Load(seed.Snapshot());
+            Need(s.PostMenu(2) && s.SetTag(Bread.Cheese,130),"No price comparison");
+            yield return null;
+            IEnumerable<string> CompareNow()
+            {
+                ShopClick("Calendar");
+                yield return null;
+                ShopClick("Read reaction");
+                yield return null;
+                ShopClick("Compare reaction");
+            }
+            foreach (var v in CompareNow()) yield return v;
+            Need(Says("예상 구매 4명") && Says("예상 구매 0명") &&
+                Says("되돌리면   구매 +4명   ·   이익 +20골드") &&
+                s.Sales==0 && s.Price(Bread.Cheese)==13,"Price quote changed orders or omitted a loss");
+            yield return "ui-trade-compare-price";
+            ShopClick("See reaction");
+            Need(Says("판매 예상") && s.RecentChange.guests==0,"Quote created a sale");
+            yield return null;
+            ShopClick("Compare reaction");
+            yield return null;
+            ShopClick("Keep change");
+            Need(s.Price(Bread.Cheese)==13 && KeyNamed("Read reaction"),"Kept the wrong terms");
+            yield return null;
+            ShopClick("Close page");
+            Need(s.SetTag(Bread.Croissant,160),"Need an unlisted item");
+            yield return null;
+            foreach (var v in CompareNow()) yield return v;
+            Need(Says("두 가격 모두 이 빵을 찾는 손님이 없어요."),"Zero demand reported as a price rejection");
+            yield return "ui-trade-compare-none";
+            ShopClick("Close page");
+            yield return null;
+            ShopClick("Keep change");
+            yield return null;
+            ShopClick("Close page");
+
+            var priceTomorrow=seed.Snapshot();
+            priceTomorrow.made[1]=priceTomorrow.stock[1]=5;
+            priceTomorrow.materials=25;
+            priceTomorrow.cash=15;
+            s=Load(priceTomorrow);
+            Need(s.PostMenu(2) && s.SetTag(Bread.Cheese,130),"No closing hour quote");
+            for (int i=0;i<5;i++)
+            {
+                s.Advance(BakeryBusiness.Visit);
+                Need(s.Haggle(),"Cannot serve the last order");
+                if (i<4) s.Advance(BakeryBusiness.Exit);
+            }
+            TickBakery(0);
+            yield return null;
+            foreach (var v in CompareNow()) yield return v;
+            Need(s.PreviewTomorrow && s.Day==1 && s.RecentChange.Complete &&
+                Says("내일 주문 · 치즈빵 8건 · 모두 구우면") && Says("원가 뺀 이익 +36골드"),
+                "Repriced the wrong customers at closing time");
+            yield return "ui-trade-compare-tomorrow";
+            int closingCash=s.Cash;
+            ShopClick("Undo change");
+            Need(s.Price(Bread.Cheese)==10 && s.Day==1 && s.Cash==closingCash &&
+                s.RecentChange.guests==0,"Changed yesterday's sale");
+            yield return null;
+            ShopClick("Close page");
+            RoundTrip();
+
+            var menuHistory=seed.Snapshot();
+            menuHistory.automatic=true;
+            menuHistory.floor=2;
+            menuHistory.unlocked=120;
+            menuHistory.known=384;
+            menuHistory.dining.menu=2+4+8+16+32+128+256;
+            menuHistory.dining.moreTables=true;
+            s=Load(menuHistory);
+            s.Advance(BakeryBusiness.Visit);
+            var oldBoard=s.MenuSelection;
+            Need(s.PostMenu(oldBoard-2) && s.RecentChange.skipTicket,"No open order at menu change");
+            TickBakery(0);
+            yield return null;
+            foreach (var v in CompareNow()) yield return v;
+            Need(s.Wanted==Bread.Cheese && s.OfferMilk && Says("남은 주문 · 전체 메뉴 11건 · 현재 보충 기준") &&
+                Says("이전 · 7종") && Says("지금 · 6종"),
+                "Menu quote rewrote the current order");
+            yield return "ui-trade-compare-menu";
+            ShopClick("Undo change");
+            Need(s.MenuSelection==oldBoard && s.Wanted==Bread.Cheese && s.Cash==40,"Menu reversion charged cash");
+            yield return null;
+            ShopClick("Close page");
             RoundTrip();
             audible=before;
             Debug.Log($"Bakery trading {Screen.width} screens={DecisionViews} assist=1 clerk=1 handoffMs=320 focusMs=600 zoom=0.8..1.6");

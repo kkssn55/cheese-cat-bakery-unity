@@ -569,7 +569,8 @@ namespace CheeseCat.Atelier
             if (!c.Active) { BackPage(); return; }
             bool price=c.kind==ChangeKind.Price;
             Panel(MenuW,U(280));
-            Title(price ? Name(c.bread)+" 가격을 바꾼 뒤" : "메뉴판을 바꾼 뒤");
+            Title(price ? Name(c.bread)+" 가격을 바꾼 뒤" : "메뉴판을 바꾼 뒤",true);
+            TopLink("Compare reaction",Store.PreviewTomorrow ? "내일 예상" : "판매 예상",()=>ShowPage(Page.Compare));
             string tags=price ? $"{BakeryBusiness.TagPrice(c.bread,c.before)}골드에서 "+
                 $"{BakeryBusiness.TagPrice(c.bread,c.after)}골드로" : "지금 "+MenuSummary(c.after);
             Line(price ? tags+"   ·   새 손님 "+c.guests+"/"+CounterSample.Size+"명" : tags,FirstY-U(17),Theme.caption);
@@ -591,7 +592,52 @@ namespace CheeseCat.Atelier
                 $"새 손님 {c.guests}/{CounterSample.Size}명 · 자리를 비운 동안의 판매는 따로 세요.",FirstY-U(200),Theme.caption);
             Line(price ? "가격만 되돌려요. 받은 주문과 매출은 그대로예요." :
                 "이전 "+MenuSummary(c.before),FirstY-U(241),Theme.caption);
-            Footer("Keep change","그대로 두기",BackPage,1);
+            ReactionActions(c);
+        }
+
+        void CompareReaction()
+        {
+            var c=Store.RecentChange;
+            if (!Store.CompareChange(c,out var keep,out var undo)) { ShowPage(Page.Advice); return; }
+            bool price=c.kind==ChangeKind.Price;
+            Panel(MenuW,U(280));
+            Title("유지할까, 되돌릴까?",true);
+            TopLink("See reaction","실제 반응",BackPage);
+            string when=Store.PreviewTomorrow ? "내일 주문" : "남은 주문";
+            string bread=price ? Name(c.bread) : "전체 메뉴";
+            bool stocked=Store.Automatic && (undo.Uncovered>0 || keep.Uncovered>0);
+            string basis=stocked ? " · 현재 보충 기준" : Store.Automatic ? "" : " · 모두 구우면";
+            Line($"{when} · {bread} {keep.Requests}건{basis}",
+                FirstY-U(17),Theme.caption);
+            float w=(Inner-Theme.cardGap)/2;
+            void Choice(int side,string label,int selection,MenuEstimate quote)
+            {
+                var card=Note(label,side*(w+Theme.cardGap)/2,FirstY-U(107),w,U(136)).transform;
+                string tag=price ? Count(BakeryBusiness.TagPrice(c.bread,selection))+"골드" :
+                    selection==0 ? "기본 메뉴" : BakeryBusiness.MenuCount(selection)+"종";
+                Label(card,label+" · "+tag,Theme.body,0,U(40),w-U(20),TextRow,TextAnchor.MiddleCenter,true);
+                string buyers=stocked ? $"수요 {quote.Buyers}명 · 가능 {quote.Covered}명" : $"예상 구매 {quote.Buyers}명";
+                Label(card,buyers,Theme.body,0,0,w-U(20),TextRow);
+                Label(card,$"원가 뺀 이익 {Signed(stocked ? quote.CoveredMargin : quote.Margin)}골드",Theme.caption,0,-U(40),w-U(20),TextRow);
+            }
+            Choice(-1,"이전",c.before,undo);
+            Choice(1,"지금",c.after,keep);
+            int people=stocked ? undo.Covered-keep.Covered : undo.Buyers-keep.Buyers;
+            int gold=stocked ? undo.CoveredMargin-keep.CoveredMargin : undo.Margin-keep.Margin;
+            string gap=keep.Requests==0 ? "두 가격 모두 이 빵을 찾는 손님이 없어요." :
+                people==0 && gold==0 ? "두 선택의 예상 판매와 이익이 같아요." :
+                $"되돌리면   구매 {Signed(people)}명   ·   이익 {Signed(gold)}골드";
+            Line(gap,FirstY-U(195),Theme.body);
+            string note=price ? "새로 굽는 원가 기준 · 시간과 급여는 제외해요." : "이전 "+MenuSummary(c.before);
+            if (stocked && price) note="목표가 0개예요. 더 팔려면 재고 목표를 올려요.";
+            Line(note,FirstY-U(239),Theme.caption);
+            ReactionActions(c);
+        }
+
+        void ReactionActions(CounterSample c)
+        {
+            bool price=c.kind==ChangeKind.Price;
+            Footer("Keep change","그대로 두기",()=>ShowPage(Page.Advice),1);
             Footer("Undo change",price ? "이전 가격으로" : "이전 메뉴로",()=>
             {
                 if (!Store.RevertChange(c)) { BackPage(); return; }

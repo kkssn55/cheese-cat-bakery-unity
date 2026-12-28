@@ -151,12 +151,12 @@ namespace CheeseCat
             return next;
         }
 
-        public MenuEstimate EstimateBoard(int selection,bool? milk=null,WindowStyle? style=null)
+        public MenuEstimate EstimateBoard(int selection,bool? milk=null,WindowStyle? style=null,int refill=0)
         {
-            if (PreviewTomorrow) return NextCounter().EstimateBoard(selection,milk,style);
-            if (!CanList(selection)) return default;
+            if (PreviewTomorrow) return NextCounter().EstimateBoard(selection,milk,style,refill);
+            if (!CanList(selection) || (refill & ~ManualItems(selection))!=0) return default;
             var first=Headliner(selection);
-            return EstimateOrders(selection,first,first==Special,milk ?? OfferMilk,style ?? Decor);
+            return EstimateOrders(selection,first,first==Special,milk ?? OfferMilk,style ?? Decor,refill);
         }
 
         // Forecast the whole counter. A new sign can displace a more profitable
@@ -170,9 +170,14 @@ namespace CheeseCat
             return EstimateOrders(MenuSelection,id,recommend,OfferMilk,Decor);
         }
 
-        MenuEstimate EstimateOrders(int selection,Bread first,bool signed,bool milk,WindowStyle style)
+        MenuEstimate EstimateOrders(int selection,Bread first,bool signed,bool milk,WindowStyle style,int refill=0)
         {
             int requested=0,buyers=0,receipts=0,materials=0,cups=0,styleTips=0;
+            int missed=0, missingMargin=0;
+            Bread firstMissing=Bread.None;
+            // Consume each already paid piece at most once, in ticket order.
+            // A buyer who refuses a price leaves the piece for the next guest.
+            int[] claimed=null;
             for (int i=Completed;i<Guests;i++)
             {
                 var id=HasTicket(i) ? Request(i) :
@@ -185,11 +190,20 @@ namespace CheeseCat
                 int paid=Math.Min(Price(id),budget);
                 int drink=MilkFor(i,id,paid,milk);
                 if (drink>0) cups++;
-                styleTips+=StyleTip(style,drink);
-                receipts+=paid+drink+(special ? 1 : 0);
-                materials+=Cost(ShopMenu.Get(id));
+                int tip=StyleTip(style,drink), income=paid+drink+(special ? 1 : 0);
+                int cost=Cost(ShopMenu.Get(id));
+                styleTips+=tip;
+                receipts+=income;
+                materials+=cost;
+                if (Automatic && (Goal(id)>0 || (refill & Bit(id))!=0)) continue;
+                if (claimed==null) claimed=new int[ShopMenu.Slots];
+                if (++claimed[(int)id]<=Reserved(id)) continue;
+                if (missed==0) firstMissing=id;
+                missed++;
+                missingMargin+=income+tip-cost-(drink>0 ? MilkCost : 0);
             }
-            return new MenuEstimate(requested,buyers,receipts+styleTips,materials+MilkCost*cups,cups,styleTips);
+            return new MenuEstimate(requested,buyers,receipts+styleTips,materials+MilkCost*cups,cups,styleTips,
+                missed,missingMargin,firstMissing);
         }
     }
 }
