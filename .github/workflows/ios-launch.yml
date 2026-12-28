@@ -73,7 +73,17 @@ jobs:
           retention-days: 3
 
   launch:
-    name: Open the app on iOS 27
+    name: Open ${{ matrix.device }} on iOS 27
+    # Start the tablet on a clean host. A long phone recording can leave
+    # CoreSimulator unresponsive even after the first device is deleted.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - device: iPhone 17
+            tag: iphone-17
+          - device: iPad (A16)
+            tag: ipad-a16
     needs: export
     if: ${{ !cancelled() && (needs.export.result == 'success' || inputs.export_run != '') }}
     # TestFlight 업로드와 같은 Xcode 27 러너(GitHub 표준 러너).
@@ -124,10 +134,17 @@ jobs:
       - name: Open, leave, come back, force quit and open again
         # Preserve the build and successful captures when the simulator stalls.
         timeout-minutes: 110
+        env:
+          MODEL: ${{ matrix.device }}
+          DEVICE_TAG: ${{ matrix.tag }}
         run: |
           APP=$(find "$RUNNER_TEMP/derived/Build/Products" -maxdepth 2 -name '*.app' | head -1)
           python3 Tools/CI/verify_result.py ios-app "$APP"
-          python3 -u Tools/CI/ios_launch.py "$APP" "$RUNNER_TEMP/launch" --device "iPhone 17" --device "iPad (A16)" --temporary --village --interface
+          set -- --device "$MODEL" --temporary --village
+          if [ "$DEVICE_TAG" = iphone-17 ]; then
+            set -- "$@" --interface
+          fi
+          python3 -u Tools/CI/ios_launch.py "$APP" "$RUNNER_TEMP/launch" "$@"
       # 결과를 받지 않고도 화면을 볼 수 있게 기록에 남긴다. 실패한 화면도 남는다.
       - name: Show the screens
         if: always()
@@ -140,7 +157,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
-          name: ios-launch
+          name: ios-launch-${{ matrix.tag }}
           path: |
             ${{ runner.temp }}/launch
             ${{ runner.temp }}/build.log
@@ -149,7 +166,7 @@ jobs:
           retention-days: 7
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: always()
+        if: always() && matrix.tag == 'iphone-17'
         with:
           name: ios-interface
           path: ${{ runner.temp }}/launch/interface/
@@ -165,10 +182,17 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - name: Get only the completed launch artifact
+      - name: Collect the phone and tablet recordings from this run
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -n ios-launch -D "$RUNNER_TEMP/take"
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/take/launch"
+          for tag in iphone-17 ipad-a16; do
+            dst="$RUNNER_TEMP/take/$tag"
+            gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -n "ios-launch-$tag" -D "$dst"
+            cp "$dst/launch/$tag"-review-*.png "$dst/launch/$tag-review-walk.mp4" "$RUNNER_TEMP/take/launch/"
+          done
       - name: Keep whole frames and record the preview timing
         run: |
           set -euo pipefail

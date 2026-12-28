@@ -85,6 +85,43 @@ class IosLaunchTests(unittest.TestCase):
                 self.assertEqual(run.call_args.kwargs["timeout"], limit)
                 self.assertEqual(run.call_count, 1)
 
+    def test_screenshot_on_a_cold_device_is_bounded_and_not_repeated(self):
+        with tempfile.TemporaryDirectory() as folder:
+            game = ios_launch.App("sim", Path(folder), "ipad-a16")
+            timeout = ios_launch.subprocess.TimeoutExpired("xcrun", 300)
+            with mock.patch.object(ios_launch.subprocess, "run", side_effect=timeout) as run:
+                with self.assertRaisesRegex(ios_launch.SimulatorTimeout, "simctl io did not finish in 300s"):
+                    game.shot("first")
+                run.assert_called_once_with(
+                    ["xcrun", "simctl", "io", "sim", "screenshot", str(Path(folder) / "ipad-a16-first.png")],
+                    capture_output=True, text=True, timeout=300)
+
+    def test_each_isolated_device_checks_the_control_save_and_walk(self):
+        for model, tag, extra in (("iPhone 17", "iphone-17", ["--interface"]), ("iPad (A16)", "ipad-a16", [])):
+            with self.subTest(model=model), tempfile.TemporaryDirectory() as folder:
+                out = Path(folder).resolve()
+                app = out / "Game.app"
+                args = ["test", str(app), folder, "--device", model, "--temporary", "--village", *extra]
+                with mock.patch.object(ios_launch.sys, "argv", args), \
+                        mock.patch.object(ios_launch, "without_manifest", return_value="control"), \
+                        mock.patch.object(ios_launch, "simctl", return_value="{}"), \
+                        mock.patch.object(ios_launch, "booted") as boot, \
+                        mock.patch.object(ios_launch, "expect_crash") as crash, \
+                        mock.patch.object(ios_launch, "expect_play") as play, \
+                        mock.patch.object(ios_launch, "expect_village") as village, \
+                        mock.patch.object(ios_launch, "expect_interface") as interface, \
+                        mock.patch.object(ios_launch.time, "sleep"):
+                    boot.return_value.__enter__.return_value = "fresh"
+                    ios_launch.main()
+                    boot.assert_called_once_with({}, model, True)
+                    crash.assert_called_once_with("fresh", "control", out)
+                    play.assert_called_once_with("fresh", app, out, tag)
+                    village.assert_called_once_with("fresh", out, tag)
+                    if extra:
+                        interface.assert_called_once_with("fresh", out, tag)
+                    else:
+                        interface.assert_not_called()
+
     def test_slow_launch_must_return_a_real_pid(self):
         for stdout, expected in ((f"{ios_launch.APP_ID}: 882\n", 882), ("", None)):
             result = ios_launch.subprocess.CompletedProcess("xcrun", 0, stdout, "")

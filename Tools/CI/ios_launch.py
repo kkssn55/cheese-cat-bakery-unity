@@ -71,6 +71,10 @@ def run(*command, check=True):
     # launching a Unity app. Never issue a second install or launch on a
     # timeout. Keep the in-game readiness and save checks independent.
     slow = tool in ("codesign", "xcrun simctl bootstatus", "xcrun simctl install", "xcrun simctl launch")
+    # Capture can also block during a cold CoreSimulator start. Budget only
+    # screenshots, not other io commands. Never repeat a failed capture.
+    if tool == "xcrun simctl io" and command[4:5] == ("screenshot",):
+        slow = True
     limit = 300 if slow else 90
     if slow:
         started = time.monotonic()
