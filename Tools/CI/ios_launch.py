@@ -49,8 +49,17 @@ class Checkpoint(NamedTuple):
 
 
 def require_fresh_install(udid):
-    if simctl("get_app_container", udid, APP_ID, "data", check=False).strip():
+    # A missing container and an unresponsive service can both return nonzero.
+    # Require a successful inventory before installing either copy of the app.
+    apps = simctl("listapps", udid).strip()
+    if not apps or "CFBundleIdentifier" not in apps:
+        raise ValueError("Could not verify the simulator's installed apps")
+    if APP_ID in apps:
         raise ValueError(f"Use a fresh simulator: {APP_ID} is already installed")
+
+
+class SimulatorTimeout(ValueError):
+    pass
 
 
 def run(*command, check=True):
@@ -61,14 +70,22 @@ def run(*command, check=True):
     try:
         result = subprocess.run([str(c) for c in command], capture_output=True, text=True, timeout=limit)
     except subprocess.TimeoutExpired as exc:
-        raise ValueError(f"{tool} did not finish in {limit}s") from exc
+        raise SimulatorTimeout(f"{tool} did not finish in {limit}s") from exc
     if check and result.returncode:
         raise ValueError(f"{' '.join(map(str, command))}\n{result.stdout}{result.stderr}")
     return result.stdout
 
 
 def simctl(*command, check=True):
-    return run("xcrun", "simctl", *command, check=check)
+    try:
+        return run("xcrun", "simctl", *command, check=check)
+    except SimulatorTimeout:
+        if command[0] not in ("listapps", "get_app_container") and not (
+                command[0] == "spawn" and command[2:] == ("launchctl", "list")):
+            raise
+        print("Retrying read-only simctl query", command[0], flush=True)
+        time.sleep(2)
+        return run("xcrun", "simctl", *command, check=check)
 
 
 def newest_device(listing, name):
@@ -106,6 +123,7 @@ class App:
         self.udid, self.out, self.tag = udid, out, tag
         self.log = out / f"{tag}.log"
         self.pid = None
+        self.data_folder = None
 
     def start(self):
         """Cold start, or bring the running app to the front (simctl gives the same pid then)."""
@@ -121,9 +139,12 @@ class App:
     def checkpoint(self):
         """Read only the revision, save time and receipt duration from matching simulator saves."""
         missing = Checkpoint(0, 0, 0)
-        folder = simctl("get_app_container", self.udid, APP_ID, "data", check=False).strip()
-        path = Path(folder) / "Library/Preferences" / f"{APP_ID}.plist"
-        if not folder or not path.is_file():
+        # Each App owns a single install. Re-read the plist, including its backup,
+        # on every poll without asking the simulator for the same path each time.
+        if not self.data_folder:
+            self.data_folder = simctl("get_app_container", self.udid, APP_ID, "data", check=False).strip()
+        path = Path(self.data_folder) / "Library/Preferences" / f"{APP_ID}.plist"
+        if not self.data_folder or not path.is_file():
             return missing
         data = plistlib.loads(path.read_bytes())
         if not data.get(SAVE) or data[SAVE] != data.get(SAVE + ".backup"):
@@ -200,6 +221,7 @@ def expect_crash(udid, app, out):
 
 
 def expect_play(udid, app, out, tag):
+    print(tag, "installing and checking launch", flush=True)
     game = App(udid, out, tag)
     simctl("install", udid, app)
     game.expect(game.start(), "did not launch")
@@ -428,6 +450,7 @@ def main():
         simctl("boot", udid)
         try:
             simctl("bootstatus", udid, "-b")
+            print(name, "checking for existing saves", flush=True)
             require_fresh_install(udid)
             if index == 0:
                 with tempfile.TemporaryDirectory() as folder:

@@ -10,12 +10,26 @@ import ios_launch
 
 class IosLaunchTests(unittest.TestCase):
     def test_stuck_simulator_command_preserves_an_artifact_window(self):
-        for cmd, limit in (("bootstatus", 300), ("io", 90), ("spawn", 90)):
+        for cmd, limit in (("bootstatus", 300), ("io", 90), ("spawn", 90), ("launch", 90), ("install", 90)):
             timeout = ios_launch.subprocess.TimeoutExpired("xcrun", limit)
             with mock.patch.object(ios_launch.subprocess, "run", side_effect=timeout) as run:
                 with self.assertRaisesRegex(ValueError, f"simctl {cmd} did not finish in {limit}s"):
                     ios_launch.simctl(cmd, "sim", check=False)
                 self.assertEqual(run.call_args.kwargs["timeout"], limit)
+                self.assertEqual(run.call_count, 1)
+
+    def test_only_retry_stuck_read_queries_once(self):
+        timeout = ios_launch.subprocess.TimeoutExpired("xcrun", 90)
+        success = ios_launch.subprocess.CompletedProcess("xcrun", 0, "ready", "")
+        for command in (("listapps", "sim"), ("get_app_container", "sim", "app", "data"),
+                        ("spawn", "sim", "launchctl", "list")):
+            with mock.patch.object(ios_launch.subprocess, "run", side_effect=[timeout, success, timeout, timeout]) as run, \
+                 mock.patch.object(ios_launch.time, "sleep"), mock.patch("builtins.print"):
+                self.assertEqual(ios_launch.simctl(*command), "ready")
+                self.assertEqual(run.call_count, 2)
+                with self.assertRaises(ios_launch.SimulatorTimeout):
+                    ios_launch.simctl(*command, check=False)
+                self.assertEqual(run.call_count, 4)
 
     def test_newest_ios_with_that_device(self):
         listing = {"devices": {
@@ -61,11 +75,16 @@ class IosLaunchTests(unittest.TestCase):
             self.assertIn("Cause unconfirmed", output.call_args.args[0])
 
     def test_refuse_to_overwrite_an_existing_shop_on_the_simulator(self):
-        with mock.patch.object(ios_launch, "simctl", return_value="/existing/data") as simctl:
+        settings = '{ CFBundleIdentifier = "com.apple.Preferences"; }'
+        with mock.patch.object(ios_launch, "simctl", return_value=settings + ios_launch.APP_ID) as simctl:
             with self.assertRaisesRegex(ValueError, "already installed"):
                 ios_launch.require_fresh_install("phone")
-            simctl.assert_called_once_with("get_app_container", "phone", ios_launch.APP_ID, "data", check=False)
-            simctl.return_value = ""
+            simctl.assert_called_once_with("listapps", "phone")
+            for invalid in ("", "Simulator service unavailable"):
+                simctl.return_value = invalid
+                with self.assertRaisesRegex(ValueError, "Could not verify"):
+                    ios_launch.require_fresh_install("phone")
+            simctl.return_value = settings
             ios_launch.require_fresh_install("phone")
 
     def test_control_must_die_in_the_scene_lifecycle_check(self):
@@ -100,7 +119,7 @@ class IosLaunchTests(unittest.TestCase):
                 ios_launch.without_manifest(app, Path(folder))
 
     def test_saved_time_needs_both_copies(self):
-        with tempfile.TemporaryDirectory() as folder, mock.patch.object(ios_launch, "simctl", return_value=folder + "\n"):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(ios_launch, "simctl", return_value=folder + "\n") as simctl:
             game = ios_launch.App("sim", Path(folder), "test")
             self.assertEqual(game.saved(), 0)
             path = Path(folder) / "Library/Preferences" / f"{ios_launch.APP_ID}.plist"
@@ -110,6 +129,7 @@ class IosLaunchTests(unittest.TestCase):
             path.write_bytes(plistlib.dumps({ios_launch.SAVE: book, ios_launch.SAVE + ".backup": book}))
             self.assertEqual(game.saved(), 1700000000)
             self.assertEqual(game.checkpoint(), ios_launch.Checkpoint(7, 1700000000, 58))
+            simctl.assert_called_once_with("get_app_container", "sim", ios_launch.APP_ID, "data", check=False)
             path.write_bytes(plistlib.dumps({ios_launch.SAVE: book, ios_launch.SAVE + ".backup": "old"}))
             self.assertEqual(game.saved(), 0)
 
