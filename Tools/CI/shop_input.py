@@ -18,7 +18,7 @@ import time
 import numpy as np
 from PIL import Image
 from Xlib import X, display
-from shop_trace import read_both, verify_kitchen, verify_recovery, verify_staffing
+from shop_trace import read_both, verify_invitation, verify_kitchen, verify_recovery, verify_staffing
 import village_audio
 
 SIZE = (852, 393)
@@ -494,6 +494,68 @@ class Shop:
         time.sleep(2.2)
         self.save("after-shift")
 
+    def invitation(self, home, other=False):
+        # Start with 40 gold. Pin the 45-gold cabinet instead of taking the
+        # first offer. A letter is never opened until the HUD shows it.
+        samples = []
+
+        def snapshot(label, condition, timeout=12):
+            b = self.book_after(home, condition, label, timeout)
+            row = {k: b[k] for k in ("day", "cash", "opening", "sales", "materials", "purchases", "completed",
+                                   "automatic", "step", "equipment", "investment", "stock", "sold", "missionGold",
+                                   "lastPrice", "lastSale", "report", "previous", "yesterdaySales")}
+            row.update(event=label, post=b["dining"]["post"], tables=b["dining"]["moreTables"])
+            samples.append(row)
+            (self.out / "letter.json").write_text(json.dumps(samples, indent=2) + "\n")
+            print(label, row["day"], row["cash"], row["sales"], row["step"], row["post"],
+                  row["report"]["neighbour"], flush=True)
+            self.save(label)
+            return row
+
+        day, close = (113, 49), (616, 82)
+        self.tap("advice", day)
+        self.tap("compare", (426, 243))
+        time.sleep(1.35)
+        self.tap("showcase", (591, 158))
+        snapshot("tracked", lambda b: b["investment"] == 1)
+        self.tap("keep-project", (535, 73))
+        self.tap("calendar", close)
+        wait_for(lambda: self.colour(714, 332, YELLOW), "first batch")
+        self.tap("start", (740, 344), .18, .52)
+        snapshot("ingredients", lambda b: b["automatic"] and b["materials"] > 0)
+        snapshot("sale", lambda b: b["sales"] > 0, 28)
+        snapshot("second", lambda b: b["cash"] >= 37, 50)
+        wait_for(lambda: self.colour(689, 33, YELLOW, .50), "letter indicator", 120)
+        snapshot("new-post", lambda b: b["dining"]["post"]["elapsed"] == 90000)
+        self.tap("ledger", (700, 46))
+        self.tap("compare-tips", (525, 67))
+        snapshot("offers", lambda b: b["dining"]["post"]["issue"] == 0)
+        time.sleep(2.5)
+        self.tap("choose", (530, 299) if other else (327, 299), .2, .24)
+        snapshot("accepted", lambda b: b["dining"]["post"]["issue"] == 1)
+        snapshot("tipped", lambda b: b["report"]["neighbour"] > 0, 92)
+        self.tap("inspect", day)
+        self.tap("remaining", (302, 244))
+        time.sleep(1.9)
+        self.tap("continue", (430, 301))
+        wait_for(lambda: self.colour(614, 40, MINT), "return to work")
+        snapshot("saved-up", lambda b: b["dining"]["post"]["left"] == 0 and b["step"] == 0 and b["cash"] >= 56, 86)
+        self.tap("back-to-investment", day)
+        self.tap("estimate", (519, 300))
+        snapshot("quote", lambda b: b["step"] == 0 and b["cash"] >= 45)
+        time.sleep(1.4)
+        self.tap("purchase", (486, 300), .21, .27)
+        snapshot("bought", lambda b: b["equipment"] == 1)
+        time.sleep(2)
+        self.tap("review", day)
+        self.tap("completed", (426, 243))
+        time.sleep(1.5)
+        self.tap("list-back", (650, 63))
+        self.tap("end", close)
+        wait_for(lambda: self.colour(614, 40, MINT), "new cupboard")
+        self.save("resume")
+        verify_invitation(samples, other)
+
     def report_journey(self):
         capture = json.loads((self.out / "starts.json").read_text())
         offset = self.wall - capture["video"]
@@ -504,6 +566,8 @@ class Shop:
             steps = ("tables-built", "floor-built", "hire-built", "clerk-sale", "baker", "register")
         elif "recovered-sale" in times:
             steps = ("set-one", "apply-cheese", "start-auto", "report", "undo-cheese", "recovered-sale")
+        elif "tipped" in times:
+            steps = ("tracked", "sale", "new-post", "accepted", "tipped", "bought")
         elif "manual-sale" in times:
             steps = ("only-cheese", "manual-sale")
         else:
@@ -594,12 +658,14 @@ def exercise(exe, out, mode):
         with subprocess.Popen(command, env=env, stdout=subprocess.DEVNULL) as player:
             shop = None
             try:
-                if mode in ("opening", "decisions", "manual", "staffing", "recovery"):
+                if mode in ("opening", "decisions", "manual", "staffing", "invitation", "alternative", "recovery"):
                     with village_audio.capture(env, Path(work), out):
                         shop = Shop(out)
                         shop.focus(exe)
                         if mode == "opening":
                             shop.opening()
+                        elif mode in ("invitation", "alternative"):
+                            shop.invitation(home, mode == "alternative")
                         elif mode == "recovery":
                             shop.recovery(home)
                         elif mode == "manual":
@@ -635,7 +701,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("player", type=Path, help="Linux player executable")
     parser.add_argument("out", type=Path, help="A new output directory")
-    parser.add_argument("mode", choices=["opening", "latency", "decisions", "manual", "staffing", "recovery"])
+    parser.add_argument("mode", choices=["opening", "latency", "decisions", "manual", "staffing", "invitation", "alternative", "recovery"])
     args = parser.parse_args()
     exe = args.player.resolve(strict=True)
     if exe.name != "CheeseCatBakery.x86_64" or not os.access(exe, os.X_OK):

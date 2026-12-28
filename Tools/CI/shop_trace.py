@@ -218,3 +218,53 @@ def verify_staffing(rows):
         if r["day"] == hire["day"]:
             check(worker["practice"]["register"] == 2 * r["clerkSales"],
                   "Register practice without a matching checkout")
+
+
+def verify_invitation(rows, other):
+    """Fresh 40-gold shop. Distinguish accepting mail from checkout.
+
+    An order may finish between releasing the choice button and reading
+    PlayerPrefs. Compute the tip from sold quantities since the paused offer.
+    """
+    events = ["tracked", "ingredients", "sale", "second", "new-post", "offers", "accepted",
+              "tipped", "saved-up", "quote", "bought"]
+    check([r["event"] for r in rows] == events, "Incomplete letter journey")
+    at = dict(zip(events, rows))
+    start, offer, final = at["tracked"], at["offers"], at["bought"]
+    check(start["cash"] == start["opening"] == 40 and start["sales"] == start["materials"] == 0
+          and not start["automatic"], "Tracking a cabinet charged the till")
+    check(at["ingredients"]["materials"] == 15 and at["sale"]["sales"] == 10, "Wrong first batch")
+    check(offer["day"] == 2 and offer["sold"][1:3] == [1, 0], "Missed the first invitation")
+    for r in (at["new-post"], offer):
+        check(r["post"]["elapsed"] == 90000, "Letter did not wait for the player")
+    same(at["new-post"], offer, "post", "cash", "sold", "day", "sales", "stock", "completed")
+    bread, tip = (2, 3) if other else (1, 2)
+    for i, r in enumerate(rows):
+        name, p, sold = r["event"], r["post"], r["sold"]
+        check(r["automatic"] == (i > 0) and r["day"] == (1 if i < 4 else 2)
+              and r["missionGold"] == 0 and not r["tables"], "Unexpected shop policy or date")
+        check(r["cash"] == r["opening"] + r["sales"] - r["materials"] - r["purchases"]
+              and r["cash"] >= 0, "Unbalanced till at " + name)
+        bought = name == "bought"
+        check(r["investment"] == int(not bought) and r["equipment"] == int(bought)
+              and r["purchases"] == (45 if bought else 0), "Wrong cabinet cost or target")
+        check(min(r["stock"]) >= 0 and sum(r["stock"]) <= (10 if bought else 6), "Stock outside cabinet")
+        check(min(sold) >= 0 and sum(sold) == sold[1] + sold[2] and
+              sum(sold) + r["report"]["tooDear"] + r["report"]["empty"] == r["completed"],
+              "Order count mismatch at " + name)
+        if i:
+            prior = rows[i - 1]
+            if r["day"] == prior["day"]:
+                check(all(a <= b for a, b in zip(prior["sold"], sold)), "Stale sale")
+        active = i >= 6
+        left = 4 - (sum(sold) - sum(offer["sold"])) if active else 0
+        check(0 <= left <= 4 and p["issue"] == int(active) and p["left"] == left,
+              "Extra letter or wrong number of checkouts")
+        check((p["bread"], p["tip"]) == ((bread, tip) if left else (0, 0)), "Wrong offer or expired tip")
+        bonus = (sold[bread] - offer["sold"][bread]) * tip if active else 0
+        check(r["report"]["neighbour"] == bonus and
+              r["sales"] == 10 * sold[1] + 18 * sold[2] + bonus, "Tip without a matching sale")
+    check(at["tipped"]["report"]["neighbour"] > 0 and at["saved-up"]["post"]["left"] == 0
+          and final["sold"][1:3] == [3, 2], "Missing four checkouts")
+    same(at["quote"], final, "day", "opening", "sold", "stock", "sales", "materials")
+    check(at["quote"]["cash"] - final["cash"] == 45, "Cabinet charged twice")

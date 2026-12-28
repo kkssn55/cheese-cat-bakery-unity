@@ -5,7 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from shop_trace import (SAVE, read_both, verify_kitchen, verify_payout, verify_receipt_frames,
+from shop_trace import (SAVE, read_both, verify_invitation, verify_kitchen, verify_payout, verify_receipt_frames,
                         verify_recovery, verify_returns, verify_staffing)
 
 
@@ -135,6 +135,64 @@ class PriceRecoveryTests(unittest.TestCase):
         self.rows[-1].update(sales=20, cash=38)
         with self.assertRaisesRegex(RuntimeError, "first sale"):
             verify_recovery(self.rows)
+
+
+class InvitationTests(unittest.TestCase):
+    def setUp(self):
+        directory = Path(__file__).resolve().parents[2] / "docs/renders/interface"
+        self.cheese = json.loads((directory / "letter.json").read_text(encoding="utf-8"))
+        self.other = json.loads((directory / "croissant.json").read_text(encoding="utf-8"))
+
+    def test_same_menu_two_possible_replies_and_a_paid_installation(self):
+        verify_invitation(self.cheese, False)
+        verify_invitation(self.other, True)
+        for i in (5, 10):
+            for key in ("stock", "sold", "materials", "purchases", "completed"):
+                self.assertEqual(self.cheese[i][key], self.other[i][key], key)
+        self.assertEqual((54, 56), (self.cheese[-1]["cash"], self.other[-1]["cash"]))
+
+    def test_only_a_sale_can_add_a_tip_after_replying(self):
+        self.assertEqual(4, self.cheese[6]["post"]["left"])
+        self.assertEqual(3, self.other[6]["post"]["left"])
+        verify_invitation(self.other, True)
+        self.cheese[6]["cash"] += 2
+        self.cheese[6]["sales"] += 2
+        self.cheese[6]["report"]["neighbour"] = 2
+        with self.assertRaisesRegex(RuntimeError, "matching sale"):
+            verify_invitation(self.cheese, False)
+
+    def test_no_bonuses_for_the_other_loaf(self):
+        self.cheese[7]["report"]["neighbour"] += 2
+        self.cheese[7]["cash"] += 2
+        self.cheese[7]["sales"] += 2
+        with self.assertRaisesRegex(RuntimeError, "matching sale"):
+            verify_invitation(self.cheese, False)
+
+    def test_each_sale_consumes_a_turn_and_the_fourth_clears_the_offer(self):
+        self.cheese[7]["post"]["left"] += 1
+        with self.assertRaisesRegex(RuntimeError, "checkouts"):
+            verify_invitation(self.cheese, False)
+        self.other[8]["post"].update(tip=3, bread=2)
+        with self.assertRaisesRegex(RuntimeError, "expired"):
+            verify_invitation(self.other, True)
+
+    def test_reopening_the_ledger_cannot_send_a_second_letter(self):
+        self.other[7]["post"]["issue"] += 1
+        with self.assertRaisesRegex(RuntimeError, "Extra letter"):
+            verify_invitation(self.other, True)
+
+    def test_target_is_cleared_only_when_the_cabinet_is_installed(self):
+        self.cheese[9]["investment"] = 0
+        self.other[-1]["investment"] = 1
+        for rows, other in ((self.cheese, False), (self.other, True)):
+            with self.assertRaisesRegex(RuntimeError, "cost or target"):
+                verify_invitation(rows, other)
+
+    def test_purchase_has_a_single_debit_even_though_the_till_animates(self):
+        self.cheese[-1]["purchases"] += 45
+        self.cheese[-1]["cash"] -= 45
+        with self.assertRaisesRegex(RuntimeError, "cabinet cost"):
+            verify_invitation(self.cheese, False)
 
 
 class PlayerJourneyTests(unittest.TestCase):
