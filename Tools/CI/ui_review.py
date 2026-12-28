@@ -5,6 +5,7 @@ import math
 import re
 import shutil
 import struct
+import zlib
 from pathlib import Path
 
 
@@ -25,6 +26,48 @@ def check_bubble_crop(size, screen):
 STYLE = ("panels", "dialogues", "cards", "selected", "surfaces", "art", "close")
 
 
+def check_png(path, size):
+    """Check each unmodified Unity RGB/RGBA capture, including the pixel data between the two markers."""
+    def bad():
+        raise ValueError(f"Not a complete PNG {path.name}")
+
+    if path.stat().st_size > 64 * 1024 * 1024:
+        bad()
+    data = memoryview(path.read_bytes())
+    if data[:8] != b"\x89PNG\r\n\x1a\n" or data[8:16] != b"\0\0\0\rIHDR":
+        bad()
+    pos = 8
+    remaining = 0
+    decoder = zlib.decompressobj()
+    while pos + 12 <= len(data):
+        length, tag = struct.unpack_from(">I4s", data, pos)
+        end = pos + 8 + length
+        if end + 4 > len(data) or zlib.crc32(data[pos+4:end]) != struct.unpack_from(">I", data, end)[0]:
+            bad()
+        if tag == b"IHDR":
+            if pos != 8 or length != 13:
+                bad()
+            width, height, bits, colour, encoding, filters, interlace = struct.unpack_from(">IIBBBBB", data, pos+8)
+            if (width, height) != size or not 0 < height < width <= 8192:
+                raise ValueError(f"Unexpected resolution on {path.name}, got {width}x{height}")
+            if (bits, encoding, filters, interlace) != (8, 0, 0, 0) or colour not in (2, 6):
+                bad()
+            remaining = (1 + width * (3 if colour == 2 else 4)) * height
+        elif tag == b"IDAT":
+            try:
+                remaining -= len(decoder.decompress(data[pos+8:end], remaining+1))
+            except zlib.error as exc:
+                raise ValueError(f"Bad pixel data in {path.name}") from exc
+            if remaining < 0 or decoder.unused_data:
+                bad()
+        elif tag == b"IEND":
+            if length or end + 4 != len(data) or not decoder.eof or remaining:
+                bad()
+            return
+        pos = end + 4
+    bad()
+
+
 def check_screen(row, root):
     name = row["file"]
     if not re.fullmatch(r"(?:[a-z]+/)?[A-Za-z0-9-]+\.png", name):
@@ -32,15 +75,12 @@ def check_screen(row, root):
     source = root / name
     if not source.is_file() or source.is_symlink() or not source.resolve().is_relative_to(root.resolve()):
         raise ValueError(f"Missing or invalid frame {name}")
-    with source.open("rb") as picture:
-        signature, length, kind, width, height = struct.unpack(">8sI4sII", picture.read(24))
-        picture.seek(-12, 2)
-        end = picture.read(12)
-    if (signature != b"\x89PNG\r\n\x1a\n" or kind != b"IHDR" or length != 13
-            or end != b"\x00\x00\x00\x00IEND\xaeB\x60\x82"):
-        raise ValueError(f"Not a complete PNG {name}")
-    if (width, height) != (int(row["width"]), int(row["height"])) or width <= height:
-        raise ValueError(f"Unexpected resolution on {name}, got {width}x{height}")
+    width, height = int(row["width"]), int(row["height"])
+    check_png(source, (width, height))
+    for axis, limit in ((("Left", "Right"), width), (("Top", "Bottom"), height)):
+        edges = [float(row["safe" + name]) for name in axis]
+        if not all(math.isfinite(e) and e >= 0 for e in edges) or sum(edges) >= limit:
+            raise ValueError(f"Invalid safe area on {name}")
     for key, low, high in (
         ("controls", 1, 200), ("labels", 1, 500), ("primaries", 0, 1),
         ("minTouchPt", 56, 2000), ("minText", 18, 120), ("contrast", 4.5, 21),
@@ -55,6 +95,8 @@ def check_screen(row, root):
     if (not 0 < surfaces <= 500 or panels + dialogues + cards > surfaces or selected > cards
             or close > 1 or art < close + selected or panels + dialogues > 2):
         raise ValueError(f"Inconsistent paper counts on {name}")
+    if int(row["controls"]) == 1 and row["gap"] != "-":
+        raise ValueError(f"Unexpected gap on single control {name}")
     if int(row["controls"]) > 1 and not 16 <= float(row["gap"]) < width / float(row["scale"]):
         raise ValueError(f"Control gap on {name} was {row['gap']}")
     if not math.isclose(float(row["scale"]), math.sqrt(width * height / (1920 * 1080)), abs_tol=.00051):
@@ -75,6 +117,9 @@ def validate(source, expected=None):
     sizes = {check_screen(r, source) for r in rows}
     if len(sizes) != 1:
         raise ValueError(f"Multiple resolutions in one review {sizes}")
+    for key in ("safeLeft", "safeBottom", "safeRight", "safeTop", "density"):
+        if len({float(r[key]) for r in rows}) > 1:
+            raise ValueError(f"Device changed during UI review ({key})")
     return rows
 
 

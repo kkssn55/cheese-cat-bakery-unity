@@ -1,5 +1,6 @@
 import csv
 import math
+import re
 import struct
 import tempfile
 import unittest
@@ -10,6 +11,19 @@ from unittest import mock
 import compare_interface
 import ios_launch
 import ui_review
+
+
+class CoverageTests(unittest.TestCase):
+    def test_no_shop_page_lost_from_both_review_runs(self):
+        # Comparing two runs cannot detect a page left out of both.
+        folder = Path(__file__).resolve().parent
+        hud = (folder.parents[1] / "Assets/Scripts/Atelier/BakeryHud.cs").read_text(encoding="utf-8")
+        pages = re.search(r"\benum\s+Page\s*\{([^}]+)\}", hud)
+        self.assertIsNotNone(pages)
+        expected = {name.strip() for name in pages[1].split(",") if name.strip()}
+        states = (folder / "ui_states.tsv").read_text(encoding="utf-8").splitlines()
+        self.assertEqual({s.split("\t")[1] for s in states}, expected | {"Rush"})
+        self.assertEqual(len({s.split("\t")[0] for s in states}), len(states))
 
 
 class TicketTests(unittest.TestCase):
@@ -117,7 +131,16 @@ class ScreenTests(unittest.TestCase):
             with self.subTest(missing=key), self.assertRaises(ValueError):
                 ui_review.check_screen({k: v for k, v in self.row.items() if k != key}, self.source)
 
+    def test_safe_area_and_density_cannot_change_between_frames(self):
+        (self.source / "next.png").write_bytes(self.png)
+        for key, value in (("safeBottom", 23), ("density", 3)):
+            self.write(self.row, dict(self.row, file="next.png", **{key: value}))
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError, "Device changed"):
+                ui_review.validate(self.source, self.expected + ["next.png\tOptions"])
+
     def test_single_button_has_no_neighbour(self):
+        with self.assertRaisesRegex(ValueError, "gap"):
+            ui_review.check_screen(dict(self.row, controls=1), self.source)
         self.write(dict(self.row, controls=1, gap="-"))
         ui_review.validate(self.source, self.expected)
 
@@ -127,6 +150,8 @@ class ScreenTests(unittest.TestCase):
         right = dict(left, size="2622x1206", labels="2")
         first = compare_interface.compare([left], [right])
         self.assertEqual([s["changes"] for s in first], ["responsive-labels"] * 2)
+        compact = compare_interface.compare([left], [dict(right, art="3", surfaces="5")])
+        self.assertEqual([s["changes"] for s in compact], ["responsive-labels,responsive-art,responsive-surfaces"] * 2)
         compare_interface.save(first, self.root / "first.tsv")
         with (self.root / "first.tsv").open(newline="", encoding="utf-8") as table:
             earlier = list(csv.DictReader(table, delimiter="\t"))
@@ -152,6 +177,18 @@ class ScreenTests(unittest.TestCase):
             self.write(dict(self.row, safeLeft=inset))
             with self.subTest(inset=inset), self.assertRaisesRegex(ValueError, "safe area"):
                 compare_interface.measurements(self.source, (1920, 1080), self.expected)
+
+    def test_intact_start_and_end_do_not_hide_corrupt_content(self):
+        pixels = self.png.index(b"IDAT") + 4
+        changed = bytearray(self.png)
+        changed[pixels] ^= 1
+        data = zlib.compress(bytes(12))
+        chunk = struct.pack(">I", len(data)) + b"IDAT" + data + struct.pack(">I", zlib.crc32(b"IDAT" + data))
+        for invalid in (changed, self.png[:33] + self.png[-12:],
+                        self.png[:33] + chunk + self.png[-12:], self.png + b"trailing", b""):
+            (self.source / "options.png").write_bytes(invalid)
+            with self.subTest(size=len(invalid)), self.assertRaisesRegex(ValueError, "complete PNG"):
+                ui_review.validate(self.source, self.expected)
 
     def test_reject_truncated_screen(self):
         (self.source / "options.png").write_bytes(self.png[:-1])

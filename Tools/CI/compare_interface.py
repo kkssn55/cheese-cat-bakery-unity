@@ -2,7 +2,6 @@
 import argparse
 import csv
 import hashlib
-import math
 from pathlib import Path
 
 import ui_review
@@ -21,10 +20,6 @@ def measurements(root, screen, expected=None):
     for row in rows:
         if (int(row["width"]), int(row["height"])) != screen:
             raise ValueError(f"Expected {width}x{height} for {row['file']}")
-        for axis, limit in ((("Left", "Right"), width), (("Top", "Bottom"), height)):
-            edges = [float(row["safe" + name]) for name in axis]
-            if not all(math.isfinite(e) and e >= 0 for e in edges) or sum(edges) >= limit:
-                raise ValueError(f"Invalid safe area on {row['file']}")
         row["size"] = f"{width}x{height}"
         row["sha256"] = hashlib.sha256((root / row["file"]).read_bytes()).hexdigest()
     return rows
@@ -57,8 +52,9 @@ def compare(reference, phone, prior=None):
                 changes.append("added")
             # Count label changes for review. Compact layouts reuse a heading
             # for transient notices where the taller screen has a separate row.
-            if left["labels"] != right["labels"]:
-                changes.append("responsive-labels")
+            for key in ("labels", "art", "surfaces"):
+                if left[key] != right[key]:
+                    changes.append("responsive-" + key)
             result.append({**{k: row[k] for k in FIELDS[:-1]}, "changes": ",".join(changes)})
     if previous:
         raise ValueError(f"Prior screen missing from this run: {next(iter(previous))}")
@@ -93,10 +89,11 @@ def main():
     for side in sides:
         print(side[0]["size"], len(side), "states", sum(int(s["controls"]) for s in side), "targets",
               *(f"{k}={min(float(s[k]) for s in side if s[k] != '-'):.3f}" for k in METRICS[:4]))
-    print("Responsive label counts", sum("responsive-labels" in r["changes"] for r in rows) // 2)
+    for key in ("labels", "art", "surfaces"):
+        print("Responsive", key, sum("responsive-" + key in r["changes"] for r in rows) // 2)
     if prior is not None:
         print("Frames to compare with the previous run",
-              sum(r["changes"] not in ("", "responsive-labels") for r in rows))
+              sum(any(k and not k.startswith("responsive-") for k in r["changes"].split(",")) for r in rows))
 
 
 if __name__ == "__main__":
