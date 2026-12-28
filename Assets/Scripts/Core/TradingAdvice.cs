@@ -44,12 +44,45 @@ namespace CheeseCat
 
     public sealed partial class BakeryBusiness
     {
+        public FitOut? TrackedProject => book.investment==0 ? null : (FitOut?)(book.investment-1);
+
+        // Funds, an occupied oven and today's extension limit are temporary. A player
+        // can save for that purchase, but not for a missing prerequisite or a sold-out tier.
+        public bool CanTrack(FitOut item) =>
+            Continuous && (uint)item<=(uint)FitOut.SideOven && (item<=FitOut.Oven ? !Owns(item) : RoomFor(item));
+
+        bool ValidInvestment() => book.investment==0 ||
+            book.investment>0 && book.investment<=(int)FitOut.SideOven+1 && CanTrack((FitOut)(book.investment-1));
+
+        public bool TrackProject(FitOut? item)
+        {
+            if (!Continuous || item.HasValue && !CanTrack(item.Value)) return false;
+            book.investment=item.HasValue ? (int)item.Value+1 : 0;
+            return true;
+        }
+
         public Investment Project(FitOut option)
         {
             if ((uint)option>(uint)FitOut.SideOven) throw new ArgumentOutOfRangeException(nameof(option));
             bool machine=option<=FitOut.Oven;
             int cost=machine ? UpgradePrice(option) : ExpansionPrice(option);
             return new Investment(option,cost,Cash,machine ? !Owns(option) && CanInvest(cost) : CanExpand(option));
+        }
+
+        // Shelf tickets alone. A reference for the next purchase, not an
+        // earnings forecast. Paid trays, tips and future costs stay out of it.
+        public int ShelfValue
+        {
+            get
+            {
+                int total=0;
+                for (int i=1;i<ShopMenu.Slots;i++)
+                {
+                    var id=(Bread)i;
+                    if (Stock(id)>0) total+=Stock(id)*Price(id);
+                }
+                return total;
+            }
         }
 
         public FitOut? NextProject
@@ -94,7 +127,7 @@ namespace CheeseCat
             if (id!=Bread.None && Stock(id)==0) missing++;
             FitOut? next=NextProject;
             Advice Tip(Pressure problem,Suggestion action,Bread bread) =>
-                new Advice(problem,action,bread,WaitingBehind,seconds,missing,next);
+                new Advice(problem,action,bread,WaitingBehind,seconds,missing,TrackedProject ?? next);
 
             if (id!=Bread.None && Reserved(id)==0)
             {

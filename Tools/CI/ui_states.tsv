@@ -63,6 +63,8 @@ interface/ui-trade-open-books.png	Advice
 interface/ui-trade-first-budget.png	Plan
 interface/ui-trade-first-growth.png	Floor
 interface/ui-trade-first-floor.png	Floor
+interface/ui-trade-first-estimate.png	Plan
+interface/ui-trade-first-plan.png	Floor
 interface/ui-trade-hand-pick.png	Floor
 interface/ui-trade-milk-next.png	Floor
 interface/ui-trade-layout.png	Floor
@@ -76,6 +78,11 @@ interface/ui-trade-plan.png	Plan
 interface/ui-trade-focus.png	Floor
 interface/ui-trade-four.png	Floor
 interface/ui-trade-save.png	Plan
+interface/ui-trade-compare.png	Investments
+interface/ui-trade-saving.png	Plan
+interface/ui-trade-calendar.png	Floor
+interface/ui-trade-tracked.png	Advice
+interface/ui-trade-change.png	Investments
 interface/ui-trade-suggested.png	Price
 interface/ui-trade-special.png	Price
 interface/ui-trade-price.png	Tags
@@ -143,7 +150,11 @@ interface/ui-trade-pins-team.png	Team
 interface/ui-trade-gold-pin.png	Pins
 interface/ui-trade-pins-floor.png	Floor
 interface/ui-trade-pin-switch.png	Pins
+interface/ui-trade-long-goal.png	Floor
+interface/ui-trade-oven-cost.png	Investments
 interface/ui-trade-second.png	Plan
+interface/ui-trade-tier.png	Investments
+interface/ui-trade-chosen-oven.png	Plan
 interface/ui-trade-pair.png	Floor
 interface/ui-trade-pan.png	Floor
 interface/ui-trade-near.png	Floor

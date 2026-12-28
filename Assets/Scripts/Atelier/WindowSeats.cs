@@ -200,7 +200,8 @@ namespace CheeseCat.Atelier
         bool FitSeats(BakeryBusiness s,WindowStyle style)
         {
             bool stove=s.Owns(FitOut.SideOven);
-            bool plan=s.Continuous && s.Tables==2 && s.Project(FitOut.Tables).Preview;
+            bool plan=s.Continuous && s.Tables==2 && s.Project(FitOut.Tables).Preview &&
+                s.InspectCounter().Project==FitOut.Tables;
             int count=s.Continuous ? s.Tables : 0;
             if (ShownStyle==style && count==seated && layout==s.TableLayout && showedPlan==plan && stove==Auxiliary) return false;
             if (seated<0 || ShownStyle!=style) SetStyle(style);

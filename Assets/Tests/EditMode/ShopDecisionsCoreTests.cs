@@ -198,6 +198,87 @@ namespace CheeseCat.Tests
             Assert.That(s.Guests==9 && Check(s).TableGuests==2 && s.NextProject==FitOut.Floor);
         }
 
+        [Test]
+        public void CalendarTracksOnePlanWithoutReservingMoneyOrChangingTheQueue()
+        {
+            var s=Open(40).Store;
+            var first=s.InspectCounter();
+            Assert.That(s.TrackedProject,Is.Null);
+            Assert.That(s.TrackProject(FitOut.Showcase) && s.Project(FitOut.Showcase).Shortfall==5);
+            Assert.That(!s.Improve(FitOut.Showcase) && !s.TrackProject(FitOut.Staff) &&
+                !s.TrackProject(FitOut.SideOven) && !s.TrackProject((FitOut)(-1)) && !s.TrackProject((FitOut)8));
+            s=Check(s);
+            Assert.That(s.NextProject==FitOut.Tables && s.InspectCounter().Project==FitOut.Showcase &&
+                s.InspectCounter().Action==first.Action && s.InspectCounter().Problem==first.Problem);
+            Assert.That(s.Cash==40 && s.Purchases==0 && s.Improve(FitOut.Tables));
+            s=Check(s);
+            Assert.That(!s.TrackProject(FitOut.Tables) && s.TrackedProject==FitOut.Showcase &&
+                s.Project(FitOut.Showcase).Shortfall==35 && s.Cash==10);
+            Assert.That(s.TrackProject(null) && Check(s).InspectCounter().Project==FitOut.Floor);
+        }
+
+        [Test]
+        public void CompletingOneTierReleasesThatPinAndALaterTierCanBeSavedForToday()
+        {
+            var s=Open(520).Store;
+            Assert.That(s.TrackProject(FitOut.Showcase) && s.Improve(FitOut.Showcase) &&
+                !s.TrackedProject.HasValue && !s.CanTrack(FitOut.Showcase));
+            Assert.That(s.TrackProject(FitOut.Floor) && s.Improve(FitOut.Floor) && !s.TrackedProject.HasValue);
+            Assert.That(s.TrackProject(FitOut.Floor) && !s.Improve(FitOut.Floor) &&
+                s.Project(FitOut.Floor).Shortfall==0 && !s.Project(FitOut.Floor).Ready);
+            s=Check(s);
+            while (s.Day==1) s.Advance(1000);
+            Assert.That(s.InspectCounter().Project==FitOut.Floor && s.Improve(FitOut.Floor));
+            Assert.That(Check(s).TrackedProject,Is.Null);
+            Assert.That(!s.TrackProject(FitOut.Floor) && s.TrackProject(FitOut.Staff));
+            Assert.That(Check(s).Cash==95);
+        }
+
+        [Test]
+        public void ReturnCanFundAnInvestmentButCannotBuyItOrPayTwice()
+        {
+            const long utc=1785000000;
+            var run=Open();
+            Assert.That(run.Store.TrackProject(FitOut.Showcase));
+            run.Checkpoint(utc);
+            var returned=new ShopRun(Check(run.Store));
+            Assert.That(returned.ResumeShop(utc+BakeryBusiness.OfflineCap));
+            var s=returned.Store;
+            Assert.That(s.Cash>45 && s.ReturnSlip.Pending && s.ReturnSlip.Net==s.Cash-40 &&
+                !s.Owns(FitOut.Showcase) && s.TrackedProject==FitOut.Showcase);
+            returned=new ShopRun(Check(s));
+            Assert.That(!returned.ResumeShop(utc+BakeryBusiness.OfflineCap) && returned.Store.Cash==s.Cash &&
+                returned.Store.TrackedProject==FitOut.Showcase && returned.Store.Purchases==0);
+        }
+
+        [Test]
+        public void ShelfComparisonIsOnlyTheTicketsOnTheCounter()
+        {
+            var s=Open(47,3,false).Store;
+            Assert.That(s.Cash==47 && s.ShelfValue==30);
+            Assert.That(s.TrackProject(FitOut.Mixer) && s.SetTag(Bread.Cheese,130));
+            Assert.That(s.ShelfValue==39 && s.Project(FitOut.Mixer).Shortfall==43 &&
+                s.Cash==47 && s.Sales==0 && s.PerMinute==0);
+            Assert.That(s.Add(Ingredient.Flour) && s.Add(Ingredient.Milk) && s.Knead());
+            Assert.That(s.ShelfValue==39 && s.Cash==32 && !s.Project(FitOut.Mixer).Ready);
+            Assert.That(Check(s).ShelfValue==39);
+        }
+
+        [TestCase(int.MinValue)]
+        [TestCase(-1)]
+        [TestCase(9)]
+        [TestCase(int.MaxValue)]
+        [TestCase(1+(int)FitOut.Staff)]
+        [TestCase(1+(int)FitOut.SideOven)]
+        public void ImpossibleCalendarTargetsCannotCreateAnInvalidQuote(int value)
+        {
+            var b=Open().Store.Snapshot();
+            b.investment=value;
+            Assert.That(BakeryBusiness.TryRestore(b,out _),Is.False);
+            b.investment=0;
+            Assert.That(BakeryBusiness.TryRestore(b,out var s) && s.TrackedProject==null);
+        }
+
         [TestCase(20,false)]
         [TestCase(21,true)]
         [TestCase(30,true)]
@@ -244,7 +325,13 @@ namespace CheeseCat.Tests
             Assert.That(Open(0).Store.InspectCounter().Problem,Is.EqualTo(Pressure.ShortOfFunds));
             var full=Open(40,6).Store;
             full.Promote(Bread.Croissant);
-            Assert.That(full.InspectCounter().Problem==Pressure.Full && full.InspectCounter().Project==FitOut.Showcase);
+            var help=full.InspectCounter();
+            Assert.That(help.Problem==Pressure.Full && help.Project==FitOut.Showcase);
+            Assert.That(full.TrackProject(FitOut.Mixer));
+            var pinned=Check(full).InspectCounter();
+            Assert.That(pinned.Project==FitOut.Mixer && pinned.Problem==help.Problem &&
+                pinned.Action==help.Action && pinned.Bread==help.Bread);
+            Assert.That(full.TrackProject(null) && full.InspectCounter().Project==FitOut.Showcase);
         }
     }
 }

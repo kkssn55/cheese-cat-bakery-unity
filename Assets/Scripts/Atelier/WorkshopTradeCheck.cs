@@ -12,7 +12,7 @@ namespace CheeseCat.Atelier
     public sealed partial class WorkshopEntry
     {
         bool tradeOnly, tradeFilm;
-        const int DecisionViews=133;
+        const int DecisionViews=144;
         int decisionFrame;
 
         // The optional film uses the same pointer events and 20 Hz shop ticks as the
@@ -182,6 +182,28 @@ namespace CheeseCat.Atelier
             Need(!CameraPlan.Focusing && s.Tables==4 && s.Mission.Progress>0,"Lost first shift after purchase");
             RoundTrip();
             yield return "ui-trade-first-floor";
+            // The automatic cook may already have paid for another tray while
+            // the camera showed the window seats. Compare cash at menu entry.
+            int onOpening=s.Cash;
+            ShopClick("Calendar");
+            yield return null;
+            ShopClick("Compare projects");
+            yield return null;
+            ShopClick("Close page");
+            Need(!s.TrackedProject.HasValue && s.Cash==onOpening && KeyNamed("Next project"),
+                "Back changed the next investment");
+            yield return null;
+            ShopClick("Compare projects");
+            yield return null;
+            ShopClick("Track Floor");
+            Need(s.TrackedProject==FitOut.Floor && s.Cash==onOpening,"Did not keep the chosen next room");
+            yield return "ui-trade-first-estimate";
+            ShopClick("Skip purchase");
+            yield return null;
+            ShopClick("Close page");
+            yield return null;
+            Need(Says("증축 "+(120-s.Cash)+" 더"),"Did not show three digits");
+            yield return "ui-trade-first-plan";
 
             // Taking flour by hand, even before the first sale, must retire
             // the automatic shortcut without spending the offered gold.
@@ -258,6 +280,31 @@ namespace CheeseCat.Atelier
             ShopClick("Next project");
             Need(!s.Project(FitOut.Floor).Ready,"Unexpected wings");
             yield return "ui-trade-save";
+            ShopClick("Skip purchase");
+            yield return null;
+            ShopClick("Compare projects");
+            Need(!KeyNamed("Track Tables").interactable && !KeyNamed("Track Staff").interactable &&
+                KeyNamed("Track Showcase").interactable,"Cannot distinguish saving from locked investments");
+            yield return "ui-trade-compare";
+            ShopClick("Track Showcase");
+            Need(s.TrackedProject==FitOut.Showcase && s.Cash==10 && !s.Owns(FitOut.Showcase) &&
+                !KeyNamed("Invest now").interactable && Says("35골드 더 모아요"),"Selecting a plan spent money");
+            yield return "ui-trade-saving";
+            ShopClick("Skip purchase");
+            yield return null;
+            ShopClick("Close page");
+            yield return null;
+            Need(Says("진열대 35 더"),"No amount left on calendar");
+            RoundTrip();
+            yield return "ui-trade-calendar";
+            ShopClick("Calendar");
+            yield return "ui-trade-tracked";
+            ShopClick("Compare projects");
+            yield return "ui-trade-change";
+            ShopClick("Follow advice");
+            Need(!s.TrackedProject.HasValue && s.InspectCounter().Project==FitOut.Floor &&
+                s.Cash==10 && Says("110골드 더 모아요"),"Cannot return to recommended project");
+            yield return null;
             ShopClick("Skip purchase");
             yield return null;
             ShopClick("Special");
@@ -860,6 +907,22 @@ namespace CheeseCat.Atelier
             equipped.day=7;
             equipped.staff=1;
             equipped.equipment=5;
+            var shortOven=equipped.Copy();
+            shortOven.cash=shortOven.opening=17;
+            s=Load(shortOven);
+            Need(s.TrackProject(FitOut.SideOven),"Could not save for another oven");
+            TickBakery(0);
+            yield return null;
+            Need(Says("보조화덕 263 더"),"Wrong amount left for second oven");
+            yield return "ui-trade-long-goal";
+            ShopClick("Calendar");
+            yield return null;
+            ShopClick("Compare projects");
+            yield return "ui-trade-oven-cost";
+            ShopClick("Close page");
+            yield return null;
+            ShopClick("Close page");
+            yield return null;
             s=Load(equipped);
             yield return null;
             ShopClick("Calendar");
@@ -867,7 +930,17 @@ namespace CheeseCat.Atelier
             ShopClick("Next project");
             Need(s.NextProject==FitOut.SideOven,"Wrong next machine");
             yield return "ui-trade-second";
+            ShopClick("Skip purchase");
+            yield return null;
+            ShopClick("Compare projects");
+            Need(KeyNamed("Track Branch").interactable && KeyNamed("Track SideOven").interactable,
+                "New branch and second oven unavailable");
+            yield return "ui-trade-tier";
+            ShopClick("Track SideOven");
+            Need(s.TrackedProject==FitOut.SideOven && s.Cash==400,"Side oven quote spent money");
+            yield return "ui-trade-chosen-oven";
             ShopClick("Invest now");
+            Need(!s.TrackedProject.HasValue && s.Cash==120,"Second oven left the plan pinned");
             owner.Automate(true);
             for (int i=0;i<400 && s.SideBatch.Empty;i++)
             {

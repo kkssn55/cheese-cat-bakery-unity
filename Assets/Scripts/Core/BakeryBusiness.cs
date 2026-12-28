@@ -55,6 +55,8 @@ namespace CheeseCat
         public OrderBook railOrder, parkOrder;
         public VisitBook visits;
         public int visitGold;
+        // Zero in older books. Positive values are one plus a FitOut id, never a purchase.
+        public int investment;
         public CounterReport report, previous;
         public int[] tags, cups;
 
@@ -567,6 +569,13 @@ namespace CheeseCat
         bool CanInvest(int price) => CanManage && Step == BakeStep.Empty && Cash >= price;
         public bool Improve(FitOut item)
         {
+            if (!Buy(item)) return false;
+            if (TrackedProject == item) book.investment = 0;
+            return true;
+        }
+
+        bool Buy(FitOut item)
+        {
             if (item == FitOut.Tables || item == FitOut.SideOven) return Install(item);
             if (item >= FitOut.Floor) return Expand(item);
             if ((uint)item > (uint)FitOut.Oven || Owns(item) || !CanInvest(UpgradePrice(item))) return false;
@@ -603,7 +612,8 @@ namespace CheeseCat
                 return false;
             var store = new BakeryBusiness(record);
             if (!store.ValidTransfer() || !store.ValidExpansion() || !store.ValidPolicy() ||
-                !store.ValidMission() || !store.ValidReturn() || !store.ValidDining() || !store.ValidVisits()) return false;
+                !store.ValidMission() || !store.ValidReturn() || !store.ValidDining() || !store.ValidVisits() ||
+                !store.ValidInvestment()) return false;
             if (record.hint != Bread.None &&
                 (record.hours == ShopHours.Closed || !store.Undiscovered(record.hint))) return false;
             if (!store.Known(record.featured) || !store.Known(record.pinned) ||

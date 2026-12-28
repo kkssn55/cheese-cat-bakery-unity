@@ -72,7 +72,8 @@ namespace CheeseCat.Atelier
         int lastCash=-1,lastRate=int.MinValue,lastCompleted,seenDay,seenSales;
         float coinTime=1;
         Vector2 launch;
-        FitOut? shownProject, focusAfterClose;
+        FitOut? shownProject, shownPin, focusAfterClose;
+        bool couldBuy;
         public bool Arranging { get; private set; }
 
         static string ShortProject(FitOut item) => item switch
@@ -162,7 +163,7 @@ namespace CheeseCat.Atelier
             lastCompleted=Store.Completed;
             coinTime=1;
             flyingCoin.gameObject.SetActive(false);
-            shownProject=focusAfterClose=null;
+            shownProject=shownPin=focusAfterClose=null;
             Arranging=false;
             tapAge=0;
             touchMark.gameObject.SetActive(false);
@@ -237,18 +238,24 @@ namespace CheeseCat.Atelier
             var next=live ? Store.InspectCounter().Project : null;
             var style=next.HasValue ? WindowStyle.Original : Store.NextStyle;
             int styleCost=Store.StyleCost(style);
-            if (lastCash!=Store.Cash || shownProject!=next)
+            var project=next.HasValue ? Store.Project(next.Value) : default;
+            if (lastCash!=Store.Cash || shownProject!=next || shownPin!=Store.TrackedProject || couldBuy!=project.Ready)
             {
                 lastCash=Store.Cash;
                 SetBalance(lastCash);
                 shownProject=next;
+                couldBuy=project.Ready;
+                shownPin=Store.TrackedProject;
                 if (next.HasValue)
                 {
-                    var p=Store.Project(next.Value);
-                    projectName.text=ShortProject(p.Item)+" "+Count(p.Cost);
+                    var p=project;
+                    string amount=!shownPin.HasValue ? Count(p.Cost) : p.Shortfall>0 ? p.Shortfall+" 더" :
+                        p.Ready ? "가능" : p.Item<=FitOut.Oven ? "대기" : "내일";
+                    var projectTitle=shownPin==FitOut.SideOven ? "보조화덕" : ShortProject(p.Item);
+                    projectName.text=projectTitle+" "+amount;
                     preview.sprite=PictureFor(p.Item);
                     preview.material=stock.Print(2,Pigment.Cocoa600);
-                    Surface(dateCard).Paint(p.Shortfall==0 ? Pigment.Cheese400 : Pigment.Cream100);
+                    Surface(dateCard).Paint(p.Ready ? Pigment.Cheese400 : Pigment.Cream100);
                 }
                 else if (styleCost>0)
                 {
@@ -263,7 +270,7 @@ namespace CheeseCat.Atelier
                     projectName.text=live ? "영업 현황" : "오늘 장부";
                 }
             }
-            bool show=!Arranging && (next.HasValue && next!=FitOut.Tables && Store.Project(next.Value).Preview ||
+            bool show=!Arranging && (next.HasValue && next!=FitOut.Tables && project.Preview ||
                 styleCost>0 && Store.Cash>=styleCost*7/10);
             preview.gameObject.SetActive(show);
             if (show)
@@ -400,11 +407,13 @@ namespace CheeseCat.Atelier
             Line($"직접 건넴 {r.assists}개   ·   알바 계산 {Store.ClerkSales}개   ·   팁 {r.AllTips}골드",
                 FirstY-U(106),Theme.caption);
             var p=a.Project;
-            Line(p.HasValue ? Benefit(p.Value) : Store.CanDecorate ?
+            Line(p.HasValue ? (Store.TrackedProject.HasValue ? "내 목표 · " : "")+Benefit(p.Value) : Store.CanDecorate ?
                 StyleName(Store.Decor)+" · 단품과 세트에 맞춰 창가를 꾸며요." : "모든 지점이 문을 열었어요.",FirstY-U(143),Theme.caption);
             var y=FooterY+Row;
             Key(Leaf,"Letter",()=>ShowPage(Page.Post),-StepX,y,CardW,ActionHeight,Store.HasLetter ? "새 편지" : "단골 편지");
-            Key(Leaf,"Work bench",()=>ShowPage(Page.Equipment),0,y,CardW,ActionHeight,"가게 설비");
+            if (p.HasValue)
+                Key(Leaf,"Compare projects",()=>ShowPage(Page.Investments),0,y,CardW,ActionHeight,"투자 비교");
+            else Key(Leaf,"Work bench",()=>ShowPage(Page.Equipment),0,y,CardW,ActionHeight,"가게 설비");
             Key(Leaf,"Special",()=>Select(Store.SuggestSpecial),StepX,y,CardW,ActionHeight,"추천 "+Name(Store.SuggestSpecial));
             Footer("Quick help",ShortAction(a),()=>HelpCounter(a),-1,false);
             if (p.HasValue)
@@ -420,6 +429,76 @@ namespace CheeseCat.Atelier
             else Footer("View team","알바 관리",()=>ShowPage(Page.Team),1);
         }
 
+        static readonly FitOut[] OfferOrder =
+        {
+            FitOut.Tables, FitOut.Showcase, FitOut.Floor, FitOut.Staff, FitOut.Branch,
+            FitOut.Mixer, FitOut.Oven, FitOut.SideOven
+        };
+
+        string InvestmentLabel(FitOut item) => item switch
+        {
+            FitOut.Tables => "좌석 2개 추가", FitOut.Showcase => "진열 10칸",
+            FitOut.Floor => "메뉴 2종 추가", FitOut.Staff => Store.HiringRole==Duty.Register ? "계산 맡기기" : "진열 맡기기",
+            FitOut.Branch => Name(BakeryBusiness.BranchBread(Store.Branches))+" 납품",
+            FitOut.Mixer => "한 판 5개", FitOut.Oven => "굽기 단축", _ => "두 종류 함께"
+        };
+
+        void Track(FitOut? item)
+        {
+            if (!Store.TrackProject(item)) { ShowPage(Page.Investments); return; }
+            Post(Foley.Page);
+            var plan=Store.InspectCounter().Project;
+            if (!plan.HasValue) { ShowPage(Page.Advice); return; }
+            selection=plan.Value;
+            ShowPage(Page.Plan);
+        }
+
+        void InvestmentsPage()
+        {
+            float w=Mathf.Max(CardW,U(276)),gap=Theme.cardGap;
+            float space=Safe.sizeDelta.y-2*Theme.padding-Header-2*gap-TextRow-Gap;
+            float h=Mathf.Max(Touch,Mathf.Min(U(112),space/3));
+            Panel(3*w+2*gap+2*Theme.padding,3*h+2*gap+TextRow+Gap,false);
+            Title("다음 투자 고르기");
+            Line("달력에만 표시해요. 구매 전에는 돈이 나가지 않아요.",FirstY-TextRow/2,Theme.caption);
+            w=(Inner-2*gap)/3;
+            for (int i=0;i<=OfferOrder.Length;i++)
+            {
+                FitOut? option=i==0 ? null : OfferOrder[i-1];
+                var item=option.GetValueOrDefault();
+                bool can=!option.HasValue || Store.CanTrack(item);
+                var card=Key(Leaf,option.HasValue ? "Track "+item : "Follow advice",()=>Track(option),
+                    (i%3-1)*(w+gap),FirstY-TextRow-Gap-h/2-i/3*(h+gap),w,h,null,PaperRole.Card);
+                var face=Face(card);
+                var picture=Draw(face,option.HasValue ? PictureFor(item) : art.Tool("paw"),
+                    -w/2+U(43),0,U(58),U(58));
+                string name="자동 추천",effect="지금 필요한 것";
+                if (option.HasValue)
+                {
+                    name=ShortProject(item);
+                    if (can)
+                    {
+                        name+=" "+Store.Project(item).Cost+"골드";
+                        effect=InvestmentLabel(item);
+                    }
+                    else
+                    {
+                        bool owned=Store.Level(item)==(item>=FitOut.Floor && item<=FitOut.Branch ? 2 : 1);
+                        effect=owned ? "완료" : item==FitOut.Branch ? "채용 필요" :
+                            item==FitOut.SideOven && Store.FloorLevel>0 ? "화덕 교체 필요" : "증축 필요";
+                        picture.material=stock.Print(2,Pigment.Cocoa300);
+                        Symbol(face,owned ? art.Tool("check") : Theme.padlock,-w/2+U(62),-U(19),U(34),
+                            owned ? Pigment.Mint500 : Pigment.Cocoa600);
+                        Disabled(card,effect);
+                    }
+                }
+                bool tracked=Store.TrackedProject==option;
+                Selected(card,tracked);
+                Label(face,name,Theme.body,U(tracked ? 18 : 34),U(16),w-U(tracked ? 124 : 92),TextRow);
+                Label(face,effect,Theme.caption,U(34),-U(17),w-U(92),TextRow);
+            }
+        }
+
         void ProjectPage()
         {
             var item=selection;
@@ -428,13 +507,18 @@ namespace CheeseCat.Atelier
             Title(TitleFor(item));
             Draw(Leaf,PictureFor(item),0,FirstY-U(40),U(78),U(78));
             Line(Benefit(item),FirstY-U(110),Theme.caption);
-            Line($"보유 {Count(Store.Cash)}   ·   비용 {Count(p.Cost)}골드",FirstY-U(151),Theme.caption);
+            Line((Store.TrackedProject==item ? "내 목표   ·   " : "")+
+                $"보유 {Count(Store.Cash)}   ·   비용 {Count(p.Cost)}골드",FirstY-U(151),Theme.caption);
+            string wait=item<=FitOut.Oven && Store.Step!=BakeStep.Empty ? "먼저 진열을 마쳐요" :
+                item>=FitOut.Floor && item<=FitOut.Branch && Store.Expanded ? "다음 영업일에 열려요" : null;
             string why=p.Shortfall>0 ? $"{p.Shortfall}골드 더 모아요" :
-                !p.Ready ? item<=FitOut.Oven ? "먼저 진열을 마쳐요" : "다음 영업일에 열려요" :
-                $"구매 후 {Count(p.Balance)}골드 · 치즈빵 한 개 원가 {Store.Cost(Recipe.Get(Bread.Cheese))}";
+                wait ?? $"구매 후 {Count(p.Balance)}골드 · 치즈빵 한 개 원가 {Store.Cost(Recipe.Get(Bread.Cheese))}";
             Ribbon(why,FirstY-U(197));
             if (p.Ready && p.Balance<Store.Cost(Recipe.Get(Bread.Cheese)))
-                Line("사고 나면 치즈빵 한 개 값도 남지 않아요.",FirstY-U(240),Theme.caption);
+                Line("사고 나면 치즈빵 한 개 구울 돈이 모자라요.",FirstY-U(240),Theme.caption);
+            else if (p.Shortfall>0 && wait!=null) Line(wait,FirstY-U(240),Theme.caption);
+            else if (p.Shortfall>0 && Store.OnDisplay>0)
+                Line($"진열된 빵 {Store.OnDisplay}개 · 가격표 합계 {Count(Store.ShelfValue)}골드",FirstY-U(240),Theme.caption);
             else if (item==FitOut.Tables)
                 Line("적정가 이상에 팔아야 우유도 나가요.",FirstY-U(240),Theme.caption);
             else if (item==FitOut.Staff)

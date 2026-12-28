@@ -109,7 +109,7 @@ namespace CheeseCat.Atelier
             else if (page==Page.Fitting) ShowPage(Page.Interiors);
             else if (page==Page.Supply) ShowPage(Page.Menu);
             else if (page==Page.Introduce) ShowPage(choiceOrigin);
-            else if (page==Page.Plan || page==Page.Menu || page==Page.Post || page==Page.Window) ShowPage(Page.Advice);
+            else if (page==Page.Plan || page==Page.Investments || page==Page.Menu || page==Page.Post || page==Page.Window) ShowPage(Page.Advice);
             else if (page==Page.Camera || page==Page.Picture) ShowPage(Page.Friends);
             else if (page==Page.Daily) ShowPage(Page.Mission);
             else if (page==Page.Friends) ShowPage(Page.Daily);
@@ -166,6 +166,7 @@ namespace CheeseCat.Atelier
                 case Page.Interiors: InteriorsPage(); break;
                 case Page.Fitting: FittingPage(); break;
                 case Page.Plan: ProjectPage(); break;
+                case Page.Investments: InvestmentsPage(); break;
                 case Page.Tags: TagsPage(); break;
                 case Page.Target: TargetPage(); break;
                 case Page.Review: ReviewPage(); break;
