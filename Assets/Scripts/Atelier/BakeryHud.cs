@@ -46,7 +46,7 @@ namespace CheeseCat.Atelier
         Bread chosenBread;
         int offset;
         FitOut selection;
-        Image tipPaper, goldCard, dateCard;
+        Image tipPaper, goldCard, dateCard, balanceCoin;
         Button recipeButton, batchButton, optionsButton, mail;
         int shownGold=-1, targetGold;
         float countTime;
@@ -71,9 +71,9 @@ namespace CheeseCat.Atelier
             dateCard=calendarTab.GetComponent<Image>();
             Surface(calendarTab).Hint="다음 투자와 손님 대기";
             goldCard=Sheet(service,"Balance",PaperRole.Chip,0,0,true);
-            calendar=Caption(Face(calendarTab),"",Theme.smallButton,.07f,.48f,.93f,.95f);
+            calendar=Caption(Face(calendarTab),"",Theme.smallButton,.05f,.48f,.95f,.95f);
             projectName=Caption(Face(calendarTab),"",Theme.caption,.06f,.05f,.94f,.52f);
-            Symbol(goldCard.transform,art.Tool("coin"),-U(52),0,U(36),Pigment.Cheese400);
+            balanceCoin=Symbol(goldCard.transform,art.Tool("coin"),0,0,U(36),Pigment.Cheese400);
             tillGold=Caption(goldCard.transform,"",Theme.body,.29f,.47f,.93f,.95f);
             rate=Caption(goldCard.transform,"",Theme.caption,.26f,.05f,.935f,.51f);
             tipPaper=Sheet(service,"Task",PaperRole.Chip,0,0,true);
@@ -151,6 +151,7 @@ namespace CheeseCat.Atelier
             // project, even when a high-density display grows the touch layer.
             float pill=Mathf.Max(Touch,U(56));
             Place(goldCard.transform,0,1,gold/2,-top/2,gold,pill);
+            FitBalance();
             Place(dateCard.transform,0,1,gold+Gap+date/2,-top/2,date,pill);
             Place(tipPaper.transform,0,1,date+gold+2*Gap+task/2,-top/2,Mathf.Min(task,U(360)),pill);
             float clock=Mathf.Min(task,U(260));
@@ -203,11 +204,29 @@ namespace CheeseCat.Atelier
             FitOvenStatus();
         }
 
+        // Leave the clock and calendar fixed as the total grows.
+        // Six or more digits need a line of their own at 56 pt touch size.
+        void FitBalance()
+        {
+            bool large=LongTotal(shownGold);
+            float d=U(large ? 22 : 36);
+            Position(balanceCoin.transform,large ? -U(57) : -U(52),
+                large ? -.24f*goldCard.rectTransform.rect.height : 0,d,d);
+            FitTotal(tillGold,large ? .07f : .29f,large);
+        }
+
+        void ShowBalance(int amount)
+        {
+            bool resize=shownGold<0 || LongTotal(amount)!=LongTotal(shownGold);
+            tillGold.text=Count(shownGold=amount);
+            if (resize) FitBalance();
+        }
+
         void SetBalance(int amount)
         {
             if (shownGold<0)
             {
-                tillGold.text=Count(shownGold=targetGold=amount);
+                ShowBalance(targetGold=amount);
                 return;
             }
             if (amount==targetGold) return;
@@ -222,13 +241,14 @@ namespace CheeseCat.Atelier
             countTime+=dt;
             float left=Mathf.Clamp01(1-countTime/.28f);
             int next=targetGold+Mathf.RoundToInt((startGold-targetGold)*left*left);
-            if (next!=shownGold) tillGold.text=Count(shownGold=next);
+            if (next!=shownGold) ShowBalance(next);
         }
 
         public void MainStore(bool blockedSave)
         {
             quietBook=blockedSave;
             ResetTrade();
+            SetBalance(Store.Cash);
             // The legacy day uses the ledger key. Keep its old passive date chip
             // transparent to touches on the flour bin directly underneath.
             dateCard.raycastTarget=Store.Continuous;
@@ -413,7 +433,7 @@ namespace CheeseCat.Atelier
         string Cue(RefillPlan first)
         {
             if (Arranging) return "탁자를 끌어요";
-            if (millOffer) return TaskText("재료비 부족","치즈빵 한 개 지원"," · ");
+            if (millOffer) return TaskText("재료비 부족",narrowCue && SmallScreenScale<1 ? "치즈빵 지원" : "치즈빵 한 개 지원"," · ");
             if (first.Count>0)
             {
                 int cost=Store.BatchCost(ShopMenu.Get(first.Id),first.Count);

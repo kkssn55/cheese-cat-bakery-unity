@@ -97,7 +97,7 @@ namespace CheeseCat.Atelier
             return words=>
             {
                 text.text=words;
-                float w=Mathf.Min(Inner-slot,text.preferredWidth+U(16));
+                float w=Mathf.Min(Inner-slot,text.preferredWidth+U(page==Page.Portions && LongTotal(Store.Cash) ? 26 : 16));
                 Position(item.transform,-(w+slot-side)*.5f,row,side,side);
                 Position(text.transform,slot*.5f,row,w,TextRow);
             };
@@ -109,8 +109,9 @@ namespace CheeseCat.Atelier
             int typeSize,float height)
         {
             float slot=diameter+U(7);
+            // Extra room for the fixed-width digits in grouped totals.
             var tag=Label(parent,words,typeSize,0,0,width-slot,height);
-            float w=Mathf.Min(width-slot,tag.preferredWidth+U(9));
+            float w=Mathf.Min(width-slot,tag.preferredWidth+U(words.Length>=7 ? 16 : 9));
             Symbol(parent,art.Tool("coin"),x-(w+slot-diameter)*.5f,y,diameter,Pigment.Cheese400);
             Position(tag.transform,x+slot*.5f,y,w,height);
         }
@@ -593,7 +594,7 @@ namespace CheeseCat.Atelier
                 Surface(post).Paint(Pigment.Cheese400);
                 Surface(post).Hint="단골 편지";
             }
-            else Title($"{Count(Store.Day)}일차 가게 장부",Store.Continuous);
+            else Title(Store.Day>=100000 ? $"{Count(Store.Day)}일차 장부" : $"{Count(Store.Day)}일차 가게 장부",Store.Continuous);
             if (Store.Continuous) TopLink("Growth","확장",()=>ShowPage(Page.Growth));
             var list=Menu();
             if (offset>=list.Count) offset=0;

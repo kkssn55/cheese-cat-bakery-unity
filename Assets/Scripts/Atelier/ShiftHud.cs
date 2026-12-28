@@ -10,7 +10,8 @@ namespace CheeseCat.Atelier
         public Button Tomorrow { get; private set; }
         public Button Sound { get; private set; }
         public Button Haptics { get; private set; }
-        Image wallet, progress, order, loaf, stamp, report, meter, heat;
+        Image wallet, walletCoin, progress, order, loaf, stamp, report, meter, heat;
+        bool wideWallet;
         Text money, count, request, next, summary, score, soundLabel, hapticsLabel, seconds, nextLabel;
         float GaugeWidth => U(248);
         float GaugeHeight => U(64);
@@ -37,8 +38,7 @@ namespace CheeseCat.Atelier
         public void Connect(UnityAction act, UnityAction tomorrow, UnityAction sound, UnityAction haptics)
         {
             wallet=Sheet(shop,"Sales",PaperRole.Chip,U(151),U(56),true);
-            Place(wallet.transform,0,1,U(75.5f),-U(28),U(151),U(56));
-            Symbol(wallet.transform,art.Tool("coin"),-U(44),0,U(36),Pigment.Cheese400);
+            walletCoin=Symbol(wallet.transform,art.Tool("coin"),0,0,U(36),Pigment.Cheese400);
             money=Caption(wallet.transform,"0",Theme.body,.322f,.07f,.94f,.93f);
             progress=Sheet(shop,"Today",PaperRole.Chip,U(168),U(56),true);
             FitBadges();
@@ -88,7 +88,11 @@ namespace CheeseCat.Atelier
 
         void FitBadges()
         {
-            Place(progress.transform,0,1,U(151+84)+Gap,-U(28),U(168),U(56));
+            float width=U(wideWallet ? 220 : 151);
+            Place(wallet.transform,0,1,width/2,-U(28),width,U(56));
+            Position(walletCoin.transform,U(31.5f)-width/2,0,U(36),U(36));
+            FitTotal(money,wideWallet ? .24f : .322f,wideWallet);
+            Place(progress.transform,0,1,width+U(84)+Gap,-U(28),U(168),U(56));
             if (Haptics) FitSwitches();
         }
 
@@ -180,8 +184,14 @@ namespace CheeseCat.Atelier
             // The investment card (issue #14) takes the settlement card's place while it is open.
             ShowOffers(day);
             // The wallet shows this round's takings at once. They are paid out only once, at settlement.
-            string wealth = Count(settling ? day.Gold : day.Gold + day.RoundTally.gold);
-            if (wealth != cachedMoney) money.text = cachedMoney = wealth;
+            int total=day.Gold+(settling ? 0 : Mathf.Min(OvenDay.MaxGold-day.Gold,day.RoundTally.gold));
+            if (wideWallet!=LongTotal(total))
+            {
+                wideWallet=LongTotal(total);
+                FitBadges();
+            }
+            string wealth=Count(total);
+            if (wealth!=cachedMoney) money.text=cachedMoney=wealth;
             string badge = $"{day.Round}판 {(day.RoundLeftMs+999)/1000}초";
             if (badge != cachedBadge) count.text = cachedBadge = badge;
             bool serving = !settling;

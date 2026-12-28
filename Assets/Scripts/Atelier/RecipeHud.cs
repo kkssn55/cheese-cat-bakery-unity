@@ -85,7 +85,8 @@ namespace CheeseCat.Atelier
                 string words=locked || costing ? price : Count(Store.Price(r.Id))+" · "+price;
                 CoinLabel(face,words,0,-recipeHeight*.265f,CardW-U(16),U(landscape ? 24 : 28),Theme.caption,TextRow);
             }
-            Selected(tile,current);
+            // The shorter landscape cards share the name row with the badge.
+            Selected(tile,current,smallBadge:landscape && SmallScreenScale<1);
         }
 
         string QuoteBatch(Recipe recipe)

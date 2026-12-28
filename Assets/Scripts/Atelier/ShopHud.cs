@@ -146,7 +146,10 @@ namespace CheeseCat.Atelier
             // At 568 x 320 pt the two rows have space for full-size taps,
             // but growing all the words by that factor wraps the first action.
             float fit=Mathf.Min(1,screenWidth/(density*Acceptance.CompactWidth));
-            Unit=Mathf.Max(1,Mathf.Max(.60f/scale,Touch/104f*fit));
+            // The 360 px design uses a 12 px raster floor. Below it, scale
+            // these two pixel hints together, keeping the theme size and
+            // the physical touch target independent.
+            Unit=Mathf.Max(1,Mathf.Max(.60f*SmallScreenScale/scale,Touch/104f*fit));
             float margin=Mathf.Ceil(Theme.inset*scale)+1;
             float guide=EdgeGuide(density)+1;
             last=Rect.MinMaxRect(Mathf.Max(safe.xMin+margin,guide),safe.yMin+margin,
@@ -163,6 +166,8 @@ namespace CheeseCat.Atelier
                 if (Blocked) ShowPage(page);
             }
         }
+
+        float SmallScreenScale => Mathf.Min(1,(float)height/Acceptance.CompactHeight);
 
         void FitWelcome()
         {

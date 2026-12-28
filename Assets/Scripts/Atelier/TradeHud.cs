@@ -258,7 +258,7 @@ namespace CheeseCat.Atelier
             calendarDay=Store.Day;
             shiftHint=hint;
             string prompt=hint switch { 1 => "교대", 2 => "휴식", 3 => "복귀", _ => "진열" };
-            calendar.text=hint!=0 && Store.Day<10000 ? Store.Day+"일 · "+prompt :
+            calendar.text=hint!=0 && Store.Day<10000 ? Gold(Store.Day)+"일 · "+prompt :
                 Store.Day<100 ? Store.Day+"일차" : Gold(Store.Day)+"일";
             Surface(dateCard).Hint=hint==0 ? "다음 투자와 손님 대기" : hint==4 ?
                 "진열 담당과 다음 투자" : "알바 "+prompt+"와 다음 투자";
@@ -293,8 +293,8 @@ namespace CheeseCat.Atelier
             {
                 coinTime=Mathf.Min(1,coinTime+dt/.38f);
                 flyingCoin.gameObject.SetActive(coinTime<1);
-                Vector2 end=new Vector2(goldCard.rectTransform.anchoredPosition.x-U(52),
-                    Safe.sizeDelta.y+goldCard.rectTransform.anchoredPosition.y);
+                Vector2 end=Vector2.up*Safe.sizeDelta.y+goldCard.rectTransform.anchoredPosition+
+                    balanceCoin.rectTransform.anchoredPosition;
                 float t=1-(1-coinTime)*(1-coinTime);
                 var point=Vector2.Lerp(launch,end,t);
                 point.y=Mathf.Min(Safe.sizeDelta.y-U(20),point.y+U(82)*4*t*(1-t));
@@ -810,8 +810,10 @@ namespace CheeseCat.Atelier
                 var card=Key(Leaf,option.HasValue ? "Track "+item : "Follow advice",()=>Track(option),
                     (i%3-1)*(w+gap),FirstY-TextRow-Gap-h/2-i/3*(h+gap),w,h,null,PaperRole.Card);
                 var face=Face(card);
+                bool narrow=w<U(274);
+                float pictureWidth=U(narrow ? 48 : 58);
                 var picture=Draw(face,option.HasValue ? PictureFor(item) : art.Tool("paw"),
-                    -w/2+U(43),0,U(58),U(58));
+                    -w/2+U(14)+pictureWidth/2,0,pictureWidth,pictureWidth);
                 string name="자동 추천",effect="지금 필요한 것";
                 int price=0;
                 if (option.HasValue)
@@ -835,7 +837,7 @@ namespace CheeseCat.Atelier
                 }
                 bool tracked=Store.TrackedProject==option;
                 Selected(card,tracked);
-                float left=-w/2+U(80), right=w/2-U(tracked ? 41 : 12);
+                float left=-w/2+U(22)+pictureWidth, right=w/2-U(tracked ? 41 : 12);
                 if (price>0)
                 {
                     // Allow three digits after the picture. Leave the top right

@@ -64,7 +64,7 @@ namespace CheeseCat.Atelier
                 // Leave the right ear clear of the check on every coat.
                 Draw(Face(key),art.coats[i],-tile*.095f,tile*.135f,tile*.61f,tile*.61f,"Portrait");
                 Caption(Face(key),CoatNames[i],Theme.caption,.04f,.035f,.96f,.30f);
-                Selected(key,true,portrait:true);
+                Selected(key,true,smallBadge:true);
                 Coats[i]=key;
             }
             Choose(Coat.Cheese);

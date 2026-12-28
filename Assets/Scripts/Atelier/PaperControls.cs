@@ -22,6 +22,17 @@ namespace CheeseCat.Atelier
         bool Compact => Touch>100;
         int Type(int px) => Mathf.CeilToInt(U(px));
         internal static string Count(int n) => n.ToString("N0",CultureInfo.InvariantCulture);
+        static bool LongTotal(int amount) => amount>=100000;
+
+        // TextGenerator measures proportional glyphs. Leave enough width
+        // for nine tabular digits and both thousands separators as well.
+        void FitTotal(Text label,float left,bool large)
+        {
+            var rect=label.rectTransform;
+            rect.anchorMin=new Vector2(left,rect.anchorMin.y);
+            label.resizeTextMaxSize=Mathf.Max(label.resizeTextMinSize,Type(large ? Theme.caption : Theme.body));
+        }
+
         static PaperSurface Surface(Component target) => target.GetComponent<PaperSurface>();
         static RectTransform Face(Component target) => Surface(target).Face;
 
@@ -84,7 +95,7 @@ namespace CheeseCat.Atelier
             // TextGenerator fits in integer device pixels. On a 1024x768 tablet
             // 19 canvas units can truncate to 11 px, just under the 18-unit floor.
             int minPixels=Mathf.CeilToInt(Theme.minimum*scale-.0001f);
-            int floor=Mathf.Max(Mathf.CeilToInt(Mathf.Max(11.6f,minPixels)/scale-.0001f),Type(Theme.minimum));
+            int floor=Mathf.Max(Mathf.CeilToInt(Mathf.Max(11.6f*SmallScreenScale,minPixels)/scale-.0001f),Type(Theme.minimum));
             var actual=Mathf.Max(floor,Type(size));
             text.fontSize=actual;
             text.resizeTextForBestFit=true;
@@ -170,7 +181,7 @@ namespace CheeseCat.Atelier
             return x;
         }
 
-        void Selected(Button button,bool on,bool portrait=false)
+        void Selected(Button button,bool on,bool smallBadge=false)
         {
             Surface(button).Paint(Cream100,on);
             var face=Face(button);
@@ -181,11 +192,11 @@ namespace CheeseCat.Atelier
                 return;
             }
             if (!on) return;
-            float d=U(portrait ? 24 : 32);
+            float d=U(smallBadge ? 24 : 32);
             var badge=Sheet(face,"Chosen",PaperRole.Gauge,d,d);
             Surface(badge).Paint(Mint500);
             Surface(badge).Style(noShadow:true);
-            float inset=d*(portrait ? .52f : .62f);
+            float inset=d*(smallBadge ? .52f : .62f);
             Place(badge.transform,1,1,-inset,-inset,d,d);
             Symbol(badge.transform,art.Tool("check"),0,0,.65f*d,Cocoa900);
         }
