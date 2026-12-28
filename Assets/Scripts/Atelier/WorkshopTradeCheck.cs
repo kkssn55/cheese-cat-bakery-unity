@@ -12,7 +12,7 @@ namespace CheeseCat.Atelier
     public sealed partial class WorkshopEntry
     {
         bool tradeOnly, tradeFilm;
-        const int DecisionViews=255;
+        const int DecisionViews=268;
         int decisionFrame;
 
         // The optional film uses the same pointer events and 20 Hz shop ticks as the
@@ -1401,13 +1401,15 @@ namespace CheeseCat.Atelier
             ShopClick("Orders 0");
             yield return "ui-trade-rail";
             ShopClick("Offer 1");
-            Need(s.Contract(0).Bread==Bread.Loaf && s.Shipped==0,"An estimate spent real stock");
+            Need(s.Contract(0).Bread==Bread.Loaf && s.Shipped==0 &&
+                Says("지금 2개 납품 시 +22골드   ·   본점에 1개 남아요"),"Stock or estimate changed");
             yield return "ui-trade-alternate";
             ShopClick("Sign order");
-            Need(s.Contract(0).Bread==Bread.Cheese && s.Spare(Bread.Cheese)==2,"No new contract");
+            Need(s.Contract(0).Bread==Bread.Cheese && s.Spare(Bread.Cheese)==2 &&
+                Says("치즈빵 여유 2개 · 공원점은 개당 1골드 더 줘요."),"Missing price difference");
             yield return "ui-trade-joined";
             ShopClick("Ship 0");
-            Need(s.Stock(Bread.Cheese)==2 && s.BranchIncome==11 && s.Dispatches(0)==1,"Transfer missed the till");
+            Need(s.Stock(Bread.Cheese)==2 && s.BranchIncome==11 && s.Dispatches(0)==1 && Says("역 앞점 · 치즈빵 한 개 +11골드"),"Transfer missed the till");
             yield return null;
             ShopClick("Orders 0");
             yield return null;
@@ -1422,7 +1424,8 @@ namespace CheeseCat.Atelier
             ShopClick("Close page");
             yield return null;
             ShopClick("Ship 1");
-            Need(!s.CanShip(0) && !s.CanShip(1) && s.Stock(Bread.Cheese)==1,"Lost the guest's loaf");
+            Need(!s.CanShip(0) && !s.CanShip(1) && s.Stock(Bread.Cheese)==1 &&
+                Says("공원점 · 치즈빵 한 개 +12골드"),"Lost the guest's loaf");
             RoundTrip();
             yield return "ui-trade-protected";
             ShopClick("Close page");
@@ -2541,6 +2544,156 @@ namespace CheeseCat.Atelier
             yield return "ui-trade-fair-room";
             ShopClick("Keep fair board");
             RoundTrip();
+
+            // The unopened store must not create a target. Follow the first
+            // missing step from the dispatch sheet without paying for it.
+            IEnumerable<string> OpenDispatch()
+            {
+                yield return null;
+                ShopClick("Day");
+                yield return null;
+                ShopClick("Growth");
+                yield return null;
+                ShopClick("Dispatch");
+            }
+            s=Load(seed.Snapshot());
+            foreach (var v in OpenDispatch()) yield return v;
+            Need(Says("매장 증축 · 120골드") && !Says("자동 꺼짐"),"No path to the first outlet");
+            yield return "ui-trade-first-site";
+            ShopClick("Next outlet");
+            Need(Says("매장 증축") && !KeyNamed("Confirm growth").interactable && s.FloorLevel==0,
+                "A locked branch charged the player");
+            var station=seed.Snapshot();
+            station.day=12;
+            station.floor=station.staff=station.branches=1;
+            station.opening=station.cash=350;
+            s=Load(station);
+            owner.Automate(true);
+            foreach (var v in OpenDispatch()) yield return v;
+            Need(Says("매장 증축 · 260골드") && Says("식빵 목표 0개") &&
+                !hud.Safe.GetComponentsInChildren<Button>().Any(x=>x.name=="Cheese goal" || x.name=="Auto ship 1"),
+                "Closed outlet has an active contract");
+            yield return "ui-trade-one-site";
+            ShopClick("Auto ship 0");
+            Need(s.AutoShip(0) && Says("자동 대기"),"Zero-target outlet not explained");
+            yield return "ui-trade-no-loaf";
+            ShopClick("Orders 0");
+            yield return null;
+            ShopClick("Order target");
+            Need(s.Goal(Bread.Loaf)==0 && Says("목표만 적용") &&
+                Says($"목표 1개 · 지금 1개 구우면 재료비 {s.BatchCost(ShopMenu.Loaf,1)}골드"),"Target or material cost changed");
+            yield return "ui-trade-one-loaf";
+            ShopClick("Back to outlets");
+            Need(s.Goal(Bread.Loaf)==0 && s.Shipped==0,"Cancelling changed the policy");
+            yield return null;
+            ShopClick("Orders 0");
+            yield return null;
+            ShopClick("Order target");
+            yield return null;
+            ShopClick("Sign order");
+            Need(s.Goal(Bread.Loaf)==1 && s.Shipped==0 && s.Materials==0 && Says("자동 켜짐"),"Bad target change");
+            RoundTrip();
+            yield return "ui-trade-route-ready";
+            ShopClick("Next outlet");
+            Need(Says("매장 증축") && KeyNamed("Confirm growth").interactable,"Wrong second outlet step");
+            yield return null;
+            ShopClick("Confirm growth");
+            Need(s.FloorLevel==2 && s.Cash==90,"Second floor did not cost 260");
+            yield return null;
+            ShopClick("Dispatch");
+            Need(Says("후추 채용 · 200골드"),"Expansion did not reveal the next hire");
+            yield return "ui-trade-next-hire";
+            RoundTrip();
+
+            var lateTray=seed.Snapshot();
+            lateTray.day=12;
+            lateTray.floor=lateTray.staff=lateTray.branches=2;
+            lateTray.regulars=2;
+            lateTray.opening=90;
+            lateTray.equipment=7;
+            lateTray.stock[1]=lateTray.made[1]=2;
+            lateTray.materials=8;
+            lateTray.cash=82;
+            s=Load(lateTray);
+            lateTray.completed=lateTray.missed=s.Guests-1;
+            s=Load(lateTray);
+            Need(s.PostMenu(1<<(int)Bread.Cheese) && s.Order(0,1),"Cannot stage the last order");
+            s.Advance(BakeryBusiness.Visit+1200);
+            Need(s.PreviewTomorrow && s.Served==1 && s.Stock(Bread.Cheese)==1,"No overnight reservation");
+            RoundTrip();
+            foreach (var v in OpenDispatch()) yield return v;
+            Need(Says("내일 몫") && !KeyNamed("Ship 0").interactable && !KeyNamed("Ship 1").interactable,
+                "Last piece of tomorrow's order is offered to the branches");
+            yield return "ui-trade-overnight";
+            ShopClick("Orders 0");
+            Need(Says("마지막 한 개는 내일 첫 손님 몫이에요."),"Conditions lost the reservation");
+            yield return "ui-trade-first-loaf";
+            ShopClick("Back to outlets");
+            Need(s.Shipped==0 && s.Stock(Bread.Cheese)==1,"Reviewing terms shipped a loaf");
+            RoundTrip();
+
+            foreach (bool overbooked in new[]{false,true})
+            {
+                var shortBook=seed.Snapshot();
+                shortBook.floor=shortBook.staff=shortBook.branches=1;
+                shortBook.opening=shortBook.cash=overbooked ? 40 : 0;
+                s=Load(shortBook);
+                Need(s.SetAutoShip(0,true) && s.SetGoal(Bread.Cheese,overbooked ? 4 : 3),"Could not stage a new route");
+                owner.Automate(true);
+                foreach (var v in OpenDispatch()) yield return v;
+                yield return null;
+                ShopClick("Orders 0");
+                yield return null;
+                ShopClick("Order target");
+                string warning=overbooked ? "목표 1개로 올리면 진열 1칸 부족 · 팔리면 보충해요." :
+                    $"목표 1개 · 한 개를 구우려면 {s.BatchCost(ShopMenu.Loaf,1)}골드 더 필요해요.";
+                Need(Says(warning) && s.Goal(Bread.Loaf)==0 && s.Shipped==0,"Missing cost of a loaf on the contract");
+                yield return overbooked ? "ui-trade-route-space" : "ui-trade-route-cash";
+                ShopClick("Close page");
+                Need(s.Cash==shortBook.cash && s.Goal(Bread.Loaf)==0,"Review spent cash");
+                RoundTrip();
+            }
+            s=Load(branches);
+            Need(s.Order(0,1) && s.Ship(1),"Could not supply the higher bidder");
+            foreach (var v in OpenDispatch()) yield return v;
+            Need(Says("지점 매출 12골드") && s.Spare(Bread.Cheese)==1 && s.Shipped==1,"Stale surplus after selling to the park");
+            yield return "ui-trade-route-total";
+            ShopClick("Ship 0");
+            Need(s.Cash==branches.cash+23 && s.Shipped==2 && s.Stock(Bread.Cheese)==1 &&
+                !KeyNamed("Ship 1").interactable && !KeyNamed("Ship 0").interactable,"Counted shared surplus twice");
+            RoundTrip();
+            // A counter payment and an automatic delivery share one coin
+            // flight. Show the two amounts separately, including a final
+            // invitation tip in the counter amount only.
+            foreach (bool invite in new[]{false,true})
+            {
+                var till=seed.Snapshot();
+                till.floor=till.staff=till.branches=2;
+                till.stock[1]=till.made[1]=3;
+                till.materials=15;
+                till.cash=25;
+                if (invite) till.dining.post=new NeighbourPost {issue=1, left=1, bread=Bread.Cheese, tip=2};
+                s=Load(till);
+                int site=invite ? 1 : 0;
+                Need(s.PostMenu(1<<(int)Bread.Cheese) && s.Order(0,1) && s.SetAutoShip(site,true),"No active route");
+                owner.Automate(true);
+                for (int i=0;i<120 && s.Served==0;i++) TickBakery(.05f);
+                int paid=invite ? 12 : 10;
+                string amounts=invite ? "본점 +12 (팁 2 포함)\n공원점 +12골드" : "본점 +10골드\n역 앞점 +11골드";
+                Need(s.CheckoutBranch==site && s.Served==1 && s.Shipped==1 && s.LastPrice==paid &&
+                    s.Sales==paid+s.Contract(site).Price && Says(amounts),"Automatic receipt mixed price, tips or dispatch");
+                yield return invite ? "ui-trade-route-tip" : "ui-trade-route-sale";
+                int sold=s.Sales;
+                ShopClick("Order");
+                Need(hud.ActivePage=="Dispatch" && s.Sales==sold && s.Shipped==1,"Receipt charged or opened wrong page");
+                yield return null;
+                ShopClick("Close page");
+                yield return null;
+                ShopClick("Close page");
+                for (int i=0;i<60 && s.Customer==BuyerStep.Leaving;i++) TickBakery(.05f);
+                Need(s.CheckoutBranch==-1 && !Says(amounts) && s.Sales==sold,"Stale dispatch receipt");
+                RoundTrip();
+            }
             audible=before;
             Debug.Log($"Bakery trading {Screen.width} screens={DecisionViews} assist=1 clerk=1 handoffMs=320 focusMs=600 zoom=0.8..1.6");
         }

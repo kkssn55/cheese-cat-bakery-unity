@@ -296,7 +296,9 @@ namespace CheeseCat.Atelier
         (int day,int guest,BuyerStep step,bool ready,int deal) priorCounter;
         void TicketPage()
         {
-            if (priorCounter==Counter) CustomerPage();
+            if (priorCounter!=Counter) return;
+            if (Store.CheckoutBranch>=0) ShowPage(Page.Dispatch);
+            else CustomerPage();
         }
         bool openingOffer, millOffer, narrowCue;
 

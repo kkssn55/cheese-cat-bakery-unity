@@ -222,6 +222,12 @@ namespace CheeseCat.Atelier
 
         string TicketLine(Bread id,bool waiting)
         {
+            int sent=Store.CheckoutBranch;
+            if (sent>=0)
+            {
+                string paid=ticketTip>0 ? $"+{Store.LastPrice} (팁 {ticketTip} 포함)" : $"+{Store.LastPrice}골드";
+                return $"본점 {paid}\n{SiteName(sent)} +{Store.Contract(sent).Price}골드";
+            }
             if (Store.Wanted==Bread.None) return ticketTip>0 ?
                 $"+{Store.LastPrice} 골드\n팁 {ticketTip}골드 포함" : "+"+Store.LastPrice+" 골드";
             if (Store.CanServe) return Store.WindowOrder(id,Store.Price(id))>0 ?

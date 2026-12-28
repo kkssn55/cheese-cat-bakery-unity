@@ -7,6 +7,21 @@ namespace CheeseCat.Atelier
         int outlet,proposedOrder;
         bool raiseTarget;
 
+        string DispatchCost(int pick,int target)
+        {
+            var supply=Store.EstimateDispatchGoal(outlet,pick);
+            string goal=$"목표 {target}개";
+            if (supply.SpaceAtTargets<0) return $"{goal}로 올리면 진열 {-supply.SpaceAtTargets}칸 부족 · 팔리면 보충해요.";
+            if (supply.Missing==0) return $"{goal} · 이미 준비한 빵이 있어요. 더 굽지 않아요.";
+            if (supply.Batch==0)
+            {
+                var id=BakeryBusiness.Terms(outlet,pick).Bread;
+                int shortfall=Store.BatchCost(ShopMenu.Get(id),1)-Store.Cash;
+                return $"{goal} · 한 개를 구우려면 {shortfall}골드 더 필요해요.";
+            }
+            return $"{goal} · 지금 {supply.Batch}개 구우면 재료비 {supply.Bill}골드";
+        }
+
         // Quoted prices only apply to this outlet. Preview ingredient margin
         // separately from the counter's remaining tickets and yesterday's sales.
         void OffersPage()
@@ -17,9 +32,9 @@ namespace CheeseCat.Atelier
             int pick=proposedOrder;
             var choice=BakeryBusiness.Terms(outlet,pick);
             int goal=Store.Goal(choice.Bread), suggested=Store.DispatchGoal(choice.Bread);
-            bool topUp=!tomorrow && goal<suggested && suggested>1;
+            bool topUp=!tomorrow && goal<suggested && (suggested>1 || Store.AutoShip(outlet));
             bool changeGoal=topUp && raiseTarget;
-            Title(SiteName(outlet)+(topUp ? " · 납품" : outlet==0 ? "   ·   출근길 포장" : "   ·   소풍 간식"));
+            Title(SiteName(outlet)+(topUp ? " · 납품" : outlet==0 ? "   ·   출근길 포장" : "   ·   소풍 간식"),topUp);
             if (topUp)
             {
                 var option=TopLink("Order target",$"목표 {goal}→{suggested}",()=>
@@ -30,7 +45,8 @@ namespace CheeseCat.Atelier
                 if (changeGoal) Surface(option).Paint(Pigment.Cheese400,true);
             }
             Line(tomorrow ? "오늘 납품한 빵은 그대로 두고 내일부터 바꿔요." :
-                changeGoal ? $"확인하면 본점 {Name(choice.Bread)} 목표도 {suggested}개로 올려요." :
+                changeGoal ? DispatchCost(pick,suggested) :
+                topUp && suggested==1 ? "자동 납품하려면 목표가 필요해요. 왼쪽 위에서 선택해요." :
                 topUp ? $"본점 손님 몫까지 목표 {suggested}개 추천 · 왼쪽 위에서 선택해요." :
                 "첫 납품 전이라 지금 바꿀 수 있어요.",FirstY-U(17),Theme.caption);
             float h=Mathf.Min(U(186),AlbumSpace-U(120));
@@ -51,7 +67,7 @@ namespace CheeseCat.Atelier
                 Draw(row,art.MenuPicture(offer.Bread),0,(h-size)*.5f-U(5),size,size);
                 Label(row,Name(offer.Bread),Theme.body,0,-h/2+U(72),CardW-U(14),U(32),TextAnchor.MiddleCenter,true);
                 Label(row,$"{offer.Price}골드 × {offer.Pieces}개",Theme.caption,0,-h/2+U(44),CardW-U(10),U(27));
-                string line=!known ? "레시피 필요" : i==current.next ? tomorrow ? "내일 납품" : "지금 납품" :
+                string line=!known ? "레시피 필요" : i==current.next ? tomorrow ? "내일 계약" : "오늘 계약" :
                     $"최대 매출 {offer.Pieces*offer.Price}";
                 Label(row,line,Theme.caption,0,-h/2+U(18),CardW-U(12),U(27));
                 if (!known) Disabled(card,Name(offer.Bread)+"을 먼저 배워요");
@@ -66,22 +82,24 @@ namespace CheeseCat.Atelier
             float top=y-h*.5f;
             Line($"오늘 원가로 모두 팔면   ·   매출 {choice.Pieces*choice.Price}   ·   이익 {Signed(margin)}골드",
                 top-U(21),Theme.caption);
-            int inStore=Store.Stock(choice.Bread), free=Store.Spare(choice.Bread);
-            int sending=Mathf.Min(choice.Pieces,free);
+            int inStore=Store.Stock(choice.Bread);
+            int sending=Store.AvailableToShip(outlet,pick);
             string stock=tomorrow ? $"현재 재고 {inStore}개 · 자동 목표 {Store.Goal(choice.Bread)}개   ·   내일 다시 계산해요" :
                 inStore==0 ? $"{Name(choice.Bread)} 진열 전 · 현재 자동 목표 {goal}개" :
-                sending==0 ? "남은 한 개는 본점 손님 몫이에요." :
-                $"지금 {inStore}개 중 {sending}개를 보내면   ·   본점에 {inStore-sending}개 남아요";
+                sending==0 && Store.Spare(choice.Bread)>0 ? "지갑에 자리가 없어요. 먼저 투자할 곳을 골라 보세요." :
+                sending==0 ? Store.PreviewTomorrow ? "마지막 한 개는 내일 첫 손님 몫이에요." :
+                    "남은 한 개는 본점 손님 몫이에요." :
+                $"지금 {sending}개 납품 시 +{sending*choice.Price}골드   ·   본점에 {inStore-sending}개 남아요";
             Line(stock,top-U(57),Theme.caption);
             Footer("Back to outlets","납품표",BackPage,-1,false);
             var apply=Footer("Sign order",changeGoal ? pick==current.next ? "목표만 적용" : "조건과 목표 적용" :
-                tomorrow ? "내일부터 변경" : "지금 변경",()=>
+                tomorrow ? "내일부터 변경" : "계약 바꾸기",()=>
             {
                 if (!Store.Order(outlet,pick)) return;
                 if (changeGoal) Store.SetGoal(choice.Bread,suggested);
                 Post(Foley.Page);
                 ShowPage(Page.Dispatch);
-                Toast(changeGoal ? $"{Name(choice.Bread)} 목표 {suggested}개 · {SiteName(outlet)} 납품" :
+                Toast(changeGoal ? $"{Name(choice.Bread)} 목표 {suggested}개 · {SiteName(outlet)}" :
                     SiteName(outlet)+(tomorrow ? " · 내일부터 " : " · 오늘부터 ")+Name(choice.Bread));
             },1);
             if (pick==current.next && !changeGoal) Disabled(apply,topUp ? "왼쪽 위에서 목표를 선택해요" : "다른 납품 조건을 골라요");

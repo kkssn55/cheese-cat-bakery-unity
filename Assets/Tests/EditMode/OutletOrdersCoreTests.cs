@@ -41,6 +41,110 @@ namespace CheeseCat.Tests
             Assert.That(Reload(s).Orders(0),Is.EqualTo(default(OrderBook)));
         }
 
+        [TestCase(0,0,0,FitOut.Floor)]
+        [TestCase(1,0,0,FitOut.Staff)]
+        [TestCase(2,1,0,FitOut.Branch)]
+        [TestCase(1,1,1,FitOut.Floor)]
+        [TestCase(2,1,1,FitOut.Staff)]
+        [TestCase(2,2,1,FitOut.Branch)]
+        [TestCase(2,2,2,null)]
+        public void AnUnopenedOutletPointsToTheFirstMissingStep(int floor,int staff,int branches,FitOut? next)
+        {
+            var s=Shop(floor,staff,branches,cash:600).Store;
+            Assert.That(s.NextOutletStep,Is.EqualTo(next));
+            if (!next.HasValue) return;
+            Assert.That(s.RoomFor(next.Value) && s.Improve(next.Value));
+            Assert.That(!s.CanExpand(FitOut.Branch));
+            Assert.That(Reload(s).NextOutletStep,Is.Not.EqualTo(next));
+        }
+
+        [Test]
+        public void AQuoteCannotSpendTheSameSurplusTwiceOrCountTomorrowsRate()
+        {
+            var s=With(Bread.Cheese,5);
+            int cash=s.Cash;
+            Assert.That(s.AvailableToShip(-1,1)==0 && s.AvailableToShip(2,1)==0 &&
+                        s.AvailableToShip(0,-1)==0 && s.AvailableToShip(1,3)==0);
+            Assert.That(Shop(branches:1).Store.AvailableToShip(1,0)==0);
+            Assert.That(s.AvailableToShip(0,1)==3 && s.AvailableToShip(1,0)==4);
+            Assert.That(!s.CanShip(0) && s.Cash==cash && s.Shipped==0);
+            Assert.That(s.Order(0,1) && s.Ship(0) && s.Order(0,2));
+            s=Reload(s);
+            Assert.That(s.AvailableToShip(0,2)==0 && s.AvailableToShip(0,1)==2 && s.AvailableToShip(1,0)==3);
+            for(int i=3;i>0;i--)
+            {
+                Assert.That(s.AvailableToShip(1,0)==i && s.Ship(1));
+            }
+            s=Reload(s);
+            Assert.That(s.Stock(Bread.Cheese)==1 && s.AvailableToShip(0,1)==0 && !s.CanShip(0));
+            Assert.That(s.Cash,Is.EqualTo(cash+11+3*s.Contract(1).Price));
+        }
+
+        [Test]
+        public void SwitchingRoutesFreesOnlyUnbakedTargetsAndLeavesTheOtherRouteAlone()
+        {
+            var s=With(Bread.Cheese,1);
+            Assert.That(s.PostMenu(1<<(int)Bread.Croissant) && s.Order(0,1) &&
+                s.SetGoal(Bread.Cheese,4) && s.SetGoal(Bread.Loaf,0) && s.SetAutoShip(0,true));
+            int cash=s.Cash;
+            var first=s.EstimateDispatchGoal(0,0);
+            Assert.That(first.Active && first.Paid==0 && first.Missing==1);
+            Assert.That(first.SpaceAtTargets,Is.EqualTo(s.Capacity-1-2-1));
+            Assert.That(first.Bill==s.BatchCost(ShopMenu.Loaf,1) && first.CashAfter==cash-first.Bill);
+            Assert.That(s.SetAutoShip(1,true));
+            var both=s.EstimateDispatchGoal(0,0);
+            Assert.That(both.SpaceAtTargets,Is.EqualTo(s.Capacity-4-2-1));
+            var raised=s.EstimateDispatchGoal(0,2);
+            Assert.That(raised.SpaceAtTargets,Is.EqualTo(s.Capacity-4-s.BatchLimit));
+            Assert.That(s.EstimateDispatchGoal(2,1).Active || s.EstimateDispatchGoal(0,3).Active,Is.False);
+            s=Reload(s);
+            Assert.That(s.Cash==cash && s.Shipped==0 && s.Stock(Bread.Cheese)==1);
+            Assert.That(s.Goal(Bread.Cheese)==4 && s.Goal(Bread.Loaf)==0 && s.Goal(Bread.Croissant)==2);
+            Assert.That(s.Orders(0).current==1 && s.Orders(0).next==1);
+        }
+
+        [Test]
+        public void TheLoafQuoteWontStartABatchWithAFullShelfOrEmptyWallet()
+        {
+            var full=With(Bread.Cheese,Shop().Store.Capacity);
+            Assert.That(full.SetAutoShip(0,true));
+            var q=full.EstimateDispatchGoal(0,0);
+            Assert.That(q.Active && q.FreeSpace==0 && q.SpaceAtTargets<0 && q.Batch==0 && q.Bill==0);
+            var empty=Shop(cash:0).Store;
+            Assert.That(empty.SetAutoShip(0,true));
+            q=empty.EstimateDispatchGoal(0,0);
+            Assert.That(q.FreeSpace>0 && q.Missing==1 && q.Batch==0 && q.Bill==0);
+            var fixedInvoice=With(Bread.Loaf,1);
+            Assert.That(fixedInvoice.Ship(0) && fixedInvoice.Order(0,2));
+            Assert.That(fixedInvoice.EstimateDispatchGoal(0,2),Is.EqualTo(default(GoalEstimate)));
+        }
+
+        [Test]
+        public void AManualDispatchDuringAnExitDoesNotOverwriteTheCounterTicket()
+        {
+            var s=With(Bread.Cheese,5);
+            Assert.That(s.PostMenu(1<<(int)Bread.Cheese) && s.Order(0,1) && s.SetAutoShip(0,true));
+            new ShopRun(s).Automate(true);
+            s.Advance(BakeryBusiness.Visit+1000);
+            Assert.That(s.CheckoutBranch==0 && s.Ship(1) && s.CheckoutBranch==0);
+            Assert.That(s.Sales,Is.EqualTo(s.LastPrice+23));
+            Assert.That(s.SetAutoShip(0,false));
+            s.Advance(-s.VisitTime+BakeryBusiness.Visit+1000);
+            Assert.That(s.Served==2 && s.Shipped==2 && s.CheckoutBranch==-1);
+        }
+
+        [Test]
+        public void EvenAnUnconfirmedQuoteStopsAtTheWalletLimit()
+        {
+            var b=With(Bread.Cheese,5).Snapshot();
+            b.opening=999999999;
+            b.cash=b.opening-b.materials;
+            Assert.That(BakeryBusiness.TryRestore(b,out var s));
+            Assert.That(s.AvailableToShip(0,1)==1 && s.Order(0,1) && s.Ship(0));
+            s=Reload(s);
+            Assert.That(s.Stock(Bread.Cheese)==4 && s.AvailableToShip(0,1)==0 && !s.CanShip(0));
+        }
+
         [Test]
         public void FirstDispatchFixesThePriceAndQuotaUntilTomorrow()
         {
@@ -111,7 +215,11 @@ namespace CheeseCat.Tests
             s.Advance(BakeryBusiness.Visit+1000);
             Assert.That(s.Dispatches(first)==1 && s.Shipped==1 && s.Stock(Bread.Cheese)==1);
             Assert.That(s.Customer==BuyerStep.Leaving && s.Spare(Bread.Cheese)==0 && !s.Ship(0) && !s.Ship(1));
-            Assert.That(Reload(s).BranchIncome==s.Contract(first).Price);
+            Assert.That(s.CheckoutBranch,Is.EqualTo(first));
+            var again=Reload(s);
+            Assert.That(again.BranchIncome==s.Contract(first).Price && again.CheckoutBranch==-1);
+            s.Advance(-s.VisitTime);
+            Assert.That(s.CheckoutBranch,Is.EqualTo(-1));
         }
 
         [Test]
@@ -150,6 +258,80 @@ namespace CheeseCat.Tests
             int a=t.Contract(0).Price,b=t.Contract(1).Price;
             Assert.That(slip.branchRevenue,Is.InRange(System.Math.Min(a,b)*slip.shipped,System.Math.Max(a,b)*slip.shipped));
             Assert.That(!new ShopRun(t).ResumeShop(back) && t.Cash==before+slip.Net);
+        }
+
+        // The guest already heading for the counter may be tomorrow's
+        // first guest. This is the same promise the queue shows on screen.
+        [TestCase(false,2)]
+        [TestCase(true,2)]
+        [TestCase(false,3)]
+        [TestCase(true,3)]
+        public void LastCheckoutKeepsOneLoafForTheNextVisibleGuest(bool automatic,int pieces)
+        {
+            var b=With(Bread.Cheese,pieces).Snapshot();
+            b.completed=b.missed=Shop().Store.Guests-1;
+            Assert.That(BakeryBusiness.TryRestore(b,out var s));
+            Assert.That(s.PostMenu(1<<(int)Bread.Cheese) && s.Order(0,1));
+            Assert.That(s.SetAutoShip(0,automatic) && s.SetAutoShip(1,automatic));
+            new ShopRun(s).Automate(automatic);
+            int day=s.Day, cash=s.Cash;
+            s.Advance(BakeryBusiness.Visit+1200);
+            Assert.That(s.PreviewTomorrow && s.Completed==s.Guests && s.Served==1);
+            Assert.That(s.Upcoming(1),Is.EqualTo(Bread.Cheese));
+            if (!automatic && pieces>2) Assert.That(s.Ship(0));
+            s=Reload(s);
+            Assert.That(s.Shipped,Is.EqualTo(pieces-2),"The next ticket is not surplus");
+            Assert.That(s.Stock(Bread.Cheese),Is.EqualTo(1));
+            Assert.That(s.InCase(1) && !s.Ship(0) && !s.Ship(1));
+            Assert.That(s.Cash,Is.EqualTo(cash+s.LastPrice+s.BranchIncome));
+            s.Advance(-s.VisitTime);
+            s=Reload(s);
+            Assert.That(s.Day==day+1 && s.Wanted==Bread.Cheese);
+            Assert.That(s.Stock(Bread.Cheese)==1 && s.Spare(Bread.Cheese)==0 && s.Shipped==0);
+        }
+
+        [TestCase(2)]
+        [TestCase(3)]
+        public void ReturningDuringTheLastSaleProtectsTomorrowAndPostsOnlyOnce(int pieces)
+        {
+            var b=With(Bread.Cheese,pieces).Snapshot();
+            b.completed=b.missed=Shop().Store.Guests-1;
+            b.visitTime=BakeryBusiness.Visit-50;
+            Assert.That(BakeryBusiness.TryRestore(b,out var s));
+            Assert.That(s.PostMenu(1<<(int)Bread.Cheese) && s.Order(0,1));
+            Assert.That(s.SetAutoShip(0,true) && s.SetAutoShip(1,true));
+            var r=new ShopRun(s);
+            r.Automate(true);
+            const long start=1700000000, back=start+BakeryBusiness.OfflineInterval;
+            int cash=s.Cash;
+            r.Checkpoint(start);
+            var resume=new ShopRun(Reload(s));
+            Assert.That(resume.ResumeShop(back));
+            Assert.That(resume.Store.CheckoutBranch,Is.EqualTo(-1));
+            s=Reload(resume.Store);
+            Assert.That(s.ReturnSlip.shipped,Is.EqualTo(pieces-2));
+            Assert.That(s.ReturnSlip.sold,Is.EqualTo(pieces-1));
+            Assert.That(s.Stock(Bread.Cheese),Is.EqualTo(1));
+            Assert.That(s.Spare(Bread.Cheese),Is.Zero);
+            Assert.That(s.Cash,Is.EqualTo(cash+s.ReturnSlip.Net));
+            var again=new ShopRun(Reload(s));
+            Assert.That(!again.ResumeShop(back));
+            Assert.That(again.Store.Cash==s.Cash && again.Store.Stock(Bread.Cheese)==1);
+        }
+
+        [Test]
+        public void TheNewSignReleasesAFormerReservationButKeepsTheNewOne()
+        {
+            var b=With(Bread.Cheese,2).Snapshot();
+            b.completed=b.missed=Shop().Store.Guests-1;
+            Assert.That(BakeryBusiness.TryRestore(b,out var s));
+            s.Advance(BakeryBusiness.Visit+1200);
+            Assert.That(s.Served==1 && s.Stock(Bread.Cheese)==1);
+            Assert.That(s.PreviewTomorrow && s.Upcoming(1)==Bread.Cheese);
+            Assert.That(s.Spare(Bread.Cheese),Is.Zero);
+            Assert.That(s.PostMenu(1<<(int)Bread.Croissant) && s.Upcoming(1)==Bread.Croissant);
+            Assert.That(s.Spare(Bread.Cheese)==1 && s.Ship(1));
+            Assert.That(Reload(s).BranchIncome,Is.EqualTo(s.Contract(1).Price));
         }
 
         [Test]

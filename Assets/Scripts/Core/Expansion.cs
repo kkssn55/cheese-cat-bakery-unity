@@ -93,12 +93,10 @@ namespace CheeseCat
             return true;
         }
 
-        public bool CanShip(int branch)
-        {
-            if (!Continuous || (uint)branch >= Branches) return false;
-            var offer = Contract(branch);
-            return Dispatches(branch) < offer.Pieces && Cash <= MaxCash - offer.Price && Spare(offer.Bread) > 0;
-        }
+        public FitOut? NextOutletStep => Branches >= 2 ? (FitOut?)null :
+            RoomFor(FitOut.Branch) ? FitOut.Branch : RoomFor(FitOut.Staff) ? FitOut.Staff : FitOut.Floor;
+
+        public bool CanShip(int branch) => AvailableToShip(branch, Orders(branch).current) > 0;
 
         public bool Ship(int branch)
         {
@@ -118,8 +116,14 @@ namespace CheeseCat
 
         // An opt-in delivery rides along with one completed counter sale. A branch
         // has no clock, wallet, or second offline settlement of its own.
+        // This is a live receipt, not a second credit. A manual shipment
+        // during the exit cannot replace it. Restores use the saved totals.
+        int checkoutBranch = -1;
+        public int CheckoutBranch => Customer == BuyerStep.Leaving && LastSale != Bread.None ? checkoutBranch : -1;
+
         void DispatchSurplus()
         {
+            checkoutBranch = -1;
             if (!Automatic || (settlingOffline && ReturnSlip.mode == ShopAbsence.ManualWork)) return;
             // When two outlets share a tray, give the next spare piece to
             // the less supplied shop. Alternate the first tray each day so a
@@ -131,7 +135,9 @@ namespace CheeseCat
                 int i = parkFirst ? 1 - n : n;
                 var id = Contract(i).Bread;
                 if (!AutoShip(i) || Goal(id) == 0) continue;
-                if (Ship(i)) break;
+                if (!Ship(i)) continue;
+                if (!settlingOffline) checkoutBranch = i;
+                break;
             }
         }
 

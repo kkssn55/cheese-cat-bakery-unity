@@ -63,10 +63,41 @@ namespace CheeseCat
         public int DispatchGoal(Bread id) =>
             !Continuous || !Known(id) ? 0 : MenuSelection==Bit(id) ? BatchLimit : 1;
 
-        // The old customer is still walking out when the next ticket becomes
-        // visible. Manual and automatic shipments must agree during that gap.
-        public int Spare(Bread id) => !Known(id) ? 0 :
-            Math.Max(0,Stock(id)-(WindowPick==id || Request(Completed)==id ? 1 : 0));
+        // The queue already shows tomorrow's first guest during today's last
+        // exit. Request(Completed) has no ticket at that index. Use the same
+        // next loaf as the queue, including a one-off window pick.
+        public int Spare(Bread id)
+        {
+            if (!Known(id)) return 0;
+            var counter = Customer==BuyerStep.Leaving ? Upcoming(1) : Request(Completed);
+            return Math.Max(0,Stock(id)-(counter==id ? 1 : 0));
+        }
+        // Evaluate the proposed contract, not the one being replaced.
+        // Switching the only active route away from a bread can free target
+        // space, but never frees a paid loaf or another shop's commitment.
+        public GoalEstimate EstimateDispatchGoal(int branch,int option)
+        {
+            if (!Continuous || !CanOrder(branch,option) || Dispatches(branch)!=0) return default;
+            var after=new BakeryBusiness(Snapshot());
+            after.Order(branch,option);
+            var id=after.Contract(branch).Bread;
+            return after.EstimateGoal(id,after.DispatchGoal(id));
+        }
+
+        // For the contract cards, quote one alternative at a time. Two
+        // outlets can be drawing from the same tray. A signature or a
+        // preview never reserves a loaf or changes the balance.
+        public int AvailableToShip(int branch,int option)
+        {
+            if (!Continuous || !CanOrder(branch,option)) return 0;
+            var invoice=Orders(branch);
+            int sent=Dispatches(branch);
+            if (sent>0 && option!=invoice.current) return 0;
+            var order=Terms(branch,option);
+            int remaining=Math.Min(order.Pieces-sent,(MaxCash-Cash)/order.Price);
+            return Math.Min(remaining,Spare(order.Bread));
+        }
+
         public int OutletCount(Bread id) =>
             (Contract(0).Bread==id ? book.station : 0)+(Contract(1).Bread==id ? book.park : 0);
         int OutletRevenue(Bread id) =>
