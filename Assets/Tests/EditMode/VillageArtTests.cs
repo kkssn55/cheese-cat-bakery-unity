@@ -36,7 +36,7 @@ namespace CheeseCat.Tests
         }
 
         [Test]
-        public void OnlyTheStationaryGardenSharesTheLawnLayer()
+        public void OnlyTheGardenAndFixedKitchenPiecesShareTheBackdrop()
         {
             var art=WorkshopArt.Load();
             var parent=new GameObject("Kitchen border test");
@@ -55,13 +55,26 @@ namespace CheeseCat.Tests
                     Assert.That(pieces.Length,Is.GreaterThan(10));
                     Assert.That(pieces.All(r=>r is MeshRenderer && r.gameObject.layer==layer));
                     Assert.That(pieces.Any(r=>r.transform.IsChildOf(orchard)));
-                    // Actors, fire, the day-to-day floor and visitors on the
-                    // street must never be drawn into this fixed background.
+                    // The shop uses the same props for fixed shelves, movable
+                    // tables and expansion wings. Match instances, not meshes.
+                    var shell=room.Root.Find(art.shop.name);
+                    var permanent=shell.GetComponentsInChildren<MeshRenderer>(true)
+                        .Where(r=>r.name=="KneadingTable" || r.name=="Door").ToList();
+                    Assert.That(permanent.Select(r=>r.name),Is.EquivalentTo(new[]{"KneadingTable","Door"}));
+                    foreach (var model in new[]{art.furniture[3],art.furniture[4],art.furniture[5],art.sunflowers,art.pot})
+                    {
+                        var pivot=room.Root.Cast<Transform>().Single(t=>t.name==model.name && t!=room.Pot);
+                        var parts=pivot.GetComponentsInChildren<MeshRenderer>(true);
+                        Assert.That(parts.Length,Is.Positive,model.name);
+                        permanent.AddRange(parts);
+                    }
+                    // The garden and the exact static pieces above must exhaust
+                    // the layer, even after residents and their street are loaded.
                     room.Street(true,false,new Rect(59,21,734,372),852,393,0,true);
-                    var outside=room.Root.GetComponentsInChildren<Renderer>(true)
-                        .Where(r=>!r.transform.IsChildOf(border)).ToArray();
-                    Assert.That(outside.Any(r=>r is SkinnedMeshRenderer));
-                    Assert.That(outside.All(r=>r.gameObject.layer!=layer));
+                    var all=room.Root.GetComponentsInChildren<Renderer>(true);
+                    Assert.That(all.Any(r=>r is SkinnedMeshRenderer));
+                    Assert.That(all.Count(r=>r.name=="Linen and oak"),Is.GreaterThanOrEqualTo(4));
+                    Assert.That(all.Where(r=>r.gameObject.layer==layer),Is.EquivalentTo(pieces.Concat(permanent)));
                 }
             }
             finally { Object.DestroyImmediate(parent); }
