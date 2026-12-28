@@ -317,7 +317,8 @@ namespace CheeseCat.Atelier
                 if (next.HasValue)
                 {
                     var p=project;
-                    string amount=!shownPin.HasValue ? Count(p.Cost) : p.Shortfall>0 ? p.Shortfall+" 더" :
+                    bool countdown=p.Shortfall>0 && (shownPin.HasValue || p.Preview);
+                    string amount=countdown ? p.Shortfall+" 더" : !shownPin.HasValue ? Count(p.Cost) :
                         p.Ready ? "가능" : p.Item<=FitOut.Oven ? "대기" : "내일";
                     projectName.text=ShortProject(p.Item)+" "+amount;
                     preview.sprite=PictureFor(p.Item);
@@ -560,7 +561,10 @@ namespace CheeseCat.Atelier
             var p=a.Project;
             var budget=p.HasValue ? Store.BudgetFor(p.Value) : default;
             bool low=budget.Missing>0;
+            // Show the consequence where the player can already choose
+            // between serving and opening the separate investment sheet.
             Summary(low ? "구매하면 "+AfterPurchase(budget) :
+                p.HasValue && Store.SaleBeforeProject(p.Value,out var ticket) ? TicketBudget(ticket,0) :
                 p.HasValue ? (Store.TrackedProject.HasValue ? "내 목표 · " : "")+Benefit(p.Value) : Store.CanDecorate ?
                 StyleName(Store.Decor)+" · 단품과 세트에 맞춰 창가를 꾸며요." : "모든 지점이 문을 열었어요.",143);
             var y=FooterY+Row;
@@ -827,6 +831,34 @@ namespace CheeseCat.Atelier
             return $"{when} {Count(budget.Available)}골드 · {AfterPurchase(budget)}";
         }
 
+        static string TicketBudget(ProjectSale sale,int missing)
+        {
+            if (missing>0) return $"{missing}골드 부족 · 지금 팔면 +{sale.Net}골드";
+            var after=sale.After;
+            string effect=after.Offer.Shortfall>0 ? $"구매까지 {after.Offer.Shortfall}골드 더" :
+                after.Missing>0 ? $"사면 재료비 {after.Missing}골드 부족" :
+                after.Tomorrow ? $"사면 내일 {after.Available}골드" :
+                $"사면 {after.Available}골드 남음";
+            return $"지금 팔면 +{sale.Net}골드 · {effect}";
+        }
+
+        void SellForProject(ProjectSale sale)
+        {
+            if (!Store.SellBeforeProject(sale))
+            {
+                ShowPage(Page.Advice);
+                Toast("주문이 달라졌어요. 견적을 다시 확인해요.");
+                return;
+            }
+            gateRest=GateRest;
+            Post(Foley.Coins);
+            ShowPage(Page.Floor);
+            var after=sale.After.Offer;
+            string left=after.Shortfall>0 ? $"{ShortProject(after.Item)}까지 {after.Shortfall}골드" :
+                sale.After.Missing>0 ? $"구매하면 재료비 {sale.After.Missing}골드 부족" : ShortProject(after.Item)+" 비용 확보";
+            Notify($"판매 직후 {Count(Store.Cash)}골드 · "+left);
+        }
+
         void ProjectPage()
         {
             var item=selection;
@@ -834,31 +866,43 @@ namespace CheeseCat.Atelier
             var p=budget.Offer;
             Panel(DialogW,U(268));
             Title(TitleFor(item),item==FitOut.Showcase && ShelfLink());
-            Draw(Leaf,PictureFor(item),0,FirstY-U(40),U(78),U(78));
+            bool sellNow=Store.SaleBeforeProject(item,out var sale);
+            Draw(Leaf,PictureFor(item),sellNow ? -Inner*.35f : 0,FirstY-U(40),U(78),U(78));
+            if (sellNow)
+            {
+                // Quote the exact bread and the one-off price. Keep the
+                // wallet delta below, separate from the till receipt.
+                string product=Name(sale.Bread)+(sale.Drink>0 ? " 세트" : "");
+                string ticket=product+(sale.Discount ? " · 이번만 " : " · ")+sale.Counter+"골드";
+                string extra=sale.Milk>0 ? $"우유 원가 -{sale.Milk}" : "";
+                if (sale.Outlet>0) extra+=(extra.Length>0 ? " · " : "")+$"납품 +{sale.Outlet}";
+                else if (sale.Tips>0) extra+=(extra.Length>0 ? " · " : "")+$"팁 +{sale.Tips} 포함";
+                if (extra.Length==0)
+                    extra=sale.Discount ? $"가격표 {sale.TagPrice}골드 유지" : "진열대에서 한 개";
+                Label(Leaf,ticket,Theme.caption,Inner*.12f,FirstY-U(21),Inner*.73f,TextRow);
+                Label(Leaf,extra,Theme.caption,Inner*.12f,FirstY-U(60),Inner*.73f,TextRow);
+            }
             Line(Benefit(item),FirstY-U(110),Theme.caption);
             Line((Store.TrackedProject==item ? "내 목표   ·   " : "")+
                 $"보유 {Count(Store.Cash)}   ·   비용 {Count(p.Cost)}골드",FirstY-U(151),Theme.caption);
-            string wait=item<=FitOut.Oven && Store.Step!=BakeStep.Empty ? "먼저 진열을 마쳐요" :
-                item>=FitOut.Floor && item<=FitOut.Branch && Store.Expanded ? "다음 영업일에 열려요" : null;
+            string wait=Store.WaitingForKitchen(item) ? "먼저 진열을 마쳐요" :
+                Store.WaitingForDay(item) ? "다음 영업일에 열려요" : null;
             string reserve=budget.Bread==Bread.None ? "남은 주문분 확보" :
                 $"{Name(budget.Bread)} 1개에 {budget.Ingredient}골드";
             string balance=budget.Tomorrow ? $"내일 {Count(budget.Available)}골드" : $"구매 후 {Count(p.Balance)}골드";
-            string why=p.Shortfall>0 ? $"{p.Shortfall}골드 더 모아요" : wait ?? $"{balance} · {reserve}";
+            string why=p.Shortfall>0 ? $"{Count(p.Shortfall)}골드 더 모아요" : wait ?? $"{balance} · {reserve}";
             int missing=budget.Missing;
             bool low=missing>0;
-            Ribbon(why,FirstY-U(197),information:low);
-            var sale=Store.InspectCounter();
-            int first=sale.Action==Suggestion.Serve ? Store.Price(Store.Wanted) :
-                sale.Action==Suggestion.Match ? Store.Deal : 0;
-            if (budget.Wages>0)
+            Ribbon(why,FirstY-U(197),information:low || sellNow);
+            if (sellNow) Line(TicketBudget(sale,missing),FirstY-U(240),Theme.caption);
+            else if (budget.Wages>0)
             {
                 string net=low ? $"재료비 {missing}골드 부족" : $"구매 직후 {Count(p.Balance)}골드";
                 Line($"급여 {budget.Wages}골드 차감 · {net}",FirstY-U(240),Theme.caption);
             }
             else if (low)
             {
-                string tip=first>0 ? $"{Name(Store.Wanted)} 먼저 팔면 {first}골드" :
-                    Store.OnDisplay>0 ? "진열한 빵을 먼저 팔아요." :
+                string tip=Store.OnDisplay>0 ? "진열한 빵을 먼저 팔아요." :
                     Store.Space<Store.Capacity ? "만들던 빵을 먼저 팔아요." :
                     "빵부터 구워 둘까요?";
                 Line($"{missing}골드 부족 · {tip}",FirstY-U(240),Theme.caption);
@@ -878,11 +922,11 @@ namespace CheeseCat.Atelier
                 Line("근무 20초당 급여 1골드",FirstY-U(240),Theme.caption);
             else if (item==FitOut.SideOven)
                 Line("수동으로 고른 다음 판을 먼저 챙겨요.",FirstY-U(240),Theme.caption);
-            if (low && first>0)
+            if (sellNow)
             {
                 // An explicit counter action, never a deferred or automatic purchase.
-                var sell=Footer("Sell first",sale.Action==Suggestion.Match ? "빵 할인 판매" : "빵 먼저 팔기",
-                    ()=>HelpCounter(sale),-1,false);
+                var sell=Footer("Sell first",sale.Discount ? "빵 할인 판매" : "빵 먼저 팔기",
+                    ()=>SellForProject(sale),-1,false);
                 Surface(sell).Paint(Pigment.Sky400);
             }
             else Footer("Skip purchase","돌아가기",BackPage,-1,false);

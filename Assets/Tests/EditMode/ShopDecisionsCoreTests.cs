@@ -514,6 +514,162 @@ namespace CheeseCat.Tests
             Assert.That(Check(s).Day==1 && s.Cash==18);
         }
 
+        [TestCase(7,false)]
+        [TestCase(19,false)]
+        [TestCase(20,false)]
+        [TestCase(20,true)]
+        [TestCase(24,true)]
+        [TestCase(29,false)]
+        [TestCase(30,true)]
+        [TestCase(34,false)]
+        [TestCase(36,true)]
+        public void OneTicketCanPayForTablesAndStillLeaveIngredientsShort(int gold,bool discount)
+        {
+            var s=Open(gold,1,false).Store;
+            Assert.That(s.TrackProject(FitOut.Tables));
+            if (discount) Assert.That(s.SetTag(Bread.Cheese,130));
+            Assert.That(!s.SaleBeforeProject(FitOut.Tables,out _));
+            s.Advance(discount ? BakeryBusiness.Visit : BakeryBusiness.Arrival);
+            int waiting=s.VisitTime;
+            var receipt=s.Report;
+            var sample=s.RecentChange;
+            Assert.That(s.SaleBeforeProject(FitOut.Tables,out var q));
+            Assert.That(q.Ticket==10 && q.TagPrice==(discount ? 13 : 10));
+            Assert.That(q.Discount==discount && q.Counter==10 && q.Outlet==0 && q.Milk==0 && q.Net==10);
+            Assert.That(q.After.Offer.Ready==(gold>=20) && q.After.Offer.Shortfall==Math.Max(0,20-gold) &&
+                q.After.Missing==(gold>=20 ? Math.Max(27-gold,0) : 0));
+            Assert.That(s.Cash==gold && s.Stock(Bread.Cheese)==1 && s.Sales==0 && s.VisitTime==waiting &&
+                s.Report.Equals(receipt) && s.RecentChange.Equals(sample) && s.PerMinute==0);
+            s=Check(s);
+            Assert.That(s.SaleBeforeProject(FitOut.Tables,out var same) && same.Equals(q));
+            Assert.That(s.SellBeforeProject(q) && !s.SellBeforeProject(q));
+            Assert.That(s.BudgetFor(FitOut.Tables),Is.EqualTo(q.After));
+            Assert.That(s.Cash==gold+10 && s.Sales==10 && s.Stock(Bread.Cheese)==0 &&
+                s.Purchases==0 && s.TrackedProject==FitOut.Tables && s.PerMinute==10 && !s.Owns(FitOut.Tables));
+            Assert.That(s.Report.assists==(discount ? 0 : 1) && s.PricePercent(Bread.Cheese)==(discount ? 130 : 100));
+            s=Check(s);
+            Assert.That(!s.SellBeforeProject(q) && s.Improve(FitOut.Tables)==(gold>=20));
+            Assert.That(Check(s).Cash==gold+10-(gold>=20 ? 30 : 0));
+        }
+
+        [Test]
+        public void LastTicketQuotesNewOrdersAndLeavesTomorrowUnspent()
+        {
+            var s=Open(20,1,false).Store;
+            Assert.That(s.PostMenu(2) && s.SetTag(Bread.Cheese,160));
+            while (s.Completed<s.Guests-1)
+            {
+                s.Advance(BakeryBusiness.Visit-s.VisitTime);
+                Assert.That(s.LetGo());
+            }
+            Assert.That(s.SetTag(Bread.Cheese,100));
+            s.Advance(BakeryBusiness.Arrival-s.VisitTime);
+            Assert.That(s.SaleBeforeProject(FitOut.Tables,out var q));
+            Assert.That(q.Net==10 && q.After.Tomorrow && q.After.Offer.Ready && q.After.Available==0 &&
+                q.After.Missing==4 && q.After.Bread==Bread.Cheese && s.Cash==20 && !s.PreviewTomorrow);
+            s=Check(s);
+            Assert.That(s.SellBeforeProject(q) && !s.SellBeforeProject(q) && s.Tables==2 &&
+                s.Cash==30 && s.Day==1 && s.PreviewTomorrow && s.Purchases==0);
+            Assert.That(s.Improve(FitOut.Tables));
+            s.Advance(-s.VisitTime);
+            Assert.That(Check(s).Day==2 && s.Tables==4 && s.Cash==0 && s.NextPiece()==(Bread.Cheese,4));
+        }
+
+        [Test]
+        public void ASecondExpansionStillHasToWaitAfterThisSale()
+        {
+            var s=Open(129,1,false).Store;
+            Assert.That(s.Improve(FitOut.Floor));
+            s.Advance(BakeryBusiness.Arrival);
+            Assert.That(s.CanServe && s.Cash==9 && s.Expanded && s.WaitingForDay(FitOut.Staff));
+            Assert.That(!s.SaleBeforeProject(FitOut.Staff,out _) && s.SaleBeforeProject(FitOut.Tables,out _));
+            Assert.That(s.Cash==9 && s.OnDisplay==1 && Check(s).Sales==0);
+        }
+
+        static BakeryBusiness WindowTill(bool send,bool set,bool special,int pieces=3)
+        {
+            var b=Open(23,pieces).Store.Snapshot();
+            b.floor=b.staff=b.branches=1;
+            b.dining.moreTables=true;
+            b.dining.breadOnly=!set;
+            Assert.That(BakeryBusiness.TryRestore(b,out var s));
+            Assert.That(s.Order(0,1) && s.SetAutoShip(0,send) && s.TrackProject(FitOut.Showcase));
+            if (special) Assert.That(s.Recommend(Bread.Cheese));
+            s.Advance(BakeryBusiness.Arrival);
+            return s;
+        }
+
+        [TestCase(false,false,false)]
+        [TestCase(false,true,false)]
+        [TestCase(false,true,true)]
+        [TestCase(true,false,true)]
+        [TestCase(true,true,false)]
+        [TestCase(true,true,true)]
+        public void QuoteIncludesOneSetOneTipAndOnlyTheDispatchThatCanLeave(bool send,bool milk,bool sign)
+        {
+            var s=WindowTill(send,milk,sign);
+            int materials=s.Materials;
+            int pay=10+(milk ? 4 : 0)+(sign ? 1 : 0),branch=send ? 11 : 0, cost=milk ? s.MilkCost : 0;
+            Assert.That(s.SaleBeforeProject(FitOut.Showcase,out var q) && !q.Discount);
+            Assert.That(q.Ticket==10 && q.TagPrice==10 && q.Tips==(sign ? 1 : 0) && q.Drink==(milk ? 4 : 0));
+            Assert.That((q.Counter,q.Outlet,q.Milk),Is.EqualTo((pay,branch,cost)));
+            Assert.That(s.Cash==23 && s.Sales==0 && s.Shipped==0 && s.Report.AllTips==0 &&
+                s.Materials==materials && s.Stock(Bread.Cheese)==3);
+            s=Check(s);
+            Assert.That(s.SellBeforeProject(q) && !s.SellBeforeProject(q));
+            Assert.That(s.LastPrice==pay && s.Sales==pay+branch && s.BranchIncome==branch &&
+                s.Cash==23+q.Net && s.Cash==23+pay+branch-cost && s.Materials==materials+cost &&
+                s.CheckoutBranch==(send ? 0 : -1) && s.Purchases==0);
+            Assert.That(Check(s).BudgetFor(FitOut.Showcase),Is.EqualTo(q.After));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void DiscountForAMilkOrderSeparatesGrossFromTipsAndTheTill(bool sign)
+        {
+            var s=WindowTill(true,true,sign);
+            Assert.That(s.SetTag(Bread.Cheese,130));
+            s.Advance(BakeryBusiness.Inspect);
+            Assert.That(s.SaleBeforeProject(FitOut.Showcase,out var q) && q.Discount);
+            Assert.That(q.Ticket==10 && q.TagPrice==13 && q.Drink==4 && q.Milk==3 &&
+                q.Tips==(sign ? 1 : 0) && q.Counter==14+q.Tips && q.Net==22+q.Tips && q.Outlet==11);
+            Assert.That(s.SellBeforeProject(q) && !s.SellBeforeProject(q) && s.Purchases==0);
+            Assert.That(Check(s).Cash==23+q.Net && s.Cups(Bread.Cheese)==1 && s.Price(Bread.Cheese)==13);
+        }
+
+        [Test]
+        public void AnObsoleteGuestOrContractCannotBeServedFromThePriceSheet()
+        {
+            var s=WindowTill(true,true,false);
+            Assert.That(s.SaleBeforeProject(FitOut.Showcase,out var q));
+            Assert.That(s.SetAutoShip(0,false) && !s.SellBeforeProject(q));
+            Assert.That(s.SetAutoShip(0,true) && s.SetMilk(false) && !s.SellBeforeProject(q));
+            Assert.That(s.SetMilk(true) && s.SetTag(Bread.Cheese,80) && !s.SellBeforeProject(q));
+            Assert.That(s.Sales==0 && s.Cash==23 && s.Completed==0);
+            Assert.That(s.SetTag(Bread.Cheese,100) && s.Serve() && !s.SellBeforeProject(q));
+            s.Advance(BakeryBusiness.Exit+BakeryBusiness.Arrival);
+            Assert.That(!s.SellBeforeProject(q) && Check(s).Completed==1 && s.Purchases==0);
+        }
+
+        [Test]
+        public void NoPromiseWhenLockedOrThereIsNothingToSellOrFundsAlreadyCoverBoth()
+        {
+            var s=Open(37,1,false).Store;
+            s.Advance(BakeryBusiness.Arrival);
+            Assert.That(s.CanServe && !s.SaleBeforeProject(FitOut.Tables,out _));
+            foreach (var item in new[]{FitOut.Staff,FitOut.Branch,FitOut.SideOven,(FitOut)(-1),(FitOut)99})
+                Assert.That(!s.SaleBeforeProject(item,out _));
+            Assert.That(s.Add(Ingredient.Flour) && s.Add(Ingredient.Milk) && s.Knead() && s.CanServe);
+            Assert.That(s.WaitingForKitchen(FitOut.Showcase) && !s.SaleBeforeProject(FitOut.Showcase,out _));
+            Assert.That(!s.SellBeforeProject(default) && s.Purchases==0);
+            s=Open(17,0,false).Store;
+            s.Advance(BakeryBusiness.Visit+200);
+            Assert.That(!s.SaleBeforeProject(FitOut.Tables,out _) && !s.SellBeforeProject(default));
+            s=WindowTill(true,true,false,1);
+            Assert.That(s.SaleBeforeProject(FitOut.Showcase,out var q) && q.Outlet==0 && !q.After.Offer.Ready);
+            Assert.That(s.SellBeforeProject(q) && s.Shipped==0 && Check(s).Purchases==0);
+        }
+
         [Test]
         public void AServedTicketRestoresTheInvestmentBudgetWithoutBuying()
         {

@@ -74,6 +74,34 @@ namespace CheeseCat
         }
     }
 
+    // The amount at the till can differ from the loaf's price tag. A
+    // guest can leave a tip, buy milk, or trigger a paid dispatch.
+    public readonly struct ProjectSale
+    {
+        public readonly int Day, Guest, Tag, Ticket, Counter, Outlet, Drink, Milk;
+        public readonly Bread Bread;
+        public readonly bool Discount;
+        public readonly InvestmentBudget After;
+        public int Net => Counter+Outlet-Milk;
+        public int TagPrice => BakeryBusiness.TagPrice(Bread,Tag);
+        public int Tips => Counter-Ticket-Drink;
+
+        internal ProjectSale(BakeryBusiness shop,BakeryBusiness paid,FitOut item,bool discount)
+        {
+            Day=shop.Day;
+            Guest=shop.Completed;
+            Bread=shop.Wanted;
+            Tag=shop.PricePercent(Bread);
+            Discount=discount;
+            Ticket=discount ? shop.Deal : shop.Price(Bread);
+            Counter=paid.LastPrice;
+            Drink=paid.Report.drinks-shop.Report.drinks;
+            Outlet=paid.BranchIncome-shop.BranchIncome;
+            Milk=paid.Materials-shop.Materials;
+            After=paid.BudgetFor(item);
+        }
+    }
+
     public sealed partial class BakeryBusiness
     {
         public FitOut? TrackedProject => book.investment==0 ? null : (FitOut?)(book.investment-1);
@@ -119,6 +147,36 @@ namespace CheeseCat
             if (!store.Improve(option)) throw new InvalidOperationException("Invalid investment preview");
             store.Advance(-VisitTime);
             return new InvestmentBudget(offer,store.UncoveredPiece(),store.Cash,store.YesterdayWages,true);
+        }
+
+        public bool WaitingForKitchen(FitOut item) => (uint)item<=(uint)FitOut.Oven && Step!=BakeStep.Empty;
+        public bool WaitingForDay(FitOut item) => item>=FitOut.Floor && item<=FitOut.Branch && Expanded;
+
+        // Only for an open price sheet, never the per-frame HUD. Use the
+        // real till on a private book. A shipment may consume a loaf needed
+        // later, and tomorrow's wages can still leave a material shortfall.
+        public bool SaleBeforeProject(FitOut item,out ProjectSale quote)
+        {
+            quote=default;
+            if (!CanTrack(item) || !CanServe && Deal==0) return false;
+            var now=Project(item);
+            if (now.Ready)
+            {
+                if (BudgetFor(item).Missing==0) return false;
+            }
+            else if (now.Shortfall==0 || WaitingForKitchen(item) || WaitingForDay(item)) return false;
+            bool discount=!CanServe;
+            var paid=new BakeryBusiness(Snapshot());
+            if (discount ? !paid.Haggle() : !paid.Serve()) return false;
+            quote=new ProjectSale(this,paid,item,discount);
+            return true;
+        }
+
+        // Only the sale. A purchase always requires its own later action.
+        public bool SellBeforeProject(ProjectSale shown)
+        {
+            if (!SaleBeforeProject(shown.After.Offer.Item,out var current) || !current.Equals(shown)) return false;
+            return shown.Discount ? Haggle() : Serve();
         }
 
         (Bread bread,int cost) UncoveredPiece()

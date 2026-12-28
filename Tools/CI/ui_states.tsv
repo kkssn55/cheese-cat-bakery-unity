@@ -332,6 +332,12 @@ interface/ui-trade-cleared.png	Advice
 interface/ui-trade-next-piece.png	Plan
 interface/ui-trade-paid-night.png	Plan
 interface/ui-trade-more-for-less.png	Tags
+interface/ui-trade-still-saving.png	Plan
+interface/ui-trade-empty-wallet.png	Plan
+interface/ui-trade-one-away.png	Plan
+interface/ui-trade-table-covered.png	Floor
+interface/ui-trade-combined-sale.png	Plan
+interface/ui-trade-combined-after.png	Plan
 bakery/01-kitchen.png	Floor
 bakery/02-forecast.png	Ledger
 bakery/03-recipes.png	Book

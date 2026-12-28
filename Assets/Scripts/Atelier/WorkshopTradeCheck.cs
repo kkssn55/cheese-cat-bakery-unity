@@ -12,7 +12,7 @@ namespace CheeseCat.Atelier
     public sealed partial class WorkshopEntry
     {
         bool tradeOnly, tradeFilm;
-        const int DecisionViews=276;
+        const int DecisionViews=282;
         int decisionFrame;
 
         // The optional film uses the same pointer events and 20 Hz shop ticks as the
@@ -238,7 +238,7 @@ namespace CheeseCat.Atelier
             ShopClick("Calendar");
             yield return null;
             ShopClick("Next project");
-            Need(Says("구매 후 4골드 · 크루아상 1개에 7골드") && Says("3골드 부족 · 치즈빵 먼저 팔면 10골드") &&
+            Need(Says("구매 후 4골드 · 크루아상 1개에 7골드") && Says("3골드 부족 · 지금 팔면 +10골드") &&
                 s.Cash==34 && s.OnDisplay==1 && s.Tables==2 && KeyNamed("Invest now").interactable,
                 "Cannot see the live cost or cannot choose to buy");
             yield return "ui-trade-reserve";
@@ -265,7 +265,7 @@ namespace CheeseCat.Atelier
             ShopClick("Calendar");
             yield return null;
             ShopClick("Next project");
-            Need(Says("빵 할인 판매") && s.Deal==10,"Could not distinguish discounted sale");
+            Need(Says("빵 할인 판매") && Says("치즈빵 · 이번만 10골드") && Says("가격표 13골드 유지") && s.Deal==10,"Could not distinguish discounted sale");
             yield return "ui-trade-fund-deal";
             ShopClick("Sell first");
             Need(!hud.Blocked && s.Sales==10 && s.Price(Bread.Cheese)==13 && s.Tables==2 &&
@@ -2849,6 +2849,87 @@ namespace CheeseCat.Atelier
             ShopClick("Undo price");
             Need(s.Price(Bread.Croissant)==20 && s.Sales==0,"Checking another volume changed the price");
             RoundTrip();
+            // Before there is enough cash, a single live ticket can make
+            // the difference. Even if it does, never buy the goal implicitly.
+            foreach (int coins in new[]{17,20,28})
+            {
+                var near=tight.Copy();
+                near.cash=coins;
+                near.opening=coins+5;
+                s=Load(near);
+                yield return null;
+                foreach (var v in Live(2)) yield return v;
+                Need(Says(coins>=21 ? "테이블 "+(30-coins)+" 더" : "테이블 30") &&
+                    !s.TrackedProject.HasValue,"Calendar should count down from 70 percent");
+                Need(s.TrackProject(FitOut.Tables),"No table plan");
+                foreach (var v in Live(44)) yield return v;
+                yield return null;
+                ShopClick("Calendar");
+                yield return null;
+                string effect=coins==17 ? "구매까지 3골드 더" : coins==20 ? "사면 재료비 7골드 부족" : "사면 8골드 남음";
+                Need(Says("지금 팔면 +10골드 · "+effect),"Calendar omitted the current customer");
+                ShopClick("Next project");
+                Need(Says("치즈빵 · 10골드") && Says("지금 팔면 +10골드 · "+effect) && !KeyNamed("Invest now").interactable &&
+                    KeyNamed("Sell first").interactable && s.Cash==coins && s.Stock(Bread.Cheese)==1,
+                    "Cash progress confused with a sale or a funded purchase");
+                yield return coins==17 ? "ui-trade-still-saving" :
+                    coins==20 ? "ui-trade-empty-wallet" : "ui-trade-one-away";
+                if (coins==28)
+                {
+                    ShopClick("Close page");
+                    Need(s.Cash==coins && s.Sales==0 && s.TrackedProject==FitOut.Tables,"Dismissal spent cash");
+                    yield return null;
+                    ShopClick("Next project");
+                    yield return null;
+                }
+                ShopClick("Sell first");
+                Need(!hud.Blocked && s.Cash==coins+10 && s.Served==1 && s.Purchases==0 &&
+                    s.TrackedProject==FitOut.Tables && s.Tables==2,"One sale also bought the table");
+                if (coins==28)
+                {
+                    foreach (var v in Live(8)) yield return v;
+                    Need(Says("판매 직후 38골드 · 테이블 비용 확보"),"Cannot tell when to revisit the plan");
+                    yield return "ui-trade-table-covered";
+                }
+                RoundTrip();
+            }
+
+            var nearCase=seed.Snapshot();
+            nearCase.opening=38;
+            nearCase.cash=23;
+            nearCase.stock[1]=nearCase.made[1]=3;
+            nearCase.materials=15;
+            nearCase.dining.moreTables=true;
+            nearCase.floor=nearCase.staff=nearCase.branches=1;
+            s=Load(nearCase);
+            yield return null;
+            owner.Automate(true);
+            Need(s.Order(0,1) && s.SetAutoShip(0,true) && s.TrackProject(FitOut.Showcase),
+                "Could not prepare the store and station");
+            // Keep the counter ticket and the production policy independent.
+            Need(s.SetGoal(Bread.Cheese,1) && s.SetGoal(Bread.Croissant,0),"Could not suspend the second batch");
+            foreach (var v in Live(44)) yield return v;
+            yield return null;
+            ShopClick("Calendar");
+            yield return null;
+            ShopClick("Next project");
+            Need(Says("치즈빵 세트 · 14골드") && Says("우유 원가 -3 · 납품 +11") &&
+                Says("지금 팔면 +22골드 · 사면 재료비 7골드 부족") && s.Cash==23 && s.Sales==0,
+                "Window set, outlet, milk or next batch missing from funding preview");
+            yield return "ui-trade-combined-sale";
+            ShopClick("Sell first");
+            Need(s.Sales==25 && s.LastPrice==14 && s.BranchIncome==11 && s.Materials==18 && s.Cash==45 &&
+                s.Shipped==1 && s.Served==1 && !s.Owns(FitOut.Showcase) && s.TrackedProject==FitOut.Showcase,
+                "Did not reconcile till, dispatch and materials");
+            yield return null;
+            ShopClick("Calendar");
+            yield return null;
+            ShopClick("Next project");
+            Need(Says("구매 후 0골드 · 크루아상 1개에 7골드") && KeyNamed("Invest now").interactable &&
+                KeyNamed("Skip purchase"),"Paid ticket was still available after checkout");
+            yield return "ui-trade-combined-after";
+            RoundTrip();
+
             audible=before;
             Debug.Log($"Bakery trading {Screen.width} screens={DecisionViews} assist=1 clerk=1 handoffMs=320 focusMs=600 zoom=0.8..1.6");
         }
