@@ -1065,6 +1065,14 @@ class Shop:
             # Individual duty comparisons are paused. Compare a real employee
             # and the same customer both before and after a deliberate break.
             self.tap("open-worker", (569, 168))
+            # Opening a read-only page does not save the final fraction of
+            # live trading since the last transaction. Switch two actual jobs
+            # on the paused card for a current, persisted baseline. The
+            # comparison itself must not tick either clock or write a save.
+            self.tap("pantry-duty", (290, 239), .18, .76)
+            latest("paused-pantry", lambda b: b["team"][0]["duty"] == 4)
+            self.tap("resume-till", (295, 174), .18, .85)
+            latest("paused-till", lambda b: b["team"][0]["duty"] == 1)
             self.tap("first-quote", (426, 294), .18, 2.3)
             latest("current-role", lambda b: b["team"][0]["duty"] == 1)
             self.tap("decline", (315, 303), .17, 1.1)
@@ -1273,7 +1281,7 @@ class Shop:
         offset = self.wall - capture["video"]
         times = {name: at for at, name in self.events}
         if "work-preview" in times:
-            steps = ("hire-built", "clerk-sale", "current-role", "no-change", "worker-rest",
+            steps = ("hire-built", "clerk-sale", "paused-pantry", "paused-till", "current-role", "no-change", "worker-rest",
                      "work-preview", "till-back", "next-charge")
         elif "first-ticket" in times:
             steps = ("original", "signed", "both-exits", "unchanged", "restored-roll", "second-look",

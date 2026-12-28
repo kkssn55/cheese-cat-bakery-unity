@@ -7,7 +7,8 @@ import unittest
 
 from shop_trace import (SAVE, read_both, verify_break, verify_carry, verify_discount, verify_display, verify_invitation, verify_kitchen,
                         verify_ladder, verify_market, verify_mill, verify_payment, verify_payout, verify_purchase,
-                        verify_receipt_choice, verify_receipt_frames, verify_recovery, verify_returns, verify_staffing, verify_signs, verify_supply, verify_ticket, verify_waiting)
+                        verify_receipt_choice, verify_receipt_frames, verify_recovery, verify_register, verify_returns,
+                        verify_signs, verify_staffing, verify_supply, verify_ticket, verify_waiting)
 
 
 class SnapshotTests(unittest.TestCase):
@@ -177,6 +178,56 @@ class SignTests(unittest.TestCase):
         for patch in ({"tips": 1}, {"sales": 11}, {"completed": 2}):
             with self.subTest(patch=patch), self.assertRaises(RuntimeError):
                 verify_signs(self.rows[:-1] + [{**self.rows[-1], **patch}])
+
+
+class RegisterTests(unittest.TestCase):
+    def setUp(self):
+        root = Path(__file__).resolve().parents[2] / "docs" / "renders" / "interface"
+        self.rows = json.loads((root / "register.json").read_text(encoding="utf-8"))
+
+    def test_only_compare_paused_saves(self):
+        verify_register(self.rows)
+        # An in-flight bake may have advanced since the last sale on the live HUD.
+        self.rows[10]["remaining"] += 230
+        verify_register(self.rows)
+
+    def test_missing_baseline_or_preview_is_rejected(self):
+        for index in (11, 12, 13, 14, 16):
+            with self.subTest(step=index), self.assertRaisesRegex(RuntimeError, "comparison"):
+                verify_register(self.rows[:index] + self.rows[index+1:])
+
+    def test_no_ticking_clocks_baking_or_checkout_during_comparison(self):
+        for field in ("visitTime", "remaining", "sales", "cash", "clerkSales", "count", "purchases", "ticket"):
+            for index in (12, 13, 14, 15, 16, 17):
+                with self.subTest(field=field, step=index), self.assertRaisesRegex(RuntimeError, field):
+                    modified = list(self.rows)
+                    row = self.rows[index]
+                    modified[index] = {**row, field: row[field]+1}
+                    verify_register(modified)
+
+    def test_preview_or_decline_must_not_touch_the_save(self):
+        for index in (13, 14, 16):
+            with self.subTest(step=index), self.assertRaisesRegex(RuntimeError, "savedUtc"):
+                row = self.rows[index]
+                modified = list(self.rows)
+                modified[index] = {**row, "savedUtc": row["savedUtc"]+1}
+                verify_register(modified)
+
+    def test_reject_silent_changes_to_employee(self):
+        for field in ("duty", "worked", "fatigue", "breaks", "tasks"):
+            with self.subTest(field=field), self.assertRaises(RuntimeError):
+                worker = self.rows[15]["team"][0]
+                worker[field] += 1
+                try:
+                    verify_register(self.rows)
+                finally:
+                    worker[field] -= 1
+
+    def test_end_requires_a_new_paid_order(self):
+        with self.assertRaisesRegex(RuntimeError, "sale"):
+            verify_register(self.rows[:-1] + [{**self.rows[-2], "event": "next-charge"}])
+        with self.assertRaisesRegex(RuntimeError, "balance"):
+            verify_register(self.rows[:-1] + [{**self.rows[-1], "cash": self.rows[-1]["cash"] + 1}])
 
 
 class TicketTests(unittest.TestCase):

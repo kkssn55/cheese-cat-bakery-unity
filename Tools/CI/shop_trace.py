@@ -224,15 +224,21 @@ def verify_register(rows):
     """A paused role comparison must not simulate, pay, serve or change a guest."""
     verify_hiring(rows[:11])
     edits = rows[11:-1]
-    check([r["event"] for r in edits] == ["current-role", "no-change", "worker-rest",
-                                            "work-preview", "till-back"], "Missing till comparison")
+    check([r["event"] for r in edits] == ["paused-pantry", "paused-till", "current-role", "no-change",
+                                            "worker-rest", "work-preview", "till-back"], "Missing till comparison")
     base = edits[0]
-    for r, duty in zip(edits, (1, 1, 5, 5, 1)):
+    check(base["clerkSales"] > 0 and base["day"] == rows[10]["day"] and
+          base["savedUtc"] >= rows[10]["savedUtc"], "No paused baseline after first charge")
+    for r, duty in zip(edits, (4, 1, 1, 1, 5, 5, 1)):
         same(base, r, "day", "cash", "sales", "opening", "materials", "purchases", "completed", "automatic",
              "clerkSales", "dining", "stock", "missionGold", "visitGold", "missed", "step", "visitTime", "ticket",
-             "price", "tags", "sold", "targets", "staff", "delivery", "batch", "remaining")
+             "price", "tags", "sold", "targets", "staff", "delivery", "batch", "remaining", "deliveries", "made",
+             "count", "pinned", "bowl", "helperReturn", "missionId", "floor", "expanded")
         same(base["team"][0], r["team"][0], "worked", "fatigue", "breaks", "tasks", "practice")
         check(r["team"][0]["duty"] == duty, "Comparison changed a duty")
+    same(edits[1], edits[2], "savedUtc")
+    same(edits[1], edits[3], "savedUtc")
+    same(edits[4], edits[5], "savedUtc")
     next_sale = rows[-1]
     check(next_sale["event"] == "next-charge" and next_sale["team"][0]["duty"] == 1
           and next_sale["clerkSales"] > 0 and next_sale["sales"] > 0
