@@ -12,7 +12,7 @@ namespace CheeseCat.Atelier
     public sealed partial class WorkshopEntry
     {
         bool tradeOnly, tradeFilm;
-        const int DecisionViews=161;
+        const int DecisionViews=168;
         int decisionFrame;
 
         // The optional film uses the same pointer events and 20 Hz shop ticks as the
@@ -450,6 +450,43 @@ namespace CheeseCat.Atelier
                 s.RecentChange.before==130 && s.RecentChange.after==100,"Reversion rolled back cash or re-used old results");
             yield return "ui-trade-reverted";
             ShopClick("Close page");
+
+            // The counters have no remaining orders, but the last guest
+            // has not left yet. Compare tomorrow without closing this day.
+            s=Load(seed.Snapshot());
+            for (int i=0;i<36*s.Guests && s.Completed<s.Guests;i++) TickBakery(1);
+            Need(s.PreviewTomorrow && s.Day==1,"Could not pause at last guest");
+            int waitForExit=-s.VisitTime;
+            yield return null;
+            ShopClick("Calendar");
+            Need(Says("내일 치즈빵"),"The expired special is still offered");
+            yield return "ui-trade-closing";
+            ShopClick("Edit menu");
+            yield return null;
+            ShopClick("Recipe Cheese");
+            var tomorrow=s.EstimateBoard(1<<(int)Bread.Cheese);
+            Need(tomorrow.Buyers>0 && hud.Safe.GetComponentsInChildren<Text>().Any(t=>t.text.StartsWith("내일 예상 ")),
+                "No next-day menu forecast");
+            yield return "ui-trade-evening-menu";
+            ShopClick("Post menu");
+            yield return null;
+            ShopClick("Special");
+            Need(Says("내일의 빵") && s.Special==Bread.None && Says("내일 원가 4   ·   이익 +6   ·   굽기 6초"),
+                "Stale promotion or ingredient prices after the last ticket");
+            yield return "ui-trade-evening-bread";
+            ShopClick("Fine price");
+            Need(Says("내일 치즈빵 가격 비교") && s.Day==1 && s.VisitTime==-waitForExit,
+                "Opening the forecast advanced the business");
+            yield return "ui-trade-evening-price";
+            for (int i=0;i<3;i++)
+            {
+                ShopClick("Close page");
+                yield return null;
+            }
+            TickBakery(waitForExit/1000f+.16f);
+            Need(!hud.Blocked && s.Day==2 && s.Wanted==Bread.Cheese &&
+                s.EstimateBoard(s.MenuSelection).Equals(tomorrow),"Forecast differs from next day");
+            yield return "ui-trade-fresh-day";
 
             order.tags=null;
             order.price[1]=0;
@@ -1396,6 +1433,21 @@ namespace CheeseCat.Atelier
             yield return null;
             ShopClick("Close page");
             Need(hud.ActivePage=="Window","Wrong link back to sets");
+
+            s=Load(house);
+            for (int i=0;i<36*s.Guests && s.Completed<s.Guests;i++) TickBakery(1);
+            Need(s.PreviewTomorrow && s.Day==2,"Did not reach the last guest at the window");
+            yield return null;
+            ShopClick("Calendar");
+            yield return null;
+            ShopClick("Milk sets");
+            Need(hud.Safe.GetComponentsInChildren<Text>().Any(t=>t.text.StartsWith("내일 세트 ")),
+                "Milk forecast still shows zero remaining orders");
+            yield return "ui-trade-evening-sets";
+            ShopClick("Choose decor");
+            Need(hud.Safe.GetComponentsInChildren<Text>().Count(t=>t.text.StartsWith("내일 주문 팁 "))==2,
+                "Window cards do not forecast the same day");
+            yield return "ui-trade-evening-tips";
 
             house.stock[1]=house.made[1]=1;
             house.cash=1800;

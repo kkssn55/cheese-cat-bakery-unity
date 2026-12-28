@@ -85,11 +85,12 @@ namespace CheeseCat.Atelier
             int used=BakeryBusiness.MenuCount(proposed);
             var from=Store.EstimateBoard(Store.MenuSelection);
             var to=Store.EstimateBoard(proposed);
-            string hint=$"예상 {from.Buyers}→{to.Buyers}명   ·   원가 뺀 이익 {Signed(from.Margin)}→{Signed(to.Margin)}";
+            string when=Store.PreviewTomorrow ? "내일 " : "";
+            string hint=$"{when}예상 {from.Buyers}→{to.Buyers}명   ·   원가 뺀 이익 {Signed(from.Margin)}→{Signed(to.Margin)}";
             string title=proposed==0 ? "메뉴판 · 기본" : $"메뉴판 · {used}/{Store.MenuCapacity}종";
             if (proposed==Store.MenuSelection)
                 hint=proposed==0 ?  $"최대 {Store.MenuCapacity}종 · 고르지 않으면 기본 메뉴예요." :
-                    "내린 빵은 보충을 쉬어요. 모두 내리면 기본 메뉴예요.";
+                    "모두 내리면 기본 메뉴로 돌아가요.";
             if (noGoal!=0) hint+=$"   ·   {noGoal}종 목표 0개";
             Grid(count,title,hint);
             var post=TopLink("Post menu",noGoal>0 ? "보충 검토" : "적용하기",()=>

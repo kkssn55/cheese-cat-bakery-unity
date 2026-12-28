@@ -276,8 +276,10 @@ namespace CheeseCat.Atelier
                 Label(Leaf,n+"개",Theme.smallButton,x+U(53),FirstY-U(32),U(54),TextRow);
                 x+=Inner*.20f;
             }
+            string when=Store.PreviewTomorrow ? "내일 " : "";
+            int cost=Store.ForecastCost(r);
             string stats=known ?
-                $"원가 {Store.Cost(r)}   ·   이익 {Signed(Store.Price(r.Id)-Store.Cost(r))}   ·   굽기 {Store.Seconds(r)}초" :
+                $"{when}원가 {cost}   ·   이익 {Signed(Store.Price(r.Id)-cost)}   ·   굽기 {Store.Seconds(r)}초" :
                 $"한 개 원가 {Store.Cost(r)}골드   ·   굽기 {Store.Seconds(r)}초";
             Label(Leaf,stats,Theme.caption,Inner*.117f,FirstY-U(91)+squeeze*.65f,Inner*.684f,TextRow);
             if (!known)
@@ -320,7 +322,7 @@ namespace CheeseCat.Atelier
                 int goal=Store.Goal(r.Id);
                 Key(Leaf,"Goal",()=>ShowPage(Page.Target),-StepX,FooterY,CardW,ActionHeight,"보충 목표 "+goal+"개");
             }
-            bool special=Store.Continuous && Store.SuggestSpecial==r.Id;
+            bool special=Store.Continuous && !Store.PreviewTomorrow && Store.SuggestSpecial==r.Id;
             bool active=special && Store.Special==r.Id;
             var sign=Key(Leaf,"Promote",()=>
             {
@@ -328,10 +330,11 @@ namespace CheeseCat.Atelier
                 Post(1.47f);
                 ShowPage(Page.Price);
             },Store.Continuous ? 0 : -StepX/2,FooterY,CardW,ActionHeight,
-                special ? active ? "추천 해제" : "추천 팁 +1" : featured ? "오늘의 빵" : "오늘의 빵으로");
+                special ? active ? "추천 해제" : "추천 팁 +1" : Store.PreviewTomorrow ?
+                    featured ? "내일의 빵" : "내일의 빵으로" : featured ? "오늘의 빵" : "오늘의 빵으로");
             if (!Store.Listed(r.Id)) Disabled(sign,"영업 현황에서 메뉴판에 먼저 올려요");
             else if (!Store.CanManage || featured && !special)
-                Disabled(sign,featured ? "오늘의 빵이에요" : "영업 준비 중에 골라요");
+                Disabled(sign,featured ? Store.PreviewTomorrow ? "내일 첫 손님이 찾을 빵이에요" : "오늘의 빵이에요" : "영업 준비 중에 골라요");
             if (active) Surface(sign).Paint(Pigment.Mint500,true);
             var pin=Key(Leaf,"Pin recipe",()=>ChooseBread(r.Id),Store.Continuous ? StepX : StepX/2,
                 FooterY,CardW,ActionHeight,run.CanReserve ? "다음 판 예약" : run.CanPrepare ? "재료 자동 담기" : "작업 중",PaperRole.Primary);

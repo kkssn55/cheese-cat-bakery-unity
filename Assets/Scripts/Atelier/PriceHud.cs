@@ -80,7 +80,7 @@ namespace CheeseCat.Atelier
             var id=chosenBread;
             var recipe=ShopMenu.Get(id);
             Panel(MenuW,2*Row+4*TextRow);
-            Title(recipe.Name+" 가격 비교");
+            Title((Store.PreviewTomorrow ? "내일 " : "")+recipe.Name+" 가격 비교");
             int current=Store.PricePercent(id);
             var old=Store.Estimate(id,current);
             float w=Inner;
@@ -124,10 +124,10 @@ namespace CheeseCat.Atelier
                 Level(levels[0],(float)plan.Buyers/Mathf.Max(1,plan.Requests),space,Theme.gaugeHeight);
                 // Keep the scale fixed across tags. A drink and the chosen
                 // room can increase the per-ticket ceiling used for the graph.
-                int drink=Store.OfferMilk ? BakeryBusiness.MilkPrice(id)-Store.MilkCost : 0;
+                int drink=Store.OfferMilk ? BakeryBusiness.MilkPrice(id)-Store.ForecastMilkCost : 0;
                 int tip=Store.Decor==WindowStyle.FlowerShop ? 2 :
                     Store.Decor==WindowStyle.TeaRoom && drink>0 ? 3 : 0;
-                int peak=Mathf.Max(1,(BakeryBusiness.TagPrice(id,160)+1+drink+tip-Store.Cost(recipe))*plan.Requests);
+                int peak=Mathf.Max(1,(BakeryBusiness.TagPrice(id,160)+1+drink+tip-Store.ForecastCost(recipe))*plan.Requests);
                 Level(levels[1],(float)plan.Margin/peak,space,Theme.gaugeHeight);
                 minus.interactable=step>0;
                 plus.interactable=step<9;
@@ -135,10 +135,11 @@ namespace CheeseCat.Atelier
                 Surface(plus).Hint="적정가의 160%가 가장 높아요";
                 change.interactable=current!=percent;
                 Surface(change).Hint=change.interactable ? null : "지금 가격이에요";
-                hint.text=plan.Requests==0 ? "오늘 이 빵을 찾는 손님이 더 없어요." :
+                string orders=Store.PreviewTomorrow ? "내일 주문" : "남은 주문";
+                hint.text=plan.Requests==0 ? (Store.PreviewTomorrow ? "내일은 이 빵을 찾는 손님이 없어요." : "오늘 이 빵을 찾는 손님이 더 없어요.") :
                     Store.Cashier>=0 && percent>=130 ? $"예산 120% 이상만 흥정 · {plan.Requests-plan.Buyers}명은 예산 초과" :
                     Store.Cashier>=0 ? "계산 담당이 손님 예산에 맞춰 팔아요." :
-                    $"남은 주문 기준 · 매출 {Count(plan.Receipts)}골드 · {plan.Requests-plan.Buyers}명은 예산 초과";
+                    $"{orders} 기준 · 매출 {Count(plan.Receipts)}골드 · {plan.Requests-plan.Buyers}명은 예산 초과";
             }
             bar.onValueChanged.AddListener(Refresh);
             Refresh(bar.value);

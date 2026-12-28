@@ -330,7 +330,8 @@ namespace CheeseCat.Atelier
                 case Pressure.Ready: return "지금 빵을 건네면 기다리지 않아요.";
                 case Pressure.Busy: return "굽는 동안 손님이 기다리고 있어요.";
                 case Pressure.Late: return a.Action==Suggestion.Rest ? StaffName(Store.NeedsRest)+"가 지쳤어요. 잠깐 쉬게 해요." : "구운 빵을 꺼내 진열해요.";
-                default: return Store.Special!=Bread.None ? Name(Store.Special)+" 추천 판매마다 팁 1골드" :
+                default: return Store.PreviewTomorrow ? "내일 첫 주문 · "+Name(Store.Upcoming(1)) :
+                    Store.Special!=Bread.None ? Name(Store.Special)+" 추천 판매마다 팁 1골드" :
                     Name(Store.SuggestSpecial)+" 추천 시 팁 1골드";
             }
         }
@@ -427,7 +428,9 @@ namespace CheeseCat.Atelier
             if (p.HasValue)
                 Key(Leaf,"Compare projects",()=>ShowPage(Page.Investments),0,y,CardW,ActionHeight,"투자 비교");
             else Key(Leaf,"Work bench",()=>ShowPage(Page.Equipment),0,y,CardW,ActionHeight,"가게 설비");
-            Key(Leaf,"Special",()=>Select(Store.SuggestSpecial),StepX,y,CardW,ActionHeight,"추천 "+Name(Store.SuggestSpecial));
+            var featured=Store.PreviewTomorrow ? Store.Featured.Id : Store.SuggestSpecial;
+            Key(Leaf,"Special",()=>Select(featured),StepX,y,CardW,ActionHeight,
+                (Store.PreviewTomorrow ? "내일 " : "추천 ")+Name(featured));
             Footer("Quick help",ShortAction(a),()=>HelpCounter(a),-1,false);
             if (p.HasValue)
             {

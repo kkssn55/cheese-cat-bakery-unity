@@ -45,7 +45,8 @@ namespace CheeseCat.Atelier
                 Label(face,price,Theme.caption,w*.065f,U(30),w*.53f,TextRow);
                 string perk=side<0 ? "빵만 사면 팁 2골드" : "우유 세트에 팁 3골드";
                 Label(face,perk,Theme.caption,0,-U(15),w-U(22),TextRow);
-                Label(face,$"남은 주문 팁 +{offer.StyleTips}골드",Theme.caption,0,-U(59),w-U(22),TextRow);
+                string orders=Store.PreviewTomorrow ? "내일 주문" : "남은 주문";
+                Label(face,$"{orders} 팁 +{offer.StyleTips}골드",Theme.caption,0,-U(59),w-U(22),TextRow);
                 Surface(card).Hint=StyleName(style)+" 미리 보기";
             }
             StyleCard(WindowStyle.FlowerShop,-1);

@@ -148,6 +148,7 @@ namespace CheeseCat
 
         public MenuEstimate Estimate(Bread id,int percent,bool recommend=false)
         {
+            if (PreviewTomorrow) return NextCounter().Estimate(id,percent,recommend);
             if (!Known(id) || TagPrice(id,percent)==0 || recommend && id!=SuggestSpecial) return default;
             int requested=0,buyers=0,total=0,cups=0,styleTips=0,tag=TagPrice(id,percent);
             bool special=recommend || Special==id;

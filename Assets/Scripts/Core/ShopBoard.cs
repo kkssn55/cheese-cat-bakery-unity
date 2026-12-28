@@ -135,8 +135,25 @@ namespace CheeseCat
             return false;
         }
 
+        // The final guest can still be on the way out when a player pauses to
+        // edit the board. Use the same clock boundary as live service, including
+        // seating, regulars and shift changes. Never close the player's day here.
+        public bool PreviewTomorrow => Continuous && Completed==Guests && VisitTime<0;
+
+        int ForecastDay => PreviewTomorrow ? Math.Min(MaxDay,Day+1) : Day;
+        public int ForecastCost(Recipe recipe) => CostOn(recipe,ForecastDay);
+        public int ForecastMilkCost => UnitOn(Ingredient.Milk,ForecastDay);
+
+        BakeryBusiness NextCounter()
+        {
+            var next=new BakeryBusiness(Snapshot());
+            next.Advance(-VisitTime);
+            return next;
+        }
+
         public MenuEstimate EstimateBoard(int selection,bool? milk=null,WindowStyle? style=null)
         {
+            if (PreviewTomorrow) return NextCounter().EstimateBoard(selection,milk,style);
             if (!CanList(selection)) return default;
             int requested=0,buyers=0,receipts=0,materials=0,cups=0,styleTips=0;
             var first=Headliner(selection);

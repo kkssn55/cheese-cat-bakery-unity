@@ -166,16 +166,20 @@ namespace CheeseCat
             budget >= Quote(id, 1) ? 1 : budget >= Quote(id, 0) ? 0 : -1;
 
         // Ingredient quantities are per piece. A day has one special wholesale price.
-        public int Unit(Ingredient ingredient)
+        public int Unit(Ingredient ingredient) => UnitOn(ingredient,Day);
+
+        static int UnitOn(Ingredient ingredient,int day)
         {
             int price = ingredient == Ingredient.Flour ? 2 : ingredient == Ingredient.Milk ? 3 : 4;
-            return price - (Day > 1 && (Day - 2) % 3 == (int)ingredient ? 1 : 0);
+            return price - (day > 1 && (day - 2) % 3 == (int)ingredient ? 1 : 0);
         }
 
-        public int Cost(Recipe recipe)
+        public int Cost(Recipe recipe) => CostOn(recipe,Day);
+
+        static int CostOn(Recipe recipe,int day)
         {
             Mix m = recipe.Ingredients;
-            return Unit(Ingredient.Flour)*m.flour + Unit(Ingredient.Milk)*m.milk + Unit(Ingredient.Egg)*m.egg;
+            return UnitOn(Ingredient.Flour,day)*m.flour + UnitOn(Ingredient.Milk,day)*m.milk + UnitOn(Ingredient.Egg,day)*m.egg;
         }
 
         public int Seconds(Recipe recipe) => Owns(FitOut.Oven) ? (recipe.Seconds * 3 + 3) / 4 : recipe.Seconds;

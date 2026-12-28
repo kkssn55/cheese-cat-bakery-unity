@@ -25,6 +25,12 @@ namespace CheeseCat.Atelier
 
         string Forecast(Bread id)
         {
+            if (Store.PreviewTomorrow)
+            {
+                var next=Store.Estimate(id,Store.PricePercent(id));
+                return next.Requests==0 ? "내일은 이 빵을 찾는 손님이 없어요." :
+                    $"내일 예상 {next.Buyers}/{next.Requests}명   ·   매출 {Count(next.Receipts)}   ·   마진 {Signed(next.Margin)}";
+            }
             int guests=Store.Demand(id);
             if (Store.Branches==2 && Store.Contract(0).Bread==id && Store.Contract(1).Bread==id)
             {

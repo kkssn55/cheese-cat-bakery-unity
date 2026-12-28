@@ -104,6 +104,11 @@ interface/ui-trade-sample-done.png	Floor
 interface/ui-trade-sample-ready.png	Advice
 interface/ui-trade-result-price.png	Reaction
 interface/ui-trade-reverted.png	Advice
+interface/ui-trade-closing.png	Advice
+interface/ui-trade-evening-menu.png	Menu
+interface/ui-trade-evening-bread.png	Price
+interface/ui-trade-evening-price.png	Tags
+interface/ui-trade-fresh-day.png	Floor
 interface/ui-trade-serve.png	Floor
 interface/ui-trade-arc.png	Floor
 interface/ui-trade-day.png	Policy
@@ -209,6 +214,8 @@ interface/ui-trade-interior-link.png	Advice
 interface/ui-trade-interiors.png	Interiors
 interface/ui-trade-room-price.png	Fitting
 interface/ui-trade-sets-link.png	Window
+interface/ui-trade-evening-sets.png	Window
+interface/ui-trade-evening-tips.png	Interiors
 interface/ui-trade-bouquet.png	Fitting
 interface/ui-trade-florist.png	Floor
 interface/ui-trade-tea-room.png	Fitting

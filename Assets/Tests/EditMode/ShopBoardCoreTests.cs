@@ -178,6 +178,66 @@ namespace CheeseCat.Tests
             Assert.That(s.TargetSpace(Melon,0),Is.EqualTo(s.Capacity-3));
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void LastGuestPreviewsTomorrowWithoutClosingOrPayingForAnything(bool moreTables)
+        {
+            var s=Open();
+            Assert.That(!s.PreviewTomorrow && s.Recommend(Bread.Cheese));
+            if (moreTables) Assert.That(s.Improve(FitOut.Tables));
+            Assert.That(s.SetTag(Bread.Cheese,130));
+            for (int i=0;i<180 && s.Completed<s.Guests;i++) s.Advance(1000);
+            s=Read(s);
+            Assert.That(s.Day==1 && s.Customer==BuyerStep.Leaving && s.PreviewTomorrow);
+            var before=s.Snapshot();
+            var board=s.EstimateBoard(Cheese);
+            var tag=s.Estimate(Bread.Cheese,130);
+            var combo=s.EstimateBoard(Cheese,true);
+            Assert.That(board.Requests,Is.EqualTo(7+s.NextRegulars+(moreTables ? 2 : 0)));
+            var cheese=ShopMenu.Get(Bread.Cheese);
+            Assert.That(s.Cost(cheese),Is.EqualTo(5));
+            Assert.That(s.ForecastCost(cheese),Is.EqualTo(4));
+            Assert.That(tag.Requests,Is.Positive);
+            Assert.That(board.Buyers,Is.LessThan(board.Requests));
+            Assert.That(s.Day==1 && s.VisitTime==before.visitTime && s.Cash==before.cash &&
+                s.Special==Bread.Cheese && s.TableGuests==0 && s.MenuSelection==0 && s.Sales==before.sales);
+            Assert.That(s.Snapshot().stock,Is.EqualTo(before.stock));
+            Assert.That(s.Snapshot().made,Is.EqualTo(before.made));
+            Assert.That(s.Snapshot().sold,Is.EqualTo(before.sold));
+            Assert.That(s.Snapshot().change,Is.EqualTo(before.change));
+            Assert.That(s.EstimateBoard(Cheese),Is.EqualTo(board));
+            Assert.That(s.Advance(-s.VisitTime));
+            Assert.That(!s.PreviewTomorrow && s.Day==2 && s.Special==Bread.None);
+            Assert.That(s.Cost(cheese),Is.EqualTo(s.ForecastCost(cheese)));
+            Assert.That(s.ForecastMilkCost,Is.EqualTo(s.MilkCost));
+            Assert.That(s.Estimate(Bread.Cheese,130),Is.EqualTo(tag));
+            Assert.That(s.EstimateBoard(Cheese),Is.EqualTo(board));
+            Assert.That(s.EstimateBoard(Cheese,true),Is.EqualTo(combo));
+            Assert.That(s.PostMenu(Cheese));
+            Assert.That(s.Estimate(Bread.Cheese,130),Is.EqualTo(board));
+            Assert.That(Read(s).Guests,Is.EqualTo(board.Requests));
+        }
+
+        [TestCase(2,2)]
+        [TestCase(3,3)]
+        [TestCase(10000000,3)]
+        public void SetForecastUsesTheMilkCostInEffectWhenTheNextGuestEnters(int day,int expected)
+        {
+            var book=Open().Snapshot();
+            book.day=day;
+            book.dining.moreTables=true;
+            Assert.That(BakeryBusiness.TryRestore(book,out var s));
+            for (int i=0;i<36*s.Guests && s.Completed<s.Guests;i++) s.Advance(1000);
+            Assert.That(s.PreviewTomorrow);
+            var next=s.EstimateBoard(Cheese,true);
+            Assert.That(next.Cups,Is.Positive);
+            Assert.That(s.ForecastMilkCost,Is.EqualTo(expected));
+            s.Advance(-s.VisitTime);
+            Assert.That(s.Day,Is.EqualTo(System.Math.Min(day+1,10000000)));
+            Assert.That(s.MilkCost,Is.EqualTo(expected));
+            Assert.That(s.EstimateBoard(Cheese,true),Is.EqualTo(next));
+        }
+
         [Test]
         public void SingleBreadEstimateAgreesWithEveryRemainingRequestAtEveryPrice()
         {
