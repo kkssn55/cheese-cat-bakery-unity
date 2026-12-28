@@ -154,12 +154,15 @@ namespace CheeseCat
         // Offer the main oven before Cheese sets off. The side oven and a
         // tray in someone's hands never need another pickup. Prefer keeping
         // the till covered and don't interrupt a break that's still running.
+        // In a hand-made batch leave the owner's pickup shortcut intact as
+        // soon as the bell rings. Hiring a runner never turns automation on.
         public int RunnerCandidate
         {
             get
             {
-                if (!Automatic || Staff==0 || Runner>=0 || Collecting ||
-                    Step!=BakeStep.InOven && Step!=BakeStep.Ready || Batch.Id!=Wanted) return -1;
+                if (!Continuous || Staff==0 || Runner>=0 || Collecting ||
+                    Step!=BakeStep.InOven && !(Automatic && Step==BakeStep.Ready) ||
+                    Batch.Id!=Wanted) return -1;
                 int backup=-1;
                 for (int i=0;i<Staff;i++)
                 {

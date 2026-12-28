@@ -113,7 +113,7 @@ namespace CheeseCat.Atelier
             int deal=s.Deal, tag=s.Price(Bread.Cheese), cash=s.Cash, stock=s.Stock(Bread.Cheese);
             Need(deal>0 && deal<tag,"Nobody found the bread too dear");
             TickBakery(.05f);
-            Need(Says("깎아 팔기") && Says(tag+"골드는 비싸대요"),"No way out of a high price on screen");
+            Need(Says("깎아 팔기") && (Says(tag+"골드는 비싸대요") || Says(tag+"골드는\n비싸대요")),"No way out of a high price on screen");
             foreach (var v in Shot("return-haggle")) yield return v;
             ShopClick("Shop door");
             Need(!hud.Blocked && s.Cash==cash+deal && s.Stock(Bread.Cheese)==stock-1 && s.Price(Bread.Cheese)==tag &&

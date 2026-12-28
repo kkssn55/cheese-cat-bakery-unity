@@ -157,6 +157,7 @@ namespace CheeseCat.Atelier
             frameTables=false;
             lastRate=int.MinValue;
             calendarDay=0;
+            sideSeconds=-1;
             gateRest=0;
             priorCounter=default;
             shownGold=lastCash=-1;
@@ -310,24 +311,32 @@ namespace CheeseCat.Atelier
                 Place(preview.transform,0,0,x,Mathf.Clamp((spot.y-last.yMin)/scale,ActionHeight+Gap+size/2,
                     Safe.sizeDelta.y-IconSize-Gap-size/2),size,size);
             }
+            // Use the existing second line while a helper is due. An active
+            // second oven always gets that line back, even on the same second.
             var bake=Store.SideBatch;
-            if (bake.Empty) kitchenStatus.text="";
-            else
+            bool baking=Store.Step==BakeStep.InOven;
+            int runner=baking && bake.Empty && Store.RunnerCanCollect ? Store.Runner : -1;
+            int seconds=bake.Empty ? 0 : (bake.left+999)/1000;
+            if (seconds!=sideSeconds || statusRunner!=runner || sideBread!=bake.bread || sideCompact!=Compact)
             {
-                int seconds=(bake.left+999)/1000;
-                if (sideSeconds!=seconds || kitchenStatus.text.Length==0)
-                    kitchenStatus.text=(Compact ? "보조 " : "보조 "+Name(bake.bread)+" ")+seconds+"초";
                 sideSeconds=seconds;
+                statusRunner=runner;
+                sideBread=bake.bread;
+                sideCompact=Compact;
+                kitchenStatus.text=!bake.Empty ? (Compact ? "보조 " : "보조 "+Name(bake.bread)+" ")+seconds+"초" :
+                    runner>=0 ? StaffName(runner)+" 진열" : "";
             }
-            bool doubleBake=Store.Step==BakeStep.InOven && !bake.Empty;
-            if (doubleBake!=twoGauges)
+            bool twoLines=baking && (!bake.Empty || runner>=0);
+            if (twoLines!=twoGauges)
             {
-                twoGauges=doubleBake;
+                twoGauges=twoLines;
                 FitOvenStatus();
             }
         }
         bool twoGauges;
-        int sideSeconds;
+        int sideSeconds, statusRunner=-1;
+        Bread sideBread;
+        bool sideCompact;
 
         void FitOvenStatus()
         {
@@ -360,11 +369,15 @@ namespace CheeseCat.Atelier
                 case Pressure.Late when a.Action==Suggestion.Assign:
                 case Pressure.Busy when a.Action==Suggestion.Assign:
                     int runner=Store.RunnerCandidate;
-                    return runner==Store.Cashier && Store.ClerkMatches>0 ?
-                        $"진열로 옮기면 계산대가 비어요 · 할인 {Store.ClerkMatches}건" :
-                        $"{StaffName(runner)}에게 맡기면 구운 빵을 진열해요.";
-                case Pressure.Busy: return Store.Delivery.Pieces(a.Bread)>0 ?
-                    "진열 담당이 빵을 옮기고 있어요." : "굽는 동안 손님이 기다리고 있어요.";
+                    if (runner==Store.Cashier && Store.ClerkMatches>0)
+                        return $"진열을 맡기면 할인 {Store.ClerkMatches}건은 직접 해요.";
+                    return runner==Store.Cashier ? "계산대를 비우고 꺼내기·진열을 맡겨요." :
+                        $"{StaffName(runner)}에게 꺼내기와 진열을 맡길 수 있어요.";
+                case Pressure.Busy:
+                    if (Store.Delivery.Pieces(a.Bread)>0) return "진열 담당이 빵을 옮기고 있어요.";
+                    if (Store.Step==BakeStep.InOven && Store.Batch.Id==a.Bread && Store.RunnerCanCollect)
+                        return StaffName(Store.Runner)+"가 꺼내서 진열해요. 직접 꺼내도 돼요.";
+                    return "굽는 동안 손님이 기다리고 있어요.";
                 case Pressure.Late:
                     if (a.Action!=Suggestion.Rest) return Store.Step==BakeStep.OnTray ?
                         "치즈가 든 빵을 진열대에 놓아요." : "구운 빵을 꺼내 진열해요.";
@@ -465,7 +478,8 @@ namespace CheeseCat.Atelier
             Summary($"대기 {a.Queue}명   ·   재고 없는 주문 {a.Missing}건   ·   분당 {Signed(Store.PerMinute)}골드",18);
             Ribbon(PressureNote(a),FirstY-U(64),side);
             var r=Store.Report;
-            Summary($"직접 건넴 {r.assists}개   ·   알바 계산 {Store.ClerkSales}개   ·   팁 {r.AllTips}골드",106);
+            string delivered=Store.AssistantBatches>0 ? $" · 진열 {Store.AssistantBatches}판" : "";
+            Summary($"직접 건넴 {r.assists}개 · 알바 계산 {Store.ClerkSales}개{delivered} · 팁 {r.AllTips}골드",106);
             var p=a.Project;
             Summary(p.HasValue ? (Store.TrackedProject.HasValue ? "내 목표 · " : "")+Benefit(p.Value) : Store.CanDecorate ?
                 StyleName(Store.Decor)+" · 단품과 세트에 맞춰 창가를 꾸며요." : "모든 지점이 문을 열었어요.",143);

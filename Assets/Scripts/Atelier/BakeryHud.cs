@@ -363,17 +363,22 @@ namespace CheeseCat.Atelier
             return Store.Problem==BakeProblem.None && direction==WorkPlace.Board ? WorkPlace.Board : WorkPlace.Floor;
         }
 
+        // A narrow phone has room for two short lines. Split at a phrase
+        // boundary so a recipe, quantity or price stays together.
+        string TaskText(string first,string second,string separator=" ") =>
+            first+(narrowCue ? "\n" : separator)+second;
+
         string RefillCue()
         {
-            if (run.HoldingBowl) return "직접 준비 · 바닥 탭 해제";
+            if (run.HoldingBowl) return TaskText("직접 준비","바닥 탭 해제"," · ");
             var next=Store.Refill();
-            if (next.Count>0) return Name(next.Id)+" "+next.Count+"개 반죽";
-            if (Store.Stranded!=Bread.None) return Name(Store.Stranded)+" · 다음 손님 소개";
+            if (next.Count>0) return TaskText(Name(next.Id),next.Count+"개 반죽");
+            if (Store.Stranded!=Bread.None) return TaskText(Name(Store.Stranded),"다음 손님 소개"," · ");
             if (next.Problem==BakeProblem.Full) return "진열 공간 대기";
             if (next.Problem==BakeProblem.Funds) return "재료비 부족";
             if (Store.Wanted!=Bread.None && Store.Reserved(Store.Wanted)==0 && Store.Goal(Store.Wanted)==0)
-                return Name(Store.Wanted)+" 목표 0개";
-            return "목표 충족 · 판매 대기";
+                return TaskText(Name(Store.Wanted),"목표 0개");
+            return TaskText("목표 충족","판매 대기"," · ");
         }
 
         bool priorManual;
@@ -384,56 +389,55 @@ namespace CheeseCat.Atelier
             if (first.Count>0)
             {
                 int cost=Store.BatchCost(ShopMenu.Get(first.Id),first.Count);
-                string sep=narrowCue ? "\n" : " · ";
-                return $"{Name(first.Id)} {first.Count}개{sep}원가 {Count(cost)}골드";
+                return TaskText($"{Name(first.Id)} {first.Count}개",$"원가 {Count(cost)}골드"," · ");
             }
-            if (Store.Deal>0) return Gold(Store.Price(Store.Wanted))+"골드는 비싸대요";
-            if (Store.PreviousBatches>0) return "이전 화덕에서 굽는 중";
-            if (Store.Step==BakeStep.Ready && Store.RunnerCanCollect) return "직접 꺼내거나 알바에게";
+            if (Store.Deal>0) return TaskText(Gold(Store.Price(Store.Wanted))+"골드는","비싸대요");
+            if (Store.PreviousBatches>0) return TaskText("이전 화덕에서","굽는 중");
+            if (Store.Step==BakeStep.Ready && Store.RunnerCanCollect) return "곧 "+StaffName(Store.Runner)+"가 진열";
             if (!Store.Delivery.Empty && Store.Step==BakeStep.Empty && !run.ManualRoute)
-                return StaffName(Store.Runner)+" · "+Store.Delivery.count+"개 진열 중";
+                return TaskText(StaffName(Store.Runner),Store.Delivery.count+"개 진열 중"," · ");
             if (Store.Automatic && !run.ManualRoute)
             {
                 if (Store.Step==BakeStep.InOven) return "굽는 중 · 다음은 꺼내기";
                 if (Store.Step==BakeStep.Empty && Store.InBowl==0 && Store.Trial==null)
                     return RefillCue();
             }
-            if (Store.CanClose) return "오늘의 매출을 확인해요";
-            if (Store.Step==BakeStep.Kneading) return Store.Batch.Name+" 반죽 중";
-            if (Store.Step==BakeStep.OnTray) return Store.Batch.Name+" "+Store.Count+"개 진열";
+            if (Store.CanClose) return TaskText("오늘 매출을","확인해요");
+            if (Store.Step==BakeStep.Kneading) return TaskText(Store.Batch.Name,"반죽 중");
+            if (Store.Step==BakeStep.OnTray) return TaskText(Store.Batch.Name,Store.Count+"개 진열");
             if (Store.Step==BakeStep.Dough) return "화덕에 넣어요";
             if (Store.Step==BakeStep.Ready) return "빵 꺼내기";
-            if (Store.Step==BakeStep.Empty && run.Choices().Multiple) return "만들 빵을 골라 주세요";
+            if (Store.Step==BakeStep.Empty && run.Choices().Multiple) return TaskText("만들 빵을","골라 주세요");
             if (run.Pending>0 && ShopRun.Pantry(run.Current))
-                return IngredientName(ShopRun.Type(run.Current))+" 담으러 가요";
+                return TaskText(IngredientName(ShopRun.Type(run.Current)),"담으러 가요");
             if (Store.Step==BakeStep.InOven && run.Pending==0)
                 return Store.InBowl>0 ? "다음 반죽 준비 중" :
                     Store.Trial!=null || Store.NextBake()!=null ? "다음은 "+BowlName(Store.Target) : "마지막 판을 구워요";
-            if (Store.Customer==BuyerStep.Waiting && Store.Stock(Store.Wanted)>0) return "손님 예산은 "+Store.Limit+"골드";
-            if (Store.InBowl>0 && run.Guide==null) return "수량에서 재료를 빼요";
-            if (Store.CanOpen && Store.InBowl==0 && run.Pending==0) return "진열 "+Store.OnDisplay+"개  ·  문 열기";
+            if (Store.Customer==BuyerStep.Waiting && Store.Stock(Store.Wanted)>0) return TaskText("손님 예산은",Store.Limit+"골드");
+            if (Store.InBowl>0 && run.Guide==null) return TaskText("수량에서","재료를 빼요");
+            if (Store.CanOpen && Store.InBowl==0 && run.Pending==0) return TaskText("진열 "+Store.OnDisplay+"개","문 열기","  ·  ");
             if (Store.Trial==null && Store.NextBake()==null && Store.InBowl==0 && run.Pending==0)
-                return $"손님 {Store.Completed}/{Store.Guests}  ·  진열 {Store.OnDisplay}개";
-            if (Store.OnDisplay==Store.Capacity) return "진열대가 가득 찼어요";
-            if (Store.Sample) return "치즈빵 한 개는 무료예요";
+                return TaskText($"손님 {Store.Completed}/{Store.Guests}",$"진열 {Store.OnDisplay}개","  ·  ");
+            if (Store.OnDisplay==Store.Capacity) return TaskText("진열대가","가득 찼어요");
+            if (Store.Sample) return TaskText("치즈빵 한 개는","무료예요");
             if (direction==WorkPlace.Board)
             {
-                if (Store.Problem==BakeProblem.Locked) return "노트에서 레시피 배우기";
-                if (Store.Problem==BakeProblem.Funds || Store.Problem==BakeProblem.Full) return "개수를 줄여 주세요";
+                if (Store.Problem==BakeProblem.Locked) return TaskText("노트에서","레시피 배우기");
+                if (Store.Problem==BakeProblem.Funds || Store.Problem==BakeProblem.Full) return TaskText("개수를","줄여 주세요");
                 var match=Store.Match(run.Plan);
-                return match==null ? "반죽대로" : BowlName(match)+" 반죽하기";
+                return match==null ? "반죽대로" : TaskText(BowlName(match),"반죽하기");
             }
             if (ShopRun.Pantry(direction))
             {
                 int missing=run.Missing(direction);
-                if (missing>1) return IngredientName(ShopRun.Type(direction))+" 꾹 누르면 "+missing+"개";
-                if (direction==WorkPlace.Flour) return "밀가루 자루를 눌러요";
+                if (missing>1) return TaskText(IngredientName(ShopRun.Type(direction)),"꾹 누르면 "+missing+"개");
+                if (direction==WorkPlace.Flour) return TaskText("밀가루 자루를","눌러요");
                 if (direction==WorkPlace.Milk) return "우유를 더해요";
                 return "달걀을 담아요";
             }
             if (run.Pending>0) return "담으러 가는 중";
             if (Store.InBowl>0 && Store.MixResult==null) return "재료 확인하기";
-            return $"진열 {Store.OnDisplay}/{Store.Capacity}  ·  손님 {Store.Completed}/{Store.Guests}";
+            return TaskText($"진열 {Store.OnDisplay}/{Store.Capacity}",$"손님 {Store.Completed}/{Store.Guests}","  ·  ");
         }
 
         void RefreshBar()
@@ -444,9 +448,10 @@ namespace CheeseCat.Atelier
             SetBalance(Store.Cash);
             var first=run.OpeningBatch;
             openingOffer=first.Count>0;
-            if (narrowCue)
-                tipPaper.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,openingOffer ? Touch : U(56));
             guidance.text=Cue(first);
+            if (narrowCue)
+                tipPaper.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,
+                    guidance.text.Contains("\n") ? Mathf.Max(Touch,U(81)) : U(56));
             bool carrying=run.NextRecipe==Bread.None && (Store.Step==BakeStep.Kneading || Store.Step==BakeStep.Dough);
             var recipe=carrying ? Store.Batch : run.Guide ?? Store.Target;
             var list=run.Plan;

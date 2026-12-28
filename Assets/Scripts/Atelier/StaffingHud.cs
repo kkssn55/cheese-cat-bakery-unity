@@ -26,7 +26,7 @@ namespace CheeseCat.Atelier
         {
             Duty.Register when TiredClerk(i) => $"할인 가능 {Store.ClerkMatches}건 · 회복에 {RestSeconds(i)}초",
             Duty.Register => Store.ClerkMatches==0 ? "지금은 깎아 줄 주문이 없어요." : $"남은 주문 {Store.ClerkMatches}건을 예산에 맞춰 줘요.",
-            Duty.Serving => $"화덕에서 꺼낸 뒤 진열까지 {Store.CarryAt(i)*.001f:0.0}초",
+            Duty.Serving => $"직접 꺼낼 시간 {BakeryBusiness.PickupWindow/1000}초 · 운반 {Store.CarryAt(i)*.001f:0.0}초",
             Duty.Baking => $"다음 판 반죽 {BakeryBusiness.KneadTime*.001f:0.0}초 → {Store.KneadAt(i)*.001f:0.0}초",
             Duty.Pantry => $"다음 판 재료비 최대 {Store.DiscountAt(i)}골드 절약",
             Duty.Rest => Store.RestMs(i)==0 ? "회복 완료 · 맡길 일을 골라 주세요." :

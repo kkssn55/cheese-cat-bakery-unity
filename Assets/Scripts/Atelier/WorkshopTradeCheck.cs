@@ -12,7 +12,7 @@ namespace CheeseCat.Atelier
     public sealed partial class WorkshopEntry
     {
         bool tradeOnly, tradeFilm;
-        const int DecisionViews=179;
+        const int DecisionViews=184;
         int decisionFrame;
 
         // The optional film uses the same pointer events and 20 Hz shop ticks as the
@@ -1641,7 +1641,7 @@ namespace CheeseCat.Atelier
 
             var handoff=seed.Snapshot();
             handoff.floor=handoff.staff=1;
-            s=Load(handoff);
+            s=Load(handoff.Copy());
             Need(s.SetPortions(1) && s.Add(Ingredient.Flour) && s.Add(Ingredient.Milk) && s.Knead(),
                 "No opening order");
             s.Advance(s.Remaining);
@@ -1670,6 +1670,57 @@ namespace CheeseCat.Atelier
             ShopClick("Calendar");
             Need(Says("진열 담당이 빵을 옮기고 있어요.") && !Says("진열 담당 보기"),"A second job for one loaf");
             yield return "ui-trade-covered";
+            ShopClick("Close page");
+            RoundTrip();
+            // A manual batch gets a choice, not an automatic refill. The
+            // runner is credited on delivery, never on opening the roster.
+            s=Load(handoff.Copy());
+            Need(!s.Automatic && s.SetPortions(1) && s.Add(Ingredient.Flour) &&
+                s.Add(Ingredient.Milk) && s.Knead(),"No hand-made cheese bread");
+            s.Advance(s.Remaining);
+            Need(s.UseOven(),"No hand-made batch");
+            foreach (var v in Live(13)) yield return v;
+            yield return null;
+            ShopClick("Calendar");
+            Need(Says("진열 담당 보기") && s.ClerkMatches==1 &&
+                Says("진열을 맡기면 할인 1건은 직접 해요.") && s.Cashier==0 && !s.Automatic,
+                "No manual pickup choice");
+            yield return "ui-trade-carry-offer";
+            ShopClick("Quick help");
+            yield return null;
+            ShopClick("Slot Serving");
+            yield return null;
+            foreach (var v in Live(20)) yield return v;
+            Need(Says($"쿠키 · 진열   직접 꺼낼 시간 2초 · 운반 {2.2f:0.0}초") && !s.Automatic && s.AssistantBatches==0,
+                "Unclear manual priority");
+            yield return "ui-trade-carry-time";
+            ShopClick("Go to work");
+            foreach (var v in Live(12)) yield return v;
+            Need(Says("쿠키 진열") && !s.Automatic && s.Step==BakeStep.InOven,"No helper at the clock");
+            yield return "ui-trade-carry-clock";
+            Need(owner.Queue(WorkPlace.Oven),"No manual reservation");
+            foreach (var v in Live(4)) yield return v;
+            Need(!Says("쿠키 진열") && !s.RunnerCanCollect && s.AssistantBatches==0,"Two pickups");
+            owner.Cancel();
+            for (int i=0;i<200 && s.Step!=BakeStep.Ready;i++)
+            {
+                TickBakery(.05f);
+                if (tradeFilm) yield return null;
+            }
+            Need(Says("곧 쿠키가 진열") && s.RunnerCanCollect && s.Step==BakeStep.Ready,
+                "Missing hand-off after cancelling the reservation");
+            yield return "ui-trade-carry-choice";
+            for (int i=0;i<130 && s.AssistantBatches==0;i++)
+            {
+                TickBakery(.05f);
+                if (tradeFilm) yield return null;
+            }
+            yield return null;
+            ShopClick("Calendar");
+            Need(!s.Automatic && s.Step==BakeStep.Empty && s.Delivery.Empty && s.Materials==5 &&
+                s.AssistantBatches==1 && Says("직접 건넴 0개 · 알바 계산 0개 · 진열 1판 · 팁 0골드"),
+                $"Missing single delivery {s.Step}, count {s.AssistantBatches}, bill {s.Materials}");
+            yield return "ui-trade-carry-done";
             ShopClick("Close page");
             RoundTrip();
             audible=before;

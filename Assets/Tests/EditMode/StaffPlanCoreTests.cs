@@ -141,7 +141,6 @@ namespace CheeseCat.Tests
         {
             var run=WaitingAtOven();
             var s=run.Store;
-            Assert.That(s.RunnerCandidate,Is.EqualTo(-1));
             run.Automate(true);
             int paid=s.Materials;
             Assert.That(s.InspectCounter().Problem==Pressure.Busy && s.InspectCounter().Action==Suggestion.Assign);
@@ -150,6 +149,59 @@ namespace CheeseCat.Tests
             s.Advance(s.Remaining+BakeryBusiness.PickupWindow);
             Assert.That(s.AtWorkWithTray(0) && s.RunnerCandidate==-1 && s.Delivery.bread==Bread.Cheese);
             Assert.That(s.InspectCounter().Action!=Suggestion.Assign && s.Materials==paid);
+        }
+
+        [Test]
+        public void ManualBakerCanHandOffBothStopsWithoutOptingIntoAutomaticRefills()
+        {
+            var run=WaitingAtOven();
+            var s=run.Store;
+            int bill=s.Materials;
+            Assert.That(!s.Automatic && s.Cashier==0 && s.RunnerCandidate==0);
+            Assert.That(s.InspectCounter().Action==Suggestion.Assign && s.Cashier==0);
+            Assert.That(s.Assign(s.RunnerCandidate,Duty.Serving));
+            s.Advance(s.Remaining+BakeryBusiness.PickupWindow-1);
+            Assert.That(s.Step==BakeStep.Ready && s.RunnerCanCollect && s.Delivery.Empty);
+            s.Advance(1);
+            int tray=s.Delivery.count;
+            Assert.That(tray>0 && s.AssistantBatches==0 && s.Step==BakeStep.Empty);
+            Assert.That(BakeryBusiness.TryRestore(s.Snapshot(),out var loaded));
+            var resumed=new ShopRun(loaded);
+            loaded.Advance(loaded.Delivery.left);
+            Assert.That(loaded.AssistantBatches==1 && loaded.Stock(Bread.Cheese)+loaded.Sold(Bread.Cheese)==tray);
+            loaded.Advance(loaded.HelperReturn);
+            resumed.Tick(.05f);
+            Assert.That(!loaded.Automatic && loaded.Materials==bill && resumed.Pending==0 &&
+                loaded.AssistantBatches==1 && loaded.Delivery.Empty && loaded.Step==BakeStep.Empty);
+        }
+
+        [Test]
+        public void ManualBakerKeepsThePickupShortcutAtTheBell()
+        {
+            var run=WaitingAtOven();
+            var s=run.Store;
+            Assert.That(s.RunnerCandidate==0 && run.Queue(WorkPlace.Oven) && s.RunnerCandidate<0);
+            run.Cancel();
+            Assert.That(s.RunnerCandidate==0);
+            s.Advance(s.Remaining);
+            Assert.That(s.RunnerCandidate<0 && s.InspectCounter().Action==Suggestion.Collect);
+            Assert.That(s.Step==BakeStep.Ready && s.Assign(0,Duty.Serving) && run.Queue(WorkPlace.Oven));
+            s.Advance(BakeryBusiness.PickupWindow);
+            Assert.That(s.Step==BakeStep.Ready && s.Delivery.Empty);
+            for (int i=0;i<200 && s.Step!=BakeStep.OnTray;i++) run.Tick(.05f);
+            Assert.That(s.Step==BakeStep.OnTray && s.AssistantBatches==0 && s.Delivery.Empty);
+        }
+
+        [Test]
+        public void ManualOfferNeverInterruptsAnExistingDeliveryOrAnUnrelatedOrder()
+        {
+            var other=WaitingAtOven(cheese:false);
+            Assert.That(!other.Store.Automatic && other.Store.RunnerCandidate<0);
+            var run=WaitingAtOven(2);
+            var s=run.Store;
+            Assert.That(s.Runner==1 && s.RunnerCandidate<0);
+            s.Advance(s.Remaining+BakeryBusiness.PickupWindow);
+            Assert.That(s.AtWorkWithTray(1) && s.RunnerCandidate<0 && !s.Assign(0,Duty.Serving));
         }
 
         [Test]
