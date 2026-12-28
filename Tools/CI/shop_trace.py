@@ -335,6 +335,41 @@ def verify_break(rows):
           worker(sale)["practice"]["register"] == 48, "Missing register practice")
 
 
+def verify_market(rows):
+    """Follow the live week, including the guest who arrived before the new board."""
+    events = ["choices", "lowered", "unchanged", "accepted", "safe"]
+    events += [f"market-{i}" for i in range(1, 5)] + ["available", "festival-paid", "no-repeat"]
+    check([r["event"] for r in rows] == events, "Market events missing")
+    date = rows[0]["visits"]["date"]
+    bread = 2 if ((date+2)//7+1) % 2 else 1
+    for i, row in enumerate(rows):
+        v, c = row["visits"], row["change"]
+        count = min(max(i-4, 0), 4)
+        first = int(bread == 2 and count > 0)
+        gross = 10*first + count*(8 if bread == 1 else 14)
+        reward = 5 if i >= 10 else 0
+        check(row["day"] == 1 and row["automatic"] and v["date"] == date > 0 and
+              row["targets"][1:3] == [3, 2] and row["missionGold"] == row["purchases"] == 0,
+              "Different calendar or new shop")
+        check(row["menu"] == (1 << bread if i >= 3 else 0) and not any(row["tags"]) and
+              row["price"][bread] == -int(i > 0) and row["price"][3-bread] == 0 and not any(row["price"][3:]),
+              "Changed another recipe or applied the trial")
+        if i >= 3:
+            check(c["kind"] == 2 and c["after"] == 1 << bread and c["before"] == 0 and
+                  c["skipTicket"] == (count == 0) and c["guests"] == c["bought"] == max(count+first-1, 0),
+                  "First ticket was not protected")
+        check(v["festival"] == row["sold"][bread] == count and
+              row["completed"] == v["sold"] == sum(row["sold"]) == count + first,
+              "Weekly quantity must count actual sales")
+        check(row["sales"] == v["revenue"] == gross and row["visitGold"] == reward and
+              v["festivalPaid"] == bool(reward) and not v["collected"] and
+              row["cash"] == 40 + gross + reward - row["materials"], "Incorrect reward or balance")
+    for trial in rows[1:5]:
+        same(rows[0], trial, "completed", "sales", "cash", "targets", "batch", "step", "count", "stock", "materials")
+    same(rows[-3], rows[-2], "materials", "sales", "completed", "stock", "menu", "price")
+    same(rows[-2], rows[-1], "cash", "visitGold", "visits", "materials", "sales", "completed", "stock")
+
+
 def verify_discount(rows, change_tag):
     """The first guest pays the same, the third responds to the chosen tag."""
     events = ["changed", "customer", "quote", "same-guest", "paid", "roll", "third", "actual"]

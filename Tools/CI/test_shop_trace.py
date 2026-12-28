@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from shop_trace import (SAVE, read_both, verify_break, verify_carry, verify_discount, verify_display, verify_invitation, verify_kitchen,
-                        verify_mill, verify_payout,
+                        verify_market, verify_mill, verify_payout,
                         verify_receipt_frames, verify_recovery, verify_returns, verify_staffing, verify_supply, verify_waiting)
 
 
@@ -101,6 +101,37 @@ class ReturnTraceTests(unittest.TestCase):
             again["missionGold"] += 8
             with self.assertRaises(RuntimeError):
                 verify_payout(paid, again)
+
+
+class MarketTests(unittest.TestCase):
+    def setUp(self):
+        root = Path(__file__).resolve().parents[2] / "docs/renders/interface"
+        self.rows = json.loads((root / "market.json").read_text(encoding="utf-8"))
+
+    def test_only_new_orders_use_the_weekly_menu(self):
+        verify_market(self.rows)
+
+    def test_second_tap_cannot_reverse_the_choice(self):
+        self.rows[4]["menu"] = 0
+        with self.assertRaises(RuntimeError):
+            verify_market(self.rows)
+
+    def test_calendar_does_not_count_unpaid_stock(self):
+        self.rows[7]["visits"]["festival"] += 1
+        with self.assertRaises(RuntimeError):
+            verify_market(self.rows)
+
+    def test_no_double_award_even_with_a_balanced_till(self):
+        self.rows[-1]["cash"] += 5
+        self.rows[-1]["visitGold"] += 5
+        with self.assertRaises(RuntimeError):
+            verify_market(self.rows)
+
+    def test_price_can_change_without_charging_for_another_batch(self):
+        self.rows[2]["cash"] -= 5
+        self.rows[2]["materials"] += 5
+        with self.assertRaises(RuntimeError):
+            verify_market(self.rows)
 
 
 class DiscountTests(unittest.TestCase):

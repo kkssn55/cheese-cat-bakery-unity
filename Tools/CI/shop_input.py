@@ -18,7 +18,7 @@ import time
 import numpy as np
 from PIL import Image
 from Xlib import X, display
-from shop_trace import (read_both, verify_break, verify_carry, verify_discount, verify_display, verify_invitation, verify_kitchen,
+from shop_trace import (read_both, verify_break, verify_carry, verify_discount, verify_display, verify_invitation, verify_kitchen, verify_market,
                         verify_mill, verify_recovery, verify_staffing, verify_supply, verify_waiting)
 import village_audio
 
@@ -509,6 +509,58 @@ class Shop:
         self.save("end")
         verify_discount(samples, change_tag)
 
+    def market(self, home):
+        # No clock override. The real week determines the displayed loaf.
+        # Keep the existing ticket, lower just that loaf's tag, try and cancel
+        # the board, then take four payments before collecting the prize once.
+        samples = []
+
+        def record(event, condition, timeout=12):
+            b = self.book_after(home, condition, event, timeout)
+            fields = ("day", "completed", "cash", "sales", "materials", "automatic", "stock",
+                      "made", "sold", "step", "batch", "count", "targets", "missionGold",
+                      "purchases", "report", "tags", "price", "change", "visits", "visitGold")
+            samples.append({"event": event, "menu": b["dining"]["menu"], **{k: b[k] for k in fields}})
+            (self.out / "market.json").write_text(json.dumps(samples, indent=2) + "\n")
+            print(event, b["day"], b["completed"], b["sales"], b["cash"], b["visits"]["festival"],
+                  b["visitGold"], b["dining"]["menu"], b["price"][1:3], flush=True)
+            self.save(event)
+            return b
+
+        self.tap("start-auto", (740, 344), .19, .7)
+        wait_for(lambda: self.colour(614, 40, MINT), "auto on")
+        wait_for(lambda: not self.colour(83, 41, YELLOW), "ingredients", 12)
+        self.tap("goals", (108, 105))
+        self.tap("daily", (319, 70))
+        self.tap("market-board", (531, 311))
+        entry = record("choices", lambda b: b["automatic"] and b["visits"]["date"] > 0)
+        week = (entry["visits"]["date"] + 2) // 7 + 1
+        bread = 2 if week % 2 else 1
+        self.tap("market-recipe", (268, 71))
+        self.tap("lower", (301, 237))
+        self.tap("to-market", (585, 66))
+        record("lowered", lambda b: b["price"][bread] == -1)
+        self.tap("keep-menu", (315, 298))
+        record("unchanged", lambda b: b["dining"]["menu"] == 0)
+        self.tap("compare-again", (531, 311))
+        self.tap("choose-week", (532, 319))
+        selected = lambda b: b["dining"]["menu"] == 1 << bread
+        record("accepted", selected)
+        self.tap("second-tap", (532, 319))
+        record("safe", selected)
+        self.tap("keep-week", (318, 317))
+        self.tap("sell", (319, 311))
+        for i in range(1, 5):
+            record("market-" + str(i), lambda b: b["visits"]["festival"] == i, 90)
+        self.tap("reward-goals", (108, 105))
+        self.tap("reward-day", (319, 70))
+        record("available", lambda b: b["visits"]["festival"] == 4 and not b["visits"]["festivalPaid"])
+        self.tap("claim", (531, 311))
+        record("festival-paid", lambda b: b["visits"]["festivalPaid"])
+        self.tap("after-claim", (531, 311))
+        record("no-repeat", lambda b: b["visits"]["festivalPaid"])
+        verify_market(samples)
+
     def decisions(self, home):
         # Keep the initial customer. Raise the price, accept one new customer's
         # budget, let one leave, then put a single item on tomorrow's board.
@@ -965,7 +1017,9 @@ class Shop:
         capture = json.loads((self.out / "starts.json").read_text())
         offset = self.wall - capture["video"]
         times = {name: at for at, name in self.events}
-        if "same-guest" in times:
+        if "choices" in times:
+            steps = ("choices", "lowered", "unchanged", "accepted", "safe", "market-1", "market-4", "festival-paid")
+        elif "same-guest" in times:
             steps = ("changed", "customer", "quote", "same-guest", "paid", "roll", "third", "actual")
         elif "back-in-business" in times:
             steps = ("single", "first", "warning", "no-funds", "gift", "on", "restock", "back-in-business")
@@ -1077,7 +1131,7 @@ def exercise(exe, out, mode):
         with subprocess.Popen(command, env=env, stdout=subprocess.DEVNULL) as player:
             shop = None
             try:
-                if mode in ("opening", "reprice", "once", "decisions", "manual", "staffing", "rotation", "carry", "invitation", "alternative", "waiting", "mill", "shelf", "sparse", "stocked", "recovery"):
+                if mode in ("opening", "reprice", "once", "market", "decisions", "manual", "staffing", "rotation", "carry", "invitation", "alternative", "waiting", "mill", "shelf", "sparse", "stocked", "recovery"):
                     with village_audio.capture(env, Path(work), out):
                         shop = Shop(out)
                         shop.focus(exe)
@@ -1087,6 +1141,8 @@ def exercise(exe, out, mode):
                             shop.invitation(home, mode == "alternative")
                         elif mode in ("reprice", "once"):
                             shop.discount(home, mode == "reprice")
+                        elif mode == "market":
+                            shop.market(home)
                         elif mode == "mill":
                             shop.mill(home)
                         elif mode == "shelf":
@@ -1130,7 +1186,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("player", type=Path, help="Linux player executable")
     parser.add_argument("out", type=Path, help="A new output directory")
-    parser.add_argument("mode", choices=["opening", "latency", "reprice", "once", "decisions", "manual", "staffing", "rotation", "carry", "invitation", "alternative", "waiting", "mill", "shelf", "sparse", "stocked", "recovery"])
+    parser.add_argument("mode", choices=["opening", "latency", "reprice", "once", "market", "decisions", "manual", "staffing", "rotation", "carry", "invitation", "alternative", "waiting", "mill", "shelf", "sparse", "stocked", "recovery"])
     args = parser.parse_args()
     exe = args.player.resolve(strict=True)
     if exe.name != "CheeseCatBakery.x86_64" or not os.access(exe, os.X_OK):
