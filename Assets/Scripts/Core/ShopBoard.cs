@@ -106,6 +106,7 @@ namespace CheeseCat
             if (!CanList(selection) || (refill & ~ManualItems(selection))!=0) return false;
             if (MenuSelection!=selection)
             {
+                ObserveMenu(selection);
                 KeepTicket();
                 book.featured=Headliner(selection);
                 if (book.featured!=Special) book.dining.special=Bread.None;

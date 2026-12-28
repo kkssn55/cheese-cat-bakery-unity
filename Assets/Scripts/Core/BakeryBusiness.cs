@@ -57,6 +57,7 @@ namespace CheeseCat
         public int visitGold;
         // Zero in older books. Positive values are one plus a FitOut id, never a purchase.
         public int investment;
+        public CounterSample change;
         public CounterReport report, previous;
         public int[] tags, cups;
 
@@ -217,6 +218,7 @@ namespace CheeseCat
         public bool SetPrice(Bread id, int tier)
         {
             if (!Known(id) || tier < -1 || tier > 1 || Hours == ShopHours.Closed) return false;
+            ObservePrice(id,100+20*tier);
             if (book.tags?.Length == ShopMenu.Slots) book.tags[(int)id] = 0;
             book.price[(int)id] = tier;
             return true;
@@ -463,10 +465,12 @@ namespace CheeseCat
             int ticket = price + extra;
             ticket += LetterTip(id,ticket);
             int drink = ServeMilk(id,price,ticket);
-            price = ticket + drink + ServeInStyle(id,drink,ticket+drink);
-            Sell(id, price);
+            int paid = ticket + drink + ServeInStyle(id,drink,ticket+drink);
+            if (book.change.Active)
+                book.change.Observe(Wanted,id,Price(Wanted),price,paid,true,Limit,settlingOffline);
+            Sell(id, paid);
             book.lastSale = id;
-            book.lastPrice = price;
+            book.lastPrice = paid;
             book.dining.windowPick = Bread.None;
             book.ticket = Bread.None;
             book.completed++;
@@ -477,6 +481,8 @@ namespace CheeseCat
         public bool LetGo()
         {
             if (Customer != BuyerStep.Waiting) return false;
+            if (book.change.Active)
+                book.change.Observe(Wanted,Bread.None,Price(Wanted),0,0,Stock(Wanted)>0,Limit,settlingOffline);
             if (Stock(Wanted) > 0 && Price(Wanted) > Limit)
             {
                 book.priceLosses++;
@@ -613,7 +619,7 @@ namespace CheeseCat
             var store = new BakeryBusiness(record);
             if (!store.ValidTransfer() || !store.ValidExpansion() || !store.ValidPolicy() ||
                 !store.ValidMission() || !store.ValidReturn() || !store.ValidDining() || !store.ValidVisits() ||
-                !store.ValidInvestment()) return false;
+                !store.ValidInvestment() || !store.ValidChange()) return false;
             if (record.hint != Bread.None &&
                 (record.hours == ShopHours.Closed || !store.Undiscovered(record.hint))) return false;
             if (!store.Known(record.featured) || !store.Known(record.pinned) ||

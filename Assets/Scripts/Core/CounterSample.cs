@@ -1,0 +1,100 @@
+using System;
+
+namespace CheeseCat
+{
+    public enum ChangeKind { None, Price, Menu }
+
+    // A small observation window, never another ledger. Only actual in-person
+    // tickets enter the sample. There is no inferred sale for the old policy.
+    [Serializable]
+    public struct CounterSample
+    {
+        public const int Size=4;
+        public ChangeKind kind;
+        public Bread bread;
+        public int before, after;
+        public bool skipTicket;
+        public int guests, orders, bought, cheaper, swapped, tooDear, empty, receipts;
+
+        public bool Active => kind!=ChangeKind.None;
+        public bool Complete => guests==Size;
+        public int Passed => orders-bought-swapped-tooDear-empty;
+
+        internal void Observe(Bread wanted,Bread sale,int ticket,int paid,int total,bool inStock,int limit,bool offline)
+        {
+            if (!Active || Complete) return;
+            // The order in the customer's paws stays with the old decision,
+            // including if that guest leaves while the shop is closed.
+            if (skipTicket) { skipTicket=false; return; }
+            if (offline) return;
+            guests++;
+            if (kind==ChangeKind.Price && wanted!=bread) return;
+            orders++;
+            if (sale==wanted)
+            {
+                bought++;
+                if (paid<ticket) cheaper++;
+                receipts+=total;
+            }
+            else if (sale!=Bread.None) swapped++;
+            else if (!inStock) empty++;
+            else if (ticket>limit) tooDear++;
+        }
+
+        internal bool ValidCounts()
+        {
+            if ((uint)guests>Size || (uint)orders>guests || (uint)bought>orders || (uint)cheaper>bought ||
+                (uint)swapped>orders || (uint)tooDear>orders || (uint)empty>orders || Passed<0 ||
+                skipTicket && guests!=0) return false;
+            // Maximum tag + sign + letter + milk + window tip. A replacement
+            // is a separate sale in the till, never a sale of the requested item.
+            int ceiling=BakeryBusiness.TagPrice(Bread.Cake,160)+1+3+BakeryBusiness.MilkPrice(Bread.Cake)+3;
+            return receipts>=bought && receipts<=bought*ceiling;
+        }
+    }
+
+    public sealed partial class BakeryBusiness
+    {
+        public CounterSample RecentChange => book.change;
+
+        void ObservePrice(Bread id,int price)
+        {
+            int previous=PricePercent(id);
+            if (!Continuous || previous==price) return;
+            book.change=new CounterSample { kind=ChangeKind.Price, bread=id,
+                before=previous, after=price, skipTicket=HasTicket(Completed) };
+        }
+
+        void ObserveMenu(int selection)
+        {
+            book.change=new CounterSample { kind=ChangeKind.Menu,
+                before=MenuSelection, after=selection, skipTicket=HasTicket(Completed) };
+        }
+
+        bool ValidChange()
+        {
+            var c=RecentChange;
+            if (!c.Active) return c.Equals(default(CounterSample));
+            if (!Continuous || c.before==c.after || !c.ValidCounts() || c.skipTicket && !HasTicket(Completed))
+                return false;
+            switch (c.kind)
+            {
+                case ChangeKind.Price:
+                    return Known(c.bread) && c.before%10==0 && TagPrice(c.bread,c.before)>0 &&
+                        c.after==PricePercent(c.bread);
+                case ChangeKind.Menu:
+                    return c.bread==Bread.None && CanList(c.before) &&
+                        c.after==MenuSelection && c.orders==c.guests;
+                default: return false;
+            }
+        }
+
+        // Only undo the named choice. Leave stock, targets, money, today's
+        // tickets and other adjustments alone, then observe the next four.
+        public bool RevertChange(CounterSample shown)
+        {
+            if (!shown.Active || !shown.Equals(RecentChange)) return false;
+            return shown.kind==ChangeKind.Menu ? PostMenu(shown.before) : SetTag(shown.bread,shown.before);
+        }
+    }
+}

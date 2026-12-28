@@ -87,6 +87,7 @@ namespace CheeseCat
         {
             if (!Continuous || !Known(id) || percent<MinPercent || percent>MaxPercent || percent%10!=0) return false;
             if (percent==80 || percent==100 || percent==120) return SetPrice(id,(percent-100)/20);
+            ObservePrice(id,percent);
             if (book.tags==null || book.tags.Length==0) book.tags=ShopBook.Row();
             book.tags[(int)id]=percent;
             book.price[(int)id]=Math.Sign(percent-100);

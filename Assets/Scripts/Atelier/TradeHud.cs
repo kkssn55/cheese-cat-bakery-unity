@@ -386,10 +386,25 @@ namespace CheeseCat.Atelier
         {
             var a=Store.InspectCounter();
             Panel(MenuW,U(168)+Row);
-            if (Store.Tables==4)
+            var sample=Store.RecentChange;
+            if (sample.Active)
             {
+                float left=Mathf.Max(Touch,U(148))+Gap;
+                float w=Mathf.Max(Touch,U(112));
+                float right=Store.Tables==4 ? 2*Touch+Gap : Touch;
+                var read=Key(Leaf,"Read reaction",()=>ShowPage(Page.Reaction),-Inner/2+left+w/2,
+                    HeadingY,w,Touch,$"반응 {sample.guests}/{CounterSample.Size}",PaperRole.Tab);
+                Surface(read).Hint="빵값이나 메뉴를 바꾼 뒤 찾아온 손님";
+                if (sample.Complete) Surface(read).Paint(Pigment.Mint500);
+                titleLine=Label(Leaf,"가게 한눈에",Theme.title,(left+w-right)/2,HeadingY,
+                    Inner-left-w-right-2*Gap,Mathf.Min(Touch,U(52)),TextAnchor.MiddleCenter,true);
+            }
+            else if (Store.Tables==4)
                 titleLine=Label(Leaf,"가게 한눈에",Theme.title,0,HeadingY,
                     Inner-2*(Mathf.Max(2*Touch+Gap,U(148))+Gap),Mathf.Min(Touch,U(52)),TextAnchor.MiddleCenter,true);
+            else Title("가게 한눈에");
+            if (Store.Tables==4)
+            {
                 var window=Key(Leaf,"Milk sets",()=>ShowPage(Page.Window),Inner/2-1.5f*Touch-Gap,
                     HeadingY,Touch,Touch,null,PaperRole.Icon);
                 Draw(Face(window),art.Tool("milk"),0,U(10),U(31),U(31));
@@ -397,7 +412,6 @@ namespace CheeseCat.Atelier
                 Surface(window).Hint="창가 우유 세트와 판매 내역";
                 if (Store.OfferMilk) Surface(window).Paint(Pigment.Cheese400,true);
             }
-            else Title("가게 한눈에");
             TopLink("Edit menu","메뉴판",()=>{ proposed=Store.MenuSelection; ShowPage(Page.Menu); });
             Line($"대기 {a.Queue}명   ·   재고 없는 주문 {a.Missing}건   ·   분당 {Signed(Store.PerMinute)}골드",
                 FirstY-TextRow*.5f,Theme.caption);
@@ -426,6 +440,53 @@ namespace CheeseCat.Atelier
             }
             else if (Store.CanDecorate) Footer("Window styles","창가 꾸미기",OpenStyles,1);
             else Footer("View team","알바 관리",()=>ShowPage(Page.Team),1);
+        }
+
+        static string MenuSummary(int menu)
+        {
+            if (menu==0) return "기본 메뉴";
+            var list=new System.Collections.Generic.List<string>();
+            foreach (var recipe in ShopMenu.All)
+                if ((menu & 1<<(int)recipe.Id)!=0) list.Add(recipe.Name);
+            return string.Join(" · ",list);
+        }
+
+        void ReactionPage()
+        {
+            var c=Store.RecentChange;
+            if (!c.Active) { BackPage(); return; }
+            bool price=c.kind==ChangeKind.Price;
+            Panel(MenuW,U(280));
+            Title(price ? Name(c.bread)+" 가격을 바꾼 뒤" : "메뉴판을 바꾼 뒤");
+            string tags=price ? $"{BakeryBusiness.TagPrice(c.bread,c.before)}골드에서 "+
+                $"{BakeryBusiness.TagPrice(c.bread,c.after)}골드로" : "지금 "+MenuSummary(c.after);
+            Line(price ? tags+"   ·   새 손님 "+c.guests+"/"+CounterSample.Size+"명" : tags,FirstY-U(17),Theme.caption);
+            float w=(Inner-Theme.cardGap)/2;
+            void Result(int side,Sprite picture,string title,string amount,string detail)
+            {
+                var card=Note(title,side*(w+Theme.cardGap)/2,FirstY-U(109),w,U(138)).transform;
+                Draw(card,picture,-w*.33f,U(34),U(52),U(52));
+                Label(card,title,Theme.body,w*.08f,U(37),w*.65f,TextRow,TextAnchor.MiddleCenter,true);
+                Label(card,amount,Theme.body,0,-U(4),w-U(26),TextRow);
+                Label(card,detail,Theme.caption,0,-U(42),w-U(26),TextRow);
+            }
+            Result(-1,price ? art.MenuPicture(c.bread) : art.Tool("basket"),$"주문 {c.orders}건",
+                $"판매 {c.bought}건 · {Count(c.receipts)}골드",$"이 중 할인 {c.cheaper}건 · 세트와 팁 포함");
+            Result(1,art.Tool("book"),$"놓친 주문 {c.orders-c.bought-c.swapped}건",
+                $"예산 초과 {c.tooDear} · 품절 {c.empty}",$"기타 {c.Passed} · 다른 빵으로 변경 {c.swapped}");
+            Line(c.skipTicket ? "이미 받은 주문은 빼고 다음 손님부터 세요." :
+                price ? "바꾼 빵을 찾은 주문만 세요. 다른 빵 매출은 장부에 있어요." :
+                $"새 손님 {c.guests}/{CounterSample.Size}명 · 자리를 비운 동안의 판매는 따로 세요.",FirstY-U(200),Theme.caption);
+            Line(price ? "가격만 되돌려요. 받은 주문과 매출은 그대로예요." :
+                "이전 "+MenuSummary(c.before),FirstY-U(241),Theme.caption);
+            Footer("Keep change","그대로 두기",BackPage,1);
+            Footer("Undo change",price ? "이전 가격으로" : "이전 메뉴로",()=>
+            {
+                if (!Store.RevertChange(c)) { BackPage(); return; }
+                Post(Foley.Page);
+                ShowPage(Page.Advice);
+                Toast(price ? "이전 빵값을 붙였어요" : "이전 메뉴를 걸었어요");
+            },-1,false);
         }
 
         static readonly FitOut[] OfferOrder =

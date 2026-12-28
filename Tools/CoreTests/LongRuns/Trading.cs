@@ -15,6 +15,7 @@ static class Trading
         checks++;
         if (store.Space<0 || store.Cash<0 || !BakeryBusiness.TryRestore(store.Snapshot(),out var reread) ||
             reread.Cash!=store.Cash || reread.Space!=store.Space || reread.NextProject!=store.NextProject ||
+                !reread.RecentChange.Equals(store.RecentChange) || reread.TrackedProject!=store.TrackedProject ||
             !reread.Record(0).Equals(store.Record(0)) || !reread.Record(1).Equals(store.Record(1)) ||
             reread.Decor!=store.Decor || reread.NextStyle!=store.NextStyle ||
             !reread.Report.Equals(store.Report) || reread.Mission.Id!=store.Mission.Id)

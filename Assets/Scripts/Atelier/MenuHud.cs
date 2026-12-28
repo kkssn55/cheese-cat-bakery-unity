@@ -46,9 +46,9 @@ namespace CheeseCat.Atelier
             }
             Post(1.28f);
             ShowPage(Page.Advice);
-            Toast(selections!=0 ? $"선택한 {BakeryBusiness.MenuCount(selections)}종 · 목표 1개씩" :
-                proposed==0 ? "기본 메뉴로 돌아왔어요" :
-                $"메뉴 {BakeryBusiness.MenuCount(proposed)}종 · 받은 주문은 그대로예요");
+            Toast(selections!=0 ? $"{BakeryBusiness.MenuCount(selections)}종 · 목표 1개씩" :
+                proposed==0 ? "기본 메뉴를 걸었어요" :
+                $"다음 손님부터 {BakeryBusiness.MenuCount(proposed)}종");
         }
 
         void SupplyPage()

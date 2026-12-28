@@ -12,7 +12,7 @@ namespace CheeseCat.Atelier
     public sealed partial class WorkshopEntry
     {
         bool tradeOnly, tradeFilm;
-        const int DecisionViews=144;
+        const int DecisionViews=154;
         int decisionFrame;
 
         // The optional film uses the same pointer events and 20 Hz shop ticks as the
@@ -339,7 +339,11 @@ namespace CheeseCat.Atelier
             order.cash=30;
             order.tags=s.Snapshot().tags;
             order.price[1]=1;
-            s=Load(order);
+            var beforeTag=order.Copy();
+            beforeTag.tags=null;
+            beforeTag.price[1]=0;
+            s=Load(beforeTag);
+            Need(s.SetTag(Bread.Cheese,130) && !s.RecentChange.skipTicket,"Missing early price change");
             yield return null;
             foreach (var v in Live(68)) yield return v;
             Need(s.Deal==10 && s.Price(Bread.Cheese)==13,"No reaction at 130%");
@@ -350,6 +354,32 @@ namespace CheeseCat.Atelier
             foreach (var v in Live(3)) yield return v;
             Need(s.Sales==10 && s.Cash==40 && s.Price(Bread.Cheese)==13,"One-off offer changed tag");
             yield return "ui-trade-paid";
+            ShopClick("Calendar");
+            Need(Says("반응 1/4"),"No counter after negotiated sale");
+            yield return "ui-trade-reaction";
+            ShopClick("Read reaction");
+            Need(s.RecentChange.receipts==10 && s.RecentChange.cheaper==1 && s.RecentChange.bought==1,
+                "Expected tag instead of real receipts");
+            RoundTrip();
+            yield return "ui-trade-sample-price";
+            ShopClick("Keep change");
+            yield return null;
+            ShopClick("Close page");
+            for (int i=0;i<120 && !s.RecentChange.Complete;i++) TickBakery(1);
+            Need(s.RecentChange.Complete && s.RecentChange.tooDear>0,"No refusals after price rise");
+            RoundTrip();
+            Need(Says("치즈빵 2건 중 1건 판매 · 달력에서 보기"),"Missing sample completion notice");
+            yield return "ui-trade-sample-done";
+            ShopClick("Calendar");
+            yield return "ui-trade-sample-ready";
+            ShopClick("Read reaction");
+            yield return "ui-trade-result-price";
+            int keep=s.Cash;
+            ShopClick("Undo change");
+            Need(s.Cash==keep && s.Price(Bread.Cheese)==10 && s.RecentChange.guests==0 &&
+                s.RecentChange.before==130 && s.RecentChange.after==100,"Reversion rolled back cash or re-used old results");
+            yield return "ui-trade-reverted";
+            ShopClick("Close page");
 
             order.tags=null;
             order.price[1]=0;
@@ -510,7 +540,9 @@ namespace CheeseCat.Atelier
             ShopClick("Close page");
             list.floor=2;
             list.dining.menu=2+4+8+16+32+128+256;
-            s=Load(list);
+            var cafeList=list.Copy();
+            cafeList.dining.moreTables=true;
+            s=Load(cafeList);
             yield return null;
             ShopClick("Calendar");
             yield return null;
@@ -519,6 +551,37 @@ namespace CheeseCat.Atelier
             yield return "ui-trade-seven";
             ShopClick("Close page");
             yield return null;
+            ShopClick("Close page");
+            foreach (var v in Live(68)) yield return v;
+            yield return null;
+            var oldTicket=s.Wanted;
+            ShopClick("Calendar");
+            yield return null;
+            ShopClick("Edit menu");
+            yield return null;
+            ShopClick("Recipe Cheese");
+            yield return null;
+            ShopClick("Post menu");
+            Need(s.RecentChange.kind==ChangeKind.Menu && s.RecentChange.skipTicket &&
+                s.Wanted==oldTicket && !s.Listed(Bread.Cheese),"Existing ticket was rewritten");
+            Need(s.OfferMilk,"Test needs both the milk and reaction shortcuts");
+            yield return "ui-trade-board-change";
+            ShopClick("Read reaction");
+            yield return "ui-trade-sample-board";
+            ShopClick("Keep change");
+            yield return null;
+            ShopClick("Close page");
+            for (int i=0;i<90 && s.RecentChange.guests==0;i++) TickBakery(1);
+            Need(s.RecentChange.empty==1 && s.RecentChange.guests==1 && s.Missed==2,"Old order counted against new menu");
+            yield return null;
+            ShopClick("Calendar");
+            yield return null;
+            ShopClick("Read reaction");
+            RoundTrip();
+            yield return "ui-trade-result-menu";
+            ShopClick("Undo change");
+            Need(s.MenuSelection==list.dining.menu && s.Missed==2 && s.Cash==list.cash,"Menu reversion rolled back sales");
+            yield return "ui-trade-menu-back";
             ShopClick("Close page");
 
             var manual=list.Copy();

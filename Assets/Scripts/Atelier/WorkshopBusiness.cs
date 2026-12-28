@@ -342,7 +342,7 @@ namespace CheeseCat.Atelier
             place==WorkPlace.Oven ? Foley.Oven : Foley.Plate;
 
         ShopRun goalShop;
-        bool goalReady;
+        bool goalReady, reactionReady;
         void TickBakery(float dt)
         {
             hud.Fit(Safe,Screen.width,Screen.height,Screen.dpi/160);
@@ -392,7 +392,20 @@ namespace CheeseCat.Atelier
             if (owner.Notice!=null) hud.Notify(owner.Notice);
             // Compared with the last look, not with the start of this tick: a price settled with a tap
             // completes a goal between two ticks.
-            if (goalShop!=owner) { goalShop=owner; goalReady=store.Mission.Ready; }
+            if (goalShop!=owner)
+            {
+                goalShop=owner;
+                goalReady=store.Mission.Ready;
+                reactionReady=store.RecentChange.Complete;
+            }
+            var sample=store.RecentChange;
+            if (!reactionReady && sample.Complete && dayBefore==store.Day && !hud.Blocked)
+            {
+                string name=sample.kind==ChangeKind.Menu ? "새 메뉴" : ShopMenu.Get(sample.bread).Name;
+                hud.Notify(sample.orders==0 ? $"{name} 주문이 없었어요 · 달력에서 보기" :
+                    $"{name} {sample.orders}건 중 {sample.bought}건 판매 · 달력에서 보기");
+            }
+            reactionReady=sample.Complete;
             bool ready=goalReady;
             goalReady=store.Mission.Ready;
             if (!ready && goalReady)

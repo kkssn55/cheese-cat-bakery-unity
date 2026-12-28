@@ -91,6 +91,12 @@ interface/ui-trade-cheap.png	Tags
 interface/ui-trade-expensive.png	Floor
 interface/ui-trade-deal.png	Advice
 interface/ui-trade-paid.png	Floor
+interface/ui-trade-reaction.png	Advice
+interface/ui-trade-sample-price.png	Reaction
+interface/ui-trade-sample-done.png	Floor
+interface/ui-trade-sample-ready.png	Advice
+interface/ui-trade-result-price.png	Reaction
+interface/ui-trade-reverted.png	Advice
 interface/ui-trade-serve.png	Floor
 interface/ui-trade-arc.png	Floor
 interface/ui-trade-day.png	Policy
@@ -110,6 +116,10 @@ interface/ui-trade-three.png	Menu
 interface/ui-trade-posted.png	Advice
 interface/ui-trade-current.png	Menu
 interface/ui-trade-seven.png	Menu
+interface/ui-trade-board-change.png	Advice
+interface/ui-trade-sample-board.png	Reaction
+interface/ui-trade-result-menu.png	Reaction
+interface/ui-trade-menu-back.png	Advice
 interface/ui-trade-review-goals.png	Menu
 interface/ui-trade-supply.png	Supply
 interface/ui-trade-overfull.png	Supply
