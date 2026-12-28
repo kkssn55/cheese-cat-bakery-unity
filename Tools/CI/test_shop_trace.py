@@ -5,7 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from shop_trace import SAVE, read_both, verify_payout, verify_receipt_frames, verify_returns
+from shop_trace import SAVE, read_both, verify_payout, verify_receipt_frames, verify_recovery, verify_returns
 
 
 class SnapshotTests(unittest.TestCase):
@@ -99,3 +99,38 @@ class ReturnTraceTests(unittest.TestCase):
             again["missionGold"] += 8
             with self.assertRaises(RuntimeError):
                 verify_payout(paid, again)
+
+
+class PriceRecoveryTests(unittest.TestCase):
+    def setUp(self):
+        path = Path(__file__).resolve().parents[2] / "docs/renders/interface/recovery.json"
+        self.rows = json.loads(path.read_text(encoding="utf8"))
+
+    def test_dragging_targets_and_changing_both_tags_does_not_charge(self):
+        verify_recovery(self.rows)
+
+    def test_target_preview_spent_money(self):
+        self.rows[0].update(cash=33, materials=7)
+        with self.assertRaisesRegex(RuntimeError, "before baking"):
+            verify_recovery(self.rows)
+
+    def test_undo_cannot_change_the_other_bread_or_sell_any_stock(self):
+        for field, value in (("tags", [0, 0, 0]), ("targets", [0, 3, 2]),
+                             ("stock", [0, 2, 1]), ("sales", 10)):
+            with self.subTest(field=field):
+                row = self.rows[-2]
+                before = row[field]
+                row[field] = value
+                with self.assertRaises(RuntimeError):
+                    verify_recovery(self.rows)
+                row[field] = before
+
+    def test_four_guests_are_not_four_cheese_orders(self):
+        self.rows[-3]["change"].update(orders=4, tooDear=4)
+        with self.assertRaisesRegex(RuntimeError, "unmet"):
+            verify_recovery(self.rows)
+
+    def test_resume_cannot_sell_one_bun_twice(self):
+        self.rows[-1].update(sales=20, cash=38)
+        with self.assertRaisesRegex(RuntimeError, "first sale"):
+            verify_recovery(self.rows)

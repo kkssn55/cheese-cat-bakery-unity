@@ -18,7 +18,7 @@ import time
 import numpy as np
 from PIL import Image
 from Xlib import X, display
-from shop_trace import read_both
+from shop_trace import read_both, verify_recovery
 import village_audio
 
 SIZE = (852, 393)
@@ -266,6 +266,100 @@ class Shop:
         time.sleep(2.5)
         self.save("day-two")
 
+    def slide(self, name, start, end):
+        self.move((start, 150))
+        time.sleep(.17)
+        self.mark(name + "-down")
+        self.press(True)
+        time.sleep(.23)
+        for i in range(1, 21):
+            self.move((round(start + (end - start) * i / 20), 150))
+            time.sleep(.032)
+        wait_for(lambda: self.colour(end, 150, (255, 179, 64), .28), name + " handle")
+        self.save(name + "-held")
+        self.press(False)
+        self.move(NEUTRAL)
+        time.sleep(.46)
+        self.save(name)
+
+    def recovery(self, home):
+        # The first ticket may already be in a customer's paws when we edit.
+        # Do not count that ticket among the next four guests.
+        records = []
+
+        def snapshot(event, condition, seconds=14):
+            book = self.book_after(home, condition, event, seconds)
+            fields = ("cash", "materials", "sales", "day", "completed", "visitTime",
+                      "step", "stock", "targets", "tags", "price", "change", "automatic")
+            row = {k: book[k] for k in fields}
+            records.append({"event": event, **row})
+            (self.out / "recovery.json").write_text(json.dumps(records, indent=2) + "\n")
+            return book
+
+        def unchanged(event, targets):
+            b = snapshot(event, lambda b: b["targets"][1:3] == targets)
+            if b["automatic"] or b["cash"] != 40 or b["materials"] or b["sales"]:
+                raise RuntimeError("Editing stock started a batch or moved money")
+            return b
+
+        self.tap("automatic", (620, 41))
+        self.tap("book", (421, 152))
+        self.tap("croissant", (427, 154))
+        self.tap("target", (302, 312))
+        self.slide("preview-full", 379, 567)
+        self.tap("cancel", (315, 335))
+        self.tap("back-target", (302, 312))
+        wait_for(lambda: self.colour(379, 150, YELLOW), "cancel left the old target")
+        self.slide("preview-one", 379, 332)
+        self.tap("set-one", (546, 330))
+        unchanged("target-one", [3, 1])
+        self.tap("set-croissant", (278, 60))
+        self.slide("high-croissant", 379, 473)
+        self.tap("apply-croissant", (542, 331))
+        snapshot("price-croissant", lambda b: b["change"]["after"] == 130 and b["change"]["bread"] == 2)
+        self.tap("return-to-book", (587, 62))
+        self.tap("cheese", (295, 154))
+        self.tap("set-cheese", (278, 60))
+        self.slide("preview-cheese", 379, 567)
+        self.tap("keep-price", (315, 332))
+        self.tap("again", (278, 60))
+        wait_for(lambda: self.colour(379, 150, YELLOW), "cancel left the old price")
+        self.slide("high-cheese", 379, 473)
+        self.tap("apply-cheese", (552, 330))
+        b = snapshot("price-cheese", lambda b: b["change"]["after"] == 130 and b["change"]["bread"] == 1)
+        if b["tags"][1:3] != [130, 130] or b["change"]["before"] != 100:
+            raise RuntimeError("Wrong tags after dragging")
+        unchanged("before-baking", [3, 1])
+        self.tap("leave-cheese", (589, 62))
+        self.tap("leave-book", (589, 62))
+        self.tap("start-auto", (741, 343))
+        wait_for(lambda: self.colour(614, 40, MINT), "baking started")
+        for guests in range(1, 5):
+            b = snapshot(f"guest-{guests}", lambda b: b["change"]["guests"] == guests, 55)
+            time.sleep(.43)
+            self.save(f"guest-{guests}")
+        self.tap("advice", (110, 49))
+        self.tap("report", (333, 67))
+        self.check_sample(b, "unaffordable", (4, 2, 0, 0, 0, 2, 0))
+        if b["sales"] or b["cash"] != 18 or b["stock"][1:3] != [3, 1] or b["materials"] != 22:
+            raise RuntimeError("The unsold trays must remain paid and on display")
+        time.sleep(1.65)
+        self.tap("undo-cheese", (319, 313))
+        self.check_reversal(home, b, 100)
+        c = snapshot("reverted", lambda b: b["change"]["after"] == 100)
+        if c["tags"][2] != 130 or c["targets"][1:3] != [3, 1]:
+            raise RuntimeError("Undo changed another choice")
+        self.tap("resume", (617, 66))
+        d = snapshot("recovered", lambda b: b["sales"] > 0, 80)
+        if (d["sales"] != 10 or d["sold"][1] != 1 or d["tags"][2] != 130 or
+                d["targets"][1:3] != [3, 1] or d["cash"] + d["materials"] != 50):
+            raise RuntimeError("Expected a cheese sale")
+        time.sleep(.42)
+        self.save("recovered-sale")
+        time.sleep(1.9)
+        self.save("next-batch")
+        verify_recovery(records)
+
     def manual(self, home):
         # Pick a recipe, close a surplus proposal without changing the bowl,
         # then ask for the smaller recipe again. No automatic operation.
@@ -406,6 +500,8 @@ class Shop:
             steps = ("first-sale", "buy-up", "expanded")
         elif "hire-built" in times:
             steps = ("tables-built", "floor-built", "hire-built", "clerk-sale", "baker", "register")
+        elif "recovered-sale" in times:
+            steps = ("set-one", "apply-cheese", "start-auto", "report", "undo-cheese", "recovered-sale")
         elif "manual-sale" in times:
             steps = ("only-cheese", "manual-sale")
         else:
@@ -496,12 +592,14 @@ def exercise(exe, out, mode):
         with subprocess.Popen(command, env=env, stdout=subprocess.DEVNULL) as player:
             shop = None
             try:
-                if mode in ("opening", "decisions", "manual", "staffing"):
+                if mode in ("opening", "decisions", "manual", "staffing", "recovery"):
                     with village_audio.capture(env, Path(work), out):
                         shop = Shop(out)
                         shop.focus(exe)
                         if mode == "opening":
                             shop.opening()
+                        elif mode == "recovery":
+                            shop.recovery(home)
                         elif mode == "manual":
                             shop.manual(home)
                         elif mode == "staffing":
@@ -535,7 +633,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("player", type=Path, help="Linux player executable")
     parser.add_argument("out", type=Path, help="A new output directory")
-    parser.add_argument("mode", choices=["opening", "latency", "decisions", "manual", "staffing"])
+    parser.add_argument("mode", choices=["opening", "latency", "decisions", "manual", "staffing", "recovery"])
     args = parser.parse_args()
     exe = args.player.resolve(strict=True)
     if exe.name != "CheeseCatBakery.x86_64" or not os.access(exe, os.X_OK):

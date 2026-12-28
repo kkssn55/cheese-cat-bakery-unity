@@ -128,3 +128,31 @@ def verify_returns(rows):
     last, sale = at["no-double-claim"], at["next-sale"]
     check(sale["revision"] > last["revision"] and sale["sales"] > last["sales"],
           "No fresh sale after returning from the goal card")
+
+
+def verify_recovery(rows):
+    """One ordinary first day. Adjust quantities and prices while the bakery clock is paused."""
+    expected = ["target-one", "price-croissant", "price-cheese", "before-baking",
+                "guest-1", "guest-2", "guest-3", "guest-4", "reverted", "recovered"]
+    check([r["event"] for r in rows] == expected, "Missing step in repricing")
+    for row in rows[:4]:
+        check(not row["automatic"] and row["step"] == 0 and row["materials"] == row["sales"] == 0
+              and row["cash"] == 40 and row["targets"][1:3] == [3, 1], "Debit or target drift before baking")
+    check(rows[1]["tags"][1:3] == [0, 130], "Incorrect croissant price")
+    for i, row in enumerate(rows[3:8]):
+        check(row["tags"][1:3] == [130, 130] and row["day"] == 1 and row["targets"][1:3] == [3, 1],
+              "Tag or goal changed during service")
+        c = row["change"]
+        check(c["bread"] == 1 and c["before"] == 100 and c["after"] == 130 and c["guests"] == i
+              and c["orders"] == c["tooDear"] == (i + 1) // 2 and not c["receipts"] and not row["sales"],
+              "Unexpected unmet demand")
+    before, undo, sale = rows[-3:]
+    check(before["stock"][1:3] == [3, 1] and before["cash"] == 18 and before["materials"] == 22,
+          "Expected two unsold trays")
+    same(before, undo, "day", "cash", "sales", "materials", "stock", "targets", "completed", "automatic")
+    check(undo["tags"][1:3] == [0, 130] and undo["change"]["before"] == 130 and
+          undo["change"]["after"] == 100 and not undo["change"]["guests"], "Undo changed the wrong price")
+    same(undo, sale, "day", "tags", "targets", "automatic")
+    check(sale["automatic"] and sale["sales"] == 10 and sale["cash"] + sale["materials"] == 50
+          and sale["stock"][1:3] == [2, 1] and sale["change"]["receipts"] == 10
+          and sale["change"]["bought"] == 1, "Expected a single first sale")
