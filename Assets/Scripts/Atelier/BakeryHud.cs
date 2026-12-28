@@ -126,7 +126,7 @@ namespace CheeseCat.Atelier
             timedFill=Gauge(timeTrack.transform,"Bread rising",0,0,U(112),Theme.gaugeHeight,Pigment.Cheese400);
             minutesLeft=Label(timerPaper.transform,"",Theme.smallButton,U(81),0,U(62),U(40));
             ticket=Key(service,"Order",TicketPage,0,0,0,0,null,PaperRole.Card,true);
-            hotLoaf=Draw(Face(ticket),art.MenuPicture(Bread.Cheese),-U(85),0,U(51),U(48));
+            hotLoaf=Draw(Face(ticket),art.MenuPicture(Bread.Cheese),-U(95),0,U(48),U(48));
             ticketInfo=Caption(Face(ticket),"",Theme.smallButton,.27f,.1f,.95f,.9f);
             BuildTrade();
             FitBench();
@@ -176,7 +176,9 @@ namespace CheeseCat.Atelier
                 action=Mathf.Max(tile,room*.49f);
                 recipe=Mathf.Max(tile,room-action);
             }
-            Position(breadImage.transform,-recipe*.271f,0,recipe*.274f,U(50));
+            // Leave a gutter for the first glyph of longer names, including
+            // strawberry cake, even at the smallest width shared by the five keys.
+            Position(breadImage.transform,-recipe*.31f,0,recipe*.274f,U(50));
             float cursor=0;
             void PlaceKey(Button key,float w)
             {

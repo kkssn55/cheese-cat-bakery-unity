@@ -186,6 +186,26 @@ namespace CheeseCat.Atelier
             }
         }
 
+        // Look at rendered glyphs, including tabular amounts and two-line sales.
+        // The receipt and recipe key put the loaf to the left. The three
+        // outlet offers stack it above the caption.
+        void CheckLoafCaption(Selectable button,bool stacked)
+        {
+            var face=button.GetComponent<PaperSurface>().Face;
+            var picture=face.GetComponentsInChildren<Image>().Single(i=>i.enabled && i.color.a>0 &&
+                i.material.GetFloat("_Mode")==3);
+            var area=BoundsOf(picture);
+            Need(area.width>0 && area.height>0,"Missing bread on "+measure);
+            foreach (var label in face.GetComponentsInChildren<Text>())
+            {
+                if (!label.isActiveAndEnabled || string.IsNullOrEmpty(label.text)) continue;
+                foreach (var glyph in PrintedQuads(label))
+                    if (glyph.width>0 && glyph.height>0)
+                        Need(stacked ? glyph.yMax<=area.yMin : glyph.xMin>=area.xMax,
+                            "Bread under "+label.text+" on "+measure);
+            }
+        }
+
         int CheckArt()
         {
             var theme=art.theme;
@@ -228,6 +248,10 @@ namespace CheeseCat.Atelier
             foreach (var button in buttons)
             {
                 if (button is Button) Need(button is PaperButton,"Unstyled button "+button.name);
+                if (managing && hud.ActivePage=="Floor" && (button.name=="Recipes" || button.name=="Order"))
+                    CheckLoafCaption(button,false);
+                if (managing && hud.ActivePage=="Offers" && button.name.StartsWith("Offer ",StringComparison.Ordinal))
+                    CheckLoafCaption(button,true);
                 if (button.name!="Close page" && button.name!="Close invest") continue;
                 var r=(RectTransform)button.transform;
                 Need(r.anchorMin==Vector2.one && r.anchorMax==Vector2.one &&

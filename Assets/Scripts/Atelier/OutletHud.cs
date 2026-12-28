@@ -63,8 +63,10 @@ namespace CheeseCat.Atelier
                     ShowPage(Page.Offers);
                 },(i-1)*StepX,y,CardW,h,null,PaperRole.Card);
                 var row=Face(card);
-                float size=Mathf.Min(U(78),h-U(88));
-                Draw(row,art.MenuPicture(offer.Bread),0,(h-size)*.5f-U(5),size,size);
+                // Keep the same 56-unit serving as the other recipe cards.
+                // The three rows of type occupy the lower 88 units.
+                float size=Mathf.Min(U(56),h-U(102));
+                Draw(row,art.MenuPicture(offer.Bread),0,(h-size)*.5f-U(7),size,size);
                 Label(row,Name(offer.Bread),Theme.body,0,-h/2+U(72),CardW-U(14),U(32),TextAnchor.MiddleCenter,true);
                 Label(row,$"{offer.Price}골드 × {offer.Pieces}개",Theme.caption,0,-h/2+U(44),CardW-U(10),U(27));
                 string line=!known ? "레시피 필요" : i==current.next ? tomorrow ? "내일 계약" : "오늘 계약" :
