@@ -7,18 +7,20 @@ namespace CheeseCat
     public readonly struct GoalEstimate
     {
         public readonly bool Active;
-        public readonly int Stock, Making, Missing, SpaceAtTargets, Batch, Bill;
+        public readonly int Stock, Making, Missing, FreeSpace, SpaceAtTargets, Batch, Bill, CashAfter;
         public int Paid => Stock+Making;
 
-        internal GoalEstimate(bool active,int stock,int making,int missing,int space,int batch,int bill)
+        internal GoalEstimate(bool active,int stock,int making,int missing,int free,int space,int batch,int bill,int cash)
         {
             Active=active;
             Stock=stock;
             Making=making;
             Missing=missing;
+            FreeSpace=free;
             SpaceAtTargets=space;
             Batch=batch;
             Bill=bill;
+            CashAfter=cash-bill;
         }
     }
 
@@ -95,8 +97,8 @@ namespace CheeseCat
             int missing=active ? Math.Max(0,target-paid) : 0;
             var recipe=ShopMenu.Get(id);
             int batch=Math.Min(Math.Min(missing,Space),Affordable(recipe));
-            return new GoalEstimate(active,Stock(id),paid-Stock(id),missing,
-                SpaceWith(MenuSelection,0,id,target),batch,batch==0 ? 0 : BatchCost(recipe,batch));
+            return new GoalEstimate(active,Stock(id),paid-Stock(id),missing,Space,
+                SpaceWith(MenuSelection,0,id,target),batch,batch==0 ? 0 : BatchCost(recipe,batch),Cash);
         }
 
         public bool PostMenu(int selection,int refill=0)

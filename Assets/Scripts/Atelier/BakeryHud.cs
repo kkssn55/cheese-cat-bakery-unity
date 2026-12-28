@@ -39,7 +39,7 @@ namespace CheeseCat.Atelier
         Text automationLabel, recipeTab;
         enum Page { Floor, Policy, Book, Portions, Ledger, Equipment, Price, Customer, Summary, Breakdown, Options,
             Tips, Upgrade, ReadOnly, Return, Mission, Growth, Contract, Team, Duties, Dispatch, Street, Transfer,
-            Prepare, PickBread, Stroll, Advice, Plan, Tags, Schedule, Menu, Post, Window, Daily, Friends, Camera, Picture, Offers, Review, Supply, Introduce, Interiors, Fitting, Target, Pins, Investments, Reaction, Compare }
+            Prepare, PickBread, Stroll, Advice, Plan, Tags, Schedule, Menu, Post, Window, Daily, Friends, Camera, Picture, Offers, Review, Supply, Introduce, Interiors, Fitting, Target, Pins, Investments, Reaction, Compare, CompareGoal }
         Page page;
         Image sheet;
         public bool Blocked => page!=Page.Floor;

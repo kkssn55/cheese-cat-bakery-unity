@@ -612,7 +612,7 @@ namespace CheeseCat.Atelier
             float w=(Inner-Theme.cardGap)/2;
             void Choice(int side,string label,int selection,MenuEstimate quote)
             {
-                var card=Note(label,side*(w+Theme.cardGap)/2,FirstY-U(107),w,U(136)).transform;
+                var card=Note(label,side*(w+Theme.cardGap)/2,FirstY-U(stocked ? 102 : 107),w,U(stocked ? 126 : 136)).transform;
                 string tag=price ? Count(BakeryBusiness.TagPrice(c.bread,selection))+"골드" :
                     selection==0 ? "기본 메뉴" : BakeryBusiness.MenuCount(selection)+"종";
                 Label(card,label+" · "+tag,Theme.body,0,U(40),w-U(20),TextRow,TextAnchor.MiddleCenter,true);
@@ -627,10 +627,25 @@ namespace CheeseCat.Atelier
             string gap=keep.Requests==0 ? "두 가격 모두 이 빵을 찾는 손님이 없어요." :
                 people==0 && gold==0 ? "두 선택의 예상 판매와 이익이 같아요." :
                 $"되돌리면   구매 {Signed(people)}명   ·   이익 {Signed(gold)}골드";
-            Line(gap,FirstY-U(195),Theme.body);
-            string note=price ? "새로 굽는 원가 기준 · 시간과 급여는 제외해요." : "이전 "+MenuSummary(c.before);
-            if (stocked && price) note="목표가 0개예요. 더 팔려면 재고 목표를 올려요.";
-            Line(note,FirstY-U(239),Theme.caption);
+            if (stocked)
+            {
+                var missing=keep.Uncovered>0 ? keep.FirstMissing : undo.FirstMissing;
+                float y=FirstY-U(226), width=Inner*.44f;
+                Label(Leaf,$"되돌리면 {Signed(people)}명 · {Signed(gold)}골드",Theme.caption,-(width+Gap)*.5f,
+                    y,Inner-width-Gap,TextRow);
+                var change=Key(Leaf,"Test refill",()=>
+                {
+                    chosenBread=missing;
+                    ShowPage(Page.CompareGoal);
+                },(Inner-width)*.5f,y,width,Touch,Name(missing)+" 보충 보기",PaperRole.Tab);
+                Surface(change).Hint="목표가 0개예요. 바꿨을 때의 이익을 비교해요.";
+            }
+            else
+            {
+                Line(gap,FirstY-U(195),Theme.body);
+                Line(price ? "새로 굽는 원가 기준 · 시간과 급여는 제외해요." :
+                    "이전 "+MenuSummary(c.before),FirstY-U(239),Theme.caption);
+            }
             ReactionActions(c);
         }
 

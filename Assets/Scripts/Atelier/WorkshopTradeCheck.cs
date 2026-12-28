@@ -12,7 +12,7 @@ namespace CheeseCat.Atelier
     public sealed partial class WorkshopEntry
     {
         bool tradeOnly, tradeFilm;
-        const int DecisionViews=197;
+        const int DecisionViews=203;
         int decisionFrame;
 
         // The optional film uses the same pointer events and 20 Hz shop ticks as the
@@ -1902,8 +1902,85 @@ namespace CheeseCat.Atelier
                 Says("이전 · 7종") && Says("지금 · 6종"),
                 "Menu quote rewrote the current order");
             yield return "ui-trade-compare-menu";
+            ShopClick("Test refill");
+            Need(KeyNamed("Set target") && s.Wanted==Bread.Cheese && s.MenuSelection==oldBoard-2,
+                "Trying a supply rule took over the open ticket");
+            yield return "ui-trade-compare-fill";
+            ShopClick("Keep target");
+            Need(KeyNamed("Undo change") && s.RecentChange.skipTicket && s.Cash==40,"Lost the original comparison");
+            yield return null;
             ShopClick("Undo change");
             Need(s.MenuSelection==oldBoard && s.Wanted==Bread.Cheese && s.Cash==40,"Menu reversion charged cash");
+            yield return null;
+            ShopClick("Close page");
+            RoundTrip();
+
+            var closingRoll=seed.Snapshot();
+            closingRoll.automatic=true;
+            closingRoll.made[1]=closingRoll.stock[1]=5;
+            closingRoll.materials=25;
+            closingRoll.cash=15;
+            s=Load(closingRoll);
+            Need(s.SetGoal(Bread.Croissant,0) && s.SetTag(Bread.Croissant,80) && s.PostMenu(2),
+                "Cannot prepare the last two menus");
+            for (int i=0;!s.PreviewTomorrow && i<120;i++) s.Advance(1000);
+            TickBakery(0);
+            yield return null;
+            foreach (var v in CompareNow()) yield return v;
+            var oldReaction=s.RecentChange;
+            int cashBefore=s.Cash;
+            Need(s.Day==1 && s.PreviewTomorrow && s.Sales==40 && Says("수요 7명 · 가능 4명") &&
+                Says("되돌리면 -2명 · -12골드") && KeyNamed("Test refill"),"No way to fix a missing loaf");
+            yield return "ui-trade-compare-short";
+            ShopClick("Test refill");
+            Need(Says("이전 7명 · 이익 +51   /   지금 6명 · 이익 +36") && Says("지금 목표 0개   ·   새 목표 1개"),
+                "Wrong menu or price in the replenishment comparison");
+            yield return "ui-trade-compare-preview";
+            ShopClick("More loaves");
+            Need(Says("내일 한 판 2개 · 재료비 10 · 잔액 45골드") && Says("이전 메뉴로 돌아가야 이 빵을 보충해요.") &&
+                s.Goal(Bread.Croissant)==0,
+                "Did not use tomorrow's cost for the older board");
+            yield return "ui-trade-compare-two";
+            ShopClick("Close page");
+            Need(s.Goal(Bread.Croissant)==0 && s.Cash==cashBefore && s.RecentChange.Equals(oldReaction) &&
+                KeyNamed("Test refill"),"Cancelling replaced the menu");
+            yield return null;
+            ShopClick("Test refill");
+            yield return null;
+            ShopClick("More loaves");
+            yield return null;
+            ShopClick("Set target");
+            Need(s.Cash==cashBefore && s.MenuSelection==2 && s.RecentChange.Equals(oldReaction) &&
+                s.Goal(Bread.Croissant)==2 && !hud.Safe.GetComponentsInChildren<Button>().Any(b=>b.name=="Test refill") &&
+                Says("되돌리면   구매 +1명   ·   이익 +15골드"),"Refill silently changed the board or the sample");
+            yield return "ui-trade-compare-filled";
+            ShopClick("Undo change");
+            Need(s.Goal(Bread.Croissant)==2 && s.MenuSelection==0 && s.Price(Bread.Croissant)==14 &&
+                s.Cash==cashBefore && s.Sales==40 && s.RecentChange.guests==0,"Reposting lost a setting or sale");
+            yield return null;
+            ShopClick("Close page");
+            RoundTrip();
+
+            var noMoney=seed.Snapshot();
+            noMoney.cash=0;
+            noMoney.stock[2]=noMoney.made[2]=1;
+            noMoney.opening=noMoney.materials=seed.Cost(ShopMenu.Get(Bread.Croissant));
+            noMoney.automatic=true;
+            s=Load(noMoney);
+            Need(s.PostMenu(2) && s.SetGoal(Bread.Cheese,0) && s.SetTag(Bread.Cheese,130),"No price preview");
+            TickBakery(0);
+            yield return null;
+            foreach (var v in CompareNow()) yield return v;
+            yield return null;
+            ShopClick("Test refill");
+            Need(Says("이전 4명 · 이익 +20   /   지금 0명 · 이익 0") && Says("재료비가 모자라요.") && s.Cash==0,
+                "Implied that an empty till could pay for the first tray");
+            yield return "ui-trade-compare-empty";
+            ShopClick("Keep target");
+            Need(s.Price(Bread.Cheese)==13 && s.Goal(Bread.Cheese)==0 && KeyNamed("Undo change"),
+                "A cancelled price preview was committed");
+            yield return null;
+            ShopClick("Keep change");
             yield return null;
             ShopClick("Close page");
             RoundTrip();

@@ -110,6 +110,31 @@ namespace CheeseCat
             return true;
         }
 
+        // Test a single refill rule on copies of BOTH alternatives. The
+        // previous board can contain a loaf that is off the current menu.
+        // Cost and space refer to the board on which it first goes short.
+        public bool CompareRefill(CounterSample shown,Bread bread,int target,
+            out MenuEstimate keep,out MenuEstimate revert,out GoalEstimate batch)
+        {
+            keep=revert=default;
+            batch=default;
+            if (!Automatic || !Known(bread) || (uint)target>Capacity || Goal(bread)!=0 ||
+                !shown.Active || !shown.Equals(RecentChange)) return false;
+            var test=PreviewTomorrow ? NextCounter() : new BakeryBusiness(Snapshot());
+            if (!test.CompareChange(shown,out var current,out var old) ||
+                current.FirstMissing!=bread && old.FirstMissing!=bread ||
+                !test.SetGoal(bread,target) || !test.CompareChange(shown,out keep,out revert)) return false;
+            if (shown.kind==ChangeKind.Menu && current.FirstMissing!=bread && !test.PostMenu(shown.before))
+                return false;
+            batch=test.EstimateGoal(bread,target);
+            return true;
+        }
+
+        // Only update a recipe still missing from this comparison. The old
+        // policy is never applied implicitly, even on a one-item board.
+        public bool ApplyRefill(CounterSample shown,Bread bread,int target) =>
+            target>0 && CompareRefill(shown,bread,target,out _,out _,out _) && SetGoal(bread,target);
+
         // Only undo the named choice. Leave stock, targets, money, today's
         // tickets and other adjustments alone, then observe the next four.
         public bool RevertChange(CounterSample shown)

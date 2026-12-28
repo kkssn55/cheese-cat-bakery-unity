@@ -108,6 +108,7 @@ namespace CheeseCat.Atelier
             else if (page==Page.Transfer) LeaveTransfer();
             else if (page==Page.Tags || page==Page.Target) ShowPage(Page.Price);
             else if (page==Page.Review) ShowPage(Page.Policy);
+            else if (page==Page.CompareGoal) ShowPage(Page.Compare);
             else if (page==Page.Compare) ShowPage(Page.Reaction);
             else if (page==Page.Interiors) ShowPage(styleOrigin);
             else if (page==Page.Fitting) ShowPage(Page.Interiors);
@@ -175,6 +176,7 @@ namespace CheeseCat.Atelier
                 case Page.Investments: InvestmentsPage(); break;
                 case Page.Reaction: ReactionPage(); break;
                 case Page.Compare: CompareReaction(); break;
+                case Page.CompareGoal: TargetPage(); break;
                 case Page.Tags: TagsPage(); break;
                 case Page.Target: TargetPage(); break;
                 case Page.Review: ReviewPage(); break;
@@ -251,9 +253,11 @@ namespace CheeseCat.Atelier
 
         string MarginChange(Bread id,bool recommend)
         {
-            int before=Store.EstimateBoard(Store.MenuSelection).Margin;
-            int after=Store.EstimateSign(id,recommend).Margin;
-            return $"전체 마진 {Signed(before)}→{Signed(after)}";
+            var before=Store.EstimateBoard(Store.MenuSelection);
+            var after=Store.EstimateSign(id,recommend);
+            if (Store.Automatic && (before.Uncovered>0 || after.Uncovered>0))
+                return $"보충 기준 {Signed(before.CoveredMargin)}→{Signed(after.CoveredMargin)}";
+            return $"전체 마진 {Signed(before.Margin)}→{Signed(after.Margin)}";
         }
 
         void RecipeDetails()
@@ -279,7 +283,7 @@ namespace CheeseCat.Atelier
             bool known=Store.Available(r.Id);
             Panel(GridW,known ? U(197)+Row : U(211));
             float squeeze=known ? Mathf.Max(0,U(190)-(FirstY-FooterY-Row-Mathf.Max(Touch,Theme.tabHeight)*.5f)) : 0;
-            Title(r.Name);
+            Title(r.Name,Store.Continuous && known);
             Draw(Leaf,art.MenuPicture(r.Id),-Inner*.35f,FirstY-U(58)+squeeze*.5f,U(96),U(85));
             float x=-Inner*.15f;
             for (int i=0;i<3;i++)

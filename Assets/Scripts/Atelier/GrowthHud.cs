@@ -28,6 +28,7 @@ namespace CheeseCat.Atelier
             if (Store.PreviewTomorrow)
             {
                 var next=Store.Estimate(id,Store.PricePercent(id));
+                if (Store.Automatic && next.Uncovered>0) return "내일 "+StockForecast(next);
                 return next.Requests==0 ? "내일은 이 빵을 찾는 손님이 없어요." :
                     $"내일 예상 {next.Buyers}/{next.Requests}명   ·   매출 {Count(next.Receipts)}   ·   마진 {Signed(next.Margin)}";
             }
@@ -48,11 +49,15 @@ namespace CheeseCat.Atelier
             if (Store.Continuous)
             {
                 var plan=Store.Estimate(id,Store.PricePercent(id));
+                if (Store.Automatic && plan.Uncovered>0) return StockForecast(plan);
                 return $"예상 {plan.Buyers}/{plan.Requests}명   ·   매출 {Count(plan.Receipts)}   ·   마진 {Signed(plan.Margin)}";
             }
             return Store.Cashier>=0 ? $"손님 {guests}명 · 계산 담당이 흥정해요" :
                 $"이 가격에 살 손님  {guests}명 중 {Store.Demand(id,true)}명";
         }
+
+        string StockForecast(MenuEstimate offer) =>
+            $"수요 {offer.Buyers}명 · 가능 {offer.Covered}명 · 목표 0개 · 이익 {Signed(offer.CoveredMargin)}";
 
         Sprite StaffPortrait(int index) => art.Tool(index==0 ? "crew_cookie" : "crew_pepper");
         Sprite ProjectArt(FitOut item) => item==FitOut.Floor ? art.Tool("shop") : item==FitOut.Staff ?

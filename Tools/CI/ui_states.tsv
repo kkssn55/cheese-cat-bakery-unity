@@ -253,6 +253,12 @@ interface/ui-trade-compare-price.png	Compare
 interface/ui-trade-compare-none.png	Compare
 interface/ui-trade-compare-tomorrow.png	Compare
 interface/ui-trade-compare-menu.png	Compare
+interface/ui-trade-compare-fill.png	CompareGoal
+interface/ui-trade-compare-short.png	Compare
+interface/ui-trade-compare-preview.png	CompareGoal
+interface/ui-trade-compare-two.png	CompareGoal
+interface/ui-trade-compare-filled.png	Compare
+interface/ui-trade-compare-empty.png	CompareGoal
 bakery/01-kitchen.png	Floor
 bakery/02-forecast.png	Ledger
 bakery/03-recipes.png	Book
