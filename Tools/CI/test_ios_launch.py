@@ -8,6 +8,73 @@ from unittest import mock
 import ios_launch
 
 
+class TemporaryDeviceTests(unittest.TestCase):
+    runtime = "com.apple.CoreSimulator.SimRuntime.iOS-27-2"
+    pad = "com.apple.CoreSimulator.SimDeviceType.iPad-A16"
+    template = "11111111-1111-1111-1111-111111111111"
+    fresh = "A0000000-0000-0000-0000-000000000002"
+
+    def setUp(self):
+        self.listing = {"devices": {self.runtime: [
+            {"name": "iPad (A16)", "udid": self.template, "deviceTypeIdentifier": self.pad},
+        ]}}
+
+    def test_cleanup_after_success_and_interrupted_review(self):
+        for interrupted in (False, True):
+            with self.subTest(interrupted=interrupted), mock.patch.object(
+                    ios_launch, "simctl", return_value=self.fresh + "\n") as simctl:
+                def run():
+                    with ios_launch.booted(self.listing, "iPad (A16)", True) as device:
+                        self.assertEqual(device, self.fresh)
+                        if interrupted:
+                            raise RuntimeError("interrupted")
+
+                if interrupted:
+                    self.assertRaisesRegex(RuntimeError, "interrupted", run)
+                else:
+                    run()
+                self.assertEqual(simctl.call_args_list, [
+                    mock.call("create", mock.ANY, self.pad, self.runtime),
+                    mock.call("boot", self.fresh),
+                    mock.call("bootstatus", self.fresh, "-b"),
+                    mock.call("shutdown", self.fresh, check=False),
+                    mock.call("delete", self.fresh),
+                ])
+
+    def test_bad_create_output_never_operates_on_existing_device(self):
+        other = self.fresh.lower()
+        self.listing["devices"]["com.apple.CoreSimulator.SimRuntime.tvOS-27-1"] = [
+            {"name": "Apple TV", "udid": other}]
+        for text in ("", self.template, self.fresh, other, "booted", "all", "failed " + self.fresh):
+            with self.subTest(text=text), mock.patch.object(ios_launch, "simctl", return_value=text) as simctl:
+                with self.assertRaisesRegex(ValueError, "new simulator"):
+                    with ios_launch.booted(self.listing, "iPad (A16)", True):
+                        self.fail("Entered an unverified simulator")
+                self.assertEqual(simctl.call_count, 1)
+
+    def test_missing_type_does_not_use_an_existing_pad(self):
+        del self.listing["devices"][self.runtime][0]["deviceTypeIdentifier"]
+        with mock.patch.object(ios_launch, "simctl") as simctl:
+            with self.assertRaisesRegex(ValueError, "Missing simulator type"):
+                with ios_launch.booted(self.listing, "iPad (A16)", True):
+                    self.fail("Entered an existing simulator")
+            simctl.assert_not_called()
+
+    def test_existing_device_still_requires_inventory_and_is_never_deleted(self):
+        with mock.patch.object(ios_launch, "simctl", return_value="") as simctl:
+            with self.assertRaisesRegex(ValueError, "Could not verify"):
+                with ios_launch.booted(self.listing, "iPad (A16)", False):
+                    self.fail("Used a device of unknown state")
+            self.assertIn(mock.call("listapps", self.template), simctl.call_args_list)
+            self.assertEqual(simctl.call_args, mock.call("shutdown", self.template, check=False))
+            self.assertEqual(simctl.call_count, 4)
+        with mock.patch.object(ios_launch, "simctl", side_effect=ValueError("already booted")) as simctl:
+            with self.assertRaisesRegex(ValueError, "already booted"):
+                with ios_launch.booted(self.listing, "iPad (A16)", False):
+                    self.fail("Took over an existing session")
+            simctl.assert_called_once_with("boot", self.template)
+
+
 class IosLaunchTests(unittest.TestCase):
     def test_stuck_simulator_command_preserves_an_artifact_window(self):
         for cmd, limit in (("bootstatus", 300), ("io", 90), ("spawn", 90), ("launch", 90), ("install", 90)):

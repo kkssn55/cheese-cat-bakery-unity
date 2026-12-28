@@ -4,7 +4,7 @@
 
 No other check runs the iOS app: CI only exports the Xcode project. An app built with the iOS 27 SDK
 without a UIScene manifest archives, uploads and passes Apple's processing, then dies at launch.
-Use a fresh, shut-down simulator. The control uses the production bundle ID.
+Use --temporary for a throwaway simulator, or a fresh, shut-down simulator. The control uses the production bundle ID.
 
 1. A copy of the app without its scene manifest must die at launch. That proves the check sees the crash.
 2. The app must still run after 40 seconds, with Unity started.
@@ -27,6 +27,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import uuid
 from contextlib import contextmanager
 from pathlib import Path
 from typing import NamedTuple
@@ -100,6 +101,48 @@ def newest_device(listing, name):
         raise ValueError(f"No iOS simulator named {name}")
     version, udid = max(found)
     return udid, "%d.%d" % version
+
+
+def temporary_device(listing, template):
+    """Provision a blank device of the same model/runtime. Never clone another user's data."""
+    for runtime, devices in listing["devices"].items():
+        device = next((d for d in devices if d["udid"] == template), None)
+        if not device:
+            continue
+        kind = device.get("deviceTypeIdentifier")
+        if not kind or not runtime.startswith("com.apple.CoreSimulator.SimRuntime.iOS-"):
+            break
+        label = "CheeseCat-" + uuid.uuid4().hex
+        created = simctl("create", label, kind, runtime).strip()
+        known = {d["udid"].upper() for group in listing["devices"].values() for d in group}
+        valid = re.fullmatch(r"[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}", created)
+        if not valid or created.upper() in known:
+            raise ValueError("Could not confirm a new simulator identifier")
+        return created
+    raise ValueError("Missing simulator type or runtime identifier")
+
+
+@contextmanager
+def booted(listing, name, temporary):
+    template, version = newest_device(listing, name)
+    print("Simulator", name, "iOS", version, flush=True)
+    # CI gets a new data volume. In particular, do not depend on listapps
+    # after switching models: it can hang even after bootstatus succeeded.
+    udid = temporary_device(listing, template) if temporary else template
+    try:
+        # A failed boot may mean another session already owns the device.
+        simctl("boot", udid)
+        try:
+            simctl("bootstatus", udid, "-b")
+            if not temporary:
+                print(name, "checking for existing saves", flush=True)
+                require_fresh_install(udid)
+            yield udid
+        finally:
+            simctl("shutdown", udid, check=False)
+    finally:
+        if temporary:
+            simctl("delete", udid)
 
 
 def crash_summary(text):
@@ -437,6 +480,7 @@ def main():
     parser.add_argument("app", type=Path)
     parser.add_argument("out", type=Path)
     parser.add_argument("--device", action="append")
+    parser.add_argument("--temporary", action="store_true", help="create and remove a blank simulator per model")
     parser.add_argument("--village", action="store_true", help="also visit the simulator-only shop and village fixtures")
     parser.add_argument("--interface", action="store_true", help="capture the UI checklist on the first device")
     args = parser.parse_args()
@@ -444,14 +488,7 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     listing = json.loads(simctl("list", "devices", "available", "-j"))
     for index, name in enumerate(args.device or ["iPhone 17"]):
-        udid, version = newest_device(listing, name)
-        print("Simulator", name, "iOS", version, flush=True)
-        # Avoid taking over or shutting down a simulator another session is using.
-        simctl("boot", udid)
-        try:
-            simctl("bootstatus", udid, "-b")
-            print(name, "checking for existing saves", flush=True)
-            require_fresh_install(udid)
+        with booted(listing, name, args.temporary) as udid:
             if index == 0:
                 with tempfile.TemporaryDirectory() as folder:
                     expect_crash(udid, without_manifest(args.app, Path(folder)), out)
@@ -466,8 +503,6 @@ def main():
             if args.interface and index == 0:
                 print(tag, "begin interface review", flush=True)
                 expect_interface(udid, out, tag)
-        finally:
-            simctl("shutdown", udid, check=False)
 
 
 if __name__ == "__main__":
