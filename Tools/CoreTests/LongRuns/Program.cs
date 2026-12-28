@@ -9,7 +9,7 @@ static class Program
     {
         if (args.Length != 2 || args[1].Length == 0)
         {
-            Console.Error.WriteLine("Usage: dotnet run --project Tools/CoreTests/LongRuns -c Release -- <routes|assignments|soak|replay|preparation|trading|shifts|service|quotes|discounts|timing|projects|cases> <scratch-dir>");
+            Console.Error.WriteLine("Usage: dotnet run --project Tools/CoreTests/LongRuns -c Release -- <routes|assignments|soak|replay|preparation|trading|shifts|service|quotes|markets|discounts|timing|projects|cases> <scratch-dir>");
             return 2;
         }
         Directory.SetCurrentDirectory(Directory.CreateDirectory(args[1]).FullName);
@@ -19,6 +19,7 @@ static class Program
             case "routes": Routes.Run(); return 0;
             case "soak": Soak.Run(); return 0;
             case "replay": return Replay.Run();
+            case "markets": CounterQuotes.Markets(); return 0;
             case "discounts": CounterQuotes.Discounts(); return 0;
             case "quotes": CounterQuotes.Run(); return 0;
             case "service": Trading.Service(); return 0;

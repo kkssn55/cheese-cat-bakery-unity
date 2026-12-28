@@ -153,6 +153,122 @@ static class CounterQuotes
             profit,cash,s.Cash,s.Reserved(id),ticks*Step));
     }
 
+    // Run the same counter twice from the exact preview. The first interval
+    // measures forecast accuracy. The second lasts five minutes of normal
+    // trading, without rushing, haggling by hand or changing the board again.
+    static void MarketRun(TextWriter file,int pair,ShopBook save,bool change)
+    {
+        var s=Restore(save);
+        if (!s.CompareFair(out var q) || !s.CompareFair(out var repeated) || !q.Equals(repeated) ||
+            s.Cash!=save.cash || s.Visits.festival!=0 || s.VisitGold!=0 || s.Visits.Reward!=0 ||
+            change && (!s.PostFair(q) || s.PostFair(q))) throw new Exception("Invalid market decision");
+        var bread=q.Bread;
+        var fair=change ? q.OtherBread : q.NowBread;
+        var whole=change ? q.Other : q.Now;
+        int tag=s.PricePercent(bread);
+        if (!s.EstimateBoard(s.MenuSelection).Equals(whole) || !s.Estimate(bread,tag).Equals(fair) ||
+            s.Automatic!=q.Automatic || s.Goal(bread)!=q.Goal || s.Cash!=save.cash || s.VisitTime!=save.visitTime)
+            throw new Exception("Market choice changed an unrelated setting");
+        s=Restore(s.Snapshot());
+        var run=new ShopRun(s);
+        int orders=0, sold=0, items=0, gross=0, margin=0;
+        int units=0, rolls=0, receipts=0, ended=0, ready=0, first=0, collected=0;
+        // Unfilled tickets can keep a large counter open for more than five
+        // minutes. Freeze the five-minute result and finish measuring day one.
+        int closing=-1;
+        for (int ms=Step;ms<=300000 || ended==0;ms+=Step)
+        {
+            if (ms>900000) throw new Exception("Stalled market day");
+            var wanted=s.Wanted;
+            int day=s.Day, done=s.Completed, sales=s.Sales, cups=s.Report.cups;
+            Tick(run);
+            if (ms==300000) closing=s.Cash;
+            if (s.Cash<0 || s.Space<0 || !s.Automatic || s.Goal(bread)!=q.Goal)
+                throw new Exception("Invalid market state");
+            if (s.Day!=day || s.Completed==done) continue;
+            bool target=wanted==bread;
+            if (day==save.day && target) orders++;
+            if (sales<s.Sales)
+            {
+                if (ms<=300000)
+                {
+                    units++;
+                    receipts+=s.Sales-sales;
+                    if (target)
+                    {
+                        rolls++;
+                        if (first==0) first=ms;
+                    }
+                }
+                if (day==save.day)
+                {
+                    if (target) sold++;
+                    items++;
+                    gross+=s.Sales-sales;
+                    margin+=s.Sales-sales-s.Cost(ShopMenu.Get(wanted))-s.MilkCost*(s.Report.cups-cups);
+                }
+            }
+            if (day==save.day && s.Completed==s.Guests) ended=ms;
+            if (ms>300000) continue;
+            if (s.Visits.festival!=Math.Min(VisitBook.FestivalOrders,rolls))
+                throw new Exception("Market counted an unpaid loaf");
+            if (ready!=0 || !s.Visits.FairComplete) continue;
+            ready=ms;
+            collected=s.Visits.Reward;
+            // A late weekly finish can coincide with a separate daily bonus.
+            int cash=s.Cash, amount=s.Visits.Reward;
+            if (ms==300000) closing+=amount;
+            if (amount!=VisitBook.FestivalGold+(s.Visits.Complete ? s.Visits.Prize : 0) ||
+                !s.CollectVisit(q.Date,amount) || s.Cash!=cash+amount || s.CollectVisit(q.Date,amount) ||
+                s.CompareFair(out _) || Restore(s.Snapshot()).CollectVisit(q.Date,amount))
+                throw new Exception("Invalid market reward");
+        }
+        int prize=ready>0 ? VisitBook.FestivalGold : 0;
+        if (closing<0 || ended==0 || orders!=fair.Requests || sold>fair.Covered || items>whole.Covered ||
+            (items==whole.Covered && margin!=whole.CoveredMargin) ||
+            s.Visits.festivalPaid!=(ready>0) || collected<prize || s.MenuSelection!=(change ? q.Alternative : q.Current))
+            throw new Exception($"Mismatched market {pair}/{change} {orders}/{fair.Requests}, {sold}/{fair.Covered}, {items}/{whole.Covered}, {margin}/{whole.CoveredMargin}");
+        Restore(s.Snapshot());
+        file.WriteLine(string.Join("\t",pair,bread,save.day,save.staff,q.Current,save.visitTime>0?1:0,
+            q.Goal,tag,change?1:0,s.MenuSelection,fair.Requests,fair.Buyers,fair.Covered,whole.Covered,
+            whole.CoveredMargin,sold,items,gross,margin,ended,first,ready,units,rolls,receipts,prize,
+            collected-prize,save.cash,closing,closing-save.cash-collected));
+    }
+
+    public static void Markets()
+    {
+        CultureInfo.CurrentCulture=CultureInfo.InvariantCulture;
+        const long monday=1798383600;
+        int pairs=0;
+        using var table=File.CreateText("markets.tsv");
+        table.WriteLine("pair\tbread\tday\tclerk\tbefore\tticket\tgoal\ttag\tchange\tmenu\torders\tbuyers\tfairMax\tallMax\tmarginMax\tfairSold\tallSold\tgross\tmargin\tendMs\tfirstMs\trewardMs\tunits\tweeklySales\treceipts\tprize\tdaily\topening\tcash\ttradeCash");
+        foreach (long week in new[]{monday,monday+7*86400})
+        foreach (int day in new[]{1,12})
+        foreach (bool clerk in new[]{false,true})
+        foreach (int menu in new[]{0,2,4})
+        foreach (int goal in new[]{0,1,3})
+        foreach (int tag in new[]{80,100,120,130})
+        foreach (bool ticket in new[]{false,true})
+        {
+            var shop=new BakeryBusiness();
+            shop.StartService();
+            var b=shop.Snapshot();
+            b.day=day;
+            if (day>1) { b.dining.moreTables=true; b.regulars=2; b.opening=b.cash=180; }
+            if (clerk) b.floor=b.staff=1;
+            var s=Restore(b);
+            if (!s.VisitDay(week) || !s.PostMenu(menu) || !s.SetGoal(s.Visits.Request,goal) ||
+                !s.SetTag(s.Visits.Request,tag)) throw new Exception("Cannot set up market");
+            if (ticket) s.Advance(BakeryBusiness.Visit);
+            new ShopRun(s).Automate(true);
+            var save=s.Snapshot();
+            pairs++;
+            MarketRun(table,pairs,save,false);
+            MarketRun(table,pairs,save,true);
+        }
+        Console.WriteLine($"markets.tsv · {pairs} weekly choices, {checks} restores");
+    }
+
     public static void Discounts()
     {
         CultureInfo.CurrentCulture=CultureInfo.InvariantCulture;
