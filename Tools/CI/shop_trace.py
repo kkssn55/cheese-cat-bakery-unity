@@ -181,11 +181,11 @@ def verify_kitchen(rows):
         check(r["stock"] == [0, 2 * sold] + [0] * 8 and r["missionProgress"] == sold, "Extra stock or credit")
 
 
-def verify_staffing(rows):
+def verify_hiring(rows, end=()):
     """Use the paused quote, not the earlier live HUD, as the purchase baseline."""
     events = ["two-sales", "tables-estimate", "tables-built", "waiting-for-floor",
               "can-expand", "floor-estimate", "floor-built", "can-hire", "hire-estimate",
-              "hire-built", "clerk-sale", "baker", "register"]
+              "hire-built", "clerk-sale", *end]
     check([r["event"] for r in rows] == events, "Incomplete staffing journey")
     at = dict(zip(events, rows))
     tables = floor = staff = False
@@ -209,15 +209,130 @@ def verify_staffing(rows):
 
     # The shop clock keeps running on the duty board. A second customer can
     # check out before the last snapshot, but a job switch cannot mint stamps.
-    hire, first, maker, till = rows[-4:]
+    hire, first = rows[9:11]
     check(not hire["clerkSales"] and first["clerkSales"] > 0 and
           (first["day"] > hire["day"] or first["sales"] > hire["sales"]), "Missing first checkout")
-    for r, duty in zip((hire, first, maker, till), (1, 1, 3, 1)):
+    for r, duty in zip(rows[9:], (1, 1, 3, 1)):
         worker = r["team"][0]
         check(worker["duty"] == duty, "Wrong duty after hire, drag or tap")
         if r["day"] == hire["day"]:
             check(worker["practice"]["register"] == 2 * r["clerkSales"],
                   "Register practice without a matching checkout")
+
+
+def verify_staffing(rows):
+    verify_hiring(rows, ("baker", "register"))
+
+
+def verify_carry(rows):
+    """Follow a previously paid tray and one hand-mixed tray through the same till."""
+    events = ["last-auto", "paid", "shelf-duty", "first-bell", "first-tray", "first-shelf",
+              "next-ticket", "first-ingredients", "own-board", "own-dough", "own-oven",
+              "own-bell", "own-tray", "own-shelf", "fresh-checkout"]
+    check([r["event"] for r in rows[11:]] == events, "Incomplete pickup journey")
+    verify_hiring(rows[:11])
+    got = dict(zip(events, rows[11:]))
+    first = got["last-auto"]
+    for prev, r in zip(rows[10:], rows[11:]):
+        event = r["event"]
+        check(prev["savedUtc"] <= r["savedUtc"], "Out of order " + event)
+        same(prev, r, "day", "opening", "floor", "purchases", "staff", "clerkSales")
+        check(r["automatic"] == (event == "last-auto"), "Unexpected refill at " + event)
+        check(r["cash"] == r["opening"] + r["sales"] - r["materials"] - r["purchases"]
+              and r["cash"] >= 0 and r["missionGold"] == r["missionId"] == 0,
+              "Missing cost or extra income at " + event)
+        worker = r["team"][0]
+        check(worker["duty"] == (1 if event in ("last-auto", "paid") else 2), "Wrong pickup duty")
+        check(worker["tasks"] == r["clerkSales"] + r["deliveries"] and
+              worker["practice"]["shelf"] == r["deliveries"] and
+              worker["practice"]["register"] == 2*r["clerkSales"], "Extra worker credit at " + event)
+        check(all(m >= s >= 0 and m-s == n for m, s, n in zip(r["made"], r["sold"], r["stock"])),
+              "Lost or duplicated stock at " + event)
+        check(r["sales"] >= prev["sales"] and r["completed"] >= prev["completed"], "Stale sale")
+    for name in ("paid", "shelf-duty"):
+        same(first, got[name], "batch", "count", "materials", "stock", "sales", "made")
+        check(got[name]["step"] == first["step"] == 3, "Lost the paid batch on reassignment")
+    check(first["day"] == 4 and first["batch"] == 2 and not first["deliveries"],
+          "Expected first croissant delivery on day four")
+
+    def verify_tray(label, oven, number):
+        bell, transit, shelf = (got[label + suffix] for suffix in ("-bell", "-tray", "-shelf"))
+        check(bell["step"] == 4 and transit["step"] == shelf["step"] == 0,
+              "Skipped the pickup window")
+        same(oven, bell, "batch", "count", "materials", "stock", "sold", "made")
+        same(bell, transit, "materials", "stock", "sold", "made")
+        same(transit, shelf, "materials", "sold")
+        loaf, pieces = bell["batch"], bell["count"]
+        carry = transit["delivery"]
+        check(pieces > 0 and carry["bread"] == loaf and carry["count"] == pieces
+              and 0 < carry["left"] <= carry["duration"] == 2200, "Wrong tray in transit")
+        check(bell["deliveries"] == transit["deliveries"] == number - 1 and
+              shelf["deliveries"] == number and not shelf["delivery"]["count"] and
+              0 < shelf["helperReturn"] <= 1500, "A task must finish at the shelf")
+        expected = list(transit["stock"])
+        expected[loaf] += pieces
+        check(shelf["stock"] == expected, "Wrong shelf deposit")
+
+    verify_tray("first", first, 1)
+    ticket, bowl, board = (got[k] for k in ("next-ticket", "first-ingredients", "own-board"))
+    loaf, pieces = board["batch"], board["count"]
+    check(ticket["visitTime"] >= 0 and bowl["visitTime"] >= 3000 and not any(ticket["stock"]) and
+          ticket["completed"] > got["first-shelf"]["completed"], "No new empty-shelf order")
+    check(bowl["step"] == 0 and bowl["pinned"] == loaf and loaf in (1, 2) and
+          bowl["bowl"] == dict(flour=loaf, milk=1, egg=0), "Wrong ingredients for the order")
+    same(ticket, bowl, "completed", "materials", "stock", "sold", "sales")
+    check(pieces > 0 and board["materials"]-bowl["materials"] == (3+2*loaf)*pieces,
+          "Wrong charge for the handmade batch")
+    for step, name in enumerate(("own-board", "own-dough", "own-oven"), 1):
+        check(got[name]["step"] == step, "Wrong manual station")
+        same(board, got[name], "batch", "count", "materials")
+        same(ticket, got[name], "completed", "sold", "sales", "stock")
+    verify_tray("own", got["own-oven"], 2)
+    shelf, paid = got["own-shelf"], got["fresh-checkout"]
+    remaining = list(shelf["stock"])
+    remaining[loaf] -= 1
+    same(shelf, paid, "made", "deliveries")
+    check(paid["completed"] == shelf["completed"] + 1 and paid["stock"] == remaining and
+          paid["sales"] > shelf["sales"], "No new sale of the handmade bread")
+
+
+def verify_break(rows):
+    """Replay a voluntary break, including a possible end of the trading day."""
+    events = ["tired", "till-open", "rest", "rest-done", "duty-back", "new-charge"]
+    check([r["event"] for r in rows[-len(events):]] == events, "Incomplete return to work")
+    verify_staffing(rows[:-len(events)])
+    tired, till, pause, ready, back, sale = rows[-len(events):]
+
+    def worker(row):
+        return row["team"][0]
+
+    for prev, row, duty in zip(rows[-len(events)-1:], rows[-len(events):], (1, 1, 5, 5, 1, 1)):
+        check(prev["savedUtc"] <= row["savedUtc"] and prev["day"] <= row["day"], "Stale shift")
+        check(row["staff"] == row["floor"] == 1 and row["automatic"] and row["dining"]["moreTables"],
+              "Changed store while switching duties")
+        check(row["cash"] == row["opening"] + row["sales"] - row["materials"] - row["purchases"]
+              and row["cash"] >= 0 and row["missionGold"] == row["missionId"] == 0, "Unexpected shift income")
+        check(worker(row)["duty"] == duty, "Wrong employee duty")
+        if prev["day"] == row["day"]:
+            same(prev, row, "opening", "purchases")
+        else:
+            check(not row["purchases"], "Unplanned purchase")
+    check(worker(tired)["fatigue"] >= 80*4000 and worker(tired)["practice"]["favourite"] == 0,
+          "No tired cashier")
+    check(worker(pause)["fatigue"] > 0 and worker(ready)["fatigue"] == 0, "Break did not clear fatigue")
+    check(worker(pause)["practice"] == worker(ready)["practice"], "Extra practice on break")
+    check(pause["day"] < ready["day"] or ready["completed"] > pause["completed"], "Service paused for break")
+    if pause["day"] == ready["day"]:
+        same(pause, ready, "clerkSales")
+        same(worker(pause), worker(ready), "worked", "tasks")
+        elapsed = worker(ready)["breaks"] - worker(pause)["breaks"]
+        check(elapsed*8 >= worker(pause)["fatigue"], "Early return")
+    else:
+        check(not ready["clerkSales"] and not worker(ready)["worked"], "Worked through rollover")
+    check(sale["clerkSales"] > 0 and (sale["day"] > back["day"] or
+          sale["clerkSales"] > back["clerkSales"] and sale["sales"] > back["sales"]), "No new checkout")
+    check(worker(sale)["practice"]["register"] > worker(back)["practice"]["register"] or
+          worker(sale)["practice"]["register"] == 48, "Missing register practice")
 
 
 def verify_invitation(rows, other):

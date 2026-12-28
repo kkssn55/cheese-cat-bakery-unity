@@ -18,7 +18,7 @@ import time
 import numpy as np
 from PIL import Image
 from Xlib import X, display
-from shop_trace import read_both, verify_invitation, verify_kitchen, verify_recovery, verify_staffing
+from shop_trace import read_both, verify_break, verify_carry, verify_invitation, verify_kitchen, verify_recovery, verify_staffing
 import village_audio
 
 SIZE = (852, 393)
@@ -208,6 +208,21 @@ class Shop:
         if original == 0 and book["dining"]["menu"] != 0:
             raise RuntimeError("Unexpected board after undo")
 
+    def compare(self, home, previous, name):
+        # The sheet pauses trade. Confirm we opened a different body, then
+        # check the production save before touching either policy button.
+        before = self.pixels(232, 124, 388, 118).astype(np.int16)
+        self.tap(name, (250, 66), .2, 3.1)
+        if np.mean(np.abs(before - self.pixels(232, 124, 388, 118))) < 3:
+            raise RuntimeError("Still reading the original report")
+        live = self.book_after(home, lambda b: True, "same book while reading")
+        for key in ("cash", "sales", "stock", "sold", "materials", "targets", "change",
+                    "tags", "price", "day", "completed"):
+            if live[key] != previous[key]:
+                raise RuntimeError("Quote changed " + key)
+        if live["dining"]["menu"] != previous["dining"]["menu"]:
+            raise RuntimeError("Quote changed menu")
+
     def decisions(self, home):
         # Keep the initial customer. Raise the price, accept one new customer's
         # budget, let one leave, then put a single item on tomorrow's board.
@@ -241,6 +256,7 @@ class Shop:
         latest = self.book_after(home, lambda b: b["change"]["guests"] == 4, "price review")
         self.check_sample(latest, "price", (4, 2, 1, 1, 10, 1, 0))
         time.sleep(2.5)
+        self.compare(home, latest, "price-ahead")
         self.tap("revert", (319, 313))
         self.check_reversal(home, latest, 100)
         self.tap("menu", (249, 71))
@@ -260,6 +276,7 @@ class Shop:
         latest = self.book_after(home, lambda b: b["change"]["guests"] == 4, "menu review")
         self.check_sample(latest, "menu", (4, 4, 3, 0, 30, 1, 0))
         time.sleep(2.5)
+        self.compare(home, latest, "menu-ahead")
         self.tap("undo-board", (306, 316))
         self.check_reversal(home, latest, 0)
         self.tap("back-floor", (617, 69))
@@ -344,6 +361,7 @@ class Shop:
         if b["sales"] or b["cash"] != 18 or b["stock"][1:3] != [3, 1] or b["materials"] != 22:
             raise RuntimeError("The unsold trays must remain paid and on display")
         time.sleep(1.65)
+        self.compare(home, b, "quote-again")
         self.tap("undo-cheese", (319, 313))
         self.check_reversal(home, b, 100)
         c = snapshot("reverted", lambda b: b["change"]["after"] == 100)
@@ -423,7 +441,7 @@ class Shop:
         time.sleep(1.6)
         self.save("next-in-line")
 
-    def staffing(self, home):
+    def staffing(self, home, rotation=False, carry=False):
         # Follow one new book through the first two expansion gates. No save
         # or time injection, test flags, one-off discounts or bonus claims.
         records = []
@@ -433,8 +451,13 @@ class Shop:
             values = {k: b[k] for k in ("day", "cash", "opening", "sales", "materials", "purchases", "completed",
                                          "automatic", "floor", "staff", "expanded", "clerkSales", "missionId",
                                          "dining", "team", "stock", "missionGold", "savedUtc")}
+            if carry:
+                values.update({k: b[k] for k in ("step", "batch", "count", "remaining", "delivery",
+                                                  "deliveries", "helperReturn", "pinned", "bowl", "sold", "made",
+                                                  "visitTime", "ticket")})
             records.append({"event": label, **values})
-            (self.out / "staffing.json").write_text(json.dumps(records, indent=2) + "\n")
+            dest = "carry.json" if carry else "rotation.json" if rotation else "staffing.json"
+            (self.out / dest).write_text(json.dumps(records, indent=2) + "\n")
             print(label, b["day"], b["cash"], b["completed"], b["clerkSales"], b["team"][0]["duty"], flush=True)
             if b["cash"] != b["opening"] + b["sales"] + b["missionGold"] - b["purchases"] - b["materials"]:
                 raise RuntimeError("Cash drift during " + label)
@@ -459,11 +482,14 @@ class Shop:
         latest("waiting-for-floor", lambda b: b["cash"] >= 85, 240)
         latest("can-expand", lambda b: b["cash"] >= 137 and not b["expanded"], 180)
         buy("floor", 120, lambda b: b["floor"] == 1)
-        latest("can-hire", lambda b: b["cash"] >= 117 and not b["expanded"], 260)
+        latest("can-hire", lambda b: b["cash"] >= (107 if carry else 117) and not b["expanded"], 260)
         buy("hire", 100, lambda b: b["staff"] == 1)
         first = latest("clerk-sale", lambda b: b["clerkSales"] > 0, 90)
         if first["team"][0]["duty"] != 1:
             raise RuntimeError("Cookie did not automatically take the till")
+        if carry:
+            self.carry(latest, records)
+            return
         time.sleep(2)
         self.tap("policy", (615, 47))
         self.tap("wing", (562, 143))
@@ -493,6 +519,99 @@ class Shop:
         wait_for(lambda: self.colour(614, 40, MINT), "automatic floor resumed")
         time.sleep(2.2)
         self.save("after-shift")
+        if not rotation:
+            return
+
+        # Keep the counter open. Only the player can put Cookie on break or
+        # assign an actual duty after recovery. No changes to the saved clock.
+        latest("tired", lambda b: b["team"][0]["fatigue"] >= 320000 and
+               b["team"][0]["practice"]["favourite"] == 0, 315)
+        time.sleep(.34)
+        self.tap("shift-notice", (113, 49))
+        self.tap("shift-card", (593, 156))
+        latest("till-open", lambda b: b["team"][0]["duty"] == 1)
+        self.tap("stop-duty", (421, 272))
+        latest("rest", lambda b: b["team"][0]["duty"] == 5)
+        self.tap("paused-calendar", (611, 69))
+        time.sleep(1)
+        self.tap("floor-rest", (611, 69))
+        wait_for(lambda: self.colour(614, 40, MINT), "counter stayed open")
+        latest("rest-done", lambda b: b["team"][0]["duty"] == 5 and
+               b["team"][0]["fatigue"] == 0, 80)
+        time.sleep(.6)
+        self.tap("shift-done", (113, 49))
+        self.tap("shift-ready", (593, 156))
+        self.tap("work-again", (305, 215))
+        paid = latest("duty-back", lambda b: b["team"][0]["duty"] == 1)
+        self.tap("back-floor", (564, 280))
+        wait_for(lambda: self.colour(614, 40, MINT), "counter resumed")
+        latest("new-charge", lambda b: b["clerkSales"] > 0 and (
+            b["day"] > paid["day"] or b["clerkSales"] > paid["clerkSales"]), 65)
+        time.sleep(1.5)
+        self.save("shift-end")
+        verify_break(records)
+
+    def carry(self, latest, records):
+        # The clerk has just sold a loaf. Stop refills while a paid batch
+        # is in the main oven, then delegate the pickup from the calendar.
+        day, close = (113, 49), (614, 66)
+        latest("last-auto", lambda b: b["step"] == 3 and b["batch"] == 2 and
+               b["remaining"] >= 4800 and not b["stock"][2] and b["completed"] == 8, 75)
+        time.sleep(2.27)
+        self.tap("refill", (615, 47), .17, .48)
+        self.tap("off", (296, 157), .18, .47)
+        latest("paid", lambda b: not b["automatic"] and b["step"] == 3)
+        self.tap("close-menu", (590, 103), .17, .49)
+        self.tap("offer", day, .18, .8)
+        self.tap("compare-duty", (304, 300), .16, .48)
+        self.tap("choose-shelf", (421, 212), .16, .36)
+        latest("shelf-duty", lambda b: b["team"][0]["duty"] == 2)
+        self.tap("work", (562, 274), .16, .33)
+        latest("first-bell", lambda b: b["step"] == 4 and not b["deliveries"])
+        latest("first-tray", lambda b: b["delivery"]["count"] > 0)
+        delivered = latest("first-shelf", lambda b: b["deliveries"] == 1)
+        time.sleep(1.4)
+        self.tap("first-count", day)
+        time.sleep(1.6)
+        self.tap("return", close)
+        # The paid tray can contain one or two croissants. Let customers
+        # take what is on the shelf before opening the next unpaid ticket.
+        # Follow the card instead of hard-coding tomorrow's recipe or time.
+        ticket, answer = (616, 112), (667, 120)
+        waiting = latest("next-ticket", lambda b: b["day"] == delivered["day"] and
+                         not sum(b["stock"]) and b["visitTime"] >= 0 and
+                         b["completed"] > delivered["completed"], 32)
+        # Waiting for an out-of-stock item is not a new save. The saved
+        # arrival time can still be zero while the visible line is moving.
+        time.sleep(max(0, 3.45 - waiting["visitTime"]/1000))
+        self.tap("request", ticket, .17, 1.45)
+        self.tap("next-recipe", answer, .18, .45)
+        chosen = latest("first-ingredients", lambda b: b["step"] == 0 and b["bowl"]["milk"] == 1 and
+                        b["bowl"]["flour"] == b["pinned"] and b["pinned"] in (1, 2))
+        bread = chosen["pinned"]
+        if chosen["completed"] != waiting["completed"]:
+            raise RuntimeError("The waiting ticket changed while choosing ingredients")
+        time.sleep(.65)
+        self.tap("bowl-card", ticket, .17, 1.38)
+        self.tap("make", answer, .17, .4)
+        latest("own-board", lambda b: b["step"] == 1)
+        latest("own-dough", lambda b: b["step"] == 2)
+        time.sleep(.43)
+        self.tap("dough-card", ticket, .17, 1.38)
+        self.tap("heat", answer, .17, .29)
+        latest("own-oven", lambda b: b["step"] == 3 and b["batch"] == bread)
+        latest("own-bell", lambda b: b["step"] == 4)
+        before_sale = latest("own-tray", lambda b: b["delivery"]["count"] > 0)
+        latest("own-shelf", lambda b: b["deliveries"] == 2)
+        time.sleep(.65)
+        latest("fresh-checkout", lambda b: b["sold"][bread] > before_sale["sold"][bread], 7)
+        self.tap("both-shelves", day)
+        time.sleep(2.6)
+        self.save("result")
+        self.tap("finish", close)
+        time.sleep(.9)
+        self.save("continuing")
+        verify_carry(records)
 
     def invitation(self, home, other=False):
         # Start with 40 gold. Pin the 45-gold cabinet instead of taking the
@@ -562,16 +681,20 @@ class Shop:
         times = {name: at for at, name in self.events}
         if "expanded" in times:
             steps = ("first-sale", "buy-up", "expanded")
+        elif "own-shelf" in times:
+            steps = ("clerk-sale", "paid", "shelf-duty", "first-shelf", "own-board", "own-oven", "own-shelf")
+        elif "new-charge" in times:
+            steps = ("hire-built", "clerk-sale", "register", "tired", "rest", "rest-done", "duty-back", "new-charge")
         elif "hire-built" in times:
             steps = ("tables-built", "floor-built", "hire-built", "clerk-sale", "baker", "register")
         elif "recovered-sale" in times:
-            steps = ("set-one", "apply-cheese", "start-auto", "report", "undo-cheese", "recovered-sale")
+            steps = ("set-one", "apply-cheese", "start-auto", "report", "quote-again", "undo-cheese", "recovered-sale")
         elif "tipped" in times:
             steps = ("tracked", "sale", "new-post", "accepted", "tipped", "bought")
         elif "manual-sale" in times:
             steps = ("only-cheese", "manual-sale")
         else:
-            steps = ("report", "reaction-board")
+            steps = ("report", "price-ahead", "reaction-board", "menu-ahead")
         for event in steps:
             print(event, round(times[event] - times["ready"], 3), "seconds from HUD")
         with (self.out / "journey.tsv").open("w") as f:
@@ -658,7 +781,7 @@ def exercise(exe, out, mode):
         with subprocess.Popen(command, env=env, stdout=subprocess.DEVNULL) as player:
             shop = None
             try:
-                if mode in ("opening", "decisions", "manual", "staffing", "invitation", "alternative", "recovery"):
+                if mode in ("opening", "decisions", "manual", "staffing", "rotation", "carry", "invitation", "alternative", "recovery"):
                     with village_audio.capture(env, Path(work), out):
                         shop = Shop(out)
                         shop.focus(exe)
@@ -670,8 +793,8 @@ def exercise(exe, out, mode):
                             shop.recovery(home)
                         elif mode == "manual":
                             shop.manual(home)
-                        elif mode == "staffing":
-                            shop.staffing(home)
+                        elif mode in ("staffing", "rotation", "carry"):
+                            shop.staffing(home, rotation=mode == "rotation", carry=mode == "carry")
                         else:
                             shop.decisions(home)
                     (out / "village.mp4").rename(out / (mode + ".mp4"))
@@ -701,7 +824,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("player", type=Path, help="Linux player executable")
     parser.add_argument("out", type=Path, help="A new output directory")
-    parser.add_argument("mode", choices=["opening", "latency", "decisions", "manual", "staffing", "invitation", "alternative", "recovery"])
+    parser.add_argument("mode", choices=["opening", "latency", "decisions", "manual", "staffing", "rotation", "carry", "invitation", "alternative", "recovery"])
     args = parser.parse_args()
     exe = args.player.resolve(strict=True)
     if exe.name != "CheeseCatBakery.x86_64" or not os.access(exe, os.X_OK):

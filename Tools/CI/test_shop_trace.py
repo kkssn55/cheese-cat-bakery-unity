@@ -5,8 +5,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from shop_trace import (SAVE, read_both, verify_invitation, verify_kitchen, verify_payout, verify_receipt_frames,
-                        verify_recovery, verify_returns, verify_staffing)
+from shop_trace import (SAVE, read_both, verify_break, verify_carry, verify_invitation, verify_kitchen, verify_payout,
+                        verify_receipt_frames, verify_recovery, verify_returns, verify_staffing)
 
 
 class SnapshotTests(unittest.TestCase):
@@ -135,6 +135,94 @@ class PriceRecoveryTests(unittest.TestCase):
         self.rows[-1].update(sales=20, cash=38)
         with self.assertRaisesRegex(RuntimeError, "first sale"):
             verify_recovery(self.rows)
+
+
+class PickupTests(unittest.TestCase):
+    def setUp(self):
+        path = Path(__file__).resolve().parents[2] / "docs/renders/interface/carry.json"
+        self.rows = json.loads(path.read_text(encoding="utf-8"))
+        self.at = {r["event"]: r for r in self.rows}
+
+    def test_spend_once_on_the_board_and_once_at_checkout(self):
+        verify_carry(self.rows)
+
+    def test_no_refill_after_the_second_bell(self):
+        self.at["own-bell"]["automatic"] = True
+        with self.assertRaisesRegex(RuntimeError, "Unexpected refill"):
+            verify_carry(self.rows)
+
+    def test_cannot_collect_practice_before_a_tray_arrives(self):
+        self.at["first-tray"]["team"][0]["practice"]["shelf"] += 1
+        with self.assertRaisesRegex(RuntimeError, "Extra worker credit"):
+            verify_carry(self.rows)
+
+    def test_picking_up_ingredients_cannot_charge_a_second_batch(self):
+        b = self.at["first-ingredients"]
+        b["materials"] += 5
+        b["cash"] -= 5
+        with self.assertRaisesRegex(RuntimeError, "materials changed"):
+            verify_carry(self.rows)
+
+    def test_unrelated_bread_does_not_cover_the_order(self):
+        self.at["first-ingredients"]["bowl"]["flour"] += 1
+        with self.assertRaisesRegex(RuntimeError, "Wrong ingredients"):
+            verify_carry(self.rows)
+
+    def test_no_duplicate_oven_pickup(self):
+        self.at["own-tray"]["delivery"]["count"] += 1
+        with self.assertRaisesRegex(RuntimeError, "Wrong tray in transit"):
+            verify_carry(self.rows)
+
+    def test_paid_tray_cannot_disappear_on_duty_switch(self):
+        self.at["shelf-duty"]["batch"] = 0
+        with self.assertRaisesRegex(RuntimeError, "batch changed"):
+            verify_carry(self.rows)
+
+    def test_no_stock_before_shelf(self):
+        self.at["own-tray"]["stock"][1] += 1
+        with self.assertRaisesRegex(RuntimeError, "Lost or duplicated stock"):
+            verify_carry(self.rows)
+
+    def test_shelf_without_sale_is_not_a_checkout(self):
+        paid, shelf = self.at["fresh-checkout"], self.at["own-shelf"]
+        for k in ("sales", "cash", "materials", "completed", "stock", "sold"):
+            paid[k] = shelf[k]
+        with self.assertRaisesRegex(RuntimeError, "No new sale"):
+            verify_carry(self.rows)
+
+
+class RotationTests(unittest.TestCase):
+    def setUp(self):
+        path = Path(__file__).resolve().parents[2] / "docs/renders/interface/rotation.json"
+        self.rows = json.loads(path.read_text(encoding="utf-8"))
+
+    def test_hiring_break_and_return_on_the_same_book(self):
+        verify_break(self.rows)
+
+    def test_opening_calendar_does_not_assign_a_job(self):
+        self.rows[-5]["team"][0]["duty"] = 5
+        with self.assertRaisesRegex(RuntimeError, "Wrong employee duty"):
+            verify_break(self.rows)
+
+    def test_a_rest_cannot_earn_register_stamps(self):
+        self.rows[-3]["team"][0]["practice"]["register"] += 1
+        with self.assertRaisesRegex(RuntimeError, "Extra practice"):
+            verify_break(self.rows)
+
+    def test_a_rest_cannot_add_billable_time(self):
+        self.rows[-3]["team"][0]["worked"] += 1000
+        with self.assertRaisesRegex(RuntimeError, "worked|Worked"):
+            verify_break(self.rows)
+
+    def test_zero_fatigue_is_required_before_the_ready_card(self):
+        self.rows[-3]["team"][0]["fatigue"] = 1
+        with self.assertRaisesRegex(RuntimeError, "did not clear"):
+            verify_break(self.rows)
+
+    def test_assigning_the_register_is_not_a_sale(self):
+        self.rows[-1]["clerkSales"] = 0
+        with self.assertRaisesRegex(RuntimeError, "No new checkout"):
+            verify_break(self.rows)
 
 
 class InvitationTests(unittest.TestCase):
