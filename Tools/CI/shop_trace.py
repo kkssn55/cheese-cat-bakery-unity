@@ -612,6 +612,59 @@ LADDER = (
 )
 
 
+def verify_receipt_choice(rows, lower):
+    """Two independent shops. Compare the same receipt, then pay the actual costs."""
+    names = ("expensive first-refusal last-order new-day last-budget no-payment restored proposed "
+             "posted first-outcome sold-today next-receipt result")
+    check([r["event"] for r in rows] == names.split(), "Incomplete price comparison")
+    start, lost, last, open_shop, receipt, trial, undo, choice, posted, first, totals, closed, result = rows
+    for b in rows:
+        check(b["automatic"] and b["menu"] == 0 and b["targets"][1:3] == [3, 2], "Different menu")
+        check(b["cash"] == b["opening"] + b["sales"] - b["materials"], "Unexplained cash")
+        check(not (b["purchases"] or b["missionGold"] or b["visitGold"]), "Extra payment")
+    check(start["day"] == 1 and start["opening"] == 40 and start["completed"] == start["sales"] == 0
+          and start["tags"][1] == 130, "Not a fresh shop")
+    check(lost["day"] == 1 and lost["report"]["tooDear"] > 0 and lost["sold"][1] == 0, "No refusal")
+    check(last["day"] == 1 and last["completed"] == 5 and last["sales"] == 18 and last["cash"] == 22
+          and last["sold"][1:3] == [0, 1], "Different first day")
+    previous = open_shop["previous"]
+    check(previous == last["report"] and previous["priceMiss"] == 1 and previous["refusedTag"] == 130
+          and previous["refusedLimit"] == 12 and previous["tooDear"] == 4, "Wrong lost order")
+    check(open_shop["day"] == 2 and open_shop["completed"] == 0 and open_shop["yesterdaySales"] == 18
+          and open_shop["cash"] == 22 and open_shop["stock"][1:3] == [3, 2] and open_shop["tags"][1] == 130,
+          "Wrong opening stock or balance")
+    for b in (receipt, trial, undo, choice, posted):
+        same(open_shop, b, "day", "completed", "stock", "made", "sold", "cash", "sales", "materials",
+             "opening", "previous", "report", "batch", "count", "yesterdaySales", "yesterdayMaterials")
+        if b is not posted:
+            same(open_shop, b, "tags", "price", "change")
+    after = 100 if lower else 120
+    for b in (posted, first, totals, closed, result):
+        change = b["change"]
+        check(change["before"] == 130 and change["after"] == after and change["bread"] == 1
+              and not change["skipTicket"] and b["tags"][1] == 0 and 100 + 20*b["price"][1] == after,
+              "Wrong published price or skipped guest")
+    check(posted["change"]["guests"] == posted["change"]["receipts"] == 0, "Preview counted a sale")
+    check(first["day"] == 2 and first["completed"] == first["change"]["guests"] == 1
+          and first["sales"] == (10 if lower else 0) and first["report"]["tooDear"] == int(not lower),
+          "Wrong first reaction")
+    check(totals["day"] == 2 and totals["completed"] == 7 and totals["opening"] == 22 and
+          totals["sold"][1:3] == ([3, 2] if lower else [0, 2]) and totals["sales"] == (66 if lower else 36)
+          and totals["previous"] == previous, "Wrong number of sales")
+    for b in (closed, result):
+        check(b["previous"] == totals["report"] and b["yesterdaySales"] == totals["sales"],
+              "Second receipt disagrees with the last customer")
+        check(b["day"] == 3 and b["completed"] == 0 and b["yesterdaySales"] == (66 if lower else 36)
+              and b["yesterdayMaterials"] == (22 if lower else 10) and b["previous"]["tooDear"] == (2 if lower else 5)
+              and not any(b[k] for k in ("yesterdayPurchases", "yesterdayWages", "yesterdayAdjustment")),
+              "Another day's trade or missing cost")
+        # A fully paid roll can still be in the oven when the day rolls.
+        reserved = [b["stock"][i] + (b["count"] if b["batch"] == i else 0) for i in (1, 2)]
+        check(b["previous"]["empty"] == 0 and reserved == [3, 2] and b["cash"] == b["opening"]
+              == 22 + b["yesterdaySales"] - b["yesterdayMaterials"], "Different final stock or earnings")
+    same(closed, result, "previous", "cash", "sales", "change")
+
+
 def verify_payment(rows):
     """Only the final, separate confirmation may spend the opening 40 gold."""
     order = ["wallet", "quick-protected", "held-protected", "read-price", "one-table", "still-one"]

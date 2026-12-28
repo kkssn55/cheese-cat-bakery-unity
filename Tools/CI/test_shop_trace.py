@@ -7,7 +7,7 @@ import unittest
 
 from shop_trace import (SAVE, read_both, verify_break, verify_carry, verify_discount, verify_display, verify_invitation, verify_kitchen,
                         verify_ladder, verify_market, verify_mill, verify_payment, verify_payout, verify_purchase,
-                        verify_receipt_frames, verify_recovery, verify_returns, verify_staffing, verify_supply, verify_waiting)
+                        verify_receipt_choice, verify_receipt_frames, verify_recovery, verify_returns, verify_staffing, verify_supply, verify_waiting)
 
 
 class SnapshotTests(unittest.TestCase):
@@ -101,6 +101,53 @@ class ReturnTraceTests(unittest.TestCase):
             again["missionGold"] += 8
             with self.assertRaises(RuntimeError):
                 verify_payout(paid, again)
+
+
+class ReceiptChoiceTests(unittest.TestCase):
+    def setUp(self):
+        root = Path(__file__).resolve().parents[2] / "docs" / "renders" / "interface"
+        self.high = json.loads((root / "historical.json").read_text(encoding="utf-8"))
+        self.low = json.loads((root / "affordable.json").read_text(encoding="utf-8"))
+
+    def test_same_shop_two_prices(self):
+        verify_receipt_choice(self.high, False)
+        verify_receipt_choice(self.low, True)
+        for key in ("previous", "opening", "targets", "stock", "made", "cash", "sales", "menu", "price", "tags"):
+            self.assertEqual(self.high[3][key], self.low[3][key], key)
+        self.assertEqual(self.low[-1]["opening"] - self.high[-1]["opening"], 18)
+
+    def test_one_click_must_not_change_the_ledger(self):
+        for name in ("no-payment", "restored", "proposed"):
+            with self.subTest(event=name), self.assertRaises(RuntimeError):
+                rows = [dict(row, cash=row["cash"] + 12, sales=12) if row["event"] == name else row
+                        for row in self.high]
+                verify_receipt_choice(rows, False)
+
+    def test_previous_order_and_current_quote_must_be_separate(self):
+        with self.assertRaises(RuntimeError):
+            verify_receipt_choice(self.low, False)
+        with self.assertRaises(RuntimeError):
+            verify_receipt_choice(self.high[:6] + self.high[7:], False)
+        self.low[-3]["sold"][1] = 2
+        with self.assertRaisesRegex(RuntimeError, "number of sales"):
+            verify_receipt_choice(self.low, True)
+        self.low[-3]["sold"][1] = 3
+        self.low[4]["previous"]["refusedLimit"] = 10
+        with self.assertRaises(RuntimeError):
+            verify_receipt_choice(self.low, True)
+
+    def test_what_the_next_guest_really_paid(self):
+        for name, patch in [("posted", {"guests": 1}), ("first-outcome", {"skipTicket": True})]:
+            with self.subTest(event=name), self.assertRaises(RuntimeError):
+                rows = [dict(row, change={**row["change"], **patch}) if row["event"] == name else row
+                        for row in self.low]
+                verify_receipt_choice(rows, True)
+
+    def test_extra_takings_do_not_skip_the_cost_of_replenishment(self):
+        for patch in ({"yesterdayMaterials": 10}, {"yesterdaySales": 96}, {"yesterdayAdjustment": 8},
+                      {"stock": self.low[0]["stock"]}, {"cash": 78, "opening": 78}):
+            with self.subTest(fields=list(patch)), self.assertRaises(RuntimeError):
+                verify_receipt_choice(self.low[:-1] + [{**self.low[-1], **patch}], True)
 
 
 class PaymentTests(unittest.TestCase):
