@@ -164,6 +164,110 @@ static class PurchaseTiming
             log.Missed,log.Empty,log.Expensive,log.CashFlow,s.Cash,log.FundsMs,s.OnDisplay,s.Day));
     }
 
+    // Inspect the same first eligible live ticket on two fresh walks.
+    // Keep the cook on the floor. Rebuilding only from a save would reset
+    // her position and could change the next batch and the price of waiting.
+    static void Ticket(TextWriter output,int pair,int board,int tag,int cheese,int roll,FitOut item,bool sell)
+    {
+        var run=Open(board,tag,cheese,roll);
+        var s=run.Store;
+        if (!s.TrackProject(item)) throw new Exception("Invalid project");
+        var log=new Ledger();
+        int time=-1, start=0, before=0, raw=0, change=0, next=0, buy=-1, after=-1, cost=0;
+        int revisit=-1, due=-1, reserve=-1, bought=0, soldByRevisit=-1;
+        ProjectSale quote=default;
+        for (int t=Step;t<=180000;t+=Step)
+        {
+            log.Advance(run,t,false);
+            if (t%500!=0) continue;
+            if (time<0 && t<=120000 && s.SaleBeforeProject(item,out quote))
+            {
+                time=t;
+                start=s.Cash;
+                before=log.Paid;
+                var previous=s.BudgetFor(item);
+                raw=previous.Offer.Cost;
+                next=previous.Missing;
+                if (quote.After.Offer.Balance!=start+quote.Net-raw || quote.Net<=0 ||
+                    !BakeryBusiness.TryRestore(s.Snapshot(),out var copy) ||
+                    !copy.SaleBeforeProject(item,out var restored) || !quote.Equals(restored) ||
+                    !copy.SellBeforeProject(restored) || copy.SellBeforeProject(restored) ||
+                    copy.Cash!=start+quote.Net || !copy.BudgetFor(item).Equals(quote.After) ||
+                    copy.TrackedProject!=item || copy.Purchases!=0)
+                    throw new Exception("Selling from the saved quote did not match the ticket");
+                Verify(s,t);
+                Verify(copy,t);
+                if (sell)
+                {
+                    if (!s.SellBeforeProject(quote) || s.SellBeforeProject(quote) ||
+                        s.Cash!=copy.Cash || !s.BudgetFor(item).Equals(quote.After) || s.Owns(item))
+                        throw new Exception("Selling altered the price or paid for the expansion");
+                    log.Paid++;
+                    if (log.First<0) log.First=t;
+                    change=quote.Net;
+                }
+                else if (s.Cash!=start || !previous.Equals(s.BudgetFor(item)))
+                    throw new Exception("Preview changed the store");
+                Verify(s,t);
+            }
+            // The store can start a new batch while we go back to the
+            // calendar. Read its current price again. Never auto-accept.
+            if (time>=0 && t>=time+2000 && buy<0)
+            {
+                var q=s.BudgetFor(item);
+                if (revisit<0)
+                {
+                    revisit=s.Cash;
+                    due=q.Offer.Shortfall;
+                    reserve=q.Missing;
+                    soldByRevisit=log.Paid-before;
+                }
+                if (q.Offer.Ready && q.Missing==0)
+                {
+                    buy=t;
+                    bought=q.Offer.Cost;
+                    cost=q.Ingredient;
+                    if (!s.Improve(item) || s.Improve(item) || s.TrackedProject.HasValue ||
+                        s.Cash!=q.Offer.Balance || !s.Owns(item))
+                        throw new Exception("Expansion cost changed or was charged twice");
+                    after=s.Cash;
+                    Verify(s,t);
+                }
+            }
+        }
+        if (s.Cash!=40+change+log.CashFlow-bought)
+            throw new Exception("Final cash does not reconcile");
+        Verify(s,180000);
+        if (time<0 && sell) return;
+        output.WriteLine(string.Join("\t",pair,board,tag,cheese,roll,item,time,time<0?"None":sell?"Sell":"Wait",
+            quote.Day,quote.Guest,quote.Bread,quote.Discount?1:0,start,raw,next,quote.Net,
+            quote.After.Offer.Shortfall,quote.After.Missing,quote.After.Tomorrow?1:0,revisit,due,reserve,soldByRevisit,
+            buy,after,cost,log.Paid,log.Missed,log.Empty,log.Expensive,s.Cash,log.FundsMs));
+    }
+
+    public static void Tickets()
+    {
+        CultureInfo.CurrentCulture=CultureInfo.InvariantCulture;
+        checks=0;
+        using var output=new StreamWriter("tickets.tsv");
+        output.WriteLine("id\tboard\ttag\tg1\tg2\tproject\tms\tchoice\tday\tguest\tbread\tdiscount\tstart\tprice"+
+            "\tmissing\tnet\tshort\treserve\ttomorrow\trevisit\tdue\tlow\tsoldByRevisit\tpurchase\tafter"+
+            "\tneeded\tpaid\tmissed\tempty\tover\tcash\tfundsMs");
+        int id=0;
+        int onlyCheese=1<<(int)Bread.Cheese, onlyRoll=1<<(int)Bread.Croissant;
+        foreach (int board in new[]{0,onlyCheese,onlyRoll})
+        foreach (int tag in new[]{70,80,90,100,110,120,130,140,150,160})
+        foreach (int cheese in board==onlyRoll ? new[]{3} : new[]{1,2,3,5})
+        foreach (int roll in board==onlyCheese ? new[]{2} : new[]{1,2,3,5})
+        foreach (var item in new[]{FitOut.Tables,FitOut.Showcase})
+        {
+            id++;
+            Ticket(output,id,board,tag,cheese,roll,item,false);
+            Ticket(output,id,board,tag,cheese,roll,item,true);
+        }
+        Console.WriteLine($"tickets.tsv · {id} opening policies · {checks:N0} books checked");
+    }
+
     public static void Run()
     {
         CultureInfo.CurrentCulture=CultureInfo.InvariantCulture;
