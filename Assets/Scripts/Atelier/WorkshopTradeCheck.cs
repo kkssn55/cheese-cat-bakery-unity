@@ -12,7 +12,7 @@ namespace CheeseCat.Atelier
     public sealed partial class WorkshopEntry
     {
         bool tradeOnly, tradeFilm;
-        const int DecisionViews=231;
+        const int DecisionViews=239;
         int decisionFrame;
 
         // The optional film uses the same pointer events and 20 Hz shop ticks as the
@@ -2238,6 +2238,99 @@ namespace CheeseCat.Atelier
                 s.Materials==0 && !owner.CanAskMill,"First cash after emptying the till");
             foreach (var v in Live(5)) yield return v;
             yield return "ui-trade-mill-first-sale";
+            RoundTrip();
+
+            // Same waiting guest, same till. A quote must not spend the loaf.
+            ShopBook PriceTicket(int stock,bool auto,bool lastOrder=false)
+            {
+                var saved=seed.Snapshot();
+                saved.stock[1]=saved.made[1]=stock;
+                saved.materials=stock*5;
+                saved.cash=40-saved.materials;
+                Need(BakeryBusiness.TryRestore(saved,out var store),"Cannot load price ticket");
+                var session=new ShopRun(store);
+                session.Automate(auto);
+                Need(store.PostMenu(2) && store.SetTag(Bread.Cheese,160),"Cannot post high price");
+                if (lastOrder)
+                    while (store.Completed<store.Guests-1)
+                    {
+                        store.Advance(BakeryBusiness.Visit-store.VisitTime);
+                        Need(store.LetGo(),"No last order");
+                    }
+                store.Advance(BakeryBusiness.Visit-store.VisitTime+100);
+                Need(store.Deal>0 && store.CompareDeal(out _),"No discount");
+                return store.Snapshot();
+            }
+
+            var comparison=PriceTicket(1,false);
+            s=Load(comparison);
+            yield return null;
+            ShopClick("Order");
+            RevealOrder();
+            Need(KeyNamed("Compare discount").interactable,"Order lacks price comparison");
+            yield return "ui-trade-discount-order";
+            ShopClick("Compare discount");
+            Need(Says("다음에 팔 빵이 없어요. 한 판 더 구워 주세요.") && Says("다음부터 16골드") &&
+                Says("다음부터 10골드"),"Missing explanation after last loaf");
+            yield return "ui-trade-discount-only";
+            ShopClick("Close page");
+            yield return null;
+            RevealOrder();
+            Need(s.Completed==0 && s.Sales==0 && s.Price(Bread.Cheese)==16 &&
+                s.Stock(Bread.Cheese)==1 && s.VisitTime==comparison.visitTime,"Preview settled an order");
+            ShopClick("Compare discount");
+            yield return null;
+            ShopClick("Sell once");
+            Need(s.Completed==1 && s.Sales==10 && s.LastPrice==10 && s.Price(Bread.Cheese)==16 &&
+                s.RecentChange.cheaper==1 && !s.Haggle(),"One sale must not change the tag");
+            RoundTrip();
+            foreach (var v in Live(3)) yield return v;
+            yield return "ui-trade-discount-single";
+
+            var recurring=PriceTicket(3,true);
+            s=Load(recurring);
+            yield return null;
+            ShopClick("Order");
+            yield return null;
+            ShopClick("Compare discount");
+            Need(Says("이번만 할인") && Says("가격표 변경") && s.CompareDeal(out var preview) &&
+                preview.Change.Covered>preview.Keep.Covered && preview.Keep.Requests==s.Guests-1,
+                "Next order comparison includes this guest");
+            yield return "ui-trade-discount-repeat";
+            ShopClick("Change tag and sell");
+            Need(s.Sales==10 && s.Stock(Bread.Cheese)==2 && s.Price(Bread.Cheese)==10 &&
+                s.RecentChange.before==160 && s.RecentChange.guests==0 && !s.RecentChange.skipTicket &&
+                !s.Haggle(),"Tag did not change or the current guest counted twice");
+            RoundTrip();
+            foreach (var v in Live(3)) yield return v;
+            yield return "ui-trade-discount-tag";
+            for (int i=0;i<160 && s.Completed<2;i++)
+                foreach (var v in Live(1)) yield return v;
+            Need(s.Completed==2 && s.Sales==20 && s.RecentChange.guests==1 && s.RecentChange.bought==1,
+                "Next order did not use the price tag");
+            ShopClick("Calendar");
+            yield return null;
+            ShopClick("Read reaction");
+            yield return "ui-trade-discount-follow";
+            RoundTrip();
+
+            s=Load(PriceTicket(2,false,true));
+            yield return null;
+            ShopClick("Order");
+            yield return null;
+            ShopClick("Compare discount");
+            Need(s.CompareDeal(out var endQuote) && endQuote.Tomorrow && s.Day==1 && s.Sales==0,
+                "Preview crossed the day boundary");
+            yield return "ui-trade-discount-tomorrow";
+            ShopClick("Change tag and sell");
+            Need(s.PreviewTomorrow && s.Sales==endQuote.Payment && s.PricePercent(Bread.Cheese)==endQuote.Match,
+                "Wrong closing payment");
+            RoundTrip();
+            for (int i=0;i<=BakeryBusiness.Exit/50 && s.Day==1;i++)
+                foreach (var v in Live(1)) yield return v;
+            Need(s.Day==2 && s.Sales==0 && s.YesterdaySales==endQuote.Payment &&
+                s.Estimate(endQuote.Bread,endQuote.Match).Equals(endQuote.Change),"Wrong next-day quote");
+            yield return "ui-trade-discount-next";
             RoundTrip();
             audible=before;
             Debug.Log($"Bakery trading {Screen.width} screens={DecisionViews} assist=1 clerk=1 handoffMs=320 focusMs=600 zoom=0.8..1.6");

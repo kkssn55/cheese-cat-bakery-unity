@@ -17,6 +17,112 @@ namespace CheeseCat.Tests
             return run;
         }
 
+        static BakeryBusiness AtDiscount(bool automatic=true,int pieces=2,int percent=130)
+        {
+            var s=Open(40,pieces,automatic).Store;
+            Assert.That(s.SetTag(Bread.Cheese,percent));
+            s.Advance(BakeryBusiness.Visit+400);
+            Assert.That(s.Deal==10 && s.PricePercent(Bread.Cheese)==percent);
+            return s;
+        }
+
+        [TestCase(false,false,1)]
+        [TestCase(false,true,1)]
+        [TestCase(true,false,2)]
+        [TestCase(true,true,2)]
+        [TestCase(false,true,4)]
+        public void DiscountComparisonOnlyLooksPastTheWaitingGuest(bool auto,bool edit,int pieces)
+        {
+            var s=AtDiscount(auto,pieces);
+            var time=s.VisitTime;
+            var sample=s.RecentChange;
+            Assert.That(s.CompareDeal(out var q) && s.CompareDeal(out var again) && again.Equals(q));
+            Assert.That(q.Day==1 && q.Guest==0 && q.Bread==Bread.Cheese && !q.Tomorrow);
+            Assert.That(q.Original==130 && q.Match==100 && q.Payment==10);
+            Assert.That(q.Change.Requests==s.Demand(Bread.Cheese)-1 && q.Change.Buyers>0);
+            Assert.That(q.Keep.Buyers==0 && q.Keep.Requests==q.Change.Requests);
+            if (auto) Assert.That(q.Change.Covered==q.Change.Buyers);
+            else Assert.That(q.Change.Covered,Is.EqualTo(Math.Min(pieces-1,q.Change.Buyers)));
+            Assert.That(s.Sales==0 && s.Cash==40 && s.VisitTime==time && s.RecentChange.Equals(sample) &&
+                s.Price(Bread.Cheese)==13 && s.Stock(Bread.Cheese)==pieces);
+            s=Check(s);
+            Assert.That(s.AcceptDeal(q,edit) && !s.AcceptDeal(q,!edit) && !s.Haggle() && !s.CompareDeal(out _));
+            s=Check(s);
+            Assert.That(s.Sales==q.Payment && s.Stock(Bread.Cheese)==pieces-1 && s.Cash==40+q.Payment);
+            Assert.That(s.Price(Bread.Cheese)==(edit ? 10 : 13));
+            Assert.That(s.Estimate(Bread.Cheese,s.PricePercent(Bread.Cheese)),
+                Is.EqualTo(edit ? q.Change : q.Keep));
+            if (edit)
+            {
+                var change=s.RecentChange;
+                Assert.That(change.before==130 && change.after==100 && !change.skipTicket &&
+                    change.guests==0 && change.receipts==0);
+            }
+            else Assert.That(s.RecentChange.guests==1 && s.RecentChange.cheaper==1);
+        }
+
+        [Test]
+        public void APriceComparisonCannotStartOrCancelAnotherGuestOrOverrideAnEdit()
+        {
+            var s=Open(40,1).Store;
+            Assert.That(!s.CompareDeal(out _) && !s.AcceptDeal(default,true));
+            Assert.That(s.SetTag(Bread.Cheese,130));
+            s.Advance(BakeryBusiness.Visit-1);
+            Assert.That(!s.CompareDeal(out _));
+            s.Advance(1);
+            Assert.That(s.CompareDeal(out var q));
+            Assert.That(s.SetTag(Bread.Cheese,150));
+            Assert.That(!s.AcceptDeal(q,true) && !s.AcceptDeal(q,false) && s.Price(Bread.Cheese)==15);
+            Assert.That(s.CompareDeal(out var next) && s.LetGo());
+            Assert.That(!s.AcceptDeal(next,true) && s.Cash==40 && s.Stock(Bread.Cheese)==1);
+            Check(s);
+        }
+
+        [Test]
+        public void AChangedRefillPolicyInvalidatesAQuoteWithDifferentCoverage()
+        {
+            var s=AtDiscount(true,1);
+            Assert.That(s.CompareDeal(out var q) && q.Change.Covered>0);
+            Assert.That(s.SetGoal(Bread.Cheese,0) && !s.AcceptDeal(q,true));
+            Assert.That(s.CompareDeal(out var now) && now.Change.Covered==0);
+            Assert.That(s.AcceptDeal(now,true) && !s.Haggle());
+            Assert.That(Check(s).Cash==50);
+        }
+
+        [Test]
+        public void TheHigherBudgetAtTheWindowIsNotRoundedDownToAnOldPriceBand()
+        {
+            var b=Open(40,3).Store.Snapshot();
+            b.dining.moreTables=true;
+            Assert.That(BakeryBusiness.TryRestore(b,out var s));
+            Assert.That(s.PostMenu(2) && s.SetTag(Bread.Cheese,160));
+            s.Advance(BakeryBusiness.Visit);
+            Assert.That(s.Haggle());
+            s.Advance(BakeryBusiness.Exit+BakeryBusiness.Visit);
+            Assert.That(s.Limit==14 && s.CompareDeal(out _));
+            Assert.That(s.CompareDeal(out var q));
+            Assert.That(q.Match==140 && q.Payment>=14);
+            Assert.That(s.AcceptDeal(q,true) && Check(s).Price(Bread.Cheese)==14 && s.LastPrice==q.Payment);
+        }
+
+        [Test]
+        public void FinalTicketForecastUsesTomorrowsOrdersWithoutRollingTheLiveClock()
+        {
+            var s=Open(40,2).Store;
+            Assert.That(s.PostMenu(2) && s.SetTag(Bread.Cheese,160));
+            while (s.Completed<s.Guests-1)
+            {
+                s.Advance(BakeryBusiness.Visit-s.VisitTime);
+                Assert.That(s.LetGo());
+            }
+            s.Advance(BakeryBusiness.Visit-s.VisitTime);
+            Assert.That(s.CompareDeal(out var q));
+            Assert.That(q.Tomorrow && q.Keep.Requests>0 && s.Day==1 && s.Sales==0);
+            Assert.That(s.AcceptDeal(q,true) && s.PreviewTomorrow && s.Day==1);
+            s.Advance(-s.VisitTime);
+            Assert.That(s.Day==2 && Check(s).Estimate(q.Bread,q.Match).Equals(q.Change));
+        }
+
         [TestCase(120, true)]
         [TestCase(130, false)]
         [TestCase(160, false)]

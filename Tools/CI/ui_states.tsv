@@ -287,6 +287,14 @@ interface/ui-trade-mill-guest.png	Customer
 interface/ui-trade-mill-flour.png	Floor
 interface/ui-trade-mill-mix.png	Floor
 interface/ui-trade-mill-first-sale.png	Floor
+interface/ui-trade-discount-order.png	Customer
+interface/ui-trade-discount-only.png	Deal
+interface/ui-trade-discount-single.png	Floor
+interface/ui-trade-discount-repeat.png	Deal
+interface/ui-trade-discount-tag.png	Floor
+interface/ui-trade-discount-follow.png	Reaction
+interface/ui-trade-discount-tomorrow.png	Deal
+interface/ui-trade-discount-next.png	Floor
 bakery/01-kitchen.png	Floor
 bakery/02-forecast.png	Ledger
 bakery/03-recipes.png	Book

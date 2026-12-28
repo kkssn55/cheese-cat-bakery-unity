@@ -66,6 +66,28 @@ namespace CheeseCat
         }
     }
 
+    public readonly struct CounterDeal
+    {
+        public readonly int Day,Guest,Original,Match,Payment;
+        public readonly Bread Bread;
+        public readonly bool Tomorrow;
+        public readonly MenuEstimate Keep,Change;
+
+        internal CounterDeal(int day,int guest,Bread bread,int original,int match,int paid,
+            bool tomorrow,MenuEstimate keep,MenuEstimate change)
+        {
+            Day=day;
+            Guest=guest;
+            Bread=bread;
+            Original=original;
+            Match=match;
+            Payment=paid;
+            Tomorrow=tomorrow;
+            Keep=keep;
+            Change=change;
+        }
+    }
+
     public sealed partial class BakeryBusiness
     {
         MinuteLedger pulse;
@@ -104,6 +126,45 @@ namespace CheeseCat
             book.tags[(int)id]=percent;
             book.price[(int)id]=Math.Sign(percent-100);
             return true;
+        }
+
+        // A discount at the counter and a new price tag can settle the
+        // same ticket, but only one of them changes the next orders.
+        // All offered budgets come from the existing 10% price grid.
+        public bool CompareDeal(out CounterDeal offer)
+        {
+            offer=default;
+            int amount=Deal;
+            if (amount<=0 || Cash>MaxCash-amount) return false;
+            var id=Wanted;
+            int tag=PricePercent(id);
+            int match=tag-10;
+            while (match>=MinPercent && TagPrice(id,match)>amount) match-=10;
+            if (match<MinPercent || TagPrice(id,match)!=amount) return false;
+
+            // Use the real checkout, including extras, reservations and
+            // dispatch, on a copy. Both alternatives pay the same amount
+            // now. Count the *following* tickets only, on the same day.
+            var after=new BakeryBusiness(Snapshot());
+            if (!after.Haggle()) return false;
+            int paid=after.LastPrice;
+            bool tomorrow=after.PreviewTomorrow;
+            if (tomorrow) after=after.NextCounter();
+            offer=new CounterDeal(Day,Completed,id,tag,match,paid,tomorrow,
+                after.Estimate(id,tag),after.Estimate(id,match));
+            return true;
+        }
+
+        public bool AcceptDeal(CounterDeal shown,bool changeTag)
+        {
+            // Revalidate the ticket, price and forecast on release. In
+            // particular a held click must not reach a second guest.
+            if (!CompareDeal(out var now) || !now.Equals(shown)) return false;
+            if (!changeTag) return Haggle();
+            // CompareDeal has checked stock, price and cash. SetTag records
+            // a new four-guest sample excluding the current ticket.
+            if (!SetTag(now.Bread,now.Match)) return false;
+            return Offer(now.Bread);
         }
 
         public Bread SuggestSpecial

@@ -601,6 +601,50 @@ namespace CheeseCat.Atelier
             ReactionActions(c);
         }
 
+        void DealPage()
+        {
+            if (!Store.CompareDeal(out var offer)) { ShowPage(Page.Floor); return; }
+            Panel(MenuW,U(280));
+            Title(Name(offer.Bread)+" 할인");
+            string when=offer.Tomorrow ? "내일" : "이후";
+            Line($"지금은 둘 다 {offer.Payment}골드 결제  ·  {when} 같은 빵 주문 {offer.Keep.Requests}건",
+                FirstY-U(18),Theme.caption);
+            float w=(Inner-Theme.cardGap)/2;
+            void Option(int side,string label,int price,MenuEstimate next)
+            {
+                var card=Note(label,side*(w+Theme.cardGap)/2,FirstY-U(111),w,U(138)).transform;
+                Label(card,label,Theme.body,0,U(41),w-U(20),TextRow,TextAnchor.MiddleCenter,true);
+                Label(card,$"다음부터 {price}골드",Theme.body,0,0,w-U(20),TextRow);
+                Label(card,$"수요 {next.Buyers}명 · 판매 가능 {next.Covered}명",Theme.caption,0,-U(41),w-U(20),TextRow);
+            }
+            Option(-1,"가격표 변경",Store.Deal,offer.Change);
+            Option(1,"이번만 할인",Store.Price(offer.Bread),offer.Keep);
+            var people=offer.Change.Covered-offer.Keep.Covered;
+            var gain=offer.Change.CoveredMargin-offer.Keep.CoveredMargin;
+            string delta=offer.Keep.Requests==0 ? "오늘은 이 빵을 더 찾지 않아요. 가격표는 내일도 이어져요." :
+                offer.Change.Buyers>0 && offer.Change.Covered==0 ? "다음에 팔 빵이 없어요. 한 판 더 구워 주세요." :
+                people==0 && gain==0 ? "이후 예상 판매 수와 이익이 같아요." :
+                $"가격표를 바꾸면   판매 {Signed(people)}명 · 예상 이익 {Signed(gain)}골드";
+            Ribbon(delta,FirstY-U(227));
+
+            void Sell(bool change)
+            {
+                if (!Store.AcceptDeal(offer,change))
+                {
+                    ShowPage(Page.Floor);
+                    Notify("주문이 달라졌어요. 손님을 다시 확인해요.");
+                    return;
+                }
+                gateRest=GateRest;
+                Post(Foley.Coins);
+                ShowPage(Page.Floor);
+                Notify(change ? $"가격표 변경 · 다음부터 {Store.Price(offer.Bread)}골드" :
+                    $"이번만 할인 · 가격표 {Store.Price(offer.Bread)}골드 유지");
+            }
+            Footer("Change tag and sell","바꿔서 팔기",()=>Sell(true),-1,false);
+            Footer("Sell once","이번만 깎기",()=>Sell(false),1);
+        }
+
         void CompareReaction()
         {
             var c=Store.RecentChange;

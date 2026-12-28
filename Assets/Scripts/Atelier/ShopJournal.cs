@@ -111,6 +111,7 @@ namespace CheeseCat.Atelier
             else if (page==Page.CompareGoal) ShowPage(Page.Compare);
             else if (page==Page.ShelfGoal) ShowPage(shelfFrom);
             else if (page==Page.TicketGoal) ShowPage(Store.Customer==BuyerStep.Waiting ? ticketFrom : Page.Floor);
+            else if (page==Page.Deal) ShowPage(Store.Deal>0 ? Page.Customer : Page.Floor);
             else if (page==Page.Compare) ShowPage(Page.Reaction);
             else if (page==Page.Interiors) ShowPage(styleOrigin);
             else if (page==Page.Fitting) ShowPage(Page.Interiors);
@@ -178,6 +179,7 @@ namespace CheeseCat.Atelier
                 case Page.Investments: InvestmentsPage(); break;
                 case Page.Reaction: ReactionPage(); break;
                 case Page.Compare: CompareReaction(); break;
+                case Page.Deal: DealPage(); break;
                 case Page.CompareGoal:
                 case Page.ShelfGoal:
                 case Page.TicketGoal:
@@ -608,7 +610,9 @@ namespace CheeseCat.Atelier
                     Post(Foley.Coins);
                     ShowPage(Page.Floor);
                 });
-            if (stocked)
+            if (stocked && Store.Deal>0)
+                Answer("Compare discount","이번 할인과 가격표 비교",()=>ShowPage(Page.Deal),true);
+            else if (stocked)
                 Answer("Match budget",BakeryBusiness.Quote(id,tier)+"골드로 가격 바꾸기",()=>
                 {
                     if (!Store.SetPrice(id,tier) || !Store.Offer(id)) return;
