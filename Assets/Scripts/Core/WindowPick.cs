@@ -27,8 +27,14 @@ namespace CheeseCat
             if (!Known(id)) return 0;
             int index=Completed+1;
             if (index<Guests) return Allowance(id,(Day+index*3)%5,id==Special);
+            return TomorrowBudget(id,0);
+        }
+
+        int TomorrowBudget(Bread id,int index)
+        {
+            // Tomorrow's seats are open and today's recommendation has ended.
             int tomorrow=System.Math.Min(MaxDay,Day+1);
-            return AllowanceOn(id,tomorrow%5,false,tomorrow,Tables-2);
+            return AllowanceOn(id,(tomorrow+index*3)%5,false,tomorrow,Tables-2);
         }
 
         // Only suggest losing a ticket when no other stock fits the budget

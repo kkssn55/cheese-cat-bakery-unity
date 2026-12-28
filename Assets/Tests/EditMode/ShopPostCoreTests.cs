@@ -61,6 +61,102 @@ namespace CheeseCat.Tests
         }
 
         [Test]
+        public void LetterSeparatesPriceFromAvailableBreadWithoutChargingOrPromisingARefill()
+        {
+            var s=Counter(1);
+            Assert.That(s.ReadLetter(false),Is.EqualTo(default(Invitation)));
+            s.Advance(100);
+            var first=s.ReadLetter(false);
+            var other=s.ReadLetter(true);
+            Assert.That((first.Bread,first.InLine,first.Buyers,first.OnShelf,first.Preparing),
+                Is.EqualTo((Bread.Cheese,2,2,1,0)));
+            Assert.That((other.Bread,other.InLine,other.Buyers,other.OnShelf,other.Preparing),
+                Is.EqualTo((Bread.Croissant,2,1,0,0)));
+            Assert.That(s.Add(Ingredient.Flour) && s.Add(Ingredient.Milk) && s.SetPortions(2));
+            Assert.That(s.ReadLetter(false),Is.EqualTo(first));
+            Assert.That(s.Knead() && s.SetTag(Bread.Cheese,130));
+            var plan=s.ReadLetter(false);
+            Assert.That((plan.InLine,plan.Buyers,plan.OnShelf,plan.Preparing),Is.EqualTo((2,0,1,2)));
+            Assert.That(s.ReadLetter(true),Is.EqualTo(other));
+            Assert.That(Reload(s).ReadLetter(false),Is.EqualTo(plan));
+            Assert.That(s.Sales==0 && s.Cash==25 && s.Materials==15 && s.Letter.issue==0 && s.HasLetter);
+            Assert.That(s.SetTag(Bread.Cheese,100) && s.ReadLetter(false).Buyers==2);
+        }
+
+        [TestCase(120,4)]
+        [TestCase(130,1)]
+        public void FourTicketPreviewUsesTheClerksActualBargainingLimit(int tag,int expected)
+        {
+            var b=Counter(1).Snapshot();
+            b.staff=b.floor=1;
+            Assert.That(BakeryBusiness.TryRestore(b,out var s));
+            Assert.That(s.Cashier==0 && s.PostMenu(1<<(int)Bread.Cheese) && s.SetTag(Bread.Cheese,tag));
+            s.Advance(100);
+            foreach (bool other in new[]{false,true})
+            {
+                var a=s.ReadLetter(other);
+                Assert.That((a.InLine,a.Buyers,a.OnShelf,a.Preparing),Is.EqualTo((4,expected,1,0)));
+                Assert.That(a.Tip,Is.EqualTo(other ? 1 : 2));
+            }
+            Assert.That(s.Sales==0 && s.ClerkSales==0 && s.HasLetter);
+        }
+
+        [Test]
+        public void AnyOrderOfferIncludesTheOldTicketOnceAndIgnoresUnrelatedStock()
+        {
+            var s=Counter(2);
+            s.Advance(BakeryBusiness.Arrival);
+            Assert.That(s.Wanted==Bread.Cheese && s.PostMenu(1<<(int)Bread.Croissant));
+            Assert.That(s.Add(Ingredient.Flour) && s.Add(Ingredient.Flour) && s.Add(Ingredient.Milk) &&
+                s.SetPortions(2) && s.Knead());
+            var sign=s.ReadLetter(false);
+            var all=s.ReadLetter(true);
+            Assert.That((sign.Bread,sign.InLine,sign.OnShelf,sign.Preparing),
+                Is.EqualTo((Bread.Croissant,3,0,2)));
+            Assert.That((all.Bread,all.InLine,all.Buyers,all.OnShelf,all.Preparing),
+                Is.EqualTo((Bread.None,4,3,2,2)));
+            s.Advance(BakeryBusiness.Inspect);
+            Assert.That(s.Served==1 && s.Stock(Bread.Cheese)==1 && s.HasLetter);
+            Assert.That(s.ReadLetter(true).OnShelf==0 && Reload(s).ReadLetter(true).Preparing==2);
+        }
+
+        [Test]
+        public void TomorrowDropsTodaysSignAndOpensTheNewSeatsBeforeTheLetterIsAnswered()
+        {
+            var s=Counter(5,100);
+            Assert.That(s.PostMenu(1<<(int)Bread.Cheese) && s.Recommend(Bread.Cheese));
+            for (int i=0;i<5;i++)
+            {
+                s.Advance(BakeryBusiness.Visit);
+                if (i<4) s.Advance(BakeryBusiness.Exit);
+            }
+            Assert.That(s.PreviewTomorrow && s.HasLetter && s.Improve(FitOut.Tables));
+            var plan=s.ReadLetter(false);
+            Assert.That((plan.InLine,plan.Buyers),Is.EqualTo((4,3)));
+            Assert.That(s.Day==1 && s.TableGuests==0 && s.Special==Bread.Cheese);
+            s.Advance(BakeryBusiness.Exit);
+            Assert.That(s.Day==2 && s.TableGuests==2 && s.Special==Bread.None);
+            Assert.That(Reload(s).ReadLetter(false),Is.EqualTo(plan));
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void YesterdayDoesNotSetTodaysPremiumBudget(bool seats)
+        {
+            var b=Counter(0,100).Snapshot();
+            b.day=3;
+            Assert.That(BakeryBusiness.TryRestore(b,out var s));
+            Assert.That(s.PostMenu(1<<(int)Bread.Cheese) && s.SetTag(Bread.Cheese,130));
+            if (seats) Assert.That(s.Improve(FitOut.Tables));
+            for (int i=0;i<5000 && !s.PreviewTomorrow;i++) s.Advance(50);
+            Assert.That(s.HasLetter && s.PreviewTomorrow && s.Day==3);
+            var tomorrow=s.ReadLetter(false);
+            Assert.That(tomorrow.Buyers,Is.EqualTo(seats ? 1 : 0));
+            s.Advance(-s.VisitTime);
+            Assert.That(s.Day==4 && s.ReadLetter(false).Equals(tomorrow));
+        }
+
+        [Test]
         public void PayOnlyTheFirstFourMatchedSalesAndKeepEachReceiptBalanced()
         {
             var s=Counter(5);

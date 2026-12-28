@@ -834,12 +834,16 @@ namespace CheeseCat.Atelier
             ShopClick("Day");
             yield return "ui-trade-unread";
             ShopClick("Open letter");
+            Need(Says("주문 2명 · 구매 예상 2명") && Says("주문 2명 · 구매 예상 1명") &&
+                Says("진열 1개 · 준비 중 0개") && Says("진열 0개 · 준비 중 0개"),
+                "Missing order, price or stock comparison");
             yield return "ui-trade-invite";
             ShopClick("First choice");
             Need(!s.HasLetter && s.Cash==35 && s.Letter.left==4 && !s.Answer(0,true),"Letter gave money");
             RoundTrip();
             foreach (var v in Live(58)) yield return v;
             Need(s.Cash==47 && s.Letter.left==3 && s.Report.neighbour==2,"Missing regular");
+            Need(Says("+12 골드\n팁 2골드 포함"),"Letter tip counted twice or lost in price");
             yield return "ui-trade-loyal";
             ShopClick("Calendar");
             yield return null;
@@ -847,6 +851,25 @@ namespace CheeseCat.Atelier
             yield return "ui-trade-replied";
             ShopClick("Return to counter");
             yield return null;
+
+            if (uiReview && !tradeFilm)
+            {
+                // After the last eligible checkout, the tip on that ticket
+                // remains visible until the guest leaves, never on the next.
+                var last=seed.Snapshot();
+                last.stock[1]=last.made[1]=2;
+                last.materials=10;
+                last.cash=30;
+                last.dining.post=new NeighbourPost {issue=1, left=1, bread=Bread.Cheese, tip=2};
+                s=Load(last);
+                Need(s.PostMenu(1<<(int)Bread.Cheese),"Missing single-item menu");
+                foreach (var v in Live(62)) yield return v;
+                Need(s.Letter.left==0 && s.Letter.tip==0 && Says("+12 골드\n팁 2골드 포함"),
+                    "Final tip lost when invitation expired");
+                foreach (var v in Live(102)) yield return v;
+                Need(s.Served==2 && s.Sales==22 && Says("+10 골드") && !Says("+12 골드\n팁 2골드 포함"),
+                    "Previous sale leaked into another ticket");
+            }
 
             var window=seed.Snapshot();
             window.day=2;

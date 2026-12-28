@@ -70,6 +70,7 @@ namespace CheeseCat.Atelier
         Image flyingCoin, preview;
         Button editTables;
         int lastCash=-1,lastRate=int.MinValue,lastCompleted,seenDay,seenSales;
+        int seenTips, ticketTip;
         float coinTime=1;
         Vector2 launch;
         FitOut? shownProject, shownPin, focusAfterClose;
@@ -161,6 +162,8 @@ namespace CheeseCat.Atelier
             seenDay=Store.Day;
             seenSales=Store.Sales;
             lastCompleted=Store.Completed;
+            seenTips=Store.Report.neighbour;
+            ticketTip=0;
             coinTime=1;
             flyingCoin.gameObject.SetActive(false);
             shownProject=shownPin=focusAfterClose=null;
@@ -185,7 +188,8 @@ namespace CheeseCat.Atelier
 
         string TicketLine(Bread id,bool waiting)
         {
-            if (Store.Wanted==Bread.None) return "+"+Store.LastPrice+" 골드";
+            if (Store.Wanted==Bread.None) return ticketTip>0 ?
+                $"+{Store.LastPrice} 골드\n팁 {ticketTip}골드 포함" : "+"+Store.LastPrice+" 골드";
             if (Store.CanServe) return Store.WindowOrder(id,Store.Price(id))>0 ?
                 "우유 세트 건네기" : "눌러서 건네기";
             if (waiting && priorWait>0)
@@ -214,6 +218,13 @@ namespace CheeseCat.Atelier
                 launch=((Vector2)room.Camera.WorldToScreenPoint(id)-last.min)/scale;
                 coinTime=0;
             }
+            // The extra is already in LastPrice. Keep the actual amount on
+            // this ticket through the exit, even on the fourth sale when the
+            // letter itself has expired. Never attribute a dispatch to it.
+            if (seenDay!=Store.Day || lastCompleted!=Store.Completed)
+                ticketTip=changed && Store.Completed==lastCompleted+1 && Store.LastSale!=Bread.None ?
+                    Mathf.Max(0,Store.Report.neighbour-seenTips) : 0;
+            seenTips=Store.Report.neighbour;
             seenDay=Store.Day;
             seenSales=Store.Sales;
             lastCompleted=Store.Completed;

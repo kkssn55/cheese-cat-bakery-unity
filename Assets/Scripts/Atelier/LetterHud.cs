@@ -36,7 +36,7 @@ namespace CheeseCat.Atelier
             Panel(MenuW,U(253));
             Title("단골의 편지");
             TopLink("Open ledger","오늘 장부",()=>ShowPage(Page.Ledger));
-            Line("다음 네 번의 판매에 어떤 빵을 추천할까요?",FirstY-TextRow*.5f,Theme.body);
+            Line("다음 손님 4명의 주문과 예산을 살펴봐요.",FirstY-TextRow*.5f,Theme.body);
             int issue=letter.issue;
             float w=(Inner-Theme.cardGap)*.5f;
             void One(bool second)
@@ -44,21 +44,25 @@ namespace CheeseCat.Atelier
                 var v=Store.ReadLetter(second);
                 float x=(second ? 1 : -1)*(w+Theme.cardGap)*.5f;
                 var row=Note("Invitation",x,FirstY-U(123),w,U(158)).transform;
-                Draw(row,v.Bread==Bread.None ? Theme.letter : art.MenuPicture(v.Bread),0,U(40),U(55),U(55));
-                Label(row,OrderName(v.Bread),Theme.body,0,0,w-2*Theme.padding,TextRow);
-                Label(row,$"다음 손님 4명 중 {v.InLine}명 주문",Theme.caption,0,-U(42),w-Theme.padding,TextRow);
+                string name=OrderName(v.Bread);
+                float halfName=U(name.Length*Theme.body*.5f);
+                Draw(row,v.Bread==Bread.None ? Theme.letter : art.MenuPicture(v.Bread),
+                    -halfName-U(8),U(46),U(56),U(56));
+                Label(row,name,Theme.body,U(36),U(46),2*halfName+U(22),TextRow);
+                Label(row,$"주문 {v.InLine}명 · 구매 예상 {v.Buyers}명",Theme.caption,0,-U(8),w-Theme.padding,TextRow);
+                Label(row,$"진열 {v.OnShelf}개 · 준비 중 {v.Preparing}개",Theme.caption,0,-U(49),w-Theme.padding,TextRow);
                 Footer(second ? "Second choice" : "First choice","한 개에 +"+v.Tip+"골드",()=>
                 {
                     if (!Store.Answer(issue,second)) return;
                     Post(Foley.Page);
                     ShowPage(Page.Floor);
-                    Notify(OrderName(v.Bread)+" · 단골 팁 +"+v.Tip+"골드");
+                    Notify($"{name} 판매 시 단골 팁 {v.Tip}골드");
                 },second ? 1 : -1,!second);
             }
             One(false);
             One(true);
             Line(letter.left>0 ? $"고르면 남은 {letter.left}번을 새 추천으로 바꿔요." :
-                "주문대로 건넸을 때만 팁을 받아요. 지점 납품은 제외해요.",FirstY-U(227),Theme.caption);
+                "매장 판매 4번 동안 주문대로 건네면 팁을 받아요.",FirstY-U(227),Theme.caption);
         }
     }
 }

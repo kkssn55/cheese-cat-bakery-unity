@@ -14,12 +14,15 @@ namespace CheeseCat
     public readonly struct Invitation
     {
         public readonly Bread Bread;
-        public readonly int Tip, InLine;
-        internal Invitation(Bread bread,int tip,int inLine)
+        public readonly int Tip, InLine, Buyers, OnShelf, Preparing;
+        internal Invitation(Bread bread,int tip,int inLine,int buyers,int onShelf,int preparing)
         {
             Bread=bread;
             Tip=tip;
             InLine=inLine;
+            Buyers=buyers;
+            OnShelf=onShelf;
+            Preparing=preparing;
         }
     }
 
@@ -69,8 +72,35 @@ namespace CheeseCat
             }
             // A one-item menu still offers a choice between the loaf bonus
             // and a tip on any matched order, including the old ticket.
-            return !adventurous ? new Invitation(first,2,most) :
-                other==Bread.None ? new Invitation(Bread.None,1,PostSales) : new Invitation(other,3,second);
+            if (!adventurous) return PreviewInvitation(first,2,most);
+            return other==Bread.None ? PreviewInvitation(Bread.None,1,PostSales) : PreviewInvitation(other,3,second);
+        }
+
+        // Demand in the next four tickets is separate from how much is
+        // already paid for. A missed guest does not use a sale on the letter.
+        Invitation PreviewInvitation(Bread bread,int tip,int orders)
+        {
+            bool any=bread==Bread.None;
+            int buyers=0, counted=0;
+            int stock=any ? 0 : Stock(bread);
+            int making=any ? 0 : Reserved(bread)-stock;
+            for (int j=0;j<PostSales;j++)
+            {
+                int n=Completed+j;
+                bool today=n<Guests;
+                int index=today ? n : n-Guests;
+                var id=today ? Request(index) : NextDay(index);
+                if (!any && bread!=id) continue;
+                int limit=today ? Budget(index) : TomorrowBudget(id,index);
+                if (WillPay(id,limit)) buyers++;
+                // The any-order alternative can cover different breads, including
+                // a ticket from the previous menu. Count each type only once.
+                if (!any || (counted&Bit(id))!=0) continue;
+                counted|=Bit(id);
+                stock+=Stock(id);
+                making+=Reserved(id)-Stock(id);
+            }
+            return new Invitation(bread,tip,orders,buyers,stock,making);
         }
 
         public bool Answer(int expectedIssue,bool adventurous)
