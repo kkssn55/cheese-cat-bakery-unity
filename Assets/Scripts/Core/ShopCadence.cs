@@ -8,6 +8,15 @@ namespace CheeseCat
         float sinceDraw;
         public bool Active { get; private set; }
 
+        // ARGB32 + D24S8 per sample, plus colour resolve. An optional garden
+        // needs another colour, and two standalone depth buffers for copying.
+        public static bool Fits(int width,int height,int samples,bool garden)
+        {
+            if (width<1 || height<1 || samples<1 || samples>8) return false;
+            long bytesPerPixel=samples*8+4+(garden ? samples*12+4 : 0);
+            return (long)width*height<=80L*1024*1024/bytesPerPixel;
+        }
+
         public void Reset()
         {
             Active=false;

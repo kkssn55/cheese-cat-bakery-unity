@@ -76,9 +76,33 @@ namespace CheeseCat.Atelier
                 {
                     Need(livePaper && !livePaper.raycastTarget && lens.targetTexture==kitchenView,
                         "Shift covered the controls");
-                    lens.targetTexture=null;
-                    kitchenView.Release();
-                    yield return null;
+                    int visible=lens.cullingMask;
+                    var clear=lens.clearFlags;
+                    // Let the static border fill, then compare the full live shot
+                    // and the view with the restored depth before losing GPU data.
+                    for (int i=0;i<4;i++) yield return null;
+                    if (gardenColour)
+                    {
+                        Need(GardenValid,"Incomplete garden");
+                        gardenDepth.Release();
+                        for (int i=0;i<3;i++) yield return null;
+                        Need(GardenValid || !gardenColour,"Partial garden after context loss");
+                        yield return LiveFloor;
+                        ReleaseShift();
+                        yield return SecondFloor;
+                        Need(!gardenColour && !gardenDepth && !roomDepth,"Garden survived release");
+                        for (int i=0;i<4;i++) cadence.Present(.08f,true,false);
+                        yield return null;
+                    }
+                    Need(lens.cullingMask==visible && lens.clearFlags==clear,"Garden changed camera");
+                    // A long frame or low-memory callback may already have
+                    // switched the player back to the direct camera.
+                    if (kitchenView)
+                    {
+                        lens.targetTexture=null;
+                        kitchenView.Release();
+                        yield return null;
+                    }
                     Need(lens.enabled && !lens.targetTexture && !kitchenView,"Lost floor graphics on resume");
                 }
                 // Return to the normal automatic selection for the latency measurements.
@@ -861,10 +885,13 @@ namespace CheeseCat.Atelier
             var right=mid+Vector2.right*pad;
             Pointer(mid,true);
             Pointer(mid+Vector2.right*pad);
-            Pointer(mid+Vector2.right*pad,false,true);
+            // Capture the finger's actual destination. Once released, the
+            // inertial distance depends on the pointer sample rate of this GPU.
             TickBakery(.05f);
-            Need(CameraPlan.X<0,"No expanded shop pan "+CameraPlan.X);
+            Need(CameraPlan.X<0 && panning,"No expanded shop pan "+CameraPlan.X);
             yield return "ui-trade-pan";
+            Pointer(mid+Vector2.right*pad,false,true);
+            Need(!panning,"Drag not released");
             int progress=s.SideBatch.left;
             ZoomRoom(2,left,right,false);
             for (int i=1;i<=9;i++)

@@ -12,6 +12,20 @@ namespace CheeseCat.Tests
             return p;
         }
 
+        [TestCase(852,393,2,true,true)]
+        [TestCase(1024,768,4,true,true)]
+        [TestCase(1920,1080,2,true,false)]
+        [TestCase(2622,1206,2,true,false)]
+        [TestCase(2622,1206,4,false,false)]
+        [TestCase(int.MaxValue,int.MaxValue,8,false,false)]
+        [TestCase(852,393,0,false,false)]
+        [TestCase(0,720,2,false,false)]
+        public void TheDepthCopyCannotSpendTheBudgetTwice(int w,int h,int samples,bool shift,bool garden)
+        {
+            Assert.That(ShopCadence.Fits(w,h,samples,false),Is.EqualTo(shift));
+            Assert.That(ShopCadence.Fits(w,h,samples,true),Is.EqualTo(garden));
+        }
+
         [TestCase(30)]
         [TestCase(60)]
         [TestCase(120)]

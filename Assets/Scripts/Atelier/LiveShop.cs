@@ -28,6 +28,8 @@ namespace CheeseCat.Atelier
 
         void ReleaseShift()
         {
+            ForgetGarden();
+            gardenUnavailable=false;
             cadence.Reset();
             if (!kitchenView && !livePaper && !skippedScene) return;
             if (livePaper)
@@ -53,7 +55,7 @@ namespace CheeseCat.Atelier
             int samples=lens.allowMSAA ? Mathf.Max(1,QualitySettings.antiAliasing) : 1;
             // Colour, depth and resolve. Don't allocate an unbounded buffer for
             // high DPI desktops, or silently drop antialiasing on a mobile GPU.
-            if ((long)Screen.width*Screen.height*(samples*8+4)>80L*1024*1024) return false;
+            if (!ShopCadence.Fits(Screen.width,Screen.height,samples,false)) return false;
             var target=new RenderTexture(Screen.width,Screen.height,24,RenderTextureFormat.ARGB32)
             {
                 name="Bakery service", filterMode=FilterMode.Point,wrapMode=TextureWrapMode.Clamp,
@@ -106,8 +108,9 @@ namespace CheeseCat.Atelier
                 ReleaseShift();
                 return;
             }
-            skippedScene=reuse;
-            lens.enabled=!reuse;
+            bool drawn=!reuse && DrawAgainstGarden(view,s.FloorLevel);
+            skippedScene=reuse || drawn;
+            lens.enabled=!skippedScene;
             if (!reuse)
             {
                 pictured=owner;

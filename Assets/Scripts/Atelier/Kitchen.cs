@@ -78,7 +78,7 @@ namespace CheeseCat.Atelier
             var lawn=Outdoor(Root,"Kitchen garden",art.village[0],grass).transform;
             lawn.localScale=new Vector3(60,.06f,48);
             lawn.localPosition=Vector3.down*.35f;
-            Garden(art);
+            Garden(art,lawn);
             PrepareGrowth(art);
             var pieces=new System.Collections.Generic.List<Transform>();
             foreach(var prop in Root.GetComponentsInChildren<MeshFilter>())

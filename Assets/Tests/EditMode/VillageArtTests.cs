@@ -36,6 +36,38 @@ namespace CheeseCat.Tests
         }
 
         [Test]
+        public void OnlyTheStationaryGardenSharesTheLawnLayer()
+        {
+            var art=WorkshopArt.Load();
+            var parent=new GameObject("Kitchen border test");
+            var lens=StreetCamera(parent);
+            try
+            {
+                using (var room=new BakehouseView(art,parent.transform,lens,true))
+                {
+                    var border=room.Root.Find("Outside the kitchen");
+                    var lawn=border.Find("Kitchen garden");
+                    var orchard=border.Find("Orchard");
+                    Assert.That(lawn && orchard);
+                    int layer=lawn.gameObject.layer;
+                    Assert.That(layer,Is.GreaterThan(0));
+                    var pieces=border.GetComponentsInChildren<Renderer>(true);
+                    Assert.That(pieces.Length,Is.GreaterThan(10));
+                    Assert.That(pieces.All(r=>r is MeshRenderer && r.gameObject.layer==layer));
+                    Assert.That(pieces.Any(r=>r.transform.IsChildOf(orchard)));
+                    // Actors, fire, the day-to-day floor and visitors on the
+                    // street must never be drawn into this fixed background.
+                    room.Street(true,false,new Rect(59,21,734,372),852,393,0,true);
+                    var outside=room.Root.GetComponentsInChildren<Renderer>(true)
+                        .Where(r=>!r.transform.IsChildOf(border)).ToArray();
+                    Assert.That(outside.Any(r=>r is SkinnedMeshRenderer));
+                    Assert.That(outside.All(r=>r.gameObject.layer!=layer));
+                }
+            }
+            finally { Object.DestroyImmediate(parent); }
+        }
+
+        [Test]
         public void RealSkinnedPawsMoveInMeshSpaceAndTheSameStreetReopens()
         {
             var art=WorkshopArt.Load();

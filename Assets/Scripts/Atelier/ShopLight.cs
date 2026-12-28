@@ -141,27 +141,37 @@ namespace CheeseCat.Atelier
             Keep(milk, (a,b,c) => Bottle(a) && Bottle(b) && Bottle(c));
         }
 
-        void Garden(WorkshopArt art)
+        const int GardenLayer=28;
+        internal const int GardenMask=1<<GardenLayer;
+
+        void Garden(WorkshopArt art,Transform lawn)
         {
-            westGarden=Anchor("Orchard",Root);
+            // Only the planted borders and the lawn are static. The shop floor
+            // receives live paw shadows and must stay with the moving actors.
+            var garden=Anchor("Outside the kitchen",Root);
+            lawn.SetParent(garden,true);
+            westGarden=Anchor("Orchard",garden);
+            void East(GameObject source,float x,float y,float z,float size,float angle) =>
+                Prop(source,x,y,z,size,angle).SetParent(garden,true);
             void West(GameObject source,float x,float y,float z,float size,float angle) =>
                 Prop(source,x,y,z,size,angle).SetParent(westGarden,true);
             // The sides of the cutaway are two small gardens, not more walkable aisles.
             West(art.cobble,-9.53f,-.61f,.43f,5.85f,8);
-            Prop(art.cobble,8.52f,-.61f,-.6f,5.37f,-15);
+            East(art.cobble,8.52f,-.61f,-.6f,5.37f,-15);
             West(art.whiteFence,-6.66f,0,.38f,3.3f,90);
-            Prop(art.whiteFence,6.07f,0,.80f,3.45f,-90);
+            East(art.whiteFence,6.07f,0,.80f,3.45f,-90);
             West(art.cherryTree,-7.81f,-.12f,-1.5f,4.96f,34);
-            Prop(art.appleTree,7.86f,-.15f,-1.35f,4.8f,-24);
+            East(art.appleTree,7.86f,-.15f,-1.35f,4.8f,-24);
             West(art.flowerHedge,-7.24f,-.08f,-.34f,1.92f,32);
-            Prop(art.roseBush,6.53f,-.04f,-.73f,1.93f,-30);
+            East(art.roseBush,6.53f,-.04f,-.73f,1.93f,-30);
             West(art.vegetables,-7.25f,-.05f,1.62f,2.32f,23);
-            Prop(art.bakeryPost,6.57f,.05f,1.82f,1.64f,-6);
-            Prop(art.gardenLight,7.69f,.10f,1.12f,2.12f,-45);
+            East(art.bakeryPost,6.57f,.05f,1.82f,1.64f,-6);
+            East(art.gardenLight,7.69f,.10f,1.12f,2.12f,-45);
             West(art.flowerBed,-7.63f,-.01f,3.39f,3.74f,12);
             West(art.topiary,-7.29f,0,3.68f,2.01f,-7);
-            Prop(art.flowerHedge,6.84f,-.04f,3.13f,2.78f,36);
-            Prop(art.cherryTree,8.68f,-.01f,4.24f,4.87f,9);
+            East(art.flowerHedge,6.84f,-.04f,3.13f,2.78f,36);
+            East(art.cherryTree,8.68f,-.01f,4.24f,4.87f,9);
+            foreach (var r in garden.GetComponentsInChildren<MeshRenderer>()) r.gameObject.layer=GardenLayer;
         }
 
         void CatchSunlight()
