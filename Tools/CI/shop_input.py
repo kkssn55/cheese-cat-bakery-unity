@@ -1,0 +1,314 @@
+"""Walk a clean Linux build using X11 pointer events, outside Unity.
+
+Optional QA tool. It never opens a real desktop or microphone. Both modes
+create an isolated home, a private Xvfb screen and a null PulseAudio sink.
+Use the 852x393 layout so a change to the shop's controls is visible here.
+"""
+import argparse
+import csv
+import json
+import os
+from pathlib import Path
+from statistics import median
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+import time
+
+import numpy as np
+from PIL import Image
+from Xlib import X, display
+import village_audio
+
+SIZE = (852, 393)
+YELLOW = (255, 201, 60)
+MINT = (111, 191, 154)
+RED = (217, 83, 79)
+NEUTRAL = (9, 9)
+
+
+def wait_for(condition, label, timeout=5):
+    end = time.monotonic() + timeout
+    while not condition():
+        if time.monotonic() >= end:
+            raise RuntimeError("Timed out waiting for " + label)
+        time.sleep(.04)
+
+
+class Shop:
+    def __init__(self, out):
+        self.out = out
+        self.connection = display.Display()
+        self.screen = self.connection.screen()
+        self.root = self.screen.root
+        self.start = time.monotonic()
+        self.wall = time.time()
+        self.events = []
+        if (self.screen.width_in_pixels, self.screen.height_in_pixels) != SIZE:
+            raise RuntimeError("Unexpected virtual display size")
+
+    def pixels(self, x=0, y=0, w=SIZE[0], h=SIZE[1]):
+        # A 24-bit Xvfb ZPixmap stores 8-bit B, G, R and a pad byte.
+        shot = self.root.get_image(x, y, w, h, X.ZPixmap, 0xffffffff)
+        return np.frombuffer(shot.data, dtype=np.uint8).reshape(h, w, 4)[:, :, 2::-1]
+
+    def colour(self, x, y, rgb, minimum=.5):
+        sample = self.pixels(x - 8, y - 8, 16, 16).astype(np.int16)
+        return np.mean((np.abs(sample - rgb) < 16).all(axis=2)) >= minimum
+
+    def focus(self, binary):
+        self.move(NEUTRAL)
+        wait_for(lambda: self.colour(83, 41, YELLOW) and self.colour(714, 332, YELLOW),
+                 "both the calendar and opening proposal", 45)
+        windows = [child for child in self.root.query_tree().children
+                   if binary.name in (child.get_wm_class() or ())]
+        if len(windows) != 1:
+            raise RuntimeError("Expected a single Linux game window")
+        windows[0].set_input_focus(X.RevertToParent, X.CurrentTime)
+        self.connection.sync()
+        self.mark("ready")
+        time.sleep(1.4)
+        self.save("new-shop")
+
+    def mark(self, name):
+        self.events.append((time.monotonic() - self.start, name))
+
+    def save(self, name):
+        self.mark(name)
+        Image.fromarray(self.pixels()).save(self.out / (name + ".png"))
+
+    def move(self, point):
+        x, y = point
+        self.connection.xtest_fake_input(X.MotionNotify, x=x, y=y)
+        self.connection.flush()
+
+    def press(self, down):
+        self.connection.xtest_fake_input(X.ButtonPress if down else X.ButtonRelease, 1)
+        self.connection.flush()
+
+    def tap(self, name, point, hold=.22, settle=.92):
+        self.move(point)
+        time.sleep(.16)
+        self.mark(name + "-down")
+        self.press(True)
+        time.sleep(hold)
+        self.mark(name + "-up")
+        self.press(False)
+        time.sleep(min(settle, .2))
+        self.move(NEUTRAL)
+        if settle > .2:
+            time.sleep(settle - .2)
+        self.save(name)
+
+    def drag(self, name, destination, colour):
+        origin = (279, 283)
+        self.move(origin)
+        time.sleep(.2)
+        self.mark(name + "-down")
+        self.press(True)
+        time.sleep(.22)
+        for fraction in np.linspace(0, 1, 31):
+            self.move(tuple(round(x + (y-x)*fraction) for x, y in zip(origin, destination)))
+            time.sleep(.026)
+        wait_for(lambda: self.colour(*destination, colour, .32), name + " drop marker")
+        time.sleep(.48)
+        self.save(name + "-preview")
+        self.mark(name + "-up")
+        self.press(False)
+        time.sleep(.74)
+        self.move(NEUTRAL)
+        self.save(name)
+
+    def progress(self):
+        bar = self.pixels(65, 130, 51, 12).astype(np.int16)
+        return int((np.abs(bar - YELLOW) < 19).all(axis=2).sum())
+
+    def seats(self):
+        return self.pixels(247, 268, 251, 35).astype(np.int16)
+
+    def opening(self):
+        self.tap("pet", (405, 192), .98, .28)
+        self.tap("auto", (742, 345), .21, .5)
+        wait_for(lambda: self.colour(602, 40, MINT), "auto on")
+        wait_for(lambda: not self.colour(83, 41, YELLOW), "first ingredients", 12)
+        wait_for(lambda: self.progress() >= 28, "first sale", 28)
+        self.save("first-sale")
+        # One sale can light the button temporarily. Wait for the second sale
+        # and give the worker enough time to pay for the next piece.
+        wait_for(lambda: self.progress() >= 68 and self.colour(83, 41, YELLOW), "second sale", 28)
+        self.save("two-sales")
+        time.sleep(2.9)
+        self.tap("overview", (111, 53))
+        wait_for(lambda: self.colour(607, 314, YELLOW), "table quote button")
+        time.sleep(1.25)
+        self.tap("quote", (527, 301))
+        wait_for(lambda: self.colour(516, 312, YELLOW), "purchase button")
+        time.sleep(1.25)
+        self.tap("buy", (493, 301), .21, .28)
+        wait_for(lambda: self.colour(602, 40, MINT) and not self.colour(83, 41, YELLOW),
+                 "return to live service")
+        time.sleep(.73)
+        self.save("expanded")
+        self.tap("deliver", (564, 214), .15, .22)
+        wait_for(lambda: self.progress() >= 102, "third sale")
+        self.save("served")
+        time.sleep(1.4)
+        self.tap("arrange", (157, 347))
+        wait_for(lambda: self.colour(150, 340, MINT), "layout mode")
+        seats = self.seats()
+        self.drag("invalid", (394, 209), RED)
+        before = self.seats()
+        if np.abs(before - seats).mean() > 7:
+            raise RuntimeError("Kitchen drop changed the tables")
+        self.drag("swap", (471, 283), MINT)
+        after = self.seats()
+        if np.abs(before - after).mean() < 3:
+            raise RuntimeError("Window tables did not swap")
+        time.sleep(.5)
+        self.tap("done", (157, 347))
+        wait_for(lambda: not self.colour(150, 340, MINT), "leave layout")
+        # The next guest has a smaller budget. Negotiate this sale only.
+        time.sleep(.45)
+        self.save("offer")
+        self.tap("negotiate", (729, 349))
+        wait_for(lambda: self.progress() >= 145, "fourth sale")
+        time.sleep(1.6)
+        self.save("continue")
+
+    def report_opening(self):
+        capture = json.loads((self.out / "starts.json").read_text())
+        offset = self.wall - capture["video"]
+        times = {name: at for at, name in self.events}
+        for event in ("first-sale", "buy-up", "expanded"):
+            print(event, round(times[event] - times["ready"], 3), "seconds from HUD")
+        with (self.out / "journey.tsv").open("w") as f:
+            rows = csv.writer(f, delimiter="\t", lineterminator="\n")
+            rows.writerow(["event", "gameWallSeconds", "videoSeconds"])
+            for at, name in self.events:
+                rows.writerow([name, f'{at-times["ready"]:.3f}', f'{at+offset:.3f}'])
+        if times["expanded"] - times["ready"] >= 60:
+            raise RuntimeError("Opening took over a minute")
+
+    def probe(self, page, point, count):
+        x, y = point
+        box = x-20, y-20, 40, 40
+        original = self.pixels(*box).astype(np.int16)
+
+        def changed():
+            # The cream face darkens immediately on pointer-down. Ignore hover,
+            # the label, small rendering differences and the moving shop.
+            return int(((original[:, :, 2]-self.pixels(*box)[:, :, 2] >= 20)
+                        & (original[:, :, 0] >= 225)).sum())
+
+        result = []
+        for i in range(count):
+            activate = i == count-1
+            self.move(point)
+            time.sleep(.18 + (.038*i) % .31)
+            if changed() > 50:
+                raise RuntimeError(f"Unexpected button state on {page}, sample {i+1}")
+            begin = time.monotonic()
+            self.press(True)
+            while True:
+                pixels = changed()
+                elapsed = (time.monotonic()-begin)*1e3
+                if pixels >= 560:
+                    break
+                if elapsed >= 1800:
+                    raise RuntimeError(f"No visible response on {page}, sample {i+1}")
+                time.sleep(.002)
+            result.append((page, i+1, round(elapsed, 2), pixels, int(activate)))
+            if not i:
+                self.save(page + "-down")
+            if not activate:
+                self.move(NEUTRAL)
+                wait_for(lambda: changed() < 50, "drag cancellation")
+            self.press(False)
+            # Moving the pointer before Unity reads the release constitutes
+            # a drag-out, even if X11 delivered the two events in that order.
+            time.sleep(.38 + (.13*i) % .32)
+            self.move(NEUTRAL)
+            if not i:
+                self.save(page + "-cancel")
+        values = [r[2] for r in result]
+        print(page, "samples", count, "median", median(values), "max", max(values),
+              "within 100ms", sum(ms < 100 for ms in values))
+        return result
+
+    def latency(self):
+        def options():
+            return np.mean(self.pixels(316, 95, 220, 175)[:, :, 0] > 225) > .55
+
+        live = self.probe("live", (764, 49), 27)
+        wait_for(options, "open settings")
+        time.sleep(.65)
+        self.save("settings")
+        paused = self.probe("menu", (616, 82), 18)
+        wait_for(lambda: not options(), "close settings")
+        self.save("back")
+        with (self.out / "response.tsv").open("w") as f:
+            rows = csv.writer(f, delimiter="\t", lineterminator="\n")
+            rows.writerow(["page", "sample", "ms", "pixels", "activate"])
+            rows.writerows(live + paused)
+
+
+def exercise(exe, out, mode):
+    out.mkdir(parents=True, exist_ok=False)
+    with TemporaryDirectory() as work, village_audio.sound_device(Path(work)) as env:
+        home = Path(work) / "home"
+        home.mkdir()
+        env.update(HOME=str(home), XDG_CONFIG_HOME=str(home/"save"),
+                   XDG_DATA_HOME=str(home/"data"), XDG_CACHE_HOME=str(home/"cache"),
+                   LIBGL_ALWAYS_SOFTWARE="1")
+        command = [str(exe), "-force-glcore", "-screen-fullscreen", "0", "-screen-width", str(SIZE[0]),
+                   "-screen-height", str(SIZE[1]), "-logFile", str(out/"play.log")]
+        with subprocess.Popen(command, env=env, stdout=subprocess.DEVNULL) as player:
+            shop = None
+            try:
+                if mode == "opening":
+                    with village_audio.capture(env, Path(work), out):
+                        shop = Shop(out)
+                        shop.focus(exe)
+                        shop.opening()
+                    (out / "village.mp4").rename(out / "opening.mp4")
+                    shop.report_opening()
+                else:
+                    shop = Shop(out)
+                    shop.focus(exe)
+                    shop.latency()
+                if player.poll() is not None:
+                    raise RuntimeError("The player stopped during input")
+            except Exception:
+                if shop:
+                    shop.save("last")
+                raise
+            finally:
+                if shop:
+                    shop.connection.close()
+                player.terminate()
+                try:
+                    player.wait(timeout=10)
+                except subprocess.TimeoutExpired:
+                    player.kill()
+                    player.wait()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("player", type=Path, help="Linux player executable")
+    parser.add_argument("out", type=Path, help="A new output directory")
+    parser.add_argument("mode", choices=["opening", "latency"])
+    args = parser.parse_args()
+    exe = args.player.resolve(strict=True)
+    if exe.name != "CheeseCatBakery.x86_64" or not os.access(exe, os.X_OK):
+        parser.error("Expected an executable Linux review build")
+    # Never send events to the desktop from which the command was started.
+    child = "from shop_input import exercise; from pathlib import Path; import sys; " \
+            "exercise(Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3])"
+    subprocess.run(["xvfb-run", "-a", "-s", "-screen 0 852x393x24", sys.executable,
+                    "-c", child, str(exe), str(args.out.resolve()), args.mode],
+                   cwd=Path(__file__).resolve().parent, check=True)
+
+
+if __name__ == "__main__":
+    main()

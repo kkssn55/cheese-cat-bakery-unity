@@ -54,7 +54,14 @@ def require_fresh_install(udid):
 
 
 def run(*command, check=True):
-    result = subprocess.run([str(c) for c in command], capture_output=True, text=True)
+    # A stuck Simulator service used to consume the entire job, including
+    # the time needed to upload the last successful screenshots.
+    tool = " ".join(map(str, command[:3])) if command[0] == "xcrun" else command[0]
+    limit = 300 if tool == "xcrun simctl bootstatus" else 90
+    try:
+        result = subprocess.run([str(c) for c in command], capture_output=True, text=True, timeout=limit)
+    except subprocess.TimeoutExpired as exc:
+        raise ValueError(f"{tool} did not finish in {limit}s") from exc
     if check and result.returncode:
         raise ValueError(f"{' '.join(map(str, command))}\n{result.stdout}{result.stderr}")
     return result.stdout
@@ -329,6 +336,7 @@ def wait_for_interface(game, directory, count, idle=240):
     reached = last = 0
     # The first boot, two reads per frame and a full oven rush can take over
     # 20 minutes on a software-rendered simulator. Bound both total and idle time.
+    started = time.monotonic()
     for tick in range(300 + 12 * count):
         if error.is_file():
             game.expect(False, error.read_text(errors="replace"))
@@ -341,11 +349,16 @@ def wait_for_interface(game, directory, count, idle=240):
                 rows = manifest.read_bytes().count(b"\n") - 1
                 if rows > reached:
                     reached, last = rows, tick
+                    # This is outside the app container. Keep only progress
+                    # counts even if a subsequent simctl call times out.
+                    elapsed = int(time.monotonic() - started)
+                    with (game.out / f"{game.tag}-progress.tsv").open("a", encoding="utf-8") as trace:
+                        trace.write(f"{elapsed}\t{reached}\t{count}\n")
             game.expect(game.alive() and not game.lines("Unhandled Exception"),
                         f"interface review stopped after {reached}/{count} states")
             game.expect(tick - last < idle, f"stalled interface review after {reached}/{count} states")
             if tick % 60 == 0:
-                print(game.tag, "interface review", f"{reached}/{count}", tick, "seconds", flush=True)
+                print(game.tag, "interface review", f"{reached}/{count}", int(time.monotonic() - started), "seconds", flush=True)
         time.sleep(1)
     game.expect(False, f"incomplete interface review after {reached}/{count} states")
 
@@ -369,9 +382,11 @@ def expect_interface(udid, out, tag):
         wait_for_interface(game, directory, len(states))
         ui_review.collect(directory, out / "interface")
     finally:
-        if game.pid:
-            simctl("terminate", udid, APP_ID, check=False)
-        shutil.rmtree(directory)
+        try:
+            if game.pid:
+                simctl("terminate", udid, APP_ID, check=False)
+        finally:
+            shutil.rmtree(directory)
     if game.checkpoint() != before:
         raise ValueError("Interface review changed the saved game")
     print(tag, "interface review saved revision unchanged", before.revision)
@@ -390,7 +405,7 @@ def main():
     listing = json.loads(simctl("list", "devices", "available", "-j"))
     for index, name in enumerate(args.device or ["iPhone 17"]):
         udid, version = newest_device(listing, name)
-        print("Simulator", name, "iOS", version)
+        print("Simulator", name, "iOS", version, flush=True)
         # Avoid taking over or shutting down a simulator another session is using.
         simctl("boot", udid)
         try:
@@ -405,8 +420,10 @@ def main():
                 # Let the last normal termination flush its preferences before comparison.
                 time.sleep(3)
             if args.village:
+                print(tag, "begin village walk", flush=True)
                 expect_village(udid, out, tag)
             if args.interface and index == 0:
+                print(tag, "begin interface review", flush=True)
                 expect_interface(udid, out, tag)
         finally:
             simctl("shutdown", udid, check=False)

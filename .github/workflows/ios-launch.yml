@@ -78,7 +78,7 @@ jobs:
     if: ${{ !cancelled() && (needs.export.result == 'success' || inputs.export_run != '') }}
     # TestFlight 업로드와 같은 Xcode 27 러너(GitHub 표준 러너).
     runs-on: ${{ vars.IOS_RUNNER || 'xcode-27' }}
-    timeout-minutes: 90
+    timeout-minutes: 145
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -122,10 +122,12 @@ jobs:
             > "$RUNNER_TEMP/build.log" 2>&1 || { grep -E "error:|\*\* BUILD" "$RUNNER_TEMP/build.log" | tail -40; exit 1; }
           grep -E "\*\* BUILD" "$RUNNER_TEMP/build.log"
       - name: Open, leave, come back, force quit and open again
+        # Preserve the build and successful captures when the simulator stalls.
+        timeout-minutes: 110
         run: |
           APP=$(find "$RUNNER_TEMP/derived/Build/Products" -maxdepth 2 -name '*.app' | head -1)
           python3 Tools/CI/verify_result.py ios-app "$APP"
-          python3 Tools/CI/ios_launch.py "$APP" "$RUNNER_TEMP/launch" --device "iPhone 17" --device "iPad (A16)" --village --interface
+          python3 -u Tools/CI/ios_launch.py "$APP" "$RUNNER_TEMP/launch" --device "iPhone 17" --device "iPad (A16)" --village --interface
       # 결과를 받지 않고도 화면을 볼 수 있게 기록에 남긴다. 실패한 화면도 남는다.
       - name: Show the screens
         if: always()

@@ -9,6 +9,14 @@ import ios_launch
 
 
 class IosLaunchTests(unittest.TestCase):
+    def test_stuck_simulator_command_preserves_an_artifact_window(self):
+        for cmd, limit in (("bootstatus", 300), ("io", 90), ("spawn", 90)):
+            timeout = ios_launch.subprocess.TimeoutExpired("xcrun", limit)
+            with mock.patch.object(ios_launch.subprocess, "run", side_effect=timeout) as run:
+                with self.assertRaisesRegex(ValueError, f"simctl {cmd} did not finish in {limit}s"):
+                    ios_launch.simctl(cmd, "sim", check=False)
+                self.assertEqual(run.call_args.kwargs["timeout"], limit)
+
     def test_newest_ios_with_that_device(self):
         listing = {"devices": {
             "com.apple.CoreSimulator.SimRuntime.iOS-26-5": [{"name": "iPhone 17", "udid": "old"}],
@@ -197,6 +205,13 @@ class VillageReviewTests(unittest.TestCase):
     def test_gallery_extends_while_the_player_is_saving_new_frames(self):
         self.interface({6: ("screens.tsv", "file\nfirst\n"), 13: ("screens.tsv", "file\nfirst\nsecond\n"),
                         33: ("complete.txt", "2")})
+
+    def test_only_count_complete_states_in_the_failure_trace(self):
+        with self.assertRaisesRegex(ValueError, "stalled interface"):
+            self.interface({5: ("screens.tsv", "file\nprivate label\nunfinished")})
+        entries = (self.out / "phone-progress.tsv").read_text().splitlines()
+        self.assertEqual(len(entries), 1)
+        self.assertRegex(entries[0], r"^\d+\t1\t200$")
 
     def test_rewriting_a_row_is_not_progress(self):
         with self.assertRaisesRegex(ValueError, "stalled interface review after 1/200"):
