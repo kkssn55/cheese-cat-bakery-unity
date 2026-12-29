@@ -158,6 +158,8 @@ ZIP은 촬영 목록의 PNG, 장면별 기록, 완료 수, 누름 표본만 포�
 
 CI 원본이 커서 전송이 불안정하면 [iOS launch](../.github/workflows/ios-launch.yml)의 `compare_runs`에 같은 커밋에서 나온 CI 실행 번호와 iOS 실행 번호를 쉼표로 잇는다. `export_run`은 비운다. 이 경로는 Unity와 시뮬레이터를 다시 실행하지 않는다. [검사 스크립트](../Tools/CI/compare_runs.sh)가 실행 출처, 커밋, 전체 크기, SHA-256을 확인한 뒤 같은 비교기를 돌린다. 원본을 두 조각과 세 조각으로 나눠 전송한다. `ui-comparison`과 조각들을 **같은 빈 폴더에 각각 풀고** `project`를 검사 스크립트가 있는 저장소의 절대 경로로 정한다. 아래를 실행하면 원본 두 개와 비교 결과를 독립적으로 확인할 수 있다. 조각과 비교표는 1일, 최초 촬영 ZIP은 7일 동안 보관한다.
 
+기본 기종은 iPhone이다. iPad를 대조할 때는 `compare_tablet`를 켠다. 이때는 아래 예시의 `ios-interface`를 모두 `ios-tablet-interface`로 바꾸고 비교 명령 끝에 `--phone-size 2360x1640`을 추가한다. 두 조합의 비교표와 분할 파일은 서로 다른 폴더에 받는다.
+
 ```sh
 sha256sum -c parts.sha256
 cat reference-interface.zip.1 reference-interface.zip.2 > reference-interface.zip

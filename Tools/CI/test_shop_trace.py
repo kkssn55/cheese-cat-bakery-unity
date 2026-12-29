@@ -741,9 +741,18 @@ class InvitationTests(unittest.TestCase):
         self.assertEqual((54, 56), (self.cheese[-1]["cash"], self.other[-1]["cash"]))
 
     def test_only_a_sale_can_add_a_tip_after_replying(self):
-        self.assertEqual(4, self.cheese[6]["post"]["left"])
-        self.assertEqual(3, self.other[6]["post"]["left"])
-        verify_invitation(self.other, True)
+        # PlayerPrefs can be sampled on either side of the first checkout.
+        # Exercise both timings even if a new recording hits the same side twice.
+        for settled in (False, True):
+            with self.subTest(settled=settled):
+                rows = self.other.copy()
+                accept = dict(rows[7] if settled else rows[5], event="accepted")
+                if not settled:
+                    accept["post"] = dict(elapsed=0, issue=1, left=4, tip=3, bread=2)
+                rows[6] = accept
+                self.assertEqual(3 if settled else 4, accept["post"]["left"])
+                self.assertEqual(3 if settled else 0, accept["report"]["neighbour"])
+                verify_invitation(rows, True)
         self.cheese[6]["cash"] += 2
         self.cheese[6]["sales"] += 2
         self.cheese[6]["report"]["neighbour"] = 2

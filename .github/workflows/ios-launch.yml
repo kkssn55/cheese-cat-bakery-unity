@@ -15,6 +15,10 @@ on:
         description: '재촬영 없이 두 원본을 비교할 때만 CI 실행 번호와 iOS 실행 번호를 쉼표로 구분해 입력'
         type: string
         default: ''
+      compare_tablet:
+        description: '원본 대조 시 iPhone 대신 iPad A16을 사용'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -239,8 +243,10 @@ jobs:
           retention-days: 7
 
   compare:
-    name: Compare the original desktop and phone galleries
+    name: Compare the original desktop and iOS galleries
     if: inputs.compare_runs != ''
+    env:
+      GALLERY: ${{ inputs.compare_tablet && 'ios-tablet-interface' || 'ios-interface' }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -251,7 +257,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RUNS: ${{ inputs.compare_runs }}
-        run: bash Tools/CI/compare_runs.sh "$RUNS" "$RUNNER_TEMP/pair"
+        run: bash Tools/CI/compare_runs.sh "$RUNS" "$RUNNER_TEMP/pair" "$GALLERY"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: ui-comparison
@@ -276,22 +282,22 @@ jobs:
           retention-days: 1
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: ios-interface.zip.1
-          path: ${{ runner.temp }}/pair/ios-interface.zip.1
+          name: ${{ env.GALLERY }}.zip.1
+          path: ${{ runner.temp }}/pair/${{ env.GALLERY }}.zip.1
           compression-level: 0
           if-no-files-found: error
           retention-days: 1
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: ios-interface.zip.2
-          path: ${{ runner.temp }}/pair/ios-interface.zip.2
+          name: ${{ env.GALLERY }}.zip.2
+          path: ${{ runner.temp }}/pair/${{ env.GALLERY }}.zip.2
           compression-level: 0
           if-no-files-found: error
           retention-days: 1
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: ios-interface.zip.3
-          path: ${{ runner.temp }}/pair/ios-interface.zip.3
+          name: ${{ env.GALLERY }}.zip.3
+          path: ${{ runner.temp }}/pair/${{ env.GALLERY }}.zip.3
           compression-level: 0
           if-no-files-found: error
           retention-days: 1

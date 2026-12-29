@@ -434,6 +434,67 @@ namespace CheeseCat.Tests
             finally { Object.DestroyImmediate(parent); }
         }
 
+        [TestCase(1920,1080,0,0,1,false)]
+        [TestCase(2622,1206,186,60,3,true)]
+        public void ReplacedNoticesRestoreTheSameHeadingOrHintAndLeaveCloseInPlace(
+            int w,int h,int inset,int bottom,int density,bool borrowsRow)
+        {
+            var parent=new GameObject("Notice layout");
+            try
+            {
+                double now=10;
+                var safe=new Rect(inset,bottom,w-inset*2,h-bottom);
+                using var hud=new ShopHud(parent.transform,WorkshopArt.Load(),()=>{},()=>{},()=>now);
+                PaperContrast.Fit(hud,safe,w,h,density);
+                var store=new BakeryBusiness();
+                store.StartService();
+                hud.ConnectBakery(new ShopRun(store),()=>{},v=>{},v=>{},()=>{},()=>{},()=>{},new VillageMix(),()=>{});
+                hud.MainStore(false);
+
+                PaperButton Button(string id) =>
+                    Array.Find(hud.Safe.GetComponentsInChildren<PaperButton>(),b=>b.name==id);
+                void CheckPage(string key,string words)
+                {
+                    Button(key).onClick.Invoke();
+                    Canvas.ForceUpdateCanvases();
+                    var line=Array.Find(hud.Safe.GetComponentsInChildren<Text>(),t=>t.text==words);
+                    Assert.That(line,Is.Not.Null,key);
+                    var position=line.rectTransform.anchoredPosition;
+                    var close=Button("Close page");
+                    var bounds=close.GetComponent<RectTransform>();
+                    var original=new Vector3[4];
+                    bounds.GetWorldCorners(original);
+
+                    hud.Notify("가게 소식");
+                    var notice=hud.Safe.Find("Notice");
+                    Assert.That(line.isActiveAndEnabled,Is.EqualTo(!borrowsRow));
+                    now+=1.95;
+                    hud.Notify("치즈빵 · 보충 목표 4개");
+                    now+=.25; // Past the first notice's deadline only.
+                    hud.Fit(safe,w,h,density);
+                    Assert.That(notice.GetComponentInChildren<Text>().text,Is.EqualTo("치즈빵 · 보충 목표 4개"));
+                    Assert.That(!notice.GetComponent<CanvasGroup>().blocksRaycasts);
+                    Assert.That(line.isActiveAndEnabled,Is.EqualTo(!borrowsRow));
+
+                    now+=1.92;
+                    hud.Fit(safe,w,h,density);
+                    Canvas.ForceUpdateCanvases();
+                    Assert.That(!notice.gameObject.activeSelf && line.isActiveAndEnabled);
+                    Assert.That(line.text,Is.EqualTo(words));
+                    Assert.That(line.rectTransform.anchoredPosition,Is.EqualTo(position));
+                    Assert.That(Button("Close page"),Is.SameAs(close));
+                    var restored=new Vector3[4];
+                    bounds.GetWorldCorners(restored);
+                    Assert.That(restored,Is.EqualTo(original));
+                    close.onClick.Invoke();
+                    Assert.That(hud.Blocked,Is.False);
+                }
+                CheckPage("Calendar","가게 한눈에");
+                CheckPage("Mission","직접 하거나 자동으로 채워도 돼요.");
+            }
+            finally { Object.DestroyImmediate(parent); }
+        }
+
         [Test]
         public void ReleasingAnOldHintCannotDismissANewerSaleOrAnotherFinger()
         {

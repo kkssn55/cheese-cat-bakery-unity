@@ -35,12 +35,18 @@ case "$2" in
         [[ "$4" = *'"reference-interface"'* ]]
         printf '103\\tsha256:%s\\t17\\n' "$(printf 'reference gallery' | sha256sum | cut -c1-64)" ;;
     repos/owner/game/actions/runs/20/artifacts\\?per_page=100)
-        [[ "$4" = *'"ios-interface"'* ]]
-        printf '204\\tsha256:%s\\t13\\n' "$(printf 'phone gallery' | sha256sum | cut -c1-64)" ;;
+        if [[ "$4" = *'"ios-tablet-interface"'* ]]; then
+            printf '205\\tsha256:%s\\t14\\n' "$(printf 'tablet gallery' | sha256sum | cut -c1-64)"
+        else
+            [[ "$4" = *'"ios-interface"'* ]]
+            printf '204\\tsha256:%s\\t13\\n' "$(printf 'phone gallery' | sha256sum | cut -c1-64)"
+        fi ;;
     repos/owner/game/actions/artifacts/103/zip)
         printf 'reference gallery' ;;
     repos/owner/game/actions/artifacts/204/zip)
         printf '%s' "${PHONE:-phone gallery}" ;;
+    repos/owner/game/actions/artifacts/205/zip)
+        printf 'tablet gallery' ;;
     *) exit 3 ;;
 esac
 """)
@@ -48,11 +54,13 @@ esac
         (tools / "compare_interface.py").write_text(
             'import sys\nfrom pathlib import Path\n'
             'assert Path(sys.argv[1]).read_bytes() == b"reference gallery"\n'
-            'assert Path(sys.argv[2]).read_bytes() == b"phone gallery"\n'
+            'tablet = Path(sys.argv[2]).name == "ios-tablet-interface.zip"\n'
+            'assert Path(sys.argv[2]).read_bytes() == (b"tablet gallery" if tablet else b"phone gallery")\n'
+            'assert sys.argv[4:] == ["--phone-size", "2360x1640" if tablet else "2622x1206"]\n'
             'Path(sys.argv[3]).write_text("all frames")\n')
 
-    def check(self, runs="10,20", **env):
-        return subprocess.run([*self.command, runs, "pair"], cwd=self.root, capture_output=True,
+    def check(self, runs="10,20", *device, **env):
+        return subprocess.run([*self.command, runs, "pair", *device], cwd=self.root, capture_output=True,
                               env={"GITHUB_REPOSITORY": "owner/game", "PATH": str(self.root) + ":" + os.environ["PATH"],
                                    **env}, text=True, timeout=10)
 
@@ -73,6 +81,22 @@ esac
         sources = (root / "report/sources.tsv").read_text().splitlines()
         self.assertEqual([s.split("\t")[2] for s in sources], ["artifact", "103", "204"])
         self.assertNotEqual(self.check().returncode, 0)
+
+    def test_tablet_uses_its_own_archive_digest_and_pixel_size(self):
+        result = self.check("10,20", "ios-tablet-interface")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        folder = self.root / "pair"
+        parts = sorted(folder.glob("ios-tablet-interface.zip.?"))
+        self.assertEqual(len(parts), 3)
+        self.assertEqual(b"".join(p.read_bytes() for p in parts), b"tablet gallery")
+        self.assertFalse((folder / "ios-interface.zip").exists())
+        self.assertIn("\t205\tios-tablet-interface\t14\n", (folder / "report/sources.tsv").read_text())
+
+    def test_unknown_gallery_is_rejected_before_creating_output(self):
+        result = self.check("10,20", "ios-launch-ipad-a16")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Unknown iOS gallery", result.stderr)
+        self.assertFalse((self.root / "pair").exists())
 
     def test_invalid_run_parameters_never_start_a_download(self):
         for runs in ("0,1", "10,-20", "10,20,30", "10,20\n", "10,20;false"):

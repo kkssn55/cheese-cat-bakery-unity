@@ -9,6 +9,12 @@ if [[ ! "$runs" =~ ^([1-9][0-9]*),([1-9][0-9]*)$ ]]; then
 fi
 desktop=${BASH_REMATCH[1]}
 mobile=${BASH_REMATCH[2]}
+gallery=${3:-ios-interface}
+case "$gallery" in
+    ios-interface) size=2622x1206 ;;
+    ios-tablet-interface) size=2360x1640 ;;
+    *) echo "Unknown iOS gallery" >&2; exit 1 ;;
+esac
 repo="repos/${GITHUB_REPOSITORY:?}"
 mkdir "$out"
 mkdir "$out/report"
@@ -42,13 +48,13 @@ download() {
 
 printf 'run\tcommit\tartifact\tname\tbytes\n' > "$out/report/sources.tsv"
 download "$desktop" ci reference-interface 2
-download "$mobile" ios-launch ios-interface 3
+download "$mobile" ios-launch "$gallery" 3
 (
     cd "$out"
     sha256sum -c report/archives.sha256
     sha256sum *.zip.? > report/parts.sha256
-    for file in reference-interface.zip ios-interface.zip; do
+    for file in reference-interface.zip "$gallery.zip"; do
         cat "$file".? | cmp "$file" -
     done
 )
-python3 Tools/CI/compare_interface.py "$out/reference-interface.zip" "$out/ios-interface.zip" "$out/report/metrics.tsv"
+python3 Tools/CI/compare_interface.py "$out/reference-interface.zip" "$out/$gallery.zip" "$out/report/metrics.tsv" --phone-size "$size"

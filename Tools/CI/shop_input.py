@@ -243,10 +243,14 @@ class Shop:
             return self.colour(302, 93, (255, 249, 239)) and self.colour(531, 315, YELLOW)
 
         def protected():
-            # A dropped input also leaves the sheet up. Require the actual
-            # second tap's toast (cocoa over cream) on the price page.
-            corner = self.pixels(323, 72, 8, 15).astype(np.int16)
-            return quoted() and np.mean((np.abs(corner - (110, 98, 89)) < 15).all(axis=2)) > .8
+            # A dropped input also leaves the price sheet up. Check both
+            # margins and the lettering of the content-sized repeat hint.
+            if not quoted():
+                return False
+            hint = self.pixels(357, 72, 136, 15).astype(np.int16)
+            cocoa = (np.abs(hint - (110, 98, 89)) < 15).all(axis=2)
+            return (cocoa[:, :7].mean() > .8 and cocoa[:, -7:].mean() > .8
+                    and (hint[:, 12:-17, 0] > 200).mean() > .08)
 
         def paid():
             return self.colour(715, 340, YELLOW) and not quoted()
