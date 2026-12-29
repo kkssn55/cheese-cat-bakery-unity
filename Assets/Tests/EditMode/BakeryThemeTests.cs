@@ -576,7 +576,9 @@ namespace CheeseCat.Tests
             finally { Object.DestroyImmediate(parent); }
         }
 
+        [TestCase(568,320,1)]
         [TestCase(640,360,1)]
+        [TestCase(852,393,1)]
         [TestCase(1920,1080,1)]
         [TestCase(2622,1206,3)]
         [TestCase(2360,1640,2)]
@@ -606,7 +608,15 @@ namespace CheeseCat.Tests
                     Assert.That(row,Is.Not.Null);
                     var labels=row.GetComponentsInChildren<Text>();
                     Assert.That(labels.Length,Is.EqualTo(2));
-                    Assert.That(Array.Exists(labels,t=>t.text==(row==mute ? "음악 음소거" : "전체 소리")));
+                    var title=Array.Find(labels,t=>t!=State(row));
+                    Assert.That(title.text,Is.EqualTo(row==mute ? "음악 음소거" : "전체 소리"));
+                    var face=row.GetComponent<PaperSurface>().Face;
+                    var track=(RectTransform)Knob(row).parent;
+                    var nameBox=title.rectTransform;
+                    Assert.That(nameBox.localPosition.x+nameBox.rect.xMin-face.rect.xMin,
+                        Is.GreaterThanOrEqualTo(art.theme.gap-.01f));
+                    Assert.That(face.rect.xMax-track.localPosition.x-track.rect.xMax,
+                        Is.GreaterThanOrEqualTo(art.theme.gap-.01f));
                     foreach (var label in labels)
                     {
                         Assert.That(label.raycastTarget,Is.False);

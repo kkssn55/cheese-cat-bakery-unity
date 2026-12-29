@@ -115,6 +115,17 @@ namespace CheeseCat.Atelier
                         Mathf.Max(.5f,Mathf.Min(radius,limit)-inset)), "Wrong corner on "+paper.name);
             }
             Need(Mathf.Approximately(paper.Radius,radius) && paper.Thickness==stroke,"Style on "+paper.name);
+            // Check the text quads while the button is down as well as at rest.
+            if (paper.role==PaperRole.Chip && paper.Face.Find("Toggle") is RectTransform track)
+            {
+                var bounds=BoundsOf(paper.Face);
+                float gutter=theme.gap*paper.Face.lossyScale.x;
+                Need(BoundsOf(track).xMax<=bounds.xMax-gutter+.1f,"Switch touches edge on "+measure);
+                foreach (var label in paper.Face.GetComponentsInChildren<Text>())
+                    foreach (var glyph in PrintedQuads(label))
+                        if (glyph.width>0 && glyph.height>0)
+                            Need(glyph.xMin>=bounds.xMin+gutter*.5f,"Switch text touches edge on "+measure);
+            }
             // A switch has a stationary, transparent hit target. Its track
             // and grip are both visible nine-slices, checked separately.
             if (!paper.Ground.enabled)

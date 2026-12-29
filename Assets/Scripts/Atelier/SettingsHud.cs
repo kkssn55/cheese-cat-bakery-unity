@@ -16,12 +16,12 @@ namespace CheeseCat.Atelier
             Title("가게 설정");
 
             float y=FirstY-h/2;
-            float valueWidth=U(100), titleWidth=U(165);
+            float valueWidth=U(100), titleWidth=U(165), inset=U(Theme.gap);
             float step=Touch;
             float left=-Inner/2+titleWidth+step+Gap;
             float right=Inner/2-valueWidth-step-Gap;
-            Label(Leaf,"마을 음악",Theme.body,(-Inner+titleWidth)/2,y,titleWidth,h,TextAnchor.MiddleLeft);
-            var volume=Label(Leaf,"",Theme.body,(Inner-valueWidth)/2,y,valueWidth,h,TextAnchor.MiddleRight);
+            Label(Leaf,"마을 음악",Theme.body,(-Inner+titleWidth+inset)/2,y,titleWidth-inset,h,TextAnchor.MiddleLeft);
+            var volume=Label(Leaf,"",Theme.body,(Inner-valueWidth-inset)/2,y,valueWidth-inset,h,TextAnchor.MiddleRight);
             var track=VolumeBar(left,right,y,h);
             var hint=hintLine=Line("",FooterY+h/2+Gap+TextRow*.77f,Theme.caption);
             float second=y-h-Gap;
@@ -128,13 +128,18 @@ namespace CheeseCat.Atelier
             float w=U(Theme.toggleWidth);
             // The name, state and switch share one stationary hit area. Nothing
             // moves to a different control while a finger crosses this row.
-            float center=(width-Mathf.Max(w,Touch))/2;
+            // The pressed row has rounded ends. Keep the ink and the track
+            // inside them without shrinking the hit area.
+            float edge=width/2-U(Theme.gap);
+            float center=edge-w/2;
             var box=Key(Leaf,id,toggle,x,y,width,h,null,PaperRole.Chip);
             Surface(box).Style(noShadow:true,pressOnly:true);
             var face=Face(box);
-            float usable=width-Mathf.Max(w,Touch)-Gap;
-            Label(face,label,Theme.body,-width/2+usable*.33f,0,usable*.66f,h,TextAnchor.MiddleLeft);
-            Label(face,"",Theme.caption,-width/2+usable*.83f,0,usable*.34f,h).name="State";
+            float usable=2*edge-w-Gap;
+            float stateWidth=Mathf.Min(U(110),usable*.34f);
+            float nameWidth=usable-stateWidth;
+            Label(face,label,Theme.body,-edge+nameWidth/2,0,nameWidth,h,TextAnchor.MiddleLeft);
+            Label(face,"",Theme.caption,-edge+nameWidth+stateWidth/2,0,stateWidth,h).name="State";
             var bed=Gauge(face,"Toggle",center,0,w,U(Theme.toggleHeight),Pigment.Cream200);
             Gauge(bed.transform,"Knob",0,0,U(Theme.thumb),U(Theme.thumb),Pigment.Cream50);
             return box;
