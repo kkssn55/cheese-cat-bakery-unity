@@ -1,0 +1,328 @@
+﻿번호	화면	파일	비교 크기	변화	기준에만 있는 문구	비교 쪽에만 있는 문구	개수 차이
+2	둘러보기 시작	interface/ui-guest.png	568x320	상태를 두 줄로	치즈빵 3개 · 원가 15골드	치즈빵 3개 / 원가 15골드	0
+2	둘러보기 시작	interface/ui-guest.png	640x360	상태를 두 줄로	치즈빵 3개 · 원가 15골드	치즈빵 3개 / 원가 15골드	0
+3	첫날 주방	interface/ui-start.png	568x320	상태를 두 줄로	치즈빵 3개 · 원가 15골드	치즈빵 3개 / 원가 15골드	0
+3	첫날 주방	interface/ui-start.png	640x360	상태를 두 줄로	치즈빵 3개 · 원가 15골드	치즈빵 3개 / 원가 15골드	0
+10	가격과 목표 재고	continuous/live-target.png	568x320	알림이 잠시 자리를 씀	치즈빵		-1
+10	가격과 목표 재고	continuous/live-target.png	640x360	알림이 잠시 자리를 씀	치즈빵		-1
+10	가격과 목표 재고	continuous/live-target.png	852x393	알림이 잠시 자리를 씀	치즈빵		-1
+10	가격과 목표 재고	continuous/live-target.png	2622x1206	알림이 잠시 자리를 씀	치즈빵		-1
+11	자동 보충 시작	continuous/live-refill.png	568x320	상태를 두 줄로	치즈빵 3개 반죽	치즈빵 / 3개 반죽	0
+11	자동 보충 시작	continuous/live-refill.png	640x360	상태를 두 줄로	치즈빵 3개 반죽	치즈빵 / 3개 반죽	0
+12	자동 꺼짐 · 5분 뒤	continuous/return-off.png	568x320	정산 제목과 수치 분리	판매 0개 | 매출 0 | 재료비 0	판매 | 0개 | 매출 | 0 | 0 | 재료비	3
+12	자동 꺼짐 · 5분 뒤	continuous/return-off.png	640x360	정산 제목과 수치 분리	판매 0개 | 매출 0 | 재료비 0	판매 | 0개 | 매출 | 0 | 0 | 재료비	3
+13	첫 자동 판매	continuous/live-sale.png	568x320	상태를 두 줄로	크루아상 2개 반죽	크루아상 / 2개 반죽	0
+13	첫 자동 판매	continuous/live-sale.png	640x360	상태를 두 줄로	크루아상 2개 반죽	크루아상 / 2개 반죽	0
+14	계산대 대기 줄	continuous/return-line.png	568x320	상태를 두 줄로	밀가루 자루를 눌러요	밀가루 자루를 / 눌러요	0
+14	계산대 대기 줄	continuous/return-line.png	640x360	상태를 두 줄로	밀가루 자루를 눌러요	밀가루 자루를 / 눌러요	0
+15	가격 흥정	continuous/return-haggle.png	568x320	상태를 두 줄로	12골드는 비싸대요	12골드는 / 비싸대요	0
+15	가격 흥정	continuous/return-haggle.png	640x360	상태를 두 줄로	12골드는 비싸대요	12골드는 / 비싸대요	0
+16	30분 뒤 정산	continuous/return-summary.png	568x320	정산 제목과 수치 분리	판매 7개 | 매출 94 | 재료비 45	판매 | 7개 | 매출 | 94 | 재료비 | 45	3
+16	30분 뒤 정산	continuous/return-summary.png	640x360	정산 제목과 수치 분리	판매 7개 | 매출 94 | 재료비 45	판매 | 7개 | 매출 | 94 | 재료비 | 45	3
+17	복귀 직후 주방	continuous/return-floor.png	568x320	상태를 두 줄로	치즈빵 1개 반죽	치즈빵 / 1개 반죽	0
+17	복귀 직후 주방	continuous/return-floor.png	640x360	상태를 두 줄로	치즈빵 1개 반죽	치즈빵 / 1개 반죽	0
+20	보상과 다음 목표	continuous/return-next.png	568x320	알림이 잠시 자리를 씀	직접 하거나 자동으로 채워도 돼요.		-1
+20	보상과 다음 목표	continuous/return-next.png	640x360	알림이 잠시 자리를 씀	직접 하거나 자동으로 채워도 돼요.		-1
+20	보상과 다음 목표	continuous/return-next.png	852x393	알림이 잠시 자리를 씀	직접 하거나 자동으로 채워도 돼요.		-1
+20	보상과 다음 목표	continuous/return-next.png	2622x1206	알림이 잠시 자리를 씀	직접 하거나 자동으로 채워도 돼요.		-1
+21	오랜만에 돌아온 가게	continuous/return-capped.png	568x320	정산 제목과 수치 분리	판매 137개 | 매출 1,802 | 재료비 694	판매 | 137개 | 매출 | 1,802 | 재료비 | 694	3
+21	오랜만에 돌아온 가게	continuous/return-capped.png	640x360	정산 제목과 수치 분리	판매 137개 | 매출 1,802 | 재료비 694	판매 | 137개 | 매출 | 1,802 | 재료비 | 694	3
+23	재료비 부족	continuous/return-funds.png	568x320	정산 제목과 수치 분리	판매 0개 | 매출 0 | 재료비 0	판매 | 0개 | 매출 | 0 | 0 | 재료비	3
+23	재료비 부족	continuous/return-funds.png	640x360	정산 제목과 수치 분리	판매 0개 | 매출 0 | 재료비 0	판매 | 0개 | 매출 | 0 | 0 | 재료비	3
+29	증축 후 잔액	interface/ui-bought-Floor.png	568x320	알림이 잠시 자리를 씀	우리 가게 키우기		-1
+29	증축 후 잔액	interface/ui-bought-Floor.png	640x360	알림이 잠시 자리를 씀	우리 가게 키우기		-1
+29	증축 후 잔액	interface/ui-bought-Floor.png	852x393	알림이 잠시 자리를 씀	우리 가게 키우기		-1
+29	증축 후 잔액	interface/ui-bought-Floor.png	2622x1206	알림이 잠시 자리를 씀	우리 가게 키우기		-1
+31	채용 후 잔액	interface/ui-bought-Staff.png	568x320	알림이 잠시 자리를 씀	우리 가게 키우기		-1
+31	채용 후 잔액	interface/ui-bought-Staff.png	640x360	알림이 잠시 자리를 씀	우리 가게 키우기		-1
+31	채용 후 잔액	interface/ui-bought-Staff.png	852x393	알림이 잠시 자리를 씀	우리 가게 키우기		-1
+31	채용 후 잔액	interface/ui-bought-Staff.png	2622x1206	알림이 잠시 자리를 씀	우리 가게 키우기		-1
+33	개점 후 잔액	interface/ui-bought-Branch.png	568x320	알림이 잠시 자리를 씀	우리 가게 키우기		-1
+33	개점 후 잔액	interface/ui-bought-Branch.png	640x360	알림이 잠시 자리를 씀	우리 가게 키우기		-1
+33	개점 후 잔액	interface/ui-bought-Branch.png	852x393	알림이 잠시 자리를 씀	우리 가게 키우기		-1
+33	개점 후 잔액	interface/ui-bought-Branch.png	2622x1206	알림이 잠시 자리를 씀	우리 가게 키우기		-1
+36	납품 준비	continuous/growth-delivery.png	568x320	상태를 두 줄로	후추 · 3개 진열 중	후추 / 3개 진열 중	0
+36	납품 준비	continuous/growth-delivery.png	640x360	상태를 두 줄로	후추 · 3개 진열 중	후추 / 3개 진열 중	0
+37	확장한 매장	continuous/growth-floor.png	568x320	상태를 두 줄로	밀가루 자루를 눌러요	밀가루 자루를 / 눌러요	0
+37	확장한 매장	continuous/growth-floor.png	640x360	상태를 두 줄로	밀가루 자루를 눌러요	밀가루 자루를 / 눌러요	0
+38	납품할 빵 가격	continuous/growth-loaf.png	568x320	알림이 잠시 자리를 씀	식빵		-1
+38	납품할 빵 가격	continuous/growth-loaf.png	640x360	알림이 잠시 자리를 씀	식빵		-1
+38	납품할 빵 가격	continuous/growth-loaf.png	852x393	알림이 잠시 자리를 씀	식빵		-1
+38	납품할 빵 가격	continuous/growth-loaf.png	2622x1206	알림이 잠시 자리를 씀	식빵		-1
+48	지점 복귀 정산	continuous/growth-return.png	568x320	정산 제목과 수치 분리	판매 41개 | 매출 480 | 재료비 176	판매 | 41개 | 매출 | 480 | 재료비 | 176	3
+48	지점 복귀 정산	continuous/growth-return.png	640x360	정산 제목과 수치 분리	판매 41개 | 매출 480 | 재료비 176	판매 | 41개 | 매출 | 480 | 재료비 | 176	3
+49	확장 뒤 새 목표	continuous/growth-goal.png	568x320	알림이 잠시 자리를 씀	직접 하거나 자동으로 채워도 돼요.		-1
+49	확장 뒤 새 목표	continuous/growth-goal.png	640x360	알림이 잠시 자리를 씀	직접 하거나 자동으로 채워도 돼요.		-1
+49	확장 뒤 새 목표	continuous/growth-goal.png	852x393	알림이 잠시 자리를 씀	직접 하거나 자동으로 채워도 돼요.		-1
+49	확장 뒤 새 목표	continuous/growth-goal.png	2622x1206	알림이 잠시 자리를 씀	직접 하거나 자동으로 채워도 돼요.		-1
+52	치즈가 재료를 가지러 가요	continuous/prep-pickup.png	568x320	상태를 두 줄로	밀가루 담으러 가요	밀가루 / 담으러 가요	0
+52	치즈가 재료를 가지러 가요	continuous/prep-pickup.png	640x360	상태를 두 줄로	밀가루 담으러 가요	밀가루 / 담으러 가요	0
+54	재료 준비 완료	continuous/prep-ready.png	568x320	상태를 두 줄로	치즈빵 반죽하기	치즈빵 / 반죽하기	0
+54	재료 준비 완료	continuous/prep-ready.png	640x360	상태를 두 줄로	치즈빵 반죽하기	치즈빵 / 반죽하기	0
+59	창가 테이블 미리보기	interface/ui-trade-seats.png	568x320	상태를 두 줄로	치즈빵 3개 · 원가 15골드	치즈빵 3개 / 원가 15골드	0
+59	창가 테이블 미리보기	interface/ui-trade-seats.png	640x360	상태를 두 줄로	치즈빵 3개 · 원가 15골드	치즈빵 3개 / 원가 15골드	0
+60	첫 자동 판매와 동전	interface/ui-trade-first.png	568x320	상태를 두 줄로	크루아상 2개 반죽	크루아상 / 2개 반죽	0
+60	첫 자동 판매와 동전	interface/ui-trade-first.png	640x360	상태를 두 줄로	크루아상 2개 반죽	크루아상 / 2개 반죽	0
+61	새 가게의 첫 구매 자금	interface/ui-trade-first-savings.png	568x320	상태를 두 줄로	치즈빵 1개 반죽	치즈빵 / 1개 반죽	0
+61	새 가게의 첫 구매 자금	interface/ui-trade-first-savings.png	640x360	상태를 두 줄로	치즈빵 1개 반죽	치즈빵 / 1개 반죽	0
+61	새 가게의 첫 구매 자금	interface/ui-trade-first-savings.png	2360x1640	알림 촬영 시점	자동 보충 시작 · 위에서 끌 수 있어요		-1
+61	새 가게의 첫 구매 자금	interface/ui-trade-first-savings.png	2622x1206	알림 촬영 시점	자동 보충 시작 · 위에서 끌 수 있어요		-1
+64	첫 판매를 이은 확장	interface/ui-trade-first-growth.png	568x320	상태를 두 줄로	치즈빵 1개 반죽	치즈빵 / 1개 반죽	0
+64	첫 판매를 이은 확장	interface/ui-trade-first-growth.png	640x360	상태를 두 줄로	치즈빵 1개 반죽	치즈빵 / 1개 반죽	0
+65	네 자리에서 계속 영업	interface/ui-trade-first-floor.png	568x320	상태를 두 줄로	치즈빵 반죽 중	치즈빵 / 반죽 중	0
+65	네 자리에서 계속 영업	interface/ui-trade-first-floor.png	640x360	상태를 두 줄로	치즈빵 반죽 중	치즈빵 / 반죽 중	0
+65	네 자리에서 계속 영업	interface/ui-trade-first-floor.png	2360x1640	알림 촬영 시점	테이블 완성 · 30골드 사용		-1
+65	네 자리에서 계속 영업	interface/ui-trade-first-floor.png	2622x1206	알림 촬영 시점	테이블 완성 · 30골드 사용		-1
+67	남은 증축비	interface/ui-trade-first-plan.png	568x320	상태를 두 줄로	치즈빵 반죽 중	치즈빵 / 반죽 중	0
+67	남은 증축비	interface/ui-trade-first-plan.png	640x360	상태를 두 줄로	치즈빵 반죽 중	치즈빵 / 반죽 중	0
+69	먼저 판 치즈빵	interface/ui-trade-sold-first.png	568x320	상태를 두 줄로	밀가루 자루를 눌러요	밀가루 자루를 / 눌러요	0
+69	먼저 판 치즈빵	interface/ui-trade-sold-first.png	640x360	상태를 두 줄로	밀가루 자루를 눌러요	밀가루 자루를 / 눌러요	0
+72	할인한 금액만 결제	interface/ui-trade-fund-paid.png	568x320	상태를 두 줄로	밀가루 자루를 눌러요	밀가루 자루를 / 눌러요	0
+72	할인한 금액만 결제	interface/ui-trade-fund-paid.png	640x360	상태를 두 줄로	밀가루 자루를 눌러요	밀가루 자루를 / 눌러요	0
+75	손으로 밀가루 담기	interface/ui-trade-hand-pick.png	568x320	상태를 두 줄로	밀가루 담으러 가요	밀가루 / 담으러 가요	0
+75	손으로 밀가루 담기	interface/ui-trade-hand-pick.png	640x360	상태를 두 줄로	밀가루 담으러 가요	밀가루 / 담으러 가요	0
+81	치즈 쓰다듬기	interface/ui-trade-nuzzle.png	568x320	상태를 두 줄로	치즈빵 3개 · 원가 15골드	치즈빵 3개 / 원가 15골드	0
+81	치즈 쓰다듬기	interface/ui-trade-nuzzle.png	640x360	상태를 두 줄로	치즈빵 3개 · 원가 15골드	치즈빵 3개 / 원가 15골드	0
+82	치즈빵 품절	interface/ui-trade-short.png	568x320	상태를 두 줄로	치즈빵 3개 · 원가 15골드	치즈빵 3개 / 원가 15골드	0
+82	치즈빵 품절	interface/ui-trade-short.png	640x360	상태를 두 줄로	치즈빵 3개 · 원가 15골드	치즈빵 3개 / 원가 15골드	0
+85	구매 직후 카메라	interface/ui-trade-focus.png	568x320	상태를 두 줄로	치즈빵 2개 · 원가 10골드	치즈빵 2개 / 원가 10골드	0
+85	구매 직후 카메라	interface/ui-trade-focus.png	640x360	상태를 두 줄로	치즈빵 2개 · 원가 10골드	치즈빵 2개 / 원가 10골드	0
+86	테이블 네 개	interface/ui-trade-four.png	568x320	상태를 두 줄로	치즈빵 2개 · 원가 10골드	치즈빵 2개 / 원가 10골드	0
+86	테이블 네 개	interface/ui-trade-four.png	640x360	상태를 두 줄로	치즈빵 2개 · 원가 10골드	치즈빵 2개 / 원가 10골드	0
+86	테이블 네 개	interface/ui-trade-four.png	2360x1640	알림 촬영 시점	테이블 완성 · 30골드 사용		-1
+86	테이블 네 개	interface/ui-trade-four.png	2622x1206	알림 촬영 시점	테이블 완성 · 30골드 사용		-1
+90	달력에 진열대 표시	interface/ui-trade-calendar.png	568x320	상태를 두 줄로	치즈빵 2개 · 원가 10골드	치즈빵 2개 / 원가 10골드	0
+90	달력에 진열대 표시	interface/ui-trade-calendar.png	640x360	상태를 두 줄로	치즈빵 2개 · 원가 10골드	치즈빵 2개 / 원가 10골드	0
+98	예산 초과 말풍선	interface/ui-trade-expensive.png	568x320	상태를 두 줄로	13골드는 비싸대요	13골드는 / 비싸대요	0
+98	예산 초과 말풍선	interface/ui-trade-expensive.png	640x360	상태를 두 줄로	13골드는 비싸대요	13골드는 / 비싸대요	0
+100	할인 판매와 동전	interface/ui-trade-paid.png	568x320	상태를 두 줄로	밀가루 자루를 눌러요	밀가루 자루를 / 눌러요	0
+100	할인 판매와 동전	interface/ui-trade-paid.png	640x360	상태를 두 줄로	밀가루 자루를 눌러요	밀가루 자루를 / 눌러요	0
+103	네 명 집계 완료	interface/ui-trade-sample-done.png	568x320	상태를 두 줄로	손님 4/5  ·  진열 1개	손님 4/5 / 진열 1개	0
+103	네 명 집계 완료	interface/ui-trade-sample-done.png	640x360	상태를 두 줄로	손님 4/5  ·  진열 1개	손님 4/5 / 진열 1개	0
+106	이전 빵값으로	interface/ui-trade-reverted.png	568x320	알림이 잠시 자리를 씀	가게 한눈에		-1
+106	이전 빵값으로	interface/ui-trade-reverted.png	640x360	알림이 잠시 자리를 씀	가게 한눈에		-1
+106	이전 빵값으로	interface/ui-trade-reverted.png	852x393	알림이 잠시 자리를 씀	가게 한눈에		-1
+106	이전 빵값으로	interface/ui-trade-reverted.png	2622x1206	알림이 잠시 자리를 씀	가게 한눈에		-1
+111	둘째 날 첫 손님	interface/ui-trade-fresh-day.png	568x320	상태를 두 줄로	밀가루 자루를 눌러요	밀가루 자루를 / 눌러요	0
+111	둘째 날 첫 손님	interface/ui-trade-fresh-day.png	640x360	상태를 두 줄로	밀가루 자루를 눌러요	밀가루 자루를 / 눌러요	0
+112	빵 건네기	interface/ui-trade-serve.png	568x320	상태를 두 줄로	밀가루 자루를 눌러요	밀가루 자루를 / 눌러요	0
+112	빵 건네기	interface/ui-trade-serve.png	640x360	상태를 두 줄로	밀가루 자루를 눌러요	밀가루 자루를 / 눌러요	0
+113	빵 전달과 하트	interface/ui-trade-arc.png	568x320	상태를 두 줄로	밀가루 자루를 눌러요	밀가루 자루를 / 눌러요	0
+113	빵 전달과 하트	interface/ui-trade-arc.png	640x360	상태를 두 줄로	밀가루 자루를 눌러요	밀가루 자루를 / 눌러요	0
+124	품절된 빵만 더 굽기	interface/ui-trade-restock.png	568x320	알림이 잠시 자리를 씀	크루아상		-1
+124	품절된 빵만 더 굽기	interface/ui-trade-restock.png	640x360	알림이 잠시 자리를 씀	크루아상		-1
+124	품절된 빵만 더 굽기	interface/ui-trade-restock.png	852x393	알림이 잠시 자리를 씀	크루아상		-1
+124	품절된 빵만 더 굽기	interface/ui-trade-restock.png	2622x1206	알림이 잠시 자리를 씀	크루아상		-1
+130	새 메뉴로 주문 변경	interface/ui-trade-posted.png	568x320	알림이 잠시 자리를 씀	가게 한눈에		-1
+130	새 메뉴로 주문 변경	interface/ui-trade-posted.png	640x360	알림이 잠시 자리를 씀	가게 한눈에		-1
+130	새 메뉴로 주문 변경	interface/ui-trade-posted.png	852x393	알림이 잠시 자리를 씀	가게 한눈에		-1
+130	새 메뉴로 주문 변경	interface/ui-trade-posted.png	2622x1206	알림이 잠시 자리를 씀	가게 한눈에		-1
+133	다음 손님부터 여섯 종	interface/ui-trade-board-change.png	568x320	알림이 잠시 자리를 씀	가게 한눈에		-1
+133	다음 손님부터 여섯 종	interface/ui-trade-board-change.png	640x360	알림이 잠시 자리를 씀	가게 한눈에		-1
+133	다음 손님부터 여섯 종	interface/ui-trade-board-change.png	852x393	알림이 잠시 자리를 씀	가게 한눈에		-1
+133	다음 손님부터 여섯 종	interface/ui-trade-board-change.png	2622x1206	알림이 잠시 자리를 씀	가게 한눈에		-1
+136	이전 메뉴로	interface/ui-trade-menu-back.png	568x320	알림이 잠시 자리를 씀	가게 한눈에		-1
+136	이전 메뉴로	interface/ui-trade-menu-back.png	640x360	알림이 잠시 자리를 씀	가게 한눈에		-1
+136	이전 메뉴로	interface/ui-trade-menu-back.png	852x393	알림이 잠시 자리를 씀	가게 한눈에		-1
+136	이전 메뉴로	interface/ui-trade-menu-back.png	2622x1206	알림이 잠시 자리를 씀	가게 한눈에		-1
+141	선택한 두 종만 자동으로	interface/ui-trade-new-goals.png	568x320	알림이 잠시 자리를 씀	가게 한눈에		-1
+141	선택한 두 종만 자동으로	interface/ui-trade-new-goals.png	640x360	알림이 잠시 자리를 씀	가게 한눈에		-1
+141	선택한 두 종만 자동으로	interface/ui-trade-new-goals.png	852x393	알림이 잠시 자리를 씀	가게 한눈에		-1
+141	선택한 두 종만 자동으로	interface/ui-trade-new-goals.png	2622x1206	알림이 잠시 자리를 씀	가게 한눈에		-1
+142	복귀 후 팔리지 않은 재고	interface/ui-trade-return-stock.png	568x320	정산 제목과 수치 분리	판매 0개 | 매출 0 | 재료비 0	판매 | 0개 | 매출 | 0 | 0 | 재료비	3
+142	복귀 후 팔리지 않은 재고	interface/ui-trade-return-stock.png	640x360	정산 제목과 수치 분리	판매 0개 | 매출 0 | 재료비 0	판매 | 0개 | 매출 | 0 | 0 | 재료비	3
+147	멜론빵을 팔고 한 칸 확보	interface/ui-trade-open-slot.png	568x320	상태를 두 줄로	치즈빵 1개 반죽	치즈빵 / 1개 반죽	0
+147	멜론빵을 팔고 한 칸 확보	interface/ui-trade-open-slot.png	640x360	상태를 두 줄로	치즈빵 1개 반죽	치즈빵 / 1개 반죽	0
+147	멜론빵을 팔고 한 칸 확보	interface/ui-trade-open-slot.png	2360x1640	알림 촬영 시점	다음 손님 · 멜론빵 한 개		-1
+147	멜론빵을 팔고 한 칸 확보	interface/ui-trade-open-slot.png	2622x1206	알림 촬영 시점	다음 손님 · 멜론빵 한 개		-1
+149	영업 중에 도착한 단골 편지	interface/ui-trade-inbox.png	568x320	상태를 두 줄로	밀가루 자루를 눌러요	밀가루 자루를 / 눌러요	0
+149	영업 중에 도착한 단골 편지	interface/ui-trade-inbox.png	640x360	상태를 두 줄로	밀가루 자루를 눌러요	밀가루 자루를 / 눌러요	0
+152	단골 팁 지급	interface/ui-trade-loyal.png	568x320	상태를 두 줄로	밀가루 자루를 눌러요	밀가루 자루를 / 눌러요	0
+152	단골 팁 지급	interface/ui-trade-loyal.png	640x360	상태를 두 줄로	밀가루 자루를 눌러요	밀가루 자루를 / 눌러요	0
+156	빵과 우유 건네기	interface/ui-trade-serving.png	568x320	상태를 두 줄로	밀가루 자루를 눌러요	밀가루 자루를 / 눌러요	0
+156	빵과 우유 건네기	interface/ui-trade-serving.png	640x360	상태를 두 줄로	밀가루 자루를 눌러요	밀가루 자루를 / 눌러요	0
+159	쿠키 첫 출근	interface/ui-trade-welcome.png	568x320	상태를 두 줄로	밀가루 자루를 눌러요	밀가루 자루를 / 눌러요	0
+159	쿠키 첫 출근	interface/ui-trade-welcome.png	640x360	상태를 두 줄로	밀가루 자루를 눌러요	밀가루 자루를 / 눌러요	0
+162	반죽 담당	interface/ui-trade-baker.png	568x320	알림이 잠시 자리를 씀	업무 배치		-1
+162	반죽 담당	interface/ui-trade-baker.png	640x360	알림이 잠시 자리를 씀	업무 배치		-1
+162	반죽 담당	interface/ui-trade-baker.png	852x393	알림이 잠시 자리를 씀	업무 배치		-1
+162	반죽 담당	interface/ui-trade-baker.png	2622x1206	알림이 잠시 자리를 씀	업무 배치		-1
+163	계산 담당의 첫 판매	interface/ui-trade-clerk.png	568x320	상태를 두 줄로	밀가루 자루를 눌러요	밀가루 자루를 / 눌러요	0
+163	계산 담당의 첫 판매	interface/ui-trade-clerk.png	640x360	상태를 두 줄로	밀가루 자루를 눌러요	밀가루 자루를 / 눌러요	0
+164	계산과 이탈 구별	interface/ui-trade-register.png	568x320	상태를 두 줄로	손님 예산은 10골드	손님 예산은 / 10골드	0
+164	계산과 이탈 구별	interface/ui-trade-register.png	640x360	상태를 두 줄로	손님 예산은 10골드	손님 예산은 / 10골드	0
+167	휴식 시간과 급여	interface/ui-trade-at-rest.png	568x320	알림이 잠시 자리를 씀	업무 배치		-1
+167	휴식 시간과 급여	interface/ui-trade-at-rest.png	640x360	알림이 잠시 자리를 씀	업무 배치		-1
+167	휴식 시간과 급여	interface/ui-trade-at-rest.png	852x393	알림이 잠시 자리를 씀	업무 배치		-1
+167	휴식 시간과 급여	interface/ui-trade-at-rest.png	2622x1206	알림이 잠시 자리를 씀	업무 배치		-1
+168	계산 담당 교대	interface/ui-trade-rotate.png	568x320	알림이 잠시 자리를 씀	업무 배치		-1
+168	계산 담당 교대	interface/ui-trade-rotate.png	640x360	알림이 잠시 자리를 씀	업무 배치		-1
+168	계산 담당 교대	interface/ui-trade-rotate.png	852x393	알림이 잠시 자리를 씀	업무 배치		-1
+168	계산 담당 교대	interface/ui-trade-rotate.png	2622x1206	알림이 잠시 자리를 씀	업무 배치		-1
+169	쿠키의 첫 계산 배지	interface/ui-trade-pin-earned.png	568x320	상태를 두 줄로	밀가루 자루를 눌러요	밀가루 자루를 / 눌러요	0
+169	쿠키의 첫 계산 배지	interface/ui-trade-pin-earned.png	640x360	상태를 두 줄로	밀가루 자루를 눌러요	밀가루 자루를 / 눌러요	0
+170	업무별 도장 수첩	interface/ui-trade-stamps.png	568x320	배지의 두 번째 안내 생략	금배지까지 18번 · 배지는 한 번에 하나만 달아요.		-1
+170	업무별 도장 수첩	interface/ui-trade-stamps.png	640x360	배지의 두 번째 안내 생략	금배지까지 18번 · 배지는 한 번에 하나만 달아요.		-1
+171	잠긴 진열 배지	interface/ui-trade-apprentice.png	568x320	배지의 두 번째 안내 생략	한 번에 한 가지 · 배지를 바꿔도 업무는 그대로예요.		-1
+171	잠긴 진열 배지	interface/ui-trade-apprentice.png	640x360	배지의 두 번째 안내 생략	한 번에 한 가지 · 배지를 바꿔도 업무는 그대로예요.		-1
+172	계산 피로 절약	interface/ui-trade-worn.png	568x320	알림이 잠시 자리를 씀 + 배지의 두 번째 안내 생략	계산 한 번에 피로 -1 · 최저 효율 80% | 금배지까지 18번 · 배지는 한 번에 하나만 달아요.		-2
+172	계산 피로 절약	interface/ui-trade-worn.png	640x360	알림이 잠시 자리를 씀 + 배지의 두 번째 안내 생략	계산 한 번에 피로 -1 · 최저 효율 80% | 금배지까지 18번 · 배지는 한 번에 하나만 달아요.		-2
+172	계산 피로 절약	interface/ui-trade-worn.png	852x393	알림이 잠시 자리를 씀	금배지까지 18번 · 배지는 한 번에 하나만 달아요.		-1
+172	계산 피로 절약	interface/ui-trade-worn.png	2622x1206	알림이 잠시 자리를 씀	금배지까지 18번 · 배지는 한 번에 하나만 달아요.		-1
+174	후추의 진열 금배지	interface/ui-trade-gold-pin.png	568x320	배지의 두 번째 안내 생략	한 번에 한 가지 · 배지를 바꿔도 업무는 그대로예요.		-1
+174	후추의 진열 금배지	interface/ui-trade-gold-pin.png	640x360	배지의 두 번째 안내 생략	한 번에 한 가지 · 배지를 바꿔도 업무는 그대로예요.		-1
+175	앞치마에 달린 배지	interface/ui-trade-pins-floor.png	568x320	상태를 두 줄로	밀가루 자루를 눌러요	밀가루 자루를 / 눌러요	0
+175	앞치마에 달린 배지	interface/ui-trade-pins-floor.png	640x360	상태를 두 줄로	밀가루 자루를 눌러요	밀가루 자루를 / 눌러요	0
+176	배지만 교체하기	interface/ui-trade-pin-switch.png	568x320	배지의 두 번째 안내 생략	금배지까지 12번 · 배지는 한 번에 하나만 달아요.		-1
+176	배지만 교체하기	interface/ui-trade-pin-switch.png	640x360	배지의 두 번째 안내 생략	금배지까지 12번 · 배지는 한 번에 하나만 달아요.		-1
+177	보조 화덕 저축	interface/ui-trade-long-goal.png	568x320	상태를 두 줄로	밀가루 자루를 눌러요	밀가루 자루를 / 눌러요	0
+177	보조 화덕 저축	interface/ui-trade-long-goal.png	640x360	상태를 두 줄로	밀가루 자루를 눌러요	밀가루 자루를 / 눌러요	0
+182	두 판 동시 작업	interface/ui-trade-pair.png	568x320	보조 화덕 이름과 시간	보조 크루아상 11초	크루아상 / 11초	0
+182	두 판 동시 작업	interface/ui-trade-pair.png	640x360	보조 화덕 이름과 시간	보조 크루아상 11초	크루아상 11초	0
+183	확장 구역 둘러보기	interface/ui-trade-pan.png	568x320	보조 화덕 이름과 시간	보조 크루아상 11초	크루아상 / 11초	0
+183	확장 구역 둘러보기	interface/ui-trade-pan.png	640x360	보조 화덕 이름과 시간	보조 크루아상 11초	크루아상 11초	0
+184	매장 확대	interface/ui-trade-near.png	568x320	보조 화덕 이름과 시간	보조 크루아상 10초	크루아상 / 10초	0
+184	매장 확대	interface/ui-trade-near.png	640x360	보조 화덕 이름과 시간	보조 크루아상 10초	크루아상 10초	0
+185	매장 축소	interface/ui-trade-far.png	568x320	보조 화덕 이름과 시간	보조 크루아상 9초	크루아상 / 9초	0
+185	매장 축소	interface/ui-trade-far.png	640x360	보조 화덕 이름과 시간	보조 크루아상 9초	크루아상 9초	0
+186	첫 손님 기록	interface/ui-trade-greeting.png	568x320	상태를 두 줄로	밀가루 자루를 눌러요	밀가루 자루를 / 눌러요	0
+186	첫 손님 기록	interface/ui-trade-greeting.png	640x360	상태를 두 줄로	밀가루 자루를 눌러요	밀가루 자루를 / 눌러요	0
+194	목표·장터 보상 받기	interface/ui-trade-collected.png	568x320	알림이 잠시 자리를 씀	하루 기록		-1
+194	목표·장터 보상 받기	interface/ui-trade-collected.png	640x360	알림이 잠시 자리를 씀	하루 기록		-1
+194	목표·장터 보상 받기	interface/ui-trade-collected.png	852x393	알림이 잠시 자리를 씀	하루 기록		-1
+194	목표·장터 보상 받기	interface/ui-trade-collected.png	2622x1206	알림이 잠시 자리를 씀	하루 기록		-1
+204	본점과 같은 빵을 받는 두 지점	interface/ui-trade-joined.png	568x320	알림이 잠시 자리를 씀	지점 매출 0골드		-1
+204	본점과 같은 빵을 받는 두 지점	interface/ui-trade-joined.png	640x360	알림이 잠시 자리를 씀	지점 매출 0골드		-1
+204	본점과 같은 빵을 받는 두 지점	interface/ui-trade-joined.png	852x393	알림이 잠시 자리를 씀	지점 매출 0골드		-1
+204	본점과 같은 빵을 받는 두 지점	interface/ui-trade-joined.png	2622x1206	알림이 잠시 자리를 씀	지점 매출 0골드		-1
+206	다음 날 변경 예약	interface/ui-trade-pending.png	568x320	알림이 잠시 자리를 씀	지점 매출 11골드		-1
+206	다음 날 변경 예약	interface/ui-trade-pending.png	640x360	알림이 잠시 자리를 씀	지점 매출 11골드		-1
+206	다음 날 변경 예약	interface/ui-trade-pending.png	852x393	알림이 잠시 자리를 씀	지점 매출 11골드		-1
+206	다음 날 변경 예약	interface/ui-trade-pending.png	2622x1206	알림이 잠시 자리를 씀	지점 매출 11골드		-1
+208	본점 손님 몫 보호	interface/ui-trade-protected.png	568x320	알림이 잠시 자리를 씀	지점 매출 23골드		-1
+208	본점 손님 몫 보호	interface/ui-trade-protected.png	640x360	알림이 잠시 자리를 씀	지점 매출 23골드		-1
+208	본점 손님 몫 보호	interface/ui-trade-protected.png	852x393	알림이 잠시 자리를 씀	지점 매출 23골드		-1
+208	본점 손님 몫 보호	interface/ui-trade-protected.png	2622x1206	알림이 잠시 자리를 씀	지점 매출 23골드		-1
+214	두 지점 다음의 목표	interface/ui-trade-after-park.png	568x320	상태를 두 줄로	밀가루 자루를 눌러요	밀가루 자루를 / 눌러요	0
+214	두 지점 다음의 목표	interface/ui-trade-after-park.png	640x360	상태를 두 줄로	밀가루 자루를 눌러요	밀가루 자루를 / 눌러요	0
+222	꽃집 창가 구매	interface/ui-trade-florist.png	568x320	상태를 두 줄로	밀가루 자루를 눌러요	밀가루 자루를 / 눌러요	0
+222	꽃집 창가 구매	interface/ui-trade-florist.png	640x360	상태를 두 줄로	밀가루 자루를 눌러요	밀가루 자루를 / 눌러요	0
+224	세트 손님의 팁	interface/ui-trade-tearoom-sale.png	568x320	상태를 두 줄로	밀가루 자루를 눌러요	밀가루 자루를 / 눌러요	0
+224	세트 손님의 팁	interface/ui-trade-tearoom-sale.png	640x360	상태를 두 줄로	밀가루 자루를 눌러요	밀가루 자루를 / 눌러요	0
+228	자리 비운 동안 받은 창가 팁	interface/ui-trade-decor-return.png	568x320	정산 제목과 수치 분리	판매 239개 | 매출 4,036 | 재료비 1,540	판매 | 239개 | 매출 | 4,036 | 재료비 | 1,540	3
+228	자리 비운 동안 받은 창가 팁	interface/ui-trade-decor-return.png	640x360	정산 제목과 수치 분리	판매 239개 | 매출 4,036 | 재료비 1,540	판매 | 239개 | 매출 | 4,036 | 재료비 | 1,540	3
+231	지친 알바와 달력	interface/ui-trade-shift-alert.png	568x320	상태를 두 줄로	밀가루 자루를 눌러요	밀가루 자루를 / 눌러요	0
+231	지친 알바와 달력	interface/ui-trade-shift-alert.png	640x360	상태를 두 줄로	밀가루 자루를 눌러요	밀가루 자루를 / 눌러요	0
+241	직접 꺼낼 시간과 운반 시간	interface/ui-trade-carry-time.png	568x320	알림이 잠시 자리를 씀	업무 배치		-1
+241	직접 꺼낼 시간과 운반 시간	interface/ui-trade-carry-time.png	640x360	알림이 잠시 자리를 씀	업무 배치		-1
+241	직접 꺼낼 시간과 운반 시간	interface/ui-trade-carry-time.png	852x393	알림이 잠시 자리를 씀	업무 배치		-1
+241	직접 꺼낼 시간과 운반 시간	interface/ui-trade-carry-time.png	2622x1206	알림이 잠시 자리를 씀	업무 배치		-1
+253	손님 한 명 계산 뒤 남은 빵	interface/ui-trade-ticket-sale.png	568x320	상태를 두 줄로	밀가루 꾹 누르면 2개	밀가루 / 꾹 누르면 2개	0
+253	손님 한 명 계산 뒤 남은 빵	interface/ui-trade-ticket-sale.png	640x360	상태를 두 줄로	밀가루 꾹 누르면 2개	밀가루 / 꾹 누르면 2개	0
+262	목표만 바꾼 뒤 두 메뉴의 차이	interface/ui-trade-compare-filled.png	568x320	알림이 잠시 자리를 씀	유지할까, 되돌릴까?		-1
+262	목표만 바꾼 뒤 두 메뉴의 차이	interface/ui-trade-compare-filled.png	640x360	알림이 잠시 자리를 씀	유지할까, 되돌릴까?		-1
+262	목표만 바꾼 뒤 두 메뉴의 차이	interface/ui-trade-compare-filled.png	852x393	알림이 잠시 자리를 씀	유지할까, 되돌릴까?		-1
+262	목표만 바꾼 뒤 두 메뉴의 차이	interface/ui-trade-compare-filled.png	2622x1206	알림이 잠시 자리를 씀	유지할까, 되돌릴까?		-1
+264	지금 필요한 빵과 멈춘 목표	interface/ui-trade-wait-short.png	568x320	상태를 두 줄로	치즈빵 목표 0개	치즈빵 / 목표 0개	0
+264	지금 필요한 빵과 멈춘 목표	interface/ui-trade-wait-short.png	640x360	상태를 두 줄로	치즈빵 목표 0개	치즈빵 / 목표 0개	0
+269	다시 맡긴 보충 목표	interface/ui-trade-wait-on.png	568x320	상태를 두 줄로	치즈빵 1개 반죽	치즈빵 / 1개 반죽	0
+269	다시 맡긴 보충 목표	interface/ui-trade-wait-on.png	640x360	상태를 두 줄로	치즈빵 1개 반죽	치즈빵 / 1개 반죽	0
+270	같은 손님에게 팔린 빵	interface/ui-trade-wait-sale.png	568x320	상태를 두 줄로 + 알림 촬영 시점	치즈빵 1개 반죽	치즈빵 / 1개 반죽 | 치즈빵 · 자동 보충 목표 1개	1
+270	같은 손님에게 팔린 빵	interface/ui-trade-wait-sale.png	640x360	상태를 두 줄로 + 알림 촬영 시점	치즈빵 1개 반죽	치즈빵 / 1개 반죽 | 치즈빵 · 자동 보충 목표 1개	1
+270	같은 손님에게 팔린 빵	interface/ui-trade-wait-sale.png	852x393	알림 촬영 시점		치즈빵 · 자동 보충 목표 1개	1
+270	같은 손님에게 팔린 빵	interface/ui-trade-wait-sale.png	1024x768	알림 촬영 시점		치즈빵 · 자동 보충 목표 1개	1
+275	설비를 사지 않고 수량만 적용	interface/ui-trade-case-kept.png	568x320	알림이 잠시 자리를 씀	가게 한눈에		-1
+275	설비를 사지 않고 수량만 적용	interface/ui-trade-case-kept.png	640x360	알림이 잠시 자리를 씀	가게 한눈에		-1
+275	설비를 사지 않고 수량만 적용	interface/ui-trade-case-kept.png	852x393	알림이 잠시 자리를 씀	가게 한눈에		-1
+275	설비를 사지 않고 수량만 적용	interface/ui-trade-case-kept.png	2622x1206	알림이 잠시 자리를 씀	가게 한눈에		-1
+279	목표를 그대로 두고 구매	interface/ui-trade-case-large.png	568x320	알림이 잠시 자리를 씀	가게 설비		-1
+279	목표를 그대로 두고 구매	interface/ui-trade-case-large.png	640x360	알림이 잠시 자리를 씀	가게 설비		-1
+279	목표를 그대로 두고 구매	interface/ui-trade-case-large.png	852x393	알림이 잠시 자리를 씀	가게 설비		-1
+279	목표를 그대로 두고 구매	interface/ui-trade-case-large.png	2622x1206	알림이 잠시 자리를 씀	가게 설비		-1
+287	빈 계산대의 무료 반죽	interface/ui-trade-mill-door.png	568x320	지원 수량은 수량 키에 표시	재료비 부족 · 치즈빵 한 개 지원	재료비 부족 / 치즈빵 지원	0
+287	빈 계산대의 무료 반죽	interface/ui-trade-mill-door.png	640x360	상태를 두 줄로	재료비 부족 · 치즈빵 한 개 지원	재료비 부족 / 치즈빵 한 개 지원	0
+289	한 번만 재료를 받기	interface/ui-trade-mill-flour.png	568x320	상태를 두 줄로	밀가루 담으러 가요	밀가루 / 담으러 가요	0
+289	한 번만 재료를 받기	interface/ui-trade-mill-flour.png	640x360	상태를 두 줄로	밀가루 담으러 가요	밀가루 / 담으러 가요	0
+290	치즈빵 한 개를 무료로 반죽	interface/ui-trade-mill-mix.png	568x320	상태를 두 줄로	치즈빵 반죽 중	치즈빵 / 반죽 중	0
+290	치즈빵 한 개를 무료로 반죽	interface/ui-trade-mill-mix.png	640x360	상태를 두 줄로	치즈빵 반죽 중	치즈빵 / 반죽 중	0
+290	치즈빵 한 개를 무료로 반죽	interface/ui-trade-mill-mix.png	2360x1640	알림 촬영 시점	밀가루 가게에서 재료를 받았어요.		-1
+290	치즈빵 한 개를 무료로 반죽	interface/ui-trade-mill-mix.png	2622x1206	알림 촬영 시점	밀가루 가게에서 재료를 받았어요.		-1
+291	다시 번 첫 10골드	interface/ui-trade-mill-first-sale.png	568x320	상태를 두 줄로 + 알림 촬영 시점	크루아상 1개 반죽	크루아상 / 1개 반죽 | 밀가루 가게에서 재료를 받았어요.	1
+291	다시 번 첫 10골드	interface/ui-trade-mill-first-sale.png	640x360	상태를 두 줄로 + 알림 촬영 시점	크루아상 1개 반죽	크루아상 / 1개 반죽 | 밀가루 가게에서 재료를 받았어요.	1
+294	이번만 10골드	interface/ui-trade-discount-single.png	568x320	상태를 두 줄로	밀가루 자루를 눌러요	밀가루 자루를 / 눌러요	0
+294	이번만 10골드	interface/ui-trade-discount-single.png	640x360	상태를 두 줄로	밀가루 자루를 눌러요	밀가루 자루를 / 눌러요	0
+296	다음부터 10골드	interface/ui-trade-discount-tag.png	568x320	상태를 두 줄로	치즈빵 1개 반죽	치즈빵 / 1개 반죽	0
+296	다음부터 10골드	interface/ui-trade-discount-tag.png	640x360	상태를 두 줄로	치즈빵 1개 반죽	치즈빵 / 1개 반죽	0
+299	가격표가 이어진 이튿날	interface/ui-trade-discount-next.png	568x320	상태를 두 줄로	밀가루 자루를 눌러요	밀가루 자루를 / 눌러요	0
+299	가격표가 이어진 이튿날	interface/ui-trade-discount-next.png	640x360	상태를 두 줄로	밀가루 자루를 눌러요	밀가루 자루를 / 눌러요	0
+305	단일 메뉴로 결정	interface/ui-trade-fair-accepted.png	568x320	알림이 잠시 자리를 씀	하루 기록		-1
+305	단일 메뉴로 결정	interface/ui-trade-fair-accepted.png	640x360	알림이 잠시 자리를 씀	하루 기록		-1
+305	단일 메뉴로 결정	interface/ui-trade-fair-accepted.png	852x393	알림이 잠시 자리를 씀	하루 기록		-1
+305	단일 메뉴로 결정	interface/ui-trade-fair-accepted.png	2622x1206	알림이 잠시 자리를 씀	하루 기록		-1
+310	장터 보상 한 번	interface/ui-trade-fair-paid.png	568x320	알림이 잠시 자리를 씀	하루 기록		-1
+310	장터 보상 한 번	interface/ui-trade-fair-paid.png	640x360	알림이 잠시 자리를 씀	하루 기록		-1
+310	장터 보상 한 번	interface/ui-trade-fair-paid.png	852x393	알림이 잠시 자리를 씀	하루 기록		-1
+310	장터 보상 한 번	interface/ui-trade-fair-paid.png	2622x1206	알림이 잠시 자리를 씀	하루 기록		-1
+312	먼저 온 손님은 그대로	interface/ui-trade-fair-hold.png	568x320	상태를 두 줄로	크루아상 2개 · 원가 14골드	크루아상 2개 / 원가 14골드	0
+312	먼저 온 손님은 그대로	interface/ui-trade-fair-hold.png	640x360	상태를 두 줄로	크루아상 2개 · 원가 14골드	크루아상 2개 / 원가 14골드	0
+320	식빵 목표를 한 개로	interface/ui-trade-route-ready.png	568x320	알림이 잠시 자리를 씀	지점 매출 0골드		-1
+320	식빵 목표를 한 개로	interface/ui-trade-route-ready.png	640x360	알림이 잠시 자리를 씀	지점 매출 0골드		-1
+320	식빵 목표를 한 개로	interface/ui-trade-route-ready.png	852x393	알림이 잠시 자리를 씀	지점 매출 0골드		-1
+320	식빵 목표를 한 개로	interface/ui-trade-route-ready.png	2622x1206	알림이 잠시 자리를 씀	지점 매출 0골드		-1
+327	치즈빵 한 개씩 두 곳에서	interface/ui-trade-route-sale.png	568x320	상태를 두 줄로	치즈빵 2개 반죽	치즈빵 / 2개 반죽	0
+327	치즈빵 한 개씩 두 곳에서	interface/ui-trade-route-sale.png	640x360	상태를 두 줄로	치즈빵 2개 반죽	치즈빵 / 2개 반죽	0
+328	본점 손님이 남긴 팁	interface/ui-trade-route-tip.png	568x320	상태를 두 줄로	치즈빵 2개 반죽	치즈빵 / 2개 반죽	0
+328	본점 손님이 남긴 팁	interface/ui-trade-route-tip.png	640x360	상태를 두 줄로	치즈빵 2개 반죽	치즈빵 / 2개 반죽	0
+329	한 번 더가 결제가 되지 않게	interface/ui-trade-repeat.png	568x320	알림이 잠시 자리를 씀	창가 테이블		-1
+329	한 번 더가 결제가 되지 않게	interface/ui-trade-repeat.png	640x360	알림이 잠시 자리를 씀	창가 테이블		-1
+329	한 번 더가 결제가 되지 않게	interface/ui-trade-repeat.png	852x393	알림이 잠시 자리를 씀	창가 테이블		-1
+329	한 번 더가 결제가 되지 않게	interface/ui-trade-repeat.png	2622x1206	알림이 잠시 자리를 씀	창가 테이블		-1
+338	판매만 마친 가게	interface/ui-trade-table-covered.png	568x320	상태를 두 줄로	밀가루 자루를 눌러요	밀가루 자루를 / 눌러요	0
+338	판매만 마친 가게	interface/ui-trade-table-covered.png	640x360	상태를 두 줄로	밀가루 자루를 눌러요	밀가루 자루를 / 눌러요	0
+344	팁만 없애기	interface/ui-trade-tip-removed.png	568x320	알림이 잠시 자리를 씀	치즈빵		-1
+344	팁만 없애기	interface/ui-trade-tip-removed.png	640x360	알림이 잠시 자리를 씀	치즈빵		-1
+344	팁만 없애기	interface/ui-trade-tip-removed.png	852x393	알림이 잠시 자리를 씀	치즈빵		-1
+344	팁만 없애기	interface/ui-trade-tip-removed.png	2622x1206	알림이 잠시 자리를 씀	치즈빵		-1
+347	반죽으로 옮긴 뒤	interface/ui-trade-keep-price.png	568x320	알림이 잠시 자리를 씀	업무 배치		-1
+347	반죽으로 옮긴 뒤	interface/ui-trade-keep-price.png	640x360	알림이 잠시 자리를 씀	업무 배치		-1
+347	반죽으로 옮긴 뒤	interface/ui-trade-keep-price.png	852x393	알림이 잠시 자리를 씀	업무 배치		-1
+347	반죽으로 옮긴 뒤	interface/ui-trade-keep-price.png	2622x1206	알림이 잠시 자리를 씀	업무 배치		-1
+353	따로 눌러 휴식	interface/ui-trade-rest-till.png	568x320	알림이 잠시 자리를 씀	쿠키의 업무		-1
+353	따로 눌러 휴식	interface/ui-trade-rest-till.png	640x360	알림이 잠시 자리를 씀	쿠키의 업무		-1
+353	따로 눌러 휴식	interface/ui-trade-rest-till.png	852x393	알림이 잠시 자리를 씀	쿠키의 업무		-1
+353	따로 눌러 휴식	interface/ui-trade-rest-till.png	2622x1206	알림이 잠시 자리를 씀	쿠키의 업무		-1
+356	수동 주방	bakery/01-kitchen.png	568x320	상태를 두 줄로	밀가루 자루를 눌러요	밀가루 자루를 / 눌러요	0
+356	수동 주방	bakery/01-kitchen.png	640x360	상태를 두 줄로	밀가루 자루를 눌러요	밀가루 자루를 / 눌러요	0
+360	골드가 모자랄 때	interface/ui-shortfall.png	568x320	같은 부족액을 한 번 표시	260골드 더 필요해요		-1
+360	골드가 모자랄 때	interface/ui-shortfall.png	640x360	같은 부족액을 한 번 표시	260골드 더 필요해요		-1
+360	골드가 모자랄 때	interface/ui-shortfall.png	852x393	같은 부족액을 한 번 표시	260골드 더 필요해요		-1
+363	식재료 담기	bakery/05-pantry.png	568x320	상태를 두 줄로	밀가루 담으러 가요	밀가루 / 담으러 가요	0
+363	식재료 담기	bakery/05-pantry.png	640x360	상태를 두 줄로	밀가루 담으러 가요	밀가루 / 담으러 가요	0
+366	반죽하기	bakery/06-knead.png	568x320	상태를 두 줄로	치즈빵 반죽 중	치즈빵 / 반죽 중	0
+366	반죽하기	bakery/06-knead.png	640x360	상태를 두 줄로	치즈빵 반죽 중	치즈빵 / 반죽 중	0
+371	진열하기	bakery/10-display.png	568x320	상태를 두 줄로	밀가루 자루를 눌러요	밀가루 자루를 / 눌러요	0
+371	진열하기	bakery/10-display.png	640x360	상태를 두 줄로	밀가루 자루를 눌러요	밀가루 자루를 / 눌러요	0
+372	첫 손님	bakery/11-buyer.png	568x320	상태를 두 줄로	밀가루 자루를 눌러요	밀가루 자루를 / 눌러요	0
+372	첫 손님	bakery/11-buyer.png	640x360	상태를 두 줄로	밀가루 자루를 눌러요	밀가루 자루를 / 눌러요	0
+373	계산 마치기	bakery/12-sale.png	568x320	상태를 두 줄로	밀가루 담으러 가요	밀가루 / 담으러 가요	0
+373	계산 마치기	bakery/12-sale.png	640x360	상태를 두 줄로	밀가루 담으러 가요	밀가루 / 담으러 가요	0
+374	반죽 준비 완료	bakery/24-ready-to-mix.png	568x320	상태를 두 줄로	크루아상 반죽하기	크루아상 / 반죽하기	0
+374	반죽 준비 완료	bakery/24-ready-to-mix.png	640x360	상태를 두 줄로	크루아상 반죽하기	크루아상 / 반죽하기	0
+376	진열대 채우기	bakery/13-restock.png	568x320	상태를 두 줄로	손님 2/5  ·  진열 3개	손님 2/5 / 진열 3개	0
+376	진열대 채우기	bakery/13-restock.png	640x360	상태를 두 줄로	손님 2/5  ·  진열 3개	손님 2/5 / 진열 3개	0
+382	설치 후 잔액	interface/ui-installed.png	568x320	알림이 잠시 자리를 씀	가게 설비		-1
+382	설치 후 잔액	interface/ui-installed.png	640x360	알림이 잠시 자리를 씀	가게 설비		-1
+382	설치 후 잔액	interface/ui-installed.png	852x393	알림이 잠시 자리를 씀	가게 설비		-1
+382	설치 후 잔액	interface/ui-installed.png	2622x1206	알림이 잠시 자리를 씀	가게 설비		-1
+383	넓어진 진열대	bakery/26-expanded.png	568x320	상태를 두 줄로	밀가루 자루를 눌러요	밀가루 자루를 / 눌러요	0
+383	넓어진 진열대	bakery/26-expanded.png	640x360	상태를 두 줄로	밀가루 자루를 눌러요	밀가루 자루를 / 눌러요	0
+387	조합 단서	bakery/42-clue-bowl.png	568x320	상태를 두 줄로	숨은 조합 반죽하기	숨은 조합 / 반죽하기	0
+387	조합 단서	bakery/42-clue-bowl.png	640x360	상태를 두 줄로	숨은 조합 반죽하기	숨은 조합 / 반죽하기	0
+396	주방으로 돌아오기	bakery/29-back.png	568x320	상태를 두 줄로	우유 푸딩 반죽 중	우유 푸딩 / 반죽 중	0
+396	주방으로 돌아오기	bakery/29-back.png	640x360	상태를 두 줄로	우유 푸딩 반죽 중	우유 푸딩 / 반죽 중	0
+398	진열대가 찼을 때	bakery/32-full-case.png	568x320	상태를 두 줄로	진열 10개  ·  문 열기	진열 10개 / 문 열기	0
+398	진열대가 찼을 때	bakery/32-full-case.png	640x360	상태를 두 줄로	진열 10개  ·  문 열기	진열 10개 / 문 열기	0
+404	계량 시작	bakery/39-measure.png	568x320	상태를 두 줄로	밀가루 꾹 누르면 4개	밀가루 / 꾹 누르면 4개	0
+404	계량 시작	bakery/39-measure.png	640x360	상태를 두 줄로	밀가루 꾹 누르면 4개	밀가루 / 꾹 누르면 4개	0
+405	계량 마치기	bakery/40-measured.png	568x320	상태를 두 줄로	손님 예산은 38골드	손님 예산은 / 38골드	0
+405	계량 마치기	bakery/40-measured.png	640x360	상태를 두 줄로	손님 예산은 38골드	손님 예산은 / 38골드	0

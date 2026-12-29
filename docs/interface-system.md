@@ -1,6 +1,6 @@
 # 가게와 마을의 공통 UI
 
-[비교 화면과 측정표](renders/interface/README.md) · [최종 빌드 재촬영](renders/interface/verification.md) · [처음 1분](renders/interface/opening.webm) · [설정과 산책](renders/interface/switches.webm) · [경영과 재미 검증](trading.md#재미-검증-체크리스트)
+[개편 직전 451개 상태의 진단](renders/interface/current/audit.md) · [a0fc687 원본과 측정](renders/interface/current/README.md) · [이전 촬영 기록](renders/interface/verification.md) · [처음 1분](renders/interface/opening.webm) · [설정과 산책](renders/interface/current/walk-settings.webm) · [경영과 재미 검증](trading.md#재미-검증-체크리스트)
 
 주문과 치즈의 동선이 먼저 보이도록 가게 가운데를 비웠다. 위에는 잔액과 최근 분당 수익, 날짜와 다음 투자 비용, 치즈가 하는 일, 자동 상태, 수첩과 설정이 있다. 아래에는 선택한 빵과 다음에 할 수 있는 행동을 놓았다. 창을 닫으면 보던 가게로 돌아온다. 설정·장부를 읽는 동안에는 시간이 멈춘다. 매장 안에서 둘러보거나 가구를 옮기는 중에는 손님도 움직인다.
 
@@ -24,7 +24,7 @@
 | sky-400 | `#7EC3E8` | 안내 |
 | danger-500 | `#D9534F` | 위험 작업 확인용으로 남김 |
 
-13색은 UI가 지정하는 잉크와 바탕색이다. 별도 어두운 색을 추가하지 않고 cocoa-900을 불투명도 45%로 덮는다. HUD 기본 불투명도는 92%다. [종이 셰이더](../Assets/Art/Atelier/PaperPrint.shader)와 한 장의 `ReceiptPaper.png`를 공유한다. 흰 종이와 크림 카드에만 두 크림색으로 같은 종이 결을 찍는다. 치즈색 버튼과 민트색 스위치 위에는 결을 덧입히지 않는다. 종이 결, 가장자리의 부드러운 혼합, 투명도, 실제 가게와 고양이의 조명까지 포함한 스크린샷에는 중간색이 생긴다. 13색 중 임의의 두 색을 글자와 배경으로 섞어 쓰면 안 된다. 실제로 보이는 바탕에서 글자 대비 4.5 이상을 따로 확인한다.
+13색은 UI가 지정하는 잉크와 바탕색이다. 별도 어두운 색을 추가하지 않고 cocoa-900을 불투명도 45%로 덮는다. HUD 기본 불투명도는 92%다. [종이 셰이더](../Assets/Art/Atelier/PaperPrint.shader)와 [종이 결 원본 한 장](../Assets/Art/Interface/interface/stationery.png)을 공유한다. [알약 모양의 그림](../Assets/Art/Interface/interface/off.png)에서 둥근 끝을 잘라 쓴다. 가장 밝은 종이와 크림 카드에는 두 크림색으로 같은 결을 찍는다. 치즈색 버튼과 민트색 스위치 위에는 결을 덧입히지 않는다. 종이 결, 가장자리의 부드러운 혼합, 투명도, 실제 가게와 고양이의 조명까지 포함한 스크린샷에는 중간색이 생긴다. 13색 중 임의의 두 색을 글자와 배경으로 섞어 쓰면 안 된다. 실제로 보이는 바탕에서 글자 대비 4.5 이상을 따로 확인한다.
 
 본문과 제목, 숫자에는 [Bakery Paper Regular](../Assets/Fonts/BakeryPaper-Regular.ttf) 한 벌을 쓴다. 기준 크기는 화면 제목 40, 창 제목 32, 본문 24, 큰 버튼 26, 작은 버튼 22, 캡션 20, 하한 18이다. 행간은 1.35, 자간은 −1%다. [BakeryText](../Assets/Scripts/Atelier/BakeryText.cs)가 숫자마다 같은 폭을 남겨 잔액이 바뀔 때 흔들림을 줄인다. 숫자와 제목의 글자 간격은 실제 픽셀 단위로 맞춘다. 기기에서 22픽셀보다 작은 글자에는 획을 덧칠하지 않아 한글의 안쪽 공간을 남긴다.
 
@@ -32,7 +32,11 @@
 
 [생성 도구](../Tools/Art/bakery_type.py)는 FontTools 4.61.1로 실행한다. `python3 Tools/Art/bakery_type.py --check`로 원본 해시, 기존 글자 모양과 폭, 2,524자 매핑, 게임 문자열에 빠진 글자, 배포 파일 재현 여부를 확인한다. Unity 검수 중에는 화면에 쓰는 글자마다 `Font.HasCharacter`를 확인한다. 현재 배포 파일의 SHA-256은 `35a1d841ef0c1c89071babf015347262cb8f5f69656f4c916198ba2789ef1452`다.
 
-## 이번에 따로 보이던 부분
+## 다시 그리기 전 확인한 자료
+
+[451쌍의 진단표](renders/interface/current/audit.tsv)는 화면마다 읽어야 할 정보, 정렬, 굵기, 크기, 색이 겹친 입력과 비활성·통과 상태를 남긴다. [그림별 실제 위치](renders/interface/current/art-index.tsv)와 [가게의 종이와 그림자](renders/interface/current/materials.tsv)는 원본 이미지와 [두 기기의 7,120개 그림 위치](renders/interface/current/art.tsv)를 대조한다. [짧은 화면에서 생략된 그림](renders/interface/current/compact-art.tsv), [누름과 취소](renders/interface/current/press-sheet.webp), [입력 전후의 좌표와 색](renders/interface/current/press-controls.tsv)도 함께 본다.
+
+## 이전 판에서 따로 보이던 부분
 
 | 화면 | 어색했던 지점 | 이번에 바꾼 부분 |
 |---|---|---|
@@ -53,7 +57,7 @@
 
 [가게 차양](../Assets/Art/Interface/mycat/ui/frame_cream.png)과 [체크무늬 천](../Assets/Art/Interface/interface/tray.png)은 [PaperStock](../Assets/Scripts/Atelier/PaperStock.cs)에서 원본을 잘라 쓴다. [치즈의 포즈](../Assets/Art/Interface/cheese), 빵과 작업 도구도 기존 스프라이트를 재사용한다. [마을 음악](audio-sources.md)은 설정에서 직접 확인할 수 있다. 코드로 그린 도형이나 시스템 그림 문자를 아이콘으로 쓰지 않는다.
 
-지침의 색상 안내가 겹칠 때에는 13색과 본문 대비 4.5를 우선한다. 비활성 표면은 cream-200과 cocoa-900을 쓰고 그림자를 뺀다. 부족한 금액은 위험색만으로 표시하지 않고 필요한 금액과 사유를 글로 쓴다. 알림은 바탕까지 같이 움직여 글자가 사라지기 직전에도 바탕 대비를 유지한다.
+지침의 색상 안내가 겹칠 때에는 13색과 본문 대비 4.5를 우선한다. 비활성 표면은 cream-200과 cocoa-900을 쓰고 그림자를 뺀다. 부족한 금액과 사유도 명암이 또렷한 코코아색 글자로 쓴다. 알림은 바탕까지 같이 움직여 글자가 사라지기 직전에도 바탕 대비를 유지한다.
 
 ## 공통 부품에서 화면까지
 
@@ -100,6 +104,25 @@
 
 위 다섯 장은 Linux에서 568×320, 배율 1에 양옆 59, 아래 21픽셀을 제외한 진단 장면이다. [EditMode 검사](../Assets/Tests/EditMode/BakeryThemeTests.cs)의 `TightCountersKeepTheRecipeAndCentredRushActionClear`에서는 이 조건, 같은 화면에서 여백을 돌려놓은 경우, 640·852·1920 너비를 서로 비교한다.
 
+## 둥근 모서리에 닿는 글자
+
+그림이 눌리면 테두리도 함께 움직인다. 글상자와 사각형의 상하좌우만 비교하면, 둥근 끝을 지나는 획을 놓친다. [실행 중 검사](../Assets/Scripts/Atelier/WorkshopInterfaceCheck.cs)는 글자마다 렌더링할 네 꼭짓점을 종이 안쪽의 곡선과 대조한다. 텍스트가 실제로 보이는 종이에서는 테두리 안쪽으로 최소 0.5 화면 픽셀을 남긴다. 투명한 스위치 행처럼 별도 테두리가 보이지 않으면 그 글자의 크기와 바탕 대비만 검사한다. [장면별 최소 여백](renders/interface/current/rim.tsv)은 `up`과 `down`에 각각 가장 가까운 글자, 가로·세로 여백, 모서리 반경과 선 두께를 담는다. 화면 중심의 여백보다 모서리 여백이 작을 수 있다.
+
+- [달력과 잔액](../Assets/Scripts/Atelier/BakeryHud.cs)은 일수 표기가 9자 이상이면 캡션 크기와 자간을 적용한다. 짧고 둥근 날짜 칸에서는 투자 이름도 가운데로 옮긴다. 금액이 커져도 날짜와 시계의 위치는 남겨 둔다.
+- [복귀 정산](../Assets/Scripts/Atelier/ReturnHud.cs)의 판매량·매출·재료비는 한 칸 폭이 `U(136)` 미만이면 그림과 제목 아래에 수치를 따로 놓는다. 표시 순서와 금액은 그대로다. `U`는 사용 가능한 캔버스에 맞춘 길이다.
+- [영업 화면](../Assets/Scripts/Atelier/TradeHud.cs)의 보조 화덕은 폭이 `U(157)` 미만이면 빵 이름과 남은 초를 나눈다. 화덕을 비우면 원래 높이로 돌려놓는다. 우유 세트 키가 `U(70)`보다 작을 때는 우유병 그림을 25로 줄이고 글자의 아래 여백을 늘린다. 56pt의 입력 영역과 선택 테두리는 유지한다.
+
+[추가 654건](renders/interface/current/examples.tsv)에서 긴 날짜·잔액, 두 화덕 동시 작동과 완료, 세트 켜기와 끄기를 대조했다. 화면 배치를 확인하기 위해 만든 큰 수치도 포함된다. 실제 플레이에서 그만큼의 골드를 벌었다는 뜻은 아니다.
+
+## 좁은 가게에서 달라지는 문구
+
+[문구 대조표](renders/interface/current/layout-text.tsv)는 1920×1080을 기준으로 나머지 여섯 크기에서 달라진 부분만 기록한다. 각 크기에서 버튼을 누르기 전과 누르는 동안에도 문구와 역할을 비교했다. 이 기록에서 ` / `는 줄바꿈, ` | `는 서로 다른 글상자다. 촬영 시점에 따라 2초 알림이 있는 쪽은 달라질 수 있다.
+
+- 복귀 정산은 판매량, 매출, 재료비를 같은 순서로 읽는다. 568·640폭에서는 제목과 값이 두 줄로 나뉜다. 같은 값이 두 번 나와도 각각 대조한다.
+- 182~185번은 작은 화면에서 보조 화덕의 빵 이름과 남은 초가 우선이다. 287번은 568폭에서 지원 수량을 수량 키에 한 번만 쓴다.
+- 170~172·174·176번 배지 창에 설명 한 줄만 들어가는 경우에는 선택 효과나 배지를 바꿀 수 없는 이유를 보여 준다. 172번에서 ‘계산 배지를 달았어요’가 사라지면 효과가 그 자리에 돌아온다.
+- 360번에서 ‘300골드로 배우기’를 누르면 필요한 260골드를 알려 준다. 가격 표시는 그대로 두고, 안내는 손가락을 떼거나 밖으로 옮기면 끝난다. 자동으로 사라지는 [구매 알림](renders/interface/current/notices.tsv)과 구별해 [좁은 화면에서의 복귀](renders/interface/current/compact-return.tsv)도 확인한다.
+
 ## 두 손가락과 취소
 
 한 화면에서 먼저 누른 조작 하나에만 값을 바꾸는 권한이 있다. 빵값을 끄는 동안 다른 손으로 확정하거나, 직원 배치 중에 다른 역할 버튼을 눌러도 두 작업이 겹치지 않는다. 대화 선택지는 같은 손가락이 누르고 놓은 경우만 받는다. 활성화되지 않은 선택지의 이유는 읽을 수 있다. 사용 중인 설명을 다른 안내가 대체했다면 먼저 누른 버튼에서 손을 떼도 새 안내가 남는다.
@@ -145,15 +168,15 @@ Metal에서는 영업 중과 설정·장부를 연 동안 모두 카메라가 �
 
 ## 다시 확인하기
 
-[최종 측정표](renders/interface/final.tsv)는 같은 커밋에서 촬영한 세 해상도를 묶었다. 두 장씩 나란히 보려면 [촬영 실행 기록](renders/interface/verification.md)의 원본 묶음을 압축 해제 없이 아래 순서로 지정한다. 폴더 이름은 새로 만든다. [비교표 스크립트](../Tools/CI/ui_sheets.py)는 Python 3.10 이상과 FreeType·WebP를 지원하는 ImageMagick 7을 쓴다.
+[이번 측정표](renders/interface/current/screens.tsv)는 같은 게임 코드로 확인한 일곱 크기를 묶었다. 두 장씩 나란히 보려면 [촬영 실행 기록](renders/interface/current/README.md)의 원본 묶음을 압축 해제 없이 아래 순서로 지정한다. 폴더 이름은 새로 만든다. [비교표 스크립트](../Tools/CI/ui_sheets.py)는 Python 3.10 이상과 FreeType·WebP를 지원하는 ImageMagick 7을 쓴다.
 
 ```sh
-python3 Tools/CI/ui_sheets.py reference-interface.zip ios-interface.zip docs/renders/interface/final.tsv new-gallery
+python3 Tools/CI/ui_sheets.py reference-interface.zip ios-interface.zip docs/renders/interface/current/screens.tsv new-gallery
 ```
 
-촬영 순서가 달라져도 파일명과 화면 이름이 맞아야 하며, PNG의 SHA-256이 측정표와 일치해야 한다. [65장 모음](renders/interface/README.md)에는 번호·제목과 측정값을 게임 화면 밖에 표시했다. 이후 촬영에서는 `compare_interface.py`에 `--baseline docs/renders/interface/final.tsv`를 지정해 터치 대상의 이름과 좌표·크기까지 대조한다.
+촬영 순서가 달라져도 파일명과 화면 이름이 맞아야 하며, PNG의 SHA-256이 측정표와 일치해야 한다. [65장 모음](renders/interface/current/README.md)에는 번호·제목과 측정값을 게임 화면 밖에 표시했다. 이후 촬영에서는 `compare_interface.py`에 `--baseline docs/renders/interface/current/screens.tsv`를 지정해 터치 대상의 이름과 좌표·크기까지 대조한다.
 
-[장면 목록](../Tools/CI/ui_states.tsv)에는 가게와 마을의 55개 페이지와 오븐 러시를 포함한 451개 상태가 있다. 저장을 보호하는 첫 화면부터 버튼을 누르는 순간, 주문과 보상, 결산, 마을, 첫 영업, 바쁜 가게까지 같은 순서로 검수한다. [기기별 결과](renders/interface/README.md#두-해상도에서-같은-장면-찾기)에서 번호를 찾을 수 있다.
+[장면 목록](../Tools/CI/ui_states.tsv)에는 가게와 마을의 55개 페이지와 오븐 러시를 포함한 451개 상태가 있다. 저장을 보호하는 첫 화면부터 버튼을 누르는 순간, 주문과 보상, 결산, 마을, 첫 영업, 바쁜 가게까지 같은 순서로 검수한다. [기기별 결과](renders/interface/current/README.md#두-해상도에서-같은-장면-찾기)에서 번호를 찾을 수 있다.
 
 터치 영역은 버튼을 누르는 동안에도 가로·세로 모두 **56pt** 이상이어야 한다. 화면의 인치당 픽셀 수를 160으로 나눈 값만으로 iOS의 1pt를 구할 수 없다. 예를 들어 iPad A16에서 이 방법은 1.65배를 주지만 실제 창은 2배다. 수정 전에는 마을의 92.9픽셀짜리 버튼이 46.45pt에 그쳤다. [iOS 연동 코드](../Assets/Plugins/iOS/CheeseCatMotion.mm)에서 Unity의 실제 창을 표시하는 뷰의 `contentScaleFactor`를 읽는다. [ShopHud](../Assets/Scripts/Atelier/ShopHud.cs)는 1, 이 배율, `Screen.dpi / 160` 중 큰 값으로 최소 크기를 구하고 기준 캔버스 단위로 올림한다. 뷰가 아직 없는 첫 프레임과 Linux 촬영에서는 기존 가로 화면 보정을 쓴다. [시뮬레이터 검사](../Tools/CI/ios_launch.py)는 HUD 측정이 끝나면 iPhone 17에서 3배·168px, iPad A16에서 2배·112px 하한을 별도로 확인한다. 실기기에서 손으로 누르는 검증은 따로 진행해야 한다.
 
@@ -165,10 +188,10 @@ python3 Tools/CI/ui_sheets.py reference-interface.zip ios-interface.zip docs/ren
 
 **그림과 글자**는 다른 경로로 확인한다. 일반 종이와 버튼은 잘라 쓴 스프라이트, 색상과 반경을 대조한다. 아이콘과 삽화는 셰이더가 원래의 RGB를 덮어쓰기 때문에 각 재질에 넘긴 여덟 가지 잉크도 팔레트와 대조한다. 제목 원본과 같은 종이 결을 사용하는지 검사한다. 따로 인쇄하지 않는 것은 카메라가 그린 매장과 플레이어가 저장한 가게 사진이다. 사용자 이름은 시스템 이모지를 입력할 수 없으며 화면 글자는 지정한 글꼴에 실제로 있는지 확인한다.
 
-[기록 검증 테스트](../Tools/CI/test_interface_evidence.py)는 [화면별 점검표](renders/interface/comparison.tsv)의 12개 항목과 실제 촬영 목록을 대조한다. 누르기 전과 누른 동안의 바탕색·글자색·불투명도로 대비를 다시 계산한다. 색상 조합 표에 있는 78가지 중 본문 대비에 미달하는 조합은 배경·테두리 등에만 쓴다. [터치 영역](renders/interface/touch.tsv)은 여섯 크기에서 가로·세로와 최소 간격, 안전 여백, 입력을 받은 위치를 검증한다. [버튼 확인](renders/interface/press-controls.tsv)에서는 누른 순간 표면의 절반 이상이 눈에 띄게 바뀌고, 밖에서 놓았을 때 누르기 전과 같아야 한다. 이 검사는 저장한 자료를 대조한다. 사진을 새로 찍으려면 Unity 플레이어와 시뮬레이터를 실행한다.
+[기록 검증 테스트](../Tools/CI/test_interface_evidence.py)는 [화면별 점검표](renders/interface/current/checklist.tsv)의 12개 항목과 실제 촬영 목록을 대조한다. [원본 검사](../Tools/CI/test_interface_sources.py)는 Unity를 열기 전에도 폰트와 종이의 연결, 10개 프리팹의 순서와 색, 표시 문구의 이모지와 HUD의 도형 그리기 호출을 검사한다. 누르기 전과 누른 동안의 바탕색·글자색·불투명도로 대비를 다시 계산한다. 색상 조합 표에 있는 78가지 중 본문 대비에 미달하는 조합은 배경·테두리 등에만 쓴다. [기존 터치 영역](renders/interface/touch.tsv)과 [일곱 크기에서 다시 누른 기록](renders/interface/current/screens.tsv)에서 가로·세로와 최소 간격, 안전 여백, 입력을 받은 위치를 검증한다. [버튼 확인](renders/interface/press-controls.tsv)에서는 누른 순간 표면의 절반 이상이 눈에 띄게 바뀌고, 밖에서 놓았을 때 누르기 전과 같아야 한다. 이 검사는 저장한 자료를 대조한다. 사진을 새로 찍으려면 Unity 플레이어와 시뮬레이터를 실행한다.
 
 ```sh
-python3 -m unittest discover -s Tools/CI -p 'test_interface_evidence.py'
+python3 -m unittest discover -s Tools/CI -p 'test_interface_*.py'
 ```
 
 CI에서 받은 두 ZIP은 풀지 않고 바로 비교할 수 있다. Python 3.10 이상을 사용한다. 기본 크기는 각각 1920×1080, 2622×1206이다. 해상도가 다른 휴대폰에는 `--phone-size 가로x세로`를 지정한다. 처음 비교할 때는 `--baseline`을 생략한다. 검수 자료와 승인된 기준본을 구별하고, 이전 파일을 덮어쓰지 않는다.
@@ -176,10 +199,10 @@ CI에서 받은 두 ZIP은 풀지 않고 바로 비교할 수 있다. Python 3.1
 ```sh
 python3 Tools/CI/compare_interface.py reference-interface.zip ios-interface.zip current.tsv
 python3 Tools/CI/compare_interface.py reference-interface.zip ios-interface.zip differences.tsv --baseline prior.tsv
-python3 Tools/CI/compare_interface.py reference-interface.zip ios-tablet-interface.zip ipad.tsv --phone-size 2360x1640 --baseline docs/renders/interface/final.tsv
+python3 Tools/CI/compare_interface.py reference-interface.zip ios-tablet-interface.zip ipad.tsv --phone-size 2360x1640 --baseline docs/renders/interface/current/screens.tsv
 ```
 
-[최종 촬영 기록](renders/interface/final.tsv)은 세 기기를 한 표에 담는다. 비교할 두 해상도가 모두 있어야 한다. 예전 두 기기 기록도 계속 읽을 수 있다. `contacts`가 있는 표를 기준으로 삼으면 같은 기기의 버튼 이름·상태·위치·크기가 바뀔 때 `changes`에 `contacts`가 남는다. 버튼 기록 순서가 달라져도 이름별 위치가 같으면 바뀐 것으로 세지 않는다. 예전 기록에 좌표가 없을 때는 비교할 수 없는 사실을 알리고, 새 기록에서 좌표가 사라지면 검사를 중단한다. `responsive-labels`는 서로 다른 두 기기의 글상자 개수가 다르다는 뜻이다. 이전 빌드와 달라진 항목은 같은 열에 따로 적힌다.
+[촬영 기록](renders/interface/current/screens.tsv)은 일곱 크기를 한 표에 담는다. [직전 기록](renders/interface/final.tsv)에는 큰 세 크기만 있다. 비교할 두 해상도가 모두 있어야 한다. 예전 두 기기 기록도 계속 읽을 수 있다. `contacts`가 있는 표를 기준으로 삼으면 같은 기기의 버튼 이름·상태·위치·크기가 바뀔 때 `changes`에 `contacts`가 남는다. 버튼 기록 순서가 달라져도 이름별 위치가 같으면 바뀐 것으로 세지 않는다. 예전 기록에 좌표가 없을 때는 비교할 수 없는 사실을 알리고, 새 기록에서 좌표가 사라지면 검사를 중단한다. `responsive-labels`는 서로 다른 두 기기의 글상자 개수가 다르다는 뜻이다. 이전 빌드와 달라진 항목은 같은 열에 따로 적힌다.
 
 ZIP은 촬영 목록의 PNG, 장면별 기록, 완료 수, 누름 표본만 포함해야 한다. [비교 도구](../Tools/CI/compare_interface.py)는 압축을 푼 원본 PNG의 SHA-256을 기록한다. 합성된 화면 전체의 변화와 배치 변화를 구별할 수 있도록 기준본의 같은 파일·크기에서 값이 바뀐 열 이름, 해상도 간 차이는 `responsive-labels`, `responsive-art`, `responsive-surfaces`로 따로 남긴다. 최저 대비 지점은 Unity 기준 왼쪽 아래가 원점이다. PNG 위에서 보려면 세로 위치를 `높이 - 1 - y`로 바꾼다.
 

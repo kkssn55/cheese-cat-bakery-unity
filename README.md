@@ -4,11 +4,11 @@
 
 ## 가게와 마을 화면 비교
 
-[같은 장면 451쌍](docs/renders/interface/README.md) · [최종 빌드 재촬영](docs/renders/interface/verification.md) · [장면별 점검표](docs/renders/interface/comparison.tsv) · [공통 UI](docs/interface-system.md) · [가격과 메뉴를 바꿔 보기](docs/trading.md)
+[화면별 문제 진단](docs/renders/interface/current/audit.md) · [개편 전 화면 451쌍](docs/renders/interface/current/README.md) · [수정 전후](docs/renders/interface/current/changes-1.webp) · [장면별 점검표](docs/renders/interface/current/checklist.tsv) · [공통 UI](docs/interface-system.md) · [가격과 메뉴를 바꿔 보기](docs/trading.md)
 
 [![화면 위에 잔액과 날짜를 읽고 아래에서 빵을 고르는 첫날의 가게](docs/renders/interface/play/opening-new-shop.png)](docs/renders/interface/opening.webm)
 
-PR #32의 검수 화면입니다. 왼쪽 위 잔액 옆에 있는 날짜를 누르면 **가게 한눈에**가 열립니다. **첫 판 자동**을 누르면 치즈가 치즈빵 한 판부터 굽습니다. 직접 재료를 담거나 다른 빵을 준비해도 됩니다. [손으로 한 판 굽기](docs/renders/interface/manual.webm)와 [설정에서 마을로 이동하기](docs/renders/interface/switches.webm)를 볼 수 있습니다. TestFlight에 올라간 실행 복구판과 촬영한 코드가 다릅니다.
+PR #32의 검수 화면입니다. 왼쪽 위 잔액 옆에 있는 날짜를 누르면 **가게 한눈에**가 열립니다. **첫 판 자동**을 누르면 치즈가 치즈빵 한 판부터 굽습니다. 직접 재료를 담거나 다른 빵을 준비해도 됩니다. [손으로 한 판 굽기](docs/renders/interface/manual.webm)와 [설정에서 마을로 이동하기](docs/renders/interface/current/walk-settings.webm)를 볼 수 있습니다. TestFlight에 올라간 실행 복구판과 촬영한 코드가 다릅니다.
 
 ## 실행
 
@@ -72,7 +72,7 @@ dotnet run --project Tools/CoreTests/CoreTests.csproj -c Release -- --noresult -
 
 자동 검사는 파일 해시, GUID, 에디터의 스프라이트·모델 임포트, 실제 씬의 버튼 동선, 저장 복원, 가로 화면 터치 영역을 다룹니다. CI 결과는 커밋별 [Actions](https://github.com/kkssn55/cheese-cat-bakery-unity/actions)에서 확인합니다.
 
-실기기에서는 640·852 가로 화면, 좌우 노치와 홈 인디케이터, 글자 대비 4.5:1 이상, 최소 터치 56pt, 겹침·잘림 0건, 원화 일관성, 첫 실행과 복귀, 조작감과 재미를 확인해야 합니다. 본문은 1080p 환산 30px 이상을 유지하고 시스템 이모지와 도형 대체 이미지를 쓰지 않습니다. 자동 검사만으로 실기기 QA를 통과 처리하지 않습니다.
+실기기에서는 640·852 가로 화면, 좌우 노치와 홈 인디케이터, 글자 대비 4.5:1 이상, 최소 터치 56pt, 겹침·잘림 0건, 원화 일관성, 첫 실행과 복귀, 조작감과 재미를 확인해야 합니다. [공통 테마](docs/interface-system.md)의 1920×1080 기준 본문은 24, 버튼은 26, 가장 작은 글자는 누르는 중에도 18 이상입니다. 시스템 이모지와 도형 대체 이미지를 쓰지 않습니다. 자동 검사만으로 실기기 QA를 통과 처리하지 않습니다.
 
 ## 운영 기준
 

@@ -114,6 +114,107 @@ class InterfaceEvidenceTests(unittest.TestCase):
             self.assertEqual(header[:4] + header[8:], b"RIFFWEBP", sheet)
             self.assertEqual(int.from_bytes(header[4:8], "little") + 8, sheet.stat().st_size, sheet)
 
+    def test_checklist_uses_the_latest_pair_and_all_seven_pressed_layouts(self):
+        screens, rim, actives = defaultdict(dict), defaultdict(list), defaultdict(list)
+        for row in records("current/screens.tsv"):
+            screens[row["file"]][row["size"]] = row
+        for row in records("current/rim.tsv"):
+            rim[row["file"]].extend(float(row[p + "Clear"]) for p in ("up", "down"))
+        for row in records("current/press.tsv"):
+            actives[row["file"]].append(float(row["after"]))
+        checks = ("패널 바탕", "버튼과 반경", "글꼴과 크기", "그림자", "아이콘", "닫기와 뒤로",
+                  "재화 바", "선택 표시", "팝업과 순서", "그림과 문구", "안전영역과 대비", "눌림 반응")
+        for latest, old in zip(records("current/checklist.tsv"), records("comparison.tsv"), strict=True):
+            key = latest["파일"]
+            layouts = screens.pop(key)
+            self.assertEqual(len(layouts), 7, key)
+            for field in ("번호", "화면군", "화면", "파일", "구성"):
+                self.assertEqual(latest[field], old[field], (key, field))
+            for field in (*checks, "화면별 메모"):
+                self.assertTrue(latest[field].strip(), (key, field))
+            for row in layouts.values():
+                self.assertEqual((row["controls"], row["primaries"]),
+                                 (latest["터치 대상"], latest["주 버튼"]), key)
+            minima = [min(float(layouts[size][k]) for size in NATIVE)
+                      for k in ("minText", "minTouchPt", "contrast")]
+            self.assertEqual(latest["글꼴과 크기"], "Bakery Paper · 최소 %g" % minima[0], key)
+            self.assertEqual(latest["안전영역과 대비"], "%gpt · %g대 1" % tuple(minima[1:]), key)
+            self.assertEqual(len(rim[key]), 14, key)
+            self.assertEqual(len(actives[key]), 7, key)
+            self.assertEqual(float(latest["일곱 크기 눌림 대비"]), min(actives.pop(key)), key)
+            self.assertEqual(float(latest["일곱 크기 안쪽 여백 px"]), min(rim.pop(key)), key)
+        self.assertFalse(screens or rim or actives)
+
+    def test_panel_card_and_key_shadows_match_the_visible_art(self):
+        def histogram(value):
+            counts = Counter()
+            for entry in value.split("|") if value else ():
+                key, number = entry.rsplit("=", 1)
+                self.assertNotIn(key, counts)
+                self.assertGreater(int(number), 0)
+                counts[key] = int(number)
+            return counts
+
+        screens = {(r["size"], r["file"]): r for r in records("current/screens.tsv") if r["size"] in NATIVE}
+        grouped = defaultdict(dict)
+        self.assertEqual(len(screens), 902)
+        for item in records("current/materials.tsv"):
+            size, name = item["size"], item["file"]
+            key = size, name
+            capture = screens.pop(key)
+            for field in ("index", "surfaces", "art"):
+                self.assertEqual(item[field], capture[field], (key, field))
+            sprites = histogram(item["sprites"])
+            self.assertEqual(sum(sprites.values()), int(capture["art"]), key)
+            self.assertLessEqual(int(item["titles"]), 1, key)
+            for source in sprites:
+                style, sprite = source.split("@", 1)
+                self.assertIn(style, ("Icon", "Food", "Portrait", "Awning", "Linen", "Title"), key)
+                self.assertTrue(sprite.strip(), key)
+                if sprite in ("coin", "close"):
+                    self.assertEqual(style, "Icon", key)
+            # Dragging a table into the kitchen also shows an X. The drop
+            # marker is not a dismiss action (TradeHud.SeatTarget).
+            invalid_drop = name == "interface/ui-trade-reject.png"
+            if invalid_drop:
+                self.assertEqual((capture["page"], capture["close"]), ("Floor", "0"), key)
+            self.assertEqual(sprites["Icon@close"], int(capture["close"]) + int(invalid_drop), key)
+
+            layers, tints = histogram(item["layers"]), histogram(item["tints"])
+            self.assertEqual(sum(layers.values()), int(item["visible"]), key)
+            self.assertLessEqual(int(item["visible"]), int(capture["surfaces"]), key)
+            # A hidden hit surface is not a shadow. One visible layer has
+            # either a single drop or no shadow at all.
+            key_count = card_count = panel_count = 0
+            for layer, count in layers.items():
+                role, distance = layer.split("@")
+                if role in ("Panel", "Dialogue"):
+                    self.assertEqual(distance, "8", key)
+                    panel_count += count
+                elif role in ("Toast", "Gauge"):
+                    self.assertEqual(distance, "0", key)
+                else:
+                    self.assertIn(distance, ("0", "1", "4"), key)
+                    if role in ("Primary", "Secondary", "Icon"):
+                        key_count += count if distance != "0" else 0
+                    else:
+                        self.assertIn(role, ("Tab", "Card", "Chip"), key)
+                        card_count += count if distance != "0" else 0
+            self.assertEqual(panel_count, int(capture["panels"]) + int(capture["dialogues"]), key)
+            self.assertEqual(tints["Cocoa900@46"], panel_count, key)
+            self.assertEqual(tints["Cocoa900@31"], card_count, key)
+            self.assertEqual(sum(tints.values()), panel_count + card_count + key_count, key)
+            for shade in tints:
+                self.assertRegex(shade, r"^(Cocoa900@(31|46)|(Cheese600|Cocoa300)@(235|255))$", key)
+            grouped[name][size] = layers, tints, sprites, item["titles"]
+        self.assertFalse(screens)
+        for item in records("current/checklist.tsv"):
+            name = item["파일"]
+            comparison = grouped.pop(name)
+            self.assertEqual(comparison[NATIVE[0]], comparison[NATIVE[1]], name)
+            self.assertNotIn("또는", item["그림자"], name)
+        self.assertFalse(grouped)
+
     def test_tablet_has_the_same_labels_and_illustrations_as_the_reference(self):
         reference = list(records("metrics.tsv"))[::2]
         tablet = list(records("tablet.tsv"))
@@ -131,9 +232,15 @@ class InterfaceEvidenceTests(unittest.TestCase):
             self.assertFalse(row["changes"], row["file"])
 
     def test_all_sheet_frames_match_the_two_archived_sources(self):
-        pages = ui_sheets.paired(records("final.tsv"), records("comparison.tsv"), ui_review.capture_list())
-        sheets = iter(records("sheets.tsv"))
-        frames = iter(records("sheet-match.tsv"))
+        self.check_sheet_frames("", "final.tsv")
+
+    def test_latest_sheet_frames_match_the_two_archived_sources(self):
+        self.check_sheet_frames("current/", "screens.tsv")
+
+    def check_sheet_frames(self, folder, metrics):
+        pages = ui_sheets.paired(records(folder + metrics), records("comparison.tsv"), ui_review.capture_list())
+        sheets = iter(records(folder + "sheets.tsv"))
+        frames = iter(records(folder + "sheet-match.tsv"))
         for start in range(0, len(pages), 7):
             batch = pages[start:start + 7]
             first, last = batch[0][0], batch[-1][0]
@@ -141,7 +248,12 @@ class InterfaceEvidenceTests(unittest.TestCase):
             entry = next(sheets)
             self.assertEqual((entry["sheet"], int(entry["first"]), int(entry["last"])), (name, first, last))
             self.assertEqual(int(entry["frames"]), 2 * len(batch))
-            raw = (REPORT / name).read_bytes()
+            # Identical pages share the earlier WebP. A changed page always
+            # exists in the new folder and has its own digest.
+            photo = REPORT / folder / name
+            if folder and not photo.exists():
+                photo = REPORT / name
+            raw = photo.read_bytes()
             self.assertEqual(int(entry["bytes"]), len(raw))
             self.assertEqual(hashlib.sha256(raw).hexdigest(), entry["sha256"])
             for slot, (number, _, pair) in enumerate(batch):
@@ -161,9 +273,13 @@ class InterfaceEvidenceTests(unittest.TestCase):
         self.assertIsNone(next(sheets, None))
 
     def test_native_pixel_differences_have_locations(self):
-        detail = {(r["size"], r["file"]): r for r in records("pixel-review.tsv")}
-        self.assertEqual(len(detail), sum(1 for _ in records("pixel-review.tsv")))
-        for row in records("final.tsv"):
+        self.check_pixel_locations("final.tsv", "pixel-review.tsv")
+        self.check_pixel_locations("current/screens.tsv", "current/pixel-review.tsv")
+
+    def check_pixel_locations(self, frames, review):
+        detail = {(r["size"], r["file"]): r for r in records(review)}
+        self.assertEqual(len(detail), sum(1 for _ in records(review)))
+        for row in records(frames):
             key = row["size"], row["file"]
             w, h = map(int, row["size"].split("x"))
             count = int(row["gt5"])
@@ -183,6 +299,8 @@ class InterfaceEvidenceTests(unittest.TestCase):
             self.assertLessEqual(count, (right + 1 - x) * (bottom + 1 - y))
             for field in ("inTouch", "inTextBoxEstimate"):
                 self.assertTrue(0 <= int(spot[field]) <= count, key)
+            self.assertEqual(bool(int(spot["inTouch"])), bool(spot["keys"]), key)
+            self.assertEqual(bool(int(spot["inTextBoxEstimate"])), bool(spot["nearLabels"]), key)
         self.assertFalse(detail)
 
     def test_hud_notices_leave_controls_in_place(self):
@@ -207,10 +325,15 @@ class InterfaceEvidenceTests(unittest.TestCase):
         self.assertFalse(wanted)
 
     def test_simulator_walk_preserves_landscape_and_shot_order(self):
+        for folder in ("", "current/"):
+            with self.subTest(folder=folder):
+                self.check_simulator_walk(folder)
+
+    def check_simulator_walk(self, folder):
         expected = ("walk", "village-first", "prep-book", "prep-choice", "prep-ready", "village-open",
                     "village-walk", "village-hello", "village-pair", "village-fountain",
                     "village-park", "village-bridge", "village-back")
-        shots = iter(records("ios-walk.tsv"))
+        shots = iter(records(folder + "ios-walk.tsv"))
         hashes = set()
         for device, width, height in (("iphone-17", 2622, 1206), ("ipad-a16", 2360, 1640)):
             for scene in expected:
@@ -219,10 +342,16 @@ class InterfaceEvidenceTests(unittest.TestCase):
                 ext = ".mp4" if scene == "walk" else ".png"
                 self.assertEqual(row["original"], f"{device}-review-{scene}{ext}")
                 key = row["sourceSha256"]
-                self.assertRegex(key, r"^[a-f0-9]{64}$")
-                self.assertNotIn(key, hashes)
-                hashes.add(key)
-                self.assertEqual(sorted([int(row["rawWidth"]), int(row["rawHeight"])]), [height, width])
+                if folder and scene == "walk" and not key:
+                    # The smaller review archive contains the intact screenshots,
+                    # timing from ffprobe and a 48s preview, not the original movie.
+                    self.assertEqual((row["rawWidth"], row["rawHeight"]), ("", ""))
+                    self.assertGreaterEqual(float(row["seconds"]), 48)
+                else:
+                    self.assertRegex(key, r"^[a-f0-9]{64}$")
+                    self.assertNotIn(key, hashes)
+                    hashes.add(key)
+                    self.assertEqual(sorted([int(row["rawWidth"]), int(row["rawHeight"])]), [height, width])
                 view = int(row["viewWidth"]), int(row["viewHeight"])
                 if scene == "walk":
                     self.assertEqual(view[0], 1280)
@@ -233,11 +362,35 @@ class InterfaceEvidenceTests(unittest.TestCase):
                     self.assertEqual(view, (width, height))
         self.assertIsNone(next(shots, None))
 
+    def test_both_movies_match_the_seven_walk_stops_in_order(self):
+        stops = ("walk", "hello", "pair", "fountain", "park", "bridge", "back")
+        sources = {(r["device"], r["scene"]): r for r in records("current/ios-walk.tsv")}
+        trace = iter(records("current/walk-positions.tsv"))
+        for device in ("iphone-17", "ipad-a16"):
+            prev = -1
+            for stop in stops:
+                row = next(trace)
+                key = device, "village-" + stop
+                self.assertEqual((row["device"], row["scene"]), key)
+                frame = int(row["frame"])
+                self.assertLess(prev, frame)
+                self.assertLess(frame, 1152)
+                self.assertAlmostEqual(frame / 24, float(row["seconds"]), delta=.000051)
+                self.assertTrue(0 <= float(row["meanRGB"]) < 9, key)
+                self.assertEqual(row["photoSHA256"], sources[key]["sourceSha256"])
+                self.assertEqual(row["previewSHA256"], sources[device, "walk"]["previewSha256"])
+                prev = frame
+        self.assertIsNone(next(trace, None))
+
     def test_down_state_keeps_every_button_caption_legible(self):
-        base = {(r["file"], r["size"]): r for f in ("safes.tsv", "final.tsv") for r in records(f)}
+        self.check_press_results(("safes.tsv", "final.tsv"), "held-scenes.tsv", "held.tsv")
+        self.check_press_results(("current/screens.tsv",), "current/press.tsv", "current/states.tsv")
+
+    def check_press_results(self, frames, holds, summary):
+        base = {(r["file"], r["size"]): r for f in frames for r in records(f)}
         totals = defaultdict(Counter)
         active = Counter()
-        for item in records("held-scenes.tsv"):
+        for item in records(holds):
             size = item["size"]
             row = base.pop((item["file"], size))
             self.assertEqual((item["n"], item["label"]), (row["index"], row["title"]))
@@ -253,6 +406,7 @@ class InterfaceEvidenceTests(unittest.TestCase):
                 self.assertGreaterEqual(float(item[action]), 4.5)
             pressed = int(item["buttons"])
             self.assertTrue(0 <= int(item["fresh"]) <= pressed <= int(row["controls"]))
+            self.assertTrue(0 <= int(item["held"]) <= pressed)
             self.assertLessEqual(pressed, int(item["fresh"]) + int(item["held"]))
             self.assertEqual(active.setdefault(item["n"], pressed), pressed, item["file"])
             self.assertTrue(0 <= int(item["activeText"]) <= count)
@@ -261,7 +415,7 @@ class InterfaceEvidenceTests(unittest.TestCase):
                                 pressedKeyLabels=int(item["activeText"]))
         self.assertFalse(base)
         self.assertEqual(len(totals), 7)
-        for entry in records("held.tsv"):
+        for entry in records(summary):
             counts = totals.pop(entry["size"])
             for name, value in counts.items():
                 self.assertEqual(value, int(entry[name]))
@@ -274,9 +428,13 @@ class InterfaceEvidenceTests(unittest.TestCase):
         self.assertFalse(totals)
 
     def test_pressed_and_idle_ink_totals(self):
-        totals = list(records("held.tsv"))
-        background = list(records("held-backgrounds.tsv"))
-        pressed = list(records("held-inks.tsv"))
+        self.check_ink_measurements("held.tsv", "held-backgrounds.tsv", "held-inks.tsv")
+        self.check_ink_measurements("current/states.tsv", "current/neutral.tsv", "current/active.tsv")
+
+    def check_ink_measurements(self, summary, normal, active):
+        totals = list(records(summary))
+        background = list(records(normal))
+        pressed = list(records(active))
         self.assertEqual(sum(int(v["labels"]) for v in background),
                          sum(int(v["normalLabels"]) for v in totals))
         self.assertEqual(sum(int(v["count"]) for v in pressed),
@@ -295,24 +453,37 @@ class InterfaceEvidenceTests(unittest.TestCase):
                 self.assertAlmostEqual(float(row[expected]), ratio, delta=.0001)
 
     def test_recording_includes_volume_controls_and_walk(self):
-        log = list(records("walk-settings.tsv"))
+        for folder in ("", "current/"):
+            with self.subTest(folder=folder):
+                self.check_gameplay(folder)
+
+    def check_gameplay(self, folder):
+        log = list(records(folder + "walk-settings.tsv"))
+        self.assertEqual(len(log), 67)
+        self.assertEqual(len({r["event"] for r in log}), 67)
         times = {r["event"]: float(r["videoSeconds"]) for r in log}
-        shots = list(records("walk-frames.tsv"))
+        shots = list(records(folder + "walk-frames.tsv"))
         self.assertEqual(len(shots), 24)
         for row in shots:
             self.assertIn(row["event"], times)
             self.assertLess(abs(float(row["offsetSeconds"])), 1)
             self.assertLess(float(row["errorRGB"]), 8)
-        subtitles = (REPORT / "walk-settings.ko.srt").read_text(encoding="utf-8")
+        subtitles = (REPORT / folder / "walk-settings.ko.srt").read_text(encoding="utf-8")
         self.assertEqual(subtitles.count(" --> "), len(shots))
-        trace = json.loads((REPORT / "walk-settings.json").read_text(encoding="utf-8"))
+        trace = json.loads((REPORT / folder / "walk-settings.json").read_text(encoding="utf-8"))
         levels = trace["levels"]
         self.assertGreater(levels["turn-up"] - levels["listen"], 6)
         quiet = {name for name, db in levels.items() if db <= -90}
         self.assertEqual(quiet, {"mute", "master-off", "restore", "return", "back-to-shop"})
         self.assertGreater(trace["walk"]["seconds"], 30)
-        failed, rerun = records("walk-audio.tsv")
-        self.assertGreater(float(failed["ms"]), 5)
+        samples = list(records(folder + "walk-audio.tsv"))
+        if not folder:
+            self.assertEqual(len(samples), 2)
+            self.assertGreater(float(samples[0]["ms"]), 5)
+        else:
+            self.assertEqual(len(samples), 1)
+        rerun = samples[-1]
+        self.assertEqual(int(rerun["inputs"]), len(log))
         self.assertEqual(trace["walk"]["longestZeroFrames"], int(rerun["peakFrames"]))
         self.assertLess(float(rerun["ms"]), 5)
         self.assertAlmostEqual(float(rerun["end"]) - float(rerun["start"]),
@@ -385,7 +556,7 @@ class InterfaceEvidenceTests(unittest.TestCase):
         # out, or substitute the much shorter callback time for rendered pixels.
         series = defaultdict(list)
         initial = []
-        for row in records("panel-response.tsv"):
+        for row in itertools.chain(records("panel-response.tsv"), records("current/response.tsv")):
             build = row.pop("build")
             self.check_response(row)
             series[build, row["model"]].append((int(row["sample"]), row["button"]))
@@ -393,7 +564,7 @@ class InterfaceEvidenceTests(unittest.TestCase):
                 initial.append(row)
         self.assertEqual(initial, list(records("readback.tsv")))
         self.assertEqual(set(series), set(itertools.product(
-            ("0c6797d", "a02c3ea"), ("reference", "phone", "tablet"))))
+            ("0c6797d", "a02c3ea", "a0fc687"), ("reference", "phone", "tablet"))))
         probes = list(enumerate(["Options"] * 12 + ["Close page"] * 12, 1))
         for key, values in series.items():
             self.assertEqual(values, probes, key)
@@ -542,15 +713,243 @@ class InterfaceEvidenceTests(unittest.TestCase):
         self.assertFalse(previous)
         self.assertFalse(expected)
 
+    def test_latest_capture_preserves_targets_and_records_all_differences(self):
+        previous = {(r["file"], r["size"]): r for name in ("final.tsv", "safes.tsv") for r in records(name)}
+        sizes = NATIVE + ("2360x1640", "568x320", "640x360", "852x393", "1024x768")
+        rows = list(records("current/screens.tsv"))
+        by_size = defaultdict(list)
+        # A new line in each of the three totals replaces a single block of text
+        # on the narrow return card. No close button, price or target may vanish.
+        returns = {12, 16, 21, 23, 48, 142, 228}
+        for r, (state, size) in zip(rows, itertools.product(ui_review.capture_list(), sizes), strict=True):
+            key = state.split("\t")[0], size
+            old = previous.pop(key)
+            for k in ("index", "file", "title", "size", "density"):
+                self.assertEqual(r[k], old[k], (key, k))
+            self.assertEqual(r["originalSHA256"], old["sha256"], key)
+            for shot in (r, old):
+                shot["width"], shot["height"] = map(int, size.split("x"))
+            self.assertEqual(ui_review.contact_map(r), ui_review.contact_map(old), key)
+            self.assertGreaterEqual(float(r["minTouchPt"]), 56, key)
+            self.assertGreaterEqual(float(r["minText"]), 18, key)
+            self.assertGreaterEqual(float(r["contrast"]), 4.5, key)
+            if int(r["controls"]) > 1:
+                self.assertGreaterEqual(float(r["gap"]), 16, key)
+            self.check_replay_pixels(r, key)
+            changed = {f for f in compare_interface.FIELDS if f not in ("sha256", "changes") and r[f] != old[f]}
+            self.assertEqual(set(r["metadata"].split(",")), changed or {"same"}, key)
+            self.assertFalse(changed - {"minText", "weakest", "contrast", "labels", "surfaces"}, key)
+            extra = 3 if size in ("568x320", "640x360") and int(r["index"]) in returns else 0
+            # A two second toast may have expired between the two runs.
+            toast = int(r["surfaces"]) - int(old["surfaces"])
+            if toast:
+                self.assertIn(int(r["index"]), {61, 65, 86, 147, 270, 290, 291}, key)
+                self.assertEqual(abs(toast), 1, key)
+                self.assertEqual(r["page"], "Floor", key)
+            self.assertEqual(int(r["labels"]) - int(old["labels"]), extra + toast, key)
+            by_size[size].append(r)
+        self.assertFalse(previous)
+        self.check_replay_baseline(rows, sizes, by_size)
+
+    def test_label_differences_in_the_seven_instrumented_runs(self):
+        # Timers in the extra down/up pass need not be on the same frame as
+        # the original CI captures. Account for every different label count
+        # within this pass, including repeated words and identical amounts.
+        labels = {(r["file"], r["size"]): int(r["texts"]) for r in records("current/press.tsv")}
+        names = {r["파일"]: (r["번호"], r["화면"]) for r in records("current/checklist.tsv")}
+        differences = {}
+        for r in records("current/layout-text.tsv"):
+            path, size = r["파일"], r["비교 크기"]
+            key = path, size
+            self.assertEqual((r["번호"], r["화면"]), names[path], key)
+            self.assertNotIn(key, differences)
+            self.assertIn(key, labels)
+            self.assertNotEqual(size, NATIVE[0])
+            self.assertTrue(r["변화"])
+            earlier, later = (r[k].split(" | ") if r[k] else []
+                              for k in ("기준에만 있는 문구", "비교 쪽에만 있는 문구"))
+            self.assertFalse(set(earlier).intersection(later), key)
+            differences[key] = len(later) - len(earlier)
+            self.assertEqual(int(r["개수 차이"]), differences[key], key)
+            if "정산 제목과 수치" in r["변화"]:
+                self.assertEqual(len(earlier), 3)
+                pairs = list(zip(("판매", "매출", "재료비"), earlier))
+                self.assertTrue(all(text.startswith(title + " ") for title, text in pairs), key)
+                self.assertCountEqual(later, [value for title, text in pairs
+                                              for value in (title, text[len(title):].strip())], key)
+            if "상태를 두 줄로" in r["변화"] or "보조 화덕" in r["변화"]:
+                before = earlier[0].removeprefix("보조 ").replace(" · ", " ")
+                self.assertEqual(before.split(), later[0].replace(" / ", " ").split(), key)
+        for key, count in labels.items():
+            self.assertEqual(count - labels[key[0], NATIVE[0]], differences.get(key, 0), key)
+        self.assertEqual(Counter(k[1] for k in differences), {
+            "568x320": 124, "640x360": 124, "852x393": 35, "1024x768": 1,
+            "2622x1206": 38, "2360x1640": 5,
+        })
+
+    def test_small_devices_restore_the_hint_on_release_or_timeout(self):
+        restored = {r["파일"]: r for r in records("current/notices.tsv")}
+        keys = {(r["파일"], r["비교 크기"]): r for r in records("current/layout-text.tsv")
+                if r["비교 크기"] in ("568x320", "640x360", "852x393")
+                and (r["파일"] in restored or r["번호"] == "360")}
+        self.assertEqual(len(keys), 102)
+        touches = {(r["file"], r["size"]): r["controls"] for r in records("current/screens.tsv")}
+        for r in records("current/compact-return.tsv"):
+            key = r["파일"], r["크기"]
+            layout = keys.pop(key)
+            self.assertEqual(int(r["번호"]), int(layout["번호"]), key)
+            self.assertEqual(touches[key], r["터치_대상"], key)
+            self.assertEqual(int(touches[key]) * 9, int(r["재검사_지점"]), key)
+            self.assertIn(r["돌아온_문구"].removeprefix("'"), layout["기준에만 있는 문구"].split(" | "), key)
+            if r["번호"] == "360":
+                self.assertEqual((r["결과_알림"], r["돌아온_문구"]), ("260골드 더 필요해요",) * 2)
+            else:
+                self.assertEqual(r["결과_알림"], restored[key[0]]["결과_알림"], key)
+            for phase in ("알림", "복귀"):
+                self.assertRegex(r[phase + "_SHA256"], r"^[0-9a-f]{64}$")
+                self.assertTrue(4.5 <= float(r[phase + "_화면_최저"]) <= float(r[phase + "_대비"]) + .001)
+            self.assertNotEqual(r["알림_SHA256"], r["복귀_SHA256"], key)
+        self.assertFalse(keys)
+
+    def test_rounded_paper_clearance_at_rest_and_under_pressure(self):
+        # Coordinates are in actual captured pixels. Reconstruct the signed
+        # distance to the inside of the stroke from the nearest corner.
+        up_only = {"bakery/20-options.png": 4, "interface/ui-volume-0.png": 2,
+                   "interface/ui-volume-100.png": 4, "interface/ui-preview.png": 4}
+        screens = {(r["file"], r["size"]): r for r in records("current/screens.tsv")}
+        totals = Counter()
+        for measure, press in zip(records("current/rim.tsv"), records("current/press.tsv"), strict=True):
+            key = measure["file"], measure["size"]
+            frame = screens.pop(key)
+            for k in ("file", "size", "n"):
+                self.assertEqual(measure[k], press[k], (key, k))
+            self.assertEqual((press["n"], press["label"]), (frame["index"], frame["title"]), key)
+            letters, buttons = int(press["texts"]), int(press["buttons"])
+            totals.update(buttons=buttons, labels=letters * 2)
+            for phase in ("up", "down"):
+                # Only the clear audio switches have no visible button rim.
+                skipped = 4 if key[0] == "interface/ui-pressed.png" else 0
+                if phase == "up":
+                    skipped += up_only.get(key[0], 0)
+                self.assertEqual(int(measure[phase + "Count"]), letters - skipped, key)
+                totals[phase] += letters - skipped
+                self.check_inner_margin(measure, phase, key)
+                for field in ("Role", "Paper", "Text"):
+                    self.assertTrue(measure[phase + field].strip(), (key, field))
+        self.assertFalse(screens)
+        self.assertEqual(totals, Counter(buttons=21308, labels=75820, up=37784, down=37882))
+
+    def check_inner_margin(self, measure, phase, key):
+        value, x, y, radius, inset = (float(measure[phase + k])
+                                      for k in ("Clear", "X", "Y", "Radius", "Inset"))
+        self.assertTrue(all(map(math.isfinite, (value, x, y, radius, inset))), key)
+        self.assertTrue(0 <= inset < radius and min(x, y) > 0, key)
+        outer = radius - math.hypot(max(0, radius - x), max(0, radius - y))
+        self.assertAlmostEqual(value, outer - inset, delta=.0021, msg=key)
+        self.assertGreaterEqual(value, .5, key)
+
+    def test_same_layout_before_and_after_the_ui_revision(self):
+        reference = (r for r in records("current/screens.tsv") if r["size"] == "852x393")
+        for earlier, current in zip(records("current/before.tsv"), reference, strict=True):
+            key = earlier["file"]
+            for k in ("index", "title", "file", "page", "size", "sha256", "controls", "primaries",
+                      "labels", "minTouchPt", "minText", "contrast", "gap"):
+                self.assertEqual(earlier[k], current[k], (key, k))
+            earlier.update(width=852, height=393)
+            self.check_replay_pixels(earlier, key)
+            self.assertIn(earlier["primariesBefore"], ("0", "1"), key)
+            self.assertGreater(int(earlier["labelsBefore"]), 0, key)
+            self.assertGreaterEqual(float(earlier["contrastBefore"]), 4.5, key)
+
+    def test_before_and_after_comparisons_refer_to_the_same_full_frames(self):
+        states = {r["index"]: r for r in records("current/before.tsv")}
+        seen = set()
+        images = iter(records("current/changes.tsv"))
+        for page in range(1, 5):
+            name = f"changes-{page}.webp"
+            encoded = (REPORT / "current" / name).read_bytes()
+            self.assertEqual(encoded[:4] + encoded[8:16], b"RIFFWEBPVP8L")
+            size = int.from_bytes(encoded[21:25], "little")
+            self.assertEqual(((size & 16383) + 1, ((size >> 14) & 16383) + 1), (1800, 1536))
+            checksum = hashlib.sha256(encoded).hexdigest()
+            for line in range(3):
+                old, new = next(images), next(images)
+                self.assertEqual(old["index"], new["index"])
+                self.assertNotIn(old["index"], seen)
+                seen.add(old["index"])
+                source = states[old["index"]]
+                for side, (r, key) in enumerate(((old, "originalSHA256"), (new, "sha256"))):
+                    self.assertEqual((r["sheet"], r["file"], r["sheetSHA256"]), (name, source["file"], checksum))
+                    self.assertEqual(r["sourceSHA256"], source[key])
+                    self.assertEqual((int(r["side"]), int(r["x"]), int(r["y"])),
+                                     (side, 32 + 884 * side, 127 + line * 478))
+        self.assertIsNone(next(images, None))
+
+    def test_date_clock_and_milk_stress_cases(self):
+        balances = (99999, 100000, 1000000, 111111111, 999999999, 888888888, 987654321, 17)
+        recipes = ("Cheese", "Croissant", "Melon", "Baguette", "Donut", "Cake", "Pudding", "Cookie", "Loaf")
+        expected = {
+            "calendar": {f"{case}-{n}" for n in balances for case in ("balance", "edge")},
+            "oven": {f"timer-{r}-{t}" for r in recipes for t in (8, 48)} |
+                    {"timer-" + k for k in ("runner", "cake-again", "empty", "left")},
+            "milk": {"milk-True", "milk-False"},
+        }
+        profiles = defaultdict(set)
+        for r in records("current/examples.tsv"):
+            key = r["series"], r["model"]
+            self.assertNotIn(r["case"], profiles[key], key)
+            profiles[key].add(r["case"])
+            self.assertEqual(r["size"], r["model"].split("@")[0], key)
+            self.assertGreaterEqual(float(r["touch"]), 56, key)
+            self.assertGreaterEqual(float(r["gap"]), 16, key)
+            for k in ("type", "heldType"):
+                self.assertGreaterEqual(float(r[k]), 18, key)
+            for k in ("ratio", "heldRatio"):
+                self.assertGreaterEqual(float(r[k]), 4.5, key)
+            for phase in ("up", "down"):
+                self.check_inner_margin(r, phase, key)
+                self.assertTrue(r[phase + "Label"].strip(), key)
+                if r["series"] == "calendar":
+                    self.assertIn(r[phase + "Paper"], ("Calendar", "Balance"), key)
+                if r["series"] == "milk":
+                    self.assertEqual(r[phase + "Paper"], "Milk sets", key)
+        self.assertEqual(Counter(k for k, model in profiles), Counter(calendar=18, oven=16, milk=7))
+        for key, entries in profiles.items():
+            self.assertEqual(entries, expected[key[0]], key)
+
+    def test_repeat_taps_include_cancel_and_release(self):
+        # Do not drop a sample that misses the frame budget. These numbers are
+        # measured on X11, not the latency of an iPhone's display digitizer.
+        stages = (("live", 27), ("menu", 18))
+        sequence = ((run, page, n, int(n == count)) for run in range(1, 5)
+                    for page, count in stages for n in range(1, count + 1))
+        for r, expected in zip(records("current/pointer.tsv"), sequence, strict=True):
+            self.assertEqual((int(r["run"]), r["page"], int(r["sample"]), int(r["activate"])), expected)
+            self.assertTrue(math.isfinite(float(r["ms"])) and float(r["ms"]) > 0)
+            self.assertGreater(int(r["pixels"]), 0)
+
     def test_compact_notice_restores_the_borrowed_heading_or_hint(self):
         # Tie every one-label difference in the native comparison to the
         # additional same-window captures with and without the notice.
-        states = [s.split("\t")[0] for s in ui_review.capture_list()]
         phone = {r["file"]: r for r in records("metrics.tsv")
                  if r["size"] == NATIVE[1] and r["changes"] == "responsive-labels"}
+        self.check_restored_labels("", phone)
+        layouts = {(r["file"], r["size"]): r for r in records("current/screens.tsv")}
+        latest = {}
+        for (path, size), row in layouts.items():
+            if size == NATIVE[1]:
+                difference = int(layouts[path, NATIVE[0]]["labels"]) - int(row["labels"])
+                self.assertIn(difference, (0, 1), path)
+                if difference:
+                    latest[path] = row
+        self.assertEqual(len(latest), 33)
+        self.check_restored_labels("current/", latest)
+
+    def check_restored_labels(self, folder, phone):
+        states = [s.split("\t")[0] for s in ui_review.capture_list()]
         prior = {r["파일"]: r["1920x1080"] for r in records("line-diffs.tsv")}
         labels = defaultdict(list)
-        for r in records("return-type.tsv"):
+        for r in records(folder + "return-type.tsv"):
             place = r["번호"], r["순간"]
             ink, alpha = r["글자색"], float(r["불투명도"])
             self.assertIn(ink[1:], PALETTE, place)
@@ -562,7 +961,7 @@ class InterfaceEvidenceTests(unittest.TestCase):
             labels[place].append(r)
 
         hashes = set()
-        for r in records("notices.tsv"):
+        for r in records(folder + "notices.tsv"):
             stamp, path = r["번호"], r["파일"]
             self.assertEqual(states[int(stamp)-1], path)
             record = phone.pop(path)
@@ -748,15 +1147,107 @@ class InterfaceEvidenceTests(unittest.TestCase):
             self.assertAlmostEqual(float(receipt["videoSeconds"]), expected[paid], delta=.001)
 
     def test_full_frame_button_cancel(self):
-        samples = Counter()
-        for row in records("press-controls.tsv"):
-            key = row["size"], row["button"]
-            samples[key] += 1
-            self.assertGreater(int(row["changed"]), .5 * int(row["pixels"]), key)
-            self.assertEqual(int(row["cancelled"]), 0, key)
-            self.assertGreaterEqual(float(row["minTouch"]), 56, key)
-            self.assertGreaterEqual(float(row["minText"]), 18, key)
-            self.assertGreaterEqual(float(row["minContrast"]), 4.5, key)
         controls = ("Calendar", "Ledger", "Mission", "Recipes", "Shop door", "Recipe Cheese",
                     "Recipe mode", "Milk sets", "Close page", "Mute music", "Switch sound", "Rush")
-        self.assertEqual(samples, Counter((size, k) for size in NATIVE for k in controls))
+        for prefix in ("", "current/"):
+            samples = Counter()
+            for row in records(prefix + "press-controls.tsv"):
+                key = row["size"], row["button"]
+                samples[key] += 1
+                self.assertGreater(int(row["changed"]), .5 * int(row["pixels"]), key)
+                self.assertEqual(int(row["cancelled"]), 0, key)
+                self.assertGreaterEqual(float(row["minTouch"]), 56, key)
+                self.assertGreaterEqual(float(row["minText"]), 18, key)
+                self.assertGreaterEqual(float(row["minContrast"]), 4.5, key)
+                if prefix:
+                    self.check_cancel_capture(row, key)
+            self.assertEqual(samples, Counter(itertools.product(NATIVE, controls)))
+
+    def check_cancel_capture(self, row, key):
+        width, height = map(int, row["size"].split("x"))
+        x, y, w, h = (int(row[k]) for k in ("x", "y", "w", "h"))
+        self.assertTrue(0 <= x < x + w <= width and 0 <= y < y + h <= height, key)
+        self.assertEqual(w * h, int(row["pixels"]), key)
+        self.assertLessEqual(int(row["changed"]), w * h, key)
+        self.assertAlmostEqual(100 * int(row["changed"]) / (w * h), float(row["changePct"]), delta=.0051)
+        self.assertEqual(row["beforePNG"], row["afterPNG"], key)
+        self.assertNotEqual(row["beforePNG"], row["heldPNG"], key)
+        self.assertEqual(bool(row["hintPNG"]), row["button"] == "Close page", key)
+        for value in (row["beforePNG"], row["heldPNG"], row["hintPNG"] or row["afterPNG"]):
+            self.assertRegex(value, r"^[0-9a-f]{64}$", key)
+        if row["hintPNG"]:
+            self.assertNotIn(row["hintPNG"], (row["beforePNG"], row["heldPNG"]), key)
+        flat = row["button"] in ("Mute music", "Switch sound")
+        self.assertEqual(row["ink"] == "hidden", flat, key)
+        if not flat:
+            self.assertIn(row["ink"][:6], PALETTE, key)
+        self.assertIn(row["pressed"][:6], PALETTE, key)
+        self.assertNotEqual(row["ink"], row["pressed"], key)
+        self.assertEqual((float(row["depth"]), float(row["drop"])), (0, 0) if flat else (4, 1), key)
+
+    def test_short_displays_retain_the_seconds_and_order_when_a_picture_is_hidden(self):
+        shots = {(r["file"], r["size"]): r for r in records("current/screens.tsv")}
+        missing = {(name, size): r for (name, size), r in shots.items()
+                   if r["art"] != shots[name, NATIVE[0]]["art"]}
+        types = defaultdict(Counter)
+        copies = defaultdict(set)
+        for item in records("current/compact-art.tsv"):
+            file, size, art = item["file"], item["size"], item["omitted"]
+            row = missing.pop((file, size))
+            for key in ("index", "title", "art", "sha256"):
+                self.assertEqual(row[key], item[key], (file, size, key))
+            self.assertEqual(int(row["art"]) + 1, int(shots[file, NATIVE[0]]["art"]), file)
+            self.assertEqual(row["contacts"].count("|"), shots[file, NATIVE[0]]["contacts"].count("|"), file)
+            self.assertGreaterEqual(float(item["contrast"]), 4.5, file)
+            if art == "Icon@clock":
+                self.assertRegex(item["retained"], r"^[1-9]\d*초$", file)
+                self.assertGreaterEqual(int(item["gauges"]), 2, file)
+            else:
+                name = {"Food@Cheese": "치즈빵", "Food@Croissant": "크루아상"}[art]
+                self.assertRegex(item["retained"], name + r" 주세요\. / 예산 \d+골드\s+·\s+판매가 \d+골드", file)
+            copies[file].add((art, item["retained"]))
+            types[size][art] += 1
+        self.assertFalse(missing)
+        self.assertEqual(len(copies), 23)
+        self.assertEqual(set(map(len, copies.values())), {1})
+        self.assertEqual(dict(types), {s: {"Icon@clock": 12, "Food@Cheese": 9, "Food@Croissant": 2}
+                                      for s in ("568x320", "640x360")})
+
+    def test_before_review_every_print_is_locatable_in_both_full_frames(self):
+        palette = (ROOT / "Assets/Scripts/Atelier/BakeryTheme.cs").read_text(encoding="utf-8")
+        inks = set(re.search(r"enum Pigment\s*\{([^}]+)\}", palette)[1].replace(",", " ").split())
+        self.assertEqual(len(inks), len(PALETTE))
+        actual, counts, crop = defaultdict(Counter), defaultdict(Counter), defaultdict(set)
+        for draw in records("current/art.tsv"):
+            key = (draw["size"], draw["index"], draw["file"])
+            item = (draw["mode"], draw["sprite"], draw["accent"])
+            self.assertIn(key[0], NATIVE)
+            self.assertIn(item[2], inks)
+            if item[1] == "coin":
+                self.assertEqual(item, ("Icon", "coin", "Cheese400"))
+            actual[key]["@".join(item[:2])] += 1
+            counts[key[0]][item] += 1
+            x, y, w, h = (float(draw[k]) for k in ("left", "top", "width", "height"))
+            width, height = map(int, key[0].split("x"))
+            self.assertTrue(w > 0 and h > 0 and 0 <= x <= width - w + .01 and
+                            0 <= y <= height - h + .01, (key, draw))
+            box = math.floor(x), math.floor(y), math.ceil(x + w), math.ceil(y + h)
+            crop[key, item].add(",".join(map(str, box)))
+        for row in records("current/materials.tsv"):
+            expected = dict(v.rsplit("=", 1) for v in row["sprites"].split("|") if v)
+            key = row["size"], row["index"], row["file"]
+            self.assertEqual(actual.pop(key, {}), {k: int(v) for k, v in expected.items()}, key)
+        self.assertFalse(actual)
+        self.assertEqual(len(counts[NATIVE[0]]), 75)
+        self.assertEqual(sum(counts[NATIVE[0]].values()), 3560)
+        for i, item in enumerate(records("current/art-index.tsv"), 1):
+            self.assertEqual(int(item["number"]), i)
+            self.assertEqual(item["sheet"], f"art-{1 + (i - 1) // 24}.webp")
+            self.assertTrue((REPORT / "current" / item["sheet"]).is_file())
+            key = (item["mode"], item["sprite"], item["accent"])
+            for alias, size in zip(("desktop", "phone"), NATIVE, strict=True):
+                self.assertEqual(int(item["count"]), counts[size].pop(key), key)
+                shot = size, item["index"], item["file"]
+                self.assertIn(item[alias + "XYXY"], crop[shot, key], (shot, key))
+                self.assertRegex(item[alias + "HashRGB"], r"^[a-f0-9]{64}$")
+        self.assertFalse(any(counts.values()))

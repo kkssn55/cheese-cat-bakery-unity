@@ -1,0 +1,47 @@
+﻿index	title	file	size	omitted	retained	gauges	contrast	art	sha256
+26	빵집으로 입장	continuous/village-entry.png	568x320	Icon@clock	6초	3	9.9397	11	e4527657acc0e96c1a7ba237baad2f067cc2a65435b76c05ce04b01668d83728
+145	기다리거나 소개하기	interface/ui-trade-last-option.png	568x320	Food@Cheese	치즈빵 주세요. / 예산 10골드   ·   판매가 10골드	0	10.3723	2	0cb3c27d5a98472c55f197575c349ac75ddab3cc9645af07796d7d154dc55bf1
+182	두 판 동시 작업	interface/ui-trade-pair.png	568x320	Icon@clock	5초	3	9.9397	13	114b973d8245f555778d2932db571f10ba895c99978f1115d1f04bf538ea3c43
+183	확장 구역 둘러보기	interface/ui-trade-pan.png	568x320	Icon@clock	5초	3	9.9397	14	bb823d45fc6593fd1eed32c4f17294f4db2c532a00c973e0fe2a2f73fec34b35
+184	매장 확대	interface/ui-trade-near.png	568x320	Icon@clock	4초	3	9.9397	13	0961031f596a3801e314cb72baccbba2c52c7419113139053c89a5dbc5537991
+185	매장 축소	interface/ui-trade-far.png	568x320	Icon@clock	3초	3	9.9397	13	57a262e55b9a27a73fdb9b0b6a1197ded0a642073a090af3cd4260343b957aa6
+191	매장에 도착한 보상 신호	interface/ui-trade-two-prizes.png	568x320	Icon@clock	1초	4	9.9397	15	4344debdbb5e3839d2516bdee7dfd71a2b540fc04c85a07fe6af4fb8222c9f2a
+237	굽는 중 진열 담당 미리 고르기	interface/ui-trade-preassign.png	568x320	Icon@clock	6초	3	9.9397	11	9e091b87893fd8f8601aba5f492090d2c612e12767a9b4e9b0ee1449f9ac9090
+242	화덕 시계 아래 진열 담당자	interface/ui-trade-carry-clock.png	568x320	Icon@clock	4초	3	9.9397	13	90399ffa1a4008d873d0370b0d2be8379c95f184d77ab4583082ab5e6ffdf8d8
+245	진열 담당이 가져오는 빵	interface/ui-trade-ticket-delivery.png	568x320	Food@Cheese	치즈빵 주세요. / 예산 10골드   ·   판매가 10골드	0	10.3723	2	198cbe59b4b9a70d3af1f87f81ac384ef10fc6608654005a2fda94ebc818ae36
+247	담아 둔 재료로 반죽	interface/ui-trade-ticket-bowl.png	568x320	Food@Cheese	치즈빵 주세요. / 예산 10골드   ·   판매가 10골드	0	10.3723	2	b3950a12136f4420ca6b4adee49416f1c498c510e850f094d99aa93bfd17d8e4
+249	주문 카드에서 굽는 중 확인	interface/ui-trade-ticket-baking.png	568x320	Icon@clock	6초	2	9.9397	12	89eb181323902f5a23b5ffb66b37eceaa18048cc1f1616f380c6b9680ce5d5ec
+250	같은 빵을 다시 담지 않고 주방 보기	interface/ui-trade-ticket-progress.png	568x320	Food@Cheese	치즈빵 주세요. / 예산 10골드   ·   판매가 10골드	0	10.3723	2	95095d8b0f47cede72d48a1b6d9aee21b6486bce97405f05b19f8b7ed43a1eab
+251	완성한 주문을 직접 수거	interface/ui-trade-ticket-pickup.png	568x320	Food@Cheese	치즈빵 주세요. / 예산 10골드   ·   판매가 10골드	0	10.3723	2	bda85a4b284837211e4aaf5f72ba123e4e6f01d6d8518abf9b56bbdb84ee94b2
+252	손에 든 빵을 진열대로	interface/ui-trade-ticket-display.png	568x320	Food@Cheese	치즈빵 주세요. / 예산 10골드   ·   판매가 10골드	0	10.3723	2	0b597ccbce670117fdf1f05b577da931e33d40c9961f1ef6f68b32039808b30b
+265	한 번만 굽기와 계속 굽기	interface/ui-trade-wait-choice.png	568x320	Food@Cheese	치즈빵 주세요. / 예산 10골드   ·   판매가 10골드	0	10.3723	2	9ce1e319d6c156558c300994f542969e87a27fabba412a7bcb52549fb7bbdeeb
+288	주문서에서 같은 한 개 확인	interface/ui-trade-mill-guest.png	568x320	Food@Cheese	치즈빵 주세요. / 예산 10골드   ·   판매가 10골드	0	10.3723	2	12c479c74a41b96258b6ba86451976b95cf2d0505f4366ea1722ca793dd69820
+292	비싸다는 손님	interface/ui-trade-discount-order.png	568x320	Food@Cheese	치즈빵 주세요. / 예산 10골드   ·   판매가 16골드	0	10.3723	2	4c56fde9f2492f293b7c0dc98bb07de2fbad324a638027c639be9e51248afbd4
+368	오븐에서 굽기	bakery/08-oven.png	568x320	Icon@clock	4초	2	9.9397	8	ad693406d176256ee41b80d094f398ca44d65cf6ff742ce5dacbdb7e84f2ac2b
+369	다음 반죽 준비	bakery/38-next-bowl.png	568x320	Icon@clock	1초	2	9.9397	7	500c226125d4ebcbbd4922245981fd6db801f9abe1c9e88158ed982f62b2a01a
+375	다른 빵 권하기	bakery/25-recommend.png	568x320	Food@Croissant	크루아상 주세요. / 예산 22골드   ·   판매가 18골드	0	10.3723	2	ddd933830eb891bdcf9258ed758fb4ebb5073e2dc9e909ef5d5c7a73277c57de
+377	예산을 넘긴 손님	bakery/14-budget.png	568x320	Food@Croissant	크루아상 주세요. / 예산 14골드   ·   판매가 18골드	0	10.3723	2	df071810999ed8673681a2eb50dfd2c8efb2a3d85a944bd5afe17874eabbbdf6
+397	여러 작업 이어 하기	bakery/30-multitask.png	568x320	Icon@clock	3초	2	9.9397	8	05014cf1415f75a76837cb12aa561ae85934410ff7161a10efabe1b579ee6b05
+26	빵집으로 입장	continuous/village-entry.png	640x360	Icon@clock	6초	3	9.9397	11	eb29672a14ca520e297bec751dfc1e326947fbf26a8f8b07ed7e8f6dc1554070
+145	기다리거나 소개하기	interface/ui-trade-last-option.png	640x360	Food@Cheese	치즈빵 주세요. / 예산 10골드   ·   판매가 10골드	0	10.3723	2	828656723a8e08b9f4b58557e94c322f81c21d8fff5cfa22f269b9d3616803c8
+182	두 판 동시 작업	interface/ui-trade-pair.png	640x360	Icon@clock	5초	3	9.9397	13	ab43f311206a2cf4823ba7fbace766f8b49ac70dd43b11f17f8c64fd77a28dc1
+183	확장 구역 둘러보기	interface/ui-trade-pan.png	640x360	Icon@clock	5초	3	9.9397	14	8a36a3b1d773031cb079b1cd31f5afef6e1747b3efece6f6bae89b282d162a08
+184	매장 확대	interface/ui-trade-near.png	640x360	Icon@clock	4초	3	9.9397	13	ecabacc62982ee050f316fe361448244d4b6eda9285ff738cc5093dfbdbea852
+185	매장 축소	interface/ui-trade-far.png	640x360	Icon@clock	3초	3	9.9397	13	29d30ab9bbe6b21455c540ea91910addc48fc025b54dee593b866d7100e0f521
+191	매장에 도착한 보상 신호	interface/ui-trade-two-prizes.png	640x360	Icon@clock	1초	4	9.9397	15	52e313b3d9500960e940d2db73b440d3f0086f2b1dcf4b30e231d83440deafcb
+237	굽는 중 진열 담당 미리 고르기	interface/ui-trade-preassign.png	640x360	Icon@clock	6초	3	9.9397	11	c8fae5cd4a68f829e16a2c58613a0b9de6b574e9f821fff94eb416dcb11fd0aa
+242	화덕 시계 아래 진열 담당자	interface/ui-trade-carry-clock.png	640x360	Icon@clock	4초	3	9.9397	13	06177198d461c285f370b0d739f8deb44586ac55c01705719acf6a5cba2e82ee
+245	진열 담당이 가져오는 빵	interface/ui-trade-ticket-delivery.png	640x360	Food@Cheese	치즈빵 주세요. / 예산 10골드   ·   판매가 10골드	0	10.3723	2	c384faeb69a49b59dcbdfd2b7eb61f77aa26c5729ad60fbd1b35dd1c3849faf1
+247	담아 둔 재료로 반죽	interface/ui-trade-ticket-bowl.png	640x360	Food@Cheese	치즈빵 주세요. / 예산 10골드   ·   판매가 10골드	0	10.3723	2	80cc9fcf7b0d3876ad4013bf3aac43a9e2a5836cd45c7af18efc597555a09e05
+249	주문 카드에서 굽는 중 확인	interface/ui-trade-ticket-baking.png	640x360	Icon@clock	6초	2	9.9397	12	7fe962b6c79e2692b89b79a257b885ee4df4f2da6ce760880026622ad0b139dc
+250	같은 빵을 다시 담지 않고 주방 보기	interface/ui-trade-ticket-progress.png	640x360	Food@Cheese	치즈빵 주세요. / 예산 10골드   ·   판매가 10골드	0	10.3723	2	b1d56670fc0eb36ca5a989babd23d8debd93dc4f445805da53f3a8e621bde20c
+251	완성한 주문을 직접 수거	interface/ui-trade-ticket-pickup.png	640x360	Food@Cheese	치즈빵 주세요. / 예산 10골드   ·   판매가 10골드	0	10.3723	2	5f249b2c8f3563c33512570043fe343e603f413e1c1910abaa12152d9a7c214b
+252	손에 든 빵을 진열대로	interface/ui-trade-ticket-display.png	640x360	Food@Cheese	치즈빵 주세요. / 예산 10골드   ·   판매가 10골드	0	10.3723	2	eae474d285bc17f8a255048b029bd862b8693c5f54a34baace8e085c4695d47c
+265	한 번만 굽기와 계속 굽기	interface/ui-trade-wait-choice.png	640x360	Food@Cheese	치즈빵 주세요. / 예산 10골드   ·   판매가 10골드	0	10.3723	2	c173447e305e03da9e91cfeb50daf018ed4f35127a6ec91e20c0298e957f8ff8
+288	주문서에서 같은 한 개 확인	interface/ui-trade-mill-guest.png	640x360	Food@Cheese	치즈빵 주세요. / 예산 10골드   ·   판매가 10골드	0	10.3723	2	3a94560f01d307f17036f6541a9096c8f2e525e7459118e90ac7a4cdd481a892
+292	비싸다는 손님	interface/ui-trade-discount-order.png	640x360	Food@Cheese	치즈빵 주세요. / 예산 10골드   ·   판매가 16골드	0	10.3723	2	a2d09c917c0716ce8230884e7e0b0a59257e4e7f8f4d475225b1fbc2a691647a
+368	오븐에서 굽기	bakery/08-oven.png	640x360	Icon@clock	4초	2	9.9397	8	03b05906b432ceba1cc25711ececd9a17d30088eb602c9f86734b18b01f0ecca
+369	다음 반죽 준비	bakery/38-next-bowl.png	640x360	Icon@clock	1초	2	9.9397	7	902e455ae2b7e772a5dd5031e6a90556d87a0c85fbbead2698807c364faffbf0
+375	다른 빵 권하기	bakery/25-recommend.png	640x360	Food@Croissant	크루아상 주세요. / 예산 22골드   ·   판매가 18골드	0	10.3723	2	f32dab84a15e73150cc39734e01ee7a2475ad6144dc8237035a6f31ba8fed8bd
+377	예산을 넘긴 손님	bakery/14-budget.png	640x360	Food@Croissant	크루아상 주세요. / 예산 14골드   ·   판매가 18골드	0	10.3723	2	c5e4ffda2f7e3e2a51d3bef2ec8c12f4064caf31c56a7ccabff465eb8653dd74
+397	여러 작업 이어 하기	bakery/30-multitask.png	640x360	Icon@clock	3초	2	9.9397	8	16332e0a0eede8bf648b100f436e41ab73d5119ea4be68e05a22550f99b0a6b9
