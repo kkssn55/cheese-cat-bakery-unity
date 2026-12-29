@@ -63,13 +63,17 @@ class SimulatorTimeout(ValueError):
     pass
 
 
+class ControlInstallTimeout(SimulatorTimeout):
+    """The disposable control has not been launched or read any game data."""
+
+
 def run(*command, check=True):
     # A stuck Simulator service used to consume the entire job, including
     # the time needed to upload the last successful screenshots.
     tool = " ".join(map(str, command[:3])) if command[0] == "xcrun" else command[0]
     # A cold simulator can spend several minutes registering and then
-    # launching a Unity app. Never issue a second install or launch on a
-    # timeout. Keep the in-game readiness and save checks independent.
+    # launching a Unity app. Never issue a second install or launch on
+    # the same device after a timeout. Keep game and save checks independent.
     slow = tool in ("codesign", "xcrun simctl bootstatus", "xcrun simctl install", "xcrun simctl launch")
     # Capture can also block during a cold CoreSimulator start. Budget only
     # screenshots, not other io commands. Never repeat a failed capture.
@@ -261,7 +265,10 @@ def without_manifest(app, folder):
 def expect_crash(udid, app, out):
     game = App(udid, out, "before")
     known = set(REPORTS.glob("*.ips")) if REPORTS.exists() else set()
-    simctl("install", udid, app)
+    try:
+        simctl("install", udid, app)
+    except SimulatorTimeout as exc:
+        raise ControlInstallTimeout(str(exc)) from exc
     pid = game.start()
     time.sleep(20)
     died = not game.alive()
@@ -516,6 +523,33 @@ def expect_interface(udid, out, tag):
     print(tag, "interface review saved revision unchanged", before.revision)
 
 
+@contextmanager
+def checked_device(listing, name, temporary, control, out):
+    """Allow one fresh volume if the throwaway control stalls *before* launch."""
+    discarded = None
+    for attempt in range(2):
+        with booted(listing, name, temporary) as udid:
+            if control is None:
+                yield udid
+                return
+            if discarded is not None and udid.upper() == discarded.upper():
+                raise ValueError("Cannot reuse a simulator after a control install timeout")
+            print("Installing the control copy", flush=True)
+            try:
+                expect_crash(udid, control, out)
+            except ControlInstallTimeout:
+                if not temporary or attempt != 0:
+                    raise
+                discarded = udid
+                # The context manager must successfully delete this temporary
+                # device before the next attempt. No game, save or UI retries.
+                print("::warning::Control installation timed out before launch. "
+                      "Discarding the temporary device and trying one new simulator.", flush=True)
+                continue
+            yield udid
+            return
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("app", type=Path)
@@ -534,10 +568,8 @@ def main():
         control = without_manifest(args.app, Path(folder))
         listing = json.loads(simctl("list", "devices", "available", "-j"))
         for index, name in enumerate(args.device or ["iPhone 17"]):
-            with booted(listing, name, args.temporary) as udid:
-                if index == 0:
-                    print("Installing the control copy", flush=True)
-                    expect_crash(udid, control, out)
+            before = control if index == 0 else None
+            with checked_device(listing, name, args.temporary, before, out) as udid:
                 tag = re.sub(r"\W+", "-", name).strip("-").lower()
                 expect_play(udid, args.app, out, tag)
                 if args.village or args.interface and index == 0:

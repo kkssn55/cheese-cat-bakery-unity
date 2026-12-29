@@ -118,7 +118,7 @@
       "empty": 0,
       "receipts": 0
     },
-    "visitTime": 3000
+    "visitTime": 2959
   },
   {
     "event": "customer",
@@ -239,7 +239,7 @@
       "empty": 0,
       "receipts": 0
     },
-    "visitTime": 19035
+    "visitTime": 19013
   },
   {
     "event": "quote",
@@ -360,7 +360,7 @@
       "empty": 0,
       "receipts": 0
     },
-    "visitTime": 19035
+    "visitTime": 19013
   },
   {
     "event": "same-guest",
@@ -481,7 +481,7 @@
       "empty": 0,
       "receipts": 0
     },
-    "visitTime": 19035
+    "visitTime": 19013
   },
   {
     "event": "paid",
@@ -602,7 +602,7 @@
       "empty": 0,
       "receipts": 0
     },
-    "visitTime": -2090
+    "visitTime": -2104
   },
   {
     "event": "roll",
@@ -723,7 +723,7 @@
       "empty": 0,
       "receipts": 0
     },
-    "visitTime": -2107
+    "visitTime": -2119
   },
   {
     "event": "third",
@@ -844,7 +844,7 @@
       "empty": 0,
       "receipts": 10
     },
-    "visitTime": -2089
+    "visitTime": -2077
   },
   {
     "event": "actual",
@@ -965,6 +965,6 @@
       "empty": 0,
       "receipts": 10
     },
-    "visitTime": -1923
+    "visitTime": -2016
   }
 ]

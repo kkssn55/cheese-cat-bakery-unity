@@ -112,7 +112,10 @@ def play(scene, home):
                              (pin not in (4, 5, 6) or not b["expanded"]), stem + "-reserve", 180)
         else:
             raise RuntimeError("No safe opportunity to buy " + name)
-        tap(name + "-pay", (491, 301), .21, .28)
+        # The tap records down/up separately. Take the comparison still after
+        # the 0.28 s till animation and the camera move on a newly expanded
+        # floor. A 12 fps recording can miss the intermediate frame entirely.
+        tap(name + "-pay", (491, 301), .21, .90)
         bought = record(name + "-bought", owns)
         verify_purchase(before, bought, cost)
         time.sleep(2.0)
@@ -133,7 +136,7 @@ def play(scene, home):
         tap(name + "-windows", (535, 305))
         tap(name + "-preview", (x, 188), .18, 2)
         before = record(name + "-before")
-        tap(name + "-pay", (536, 126), .2, .35)
+        tap(name + "-pay", (536, 126), .2, .90)
         after = record(name + "-bought", lambda b: b["dining"]["style"] == style)
         verify_purchase(before, after, cost)
         time.sleep(2.0)

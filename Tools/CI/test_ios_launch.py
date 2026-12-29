@@ -86,6 +86,94 @@ class TemporaryDeviceTests(unittest.TestCase):
             simctl.assert_called_once_with("boot", self.template)
 
 
+    def test_only_the_fresh_control_volume_can_be_replaced(self):
+        other = "A0000000-0000-0000-0000-000000000003"
+        created = iter((self.fresh, other))
+
+        def fake(command, *args, **kwargs):
+            if command == "create":
+                return next(created)
+            if command == "install" and args[0] == self.fresh:
+                raise ios_launch.SimulatorTimeout("stalled before launch")
+            return ""
+
+        with tempfile.TemporaryDirectory() as folder, \
+                mock.patch.object(ios_launch, "simctl", side_effect=fake) as simctl, \
+                mock.patch.object(ios_launch.App, "start", return_value=25) as launch, \
+                mock.patch.object(ios_launch.App, "alive", return_value=False), \
+                mock.patch.object(ios_launch.App, "shot"), mock.patch.object(ios_launch.time, "sleep"), \
+                mock.patch.object(ios_launch, "REPORTS", Path(folder)):
+            with ios_launch.checked_device(self.listing, "iPad (A16)", True, "control", Path(folder)) as device:
+                self.assertEqual(device, other)
+                launch.assert_called_once()
+                self.assertEqual(simctl.call_args, mock.call("uninstall", other, ios_launch.APP_ID))
+            self.assertEqual(simctl.call_args_list, [
+                mock.call("create", mock.ANY, self.pad, self.runtime),
+                mock.call("boot", self.fresh),
+                mock.call("bootstatus", self.fresh, "-b"),
+                mock.call("install", self.fresh, "control"),
+                mock.call("shutdown", self.fresh, check=False),
+                mock.call("delete", self.fresh),
+                mock.call("create", mock.ANY, self.pad, self.runtime),
+                mock.call("boot", other),
+                mock.call("bootstatus", other, "-b"),
+                mock.call("install", other, "control"),
+                mock.call("uninstall", other, ios_launch.APP_ID),
+                mock.call("shutdown", other, check=False),
+                mock.call("delete", other),
+            ])
+
+    def test_control_retry_budget_identity_and_cleanup(self):
+        other = "A0000000-0000-0000-0000-000000000003"
+        for replacement, cleanup_error, message in ((other, False, "still stuck"),
+                                                     (self.fresh.lower(), False, "Cannot reuse"),
+                                                     (other, True, "could not delete")):
+            created = iter((self.fresh, replacement))
+
+            def fake(command, *args, **kwargs):
+                if command == "create":
+                    return next(created)
+                if command == "delete" and cleanup_error:
+                    raise ValueError("could not delete")
+                if command == "install":
+                    raise ios_launch.SimulatorTimeout("still stuck")
+                return ""
+
+            with self.subTest(message=message), mock.patch.object(ios_launch, "simctl", side_effect=fake) as simctl, \
+                    self.assertRaisesRegex(ValueError, message):
+                with ios_launch.checked_device(self.listing, "iPad (A16)", True, "control", Path(".")):
+                    self.fail("No game may run")
+            calls = [c.args[0] for c in simctl.call_args_list]
+            self.assertEqual(calls.count("install"), 2 if message == "still stuck" else 1)
+            self.assertEqual(calls.count("delete"), 1 if cleanup_error else 2)
+            self.assertNotIn("launch", calls)
+
+    def test_no_retry_on_manual_device_launch_or_game_timeout(self):
+        for stage in ("manual", "launch", "install failed", "game", "without control"):
+            with self.subTest(stage=stage), mock.patch.object(ios_launch, "booted") as boot, \
+                    mock.patch.object(ios_launch, "simctl") as simctl, \
+                    mock.patch.object(ios_launch.App, "start", side_effect=ios_launch.SimulatorTimeout("launch")):
+                boot.return_value.__enter__.return_value = self.fresh
+                if stage == "manual":
+                    simctl.side_effect = ios_launch.SimulatorTimeout(stage)
+                if stage == "install failed":
+                    simctl.side_effect = ValueError(stage)
+                if stage in ("game", "without control"):
+                    control = None if stage == "without control" else "control"
+                    with mock.patch.object(ios_launch, "expect_crash") as crash, self.assertRaisesRegex(
+                            ios_launch.SimulatorTimeout, stage):
+                        with ios_launch.checked_device(self.listing, "iPad (A16)", True, control, Path(".")):
+                            raise ios_launch.SimulatorTimeout(stage)
+                    self.assertEqual(crash.call_count, int(control is not None))
+                else:
+                    with self.assertRaisesRegex(ValueError, stage):
+                        with ios_launch.checked_device(self.listing, "iPad (A16)", stage != "manual",
+                                                       "control", Path(".")):
+                            self.fail("No game may run")
+                    simctl.assert_called_once_with("install", self.fresh, "control")
+                boot.assert_called_once()
+
+
 class IosLaunchTests(unittest.TestCase):
     def test_stuck_simulator_command_preserves_an_artifact_window(self):
         for cmd, limit in (("bootstatus", 300), ("io", 90), ("spawn", 90), ("launch", 300), ("install", 300)):

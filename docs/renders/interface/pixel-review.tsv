@@ -1,0 +1,23 @@
+﻿size	index	file	title	page	over5	over12	maximum	inTouch	inTextBoxEstimate	topLeftPixelX	topLeftPixelY	rightInclusive	bottomInclusive	keys	nearLabels	linuxTextCount	originalTextCount
+1920x1080	25	continuous/village-first.png	첫 마을 지도	Street	1	1	20	0	0	1666	193	1666	193			5	5
+1920x1080	44	continuous/village-fountain.png	분수 앞	Stroll	1	1	69	0	0	1841	293	1841	293			1	1
+1920x1080	57	continuous/prep-expanded.png	발견한 빵까지 보기	Prepare	1	1	27	0	0	1463	671	1463	671			21	21
+1920x1080	58	continuous/prep-all.png	고를 수 있는 빵 9종	PickBread	1	1	27	0	0	1463	671	1463	671			20	20
+1920x1080	65	interface/ui-trade-first-floor.png	네 자리에서 계속 영업	Floor	1	0	7	0	0	1416	671	1416	671			19	19
+1920x1080	67	interface/ui-trade-first-plan.png	남은 증축비	Floor	1	0	7	0	0	1416	671	1416	671			18	18
+1920x1080	76	interface/ui-trade-milk-next.png	직접 준비할 다음 재료	Floor	1	1	58	0	0	1370	495	1370	495			19	19
+1920x1080	77	interface/ui-trade-layout.png	창가 자리 선택	Floor	1	1	17	0	0	1350	632	1350	632			18	18
+1920x1080	165	interface/ui-trade-in-transit.png	후추가 진열 중일 때	Schedule	1	1	96	0	0	1631	653	1631	653			14	14
+1920x1080	298	interface/ui-trade-discount-tomorrow.png	마지막 손님과 내일 주문	Deal	37	16	35	0	37	697	338	1201	493		치즈빵 할인 / 다음부터 12골드 / 다음부터 16골드	11	11
+1920x1080	299	interface/ui-trade-discount-next.png	가격표가 이어진 이튿날	Floor	637	342	48	308	637	93	65	1620	1017	Calendar, Ledger, Mission, Batch, Arrange	2일차 / 테이블 30 / 분당 +12 / 밀가루 자루를 눌러요 / 자동 꺼짐 / 판매 / 1/9 / 수량 / 3개 / 배치	19	19
+1920x1080	301	interface/ui-trade-fair-choice.png	같은 주문 수, 다른 이익	Fair	46	14	36	19	46	529	335	1269	499	Fair recipe	빵값과 수량 / 크루아상 18골드 · 4개 더 팔면 5골드 · 남은 주문 / 지금 · 기본 메뉴 / 장터 빵 5건 · 최대 4개	12	12
+1920x1080	303	interface/ui-trade-fair-dear.png	비싸게 팔면 살 손님은	Fair	44	14	36	19	44	529	335	1186	499	Fair recipe	빵값과 수량 / 크루아상 22골드 · 4개 더 팔면 5골드 · 남은 주문 / 지금 · 기본 메뉴 / 장터 빵 5건 · 최대 2개	12	12
+1920x1080	304	interface/ui-trade-fair-low.png	다섯 손님이 살 수 있는 값	Fair	55	15	36	19	55	529	335	1271	499	Fair recipe	빵값과 수량 / 크루아상 14골드 · 4개 더 팔면 5골드 · 남은 주문 / 지금 · 기본 메뉴 / 장터 빵 5건 · 최대 5개	12	12
+1920x1080	305	interface/ui-trade-fair-accepted.png	단일 메뉴로 결정	Daily	39	17	41	0	39	912	576	1065	1011		세 가지를 마치면 7골드   ·   한국 자정에 새로 시작해요 / 새 주문부터 크루아상만 팔아요	15	15
+1920x1080	306	interface/ui-trade-fair-return.png	두 종류로 돌아가기	Fair	73	23	39	19	73	529	335	1270	499	Fair recipe	빵값과 수량 / 크루아상 14골드 · 4개 더 팔면 5골드 · 남은 주문 / 지금 · 크루아상만 / 장터 빵 5건 · 최대 5개 / 장터 빵 4건 · 최대 4개	12	12
+1920x1080	307	interface/ui-trade-fair-selling.png	두 개가 실제로 팔린 뒤	Floor	161	75	35	137	161	102	60	1443	1017	Calendar, Mission, Batch, Order	1일차 / 테이블 30 / 화덕에 넣어요 / 2/9 / 1개 / +14 골드	20	20
+1920x1080	308	interface/ui-trade-fair-half.png	두 개만 더 팔면	Fair	45	23	31	0	45	692	400	1259	545		크루아상 14골드 · 2개 더 팔면 5골드 · 남은 주문 / 장터 빵 3건 · 최대 3개 / 전체 예상 이익 +21골드 / 전체 예상 이익 +19골드	12	12
+1920x1080	309	interface/ui-trade-fair-prize.png	네 개를 팔고 난 뒤	Daily	7	4	41	0	7	972	576	985	577		세 가지를 마치면 7골드   ·   한국 자정에 새로 시작해요	14	14
+1920x1080	310	interface/ui-trade-fair-paid.png	장터 보상 한 번	Daily	7	4	41	0	7	972	576	985	577		세 가지를 마치면 7골드   ·   한국 자정에 새로 시작해요	15	15
+1920x1080	328	interface/ui-trade-route-tip.png	본점 손님이 남긴 팁	Floor	1	0	6	0	0	1631	665	1631	665			19	19
+2622x1206	190	interface/ui-trade-neighbour.png	마을에서 안경이와 인사	Street	4141	877	94	18	16	7	1	2569	1184	Head office, Visit 0, Visit 1	역 앞점 준비 / 공원점 준비 / 안경이 · 수첩에 첫 인사를 적었어요	6	6

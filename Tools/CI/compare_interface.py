@@ -12,6 +12,7 @@ import ui_review
 METRICS = ("minTouchPt", "gap", "minText", "contrast", "controls", "primaries", "labels")
 FIELDS = ("file", "page", "size", "safeLeft", "safeBottom", "safeRight", "safeTop",
           *METRICS, *ui_review.STYLE, "weakest", "sha256", "changes")
+TOUCH = ("density", "contacts")
 
 
 def archive_rows(path, expected=None):
@@ -52,6 +53,10 @@ def compare(reference, phone, prior=None):
             raise ValueError(f"Duplicate baseline row {key}")
         previous[key] = old
 
+    # Layout can differ across devices. A baseline from the same device must
+    # expose a moved or disabled key even when its size, neighbours and PNG did
+    # not change. Old comparison sheets have no per-button measurements.
+    track = "contacts" in reference[0]
     for left, right in zip(reference, phone):
         name = left["file"]
         for key in ("file", "page", "controls", "primaries", "panels", "dialogues", "cards", "selected", "close"):
@@ -64,15 +69,21 @@ def compare(reference, phone, prior=None):
                 return None
             return {name: state for name, (state, *_) in ui_review.contact_map(row).items()}
 
-        if receivers(left) != receivers(right):
+        if ("contacts" in left) != track or receivers(left) != receivers(right):
             raise ValueError(f"Different touch receivers on {name}")
         if left["size"] == right["size"]:
             raise ValueError("Expected two different resolutions")
         for row in left, right:
             changes = []
+            values = {k: row[k] for k in FIELDS[:-1]}
+            if track:
+                values["density"] = row["density"]
+                values["contacts"] = "|".join(sorted(row["contacts"].split("|")))
             old = previous.pop((name, row["size"]), None)
             if old:
-                changes.extend(k for k in FIELDS if k != "changes" and k in old and old[k] != row[k])
+                if "contacts" in old and not track:
+                    raise ValueError(f"Missing touch measurements on {name}")
+                changes.extend(k for k, v in values.items() if k in old and old[k] != v)
             elif prior is not None:
                 changes.append("added")
             # Count label changes for review. Compact layouts reuse a heading
@@ -80,17 +91,28 @@ def compare(reference, phone, prior=None):
             for key in ("labels", "art", "surfaces"):
                 if left[key] != right[key]:
                     changes.append("responsive-" + key)
-            result.append({**{k: row[k] for k in FIELDS[:-1]}, "changes": ",".join(changes)})
+            result.append({**values, "changes": ",".join(changes)})
     if previous:
         raise ValueError(f"Prior screen missing from this run: {next(iter(previous))}")
     return result
 
 
 def save(rows, target):
+    fields = FIELDS + TOUCH if rows and "contacts" in rows[0] else FIELDS
     with target.open("w", newline="", encoding="utf-8") as table:
-        writer = csv.DictWriter(table, fieldnames=FIELDS, delimiter="\t", lineterminator="\n")
+        writer = csv.DictWriter(table, fieldnames=fields, delimiter="\t", lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
+
+
+def baseline_for_devices(rows, sizes):
+    """Select a pair from the multi-device review without hiding a missing device."""
+    if not rows or any(not row.get("size") for row in rows):
+        raise ValueError("Incomplete comparison baseline")
+    present = {row["size"] for row in rows}
+    if not set(sizes).issubset(present):
+        raise ValueError("Baseline does not cover both requested resolutions")
+    return [row for row in rows if row["size"] in sizes]
 
 
 def main():
@@ -110,7 +132,8 @@ def main():
     prior = None
     if args.baseline:
         with args.baseline.open(newline="", encoding="utf-8-sig") as table:
-            prior = list(csv.DictReader(table, delimiter="\t"))
+            prior = baseline_for_devices(list(csv.DictReader(table, delimiter="\t")),
+                                         ("1920x1080", args.phone_size))
     sides = (measurements(args.reference, (1920, 1080)),
              measurements(args.phone, tuple(map(int, args.phone_size.split("x")))))
     rows = compare(*sides, prior)
@@ -123,6 +146,10 @@ def main():
     if prior is not None:
         print("Frames to compare with the previous run",
               sum(any(k and not k.startswith("responsive-") for k in r["changes"].split(",")) for r in rows))
+        if "contacts" in prior[0]:
+            print("Changed touch maps", sum("contacts" in r["changes"].split(",") for r in rows))
+        else:
+            print("Legacy baseline has no per-button coordinates")
 
 
 if __name__ == "__main__":

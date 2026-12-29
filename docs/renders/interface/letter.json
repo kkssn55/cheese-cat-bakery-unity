@@ -75,7 +75,7 @@
     "yesterdaySales": 0,
     "event": "tracked",
     "post": {
-      "elapsed": 1861,
+      "elapsed": 1874,
       "issue": 0,
       "left": 0,
       "tip": 0,
@@ -159,7 +159,7 @@
     "yesterdaySales": 0,
     "event": "ingredients",
     "post": {
-      "elapsed": 4211,
+      "elapsed": 4151,
       "issue": 0,
       "left": 0,
       "tip": 0,
@@ -243,7 +243,7 @@
     "yesterdaySales": 0,
     "event": "sale",
     "post": {
-      "elapsed": 15725,
+      "elapsed": 15720,
       "issue": 0,
       "left": 0,
       "tip": 0,
@@ -327,7 +327,7 @@
     "yesterdaySales": 0,
     "event": "second",
     "post": {
-      "elapsed": 32223,
+      "elapsed": 32179,
       "issue": 0,
       "left": 0,
       "tip": 0,
@@ -505,12 +505,12 @@
   },
   {
     "day": 2,
-    "cash": 44,
+    "cash": 62,
     "opening": 42,
-    "sales": 10,
+    "sales": 28,
     "materials": 8,
     "purchases": 0,
-    "completed": 2,
+    "completed": 3,
     "automatic": true,
     "step": 0,
     "equipment": 0,
@@ -518,7 +518,7 @@
     "stock": [
       0,
       3,
-      2,
+      1,
       0,
       0,
       0,
@@ -530,7 +530,7 @@
     "sold": [
       0,
       1,
-      0,
+      1,
       0,
       0,
       0,
@@ -540,8 +540,8 @@
       0
     ],
     "missionGold": 0,
-    "lastPrice": 0,
-    "lastSale": 0,
+    "lastPrice": 18,
+    "lastSale": 2,
     "report": {
       "tooDear": 1,
       "empty": 0,
@@ -579,9 +579,9 @@
     "yesterdaySales": 48,
     "event": "accepted",
     "post": {
-      "elapsed": 0,
+      "elapsed": 304,
       "issue": 1,
-      "left": 4,
+      "left": 3,
       "tip": 2,
       "bread": 1
     },
@@ -663,7 +663,7 @@
     "yesterdaySales": 48,
     "event": "tipped",
     "post": {
-      "elapsed": 5494,
+      "elapsed": 5438,
       "issue": 1,
       "left": 2,
       "tip": 2,
@@ -747,7 +747,7 @@
     "yesterdaySales": 48,
     "event": "saved-up",
     "post": {
-      "elapsed": 16398,
+      "elapsed": 16389,
       "issue": 1,
       "left": 0,
       "tip": 0,
@@ -831,7 +831,7 @@
     "yesterdaySales": 48,
     "event": "quote",
     "post": {
-      "elapsed": 16398,
+      "elapsed": 16389,
       "issue": 1,
       "left": 0,
       "tip": 0,
@@ -915,7 +915,7 @@
     "yesterdaySales": 48,
     "event": "bought",
     "post": {
-      "elapsed": 16959,
+      "elapsed": 16902,
       "issue": 1,
       "left": 0,
       "tip": 0,

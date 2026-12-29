@@ -14,6 +14,7 @@ from unittest import mock
 import compare_interface
 import ios_launch
 import ui_review
+import ui_sheets
 
 
 class CoverageTests(unittest.TestCase):
@@ -27,6 +28,43 @@ class CoverageTests(unittest.TestCase):
         states = (folder / "ui_states.tsv").read_text(encoding="utf-8").splitlines()
         self.assertEqual({s.split("\t")[1] for s in states}, expected | {"Rush"})
         self.assertEqual(len({s.split("\t")[0] for s in states}), len(states))
+
+
+class ScreenSheetsTests(unittest.TestCase):
+    def setUp(self):
+        self.paper = [{"번호": "1", "파일": "ui.png", "화면": "음량 30%"}]
+        self.rows = [dict(file="ui.png", page="Options", size=wh,
+                          minTouchPt="56", minText="19.2", contrast="5.22") for wh in ui_sheets.SIZES]
+        self.states = ["ui.png\tOptions"]
+
+    def test_order_comes_from_the_screen_manifest_and_the_requested_resolutions(self):
+        combined = [dict(self.rows[0], size="2360x1640"), self.rows[1], self.rows[0]]
+        sheets = ui_sheets.paired(combined, self.paper, self.states)
+        self.assertEqual(sheets, [(1, "음량 30%", self.rows)])
+        self.assertEqual(ui_sheets.type_line(sheets[0][1], 2, 3, 20)[-1], "음량 30%%")
+
+    def test_missing_duplicate_or_mislabeled_measurements_cannot_be_published(self):
+        for records in (self.rows[1:], self.rows * 2, [self.rows[0], dict(self.rows[1], page="Floor")],
+                        [dict(self.rows[0], minText="nan"), self.rows[1]]):
+            with self.subTest(records=records), self.assertRaises(ValueError):
+                ui_sheets.paired(records, self.paper, self.states)
+        for header in ({"화면": "%[filename]"}, {"화면": "   "}, {"파일": "2.png"}, {"번호": "3"}):
+            with self.subTest(header=header), self.assertRaises(ValueError):
+                ui_sheets.paired(self.rows, [{**self.paper[0], **header}], self.states)
+
+    def test_two_archives_with_the_same_filenames_cannot_exchange_pixels(self):
+        with tempfile.TemporaryDirectory() as d:
+            original = Path(d) / "pictures.zip"
+            frame = Path(d) / "ui.png"
+            with zipfile.ZipFile(original, "w") as z:
+                z.writestr("ui.png", b"first frame")
+            with zipfile.ZipFile(original) as z:
+                ui_sheets.checked_frame(z, dict(self.rows[0], sha256=hashlib.sha256(b"first frame").hexdigest()),
+                                        frame)
+                self.assertEqual(frame.read_bytes(), b"first frame")
+                with self.assertRaisesRegex(ValueError, "does not belong"):
+                    ui_sheets.checked_frame(z, dict(self.rows[1], sha256=hashlib.sha256(b"other frame").hexdigest()),
+                                            frame)
 
 
 class TicketTests(unittest.TestCase):
@@ -132,6 +170,29 @@ class ScreenTests(unittest.TestCase):
         del right["contacts"]
         with self.assertRaisesRegex(ValueError, "Different touch"):
             compare_interface.compare([left], [right])
+
+    def test_baseline_finds_a_moved_button_even_when_the_same_size_and_distance_remain(self):
+        left, = compare_interface.measurements(self.source, (1920, 1080), self.expected)
+        right = dict(left, size="2622x1206")
+        legacy = compare_interface.compare([left], [right])
+        left["contacts"] = right["contacts"] = self.contacts
+        current = compare_interface.compare([left], [right], legacy)
+        self.assertFalse(any(r["changes"] for r in current))
+        output = self.root / "baseline.tsv"
+        compare_interface.save(current, output)
+        with output.open(newline="") as stream:
+            prior = list(csv.DictReader(stream, delimiter="\t"))
+        reordered = "|".join(reversed(self.contacts.split("|")))
+        self.assertEqual(compare_interface.compare([dict(left, contacts=reordered)], [right], prior), current)
+        moved = self.contacts.replace("75.000", "85.000")
+        rows = compare_interface.compare([dict(left, contacts=moved)], [right], prior)
+        self.assertEqual([r["changes"] for r in rows], ["contacts", ""])
+        self.assertEqual(rows[0]["sha256"], prior[0]["sha256"])
+        disabled = self.contacts.replace("on:9", "off:9", 1)
+        rows = compare_interface.compare([dict(left, contacts=disabled)], [dict(right, contacts=disabled)], prior)
+        self.assertEqual([r["changes"] for r in rows], ["contacts", "contacts"])
+        with self.assertRaisesRegex(ValueError, "Missing touch"):
+            compare_interface.compare([legacy[0]], [legacy[1]], prior)
 
     def test_all_tap_samples_must_reach_rendered_pixels(self):
         self.assertEqual(len(ui_review.tap_probes(self.taps)), 24)
@@ -249,6 +310,19 @@ class ScreenTests(unittest.TestCase):
                 compare_interface.main()
         self.assertEqual(baseline.read_text(), "prior")
         self.assertEqual(self.taps.read_text(), self.baseline)
+
+    def test_select_two_devices_without_skipping_missing_states_or_wrong_resolutions(self):
+        sizes = ("1920x1080", "2622x1206", "2360x1640")
+        sheet = [dict(file=name, size=size) for name in ("start", "order") for size in sizes]
+        for index in (1, 2):
+            pair = sizes[0], sizes[index]
+            self.assertEqual(compare_interface.baseline_for_devices(sheet, pair),
+                             [sheet[0], sheet[index], sheet[3], sheet[3+index]])
+        with self.assertRaisesRegex(ValueError, "both requested"):
+            compare_interface.baseline_for_devices(sheet, ("1920x1080", "852x393"))
+        for invalid in ([], [{}], [*sheet, {"size": ""}]):
+            with self.assertRaisesRegex(ValueError, "Incomplete comparison"):
+                compare_interface.baseline_for_devices(invalid, sizes[:2])
 
     def test_pairing_and_regression_report(self):
         left, = compare_interface.measurements(self.source, (1920, 1080), self.expected)

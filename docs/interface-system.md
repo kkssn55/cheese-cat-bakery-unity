@@ -1,6 +1,6 @@
 # 가게와 마을의 공통 UI
 
-[비교 화면과 측정표](renders/interface/README.md) · [처음 1분](renders/interface/opening.webm) · [설정과 산책](renders/interface/settings.webm) · [경영과 재미 검증](trading.md#재미-검증-체크리스트)
+[비교 화면과 측정표](renders/interface/README.md) · [최종 빌드 재촬영](renders/interface/verification.md) · [처음 1분](renders/interface/opening.webm) · [설정과 산책](renders/interface/switches.webm) · [경영과 재미 검증](trading.md#재미-검증-체크리스트)
 
 주문과 치즈의 동선이 먼저 보이도록 가게 가운데를 비웠다. 위에는 잔액과 최근 분당 수익, 날짜와 다음 투자 비용, 치즈가 하는 일, 자동 상태, 수첩과 설정이 있다. 아래에는 선택한 빵과 다음에 할 수 있는 행동을 놓았다. 창을 닫으면 보던 가게로 돌아온다. 설정·장부를 읽는 동안에는 시간이 멈춘다. 매장 안에서 둘러보거나 가구를 옮기는 중에는 손님도 움직인다.
 
@@ -106,6 +106,16 @@
 
 영업 화면에서 두 손가락으로 확대할 때는 먼저 누른 대상에 주문이나 구매가 들어가지 않는다. 앱을 벗어나거나 화면 크기가 바뀌면 누른 상태와 반복 입력을 푼다. 다시 돌아와 새로 누른 조작만 받는다. [공통 버튼 검사](../Assets/Tests/EditMode/BakeryThemeTests.cs)와 [플레이어 검사](../Assets/Scripts/Atelier/WorkshopPointerCheck.cs)가 이를 확인한다.
 
+## 불투명한 종이에 가려지는 부분
+
+창과 대화, 카드에는 바탕·테두리·그림자에 같은 모서리가 있는 스프라이트를 쓴다. [PaperSurface](../Assets/Scripts/Atelier/PaperSurface.cs)는 세 장의 겹침을 줄이기 위해 다음 조건에서만 테두리와 그림자의 가운데 조각을 생략한다.
+
+- 창이나 대화, 카드의 바탕이 완전히 불투명하다.
+- 짧은 변의 절반이 반경 이상이고, 테두리 두께와 그림자 높이의 합이 반경보다 작다.
+- 바탕은 아홉 조각 모두 남긴다. 바깥 여덟 조각은 그림자와 함께 그대로 보인다.
+
+반투명 HUD와 버튼은 가운데까지 사용한다. 레이아웃이 바뀌어 바탕이 작아지면 세 장을 모두 복원한다. [크기 변경 검사](../Assets/Tests/EditMode/BakeryThemeTests.cs)와 실행 중 각 화면 검사에서 이를 확인한다. [멈춘 장면 비교](renders/interface/panel-pixels.tsv)와 [같은 설정에서 누르고 떼기](renders/interface/panel-cost.tsv)를 나누어 기록했다.
+
 ## 입력이 늦을 때
 
 Metal에서는 영업 중과 설정·장부를 연 동안 모두 카메라가 같은 화면에 직접 그린다. [영업 화면](../Assets/Scripts/Atelier/LiveShop.cs)을 중간 텍스처로 바꿨을 때 iPhone 17에서 72,250픽셀(2.28%)이 달라졌고, [설정창 뒤의 주방](../Assets/Scripts/Atelier/PausedShop.cs)만 바꿨을 때도 [iPad A16의 이전 검사](https://github.com/kkssn55/cheese-cat-bakery-unity/actions/runs/52388630841/job/162083530320)에서 3,870,400픽셀 중 58,366개(1.51%)가 달라졌다. 화면 왼쪽 위를 원점으로 한 설정창 안쪽 (518, 426)부터 1,308×744 영역에서 허용치를 넘은 픽셀은 0개였다. 배경이 달라지는 것을 막기 위해 Metal에서 두 중간 텍스처를 쓰지 않는다. 장부가 열려 있는 동안 영업 시계는 멈춰 있지만 카메라는 계속 그리므로 실제 기기에서 발열과 전력 소비를 확인해야 한다.
@@ -135,6 +145,14 @@ Metal에서는 영업 중과 설정·장부를 연 동안 모두 카메라가 �
 
 ## 다시 확인하기
 
+[최종 측정표](renders/interface/final.tsv)는 같은 커밋에서 촬영한 세 해상도를 묶었다. 두 장씩 나란히 보려면 [촬영 실행 기록](renders/interface/verification.md)의 원본 묶음을 압축 해제 없이 아래 순서로 지정한다. 폴더 이름은 새로 만든다. [비교표 스크립트](../Tools/CI/ui_sheets.py)는 Python 3.10 이상과 FreeType·WebP를 지원하는 ImageMagick 7을 쓴다.
+
+```sh
+python3 Tools/CI/ui_sheets.py reference-interface.zip ios-interface.zip docs/renders/interface/final.tsv new-gallery
+```
+
+촬영 순서가 달라져도 파일명과 화면 이름이 맞아야 하며, PNG의 SHA-256이 측정표와 일치해야 한다. [65장 모음](renders/interface/README.md)에는 번호·제목과 측정값을 게임 화면 밖에 표시했다. 이후 촬영에서는 `compare_interface.py`에 `--baseline docs/renders/interface/final.tsv`를 지정해 터치 대상의 이름과 좌표·크기까지 대조한다.
+
 [장면 목록](../Tools/CI/ui_states.tsv)에는 가게와 마을의 55개 페이지와 오븐 러시를 포함한 451개 상태가 있다. 저장을 보호하는 첫 화면부터 버튼을 누르는 순간, 주문과 보상, 결산, 마을, 첫 영업, 바쁜 가게까지 같은 순서로 검수한다. [기기별 결과](renders/interface/README.md#두-해상도에서-같은-장면-찾기)에서 번호를 찾을 수 있다.
 
 터치 영역은 버튼을 누르는 동안에도 가로·세로 모두 **56pt** 이상이어야 한다. 화면의 인치당 픽셀 수를 160으로 나눈 값만으로 iOS의 1pt를 구할 수 없다. 예를 들어 iPad A16에서 이 방법은 1.65배를 주지만 실제 창은 2배다. 수정 전에는 마을의 92.9픽셀짜리 버튼이 46.45pt에 그쳤다. [iOS 연동 코드](../Assets/Plugins/iOS/CheeseCatMotion.mm)에서 Unity의 실제 창을 표시하는 뷰의 `contentScaleFactor`를 읽는다. [ShopHud](../Assets/Scripts/Atelier/ShopHud.cs)는 1, 이 배율, `Screen.dpi / 160` 중 큰 값으로 최소 크기를 구하고 기준 캔버스 단위로 올림한다. 뷰가 아직 없는 첫 프레임과 Linux 촬영에서는 기존 가로 화면 보정을 쓴다. [시뮬레이터 검사](../Tools/CI/ios_launch.py)는 HUD 측정이 끝나면 iPhone 17에서 3배·168px, iPad A16에서 2배·112px 하한을 별도로 확인한다. 실기기에서 손으로 누르는 검증은 따로 진행해야 한다.
@@ -147,12 +165,21 @@ Metal에서는 영업 중과 설정·장부를 연 동안 모두 카메라가 �
 
 **그림과 글자**는 다른 경로로 확인한다. 일반 종이와 버튼은 잘라 쓴 스프라이트, 색상과 반경을 대조한다. 아이콘과 삽화는 셰이더가 원래의 RGB를 덮어쓰기 때문에 각 재질에 넘긴 여덟 가지 잉크도 팔레트와 대조한다. 제목 원본과 같은 종이 결을 사용하는지 검사한다. 따로 인쇄하지 않는 것은 카메라가 그린 매장과 플레이어가 저장한 가게 사진이다. 사용자 이름은 시스템 이모지를 입력할 수 없으며 화면 글자는 지정한 글꼴에 실제로 있는지 확인한다.
 
+[기록 검증 테스트](../Tools/CI/test_interface_evidence.py)는 [화면별 점검표](renders/interface/comparison.tsv)의 12개 항목과 실제 촬영 목록을 대조한다. 누르기 전과 누른 동안의 바탕색·글자색·불투명도로 대비를 다시 계산한다. 색상 조합 표에 있는 78가지 중 본문 대비에 미달하는 조합은 배경·테두리 등에만 쓴다. [터치 영역](renders/interface/touch.tsv)은 여섯 크기에서 가로·세로와 최소 간격, 안전 여백, 입력을 받은 위치를 검증한다. [버튼 확인](renders/interface/press-controls.tsv)에서는 누른 순간 표면의 절반 이상이 눈에 띄게 바뀌고, 밖에서 놓았을 때 누르기 전과 같아야 한다. 이 검사는 저장한 자료를 대조한다. 사진을 새로 찍으려면 Unity 플레이어와 시뮬레이터를 실행한다.
+
+```sh
+python3 -m unittest discover -s Tools/CI -p 'test_interface_evidence.py'
+```
+
 CI에서 받은 두 ZIP은 풀지 않고 바로 비교할 수 있다. Python 3.10 이상을 사용한다. 기본 크기는 각각 1920×1080, 2622×1206이다. 해상도가 다른 휴대폰에는 `--phone-size 가로x세로`를 지정한다. 처음 비교할 때는 `--baseline`을 생략한다. 검수 자료와 승인된 기준본을 구별하고, 이전 파일을 덮어쓰지 않는다.
 
 ```sh
 python3 Tools/CI/compare_interface.py reference-interface.zip ios-interface.zip current.tsv
 python3 Tools/CI/compare_interface.py reference-interface.zip ios-interface.zip differences.tsv --baseline prior.tsv
+python3 Tools/CI/compare_interface.py reference-interface.zip ios-tablet-interface.zip ipad.tsv --phone-size 2360x1640 --baseline docs/renders/interface/final.tsv
 ```
+
+[최종 촬영 기록](renders/interface/final.tsv)은 세 기기를 한 표에 담는다. 비교할 두 해상도가 모두 있어야 한다. 예전 두 기기 기록도 계속 읽을 수 있다. `contacts`가 있는 표를 기준으로 삼으면 같은 기기의 버튼 이름·상태·위치·크기가 바뀔 때 `changes`에 `contacts`가 남는다. 버튼 기록 순서가 달라져도 이름별 위치가 같으면 바뀐 것으로 세지 않는다. 예전 기록에 좌표가 없을 때는 비교할 수 없는 사실을 알리고, 새 기록에서 좌표가 사라지면 검사를 중단한다. `responsive-labels`는 서로 다른 두 기기의 글상자 개수가 다르다는 뜻이다. 이전 빌드와 달라진 항목은 같은 열에 따로 적힌다.
 
 ZIP은 촬영 목록의 PNG, 장면별 기록, 완료 수, 누름 표본만 포함해야 한다. [비교 도구](../Tools/CI/compare_interface.py)는 압축을 푼 원본 PNG의 SHA-256을 기록한다. 합성된 화면 전체의 변화와 배치 변화를 구별할 수 있도록 기준본의 같은 파일·크기에서 값이 바뀐 열 이름, 해상도 간 차이는 `responsive-labels`, `responsive-art`, `responsive-surfaces`로 따로 남긴다. 최저 대비 지점은 Unity 기준 왼쪽 아래가 원점이다. PNG 위에서 보려면 세로 위치를 `높이 - 1 - y`로 바꾼다.
 

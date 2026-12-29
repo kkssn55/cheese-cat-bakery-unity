@@ -231,9 +231,16 @@ jobs:
             [[ "$seconds" =~ ^[0-9]+([.][0-9]+)?$ ]]
             rate=$(awk -v s="$seconds" 'BEGIN { print (s>48 ? 48/s : 1) }')
             echo "$(basename "$src") sourceSeconds=$seconds durationMultiplier=$rate" | tee -a review/timing.txt
+            # A16 simctl can store the landscape game in a clockwise portrait
+            # buffer. Respect movie metadata, then turn only remaining tall frames.
+            dst="review/launch/$(basename "$src")"
             ffmpeg -nostdin -v error -i "$src" -an \
-              -vf "setpts=(PTS-STARTPTS)*$rate,fps=24,scale=1280:1280:force_original_aspect_ratio=decrease:force_divisible_by=2" \
-              -c:v libx264 -pix_fmt yuv420p -preset veryfast -crf 18 -movflags +faststart "review/launch/$(basename "$src")"
+              -vf "setpts=(PTS-STARTPTS)*$rate,fps=24,transpose=dir=cclock:passthrough=landscape,scale=1280:1280:force_original_aspect_ratio=decrease:force_divisible_by=2" \
+              -c:v libx264 -pix_fmt yuv420p -preset veryfast -crf 18 -movflags +faststart "$dst"
+            size=$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0:s=x "$dst")
+            [[ "$size" =~ ^([0-9]+)x([0-9]+)$ ]]
+            (( BASH_REMATCH[1] > BASH_REMATCH[2] ))
+            echo "$(basename "$dst") preview=$size" | tee -a review/timing.txt
           done
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:

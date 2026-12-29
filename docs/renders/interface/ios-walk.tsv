@@ -1,0 +1,27 @@
+device	scene	original	rawWidth	rawHeight	seconds	sourceSha256	preview	viewWidth	viewHeight	previewSeconds	previewSha256
+iphone-17	walk	iphone-17-review-walk.mp4	1206	2622	109.310000	a7424e32d8d9eed407e7fbe19efc4b0886015f43f7ebbb6ad31a6a0624c27805	CheeseCat-iPhone-Walk-a02c3ea.mp4	1280	588	48.000000	e328f7bea5c51383f0089c989528c7c50c046dd12eed0f2587cac6eb4644b7eb
+iphone-17	village-first	iphone-17-review-village-first.png	2622	1206		e29b695063885129e132e1fab910617f5fd61034942f941410711072f0473642		2622	1206		-
+iphone-17	prep-book	iphone-17-review-prep-book.png	2622	1206		eb01c6ad74e3b178e2654ae35c42e39d6d5576662adc4fb857dc9c40f663414d		2622	1206		-
+iphone-17	prep-choice	iphone-17-review-prep-choice.png	2622	1206		8313104898e572564acb652a4b2ae91b6957aa4ca508d2ea54159023e1383404		2622	1206		-
+iphone-17	prep-ready	iphone-17-review-prep-ready.png	2622	1206		e55f5a71c84ddf1a9d904dc495de2f445ebae575023b76cad5f6469fc8b41092		2622	1206		-
+iphone-17	village-open	iphone-17-review-village-open.png	2622	1206		421885eae2297238653aebeabba5983f74ce9bb8b244efcbcb2b6f964e4c9990		2622	1206		-
+iphone-17	village-walk	iphone-17-review-village-walk.png	2622	1206		1e570d3657d885330832fba111cde258a6947b14919388effc69896c7eed85cd		2622	1206		-
+iphone-17	village-hello	iphone-17-review-village-hello.png	2622	1206		779a4d0bedaec68709523fe44af0a4c54e6306fb6a60f28be31125bc5c45f145		2622	1206		-
+iphone-17	village-pair	iphone-17-review-village-pair.png	2622	1206		5447e02c1b1d6051f094c5bab8c44bb76b680e727665614160fb658be6c82660		2622	1206		-
+iphone-17	village-fountain	iphone-17-review-village-fountain.png	2622	1206		3d13e35da0b0f74882a66afa5bb2a6896c1fb871e420e17fcb9496513fa4376c		2622	1206		-
+iphone-17	village-park	iphone-17-review-village-park.png	2622	1206		acc42cd6d46e5043e78765e33588f25649911769bfaa9bdc5ea57c20000208b2		2622	1206		-
+iphone-17	village-bridge	iphone-17-review-village-bridge.png	2622	1206		289c8bb67258db9cd6df5433e9388bb10e64768de7337773fbc1c061f60b64b9		2622	1206		-
+iphone-17	village-back	iphone-17-review-village-back.png	2622	1206		c70a1da048efb9e6905362bcef77ea7b44d4f335afaa2eedee262138de5c6153		2622	1206		-
+ipad-a16	walk	ipad-a16-review-walk.mp4	1640	2360	73.420000	877d77f21c1e1921a50815fbb74d14209969181a8bc99b431564aa227ea49f9a	CheeseCat-iPad-Walk-a02c3ea.mp4	1280	890	48.000000	de7eca66cbe734dceea9117a57cdb1dc32becad296b39437ff0764b8852ee64b
+ipad-a16	village-first	ipad-a16-review-village-first.png	1640	2360		ded1e62e249be3276b64d7f184b29f40dce323ff629b773e9c92a1cb6233ad82		2360	1640		-
+ipad-a16	prep-book	ipad-a16-review-prep-book.png	1640	2360		b17e9778ecae5f9807f8ad43d44c3f5963db025fb1790b472a68b25b7f29fe1e		2360	1640		-
+ipad-a16	prep-choice	ipad-a16-review-prep-choice.png	1640	2360		3f0167bc683fb67dd7f67efd2704a24608080723ef2b933722681413512e8667		2360	1640		-
+ipad-a16	prep-ready	ipad-a16-review-prep-ready.png	1640	2360		dc761971d301f856c867161fee44f02e28d53db96e5feca40d07a1bac784bb09		2360	1640		-
+ipad-a16	village-open	ipad-a16-review-village-open.png	1640	2360		b61156ac390732d4d5ccc6454d6b44701c5eb9a32d8e2fa7762fcb8d4a2e3dca		2360	1640		-
+ipad-a16	village-walk	ipad-a16-review-village-walk.png	1640	2360		1bd79e54f50c32b8cee0d3f6d4961f889e44151d0d554871964b900cbbb81b83		2360	1640		-
+ipad-a16	village-hello	ipad-a16-review-village-hello.png	1640	2360		2769c6ad5ed818c0a88e47eb7ea9103d81aa67ab2669cad3712002147dc30dd9		2360	1640		-
+ipad-a16	village-pair	ipad-a16-review-village-pair.png	1640	2360		60cdbfb1720137de91989a835e8815d8be11a03e463c1250d065fc70409a622f		2360	1640		-
+ipad-a16	village-fountain	ipad-a16-review-village-fountain.png	1640	2360		a526b53a6adfc8109a9b0fbfb9154c88d51f0eb9e1d1508bcc55cbca86eea824		2360	1640		-
+ipad-a16	village-park	ipad-a16-review-village-park.png	1640	2360		c9ce5ec774590d5bffb684ecd3190e2d881fcf40f32c843f56f02de04d52547b		2360	1640		-
+ipad-a16	village-bridge	ipad-a16-review-village-bridge.png	1640	2360		b6abe04a43e7e91a89cc137ca1150d96129c6e0da8f0ab5d463aa9a694546936		2360	1640		-
+ipad-a16	village-back	ipad-a16-review-village-back.png	1640	2360		b78531b01ab2f125e0db624d05cfdf581e404847bf41cb4d94ee7429f17e713e		2360	1640		-

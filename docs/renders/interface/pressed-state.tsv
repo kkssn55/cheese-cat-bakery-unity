@@ -1,0 +1,1805 @@
+﻿번호	크기	파일	화면	눌림_반영	검사때_눌림처리	처음부터_눌린수	글자_전체	버튼_글자	기존_대비	눌림_대비	눌림_최소글자	가장낮은위치
+1	640x360	interface/ui-read-only.png	저장 없이 열기	1	1	0	4	1	7.542	6.49423	33.0	저장 없이 둘러보기 at 269,118
+1	852x393	interface/ui-read-only.png	저장 없이 열기	1	1	0	4	1	7.542	6.49423	29.863	저장 없이 둘러보기 at 383,133
+1	1920x1080	interface/ui-read-only.png	저장 없이 열기	1	1	0	4	1	7.542	6.49423	20.0	저장 없이 둘러보기 at 886,429
+1	2622x1206	interface/ui-read-only.png	저장 없이 열기	1	1	0	4	1	7.542	6.49423	26.723	저장 없이 둘러보기 at 1190,422
+2	640x360	interface/ui-guest.png	둘러보기 시작	13	13	0	18	15	5.22	4.89305	34.56	레시피 at 245,73
+2	852x393	interface/ui-guest.png	둘러보기 시작	13	13	0	18	15	5.22	4.89305	28.668	레시피 at 423,76
+2	1920x1080	interface/ui-guest.png	둘러보기 시작	13	13	0	18	15	5.22	4.89305	19.2	레시피 at 1256,91
+2	2622x1206	interface/ui-guest.png	둘러보기 시작	13	13	0	18	15	5.22	4.89305	25.654	레시피 at 1372,227
+3	640x360	interface/ui-start.png	첫날 주방	13	13	0	18	15	5.22	4.89305	34.56	레시피 at 245,73
+3	852x393	interface/ui-start.png	첫날 주방	13	13	0	18	15	5.22	4.89305	28.668	레시피 at 423,76
+3	1920x1080	interface/ui-start.png	첫날 주방	13	13	0	18	15	5.22	4.89305	19.2	레시피 at 1256,91
+3	2622x1206	interface/ui-start.png	첫날 주방	13	13	0	18	15	5.22	4.89305	25.654	레시피 at 1372,227
+4	640x360	interface/ui-live-ledger.png	상시 영업 장부	6	6	0	11	9	7.542	6.49423	34.56	확장 at 173,301
+4	852x393	interface/ui-live-ledger.png	상시 영업 장부	6	6	0	11	9	7.542	6.49423	28.668	확장 at 277,319
+4	1920x1080	interface/ui-live-ledger.png	상시 영업 장부	6	6	0	11	9	7.542	6.49423	19.2	확장 at 555,720
+4	2622x1206	interface/ui-live-ledger.png	상시 영업 장부	6	6	0	11	9	7.542	6.49423	25.654	확장 at 838,948
+5	640x360	interface/ui-live-profit.png	오늘의 이익	2	2	0	4	1	7.542	6.49423	36.0	자동 보충 at 303,67
+5	852x393	interface/ui-live-profit.png	오늘의 이익	2	2	0	4	1	7.542	6.49423	29.863	자동 보충 at 400,75
+5	1920x1080	interface/ui-live-profit.png	오늘의 이익	2	2	0	4	1	7.542	6.49423	20.0	자동 보충 at 917,333
+5	2622x1206	interface/ui-live-profit.png	오늘의 이익	2	2	0	4	1	7.542	6.49423	26.723	자동 보충 at 1264,264
+6	640x360	interface/ui-growth-locked.png	확장 전 조건	6	6	0	10	8	7.542	6.49423	34.56	지점 납품 at 411,70
+6	852x393	interface/ui-growth-locked.png	확장 전 조건	6	6	0	10	8	7.542	6.49423	28.668	지점 납품 at 519,85
+6	1920x1080	interface/ui-growth-locked.png	확장 전 조건	6	6	0	10	8	7.542	6.49423	19.2	지점 납품 at 1195,350
+6	2622x1206	interface/ui-growth-locked.png	확장 전 조건	6	6	0	10	8	7.542	6.49423	25.654	지점 납품 at 1597,293
+7	640x360	continuous/live-policy.png	자동 영업 설정	8	8	0	10	7	7.542	6.49423	36.0	영업 현황 at 155,282
+7	852x393	continuous/live-policy.png	자동 영업 설정	8	8	0	10	7	7.542	6.49423	29.863	영업 현황 at 259,300
+7	1920x1080	continuous/live-policy.png	자동 영업 설정	8	8	0	10	7	7.542	6.49423	20.0	영업 현황 at 526,680
+7	2622x1206	continuous/live-policy.png	자동 영업 설정	8	8	0	10	7	7.542	6.49423	26.723	영업 현황 at 792,905
+8	640x360	interface/ui-automatic.png	자동 영업 켜기	8	8	0	10	7	7.542	6.49423	36.0	영업 현황 at 155,282
+8	852x393	interface/ui-automatic.png	자동 영업 켜기	8	8	0	10	7	7.542	6.49423	29.863	영업 현황 at 259,300
+8	1920x1080	interface/ui-automatic.png	자동 영업 켜기	8	8	0	10	7	7.542	6.49423	20.0	영업 현황 at 526,680
+8	2622x1206	interface/ui-automatic.png	자동 영업 켜기	8	8	0	10	7	7.542	6.49423	26.723	영업 현황 at 792,905
+9	640x360	interface/ui-live-menu.png	메뉴 고르기	10	10	0	19	17	9.316	6.49423	34.56	미리 준비 at 162,301
+9	852x393	interface/ui-live-menu.png	메뉴 고르기	10	10	0	19	17	9.316	6.49423	28.668	미리 준비 at 266,328
+9	1920x1080	interface/ui-live-menu.png	메뉴 고르기	10	10	0	19	17	9.316	6.49423	19.2	미리 준비 at 536,863
+9	2622x1206	interface/ui-live-menu.png	메뉴 고르기	10	10	0	19	17	9.316	6.49423	25.654	미리 준비 at 808,1015
+10	640x360	continuous/live-target.png	가격과 목표 재고	8	8	0	13	7	5.556	5.5563	36.0	치즈빵 · 보충 목표 4개 at 272,301
+10	852x393	continuous/live-target.png	가격과 목표 재고	8	8	0	13	7	5.556	5.5563	29.863	치즈빵 · 보충 목표 4개 at 378,327
+10	1920x1080	continuous/live-target.png	가격과 목표 재고	8	8	0	14	7	7.542	6.49423	20.0	가격 비교 at 536,724
+10	2622x1206	continuous/live-target.png	가격과 목표 재고	8	8	0	13	7	5.556	5.5563	26.723	치즈빵 · 보충 목표 4개 at 1181,980
+11	640x360	continuous/live-refill.png	자동 보충 시작	13	13	0	18	15	5.22	4.74927	34.56	자동 켜짐 at 407,309
+11	852x393	continuous/live-refill.png	자동 보충 시작	13	13	0	18	15	5.22	4.74927	28.668	자동 켜짐 at 597,338
+11	1920x1080	continuous/live-refill.png	자동 보충 시작	13	13	0	18	15	5.22	4.74927	19.2	자동 켜짐 at 1617,988
+11	2622x1206	continuous/live-refill.png	자동 보충 시작	13	13	0	18	15	5.22	4.74927	25.654	자동 켜짐 at 1863,1045
+12	640x360	continuous/return-off.png	자동 꺼짐 · 5분 뒤	3	3	0	11	2	7.542	6.49423	36.0	영업 계속 at 355,67
+12	852x393	continuous/return-off.png	자동 꺼짐 · 5분 뒤	3	3	0	11	2	7.542	6.49423	29.863	영업 계속 at 471,73
+12	1920x1080	continuous/return-off.png	자동 꺼짐 · 5분 뒤	3	3	0	11	2	7.542	6.49423	20.0	영업 계속 at 1091,328
+12	2622x1206	continuous/return-off.png	자동 꺼짐 · 5분 뒤	3	3	0	11	2	7.542	6.49423	26.723	영업 계속 at 1462,256
+13	640x360	continuous/live-sale.png	첫 자동 판매	14	14	0	19	16	5.22	4.74927	34.56	자동 켜짐 at 407,309
+13	852x393	continuous/live-sale.png	첫 자동 판매	14	14	0	19	16	5.22	4.74927	28.668	자동 켜짐 at 597,338
+13	1920x1080	continuous/live-sale.png	첫 자동 판매	14	14	0	19	16	5.22	4.74927	19.2	자동 켜짐 at 1617,988
+13	2622x1206	continuous/live-sale.png	첫 자동 판매	14	14	0	19	16	5.22	4.74927	25.654	자동 켜짐 at 1863,1045
+14	640x360	continuous/return-line.png	계산대 대기 줄	14	14	0	19	16	5.22	4.89305	34.56	레시피 at 245,73
+14	852x393	continuous/return-line.png	계산대 대기 줄	14	14	0	19	16	5.22	4.89305	28.668	레시피 at 423,76
+14	1920x1080	continuous/return-line.png	계산대 대기 줄	14	14	0	19	16	5.22	4.89305	19.2	레시피 at 1250,91
+14	2622x1206	continuous/return-line.png	계산대 대기 줄	14	14	0	19	16	5.22	4.89305	25.654	레시피 at 1372,227
+15	640x360	continuous/return-haggle.png	가격 흥정	14	14	0	19	16	5.22	4.89305	34.56	레시피 at 245,73
+15	852x393	continuous/return-haggle.png	가격 흥정	14	14	0	19	16	5.22	4.89305	28.668	레시피 at 423,76
+15	1920x1080	continuous/return-haggle.png	가격 흥정	14	14	0	19	16	5.22	4.89305	19.2	레시피 at 1250,91
+15	2622x1206	continuous/return-haggle.png	가격 흥정	14	14	0	19	16	5.22	4.89305	25.654	레시피 at 1372,227
+16	640x360	continuous/return-summary.png	30분 뒤 정산	3	3	0	11	2	7.542	6.49423	36.0	영업 계속 at 355,67
+16	852x393	continuous/return-summary.png	30분 뒤 정산	3	3	0	11	2	7.542	6.49423	29.863	영업 계속 at 471,73
+16	1920x1080	continuous/return-summary.png	30분 뒤 정산	3	3	0	11	2	7.542	6.49423	20.0	영업 계속 at 1094,327
+16	2622x1206	continuous/return-summary.png	30분 뒤 정산	3	3	0	11	2	7.542	6.49423	26.723	영업 계속 at 1462,256
+17	640x360	continuous/return-floor.png	복귀 직후 주방	13	13	0	18	15	5.22	4.74927	34.56	자동 켜짐 at 407,309
+17	852x393	continuous/return-floor.png	복귀 직후 주방	13	13	0	18	15	5.22	4.74927	28.668	자동 켜짐 at 597,338
+17	1920x1080	continuous/return-floor.png	복귀 직후 주방	13	13	0	18	15	5.22	4.74927	19.2	자동 켜짐 at 1617,988
+17	2622x1206	continuous/return-floor.png	복귀 직후 주방	13	13	0	18	15	5.22	4.74927	25.654	자동 켜짐 at 1863,1045
+18	640x360	continuous/return-mission.png	첫 판매 목표	3	3	0	8	2	7.542	6.49423	36.0	영업 계속 at 354,68
+18	852x393	continuous/return-mission.png	첫 판매 목표	3	3	0	8	2	7.542	6.49423	29.863	영업 계속 at 472,83
+18	1920x1080	continuous/return-mission.png	첫 판매 목표	3	3	0	8	2	7.542	6.49423	20.0	영업 계속 at 1091,347
+18	2622x1206	continuous/return-mission.png	첫 판매 목표	3	3	0	8	2	7.542	6.49423	26.723	영업 계속 at 1462,287
+19	640x360	continuous/return-ready.png	보상 받기	3	3	0	8	2	7.542	6.49423	36.0	8골드 받기 at 357,68
+19	852x393	continuous/return-ready.png	보상 받기	3	3	0	8	2	7.542	6.49423	29.863	8골드 받기 at 475,83
+19	1920x1080	continuous/return-ready.png	보상 받기	3	3	0	8	2	7.542	6.49423	20.0	8골드 받기 at 1085,347
+19	2622x1206	continuous/return-ready.png	보상 받기	3	3	0	8	2	7.542	6.49423	26.723	8골드 받기 at 1444,289
+20	640x360	continuous/return-next.png	보상과 다음 목표	3	3	0	8	2	5.556	5.5563	36.0	목표 보상 +8골드 at 285,123
+20	852x393	continuous/return-next.png	보상과 다음 목표	3	3	0	8	2	5.556	5.5563	29.863	목표 보상 +8골드 at 390,140
+20	1920x1080	continuous/return-next.png	보상과 다음 목표	3	3	0	9	2	7.542	6.49423	20.0	영업 계속 at 1091,347
+20	2622x1206	continuous/return-next.png	보상과 다음 목표	3	3	0	8	2	5.556	5.5563	26.723	목표 보상 +8골드 at 1216,453
+21	640x360	continuous/return-capped.png	오랜만에 돌아온 가게	3	3	0	11	2	7.542	6.49423	33.0	영업 계속 at 355,67
+21	852x393	continuous/return-capped.png	오랜만에 돌아온 가게	3	3	0	11	2	7.542	6.49423	29.863	영업 계속 at 471,73
+21	1920x1080	continuous/return-capped.png	오랜만에 돌아온 가게	3	3	0	11	2	7.542	6.49423	20.0	영업 계속 at 1094,327
+21	2622x1206	continuous/return-capped.png	오랜만에 돌아온 가게	3	3	0	11	2	7.542	6.49423	26.723	영업 계속 at 1462,256
+22	640x360	interface/ui-discount.png	추천 가격 내리기	7	7	0	13	6	7.542	6.49423	36.0	가격 비교 at 162,301
+22	852x393	interface/ui-discount.png	추천 가격 내리기	7	7	0	13	6	7.542	6.49423	29.863	가격 비교 at 261,327
+22	1920x1080	interface/ui-discount.png	추천 가격 내리기	7	7	0	13	6	7.542	6.49423	20.0	가격 비교 at 536,724
+22	2622x1206	interface/ui-discount.png	추천 가격 내리기	7	7	0	13	6	7.542	6.49423	26.723	가격 비교 at 808,977
+23	640x360	continuous/return-funds.png	재료비 부족	3	3	0	11	2	7.542	6.49423	36.0	영업 계속 at 355,67
+23	852x393	continuous/return-funds.png	재료비 부족	3	3	0	11	2	7.542	6.49423	29.863	영업 계속 at 471,73
+23	1920x1080	continuous/return-funds.png	재료비 부족	3	3	0	11	2	7.542	6.49423	20.0	영업 계속 at 1094,327
+23	2622x1206	continuous/return-funds.png	재료비 부족	3	3	0	11	2	7.542	6.49423	26.723	영업 계속 at 1462,256
+24	640x360	continuous/return-equipped.png	진열대 확장 후 목표	3	3	0	8	2	7.542	6.49423	36.0	영업 계속 at 354,68
+24	852x393	continuous/return-equipped.png	진열대 확장 후 목표	3	3	0	8	2	7.542	6.49423	29.863	영업 계속 at 472,83
+24	1920x1080	continuous/return-equipped.png	진열대 확장 후 목표	3	3	0	8	2	7.542	6.49423	20.0	영업 계속 at 1091,347
+24	2622x1206	continuous/return-equipped.png	진열대 확장 후 목표	3	3	0	8	2	7.542	6.49423	26.723	영업 계속 at 1462,287
+25	640x360	continuous/village-first.png	첫 마을 지도	5	5	0	5	4	9.94	9.31633	42.0	둘러보기 at 446,308
+25	852x393	continuous/village-first.png	첫 마을 지도	5	5	0	5	4	9.94	9.31633	34.84	둘러보기 at 637,337
+25	1920x1080	continuous/village-first.png	첫 마을 지도	5	5	0	5	4	9.94	9.31633	21.12	둘러보기 at 1664,988
+25	2622x1206	continuous/village-first.png	첫 마을 지도	5	5	0	5	4	9.94	9.31633	31.582	둘러보기 at 1988,1042
+26	640x360	continuous/village-entry.png	빵집으로 입장	13	13	0	18	15	5.22	4.89305	34.56	레시피 at 245,73
+26	852x393	continuous/village-entry.png	빵집으로 입장	13	13	0	18	15	5.22	4.89305	28.668	레시피 at 423,76
+26	1920x1080	continuous/village-entry.png	빵집으로 입장	13	13	0	18	15	5.22	4.89305	19.2	레시피 at 1250,91
+26	2622x1206	continuous/village-entry.png	빵집으로 입장	13	13	0	18	15	5.22	4.89305	25.654	레시피 at 1372,227
+27	640x360	continuous/growth-plan.png	우리 가게 키우기	6	6	0	10	8	7.542	6.49423	34.56	지점 납품 at 411,70
+27	852x393	continuous/growth-plan.png	우리 가게 키우기	6	6	0	10	8	7.542	6.49423	28.668	지점 납품 at 519,85
+27	1920x1080	continuous/growth-plan.png	우리 가게 키우기	6	6	0	10	8	7.542	6.49423	19.2	지점 납품 at 1195,350
+27	2622x1206	continuous/growth-plan.png	우리 가게 키우기	6	6	0	10	8	7.542	6.49423	25.654	지점 납품 at 1597,293
+28	640x360	interface/ui-contract-Floor.png	증축 계약	3	3	0	7	2	7.542	6.49423	36.0	매장 증축 at 352,69
+28	852x393	interface/ui-contract-Floor.png	증축 계약	3	3	0	7	2	7.542	6.49423	29.863	매장 증축 at 470,84
+28	1920x1080	interface/ui-contract-Floor.png	증축 계약	3	3	0	7	2	7.542	6.49423	20.0	매장 증축 at 1100,347
+28	2622x1206	interface/ui-contract-Floor.png	증축 계약	3	3	0	7	2	7.542	6.49423	26.723	매장 증축 at 1471,288
+29	640x360	interface/ui-bought-Floor.png	증축 후 잔액	5	5	0	10	6	5.556	5.5563	34.56	확장 완료  -260골드 at 274,299
+29	852x393	interface/ui-bought-Floor.png	증축 후 잔액	5	5	0	10	6	5.556	5.5563	28.668	확장 완료  -260골드 at 380,316
+29	1920x1080	interface/ui-bought-Floor.png	증축 후 잔액	5	5	0	11	6	7.542	6.49423	19.2	지점 납품 at 1195,350
+29	2622x1206	interface/ui-bought-Floor.png	증축 후 잔액	5	5	0	10	6	5.556	5.5563	25.654	확장 완료  -260골드 at 1188,941
+30	640x360	continuous/growth-confirm.png	후추 채용	3	3	0	7	2	7.542	6.49423	36.0	후추 채용 at 356,68
+30	852x393	continuous/growth-confirm.png	후추 채용	3	3	0	7	2	7.542	6.49423	29.863	후추 채용 at 474,83
+30	1920x1080	continuous/growth-confirm.png	후추 채용	3	3	0	7	2	7.542	6.49423	20.0	후추 채용 at 1097,347
+30	2622x1206	continuous/growth-confirm.png	후추 채용	3	3	0	7	2	7.542	6.49423	26.723	후추 채용 at 1466,288
+31	640x360	interface/ui-bought-Staff.png	채용 후 잔액	4	4	0	10	4	5.556	5.5563	34.56	후추 출근  -200골드 at 271,299
+31	852x393	interface/ui-bought-Staff.png	채용 후 잔액	4	4	0	10	4	5.556	5.5563	28.668	후추 출근  -200골드 at 377,316
+31	1920x1080	interface/ui-bought-Staff.png	채용 후 잔액	4	4	0	11	4	7.542	6.49423	19.2	지점 납품 at 1195,350
+31	2622x1206	interface/ui-bought-Staff.png	채용 후 잔액	4	4	0	10	4	5.556	5.5563	25.654	후추 출근  -200골드 at 1182,941
+32	640x360	interface/ui-contract-Branch.png	공원점 계약	3	3	0	7	2	7.542	6.49423	36.0	공원점 열기 at 348,68
+32	852x393	interface/ui-contract-Branch.png	공원점 계약	3	3	0	7	2	7.542	6.49423	29.863	공원점 열기 at 466,83
+32	1920x1080	interface/ui-contract-Branch.png	공원점 계약	3	3	0	7	2	7.542	6.49423	20.0	공원점 열기 at 1081,347
+32	2622x1206	interface/ui-contract-Branch.png	공원점 계약	3	3	0	7	2	7.542	6.49423	26.723	공원점 열기 at 1441,288
+33	640x360	interface/ui-bought-Branch.png	개점 후 잔액	3	3	0	10	2	5.556	5.5563	36.0	확장 완료  -440골드 at 274,299
+33	852x393	interface/ui-bought-Branch.png	개점 후 잔액	3	3	0	10	2	5.556	5.5563	29.863	확장 완료  -440골드 at 380,316
+33	1920x1080	interface/ui-bought-Branch.png	개점 후 잔액	3	3	0	11	2	7.542	6.49423	20.0	지점 납품 at 1195,350
+33	2622x1206	interface/ui-bought-Branch.png	개점 후 잔액	3	3	0	10	2	5.556	5.5563	26.723	확장 완료  -440골드 at 1188,941
+34	640x360	continuous/growth-team.png	알바 관리	4	4	0	10	3	9.316	6.49423	36.0	업무 배치 at 124,296
+34	852x393	continuous/growth-team.png	알바 관리	4	4	0	10	3	9.316	6.49423	29.863	업무 배치 at 232,317
+34	1920x1080	continuous/growth-team.png	알바 관리	4	4	0	10	3	9.316	6.49423	20.0	업무 배치 at 525,723
+34	2622x1206	continuous/growth-team.png	알바 관리	4	4	0	10	3	9.316	6.49423	26.723	업무 배치 at 788,958
+35	640x360	continuous/growth-duty.png	담당 정하기	8	8	0	10	7	7.542	6.49423	36.0	일솜씨 at 162,282
+35	852x393	continuous/growth-duty.png	담당 정하기	8	8	0	10	7	7.542	6.49423	29.863	일솜씨 at 267,299
+35	1920x1080	continuous/growth-duty.png	담당 정하기	8	8	0	10	7	7.542	6.49423	20.0	일솜씨 at 536,680
+35	2622x1206	continuous/growth-duty.png	담당 정하기	8	8	0	10	7	7.542	6.49423	26.723	일솜씨 at 810,904
+36	640x360	continuous/growth-delivery.png	납품 준비	14	14	0	19	16	5.22	4.89305	34.56	레시피 at 245,73
+36	852x393	continuous/growth-delivery.png	납품 준비	14	14	0	19	16	5.22	4.89305	28.668	레시피 at 423,76
+36	1920x1080	continuous/growth-delivery.png	납품 준비	14	14	0	19	16	5.22	4.89305	19.2	레시피 at 1256,91
+36	2622x1206	continuous/growth-delivery.png	납품 준비	14	14	0	19	16	5.22	4.89305	25.654	레시피 at 1372,227
+37	640x360	continuous/growth-floor.png	확장한 매장	14	14	0	19	16	5.22	4.89305	34.56	레시피 at 245,73
+37	852x393	continuous/growth-floor.png	확장한 매장	14	14	0	19	16	5.22	4.89305	28.668	레시피 at 423,76
+37	1920x1080	continuous/growth-floor.png	확장한 매장	14	14	0	19	16	5.22	4.89305	19.2	레시피 at 1256,91
+37	2622x1206	continuous/growth-floor.png	확장한 매장	14	14	0	19	16	5.22	4.89305	25.654	레시피 at 1372,227
+38	640x360	continuous/growth-loaf.png	납품할 빵 가격	8	8	0	12	7	5.556	5.5563	36.0	식빵 · 보충 목표 2개 at 276,301
+38	852x393	continuous/growth-loaf.png	납품할 빵 가격	8	8	0	12	7	5.556	5.5563	29.863	식빵 · 보충 목표 2개 at 382,327
+38	1920x1080	continuous/growth-loaf.png	납품할 빵 가격	8	8	0	13	7	7.542	6.49423	20.0	가격 비교 at 536,724
+38	2622x1206	continuous/growth-loaf.png	납품할 빵 가격	8	8	0	12	7	5.556	5.5563	26.723	식빵 · 보충 목표 2개 at 1195,980
+39	640x360	continuous/growth-wait.png	지점 납품 대기	9	9	0	15	8	7.542	6.49423	31.68	마을 보기 at 129,301
+39	852x393	continuous/growth-wait.png	지점 납품 대기	9	9	0	15	8	7.542	6.49423	26.279	마을 보기 at 237,328
+39	1920x1080	continuous/growth-wait.png	지점 납품 대기	9	9	0	15	8	7.542	6.49423	18.24	마을 보기 at 535,726
+39	2622x1206	continuous/growth-wait.png	지점 납품 대기	9	9	0	15	8	7.542	6.49423	22.545	마을 보기 at 804,994
+40	640x360	continuous/growth-street.png	지점이 있는 마을	5	5	0	5	4	9.94	9.31633	39.0	둘러보기 at 446,308
+40	852x393	continuous/growth-street.png	지점이 있는 마을	5	5	0	5	4	9.94	9.31633	32.351	둘러보기 at 637,337
+40	1920x1080	continuous/growth-street.png	지점이 있는 마을	5	5	0	5	4	9.94	9.31633	21.12	둘러보기 at 1664,988
+40	2622x1206	continuous/growth-street.png	지점이 있는 마을	5	5	0	5	4	9.94	9.31633	28.343	둘러보기 at 1988,1042
+41	640x360	continuous/village-walk.png	역 앞 산책	2	2	0	1	1	9.94	9.31633	43.2	마을 지도 at 450,308
+41	852x393	continuous/village-walk.png	역 앞 산책	2	2	0	1	1	9.94	9.31633	35.835	마을 지도 at 635,337
+41	1920x1080	continuous/village-walk.png	역 앞 산책	2	2	0	1	1	9.94	9.31633	21.12	마을 지도 at 1671,988
+41	2622x1206	continuous/village-walk.png	역 앞 산책	2	2	0	1	1	9.94	9.31633	33.428	마을 지도 at 2004,1042
+42	640x360	continuous/village-hello.png	주민에게 인사	2	2	0	1	1	9.94	9.31633	43.2	마을 지도 at 450,308
+42	852x393	continuous/village-hello.png	주민에게 인사	2	2	0	1	1	9.94	9.31633	35.835	마을 지도 at 635,337
+42	1920x1080	continuous/village-hello.png	주민에게 인사	2	2	0	1	1	9.94	9.31633	21.12	마을 지도 at 1671,988
+42	2622x1206	continuous/village-hello.png	주민에게 인사	2	2	0	1	1	9.94	9.31633	33.428	마을 지도 at 2004,1042
+43	640x360	continuous/village-pair.png	주민 둘의 인사	2	2	0	1	1	9.94	9.31633	43.2	마을 지도 at 450,308
+43	852x393	continuous/village-pair.png	주민 둘의 인사	2	2	0	1	1	9.94	9.31633	35.835	마을 지도 at 635,337
+43	1920x1080	continuous/village-pair.png	주민 둘의 인사	2	2	0	1	1	9.94	9.31633	21.12	마을 지도 at 1671,988
+43	2622x1206	continuous/village-pair.png	주민 둘의 인사	2	2	0	1	1	9.94	9.31633	33.428	마을 지도 at 2004,1042
+44	640x360	continuous/village-fountain.png	분수 앞	2	2	0	1	1	9.94	9.31633	43.2	마을 지도 at 450,308
+44	852x393	continuous/village-fountain.png	분수 앞	2	2	0	1	1	9.94	9.31633	35.835	마을 지도 at 635,337
+44	1920x1080	continuous/village-fountain.png	분수 앞	2	2	0	1	1	9.94	9.31633	21.12	마을 지도 at 1671,988
+44	2622x1206	continuous/village-fountain.png	분수 앞	2	2	0	1	1	9.94	9.31633	33.428	마을 지도 at 2004,1042
+45	640x360	continuous/village-park.png	공원 길	2	2	0	1	1	9.94	9.31633	43.2	마을 지도 at 450,308
+45	852x393	continuous/village-park.png	공원 길	2	2	0	1	1	9.94	9.31633	35.835	마을 지도 at 635,337
+45	1920x1080	continuous/village-park.png	공원 길	2	2	0	1	1	9.94	9.31633	21.12	마을 지도 at 1671,988
+45	2622x1206	continuous/village-park.png	공원 길	2	2	0	1	1	9.94	9.31633	33.428	마을 지도 at 2004,1042
+46	640x360	continuous/village-bridge.png	다리 건너기	2	2	0	1	1	9.94	9.31633	43.2	마을 지도 at 450,308
+46	852x393	continuous/village-bridge.png	다리 건너기	2	2	0	1	1	9.94	9.31633	35.835	마을 지도 at 635,337
+46	1920x1080	continuous/village-bridge.png	다리 건너기	2	2	0	1	1	9.94	9.31633	21.12	마을 지도 at 1671,988
+46	2622x1206	continuous/village-bridge.png	다리 건너기	2	2	0	1	1	9.94	9.31633	33.428	마을 지도 at 2004,1042
+47	640x360	continuous/growth-dispatch.png	지점 자동 납품	9	9	0	15	8	7.542	6.49423	31.68	마을 보기 at 129,301
+47	852x393	continuous/growth-dispatch.png	지점 자동 납품	9	9	0	15	8	7.542	6.49423	26.279	마을 보기 at 237,328
+47	1920x1080	continuous/growth-dispatch.png	지점 자동 납품	9	9	0	15	8	7.542	6.49423	18.24	마을 보기 at 535,726
+47	2622x1206	continuous/growth-dispatch.png	지점 자동 납품	9	9	0	15	8	7.542	6.49423	22.545	마을 보기 at 803,994
+48	640x360	continuous/growth-return.png	지점 복귀 정산	3	3	0	12	2	7.542	6.49423	36.0	영업 계속 at 355,67
+48	852x393	continuous/growth-return.png	지점 복귀 정산	3	3	0	12	2	7.542	6.49423	29.863	영업 계속 at 471,73
+48	1920x1080	continuous/growth-return.png	지점 복귀 정산	3	3	0	12	2	7.542	6.49423	20.0	영업 계속 at 1094,309
+48	2622x1206	continuous/growth-return.png	지점 복귀 정산	3	3	0	12	2	7.542	6.49423	26.723	영업 계속 at 1460,227
+49	640x360	continuous/growth-goal.png	확장 뒤 새 목표	3	3	0	8	2	5.556	5.5563	36.0	목표 보상 +8골드 at 285,123
+49	852x393	continuous/growth-goal.png	확장 뒤 새 목표	3	3	0	8	2	5.556	5.5563	29.863	목표 보상 +8골드 at 390,140
+49	1920x1080	continuous/growth-goal.png	확장 뒤 새 목표	3	3	0	9	2	7.542	6.49423	20.0	영업 계속 at 1091,347
+49	2622x1206	continuous/growth-goal.png	확장 뒤 새 목표	3	3	0	8	2	5.556	5.5563	26.723	목표 보상 +8골드 at 1216,453
+50	640x360	continuous/growth-transfer.png	이전 가게 장부	3	3	0	7	2	7.542	6.49423	36.0	80골드 받기 at 344,86
+50	852x393	continuous/growth-transfer.png	이전 가게 장부	3	3	0	7	2	7.542	6.49423	29.863	80골드 받기 at 462,101
+50	1920x1080	continuous/growth-transfer.png	이전 가게 장부	3	3	0	7	2	7.542	6.49423	20.0	80골드 받기 at 1098,394
+50	2622x1206	continuous/growth-transfer.png	이전 가게 장부	3	3	0	7	2	7.542	6.49423	26.723	80골드 받기 at 1431,332
+51	640x360	continuous/prep-book.png	빵 골라 두기	10	10	0	19	17	9.316	6.49423	34.56	가격과 목표 at 157,301
+51	852x393	continuous/prep-book.png	빵 골라 두기	10	10	0	19	17	9.316	6.49423	28.668	가격과 목표 at 261,328
+51	1920x1080	continuous/prep-book.png	빵 골라 두기	10	10	0	19	17	9.316	6.49423	19.2	가격과 목표 at 527,863
+51	2622x1206	continuous/prep-book.png	빵 골라 두기	10	10	0	19	17	9.316	6.49423	25.654	가격과 목표 at 792,1015
+52	640x360	continuous/prep-pickup.png	치즈가 재료를 가지러 가요	13	13	0	19	15	5.22	4.89305	34.56	레시피 at 245,73
+52	852x393	continuous/prep-pickup.png	치즈가 재료를 가지러 가요	13	13	0	19	15	5.22	4.89305	28.668	레시피 at 423,76
+52	1920x1080	continuous/prep-pickup.png	치즈가 재료를 가지러 가요	13	13	0	19	15	5.22	4.89305	19.2	레시피 at 1250,91
+52	2622x1206	continuous/prep-pickup.png	치즈가 재료를 가지러 가요	13	13	0	19	15	5.22	4.89305	25.654	레시피 at 1372,227
+53	640x360	continuous/prep-choice.png	만들 빵 바꾸기	3	3	0	6	4	10.372	9.31633	34.56	치즈빵 at 248,134
+53	852x393	continuous/prep-choice.png	만들 빵 바꾸기	3	3	0	6	4	10.372	9.31633	28.668	치즈빵 at 353,149
+53	1920x1080	continuous/prep-choice.png	만들 빵 바꾸기	3	3	0	6	4	10.372	9.31633	19.2	치즈빵 at 783,456
+53	2622x1206	continuous/prep-choice.png	만들 빵 바꾸기	3	3	0	6	4	10.372	9.31633	25.654	치즈빵 at 1088,465
+54	640x360	continuous/prep-ready.png	재료 준비 완료	14	14	0	20	16	5.22	4.74927	34.56	1/1 at 318,49
+54	852x393	continuous/prep-ready.png	재료 준비 완료	14	14	0	20	16	5.22	4.74927	28.668	1/1 at 495,53
+54	1920x1080	continuous/prep-ready.png	재료 준비 완료	14	14	0	20	16	5.22	4.74927	19.2	1/1 at 1381,60
+54	2622x1206	continuous/prep-ready.png	재료 준비 완료	14	14	0	20	16	5.22	4.74927	25.654	1/1 at 1577,156
+55	640x360	continuous/prep-board.png	남는 재료로 고르기	3	3	0	6	4	10.372	9.31633	34.56	치즈빵 at 248,134
+55	852x393	continuous/prep-board.png	남는 재료로 고르기	3	3	0	6	4	10.372	9.31633	28.668	치즈빵 at 353,149
+55	1920x1080	continuous/prep-board.png	남는 재료로 고르기	3	3	0	6	4	10.372	9.31633	19.2	치즈빵 at 783,456
+55	2622x1206	continuous/prep-board.png	남는 재료로 고르기	3	3	0	6	4	10.372	9.31633	25.654	치즈빵 at 1088,465
+56	640x360	continuous/prep-reserved.png	예약한 반죽 수량	5	5	0	9	4	7.542	6.49423	36.0	1개 at 187,211
+56	852x393	continuous/prep-reserved.png	예약한 반죽 수량	5	5	0	9	4	7.542	6.49423	29.863	1개 at 291,226
+56	1920x1080	continuous/prep-reserved.png	예약한 반죽 수량	5	5	0	9	4	7.542	6.49423	20.0	1개 at 629,576
+56	2622x1206	continuous/prep-reserved.png	예약한 반죽 수량	5	5	0	9	4	7.542	6.49423	26.723	1개 at 899,684
+57	640x360	continuous/prep-expanded.png	발견한 빵까지 보기	11	11	0	21	19	9.316	6.49423	34.56	가격과 목표 at 157,301
+57	852x393	continuous/prep-expanded.png	발견한 빵까지 보기	11	11	0	21	19	9.316	6.49423	28.668	가격과 목표 at 261,328
+57	1920x1080	continuous/prep-expanded.png	발견한 빵까지 보기	11	11	0	21	19	9.316	6.49423	19.2	가격과 목표 at 527,863
+57	2622x1206	continuous/prep-expanded.png	발견한 빵까지 보기	11	11	0	21	19	9.316	6.49423	25.654	가격과 목표 at 792,1015
+58	640x360	continuous/prep-all.png	고를 수 있는 빵 9종	10	10	0	20	18	10.372	9.31633	34.56	치즈빵 at 191,221
+58	852x393	continuous/prep-all.png	고를 수 있는 빵 9종	10	10	0	20	18	10.372	9.31633	28.668	치즈빵 at 295,244
+58	1920x1080	continuous/prep-all.png	고를 수 있는 빵 9종	10	10	0	20	18	10.372	9.31633	19.2	치즈빵 at 621,666
+58	2622x1206	continuous/prep-all.png	고를 수 있는 빵 9종	10	10	0	20	18	10.372	9.31633	25.654	치즈빵 at 911,763
+59	640x360	interface/ui-trade-seats.png	창가 테이블 미리보기	13	13	0	18	15	5.22	4.89305	34.56	레시피 at 245,73
+59	852x393	interface/ui-trade-seats.png	창가 테이블 미리보기	13	13	0	18	15	5.22	4.89305	28.668	레시피 at 423,76
+59	1920x1080	interface/ui-trade-seats.png	창가 테이블 미리보기	13	13	0	18	15	5.22	4.89305	19.2	레시피 at 1250,91
+59	2622x1206	interface/ui-trade-seats.png	창가 테이블 미리보기	13	13	0	18	15	5.22	4.89305	25.654	레시피 at 1372,227
+60	640x360	interface/ui-trade-first.png	첫 자동 판매와 동전	14	14	0	20	16	5.22	4.74927	34.56	자동 켜짐 at 407,309
+60	852x393	interface/ui-trade-first.png	첫 자동 판매와 동전	14	14	0	20	16	5.22	4.74927	28.668	자동 켜짐 at 597,338
+60	1920x1080	interface/ui-trade-first.png	첫 자동 판매와 동전	14	14	0	20	16	5.22	4.74927	19.2	자동 켜짐 at 1617,988
+60	2622x1206	interface/ui-trade-first.png	첫 자동 판매와 동전	14	14	0	20	16	5.22	4.74927	25.654	자동 켜짐 at 1863,1045
+61	640x360	interface/ui-trade-first-savings.png	새 가게의 첫 구매 자금	14	14	0	20	16	5.22	4.74927	34.56	자동 켜짐 at 407,309
+61	852x393	interface/ui-trade-first-savings.png	새 가게의 첫 구매 자금	14	14	0	20	16	5.22	4.74927	28.668	자동 켜짐 at 597,338
+61	1920x1080	interface/ui-trade-first-savings.png	새 가게의 첫 구매 자금	14	14	0	19	16	5.22	4.74927	19.2	자동 켜짐 at 1617,988
+61	2622x1206	interface/ui-trade-first-savings.png	새 가게의 첫 구매 자금	14	14	0	19	16	5.22	4.74927	25.654	자동 켜짐 at 1863,1045
+62	640x360	interface/ui-trade-open-books.png	지금 살 수 있는 테이블	7	7	0	11	6	7.542	6.49423	36.0	메뉴판 at 130,300
+62	852x393	interface/ui-trade-open-books.png	지금 살 수 있는 테이블	7	7	0	11	6	7.542	6.49423	29.863	메뉴판 at 238,318
+62	1920x1080	interface/ui-trade-open-books.png	지금 살 수 있는 테이블	7	7	0	11	6	7.542	6.49423	20.0	메뉴판 at 548,710
+62	2622x1206	interface/ui-trade-open-books.png	지금 살 수 있는 테이블	7	7	0	11	6	7.542	6.49423	26.723	메뉴판 at 818,954
+63	640x360	interface/ui-trade-first-budget.png	반죽값을 남기는 견적	3	3	0	7	2	7.542	6.49423	36.0	구매하기 at 359,70
+63	852x393	interface/ui-trade-first-budget.png	반죽값을 남기는 견적	3	3	0	7	2	7.542	6.49423	29.863	구매하기 at 477,85
+63	1920x1080	interface/ui-trade-first-budget.png	반죽값을 남기는 견적	3	3	0	7	2	7.542	6.49423	20.0	구매하기 at 1100,349
+63	2622x1206	interface/ui-trade-first-budget.png	반죽값을 남기는 견적	3	3	0	7	2	7.542	6.49423	26.723	구매하기 at 1469,292
+64	640x360	interface/ui-trade-first-growth.png	첫 판매를 이은 확장	13	13	0	19	15	5.22	4.74927	34.56	자동 켜짐 at 407,309
+64	852x393	interface/ui-trade-first-growth.png	첫 판매를 이은 확장	13	13	0	19	15	5.22	4.74927	28.668	자동 켜짐 at 597,338
+64	1920x1080	interface/ui-trade-first-growth.png	첫 판매를 이은 확장	13	13	0	19	15	5.22	4.74927	19.2	자동 켜짐 at 1617,988
+64	2622x1206	interface/ui-trade-first-growth.png	첫 판매를 이은 확장	13	13	0	19	15	5.22	4.74927	25.654	자동 켜짐 at 1863,1045
+65	640x360	interface/ui-trade-first-floor.png	네 자리에서 계속 영업	13	13	0	19	15	5.22	4.74927	34.56	자동 켜짐 at 407,309
+65	852x393	interface/ui-trade-first-floor.png	네 자리에서 계속 영업	13	13	0	19	15	5.22	4.74927	28.668	자동 켜짐 at 597,338
+65	1920x1080	interface/ui-trade-first-floor.png	네 자리에서 계속 영업	13	13	0	18	15	5.22	4.74927	19.2	자동 켜짐 at 1617,988
+65	2622x1206	interface/ui-trade-first-floor.png	네 자리에서 계속 영업	13	13	0	18	15	5.22	4.74927	25.654	자동 켜짐 at 1863,1045
+66	640x360	interface/ui-trade-first-estimate.png	테이블 다음은 증축	2	2	0	7	1	9.316	9.31633	36.0	돌아가기 at 240,69
+66	852x393	interface/ui-trade-first-estimate.png	테이블 다음은 증축	2	2	0	7	1	9.316	9.31633	29.863	돌아가기 at 334,85
+66	1920x1080	interface/ui-trade-first-estimate.png	테이블 다음은 증축	2	2	0	7	1	9.316	9.31633	20.0	돌아가기 at 748,349
+66	2622x1206	interface/ui-trade-first-estimate.png	테이블 다음은 증축	2	2	0	7	1	9.316	9.31633	26.723	돌아가기 at 1033,291
+67	640x360	interface/ui-trade-first-plan.png	남은 증축비	13	13	0	18	15	5.22	4.74927	34.56	자동 켜짐 at 407,309
+67	852x393	interface/ui-trade-first-plan.png	남은 증축비	13	13	0	18	15	5.22	4.74927	28.668	자동 켜짐 at 597,338
+67	1920x1080	interface/ui-trade-first-plan.png	남은 증축비	13	13	0	18	15	5.22	4.74927	19.2	자동 켜짐 at 1617,988
+67	2622x1206	interface/ui-trade-first-plan.png	남은 증축비	13	13	0	18	15	5.22	4.74927	25.654	자동 켜짐 at 1863,1045
+68	640x360	interface/ui-trade-reserve.png	지금 팔면 매출 10골드	3	3	0	9	2	5.989	5.98917	36.0	구매 후 4골드 · 크루아상 1개에 7골드 at 237,148
+68	852x393	interface/ui-trade-reserve.png	지금 팔면 매출 10골드	3	3	0	9	2	5.989	5.98917	29.863	구매 후 4골드 · 크루아상 1개에 7골드 at 343,164
+68	1920x1080	interface/ui-trade-reserve.png	지금 팔면 매출 10골드	3	3	0	9	2	5.989	5.98917	20.0	구매 후 4골드 · 크루아상 1개에 7골드 at 822,478
+68	2622x1206	interface/ui-trade-reserve.png	지금 팔면 매출 10골드	3	3	0	9	2	5.989	5.98917	26.723	구매 후 4골드 · 크루아상 1개에 7골드 at 1083,519
+69	640x360	interface/ui-trade-sold-first.png	먼저 판 치즈빵	14	14	0	20	16	5.22	4.89305	34.56	레시피 at 245,73
+69	852x393	interface/ui-trade-sold-first.png	먼저 판 치즈빵	14	14	0	20	16	5.22	4.89305	28.668	레시피 at 423,76
+69	1920x1080	interface/ui-trade-sold-first.png	먼저 판 치즈빵	14	14	0	20	16	5.22	4.89305	19.2	레시피 at 1256,91
+69	2622x1206	interface/ui-trade-sold-first.png	먼저 판 치즈빵	14	14	0	20	16	5.22	4.89305	25.654	레시피 at 1372,227
+70	640x360	interface/ui-trade-funded.png	빵을 판 뒤 다시 본 견적	3	3	0	7	2	7.542	6.49423	36.0	구매하기 at 359,70
+70	852x393	interface/ui-trade-funded.png	빵을 판 뒤 다시 본 견적	3	3	0	7	2	7.542	6.49423	29.863	구매하기 at 477,85
+70	1920x1080	interface/ui-trade-funded.png	빵을 판 뒤 다시 본 견적	3	3	0	7	2	7.542	6.49423	20.0	구매하기 at 1100,349
+70	2622x1206	interface/ui-trade-funded.png	빵을 판 뒤 다시 본 견적	3	3	0	7	2	7.542	6.49423	26.723	구매하기 at 1469,292
+71	640x360	interface/ui-trade-fund-deal.png	이번 손님을 위한 할인	3	3	0	9	2	5.989	5.98917	36.0	구매 후 4골드 · 크루아상 1개에 7골드 at 237,148
+71	852x393	interface/ui-trade-fund-deal.png	이번 손님을 위한 할인	3	3	0	9	2	5.989	5.98917	29.863	구매 후 4골드 · 크루아상 1개에 7골드 at 343,164
+71	1920x1080	interface/ui-trade-fund-deal.png	이번 손님을 위한 할인	3	3	0	9	2	5.989	5.98917	20.0	구매 후 4골드 · 크루아상 1개에 7골드 at 822,478
+71	2622x1206	interface/ui-trade-fund-deal.png	이번 손님을 위한 할인	3	3	0	9	2	5.989	5.98917	26.723	구매 후 4골드 · 크루아상 1개에 7골드 at 1083,519
+72	640x360	interface/ui-trade-fund-paid.png	할인한 금액만 결제	14	14	0	20	16	5.22	4.89305	34.56	레시피 at 245,73
+72	852x393	interface/ui-trade-fund-paid.png	할인한 금액만 결제	14	14	0	20	16	5.22	4.89305	28.668	레시피 at 423,76
+72	1920x1080	interface/ui-trade-fund-paid.png	할인한 금액만 결제	14	14	0	20	16	5.22	4.89305	19.2	레시피 at 1256,91
+72	2622x1206	interface/ui-trade-fund-paid.png	할인한 금액만 결제	14	14	0	20	16	5.22	4.89305	25.654	레시피 at 1372,227
+73	640x360	interface/ui-trade-last-coin.png	마지막 30골드	3	3	0	7	2	5.989	5.98917	36.0	구매 후 0골드 · 치즈빵 1개에 5골드 at 242,148
+73	852x393	interface/ui-trade-last-coin.png	마지막 30골드	3	3	0	7	2	5.989	5.98917	29.863	구매 후 0골드 · 치즈빵 1개에 5골드 at 348,164
+73	1920x1080	interface/ui-trade-last-coin.png	마지막 30골드	3	3	0	7	2	5.989	5.98917	20.0	구매 후 0골드 · 치즈빵 1개에 5골드 at 830,478
+73	2622x1206	interface/ui-trade-last-coin.png	마지막 30골드	3	3	0	7	2	5.989	5.98917	26.723	구매 후 0골드 · 치즈빵 1개에 5골드 at 1097,519
+74	640x360	interface/ui-trade-mill.png	밀가루 가게의 도움	8	8	0	12	7	5.989	5.98917	31.68	밀가루 가게에서 치즈빵 한 개를 지원해요. at 226,228
+74	852x393	interface/ui-trade-mill.png	밀가루 가게의 도움	8	8	0	12	7	5.989	5.98917	26.279	밀가루 가게에서 치즈빵 한 개를 지원해요. at 333,245
+74	1920x1080	interface/ui-trade-mill.png	밀가루 가게의 도움	8	8	0	12	7	5.989	5.98917	18.24	밀가루 가게에서 치즈빵 한 개를 지원해요. at 804,606
+74	2622x1206	interface/ui-trade-mill.png	밀가루 가게의 도움	8	8	0	12	7	5.989	5.98917	22.545	밀가루 가게에서 치즈빵 한 개를 지원해요. at 1057,749
+75	640x360	interface/ui-trade-hand-pick.png	손으로 밀가루 담기	13	13	1	18	15	5.22	4.89305	34.56	레시피 at 245,73
+75	852x393	interface/ui-trade-hand-pick.png	손으로 밀가루 담기	13	13	1	18	15	5.22	4.89305	28.668	레시피 at 423,76
+75	1920x1080	interface/ui-trade-hand-pick.png	손으로 밀가루 담기	13	13	1	18	15	5.22	4.89305	19.2	레시피 at 1256,91
+75	2622x1206	interface/ui-trade-hand-pick.png	손으로 밀가루 담기	13	13	1	18	15	5.22	4.89305	25.654	레시피 at 1372,227
+76	640x360	interface/ui-trade-milk-next.png	직접 준비할 다음 재료	14	14	0	19	16	5.22	4.74927	34.56	1/1 at 318,49
+76	852x393	interface/ui-trade-milk-next.png	직접 준비할 다음 재료	14	14	0	19	16	5.22	4.74927	28.668	1/1 at 495,53
+76	1920x1080	interface/ui-trade-milk-next.png	직접 준비할 다음 재료	14	14	0	19	16	5.22	4.74927	19.2	1/1 at 1381,60
+76	2622x1206	interface/ui-trade-milk-next.png	직접 준비할 다음 재료	14	14	0	19	16	5.22	4.74927	25.654	1/1 at 1577,156
+77	640x360	interface/ui-trade-layout.png	창가 자리 선택	13	13	1	18	15	5.22	4.74927	34.56	완료 at 147,47
+77	852x393	interface/ui-trade-layout.png	창가 자리 선택	13	13	1	18	15	5.22	4.74927	28.668	완료 at 169,50
+77	1920x1080	interface/ui-trade-layout.png	창가 자리 선택	13	13	1	18	15	5.22	4.74927	19.2	완료 at 214,58
+77	2622x1206	interface/ui-trade-layout.png	창가 자리 선택	13	13	1	18	15	5.22	4.74927	25.654	완료 at 497,149
+78	640x360	interface/ui-trade-moving.png	이동할 자리 표시	13	13	0	18	15	5.22	4.74927	34.56	완료 at 147,47
+78	852x393	interface/ui-trade-moving.png	이동할 자리 표시	13	13	0	18	15	5.22	4.74927	28.668	완료 at 169,50
+78	1920x1080	interface/ui-trade-moving.png	이동할 자리 표시	13	13	0	18	15	5.22	4.74927	19.2	완료 at 214,58
+78	2622x1206	interface/ui-trade-moving.png	이동할 자리 표시	13	13	0	18	15	5.22	4.74927	25.654	완료 at 497,149
+79	640x360	interface/ui-trade-reject.png	주방에는 배치 불가	13	13	0	18	15	5.22	4.74927	34.56	완료 at 147,47
+79	852x393	interface/ui-trade-reject.png	주방에는 배치 불가	13	13	0	18	15	5.22	4.74927	28.668	완료 at 169,50
+79	1920x1080	interface/ui-trade-reject.png	주방에는 배치 불가	13	13	0	18	15	5.22	4.74927	19.2	완료 at 214,58
+79	2622x1206	interface/ui-trade-reject.png	주방에는 배치 불가	13	13	0	18	15	5.22	4.74927	25.654	완료 at 497,149
+80	640x360	interface/ui-trade-moved.png	위치 변경	13	13	0	18	15	5.22	4.74927	34.56	완료 at 147,47
+80	852x393	interface/ui-trade-moved.png	위치 변경	13	13	0	18	15	5.22	4.74927	28.668	완료 at 169,50
+80	1920x1080	interface/ui-trade-moved.png	위치 변경	13	13	0	18	15	5.22	4.74927	19.2	완료 at 214,58
+80	2622x1206	interface/ui-trade-moved.png	위치 변경	13	13	0	18	15	5.22	4.74927	25.654	완료 at 497,149
+81	640x360	interface/ui-trade-nuzzle.png	치즈 쓰다듬기	13	13	0	18	15	5.22	4.89305	34.56	레시피 at 245,73
+81	852x393	interface/ui-trade-nuzzle.png	치즈 쓰다듬기	13	13	0	18	15	5.22	4.89305	28.668	레시피 at 423,76
+81	1920x1080	interface/ui-trade-nuzzle.png	치즈 쓰다듬기	13	13	0	18	15	5.22	4.89305	19.2	레시피 at 1256,91
+81	2622x1206	interface/ui-trade-nuzzle.png	치즈 쓰다듬기	13	13	0	18	15	5.22	4.89305	25.654	레시피 at 1372,227
+82	640x360	interface/ui-trade-short.png	치즈빵 품절	14	14	0	19	16	5.22	4.89305	34.56	레시피 at 245,73
+82	852x393	interface/ui-trade-short.png	치즈빵 품절	14	14	0	19	16	5.22	4.89305	28.668	레시피 at 423,76
+82	1920x1080	interface/ui-trade-short.png	치즈빵 품절	14	14	0	19	16	5.22	4.89305	19.2	레시피 at 1256,91
+82	2622x1206	interface/ui-trade-short.png	치즈빵 품절	14	14	0	19	16	5.22	4.89305	25.654	레시피 at 1372,227
+83	640x360	interface/ui-trade-advice.png	병목과 다음 구매	7	7	0	11	6	5.989	5.98917	36.0	치즈빵 품절 · 지금 한 판 구워요. at 247,229
+83	852x393	interface/ui-trade-advice.png	병목과 다음 구매	7	7	0	11	6	5.989	5.98917	29.863	치즈빵 품절 · 지금 한 판 구워요. at 353,246
+83	1920x1080	interface/ui-trade-advice.png	병목과 다음 구매	7	7	0	11	6	5.989	5.98917	20.0	치즈빵 품절 · 지금 한 판 구워요. at 851,606
+83	2622x1206	interface/ui-trade-advice.png	병목과 다음 구매	7	7	0	11	6	5.989	5.98917	26.723	치즈빵 품절 · 지금 한 판 구워요. at 1133,749
+84	640x360	interface/ui-trade-plan.png	창가 테이블 견적	3	3	0	7	2	7.542	6.49423	36.0	구매하기 at 359,70
+84	852x393	interface/ui-trade-plan.png	창가 테이블 견적	3	3	0	7	2	7.542	6.49423	29.863	구매하기 at 477,85
+84	1920x1080	interface/ui-trade-plan.png	창가 테이블 견적	3	3	0	7	2	7.542	6.49423	20.0	구매하기 at 1100,349
+84	2622x1206	interface/ui-trade-plan.png	창가 테이블 견적	3	3	0	7	2	7.542	6.49423	26.723	구매하기 at 1469,292
+85	640x360	interface/ui-trade-focus.png	구매 직후 카메라	14	14	0	20	16	5.22	4.89305	34.56	레시피 at 245,73
+85	852x393	interface/ui-trade-focus.png	구매 직후 카메라	14	14	0	20	16	5.22	4.89305	28.668	레시피 at 423,76
+85	1920x1080	interface/ui-trade-focus.png	구매 직후 카메라	14	14	0	20	16	5.22	4.89305	19.2	레시피 at 1250,91
+85	2622x1206	interface/ui-trade-focus.png	구매 직후 카메라	14	14	0	20	16	5.22	4.89305	25.654	레시피 at 1372,227
+86	640x360	interface/ui-trade-four.png	테이블 네 개	14	14	0	20	16	5.22	4.89305	34.56	레시피 at 245,73
+86	852x393	interface/ui-trade-four.png	테이블 네 개	14	14	0	20	16	5.22	4.89305	28.668	레시피 at 423,76
+86	1920x1080	interface/ui-trade-four.png	테이블 네 개	14	14	0	19	16	5.22	4.89305	19.2	레시피 at 1250,91
+86	2622x1206	interface/ui-trade-four.png	테이블 네 개	14	14	0	19	16	5.22	4.89305	25.654	레시피 at 1372,227
+87	640x360	interface/ui-trade-save.png	증축까지 남은 금액	2	2	0	6	1	9.316	9.31633	36.0	돌아가기 at 240,69
+87	852x393	interface/ui-trade-save.png	증축까지 남은 금액	2	2	0	6	1	9.316	9.31633	29.863	돌아가기 at 338,84
+87	1920x1080	interface/ui-trade-save.png	증축까지 남은 금액	2	2	0	6	1	9.316	9.31633	20.0	돌아가기 at 748,349
+87	2622x1206	interface/ui-trade-save.png	증축까지 남은 금액	2	2	0	6	1	9.316	9.31633	26.723	돌아가기 at 1033,291
+88	640x360	interface/ui-trade-compare.png	다음 투자 고르기	6	6	0	24	14	9.316	9.31633	34.56	자동 추천 at 135,219
+88	852x393	interface/ui-trade-compare.png	다음 투자 고르기	6	6	0	24	14	9.316	9.31633	28.668	자동 추천 at 246,241
+88	1920x1080	interface/ui-trade-compare.png	다음 투자 고르기	6	6	0	24	14	9.316	9.31633	19.2	자동 추천 at 627,618
+88	2622x1206	interface/ui-trade-compare.png	다음 투자 고르기	6	6	0	24	14	9.316	9.31633	25.654	자동 추천 at 819,719
+89	640x360	interface/ui-trade-saving.png	진열대까지 35골드	2	2	0	7	1	9.316	9.31633	36.0	돌아가기 at 240,69
+89	852x393	interface/ui-trade-saving.png	진열대까지 35골드	2	2	0	7	1	9.316	9.31633	29.863	돌아가기 at 338,84
+89	1920x1080	interface/ui-trade-saving.png	진열대까지 35골드	2	2	0	7	1	9.316	9.31633	20.0	돌아가기 at 748,349
+89	2622x1206	interface/ui-trade-saving.png	진열대까지 35골드	2	2	0	7	1	9.316	9.31633	26.723	돌아가기 at 1033,291
+90	640x360	interface/ui-trade-calendar.png	달력에 진열대 표시	14	14	0	19	16	5.22	4.89305	34.56	레시피 at 245,73
+90	852x393	interface/ui-trade-calendar.png	달력에 진열대 표시	14	14	0	19	16	5.22	4.89305	28.668	레시피 at 423,76
+90	1920x1080	interface/ui-trade-calendar.png	달력에 진열대 표시	14	14	0	19	16	5.22	4.89305	19.2	레시피 at 1250,91
+90	2622x1206	interface/ui-trade-calendar.png	달력에 진열대 표시	14	14	0	19	16	5.22	4.89305	25.654	레시피 at 1372,227
+91	640x360	interface/ui-trade-tracked.png	목표와 지금 할 일	8	8	0	12	7	5.989	5.98917	31.68	치즈빵 품절 · 지금 한 판 구워요. at 247,229
+91	852x393	interface/ui-trade-tracked.png	목표와 지금 할 일	8	8	0	12	7	5.989	5.98917	26.279	치즈빵 품절 · 지금 한 판 구워요. at 353,246
+91	1920x1080	interface/ui-trade-tracked.png	목표와 지금 할 일	8	8	0	12	7	5.989	5.98917	18.24	치즈빵 품절 · 지금 한 판 구워요. at 851,606
+91	2622x1206	interface/ui-trade-tracked.png	목표와 지금 할 일	8	8	0	12	7	5.989	5.98917	22.545	치즈빵 품절 · 지금 한 판 구워요. at 1133,749
+92	640x360	interface/ui-trade-change.png	투자 목표 바꾸기	6	6	0	24	14	9.316	9.31633	34.56	자동 추천 at 143,219
+92	852x393	interface/ui-trade-change.png	투자 목표 바꾸기	6	6	0	24	14	9.316	9.31633	28.668	자동 추천 at 254,241
+92	1920x1080	interface/ui-trade-change.png	투자 목표 바꾸기	6	6	0	24	14	9.316	9.31633	19.2	자동 추천 at 641,618
+92	2622x1206	interface/ui-trade-change.png	투자 목표 바꾸기	6	6	0	24	14	9.316	9.31633	25.654	자동 추천 at 843,718
+93	640x360	interface/ui-trade-suggested.png	오늘의 추천	8	8	0	13	7	7.542	6.49423	36.0	가격 비교 at 162,301
+93	852x393	interface/ui-trade-suggested.png	오늘의 추천	8	8	0	13	7	7.542	6.49423	29.863	가격 비교 at 261,327
+93	1920x1080	interface/ui-trade-suggested.png	오늘의 추천	8	8	0	13	7	7.542	6.49423	20.0	가격 비교 at 536,724
+93	2622x1206	interface/ui-trade-suggested.png	오늘의 추천	8	8	0	13	7	7.542	6.49423	26.723	가격 비교 at 808,977
+94	640x360	interface/ui-trade-special.png	추천 메뉴 지정	8	8	0	13	7	5.299	4.74927	36.0	추천 해제 at 299,56
+94	852x393	interface/ui-trade-special.png	추천 메뉴 지정	8	8	0	13	7	5.299	4.74927	29.863	추천 해제 at 405,63
+94	1920x1080	interface/ui-trade-special.png	추천 메뉴 지정	8	8	0	13	7	5.299	4.74927	20.0	추천 해제 at 945,340
+94	2622x1206	interface/ui-trade-special.png	추천 메뉴 지정	8	8	0	13	7	5.299	4.74927	26.723	추천 해제 at 1251,221
+95	640x360	interface/ui-trade-price.png	적정가 비교	5	5	0	11	3	9.316	9.31633	36.0	'- at 128,216
+95	852x393	interface/ui-trade-price.png	적정가 비교	5	5	0	11	3	9.316	9.31633	29.863	'- at 233,241
+95	1920x1080	interface/ui-trade-price.png	적정가 비교	5	5	0	11	3	9.316	9.31633	20.0	'- at 511,617
+95	2622x1206	interface/ui-trade-price.png	적정가 비교	5	5	0	11	3	9.316	9.31633	26.723	'- at 801,759
+96	640x360	interface/ui-trade-higher.png	인상 후 예상 주문	6	6	1	11	4	7.542	6.49423	36.0	가격 바꾸기 at 404,68
+96	852x393	interface/ui-trade-higher.png	인상 후 예상 주문	6	6	1	11	4	7.542	6.49423	29.863	가격 바꾸기 at 510,73
+96	1920x1080	interface/ui-trade-higher.png	인상 후 예상 주문	6	6	1	11	4	7.542	6.49423	20.0	가격 바꾸기 at 1162,322
+96	2622x1206	interface/ui-trade-higher.png	인상 후 예상 주문	6	6	1	11	4	7.542	6.49423	26.723	가격 바꾸기 at 1545,217
+97	640x360	interface/ui-trade-cheap.png	할인 후 예상 수익	5	5	0	11	3	7.542	6.49423	36.0	가격 바꾸기 at 404,68
+97	852x393	interface/ui-trade-cheap.png	할인 후 예상 수익	5	5	0	11	3	7.542	6.49423	29.863	가격 바꾸기 at 510,73
+97	1920x1080	interface/ui-trade-cheap.png	할인 후 예상 수익	5	5	0	11	3	7.542	6.49423	20.0	가격 바꾸기 at 1162,322
+97	2622x1206	interface/ui-trade-cheap.png	할인 후 예상 수익	5	5	0	11	3	7.542	6.49423	26.723	가격 바꾸기 at 1545,217
+98	640x360	interface/ui-trade-expensive.png	예산 초과 말풍선	14	14	0	19	16	5.22	4.89305	34.56	레시피 at 245,73
+98	852x393	interface/ui-trade-expensive.png	예산 초과 말풍선	14	14	0	19	16	5.22	4.89305	28.668	레시피 at 423,76
+98	1920x1080	interface/ui-trade-expensive.png	예산 초과 말풍선	14	14	0	19	16	5.22	4.89305	19.2	레시피 at 1256,91
+98	2622x1206	interface/ui-trade-expensive.png	예산 초과 말풍선	14	14	0	19	16	5.22	4.89305	25.654	레시피 at 1372,227
+99	640x360	interface/ui-trade-deal.png	기다리는 손님 돕기	8	8	0	12	7	5.989	5.98917	36.0	예산 10골드 · 이번만 깎아 줄까요? at 239,229
+99	852x393	interface/ui-trade-deal.png	기다리는 손님 돕기	8	8	0	12	7	5.989	5.98917	29.863	예산 10골드 · 이번만 깎아 줄까요? at 345,246
+99	1920x1080	interface/ui-trade-deal.png	기다리는 손님 돕기	8	8	0	12	7	5.989	5.98917	20.0	예산 10골드 · 이번만 깎아 줄까요? at 834,606
+99	2622x1206	interface/ui-trade-deal.png	기다리는 손님 돕기	8	8	0	12	7	5.989	5.98917	26.723	예산 10골드 · 이번만 깎아 줄까요? at 1104,750
+100	640x360	interface/ui-trade-paid.png	할인 판매와 동전	14	14	0	19	16	5.22	4.89305	34.56	레시피 at 245,73
+100	852x393	interface/ui-trade-paid.png	할인 판매와 동전	14	14	0	19	16	5.22	4.89305	28.668	레시피 at 423,76
+100	1920x1080	interface/ui-trade-paid.png	할인 판매와 동전	14	14	0	19	16	5.22	4.89305	19.2	레시피 at 1256,91
+100	2622x1206	interface/ui-trade-paid.png	할인 판매와 동전	14	14	0	19	16	5.22	4.89305	25.654	레시피 at 1372,227
+101	640x360	interface/ui-trade-reaction.png	반응 한 명	8	8	0	12	7	7.542	6.49423	36.0	반응 1/4 at 206,300
+101	852x393	interface/ui-trade-reaction.png	반응 한 명	8	8	0	12	7	7.542	6.49423	29.863	반응 1/4 at 315,318
+101	1920x1080	interface/ui-trade-reaction.png	반응 한 명	8	8	0	12	7	7.542	6.49423	20.0	반응 1/4 at 671,710
+101	2622x1206	interface/ui-trade-reaction.png	반응 한 명	8	8	0	12	7	7.542	6.49423	26.723	반응 1/4 at 1017,954
+102	640x360	interface/ui-trade-sample-price.png	첫 할인 판매	4	4	0	13	3	7.542	6.49423	36.0	판매 예상 at 123,301
+102	852x393	interface/ui-trade-sample-price.png	첫 할인 판매	4	4	0	13	3	7.542	6.49423	29.863	판매 예상 at 231,320
+102	1920x1080	interface/ui-trade-sample-price.png	첫 할인 판매	4	4	0	13	3	7.542	6.49423	20.0	판매 예상 at 525,722
+102	2622x1206	interface/ui-trade-sample-price.png	첫 할인 판매	4	4	0	13	3	7.542	6.49423	26.723	판매 예상 at 787,950
+103	640x360	interface/ui-trade-sample-done.png	네 명 집계 완료	13	13	0	19	15	5.22	4.89305	34.56	레시피 at 245,73
+103	852x393	interface/ui-trade-sample-done.png	네 명 집계 완료	13	13	0	19	15	5.22	4.89305	28.668	레시피 at 423,76
+103	1920x1080	interface/ui-trade-sample-done.png	네 명 집계 완료	13	13	0	19	15	5.22	4.89305	19.2	레시피 at 1256,91
+103	2622x1206	interface/ui-trade-sample-done.png	네 명 집계 완료	13	13	0	19	15	5.22	4.89305	25.654	레시피 at 1372,227
+104	640x360	interface/ui-trade-sample-ready.png	네 명의 반응	8	8	0	12	7	5.299	4.74927	36.0	반응 4/4 at 206,300
+104	852x393	interface/ui-trade-sample-ready.png	네 명의 반응	8	8	0	12	7	5.299	4.74927	29.863	반응 4/4 at 315,318
+104	1920x1080	interface/ui-trade-sample-ready.png	네 명의 반응	8	8	0	12	7	5.299	4.74927	20.0	반응 4/4 at 671,710
+104	2622x1206	interface/ui-trade-sample-ready.png	네 명의 반응	8	8	0	12	7	5.299	4.74927	26.723	반응 4/4 at 1017,954
+105	640x360	interface/ui-trade-result-price.png	치즈빵을 찾은 두 명	4	4	0	13	3	7.542	6.49423	36.0	판매 예상 at 123,301
+105	852x393	interface/ui-trade-result-price.png	치즈빵을 찾은 두 명	4	4	0	13	3	7.542	6.49423	29.863	판매 예상 at 231,320
+105	1920x1080	interface/ui-trade-result-price.png	치즈빵을 찾은 두 명	4	4	0	13	3	7.542	6.49423	20.0	판매 예상 at 525,722
+105	2622x1206	interface/ui-trade-result-price.png	치즈빵을 찾은 두 명	4	4	0	13	3	7.542	6.49423	26.723	판매 예상 at 787,950
+106	640x360	interface/ui-trade-reverted.png	이전 빵값으로	8	8	0	12	7	5.556	5.5563	36.0	이전 빵값을 붙였어요 at 328,300
+106	852x393	interface/ui-trade-reverted.png	이전 빵값으로	8	8	0	12	7	5.556	5.5563	29.863	이전 빵값을 붙였어요 at 435,318
+106	1920x1080	interface/ui-trade-reverted.png	이전 빵값으로	8	8	0	13	7	7.542	6.49423	20.0	반응 0/4 at 671,710
+106	2622x1206	interface/ui-trade-reverted.png	이전 빵값으로	8	8	0	12	7	5.556	5.5563	26.723	이전 빵값을 붙였어요 at 1331,956
+107	640x360	interface/ui-trade-closing.png	마지막 주문 뒤 내일 보기	7	7	0	11	6	7.542	6.49423	36.0	메뉴판 at 130,300
+107	852x393	interface/ui-trade-closing.png	마지막 주문 뒤 내일 보기	7	7	0	11	6	7.542	6.49423	29.863	메뉴판 at 238,318
+107	1920x1080	interface/ui-trade-closing.png	마지막 주문 뒤 내일 보기	7	7	0	11	6	7.542	6.49423	20.0	메뉴판 at 548,710
+107	2622x1206	interface/ui-trade-closing.png	마지막 주문 뒤 내일 보기	7	7	0	11	6	7.542	6.49423	26.723	메뉴판 at 818,954
+108	640x360	interface/ui-trade-evening-menu.png	내일의 판매 예상	4	4	0	7	5	7.542	6.49423	34.56	적용하기 at 164,268
+108	852x393	interface/ui-trade-evening-menu.png	내일의 판매 예상	4	4	0	7	5	7.542	6.49423	28.668	적용하기 at 268,285
+108	1920x1080	interface/ui-trade-evening-menu.png	내일의 판매 예상	4	4	0	7	5	7.542	6.49423	19.2	적용하기 at 539,675
+108	2622x1206	interface/ui-trade-evening-menu.png	내일의 판매 예상	4	4	0	7	5	7.542	6.49423	25.654	적용하기 at 814,848
+109	640x360	interface/ui-trade-evening-bread.png	내일의 빵	7	7	0	13	6	7.542	6.49423	36.0	가격 비교 at 162,301
+109	852x393	interface/ui-trade-evening-bread.png	내일의 빵	7	7	0	13	6	7.542	6.49423	29.863	가격 비교 at 261,327
+109	1920x1080	interface/ui-trade-evening-bread.png	내일의 빵	7	7	0	13	6	7.542	6.49423	20.0	가격 비교 at 536,724
+109	2622x1206	interface/ui-trade-evening-bread.png	내일의 빵	7	7	0	13	6	7.542	6.49423	26.723	가격 비교 at 808,977
+110	640x360	interface/ui-trade-evening-price.png	내일 주문과 가격	5	5	0	11	3	9.316	9.31633	36.0	'- at 125,216
+110	852x393	interface/ui-trade-evening-price.png	내일 주문과 가격	5	5	0	11	3	9.316	9.31633	29.863	'- at 233,241
+110	1920x1080	interface/ui-trade-evening-price.png	내일 주문과 가격	5	5	0	11	3	9.316	9.31633	20.0	'- at 511,617
+110	2622x1206	interface/ui-trade-evening-price.png	내일 주문과 가격	5	5	0	11	3	9.316	9.31633	26.723	'- at 801,759
+111	640x360	interface/ui-trade-fresh-day.png	둘째 날 첫 손님	13	13	0	19	15	5.22	4.89305	34.56	레시피 at 245,73
+111	852x393	interface/ui-trade-fresh-day.png	둘째 날 첫 손님	13	13	0	19	15	5.22	4.89305	28.668	레시피 at 423,76
+111	1920x1080	interface/ui-trade-fresh-day.png	둘째 날 첫 손님	13	13	0	19	15	5.22	4.89305	19.2	레시피 at 1256,91
+111	2622x1206	interface/ui-trade-fresh-day.png	둘째 날 첫 손님	13	13	0	19	15	5.22	4.89305	25.654	레시피 at 1372,227
+112	640x360	interface/ui-trade-serve.png	빵 건네기	14	14	0	19	16	5.22	4.89305	34.56	레시피 at 245,73
+112	852x393	interface/ui-trade-serve.png	빵 건네기	14	14	0	19	16	5.22	4.89305	28.668	레시피 at 423,76
+112	1920x1080	interface/ui-trade-serve.png	빵 건네기	14	14	0	19	16	5.22	4.89305	19.2	레시피 at 1256,91
+112	2622x1206	interface/ui-trade-serve.png	빵 건네기	14	14	0	19	16	5.22	4.89305	25.654	레시피 at 1372,227
+113	640x360	interface/ui-trade-arc.png	빵 전달과 하트	14	14	0	19	16	5.22	4.89305	34.56	레시피 at 245,73
+113	852x393	interface/ui-trade-arc.png	빵 전달과 하트	14	14	0	19	16	5.22	4.89305	28.668	레시피 at 423,76
+113	1920x1080	interface/ui-trade-arc.png	빵 전달과 하트	14	14	0	19	16	5.22	4.89305	19.2	레시피 at 1256,91
+113	2622x1206	interface/ui-trade-arc.png	빵 전달과 하트	14	14	0	19	16	5.22	4.89305	25.654	레시피 at 1372,227
+114	640x360	interface/ui-trade-day.png	가격 결정 결과	9	9	0	10	9	7.542	6.49423	34.56	영업 현황 at 155,282
+114	852x393	interface/ui-trade-day.png	가격 결정 결과	9	9	0	10	9	7.542	6.49423	28.668	영업 현황 at 259,300
+114	1920x1080	interface/ui-trade-day.png	가격 결정 결과	9	9	0	10	9	7.542	6.49423	19.2	영업 현황 at 526,680
+114	2622x1206	interface/ui-trade-day.png	가격 결정 결과	9	9	0	10	9	7.542	6.49423	25.654	영업 현황 at 792,905
+115	640x360	interface/ui-trade-misses.png	어제 놓친 주문	3	3	0	11	2	7.542	6.49423	36.0	가격 비교 at 191,67
+115	852x393	interface/ui-trade-misses.png	어제 놓친 주문	3	3	0	11	2	7.542	6.49423	29.863	가격 비교 at 298,77
+115	1920x1080	interface/ui-trade-misses.png	어제 놓친 주문	3	3	0	11	2	7.542	6.49423	20.0	가격 비교 at 682,337
+115	2622x1206	interface/ui-trade-misses.png	어제 놓친 주문	3	3	0	11	2	7.542	6.49423	26.723	가격 비교 at 964,271
+116	640x360	interface/ui-trade-reprice.png	어제 가격과 오늘 수요	6	6	0	12	4	9.316	6.49423	36.0	예산 12골드 at 122,301
+116	852x393	interface/ui-trade-reprice.png	어제 가격과 오늘 수요	6	6	0	12	4	9.316	6.49423	29.863	예산 12골드 at 222,329
+116	1920x1080	interface/ui-trade-reprice.png	어제 가격과 오늘 수요	6	6	0	12	4	9.316	6.49423	20.0	예산 12골드 at 519,743
+116	2622x1206	interface/ui-trade-reprice.png	어제 가격과 오늘 수요	6	6	0	12	4	9.316	6.49423	26.723	예산 12골드 at 779,1015
+117	640x360	interface/ui-trade-try-budget.png	어제 손님이 낼 수 있었던 12골드	7	7	0	12	5	7.542	6.49423	36.0	현재 13골드 at 115,301
+117	852x393	interface/ui-trade-try-budget.png	어제 손님이 낼 수 있었던 12골드	7	7	0	12	5	7.542	6.49423	29.863	현재 13골드 at 223,328
+117	1920x1080	interface/ui-trade-try-budget.png	어제 손님이 낼 수 있었던 12골드	7	7	0	12	5	7.542	6.49423	20.0	현재 13골드 at 512,743
+117	2622x1206	interface/ui-trade-try-budget.png	어제 손님이 낼 수 있었던 12골드	7	7	0	12	5	7.542	6.49423	26.723	현재 13골드 at 767,1015
+118	640x360	interface/ui-trade-next-buyer.png	10골드에 살 세 사람	7	7	0	12	5	7.542	6.49423	36.0	예산 12골드 at 122,301
+118	852x393	interface/ui-trade-next-buyer.png	10골드에 살 세 사람	7	7	0	12	5	7.542	6.49423	29.863	예산 12골드 at 222,329
+118	1920x1080	interface/ui-trade-next-buyer.png	10골드에 살 세 사람	7	7	0	12	5	7.542	6.49423	20.0	예산 12골드 at 519,743
+118	2622x1206	interface/ui-trade-next-buyer.png	10골드에 살 세 사람	7	7	0	12	5	7.542	6.49423	26.723	예산 12골드 at 779,1015
+119	640x360	interface/ui-trade-target.png	목표 재고와 한 판 원가	5	5	0	9	3	9.316	9.31633	36.0	'- at 125,216
+119	852x393	interface/ui-trade-target.png	목표 재고와 한 판 원가	5	5	0	9	3	9.316	9.31633	29.863	'- at 233,241
+119	1920x1080	interface/ui-trade-target.png	목표 재고와 한 판 원가	5	5	0	9	3	9.316	9.31633	20.0	'- at 511,617
+119	2622x1206	interface/ui-trade-target.png	목표 재고와 한 판 원가	5	5	0	9	3	9.316	9.31633	26.723	'- at 801,759
+120	640x360	interface/ui-trade-target-full.png	끝까지 민 목표 손잡이	1	0	1	9	0	7.542	7.54219	36.0	목표 바꾸기 at 407,68
+120	852x393	interface/ui-trade-target-full.png	끝까지 민 목표 손잡이	1	0	1	9	0	7.542	7.54219	29.863	목표 바꾸기 at 513,74
+120	1920x1080	interface/ui-trade-target-full.png	끝까지 민 목표 손잡이	1	0	1	9	0	7.542	7.54219	20.0	목표 바꾸기 at 1160,325
+120	2622x1206	interface/ui-trade-target-full.png	끝까지 민 목표 손잡이	1	0	1	9	0	7.542	7.54219	26.723	목표 바꾸기 at 1544,220
+121	640x360	interface/ui-trade-target-zero.png	직접 만들 빵은 0개	5	5	0	9	3	7.542	6.49423	36.0	목표 바꾸기 at 408,67
+121	852x393	interface/ui-trade-target-zero.png	직접 만들 빵은 0개	5	5	0	9	3	7.542	6.49423	29.863	목표 바꾸기 at 514,73
+121	1920x1080	interface/ui-trade-target-zero.png	직접 만들 빵은 0개	5	5	0	9	3	7.542	6.49423	20.0	목표 바꾸기 at 1162,322
+121	2622x1206	interface/ui-trade-target-zero.png	직접 만들 빵은 0개	5	5	0	9	3	7.542	6.49423	26.723	목표 바꾸기 at 1546,217
+122	640x360	interface/ui-trade-target-less.png	한 개 덜 굽기	6	6	1	9	4	7.542	6.49423	36.0	목표 바꾸기 at 408,67
+122	852x393	interface/ui-trade-target-less.png	한 개 덜 굽기	6	6	1	9	4	7.542	6.49423	29.863	목표 바꾸기 at 514,73
+122	1920x1080	interface/ui-trade-target-less.png	한 개 덜 굽기	6	6	1	9	4	7.542	6.49423	20.0	목표 바꾸기 at 1162,322
+122	2622x1206	interface/ui-trade-target-less.png	한 개 덜 굽기	6	6	1	9	4	7.542	6.49423	26.723	목표 바꾸기 at 1546,217
+123	640x360	interface/ui-trade-target-more.png	한 개 더 굽기	6	6	1	9	4	7.542	6.49423	36.0	목표 바꾸기 at 408,67
+123	852x393	interface/ui-trade-target-more.png	한 개 더 굽기	6	6	1	9	4	7.542	6.49423	29.863	목표 바꾸기 at 514,73
+123	1920x1080	interface/ui-trade-target-more.png	한 개 더 굽기	6	6	1	9	4	7.542	6.49423	20.0	목표 바꾸기 at 1162,322
+123	2622x1206	interface/ui-trade-target-more.png	한 개 더 굽기	6	6	1	9	4	7.542	6.49423	26.723	목표 바꾸기 at 1546,217
+124	640x360	interface/ui-trade-restock.png	품절된 빵만 더 굽기	8	8	0	13	7	5.556	5.5563	36.0	크루아상 · 보충 목표 3개 at 259,302
+124	852x393	interface/ui-trade-restock.png	품절된 빵만 더 굽기	8	8	0	13	7	5.556	5.5563	29.863	크루아상 · 보충 목표 3개 at 365,328
+124	1920x1080	interface/ui-trade-restock.png	품절된 빵만 더 굽기	8	8	0	14	7	7.542	6.49423	20.0	가격 비교 at 536,724
+124	2622x1206	interface/ui-trade-restock.png	품절된 빵만 더 굽기	8	8	0	13	7	5.556	5.5563	26.723	크루아상 · 보충 목표 3개 at 1148,983
+125	640x360	interface/ui-trade-revised.png	현재 목표와 이전 가격	3	3	0	11	2	7.542	6.49423	36.0	가격 비교 at 191,67
+125	852x393	interface/ui-trade-revised.png	현재 목표와 이전 가격	3	3	0	11	2	7.542	6.49423	29.863	가격 비교 at 298,77
+125	1920x1080	interface/ui-trade-revised.png	현재 목표와 이전 가격	3	3	0	11	2	7.542	6.49423	20.0	가격 비교 at 690,336
+125	2622x1206	interface/ui-trade-revised.png	현재 목표와 이전 가격	3	3	0	11	2	7.542	6.49423	26.723	가격 비교 at 966,270
+126	640x360	interface/ui-trade-totals.png	이전 장부의 합계	2	2	0	8	1	7.542	6.49423	36.0	돌아가기 at 298,67
+126	852x393	interface/ui-trade-totals.png	이전 장부의 합계	2	2	0	8	1	7.542	6.49423	29.863	돌아가기 at 404,77
+126	1920x1080	interface/ui-trade-totals.png	이전 장부의 합계	2	2	0	8	1	7.542	6.49423	20.0	돌아가기 at 920,336
+126	2622x1206	interface/ui-trade-totals.png	이전 장부의 합계	2	2	0	8	1	7.542	6.49423	26.723	돌아가기 at 1246,270
+127	640x360	interface/ui-trade-board.png	메뉴판과 기본 순환	9	9	0	19	16	9.316	9.31633	34.56	적용하기 at 163,302
+127	852x393	interface/ui-trade-board.png	메뉴판과 기본 순환	9	9	0	19	16	9.316	9.31633	28.668	적용하기 at 267,329
+127	1920x1080	interface/ui-trade-board.png	메뉴판과 기본 순환	9	9	0	19	16	9.316	9.31633	19.2	적용하기 at 538,866
+127	2622x1206	interface/ui-trade-board.png	메뉴판과 기본 순환	9	9	0	19	16	9.316	9.31633	25.654	적용하기 at 812,1018
+128	640x360	interface/ui-trade-sample.png	단일 메뉴 수익 비교	10	10	0	19	17	7.542	6.49423	34.56	적용하기 at 164,301
+128	852x393	interface/ui-trade-sample.png	단일 메뉴 수익 비교	10	10	0	19	17	7.542	6.49423	28.668	적용하기 at 267,328
+128	1920x1080	interface/ui-trade-sample.png	단일 메뉴 수익 비교	10	10	0	19	17	7.542	6.49423	19.2	적용하기 at 539,863
+128	2622x1206	interface/ui-trade-sample.png	단일 메뉴 수익 비교	10	10	0	19	17	7.542	6.49423	25.654	적용하기 at 813,1015
+129	640x360	interface/ui-trade-three.png	시작 매장의 세 칸	10	10	0	19	17	7.542	6.49423	34.56	적용하기 at 164,301
+129	852x393	interface/ui-trade-three.png	시작 매장의 세 칸	10	10	0	19	17	7.542	6.49423	28.668	적용하기 at 267,328
+129	1920x1080	interface/ui-trade-three.png	시작 매장의 세 칸	10	10	0	19	17	7.542	6.49423	19.2	적용하기 at 539,863
+129	2622x1206	interface/ui-trade-three.png	시작 매장의 세 칸	10	10	0	19	17	7.542	6.49423	25.654	적용하기 at 813,1015
+130	640x360	interface/ui-trade-posted.png	새 메뉴로 주문 변경	8	8	0	12	7	5.556	5.5563	36.0	다음 손님부터 3종 at 336,300
+130	852x393	interface/ui-trade-posted.png	새 메뉴로 주문 변경	8	8	0	12	7	5.556	5.5563	29.863	다음 손님부터 3종 at 443,318
+130	1920x1080	interface/ui-trade-posted.png	새 메뉴로 주문 변경	8	8	0	13	7	5.989	5.98917	20.0	크루아상 품절 · 지금 한 판 구워요. at 831,607
+130	2622x1206	interface/ui-trade-posted.png	새 메뉴로 주문 변경	8	8	0	12	7	5.556	5.5563	26.723	다음 손님부터 3종 at 1352,956
+131	640x360	interface/ui-trade-current.png	메뉴 저장과 다시 열기	9	9	0	19	16	9.316	9.31633	34.56	적용하기 at 163,302
+131	852x393	interface/ui-trade-current.png	메뉴 저장과 다시 열기	9	9	0	19	16	9.316	9.31633	28.668	적용하기 at 267,329
+131	1920x1080	interface/ui-trade-current.png	메뉴 저장과 다시 열기	9	9	0	19	16	9.316	9.31633	19.2	적용하기 at 538,866
+131	2622x1206	interface/ui-trade-current.png	메뉴 저장과 다시 열기	9	9	0	19	16	9.316	9.31633	25.654	적용하기 at 812,1018
+132	640x360	interface/ui-trade-seven.png	증축한 매장의 일곱 칸	10	10	0	21	18	9.316	9.31633	34.56	적용하기 at 163,302
+132	852x393	interface/ui-trade-seven.png	증축한 매장의 일곱 칸	10	10	0	21	18	9.316	9.31633	28.668	적용하기 at 267,329
+132	1920x1080	interface/ui-trade-seven.png	증축한 매장의 일곱 칸	10	10	0	21	18	9.316	9.31633	19.2	적용하기 at 538,866
+132	2622x1206	interface/ui-trade-seven.png	증축한 매장의 일곱 칸	10	10	0	21	18	9.316	9.31633	25.654	적용하기 at 812,1018
+133	640x360	interface/ui-trade-board-change.png	다음 손님부터 여섯 종	9	9	0	13	8	5.556	5.5563	31.68	다음 손님부터 6종 at 305,300
+133	852x393	interface/ui-trade-board-change.png	다음 손님부터 여섯 종	9	9	0	13	8	5.556	5.5563	26.279	다음 손님부터 6종 at 411,318
+133	1920x1080	interface/ui-trade-board-change.png	다음 손님부터 여섯 종	9	9	0	14	8	5.989	5.98917	18.24	치즈빵 품절 · 지금 한 판 구워요. at 851,606
+133	2622x1206	interface/ui-trade-board-change.png	다음 손님부터 여섯 종	9	9	0	13	8	5.556	5.5563	22.545	다음 손님부터 6종 at 1256,956
+134	640x360	interface/ui-trade-sample-board.png	이전 주문은 그대로	4	4	0	13	3	7.542	6.49423	36.0	판매 예상 at 123,301
+134	852x393	interface/ui-trade-sample-board.png	이전 주문은 그대로	4	4	0	13	3	7.542	6.49423	29.863	판매 예상 at 231,320
+134	1920x1080	interface/ui-trade-sample-board.png	이전 주문은 그대로	4	4	0	13	3	7.542	6.49423	20.0	판매 예상 at 525,722
+134	2622x1206	interface/ui-trade-sample-board.png	이전 주문은 그대로	4	4	0	13	3	7.542	6.49423	26.723	판매 예상 at 787,950
+135	640x360	interface/ui-trade-result-menu.png	첫 손님이 놓친 빵	4	4	0	13	3	7.542	6.49423	36.0	판매 예상 at 123,301
+135	852x393	interface/ui-trade-result-menu.png	첫 손님이 놓친 빵	4	4	0	13	3	7.542	6.49423	29.863	판매 예상 at 231,320
+135	1920x1080	interface/ui-trade-result-menu.png	첫 손님이 놓친 빵	4	4	0	13	3	7.542	6.49423	20.0	판매 예상 at 525,722
+135	2622x1206	interface/ui-trade-result-menu.png	첫 손님이 놓친 빵	4	4	0	13	3	7.542	6.49423	26.723	판매 예상 at 787,950
+136	640x360	interface/ui-trade-menu-back.png	이전 메뉴로	9	9	0	13	8	5.556	5.5563	31.68	이전 메뉴를 걸었어요 at 298,300
+136	852x393	interface/ui-trade-menu-back.png	이전 메뉴로	9	9	0	13	8	5.556	5.5563	26.279	이전 메뉴를 걸었어요 at 405,318
+136	1920x1080	interface/ui-trade-menu-back.png	이전 메뉴로	9	9	0	14	8	7.542	6.49423	18.24	반응 0/4 at 671,710
+136	2622x1206	interface/ui-trade-menu-back.png	이전 메뉴로	9	9	0	13	8	5.556	5.5563	22.545	이전 메뉴를 걸었어요 at 1239,956
+137	640x360	interface/ui-trade-review-goals.png	목표 0개인 메뉴 고르기	11	11	0	21	19	7.542	6.49423	34.56	보충 검토 at 153,302
+137	852x393	interface/ui-trade-review-goals.png	목표 0개인 메뉴 고르기	11	11	0	21	19	7.542	6.49423	28.668	보충 검토 at 257,329
+137	1920x1080	interface/ui-trade-review-goals.png	목표 0개인 메뉴 고르기	11	11	0	21	19	7.542	6.49423	19.2	보충 검토 at 523,864
+137	2622x1206	interface/ui-trade-review-goals.png	목표 0개인 메뉴 고르기	11	11	0	21	19	7.542	6.49423	25.654	보충 검토 at 788,1017
+138	640x360	interface/ui-trade-supply.png	목표를 바꾸지 않고 게시	9	9	0	17	15	7.542	6.49423	34.56	그대로 적용 at 150,302
+138	852x393	interface/ui-trade-supply.png	목표를 바꾸지 않고 게시	9	9	0	17	15	7.542	6.49423	28.668	그대로 적용 at 253,329
+138	1920x1080	interface/ui-trade-supply.png	목표를 바꾸지 않고 게시	9	9	0	17	15	7.542	6.49423	19.2	그대로 적용 at 517,864
+138	2622x1206	interface/ui-trade-supply.png	목표를 바꾸지 않고 게시	9	9	0	17	15	7.542	6.49423	25.654	그대로 적용 at 777,1017
+139	640x360	interface/ui-trade-overfull.png	일곱 종류를 여섯 칸에	9	9	0	17	15	7.542	6.49423	34.56	보충 적용 at 154,302
+139	852x393	interface/ui-trade-overfull.png	일곱 종류를 여섯 칸에	9	9	0	17	15	7.542	6.49423	28.668	보충 적용 at 258,329
+139	1920x1080	interface/ui-trade-overfull.png	일곱 종류를 여섯 칸에	9	9	0	17	15	7.542	6.49423	19.2	보충 적용 at 524,864
+139	2622x1206	interface/ui-trade-overfull.png	일곱 종류를 여섯 칸에	9	9	0	17	15	7.542	6.49423	25.654	보충 적용 at 789,1017
+140	640x360	interface/ui-trade-assort.png	치즈빵과 멜론빵만 보충	9	9	0	17	15	7.542	6.49423	34.56	보충 적용 at 154,302
+140	852x393	interface/ui-trade-assort.png	치즈빵과 멜론빵만 보충	9	9	0	17	15	7.542	6.49423	28.668	보충 적용 at 258,329
+140	1920x1080	interface/ui-trade-assort.png	치즈빵과 멜론빵만 보충	9	9	0	17	15	7.542	6.49423	19.2	보충 적용 at 524,864
+140	2622x1206	interface/ui-trade-assort.png	치즈빵과 멜론빵만 보충	9	9	0	17	15	7.542	6.49423	25.654	보충 적용 at 789,1017
+141	640x360	interface/ui-trade-new-goals.png	선택한 두 종만 자동으로	8	8	0	12	7	5.556	5.5563	36.0	2종 · 목표 1개씩 at 331,301
+141	852x393	interface/ui-trade-new-goals.png	선택한 두 종만 자동으로	8	8	0	12	7	5.556	5.5563	29.863	2종 · 목표 1개씩 at 438,319
+141	1920x1080	interface/ui-trade-new-goals.png	선택한 두 종만 자동으로	8	8	0	13	7	5.989	5.98917	20.0	치즈빵 품절 · 지금 한 판 구워요. at 851,606
+141	2622x1206	interface/ui-trade-new-goals.png	선택한 두 종만 자동으로	8	8	0	12	7	5.556	5.5563	26.723	2종 · 목표 1개씩 at 1341,958
+142	640x360	interface/ui-trade-return-stock.png	복귀 후 팔리지 않은 재고	3	3	0	11	2	7.542	6.49423	36.0	영업 계속 at 355,67
+142	852x393	interface/ui-trade-return-stock.png	복귀 후 팔리지 않은 재고	3	3	0	11	2	7.542	6.49423	29.863	영업 계속 at 471,73
+142	1920x1080	interface/ui-trade-return-stock.png	복귀 후 팔리지 않은 재고	3	3	0	11	2	7.542	6.49423	20.0	영업 계속 at 1094,327
+142	2622x1206	interface/ui-trade-return-stock.png	복귀 후 팔리지 않은 재고	3	3	0	11	2	7.542	6.49423	26.723	영업 계속 at 1462,256
+143	640x360	interface/ui-trade-stranded.png	메뉴에서 내린 멜론빵 여섯 개	7	7	0	11	6	5.989	5.98917	36.0	빈칸 없음 · 멜론빵 6개 남았어요. at 246,229
+143	852x393	interface/ui-trade-stranded.png	메뉴에서 내린 멜론빵 여섯 개	7	7	0	11	6	5.989	5.98917	29.863	빈칸 없음 · 멜론빵 6개 남았어요. at 352,246
+143	1920x1080	interface/ui-trade-stranded.png	메뉴에서 내린 멜론빵 여섯 개	7	7	0	11	6	5.989	5.98917	20.0	빈칸 없음 · 멜론빵 6개 남았어요. at 837,606
+143	2622x1206	interface/ui-trade-stranded.png	메뉴에서 내린 멜론빵 여섯 개	7	7	0	11	6	5.989	5.98917	26.723	빈칸 없음 · 멜론빵 6개 남았어요. at 1109,750
+144	640x360	interface/ui-trade-introduce.png	다음 손님에게 한 번 소개	3	3	0	7	2	7.542	6.49423	36.0	보내고 소개하기 at 389,68
+144	852x393	interface/ui-trade-introduce.png	다음 손님에게 한 번 소개	3	3	0	7	2	7.542	6.49423	29.863	보내고 소개하기 at 494,83
+144	1920x1080	interface/ui-trade-introduce.png	다음 손님에게 한 번 소개	3	3	0	7	2	7.542	6.49423	20.0	보내고 소개하기 at 1126,346
+144	2622x1206	interface/ui-trade-introduce.png	다음 손님에게 한 번 소개	3	3	0	7	2	7.542	6.49423	26.723	보내고 소개하기 at 1487,286
+145	640x360	interface/ui-trade-last-option.png	기다리거나 소개하기	3	3	0	4	2	7.542	6.49423	42.0	다음 손님에게 소개 at 434,246
+145	852x393	interface/ui-trade-last-option.png	기다리거나 소개하기	3	3	0	4	2	7.542	6.49423	34.84	다음 손님에게 소개 at 625,265
+145	1920x1080	interface/ui-trade-last-option.png	기다리거나 소개하기	3	3	0	4	2	7.542	6.49423	21.12	다음 손님에게 소개 at 1499,388
+145	2622x1206	interface/ui-trade-last-option.png	기다리거나 소개하기	3	3	0	4	2	7.542	6.49423	31.582	다음 손님에게 소개 at 1968,756
+146	640x360	interface/ui-trade-pick.png	진열대 한 개를 다음 손님 몫으로	13	13	0	19	15	5.22	4.74927	34.56	자동 켜짐 at 407,309
+146	852x393	interface/ui-trade-pick.png	진열대 한 개를 다음 손님 몫으로	13	13	0	19	15	5.22	4.74927	28.668	자동 켜짐 at 597,338
+146	1920x1080	interface/ui-trade-pick.png	진열대 한 개를 다음 손님 몫으로	13	13	0	19	15	5.22	4.74927	19.2	자동 켜짐 at 1617,988
+146	2622x1206	interface/ui-trade-pick.png	진열대 한 개를 다음 손님 몫으로	13	13	0	19	15	5.22	4.74927	25.654	자동 켜짐 at 1863,1045
+147	640x360	interface/ui-trade-open-slot.png	멜론빵을 팔고 한 칸 확보	14	14	0	20	16	5.22	4.74927	34.56	자동 켜짐 at 407,309
+147	852x393	interface/ui-trade-open-slot.png	멜론빵을 팔고 한 칸 확보	14	14	0	20	16	5.22	4.74927	28.668	자동 켜짐 at 597,338
+147	1920x1080	interface/ui-trade-open-slot.png	멜론빵을 팔고 한 칸 확보	14	14	0	19	16	5.22	4.74927	19.2	자동 켜짐 at 1617,988
+147	2622x1206	interface/ui-trade-open-slot.png	멜론빵을 팔고 한 칸 확보	14	14	0	19	16	5.22	4.74927	25.654	자동 켜짐 at 1863,1045
+148	640x360	interface/ui-trade-risk.png	빵값이 예산을 넘을 때	3	3	0	7	2	7.542	6.49423	36.0	보내고 소개하기 at 389,68
+148	852x393	interface/ui-trade-risk.png	빵값이 예산을 넘을 때	3	3	0	7	2	7.542	6.49423	29.863	보내고 소개하기 at 494,83
+148	1920x1080	interface/ui-trade-risk.png	빵값이 예산을 넘을 때	3	3	0	7	2	7.542	6.49423	20.0	보내고 소개하기 at 1126,346
+148	2622x1206	interface/ui-trade-risk.png	빵값이 예산을 넘을 때	3	3	0	7	2	7.542	6.49423	26.723	보내고 소개하기 at 1487,286
+149	640x360	interface/ui-trade-inbox.png	영업 중에 도착한 단골 편지	13	13	0	19	15	5.22	4.89305	34.56	레시피 at 245,73
+149	852x393	interface/ui-trade-inbox.png	영업 중에 도착한 단골 편지	13	13	0	19	15	5.22	4.89305	28.668	레시피 at 423,76
+149	1920x1080	interface/ui-trade-inbox.png	영업 중에 도착한 단골 편지	13	13	0	19	15	5.22	4.89305	19.2	레시피 at 1250,91
+149	2622x1206	interface/ui-trade-inbox.png	영업 중에 도착한 단골 편지	13	13	0	19	15	5.22	4.89305	25.654	레시피 at 1372,227
+150	640x360	interface/ui-trade-unread.png	장부와 새 편지 열기	7	7	0	11	9	7.542	6.49423	34.56	확장 at 173,301
+150	852x393	interface/ui-trade-unread.png	장부와 새 편지 열기	7	7	0	11	9	7.542	6.49423	28.668	확장 at 277,319
+150	1920x1080	interface/ui-trade-unread.png	장부와 새 편지 열기	7	7	0	11	9	7.542	6.49423	19.2	확장 at 555,720
+150	2622x1206	interface/ui-trade-unread.png	장부와 새 편지 열기	7	7	0	11	9	7.542	6.49423	25.654	확장 at 838,948
+151	640x360	interface/ui-trade-invite.png	주문 수와 팁 비교	4	4	0	12	3	7.542	6.49423	36.0	오늘 장부 at 122,295
+151	852x393	interface/ui-trade-invite.png	주문 수와 팁 비교	4	4	0	12	3	7.542	6.49423	29.863	오늘 장부 at 231,312
+151	1920x1080	interface/ui-trade-invite.png	주문 수와 팁 비교	4	4	0	12	3	7.542	6.49423	20.0	오늘 장부 at 524,709
+151	2622x1206	interface/ui-trade-invite.png	주문 수와 팁 비교	4	4	0	12	3	7.542	6.49423	26.723	오늘 장부 at 784,930
+152	640x360	interface/ui-trade-loyal.png	단골 팁 지급	14	14	0	20	16	5.22	4.89305	34.56	레시피 at 245,73
+152	852x393	interface/ui-trade-loyal.png	단골 팁 지급	14	14	0	20	16	5.22	4.89305	28.668	레시피 at 423,76
+152	1920x1080	interface/ui-trade-loyal.png	단골 팁 지급	14	14	0	20	16	5.22	4.89305	19.2	레시피 at 1256,91
+152	2622x1206	interface/ui-trade-loyal.png	단골 팁 지급	14	14	0	20	16	5.22	4.89305	25.654	레시피 at 1372,227
+153	640x360	interface/ui-trade-replied.png	남은 판매 수와 다음 편지	2	2	0	5	1	7.542	6.49423	36.0	영업 계속 at 296,87
+153	852x393	interface/ui-trade-replied.png	남은 판매 수와 다음 편지	2	2	0	5	1	7.542	6.49423	29.863	영업 계속 at 403,102
+153	1920x1080	interface/ui-trade-replied.png	남은 판매 수와 다음 편지	2	2	0	5	1	7.542	6.49423	20.0	영업 계속 at 920,378
+153	2622x1206	interface/ui-trade-replied.png	남은 판매 수와 다음 편지	2	2	0	5	1	7.542	6.49423	26.723	영업 계속 at 1249,338
+154	640x360	interface/ui-trade-milk.png	창가 우유 세트 견적	3	3	0	8	2	7.542	6.49423	36.0	빵만 팔기 at 354,67
+154	852x393	interface/ui-trade-milk.png	창가 우유 세트 견적	3	3	0	8	2	7.542	6.49423	29.863	빵만 팔기 at 472,82
+154	1920x1080	interface/ui-trade-milk.png	창가 우유 세트 견적	3	3	0	8	2	7.542	6.49423	20.0	빵만 팔기 at 1091,345
+154	2622x1206	interface/ui-trade-milk.png	창가 우유 세트 견적	3	3	0	8	2	7.542	6.49423	26.723	빵만 팔기 at 1459,285
+155	640x360	interface/ui-trade-plain.png	빵만 판매하기	3	3	0	8	2	7.542	6.49423	36.0	세트도 팔기 at 346,68
+155	852x393	interface/ui-trade-plain.png	빵만 판매하기	3	3	0	8	2	7.542	6.49423	29.863	세트도 팔기 at 464,83
+155	1920x1080	interface/ui-trade-plain.png	빵만 판매하기	3	3	0	8	2	7.542	6.49423	20.0	세트도 팔기 at 1088,346
+155	2622x1206	interface/ui-trade-plain.png	빵만 판매하기	3	3	0	8	2	7.542	6.49423	26.723	세트도 팔기 at 1453,286
+156	640x360	interface/ui-trade-serving.png	빵과 우유 건네기	14	14	0	19	16	5.22	4.89305	34.56	레시피 at 245,73
+156	852x393	interface/ui-trade-serving.png	빵과 우유 건네기	14	14	0	19	16	5.22	4.89305	28.668	레시피 at 423,76
+156	1920x1080	interface/ui-trade-serving.png	빵과 우유 건네기	14	14	0	19	16	5.22	4.89305	19.2	레시피 at 1256,91
+156	2622x1206	interface/ui-trade-serving.png	빵과 우유 건네기	14	14	0	19	16	5.22	4.89305	25.654	레시피 at 1372,227
+157	640x360	interface/ui-trade-cups.png	세트 매출과 우유 원가	3	3	0	8	2	7.542	6.49423	36.0	빵만 팔기 at 354,67
+157	852x393	interface/ui-trade-cups.png	세트 매출과 우유 원가	3	3	0	8	2	7.542	6.49423	29.863	빵만 팔기 at 472,82
+157	1920x1080	interface/ui-trade-cups.png	세트 매출과 우유 원가	3	3	0	8	2	7.542	6.49423	20.0	빵만 팔기 at 1091,345
+157	2622x1206	interface/ui-trade-cups.png	세트 매출과 우유 원가	3	3	0	8	2	7.542	6.49423	26.723	빵만 팔기 at 1459,285
+158	640x360	interface/ui-trade-hire.png	쿠키 채용 조건	3	3	0	7	2	7.542	6.49423	36.0	채용하기 at 360,70
+158	852x393	interface/ui-trade-hire.png	쿠키 채용 조건	3	3	0	7	2	7.542	6.49423	29.863	채용하기 at 478,85
+158	1920x1080	interface/ui-trade-hire.png	쿠키 채용 조건	3	3	0	7	2	7.542	6.49423	20.0	채용하기 at 1105,349
+158	2622x1206	interface/ui-trade-hire.png	쿠키 채용 조건	3	3	0	7	2	7.542	6.49423	26.723	채용하기 at 1477,292
+159	640x360	interface/ui-trade-welcome.png	쿠키 첫 출근	13	13	0	19	15	5.22	4.89305	34.56	레시피 at 245,73
+159	852x393	interface/ui-trade-welcome.png	쿠키 첫 출근	13	13	0	19	15	5.22	4.89305	28.668	레시피 at 423,76
+159	1920x1080	interface/ui-trade-welcome.png	쿠키 첫 출근	13	13	0	19	15	5.22	4.89305	19.2	레시피 at 1256,91
+159	2622x1206	interface/ui-trade-welcome.png	쿠키 첫 출근	13	13	0	19	15	5.22	4.89305	25.654	레시피 at 1372,227
+160	640x360	interface/ui-trade-roles.png	업무 배치표	9	9	0	12	9	7.542	6.49423	31.68	일솜씨 at 130,301
+160	852x393	interface/ui-trade-roles.png	업무 배치표	9	9	0	12	9	7.542	6.49423	26.279	일솜씨 at 238,320
+160	1920x1080	interface/ui-trade-roles.png	업무 배치표	9	9	0	12	9	7.542	6.49423	18.24	일솜씨 at 537,706
+160	2622x1206	interface/ui-trade-roles.png	업무 배치표	9	9	0	12	9	7.542	6.49423	22.545	일솜씨 at 806,970
+161	640x360	interface/ui-trade-drag.png	역할 옮기기	1	0	1	12	2	5.299	5.29942	31.68	반죽 at 456,153
+161	852x393	interface/ui-trade-drag.png	역할 옮기기	1	0	1	12	2	5.299	5.29942	26.279	반죽 at 565,169
+161	1920x1080	interface/ui-trade-drag.png	역할 옮기기	1	0	1	12	2	5.299	5.29942	18.24	반죽 at 1312,491
+161	2622x1206	interface/ui-trade-drag.png	역할 옮기기	1	0	1	12	2	5.299	5.29942	22.545	반죽 at 1740,522
+162	640x360	interface/ui-trade-baker.png	반죽 담당	9	9	0	12	9	5.556	5.5563	31.68	쿠키 · 반죽 at 296,301
+162	852x393	interface/ui-trade-baker.png	반죽 담당	9	9	0	12	9	5.556	5.5563	26.279	쿠키 · 반죽 at 402,321
+162	1920x1080	interface/ui-trade-baker.png	반죽 담당	9	9	0	13	9	7.542	6.49423	18.24	일솜씨 at 537,706
+162	2622x1206	interface/ui-trade-baker.png	반죽 담당	9	9	0	12	9	5.556	5.5563	22.545	쿠키 · 반죽 at 1251,973
+163	640x360	interface/ui-trade-clerk.png	계산 담당의 첫 판매	14	14	0	19	16	5.22	4.89305	34.56	레시피 at 245,73
+163	852x393	interface/ui-trade-clerk.png	계산 담당의 첫 판매	14	14	0	19	16	5.22	4.89305	28.668	레시피 at 423,76
+163	1920x1080	interface/ui-trade-clerk.png	계산 담당의 첫 판매	14	14	0	19	16	5.22	4.89305	19.2	레시피 at 1250,91
+163	2622x1206	interface/ui-trade-clerk.png	계산 담당의 첫 판매	14	14	0	19	16	5.22	4.89305	25.654	레시피 at 1372,227
+164	640x360	interface/ui-trade-register.png	계산과 이탈 구별	14	14	0	19	16	5.22	4.89305	34.56	레시피 at 245,73
+164	852x393	interface/ui-trade-register.png	계산과 이탈 구별	14	14	0	19	16	5.22	4.89305	28.668	레시피 at 423,76
+164	1920x1080	interface/ui-trade-register.png	계산과 이탈 구별	14	14	0	19	16	5.22	4.89305	19.2	레시피 at 1250,91
+164	2622x1206	interface/ui-trade-register.png	계산과 이탈 구별	14	14	0	19	16	5.22	4.89305	25.654	레시피 at 1372,227
+165	640x360	interface/ui-trade-in-transit.png	후추가 진열 중일 때	8	8	0	14	8	7.542	6.49423	31.68	일솜씨 at 130,301
+165	852x393	interface/ui-trade-in-transit.png	후추가 진열 중일 때	8	8	0	14	8	7.542	6.49423	26.279	일솜씨 at 238,320
+165	1920x1080	interface/ui-trade-in-transit.png	후추가 진열 중일 때	8	8	0	14	8	7.542	6.49423	18.24	일솜씨 at 537,706
+165	2622x1206	interface/ui-trade-in-transit.png	후추가 진열 중일 때	8	8	0	14	8	7.542	6.49423	22.545	일솜씨 at 806,970
+166	640x360	interface/ui-trade-on-duty.png	복귀 뒤 교대 가능	10	10	0	14	11	7.542	6.49423	31.68	일솜씨 at 130,301
+166	852x393	interface/ui-trade-on-duty.png	복귀 뒤 교대 가능	10	10	0	14	11	7.542	6.49423	26.279	일솜씨 at 238,320
+166	1920x1080	interface/ui-trade-on-duty.png	복귀 뒤 교대 가능	10	10	0	14	11	7.542	6.49423	18.24	일솜씨 at 537,706
+166	2622x1206	interface/ui-trade-on-duty.png	복귀 뒤 교대 가능	10	10	0	14	11	7.542	6.49423	22.545	일솜씨 at 806,970
+167	640x360	interface/ui-trade-at-rest.png	휴식 시간과 급여	10	10	0	14	11	5.556	5.5563	31.68	후추 · 휴식 at 298,301
+167	852x393	interface/ui-trade-at-rest.png	휴식 시간과 급여	10	10	0	14	11	5.556	5.5563	26.279	후추 · 휴식 at 404,321
+167	1920x1080	interface/ui-trade-at-rest.png	휴식 시간과 급여	10	10	0	15	11	7.542	6.49423	18.24	일솜씨 at 537,706
+167	2622x1206	interface/ui-trade-at-rest.png	휴식 시간과 급여	10	10	0	14	11	5.556	5.5563	22.545	후추 · 휴식 at 1254,973
+168	640x360	interface/ui-trade-rotate.png	계산 담당 교대	10	10	0	14	11	5.556	5.5563	31.68	후추 · 계산 at 297,301
+168	852x393	interface/ui-trade-rotate.png	계산 담당 교대	10	10	0	14	11	5.556	5.5563	26.279	후추 · 계산 at 403,321
+168	1920x1080	interface/ui-trade-rotate.png	계산 담당 교대	10	10	0	15	11	7.542	6.49423	18.24	일솜씨 at 537,706
+168	2622x1206	interface/ui-trade-rotate.png	계산 담당 교대	10	10	0	14	11	5.556	5.5563	22.545	후추 · 계산 at 1251,973
+169	640x360	interface/ui-trade-pin-earned.png	쿠키의 첫 계산 배지	14	14	0	20	16	5.22	4.89305	34.56	레시피 at 245,73
+169	852x393	interface/ui-trade-pin-earned.png	쿠키의 첫 계산 배지	14	14	0	20	16	5.22	4.89305	28.668	레시피 at 423,76
+169	1920x1080	interface/ui-trade-pin-earned.png	쿠키의 첫 계산 배지	14	14	0	20	16	5.22	4.89305	19.2	레시피 at 1250,91
+169	2622x1206	interface/ui-trade-pin-earned.png	쿠키의 첫 계산 배지	14	14	0	20	16	5.22	4.89305	25.654	레시피 at 1372,227
+170	640x360	interface/ui-trade-stamps.png	업무별 도장 수첩	7	7	0	9	6	7.542	6.49423	36.0	계산 배지 달기 at 396,68
+170	852x393	interface/ui-trade-stamps.png	업무별 도장 수첩	7	7	0	10	6	7.542	6.49423	29.863	계산 배지 달기 at 505,73
+170	1920x1080	interface/ui-trade-stamps.png	업무별 도장 수첩	7	7	0	10	6	7.542	6.49423	20.0	계산 배지 달기 at 1144,322
+170	2622x1206	interface/ui-trade-stamps.png	업무별 도장 수첩	7	7	0	10	6	7.542	6.49423	26.723	계산 배지 달기 at 1525,217
+171	640x360	interface/ui-trade-apprentice.png	잠긴 진열 배지	6	6	0	9	5	9.316	9.31633	36.0	계산  12/48 at 188,218
+171	852x393	interface/ui-trade-apprentice.png	잠긴 진열 배지	6	6	0	10	5	9.316	9.31633	29.863	계산  12/48 at 297,244
+171	1920x1080	interface/ui-trade-apprentice.png	잠긴 진열 배지	6	6	0	10	5	9.316	9.31633	20.0	계산  12/48 at 693,627
+171	2622x1206	interface/ui-trade-apprentice.png	잠긴 진열 배지	6	6	0	10	5	9.316	9.31633	26.723	계산  12/48 at 963,767
+172	640x360	interface/ui-trade-worn.png	계산 피로 절약	7	7	0	9	6	5.556	5.5563	36.0	계산 배지를 달았어요 at 277,112
+172	852x393	interface/ui-trade-worn.png	계산 피로 절약	7	7	0	10	6	5.556	5.5563	29.863	계산 배지를 달았어요 at 380,116
+172	1920x1080	interface/ui-trade-worn.png	계산 피로 절약	7	7	0	11	6	7.542	6.49423	20.0	배지 빼기 at 1173,322
+172	2622x1206	interface/ui-trade-worn.png	계산 피로 절약	7	7	0	10	6	5.556	5.5563	26.723	계산 배지를 달았어요 at 1189,356
+173	640x360	interface/ui-trade-pins-team.png	두 고양이의 오늘 일	4	4	0	10	3	9.316	6.49423	36.0	업무 배치 at 124,296
+173	852x393	interface/ui-trade-pins-team.png	두 고양이의 오늘 일	4	4	0	10	3	9.316	6.49423	29.863	업무 배치 at 232,317
+173	1920x1080	interface/ui-trade-pins-team.png	두 고양이의 오늘 일	4	4	0	10	3	9.316	6.49423	20.0	업무 배치 at 525,723
+173	2622x1206	interface/ui-trade-pins-team.png	두 고양이의 오늘 일	4	4	0	10	3	9.316	6.49423	26.723	업무 배치 at 788,958
+174	640x360	interface/ui-trade-gold-pin.png	후추의 진열 금배지	7	7	0	9	6	7.542	6.49423	36.0	진열 배지 달기 at 394,67
+174	852x393	interface/ui-trade-gold-pin.png	후추의 진열 금배지	7	7	0	10	6	7.542	6.49423	29.863	진열 배지 달기 at 499,73
+174	1920x1080	interface/ui-trade-gold-pin.png	후추의 진열 금배지	7	7	0	10	6	7.542	6.49423	20.0	진열 배지 달기 at 1135,322
+174	2622x1206	interface/ui-trade-gold-pin.png	후추의 진열 금배지	7	7	0	10	6	7.542	6.49423	26.723	진열 배지 달기 at 1503,217
+175	640x360	interface/ui-trade-pins-floor.png	앞치마에 달린 배지	14	14	0	19	16	5.22	4.89305	34.56	레시피 at 245,73
+175	852x393	interface/ui-trade-pins-floor.png	앞치마에 달린 배지	14	14	0	19	16	5.22	4.89305	28.668	레시피 at 423,76
+175	1920x1080	interface/ui-trade-pins-floor.png	앞치마에 달린 배지	14	14	0	19	16	5.22	4.89305	19.2	레시피 at 1256,91
+175	2622x1206	interface/ui-trade-pins-floor.png	앞치마에 달린 배지	14	14	0	19	16	5.22	4.89305	25.654	레시피 at 1372,227
+176	640x360	interface/ui-trade-pin-switch.png	배지만 교체하기	7	7	0	9	6	7.542	6.49423	36.0	재료 배지 달기 at 392,68
+176	852x393	interface/ui-trade-pin-switch.png	배지만 교체하기	7	7	0	10	6	7.542	6.49423	29.863	재료 배지 달기 at 504,73
+176	1920x1080	interface/ui-trade-pin-switch.png	배지만 교체하기	7	7	0	10	6	7.542	6.49423	20.0	재료 배지 달기 at 1143,323
+176	2622x1206	interface/ui-trade-pin-switch.png	배지만 교체하기	7	7	0	10	6	7.542	6.49423	26.723	재료 배지 달기 at 1524,217
+177	640x360	interface/ui-trade-long-goal.png	보조 화덕 저축	13	13	0	18	15	5.22	4.89305	34.56	레시피 at 245,73
+177	852x393	interface/ui-trade-long-goal.png	보조 화덕 저축	13	13	0	18	15	5.22	4.89305	28.668	레시피 at 423,76
+177	1920x1080	interface/ui-trade-long-goal.png	보조 화덕 저축	13	13	0	18	15	5.22	4.89305	19.2	레시피 at 1256,91
+177	2622x1206	interface/ui-trade-long-goal.png	보조 화덕 저축	13	13	0	18	15	5.22	4.89305	25.654	레시피 at 1372,227
+178	640x360	interface/ui-trade-oven-cost.png	두 번째 화덕 선택 표시	6	6	0	24	14	9.316	9.31633	34.56	자동 추천 at 143,219
+178	852x393	interface/ui-trade-oven-cost.png	두 번째 화덕 선택 표시	6	6	0	24	14	9.316	9.31633	28.668	자동 추천 at 254,241
+178	1920x1080	interface/ui-trade-oven-cost.png	두 번째 화덕 선택 표시	6	6	0	24	14	9.316	9.31633	19.2	자동 추천 at 641,618
+178	2622x1206	interface/ui-trade-oven-cost.png	두 번째 화덕 선택 표시	6	6	0	24	14	9.316	9.31633	25.654	자동 추천 at 843,718
+179	640x360	interface/ui-trade-second.png	보조 화덕 견적	3	3	0	7	2	7.542	6.49423	36.0	구매하기 at 359,70
+179	852x393	interface/ui-trade-second.png	보조 화덕 견적	3	3	0	7	2	7.542	6.49423	29.863	구매하기 at 477,85
+179	1920x1080	interface/ui-trade-second.png	보조 화덕 견적	3	3	0	7	2	7.542	6.49423	20.0	구매하기 at 1100,349
+179	2622x1206	interface/ui-trade-second.png	보조 화덕 견적	3	3	0	7	2	7.542	6.49423	26.723	구매하기 at 1469,292
+180	640x360	interface/ui-trade-tier.png	증축과 지점 비교	6	6	0	24	14	9.316	9.31633	34.56	자동 추천 at 135,219
+180	852x393	interface/ui-trade-tier.png	증축과 지점 비교	6	6	0	24	14	9.316	9.31633	28.668	자동 추천 at 246,241
+180	1920x1080	interface/ui-trade-tier.png	증축과 지점 비교	6	6	0	24	14	9.316	9.31633	19.2	자동 추천 at 627,618
+180	2622x1206	interface/ui-trade-tier.png	증축과 지점 비교	6	6	0	24	14	9.316	9.31633	25.654	자동 추천 at 819,719
+181	640x360	interface/ui-trade-chosen-oven.png	보조 화덕 구입 직전	3	3	0	7	2	7.542	6.49423	36.0	구매하기 at 359,70
+181	852x393	interface/ui-trade-chosen-oven.png	보조 화덕 구입 직전	3	3	0	7	2	7.542	6.49423	29.863	구매하기 at 477,85
+181	1920x1080	interface/ui-trade-chosen-oven.png	보조 화덕 구입 직전	3	3	0	7	2	7.542	6.49423	20.0	구매하기 at 1100,349
+181	2622x1206	interface/ui-trade-chosen-oven.png	보조 화덕 구입 직전	3	3	0	7	2	7.542	6.49423	26.723	구매하기 at 1469,292
+182	640x360	interface/ui-trade-pair.png	두 판 동시 작업	14	14	0	21	16	5.22	4.74927	34.56	자동 켜짐 at 407,309
+182	852x393	interface/ui-trade-pair.png	두 판 동시 작업	14	14	0	21	16	5.22	4.74927	28.668	자동 켜짐 at 597,338
+182	1920x1080	interface/ui-trade-pair.png	두 판 동시 작업	14	14	0	21	16	5.22	4.74927	19.2	자동 켜짐 at 1617,988
+182	2622x1206	interface/ui-trade-pair.png	두 판 동시 작업	14	14	0	21	16	5.22	4.74927	25.654	자동 켜짐 at 1863,1045
+183	640x360	interface/ui-trade-pan.png	확장 구역 둘러보기	14	14	0	20	16	5.22	4.74927	34.56	자동 켜짐 at 407,309
+183	852x393	interface/ui-trade-pan.png	확장 구역 둘러보기	14	14	0	20	16	5.22	4.74927	28.668	자동 켜짐 at 597,338
+183	1920x1080	interface/ui-trade-pan.png	확장 구역 둘러보기	14	14	0	20	16	5.22	4.74927	19.2	자동 켜짐 at 1617,988
+183	2622x1206	interface/ui-trade-pan.png	확장 구역 둘러보기	14	14	0	20	16	5.22	4.74927	25.654	자동 켜짐 at 1863,1045
+184	640x360	interface/ui-trade-near.png	매장 확대	0	0	0	20	0	5.22	5.22045	36.0	레시피 at 247,74
+184	852x393	interface/ui-trade-near.png	매장 확대	0	0	0	20	0	5.22	5.22045	29.863	레시피 at 419,78
+184	1920x1080	interface/ui-trade-near.png	매장 확대	0	0	0	20	0	5.22	5.22045	20.0	레시피 at 1257,94
+184	2622x1206	interface/ui-trade-near.png	매장 확대	0	0	0	20	0	5.22	5.22045	26.723	레시피 at 1372,232
+185	640x360	interface/ui-trade-far.png	매장 축소	14	14	0	20	16	5.22	4.74927	34.56	자동 켜짐 at 407,309
+185	852x393	interface/ui-trade-far.png	매장 축소	14	14	0	20	16	5.22	4.74927	28.668	자동 켜짐 at 597,338
+185	1920x1080	interface/ui-trade-far.png	매장 축소	14	14	0	20	16	5.22	4.74927	19.2	자동 켜짐 at 1617,988
+185	2622x1206	interface/ui-trade-far.png	매장 축소	14	14	0	20	16	5.22	4.74927	25.654	자동 켜짐 at 1863,1045
+186	640x360	interface/ui-trade-greeting.png	첫 손님 기록	14	14	0	20	16	5.22	4.89305	34.56	레시피 at 245,73
+186	852x393	interface/ui-trade-greeting.png	첫 손님 기록	14	14	0	20	16	5.22	4.89305	28.668	레시피 at 423,76
+186	1920x1080	interface/ui-trade-greeting.png	첫 손님 기록	14	14	0	20	16	5.22	4.89305	19.2	레시피 at 1256,91
+186	2622x1206	interface/ui-trade-greeting.png	첫 손님 기록	14	14	0	20	16	5.22	4.89305	25.654	레시피 at 1372,227
+187	640x360	interface/ui-trade-goals.png	짧은 목표와 하루 기록	4	4	0	9	3	7.542	6.49423	36.0	하루 at 227,301
+187	852x393	interface/ui-trade-goals.png	짧은 목표와 하루 기록	4	4	0	9	3	7.542	6.49423	29.863	하루 at 311,318
+187	1920x1080	interface/ui-trade-goals.png	짧은 목표와 하루 기록	4	4	0	9	3	7.542	6.49423	20.0	하루 at 638,719
+187	2622x1206	interface/ui-trade-goals.png	짧은 목표와 하루 기록	4	4	0	9	3	7.542	6.49423	26.723	하루 at 974,945
+188	640x360	interface/ui-trade-today.png	첫 판매와 첫 도장	4	4	0	14	3	7.542	6.49423	36.0	고양이 수첩 at 117,302
+188	852x393	interface/ui-trade-today.png	첫 판매와 첫 도장	4	4	0	14	3	7.542	6.49423	29.863	고양이 수첩 at 224,329
+188	1920x1080	interface/ui-trade-today.png	첫 판매와 첫 도장	4	4	0	14	3	7.542	6.49423	20.0	고양이 수첩 at 514,760
+188	2622x1206	interface/ui-trade-today.png	첫 판매와 첫 도장	4	4	0	14	3	7.542	6.49423	26.723	고양이 수첩 at 771,1012
+189	640x360	interface/ui-trade-notes.png	처음 만난 고양이	3	3	0	15	2	7.542	6.49423	36.0	가게 사진 찍기 at 385,67
+189	852x393	interface/ui-trade-notes.png	처음 만난 고양이	3	3	0	15	2	7.542	6.49423	29.863	가게 사진 찍기 at 492,73
+189	1920x1080	interface/ui-trade-notes.png	처음 만난 고양이	3	3	0	15	2	7.542	6.49423	20.0	가게 사진 찍기 at 1146,300
+189	2622x1206	interface/ui-trade-notes.png	처음 만난 고양이	3	3	0	15	2	7.542	6.49423	26.723	가게 사진 찍기 at 1519,217
+190	640x360	interface/ui-trade-neighbour.png	마을에서 안경이와 인사	5	5	0	6	4	5.409	5.40938	39.0	안경이 · 수첩에 첫 인사를 적었어요 at 329,116
+190	852x393	interface/ui-trade-neighbour.png	마을에서 안경이와 인사	5	5	0	6	4	5.409	5.40938	32.351	안경이 · 수첩에 첫 인사를 적었어요 at 435,125
+190	1920x1080	interface/ui-trade-neighbour.png	마을에서 안경이와 인사	5	5	0	6	4	5.938	5.93773	21.12	안경이 · 수첩에 첫 인사를 적었어요 at 829,160
+190	2622x1206	interface/ui-trade-neighbour.png	마을에서 안경이와 인사	5	5	0	6	4	5.43	5.43043	28.343	안경이 · 수첩에 첫 인사를 적었어요 at 1268,364
+191	640x360	interface/ui-trade-two-prizes.png	매장에 도착한 보상 신호	14	14	0	20	16	5.22	4.74927	34.56	자동 켜짐 at 407,309
+191	852x393	interface/ui-trade-two-prizes.png	매장에 도착한 보상 신호	14	14	0	20	16	5.22	4.74927	28.668	자동 켜짐 at 597,338
+191	1920x1080	interface/ui-trade-two-prizes.png	매장에 도착한 보상 신호	14	14	0	20	16	5.22	4.74927	19.2	자동 켜짐 at 1617,988
+191	2622x1206	interface/ui-trade-two-prizes.png	매장에 도착한 보상 신호	14	14	0	20	16	5.22	4.74927	25.654	자동 켜짐 at 1863,1045
+192	640x360	interface/ui-trade-today-link.png	하루 보상 수령 안내	4	4	0	9	3	5.299	4.74927	36.0	하루 at 227,301
+192	852x393	interface/ui-trade-today-link.png	하루 보상 수령 안내	4	4	0	9	3	5.299	4.74927	29.863	하루 at 311,318
+192	1920x1080	interface/ui-trade-today-link.png	하루 보상 수령 안내	4	4	0	9	3	5.299	4.74927	20.0	하루 at 638,719
+192	2622x1206	interface/ui-trade-today-link.png	하루 보상 수령 안내	4	4	0	9	3	5.299	4.74927	26.723	하루 at 974,945
+193	640x360	interface/ui-trade-week.png	일곱 번째 판매일과 주간 장터	4	4	0	14	3	7.542	6.49423	36.0	고양이 수첩 at 117,302
+193	852x393	interface/ui-trade-week.png	일곱 번째 판매일과 주간 장터	4	4	0	14	3	7.542	6.49423	29.863	고양이 수첩 at 224,329
+193	1920x1080	interface/ui-trade-week.png	일곱 번째 판매일과 주간 장터	4	4	0	14	3	7.542	6.49423	20.0	고양이 수첩 at 514,760
+193	2622x1206	interface/ui-trade-week.png	일곱 번째 판매일과 주간 장터	4	4	0	14	3	7.542	6.49423	26.723	고양이 수첩 at 771,1012
+194	640x360	interface/ui-trade-collected.png	목표·장터 보상 받기	4	4	0	14	3	5.556	5.5563	36.0	'+19골드 at 300,304
+194	852x393	interface/ui-trade-collected.png	목표·장터 보상 받기	4	4	0	14	3	5.556	5.5563	29.863	'+19골드 at 406,332
+194	1920x1080	interface/ui-trade-collected.png	목표·장터 보상 받기	4	4	0	15	3	7.542	6.49423	20.0	고양이 수첩 at 514,760
+194	2622x1206	interface/ui-trade-collected.png	목표·장터 보상 받기	4	4	0	14	3	5.556	5.5563	26.723	'+19골드 at 1259,1019
+195	640x360	interface/ui-trade-album.png	고용한 직원과 마을 친구	3	3	0	15	2	7.542	6.49423	36.0	가게 사진 찍기 at 385,67
+195	852x393	interface/ui-trade-album.png	고용한 직원과 마을 친구	3	3	0	15	2	7.542	6.49423	29.863	가게 사진 찍기 at 492,73
+195	1920x1080	interface/ui-trade-album.png	고용한 직원과 마을 친구	3	3	0	15	2	7.542	6.49423	20.0	가게 사진 찍기 at 1138,301
+195	2622x1206	interface/ui-trade-album.png	고용한 직원과 마을 친구	3	3	0	15	2	7.542	6.49423	26.723	가게 사진 찍기 at 1520,217
+196	640x360	interface/ui-trade-camera.png	가게 사진 구도	3	3	0	3	2	7.542	6.49423	36.0	앱에 한 장 저장 at 372,67
+196	852x393	interface/ui-trade-camera.png	가게 사진 구도	3	3	0	3	2	7.542	6.49423	29.863	앱에 한 장 저장 at 478,73
+196	1920x1080	interface/ui-trade-camera.png	가게 사진 구도	3	3	0	3	2	7.542	6.49423	20.0	앱에 한 장 저장 at 1047,97
+196	2622x1206	interface/ui-trade-camera.png	가게 사진 구도	3	3	0	3	2	7.542	6.49423	26.723	앱에 한 장 저장 at 1452,217
+197	640x360	interface/ui-trade-picture.png	앱 안에 보관한 사진	3	3	0	3	2	7.542	6.49423	36.0	다시 찍기 at 397,67
+197	852x393	interface/ui-trade-picture.png	앱 안에 보관한 사진	3	3	0	3	2	7.542	6.49423	29.863	다시 찍기 at 497,73
+197	1920x1080	interface/ui-trade-picture.png	앱 안에 보관한 사진	3	3	0	3	2	7.542	6.49423	20.0	다시 찍기 at 1088,97
+197	2622x1206	interface/ui-trade-picture.png	앱 안에 보관한 사진	3	3	0	3	2	7.542	6.49423	26.723	다시 찍기 at 1516,217
+198	640x360	interface/ui-trade-replace.png	사진 바꾸기 전 확인	3	3	0	3	2	7.542	6.49423	36.0	이 사진으로 교체 at 377,67
+198	852x393	interface/ui-trade-replace.png	사진 바꾸기 전 확인	3	3	0	3	2	7.542	6.49423	29.863	이 사진으로 교체 at 477,73
+198	1920x1080	interface/ui-trade-replace.png	사진 바꾸기 전 확인	3	3	0	3	2	7.542	6.49423	20.0	이 사진으로 교체 at 1054,97
+198	2622x1206	interface/ui-trade-replace.png	사진 바꾸기 전 확인	3	3	0	3	2	7.542	6.49423	26.723	이 사진으로 교체 at 1462,217
+199	640x360	interface/ui-trade-photo-space.png	저장 공간이 없을 때	3	3	0	4	2	7.229	6.49423	36.0	앱에 한 장 저장 at 372,67
+199	852x393	interface/ui-trade-photo-space.png	저장 공간이 없을 때	3	3	0	4	2	7.153	6.49423	29.863	앱에 한 장 저장 at 478,73
+199	1920x1080	interface/ui-trade-photo-space.png	저장 공간이 없을 때	3	3	0	4	2	5.999	5.99886	20.0	저장 공간을 확인해 주세요. at 857,183
+199	2622x1206	interface/ui-trade-photo-space.png	저장 공간이 없을 때	3	3	0	4	2	7.388	6.49423	26.723	앱에 한 장 저장 at 1452,217
+200	640x360	interface/ui-trade-market.png	다음 월요일 장터	4	4	0	14	3	7.542	6.49423	36.0	고양이 수첩 at 117,302
+200	852x393	interface/ui-trade-market.png	다음 월요일 장터	4	4	0	14	3	7.542	6.49423	29.863	고양이 수첩 at 224,329
+200	1920x1080	interface/ui-trade-market.png	다음 월요일 장터	4	4	0	14	3	7.542	6.49423	20.0	고양이 수첩 at 514,760
+200	2622x1206	interface/ui-trade-market.png	다음 월요일 장터	4	4	0	14	3	7.542	6.49423	26.723	고양이 수첩 at 771,1012
+201	640x360	interface/ui-trade-ship.png	두 지점 납품표	9	9	0	15	8	7.542	6.49423	31.68	마을 보기 at 129,301
+201	852x393	interface/ui-trade-ship.png	두 지점 납품표	9	9	0	15	8	7.542	6.49423	26.279	마을 보기 at 237,328
+201	1920x1080	interface/ui-trade-ship.png	두 지점 납품표	9	9	0	15	8	7.542	6.49423	18.24	마을 보기 at 525,727
+201	2622x1206	interface/ui-trade-ship.png	두 지점 납품표	9	9	0	15	8	7.542	6.49423	22.545	마을 보기 at 804,994
+202	640x360	interface/ui-trade-rail.png	역 앞점 출근길 포장	5	5	0	15	10	9.316	9.31633	34.56	식빵 at 188,193
+202	852x393	interface/ui-trade-rail.png	역 앞점 출근길 포장	5	5	0	15	10	9.316	9.31633	28.668	식빵 at 292,201
+202	1920x1080	interface/ui-trade-rail.png	역 앞점 출근길 포장	5	5	0	15	10	9.316	9.31633	19.2	식빵 at 631,549
+202	2622x1206	interface/ui-trade-rail.png	역 앞점 출근길 포장	5	5	0	15	10	9.316	9.31633	25.654	식빵 at 902,637
+203	640x360	interface/ui-trade-alternate.png	다른 메뉴와 본점 여유분	6	6	0	15	11	7.542	6.49423	34.56	계약 바꾸기 at 387,68
+203	852x393	interface/ui-trade-alternate.png	다른 메뉴와 본점 여유분	6	6	0	15	11	7.542	6.49423	28.668	계약 바꾸기 at 498,73
+203	1920x1080	interface/ui-trade-alternate.png	다른 메뉴와 본점 여유분	6	6	0	15	11	7.542	6.49423	19.2	계약 바꾸기 at 1152,318
+203	2622x1206	interface/ui-trade-alternate.png	다른 메뉴와 본점 여유분	6	6	0	15	11	7.542	6.49423	25.654	계약 바꾸기 at 1538,240
+204	640x360	interface/ui-trade-joined.png	본점과 같은 빵을 받는 두 지점	9	9	0	14	8	5.556	5.5563	31.68	역 앞점 · 오늘부터 치즈빵 at 265,301
+204	852x393	interface/ui-trade-joined.png	본점과 같은 빵을 받는 두 지점	9	9	0	14	8	5.556	5.5563	26.279	역 앞점 · 오늘부터 치즈빵 at 371,329
+204	1920x1080	interface/ui-trade-joined.png	본점과 같은 빵을 받는 두 지점	9	9	0	15	8	7.542	6.49423	18.24	마을 보기 at 535,726
+204	2622x1206	interface/ui-trade-joined.png	본점과 같은 빵을 받는 두 지점	9	9	0	14	8	5.556	5.5563	22.545	역 앞점 · 오늘부터 치즈빵 at 1164,997
+205	640x360	interface/ui-trade-orders.png	납품 뒤 내일 메뉴 변경	6	6	0	15	11	7.542	6.49423	34.56	내일부터 변경 at 385,67
+205	852x393	interface/ui-trade-orders.png	납품 뒤 내일 메뉴 변경	6	6	0	15	11	7.542	6.49423	28.668	내일부터 변경 at 488,73
+205	1920x1080	interface/ui-trade-orders.png	납품 뒤 내일 메뉴 변경	6	6	0	15	11	7.542	6.49423	19.2	내일부터 변경 at 1149,317
+205	2622x1206	interface/ui-trade-orders.png	납품 뒤 내일 메뉴 변경	6	6	0	15	11	7.542	6.49423	25.654	내일부터 변경 at 1521,240
+206	640x360	interface/ui-trade-pending.png	다음 날 변경 예약	9	9	0	14	8	5.556	5.5563	31.68	역 앞점 · 내일부터 크루아상 at 259,301
+206	852x393	interface/ui-trade-pending.png	다음 날 변경 예약	9	9	0	14	8	5.556	5.5563	26.279	역 앞점 · 내일부터 크루아상 at 365,329
+206	1920x1080	interface/ui-trade-pending.png	다음 날 변경 예약	9	9	0	15	8	7.542	6.49423	18.24	마을 보기 at 535,726
+206	2622x1206	interface/ui-trade-pending.png	다음 날 변경 예약	9	9	0	14	8	5.556	5.5563	22.545	역 앞점 · 내일부터 크루아상 at 1149,997
+207	640x360	interface/ui-trade-park.png	공원점 소풍 간식	4	4	0	15	7	9.316	9.31633	34.56	치즈빵 at 184,193
+207	852x393	interface/ui-trade-park.png	공원점 소풍 간식	4	4	0	15	7	9.316	9.31633	28.668	치즈빵 at 285,202
+207	1920x1080	interface/ui-trade-park.png	공원점 소풍 간식	4	4	0	15	7	9.316	9.31633	19.2	치즈빵 at 621,550
+207	2622x1206	interface/ui-trade-park.png	공원점 소풍 간식	4	4	0	15	7	9.316	9.31633	25.654	치즈빵 at 889,637
+208	640x360	interface/ui-trade-protected.png	본점 손님 몫 보호	7	7	0	14	6	5.556	5.5563	31.68	공원점 · 치즈빵 한 개 +12골드 at 248,301
+208	852x393	interface/ui-trade-protected.png	본점 손님 몫 보호	7	7	0	14	6	5.556	5.5563	26.279	공원점 · 치즈빵 한 개 +12골드 at 353,329
+208	1920x1080	interface/ui-trade-protected.png	본점 손님 몫 보호	7	7	0	15	6	7.542	6.49423	18.24	마을 보기 at 535,726
+208	2622x1206	interface/ui-trade-protected.png	본점 손님 몫 보호	7	7	0	14	6	5.556	5.5563	22.545	공원점 · 치즈빵 한 개 +12골드 at 1118,997
+209	640x360	interface/ui-trade-next-day.png	다음 영업일 납품표	8	8	0	15	7	7.542	6.49423	31.68	마을 보기 at 129,301
+209	852x393	interface/ui-trade-next-day.png	다음 영업일 납품표	8	8	0	15	7	7.542	6.49423	26.279	마을 보기 at 237,328
+209	1920x1080	interface/ui-trade-next-day.png	다음 영업일 납품표	8	8	0	15	7	7.542	6.49423	18.24	마을 보기 at 535,726
+209	2622x1206	interface/ui-trade-next-day.png	다음 영업일 납품표	8	8	0	15	7	7.542	6.49423	22.545	마을 보기 at 804,994
+210	640x360	interface/ui-trade-tight.png	본점과 두 지점이 한 품목을 나눌 때	7	7	0	14	6	7.542	6.49423	31.68	마을 보기 at 129,301
+210	852x393	interface/ui-trade-tight.png	본점과 두 지점이 한 품목을 나눌 때	7	7	0	14	6	7.542	6.49423	26.279	마을 보기 at 237,328
+210	1920x1080	interface/ui-trade-tight.png	본점과 두 지점이 한 품목을 나눌 때	7	7	0	14	6	7.542	6.49423	18.24	마을 보기 at 535,726
+210	2622x1206	interface/ui-trade-tight.png	본점과 두 지점이 한 품목을 나눌 때	7	7	0	14	6	7.542	6.49423	22.545	마을 보기 at 803,994
+211	640x360	interface/ui-trade-replenish.png	목표가 낮을 때의 제안	6	6	0	16	11	9.316	6.49423	34.56	목표 2→5 at 159,301
+211	852x393	interface/ui-trade-replenish.png	목표가 낮을 때의 제안	6	6	0	16	11	9.316	6.49423	28.668	목표 2→5 at 262,328
+211	1920x1080	interface/ui-trade-replenish.png	목표가 낮을 때의 제안	6	6	0	16	11	9.316	6.49423	19.2	목표 2→5 at 531,747
+211	2622x1206	interface/ui-trade-replenish.png	목표가 낮을 때의 제안	6	6	0	16	11	9.316	6.49423	25.654	목표 2→5 at 799,992
+212	640x360	interface/ui-trade-more.png	재고 목표 변경 확인	7	7	0	16	12	7.542	6.49423	34.56	목표 2→5 at 159,301
+212	852x393	interface/ui-trade-more.png	재고 목표 변경 확인	7	7	0	16	12	7.542	6.49423	28.668	목표 2→5 at 262,328
+212	1920x1080	interface/ui-trade-more.png	재고 목표 변경 확인	7	7	0	16	12	7.542	6.49423	19.2	목표 2→5 at 531,747
+212	2622x1206	interface/ui-trade-more.png	재고 목표 변경 확인	7	7	0	16	12	7.542	6.49423	25.654	목표 2→5 at 799,992
+213	640x360	interface/ui-trade-balanced.png	첫 두 납품을 나란히 확인	7	7	0	14	6	7.542	6.49423	31.68	마을 보기 at 129,301
+213	852x393	interface/ui-trade-balanced.png	첫 두 납품을 나란히 확인	7	7	0	14	6	7.542	6.49423	26.279	마을 보기 at 237,328
+213	1920x1080	interface/ui-trade-balanced.png	첫 두 납품을 나란히 확인	7	7	0	14	6	7.542	6.49423	18.24	마을 보기 at 525,727
+213	2622x1206	interface/ui-trade-balanced.png	첫 두 납품을 나란히 확인	7	7	0	14	6	7.542	6.49423	22.545	마을 보기 at 803,994
+214	640x360	interface/ui-trade-after-park.png	두 지점 다음의 목표	13	13	0	18	15	5.22	4.89305	34.56	레시피 at 245,73
+214	852x393	interface/ui-trade-after-park.png	두 지점 다음의 목표	13	13	0	18	15	5.22	4.89305	28.668	레시피 at 423,76
+214	1920x1080	interface/ui-trade-after-park.png	두 지점 다음의 목표	13	13	0	18	15	5.22	4.89305	19.2	레시피 at 1250,91
+214	2622x1206	interface/ui-trade-after-park.png	두 지점 다음의 목표	13	13	0	18	15	5.22	4.89305	25.654	레시피 at 1372,227
+215	640x360	interface/ui-trade-interior-link.png	창가 꾸미기 입구	8	8	0	12	7	5.989	5.98917	31.68	치즈빵 품절 · 지금 한 판 구워요. at 247,229
+215	852x393	interface/ui-trade-interior-link.png	창가 꾸미기 입구	8	8	0	12	7	5.989	5.98917	26.279	치즈빵 품절 · 지금 한 판 구워요. at 353,246
+215	1920x1080	interface/ui-trade-interior-link.png	창가 꾸미기 입구	8	8	0	12	7	5.989	5.98917	18.24	치즈빵 품절 · 지금 한 판 구워요. at 851,606
+215	2622x1206	interface/ui-trade-interior-link.png	창가 꾸미기 입구	8	8	0	12	7	5.989	5.98917	22.545	치즈빵 품절 · 지금 한 판 구워요. at 1133,749
+216	640x360	interface/ui-trade-interiors.png	단품과 우유 세트의 예상 팁	5	5	0	13	10	7.542	6.49423	34.56	우유 세트 설정 at 397,67
+216	852x393	interface/ui-trade-interiors.png	단품과 우유 세트의 예상 팁	5	5	0	13	10	7.542	6.49423	28.668	우유 세트 설정 at 502,76
+216	1920x1080	interface/ui-trade-interiors.png	단품과 우유 세트의 예상 팁	5	5	0	13	10	7.542	6.49423	19.2	우유 세트 설정 at 1143,335
+216	2622x1206	interface/ui-trade-interiors.png	단품과 우유 세트의 예상 팁	5	5	0	13	10	7.542	6.49423	25.654	우유 세트 설정 at 1513,269
+217	640x360	interface/ui-trade-room-price.png	먼저 놓아 본 꽃집 창가	2	2	0	3	1	9.316	9.31633	42.0	다시 고르기 at 186,238
+217	852x393	interface/ui-trade-room-price.png	먼저 놓아 본 꽃집 창가	2	2	0	3	1	9.316	9.31633	34.84	다시 고르기 at 293,264
+217	1920x1080	interface/ui-trade-room-price.png	먼저 놓아 본 꽃집 창가	2	2	0	3	1	9.316	9.31633	24.0	다시 고르기 at 678,887
+217	2622x1206	interface/ui-trade-room-price.png	먼저 놓아 본 꽃집 창가	2	2	0	3	1	9.316	9.31633	31.582	다시 고르기 at 948,823
+218	640x360	interface/ui-trade-sets-link.png	우유와 창가 연결	4	4	0	9	3	7.542	6.49423	36.0	창가 꾸미기 at 119,301
+218	852x393	interface/ui-trade-sets-link.png	우유와 창가 연결	4	4	0	9	3	7.542	6.49423	29.863	창가 꾸미기 at 228,318
+218	1920x1080	interface/ui-trade-sets-link.png	우유와 창가 연결	4	4	0	9	3	7.542	6.49423	20.0	창가 꾸미기 at 521,719
+218	2622x1206	interface/ui-trade-sets-link.png	우유와 창가 연결	4	4	0	9	3	7.542	6.49423	26.723	창가 꾸미기 at 775,947
+219	640x360	interface/ui-trade-evening-sets.png	내일 마실 우유	4	4	0	9	3	7.542	6.49423	36.0	창가 꾸미기 at 119,301
+219	852x393	interface/ui-trade-evening-sets.png	내일 마실 우유	4	4	0	9	3	7.542	6.49423	29.863	창가 꾸미기 at 228,318
+219	1920x1080	interface/ui-trade-evening-sets.png	내일 마실 우유	4	4	0	9	3	7.542	6.49423	20.0	창가 꾸미기 at 522,719
+219	2622x1206	interface/ui-trade-evening-sets.png	내일 마실 우유	4	4	0	9	3	7.542	6.49423	26.723	창가 꾸미기 at 775,947
+220	640x360	interface/ui-trade-evening-tips.png	내일의 창가 팁	5	5	0	13	10	7.542	6.49423	34.56	우유 세트 설정 at 397,67
+220	852x393	interface/ui-trade-evening-tips.png	내일의 창가 팁	5	5	0	13	10	7.542	6.49423	28.668	우유 세트 설정 at 502,76
+220	1920x1080	interface/ui-trade-evening-tips.png	내일의 창가 팁	5	5	0	13	10	7.542	6.49423	19.2	우유 세트 설정 at 1143,335
+220	2622x1206	interface/ui-trade-evening-tips.png	내일의 창가 팁	5	5	0	13	10	7.542	6.49423	25.654	우유 세트 설정 at 1513,269
+221	640x360	interface/ui-trade-bouquet.png	구매 전 꽃집 창가	3	3	0	3	2	7.542	6.49423	42.0	650골드로 꾸미기 at 383,239
+221	852x393	interface/ui-trade-bouquet.png	구매 전 꽃집 창가	3	3	0	3	2	7.542	6.49423	34.84	650골드로 꾸미기 at 488,265
+221	1920x1080	interface/ui-trade-bouquet.png	구매 전 꽃집 창가	3	3	0	3	2	7.542	6.49423	24.0	650골드로 꾸미기 at 1117,888
+221	2622x1206	interface/ui-trade-bouquet.png	구매 전 꽃집 창가	3	3	0	3	2	7.542	6.49423	31.582	650골드로 꾸미기 at 1476,825
+222	640x360	interface/ui-trade-florist.png	꽃집 창가 구매	13	13	0	19	15	5.22	4.89305	34.56	레시피 at 245,73
+222	852x393	interface/ui-trade-florist.png	꽃집 창가 구매	13	13	0	19	15	5.22	4.89305	28.668	레시피 at 423,76
+222	1920x1080	interface/ui-trade-florist.png	꽃집 창가 구매	13	13	0	19	15	5.22	4.89305	19.2	레시피 at 1250,91
+222	2622x1206	interface/ui-trade-florist.png	꽃집 창가 구매	13	13	0	19	15	5.22	4.89305	25.654	레시피 at 1372,227
+223	640x360	interface/ui-trade-tea-room.png	오후 다과실 미리 보기	3	3	0	3	2	7.542	6.49423	42.0	850골드로 꾸미기 at 382,239
+223	852x393	interface/ui-trade-tea-room.png	오후 다과실 미리 보기	3	3	0	3	2	7.542	6.49423	34.84	850골드로 꾸미기 at 488,265
+223	1920x1080	interface/ui-trade-tea-room.png	오후 다과실 미리 보기	3	3	0	3	2	7.542	6.49423	24.0	850골드로 꾸미기 at 1117,888
+223	2622x1206	interface/ui-trade-tea-room.png	오후 다과실 미리 보기	3	3	0	3	2	7.542	6.49423	31.582	850골드로 꾸미기 at 1475,825
+224	640x360	interface/ui-trade-tearoom-sale.png	세트 손님의 팁	14	14	0	20	16	5.22	4.89305	34.56	레시피 at 245,73
+224	852x393	interface/ui-trade-tearoom-sale.png	세트 손님의 팁	14	14	0	20	16	5.22	4.89305	28.668	레시피 at 423,76
+224	1920x1080	interface/ui-trade-tearoom-sale.png	세트 손님의 팁	14	14	0	20	16	5.22	4.89305	19.2	레시피 at 1256,91
+224	2622x1206	interface/ui-trade-tearoom-sale.png	세트 손님의 팁	14	14	0	20	16	5.22	4.89305	25.654	레시피 at 1372,227
+225	640x360	interface/ui-trade-owned.png	보유한 꾸미기 두 벌	5	5	0	13	10	7.542	6.49423	34.56	우유 세트 설정 at 397,67
+225	852x393	interface/ui-trade-owned.png	보유한 꾸미기 두 벌	5	5	0	13	10	7.542	6.49423	28.668	우유 세트 설정 at 502,76
+225	1920x1080	interface/ui-trade-owned.png	보유한 꾸미기 두 벌	5	5	0	13	10	7.542	6.49423	19.2	우유 세트 설정 at 1143,335
+225	2622x1206	interface/ui-trade-owned.png	보유한 꾸미기 두 벌	5	5	0	13	10	7.542	6.49423	25.654	우유 세트 설정 at 1513,269
+226	640x360	interface/ui-trade-back-to-flowers.png	무료로 다시 꾸미기	3	3	0	3	2	7.542	6.49423	42.0	교체하기 at 409,239
+226	852x393	interface/ui-trade-back-to-flowers.png	무료로 다시 꾸미기	3	3	0	3	2	7.542	6.49423	34.84	교체하기 at 515,265
+226	1920x1080	interface/ui-trade-back-to-flowers.png	무료로 다시 꾸미기	3	3	0	3	2	7.542	6.49423	24.0	교체하기 at 1181,888
+226	2622x1206	interface/ui-trade-back-to-flowers.png	무료로 다시 꾸미기	3	3	0	3	2	7.542	6.49423	31.582	교체하기 at 1546,826
+227	640x360	interface/ui-trade-unfurnished.png	처음의 창가로	3	3	0	3	2	7.542	6.49423	42.0	교체하기 at 409,239
+227	852x393	interface/ui-trade-unfurnished.png	처음의 창가로	3	3	0	3	2	7.542	6.49423	34.84	교체하기 at 515,265
+227	1920x1080	interface/ui-trade-unfurnished.png	처음의 창가로	3	3	0	3	2	7.542	6.49423	24.0	교체하기 at 1181,888
+227	2622x1206	interface/ui-trade-unfurnished.png	처음의 창가로	3	3	0	3	2	7.542	6.49423	31.582	교체하기 at 1546,826
+228	640x360	interface/ui-trade-decor-return.png	자리 비운 동안 받은 창가 팁	3	3	0	12	2	5.129	5.12917	36.0	재료비 1,540 at 431,202
+228	852x393	interface/ui-trade-decor-return.png	자리 비운 동안 받은 창가 팁	3	3	0	12	2	7.542	6.49423	29.863	영업 계속 at 471,73
+228	1920x1080	interface/ui-trade-decor-return.png	자리 비운 동안 받은 창가 팁	3	3	0	12	2	7.542	6.49423	20.0	영업 계속 at 1094,309
+228	2622x1206	interface/ui-trade-decor-return.png	자리 비운 동안 받은 창가 팁	3	3	0	12	2	7.542	6.49423	26.723	영업 계속 at 1468,226
+229	640x360	interface/ui-trade-sign-cost.png	대표 빵과 추천 팁	7	7	0	11	6	9.316	6.49423	36.0	메뉴판 at 130,300
+229	852x393	interface/ui-trade-sign-cost.png	대표 빵과 추천 팁	7	7	0	11	6	9.316	6.49423	29.863	메뉴판 at 238,318
+229	1920x1080	interface/ui-trade-sign-cost.png	대표 빵과 추천 팁	7	7	0	11	6	9.316	6.49423	20.0	메뉴판 at 548,710
+229	2622x1206	interface/ui-trade-sign-cost.png	대표 빵과 추천 팁	7	7	0	11	6	9.316	6.49423	26.723	메뉴판 at 818,954
+230	640x360	interface/ui-trade-sign-compare.png	교체 전후 예상 마진	8	8	0	13	7	7.542	6.49423	36.0	가격 비교 at 162,301
+230	852x393	interface/ui-trade-sign-compare.png	교체 전후 예상 마진	8	8	0	13	7	7.542	6.49423	29.863	가격 비교 at 261,327
+230	1920x1080	interface/ui-trade-sign-compare.png	교체 전후 예상 마진	8	8	0	13	7	7.542	6.49423	20.0	가격 비교 at 536,724
+230	2622x1206	interface/ui-trade-sign-compare.png	교체 전후 예상 마진	8	8	0	13	7	7.542	6.49423	26.723	가격 비교 at 808,977
+231	640x360	interface/ui-trade-shift-alert.png	지친 알바와 달력	13	13	0	18	15	5.22	4.89305	34.56	레시피 at 245,73
+231	852x393	interface/ui-trade-shift-alert.png	지친 알바와 달력	13	13	0	18	15	5.22	4.89305	28.668	레시피 at 423,76
+231	1920x1080	interface/ui-trade-shift-alert.png	지친 알바와 달력	13	13	0	18	15	5.22	4.89305	19.2	레시피 at 1250,91
+231	2622x1206	interface/ui-trade-shift-alert.png	지친 알바와 달력	13	13	0	18	15	5.22	4.89305	25.654	레시피 at 1372,227
+232	640x360	interface/ui-trade-shift-check.png	계산 효율과 교대 보기	10	10	0	15	10	7.542	6.49423	31.68	반응 0/4 at 206,300
+232	852x393	interface/ui-trade-shift-check.png	계산 효율과 교대 보기	10	10	0	15	10	7.542	6.49423	26.279	반응 0/4 at 315,318
+232	1920x1080	interface/ui-trade-shift-check.png	계산 효율과 교대 보기	10	10	0	15	10	7.542	6.49423	18.24	반응 0/4 at 671,710
+232	2622x1206	interface/ui-trade-shift-check.png	계산 효율과 교대 보기	10	10	0	15	10	7.542	6.49423	22.545	반응 0/4 at 1018,954
+233	640x360	interface/ui-trade-clerk-cover.png	계산 담당의 남은 할인과 회복 시간	9	9	0	12	9	7.542	6.49423	31.68	일솜씨 at 130,301
+233	852x393	interface/ui-trade-clerk-cover.png	계산 담당의 남은 할인과 회복 시간	9	9	0	12	9	7.542	6.49423	26.279	일솜씨 at 238,320
+233	1920x1080	interface/ui-trade-clerk-cover.png	계산 담당의 남은 할인과 회복 시간	9	9	0	12	9	7.542	6.49423	18.24	일솜씨 at 537,706
+233	2622x1206	interface/ui-trade-clerk-cover.png	계산 담당의 남은 할인과 회복 시간	9	9	0	12	9	7.542	6.49423	22.545	일솜씨 at 806,970
+234	640x360	interface/ui-trade-break-time.png	휴식 중 남은 시간	10	10	0	15	10	5.989	5.98917	31.68	치즈빵 값이 예산을 넘어요. at 204,229
+234	852x393	interface/ui-trade-break-time.png	휴식 중 남은 시간	10	10	0	15	10	5.989	5.98917	26.279	치즈빵 값이 예산을 넘어요. at 315,246
+234	1920x1080	interface/ui-trade-break-time.png	휴식 중 남은 시간	10	10	0	15	10	5.989	5.98917	18.24	치즈빵 값이 예산을 넘어요. at 774,606
+234	2622x1206	interface/ui-trade-break-time.png	휴식 중 남은 시간	10	10	0	15	10	5.989	5.98917	22.545	치즈빵 값이 예산을 넘어요. at 1011,750
+235	640x360	interface/ui-trade-back-ready.png	다시 일할 준비	10	10	0	15	10	5.299	4.74927	31.68	쿠키 · 회복 완료 at 455,227
+235	852x393	interface/ui-trade-back-ready.png	다시 일할 준비	10	10	0	15	10	5.299	4.74927	26.279	쿠키 · 회복 완료 at 559,244
+235	1920x1080	interface/ui-trade-back-ready.png	다시 일할 준비	10	10	0	15	10	5.299	4.74927	18.24	쿠키 · 회복 완료 at 1292,598
+235	2622x1206	interface/ui-trade-back-ready.png	다시 일할 준비	10	10	0	15	10	5.299	4.74927	22.545	쿠키 · 회복 완료 at 1669,748
+236	640x360	interface/ui-trade-recovered.png	회복 후 직접 업무 고르기	9	9	0	12	9	7.542	6.49423	31.68	일솜씨 at 130,301
+236	852x393	interface/ui-trade-recovered.png	회복 후 직접 업무 고르기	9	9	0	12	9	7.542	6.49423	26.279	일솜씨 at 238,320
+236	1920x1080	interface/ui-trade-recovered.png	회복 후 직접 업무 고르기	9	9	0	12	9	7.542	6.49423	18.24	일솜씨 at 537,706
+236	2622x1206	interface/ui-trade-recovered.png	회복 후 직접 업무 고르기	9	9	0	12	9	7.542	6.49423	22.545	일솜씨 at 806,970
+237	640x360	interface/ui-trade-preassign.png	굽는 중 진열 담당 미리 고르기	14	14	0	19	16	5.22	4.74927	34.56	자동 켜짐 at 407,309
+237	852x393	interface/ui-trade-preassign.png	굽는 중 진열 담당 미리 고르기	14	14	0	19	16	5.22	4.74927	28.668	자동 켜짐 at 597,338
+237	1920x1080	interface/ui-trade-preassign.png	굽는 중 진열 담당 미리 고르기	14	14	0	19	16	5.22	4.74927	19.2	자동 켜짐 at 1617,988
+237	2622x1206	interface/ui-trade-preassign.png	굽는 중 진열 담당 미리 고르기	14	14	0	19	16	5.22	4.74927	25.654	자동 켜짐 at 1863,1045
+238	640x360	interface/ui-trade-cover-cost.png	남은 할인과 업무 전환	7	7	0	11	6	5.989	5.98917	36.0	진열을 맡기면 할인 1건은 직접 해요. at 237,229
+238	852x393	interface/ui-trade-cover-cost.png	남은 할인과 업무 전환	7	7	0	11	6	5.989	5.98917	29.863	진열을 맡기면 할인 1건은 직접 해요. at 343,246
+238	1920x1080	interface/ui-trade-cover-cost.png	남은 할인과 업무 전환	7	7	0	11	6	5.989	5.98917	20.0	진열을 맡기면 할인 1건은 직접 해요. at 824,606
+238	2622x1206	interface/ui-trade-cover-cost.png	남은 할인과 업무 전환	7	7	0	11	6	5.989	5.98917	26.723	진열을 맡기면 할인 1건은 직접 해요. at 1087,750
+239	640x360	interface/ui-trade-covered.png	첫 빵 운반과 중복 방지	7	7	0	11	6	9.316	6.49423	36.0	메뉴판 at 130,300
+239	852x393	interface/ui-trade-covered.png	첫 빵 운반과 중복 방지	7	7	0	11	6	9.316	6.49423	29.863	메뉴판 at 238,318
+239	1920x1080	interface/ui-trade-covered.png	첫 빵 운반과 중복 방지	7	7	0	11	6	9.316	6.49423	20.0	메뉴판 at 548,710
+239	2622x1206	interface/ui-trade-covered.png	첫 빵 운반과 중복 방지	7	7	0	11	6	9.316	6.49423	26.723	메뉴판 at 818,954
+240	640x360	interface/ui-trade-carry-offer.png	수동으로 굽는 동안의 할인과 진열 선택	7	7	0	11	6	5.989	5.98917	36.0	진열을 맡기면 할인 1건은 직접 해요. at 237,229
+240	852x393	interface/ui-trade-carry-offer.png	수동으로 굽는 동안의 할인과 진열 선택	7	7	0	11	6	5.989	5.98917	29.863	진열을 맡기면 할인 1건은 직접 해요. at 343,246
+240	1920x1080	interface/ui-trade-carry-offer.png	수동으로 굽는 동안의 할인과 진열 선택	7	7	0	11	6	5.989	5.98917	20.0	진열을 맡기면 할인 1건은 직접 해요. at 824,606
+240	2622x1206	interface/ui-trade-carry-offer.png	수동으로 굽는 동안의 할인과 진열 선택	7	7	0	11	6	5.989	5.98917	26.723	진열을 맡기면 할인 1건은 직접 해요. at 1087,750
+241	640x360	interface/ui-trade-carry-time.png	직접 꺼낼 시간과 운반 시간	9	9	0	12	9	5.556	5.5563	31.68	쿠키 · 진열 at 297,301
+241	852x393	interface/ui-trade-carry-time.png	직접 꺼낼 시간과 운반 시간	9	9	0	12	9	5.556	5.5563	26.279	쿠키 · 진열 at 403,321
+241	1920x1080	interface/ui-trade-carry-time.png	직접 꺼낼 시간과 운반 시간	9	9	0	13	9	7.542	6.49423	18.24	일솜씨 at 537,706
+241	2622x1206	interface/ui-trade-carry-time.png	직접 꺼낼 시간과 운반 시간	9	9	0	12	9	5.556	5.5563	22.545	쿠키 · 진열 at 1251,973
+242	640x360	interface/ui-trade-carry-clock.png	화덕 시계 아래 진열 담당자	14	14	0	20	16	5.22	4.89305	34.56	레시피 at 245,73
+242	852x393	interface/ui-trade-carry-clock.png	화덕 시계 아래 진열 담당자	14	14	0	20	16	5.22	4.89305	28.668	레시피 at 423,76
+242	1920x1080	interface/ui-trade-carry-clock.png	화덕 시계 아래 진열 담당자	14	14	0	20	16	5.22	4.89305	19.2	레시피 at 1256,91
+242	2622x1206	interface/ui-trade-carry-clock.png	화덕 시계 아래 진열 담당자	14	14	0	20	16	5.22	4.89305	25.654	레시피 at 1372,227
+243	640x360	interface/ui-trade-carry-choice.png	직접 수거를 취소한 뒤 선택	14	14	0	19	16	5.22	4.89305	34.56	레시피 at 245,73
+243	852x393	interface/ui-trade-carry-choice.png	직접 수거를 취소한 뒤 선택	14	14	0	19	16	5.22	4.89305	28.668	레시피 at 423,76
+243	1920x1080	interface/ui-trade-carry-choice.png	직접 수거를 취소한 뒤 선택	14	14	0	19	16	5.22	4.89305	19.2	레시피 at 1256,91
+243	2622x1206	interface/ui-trade-carry-choice.png	직접 수거를 취소한 뒤 선택	14	14	0	19	16	5.22	4.89305	25.654	레시피 at 1372,227
+244	640x360	interface/ui-trade-carry-done.png	실제로 진열을 마친 한 판	7	7	0	11	6	5.989	5.98917	36.0	지금 빵을 건네면 기다리지 않아요. at 242,229
+244	852x393	interface/ui-trade-carry-done.png	실제로 진열을 마친 한 판	7	7	0	11	6	5.989	5.98917	29.863	지금 빵을 건네면 기다리지 않아요. at 349,246
+244	1920x1080	interface/ui-trade-carry-done.png	실제로 진열을 마친 한 판	7	7	0	11	6	5.989	5.98917	20.0	지금 빵을 건네면 기다리지 않아요. at 845,606
+244	2622x1206	interface/ui-trade-carry-done.png	실제로 진열을 마친 한 판	7	7	0	11	6	5.989	5.98917	26.723	지금 빵을 건네면 기다리지 않아요. at 1122,749
+245	640x360	interface/ui-trade-ticket-delivery.png	진열 담당이 가져오는 빵	3	3	0	4	2	7.542	6.49423	42.0	옮기는 중 · 주방 보기 at 419,246
+245	852x393	interface/ui-trade-ticket-delivery.png	진열 담당이 가져오는 빵	3	3	0	4	2	7.542	6.49423	34.84	옮기는 중 · 주방 보기 at 609,265
+245	1920x1080	interface/ui-trade-ticket-delivery.png	진열 담당이 가져오는 빵	3	3	0	4	2	7.542	6.49423	21.12	옮기는 중 · 주방 보기 at 1480,387
+245	2622x1206	interface/ui-trade-ticket-delivery.png	진열 담당이 가져오는 빵	3	3	0	4	2	7.542	6.49423	31.582	옮기는 중 · 주방 보기 at 1929,755
+246	640x360	interface/ui-trade-ticket-menu.png	주문받은 빵과 다른 빵 중 고르기	10	10	0	19	17	9.316	6.49423	34.56	가격과 목표 at 157,301
+246	852x393	interface/ui-trade-ticket-menu.png	주문받은 빵과 다른 빵 중 고르기	10	10	0	19	17	9.316	6.49423	28.668	가격과 목표 at 261,328
+246	1920x1080	interface/ui-trade-ticket-menu.png	주문받은 빵과 다른 빵 중 고르기	10	10	0	19	17	9.316	6.49423	19.2	가격과 목표 at 527,863
+246	2622x1206	interface/ui-trade-ticket-menu.png	주문받은 빵과 다른 빵 중 고르기	10	10	0	19	17	9.316	6.49423	25.654	가격과 목표 at 792,1015
+247	640x360	interface/ui-trade-ticket-bowl.png	담아 둔 재료로 반죽	3	3	0	4	2	7.542	6.49423	42.0	반죽하기 at 455,246
+247	852x393	interface/ui-trade-ticket-bowl.png	담아 둔 재료로 반죽	3	3	0	4	2	7.542	6.49423	34.84	반죽하기 at 646,265
+247	1920x1080	interface/ui-trade-ticket-bowl.png	담아 둔 재료로 반죽	3	3	0	4	2	7.542	6.49423	21.12	반죽하기 at 1530,388
+247	2622x1206	interface/ui-trade-ticket-bowl.png	담아 둔 재료로 반죽	3	3	0	4	2	7.542	6.49423	31.582	반죽하기 at 2026,757
+248	640x360	interface/ui-trade-ticket-dough.png	주문에 맞춰 반죽을 화덕으로	7	7	0	11	6	5.989	5.98917	36.0	반죽이 끝났어요. 화덕에 넣어 주세요. at 237,229
+248	852x393	interface/ui-trade-ticket-dough.png	주문에 맞춰 반죽을 화덕으로	7	7	0	11	6	5.989	5.98917	29.863	반죽이 끝났어요. 화덕에 넣어 주세요. at 343,246
+248	1920x1080	interface/ui-trade-ticket-dough.png	주문에 맞춰 반죽을 화덕으로	7	7	0	11	6	5.989	5.98917	20.0	반죽이 끝났어요. 화덕에 넣어 주세요. at 824,606
+248	2622x1206	interface/ui-trade-ticket-dough.png	주문에 맞춰 반죽을 화덕으로	7	7	0	11	6	5.989	5.98917	26.723	반죽이 끝났어요. 화덕에 넣어 주세요. at 1088,750
+249	640x360	interface/ui-trade-ticket-baking.png	주문 카드에서 굽는 중 확인	14	14	0	19	16	5.22	4.89305	34.56	레시피 at 245,73
+249	852x393	interface/ui-trade-ticket-baking.png	주문 카드에서 굽는 중 확인	14	14	0	19	16	5.22	4.89305	28.668	레시피 at 423,76
+249	1920x1080	interface/ui-trade-ticket-baking.png	주문 카드에서 굽는 중 확인	14	14	0	19	16	5.22	4.89305	19.2	레시피 at 1250,91
+249	2622x1206	interface/ui-trade-ticket-baking.png	주문 카드에서 굽는 중 확인	14	14	0	19	16	5.22	4.89305	25.654	레시피 at 1372,227
+250	640x360	interface/ui-trade-ticket-progress.png	같은 빵을 다시 담지 않고 주방 보기	3	3	0	4	2	7.542	6.49423	42.0	굽는 중 · 주방 보기 at 425,246
+250	852x393	interface/ui-trade-ticket-progress.png	같은 빵을 다시 담지 않고 주방 보기	3	3	0	4	2	7.542	6.49423	34.84	굽는 중 · 주방 보기 at 616,265
+250	1920x1080	interface/ui-trade-ticket-progress.png	같은 빵을 다시 담지 않고 주방 보기	3	3	0	4	2	7.542	6.49423	21.12	굽는 중 · 주방 보기 at 1487,388
+250	2622x1206	interface/ui-trade-ticket-progress.png	같은 빵을 다시 담지 않고 주방 보기	3	3	0	4	2	7.542	6.49423	31.582	굽는 중 · 주방 보기 at 1946,756
+251	640x360	interface/ui-trade-ticket-pickup.png	완성한 주문을 직접 수거	3	3	0	4	2	7.542	6.49423	42.0	직접 꺼내기 at 453,246
+251	852x393	interface/ui-trade-ticket-pickup.png	완성한 주문을 직접 수거	3	3	0	4	2	7.542	6.49423	34.84	직접 꺼내기 at 644,265
+251	1920x1080	interface/ui-trade-ticket-pickup.png	완성한 주문을 직접 수거	3	3	0	4	2	7.542	6.49423	21.12	직접 꺼내기 at 1528,388
+251	2622x1206	interface/ui-trade-ticket-pickup.png	완성한 주문을 직접 수거	3	3	0	4	2	7.542	6.49423	31.582	직접 꺼내기 at 2025,756
+252	640x360	interface/ui-trade-ticket-display.png	손에 든 빵을 진열대로	3	3	0	4	2	7.542	6.49423	42.0	진열하기 at 455,246
+252	852x393	interface/ui-trade-ticket-display.png	손에 든 빵을 진열대로	3	3	0	4	2	7.542	6.49423	34.84	진열하기 at 646,265
+252	1920x1080	interface/ui-trade-ticket-display.png	손에 든 빵을 진열대로	3	3	0	4	2	7.542	6.49423	21.12	진열하기 at 1530,388
+252	2622x1206	interface/ui-trade-ticket-display.png	손에 든 빵을 진열대로	3	3	0	4	2	7.542	6.49423	31.582	진열하기 at 2029,756
+253	640x360	interface/ui-trade-ticket-sale.png	손님 한 명 계산 뒤 남은 빵	14	14	0	19	16	5.22	4.89305	34.56	레시피 at 245,73
+253	852x393	interface/ui-trade-ticket-sale.png	손님 한 명 계산 뒤 남은 빵	14	14	0	19	16	5.22	4.89305	28.668	레시피 at 423,76
+253	1920x1080	interface/ui-trade-ticket-sale.png	손님 한 명 계산 뒤 남은 빵	14	14	0	19	16	5.22	4.89305	19.2	레시피 at 1250,91
+253	2622x1206	interface/ui-trade-ticket-sale.png	손님 한 명 계산 뒤 남은 빵	14	14	0	19	16	5.22	4.89305	25.654	레시피 at 1372,227
+254	640x360	interface/ui-trade-compare-price.png	같은 다섯 주문과 두 가격	4	4	0	13	3	7.542	6.49423	36.0	실제 반응 at 123,301
+254	852x393	interface/ui-trade-compare-price.png	같은 다섯 주문과 두 가격	4	4	0	13	3	7.542	6.49423	29.863	실제 반응 at 230,320
+254	1920x1080	interface/ui-trade-compare-price.png	같은 다섯 주문과 두 가격	4	4	0	13	3	7.542	6.49423	20.0	실제 반응 at 525,721
+254	2622x1206	interface/ui-trade-compare-price.png	같은 다섯 주문과 두 가격	4	4	0	13	3	7.542	6.49423	26.723	실제 반응 at 785,950
+255	640x360	interface/ui-trade-compare-none.png	이 빵을 찾는 손님이 없을 때	4	4	0	13	3	7.542	6.49423	36.0	실제 반응 at 123,301
+255	852x393	interface/ui-trade-compare-none.png	이 빵을 찾는 손님이 없을 때	4	4	0	13	3	7.542	6.49423	29.863	실제 반응 at 230,320
+255	1920x1080	interface/ui-trade-compare-none.png	이 빵을 찾는 손님이 없을 때	4	4	0	13	3	7.542	6.49423	20.0	실제 반응 at 523,722
+255	2622x1206	interface/ui-trade-compare-none.png	이 빵을 찾는 손님이 없을 때	4	4	0	13	3	7.542	6.49423	26.723	실제 반응 at 785,950
+256	640x360	interface/ui-trade-compare-tomorrow.png	마지막 손님이 나갈 때의 비교	4	4	0	13	3	7.542	6.49423	36.0	실제 반응 at 123,301
+256	852x393	interface/ui-trade-compare-tomorrow.png	마지막 손님이 나갈 때의 비교	4	4	0	13	3	7.542	6.49423	29.863	실제 반응 at 230,320
+256	1920x1080	interface/ui-trade-compare-tomorrow.png	마지막 손님이 나갈 때의 비교	4	4	0	13	3	7.542	6.49423	20.0	실제 반응 at 525,721
+256	2622x1206	interface/ui-trade-compare-tomorrow.png	마지막 손님이 나갈 때의 비교	4	4	0	13	3	7.542	6.49423	26.723	실제 반응 at 785,950
+257	640x360	interface/ui-trade-compare-menu.png	받은 주문을 지키며 메뉴 비교	5	5	0	13	4	7.542	6.49423	36.0	실제 반응 at 123,301
+257	852x393	interface/ui-trade-compare-menu.png	받은 주문을 지키며 메뉴 비교	5	5	0	13	4	7.542	6.49423	29.863	실제 반응 at 230,320
+257	1920x1080	interface/ui-trade-compare-menu.png	받은 주문을 지키며 메뉴 비교	5	5	0	13	4	7.542	6.49423	20.0	실제 반응 at 525,721
+257	2622x1206	interface/ui-trade-compare-menu.png	받은 주문을 지키며 메뉴 비교	5	5	0	13	4	7.542	6.49423	26.723	실제 반응 at 786,951
+258	640x360	interface/ui-trade-compare-fill.png	일곱 메뉴와 먼저 받은 주문	6	6	0	9	4	7.542	6.49423	36.0	목표만 바꾸기 at 403,67
+258	852x393	interface/ui-trade-compare-fill.png	일곱 메뉴와 먼저 받은 주문	6	6	0	9	4	7.542	6.49423	29.863	목표만 바꾸기 at 508,73
+258	1920x1080	interface/ui-trade-compare-fill.png	일곱 메뉴와 먼저 받은 주문	6	6	0	9	4	7.542	6.49423	20.0	목표만 바꾸기 at 1150,323
+258	2622x1206	interface/ui-trade-compare-fill.png	일곱 메뉴와 먼저 받은 주문	6	6	0	9	4	7.542	6.49423	26.723	목표만 바꾸기 at 1528,217
+259	640x360	interface/ui-trade-compare-short.png	수요와 판매 가능 수의 차이	5	5	0	13	4	7.542	6.49423	36.0	실제 반응 at 123,301
+259	852x393	interface/ui-trade-compare-short.png	수요와 판매 가능 수의 차이	5	5	0	13	4	7.542	6.49423	29.863	실제 반응 at 230,320
+259	1920x1080	interface/ui-trade-compare-short.png	수요와 판매 가능 수의 차이	5	5	0	13	4	7.542	6.49423	20.0	실제 반응 at 525,721
+259	2622x1206	interface/ui-trade-compare-short.png	수요와 판매 가능 수의 차이	5	5	0	13	4	7.542	6.49423	26.723	실제 반응 at 786,951
+260	640x360	interface/ui-trade-compare-preview.png	목표 한 개면 바뀌는 판매 예상	6	6	0	9	4	7.542	6.49423	36.0	목표만 바꾸기 at 403,67
+260	852x393	interface/ui-trade-compare-preview.png	목표 한 개면 바뀌는 판매 예상	6	6	0	9	4	7.542	6.49423	29.863	목표만 바꾸기 at 508,73
+260	1920x1080	interface/ui-trade-compare-preview.png	목표 한 개면 바뀌는 판매 예상	6	6	0	9	4	7.542	6.49423	20.0	목표만 바꾸기 at 1150,323
+260	2622x1206	interface/ui-trade-compare-preview.png	목표 한 개면 바뀌는 판매 예상	6	6	0	9	4	7.542	6.49423	26.723	목표만 바꾸기 at 1528,217
+261	640x360	interface/ui-trade-compare-two.png	두 개를 구울 때 드는 내일 재료비	6	6	1	9	4	7.542	6.49423	36.0	목표만 바꾸기 at 403,67
+261	852x393	interface/ui-trade-compare-two.png	두 개를 구울 때 드는 내일 재료비	6	6	1	9	4	7.542	6.49423	29.863	목표만 바꾸기 at 508,73
+261	1920x1080	interface/ui-trade-compare-two.png	두 개를 구울 때 드는 내일 재료비	6	6	1	9	4	7.542	6.49423	20.0	목표만 바꾸기 at 1150,323
+261	2622x1206	interface/ui-trade-compare-two.png	두 개를 구울 때 드는 내일 재료비	6	6	1	9	4	7.542	6.49423	26.723	목표만 바꾸기 at 1528,217
+262	640x360	interface/ui-trade-compare-filled.png	목표만 바꾼 뒤 두 메뉴의 차이	4	4	0	13	3	5.556	5.5563	36.0	크루아상 목표 2개 · 가격과 메뉴는 그대로예요. at 218,302
+262	852x393	interface/ui-trade-compare-filled.png	목표만 바꾼 뒤 두 메뉴의 차이	4	4	0	13	3	5.556	5.5563	29.863	크루아상 목표 2개 · 가격과 메뉴는 그대로예요. at 328,321
+262	1920x1080	interface/ui-trade-compare-filled.png	목표만 바꾼 뒤 두 메뉴의 차이	4	4	0	14	3	7.542	6.49423	20.0	실제 반응 at 523,722
+262	2622x1206	interface/ui-trade-compare-filled.png	목표만 바꾼 뒤 두 메뉴의 차이	4	4	0	13	3	5.556	5.5563	26.723	크루아상 목표 2개 · 가격과 메뉴는 그대로예요. at 1041,955
+263	640x360	interface/ui-trade-compare-empty.png	재료비가 없을 때의 보충 비교	6	6	0	9	4	7.542	6.49423	36.0	목표만 바꾸기 at 403,67
+263	852x393	interface/ui-trade-compare-empty.png	재료비가 없을 때의 보충 비교	6	6	0	9	4	7.542	6.49423	29.863	목표만 바꾸기 at 508,73
+263	1920x1080	interface/ui-trade-compare-empty.png	재료비가 없을 때의 보충 비교	6	6	0	9	4	7.542	6.49423	20.0	목표만 바꾸기 at 1152,322
+263	2622x1206	interface/ui-trade-compare-empty.png	재료비가 없을 때의 보충 비교	6	6	0	9	4	7.542	6.49423	26.723	목표만 바꾸기 at 1528,217
+264	640x360	interface/ui-trade-wait-short.png	지금 필요한 빵과 멈춘 목표	14	14	0	19	16	5.22	4.74927	34.56	자동 켜짐 at 407,309
+264	852x393	interface/ui-trade-wait-short.png	지금 필요한 빵과 멈춘 목표	14	14	0	19	16	5.22	4.74927	28.668	자동 켜짐 at 597,338
+264	1920x1080	interface/ui-trade-wait-short.png	지금 필요한 빵과 멈춘 목표	14	14	0	19	16	5.22	4.74927	19.2	자동 켜짐 at 1617,988
+264	2622x1206	interface/ui-trade-wait-short.png	지금 필요한 빵과 멈춘 목표	14	14	0	19	16	5.22	4.74927	25.654	자동 켜짐 at 1863,1045
+265	640x360	interface/ui-trade-wait-choice.png	한 번만 굽기와 계속 굽기	4	4	0	5	3	7.542	6.49423	42.0	치즈빵 재료 담기 at 439,246
+265	852x393	interface/ui-trade-wait-choice.png	한 번만 굽기와 계속 굽기	4	4	0	5	3	7.542	6.49423	34.84	치즈빵 재료 담기 at 630,265
+265	1920x1080	interface/ui-trade-wait-choice.png	한 번만 굽기와 계속 굽기	4	4	0	5	3	7.542	6.49423	21.12	치즈빵 재료 담기 at 1508,388
+265	2622x1206	interface/ui-trade-wait-choice.png	한 번만 굽기와 계속 굽기	4	4	0	5	3	7.542	6.49423	31.582	치즈빵 재료 담기 at 1986,756
+266	640x360	interface/ui-trade-wait-target.png	한 개 보충하면 얼마가 남을까	6	6	0	9	4	7.542	6.49423	36.0	자동 보충 시작 at 400,67
+266	852x393	interface/ui-trade-wait-target.png	한 개 보충하면 얼마가 남을까	6	6	0	9	4	7.542	6.49423	29.863	자동 보충 시작 at 497,73
+266	1920x1080	interface/ui-trade-wait-target.png	한 개 보충하면 얼마가 남을까	6	6	0	9	4	7.542	6.49423	20.0	자동 보충 시작 at 1149,322
+266	2622x1206	interface/ui-trade-wait-target.png	한 개 보충하면 얼마가 남을까	6	6	0	9	4	7.542	6.49423	26.723	자동 보충 시작 at 1524,217
+267	640x360	interface/ui-trade-wait-two.png	첫 판을 늘릴 때의 비용	6	6	1	9	4	7.542	6.49423	36.0	자동 보충 시작 at 400,67
+267	852x393	interface/ui-trade-wait-two.png	첫 판을 늘릴 때의 비용	6	6	1	9	4	7.542	6.49423	29.863	자동 보충 시작 at 497,73
+267	1920x1080	interface/ui-trade-wait-two.png	첫 판을 늘릴 때의 비용	6	6	1	9	4	7.542	6.49423	20.0	자동 보충 시작 at 1149,322
+267	2622x1206	interface/ui-trade-wait-two.png	첫 판을 늘릴 때의 비용	6	6	1	9	4	7.542	6.49423	26.723	자동 보충 시작 at 1524,217
+268	640x360	interface/ui-trade-wait-link.png	달력에서 바로 재고 조정	7	7	0	11	6	5.989	5.98917	36.0	치즈빵 보충 목표가 0개예요. at 257,229
+268	852x393	interface/ui-trade-wait-link.png	달력에서 바로 재고 조정	7	7	0	11	6	5.989	5.98917	29.863	치즈빵 보충 목표가 0개예요. at 363,246
+268	1920x1080	interface/ui-trade-wait-link.png	달력에서 바로 재고 조정	7	7	0	11	6	5.989	5.98917	20.0	치즈빵 보충 목표가 0개예요. at 865,606
+268	2622x1206	interface/ui-trade-wait-link.png	달력에서 바로 재고 조정	7	7	0	11	6	5.989	5.98917	26.723	치즈빵 보충 목표가 0개예요. at 1156,749
+269	640x360	interface/ui-trade-wait-on.png	다시 맡긴 보충 목표	14	14	0	20	16	5.22	4.74927	34.56	자동 켜짐 at 407,309
+269	852x393	interface/ui-trade-wait-on.png	다시 맡긴 보충 목표	14	14	0	20	16	5.22	4.74927	28.668	자동 켜짐 at 597,338
+269	1920x1080	interface/ui-trade-wait-on.png	다시 맡긴 보충 목표	14	14	0	20	16	5.22	4.74927	19.2	자동 켜짐 at 1617,988
+269	2622x1206	interface/ui-trade-wait-on.png	다시 맡긴 보충 목표	14	14	0	20	16	5.22	4.74927	25.654	자동 켜짐 at 1863,1045
+270	640x360	interface/ui-trade-wait-sale.png	같은 손님에게 팔린 빵	14	14	0	20	16	5.22	4.74927	34.56	자동 켜짐 at 407,309
+270	852x393	interface/ui-trade-wait-sale.png	같은 손님에게 팔린 빵	14	14	0	20	16	5.22	4.74927	28.668	자동 켜짐 at 597,338
+270	1920x1080	interface/ui-trade-wait-sale.png	같은 손님에게 팔린 빵	14	14	0	19	16	5.22	4.74927	19.2	자동 켜짐 at 1617,988
+270	2622x1206	interface/ui-trade-wait-sale.png	같은 손님에게 팔린 빵	14	14	0	20	16	5.22	4.74927	25.654	자동 켜짐 at 1863,1045
+271	640x360	interface/ui-trade-case-compare.png	설비비와 필요한 칸	7	7	0	25	17	9.316	9.31633	34.56	자동 추천 at 135,219
+271	852x393	interface/ui-trade-case-compare.png	설비비와 필요한 칸	7	7	0	25	17	9.316	9.31633	28.668	자동 추천 at 246,241
+271	1920x1080	interface/ui-trade-case-compare.png	설비비와 필요한 칸	7	7	0	25	17	9.316	9.31633	19.2	자동 추천 at 627,618
+271	2622x1206	interface/ui-trade-case-compare.png	설비비와 필요한 칸	7	7	0	25	17	9.316	9.31633	25.654	자동 추천 at 819,719
+272	640x360	interface/ui-trade-case-offer.png	설치와 수량 조정 중 선택	4	4	0	8	3	7.542	6.49423	36.0	목표 조정 at 237,299
+272	852x393	interface/ui-trade-case-offer.png	설치와 수량 조정 중 선택	4	4	0	8	3	7.542	6.49423	29.863	목표 조정 at 321,316
+272	1920x1080	interface/ui-trade-case-offer.png	설치와 수량 조정 중 선택	4	4	0	8	3	7.542	6.49423	20.0	목표 조정 at 674,716
+272	2622x1206	interface/ui-trade-case-offer.png	설치와 수량 조정 중 선택	4	4	0	8	3	7.542	6.49423	26.723	목표 조정 at 978,940
+273	640x360	interface/ui-trade-case-fit.png	아홉 칸을 여섯 칸에 맞추기	5	5	0	9	3	7.542	6.49423	36.0	목표만 바꾸기 at 403,67
+273	852x393	interface/ui-trade-case-fit.png	아홉 칸을 여섯 칸에 맞추기	5	5	0	9	3	7.542	6.49423	29.863	목표만 바꾸기 at 508,73
+273	1920x1080	interface/ui-trade-case-fit.png	아홉 칸을 여섯 칸에 맞추기	5	5	0	9	3	7.542	6.49423	20.0	목표만 바꾸기 at 1152,322
+273	2622x1206	interface/ui-trade-case-fit.png	아홉 칸을 여섯 칸에 맞추기	5	5	0	9	3	7.542	6.49423	26.723	목표만 바꾸기 at 1528,217
+274	640x360	interface/ui-trade-case-part.png	한 칸이 더 필요할 때	6	6	1	9	4	7.542	6.49423	36.0	목표만 바꾸기 at 403,67
+274	852x393	interface/ui-trade-case-part.png	한 칸이 더 필요할 때	6	6	1	9	4	7.542	6.49423	29.863	목표만 바꾸기 at 508,73
+274	1920x1080	interface/ui-trade-case-part.png	한 칸이 더 필요할 때	6	6	1	9	4	7.542	6.49423	20.0	목표만 바꾸기 at 1152,322
+274	2622x1206	interface/ui-trade-case-part.png	한 칸이 더 필요할 때	6	6	1	9	4	7.542	6.49423	26.723	목표만 바꾸기 at 1528,217
+275	640x360	interface/ui-trade-case-kept.png	설비를 사지 않고 수량만 적용	7	7	0	11	6	5.556	5.5563	36.0	크루아상 목표 2개 · 지출 없음 at 248,301
+275	852x393	interface/ui-trade-case-kept.png	설비를 사지 않고 수량만 적용	7	7	0	11	6	5.556	5.5563	29.863	크루아상 목표 2개 · 지출 없음 at 352,319
+275	1920x1080	interface/ui-trade-case-kept.png	설비를 사지 않고 수량만 적용	7	7	0	12	6	5.989	5.98917	20.0	치즈빵 품절 · 지금 한 판 구워요. at 851,606
+275	2622x1206	interface/ui-trade-case-kept.png	설비를 사지 않고 수량만 적용	7	7	0	11	6	5.556	5.5563	26.723	크루아상 목표 2개 · 지출 없음 at 1112,959
+276	640x360	interface/ui-trade-case-spare.png	아직 살지 말지 결정하기	3	3	0	7	2	7.542	6.49423	36.0	구매하기 at 359,70
+276	852x393	interface/ui-trade-case-spare.png	아직 살지 말지 결정하기	3	3	0	7	2	7.542	6.49423	29.863	구매하기 at 477,85
+276	1920x1080	interface/ui-trade-case-spare.png	아직 살지 말지 결정하기	3	3	0	7	2	7.542	6.49423	20.0	구매하기 at 1100,349
+276	2622x1206	interface/ui-trade-case-spare.png	아직 살지 말지 결정하기	3	3	0	7	2	7.542	6.49423	26.723	구매하기 at 1469,292
+277	640x360	interface/ui-trade-case-tools.png	설비 목록에서 같은 수량 확인	4	4	0	14	3	10.372	9.31633	36.0	설치 보기 at 168,89
+277	852x393	interface/ui-trade-case-tools.png	설비 목록에서 같은 수량 확인	4	4	0	14	3	10.372	9.31633	29.863	설치 보기 at 272,106
+277	1920x1080	interface/ui-trade-case-tools.png	설비 목록에서 같은 수량 확인	4	4	0	14	3	10.372	9.31633	20.0	설치 보기 at 594,392
+277	2622x1206	interface/ui-trade-case-tools.png	설비 목록에서 같은 수량 확인	4	4	0	14	3	10.372	9.31633	26.723	설치 보기 at 842,352
+278	640x360	interface/ui-trade-case-tool-offer.png	가게 설비에서 본 설치 견적	4	4	0	6	3	7.542	6.49423	36.0	목표 조정 at 238,270
+278	852x393	interface/ui-trade-case-tool-offer.png	가게 설비에서 본 설치 견적	4	4	0	6	3	7.542	6.49423	29.863	목표 조정 at 321,288
+278	1920x1080	interface/ui-trade-case-tool-offer.png	가게 설비에서 본 설치 견적	4	4	0	6	3	7.542	6.49423	20.0	목표 조정 at 674,669
+278	2622x1206	interface/ui-trade-case-tool-offer.png	가게 설비에서 본 설치 견적	4	4	0	6	3	7.542	6.49423	26.723	목표 조정 at 979,863
+279	640x360	interface/ui-trade-case-large.png	목표를 그대로 두고 구매	3	3	0	14	2	5.556	5.5563	36.0	진열대 설치  -45골드 at 268,300
+279	852x393	interface/ui-trade-case-large.png	목표를 그대로 두고 구매	3	3	0	14	2	5.556	5.5563	29.863	진열대 설치  -45골드 at 375,317
+279	1920x1080	interface/ui-trade-case-large.png	목표를 그대로 두고 구매	3	3	0	15	2	7.965	7.96511	20.0	진열대 설치  -45골드 at 870,77
+279	2622x1206	interface/ui-trade-case-large.png	목표를 그대로 두고 구매	3	3	0	14	2	5.556	5.5563	26.723	진열대 설치  -45골드 at 1171,945
+280	640x360	interface/ui-trade-case-over.png	사도 두 칸이 더 필요할 때	4	4	0	8	3	7.542	6.49423	36.0	목표 조정 at 237,299
+280	852x393	interface/ui-trade-case-over.png	사도 두 칸이 더 필요할 때	4	4	0	8	3	7.542	6.49423	29.863	목표 조정 at 321,316
+280	1920x1080	interface/ui-trade-case-over.png	사도 두 칸이 더 필요할 때	4	4	0	8	3	7.542	6.49423	20.0	목표 조정 at 674,716
+280	2622x1206	interface/ui-trade-case-over.png	사도 두 칸이 더 필요할 때	4	4	0	8	3	7.542	6.49423	26.723	목표 조정 at 978,940
+281	640x360	interface/ui-trade-case-first-cut.png	한 종류만 줄였을 때	5	5	0	9	3	7.542	6.49423	36.0	목표만 바꾸기 at 403,67
+281	852x393	interface/ui-trade-case-first-cut.png	한 종류만 줄였을 때	5	5	0	9	3	7.542	6.49423	29.863	목표만 바꾸기 at 508,73
+281	1920x1080	interface/ui-trade-case-first-cut.png	한 종류만 줄였을 때	5	5	0	9	3	7.542	6.49423	20.0	목표만 바꾸기 at 1152,322
+281	2622x1206	interface/ui-trade-case-first-cut.png	한 종류만 줄였을 때	5	5	0	9	3	7.542	6.49423	26.723	목표만 바꾸기 at 1528,217
+282	640x360	interface/ui-trade-case-second.png	두 번째 빵을 줄이기 전	4	4	0	8	3	7.542	6.49423	36.0	목표 조정 at 237,299
+282	852x393	interface/ui-trade-case-second.png	두 번째 빵을 줄이기 전	4	4	0	8	3	7.542	6.49423	29.863	목표 조정 at 321,316
+282	1920x1080	interface/ui-trade-case-second.png	두 번째 빵을 줄이기 전	4	4	0	8	3	7.542	6.49423	20.0	목표 조정 at 674,716
+282	2622x1206	interface/ui-trade-case-second.png	두 번째 빵을 줄이기 전	4	4	0	8	3	7.542	6.49423	26.723	목표 조정 at 978,940
+283	640x360	interface/ui-trade-case-next-cut.png	치즈빵과 크루아상을 함께 맞추기	6	6	0	9	4	7.542	6.49423	36.0	목표만 바꾸기 at 403,67
+283	852x393	interface/ui-trade-case-next-cut.png	치즈빵과 크루아상을 함께 맞추기	6	6	0	9	4	7.542	6.49423	29.863	목표만 바꾸기 at 508,73
+283	1920x1080	interface/ui-trade-case-next-cut.png	치즈빵과 크루아상을 함께 맞추기	6	6	0	9	4	7.542	6.49423	20.0	목표만 바꾸기 at 1152,322
+283	2622x1206	interface/ui-trade-case-next-cut.png	치즈빵과 크루아상을 함께 맞추기	6	6	0	9	4	7.542	6.49423	26.723	목표만 바꾸기 at 1528,217
+284	640x360	interface/ui-trade-case-manual.png	자동을 끄면 실제 사용량만	3	3	0	7	2	7.542	6.49423	36.0	구매하기 at 359,70
+284	852x393	interface/ui-trade-case-manual.png	자동을 끄면 실제 사용량만	3	3	0	7	2	7.542	6.49423	29.863	구매하기 at 477,85
+284	1920x1080	interface/ui-trade-case-manual.png	자동을 끄면 실제 사용량만	3	3	0	7	2	7.542	6.49423	20.0	구매하기 at 1100,349
+284	2622x1206	interface/ui-trade-case-manual.png	자동을 끄면 실제 사용량만	3	3	0	7	2	7.542	6.49423	26.723	구매하기 at 1469,292
+285	640x360	interface/ui-trade-mill-floor.png	증축 후 부족한 재료비	3	3	0	7	2	7.542	6.49423	36.0	매장 증축 at 352,69
+285	852x393	interface/ui-trade-mill-floor.png	증축 후 부족한 재료비	3	3	0	7	2	7.542	6.49423	29.863	매장 증축 at 470,84
+285	1920x1080	interface/ui-trade-mill-floor.png	증축 후 부족한 재료비	3	3	0	7	2	7.542	6.49423	20.0	매장 증축 at 1100,347
+285	2622x1206	interface/ui-trade-mill-floor.png	증축 후 부족한 재료비	3	3	0	7	2	7.542	6.49423	26.723	매장 증축 at 1472,288
+286	640x360	interface/ui-trade-mill-case.png	직접 설비를 살 때의 경고	3	3	0	6	2	7.542	6.49423	36.0	설치하기 at 356,81
+286	852x393	interface/ui-trade-mill-case.png	직접 설비를 살 때의 경고	3	3	0	6	2	7.542	6.49423	29.863	설치하기 at 473,97
+286	1920x1080	interface/ui-trade-mill-case.png	직접 설비를 살 때의 경고	3	3	0	6	2	7.542	6.49423	20.0	설치하기 at 1093,369
+286	2622x1206	interface/ui-trade-mill-case.png	직접 설비를 살 때의 경고	3	3	0	6	2	7.542	6.49423	26.723	설치하기 at 1460,324
+287	640x360	interface/ui-trade-mill-door.png	빈 계산대의 무료 반죽	14	14	0	19	16	5.22	4.74927	34.56	자동 켜짐 at 407,309
+287	852x393	interface/ui-trade-mill-door.png	빈 계산대의 무료 반죽	14	14	0	19	16	5.22	4.74927	28.668	자동 켜짐 at 597,338
+287	1920x1080	interface/ui-trade-mill-door.png	빈 계산대의 무료 반죽	14	14	0	19	16	5.22	4.74927	19.2	자동 켜짐 at 1617,988
+287	2622x1206	interface/ui-trade-mill-door.png	빈 계산대의 무료 반죽	14	14	0	19	16	5.22	4.74927	25.654	자동 켜짐 at 1863,1045
+288	640x360	interface/ui-trade-mill-guest.png	주문서에서 같은 한 개 확인	3	3	0	4	2	7.542	6.49423	42.0	무료 재료로 치즈빵 반죽 at 416,246
+288	852x393	interface/ui-trade-mill-guest.png	주문서에서 같은 한 개 확인	3	3	0	4	2	7.542	6.49423	34.84	무료 재료로 치즈빵 반죽 at 606,265
+288	1920x1080	interface/ui-trade-mill-guest.png	주문서에서 같은 한 개 확인	3	3	0	4	2	7.542	6.49423	21.12	무료 재료로 치즈빵 반죽 at 1473,388
+288	2622x1206	interface/ui-trade-mill-guest.png	주문서에서 같은 한 개 확인	3	3	0	4	2	7.542	6.49423	31.582	무료 재료로 치즈빵 반죽 at 1917,756
+289	640x360	interface/ui-trade-mill-flour.png	한 번만 재료를 받기	14	14	1	20	16	5.22	4.74927	34.56	자동 켜짐 at 407,309
+289	852x393	interface/ui-trade-mill-flour.png	한 번만 재료를 받기	14	14	1	20	16	5.22	4.74927	28.668	자동 켜짐 at 597,338
+289	1920x1080	interface/ui-trade-mill-flour.png	한 번만 재료를 받기	14	14	1	20	16	5.22	4.74927	19.2	자동 켜짐 at 1617,988
+289	2622x1206	interface/ui-trade-mill-flour.png	한 번만 재료를 받기	14	14	1	20	16	5.22	4.74927	25.654	자동 켜짐 at 1863,1045
+290	640x360	interface/ui-trade-mill-mix.png	치즈빵 한 개를 무료로 반죽	14	14	0	20	16	5.22	4.74927	34.56	자동 켜짐 at 407,309
+290	852x393	interface/ui-trade-mill-mix.png	치즈빵 한 개를 무료로 반죽	14	14	0	20	16	5.22	4.74927	28.668	자동 켜짐 at 597,338
+290	1920x1080	interface/ui-trade-mill-mix.png	치즈빵 한 개를 무료로 반죽	14	14	0	19	16	5.22	4.74927	19.2	자동 켜짐 at 1617,988
+290	2622x1206	interface/ui-trade-mill-mix.png	치즈빵 한 개를 무료로 반죽	14	14	0	20	16	5.22	4.74927	25.654	자동 켜짐 at 1863,1045
+291	640x360	interface/ui-trade-mill-first-sale.png	다시 번 첫 10골드	14	14	0	20	16	5.22	4.74927	34.56	자동 켜짐 at 407,309
+291	852x393	interface/ui-trade-mill-first-sale.png	다시 번 첫 10골드	14	14	0	20	16	5.22	4.74927	28.668	자동 켜짐 at 597,338
+291	1920x1080	interface/ui-trade-mill-first-sale.png	다시 번 첫 10골드	14	14	0	19	16	5.22	4.74927	19.2	자동 켜짐 at 1617,988
+291	2622x1206	interface/ui-trade-mill-first-sale.png	다시 번 첫 10골드	14	14	0	19	16	5.22	4.74927	25.654	자동 켜짐 at 1863,1045
+292	640x360	interface/ui-trade-discount-order.png	비싸다는 손님	3	3	0	4	2	7.542	6.49423	42.0	이번 할인과 가격표 비교 at 419,246
+292	852x393	interface/ui-trade-discount-order.png	비싸다는 손님	3	3	0	4	2	7.542	6.49423	34.84	이번 할인과 가격표 비교 at 610,265
+292	1920x1080	interface/ui-trade-discount-order.png	비싸다는 손님	3	3	0	4	2	7.542	6.49423	21.12	이번 할인과 가격표 비교 at 1479,388
+292	2622x1206	interface/ui-trade-discount-order.png	비싸다는 손님	3	3	0	4	2	7.542	6.49423	31.582	이번 할인과 가격표 비교 at 1928,756
+293	640x360	interface/ui-trade-discount-only.png	마지막 한 개를 깎아 팔 때	3	3	0	11	2	7.542	6.49423	36.0	이번만 깎기 at 408,67
+293	852x393	interface/ui-trade-discount-only.png	마지막 한 개를 깎아 팔 때	3	3	0	11	2	7.542	6.49423	29.863	이번만 깎기 at 513,81
+293	1920x1080	interface/ui-trade-discount-only.png	마지막 한 개를 깎아 팔 때	3	3	0	11	2	7.542	6.49423	20.0	이번만 깎기 at 1161,343
+293	2622x1206	interface/ui-trade-discount-only.png	마지막 한 개를 깎아 팔 때	3	3	0	11	2	7.542	6.49423	26.723	이번만 깎기 at 1544,282
+294	640x360	interface/ui-trade-discount-single.png	이번만 10골드	14	14	0	20	16	5.22	4.89305	34.56	레시피 at 245,73
+294	852x393	interface/ui-trade-discount-single.png	이번만 10골드	14	14	0	20	16	5.22	4.89305	28.668	레시피 at 423,76
+294	1920x1080	interface/ui-trade-discount-single.png	이번만 10골드	14	14	0	20	16	5.22	4.89305	19.2	레시피 at 1250,91
+294	2622x1206	interface/ui-trade-discount-single.png	이번만 10골드	14	14	0	20	16	5.22	4.89305	25.654	레시피 at 1372,227
+295	640x360	interface/ui-trade-discount-repeat.png	보충을 켜고 두 가격 비교	3	3	0	11	2	7.542	6.49423	36.0	이번만 깎기 at 408,67
+295	852x393	interface/ui-trade-discount-repeat.png	보충을 켜고 두 가격 비교	3	3	0	11	2	7.542	6.49423	29.863	이번만 깎기 at 513,81
+295	1920x1080	interface/ui-trade-discount-repeat.png	보충을 켜고 두 가격 비교	3	3	0	11	2	7.542	6.49423	20.0	이번만 깎기 at 1161,343
+295	2622x1206	interface/ui-trade-discount-repeat.png	보충을 켜고 두 가격 비교	3	3	0	11	2	7.542	6.49423	26.723	이번만 깎기 at 1544,282
+296	640x360	interface/ui-trade-discount-tag.png	다음부터 10골드	14	14	0	20	16	5.22	4.74927	34.56	자동 켜짐 at 407,309
+296	852x393	interface/ui-trade-discount-tag.png	다음부터 10골드	14	14	0	20	16	5.22	4.74927	28.668	자동 켜짐 at 597,338
+296	1920x1080	interface/ui-trade-discount-tag.png	다음부터 10골드	14	14	0	20	16	5.22	4.74927	19.2	자동 켜짐 at 1617,988
+296	2622x1206	interface/ui-trade-discount-tag.png	다음부터 10골드	14	14	0	20	16	5.22	4.74927	25.654	자동 켜짐 at 1863,1045
+297	640x360	interface/ui-trade-discount-follow.png	새 가격을 처음 본 손님	4	4	0	13	3	7.542	6.49423	36.0	판매 예상 at 123,301
+297	852x393	interface/ui-trade-discount-follow.png	새 가격을 처음 본 손님	4	4	0	13	3	7.542	6.49423	29.863	판매 예상 at 231,320
+297	1920x1080	interface/ui-trade-discount-follow.png	새 가격을 처음 본 손님	4	4	0	13	3	7.542	6.49423	20.0	판매 예상 at 525,722
+297	2622x1206	interface/ui-trade-discount-follow.png	새 가격을 처음 본 손님	4	4	0	13	3	7.542	6.49423	26.723	판매 예상 at 787,950
+298	640x360	interface/ui-trade-discount-tomorrow.png	마지막 손님과 내일 주문	3	3	0	11	2	7.542	6.49423	36.0	이번만 깎기 at 408,67
+298	852x393	interface/ui-trade-discount-tomorrow.png	마지막 손님과 내일 주문	3	3	0	11	2	7.542	6.49423	29.863	이번만 깎기 at 513,81
+298	1920x1080	interface/ui-trade-discount-tomorrow.png	마지막 손님과 내일 주문	3	3	0	11	2	7.542	6.49423	20.0	이번만 깎기 at 1161,343
+298	2622x1206	interface/ui-trade-discount-tomorrow.png	마지막 손님과 내일 주문	3	3	0	11	2	7.542	6.49423	26.723	이번만 깎기 at 1544,282
+299	640x360	interface/ui-trade-discount-next.png	가격표가 이어진 이튿날	13	13	0	19	15	5.22	4.89305	34.56	레시피 at 245,73
+299	852x393	interface/ui-trade-discount-next.png	가격표가 이어진 이튿날	13	13	0	19	15	5.22	4.89305	28.668	레시피 at 423,76
+299	1920x1080	interface/ui-trade-discount-next.png	가격표가 이어진 이튿날	13	13	0	19	15	5.22	4.89305	19.2	레시피 at 1256,91
+299	2622x1206	interface/ui-trade-discount-next.png	가격표가 이어진 이튿날	13	13	0	19	15	5.22	4.89305	25.654	레시피 at 1372,227
+300	640x360	interface/ui-trade-fair-shortcut.png	일요일까지 남은 장터	4	4	0	14	3	7.542	6.49423	36.0	고양이 수첩 at 117,302
+300	852x393	interface/ui-trade-fair-shortcut.png	일요일까지 남은 장터	4	4	0	14	3	7.542	6.49423	29.863	고양이 수첩 at 224,329
+300	1920x1080	interface/ui-trade-fair-shortcut.png	일요일까지 남은 장터	4	4	0	14	3	7.542	6.49423	20.0	고양이 수첩 at 514,760
+300	2622x1206	interface/ui-trade-fair-shortcut.png	일요일까지 남은 장터	4	4	0	14	3	7.542	6.49423	26.723	고양이 수첩 at 771,1012
+301	640x360	interface/ui-trade-fair-choice.png	같은 주문 수, 다른 이익	4	4	0	12	3	7.542	6.49423	36.0	빵값과 수량 at 119,301
+301	852x393	interface/ui-trade-fair-choice.png	같은 주문 수, 다른 이익	4	4	0	12	3	7.542	6.49423	29.863	빵값과 수량 at 226,322
+301	1920x1080	interface/ui-trade-fair-choice.png	같은 주문 수, 다른 이익	4	4	0	12	3	7.542	6.49423	20.0	빵값과 수량 at 516,725
+301	2622x1206	interface/ui-trade-fair-choice.png	같은 주문 수, 다른 이익	4	4	0	12	3	7.542	6.49423	26.723	빵값과 수량 at 772,956
+302	640x360	interface/ui-trade-fair-price.png	장터 빵의 가격표	8	8	0	13	7	7.542	6.49423	36.0	가격 비교 at 162,301
+302	852x393	interface/ui-trade-fair-price.png	장터 빵의 가격표	8	8	0	13	7	7.542	6.49423	29.863	가격 비교 at 261,327
+302	1920x1080	interface/ui-trade-fair-price.png	장터 빵의 가격표	8	8	0	13	7	7.542	6.49423	20.0	가격 비교 at 536,724
+302	2622x1206	interface/ui-trade-fair-price.png	장터 빵의 가격표	8	8	0	13	7	7.542	6.49423	26.723	가격 비교 at 808,977
+303	640x360	interface/ui-trade-fair-dear.png	비싸게 팔면 살 손님은	4	4	0	12	3	7.542	6.49423	36.0	빵값과 수량 at 119,301
+303	852x393	interface/ui-trade-fair-dear.png	비싸게 팔면 살 손님은	4	4	0	12	3	7.542	6.49423	29.863	빵값과 수량 at 226,322
+303	1920x1080	interface/ui-trade-fair-dear.png	비싸게 팔면 살 손님은	4	4	0	12	3	7.542	6.49423	20.0	빵값과 수량 at 516,725
+303	2622x1206	interface/ui-trade-fair-dear.png	비싸게 팔면 살 손님은	4	4	0	12	3	7.542	6.49423	26.723	빵값과 수량 at 779,955
+304	640x360	interface/ui-trade-fair-low.png	다섯 손님이 살 수 있는 값	4	4	0	12	3	7.542	6.49423	36.0	빵값과 수량 at 119,301
+304	852x393	interface/ui-trade-fair-low.png	다섯 손님이 살 수 있는 값	4	4	0	12	3	7.542	6.49423	29.863	빵값과 수량 at 226,322
+304	1920x1080	interface/ui-trade-fair-low.png	다섯 손님이 살 수 있는 값	4	4	0	12	3	7.542	6.49423	20.0	빵값과 수량 at 516,725
+304	2622x1206	interface/ui-trade-fair-low.png	다섯 손님이 살 수 있는 값	4	4	0	12	3	7.542	6.49423	26.723	빵값과 수량 at 779,955
+305	640x360	interface/ui-trade-fair-accepted.png	단일 메뉴로 결정	4	4	0	14	3	5.556	5.5563	36.0	새 주문부터 크루아상만 팔아요 at 253,301
+305	852x393	interface/ui-trade-fair-accepted.png	단일 메뉴로 결정	4	4	0	14	3	5.556	5.5563	29.863	새 주문부터 크루아상만 팔아요 at 356,329
+305	1920x1080	interface/ui-trade-fair-accepted.png	단일 메뉴로 결정	4	4	0	15	3	7.542	6.49423	20.0	고양이 수첩 at 514,760
+305	2622x1206	interface/ui-trade-fair-accepted.png	단일 메뉴로 결정	4	4	0	14	3	5.556	5.5563	26.723	새 주문부터 크루아상만 팔아요 at 1126,1013
+306	640x360	interface/ui-trade-fair-return.png	두 종류로 돌아가기	4	4	0	12	3	7.542	6.49423	36.0	빵값과 수량 at 119,301
+306	852x393	interface/ui-trade-fair-return.png	두 종류로 돌아가기	4	4	0	12	3	7.542	6.49423	29.863	빵값과 수량 at 226,322
+306	1920x1080	interface/ui-trade-fair-return.png	두 종류로 돌아가기	4	4	0	12	3	7.542	6.49423	20.0	빵값과 수량 at 516,725
+306	2622x1206	interface/ui-trade-fair-return.png	두 종류로 돌아가기	4	4	0	12	3	7.542	6.49423	26.723	빵값과 수량 at 779,955
+307	640x360	interface/ui-trade-fair-selling.png	두 개가 실제로 팔린 뒤	14	14	0	20	16	5.22	4.74927	34.56	자동 켜짐 at 407,309
+307	852x393	interface/ui-trade-fair-selling.png	두 개가 실제로 팔린 뒤	14	14	0	20	16	5.22	4.74927	28.668	자동 켜짐 at 597,338
+307	1920x1080	interface/ui-trade-fair-selling.png	두 개가 실제로 팔린 뒤	14	14	0	20	16	5.22	4.74927	19.2	자동 켜짐 at 1617,988
+307	2622x1206	interface/ui-trade-fair-selling.png	두 개가 실제로 팔린 뒤	14	14	0	20	16	5.22	4.74927	25.654	자동 켜짐 at 1863,1045
+308	640x360	interface/ui-trade-fair-half.png	두 개만 더 팔면	4	4	0	12	3	7.542	6.49423	36.0	빵값과 수량 at 119,301
+308	852x393	interface/ui-trade-fair-half.png	두 개만 더 팔면	4	4	0	12	3	7.542	6.49423	29.863	빵값과 수량 at 226,322
+308	1920x1080	interface/ui-trade-fair-half.png	두 개만 더 팔면	4	4	0	12	3	7.542	6.49423	20.0	빵값과 수량 at 516,725
+308	2622x1206	interface/ui-trade-fair-half.png	두 개만 더 팔면	4	4	0	12	3	7.542	6.49423	26.723	빵값과 수량 at 772,956
+309	640x360	interface/ui-trade-fair-prize.png	네 개를 팔고 난 뒤	4	4	0	14	3	7.542	6.49423	36.0	고양이 수첩 at 117,302
+309	852x393	interface/ui-trade-fair-prize.png	네 개를 팔고 난 뒤	4	4	0	14	3	7.542	6.49423	29.863	고양이 수첩 at 224,329
+309	1920x1080	interface/ui-trade-fair-prize.png	네 개를 팔고 난 뒤	4	4	0	14	3	7.542	6.49423	20.0	고양이 수첩 at 514,760
+309	2622x1206	interface/ui-trade-fair-prize.png	네 개를 팔고 난 뒤	4	4	0	14	3	7.542	6.49423	26.723	고양이 수첩 at 771,1012
+310	640x360	interface/ui-trade-fair-paid.png	장터 보상 한 번	4	4	0	14	3	5.556	5.5563	36.0	'+5골드 at 309,303
+310	852x393	interface/ui-trade-fair-paid.png	장터 보상 한 번	4	4	0	14	3	5.556	5.5563	29.863	'+5골드 at 416,330
+310	1920x1080	interface/ui-trade-fair-paid.png	장터 보상 한 번	4	4	0	15	3	7.542	6.49423	20.0	고양이 수첩 at 514,760
+310	2622x1206	interface/ui-trade-fair-paid.png	장터 보상 한 번	4	4	0	14	3	5.556	5.5563	26.723	'+5골드 at 1270,1019
+311	640x360	interface/ui-trade-fair-manual.png	이번 주는 치즈빵	4	4	0	12	3	7.542	6.49423	36.0	빵값과 수량 at 119,301
+311	852x393	interface/ui-trade-fair-manual.png	이번 주는 치즈빵	4	4	0	12	3	7.542	6.49423	29.863	빵값과 수량 at 226,322
+311	1920x1080	interface/ui-trade-fair-manual.png	이번 주는 치즈빵	4	4	0	12	3	7.542	6.49423	20.0	빵값과 수량 at 516,725
+311	2622x1206	interface/ui-trade-fair-manual.png	이번 주는 치즈빵	4	4	0	12	3	7.542	6.49423	26.723	빵값과 수량 at 779,955
+312	640x360	interface/ui-trade-fair-hold.png	먼저 온 손님은 그대로	14	14	0	19	16	5.22	4.89305	34.56	레시피 at 245,73
+312	852x393	interface/ui-trade-fair-hold.png	먼저 온 손님은 그대로	14	14	0	19	16	5.22	4.89305	28.668	레시피 at 423,76
+312	1920x1080	interface/ui-trade-fair-hold.png	먼저 온 손님은 그대로	14	14	0	19	16	5.22	4.89305	19.2	레시피 at 1250,91
+312	2622x1206	interface/ui-trade-fair-hold.png	먼저 온 손님은 그대로	14	14	0	19	16	5.22	4.89305	25.654	레시피 at 1372,227
+313	640x360	interface/ui-trade-fair-cost.png	재료비가 부족하다면	4	4	0	12	3	7.542	6.49423	36.0	빵값과 수량 at 119,301
+313	852x393	interface/ui-trade-fair-cost.png	재료비가 부족하다면	4	4	0	12	3	7.542	6.49423	29.863	빵값과 수량 at 226,322
+313	1920x1080	interface/ui-trade-fair-cost.png	재료비가 부족하다면	4	4	0	12	3	7.542	6.49423	20.0	빵값과 수량 at 516,725
+313	2622x1206	interface/ui-trade-fair-cost.png	재료비가 부족하다면	4	4	0	12	3	7.542	6.49423	26.723	빵값과 수량 at 772,956
+314	640x360	interface/ui-trade-fair-full.png	진열대가 모두 찼다면	4	4	0	12	3	7.542	6.49423	36.0	빵값과 수량 at 119,301
+314	852x393	interface/ui-trade-fair-full.png	진열대가 모두 찼다면	4	4	0	12	3	7.542	6.49423	29.863	빵값과 수량 at 226,322
+314	1920x1080	interface/ui-trade-fair-full.png	진열대가 모두 찼다면	4	4	0	12	3	7.542	6.49423	20.0	빵값과 수량 at 516,725
+314	2622x1206	interface/ui-trade-fair-full.png	진열대가 모두 찼다면	4	4	0	12	3	7.542	6.49423	26.723	빵값과 수량 at 772,956
+315	640x360	interface/ui-trade-fair-room.png	손님에게 약속한 빵까지	4	4	0	12	3	7.542	6.49423	36.0	빵값과 수량 at 119,301
+315	852x393	interface/ui-trade-fair-room.png	손님에게 약속한 빵까지	4	4	0	12	3	7.542	6.49423	29.863	빵값과 수량 at 226,322
+315	1920x1080	interface/ui-trade-fair-room.png	손님에게 약속한 빵까지	4	4	0	12	3	7.542	6.49423	20.0	빵값과 수량 at 516,725
+315	2622x1206	interface/ui-trade-fair-room.png	손님에게 약속한 빵까지	4	4	0	12	3	7.542	6.49423	26.723	빵값과 수량 at 779,955
+316	640x360	interface/ui-trade-first-site.png	첫 지점을 열려면	3	3	0	10	2	7.542	6.49423	36.0	마을 보기 at 129,301
+316	852x393	interface/ui-trade-first-site.png	첫 지점을 열려면	3	3	0	10	2	7.542	6.49423	29.863	마을 보기 at 237,328
+316	1920x1080	interface/ui-trade-first-site.png	첫 지점을 열려면	3	3	0	10	2	7.542	6.49423	20.0	마을 보기 at 525,727
+316	2622x1206	interface/ui-trade-first-site.png	첫 지점을 열려면	3	3	0	10	2	7.542	6.49423	26.723	마을 보기 at 803,994
+317	640x360	interface/ui-trade-one-site.png	역 앞점만 연 날	6	6	0	12	5	7.542	6.49423	31.68	마을 보기 at 129,301
+317	852x393	interface/ui-trade-one-site.png	역 앞점만 연 날	6	6	0	12	5	7.542	6.49423	26.279	마을 보기 at 237,328
+317	1920x1080	interface/ui-trade-one-site.png	역 앞점만 연 날	6	6	0	12	5	7.542	6.49423	18.24	마을 보기 at 525,727
+317	2622x1206	interface/ui-trade-one-site.png	역 앞점만 연 날	6	6	0	12	5	7.542	6.49423	22.545	마을 보기 at 804,994
+318	640x360	interface/ui-trade-no-loaf.png	자동인데 왜 멈췄을까	6	6	0	12	5	7.542	6.49423	31.68	마을 보기 at 129,301
+318	852x393	interface/ui-trade-no-loaf.png	자동인데 왜 멈췄을까	6	6	0	12	5	7.542	6.49423	26.279	마을 보기 at 237,328
+318	1920x1080	interface/ui-trade-no-loaf.png	자동인데 왜 멈췄을까	6	6	0	12	5	7.542	6.49423	18.24	마을 보기 at 525,727
+318	2622x1206	interface/ui-trade-no-loaf.png	자동인데 왜 멈췄을까	6	6	0	12	5	7.542	6.49423	22.545	마을 보기 at 804,994
+319	640x360	interface/ui-trade-one-loaf.png	식빵 한 개로 시작하기	7	7	0	16	12	7.542	6.49423	34.56	목표 0→1 at 161,301
+319	852x393	interface/ui-trade-one-loaf.png	식빵 한 개로 시작하기	7	7	0	16	12	7.542	6.49423	28.668	목표 0→1 at 264,328
+319	1920x1080	interface/ui-trade-one-loaf.png	식빵 한 개로 시작하기	7	7	0	16	12	7.542	6.49423	19.2	목표 0→1 at 532,748
+319	2622x1206	interface/ui-trade-one-loaf.png	식빵 한 개로 시작하기	7	7	0	16	12	7.542	6.49423	25.654	목표 0→1 at 802,992
+320	640x360	interface/ui-trade-route-ready.png	식빵 목표를 한 개로	6	6	0	12	5	5.556	5.5563	31.68	식빵 목표 1개 · 역 앞점 at 268,301
+320	852x393	interface/ui-trade-route-ready.png	식빵 목표를 한 개로	6	6	0	12	5	5.556	5.5563	26.279	식빵 목표 1개 · 역 앞점 at 374,329
+320	1920x1080	interface/ui-trade-route-ready.png	식빵 목표를 한 개로	6	6	0	13	5	7.542	6.49423	18.24	마을 보기 at 525,727
+320	2622x1206	interface/ui-trade-route-ready.png	식빵 목표를 한 개로	6	6	0	12	5	5.556	5.5563	22.545	식빵 목표 1개 · 역 앞점 at 1173,997
+321	640x360	interface/ui-trade-next-hire.png	공원점까지 한 걸음	6	6	0	12	5	7.542	6.49423	31.68	마을 보기 at 129,301
+321	852x393	interface/ui-trade-next-hire.png	공원점까지 한 걸음	6	6	0	12	5	7.542	6.49423	26.279	마을 보기 at 237,328
+321	1920x1080	interface/ui-trade-next-hire.png	공원점까지 한 걸음	6	6	0	12	5	7.542	6.49423	18.24	마을 보기 at 525,727
+321	2622x1206	interface/ui-trade-next-hire.png	공원점까지 한 걸음	6	6	0	12	5	7.542	6.49423	22.545	마을 보기 at 804,994
+322	640x360	interface/ui-trade-overnight.png	마지막 손님이 나갈 때	7	7	0	14	6	7.542	6.49423	31.68	마을 보기 at 129,301
+322	852x393	interface/ui-trade-overnight.png	마지막 손님이 나갈 때	7	7	0	14	6	7.542	6.49423	26.279	마을 보기 at 237,328
+322	1920x1080	interface/ui-trade-overnight.png	마지막 손님이 나갈 때	7	7	0	14	6	7.542	6.49423	18.24	마을 보기 at 525,727
+322	2622x1206	interface/ui-trade-overnight.png	마지막 손님이 나갈 때	7	7	0	14	6	7.542	6.49423	22.545	마을 보기 at 804,994
+323	640x360	interface/ui-trade-first-loaf.png	내일 손님이 고른 빵	6	6	0	16	11	9.316	6.49423	34.56	목표 3→5 at 159,301
+323	852x393	interface/ui-trade-first-loaf.png	내일 손님이 고른 빵	6	6	0	16	11	9.316	6.49423	28.668	목표 3→5 at 262,328
+323	1920x1080	interface/ui-trade-first-loaf.png	내일 손님이 고른 빵	6	6	0	16	11	9.316	6.49423	19.2	목표 3→5 at 529,748
+323	2622x1206	interface/ui-trade-first-loaf.png	내일 손님이 고른 빵	6	6	0	16	11	9.316	6.49423	25.654	목표 3→5 at 799,992
+324	640x360	interface/ui-trade-route-cash.png	식빵 재료비가 모자라요	7	7	0	16	12	7.542	6.49423	34.56	목표 0→1 at 161,301
+324	852x393	interface/ui-trade-route-cash.png	식빵 재료비가 모자라요	7	7	0	16	12	7.542	6.49423	28.668	목표 0→1 at 264,328
+324	1920x1080	interface/ui-trade-route-cash.png	식빵 재료비가 모자라요	7	7	0	16	12	7.542	6.49423	19.2	목표 0→1 at 533,747
+324	2622x1206	interface/ui-trade-route-cash.png	식빵 재료비가 모자라요	7	7	0	16	12	7.542	6.49423	25.654	목표 0→1 at 802,992
+325	640x360	interface/ui-trade-route-space.png	여섯 칸에 목표 일곱 개	7	7	0	16	12	7.542	6.49423	34.56	목표 0→1 at 161,301
+325	852x393	interface/ui-trade-route-space.png	여섯 칸에 목표 일곱 개	7	7	0	16	12	7.542	6.49423	28.668	목표 0→1 at 264,328
+325	1920x1080	interface/ui-trade-route-space.png	여섯 칸에 목표 일곱 개	7	7	0	16	12	7.542	6.49423	19.2	목표 0→1 at 533,747
+325	2622x1206	interface/ui-trade-route-space.png	여섯 칸에 목표 일곱 개	7	7	0	16	12	7.542	6.49423	25.654	목표 0→1 at 802,992
+326	640x360	interface/ui-trade-route-total.png	치즈빵을 공원점에 보낸 뒤	9	9	0	14	8	7.542	6.49423	31.68	마을 보기 at 129,301
+326	852x393	interface/ui-trade-route-total.png	치즈빵을 공원점에 보낸 뒤	9	9	0	14	8	7.542	6.49423	26.279	마을 보기 at 237,328
+326	1920x1080	interface/ui-trade-route-total.png	치즈빵을 공원점에 보낸 뒤	9	9	0	14	8	7.542	6.49423	18.24	마을 보기 at 535,726
+326	2622x1206	interface/ui-trade-route-total.png	치즈빵을 공원점에 보낸 뒤	9	9	0	14	8	7.542	6.49423	22.545	마을 보기 at 803,994
+327	640x360	interface/ui-trade-route-sale.png	치즈빵 한 개씩 두 곳에서	14	14	0	19	16	5.22	4.74927	34.56	자동 켜짐 at 407,309
+327	852x393	interface/ui-trade-route-sale.png	치즈빵 한 개씩 두 곳에서	14	14	0	19	16	5.22	4.74927	28.668	자동 켜짐 at 597,338
+327	1920x1080	interface/ui-trade-route-sale.png	치즈빵 한 개씩 두 곳에서	14	14	0	19	16	5.22	4.74927	19.2	자동 켜짐 at 1617,988
+327	2622x1206	interface/ui-trade-route-sale.png	치즈빵 한 개씩 두 곳에서	14	14	0	19	16	5.22	4.74927	25.654	자동 켜짐 at 1863,1045
+328	640x360	interface/ui-trade-route-tip.png	본점 손님이 남긴 팁	14	14	0	19	16	5.22	4.74927	34.56	자동 켜짐 at 407,309
+328	852x393	interface/ui-trade-route-tip.png	본점 손님이 남긴 팁	14	14	0	19	16	5.22	4.74927	28.668	자동 켜짐 at 597,338
+328	1920x1080	interface/ui-trade-route-tip.png	본점 손님이 남긴 팁	14	14	0	19	16	5.22	4.74927	19.2	자동 켜짐 at 1617,988
+328	2622x1206	interface/ui-trade-route-tip.png	본점 손님이 남긴 팁	14	14	0	19	16	5.22	4.74927	25.654	자동 켜짐 at 1863,1045
+329	640x360	interface/ui-trade-repeat.png	한 번 더가 결제가 되지 않게	3	3	1	7	2	5.556	5.5563	36.0	한 번 더 눌러 확인해요 at 243,299
+329	852x393	interface/ui-trade-repeat.png	한 번 더가 결제가 되지 않게	3	3	1	7	2	5.556	5.5563	29.863	한 번 더 눌러 확인해요 at 369,317
+329	1920x1080	interface/ui-trade-repeat.png	한 번 더가 결제가 되지 않게	3	3	1	8	2	7.542	6.49423	20.0	구매하기 at 1100,349
+329	2622x1206	interface/ui-trade-repeat.png	한 번 더가 결제가 되지 않게	3	3	1	7	2	5.556	5.5563	26.723	한 번 더 눌러 확인해요 at 1166,943
+330	640x360	interface/ui-trade-earmark.png	손님부터 맞을 때	7	7	0	11	6	5.989	5.98917	36.0	지금 빵을 건네면 기다리지 않아요. at 242,229
+330	852x393	interface/ui-trade-earmark.png	손님부터 맞을 때	7	7	0	11	6	5.989	5.98917	29.863	지금 빵을 건네면 기다리지 않아요. at 349,246
+330	1920x1080	interface/ui-trade-earmark.png	손님부터 맞을 때	7	7	0	11	6	5.989	5.98917	20.0	지금 빵을 건네면 기다리지 않아요. at 845,606
+330	2622x1206	interface/ui-trade-earmark.png	손님부터 맞을 때	7	7	0	11	6	5.989	5.98917	26.723	지금 빵을 건네면 기다리지 않아요. at 1122,749
+331	640x360	interface/ui-trade-cleared.png	빵 한 개를 건넨 뒤	7	7	0	11	6	7.542	6.49423	36.0	메뉴판 at 130,300
+331	852x393	interface/ui-trade-cleared.png	빵 한 개를 건넨 뒤	7	7	0	11	6	7.542	6.49423	29.863	메뉴판 at 238,318
+331	1920x1080	interface/ui-trade-cleared.png	빵 한 개를 건넨 뒤	7	7	0	11	6	7.542	6.49423	20.0	메뉴판 at 548,710
+331	2622x1206	interface/ui-trade-cleared.png	빵 한 개를 건넨 뒤	7	7	0	11	6	7.542	6.49423	26.723	메뉴판 at 818,954
+332	640x360	interface/ui-trade-next-piece.png	오늘의 마지막 주문 뒤	3	3	0	7	2	7.542	6.49423	36.0	구매하기 at 359,70
+332	852x393	interface/ui-trade-next-piece.png	오늘의 마지막 주문 뒤	3	3	0	7	2	7.542	6.49423	29.863	구매하기 at 477,85
+332	1920x1080	interface/ui-trade-next-piece.png	오늘의 마지막 주문 뒤	3	3	0	7	2	7.542	6.49423	20.0	구매하기 at 1100,349
+332	2622x1206	interface/ui-trade-next-piece.png	오늘의 마지막 주문 뒤	3	3	0	7	2	7.542	6.49423	26.723	구매하기 at 1469,292
+333	640x360	interface/ui-trade-paid-night.png	문을 넘기면서 나갈 급여	3	3	0	7	2	5.989	5.98917	36.0	내일 0골드 · 치즈빵 1개에 4골드 at 248,148
+333	852x393	interface/ui-trade-paid-night.png	문을 넘기면서 나갈 급여	3	3	0	7	2	5.989	5.98917	29.863	내일 0골드 · 치즈빵 1개에 4골드 at 355,164
+333	1920x1080	interface/ui-trade-paid-night.png	문을 넘기면서 나갈 급여	3	3	0	7	2	5.989	5.98917	20.0	내일 0골드 · 치즈빵 1개에 4골드 at 843,478
+333	2622x1206	interface/ui-trade-paid-night.png	문을 넘기면서 나갈 급여	3	3	0	7	2	5.989	5.98917	26.723	내일 0골드 · 치즈빵 1개에 4골드 at 1117,520
+334	640x360	interface/ui-trade-more-for-less.png	더 팔고도 이익이 줄 때	7	7	0	12	5	7.542	6.49423	36.0	현재 20골드 at 115,301
+334	852x393	interface/ui-trade-more-for-less.png	더 팔고도 이익이 줄 때	7	7	0	12	5	7.542	6.49423	29.863	현재 20골드 at 223,328
+334	1920x1080	interface/ui-trade-more-for-less.png	더 팔고도 이익이 줄 때	7	7	0	12	5	7.542	6.49423	20.0	현재 20골드 at 511,743
+334	2622x1206	interface/ui-trade-more-for-less.png	더 팔고도 이익이 줄 때	7	7	0	12	5	7.542	6.49423	26.723	현재 20골드 at 767,1015
+335	640x360	interface/ui-trade-still-saving.png	빵을 팔아도 3골드 더	2	2	0	9	1	5.989	5.98917	36.0	13골드 더 모아요 at 283,149
+335	852x393	interface/ui-trade-still-saving.png	빵을 팔아도 3골드 더	2	2	0	9	1	5.989	5.98917	29.863	13골드 더 모아요 at 389,165
+335	1920x1080	interface/ui-trade-still-saving.png	빵을 팔아도 3골드 더	2	2	0	9	1	5.989	5.98917	20.0	13골드 더 모아요 at 900,479
+335	2622x1206	interface/ui-trade-still-saving.png	빵을 팔아도 3골드 더	2	2	0	9	1	5.989	5.98917	26.723	13골드 더 모아요 at 1210,521
+336	640x360	interface/ui-trade-empty-wallet.png	바로 사면 재료비 부족	2	2	0	9	1	5.989	5.98917	36.0	10골드 더 모아요 at 283,149
+336	852x393	interface/ui-trade-empty-wallet.png	바로 사면 재료비 부족	2	2	0	9	1	5.989	5.98917	29.863	10골드 더 모아요 at 389,165
+336	1920x1080	interface/ui-trade-empty-wallet.png	바로 사면 재료비 부족	2	2	0	9	1	5.989	5.98917	20.0	10골드 더 모아요 at 900,479
+336	2622x1206	interface/ui-trade-empty-wallet.png	바로 사면 재료비 부족	2	2	0	9	1	5.989	5.98917	26.723	10골드 더 모아요 at 1210,521
+337	640x360	interface/ui-trade-one-away.png	한 개 팔면 테이블과 다음 반죽	2	2	0	9	1	5.989	5.98917	36.0	2골드 더 모아요 at 291,148
+337	852x393	interface/ui-trade-one-away.png	한 개 팔면 테이블과 다음 반죽	2	2	0	9	1	5.989	5.98917	29.863	2골드 더 모아요 at 398,164
+337	1920x1080	interface/ui-trade-one-away.png	한 개 팔면 테이블과 다음 반죽	2	2	0	9	1	5.989	5.98917	20.0	2골드 더 모아요 at 901,479
+337	2622x1206	interface/ui-trade-one-away.png	한 개 팔면 테이블과 다음 반죽	2	2	0	9	1	5.989	5.98917	26.723	2골드 더 모아요 at 1213,521
+338	640x360	interface/ui-trade-table-covered.png	판매만 마친 가게	14	14	0	20	16	5.22	4.89305	34.56	레시피 at 245,73
+338	852x393	interface/ui-trade-table-covered.png	판매만 마친 가게	14	14	0	20	16	5.22	4.89305	28.668	레시피 at 423,76
+338	1920x1080	interface/ui-trade-table-covered.png	판매만 마친 가게	14	14	0	20	16	5.22	4.89305	19.2	레시피 at 1256,91
+338	2622x1206	interface/ui-trade-table-covered.png	판매만 마친 가게	14	14	0	20	16	5.22	4.89305	25.654	레시피 at 1372,227
+339	640x360	interface/ui-trade-combined-sale.png	세트 하나, 납품 하나	2	2	0	9	1	5.989	5.98917	36.0	22골드 더 모아요 at 280,149
+339	852x393	interface/ui-trade-combined-sale.png	세트 하나, 납품 하나	2	2	0	9	1	5.989	5.98917	29.863	22골드 더 모아요 at 386,165
+339	1920x1080	interface/ui-trade-combined-sale.png	세트 하나, 납품 하나	2	2	0	9	1	5.989	5.98917	20.0	22골드 더 모아요 at 895,479
+339	2622x1206	interface/ui-trade-combined-sale.png	세트 하나, 납품 하나	2	2	0	9	1	5.989	5.98917	26.723	22골드 더 모아요 at 1202,521
+340	640x360	interface/ui-trade-combined-after.png	진열장과 다음 크루아상	3	3	0	7	2	5.989	5.98917	36.0	구매 후 0골드 · 크루아상 1개에 7골드 at 237,148
+340	852x393	interface/ui-trade-combined-after.png	진열장과 다음 크루아상	3	3	0	7	2	5.989	5.98917	29.863	구매 후 0골드 · 크루아상 1개에 7골드 at 343,164
+340	1920x1080	interface/ui-trade-combined-after.png	진열장과 다음 크루아상	3	3	0	7	2	5.989	5.98917	20.0	구매 후 0골드 · 크루아상 1개에 7골드 at 821,478
+340	2622x1206	interface/ui-trade-combined-after.png	진열장과 다음 크루아상	3	3	0	7	2	5.989	5.98917	26.723	구매 후 0골드 · 크루아상 1개에 7골드 at 1083,519
+341	640x360	interface/ui-trade-reconsider.png	오늘의 추천 다시 보기	8	8	0	13	7	5.299	4.74927	36.0	추천 바꾸기 at 293,56
+341	852x393	interface/ui-trade-reconsider.png	오늘의 추천 다시 보기	8	8	0	13	7	5.299	4.74927	29.863	추천 바꾸기 at 399,63
+341	1920x1080	interface/ui-trade-reconsider.png	오늘의 추천 다시 보기	8	8	0	13	7	5.299	4.74927	20.0	추천 바꾸기 at 934,340
+341	2622x1206	interface/ui-trade-reconsider.png	오늘의 추천 다시 보기	8	8	0	13	7	5.299	4.74927	26.723	추천 바꾸기 at 1234,221
+342	640x360	interface/ui-trade-sign-decisions.png	추천 유지와 두 가지 해제	3	3	0	11	2	10.372	9.31633	36.0	이전 빵으로 at 186,67
+342	852x393	interface/ui-trade-sign-decisions.png	추천 유지와 두 가지 해제	3	3	0	11	2	10.372	9.31633	29.863	이전 빵으로 at 292,81
+342	1920x1080	interface/ui-trade-sign-decisions.png	추천 유지와 두 가지 해제	3	3	0	11	2	10.372	9.31633	20.0	이전 빵으로 at 680,343
+342	2622x1206	interface/ui-trade-sign-decisions.png	추천 유지와 두 가지 해제	3	3	0	11	2	10.372	9.31633	26.723	이전 빵으로 at 947,282
+343	640x360	interface/ui-trade-original-menu.png	이전 빵으로 복원	7	7	0	13	6	7.542	6.49423	36.0	가격 비교 at 162,301
+343	852x393	interface/ui-trade-original-menu.png	이전 빵으로 복원	7	7	0	13	6	7.542	6.49423	29.863	가격 비교 at 261,327
+343	1920x1080	interface/ui-trade-original-menu.png	이전 빵으로 복원	7	7	0	13	6	7.542	6.49423	20.0	가격 비교 at 536,724
+343	2622x1206	interface/ui-trade-original-menu.png	이전 빵으로 복원	7	7	0	13	6	7.542	6.49423	26.723	가격 비교 at 808,977
+344	640x360	interface/ui-trade-tip-removed.png	팁만 없애기	8	8	0	13	7	5.556	5.5563	36.0	추천만 내렸어요. at 283,301
+344	852x393	interface/ui-trade-tip-removed.png	팁만 없애기	8	8	0	13	7	5.556	5.5563	29.863	추천만 내렸어요. at 389,327
+344	1920x1080	interface/ui-trade-tip-removed.png	팁만 없애기	8	8	0	14	7	7.542	6.49423	20.0	가격 비교 at 536,724
+344	2622x1206	interface/ui-trade-tip-removed.png	팁만 없애기	8	8	0	13	7	5.556	5.5563	26.723	추천만 내렸어요. at 1214,980
+345	640x360	interface/ui-trade-lone-cheese.png	할인과 정가 중 한 건만	9	9	0	12	9	7.542	6.49423	31.68	일솜씨 at 130,301
+345	852x393	interface/ui-trade-lone-cheese.png	할인과 정가 중 한 건만	9	9	0	12	9	7.542	6.49423	26.279	일솜씨 at 238,320
+345	1920x1080	interface/ui-trade-lone-cheese.png	할인과 정가 중 한 건만	9	9	0	12	9	7.542	6.49423	18.24	일솜씨 at 537,706
+345	2622x1206	interface/ui-trade-lone-cheese.png	할인과 정가 중 한 건만	9	9	0	12	9	7.542	6.49423	22.545	일솜씨 at 806,970
+346	640x360	interface/ui-trade-open-till.png	계산 담당을 옮기기 전에	1	0	1	12	2	5.299	5.29942	31.68	반죽 at 456,153
+346	852x393	interface/ui-trade-open-till.png	계산 담당을 옮기기 전에	1	0	1	12	2	5.299	5.29942	26.279	반죽 at 565,169
+346	1920x1080	interface/ui-trade-open-till.png	계산 담당을 옮기기 전에	1	0	1	12	2	5.299	5.29942	18.24	반죽 at 1312,491
+346	2622x1206	interface/ui-trade-open-till.png	계산 담당을 옮기기 전에	1	0	1	12	2	5.299	5.29942	22.545	반죽 at 1740,522
+347	640x360	interface/ui-trade-keep-price.png	반죽으로 옮긴 뒤	9	9	0	12	9	5.556	5.5563	31.68	쿠키 · 반죽 at 296,301
+347	852x393	interface/ui-trade-keep-price.png	반죽으로 옮긴 뒤	9	9	0	12	9	5.556	5.5563	26.279	쿠키 · 반죽 at 402,321
+347	1920x1080	interface/ui-trade-keep-price.png	반죽으로 옮긴 뒤	9	9	0	13	9	7.542	6.49423	18.24	일솜씨 at 537,706
+347	2622x1206	interface/ui-trade-keep-price.png	반죽으로 옮긴 뒤	9	9	0	12	9	5.556	5.5563	22.545	쿠키 · 반죽 at 1251,973
+348	640x360	interface/ui-trade-share-till.png	두 직원이 맞바꿀 때	1	0	1	14	2	5.299	5.29942	31.68	진열 · 후추 at 312,153
+348	852x393	interface/ui-trade-share-till.png	두 직원이 맞바꿀 때	1	0	1	14	2	5.299	5.29942	26.279	진열 · 후추 at 419,169
+348	1920x1080	interface/ui-trade-share-till.png	두 직원이 맞바꿀 때	1	0	1	14	2	5.299	5.29942	18.24	진열 · 후추 at 961,491
+348	2622x1206	interface/ui-trade-share-till.png	두 직원이 맞바꿀 때	1	0	1	14	2	5.299	5.29942	22.545	진열 · 후추 at 1296,522
+349	640x360	interface/ui-trade-auto-till.png	보충할 수 있는 빵이 충분할 때	9	9	0	12	9	7.542	6.49423	31.68	일솜씨 at 130,301
+349	852x393	interface/ui-trade-auto-till.png	보충할 수 있는 빵이 충분할 때	9	9	0	12	9	7.542	6.49423	26.279	일솜씨 at 238,320
+349	1920x1080	interface/ui-trade-auto-till.png	보충할 수 있는 빵이 충분할 때	9	9	0	12	9	7.542	6.49423	18.24	일솜씨 at 537,706
+349	2622x1206	interface/ui-trade-auto-till.png	보충할 수 있는 빵이 충분할 때	9	9	0	12	9	7.542	6.49423	22.545	일솜씨 at 806,970
+350	640x360	interface/ui-trade-no-bread.png	지금은 팔 빵이 없을 때	9	9	0	12	9	7.542	6.49423	31.68	일솜씨 at 130,301
+350	852x393	interface/ui-trade-no-bread.png	지금은 팔 빵이 없을 때	9	9	0	12	9	7.542	6.49423	26.279	일솜씨 at 238,320
+350	1920x1080	interface/ui-trade-no-bread.png	지금은 팔 빵이 없을 때	9	9	0	12	9	7.542	6.49423	18.24	일솜씨 at 537,706
+350	2622x1206	interface/ui-trade-no-bread.png	지금은 팔 빵이 없을 때	9	9	0	12	9	7.542	6.49423	22.545	일솜씨 at 806,970
+351	640x360	interface/ui-trade-till-card.png	한 명의 업무 고르기	9	9	0	10	8	7.542	6.49423	36.0	일솜씨 at 162,294
+351	852x393	interface/ui-trade-till-card.png	한 명의 업무 고르기	9	9	0	10	8	7.542	6.49423	29.863	일솜씨 at 266,313
+351	1920x1080	interface/ui-trade-till-card.png	한 명의 업무 고르기	9	9	0	10	8	7.542	6.49423	20.0	일솜씨 at 536,697
+351	2622x1206	interface/ui-trade-till-card.png	한 명의 업무 고르기	9	9	0	10	8	7.542	6.49423	26.723	일솜씨 at 810,951
+352	640x360	interface/ui-trade-displace.png	남은 치즈빵 한 개	3	3	0	11	2	10.372	9.31633	36.0	그대로 두기 at 177,68
+352	852x393	interface/ui-trade-displace.png	남은 치즈빵 한 개	3	3	0	11	2	10.372	9.31633	29.863	그대로 두기 at 284,82
+352	1920x1080	interface/ui-trade-displace.png	남은 치즈빵 한 개	3	3	0	11	2	10.372	9.31633	20.0	그대로 두기 at 666,345
+352	2622x1206	interface/ui-trade-displace.png	남은 치즈빵 한 개	3	3	0	11	2	10.372	9.31633	26.723	그대로 두기 at 924,285
+353	640x360	interface/ui-trade-rest-till.png	따로 눌러 휴식	9	9	0	10	8	5.556	5.5563	36.0	쿠키 · 휴식 at 298,294
+353	852x393	interface/ui-trade-rest-till.png	따로 눌러 휴식	9	9	0	10	8	5.556	5.5563	29.863	쿠키 · 휴식 at 403,314
+353	1920x1080	interface/ui-trade-rest-till.png	따로 눌러 휴식	9	9	0	11	8	7.542	6.49423	20.0	일솜씨 at 536,697
+353	2622x1206	interface/ui-trade-rest-till.png	따로 눌러 휴식	9	9	0	10	8	5.556	5.5563	26.723	쿠키 · 휴식 at 1252,955
+354	640x360	interface/ui-trade-return-till.png	계산으로 복귀하기 전	3	3	0	11	2	10.372	9.31633	36.0	그대로 두기 at 177,68
+354	852x393	interface/ui-trade-return-till.png	계산으로 복귀하기 전	3	3	0	11	2	10.372	9.31633	29.863	그대로 두기 at 284,82
+354	1920x1080	interface/ui-trade-return-till.png	계산으로 복귀하기 전	3	3	0	11	2	10.372	9.31633	20.0	그대로 두기 at 666,345
+354	2622x1206	interface/ui-trade-return-till.png	계산으로 복귀하기 전	3	3	0	11	2	10.372	9.31633	26.723	그대로 두기 at 924,285
+355	640x360	interface/ui-trade-refill-till.png	보충이 가능한 매장	3	3	0	11	2	10.372	9.31633	36.0	그대로 두기 at 177,68
+355	852x393	interface/ui-trade-refill-till.png	보충이 가능한 매장	3	3	0	11	2	10.372	9.31633	29.863	그대로 두기 at 284,82
+355	1920x1080	interface/ui-trade-refill-till.png	보충이 가능한 매장	3	3	0	11	2	10.372	9.31633	20.0	그대로 두기 at 666,345
+355	2622x1206	interface/ui-trade-refill-till.png	보충이 가능한 매장	3	3	0	11	2	10.372	9.31633	26.723	그대로 두기 at 924,285
+356	640x360	bakery/01-kitchen.png	수동 주방	9	9	0	14	9	5.22	4.89305	34.56	레시피 at 245,73
+356	852x393	bakery/01-kitchen.png	수동 주방	9	9	0	14	9	5.22	4.89305	28.668	레시피 at 423,76
+356	1920x1080	bakery/01-kitchen.png	수동 주방	9	9	0	14	9	5.22	4.89305	19.2	레시피 at 1256,91
+356	2622x1206	bakery/01-kitchen.png	수동 주방	9	9	0	14	9	5.22	4.89305	25.654	레시피 at 1372,227
+357	640x360	bakery/02-forecast.png	오늘의 예보	5	5	0	10	8	7.542	6.49423	34.56	설비 바꾸기 at 354,56
+357	852x393	bakery/02-forecast.png	오늘의 예보	5	5	0	10	8	7.542	6.49423	28.668	설비 바꾸기 at 461,71
+357	1920x1080	bakery/02-forecast.png	오늘의 예보	5	5	0	10	8	7.542	6.49423	19.2	설비 바꾸기 at 1091,344
+357	2622x1206	bakery/02-forecast.png	오늘의 예보	5	5	0	10	8	7.542	6.49423	25.654	설비 바꾸기 at 1426,250
+358	640x360	bakery/03-recipes.png	레시피 노트	10	10	0	19	17	9.316	6.49423	34.56	미리 준비 at 162,301
+358	852x393	bakery/03-recipes.png	레시피 노트	10	10	0	19	17	9.316	6.49423	28.668	미리 준비 at 266,328
+358	1920x1080	bakery/03-recipes.png	레시피 노트	10	10	0	19	17	9.316	6.49423	19.2	미리 준비 at 537,863
+358	2622x1206	bakery/03-recipes.png	레시피 노트	10	10	0	19	17	9.316	6.49423	25.654	미리 준비 at 808,1015
+359	640x360	interface/ui-study.png	멜론빵 배우기	1	1	0	8	0	9.316	9.31633	36.0	300골드로 배우기 at 268,88
+359	852x393	interface/ui-study.png	멜론빵 배우기	1	1	0	8	0	9.316	9.31633	29.863	300골드로 배우기 at 374,104
+359	1920x1080	interface/ui-study.png	멜론빵 배우기	1	1	0	8	0	9.316	9.31633	20.0	300골드로 배우기 at 872,382
+359	2622x1206	interface/ui-study.png	멜론빵 배우기	1	1	0	8	0	9.316	9.31633	26.723	300골드로 배우기 at 1167,343
+360	640x360	interface/ui-shortfall.png	골드가 모자랄 때	0	0	0	8	0	5.556	5.5563	36.0	260골드 더 필요해요 at 266,140
+360	852x393	interface/ui-shortfall.png	골드가 모자랄 때	0	0	0	8	0	5.556	5.5563	29.863	260골드 더 필요해요 at 372,157
+360	1920x1080	interface/ui-shortfall.png	골드가 모자랄 때	0	0	0	9	0	8.917	8.91684	20.0	260골드 더 필요해요 at 871,80
+360	2622x1206	interface/ui-shortfall.png	골드가 모자랄 때	0	0	0	9	0	8.917	8.91684	26.723	260골드 더 필요해요 at 1171,155
+361	640x360	bakery/04-mix.png	치즈빵 재료	5	5	0	11	4	7.542	6.49423	36.0	8골드 at 187,119
+361	852x393	bakery/04-mix.png	치즈빵 재료	5	5	0	11	4	7.542	6.49423	29.863	8골드 at 291,127
+361	1920x1080	bakery/04-mix.png	치즈빵 재료	5	5	0	11	4	7.542	6.49423	20.0	8골드 at 638,431
+361	2622x1206	bakery/04-mix.png	치즈빵 재료	5	5	0	11	4	7.542	6.49423	26.723	8골드 at 881,415
+362	640x360	bakery/21-markup.png	판매가 올리기	5	5	0	11	4	7.542	6.49423	36.0	8골드 at 187,119
+362	852x393	bakery/21-markup.png	판매가 올리기	5	5	0	11	4	7.542	6.49423	29.863	8골드 at 291,127
+362	1920x1080	bakery/21-markup.png	판매가 올리기	5	5	0	11	4	7.542	6.49423	20.0	8골드 at 638,431
+362	2622x1206	bakery/21-markup.png	판매가 올리기	5	5	0	11	4	7.542	6.49423	26.723	8골드 at 881,415
+363	640x360	bakery/05-pantry.png	식재료 담기	9	9	1	15	9	5.22	4.89305	34.56	레시피 at 245,73
+363	852x393	bakery/05-pantry.png	식재료 담기	9	9	1	15	9	5.22	4.89305	28.668	레시피 at 423,76
+363	1920x1080	bakery/05-pantry.png	식재료 담기	9	9	1	15	9	5.22	4.89305	19.2	레시피 at 1256,91
+363	2622x1206	bakery/05-pantry.png	식재료 담기	9	9	1	15	9	5.22	4.89305	25.654	레시피 at 1372,227
+364	640x360	bakery/22-fix-bowl.png	잘못 담은 재료	5	5	0	10	4	7.542	6.49423	36.0	전부 빼기 at 424,69
+364	852x393	bakery/22-fix-bowl.png	잘못 담은 재료	5	5	0	10	4	7.542	6.49423	29.863	전부 빼기 at 532,84
+364	1920x1080	bakery/22-fix-bowl.png	잘못 담은 재료	5	5	0	10	4	7.542	6.49423	20.0	전부 빼기 at 1243,356
+364	2622x1206	bakery/22-fix-bowl.png	잘못 담은 재료	5	5	0	10	4	7.542	6.49423	26.723	전부 빼기 at 1644,280
+365	640x360	bakery/23-portions.png	반죽 수량 정하기	7	7	0	13	6	7.542	6.49423	36.0	1개 at 187,211
+365	852x393	bakery/23-portions.png	반죽 수량 정하기	7	7	0	13	6	7.542	6.49423	29.863	1개 at 291,226
+365	1920x1080	bakery/23-portions.png	반죽 수량 정하기	7	7	0	13	6	7.542	6.49423	20.0	1개 at 629,576
+365	2622x1206	bakery/23-portions.png	반죽 수량 정하기	7	7	0	13	6	7.542	6.49423	26.723	1개 at 899,684
+366	640x360	bakery/06-knead.png	반죽하기	9	9	0	14	9	5.22	4.74927	34.56	1/1 at 318,49
+366	852x393	bakery/06-knead.png	반죽하기	9	9	0	14	9	5.22	4.74927	28.668	1/1 at 495,53
+366	1920x1080	bakery/06-knead.png	반죽하기	9	9	0	14	9	5.22	4.74927	19.2	1/1 at 1381,60
+366	2622x1206	bakery/06-knead.png	반죽하기	9	9	0	14	9	5.22	4.74927	25.654	1/1 at 1577,156
+367	640x360	bakery/07-carry.png	오븐으로 옮기기	9	9	0	14	9	5.22	4.74927	34.56	1/1 at 318,49
+367	852x393	bakery/07-carry.png	오븐으로 옮기기	9	9	0	14	9	5.22	4.74927	28.668	1/1 at 495,53
+367	1920x1080	bakery/07-carry.png	오븐으로 옮기기	9	9	0	14	9	5.22	4.74927	19.2	1/1 at 1381,60
+367	2622x1206	bakery/07-carry.png	오븐으로 옮기기	9	9	0	14	9	5.22	4.74927	25.654	1/1 at 1577,156
+368	640x360	bakery/08-oven.png	오븐에서 굽기	9	9	0	14	9	5.22	4.89305	34.56	레시피 at 245,73
+368	852x393	bakery/08-oven.png	오븐에서 굽기	9	9	0	14	9	5.22	4.89305	28.668	레시피 at 423,76
+368	1920x1080	bakery/08-oven.png	오븐에서 굽기	9	9	0	14	9	5.22	4.89305	19.2	레시피 at 1250,91
+368	2622x1206	bakery/08-oven.png	오븐에서 굽기	9	9	0	14	9	5.22	4.89305	25.654	레시피 at 1372,227
+369	640x360	bakery/38-next-bowl.png	다음 반죽 준비	9	9	0	14	9	5.22	4.89305	34.56	레시피 at 245,73
+369	852x393	bakery/38-next-bowl.png	다음 반죽 준비	9	9	0	14	9	5.22	4.89305	28.668	레시피 at 423,76
+369	1920x1080	bakery/38-next-bowl.png	다음 반죽 준비	9	9	0	14	9	5.22	4.89305	19.2	레시피 at 1250,91
+369	2622x1206	bakery/38-next-bowl.png	다음 반죽 준비	9	9	0	14	9	5.22	4.89305	25.654	레시피 at 1372,227
+370	640x360	bakery/09-ready.png	꺼낼 시간	9	9	0	14	9	5.22	4.89305	34.56	레시피 at 245,73
+370	852x393	bakery/09-ready.png	꺼낼 시간	9	9	0	14	9	5.22	4.89305	28.668	레시피 at 423,76
+370	1920x1080	bakery/09-ready.png	꺼낼 시간	9	9	0	14	9	5.22	4.89305	19.2	레시피 at 1250,91
+370	2622x1206	bakery/09-ready.png	꺼낼 시간	9	9	0	14	9	5.22	4.89305	25.654	레시피 at 1372,227
+371	640x360	bakery/10-display.png	진열하기	9	9	0	14	9	5.22	4.89305	34.56	레시피 at 245,73
+371	852x393	bakery/10-display.png	진열하기	9	9	0	14	9	5.22	4.89305	28.668	레시피 at 423,76
+371	1920x1080	bakery/10-display.png	진열하기	9	9	0	14	9	5.22	4.89305	19.2	레시피 at 1250,91
+371	2622x1206	bakery/10-display.png	진열하기	9	9	0	14	9	5.22	4.89305	25.654	레시피 at 1372,227
+372	640x360	bakery/11-buyer.png	첫 손님	10	10	0	15	10	5.22	4.89305	34.56	레시피 at 245,73
+372	852x393	bakery/11-buyer.png	첫 손님	10	10	0	15	10	5.22	4.89305	28.668	레시피 at 423,76
+372	1920x1080	bakery/11-buyer.png	첫 손님	10	10	0	15	10	5.22	4.89305	19.2	레시피 at 1250,91
+372	2622x1206	bakery/11-buyer.png	첫 손님	10	10	0	15	10	5.22	4.89305	25.654	레시피 at 1372,227
+373	640x360	bakery/12-sale.png	계산 마치기	10	10	0	15	10	5.22	4.89305	34.56	레시피 at 245,73
+373	852x393	bakery/12-sale.png	계산 마치기	10	10	0	15	10	5.22	4.89305	28.668	레시피 at 423,76
+373	1920x1080	bakery/12-sale.png	계산 마치기	10	10	0	15	10	5.22	4.89305	19.2	레시피 at 1250,91
+373	2622x1206	bakery/12-sale.png	계산 마치기	10	10	0	15	10	5.22	4.89305	25.654	레시피 at 1372,227
+374	640x360	bakery/24-ready-to-mix.png	반죽 준비 완료	10	10	0	15	10	5.22	4.74927	34.56	2/2 at 316,49
+374	852x393	bakery/24-ready-to-mix.png	반죽 준비 완료	10	10	0	15	10	5.22	4.74927	28.668	2/2 at 493,53
+374	1920x1080	bakery/24-ready-to-mix.png	반죽 준비 완료	10	10	0	15	10	5.22	4.74927	19.2	2/2 at 1377,60
+374	2622x1206	bakery/24-ready-to-mix.png	반죽 준비 완료	10	10	0	15	10	5.22	4.74927	25.654	2/2 at 1570,156
+375	640x360	bakery/25-recommend.png	다른 빵 권하기	4	4	0	5	3	7.542	6.49423	42.0	반죽하기 at 455,308
+375	852x393	bakery/25-recommend.png	다른 빵 권하기	4	4	0	5	3	7.542	6.49423	34.84	반죽하기 at 646,328
+375	1920x1080	bakery/25-recommend.png	다른 빵 권하기	4	4	0	5	3	7.542	6.49423	21.12	반죽하기 at 1530,469
+375	2622x1206	bakery/25-recommend.png	다른 빵 권하기	4	4	0	5	3	7.542	6.49423	31.582	반죽하기 at 2026,947
+376	640x360	bakery/13-restock.png	진열대 채우기	10	10	0	15	10	5.22	4.89305	34.56	레시피 at 245,73
+376	852x393	bakery/13-restock.png	진열대 채우기	10	10	0	15	10	5.22	4.89305	28.668	레시피 at 423,76
+376	1920x1080	bakery/13-restock.png	진열대 채우기	10	10	0	15	10	5.22	4.89305	19.2	레시피 at 1250,91
+376	2622x1206	bakery/13-restock.png	진열대 채우기	10	10	0	15	10	5.22	4.89305	25.654	레시피 at 1372,227
+377	640x360	bakery/14-budget.png	예산을 넘긴 손님	4	4	0	5	3	7.542	6.49423	42.0	14골드로 가격 바꾸기 at 420,309
+377	852x393	bakery/14-budget.png	예산을 넘긴 손님	4	4	0	5	3	7.542	6.49423	34.84	14골드로 가격 바꾸기 at 611,329
+377	1920x1080	bakery/14-budget.png	예산을 넘긴 손님	4	4	0	5	3	7.542	6.49423	21.12	14골드로 가격 바꾸기 at 1479,470
+377	2622x1206	bakery/14-budget.png	예산을 넘긴 손님	4	4	0	5	3	7.542	6.49423	31.582	14골드로 가격 바꾸기 at 1929,948
+378	640x360	bakery/15-receipt.png	하루 결산	2	2	0	7	2	7.542	6.49423	36.0	내일 준비하기 at 342,78
+378	852x393	bakery/15-receipt.png	하루 결산	2	2	0	7	2	7.542	6.49423	29.863	내일 준비하기 at 464,93
+378	1920x1080	bakery/15-receipt.png	하루 결산	2	2	0	7	2	7.542	6.49423	20.0	내일 준비하기 at 1078,363
+378	2622x1206	bakery/15-receipt.png	하루 결산	2	2	0	7	2	7.542	6.49423	26.723	내일 준비하기 at 1444,313
+379	640x360	bakery/31-margin.png	원가와 이익	2	2	0	12	1	7.542	6.49423	36.0	결산으로 at 299,67
+379	852x393	bakery/31-margin.png	원가와 이익	2	2	0	12	1	7.542	6.49423	29.863	결산으로 at 404,75
+379	1920x1080	bakery/31-margin.png	원가와 이익	2	2	0	12	1	7.542	6.49423	20.0	결산으로 at 928,332
+379	2622x1206	bakery/31-margin.png	원가와 이익	2	2	0	12	1	7.542	6.49423	26.723	결산으로 at 1251,264
+380	640x360	bakery/16-equipment.png	설비 둘러보기	4	4	0	14	3	10.372	9.31633	36.0	설치 보기 at 168,89
+380	852x393	bakery/16-equipment.png	설비 둘러보기	4	4	0	14	3	10.372	9.31633	29.863	설치 보기 at 272,106
+380	1920x1080	bakery/16-equipment.png	설비 둘러보기	4	4	0	14	3	10.372	9.31633	20.0	설치 보기 at 594,392
+380	2622x1206	bakery/16-equipment.png	설비 둘러보기	4	4	0	14	3	10.372	9.31633	26.723	설치 보기 at 842,352
+381	640x360	bakery/17-confirm.png	진열대 설치 확인	3	3	0	5	2	7.542	6.49423	36.0	설치하기 at 355,98
+381	852x393	bakery/17-confirm.png	진열대 설치 확인	3	3	0	5	2	7.542	6.49423	29.863	설치하기 at 473,113
+381	1920x1080	bakery/17-confirm.png	진열대 설치 확인	3	3	0	5	2	7.542	6.49423	20.0	설치하기 at 1094,396
+381	2622x1206	bakery/17-confirm.png	진열대 설치 확인	3	3	0	5	2	7.542	6.49423	26.723	설치하기 at 1460,368
+382	640x360	interface/ui-installed.png	설치 후 잔액	3	3	0	14	2	5.556	5.5563	36.0	진열대 설치  -45골드 at 268,300
+382	852x393	interface/ui-installed.png	설치 후 잔액	3	3	0	14	2	5.556	5.5563	29.863	진열대 설치  -45골드 at 375,317
+382	1920x1080	interface/ui-installed.png	설치 후 잔액	3	3	0	15	2	8.917	8.91684	20.0	진열대 설치  -45골드 at 872,80
+382	2622x1206	interface/ui-installed.png	설치 후 잔액	3	3	0	14	2	5.556	5.5563	26.723	진열대 설치  -45골드 at 1171,945
+383	640x360	bakery/26-expanded.png	넓어진 진열대	9	9	0	14	9	5.22	4.89305	34.56	레시피 at 245,73
+383	852x393	bakery/26-expanded.png	넓어진 진열대	9	9	0	14	9	5.22	4.89305	28.668	레시피 at 423,76
+383	1920x1080	bakery/26-expanded.png	넓어진 진열대	9	9	0	14	9	5.22	4.89305	19.2	레시피 at 1256,91
+383	2622x1206	bakery/26-expanded.png	넓어진 진열대	9	9	0	14	9	5.22	4.89305	25.654	레시피 at 1372,227
+384	640x360	bakery/27-secret.png	숨은 레시피	2	2	0	4	1	7.542	6.49423	36.0	직접 담기 at 303,99
+384	852x393	bakery/27-secret.png	숨은 레시피	2	2	0	4	1	7.542	6.49423	29.863	직접 담기 at 408,115
+384	1920x1080	bakery/27-secret.png	숨은 레시피	2	2	0	4	1	7.542	6.49423	20.0	직접 담기 at 930,399
+384	2622x1206	bakery/27-secret.png	숨은 레시피	2	2	0	4	1	7.542	6.49423	26.723	직접 담기 at 1263,373
+385	640x360	bakery/41-clue.png	새 재료 찾기	9	9	0	14	9	5.22	4.89305	34.56	레시피 at 245,73
+385	852x393	bakery/41-clue.png	새 재료 찾기	9	9	0	14	9	5.22	4.89305	28.668	레시피 at 423,76
+385	1920x1080	bakery/41-clue.png	새 재료 찾기	9	9	0	14	9	5.22	4.89305	19.2	레시피 at 1250,91
+385	2622x1206	bakery/41-clue.png	새 재료 찾기	9	9	0	14	9	5.22	4.89305	25.654	레시피 at 1372,227
+386	640x360	bakery/18-quantity.png	한 개 굽기	4	4	0	9	3	7.542	6.49423	36.0	1개 at 187,211
+386	852x393	bakery/18-quantity.png	한 개 굽기	4	4	0	9	3	7.542	6.49423	29.863	1개 at 291,226
+386	1920x1080	bakery/18-quantity.png	한 개 굽기	4	4	0	9	3	7.542	6.49423	20.0	1개 at 629,576
+386	2622x1206	bakery/18-quantity.png	한 개 굽기	4	4	0	9	3	7.542	6.49423	26.723	1개 at 899,684
+387	640x360	bakery/42-clue-bowl.png	조합 단서	9	9	0	14	9	5.22	4.74927	34.56	1/1 at 380,49
+387	852x393	bakery/42-clue-bowl.png	조합 단서	9	9	0	14	9	5.22	4.74927	28.668	1/1 at 559,53
+387	1920x1080	bakery/42-clue-bowl.png	조합 단서	9	9	0	14	9	5.22	4.74927	19.2	1/1 at 1492,60
+387	2622x1206	bakery/42-clue-bowl.png	조합 단서	9	9	0	14	9	5.22	4.74927	25.654	1/1 at 1767,156
+388	640x360	bakery/19-discovery.png	새 빵 발견	10	10	0	19	17	9.316	6.49423	34.56	가격과 목표 at 157,301
+388	852x393	bakery/19-discovery.png	새 빵 발견	10	10	0	19	17	9.316	6.49423	28.668	가격과 목표 at 261,328
+388	1920x1080	bakery/19-discovery.png	새 빵 발견	10	10	0	19	17	9.316	6.49423	19.2	가격과 목표 at 527,863
+388	2622x1206	bakery/19-discovery.png	새 빵 발견	10	10	0	19	17	9.316	6.49423	25.654	가격과 목표 at 792,1015
+389	640x360	bakery/20-options.png	소리와 조작 설정	8	8	0	13	8	7.542	6.49423	34.56	오븐 러시 at 456,61
+389	852x393	bakery/20-options.png	소리와 조작 설정	8	8	0	13	8	7.542	6.49423	28.668	오븐 러시 at 561,75
+389	1920x1080	bakery/20-options.png	소리와 조작 설정	8	8	0	13	8	7.542	6.49423	19.2	오븐 러시 at 1260,324
+389	2622x1206	bakery/20-options.png	소리와 조작 설정	8	8	0	13	8	7.542	6.49423	25.654	오븐 러시 at 1641,245
+390	640x360	interface/ui-pressed.png	오븐 러시 누르기	1	0	1	13	1	6.494	6.49423	36.0	오븐 러시 at 456,61
+390	852x393	interface/ui-pressed.png	오븐 러시 누르기	1	0	1	13	1	6.494	6.49423	29.863	오븐 러시 at 561,75
+390	1920x1080	interface/ui-pressed.png	오븐 러시 누르기	1	0	1	13	1	6.494	6.49423	20.0	오븐 러시 at 1260,324
+390	2622x1206	interface/ui-pressed.png	오븐 러시 누르기	1	0	1	13	1	6.494	6.49423	26.723	오븐 러시 at 1641,245
+391	640x360	interface/ui-volume-0.png	BGM 0%	7	7	1	13	7	7.542	6.49423	34.56	오븐 러시 at 456,61
+391	852x393	interface/ui-volume-0.png	BGM 0%	7	7	1	13	7	7.542	6.49423	28.668	오븐 러시 at 561,75
+391	1920x1080	interface/ui-volume-0.png	BGM 0%	7	7	1	13	7	7.542	6.49423	19.2	오븐 러시 at 1260,324
+391	2622x1206	interface/ui-volume-0.png	BGM 0%	7	7	1	13	7	7.542	6.49423	25.654	오븐 러시 at 1641,245
+392	640x360	interface/ui-volume-100.png	BGM 100%	8	8	0	13	8	7.542	6.49423	34.56	오븐 러시 at 456,61
+392	852x393	interface/ui-volume-100.png	BGM 100%	8	8	0	13	8	7.542	6.49423	28.668	오븐 러시 at 561,75
+392	1920x1080	interface/ui-volume-100.png	BGM 100%	8	8	0	13	8	7.542	6.49423	19.2	오븐 러시 at 1260,324
+392	2622x1206	interface/ui-volume-100.png	BGM 100%	8	8	0	13	8	7.542	6.49423	25.654	오븐 러시 at 1641,245
+393	640x360	interface/ui-preview.png	마을 음악 미리 듣기	9	9	1	13	9	5.299	4.74927	34.56	듣기 중지 at 295,61
+393	852x393	interface/ui-preview.png	마을 음악 미리 듣기	9	9	1	13	9	5.299	4.74927	28.668	듣기 중지 at 401,75
+393	1920x1080	interface/ui-preview.png	마을 음악 미리 듣기	9	9	1	13	9	5.299	4.74927	19.2	듣기 중지 at 938,323
+393	2622x1206	interface/ui-preview.png	마을 음악 미리 듣기	9	9	1	13	9	5.299	4.74927	25.654	듣기 중지 at 1241,243
+394	640x360	interface/ui-muted.png	음악 음소거와 전체 소리 끔	8	8	3	13	8	7.542	6.49423	34.56	오븐 러시 at 456,61
+394	852x393	interface/ui-muted.png	음악 음소거와 전체 소리 끔	8	8	3	13	8	7.542	6.49423	28.668	오븐 러시 at 561,75
+394	1920x1080	interface/ui-muted.png	음악 음소거와 전체 소리 끔	8	8	3	13	8	7.542	6.49423	19.2	오븐 러시 at 1260,324
+394	2622x1206	interface/ui-muted.png	음악 음소거와 전체 소리 끔	8	8	3	13	8	7.542	6.49423	25.654	오븐 러시 at 1641,245
+395	640x360	bakery/28-how-to.png	빵집 이용법	2	2	0	6	1	7.542	6.49423	36.0	레시피 노트 at 303,91
+395	852x393	bakery/28-how-to.png	빵집 이용법	2	2	0	6	1	7.542	6.49423	29.863	레시피 노트 at 415,106
+395	1920x1080	bakery/28-how-to.png	빵집 이용법	2	2	0	6	1	7.542	6.49423	20.0	레시피 노트 at 939,384
+395	2622x1206	bakery/28-how-to.png	빵집 이용법	2	2	0	6	1	7.542	6.49423	26.723	레시피 노트 at 1277,349
+396	640x360	bakery/29-back.png	주방으로 돌아오기	9	9	0	14	9	5.22	4.74927	34.56	1/1 at 380,49
+396	852x393	bakery/29-back.png	주방으로 돌아오기	9	9	0	14	9	5.22	4.74927	28.668	1/1 at 559,53
+396	1920x1080	bakery/29-back.png	주방으로 돌아오기	9	9	0	14	9	5.22	4.74927	19.2	1/1 at 1492,60
+396	2622x1206	bakery/29-back.png	주방으로 돌아오기	9	9	0	14	9	5.22	4.74927	25.654	1/1 at 1767,156
+397	640x360	bakery/30-multitask.png	여러 작업 이어 하기	9	9	0	14	9	5.22	4.74927	34.56	1/1 at 318,49
+397	852x393	bakery/30-multitask.png	여러 작업 이어 하기	9	9	0	14	9	5.22	4.74927	28.668	1/1 at 495,53
+397	1920x1080	bakery/30-multitask.png	여러 작업 이어 하기	9	9	0	14	9	5.22	4.74927	19.2	1/1 at 1381,60
+397	2622x1206	bakery/30-multitask.png	여러 작업 이어 하기	9	9	0	14	9	5.22	4.74927	25.654	1/1 at 1577,156
+398	640x360	bakery/32-full-case.png	진열대가 찼을 때	9	9	0	14	9	5.22	4.89305	34.56	레시피 at 245,73
+398	852x393	bakery/32-full-case.png	진열대가 찼을 때	9	9	0	14	9	5.22	4.89305	28.668	레시피 at 423,76
+398	1920x1080	bakery/32-full-case.png	진열대가 찼을 때	9	9	0	14	9	5.22	4.89305	19.2	레시피 at 1250,91
+398	2622x1206	bakery/32-full-case.png	진열대가 찼을 때	9	9	0	14	9	5.22	4.89305	25.654	레시피 at 1372,227
+399	640x360	bakery/33-first-page.png	장부 첫 장	7	7	0	14	12	7.542	6.49423	34.56	설비 바꾸기 at 418,56
+399	852x393	bakery/33-first-page.png	장부 첫 장	7	7	0	14	12	7.542	6.49423	28.668	설비 바꾸기 at 526,71
+399	1920x1080	bakery/33-first-page.png	장부 첫 장	7	7	0	14	12	7.542	6.49423	19.2	설비 바꾸기 at 1253,344
+399	2622x1206	bakery/33-first-page.png	장부 첫 장	7	7	0	14	12	7.542	6.49423	25.654	설비 바꾸기 at 1626,250
+400	640x360	bakery/34-second-page.png	장부 둘째 장	7	7	0	14	12	7.542	6.49423	34.56	설비 바꾸기 at 418,56
+400	852x393	bakery/34-second-page.png	장부 둘째 장	7	7	0	14	12	7.542	6.49423	28.668	설비 바꾸기 at 526,71
+400	1920x1080	bakery/34-second-page.png	장부 둘째 장	7	7	0	14	12	7.542	6.49423	19.2	설비 바꾸기 at 1253,344
+400	2622x1206	bakery/34-second-page.png	장부 둘째 장	7	7	0	14	12	7.542	6.49423	25.654	설비 바꾸기 at 1626,250
+401	640x360	bakery/35-cake.png	딸기 케이크 가격	5	5	0	12	4	7.542	6.49423	36.0	96골드 at 176,120
+401	852x393	bakery/35-cake.png	딸기 케이크 가격	5	5	0	12	4	7.542	6.49423	29.863	96골드 at 280,128
+401	1920x1080	bakery/35-cake.png	딸기 케이크 가격	5	5	0	12	4	7.542	6.49423	20.0	96골드 at 631,431
+401	2622x1206	bakery/35-cake.png	딸기 케이크 가격	5	5	0	12	4	7.542	6.49423	26.723	96골드 at 868,415
+402	640x360	bakery/36-capacity.png	진열 용량과 수량	1	1	0	13	0	9.316	9.31633	36.0	1개 at 162,211
+402	852x393	bakery/36-capacity.png	진열 용량과 수량	1	1	0	13	0	9.316	9.31633	29.863	1개 at 265,227
+402	1920x1080	bakery/36-capacity.png	진열 용량과 수량	1	1	0	13	0	9.316	9.31633	20.0	1개 at 564,579
+402	2622x1206	bakery/36-capacity.png	진열 용량과 수량	1	1	0	13	0	9.316	9.31633	26.723	1개 at 819,687
+403	640x360	bakery/37-full-book.png	전체 빵 목록	10	10	0	19	17	9.316	6.49423	34.56	가격과 목표 at 157,301
+403	852x393	bakery/37-full-book.png	전체 빵 목록	10	10	0	19	17	9.316	6.49423	28.668	가격과 목표 at 261,328
+403	1920x1080	bakery/37-full-book.png	전체 빵 목록	10	10	0	19	17	9.316	6.49423	19.2	가격과 목표 at 527,863
+403	2622x1206	bakery/37-full-book.png	전체 빵 목록	10	10	0	19	17	9.316	6.49423	25.654	가격과 목표 at 792,1015
+404	640x360	bakery/39-measure.png	계량 시작	10	10	0	15	10	5.22	4.89305	34.56	레시피 at 245,73
+404	852x393	bakery/39-measure.png	계량 시작	10	10	0	15	10	5.22	4.89305	28.668	레시피 at 423,76
+404	1920x1080	bakery/39-measure.png	계량 시작	10	10	0	15	10	5.22	4.89305	19.2	레시피 at 1250,91
+404	2622x1206	bakery/39-measure.png	계량 시작	10	10	0	15	10	5.22	4.89305	25.654	레시피 at 1372,227
+405	640x360	bakery/40-measured.png	계량 마치기	10	10	0	15	10	5.22	4.74927	34.56	4/4 at 320,49
+405	852x393	bakery/40-measured.png	계량 마치기	10	10	0	15	10	5.22	4.74927	28.668	4/4 at 497,53
+405	1920x1080	bakery/40-measured.png	계량 마치기	10	10	0	15	10	5.22	4.74927	19.2	4/4 at 1383,60
+405	2622x1206	bakery/40-measured.png	계량 마치기	10	10	0	15	10	5.22	4.74927	25.654	4/4 at 1579,156
+406	640x360	01-welcome.png	문 열기	2	2	0	2	2	7.542	6.49423	43.2	빵집 문 열기 at 289,59
+406	852x393	01-welcome.png	문 열기	2	2	0	2	2	7.542	6.49423	35.835	빵집 문 열기 at 395,63
+406	1920x1080	01-welcome.png	문 열기	2	2	0	2	2	7.542	6.49423	24.96	빵집 문 열기 at 905,73
+406	2622x1206	01-welcome.png	문 열기	2	2	0	2	2	7.542	6.49423	33.428	빵집 문 열기 at 1225,187
+407	640x360	02-order.png	첫 주문	5	5	0	6	3	7.542	6.49423	34.56	반죽하기 at 299,59
+407	852x393	02-order.png	첫 주문	5	5	0	6	3	7.542	6.49423	28.668	반죽하기 at 405,63
+407	1920x1080	02-order.png	첫 주문	5	5	0	6	3	7.542	6.49423	19.2	반죽하기 at 921,73
+407	2622x1206	02-order.png	첫 주문	5	5	0	6	3	7.542	6.49423	25.654	반죽하기 at 1251,187
+408	640x360	03-walk.png	작업대로 이동	5	5	0	6	3	7.542	6.49423	34.56	반죽하기 at 299,59
+408	852x393	03-walk.png	작업대로 이동	5	5	0	6	3	7.542	6.49423	28.668	반죽하기 at 405,63
+408	1920x1080	03-walk.png	작업대로 이동	5	5	0	6	3	7.542	6.49423	19.2	반죽하기 at 921,73
+408	2622x1206	03-walk.png	작업대로 이동	5	5	0	6	3	7.542	6.49423	25.654	반죽하기 at 1251,187
+409	640x360	04-knead.png	반죽 중	3	3	0	5	2	9.94	9.31633	34.56	소리 꺼짐 at 131,61
+409	852x393	04-knead.png	반죽 중	3	3	0	5	2	9.94	9.31633	28.668	소리 꺼짐 at 165,65
+409	1920x1080	04-knead.png	반죽 중	3	3	0	5	2	9.94	9.31633	19.2	소리 꺼짐 at 180,68
+409	2622x1206	04-knead.png	반죽 중	3	3	0	5	2	9.94	9.31633	25.654	소리 꺼짐 at 499,193
+410	640x360	05-dough.png	완성된 반죽	5	5	0	6	3	7.542	6.49423	34.56	오븐에 쏙 at 295,60
+410	852x393	05-dough.png	완성된 반죽	5	5	0	6	3	7.542	6.49423	28.668	오븐에 쏙 at 400,64
+410	1920x1080	05-dough.png	완성된 반죽	5	5	0	6	3	7.542	6.49423	19.2	오븐에 쏙 at 918,74
+410	2622x1206	05-dough.png	완성된 반죽	5	5	0	6	3	7.542	6.49423	25.654	오븐에 쏙 at 1240,190
+411	640x360	06-oven.png	오븐에 넣기	3	3	0	6	2	9.94	9.31633	34.56	소리 꺼짐 at 131,61
+411	852x393	06-oven.png	오븐에 넣기	3	3	0	6	2	9.94	9.31633	28.668	소리 꺼짐 at 165,65
+411	1920x1080	06-oven.png	오븐에 넣기	3	3	0	6	2	9.94	9.31633	19.2	소리 꺼짐 at 180,68
+411	2622x1206	06-oven.png	오븐에 넣기	3	3	0	6	2	9.94	9.31633	25.654	소리 꺼짐 at 499,193
+412	640x360	detail/fan-ready.png	부채질할 때	4	4	0	7	3	7.542	6.49423	34.56	부채질 at 307,59
+412	852x393	detail/fan-ready.png	부채질할 때	4	4	0	7	3	7.542	6.49423	28.668	부채질 at 412,63
+412	1920x1080	detail/fan-ready.png	부채질할 때	4	4	0	7	3	7.542	6.49423	19.2	부채질 at 938,73
+412	2622x1206	detail/fan-ready.png	부채질할 때	4	4	0	7	3	7.542	6.49423	25.654	부채질 at 1275,187
+413	640x360	detail/heat-warning.png	꺼내기 예고	4	4	1	7	3	7.542	6.49423	34.56	빵 꺼내기 at 298,59
+413	852x393	detail/heat-warning.png	꺼내기 예고	4	4	1	7	3	7.542	6.49423	28.668	빵 꺼내기 at 403,63
+413	1920x1080	detail/heat-warning.png	꺼내기 예고	4	4	1	7	3	7.542	6.49423	19.2	빵 꺼내기 at 919,73
+413	2622x1206	detail/heat-warning.png	꺼내기 예고	4	4	1	7	3	7.542	6.49423	25.654	빵 꺼내기 at 1247,187
+414	640x360	07-golden.png	노릇하게 완성	4	4	0	7	3	5.299	4.74927	34.56	빵 꺼내기 at 298,59
+414	852x393	07-golden.png	노릇하게 완성	4	4	0	7	3	5.299	4.74927	28.668	빵 꺼내기 at 403,63
+414	1920x1080	07-golden.png	노릇하게 완성	4	4	0	7	3	5.299	4.74927	19.2	빵 꺼내기 at 919,73
+414	2622x1206	07-golden.png	노릇하게 완성	4	4	0	7	3	5.299	4.74927	25.654	빵 꺼내기 at 1247,187
+415	640x360	08-carry.png	빵 들고 가기	5	5	0	5	3	7.542	6.49423	34.56	건네기 at 305,59
+415	852x393	08-carry.png	빵 들고 가기	5	5	0	5	3	7.542	6.49423	28.668	건네기 at 411,63
+415	1920x1080	08-carry.png	빵 들고 가기	5	5	0	5	3	7.542	6.49423	19.2	건네기 at 933,73
+415	2622x1206	08-carry.png	빵 들고 가기	5	5	0	5	3	7.542	6.49423	25.654	건네기 at 1269,187
+416	640x360	09-serve.png	러시에서 빵 건네기	3	3	0	4	2	9.94	9.31633	34.56	소리 꺼짐 at 131,61
+416	852x393	09-serve.png	러시에서 빵 건네기	3	3	0	4	2	9.94	9.31633	28.668	소리 꺼짐 at 165,65
+416	1920x1080	09-serve.png	러시에서 빵 건네기	3	3	0	4	2	9.94	9.31633	19.2	소리 꺼짐 at 180,68
+416	2622x1206	09-serve.png	러시에서 빵 건네기	3	3	0	4	2	9.94	9.31633	25.654	소리 꺼짐 at 499,193
+417	640x360	detail/serve-Cheese.png	치즈빵 전달	3	3	0	4	2	9.94	9.31633	34.56	소리 꺼짐 at 131,61
+417	852x393	detail/serve-Cheese.png	치즈빵 전달	3	3	0	4	2	9.94	9.31633	28.668	소리 꺼짐 at 165,65
+417	1920x1080	detail/serve-Cheese.png	치즈빵 전달	3	3	0	4	2	9.94	9.31633	19.2	소리 꺼짐 at 180,68
+417	2622x1206	detail/serve-Cheese.png	치즈빵 전달	3	3	0	4	2	9.94	9.31633	25.654	소리 꺼짐 at 499,193
+418	640x360	10-cheer.png	기뻐하는 손님	3	3	0	4	2	9.94	9.31633	34.56	소리 꺼짐 at 131,61
+418	852x393	10-cheer.png	기뻐하는 손님	3	3	0	4	2	9.94	9.31633	28.668	소리 꺼짐 at 165,65
+418	1920x1080	10-cheer.png	기뻐하는 손님	3	3	0	4	2	9.94	9.31633	19.2	소리 꺼짐 at 180,68
+418	2622x1206	10-cheer.png	기뻐하는 손님	3	3	0	4	2	9.94	9.31633	25.654	소리 꺼짐 at 499,193
+419	640x360	detail/round-receipt.png	한 판 정산	2	2	0	4	2	7.542	6.49423	42.0	다음 판 시작 at 351,97
+419	852x393	detail/round-receipt.png	한 판 정산	2	2	0	4	2	7.542	6.49423	34.84	다음 판 시작 at 469,115
+419	1920x1080	detail/round-receipt.png	한 판 정산	2	2	0	4	2	7.542	6.49423	24.0	다음 판 시작 at 1088,394
+419	2622x1206	detail/round-receipt.png	한 판 정산	2	2	0	4	2	7.542	6.49423	31.582	다음 판 시작 at 1452,388
+420	640x360	detail/oven-burnt.png	빵이 탔을 때	4	4	0	7	3	6.494	4.74927	34.56	버리기 at 312,59
+420	852x393	detail/oven-burnt.png	빵이 탔을 때	4	4	0	7	3	6.494	4.74927	28.668	버리기 at 418,63
+420	1920x1080	detail/oven-burnt.png	빵이 탔을 때	4	4	0	7	3	6.494	4.74927	19.2	버리기 at 946,73
+420	2622x1206	detail/oven-burnt.png	빵이 탔을 때	4	4	0	7	3	6.494	4.74927	25.654	버리기 at 1288,187
+421	640x360	detail/serve-Cake.png	케이크 전달	3	3	0	4	2	9.94	9.31633	34.56	소리 꺼짐 at 131,61
+421	852x393	detail/serve-Cake.png	케이크 전달	3	3	0	4	2	9.94	9.31633	28.668	소리 꺼짐 at 165,65
+421	1920x1080	detail/serve-Cake.png	케이크 전달	3	3	0	4	2	9.94	9.31633	19.2	소리 꺼짐 at 180,68
+421	2622x1206	detail/serve-Cake.png	케이크 전달	3	3	0	4	2	9.94	9.31633	25.654	소리 꺼짐 at 499,193
+422	640x360	detail/serve-Croissant.png	크루아상 전달	3	3	0	4	2	9.94	9.31633	34.56	소리 꺼짐 at 131,61
+422	852x393	detail/serve-Croissant.png	크루아상 전달	3	3	0	4	2	9.94	9.31633	28.668	소리 꺼짐 at 165,65
+422	1920x1080	detail/serve-Croissant.png	크루아상 전달	3	3	0	4	2	9.94	9.31633	19.2	소리 꺼짐 at 180,68
+422	2622x1206	detail/serve-Croissant.png	크루아상 전달	3	3	0	4	2	9.94	9.31633	25.654	소리 꺼짐 at 499,193
+423	640x360	11-receipt.png	하루 영수증	2	2	0	4	2	7.542	6.49423	42.0	내일 문 열기 at 351,97
+423	852x393	11-receipt.png	하루 영수증	2	2	0	4	2	7.542	6.49423	34.84	내일 문 열기 at 468,115
+423	1920x1080	11-receipt.png	하루 영수증	2	2	0	4	2	7.542	6.49423	24.0	내일 문 열기 at 1085,394
+423	2622x1206	11-receipt.png	하루 영수증	2	2	0	4	2	7.542	6.49423	31.582	내일 문 열기 at 1446,388
+424	640x360	12-tomorrow.png	다음 날	5	5	0	6	3	7.542	6.49423	34.56	반죽하기 at 299,59
+424	852x393	12-tomorrow.png	다음 날	5	5	0	6	3	7.542	6.49423	28.668	반죽하기 at 405,63
+424	1920x1080	12-tomorrow.png	다음 날	5	5	0	6	3	7.542	6.49423	19.2	반죽하기 at 921,73
+424	2622x1206	12-tomorrow.png	다음 날	5	5	0	6	3	7.542	6.49423	25.654	반죽하기 at 1251,187
+425	640x360	queue/queue-2.png	두 번째 손님	5	5	0	6	3	7.542	6.49423	34.56	오븐에 쏙 at 295,60
+425	852x393	queue/queue-2.png	두 번째 손님	5	5	0	6	3	7.542	6.49423	28.668	오븐에 쏙 at 400,64
+425	1920x1080	queue/queue-2.png	두 번째 손님	5	5	0	6	3	7.542	6.49423	19.2	오븐에 쏙 at 918,74
+425	2622x1206	queue/queue-2.png	두 번째 손님	5	5	0	6	3	7.542	6.49423	25.654	오븐에 쏙 at 1240,190
+426	640x360	queue/queue-3.png	세 번째 손님	5	5	0	6	3	7.542	6.49423	34.56	오븐에 쏙 at 295,60
+426	852x393	queue/queue-3.png	세 번째 손님	5	5	0	6	3	7.542	6.49423	28.668	오븐에 쏙 at 400,64
+426	1920x1080	queue/queue-3.png	세 번째 손님	5	5	0	6	3	7.542	6.49423	19.2	오븐에 쏙 at 918,74
+426	2622x1206	queue/queue-3.png	세 번째 손님	5	5	0	6	3	7.542	6.49423	25.654	오븐에 쏙 at 1240,190
+427	640x360	queue/queue-oven.png	오븐과 대기 줄	4	4	0	7	3	7.542	6.49423	34.56	부채질 at 307,59
+427	852x393	queue/queue-oven.png	오븐과 대기 줄	4	4	0	7	3	7.542	6.49423	28.668	부채질 at 412,63
+427	1920x1080	queue/queue-oven.png	오븐과 대기 줄	4	4	0	7	3	7.542	6.49423	19.2	부채질 at 938,73
+427	2622x1206	queue/queue-oven.png	오븐과 대기 줄	4	4	0	7	3	7.542	6.49423	25.654	부채질 at 1275,187
+428	640x360	queue/queue-advance.png	줄이 앞으로 이동	5	5	0	6	3	7.542	6.49423	34.56	반죽하기 at 299,59
+428	852x393	queue/queue-advance.png	줄이 앞으로 이동	5	5	0	6	3	7.542	6.49423	28.668	반죽하기 at 405,63
+428	1920x1080	queue/queue-advance.png	줄이 앞으로 이동	5	5	0	6	3	7.542	6.49423	19.2	반죽하기 at 921,73
+428	2622x1206	queue/queue-advance.png	줄이 앞으로 이동	5	5	0	6	3	7.542	6.49423	25.654	반죽하기 at 1251,187
+429	640x360	lessons/lesson-01-profile.png	내 고양이 고르기	8	8	1	10	8	7.542	6.49423	34.56	빵집 문 열기 at 289,59
+429	852x393	lessons/lesson-01-profile.png	내 고양이 고르기	8	8	1	10	8	7.542	6.49423	28.668	빵집 문 열기 at 394,63
+429	1920x1080	lessons/lesson-01-profile.png	내 고양이 고르기	8	8	1	10	8	7.542	6.49423	19.2	빵집 문 열기 at 905,73
+429	2622x1206	lessons/lesson-01-profile.png	내 고양이 고르기	8	8	1	10	8	7.542	6.49423	25.654	빵집 문 열기 at 1225,187
+430	640x360	lessons/lesson-02-order.png	첫 주문 안내	6	6	0	8	4	7.542	6.49423	34.56	반죽하기 at 299,59
+430	852x393	lessons/lesson-02-order.png	첫 주문 안내	6	6	0	8	4	7.542	6.49423	28.668	반죽하기 at 405,63
+430	1920x1080	lessons/lesson-02-order.png	첫 주문 안내	6	6	0	8	4	7.542	6.49423	19.2	반죽하기 at 921,73
+430	2622x1206	lessons/lesson-02-order.png	첫 주문 안내	6	6	0	8	4	7.542	6.49423	25.654	반죽하기 at 1251,187
+431	640x360	lessons/lesson-03-oven.png	오븐 안내	6	6	0	8	4	7.542	6.49423	34.56	오븐에 쏙 at 295,60
+431	852x393	lessons/lesson-03-oven.png	오븐 안내	6	6	0	8	4	7.542	6.49423	28.668	오븐에 쏙 at 400,64
+431	1920x1080	lessons/lesson-03-oven.png	오븐 안내	6	6	0	8	4	7.542	6.49423	19.2	오븐에 쏙 at 918,74
+431	2622x1206	lessons/lesson-03-oven.png	오븐 안내	6	6	0	8	4	7.542	6.49423	25.654	오븐에 쏙 at 1240,190
+432	640x360	lessons/lesson-04-assist.png	굽기 도움	4	4	0	8	3	5.299	4.74927	34.56	빵 꺼내기 at 298,59
+432	852x393	lessons/lesson-04-assist.png	굽기 도움	4	4	0	8	3	5.299	4.74927	28.668	빵 꺼내기 at 403,63
+432	1920x1080	lessons/lesson-04-assist.png	굽기 도움	4	4	0	8	3	5.299	4.74927	19.2	빵 꺼내기 at 919,73
+432	2622x1206	lessons/lesson-04-assist.png	굽기 도움	4	4	0	8	3	5.299	4.74927	25.654	빵 꺼내기 at 1247,187
+433	640x360	lessons/lesson-05-serve.png	건네기 안내	6	6	1	7	4	7.542	6.49423	34.56	건네기 at 305,59
+433	852x393	lessons/lesson-05-serve.png	건네기 안내	6	6	1	7	4	7.542	6.49423	28.668	건네기 at 411,63
+433	1920x1080	lessons/lesson-05-serve.png	건네기 안내	6	6	1	7	4	7.542	6.49423	19.2	건네기 at 933,73
+433	2622x1206	lessons/lesson-05-serve.png	건네기 안내	6	6	1	7	4	7.542	6.49423	25.654	건네기 at 1269,187
+434	640x360	lessons/lesson-06-payday.png	정산 기다리기	4	4	0	6	3	9.94	9.31633	34.56	소리 꺼짐 at 131,61
+434	852x393	lessons/lesson-06-payday.png	정산 기다리기	4	4	0	6	3	9.94	9.31633	28.668	소리 꺼짐 at 165,65
+434	1920x1080	lessons/lesson-06-payday.png	정산 기다리기	4	4	0	6	3	9.94	9.31633	19.2	소리 꺼짐 at 180,68
+434	2622x1206	lessons/lesson-06-payday.png	정산 기다리기	4	4	0	6	3	9.94	9.31633	25.654	소리 꺼짐 at 499,193
+435	640x360	lessons/lesson-07-receipt.png	첫 선물	1	1	0	3	1	7.542	6.49423	42.0	첫 선물 받기 at 287,98
+435	852x393	lessons/lesson-07-receipt.png	첫 선물	1	1	0	3	1	7.542	6.49423	34.84	첫 선물 받기 at 394,115
+435	1920x1080	lessons/lesson-07-receipt.png	첫 선물	1	1	0	3	1	7.542	6.49423	24.0	첫 선물 받기 at 919,394
+435	2622x1206	lessons/lesson-07-receipt.png	첫 선물	1	1	0	3	1	7.542	6.49423	31.582	첫 선물 받기 at 1219,389
+436	640x360	lessons/lesson-08-pot.png	화분 놓기	2	2	0	4	2	7.542	6.49423	42.0	화분 놓기 at 278,122
+436	852x393	lessons/lesson-08-pot.png	화분 놓기	2	2	0	4	2	7.542	6.49423	34.84	화분 놓기 at 312,140
+436	1920x1080	lessons/lesson-08-pot.png	화분 놓기	2	2	0	4	2	7.542	6.49423	24.0	화분 놓기 at 444,435
+436	2622x1206	lessons/lesson-08-pot.png	화분 놓기	2	2	0	4	2	7.542	6.49423	31.582	화분 놓기 at 874,455
+437	640x360	lessons/lesson-09-decor.png	꾸미기 보상	2	2	0	4	2	7.542	6.49423	42.0	보상 받기 at 269,123
+437	852x393	lessons/lesson-09-decor.png	꾸미기 보상	2	2	0	4	2	7.542	6.49423	34.84	보상 받기 at 303,141
+437	1920x1080	lessons/lesson-09-decor.png	꾸미기 보상	2	2	0	4	2	7.542	6.49423	24.0	보상 받기 at 427,437
+437	2622x1206	lessons/lesson-09-decor.png	꾸미기 보상	2	2	0	4	2	7.542	6.49423	31.582	보상 받기 at 850,457
+438	640x360	lessons/lesson-10-share.png	첫 영업 카드	2	2	0	4	2	7.542	6.49423	42.0	공유하기 at 274,122
+438	852x393	lessons/lesson-10-share.png	첫 영업 카드	2	2	0	4	2	7.542	6.49423	34.84	공유하기 at 307,140
+438	1920x1080	lessons/lesson-10-share.png	첫 영업 카드	2	2	0	4	2	7.542	6.49423	24.0	공유하기 at 436,435
+438	2622x1206	lessons/lesson-10-share.png	첫 영업 카드	2	2	0	4	2	7.542	6.49423	31.582	공유하기 at 861,455
+439	640x360	lessons/lesson-11-free.png	자유 영업	2	2	0	4	2	7.542	6.49423	42.0	다음 판 시작 at 351,97
+439	852x393	lessons/lesson-11-free.png	자유 영업	2	2	0	4	2	7.542	6.49423	34.84	다음 판 시작 at 469,115
+439	1920x1080	lessons/lesson-11-free.png	자유 영업	2	2	0	4	2	7.542	6.49423	24.0	다음 판 시작 at 1088,394
+439	2622x1206	lessons/lesson-11-free.png	자유 영업	2	2	0	4	2	7.542	6.49423	31.582	다음 판 시작 at 1452,388
+440	640x360	invest/invest-receipt.png	투자 전 영수증	2	2	0	4	2	7.542	6.49423	42.0	다음 판 시작 at 351,97
+440	852x393	invest/invest-receipt.png	투자 전 영수증	2	2	0	4	2	7.542	6.49423	34.84	다음 판 시작 at 469,115
+440	1920x1080	invest/invest-receipt.png	투자 전 영수증	2	2	0	4	2	7.542	6.49423	24.0	다음 판 시작 at 1088,394
+440	2622x1206	invest/invest-receipt.png	투자 전 영수증	2	2	0	4	2	7.542	6.49423	31.582	다음 판 시작 at 1452,388
+441	640x360	invest/invest-shelf.png	선반 투자	6	6	1	10	8	7.542	6.49423	34.56	300골드로 투자 at 340,68
+441	852x393	invest/invest-shelf.png	선반 투자	6	6	1	10	8	7.542	6.49423	28.668	300골드로 투자 at 448,73
+441	1920x1080	invest/invest-shelf.png	선반 투자	6	6	1	10	8	7.542	6.49423	19.2	300골드로 투자 at 1049,324
+441	2622x1206	invest/invest-shelf.png	선반 투자	6	6	1	10	8	7.542	6.49423	25.654	300골드로 투자 at 1390,245
+442	640x360	invest/invest-bought.png	투자 완료	5	5	0	10	7	9.316	9.31633	34.56	멜론빵 at 177,206
+442	852x393	invest/invest-bought.png	투자 완료	5	5	0	10	7	9.316	9.31633	28.668	멜론빵 at 281,224
+442	1920x1080	invest/invest-bought.png	투자 완료	5	5	0	10	7	9.316	9.31633	19.2	멜론빵 at 609,582
+442	2622x1206	invest/invest-bought.png	투자 완료	5	5	0	10	7	9.316	9.31633	25.654	멜론빵 at 869,696
+443	640x360	invest/invest-settled.png	투자 후 정산	2	2	0	4	2	7.542	6.49423	42.0	다음 판 시작 at 351,97
+443	852x393	invest/invest-settled.png	투자 후 정산	2	2	0	4	2	7.542	6.49423	34.84	다음 판 시작 at 469,115
+443	1920x1080	invest/invest-settled.png	투자 후 정산	2	2	0	4	2	7.542	6.49423	24.0	다음 판 시작 at 1088,394
+443	2622x1206	invest/invest-settled.png	투자 후 정산	2	2	0	4	2	7.542	6.49423	31.582	다음 판 시작 at 1452,388
+444	640x360	invest/invest-order.png	다음 주문	5	5	0	6	3	7.542	6.49423	34.56	반죽하기 at 299,59
+444	852x393	invest/invest-order.png	다음 주문	5	5	0	6	3	7.542	6.49423	28.668	반죽하기 at 405,63
+444	1920x1080	invest/invest-order.png	다음 주문	5	5	0	6	3	7.542	6.49423	19.2	반죽하기 at 921,73
+444	2622x1206	invest/invest-order.png	다음 주문	5	5	0	6	3	7.542	6.49423	25.654	반죽하기 at 1251,187
+445	640x360	invest/invest-serve.png	투자 후 전달	3	3	0	4	2	9.94	9.31633	34.56	소리 꺼짐 at 131,61
+445	852x393	invest/invest-serve.png	투자 후 전달	3	3	0	4	2	9.94	9.31633	28.668	소리 꺼짐 at 165,65
+445	1920x1080	invest/invest-serve.png	투자 후 전달	3	3	0	4	2	9.94	9.31633	19.2	소리 꺼짐 at 180,68
+445	2622x1206	invest/invest-serve.png	투자 후 전달	3	3	0	4	2	9.94	9.31633	25.654	소리 꺼짐 at 499,193
+446	640x360	bubble/bubble-cheese.png	치즈빵 주문	5	5	0	6	3	7.542	6.49423	34.56	반죽하기 at 299,59
+446	852x393	bubble/bubble-cheese.png	치즈빵 주문	5	5	0	6	3	7.542	6.49423	28.668	반죽하기 at 405,63
+446	1920x1080	bubble/bubble-cheese.png	치즈빵 주문	5	5	0	6	3	7.542	6.49423	19.2	반죽하기 at 921,73
+446	2622x1206	bubble/bubble-cheese.png	치즈빵 주문	5	5	0	6	3	7.542	6.49423	25.654	반죽하기 at 1251,187
+447	640x360	bubble/bubble-croissant.png	크루아상 주문	5	5	0	6	3	7.542	6.49423	34.56	반죽하기 at 299,59
+447	852x393	bubble/bubble-croissant.png	크루아상 주문	5	5	0	6	3	7.542	6.49423	28.668	반죽하기 at 405,63
+447	1920x1080	bubble/bubble-croissant.png	크루아상 주문	5	5	0	6	3	7.542	6.49423	19.2	반죽하기 at 921,73
+447	2622x1206	bubble/bubble-croissant.png	크루아상 주문	5	5	0	6	3	7.542	6.49423	25.654	반죽하기 at 1251,187
+448	640x360	bubble/bubble-cake.png	딸기 케이크 주문	5	5	0	6	3	7.542	6.49423	34.56	반죽하기 at 299,59
+448	852x393	bubble/bubble-cake.png	딸기 케이크 주문	5	5	0	6	3	7.542	6.49423	28.668	반죽하기 at 405,63
+448	1920x1080	bubble/bubble-cake.png	딸기 케이크 주문	5	5	0	6	3	7.542	6.49423	19.2	반죽하기 at 921,73
+448	2622x1206	bubble/bubble-cake.png	딸기 케이크 주문	5	5	0	6	3	7.542	6.49423	25.654	반죽하기 at 1251,187
+449	640x360	bubble/bubble-melon.png	멜론빵 주문	5	5	0	6	3	7.542	6.49423	34.56	반죽하기 at 299,59
+449	852x393	bubble/bubble-melon.png	멜론빵 주문	5	5	0	6	3	7.542	6.49423	28.668	반죽하기 at 405,63
+449	1920x1080	bubble/bubble-melon.png	멜론빵 주문	5	5	0	6	3	7.542	6.49423	19.2	반죽하기 at 921,73
+449	2622x1206	bubble/bubble-melon.png	멜론빵 주문	5	5	0	6	3	7.542	6.49423	25.654	반죽하기 at 1251,187
+450	640x360	bubble/bubble-baguette.png	바게트 주문	5	5	0	6	3	7.542	6.49423	34.56	반죽하기 at 299,59
+450	852x393	bubble/bubble-baguette.png	바게트 주문	5	5	0	6	3	7.542	6.49423	28.668	반죽하기 at 405,63
+450	1920x1080	bubble/bubble-baguette.png	바게트 주문	5	5	0	6	3	7.542	6.49423	19.2	반죽하기 at 921,73
+450	2622x1206	bubble/bubble-baguette.png	바게트 주문	5	5	0	6	3	7.542	6.49423	25.654	반죽하기 at 1251,187
+451	640x360	bubble/bubble-donut.png	초코 도넛 주문	5	5	0	6	3	7.542	6.49423	34.56	반죽하기 at 299,59
+451	852x393	bubble/bubble-donut.png	초코 도넛 주문	5	5	0	6	3	7.542	6.49423	28.668	반죽하기 at 405,63
+451	1920x1080	bubble/bubble-donut.png	초코 도넛 주문	5	5	0	6	3	7.542	6.49423	19.2	반죽하기 at 921,73
+451	2622x1206	bubble/bubble-donut.png	초코 도넛 주문	5	5	0	6	3	7.542	6.49423	25.654	반죽하기 at 1251,187

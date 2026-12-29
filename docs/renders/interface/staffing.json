@@ -34,8 +34,9 @@
       },
       "special": 0,
       "windowPick": 0,
+      "previousFeature": 0,
       "post": {
-        "elapsed": 31063,
+        "elapsed": 31007,
         "issue": 0,
         "left": 0,
         "tip": 0,
@@ -85,7 +86,7 @@
       0
     ],
     "missionGold": 0,
-    "savedUtc": 1798424759
+    "savedUtc": 1798519382
   },
   {
     "event": "tables-estimate",
@@ -122,8 +123,9 @@
       },
       "special": 0,
       "windowPick": 0,
+      "previousFeature": 0,
       "post": {
-        "elapsed": 31063,
+        "elapsed": 31007,
         "issue": 0,
         "left": 0,
         "tip": 0,
@@ -173,7 +175,7 @@
       0
     ],
     "missionGold": 0,
-    "savedUtc": 1798424759
+    "savedUtc": 1798519382
   },
   {
     "event": "tables-built",
@@ -210,8 +212,9 @@
       },
       "special": 0,
       "windowPick": 0,
+      "previousFeature": 0,
       "post": {
-        "elapsed": 31652,
+        "elapsed": 31619,
         "issue": 0,
         "left": 0,
         "tip": 0,
@@ -261,7 +264,7 @@
       0
     ],
     "missionGold": 0,
-    "savedUtc": 1798424764
+    "savedUtc": 1798519388
   },
   {
     "event": "waiting-for-floor",
@@ -298,6 +301,7 @@
       },
       "special": 0,
       "windowPick": 0,
+      "previousFeature": 0,
       "post": {
         "elapsed": 90000,
         "issue": 0,
@@ -349,7 +353,7 @@
       0
     ],
     "missionGold": 0,
-    "savedUtc": 1798424867
+    "savedUtc": 1798519490
   },
   {
     "event": "can-expand",
@@ -386,6 +390,7 @@
       },
       "special": 0,
       "windowPick": 0,
+      "previousFeature": 0,
       "post": {
         "elapsed": 90000,
         "issue": 0,
@@ -437,7 +442,7 @@
       0
     ],
     "missionGold": 0,
-    "savedUtc": 1798424936
+    "savedUtc": 1798519560
   },
   {
     "event": "floor-estimate",
@@ -474,6 +479,7 @@
       },
       "special": 0,
       "windowPick": 0,
+      "previousFeature": 0,
       "post": {
         "elapsed": 90000,
         "issue": 0,
@@ -525,7 +531,7 @@
       0
     ],
     "missionGold": 0,
-    "savedUtc": 1798424936
+    "savedUtc": 1798519560
   },
   {
     "event": "floor-built",
@@ -562,6 +568,7 @@
       },
       "special": 0,
       "windowPick": 0,
+      "previousFeature": 0,
       "post": {
         "elapsed": 90000,
         "issue": 0,
@@ -613,7 +620,7 @@
       0
     ],
     "missionGold": 0,
-    "savedUtc": 1798424941
+    "savedUtc": 1798519565
   },
   {
     "event": "can-hire",
@@ -650,6 +657,7 @@
       },
       "special": 0,
       "windowPick": 0,
+      "previousFeature": 0,
       "post": {
         "elapsed": 90000,
         "issue": 0,
@@ -701,7 +709,7 @@
       0
     ],
     "missionGold": 0,
-    "savedUtc": 1798425032
+    "savedUtc": 1798519655
   },
   {
     "event": "hire-estimate",
@@ -738,6 +746,7 @@
       },
       "special": 0,
       "windowPick": 0,
+      "previousFeature": 0,
       "post": {
         "elapsed": 90000,
         "issue": 0,
@@ -789,7 +798,7 @@
       0
     ],
     "missionGold": 0,
-    "savedUtc": 1798425032
+    "savedUtc": 1798519655
   },
   {
     "event": "hire-built",
@@ -826,6 +835,7 @@
       },
       "special": 0,
       "windowPick": 0,
+      "previousFeature": 0,
       "post": {
         "elapsed": 90000,
         "issue": 0,
@@ -877,7 +887,7 @@
       0
     ],
     "missionGold": 0,
-    "savedUtc": 1798425037
+    "savedUtc": 1798519660
   },
   {
     "event": "clerk-sale",
@@ -914,6 +924,7 @@
       },
       "special": 0,
       "windowPick": 0,
+      "previousFeature": 0,
       "post": {
         "elapsed": 90000,
         "issue": 0,
@@ -925,8 +936,8 @@
     "team": [
       {
         "duty": 1,
-        "fatigue": 20606,
-        "worked": 4606,
+        "fatigue": 20540,
+        "worked": 4540,
         "breaks": 0,
         "tasks": 1,
         "practice": {
@@ -965,7 +976,7 @@
       0
     ],
     "missionGold": 0,
-    "savedUtc": 1798425042
+    "savedUtc": 1798519665
   },
   {
     "event": "baker",
@@ -1002,6 +1013,7 @@
       },
       "special": 0,
       "windowPick": 0,
+      "previousFeature": 0,
       "post": {
         "elapsed": 90000,
         "issue": 0,
@@ -1013,8 +1025,8 @@
     "team": [
       {
         "duty": 3,
-        "fatigue": 26518,
-        "worked": 10518,
+        "fatigue": 26754,
+        "worked": 10754,
         "breaks": 0,
         "tasks": 1,
         "practice": {
@@ -1053,7 +1065,7 @@
       0
     ],
     "missionGold": 0,
-    "savedUtc": 1798425052
+    "savedUtc": 1798519676
   },
   {
     "event": "register",
@@ -1090,6 +1102,7 @@
       },
       "special": 0,
       "windowPick": 0,
+      "previousFeature": 0,
       "post": {
         "elapsed": 90000,
         "issue": 0,
@@ -1101,8 +1114,8 @@
     "team": [
       {
         "duty": 1,
-        "fatigue": 46119,
-        "worked": 14119,
+        "fatigue": 46067,
+        "worked": 14067,
         "breaks": 0,
         "tasks": 2,
         "practice": {
@@ -1141,6 +1154,6 @@
       0
     ],
     "missionGold": 0,
-    "savedUtc": 1798425055
+    "savedUtc": 1798519679
   }
 ]

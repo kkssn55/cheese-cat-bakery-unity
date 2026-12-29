@@ -532,7 +532,7 @@
       "refusedLimit": 0
     },
     "missionGold": 0,
-    "step": 2
+    "step": 3
   },
   {
     "event": "first-3",
@@ -1709,7 +1709,7 @@
       "refusedLimit": 0
     },
     "missionGold": 0,
-    "step": 2
+    "step": 3
   },
   {
     "event": "next-2",
@@ -2358,9 +2358,9 @@
     "menu": 0,
     "day": 2,
     "opening": 45,
-    "cash": 79,
+    "cash": 89,
     "sales": 58,
-    "materials": 24,
+    "materials": 14,
     "purchases": 0,
     "completed": 6,
     "automatic": true,
@@ -2458,7 +2458,7 @@
       "refusedLimit": 8
     },
     "missionGold": 0,
-    "step": 1
+    "step": 0
   },
   {
     "event": "roll-7",

@@ -1,5 +1,5 @@
 {
-  "receiptSHA256": "fb14684bcc805c8b06534f5e0d99e6ff62634bc5f68649962d6b2e48725bb843",
+  "receiptSHA256": "6e380766a082b714f9edada4797528fa512001af68dfded6f0437c122673901d",
   "events": [
     {
       "cash": 40,
@@ -8,7 +8,7 @@
       "completed": 0,
       "materials": 0,
       "sales": 0,
-      "savedUtc": 1798425065,
+      "savedUtc": 1798524011,
       "savedMode": 1,
       "automatic": false,
       "missionId": 0,
@@ -46,7 +46,7 @@
       },
       "label": "automatic-off",
       "revision": 3,
-      "observedUtc": "2026-12-28T02:31:07.474+00:00"
+      "observedUtc": "2026-12-29T06:00:12.775+00:00"
     },
     {
       "cash": 40,
@@ -55,7 +55,7 @@
       "completed": 0,
       "materials": 0,
       "sales": 0,
-      "savedUtc": 1798425070,
+      "savedUtc": 1798524015,
       "savedMode": 1,
       "automatic": false,
       "missionId": 0,
@@ -93,7 +93,7 @@
       },
       "label": "one-closed",
       "revision": 4,
-      "observedUtc": "2026-12-28T02:31:10.260+00:00"
+      "observedUtc": "2026-12-29T06:00:15.884+00:00"
     },
     {
       "cash": 40,
@@ -102,7 +102,7 @@
       "completed": 0,
       "materials": 0,
       "sales": 0,
-      "savedUtc": 1798425106,
+      "savedUtc": 1798524051,
       "savedMode": 1,
       "automatic": false,
       "missionId": 0,
@@ -124,7 +124,7 @@
         0
       ],
       "slip": {
-        "elapsed": 34,
+        "elapsed": 35,
         "limit": 28800,
         "mode": 1,
         "sold": 0,
@@ -139,8 +139,8 @@
         "overBudget": 0
       },
       "label": "off-return",
-      "revision": 7,
-      "observedUtc": "2026-12-28T02:31:48.051+00:00"
+      "revision": 6,
+      "observedUtc": "2026-12-29T06:00:53.461+00:00"
     },
     {
       "cash": 25,
@@ -149,7 +149,7 @@
       "completed": 0,
       "materials": 15,
       "sales": 0,
-      "savedUtc": 1798425116,
+      "savedUtc": 1798524062,
       "savedMode": 2,
       "automatic": true,
       "missionId": 0,
@@ -186,8 +186,8 @@
         "overBudget": 0
       },
       "label": "cooking",
-      "revision": 12,
-      "observedUtc": "2026-12-28T02:31:56.868+00:00"
+      "revision": 11,
+      "observedUtc": "2026-12-29T06:01:02.338+00:00"
     },
     {
       "cash": 25,
@@ -196,7 +196,7 @@
       "completed": 0,
       "materials": 15,
       "sales": 0,
-      "savedUtc": 1798425118,
+      "savedUtc": 1798524063,
       "savedMode": 2,
       "automatic": true,
       "missionId": 0,
@@ -233,8 +233,8 @@
         "overBudget": 0
       },
       "label": "two-closed",
-      "revision": 13,
-      "observedUtc": "2026-12-28T02:31:58.498+00:00"
+      "revision": 12,
+      "observedUtc": "2026-12-29T06:01:03.816+00:00"
     },
     {
       "cash": 35,
@@ -243,7 +243,7 @@
       "completed": 1,
       "materials": 15,
       "sales": 10,
-      "savedUtc": 1798425305,
+      "savedUtc": 1798524249,
       "savedMode": 2,
       "automatic": true,
       "missionId": 0,
@@ -280,8 +280,8 @@
         "overBudget": 0
       },
       "label": "first-receipt",
-      "revision": 16,
-      "observedUtc": "2026-12-28T02:35:07.665+00:00"
+      "revision": 14,
+      "observedUtc": "2026-12-29T06:04:11.296+00:00"
     },
     {
       "cash": 35,
@@ -290,7 +290,7 @@
       "completed": 1,
       "materials": 15,
       "sales": 10,
-      "savedUtc": 1798425311,
+      "savedUtc": 1798524255,
       "savedMode": 2,
       "automatic": true,
       "missionId": 0,
@@ -327,8 +327,8 @@
         "overBudget": 0
       },
       "label": "three-closed",
-      "revision": 17,
-      "observedUtc": "2026-12-28T02:35:12.169+00:00"
+      "revision": 15,
+      "observedUtc": "2026-12-29T06:04:15.228+00:00"
     },
     {
       "cash": 35,
@@ -337,7 +337,7 @@
       "completed": 1,
       "materials": 15,
       "sales": 10,
-      "savedUtc": 1798425317,
+      "savedUtc": 1798524258,
       "savedMode": 2,
       "automatic": true,
       "missionId": 0,
@@ -374,8 +374,8 @@
         "overBudget": 0
       },
       "label": "receipt-reopened",
-      "revision": 20,
-      "observedUtc": "2026-12-28T02:35:19.322+00:00"
+      "revision": 17,
+      "observedUtc": "2026-12-29T06:04:20.060+00:00"
     },
     {
       "cash": 35,
@@ -384,7 +384,7 @@
       "completed": 1,
       "materials": 15,
       "sales": 10,
-      "savedUtc": 1798425321,
+      "savedUtc": 1798524262,
       "savedMode": 2,
       "automatic": true,
       "missionId": 0,
@@ -421,8 +421,8 @@
         "overBudget": 0
       },
       "label": "dismissed",
-      "revision": 21,
-      "observedUtc": "2026-12-28T02:35:22.922+00:00"
+      "revision": 18,
+      "observedUtc": "2026-12-29T06:04:23.482+00:00"
     },
     {
       "cash": 39,
@@ -431,7 +431,7 @@
       "completed": 2,
       "materials": 29,
       "sales": 28,
-      "savedUtc": 1798425341,
+      "savedUtc": 1798524281,
       "savedMode": 2,
       "automatic": true,
       "missionId": 0,
@@ -468,8 +468,8 @@
         "overBudget": 0
       },
       "label": "sale-1",
-      "revision": 28,
-      "observedUtc": "2026-12-28T02:35:41.674+00:00"
+      "revision": 25,
+      "observedUtc": "2026-12-29T06:04:42.051+00:00"
     },
     {
       "cash": 44,
@@ -478,13 +478,13 @@
       "completed": 3,
       "materials": 34,
       "sales": 38,
-      "savedUtc": 1798425346,
+      "savedUtc": 1798524287,
       "savedMode": 2,
       "automatic": true,
       "missionId": 0,
       "missionProgress": 2,
       "missionGold": 0,
-      "step": 3,
+      "step": 2,
       "count": 1,
       "version": 6,
       "stock": [
@@ -515,8 +515,8 @@
         "overBudget": 0
       },
       "label": "sale-2",
-      "revision": 34,
-      "observedUtc": "2026-12-28T02:35:46.859+00:00"
+      "revision": 30,
+      "observedUtc": "2026-12-29T06:04:47.118+00:00"
     },
     {
       "cash": 42,
@@ -525,7 +525,7 @@
       "completed": 5,
       "materials": 46,
       "sales": 48,
-      "savedUtc": 1798425371,
+      "savedUtc": 1798524311,
       "savedMode": 2,
       "automatic": true,
       "missionId": 0,
@@ -562,8 +562,8 @@
         "overBudget": 0
       },
       "label": "sale-3",
-      "revision": 46,
-      "observedUtc": "2026-12-28T02:36:11.088+00:00"
+      "revision": 44,
+      "observedUtc": "2026-12-29T06:05:11.408+00:00"
     },
     {
       "cash": 52,
@@ -572,7 +572,7 @@
       "completed": 1,
       "materials": 0,
       "sales": 10,
-      "savedUtc": 1798425376,
+      "savedUtc": 1798524316,
       "savedMode": 2,
       "automatic": true,
       "missionId": 0,
@@ -609,8 +609,8 @@
         "overBudget": 0
       },
       "label": "sale-4",
-      "revision": 50,
-      "observedUtc": "2026-12-28T02:36:16.223+00:00"
+      "revision": 48,
+      "observedUtc": "2026-12-29T06:05:16.612+00:00"
     },
     {
       "cash": 62,
@@ -619,7 +619,7 @@
       "completed": 3,
       "materials": 8,
       "sales": 28,
-      "savedUtc": 1798425400,
+      "savedUtc": 1798524340,
       "savedMode": 2,
       "automatic": true,
       "missionId": 0,
@@ -656,8 +656,8 @@
         "overBudget": 0
       },
       "label": "sale-5",
-      "revision": 62,
-      "observedUtc": "2026-12-28T02:36:40.380+00:00"
+      "revision": 60,
+      "observedUtc": "2026-12-29T06:05:40.737+00:00"
     },
     {
       "cash": 67,
@@ -666,7 +666,7 @@
       "completed": 4,
       "materials": 13,
       "sales": 38,
-      "savedUtc": 1798425405,
+      "savedUtc": 1798524345,
       "savedMode": 2,
       "automatic": true,
       "missionId": 0,
@@ -703,8 +703,8 @@
         "overBudget": 0
       },
       "label": "sale-6",
-      "revision": 68,
-      "observedUtc": "2026-12-28T02:36:45.496+00:00"
+      "revision": 65,
+      "observedUtc": "2026-12-29T06:05:45.928+00:00"
     },
     {
       "cash": 85,
@@ -713,7 +713,7 @@
       "completed": 5,
       "materials": 13,
       "sales": 56,
-      "savedUtc": 1798425410,
+      "savedUtc": 1798524350,
       "savedMode": 2,
       "automatic": true,
       "missionId": 0,
@@ -750,8 +750,8 @@
         "overBudget": 0
       },
       "label": "sale-7",
-      "revision": 71,
-      "observedUtc": "2026-12-28T02:36:50.626+00:00"
+      "revision": 68,
+      "observedUtc": "2026-12-29T06:05:50.989+00:00"
     },
     {
       "cash": 95,
@@ -760,7 +760,7 @@
       "completed": 6,
       "materials": 13,
       "sales": 66,
-      "savedUtc": 1798425415,
+      "savedUtc": 1798524356,
       "savedMode": 2,
       "automatic": true,
       "missionId": 0,
@@ -797,8 +797,8 @@
         "overBudget": 0
       },
       "label": "sale-8",
-      "revision": 74,
-      "observedUtc": "2026-12-28T02:36:55.732+00:00"
+      "revision": 71,
+      "observedUtc": "2026-12-29T06:05:56.185+00:00"
     },
     {
       "cash": 92,
@@ -807,7 +807,7 @@
       "completed": 8,
       "materials": 26,
       "sales": 76,
-      "savedUtc": 1798425439,
+      "savedUtc": 1798524380,
       "savedMode": 2,
       "automatic": true,
       "missionId": 0,
@@ -844,8 +844,8 @@
         "overBudget": 0
       },
       "label": "sale-9",
-      "revision": 88,
-      "observedUtc": "2026-12-28T02:37:19.974+00:00"
+      "revision": 85,
+      "observedUtc": "2026-12-29T06:06:20.350+00:00"
     },
     {
       "cash": 92,
@@ -854,7 +854,7 @@
       "completed": 8,
       "materials": 26,
       "sales": 76,
-      "savedUtc": 1798425439,
+      "savedUtc": 1798524380,
       "savedMode": 2,
       "automatic": true,
       "missionId": 0,
@@ -891,8 +891,8 @@
         "overBudget": 0
       },
       "label": "before-reward",
-      "revision": 88,
-      "observedUtc": "2026-12-28T02:37:22.381+00:00"
+      "revision": 85,
+      "observedUtc": "2026-12-29T06:06:22.627+00:00"
     },
     {
       "cash": 100,
@@ -901,7 +901,7 @@
       "completed": 8,
       "materials": 26,
       "sales": 76,
-      "savedUtc": 1798425444,
+      "savedUtc": 1798524385,
       "savedMode": 2,
       "automatic": true,
       "missionId": 1,
@@ -938,8 +938,8 @@
         "overBudget": 0
       },
       "label": "reward",
-      "revision": 89,
-      "observedUtc": "2026-12-28T02:37:25.534+00:00"
+      "revision": 86,
+      "observedUtc": "2026-12-29T06:06:25.724+00:00"
     },
     {
       "cash": 100,
@@ -948,7 +948,7 @@
       "completed": 8,
       "materials": 26,
       "sales": 76,
-      "savedUtc": 1798425448,
+      "savedUtc": 1798524388,
       "savedMode": 2,
       "automatic": true,
       "missionId": 1,
@@ -985,8 +985,8 @@
         "overBudget": 0
       },
       "label": "four-closed",
-      "revision": 90,
-      "observedUtc": "2026-12-28T02:37:28.881+00:00"
+      "revision": 87,
+      "observedUtc": "2026-12-29T06:06:28.660+00:00"
     },
     {
       "cash": 100,
@@ -995,7 +995,7 @@
       "completed": 0,
       "materials": 0,
       "sales": 0,
-      "savedUtc": 1798425453,
+      "savedUtc": 1798524392,
       "savedMode": 2,
       "automatic": true,
       "missionId": 1,
@@ -1032,8 +1032,8 @@
         "overBudget": 0
       },
       "label": "reward-restored",
-      "revision": 93,
-      "observedUtc": "2026-12-28T02:37:35.491+00:00"
+      "revision": 89,
+      "observedUtc": "2026-12-29T06:06:35.006+00:00"
     },
     {
       "cash": 100,
@@ -1042,7 +1042,7 @@
       "completed": 0,
       "materials": 0,
       "sales": 0,
-      "savedUtc": 1798425453,
+      "savedUtc": 1798524392,
       "savedMode": 2,
       "automatic": true,
       "missionId": 1,
@@ -1079,8 +1079,8 @@
         "overBudget": 0
       },
       "label": "no-double-claim",
-      "revision": 93,
-      "observedUtc": "2026-12-28T02:37:38.743+00:00"
+      "revision": 89,
+      "observedUtc": "2026-12-29T06:06:38.210+00:00"
     },
     {
       "cash": 110,
@@ -1089,7 +1089,7 @@
       "completed": 1,
       "materials": 0,
       "sales": 10,
-      "savedUtc": 1798425459,
+      "savedUtc": 1798524399,
       "savedMode": 2,
       "automatic": true,
       "missionId": 1,
@@ -1126,8 +1126,8 @@
         "overBudget": 0
       },
       "label": "next-sale",
-      "revision": 95,
-      "observedUtc": "2026-12-28T02:37:39.523+00:00"
+      "revision": 91,
+      "observedUtc": "2026-12-29T06:06:39.279+00:00"
     },
     {
       "cash": 110,
@@ -1136,7 +1136,7 @@
       "completed": 1,
       "materials": 0,
       "sales": 10,
-      "savedUtc": 1798425461,
+      "savedUtc": 1798524400,
       "savedMode": 2,
       "automatic": true,
       "missionId": 1,
@@ -1173,8 +1173,8 @@
         "overBudget": 0
       },
       "label": "five-closed",
-      "revision": 97,
-      "observedUtc": "2026-12-28T02:37:41.232+00:00"
+      "revision": 93,
+      "observedUtc": "2026-12-29T06:06:40.836+00:00"
     }
   ]
 }
