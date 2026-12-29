@@ -1269,7 +1269,8 @@ namespace CheeseCat.Atelier
             var side=s.SideBatch;
             string sideLabel=ShopMenu.Get(side.bread).Name+" "+((side.left+999)/1000)+"초";
             var secondOven=hud.Safe.Find("Storefront/Baking/Second oven").GetComponent<Text>();
-            Need(secondOven.isActiveAndEnabled && (secondOven.text=="보조 "+sideLabel || secondOven.text==sideLabel),
+            string shown=secondOven.text.Replace('\n',' ');
+            Need(secondOven.isActiveAndEnabled && (shown=="보조 "+sideLabel || shown==sideLabel),
                 "Second oven needs its bread and remaining time");
             yield return "ui-trade-pair";
             if (uiReview && !tradeFilm)

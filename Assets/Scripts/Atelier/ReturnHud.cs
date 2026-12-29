@@ -174,7 +174,17 @@ namespace CheeseCat.Atelier
             float step=(Inner+Theme.cardGap)/3;
             void Account(int column,Sprite icon,string key,string amount)
             {
-                var tile=Note(key,column*step,FirstY-2*line-U(47),step-Theme.cardGap,U(88));
+                float width=step-Theme.cardGap;
+                var tile=Note(key,column*step,FirstY-2*line-U(47),width,U(88));
+                // On short phones the material cost can fill the entire row.
+                // Keep the three totals aligned and give each number its own line.
+                if (width<U(136))
+                {
+                    Draw(tile.transform,icon,-width*.28f,U(17),U(28),U(28));
+                    Caption(tile.transform,key,Theme.caption,.36f,.45f,.96f,.94f);
+                    Caption(tile.transform,amount,Theme.caption,.06f,.04f,.94f,.51f);
+                    return;
+                }
                 Draw(tile.transform,icon,0,U(19),U(35),U(35));
                 Caption(tile.transform,key+" "+amount,Theme.caption,.025f,.04f,.975f,.51f);
             }

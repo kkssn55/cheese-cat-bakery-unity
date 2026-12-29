@@ -18,7 +18,8 @@ namespace CheeseCat.Atelier
         Action<float> chime;
         Action<Foley> foley;
         RectTransform service;
-        Text calendar, tillGold, guidance, recipeLabel, number, gateLabel, minutesLeft, ticketInfo;
+        BakeryText calendar, tillGold, projectName;
+        Text guidance, recipeLabel, number, gateLabel, minutesLeft, ticketInfo;
         PaperButton gate, ticket;
         Button manage;
         readonly Button[] bins = new Button[3];
@@ -161,10 +162,8 @@ namespace CheeseCat.Atelier
             float pill=Mathf.Max(Touch,U(56));
             Place(goldCard.transform,0,1,gold/2,-top/2,gold,pill);
             FitBalance();
-            // When the two-line date is almost round, keep its first baseline
-            // away from the rim, including the last eight-digit day.
-            calendar.rectTransform.anchorMin=new Vector2(.05f,date < pill*1.5f ? .39f : .48f);
             Place(dateCard.transform,0,1,gold+Gap+date/2,-top/2,date,pill);
+            FitCalendar();
             Place(tipPaper.transform,0,1,date+gold+2*Gap+task/2,-top/2,Mathf.Min(task,U(360)),pill);
             float clock=Mathf.Min(task,U(260));
             float clockIcon=clock>=U(202) ? U(44) : 0;
@@ -220,6 +219,24 @@ namespace CheeseCat.Atelier
             if (raisedLayout) Place(editTables.transform,1,0,-arrange/2,h+Gap+top/2,arrange,top);
             else Place(editTables.transform,0,0,batch+Gap+arrange/2,h/2,arrange,h);
             FitOvenStatus();
+            WriteOvenStatus();
+        }
+
+        // Keep the text inside the curved ends without shrinking the hit box.
+        // A long date can include two separators and still has to fit above
+        // the project name. Tabular digits keep an even advance within a row.
+        void FitCalendar()
+        {
+            var size=dateCard.rectTransform.rect.size;
+            bool round=size.x<1.5f*size.y;
+            bool longDate=calendar.text.Length>=9;
+            calendar.resizeTextMaxSize=Mathf.Max(calendar.resizeTextMinSize,
+                Type(longDate ? Theme.caption : Theme.smallButton));
+            bool tight=longDate && size.x<2.5f*size.y;
+            calendar.rectTransform.anchorMin=new Vector2(.05f,round ? .31f : tight ? .36f : .48f);
+            projectName.rectTransform.anchorMin=new Vector2(.06f,round ? .22f : .05f);
+            calendar.Tracking=longDate ? -.055f : 0;
+            projectName.Tracking=round ? -.055f : 0;
         }
 
         // Leave the clock and calendar fixed as the total grows.
@@ -231,6 +248,10 @@ namespace CheeseCat.Atelier
             Position(balanceCoin.transform,large ? -U(57) : -U(52),
                 large ? -.24f*goldCard.rectTransform.rect.height : 0,d,d);
             FitTotal(tillGold,large ? .07f : .29f,large);
+            var size=goldCard.rectTransform.rect.size;
+            bool round=size.x<1.5f*size.y;
+            tillGold.rectTransform.anchorMin=new Vector2(tillGold.rectTransform.anchorMin.x,round && large ? .32f : .47f);
+            tillGold.Tracking=round && large ? -.04f : 0;
         }
 
         void ShowBalance(int amount)

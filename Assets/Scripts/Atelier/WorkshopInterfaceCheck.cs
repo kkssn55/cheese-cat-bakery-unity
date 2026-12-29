@@ -342,11 +342,37 @@ namespace CheeseCat.Atelier
             return string.Join("|",records);
         }
 
+        // An ink rectangle can fit the text box but spill over a rounded corner.
+        // Measure against the actual face, including its scale while held.
+        void CheckRoundedInk(PaperSurface paper,Text label,Rect[] marks)
+        {
+            var bounds=BoundsOf(paper.Face);
+            float zoom=paper.Face.lossyScale.x;
+            float radius=Mathf.Min(Mathf.Min(bounds.width,bounds.height)*.5f,paper.Radius*zoom);
+            float inset=paper.Thickness*zoom;
+            foreach (var glyph in marks)
+            {
+                if (glyph.width<=0 || glyph.height<=0) continue;
+                float x=Mathf.Min(glyph.xMin-bounds.xMin,bounds.xMax-glyph.xMax);
+                float y=Mathf.Min(glyph.yMin-bounds.yMin,bounds.yMax-glyph.yMax);
+                float dx=Mathf.Max(0,radius-x),dy=Mathf.Max(0,radius-y);
+                float clear=radius-Mathf.Sqrt(dx*dx+dy*dy)-inset;
+                if (clear<.5f)
+                    throw new InvalidOperationException($"Ink on rounded edge on {measure}: {paper.name} / {label.text} ({clear:F2}px)");
+            }
+        }
+
         void CheckPrintSpacing(Text[] labels)
         {
             // Use actual letter quads. The empty padding of a text block may
             // intentionally overlap the next one. Compare only distinct labels.
             var words=labels.Select(t=>(label:t,area:BoundsOf(t),marks:PrintedQuads(t))).ToArray();
+            foreach (var word in words)
+            {
+                var paper=word.label.GetComponentInParent<PaperSurface>();
+                if (paper && paper.Ground.enabled)
+                    CheckRoundedInk(paper,word.label,word.marks);
+            }
             for (int i=1;i<words.Length;i++)
             for (int j=0;j<i;j++)
             {

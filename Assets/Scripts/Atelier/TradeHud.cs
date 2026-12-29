@@ -6,7 +6,7 @@ namespace CheeseCat.Atelier
 {
     public sealed partial class ShopHud
     {
-        Text projectName, rate, kitchenStatus;
+        Text rate, kitchenStatus;
         int seatHover=-1;
         Image touchMark,dropMark;
         readonly Image[] bayMarks=new Image[4];
@@ -260,6 +260,7 @@ namespace CheeseCat.Atelier
             string prompt=hint switch { 1 => "교대", 2 => "휴식", 3 => "복귀", _ => "진열" };
             calendar.text=hint!=0 && Store.Day<10000 ? Gold(Store.Day)+"일 · "+prompt :
                 Store.Day<100 ? Store.Day+"일차" : Gold(Store.Day)+"일";
+            FitCalendar();
             Surface(dateCard).Hint=hint==0 ? "다음 투자와 손님 대기" : hint==4 ?
                 "진열 담당과 다음 투자" : "알바 "+prompt+"와 다음 투자";
         }
@@ -362,38 +363,51 @@ namespace CheeseCat.Atelier
             bool baking=Store.Step==BakeStep.InOven;
             int runner=baking && bake.Empty && Store.RunnerCanCollect ? Store.Runner : -1;
             int seconds=bake.Empty ? 0 : (bake.left+999)/1000;
-            if (seconds!=sideSeconds || statusRunner!=runner || sideBread!=bake.bread || sideNarrow!=narrowCue)
-            {
-                sideSeconds=seconds;
-                statusRunner=runner;
-                sideBread=bake.bread;
-                sideNarrow=narrowCue;
-                // Preserve the bread and seconds even on a short phone. The
-                // second line already separates this timer from the main one.
-                kitchenStatus.text=!bake.Empty ? (narrowCue ? "" : "보조 ")+Name(bake.bread)+" "+seconds+"초" :
-                    runner>=0 ? StaffName(runner)+" 진열" : "";
-            }
-            bool twoLines=baking && (!bake.Empty || runner>=0);
-            if (twoLines!=twoGauges)
-            {
-                twoGauges=twoLines;
-                FitOvenStatus();
-            }
+            ShowOvenStatus(baking,bake.Empty ? Bread.None : bake.bread,seconds,runner);
         }
-        bool twoGauges;
+
+        bool twoGauges, stackOven;
         int sideSeconds, statusRunner=-1;
         Bread sideBread;
-        bool sideNarrow;
+
+        void ShowOvenStatus(bool baking,Bread bread,int seconds,int runner)
+        {
+            bool both=baking && (bread!=Bread.None || runner>=0);
+            if (seconds==sideSeconds && statusRunner==runner && sideBread==bread && twoGauges==both) return;
+            bool changeHeight=twoGauges!=both || stackOven && both && (sideBread==Bread.None)!=(bread==Bread.None);
+            sideSeconds=seconds;
+            statusRunner=runner;
+            sideBread=bread;
+            if (changeHeight)
+            {
+                twoGauges=both;
+                FitOvenStatus();
+            }
+            WriteOvenStatus();
+        }
+
+        void WriteOvenStatus()
+        {
+            kitchenStatus.text=sideBread!=Bread.None ? (narrowCue ? "" : "보조 ")+Name(sideBread)+
+                (stackOven ? "\n" : " ")+sideSeconds+"초" :
+                statusRunner>=0 ? StaffName(statusRunner)+" 진열" : "";
+        }
 
         void FitOvenStatus()
         {
             var rect=timerPaper.rectTransform;
-            rect.sizeDelta=new Vector2(rect.sizeDelta.x,U(twoGauges ? 81 : 56));
-            foreach (var t in new[]{timeIcon.transform,timeTrack.transform,minutesLeft.transform})
-            {
-                var bar=(RectTransform)t;
-                bar.anchoredPosition=new Vector2(bar.anchoredPosition.x,twoGauges ? U(15) : 0);
-            }
+            stackOven=rect.rect.width<U(157);
+            // Only the second oven needs a third line on short screens.
+            // Keep the main countdown beside the bar, above the bread name.
+            bool three=twoGauges && stackOven && sideBread!=Bread.None;
+            rect.sizeDelta=new Vector2(rect.sizeDelta.x,three ? Mathf.Max(Touch,U(102)) : U(twoGauges ? 81 : 56));
+            kitchenStatus.rectTransform.anchorMin=new Vector2(.07f,three ? .01f : .08f);
+            kitchenStatus.rectTransform.anchorMax=new Vector2(.93f,three ? .69f : rect.rect.width<U(184) ? .52f : .48f);
+            float y=three ? .218f*rect.sizeDelta.y : twoGauges ? U(15) : 0;
+            void Raise(RectTransform part) => part.anchoredPosition=new Vector2(part.anchoredPosition.x,y);
+            Raise(timeIcon.rectTransform);
+            Raise(timeTrack.rectTransform);
+            Raise(minutesLeft.rectTransform);
         }
 
         string PressureNote(Advice a)
@@ -556,8 +570,12 @@ namespace CheeseCat.Atelier
             {
                 var window=Key(Leaf,"Milk sets",()=>ShowPage(Page.Window),Inner/2-1.5f*Touch-Gap,
                     HeadingY,Touch,Touch,null,PaperRole.Icon);
-                Draw(Face(window),art.Tool("milk"),0,U(10),U(31),U(31));
-                Caption(Face(window),"세트",Theme.minimum,.05f,.02f,.95f,.42f);
+                // The selected stroke takes four units on the 56-unit key.
+                // Leave the full touch target and split its print above the rim.
+                bool small=Touch<U(70);
+                float icon=U(small ? 25 : 31);
+                Draw(Face(window),art.Tool("milk"),0,U(small ? 12 : 10),icon,icon);
+                Caption(Face(window),"세트",Theme.minimum,.05f,small ? .06f : .02f,.95f,small ? .46f : .42f);
                 Surface(window).Hint="창가 우유 세트와 판매 내역";
                 if (Store.OfferMilk) Surface(window).Paint(Pigment.Cheese400,true);
             }

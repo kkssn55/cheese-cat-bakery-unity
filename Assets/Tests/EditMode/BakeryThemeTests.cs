@@ -323,6 +323,179 @@ namespace CheeseCat.Tests
         }
 
         [TestCase(568,320,59,21,true)]
+        [TestCase(640,360,44,21,true)]
+        [TestCase(852,393,59,21,false)]
+        [TestCase(1920,1080,0,0,false)]
+        public void ReturnColumnsKeepEveryTotalThroughAResize(int w,int h,int inset,int below,bool split)
+        {
+            var parent=new GameObject("Account slip");
+            try
+            {
+                using var hud=new ShopHud(parent.transform,WorkshopArt.Load(),()=>{},()=>{});
+                var safe=new Rect(inset,below,w-2*inset,h-below);
+                PaperContrast.Fit(hud,safe,w,h,1);
+                var store=new BakeryBusiness();
+                store.StartService();
+                var run=new ShopRun(store);
+                run.Automate(true);
+                const long start=1700000000;
+                run.Checkpoint(start);
+                Assert.That(run.ResumeShop(start+9*3600));
+                var slip=store.ReturnSlip;
+                Assert.That(slip.Capped && slip.costs>0 && slip.sold>0);
+                int cash=store.Cash;
+                int saves=0;
+                hud.ConnectBakery(run,()=>saves++,v=>{},v=>{},()=>{},()=>{},()=>{},new VillageMix(),()=>{});
+                hud.MainStore(false);
+
+                void Check(bool stacked)
+                {
+                    Canvas.ForceUpdateCanvases();
+                    Assert.That(store.ReturnSlip.Pending && hud.Blocked);
+                    // Resizing rebuilds the slip. Runtime destruction of the
+                    // previous hidden sheet may be deferred to end of frame.
+                    var receipt=Array.Find(hud.Safe.GetComponentsInChildren<PaperSurface>(),p=>p.name=="Bakery Return");
+                    Assert.That(receipt,Is.Not.Null);
+                    void Read(string title,string amount)
+                    {
+                        var tile=receipt.transform.Find(title);
+                        var labels=tile.GetComponentsInChildren<Text>();
+                        Assert.That(labels.Length,Is.EqualTo(stacked ? 2 : 1),title);
+                        Assert.That(labels[0].text,Is.EqualTo(stacked ? title : title+" "+amount));
+                        if (!stacked) return;
+                        Assert.That(labels[1].text,Is.EqualTo(amount));
+                        var heading=labels[0].rectTransform;
+                        var value=labels[1].rectTransform;
+                        Assert.That(heading.anchorMin.y,Is.GreaterThan(value.anchorMin.y));
+                        Assert.That(heading.anchorMin.x,Is.GreaterThan(value.anchorMin.x));
+                        Assert.That(value.anchorMin.x,Is.GreaterThan(.05f));
+                        Assert.That(value.anchorMax.x,Is.LessThan(.95f));
+                    }
+                    string Count(int amount) => amount.ToString("N0",System.Globalization.CultureInfo.InvariantCulture);
+                    Read("판매",Count(slip.sold)+"개");
+                    Read("매출",Count(slip.revenue));
+                    Read("재료비",Count(slip.costs));
+                    Assert.That(store.Cash,Is.EqualTo(cash));
+                    Assert.That(saves,Is.Zero);
+                }
+                Check(split);
+                PaperContrast.Fit(hud,new Rect(0,0,1920,1080),1920,1080,1);
+                Check(false);
+                PaperContrast.Fit(hud,safe,w,h,1);
+                Check(split);
+                hud.BackPage();
+                Assert.That(!store.ReturnSlip.Pending && !hud.Blocked);
+                Assert.That(saves,Is.EqualTo(1));
+                Assert.That(store.Cash,Is.EqualTo(cash));
+            }
+            finally { Object.DestroyImmediate(parent); }
+        }
+
+        [TestCase(568,320,59,21,true)]
+        [TestCase(640,360,73,21,true)]
+        [TestCase(640,360,44,21,false)]
+        [TestCase(1920,1080,0,0,false)]
+        public void SecondOvenAndLongDateReflowWhileTheSameBatchBakes(int w,int h,int inset,int below,bool wraps)
+        {
+            var parent=new GameObject("Two clocks");
+            try
+            {
+                var camera=parent.AddComponent<Camera>();
+                camera.enabled=false;
+                var art=WorkshopArt.Load();
+                using var room=new BakehouseView(art,parent.transform,camera);
+                using var hud=new ShopHud(parent.transform,art,()=>{},()=>{});
+                var full=new Rect(0,0,w,h);
+                var safe=new Rect(inset,below,w-2*inset,h-below);
+                PaperContrast.Fit(hud,full,w,h,1);
+                var book=new ShopBook { opening=325,cash=325,equipment=4 };
+                Assert.That(BakeryBusiness.TryRestore(book,out var store));
+                store.StartService();
+                book=store.Snapshot();
+                book.floor=1;
+                book.day=10000000;
+                Assert.That(BakeryBusiness.TryRestore(book,out store));
+                var run=new ShopRun(store);
+                run.Automate(true);
+                Assert.That(store.Improve(FitOut.SideOven));
+                Assert.That(store.SetPortions(3) && store.Add(Ingredient.Flour) && store.Add(Ingredient.Milk) && store.Knead());
+                store.Advance(store.Remaining);
+                Assert.That(store.UseOven());
+                run.Tick(.02f);
+                Assert.That(run.SideStarted);
+                var side=store.SideBatch;
+                hud.ConnectBakery(run,()=>{},v=>{},v=>{},()=>{},()=>{},()=>{},new VillageMix(),()=>{});
+                hud.MainStore(false);
+                var other=hud.Safe.Find("Storefront/Baking/Second oven").GetComponent<Text>();
+                var date=hud.Safe.Find("Storefront/Calendar").GetComponentInChildren<BakeryText>();
+                foreach (var area in new[]{full,safe,full})
+                {
+                    PaperContrast.Fit(hud,area,w,h,1);
+                    hud.DrawBakery(room,0,0,false);
+                    Canvas.ForceUpdateCanvases();
+                    Assert.That(date.text,Is.EqualTo("10,000,000일"));
+                    Assert.That(date.Tracking,Is.LessThan(0));
+                    Assert.That(other.isActiveAndEnabled);
+                    string gap=wraps && (area==safe || w==568) ? "\n" : " ";
+                    Assert.That(other.text,Does.EndWith("크루아상"+gap+((side.left+999)/1000)+"초"),area.ToString());
+                    using var letters=new TextGenerator();
+                    letters.Populate(other.text,other.GetGenerationSettings(other.rectTransform.rect.size));
+                    Assert.That(letters.characterCountVisible,Is.EqualTo(other.text.Length));
+                    Assert.That(letters.lineCount,Is.EqualTo(gap=="\n" ? 2 : 1));
+                    Assert.That(store.SideBatch.left,Is.EqualTo(side.left));
+                }
+            }
+            finally { Object.DestroyImmediate(parent); }
+        }
+
+        [Test]
+        public void MilkSetCaptionStaysInsideTheSelectedRimWhilePressed()
+        {
+            var parent=new GameObject("Milk key");
+            try
+            {
+                var art=WorkshopArt.Load();
+                using var hud=new ShopHud(parent.transform,art,()=>{},()=>{});
+                PaperContrast.Fit(hud,new Rect(0,0,1920,1080),1920,1080,1);
+                var store=new BakeryBusiness();
+                store.StartService();
+                Assert.That(store.Improve(FitOut.Tables));
+                store.SetMilk(true);
+                hud.ConnectBakery(new ShopRun(store),()=>{},v=>{},v=>{},()=>{},()=>{},()=>{},new VillageMix(),()=>{});
+                hud.MainStore(false);
+                hud.Safe.Find("Storefront/Calendar").GetComponent<PaperButton>().onClick.Invoke();
+                Canvas.ForceUpdateCanvases();
+                var key=Array.Find(hud.Safe.GetComponentsInChildren<PaperButton>(),b=>b.name=="Milk sets");
+                var skin=key.GetComponent<PaperSurface>();
+                var label=key.GetComponentInChildren<Text>();
+                Assert.That(label.text,Is.EqualTo("세트"));
+                Assert.That(skin.Chosen);
+                var pointer=new PointerEventData(EventSystem.current){pointerId=4,eligibleForClick=true};
+                key.OnPointerDown(pointer);
+                Canvas.ForceUpdateCanvases();
+                Assert.That(skin.Pressed);
+                var rect=skin.Face.rect;
+                Assert.That(Mathf.Min(rect.width,rect.height),Is.AtLeast(56));
+                using var letters=new TextGenerator();
+                letters.Populate(label.text,label.GetGenerationSettings(label.rectTransform.rect.size));
+                Assert.That(letters.characterCountVisible,Is.EqualTo(2));
+                // Measure the four corners of each character in the button's local space.
+                var core=rect.size*.5f-Vector2.one*skin.Radius;
+                for (int i=0;i<8;i++)
+                {
+                    var world=label.transform.TransformPoint(letters.verts[i].position/label.pixelsPerUnit);
+                    var v=(Vector2)skin.Face.InverseTransformPoint(world)-rect.center;
+                    var corner=Vector2.Max(Vector2.zero,new Vector2(Mathf.Abs(v.x),Mathf.Abs(v.y))-core);
+                    Assert.That(skin.Radius-skin.Thickness-corner.magnitude,Is.GreaterThan(.5f));
+                }
+                key.OnPointerExit(pointer);
+                key.OnPointerUp(pointer);
+                Assert.That(skin.Chosen && !skin.Pressed);
+            }
+            finally { Object.DestroyImmediate(parent); }
+        }
+
+        [TestCase(568,320,59,21,true)]
         [TestCase(568,320,0,0,false)]
         [TestCase(640,360,44,21,false)]
         [TestCase(852,393,59,21,false)]

@@ -83,7 +83,7 @@ namespace CheeseCat.Atelier
             return image;
         }
 
-        Text Caption(Transform parent,string words,int size,float x0,float y0,float x1,float y1,
+        BakeryText Caption(Transform parent,string words,int size,float x0,float y0,float x1,float y1,
             TextAnchor align=TextAnchor.MiddleCenter,bool bold=false)
         {
             var text=Relative(parent,"Ink",x0,y0,x1,y1).gameObject.AddComponent<BakeryText>();
