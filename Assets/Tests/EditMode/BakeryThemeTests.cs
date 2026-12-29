@@ -237,6 +237,53 @@ namespace CheeseCat.Tests
             finally { Object.DestroyImmediate(parent); }
         }
 
+        [TestCase(1920,1080,1)]
+        [TestCase(852,393,1)]
+        [TestCase(2622,1206,3)]
+        public void OnlyHiddenCentresAreSkippedAndResizingRestoresTheSlices(int w,int h,int density)
+        {
+            var parent=new GameObject("Paper coverage");
+            try
+            {
+                using var hud=new ShopHud(parent.transform,WorkshopArt.Load(),()=>{},()=>{});
+                PaperContrast.Fit(hud,new Rect(0,0,w,h),w,h,density);
+                var store=new BakeryBusiness();
+                store.StartService();
+                hud.ConnectBakery(new ShopRun(store),()=>{},v=>{},v=>{},()=>{},()=>{},()=>{},new VillageMix(),()=>{});
+                hud.MainStore(false);
+                Canvas.ForceUpdateCanvases();
+
+                void Check(PaperSurface face,bool filled)
+                {
+                    Assert.That(face.Ground.fillCenter,Is.True,face.name);
+                    Assert.That(face.Rim.fillCenter,Is.EqualTo(filled),face.name);
+                    Assert.That(face.Shadow.fillCenter,Is.EqualTo(filled),face.name);
+                    Assert.That(face.Rim.type,Is.EqualTo(Image.Type.Sliced));
+                    Assert.That(face.Shadow.type,Is.EqualTo(Image.Type.Sliced));
+                }
+
+                var balance=hud.Safe.Find("Storefront/Balance").GetComponent<PaperSurface>();
+                Assert.That(balance.Ground.color.a,Is.LessThan(1));
+                Check(balance,true);
+                hud.BackPage();
+                Canvas.ForceUpdateCanvases();
+                var papers=hud.Safe.GetComponentsInChildren<PaperSurface>();
+                var panel=Array.Find(papers,p=>p.role==PaperRole.Panel);
+                Assert.That(panel,Is.Not.Null);
+                Assert.That(panel.Ground.color.a,Is.EqualTo(1));
+                Check(panel,false);
+                Check(Array.Find(papers,p=>p.name=="Close page"),true);
+
+                var rect=(RectTransform)panel.transform;
+                var size=rect.sizeDelta;
+                rect.sizeDelta=Vector2.one*panel.Radius;
+                Check(panel,true);
+                rect.sizeDelta=size;
+                Check(panel,false);
+            }
+            finally { Object.DestroyImmediate(parent); }
+        }
+
         [Test]
         public void PressMovesThePrintAndKeepsTheOriginalTouchArea()
         {

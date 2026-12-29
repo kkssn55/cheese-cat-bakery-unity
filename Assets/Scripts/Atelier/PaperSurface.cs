@@ -156,6 +156,14 @@ namespace CheeseCat.Atelier
                 Drop<=0 ? 0 : key ? alpha : softness.z);
             LayerStyle(Rim,line,0,0,0,Thickness>0 ? alpha : 0);
             LayerStyle(Ground,ink,panel || role==PaperRole.Card ? 1 : 0,Thickness,0,alpha);
+
+            // The opaque sheet covers the middle tile of both slices. Keep
+            // all eight painted edges, including the offset bottom shadow.
+            // A translucent HUD, a small layout in progress or a button
+            // still needs the original layers underneath its face.
+            bool covered=(panel || role==PaperRole.Card) && alpha>=1 &&
+                limit>=Radius && Thickness+Drop<Radius;
+            Shadow.fillCenter=Rim.fillCenter=!covered;
         }
     }
 }

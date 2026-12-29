@@ -137,6 +137,10 @@ namespace CheeseCat.Atelier
             }
             if (stroke>0) Slice(paper.Rim,0);
             Slice(paper.Ground,stroke);
+            bool covered=(panel || card) && paper.Ground.color.a==1 && limit>=radius &&
+                stroke+paper.Drop<radius;
+            Need(paper.Ground.fillCenter && paper.Rim.fillCenter!=covered &&
+                paper.Shadow.fillCenter!=covered,"Wrong paper coverage on "+measure+" "+paper.name);
             if (paper.Chosen)
                 Need(((Color32)paper.Rim.color).Equals(theme.Tint(Pigment.Cheese600,paper.Rim.color.a)),
                     "Selection border on "+paper.name);
