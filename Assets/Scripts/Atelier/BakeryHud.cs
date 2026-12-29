@@ -133,6 +133,7 @@ namespace CheeseCat.Atelier
             FitBench();
         }
 
+        bool raisedLayout;
         void FitBench()
         {
             float top=IconSize;
@@ -145,6 +146,14 @@ namespace CheeseCat.Atelier
             float autoWidth=Mathf.Max(tile,U(113));
             float date=U(172), gold=U(174);
             float task=space-right-autoWidth-3*Gap-date-gold;
+            // Share a narrow top edge before the two-line cue loses a word.
+            float squeeze=Mathf.Min(date-Mathf.Max(tile,U(139)),(Mathf.Max(U(122),1.18f*tile)-task)*.5f);
+            if (squeeze>0f)
+            {
+                date-=squeeze;
+                gold-=squeeze;
+                task+=2*squeeze;
+            }
             narrowCue=task<U(250);
             savedStep=-1;
             // Coin first on every HUD. Keep the guidance in the same row as the
@@ -152,6 +161,9 @@ namespace CheeseCat.Atelier
             float pill=Mathf.Max(Touch,U(56));
             Place(goldCard.transform,0,1,gold/2,-top/2,gold,pill);
             FitBalance();
+            // When the two-line date is almost round, keep its first baseline
+            // away from the rim, including the last eight-digit day.
+            calendar.rectTransform.anchorMin=new Vector2(.05f,date < pill*1.5f ? .39f : .48f);
             Place(dateCard.transform,0,1,gold+Gap+date/2,-top/2,date,pill);
             Place(tipPaper.transform,0,1,date+gold+2*Gap+task/2,-top/2,Mathf.Min(task,U(360)),pill);
             float clock=Mathf.Min(task,U(260));
@@ -173,6 +185,11 @@ namespace CheeseCat.Atelier
             float bin=Mathf.Max(tile,U(94)), action=U(179), recipe=U(186);
             float batch=Mathf.Max(tile,U(106)), arrange=Mathf.Max(tile,U(94));
             float room=space-6*Gap-3*bin-batch-arrange;
+            // With a very narrow safe area, keep quantities, ingredients and
+            // the bake key in place. Move the layout key above the bake key,
+            // clear of both the tables and the incoming order cards.
+            raisedLayout=room<tile*2;
+            if (raisedLayout) room+=arrange+Gap;
             if (room<action+recipe)
             {
                 action=Mathf.Max(tile,room*.49f);
@@ -200,7 +217,8 @@ namespace CheeseCat.Atelier
             }
             PlaceKey(recipeButton,recipe);
             Place(batchButton.transform,0,0,batch/2,h/2,batch,h);
-            Place(editTables.transform,0,0,batch+Gap+arrange/2,h/2,arrange,h);
+            if (raisedLayout) Place(editTables.transform,1,0,-arrange/2,h+Gap+top/2,arrange,top);
+            else Place(editTables.transform,0,0,batch+Gap+arrange/2,h/2,arrange,h);
             FitOvenStatus();
         }
 
@@ -663,7 +681,8 @@ namespace CheeseCat.Atelier
                 // the zoomed viewport. Reserve room for the remaining card and stay
                 // clear of the cash register and the bottom row of controls.
                 float edge=CardWidth*.5f;
-                float right=Safe.sizeDelta.x-edge-2-(cards.Length-i-1)*(CardWidth+1);
+                float inset=raisedLayout && Store.Continuous ? Mathf.Max(Touch,U(94))+Gap : 0;
+                float right=Safe.sizeDelta.x-inset-edge-2-(cards.Length-i-1)*(CardWidth+1);
                 at.x=Mathf.Clamp(at.x,Mathf.Max(edge+IconSize+Gap,free),right);
                 float strip=Mathf.Max(IconSize,U(68))+Mathf.Max(Touch,U(70))+2*Gap;
                 at.y=Mathf.Clamp(at.y,ActionHeight+Gap+CardHeight*.5f,Safe.sizeDelta.y-strip-CardHeight*.5f);

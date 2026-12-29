@@ -149,7 +149,13 @@ namespace CheeseCat.Atelier
             // The 360 px design uses a 12 px raster floor. Below it, scale
             // these two pixel hints together, keeping the theme size and
             // the physical touch target independent.
-            Unit=Mathf.Max(1,Mathf.Max(.60f*SmallScreenScale/scale,Touch/104f*fit));
+            // Short safe areas need room for both action rows. Compress the
+            // space between them without shrinking taps or the text floor.
+            float reserved=2*Touch*scale;
+            float design=Mathf.Min(height,CompactHeight*density);
+            float fitY=safe.height<design && design>reserved
+                ? Mathf.Clamp01((safe.height-reserved)/(design-reserved)) : 1;
+            Unit=Mathf.Max(1,Mathf.Max(TypeUnit,Touch/104f*fit)*fitY);
             float margin=Mathf.Ceil(Theme.inset*scale)+1;
             float guide=EdgeGuide(density)+1;
             last=Rect.MinMaxRect(Mathf.Max(safe.xMin+margin,guide),safe.yMin+margin,
@@ -167,14 +173,31 @@ namespace CheeseCat.Atelier
             }
         }
 
+        const float CompactHeight=320;
+        float TypeUnit => .60f*SmallScreenScale/scale;
         float SmallScreenScale => Mathf.Min(1,(float)height/Acceptance.CompactHeight);
 
         void FitWelcome()
         {
-            float w=Mathf.Min(U(494),Safe.sizeDelta.x*.48f),h=w*165/800;
-            Place(logo.transform,.5f,1,0,-h*.5f,w,h);
+            FitLettering();
             Place(Open.transform,.5f,0,0,ActionHeight*.5f,U(264),ActionHeight);
-            Place(Home.transform,0,0,IconSize*.5f,IconSize*.5f,IconSize,IconSize);
+            Place(Home.transform,0,0,IconSize/2,IconSize/2+(StackHome ? Touch+Gap : 0),IconSize,IconSize);
+        }
+
+        void FitLettering()
+        {
+            float w=Mathf.Min(U(494),Safe.sizeDelta.x*.48f);
+            if (profile)
+            {
+                // Reserve the Open key and its gap before sizing the logo.
+                float room=(Safe.sizeDelta.y-profile.rectTransform.rect.height)*.5f;
+                float lift=Mathf.Max(0,ActionHeight+Gap-room);
+                profile.rectTransform.anchoredPosition=new Vector2(profile.rectTransform.rect.width*.5f,lift);
+                float spare=room-lift-Gap;
+                w=Mathf.Min(w,Mathf.Max(U(180),spare*800/165));
+            }
+            float h=w*165/800;
+            Place(logo.transform,.5f,1,0,-h*.5f,w,h);
         }
     }
 }

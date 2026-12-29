@@ -275,6 +275,83 @@ namespace CheeseCat.Tests
             finally { Object.DestroyImmediate(parent); }
         }
 
+        [TestCase(568,320,59,21,true)]
+        [TestCase(568,320,0,0,false)]
+        [TestCase(640,360,44,21,false)]
+        [TestCase(852,393,59,21,false)]
+        [TestCase(1920,1080,0,0,false)]
+        public void TightCountersKeepTheRecipeAndCentredRushActionClear(int w,int h,int inset,int below,bool wraps)
+        {
+            var parent=new GameObject("Tight counter");
+            try
+            {
+                var camera=parent.AddComponent<Camera>();
+                camera.enabled=false;
+                var art=WorkshopArt.Load();
+                using var view=new BakehouseView(art,parent.transform,camera);
+                using var hud=new ShopHud(parent.transform,art,()=>{},()=>{});
+                PaperContrast.Fit(hud,new Rect(inset,below,w-2*inset,h-below),w,h,1);
+                hud.Connect(()=>{},()=>{},()=>{},()=>{});
+                hud.ConnectLessons(()=>{},()=>{},()=>{});
+                var store=new BakeryBusiness();
+                store.StartService();
+                hud.ConnectBakery(new ShopRun(store),()=>{},v=>{},v=>{},()=>{},()=>{},()=>{},new VillageMix(),()=>{});
+
+                var corners=new Vector3[4];
+                Rect Bounds(Component key)
+                {
+                    ((RectTransform)key.transform).GetWorldCorners(corners);
+                    var a=hud.Safe.InverseTransformPoint(corners[0]);
+                    var b=hud.Safe.InverseTransformPoint(corners[2]);
+                    var r=Rect.MinMaxRect(a.x,a.y,b.x,b.y);
+                    if (key.GetComponent<Selectable>())
+                        Assert.That(Mathf.Min(r.width,r.height),Is.AtLeast(hud.Touch-.01f),key.name);
+                    return r;
+                }
+                void Separate(Component a,Component b)
+                {
+                    var x=Bounds(a);
+                    var y=Bounds(b);
+                    float gap=Mathf.Max(x.xMin-y.xMax,y.xMin-x.xMax,x.yMin-y.yMax,y.yMin-x.yMax);
+                    Assert.That(gap,Is.AtLeast(art.theme.gap-.01f),a.name+" and "+b.name);
+                }
+
+                hud.MainStore(false);
+                Canvas.ForceUpdateCanvases();
+                var arrange=hud.Safe.Find("Storefront/Arrange");
+                var batch=hud.Safe.Find("Storefront/Batch");
+                Separate(arrange,batch);
+                Separate(arrange,hud.Safe.Find("Storefront/Recipes"));
+                Separate(arrange,hud.Safe.Find("Storefront/Shop door"));
+                Assert.That(Bounds(arrange).yMin>Bounds(batch).yMax,Is.EqualTo(wraps));
+
+                hud.Challenge();
+                hud.Show(false);
+                var day=new OvenDay();
+                hud.ShowLessons(new Onboarding(),day,false);
+                Canvas.ForceUpdateCanvases();
+                Separate(hud.Open,hud.Coats[2]);
+                Separate(hud.Open,hud.NameField);
+                Separate(hud.Safe.Find("Welcome/Profile card"),hud.Safe.Find("Welcome/치즈냥 베이커리"));
+
+                hud.Show(true);
+                hud.Display(day,view,0);
+                Canvas.ForceUpdateCanvases();
+                Separate(hud.Home,hud.Sound);
+                Separate(hud.Haptics,hud.Action);
+                Assert.That(Bounds(hud.Action).center.x,Is.EqualTo(hud.Safe.sizeDelta.x*.5f).Within(.01f));
+                Assert.That(Bounds(hud.Home).yMin>Bounds(hud.Sound).yMax,Is.EqualTo(wraps));
+                if (wraps)
+                {
+                    PaperContrast.Fit(hud,new Rect(0,0,w,h),w,h,1);
+                    Canvas.ForceUpdateCanvases();
+                    Assert.That(Bounds(hud.Home).yMin,Is.EqualTo(Bounds(hud.Sound).yMin).Within(.01f));
+                    Assert.That(Bounds(arrange).yMin,Is.EqualTo(Bounds(batch).yMin).Within(.01f));
+                }
+            }
+            finally { Object.DestroyImmediate(parent); }
+        }
+
         [Test]
         public void ClosingWithAFingerDownDoesNotReprintReleasedPaper()
         {

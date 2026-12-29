@@ -18,8 +18,11 @@ namespace CheeseCat.Atelier
         float RailWidth => U(131);
         float ActionClearance => ActionHeight+Gap;
         // Leave a full touch row for Home, Sound and Haptics on the left.
-        // Keep the oven action centred, including on the 568 pt landscape view.
-        float WorkWidth => Mathf.Clamp(Safe.sizeDelta.x-2*(IconSize+2*Touch+3*Gap),Touch,U(228));
+        // Stack the return key above the two switches only if the centred
+        // action would otherwise crowd them. Keep the coach at the right.
+        bool StackHome => Safe.sizeDelta.x<2*(IconSize+2*Touch+3*Gap)+Touch;
+        float SwitchStart => StackHome ? 0 : IconSize+Gap;
+        float WorkWidth => Mathf.Clamp(Safe.sizeDelta.x-2*(SwitchStart+2*Touch+2*Gap),Touch,U(228));
         // The reviewed loaf has a minimum size relative to screen height. On
         // 4:3 tablets the canvas matches both axes and falls below that size.
         // Grow the whole ticket so the words keep their gap beside the loaf.
@@ -98,8 +101,8 @@ namespace CheeseCat.Atelier
 
         void FitSwitches()
         {
-            float remaining=(Safe.sizeDelta.x-WorkWidth)/2-IconSize-3*Gap;
-            float w=Mathf.Clamp(remaining/2,Touch,U(144)),cx=IconSize+Gap+w/2;
+            float remaining=(Safe.sizeDelta.x-WorkWidth)/2-SwitchStart-2*Gap;
+            float w=Mathf.Clamp(remaining/2,Touch,U(144)),cx=SwitchStart+w/2;
             Place(Sound.transform,0,0,cx,Touch/2,w,Touch);
             Place(Haptics.transform,0,0,cx+w+Gap,Touch/2,w,Touch);
         }

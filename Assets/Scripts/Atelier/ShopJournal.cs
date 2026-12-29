@@ -13,12 +13,16 @@ namespace CheeseCat.Atelier
         float PanelH => sheet.rectTransform.rect.height;
         float Inner => PanelW-2*Theme.padding;
         float Top => PanelH*.5f-Theme.padding;
+        // When a home bar pushes into the last row, the panel border can
+        // extend into the 48-unit margin. The controls keep the full inset.
+        float PanelLimit => Safe.sizeDelta.y+Mathf.Min(2*Theme.padding,
+            Mathf.Max(0,(Mathf.Min(height,pixelsPerPoint*CompactHeight)-given.height)/scale));
         float FooterY => -Top+ActionHeight*.5f;
         float HeadingY => Top-Touch*.5f;
         float FirstY => Top-Touch-Theme.gap;
         float TextRow => U(36);
         float Header => Touch+Theme.gap;
-        float CardW => Mathf.Max(Theme.cardWidth,U(200));
+        float CardW => Mathf.Max(Theme.cardWidth,200*Mathf.Max(Unit,TypeUnit));
         float StepX => CardW+Theme.cardGap;
         float GridW => 3*StepX-Theme.cardGap+2*Theme.padding;
         float Row => ActionHeight+Gap;
@@ -28,7 +32,7 @@ namespace CheeseCat.Atelier
         void Panel(float w,float content,bool footer=true)
         {
             var h=2*Theme.padding+Header+content+(footer ? Row : 0);
-            sheet.rectTransform.sizeDelta=new Vector2(Mathf.Min(w,Safe.sizeDelta.x),Mathf.Min(h,Safe.sizeDelta.y));
+            sheet.rectTransform.sizeDelta=new Vector2(Mathf.Min(w,Safe.sizeDelta.x),Mathf.Min(h,PanelLimit));
         }
 
         float LinkWidth => Mathf.Max(Touch,U(148));

@@ -30,6 +30,7 @@ namespace CheeseCat.Atelier
             float h=U(88)+tile+Touch+Theme.padding+g;
             profile=Sheet(welcome,"Profile card",PaperRole.Panel,w,h);
             Place(profile.transform,0,.5f,w/2,0,w,h);
+            FitLettering();
             var profileTitle=Label(profile.transform,"내 고양이",Theme.title,0,h/2-U(46),
                 w-2*Theme.padding,U(64),TextAnchor.MiddleCenter,true);
             BakerySign(profileTitle,U(46),true);

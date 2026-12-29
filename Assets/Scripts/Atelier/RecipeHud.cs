@@ -37,7 +37,7 @@ namespace CheeseCat.Atelier
         {
             int rows=(count+2)/3;
             float gap=Theme.cardGap;
-            float available=Safe.sizeDelta.y-2*Theme.padding-Header-TextRow-Theme.gap;
+            float available=PanelLimit-2*Theme.padding-Header-TextRow-Theme.gap;
             recipeHeight=UnityEngine.Mathf.Min(U(rows==1 ? 224 : 184),(available-(rows-1)*gap)/rows);
             Panel(GridW,rows*recipeHeight+(rows-1)*gap+TextRow+Theme.gap,false);
             Title(title,page!=Page.PickBread);

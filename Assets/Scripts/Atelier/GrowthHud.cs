@@ -256,6 +256,10 @@ namespace CheeseCat.Atelier
         void DispatchPage()
         {
             float h=Mathf.Max(U(97),ActionHeight+Theme.padding);
+            float space=PanelLimit-2*Theme.padding-Header-Row-Theme.cardGap;
+            // Preserve full-size keys. Trim the inner card padding before the
+            // shipping note and the second row can collide on a short screen.
+            h=Mathf.Clamp((space-1.5f*TextRow)*.5f,ActionHeight,h);
             Panel(MenuW,2*h+Theme.cardGap+2*TextRow);
             Title(Store.Branches==0 ? "지점 열기" : $"지점 매출 {Count(Store.BranchIncome)}골드",true);
             TopLink("Street","마을 보기",OpenVillage);
@@ -320,7 +324,9 @@ namespace CheeseCat.Atelier
                     PaperRole.Tab);
                 if (auto) Surface(deliver).Paint(Pigment.Cheese400,true);
             }
-            Line(OutletTip(low),FooterY+ActionHeight/2+TextRow,Theme.caption);
+            float textTop=FirstY-2*h-Theme.cardGap;
+            float textBottom=FooterY+ActionHeight/2;
+            Line(OutletTip(low),Mathf.Min(textBottom+TextRow,(textBottom+textTop)/2),Theme.caption);
             if (Store.Branches==0)
             {
                 Footer("Next outlet",next,OutletProject);

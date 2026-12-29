@@ -99,12 +99,16 @@ namespace CheeseCat.Atelier
             return bowl;
         }
 
-        public void FitKitchen(BakeryBusiness store, Rect safe, float width, float height, WindowStyle? preview=null)
+        public void FitKitchen(BakeryBusiness store, Rect safe, float width, float height, WindowStyle? preview=null, float tapWidth=0)
         {
             // Move the camera, never the input hit geometry, when the notch changes sides.
             bool refit = FitGrowth(store);
             refit |= FitSeats(store,preview ?? store.Decor);
             float field = Mathf.Max(store.Continuous ? 9.67f : 7.54f,(12.30f+AddedWidth)*safe.height/safe.width);
+            // The legacy manual counter still needs a full touch per jar. Let
+            // its walls bleed behind the safe edges before two taps overlap.
+            if (!store.Continuous && tapWidth>0)
+                field=Mathf.Min(field,(ShopFloor.Milk-ShopFloor.Flour)*safe.height/(tapWidth+1f));
             if (!store.Continuous) Framing.Home();
             Framing.Fit(safe.height/field,safe.center.x,height-safe.center.y,AddedWidth);
             field/=Framing.Zoom;
