@@ -148,6 +148,95 @@ namespace CheeseCat.Tests
             finally { Object.DestroyImmediate(parent); }
         }
 
+        [TestCase(Pigment.Cream50,Pigment.Cream200)]
+        [TestCase(Pigment.Cream100,Pigment.Cream200)]
+        [TestCase(Pigment.Cream200,Pigment.Cheese500)]
+        [TestCase(Pigment.Cheese400,Pigment.Cheese500)]
+        [TestCase(Pigment.Cheese500,Pigment.Cheese600)]
+        [TestCase(Pigment.Mint500,Pigment.Cheese600)]
+        public void PressHasItsOwnDarkerInkAndCancelRestoresThePaper(Pigment rest,Pigment down)
+        {
+            var parent=new GameObject("Press ink");
+            try
+            {
+                var art=WorkshopArt.Load();
+                using var hud=new ShopHud(parent.transform,art,()=>{},()=>{});
+                var key=hud.Open;
+                var surface=key.GetComponent<PaperSurface>();
+                surface.Paint(rest);
+                var start=surface.Ground.color;
+                var pointer=new PointerEventData(EventSystem.current) {pointerId=9,eligibleForClick=true};
+                key.OnPointerDown(pointer);
+                var actual=surface.Ground.color;
+                Assert.That(surface.Pressed,Is.True);
+                Assert.That((Color32)actual,Is.EqualTo(art.theme[down]));
+                Assert.That(PaperContrast.Darker(actual,start),Is.True);
+                new PaperContrast().Check(key.GetComponentInChildren<Text>(),art.theme);
+                key.OnPointerExit(pointer);
+                key.OnPointerUp(pointer);
+                Assert.That(pointer.eligibleForClick,Is.False);
+                Assert.That(surface.Ground.color,Is.EqualTo(start));
+                Assert.That(surface.Face.localScale,Is.EqualTo(Vector3.one));
+            }
+            finally { Object.DestroyImmediate(parent); }
+        }
+
+        [TestCase(1920,1080,1)]
+        [TestCase(1024,768,1)]
+        [TestCase(2360,1640,2)]
+        [TestCase(2622,1206,3)]
+        public void MenuButtonTypeKeepsTheReadingFloorEvenAtFullPress(int w,int h,int density)
+        {
+            var parent=new GameObject("Press type");
+            try
+            {
+                var art=WorkshopArt.Load();
+                using var hud=new ShopHud(parent.transform,art,()=>{},()=>{});
+                PaperContrast.Fit(hud,new Rect(0,0,w,h),w,h,density);
+                var store=new BakeryBusiness();
+                store.StartService();
+                hud.ConnectBakery(new ShopRun(store),()=>{},v=>{},v=>{},()=>{},()=>{},()=>{},new VillageMix(),()=>{});
+                hud.MainStore(false);
+                Canvas.ForceUpdateCanvases();
+                var recipe=Array.Find(hud.Safe.GetComponentsInChildren<PaperButton>(),b=>b.name=="Recipes");
+                var surface=recipe.GetComponent<PaperSurface>();
+                var start=surface.Ground.color;
+                Assert.That(start.a,Is.EqualTo(art.theme.hudOpacity).Within(.002f));
+                var pointer=new PointerEventData(EventSystem.current){pointerId=5,eligibleForClick=true};
+                recipe.OnPointerDown(pointer);
+                Assert.That(surface.Pressed,Is.True);
+                Assert.That(surface.Ground.color.a,Is.EqualTo(1));
+                float scale=Mathf.Sqrt(w*h/(1920f*1080));
+                var labels=recipe.GetComponentsInChildren<Text>();
+                Assert.That(labels.Length,Is.EqualTo(2));
+                var contrast=new PaperContrast();
+                foreach (var t in labels)
+                {
+                    var min=Mathf.Floor(t.resizeTextMinSize*scale+.0001f);
+                    Assert.That(min*surface.Face.localScale.y/scale,Is.GreaterThanOrEqualTo(art.theme.minimum));
+                    contrast.Check(t,art.theme);
+                }
+                recipe.OnPointerExit(pointer);
+                recipe.OnPointerUp(pointer);
+                Assert.That(surface.Ground.color,Is.EqualTo(start));
+                foreach (var id in new[]{"Ledger","Mission","Calendar"})
+                {
+                    var button=Array.Find(hud.Safe.GetComponentsInChildren<PaperButton>(),b=>b.name==id);
+                    Assert.That(button,Is.Not.Null,id);
+                    var skin=button.GetComponent<PaperSurface>();
+                    var drop=skin.Drop;
+                    var down=new PointerEventData(EventSystem.current){pointerId=8,eligibleForClick=true};
+                    button.OnPointerDown(down);
+                    Assert.That(skin.Pressed,Is.True,id);
+                    Assert.That(skin.Drop,Is.EqualTo(art.theme.pressedDrop),id);
+                    button.OnPointerExit(down);
+                    button.OnPointerUp(down);
+                    Assert.That(skin.Drop,Is.EqualTo(drop),id);
+                }
+            }
+            finally { Object.DestroyImmediate(parent); }
+        }
+
         [Test]
         public void PressMovesThePrintAndKeepsTheOriginalTouchArea()
         {
@@ -420,7 +509,8 @@ namespace CheeseCat.Tests
             try
             {
                 int saves=0,masterChanges=0;
-                using var hud=new ShopHud(parent.transform,WorkshopArt.Load(),()=>{},()=>{});
+                var art=WorkshopArt.Load();
+                using var hud=new ShopHud(parent.transform,art,()=>{},()=>{});
                 PaperContrast.Fit(hud,new Rect(0,0,w,h),w,h,density);
                 var mix=new VillageMix();
                 hud.ConnectBakery(new ShopRun(new BakeryBusiness()),()=>{},v=>{},v=>{},()=>{},()=>{},
@@ -452,8 +542,14 @@ namespace CheeseCat.Tests
                 }
 
                 var tap=new PointerEventData(EventSystem.current){pointerId=5,eligibleForClick=true};
+                var underlay=mute.GetComponent<PaperSurface>().Ground;
+                Assert.That(underlay.enabled,Is.False);
                 mute.OnPointerDown(tap);
+                Assert.That(underlay.enabled,Is.True);
+                Assert.That((Color32)underlay.color,Is.EqualTo(art.theme[Pigment.Cream200]));
+                Assert.That(State(mute).text,Is.EqualTo("꺼짐"));
                 mute.OnPointerExit(tap);
+                Assert.That(underlay.enabled,Is.False);
                 master.OnPointerEnter(tap);
                 mute.OnPointerUp(tap);
                 master.OnPointerClick(tap);

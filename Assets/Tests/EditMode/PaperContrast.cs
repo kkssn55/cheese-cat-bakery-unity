@@ -54,6 +54,9 @@ namespace CheeseCat.Tests
         static double Luminance(Color32 c, Color tint) => .2126 * Linear(c.r * tint.r / 255.0)
             + .7152 * Linear(c.g * tint.g / 255.0) + .0722 * Linear(c.b * tint.b / 255.0);
 
+        public static bool Darker(Color32 pressed,Color32 rest) =>
+            Luminance(pressed,Color.white)<Luminance(rest,Color.white);
+
         public void Check(Sprite sprite, Rect uv, Color32 ink, Color tint)
         {
             string path = AssetDatabase.GetAssetPath(sprite);

@@ -130,7 +130,7 @@ namespace CheeseCat.Atelier
             // moves to a different control while a finger crosses this row.
             float center=(width-Mathf.Max(w,Touch))/2;
             var box=Key(Leaf,id,toggle,x,y,width,h,null,PaperRole.Chip);
-            Surface(box).Style(noShadow:true,alpha:0);
+            Surface(box).Style(noShadow:true,pressOnly:true);
             var face=Face(box);
             float usable=width-Mathf.Max(w,Touch)-Gap;
             Label(face,label,Theme.body,-width/2+usable*.33f,0,usable*.66f,h,TextAnchor.MiddleLeft);

@@ -119,7 +119,7 @@ namespace CheeseCat.Atelier
             // and grip are both visible nine-slices, checked separately.
             if (!paper.Ground.enabled)
             {
-                Need(paper.role==PaperRole.Chip && !paper.Rim.enabled &&
+                Need(!paper.Pressed && paper.role==PaperRole.Chip && !paper.Rim.enabled &&
                     paper.Face.Find("Toggle/Knob") && paper.Face.Find("Toggle").GetComponent<PaperSurface>(),
                     "Invisible surface on "+paper.name);
                 return;
@@ -152,6 +152,15 @@ namespace CheeseCat.Atelier
                     if (portrait)
                         Need(!BoundsOf(portrait).Overlaps(badge),"Selection covers "+paper.name+" on "+measure);
                 }
+            }
+            if (paper.Pressed)
+            {
+                Need(paper.Ground.enabled && Mathf.Approximately(paper.Ground.color.a,1) &&
+                    Mathf.Approximately(paper.Face.localScale.x,theme.pressScale) &&
+                    Mathf.Approximately(paper.Face.localScale.y,theme.pressScale) &&
+                    (!paper.Shadow.enabled || Mathf.Approximately(paper.Drop,theme.pressedDrop)),
+                    "Pressed paper on "+measure+" "+paper.name);
+                Need(Relative(paper.Ground.color)<Relative(theme[paper.fill]),"No darker ink on "+paper.name);
             }
             if (paper.Shadow.enabled)
                 Need(paper.Drop>0 && paper.Shadow.rectTransform.anchoredPosition.y<0 && !paper.Inactive,
@@ -425,7 +434,16 @@ namespace CheeseCat.Atelier
                     gap=Mathf.Min(gap,Mathf.Max(r.xMin-b.xMax,b.xMin-r.xMax,r.yMin-b.yMax,b.yMin-r.yMax));
                 }
             }
-            float min=ink.Min(t=>t.cachedTextGenerator.fontSizeUsedForBestFit/scale);
+            // A label can pass at rest yet drop below 18 on the next touch.
+            float min=float.PositiveInfinity;
+            foreach (var label in ink)
+            {
+                float raster=label.cachedTextGenerator.fontSizeUsedForBestFit/scale;
+                float visible=raster*(label.transform.lossyScale.y/scale);
+                min=Mathf.Min(min,visible);
+                if (label.GetComponentInParent<PaperButton>())
+                    Need(raster*theme.pressScale+.0001f>=theme.minimum,"Small pressed label on "+measure+" "+label.text);
+            }
             string F(float v) => float.IsInfinity(v) ? "-" : v.ToString("0.000",CultureInfo.InvariantCulture);
             return string.Join("\t",measure,managing ? hud.ActivePage : "Rush",Screen.width,Screen.height,
                 F(Safe.xMin),F(Safe.yMin),F(Screen.width-Safe.xMax),F(Screen.height-Safe.yMax),

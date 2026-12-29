@@ -94,7 +94,10 @@ namespace CheeseCat.Atelier
             text.Tracking=bold && size>=Theme.title ? Theme.tracking : 0;
             // TextGenerator fits in integer device pixels. On a 1024x768 tablet
             // 19 canvas units can truncate to 11 px, just under the 18-unit floor.
-            int minPixels=Mathf.CeilToInt(Theme.minimum*scale-.0001f);
+            // The print on a button shrinks, while the hit rectangle stays put.
+            // Round *after* reserving the press, including for hidden pages.
+            float smallest=parent.GetComponentInParent<PaperButton>(true) ? Theme.pressScale : 1;
+            int minPixels=Mathf.CeilToInt(Theme.minimum*scale/smallest-.0001f);
             int floor=Mathf.Max(Mathf.CeilToInt(Mathf.Max(11.6f*SmallScreenScale,minPixels)/scale-.0001f),Type(Theme.minimum));
             var actual=Mathf.Max(floor,Type(size));
             text.fontSize=actual;

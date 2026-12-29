@@ -23,7 +23,7 @@ namespace CheeseCat.Atelier
 
         PaperStock stock;
         BakeryTheme Theme => stock.Theme;
-        bool hud, flat, hovered;
+        bool hud, flat, hovered, pressOnly;
         float opacity=1;
         internal void HintText(string words)
         {
@@ -82,11 +82,12 @@ namespace CheeseCat.Atelier
             Refresh();
         }
 
-        internal void Style(bool atEdge=false,bool noShadow=false,float alpha=1)
+        internal void Style(bool atEdge=false,bool noShadow=false,float alpha=1,bool pressOnly=false)
         {
             hud=atEdge;
             flat=noShadow;
             opacity=alpha;
+            this.pressOnly=pressOnly;
             Refresh();
         }
 
@@ -104,6 +105,13 @@ namespace CheeseCat.Atelier
             if (Ground) Refresh();
         }
 
+        static Pigment PressInk(Pigment paper) => paper switch
+        {
+            Pigment.Cream200 or Pigment.Cheese400 => Pigment.Cheese500,
+            Pigment.Cheese500 or Pigment.Mint500 => Pigment.Cheese600,
+            _ => Pigment.Cream200
+        };
+
         void Refresh()
         {
             // A late release or resize still clears state, but must not
@@ -120,12 +128,15 @@ namespace CheeseCat.Atelier
             Thickness=toast || role==PaperRole.Gauge ? 0 : Chosen ? t.chosenEdge :
                 panel ? t.panelEdge : t.cardEdge;
             float alpha=opacity*(hud ? t.hudOpacity : 1);
-            var ink=Inactive ? Pigment.Cream200 : fill;
-            if (Pressed || hovered && role==PaperRole.Primary)
-                ink=ink==Pigment.Cheese400 ? Pigment.Cheese500 : Pigment.Cream200;
+            bool accent=!Inactive && (Pressed || hovered && role==PaperRole.Primary);
+            if (pressOnly && !accent) alpha=0;
+            // A secondary caption in cocoa-600 needs the full cream backdrop.
+            // Tabs already start at cream-200, so use the darker cheese ink.
+            if (accent) alpha=1;
+            var ink=Inactive ? Pigment.Cream200 : accent ? PressInk(fill) : fill;
             var line=Chosen ? Pigment.Cheese600 : edge;
             var softness=panel ? t.panelShadow : t.cardShadow;
-            Drop=Inactive || flat || toast ? 0 : key ? (Pressed ? t.pressedDrop : t.keyDrop) : softness.x;
+            Drop=Inactive || flat || toast ? 0 : Pressed ? t.pressedDrop : key ? t.keyDrop : softness.x;
             Face.localScale=Vector3.one*(Pressed ? t.pressScale : 1);
             Face.anchoredPosition=Pressed ? Vector2.down*(t.keyDrop-t.pressedDrop) : Vector2.zero;
 

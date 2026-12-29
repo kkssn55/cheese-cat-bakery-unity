@@ -101,7 +101,9 @@ namespace CheeseCat.Atelier
                 Need(gen.characterCountVisible >= t.text.Count(x => x != '\n') &&
                     gen.lineCount <= t.text.Count(x => x == '\n')+1, "Text cut off or wrapped " + t.transform.parent.name + " " + t.text + " " + box + " " + gen.characterCountVisible + "/" + t.text.Length);
                 int size=t.resizeTextForBestFit ? gen.fontSizeUsedForBestFit : Mathf.RoundToInt(t.fontSize*t.pixelsPerUnit);
-                float reference = size/scale;
+                // TextGenerator reports the raster before the button moves.
+                // Check the actual letters, including the press and any parent scale.
+                float reference = size/scale * (t.transform.lossyScale.y/scale);
                 minText1080 = Mathf.Min(minText1080,reference);
                 Need(reference+.0001f>=art.theme.minimum,
                     $"Small text {t.transform.parent.name} {size}px ({reference:F2}px at 1080p) {t.text}");
