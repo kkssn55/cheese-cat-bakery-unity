@@ -574,6 +574,9 @@ namespace CheeseCat.Tests
                 Assert.That(wallet.role,Is.EqualTo(PaperRole.Chip));
                 Assert.That(wallet.Radius,Is.EqualTo(wallet.Face.rect.height*.5f).Within(.01f));
                 Assert.That(wallet.Drop,Is.Zero);
+                var coin=wallet.transform.Find("coin").GetComponent<RectTransform>();
+                Assert.That(coin.anchoredPosition.y+coin.rect.height*.5f,Is.LessThanOrEqualTo(.01f),
+                    "A nine-digit balance must own the top line without the coin");
                 Assert.That(Surface("Task").role,Is.EqualTo(PaperRole.Card));
                 Assert.That(Surface("Baking").role,Is.EqualTo(PaperRole.Card));
                 Assert.That(Surface("Ledger").role,Is.EqualTo(PaperRole.Secondary));

@@ -352,7 +352,11 @@ namespace CheeseCat.Atelier
             tillGold.resizeTextMinSize=floor;
             if (lastRate!=int.MinValue) rate.text="분당 "+Signed(lastRate);
             float gap=U(BakeryTheme.Tight);
+            const float lineOffset=.18f;
             float d=large || stacked ? U(BakeryTheme.KeyArt) : U(BakeryTheme.Line);
+            // When the rate owns the coin, keep its top below the centre
+            // line even in a wide, shallow capsule on a desktop or tablet.
+            if (large) d=Mathf.Min(d,2*lineOffset*size.y);
             float pad=U(BakeryTheme.ReadingInset);
             float right=.96f;
             if (stacked)
@@ -362,7 +366,7 @@ namespace CheeseCat.Atelier
                 pad=Mathf.Max(gap,(size.x-d-gap-print)*.5f);
                 right=1-pad/size.x;
             }
-            float coinY=(large ? -.18f : stacked ? .18f : 0)*size.y;
+            float coinY=(large ? -lineOffset : stacked ? lineOffset : 0)*size.y;
             Position(balanceCoin.transform,(d-size.x)*.5f+pad,coinY,d,d);
             float afterIcon=(d+pad+gap)/size.x;
             FitTotal(tillGold,large ? .02f : afterIcon,large);
