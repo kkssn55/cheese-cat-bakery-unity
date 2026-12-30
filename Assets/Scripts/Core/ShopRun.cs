@@ -3,6 +3,25 @@ using System.Collections.Generic;
 
 namespace CheeseCat
 {
+    // This is a quote, not a reservation. The price is per loaf, while
+    // the material bill covers the whole first batch.
+    public readonly struct OpeningQuote
+    {
+        public readonly Bread Id;
+        public readonly int Count, UnitPrice, Cost;
+
+        internal OpeningQuote(BakeryBusiness store,RefillPlan batch)
+        {
+            Id=batch.Id;
+            Count=batch.Count;
+            UnitPrice=store.Price(Id);
+            Cost=store.BatchCost(ShopMenu.Get(Id),Count);
+        }
+
+        public bool Matches(OpeningQuote other) => Id==other.Id && Count==other.Count &&
+            UnitPrice==other.UnitPrice && Cost==other.Cost;
+    }
+
     // Taps mark real stops. Only reaching the correct counter can change ingredients or bread.
     // A floor tap replaces unstarted stops. A queued pickup is a plan, not paid stock.
     public sealed partial class ShopRun
@@ -50,6 +69,22 @@ namespace CheeseCat
                 var next=Store.FirstBatchQuote();
                 return next.Id==Store.Wanted ? next : default;
             }
+        }
+
+        public OpeningQuote FirstOffer
+        {
+            get
+            {
+                var batch=OpeningBatch;
+                return batch.Count>0 ? new OpeningQuote(Store,batch) : default;
+            }
+        }
+
+        public bool StartFromOffer(OpeningQuote shown)
+        {
+            if (shown.Count==0 || !shown.Matches(FirstOffer)) return false;
+            Automate(true);
+            return true;
         }
 
         public void Automate(bool enabled)

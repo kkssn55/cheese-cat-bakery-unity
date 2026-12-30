@@ -331,9 +331,20 @@ namespace CheeseCat.Atelier
             if (uiReview)
                 foreach (var v in HoldProject("테이블 30골드 · 구매 후 10골드")) yield return v;
             yield return "ui-trade-seats";
-            Need(!s.Automatic && Says("자동 켜기") && (Says("치즈빵 3개 · 원가 15골드") ||
-                Says("치즈빵 3개\n원가 15골드")) && s.Cash==40 && s.Materials==0,
-                "Missing opening quote or fresh shop opted into auto");
+            Need(!s.Automatic && Says("직접 운영") && Says("자동 켜기") && Says("첫 판 -15") &&
+                (Says("치즈빵 3개 · 개당 10골드") || Says("치즈빵 3개\n개당 10골드")) &&
+                s.Cash==40 && s.Materials==0,"Missing opening quote or fresh shop opted into auto");
+            if (uiReview)
+            {
+                // The words on the key can stay the same when the amount changes.
+                RepriceDuringPress(()=>Need(s.SetGoal(Bread.Cheese,2),"Cannot reduce first batch"));
+                Need(!s.Automatic && Says("첫 판 -10") && s.Materials==0,"Ordered a different batch");
+                RepriceDuringPress(()=>Need(s.SetTag(Bread.Cheese,90),"Cannot lower opening price"));
+                Need(!s.Automatic && (Says("치즈빵 2개 · 개당 9골드") || Says("치즈빵 2개\n개당 9골드")),
+                    "Started on a new price");
+                s=Load(seed.Snapshot());
+                yield return null;
+            }
             ShopClick("Shop door");
             Need(s.Automatic && !hud.Blocked,"First batch did not start");
             int firstTicks=0;

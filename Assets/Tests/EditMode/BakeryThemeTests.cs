@@ -597,7 +597,7 @@ namespace CheeseCat.Tests
                     Assert.That(symbol.rectTransform.rect.height,Is.EqualTo(baseline.y).Within(.01f),key);
                     Row(key,caption);
                 }
-                Shortcut("Ledger","자동 꺼짐","oven");
+                Shortcut("Ledger","직접 운영","oven");
                 Shortcut("Day","장부","book");
                 Shortcut("Options","설정","gear");
                 Shortcut("Arrange","배치","round_table");

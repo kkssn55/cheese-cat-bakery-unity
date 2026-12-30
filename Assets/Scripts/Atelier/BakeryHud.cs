@@ -83,7 +83,7 @@ namespace CheeseCat.Atelier
             tipPaper=Sheet(service,"Task",PaperRole.Card,0,0,true);
             guidance=Caption(tipPaper.transform,"",Theme.body,.04f,.04f,.96f,.96f);
             manage=ShopTool("Ledger",()=>ShowPage(Store.Continuous ? Page.Policy : Page.Equipment),
-                "자동 꺼짐","자동 보충과 메뉴 설정",art.Tool("oven"),out policyIcon);
+                "직접 운영","자동 보충과 메뉴 설정",art.Tool("oven"),out policyIcon);
             automationLabel=manage.GetComponentInChildren<Text>(true);
             journalButton=ShopTool("Day",()=>ShowPage(Page.Ledger),"장부","오늘 장부",art.Tool("book"),out journalIcon);
             optionsButton=ShopTool("Options",()=>ShowPage(Page.Options),"설정","가게 설정",art.Tool("gear"),out _);
@@ -128,7 +128,7 @@ namespace CheeseCat.Atelier
             number=Caption(Face(batchButton),"",Theme.smallButton,.05f,.055f,.95f,.52f);
             gate=Key(service,"Shop door",DoorAction,0,0,0,0,null,PaperRole.Primary,true);
             gateLabel=Caption(Face(gate),"",Theme.button,.035f,.1f,.965f,.9f,TextAnchor.MiddleCenter,true);
-            gateAmount=Caption(Face(gate),"",Theme.smallButton,.05f,.055f,.95f,.50f);
+            gateAmount=Caption(Face(gate),"",Theme.body,.05f,.055f,.95f,.50f);
             gateAmount.name="Payment";
             gateAmount.gameObject.SetActive(false);
             nextMarker=Picture(service,"Next stop",art.Tool("star"));
@@ -542,7 +542,9 @@ namespace CheeseCat.Atelier
             if (Store.CheckoutBranch>=0) ShowPage(Page.Dispatch);
             else CustomerPage();
         }
-        bool openingOffer, millOffer, narrowCue;
+        OpeningQuote firstQuote;
+        bool openingOffer => firstQuote.Count>0;
+        bool millOffer, narrowCue;
 
         void AskMill()
         {
@@ -564,11 +566,14 @@ namespace CheeseCat.Atelier
             }
             if (openingOffer)
             {
-                if (run.OpeningBatch.Count==0) return;
-                run.Automate(true);
+                if (!run.StartFromOffer(firstQuote))
+                {
+                    savedStep=-1;
+                    return;
+                }
                 gateRest=GateRest;
                 Post();
-                Notify("자동 보충 시작 · 설정 옆에서 꺼요");
+                Notify("자동 보충 시작 · 위쪽 자동 운영에서 꺼요");
                 return;
             }
             if (HandOver()) return;
@@ -657,16 +662,13 @@ namespace CheeseCat.Atelier
             !run.ManualRoute && !run.HoldingBowl && !run.IsWorking &&
             Store.SideBatch.Empty && Store.Delivery.Empty && Store.PreviousBatches==0;
 
-        string Cue(RefillPlan first)
+        string Cue(OpeningQuote first)
         {
             if (Arranging) return TaskText("탁자를","끌어요");
             if (millOffer) return TaskText("재료비 부족",narrowCue ? "치즈빵 지원" : "치즈빵 1개 지원"," · ");
             if (first.Count>0)
             {
-                int cost=Store.BatchCost(ShopMenu.Get(first.Id),first.Count);
-                string bread=Name(first.Id);
-                if (narrowCue && bread.Length>=4) return TaskText(bread,$"{first.Count}개 {Count(cost)}골드");
-                return TaskText($"{bread} {first.Count}개",$"원가 {Count(cost)}골드"," · ");
+                return TaskText($"{Name(first.Id)} {first.Count}개",$"개당 {first.UnitPrice}골드"," · ");
             }
             if (AtTill)
             {
@@ -732,11 +734,12 @@ namespace CheeseCat.Atelier
         void RefreshBar()
         {
             UpdateMissionButton();
-            automationLabel.text=!Store.Continuous ? "설비" : Store.Automatic ? "자동 켜짐" : "자동 꺼짐";
+            automationLabel.text=!Store.Continuous ? "설비" : Store.Automatic ? "자동 운영" : "직접 운영";
             Surface(manage).Paint(Store.Automatic ? Pigment.Mint500 : Pigment.Cream100);
             SetBalance(Store.Cash);
-            var first=run.OpeningBatch;
-            openingOffer=first.Count>0;
+            var first=run.FirstOffer;
+            if (!first.Matches(firstQuote)) gate.CancelPress();
+            firstQuote=first;
             millOffer=run.CanAskMill;
             guidance.text=Cue(first);
             if (narrowCue)
@@ -773,16 +776,16 @@ namespace CheeseCat.Atelier
                 Store.InBowl>0 || ShopRun.Pantry(run.Current) ? "재료 수정" :
                 run.Pending>0 ? (run.ManualRoute ? "이동 취소" : "자동 끄기") :
                 Store.Hours==ShopHours.Preparing ? "주문 예상" : "영업 현황";
-            // Leave room for the kitchen clock. Quote the actual payment
-            // on the handoff itself even while an oven owns the top strip.
-            bool quote=!millOffer && !openingOffer && due.Payment>0;
+            // This line belongs to the action: one batch's material bill
+            // before automation, the whole receipt when serving a guest.
+            bool quote=openingOffer || (!millOffer && due.Payment>0);
             if (quote!=gateAmount.gameObject.activeSelf)
             {
                 gateLabel.rectTransform.anchorMin=new Vector2(.035f,quote ? .48f : .1f);
                 gateLabel.rectTransform.anchorMax=new Vector2(.965f,quote ? .96f : .9f);
                 gateAmount.gameObject.SetActive(quote);
             }
-            if (quote) gateAmount.text=due.Payment+"골드";
+            if (quote) gateAmount.text=openingOffer ? "첫 판 "+Signed(-first.Cost) : due.Payment+"골드";
             if (gateLabel.text!=actionText)
             {
                 gate.CancelPress();
@@ -837,7 +840,8 @@ namespace CheeseCat.Atelier
                 (BakeryBusiness.Visit+BakeryBusiness.Patience-Store.VisitTime+999)/1000 : 0;
             int carried=Store.Delivery.count+Store.PreviousBatches;
             var ticketState=wait>0 ? run.Ticket : TicketPrep.Missing;
-            if (millOffer!=run.CanAskMill || shownTicket!=ticketState || priorSide!=Store.SideBatch.count || priorCarried!=carried || priorWait!=wait || priorManual!=run.ManualRoute ||
+            if ((openingOffer && !firstQuote.Matches(run.FirstOffer)) ||
+                millOffer!=run.CanAskMill || shownTicket!=ticketState || priorSide!=Store.SideBatch.count || priorCarried!=carried || priorWait!=wait || priorManual!=run.ManualRoute ||
                 priorQueue!=Store.WaitingBehind || priorReservation!=run.NextRecipe ||
                 nextStation!=direction || run.Reached!=WorkPlace.Floor || savedStep!=(int)Store.Step ||
                 changedOrder || wasWorking!=run.IsWorking || queueTip!=planned)

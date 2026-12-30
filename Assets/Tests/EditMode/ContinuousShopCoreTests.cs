@@ -21,6 +21,39 @@ namespace CheeseCat.Tests
             return restored;
         }
 
+        [Test]
+        public void RepricingOrResizingDuringAPressCannotStartAReplacementBatch()
+        {
+            var run=Start();
+            run.Automate(false);
+            var s=run.Store;
+            var three=run.FirstOffer;
+            Assert.That(three.Id==Bread.Cheese && three.Count==3 && three.UnitPrice==10 && three.Cost==15);
+            Assert.That(!run.StartFromOffer(default));
+            Assert.That(s.SetGoal(Bread.Cheese,2) && !run.StartFromOffer(three));
+            var two=run.FirstOffer;
+            Assert.That(two.Count==2 && two.UnitPrice==10 && two.Cost==10);
+            Assert.That(s.SetTag(Bread.Cheese,90) && !run.StartFromOffer(two));
+            var updated=run.FirstOffer;
+            Assert.That(updated.Count==2 && updated.UnitPrice==9 && updated.Cost==10);
+            Assert.That(!s.Automatic && run.Pending==0 && s.Materials==0 && s.Cash==40);
+            var loaded=new ShopRun(Reload(s));
+            Assert.That(loaded.FirstOffer.Matches(updated));
+            Assert.That(loaded.StartFromOffer(updated) && !loaded.StartFromOffer(updated));
+            Assert.That(loaded.Store.Automatic && loaded.Store.Refill().Count==2 && loaded.Store.Cash==40);
+        }
+
+        [Test]
+        public void ManualFlourPickupSupersedesTheQuoteWithoutEnablingAutomation()
+        {
+            var run=Start();
+            run.Automate(false);
+            var shown=run.FirstOffer;
+            Assert.That(shown.Count==3 && run.Queue(WorkPlace.Flour));
+            Assert.That(!run.StartFromOffer(shown) && run.Pending==1 && !run.Store.Automatic);
+            Assert.That(run.Store.Materials==0 && run.Store.Cash==40);
+        }
+
         [TestCase(40,3,15)]
         [TestCase(11,2,10)]
         [TestCase(5,1,5)]
