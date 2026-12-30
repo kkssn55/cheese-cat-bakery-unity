@@ -12,7 +12,14 @@ namespace CheeseCat.Atelier
         {
             if (!bakery.Visitor || owner.Store.Wanted==Bread.None) return false;
             var guest=(Vector2)lens.WorldToScreenPoint(bakery.Visitor.position+Vector3.up*.45f);
-            return (guest-pixel).magnitude<=Mathf.Max(hud.FingerRadius,.094f*Safe.height);
+            float reach=Mathf.Max(hud.FingerRadius,.094f*Safe.height);
+            float distance=(guest-pixel).sqrMagnitude;
+            if (distance>reach*reach) return false;
+            if (!owner.Store.Continuous) return true;
+            // The visitor stands a paw away from the tray. Prefer a tap
+            // on the loaves to the edge of the visitor's touch area.
+            Vector2 shelf=lens.WorldToScreenPoint(BakehouseView.Centre(WorkPlace.Display));
+            return distance<(shelf-pixel).sqrMagnitude;
         }
         bool panning,catTouched,stroked,multi,ignorePinch,canPan;
         int grabbedSeat=-1;
@@ -187,7 +194,7 @@ namespace CheeseCat.Atelier
                 default: focus=BakehouseView.Centre(item==FitOut.Showcase ? WorkPlace.Display :
                     item==FitOut.Mixer ? WorkPlace.Board : WorkPlace.Oven); break;
             }
-            var centre=BakehouseView.World(-bakery.AddedWidth*.5f,.58f,1.03f);
+            var centre=bakery.KitchenCentre;
             var delta=Quaternion.Inverse(lens.transform.rotation)*(focus-centre);
             CameraPlan.Focus(delta.x,-delta.y);
         }

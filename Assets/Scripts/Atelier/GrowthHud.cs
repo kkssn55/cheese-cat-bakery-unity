@@ -191,12 +191,17 @@ namespace CheeseCat.Atelier
                 string label=Jobs[(int)job]+(current==job ? " 중" : swap ? " 교대" : "");
                 var hit=Key(Leaf,"Duty "+job,()=>
                 {
+                    if (job==Store.Role(worker))
+                    {
+                        Toast(StaffName(worker)+" · "+Jobs[(int)job]+" 중이에요");
+                        return;
+                    }
                     if (!Store.Assign(worker,job)) return;
                     Post();
                     ShowPage(Page.Duties);
                 },(i%3-1)*StepX,i<3 ? y : y-Row,CardW,ActionHeight,label,PaperRole.Tab);
                 WithSymbol(hit,JobPicture(job));
-                if (job==current) Surface(hit).Paint(Pigment.Cheese400,true);
+                if (job==current) Selected(hit,true,true);
                 else if (Store.AtWorkWithTray(Store.Employee(job))) Disabled(hit,"빵을 옮기는 중이에요");
             }
             WithSymbol(Key(Leaf,"Roster",()=>ShowPage(Page.Team),StepX,y-Row,CardW,ActionHeight,"알바 관리"),StaffPortrait(worker));

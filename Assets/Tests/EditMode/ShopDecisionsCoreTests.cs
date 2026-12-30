@@ -764,17 +764,48 @@ namespace CheeseCat.Tests
             Assert.That(s.SellBeforeProject(q) && s.Shipped==0 && Check(s).Purchases==0);
         }
 
+        [TestCase(29,0,-1)]
+        [TestCase(30,0,5)]
+        [TestCase(34,1,3)]
+        [TestCase(37,1,0)]
+        [TestCase(500,2,0)]
+        public void CalendarMatchesTheQuoteWithoutSpending(int gold,int stock,int expected)
+        {
+            var s=Open(gold,stock,false).Store;
+            var offer=s.Project(FitOut.Tables);
+            for (int i=0;i<3;i++)
+            {
+                var gap=s.CounterReserveGap(offer);
+                Assert.That(gap??-1,Is.EqualTo(expected));
+                if (gap.HasValue) Assert.That(gap.Value,Is.EqualTo(s.BudgetFor(offer.Item).Missing));
+            }
+            Assert.That(s.Cash==gold && s.Stock(Bread.Cheese)==stock && s.Purchases==0 && s.Tables==2);
+            Assert.That(Check(s).CounterReserveGap(offer),Is.EqualTo(s.CounterReserveGap(offer)));
+        }
+
+        [Test]
+        public void CalendarDefersTheLastExitToTheFullQuote()
+        {
+            var s=LastExit(35,true);
+            var offer=s.Project(FitOut.Tables);
+            Assert.That(offer.Ready && s.PreviewTomorrow && s.CounterReserveGap(offer)==null);
+            Assert.That(s.BudgetFor(offer.Item).Missing,Is.Positive);
+            Assert.That(s.Cash==35 && s.Tables==2 && s.YesterdayWages==0);
+        }
+
         [Test]
         public void AServedTicketRestoresTheInvestmentBudgetWithoutBuying()
         {
             var s=Open(34,1,false).Store;
             s.Advance(BakeryBusiness.Arrival);
             var before=s.BudgetFor(FitOut.Tables);
+            Assert.That(s.CounterReserveGap(before.Offer),Is.EqualTo(3));
             Assert.That(before.Missing==3 && before.Bread==Bread.Croissant && before.Available==4 &&
                 !before.Tomorrow && s.InspectCounter().CounterFirst);
             Assert.That(s.Serve() && !s.Serve());
             s=Check(s);
             var funded=s.BudgetFor(FitOut.Tables);
+            Assert.That(s.CounterReserveGap(funded.Offer),Is.EqualTo(0));
             Assert.That(funded.Missing==0 && funded.Available==14 && funded.Ingredient==7 &&
                 !s.InspectCounter().CounterFirst && s.Purchases==0 && s.Tables==2);
         }

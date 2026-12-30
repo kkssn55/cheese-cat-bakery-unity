@@ -146,7 +146,13 @@ namespace CheeseCat.Atelier
                     "Selection border on "+paper.name);
             if (panel)
                 Need(paper.fill==Pigment.Cream50 && paper.edge==Pigment.Cocoa300,"Panel ink on "+paper.name);
-            if (card)
+            bool choice=paper.role==PaperRole.Tab &&
+                (paper.name.StartsWith("Price ",StringComparison.Ordinal) ||
+                 paper.name.StartsWith("Quantity ",StringComparison.Ordinal) ||
+                 paper.name.StartsWith("Duty ",StringComparison.Ordinal));
+            if (choice && !paper.Inactive)
+                Need(paper.fill==(paper.Chosen ? Pigment.Cheese400 : Pigment.Cream200),"Selection colour on "+paper.name);
+            if (card || choice)
             {
                 var check=paper.Face.Find("Chosen");
                 Need(paper.Chosen==(check && check.gameObject.activeInHierarchy) && (!paper.Chosen ||
@@ -242,7 +248,8 @@ namespace CheeseCat.Atelier
                 if (!label.isActiveAndEnabled || string.IsNullOrEmpty(label.text)) continue;
                 foreach (var glyph in PrintedQuads(label))
                     if (glyph.width>0 && glyph.height>0)
-                        Need(stacked ? glyph.yMax<=area.yMin : glyph.xMin>=area.xMax,
+                        Need(stacked || label.name=="Order detail" ?
+                                glyph.yMax<=area.yMin : glyph.xMin>=area.xMax,
                             "Bread under "+label.text+" on "+measure);
             }
         }
@@ -429,7 +436,8 @@ namespace CheeseCat.Atelier
             {
                 if (button is Button) Need(button is PaperButton,"Unstyled button "+button.name);
                 if (managing && hud.ActivePage=="Floor" && (button.name=="Recipes" || button.name=="Order"))
-                    CheckLoafCaption(button,false);
+                    CheckLoafCaption(button,button.name=="Order" && owner.Store.CheckoutBranch>=0 &&
+                        !string.IsNullOrEmpty(button.GetComponent<PaperSurface>().Hint));
                 if (managing && hud.ActivePage=="Offers" && button.name.StartsWith("Offer ",StringComparison.Ordinal))
                     CheckLoafCaption(button,true);
                 if (managing && hud.ActivePage=="Compare" && button.name=="Test refill")

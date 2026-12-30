@@ -739,6 +739,8 @@ namespace CheeseCat.Tests
             finally { Object.DestroyImmediate(parent); }
         }
 
+        [TestCase(568,320,59,21,1,true)]
+        [TestCase(1136,640,0,0,2,true)]
         [TestCase(1920,1080,0,0,1,false)]
         [TestCase(2622,1206,186,60,3,true)]
         public void ShortNoticesKeepTheTitleAndNeverDisplaceCloseOrTheNextHint(
@@ -765,6 +767,7 @@ namespace CheeseCat.Tests
                     var line=Array.Find(hud.Safe.GetComponentsInChildren<Text>(),t=>t.text==words);
                     Assert.That(line,Is.Not.Null,key);
                     var position=line.rectTransform.anchoredPosition;
+                    var measure=line.rectTransform.sizeDelta;
                     var close=Button("Close page");
                     var bounds=close.GetComponent<RectTransform>();
                     var original=new Vector3[4];
@@ -800,6 +803,7 @@ namespace CheeseCat.Tests
                     Assert.That(!notice.gameObject.activeSelf && line.isActiveAndEnabled);
                     Assert.That(line.text,Is.EqualTo(words));
                     Assert.That(line.rectTransform.anchoredPosition,Is.EqualTo(position));
+                    Assert.That(line.rectTransform.sizeDelta,Is.EqualTo(measure));
                     Assert.That(Button("Close page"),Is.SameAs(close));
                     var restored=new Vector3[4];
                     bounds.GetWorldCorners(restored);
@@ -1196,6 +1200,40 @@ namespace CheeseCat.Tests
             turn.Advance(.2f,false);
             Assert.That(turn.Offset,Is.Zero);
             Assert.That(turn.Moving,Is.False);
+        }
+
+        // Distances in screen points. No scene or screenshot fixture is needed
+        // to check the actual world-to-screen projection used by the shop.
+        [TestCase(568,320,59,21,16,61,true)]
+        [TestCase(568,320,59,0,15,61,true)]
+        [TestCase(640,360,44,21,17,62,false)]
+        [TestCase(852,393,59,21,21,63,false)]
+        [TestCase(874,402,62,20,21,63,false)]
+        [TestCase(1180,820,0,10,60,68,false)]
+        public void KitchenFittingReservesTheWholeTouchBetweenOrderAndTrays(int width,int height,
+            int inset,int bottom,int margin,int lane,bool stacked)
+        {
+            var safe=Rect.MinMaxRect(inset,bottom,width-inset,height);
+            const int tap=56;
+            var work=Rect.MinMaxRect(safe.xMin+margin,safe.yMin+tap+margin,
+                safe.xMax-margin,safe.yMax-tap-margin);
+            var order=new Vector2(stacked ? 2*lane : lane,lane);
+            for (int n=0;n<=2;n++)
+            {
+                var (home,pitch,field)=BakehouseView.FrameWorktop(safe,work,tap,order,n*ShopFloor.WingWidth);
+                Assert.That(pitch,Is.InRange(36f,BakehouseView.Pitch));
+                var view=Quaternion.Inverse(Quaternion.Euler(pitch,180,0));
+                Vector2 Project(Vector3 point) => safe.center+(Vector2)(view*(point-home))*(safe.height/field);
+                for (var place=WorkPlace.Flour;place<=WorkPlace.Display;place++)
+                {
+                    Vector2 point=Project(BakehouseView.Centre(place));
+                    Assert.That(point.y,Is.InRange(work.yMin+tap/2,work.yMax-tap/2),place+" height after "+n);
+                    if (place==WorkPlace.Oven)
+                        Assert.That(point.x,Is.LessThanOrEqualTo(work.xMax-order.x-tap/2+.01f),"Oven behind order "+n);
+                    if (place==WorkPlace.Display)
+                        Assert.That(point.y,Is.LessThanOrEqualTo(work.yMax-order.y-tap/2),"Tray behind order "+n);
+                }
+            }
         }
 
         [Test]

@@ -76,6 +76,7 @@ namespace CheeseCat.Atelier
         Vector2 launch;
         FitOut? shownProject, shownPin, focusAfterClose;
         bool couldBuy;
+        int? shownGap;
         public bool Arranging { get; private set; }
 
         static string ShortProject(FitOut item) => item switch
@@ -227,6 +228,35 @@ namespace CheeseCat.Atelier
             if (job!=WorkPlace.Floor) Order(job);
         }
 
+        // The narrow slip still shows the bread, what is happening and
+        // how long the guest will wait. Hold it for the itemized order.
+        (string label,string detail) FoldedLine(Bread id,bool waiting)
+        {
+            if (Store.CheckoutBranch>=0)
+                return ("본점 "+Store.LastPrice,"납품 "+Store.Contract(Store.CheckoutBranch).Price);
+            if (Store.Wanted==Bread.None)
+                return ("+"+Store.LastPrice,ticketTip>0 ? "팁 "+ticketTip+" 포함" : null);
+            if (Store.CanServe)
+                return (Store.WindowOrder(id,Store.Price(id))>0 ? "세트" : "빵","건네기");
+            if (waiting && priorWait>0)
+            {
+                if (Store.Deal>0) return ("할인",priorWait+"초");
+                if (Store.Stock(id)>0) return Store.Cashier>=0 ? (StaffName(Store.Cashier),"계산 중") : ("금고","가득 참");
+                return (OrderProgress(run.Ticket).Replace(" ",""),priorWait+"초");
+            }
+            return waiting && Store.Stock(id)>0 ? ("예산",Store.Limit+"골드") : ("주세요",null);
+        }
+
+        void PrintOrder(Bread id,bool waiting)
+        {
+            string full=TicketLine(id,waiting);
+            Surface(ticket).Hint=foldedTicket ? full.Replace("\n"," · ") : null;
+            (string label,string detail)=foldedTicket ? FoldedLine(id,waiting) : (full,null);
+            ticketInfo.text=label;
+            ticketDetail.text=detail;
+            ticketDetail.gameObject.SetActive(detail!=null);
+        }
+
         string TicketLine(Bread id,bool waiting)
         {
             int sent=Store.CheckoutBranch;
@@ -266,18 +296,28 @@ namespace CheeseCat.Atelier
             calendar.rectTransform.anchorMax=new Vector2(.96f,split ? .965f : .98f);
         }
 
-        void DrawCalendar(bool canDelegate)
+        void DrawCalendar(bool canDelegate,Investment project,int? reserve)
         {
             int at=Store.Continuous ? Store.ShiftReview : -1;
             int hint=at<0 ? canDelegate ? 4 : 0 : Store.Role(at)!=Duty.Rest ? 1 : Store.RestMs(at)>0 ? 2 : 3;
-            if (calendarDay==Store.Day && hint==shiftHint) return;
+            bool low=reserve>0;
+            bool serve=low && (Store.CanServe || Store.Deal>0);
+            if (hint==0 && low) hint=serve ? 5 : 6;
+            if (calendarDay==Store.Day && hint==shiftHint && shownGap==reserve &&
+                (!low || shownProject==project.Item)) return;
             calendarDay=Store.Day;
             shiftHint=hint;
-            string prompt=hint switch { 1 => "교대", 2 => "휴식", 3 => "복귀", _ => "진열" };
+            string prompt=hint switch
+            {
+                1 => "교대", 2 => "휴식", 3 => "복귀", 5 => "판매 먼저", 6 => "원가 주의", _ => "진열"
+            };
             calendar.text=hint!=0 && Store.Day<10000 ? Gold(Store.Day)+"일 · "+prompt :
                 Store.Day<100 ? Store.Day+"일차" : Gold(Store.Day)+"일";
             FitCalendar();
-            Surface(dateCard).Hint=hint==0 ? "다음 투자와 손님 대기" : hint==4 ?
+            // Shift reminders keep their place. A hold still explains the
+            // cost of this particular investment before opening its quote.
+            Surface(dateCard).Hint=low ? $"{ShortProject(project.Item)} 구매 시 다음 빵 원가 {reserve}골드 부족" :
+                hint==0 ? "다음 투자와 손님 대기" : hint==4 ?
                 "진열 담당과 다음 투자" : "알바 "+prompt+"와 다음 투자";
         }
 
@@ -325,16 +365,20 @@ namespace CheeseCat.Atelier
             // Share the floor bottleneck with the calendar sheet. A spare
             // showcase can be more urgent than the next room in the ladder.
             var advice=live ? Store.InspectCounter() : default;
-            DrawCalendar(advice.Action==Suggestion.Assign && advice.Problem!=Pressure.Price);
             var next=advice.Project;
             var style=next.HasValue ? WindowStyle.Original : Store.NextStyle;
             int styleCost=Store.StyleCost(style);
             var project=next.HasValue ? Store.Project(next.Value) : default;
-            if (lastCash!=Store.Cash || shownProject!=next || shownPin!=Store.TrackedProject || couldBuy!=project.Ready)
+            int? reserve=Store.CounterReserveGap(project);
+            DrawCalendar(advice.Action==Suggestion.Assign && advice.Problem!=Pressure.Price,project,reserve);
+            if (lastCash!=Store.Cash || shownProject!=next || shownPin!=Store.TrackedProject ||
+                couldBuy!=project.Ready || shownGap!=reserve)
             {
                 lastCash=Store.Cash;
                 SetBalance(lastCash);
                 shownProject=next;
+                if (shownGap!=reserve) savedStep=-1;
+                shownGap=reserve;
                 couldBuy=project.Ready;
                 shownPin=Store.TrackedProject;
                 if (next.HasValue)
@@ -342,11 +386,11 @@ namespace CheeseCat.Atelier
                     var p=project;
                     bool countdown=p.Shortfall>0 && (shownPin.HasValue || p.Preview);
                     string amount=countdown ? p.Shortfall+" 더" : !shownPin.HasValue ? Count(p.Cost) :
-                        p.Ready ? "가능" : p.Item<=FitOut.Oven ? "대기" : "내일";
+                        p.Ready ? reserve==0 ? "가능" : Count(p.Cost) : p.Item<=FitOut.Oven ? "대기" : "내일";
                     ProjectCaption(ShortProject(p.Item),amount);
                     preview.sprite=PictureFor(p.Item);
                     preview.material=stock.Print(2,Pigment.Cocoa600);
-                    Surface(dateCard).Paint(p.Ready ? Pigment.Mint500 : Pigment.Cream100);
+                    Surface(dateCard).Paint(reserve==0 ? Pigment.Mint500 : Pigment.Cream100);
                 }
                 else if (styleCost>0)
                 {
@@ -811,7 +855,7 @@ namespace CheeseCat.Atelier
                 if (!Store.RevertChange(c)) { BackPage(); return; }
                 Post(Foley.Page);
                 ShowPage(Page.Advice);
-                Toast(price ? "이전 빵값을 붙였어요" : "이전 메뉴를 걸었어요");
+                Toast(price ? "이전 빵값으로 복구" : "이전 메뉴로 복구");
             },-1,false);
         }
 

@@ -19,7 +19,7 @@ namespace CheeseCat.Atelier
         Action<Foley> foley;
         RectTransform service;
         BakeryText calendar, tillGold, projectName;
-        Text guidance, recipeLabel, number, gateLabel, minutesLeft, ticketInfo;
+        Text guidance, recipeLabel, number, gateLabel, minutesLeft, ticketInfo, ticketDetail;
         PaperButton gate, ticket;
         Image orderPad, pantryPad;
         Button manage;
@@ -140,6 +140,9 @@ namespace CheeseCat.Atelier
             ticket=Key(service,"Order",TicketPage,0,0,0,0,null,PaperRole.Card,true);
             hotLoaf=Draw(Face(ticket),art.RecipePicture(Bread.Cheese),-U(96),0,U(48),U(48));
             ticketInfo=Caption(Face(ticket),"",Theme.smallButton,.22f,.07f,.97f,.93f);
+            ticketDetail=Caption(Face(ticket),"",Theme.caption,.05f,.06f,.95f,.5f);
+            ticketDetail.name="Order detail";
+            ticketDetail.gameObject.SetActive(false);
             BuildTrade();
             FitBench();
         }
@@ -162,9 +165,13 @@ namespace CheeseCat.Atelier
             return pad;
         }
 
-        bool raisedLayout, mailBelow, shortRequest;
+        bool raisedLayout, mailBelow, shortRequest, foldedTicket;
         float TicketTop => Mathf.Max(IconSize,U(68))+Gap;
         float TicketHeight => Mathf.Max(Touch,U(72));
+        internal Rect BenchArea => Rect.MinMaxRect(last.xMin,last.yMin+ActionHeight*scale,
+            last.xMax,last.yMax-IconSize*scale);
+        internal Vector2 SlipSpace => new Vector2((Touch+Gap+(mailBelow ? IconSize+Gap : 0))*scale,
+            (TicketTop+TicketHeight-IconSize)*scale);
         void FitBench()
         {
             float top=IconSize;
@@ -569,6 +576,14 @@ namespace CheeseCat.Atelier
 
         bool priorManual;
         int priorWait;
+        // The yellow key can serve without taking a step. Never direct
+        // the same free hand to the flour instead. A real route, reserved
+        // recipe, occupied tray or oven keeps its own instruction.
+        bool AtTill => (Store.CanServe || Store.Deal>0) && Store.Step==BakeStep.Empty &&
+            Store.InBowl==0 && Store.Trial==null && run.NextRecipe==Bread.None &&
+            !run.ManualRoute && !run.HoldingBowl && !run.IsWorking &&
+            Store.SideBatch.Empty && Store.Delivery.Empty && Store.PreviousBatches==0;
+
         string Cue(RefillPlan first)
         {
             if (Arranging) return TaskText("탁자를","끌어요");
@@ -580,7 +595,12 @@ namespace CheeseCat.Atelier
                 if (narrowCue && bread.Length>=4) return TaskText(bread,$"{first.Count}개 {Count(cost)}골드");
                 return TaskText($"{bread} {first.Count}개",$"원가 {Count(cost)}골드"," · ");
             }
-            if (Store.Deal>0) return TaskText(Gold(Store.Price(Store.Wanted))+"골드는","비싸대요");
+            if (AtTill)
+            {
+                if (Store.Deal>0) return TaskText(Store.Price(Store.Wanted)+"골드 대신","이번만 "+Store.Deal);
+                if (shownGap>0) return TaskText("지금 사면","원가 "+shownGap+" 부족"," · ");
+                return TaskText(Name(Store.Wanted),"빵값 "+Gold(Store.Price(Store.Wanted))+"골드"," · ");
+            }
             if (Store.PreviousBatches>0) return TaskText("이전 화덕","굽는 중");
             if (Store.Step==BakeStep.Ready && Store.RunnerCanCollect) return TaskText("곧 "+StaffName(Store.Runner)+"가","진열");
             if (!Store.Delivery.Empty && Store.Step==BakeStep.Empty && !run.ManualRoute)
@@ -686,7 +706,7 @@ namespace CheeseCat.Atelier
             {
                 var id=Store.Wanted==Bread.None ? Store.LastSale : Store.Wanted;
                 hotLoaf.sprite=art.RecipePicture(id);
-                ticketInfo.text=TicketLine(id,waiting);
+                PrintOrder(id,waiting);
             }
         }
 
@@ -744,7 +764,8 @@ namespace CheeseCat.Atelier
             }
             FitMissionButton(room);
             var stop=planned==WorkPlace.Floor ? direction : planned;
-            bool mark=!Arranging && !openingOffer && !millOffer && stop!=WorkPlace.Floor && !run.IsWorking && !(stop==WorkPlace.Oven && Store.Step==BakeStep.InOven);
+            bool mark=!Arranging && !openingOffer && !millOffer && !AtTill &&
+                stop!=WorkPlace.Floor && !run.IsWorking && !(stop==WorkPlace.Oven && Store.Step==BakeStep.InOven);
             nextMarker.gameObject.SetActive(mark);
             if (mark)
             {
@@ -782,28 +803,38 @@ namespace CheeseCat.Atelier
                 // Keep a complete thumb target around the manual work stations.
                 // On a short safe area the shelf can reach the order too.
                 float h=TicketHeight;
-                float start=IconSize+Gap;
-                if (!Store.Continuous)
-                {
-                    float guard=Touch*.5f+Gap;
-                    start=Mathf.Max(start,lensPosition(room,WorkPlace.Oven).x+guard);
-                    var shelf=lensPosition(room,WorkPlace.Display);
-                    if (shelf.y+guard>Safe.sizeDelta.y-TicketTop-h)
-                        start=Mathf.Max(start,shelf.x+guard);
-                }
+                float guard=Touch*.5f+Gap;
+                float start=Mathf.Max(IconSize+Gap,lensPosition(room,WorkPlace.Oven).x+guard);
+                var shelf=lensPosition(room,WorkPlace.Display);
+                if (!Store.Continuous && shelf.y+guard>Safe.sizeDelta.y-TicketTop-h)
+                    start=Mathf.Max(start,shelf.x+guard);
                 float w=Mathf.Clamp(end-start,Touch,U(328));
-                float cx=Mathf.Clamp((spot.x-last.xMin)/scale,start+w*.5f,end-w*.5f);
+                float cx=Mathf.Clamp((spot.x-last.xMin)/scale,Mathf.Min(start+w*.5f,end-w*.5f),end-w*.5f);
                 bool slim=w<U(280);
-                if (shortRequest!=slim)
+                // Keep the loaf, the state and the countdown legible side by
+                // side even when a second wing brings the oven up to the book.
+                bool folded=Store.Continuous && w*scale<BakeryTheme.FeatureArt*pixelsPerPoint;
+                if (shortRequest!=slim || foldedTicket!=folded)
                 {
                     shortRequest=slim;
+                    foldedTicket=folded;
                     var id=Store.Wanted==Bread.None ? Store.LastSale : Store.Wanted;
-                    ticketInfo.text=TicketLine(id,Store.Customer==BuyerStep.Waiting);
+                    PrintOrder(id,Store.Customer==BuyerStep.Waiting);
                 }
                 float picture=U(slim ? BakeryTheme.KeyArt : BakeryTheme.Loaf);
-                float gutter=U(slim ? BakeryTheme.Tight : BakeryTheme.Related);
-                Position(hotLoaf.transform,(picture-w)*.5f+gutter,0,picture,picture);
-                ticketInfo.rectTransform.anchorMin=new Vector2((picture+2*gutter)/w,.07f);
+                float gutter=U(folded ? BakeryTheme.Grid : slim ? BakeryTheme.Tight : BakeryTheme.Related);
+                bool stacked=ticketDetail.gameObject.activeSelf;
+                // Two named amounts need the full measure. Stack them under
+                // the loaf so a branch delivery never reads like a second tip.
+                bool dispatch=folded && Store.CheckoutBranch>=0;
+                Position(hotLoaf.transform,dispatch ? 0 : (picture-w)*.5f+gutter,
+                    dispatch ? h*.32f : stacked ? h*.22f : 0,picture,picture);
+                ticketInfo.rectTransform.anchorMin=dispatch ? new Vector2(.05f,.32f) :
+                    new Vector2((picture+2*gutter)/w,stacked ? .49f : .07f);
+                ticketInfo.rectTransform.anchorMax=dispatch ? new Vector2(.95f,.66f) :
+                    new Vector2(folded ? .94f : .97f,.93f);
+                ticketDetail.rectTransform.anchorMin=new Vector2(.05f,dispatch ? .02f : .06f);
+                ticketDetail.rectTransform.anchorMax=new Vector2(.95f,dispatch ? .34f : .5f);
                 Place(ticket.transform,0,1,cx,-TicketTop-h/2,w,h);
                 ticket.gameObject.SetActive(Store.Customer!=BuyerStep.Leaving ||
                     Store.VisitTime < -BakeryBusiness.Exit/3);
@@ -814,6 +845,23 @@ namespace CheeseCat.Atelier
         float CardHeight => U(52);
         void DrawCards(BakehouseView room)
         {
+            // Leave a lane for a sale or action hint at the bottom. A
+            // new guest may move up during the two seconds it stays visible.
+            var alert=message && message.gameObject.activeSelf ? message.rectTransform : null;
+            float lane=Safe.sizeDelta.x*.5f;
+            float hintEdge=alert ? lane+alert.rect.width*.5f+Gap : 0;
+            float bar=raisedLayout ? Mathf.Max(Touch,U(96))+Gap : 0;
+            if (alert && Store.Continuous)
+            {
+                // Keep the ink left of the queue and off the village key.
+                float left=IconSize+Gap;
+                float edge=Safe.sizeDelta.x-bar-cards.Length*(CardWidth+1)-Gap;
+                float width=alert.rect.width;
+                float centre=Mathf.Max(left+width*.5f,Mathf.Min(lane,edge-width*.5f));
+                var pos=alert.anchoredPosition;
+                alert.anchoredPosition=new Vector2(centre-lane,pos.y);
+                hintEdge=centre+width*.5f+Gap;
+            }
             // The widest shop is drawn small enough for the two cards to touch.
             float free=float.NegativeInfinity;
             for (int i=0; i<cards.Length; i++)
@@ -836,7 +884,8 @@ namespace CheeseCat.Atelier
                 float edge=CardWidth*.5f;
                 float inset=raisedLayout && Store.Continuous ? Mathf.Max(Touch,U(96))+Gap : 0;
                 float right=Safe.sizeDelta.x-inset-edge-2-(cards.Length-i-1)*(CardWidth+1);
-                at.x=Mathf.Clamp(at.x,Mathf.Max(edge+IconSize+Gap,free),right);
+                float min=Mathf.Min(hintEdge+edge,right);
+                at.x=Mathf.Clamp(at.x,Mathf.Max(Mathf.Max(edge+IconSize+Gap,free),min),right);
                 float strip=Mathf.Max(IconSize,U(68))+Mathf.Max(Touch,U(72))+2*Gap;
                 at.y=Mathf.Clamp(at.y,ActionHeight+Gap+CardHeight*.5f,Safe.sizeDelta.y-strip-CardHeight*.5f);
                 free=at.x+CardWidth+1;

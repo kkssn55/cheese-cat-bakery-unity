@@ -27,6 +27,7 @@ namespace CheeseCat.Atelier
             missionButton.gameObject.SetActive(Store.Continuous);
             float w=Mathf.Max(Touch,U(100)), h=Mathf.Max(Touch,U(80)+Theme.gaugeHeight+8);
             float below=Mathf.Max(IconSize,U(68))+Gap;
+            float left=0;
             if (room!=null && Store.Continuous)
             {
                 // The wing and the flour jar come under the goal when the camera
@@ -42,9 +43,23 @@ namespace CheeseCat.Atelier
                 for (int i=0;i<Store.FloorLevel;i++)
                     Avoid(Project(room.WindowPoint(BakehouseView.WingX(i),.74f,-1.99f)));
                 Avoid(Project(room.Camera.WorldToScreenPoint(BakehouseView.Centre(WorkPlace.Flour))));
-                below=Mathf.Min(below,Safe.sizeDelta.y-Mathf.Max(IconSize,U(68))-ActionHeight-2*Gap-h);
+                float limit=Safe.sizeDelta.y-Mathf.Max(IconSize,U(68))-ActionHeight-2*Gap-h;
+                // An expanded room can push the leftmost wing down into
+                // the mission. Dock the card by the village entrance only
+                // when that row is clear of the prep board and first seat.
+                if (below>limit && Store.FloorLevel>0)
+                {
+                    float edge=IconSize+Gap+w+half;
+                    if (Project(room.Camera.WorldToScreenPoint(BakehouseView.Centre(WorkPlace.Board))).x>edge &&
+                        Project(room.SeatPoint(0)).x>edge)
+                    {
+                        left=IconSize+Gap;
+                        limit=Safe.sizeDelta.y-ActionHeight-Gap-h;
+                    }
+                }
+                below=Mathf.Min(below,limit);
             }
-            Place(missionButton.transform,0,1,w/2,-below-h/2,w,h);
+            Place(missionButton.transform,0,1,left+w/2,-below-h/2,w,h);
         }
 
         static string MissionName(ShopMission m) => m.Kind==MissionKind.Sell ? "판매" :

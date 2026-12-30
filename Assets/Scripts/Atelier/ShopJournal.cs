@@ -496,13 +496,18 @@ namespace CheeseCat.Atelier
                 bool on=Store.PricePercent(r.Id)==100+20*tier;
                 var price=Key(Leaf,"Price "+tier,()=>
                 {
+                    if (on)
+                    {
+                        Toast("지금 판매가 · "+Gold(Store.Price(r.Id))+"골드");
+                        return;
+                    }
                     if (!Store.SetPrice(r.Id,tier)) return;
                     Post();
                     ShowPage(Page.Price);
                 },StepX*i,y,CardW,Mathf.Max(Touch,Theme.tabHeight),
                     BakeryBusiness.Quote(r.Id,tier)+"골드",PaperRole.Tab);
                 WithSymbol(price,art.Tool("coin"));
-                if (on) Surface(price).Paint(Pigment.Cheese400,true);
+                Selected(price,on,true);
             }
             if (Store.Continuous)
             {
@@ -603,7 +608,7 @@ namespace CheeseCat.Atelier
                 int cost=free || r==null ? 0 : Store.BatchCost(r,n);
                 if (r==null || n>space || cost>Store.Cash)
                     Disabled(count,r==null ? "먼저 레시피를 골라요" : n>space ? "진열대에 자리가 없어요" : "재료비가 부족해요");
-                else if (n==Store.Portions) Surface(count).Paint(Pigment.Cheese400,true);
+                else Selected(count,n==Store.Portions,true);
                 if (r!=null) Label(Leaf,free ? "무료" : Count(cost)+"골드",Theme.caption,x,
                     y-ActionHeight/2-TextRow*.66f,step-Gap,TextRow);
             }

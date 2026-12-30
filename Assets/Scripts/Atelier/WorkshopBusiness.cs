@@ -349,7 +349,7 @@ namespace CheeseCat.Atelier
             var store=owner.Store;
             if (hud.FrameTables()) CameraPlan.Home();
             if (!hud.Blocked) CameraPlan.Tick(dt);
-            bakery.FitKitchen(store,Safe,Screen.width,Screen.height,hud.TryingStyle,hud.FingerRadius*2);
+            bakery.FitKitchen(store,Safe,Screen.width,Screen.height,hud.TryingStyle,hud.FingerRadius*2,hud.BenchArea,hud.SlipSpace);
             var investment=hud.TakeFocus();
             if (investment.HasValue) FollowInvestment(investment.Value);
             float outside=dt;

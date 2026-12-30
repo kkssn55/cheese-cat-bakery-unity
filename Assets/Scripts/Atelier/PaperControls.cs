@@ -192,7 +192,9 @@ namespace CheeseCat.Atelier
 
         void Selected(Button button,bool on,bool smallBadge=false)
         {
-            Surface(button).Paint(Cream100,on);
+            bool tab=Surface(button).role==PaperRole.Tab;
+            var fill=tab ? on ? Cheese400 : Cream200 : Cream100;
+            Surface(button).Paint(fill,on);
             var face=Face(button);
             var current=face.Find("Chosen");
             if (current)
@@ -206,6 +208,13 @@ namespace CheeseCat.Atelier
             Surface(badge).Paint(Mint500);
             Surface(badge).Style(noShadow:true);
             float inset=d*(smallBadge ? .52f : .62f);
+            if (tab)
+            {
+                // On a rounded end the top right corner is outside the
+                // printed area. Keep the whole check within the capsule.
+                float h=((RectTransform)button.transform).sizeDelta.y;
+                inset=Mathf.Max(inset,h*.18f+d*.38f);
+            }
             Place(badge.transform,1,1,-inset,-inset,d,d);
             Symbol(badge.transform,art.Tool("check"),0,0,.65f*d,Cocoa900);
         }
@@ -293,6 +302,32 @@ namespace CheeseCat.Atelier
             }
         }
 
+        RectTransform raisedHeading;
+        Vector2 headingPosition, headingSize;
+
+        // Fit the message under a leading title if it cannot sit by its
+        // side. The links and close button stay put during both messages.
+        bool SplitHeading(ref float x,ref float y,float w,ref float h)
+        {
+            if (hintLine || !titleLine || titleLine.alignment!=TextAnchor.MiddleLeft ||
+                titleLine.rectTransform.parent!=Leaf) return false;
+            var box=titleLine.rectTransform;
+            float note=U(BakeryTheme.Loaf);
+            float upper=box.rect.height-note-U(BakeryTheme.Tight);
+            if (upper<titleLine.preferredHeight || box.rect.width<w) return false;
+            raisedHeading=box;
+            headingPosition=box.anchoredPosition;
+            headingSize=box.sizeDelta;
+            float shift=(box.rect.height-upper)*.5f;
+            float bottom=headingPosition.y-box.rect.height*.5f;
+            box.sizeDelta=new Vector2(headingSize.x,upper);
+            box.anchoredPosition=headingPosition+Vector2.up*shift;
+            x=headingPosition.x-(box.rect.width-w)*.5f;
+            y=Safe.sizeDelta.y*.5f+bottom+note*.5f;
+            h=note;
+            return true;
+        }
+
         void Toast(string words,PaperSurface owner=null)
         {
             if (!message)
@@ -333,7 +368,7 @@ namespace CheeseCat.Atelier
                     y=Safe.sizeDelta.y*.5f+box.anchoredPosition.y;
                     h=Mathf.Min(U(BakeryTheme.Loaf),box.rect.height);
                 }
-                else if (slot && space<h+Gap)
+                else if (slot && space<h+Gap && !SplitHeading(ref x,ref y,w,ref h))
                 {
                     hiddenLabel=slot;
                     var box=slot.rectTransform;
@@ -379,6 +414,12 @@ namespace CheeseCat.Atelier
         void HideNotice()
         {
             if (message) message.gameObject.SetActive(false);
+            if (raisedHeading)
+            {
+                raisedHeading.anchoredPosition=headingPosition;
+                raisedHeading.sizeDelta=headingSize;
+            }
+            raisedHeading=null;
             if (hiddenLabel) hiddenLabel.gameObject.SetActive(true);
             hiddenLabel=null;
             hintOwner=null;

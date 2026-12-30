@@ -134,6 +134,16 @@ namespace CheeseCat
         public (Bread bread,int cost) NextPiece() =>
             (PreviewTomorrow ? NextCounter() : this).UncoveredPiece();
 
+        // For the calendar, not a quote. Only the open estimate may simulate
+        // tomorrow's payroll on a copy. Never hint that a purchase is safe on
+        // the last walk to the door, or when there is no offer to accept.
+        public int? CounterReserveGap(Investment offer)
+        {
+            if (!Continuous || !offer.Ready || PreviewTomorrow) return null;
+            if (offer.Balance>=CostCeiling) return 0;
+            return Math.Max(0,UncoveredPiece().cost-offer.Balance);
+        }
+
         public InvestmentBudget BudgetFor(FitOut option)
         {
             var offer=Project(option);

@@ -99,22 +99,69 @@ namespace CheeseCat.Atelier
             return bowl;
         }
 
-        public void FitKitchen(BakeryBusiness store, Rect safe, float width, float height, WindowStyle? preview=null, float tapWidth=0)
+        internal Vector3 KitchenCentre { get; private set; }
+
+        // Reserve the till before the first order. The camera must never
+        // slide out from under a finger when a guest arrives or departs.
+        public static (Vector3 home,float pitch,float field) FrameWorktop(Rect safe,Rect work,
+            float tapWidth,Vector2 orderSpace,float extra)
         {
-            // Move the camera, never the input hit geometry, when the notch changes sides.
-            bool refit = FitGrowth(store);
-            refit |= FitSeats(store,preview ?? store.Decor);
-            float field = Mathf.Max(store.Continuous ? 9.67f : 7.54f,(12.30f+AddedWidth)*safe.height/safe.width);
-            // The legacy manual counter still needs a full touch per jar. Let
-            // its walls bleed behind the safe edges before two taps overlap.
-            if (!store.Continuous && tapWidth>0)
-                field=Mathf.Min(field,(ShopFloor.Milk-ShopFloor.Flour)*safe.height/(tapWidth+1f));
-            if (!store.Continuous) Framing.Home();
+            Vector3 seat=Seat(0)+Vector3.up*.31f;
+            Vector3 milk=Centre(WorkPlace.Milk),tray=Centre(WorkPlace.Display);
+            float field=Mathf.Max(9.67f,(12.30f+extra)*safe.height/safe.width);
+            float unit=safe.height/field;
+            float top=work.yMax-tapWidth*.5f-1;
+            float bottom=work.yMin+tapWidth*.25f;
+            float Limit(Vector3 spot,float space)
+            {
+                var d=new Vector2(seat.z-spot.z,spot.y-seat.y);
+                float arc=Mathf.Asin(Mathf.Clamp01(space/(unit*d.magnitude)));
+                return (arc-Mathf.Atan2(d.y,d.x))*Mathf.Rad2Deg;
+            }
+            float room=Mathf.Max(orderSpace.y+tapWidth*.5f,top-bottom);
+            float pitch=Mathf.Clamp(Mathf.Min(Limit(milk,room),Limit(tray,room-orderSpace.y)),36,Pitch);
+            float sin=Mathf.Sin(pitch*Mathf.Deg2Rad),cos=Mathf.Cos(pitch*Mathf.Deg2Rad);
+            float Rise(Vector3 spot) => (seat.z-spot.z)*sin+(spot.y-seat.y)*cos;
+            unit=Mathf.Min(unit,Mathf.Min(room/Rise(milk),(room-orderSpace.y)/Rise(tray)));
+            field=safe.height/unit;
+            var home=World(-extra*.5f,.58f,1.03f);
+            float y=Mathf.Min(top-Rise(milk)*unit,top-orderSpace.y-Rise(tray)*unit);
+            float down=Mathf.Max(0,safe.center.y-Rise(home)*unit-y);
+            float side=Mathf.Max(0,safe.center.x+(ShopFloor.Hearth+extra*.5f)*unit+
+                tapWidth*.5f+orderSpace.x-work.xMax);
+            float jar=safe.center.x+(ShopFloor.Flour+extra*.5f)*unit;
+            float clear=work.xMin+tapWidth*1.5f+1;
+            side=Mathf.Min(side,jar-clear);
+            home+=Quaternion.Euler(pitch,180,0)*new Vector3(side,down,0)/unit;
+            return (home,pitch,field);
+        }
+
+        public void FitKitchen(BakeryBusiness store, Rect safe, float width, float height, WindowStyle? preview,
+            float tapWidth, Rect work, Vector2 orderSpace)
+        {
+            bool refit=FitGrowth(store);
+            refit|=FitSeats(store,preview ?? store.Decor);
+            Vector3 home;
+            float pitch,field;
+            if (store.Continuous)
+                (home,pitch,field)=FrameWorktop(safe,work,tapWidth,orderSpace,AddedWidth);
+            else
+            {
+                // Let the legacy counter bleed behind the safe edges
+                // before two taps overlap.
+                Framing.Home();
+                pitch=Pitch;
+                field=Mathf.Max(7.54f,(12.30f+AddedWidth)*safe.height/safe.width);
+                if (tapWidth>0)
+                    field=Mathf.Min(field,(ShopFloor.Milk-ShopFloor.Flour)*safe.height/(tapWidth+1f));
+                home=World(-AddedWidth*.5f,.58f,.54f);
+            }
+            KitchenCentre=home;
             Framing.Fit(safe.height/field,safe.center.x,height-safe.center.y,AddedWidth);
             field/=Framing.Zoom;
-            var rotation = Quaternion.Euler(Pitch,180,0);
+            var rotation = Quaternion.Euler(pitch,180,0);
             var shift = new Vector3(width*.5f-safe.center.x,height*.5f-safe.center.y,0);
-            var centre = World(-AddedWidth*.5f,.58f,store.Continuous ? 1.03f : .54f) + rotation * shift * (field / safe.height);
+            var centre=home+rotation*shift*(field/safe.height);
             centre+=rotation*new Vector3(Framing.X,-Framing.Y,0);
             if (preview.HasValue)
             {

@@ -235,7 +235,8 @@ namespace CheeseCat.Atelier
                 foreach (var drag in r.drag) if (drag && drag.Dragging) return;
                 if (!Store.Assign(index,job))
                 {
-                    if (Store.Role(index)!=job) Toast("빵을 옮긴 뒤에 바꿀 수 있어요.");
+                    Toast(Store.Role(index)==job ? StaffName(index)+" · "+Jobs[(int)job]+" 중이에요" :
+                        "빵을 옮긴 뒤에 바꿀 수 있어요.");
                     return;
                 }
                 worker=index;

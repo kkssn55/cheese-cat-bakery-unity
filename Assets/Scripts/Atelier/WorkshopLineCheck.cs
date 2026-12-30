@@ -47,12 +47,60 @@ namespace CheeseCat.Atelier
             foreach (var v in ShopWait(500,()=>owner.Store.Customer==BuyerStep.Waiting)) yield return v;
         }
 
+        // Open shop, active order, all expansion levels. A key can claim a
+        // finger that was meant for the oven even if the paper looks clear.
+        IEnumerable<string> InspectOpenCounter()
+        {
+            var sample=new BakeryBusiness();
+            sample.StartService();
+            for (int level=0;level<=2;level++)
+            {
+                var book=sample.Snapshot();
+                book.day=12;
+                book.cash=book.opening=2000;
+                book.equipment=7;
+                book.floor=level;
+                Need(BakeryBusiness.TryRestore(book,out var store),"Cannot prepare open shop "+level);
+                owner=new ShopRun(store);
+                CameraPlan.Home();
+                hud.InspectBusiness(owner);
+                TickBakery(0);
+                var framing=lens.transform.position;
+                store.Advance(BakeryBusiness.Visit+100);
+                TickBakery(0);
+                yield return null;
+                var ticket=hud.Safe.Find("Storefront/Order");
+                Need(store.Customer==BuyerStep.Waiting && ticket && ticket.gameObject.activeInHierarchy &&
+                    Vector3.Distance(framing,lens.transform.position)<.001f,"Arrival moved the worktop");
+                float half=art.theme.touch*hud.PixelDensity*.5f;
+                for (var place=WorkPlace.Flour;place<=WorkPlace.Display;place++)
+                {
+                    Vector2 centre=lens.WorldToScreenPoint(BakehouseView.Centre(place));
+                    Need(CounterAt(centre)==place && !GuestAt(centre),"Unreachable "+place+" on floor "+level);
+                    for (int x=-1;x<=1;x++)
+                    for (int y=-1;y<=1;y++)
+                    {
+                        var at=centre+new Vector2(x,y)*half;
+                        Need(Safe.Contains(at) && !HitsHud(at),
+                            $"Control hides {place} at {at} on floor {level}");
+                    }
+                }
+                for (int i=0;i<4;i++)
+                    Need(!HitsHud(bakery.SeatPoint(i)),"Table covered by order "+i);
+                var shelf=(Vector2)lens.WorldToScreenPoint(BakehouseView.Centre(WorkPlace.Display));
+                var guest=(Vector2)lens.WorldToScreenPoint(bakery.Visitor.position+Vector3.up*.45f);
+                Need(!GuestAt(Vector2.Lerp(shelf,guest,.4f)) && GuestAt(guest),"Shelf and customer share the same action");
+                Need(SlipSays("치즈빵 품절\n2명 대기 · 30초","품절\n30초"),"Missing wait or status");
+            }
+        }
+
         IEnumerable<string> InspectLine()
         {
             Need(art.sounds.Length==System.Enum.GetValues(typeof(Foley)).Length &&
                 art.sounds.All(c=>c && c.length>.08f && c.length<(c==art.sounds[(int)Foley.Purring] ? 2.5f : 1.2f) && c.channels==1),"Missing shop recordings");
             // The day goes on afterwards with the shop that was open.
             var open=owner;
+            foreach (var v in InspectOpenCounter()) yield return v;
             var seed=new BakeryBusiness();
             seed.StartService();
             var book=seed.Snapshot();
@@ -113,7 +161,9 @@ namespace CheeseCat.Atelier
             int deal=s.Deal, tag=s.Price(Bread.Cheese), cash=s.Cash, stock=s.Stock(Bread.Cheese);
             Need(deal>0 && deal<tag,"Nobody found the bread too dear");
             TickBakery(.05f);
-            Need(Says("깎아 팔기") && (Says(tag+"골드는 비싸대요") || Says(tag+"골드는\n비싸대요")),"No way out of a high price on screen");
+            Need(Says("깎아 팔기") && hud.Safe.GetComponentsInChildren<Text>()
+                .Any(t=>t.text.Replace('\n',' ')==$"{tag}골드 대신 이번만 {deal}"),
+                "Missing the regular price or the one-off offer");
             foreach (var v in Shot("return-haggle")) yield return v;
             ShopClick("Shop door");
             Need(!hud.Blocked && s.Cash==cash+deal && s.Stock(Bread.Cheese)==stock-1 && s.Price(Bread.Cheese)==tag &&

@@ -21,6 +21,8 @@ namespace CheeseCat.Atelier
         Vector2 home;
         int? finger;
         int destination=-1;
+        Pigment previousFill;
+        bool previousChoice;
 
         public void OnBeginDrag(PointerEventData e)
         {
@@ -72,7 +74,14 @@ namespace CheeseCat.Atelier
         void Highlight(bool on)
         {
             if (destination<0 || !targets[destination]) return;
-            targets[destination].GetComponent<PaperSurface>().Paint(on ? Pigment.Mint500 : Pigment.Cream100,on);
+            var paper=targets[destination].GetComponent<PaperSurface>();
+            if (on)
+            {
+                previousFill=paper.fill;
+                previousChoice=paper.Chosen;
+                paper.Paint(Pigment.Mint500,true);
+            }
+            else paper.Paint(previousFill,previousChoice);
         }
 
         void ResetPortrait()
