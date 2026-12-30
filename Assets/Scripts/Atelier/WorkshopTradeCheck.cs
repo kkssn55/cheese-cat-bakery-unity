@@ -1163,6 +1163,8 @@ namespace CheeseCat.Atelier
             ShopClick("Worker 0");
             yield return null;
             ShopClick("Skill pins");
+            Need(hud.Safe.GetComponentsInChildren<Text>().Any(t=>t.text.Contains("금배지까지 18번")),
+                "The small notebook lost the remaining doubled stamps");
             yield return "ui-trade-stamps";
             ShopClick("Show Serving");
             Need(!KeyNamed("Wear pin").interactable && Says("진열 12번 더 하면 첫 배지가 생겨요."),
@@ -1205,6 +1207,8 @@ namespace CheeseCat.Atelier
             ShopClick("Training");
             yield return null;
             ShopClick("Show Pantry");
+            Need(hud.Safe.GetComponentsInChildren<Text>().Any(t=>t.text.Contains("금배지까지 12번")),
+                "No target after selecting another skill");
             yield return "ui-trade-pin-switch";
             ShopClick("Wear pin");
             Need(s.Cashier==0 && s.Record(0).favourite==Duty.Pantry && s.Record(0).Relief(Duty.Register)==0,

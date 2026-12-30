@@ -297,19 +297,21 @@ namespace CheeseCat.Atelier
 
         void CheckStations()
         {
-            // Sample all four corners as well as the centre of each projected touch area.
+            for (var place=WorkPlace.Flour;place<=WorkPlace.Display;place++) CheckStation(place);
+        }
+
+        void CheckStation(WorkPlace place)
+        {
+            // Include the centre, all four corners and the edge midpoints.
             float half=art.theme.touch*hud.PixelDensity*.5f;
-            for (var place=WorkPlace.Flour;place<=WorkPlace.Display;place++)
+            Vector2 centre=lens.WorldToScreenPoint(BakehouseView.Centre(place));
+            for(int x=-1;x<=1;x++)
+            for(int y=-1;y<=1;y++)
             {
-                Vector2 centre=lens.WorldToScreenPoint(BakehouseView.Centre(place));
-                for(int x=-1;x<=1;x++)
-                for(int y=-1;y<=1;y++)
-                {
-                    Vector2 test=centre+new Vector2(x,y)*half;
-                    Need(Safe.Contains(test) && !HitsHud(test) && CounterAt(test)==place,
-                        $"Station {place} has no {2*half}px hit area at {test} by "+
-                        (touchHits.Count==0 ? CounterAt(test).ToString() : touchHits[0].gameObject.name));
-                }
+                Vector2 test=centre+new Vector2(x,y)*half;
+                Need(Safe.Contains(test) && !HitsHud(test) && CounterAt(test)==place,
+                    $"Station {place} has no {2*half}px hit area at {test} by "+
+                    (touchHits.Count==0 ? CounterAt(test).ToString() : touchHits[0].gameObject.name));
             }
         }
 
@@ -512,6 +514,8 @@ namespace CheeseCat.Atelier
             ShopClick("Shop door");
             Need(owner.Current==WorkPlace.Board,"Waiter hid the kneading shortcut");
             foreach (var v in ShopWait(180,()=>s.Step==BakeStep.Kneading)) yield return v;
+            CheckStation(WorkPlace.Oven);
+            CheckStation(WorkPlace.Display);
             Reach(WorkPlace.Oven);
             foreach (var v in ShopWait(180,()=>s.Step==BakeStep.InOven)) yield return v;
             Reach(WorkPlace.Oven);

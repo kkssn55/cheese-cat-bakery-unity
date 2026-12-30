@@ -247,7 +247,7 @@ namespace CheeseCat.Atelier
                 return Name(id)+" "+OrderProgress(run.Ticket)+"\n"+Store.WaitingBehind+"명 대기 · "+priorWait+"초";
             }
             if (waiting && Store.Stock(id)>0) return Store.Limit+"골드까지요";
-            return Store.Special==id ? "추천 빵 주세요" : Name(id)+" 주세요";
+            return (Store.Special==id ? "추천 빵" : Name(id))+(shortRequest ? "\n주세요" : " 주세요");
         }
 
         int calendarDay, shiftHint;

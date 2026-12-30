@@ -48,6 +48,10 @@ namespace CheeseCat.Atelier
             recipeTop=FirstY-TextRow-Theme.gap-recipeHeight/2;
         }
 
+        // One ingredient is already in the clue. Reveal neither the name,
+        // the finished loaf nor the quantities until the player opens it.
+        static string SecretHint(Bread id) => id==Bread.Pudding ? "우유 힌트" : "밀가루 힌트";
+
         void RecipeCard(Recipe r,int index,int count,bool current,UnityEngine.Events.UnityAction tap)
         {
             bool costing=page==Page.PickBread;
@@ -61,7 +65,7 @@ namespace CheeseCat.Atelier
             bool hidden=Concealed(r), locked=!Store.Available(r.Id);
             var icon=hidden ? art.Tool("star") : art.RecipePicture(r.Id);
             string name=hidden ? "숨은 레시피" : r.Name;
-            string price=page==Page.Supply ? (current ? "목표 1개" : "목표 0개") : listing ? $"목표 {Store.Goal(r.Id)}개" : costing ? QuoteBatch(r) : hidden ? "힌트 보기" : locked ?
+            string price=page==Page.Supply ? (current ? "목표 1개" : "목표 0개") : listing ? $"목표 {Store.Goal(r.Id)}개" : costing ? QuoteBatch(r) : hidden ? SecretHint(r.Id) : locked ?
                 Count(r.UnlockCost)+"골드" : page==Page.Book ? $"목표 {Store.Goal(r.Id)}개" :
                 page==Page.Prepare && Store.Customer==BuyerStep.Waiting && r.Id==Store.Wanted &&
                 run.Ticket==TicketPrep.Missing ? $"주문 · {Store.Seconds(r)}초" : $"{Store.Seconds(r)}초";

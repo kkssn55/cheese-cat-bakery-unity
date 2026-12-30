@@ -162,7 +162,9 @@ namespace CheeseCat.Atelier
             return pad;
         }
 
-        bool raisedLayout, mailBelow;
+        bool raisedLayout, mailBelow, shortRequest;
+        float TicketTop => Mathf.Max(IconSize,U(68))+Gap;
+        float TicketHeight => Mathf.Max(Touch,U(72));
         void FitBench()
         {
             float top=IconSize;
@@ -203,7 +205,7 @@ namespace CheeseCat.Atelier
                 task=Mathf.Clamp(task,minimum,left-2*valueWidth);
                 gold=date=(left-task)*.5f;
             }
-            narrowCue=task<U(296) || task*scale<192*pixelsPerPoint;
+            narrowCue=task<U(296) || Mathf.Min(task,U(344))*scale<192*pixelsPerPoint;
             savedStep=-1;
             // Keep balance, daily project and task on a common baseline.
             float pill=Mathf.Max(Touch,U(56));
@@ -228,8 +230,7 @@ namespace CheeseCat.Atelier
             Position(timeTrack.transform,(clockIcon-count)/2,0,timeWidth,Theme.gaugeHeight);
             Position(minutesLeft.transform,(clock-count)/2-padding,0,count,U(40));
             Place(optionsButton.transform,1,1,-top/2,-top/2,top,top);
-            if (mailBelow) Place(mail.transform,1,1,-top/2,-Mathf.Max(top,U(68))-Gap-top/2,top,top);
-            else Place(mail.transform,1,1,-top*1.5f-Gap,-top/2,top,top);
+            FitLetter();
             Place(manage.transform,1,1,-right-autoWidth/2,-top/2,autoWidth,top);
             Place(village.transform,0,0,top/2,h+Gap+top/2,top,top);
             FitMissionButton();
@@ -287,6 +288,16 @@ namespace CheeseCat.Atelier
             else Place(editTables.transform,0,0,arrange/2,h/2,arrange,h);
             FitOvenStatus();
             WriteOvenStatus();
+        }
+
+        // A manual day has no room-arrangement key. Use its place for
+        // the book so the customer slip can sit clear of the oven.
+        void FitLetter()
+        {
+            float top=IconSize;
+            if (!mailBelow) Place(mail.transform,1,1,-top*1.5f-Gap,-top/2,top,top);
+            else if (Store.Continuous) Place(mail.transform,1,1,-top/2,-Mathf.Max(top,U(68))-Gap-top/2,top,top);
+            else Place(mail.transform,1,0,-top/2,ActionHeight+Gap+top/2,top,top);
         }
 
         // Keep the text inside the curved ends without shrinking the hit box.
@@ -372,6 +383,7 @@ namespace CheeseCat.Atelier
             quietBook=blockedSave;
             ResetTrade();
             SetBalance(Store.Cash);
+            FitLetter();
             // The legacy day uses the ledger key. Keep its old passive date card
             // transparent to touches on the flour bin directly underneath.
             dateCard.raycastTarget=Store.Continuous;
@@ -560,7 +572,7 @@ namespace CheeseCat.Atelier
         string Cue(RefillPlan first)
         {
             if (Arranging) return TaskText("탁자를","끌어요");
-            if (millOffer) return TaskText("재료비 부족",narrowCue ? "치즈빵 지원" : "치즈빵 한 개 지원"," · ");
+            if (millOffer) return TaskText("재료비 부족",narrowCue ? "치즈빵 지원" : "치즈빵 1개 지원"," · ");
             if (first.Count>0)
             {
                 int cost=Store.BatchCost(ShopMenu.Get(first.Id),first.Count);
@@ -766,12 +778,33 @@ namespace CheeseCat.Atelier
                 // Keep the price and order above the till. Leave the entire display,
                 // the guest's face and the stock visible while the customer decides.
                 var spot=room.WindowPoint(3.7f,1.25f,.85f);
-                float half=U(164);
-                Position(hotLoaf.transform,-half+U(36),0,U(48),U(48));
-                float end=Safe.sizeDelta.x-(mailBelow ? IconSize+Gap : 0);
-                float cx=Mathf.Clamp((spot.x-last.xMin)/scale,IconSize+Gap+half,end-half);
-                float h=Mathf.Max(Touch,U(72));
-                Place(ticket.transform,0,1,cx,-Mathf.Max(IconSize,U(68))-Gap-h/2,2*half,h);
+                float end=Safe.sizeDelta.x-(mailBelow && Store.Continuous ? IconSize+Gap : 0);
+                // Keep a complete thumb target around the manual work stations.
+                // On a short safe area the shelf can reach the order too.
+                float h=TicketHeight;
+                float start=IconSize+Gap;
+                if (!Store.Continuous)
+                {
+                    float guard=Touch*.5f+Gap;
+                    start=Mathf.Max(start,lensPosition(room,WorkPlace.Oven).x+guard);
+                    var shelf=lensPosition(room,WorkPlace.Display);
+                    if (shelf.y+guard>Safe.sizeDelta.y-TicketTop-h)
+                        start=Mathf.Max(start,shelf.x+guard);
+                }
+                float w=Mathf.Clamp(end-start,Touch,U(328));
+                float cx=Mathf.Clamp((spot.x-last.xMin)/scale,start+w*.5f,end-w*.5f);
+                bool slim=w<U(280);
+                if (shortRequest!=slim)
+                {
+                    shortRequest=slim;
+                    var id=Store.Wanted==Bread.None ? Store.LastSale : Store.Wanted;
+                    ticketInfo.text=TicketLine(id,Store.Customer==BuyerStep.Waiting);
+                }
+                float picture=U(slim ? BakeryTheme.KeyArt : BakeryTheme.Loaf);
+                float gutter=U(slim ? BakeryTheme.Tight : BakeryTheme.Related);
+                Position(hotLoaf.transform,(picture-w)*.5f+gutter,0,picture,picture);
+                ticketInfo.rectTransform.anchorMin=new Vector2((picture+2*gutter)/w,.07f);
+                Place(ticket.transform,0,1,cx,-TicketTop-h/2,w,h);
                 ticket.gameObject.SetActive(Store.Customer!=BuyerStep.Leaving ||
                     Store.VisitTime < -BakeryBusiness.Exit/3);
             }

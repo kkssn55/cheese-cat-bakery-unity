@@ -205,7 +205,8 @@ namespace CheeseCat.Atelier
                 string words=labels[1].text;
                 if (hidden)
                 {
-                    Need(!coin && words=="힌트 보기" && artOnCard.Any(i=>i.sprite==art.Tool("star")),
+                    Need(!coin && words==(r.Id==Bread.Pudding ? "우유 힌트" : "밀가루 힌트") &&
+                        artOnCard.Any(i=>i.sprite==art.Tool("star")),
                         "Disclosed a hidden recipe on "+measure);
                     continue;
                 }

@@ -33,7 +33,7 @@ namespace CheeseCat.Atelier
             float start=Top-Touch;
             float spare=start-low-2*ActionHeight-Gap;
             float top=start-Mathf.Min(TextRow+Theme.gap,.46f*spare);
-            Line($"{trait} 도장 두 배   ·   {wearing}",(start+top)*.5f,Theme.caption);
+            string status=$"{trait} 도장 두 배   ·   {wearing}";
             float w=(Inner-Gap)/2;
             for (int i=0;i<4;i++)
             {
@@ -64,10 +64,17 @@ namespace CheeseCat.Atelier
                 "한 번에 한 가지 · 배지를 바꿔도 업무는 그대로예요.";
             if (high-low>=TextRow*2.05f)
             {
+                Line(status,(start+top)*.5f,Theme.caption);
                 Line(effect,Mathf.Lerp(low,high,.74f),Theme.body);
                 hintLine=Line(note,Mathf.Lerp(low,high,.26f),Theme.body);
             }
-            else hintLine=Line(tray ? note : effect,(low+high)/2,Theme.body);
+            else
+            {
+                string goal=earned==1 ? $"   ·   금배지까지 {left}번" : "";
+                string rule=tray ? "진열 후 교체" : "배지 1개만 착용";
+                Line(status+"   ·   "+rule,(start+top)*.5f,Theme.caption);
+                hintLine=Line(effect+goal,(low+high)/2,Theme.body);
+            }
             Footer("Leave pins","돌아가기",BackPage,-1,false);
             Duty choice=remove ? Duty.Automatic : showPin;
             var apply=Footer("Wear pin",remove ? "배지 빼기" : skill+" 배지 달기",()=>
