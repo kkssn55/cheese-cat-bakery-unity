@@ -40,11 +40,11 @@ namespace CheeseCat.Atelier
         void DailyPage()
         {
             var v=Store.Visits;
-            Panel(MenuW,U(372));
+            Panel(MenuW,U(372+BakeryTheme.Tight));
             Title("하루 기록");
             TopLink("Album","고양이 수첩",()=>ShowPage(Page.Friends));
             var y=FirstY;
-            float receipt=U(BakeryTheme.Line+BakeryTheme.Related);
+            float receipt=U(BakeryTheme.Line+BakeryTheme.Related+BakeryTheme.Tight);
             float reserve=U(3*BakeryTheme.Line+BakeryTheme.Grid)+receipt;
             float height=Mathf.Min(U(164),AlbumSpace-reserve);
             Line(v.sold==0 ? $"첫 판매에 도장 한 개   ·   지금 {v.stamps}/7개" :

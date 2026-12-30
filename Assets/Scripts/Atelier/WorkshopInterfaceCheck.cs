@@ -174,6 +174,18 @@ namespace CheeseCat.Atelier
                 Need(paper.fill==Pigment.Cream50 && paper.edge==Pigment.Cocoa300,"Panel ink on "+paper.name);
             if (paper.name=="Price -1" || paper.name=="Price 0" || paper.name=="Price 1")
                 Need(card && paper.fill==Pigment.Cream100,"Quick prices use the same paper as the recipe cards");
+            // A link must not acquire the appearance of a selected option
+            // when a narrow screen reserves more room for the finger.
+            if (paper.role==PaperRole.Tab)
+                Need(paper.name=="Order target" ||
+                    paper.name.StartsWith("Quantity ",StringComparison.Ordinal) ||
+                    paper.name.StartsWith("Duty ",StringComparison.Ordinal) ||
+                    paper.name.StartsWith("Slot ",StringComparison.Ordinal) ||
+                    paper.name.StartsWith("Auto ship ",StringComparison.Ordinal),
+                    "Navigation or action rendered as a choice on "+measure+" / "+paper.name);
+            if (paper.name=="Post menu" || paper.name=="Post goals")
+                Need(paper.role==(paper.Inactive ? PaperRole.Secondary : PaperRole.Primary),
+                    "Menu confirmation is missing its action style on "+measure);
             bool choice=paper.role==PaperRole.Tab &&
                 (paper.name.StartsWith("Quantity ",StringComparison.Ordinal) ||
                  paper.name.StartsWith("Duty ",StringComparison.Ordinal));

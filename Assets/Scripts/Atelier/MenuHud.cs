@@ -63,8 +63,7 @@ namespace CheeseCat.Atelier
             Grid(count,"보충할 빵",selected==0 ?
                 $"보충 없이 최대 {plain.Covered}명 · 빵을 누르면 목표가 1개가 돼요." :
                 $"목표 1개씩 {selected}종 · 판매 최대 {plain.Covered}→{plan.Covered}명 · {capacity}");
-            var apply=TopLink("Post goals",selected==0 ? "그대로 적용" : "보충 적용",()=>PostBoard(topUp));
-            Surface(apply).Paint(Pigment.Cheese400);
+            TopLink("Post goals",selected==0 ? "그대로 적용" : "보충 적용",()=>PostBoard(topUp),PaperRole.Primary);
             int index=0;
             foreach (var r in ShopMenu.All)
             {
@@ -113,14 +112,14 @@ namespace CheeseCat.Atelier
                 proposed==0 ? $"최대 {Store.MenuCapacity}종 · 빵을 골라 이익을 비교해요." :
                 "모두 내리면 기본 메뉴로 돌아가요.";
             Grid(count,title,hint);
+            bool canPost=changed || noGoal>0;
             var post=TopLink("Post menu",noGoal>0 ? "보충 검토" : "적용하기",()=>
             {
                 if (noGoal==0) { PostBoard(0); return; }
                 topUp=0;
                 ShowPage(Page.Supply);
-            });
-            if (!changed && noGoal==0) Disabled(post,"바꿀 메뉴를 먼저 골라요");
-            else Surface(post).Paint(Pigment.Cheese400);
+            },canPost ? PaperRole.Primary : PaperRole.Secondary);
+            if (!canPost) Disabled(post,"바꿀 메뉴를 먼저 골라요");
             int index=0;
             foreach (var r in ShopMenu.All)
             {

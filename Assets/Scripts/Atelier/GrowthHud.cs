@@ -301,7 +301,7 @@ namespace CheeseCat.Atelier
                     proposedOrder=Store.Orders(site).next;
                     raiseTarget=false;
                     ShowPage(Page.Offers);
-                },-Inner*.42f,0,Mathf.Max(U(88),Touch),ActionHeight,null,PaperRole.Tab);
+                },-Inner*.42f,0,Mathf.Max(U(88),Touch),ActionHeight);
                 Draw(Face(offers),art.RecipePicture(id),0,ActionHeight*.155f,U(40),U(36));
                 bool changed=Store.Orders(i).current!=Store.Orders(i).next;
                 Caption(Face(offers),changed ? "예약" : "조건",Theme.minimum,.03f,.03f,.97f,.42f);

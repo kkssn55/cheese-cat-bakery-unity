@@ -41,7 +41,7 @@ namespace CheeseCat.Atelier
                 {
                     raiseTarget=!raiseTarget;
                     ShowPage(Page.Offers);
-                });
+                },PaperRole.Tab);
                 if (changeGoal)
                 {
                     Surface(option).Paint(Pigment.Mint500,true);

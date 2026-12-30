@@ -142,7 +142,7 @@ namespace CheeseCat.Atelier
                 {
                     int next=percent==yesterday.Match ? current : yesterday.Match;
                     bar.value=(next-BakeryBusiness.MinPercent)/10;
-                },LinkWidth+U(BakeryTheme.ReadingInset),PaperRole.Tab);
+                },LinkWidth+U(BakeryTheme.ReadingInset),PaperRole.Secondary);
                 jump=Face(button).GetComponentInChildren<Text>();
                 budgetKey=Surface(button);
             }

@@ -46,7 +46,7 @@ namespace CheeseCat.Atelier
             {
                 worker=index;
                 ShowPage(Page.Schedule);
-            },(Inner-w)*.5f,y,w,h,null,PaperRole.Tab);
+            },(Inner-w)*.5f,y,w,h);
             string detail=resting ? seconds>0 ? seconds+"초 남음" : "회복 완료" :
                 $"효율 {Store.Efficiency(index)}%";
             Caption(Face(review),StaffName(index)+" · "+detail,Theme.caption,.04f,.48f,.96f,.94f);

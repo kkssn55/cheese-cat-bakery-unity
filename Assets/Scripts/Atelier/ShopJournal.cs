@@ -69,7 +69,11 @@ namespace CheeseCat.Atelier
         {
             float x=Inner*.5f-headerReserve-width*.5f;
             headerReserve+=width+Gap;
-            return Key(Leaf,id,action,x,HeadingY,width,Touch,words,role);
+            // Header text keeps its own measure, including when the touch
+            // target grows taller than a normal action on a small phone.
+            var key=Key(Leaf,id,action,x,HeadingY,width,Touch,null,role);
+            if (words!=null) Caption(Face(key),words,Theme.smallButton,.06f,.07f,.94f,.93f);
+            return key;
         }
 
         void ArrangeHeading()
@@ -109,17 +113,16 @@ namespace CheeseCat.Atelier
             return key;
         }
 
-        Button TopLink(string id,string words,UnityAction action)
-        {
-            return HeaderKey(id,words,action,LinkWidth,PaperRole.Tab);
-        }
+        // Moving to another page is a button. Reserve the pill for an
+        // on-page choice such as including the dispatch in the stock goal.
+        Button TopLink(string id,string words,UnityAction action,PaperRole role=PaperRole.Secondary) =>
+            HeaderKey(id,words,action,LinkWidth,role);
 
         Button SplitLink(string id,string label,string amount,UnityAction action)
         {
             var key=TopLink(id,null,action);
             var face=Face(key);
-            // Keep both lines inside the curved end of a selected pill.
-            // Its double rim and 96% press leave less room than a flat tab.
+            // Keep both lines inside the double rim at 96% press scale.
             Caption(face,label,Theme.smallButton,.06f,.5f,.94f,.84f);
             Caption(face,amount,Theme.caption,.06f,.16f,.94f,.5f);
             return key;

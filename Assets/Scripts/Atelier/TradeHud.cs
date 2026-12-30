@@ -1079,7 +1079,7 @@ namespace CheeseCat.Atelier
                 {
                     chosenBread=missing;
                     ShowPage(Page.CompareGoal);
-                },0,FirstY-refill,width,Touch,null,PaperRole.Tab);
+                },0,FirstY-refill,width,Touch);
                 Caption(Face(change),Name(missing)+" 목표 0개 · 보충 비교",Theme.body,
                     .06f,.07f,.94f,.93f,TextAnchor.MiddleCenter);
                 WithSymbol(change,art.RecipePicture(missing));
