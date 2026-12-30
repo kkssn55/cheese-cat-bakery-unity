@@ -118,8 +118,10 @@ namespace CheeseCat.Atelier
         {
             var key=TopLink(id,null,action);
             var face=Face(key);
-            Caption(face,label,Theme.smallButton,.06f,.5f,.94f,.92f);
-            Caption(face,amount,Theme.caption,.06f,.08f,.94f,.5f);
+            // Keep both lines inside the curved end of a selected pill.
+            // Its double rim and 96% press leave less room than a flat tab.
+            Caption(face,label,Theme.smallButton,.06f,.5f,.94f,.84f);
+            Caption(face,amount,Theme.caption,.06f,.16f,.94f,.5f);
             return key;
         }
 

@@ -607,6 +607,7 @@ namespace CheeseCat.Tests
                 }
                 var reaction=Array.Find(keys,k=>k.name=="Read reaction");
                 Assert.That(reaction,Is.Not.Null);
+                CheckHeaderInk(reaction);
                 var visitorLabels=reaction.GetComponentsInChildren<BakeryText>();
                 Assert.That(Array.Exists(visitorLabels,t=>t.text=="손님 반응"));
                 Assert.That(Array.Exists(visitorLabels,t=>t.text=="4/4명"));
@@ -682,6 +683,9 @@ namespace CheeseCat.Tests
                     bool takeDaily=visit==0 ? dailyFirst : !dailyFirst;
                     if (visit==0)
                     {
+                        var dailyKey=Array.Find(hud.Safe.GetComponentsInChildren<PaperButton>(),k=>k.name=="Today");
+                        Assert.That(dailyKey.GetComponent<PaperSurface>().Chosen,Is.True);
+                        CheckHeaderInk(dailyKey);
                         CollectionAssert.Contains(labels,"하루 보상");
                         CollectionAssert.Contains(labels,"+19골드");
                         CollectionAssert.Contains(labels,$"목표 {reward}골드 받기");
@@ -715,6 +719,37 @@ namespace CheeseCat.Tests
             Assert.That(final.Mission.Id,Is.EqualTo(seed.Mission.Id+1));
         }
 
+        static void CheckHeaderInk(PaperButton key)
+        {
+            var skin=key.GetComponent<PaperSurface>();
+            var pointer=new PointerEventData(EventSystem.current){pointerId=4,eligibleForClick=true};
+            key.OnPointerDown(pointer);
+            Canvas.ForceUpdateCanvases();
+            Assert.That(skin.Pressed,Is.True,key.name);
+            var rect=skin.Face.rect;
+            var core=rect.size*.5f-Vector2.one*skin.Radius;
+            foreach (var label in key.GetComponentsInChildren<Text>())
+            {
+                using var letters=new TextGenerator();
+                letters.Populate(label.text,label.GetGenerationSettings(label.rectTransform.rect.size));
+                Assert.That(letters.characterCountVisible,Is.EqualTo(label.text.Length),label.text);
+                // Spaces count as characters but may have no glyph quad.
+                // Inspect every printed corner in the moving button's space.
+                var vertices=letters.verts;
+                Assert.That(vertices.Count,Is.GreaterThanOrEqualTo(label.text.Replace(" ","").Length*4));
+                foreach (var vertex in vertices)
+                {
+                    var world=label.transform.TransformPoint(vertex.position/label.pixelsPerUnit);
+                    var v=(Vector2)skin.Face.InverseTransformPoint(world)-rect.center;
+                    var corner=Vector2.Max(Vector2.zero,new Vector2(Mathf.Abs(v.x),Mathf.Abs(v.y))-core);
+                    Assert.That(skin.Radius-skin.Thickness-corner.magnitude,Is.GreaterThan(.5f),label.text);
+                }
+            }
+            key.OnPointerExit(pointer);
+            key.OnPointerUp(pointer);
+            Assert.That(skin.Pressed,Is.False);
+        }
+
         [Test]
         public void MilkSetCaptionStaysInsideTheSelectedRimWhilePressed()
         {
@@ -737,26 +772,8 @@ namespace CheeseCat.Tests
                 var label=key.GetComponentInChildren<Text>();
                 Assert.That(label.text,Is.EqualTo("세트"));
                 Assert.That(skin.Chosen);
-                var pointer=new PointerEventData(EventSystem.current){pointerId=4,eligibleForClick=true};
-                key.OnPointerDown(pointer);
-                Canvas.ForceUpdateCanvases();
-                Assert.That(skin.Pressed);
-                var rect=skin.Face.rect;
-                Assert.That(Mathf.Min(rect.width,rect.height),Is.AtLeast(56));
-                using var letters=new TextGenerator();
-                letters.Populate(label.text,label.GetGenerationSettings(label.rectTransform.rect.size));
-                Assert.That(letters.characterCountVisible,Is.EqualTo(2));
-                // Measure the four corners of each character in the button's local space.
-                var core=rect.size*.5f-Vector2.one*skin.Radius;
-                for (int i=0;i<8;i++)
-                {
-                    var world=label.transform.TransformPoint(letters.verts[i].position/label.pixelsPerUnit);
-                    var v=(Vector2)skin.Face.InverseTransformPoint(world)-rect.center;
-                    var corner=Vector2.Max(Vector2.zero,new Vector2(Mathf.Abs(v.x),Mathf.Abs(v.y))-core);
-                    Assert.That(skin.Radius-skin.Thickness-corner.magnitude,Is.GreaterThan(.5f));
-                }
-                key.OnPointerExit(pointer);
-                key.OnPointerUp(pointer);
+                Assert.That(Mathf.Min(skin.Face.rect.width,skin.Face.rect.height),Is.AtLeast(56));
+                CheckHeaderInk(key);
                 Assert.That(skin.Chosen && !skin.Pressed);
             }
             finally { Object.DestroyImmediate(parent); }
