@@ -328,7 +328,7 @@ namespace CheeseCat
             if (id!=Bread.None && !WillPay(id,Limit))
             {
                 if (Staff==0 && Tables>2) next=FloorLevel==0 ? FitOut.Floor : FitOut.Staff;
-                return Tip(Pressure.Price,Deal>0 ? Suggestion.Match : Suggestion.Price,id);
+                return Tip(Pressure.Price,CanTakePayment(Deal) ? Suggestion.Match : Suggestion.Price,id);
             }
             if (CanServe) return Tip(Pressure.Ready,Suggestion.Serve,id);
             if (id!=Bread.None && Stock(id)==0)

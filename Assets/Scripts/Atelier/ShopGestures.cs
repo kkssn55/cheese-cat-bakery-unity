@@ -7,7 +7,7 @@ namespace CheeseCat.Atelier
         Vector2 previousPoint;
         bool beganOnGuest, beganWithTray;
         WorkPlace pressedBin;
-        (int day,int guest,BuyerStep step,bool ready,int deal) heldOrder;
+        ShopHud.TicketState heldOrder;
 
         bool GuestAt(Vector2 pixel)
         {
@@ -121,7 +121,7 @@ namespace CheeseCat.Atelier
                 return true;
             }
             if (release && !drag && (beganOnGuest || GuestAt(pixel)) &&
-                (!beganOnGuest || heldOrder!=hud.Counter || !GuestAt(pixel))) return true;
+                (!beganOnGuest || !heldOrder.Matches(hud.Counter) || !GuestAt(pixel))) return true;
             if (drag && canPan)
             {
                 Vector2 delta=pixel-previousPoint;

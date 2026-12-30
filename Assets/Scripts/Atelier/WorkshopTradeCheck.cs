@@ -37,6 +37,13 @@ namespace CheeseCat.Atelier
             if (key.GetComponent<PaperSurface>().Hint!=(hint ?? full.Replace("\n"," · "))) return false;
             float points=BoundsOf(key).width/hud.PixelDensity;
             if (points>=BakeryTheme.Navigation) return label==full;
+            if (folded.StartsWith("+"))
+            {
+                string first=full.Split('\n')[0];
+                string rest=folded.Substring(folded.Split('\n')[0].Length);
+                if (label==first+rest) return true;
+                return points<BakeryTheme.StandaloneLabel && label==folded;
+            }
             if (points<BakeryTheme.SectionArt && column!=null) return label==column;
             if (column==null || hint!=null) return label==folded;
             // Two rows can give the entire second line to the clock. The
@@ -81,6 +88,42 @@ namespace CheeseCat.Atelier
                 "Reading the order triggered a tap");
         }
 
+        // A sale can land during a hold. The quote may change, but lifting
+        // the finger must never open the sheet or buy the newly funded table.
+        IEnumerable<string> HoldProject(string first,string afterSale=null)
+        {
+            var store=owner.Store;
+            var key=hud.Safe.Find("Storefront/Calendar");
+            var face=key.GetComponent<PaperSurface>();
+            var touch=new PointerEventData(EventSystem.current)
+                {pointerId=5,position=BoundsOf(key).center,eligibleForClick=true};
+            int cash=store.Cash,sales=store.Sales;
+            ExecuteEvents.Execute(key.gameObject,touch,ExecuteEvents.pointerDownHandler);
+            float began=Time.unscaledTime;
+            while (Time.unscaledTime-began<PantryButton.HoldSeconds+.04f) yield return null;
+            yield return null;
+            bool ExactWallet() => hud.Safe.Find("Storefront/Balance").GetComponentsInChildren<Text>()
+                .Any(t=>t.text==ShopHud.Count(store.Cash));
+            Need(face.Pressed && Says(first) && store.Cash==cash && ExactWallet(),"Missing project hold "+first);
+            CheckOrderInk();
+            if (afterSale!=null)
+            {
+                store.Advance(BakeryBusiness.Visit-store.VisitTime);
+                TickBakery(0);
+                yield return null;
+                Need(store.Cash==cash+10 && store.Sales==sales+10 && ExactWallet() &&
+                    !Says(first) && Says(afterSale) && SlipSays("+10골드","+10"),
+                    "Reading an investment froze the shop or kept a stale balance");
+                CheckOrderInk();
+            }
+            ExecuteEvents.Execute(key.gameObject,touch,ExecuteEvents.pointerUpHandler);
+            ExecuteEvents.Execute(key.gameObject,touch,ExecuteEvents.pointerClickHandler);
+            TickBakery(0);
+            Need(!touch.eligibleForClick && !face.Pressed && !hud.Blocked && !Says(face.Hint) &&
+                store.Tables==2 && store.Purchases==0 && store.Cash==cash+(afterSale==null ? 0 : 10),
+                "Release spent cash or opened an investment");
+        }
+
         // No intervening Update. Hardware can report up on exactly
         // the frame that separates a tap from a hold.
         void ReleaseOrder(float seconds,bool reads)
@@ -95,6 +138,34 @@ namespace CheeseCat.Atelier
             Need(touch.eligibleForClick!=reads && !hud.Blocked &&
                 (!reads || Says(key.GetComponent<PaperSurface>().Hint)),
                 "Order release misread at "+seconds);
+        }
+
+        bool GateSays(string action,int amount=0)
+        {
+            var face=hud.Safe.Find("Storefront/Shop door");
+            var words=face.GetComponentsInChildren<Text>().Select(t=>t.text);
+            return words.SequenceEqual(amount==0 ? new[]{action} : new[]{action,amount+"골드"});
+        }
+
+        // If a policy changes under a finger, releasing it must not
+        // confirm a different bill, even if the action word is identical.
+        void RepriceDuringPress(Action change)
+        {
+            var s=owner.Store;
+            var key=hud.Safe.Find("Storefront/Shop door");
+            var tap=new PointerEventData(EventSystem.current)
+                {pointerId=4,position=BoundsOf(key).center,eligibleForClick=true};
+            var before=(s.Completed,s.Sales,s.Cash,s.OnDisplay,s.Report.cups);
+            ExecuteEvents.Execute(key.gameObject,tap,ExecuteEvents.pointerDownHandler);
+            Need(key.GetComponent<PaperSurface>().Pressed,"Handoff was not pressed");
+            change();
+            TickBakery(0);
+            ExecuteEvents.Execute(key.gameObject,tap,ExecuteEvents.pointerUpHandler);
+            ExecuteEvents.Execute(key.gameObject,tap,ExecuteEvents.pointerClickHandler);
+            TickBakery(0);
+            Need(!tap.eligibleForClick && !hud.Blocked &&
+                before==(s.Completed,s.Sales,s.Cash,s.OnDisplay,s.Report.cups),
+                "Released a different bill");
         }
 
         void CheckOrderInk()
@@ -246,6 +317,19 @@ namespace CheeseCat.Atelier
                 yield return null;
             }
             Need(bakery.VisibleTables==2 && s.NextProject==FitOut.Tables,"Missing opening seats");
+            if (uiReview)
+            {
+                var bar=hud.Safe.Find("Storefront");
+                var calendarEnd=BoundsOf(bar.Find("Calendar")).xMax;
+                var policyStart=BoundsOf(bar.Find("Ledger")).xMin;
+                var task=BoundsOf(bar.Find("Task"));
+                Need(task.xMin>calendarEnd && task.xMax<policyStart &&
+                    Mathf.Abs((task.xMin-calendarEnd)-(policyStart-task.xMax))<1,"Opening task has uneven margins");
+            }
+            Need(CalendarSays("1일 · 투자 보기") && CalendarSays("테이블 30골드"),
+                "A new shop cannot find the first investment");
+            if (uiReview)
+                foreach (var v in HoldProject("테이블 30골드 · 구매 후 10골드")) yield return v;
             yield return "ui-trade-seats";
             Need(!s.Automatic && Says("자동 켜기") && (Says("치즈빵 3개 · 원가 15골드") ||
                 Says("치즈빵 3개\n원가 15골드")) && s.Cash==40 && s.Materials==0,
@@ -317,7 +401,7 @@ namespace CheeseCat.Atelier
             yield return null;
             ShopClick("Close page");
             yield return null;
-            Need(Says("증축 "+(120-s.Cash)+" 더"),"Did not show three digits");
+            Need(CalendarSays("증축 "+(120-s.Cash)+"골드 더"),"Did not show three digits");
             yield return "ui-trade-first-plan";
 
             // Buying would leave 4, but the next empty slot in the queue
@@ -332,7 +416,7 @@ namespace CheeseCat.Atelier
             foreach (var v in Live(44)) yield return v;
             Need(s.CanServe && s.NextPiece().bread==Bread.Croissant,"No ticket for the reserve comparison");
             var date=hud.Safe.Find("Storefront/Calendar").GetComponent<PaperSurface>();
-            Need(CalendarSays("1일 · 판매 먼저") && CalendarSays("테이블 30") &&
+            Need(CalendarSays("1일 · 판매 먼저") && CalendarSays("테이블 30골드") &&
                 date.fill==Pigment.Cream100 && date.Hint.Contains("원가 3골드 부족"),
                 "Calendar encouraged spending the next croissant's ingredients");
             var cue=hud.Safe.Find("Storefront/Task").GetComponentInChildren<Text>();
@@ -350,7 +434,7 @@ namespace CheeseCat.Atelier
             Need(!hud.Blocked && s.Tables==2 && s.Purchases==0 && s.Cash==44 && s.Served==1,
                 "Selling a loaf bought a table or charged twice");
             foreach (var v in Live(3)) yield return v;
-            Need(CalendarSays("1일차") && date.fill==Pigment.Mint500 && !date.Hint.Contains("부족"),
+            Need(CalendarSays("1일 · 투자 보기") && date.fill==Pigment.Mint500 && !date.Hint.Contains("부족"),
                 "Calendar failed to lift the reserve warning after a sale");
             yield return "ui-trade-sold-first";
             RoundTrip();
@@ -490,7 +574,7 @@ namespace CheeseCat.Atelier
             yield return null;
             ShopClick("Close page");
             yield return null;
-            Need(Says("진열대 35 더"),"No amount left on calendar");
+            Need(CalendarSays("진열대 35골드 더"),"No amount left on calendar");
             RoundTrip();
             yield return "ui-trade-calendar";
             ShopClick("Calendar");
@@ -504,7 +588,7 @@ namespace CheeseCat.Atelier
             ShopClick("Skip purchase");
             yield return null;
             ShopClick("Special");
-            Need(s.Special==Bread.None && Says("추천 시 남은 주문 이익 +26→+29"),
+            Need(s.Special==Bread.None && Says("추천 시 전체 이익 26→29 (+3)"),
                 "Missing whole-shop comparison for the suggested loaf");
             for (int tier=-1;tier<=1;tier++)
             {
@@ -517,7 +601,7 @@ namespace CheeseCat.Atelier
                 Says("3명 · 이익 +15") && Says("1명 · 이익 +7"),"Price comparison lost a trade-off or changed the counter");
             yield return "ui-trade-suggested";
             ShopClick("Promote");
-            Need(s.Special==Bread.Cheese && Says("해제 시 남은 주문 이익 +29→+26"),
+            Need(s.Special==Bread.Cheese && Says("추천 · 전체 예상 이익 3골드 증가") && Says("해제 시 전체 이익 29→26 (-3)"),
                 "No sign or missing cost of removing it");
             yield return "ui-trade-special";
             ShopClick("Fine price");
@@ -530,7 +614,7 @@ namespace CheeseCat.Atelier
             for (int i=0;i<6;i++) { ShopClick("Dearer"); if (tradeFilm) yield return null; }
             ShopClick("Apply price");
             Need(s.Price(Bread.Cheese)==13 && Says("10→13골드 · 수요 3→0명") &&
-                Says("직접 설정 13골드 · 해제 시 남은 주문 이익 +11 유지"),
+                Says("직접 설정 13골드") && Says("해제 시 전체 이익 11 유지"),
                 "Missing custom tag or change in demand after moving the price slider");
             yield return null;
             ShopClick("Close page");
@@ -560,17 +644,52 @@ namespace CheeseCat.Atelier
                 s.Advance(BakeryBusiness.Inspect);
                 TickBakery(0);
                 yield return null;
-                Need(s.Deal==120 && s.Price(Bread.Cake)==192 && Says("할인해 팔기"),"Bad cake offer");
+                Need(s.Deal==120 && s.Price(Bread.Cake)==192 && GateSays("할인해 팔기",156),
+                    "Missing cake discount or sale total");
                 foreach (var v in HoldOrder("딸기 케이크 120골드 · 우유 36골드")) yield return v;
                 ShopClick("Shop door");
                 yield return null;
                 Need(s.Sales==156 && s.Cash==cake.cash+156-s.MilkCost && s.Report.cups==1 &&
                     s.Price(Bread.Cake)==192 && Says("이번만 할인 · 가격표 192골드 유지") &&
-                    SlipSays("+156골드\n가격표 192골드","+156\n정가 192"),
+                    SlipSays("+156골드\n다음 가격 192골드","+156\n다음 192",hint:"매출 156 · 우유 원가 -3 · 잔액 +153"),
                     "Discount changed the next price or miscounted milk");
-                CheckOrderInk();
+                foreach (var v in Live(8)) yield return v;
+                foreach (var v in HoldOrder("매출 156 · 우유 원가 -3 · 잔액 +153")) yield return v;
                 ShopClick("Shop door");
                 Need(s.Completed==1 && s.Sales==156 && !hud.Blocked,"Repeated cake sale");
+
+                cake.dining.post=new NeighbourPost{left=1,issue=1,bread=Bread.Cake,tip=2};
+                s=Load(cake);
+                Need(s.SetTag(Bread.Cake,160),"No cake price for the last letter");
+                s.Advance(BakeryBusiness.Inspect);
+                TickBakery(0);
+                yield return null;
+                Need(GateSays("할인해 팔기",158),"Missing tip in the discount");
+                foreach (var v in HoldOrder("딸기 케이크 120 · 우유 36 · 팁 2")) yield return v;
+                RepriceDuringPress(()=>Need(s.SetMilk(false),"Milk did not turn off"));
+                Need(GateSays("할인해 팔기",122) && s.Letter.left==1,"Stale total or spent the tip");
+                ShopClick("Shop door");
+                Need(s.Sales==122 && s.Letter.left==0 && s.Report.cups==0,"Wrong price after a new tap");
+
+                cake.dining.post=default;
+                cake.opening=999999999;
+                cake.cash=cake.opening-cake.materials;
+                s=Load(cake);
+                Need(s.SetTag(Bread.Cake,160),"Missing full-till price");
+                s.Advance(BakeryBusiness.Inspect);
+                TickBakery(0);
+                yield return null;
+                Need(s.Deal>0 && GateSays("손님 응대") && !s.Haggle(),"Advertised an impossible sale");
+                ShopClick("Shop door");
+                RevealOrder();
+                Need(hud.Safe.GetComponentsInChildren<Image>().Any(v=>v.name=="Order picture" && v.sprite),
+                    "A three-digit budget displaced the order picture");
+                yield return null;
+                Need(!KeyNamed("Till full").interactable && KeyNamed("Goodbye").interactable &&
+                    Says("금고 가득 참"),"No explanation or alternative at a full till");
+                CheckOrderInk();
+                ShopClick("Goodbye");
+                Need(s.Completed==1 && s.Sales==0 && s.Stock(Bread.Cake)==1,"Charged a departing guest");
             }
 
             // Two paid loaves from the first batch. The budget cannot cover 130%.
@@ -612,7 +731,7 @@ namespace CheeseCat.Atelier
             for (int i=0;i<120 && !s.RecentChange.Complete;i++) TickBakery(1);
             Need(s.RecentChange.Complete && s.RecentChange.tooDear>0,"No refusals after price rise");
             RoundTrip();
-            Need(Says("치즈빵 2건 중 1건 판매 · 달력에서 보기"),"Missing sample completion notice");
+            Need(Says("치즈빵 2건 중 1건 판매 · 날짜 눌러 보기"),"Missing sample completion notice");
             yield return "ui-trade-sample-done";
             ShopClick("Calendar");
             Need(Says("치즈빵 2건 중 1건 판매 · 예산 초과 1건") && Says("4/4명") &&
@@ -707,7 +826,7 @@ namespace CheeseCat.Atelier
             yield return null;
             foreach (var v in Live(41)) yield return v;
             const string cheeseQuote="치즈빵 10골드 · 짧게 눌러 건네기";
-            Need(s.CanServe && SlipSays("치즈빵\n눌러서 건네기","치즈빵\n건네기","빵\n건네기",cheeseQuote),
+            Need(s.CanServe && GateSays("빵 건네기",10) && SlipSays("치즈빵\n눌러서 건네기","치즈빵\n건네기","빵\n건네기",cheeseQuote),
                 "No early service");
             yield return "ui-trade-serve";
             if (uiReview && !tradeFilm)
@@ -1119,7 +1238,7 @@ namespace CheeseCat.Atelier
             foreach (var v in Live(58)) yield return v;
             Need(s.Cash==47 && s.Letter.left==3 && s.Report.neighbour==2 && DayIcon(art.Tool("book")),
                 "Missing regular or stale envelope after reload");
-            Need(SlipSays("+12 골드\n팁 2골드 포함","+12\n팁 2 포함"),"Letter tip counted twice or lost in price");
+            Need(SlipSays("+12골드\n팁 2골드 포함","+12\n팁 2 포함"),"Letter tip counted twice or lost in price");
             yield return "ui-trade-loyal";
             ShopClick("Calendar");
             yield return null;
@@ -1140,10 +1259,10 @@ namespace CheeseCat.Atelier
                 s=Load(last);
                 Need(s.PostMenu(1<<(int)Bread.Cheese),"Missing single-item menu");
                 foreach (var v in Live(62)) yield return v;
-                Need(s.Letter.left==0 && s.Letter.tip==0 && SlipSays("+12 골드\n팁 2골드 포함","+12\n팁 2 포함"),
+                Need(s.Letter.left==0 && s.Letter.tip==0 && SlipSays("+12골드\n팁 2골드 포함","+12\n팁 2 포함"),
                     "Final tip lost when invitation expired");
                 foreach (var v in Live(102)) yield return v;
-                Need(s.Served==2 && s.Sales==22 && SlipSays("+10 골드","+10") && !SlipSays("+12 골드\n팁 2골드 포함","+12\n팁 2 포함"),
+                Need(s.Served==2 && s.Sales==22 && SlipSays("+10골드","+10") && !SlipSays("+12골드\n팁 2골드 포함","+12\n팁 2 포함"),
                     "Previous sale leaked into another ticket");
             }
 
@@ -1171,13 +1290,27 @@ namespace CheeseCat.Atelier
             ShopClick("Close page");
             foreach (var v in Live(42)) yield return v;
             const string setQuote="치즈빵 10골드 · 우유 4골드";
-            Need(s.CanServe && SlipSays("치즈빵\n우유 세트 건네기","치즈빵\n세트 건네기","세트\n건네기",setQuote),
+            Need(s.CanServe && GateSays("세트 건네기",14) &&
+                (Says("빵 10\n우유 4") || Says("빵 10 · 우유 4")) &&
+                SlipSays("치즈빵\n우유 세트 건네기","치즈빵\n세트 건네기","세트\n건네기",setQuote),
                 "Missing set handoff");
             yield return "ui-trade-serving";
             if (uiReview && !tradeFilm)
+            {
                 foreach (var v in HoldOrder(setQuote)) yield return v;
+                RepriceDuringPress(()=>Need(s.SetMilk(false),"Missing milk policy"));
+                Need(GateSays("빵 건네기",10) && s.SetMilk(true),"Stale milk total");
+                TickBakery(0);
+            }
             ShopClick("Shop door");
             Need(s.Report.cups==1 && s.Cash==51 && s.Materials==7 && s.Sales==14,"Milk sold twice");
+            Need(SlipSays("+14골드\n우유 원가 -3골드","+14\n우유 원가 -3",hint:"매출 14 · 우유 원가 -3 · 잔액 +11"),
+                "Receipt must separate revenue from the cost of milk");
+            if (uiReview && !tradeFilm)
+            {
+                foreach (var v in Live(8)) yield return v;
+                foreach (var v in HoldOrder("매출 14 · 우유 원가 -3 · 잔액 +11")) yield return v;
+            }
             RoundTrip();
             foreach (var v in Live(7)) yield return v;
             ShopClick("Calendar");
@@ -1430,7 +1563,7 @@ namespace CheeseCat.Atelier
             Need(s.TrackProject(FitOut.SideOven),"Could not save for another oven");
             TickBakery(0);
             yield return null;
-            Need(CalendarSays("보조 화덕 263 더"),"Wrong amount left for second oven");
+            Need(CalendarSays("보조 화덕 263골드 더"),"Wrong amount left for second oven");
             yield return "ui-trade-long-goal";
             ShopClick("Calendar");
             yield return null;
@@ -1798,7 +1931,7 @@ namespace CheeseCat.Atelier
             house.day=2;
             house.opening=house.cash=455;
             s=Load(house);
-            Need(s.NextStyle==WindowStyle.FlowerShop && s.NextProject==null && CalendarSays("꽃집 창가 195 더"),
+            Need(s.NextStyle==WindowStyle.FlowerShop && s.NextProject==null && CalendarSays("꽃집 창가 195골드 더"),
                 "No investment after opening the park");
             yield return "ui-trade-after-park";
             ShopClick("Calendar");
@@ -1925,10 +2058,10 @@ namespace CheeseCat.Atelier
             Need(s.Promote(Bread.Croissant),"Missing plain sign");
             yield return null;
             ShopClick("Calendar");
-            Need(Says("치즈빵 추천 시 남은 주문 이익 +38→+29"),"No forewarning on the calendar");
+            Need(Says("치즈빵 추천 시 전체 이익 38→29 (-9)"),"No forewarning on the calendar");
             yield return "ui-trade-sign-cost";
             ShopClick("Special");
-            Need(Says("추천 시 남은 주문 이익 +38→+29") &&
+            Need(Says("크루아상 대신 추천 · 전체 이익 38→29 (-9)") && Says("추천 판매당 팁 1") && Says("추천하기") &&
                 s.Featured.Id==Bread.Croissant && s.Special==Bread.None && s.Cash==sign.cash,
                 "Tip hid the displaced croissant or a quote committed the change");
             yield return "ui-trade-sign-compare";
@@ -1985,7 +2118,7 @@ namespace CheeseCat.Atelier
             ShopClick("Slot Register");
             yield return null;
             ShopClick("Go to work");
-            Need(!hud.Blocked && s.Cashier==0 && s.ShiftReview==-1 && Says("1일차"),"No return to work");
+            Need(!hud.Blocked && s.Cashier==0 && s.ShiftReview==-1 && CalendarSays("1일 · 투자 보기"),"No return to work");
             RoundTrip();
 
             var handoff=seed.Snapshot();
@@ -2659,7 +2792,7 @@ namespace CheeseCat.Atelier
                 s.RecentChange.cheaper==1 && !s.Haggle(),"One sale must not change the tag");
             RoundTrip();
             foreach (var v in Live(3)) yield return v;
-            Need(SlipSays("+10골드\n가격표 16골드","+10\n정가 16"),"Receipt lost the original tag");
+            Need(SlipSays("+10골드\n다음 가격 16골드","+10\n다음 16"),"Receipt lost the original tag");
             yield return "ui-trade-discount-single";
 
             var recurring=PriceTicket(3,true);
@@ -2678,7 +2811,7 @@ namespace CheeseCat.Atelier
                 !s.Haggle(),"Tag did not change or the current guest counted twice");
             RoundTrip();
             foreach (var v in Live(3)) yield return v;
-            Need(SlipSays("+10골드\n가격표 10골드","+10\n정가 10"),"Receipt retained a superseded tag");
+            Need(SlipSays("+10골드\n다음 가격 10골드","+10\n다음 10"),"Receipt retained a superseded tag");
             yield return "ui-trade-discount-tag";
             for (int i=0;i<160 && s.Completed<2;i++)
                 foreach (var v in Live(1)) yield return v;
@@ -3137,6 +3270,23 @@ namespace CheeseCat.Atelier
             ShopClick("Undo price");
             Need(s.Price(Bread.Croissant)==20 && s.Sales==0,"Checking another volume changed the price");
             RoundTrip();
+            if (uiReview)
+            {
+                var fullTill=seed.Snapshot();
+                fullTill.opening=fullTill.cash=999999999;
+                s=Load(fullTill);
+                foreach (var v in HoldProject("테이블 30골드 · 구매 후 999,999,969골드")) yield return v;
+                var close=tight.Copy();
+                close.cash=28;
+                close.opening=33;
+                s=Load(close);
+                foreach (var v in Live(44)) yield return v;
+                Need(s.CanServe,"No guest while checking the quote");
+                foreach (var v in HoldProject("테이블 30골드 · 2골드 더 필요","테이블 30골드 · 구매 후 8골드"))
+                    yield return v;
+                RoundTrip();
+            }
+
             // Before there is enough cash, a single live ticket can make
             // the difference. Even if it does, never buy the goal implicitly.
             foreach (int coins in new[]{17,20,28})
@@ -3147,7 +3297,7 @@ namespace CheeseCat.Atelier
                 s=Load(near);
                 yield return null;
                 foreach (var v in Live(2)) yield return v;
-                Need(Says(coins>=21 ? "테이블 "+(30-coins)+" 더" : "테이블 30") &&
+                Need(CalendarSays(coins>=21 ? "테이블 "+(30-coins)+"골드 더" : "테이블 30골드") &&
                     !s.TrackedProject.HasValue,"Calendar should count down from 70 percent");
                 Need(s.TrackProject(FitOut.Tables),"No table plan");
                 foreach (var v in Live(44)) yield return v;
@@ -3228,12 +3378,14 @@ namespace CheeseCat.Atelier
             ShopClick("Special");
             yield return null;
             ShopClick("Promote");
-            Need(s.Special==Bread.Cheese && s.Target.Id==Bread.Croissant && Says("추천 바꾸기"),
+            Need(s.Special==Bread.Cheese && s.Target.Id==Bread.Croissant && Says("추천 바꾸기") &&
+                Says("추천 · 전체 예상 이익 9골드 감소") && s.Cash==sign.cash && s.Sales==0,
                 "Lost the recipe or cannot revisit the recommendation");
             yield return "ui-trade-reconsider";
             ShopClick("Promote");
-            Need(Says("지금 · 치즈빵 추천 · 예상 이익 +29골드") && Says("예상 이익 +38골드") &&
-                Says("예상 이익 +26골드") && s.Cash==sign.cash && s.Sales==0,"Sign options disagree");
+            Need(Says("지금 · 치즈빵 추천 · 예상 이익 29골드") && Says("이익 38골드 (+9)") &&
+                Says("이익 26골드 (-3)") && Says("수요 4명 · 3개 더 굽기") && Says("크루아상 복원") &&
+                s.Cash==sign.cash && s.Sales==0,"Sign options disagree");
             yield return "ui-trade-sign-decisions";
             ShopClick("Close page");
             Need(s.Special==Bread.Cheese && s.Featured.Id==Bread.Cheese && Says("추천 바꾸기"),
@@ -3244,7 +3396,7 @@ namespace CheeseCat.Atelier
             ShopClick("Restore sign");
             Need(s.Special==Bread.None && s.Featured.Id==Bread.Croissant && s.Cash==sign.cash &&
                 s.EstimateBoard(s.MenuSelection).Margin==38 && s.Target.Id==Bread.Croissant &&
-                Says("오늘의 빵 · 크루아상"),"Original loaf not restored");
+                Says("크루아상 복원 · 예상 이익 +9골드"),"Original loaf not restored");
             // A small sheet lends its heading to the success toast. Ensure the
             // heading returns when the toast expires, without changing the sign.
             if (uiReview) AdvanceReviewTime(2.25f);
@@ -3254,7 +3406,7 @@ namespace CheeseCat.Atelier
                 while (Time.unscaledTimeAsDouble<afterNotice) yield return null;
             }
             hud.Fit(Safe,Screen.width,Screen.height,Screen.dpi/160);
-            Need(Says("크루아상") && !Says("오늘의 빵 · 크루아상") && s.Featured.Id==Bread.Croissant,
+            Need(Says("크루아상") && !Says("크루아상 복원 · 예상 이익 +9골드") && s.Featured.Id==Bread.Croissant,
                 "Restored title still covered by the notice");
             yield return "ui-trade-original-menu";
             RoundTrip();
@@ -3269,7 +3421,7 @@ namespace CheeseCat.Atelier
             ShopClick("Clear tip");
             Need(s.Special==Bread.None && s.Featured.Id==Bread.Cheese && s.Cash==sign.cash &&
                 s.EstimateBoard(s.MenuSelection).Margin==26 && s.Target.Id==Bread.Croissant &&
-                Says("추천 팁 +1"),"Removing just the tip undid another choice");
+                Says("추천하기") && Says("추천 해제 · 예상 이익 -3골드"),"Removing just the tip undid another choice");
             yield return "ui-trade-tip-removed";
             RoundTrip();
 
@@ -3373,7 +3525,8 @@ namespace CheeseCat.Atelier
             foreach (var v in Live(12)) yield return v;
             Need(Says("예상 판매 1개 · 매출 12") && Says("예상 판매 1개 · 매출 10") &&
                 Says("지금 · 자동 할인") && Says("판매 이익 +7골드") && Says("판매 이익 +5골드") && Says("쿠키 쉬게 하기") &&
-                s.VisitTime==single.visitTime && s.Cashier==0,"Wrong before/after the price match");
+                Says("쉬면 판매 이익 +2골드 · 추가 급여 없음") && s.VisitTime==single.visitTime &&
+                s.Cashier==0,"Wrong before/after the price match");
             yield return "ui-trade-displace";
             ShopClick("Keep till");
             Need(s.Cashier==0 && s.Cash==175 && s.Stock(Bread.Cheese)==1,"Kept choice reassigned the clerk");
@@ -3385,7 +3538,8 @@ namespace CheeseCat.Atelier
             yield return "ui-trade-rest-till";
             RoundTrip();
             ShopClick("Compare till");
-            Need(Says("지금 · 가격표대로") && Says("쿠키에게 계산 맡기기"),"No return option");
+            Need(Says("지금 · 가격표대로") && Says("쿠키에게 계산 맡기기") &&
+                Says("맡기면 판매 이익 -2골드 · 급여도 나가요"),"No return option");
             yield return "ui-trade-return-till";
             ShopClick("Change till");
             Need(s.Cashier==0 && s.Cash==175 && s.VisitTime==single.visitTime,
@@ -3406,6 +3560,7 @@ namespace CheeseCat.Atelier
             Need(Says("예상 판매 3개 · 매출 36") && Says("예상 판매 7개 · 매출 74") &&
                 Says("판매 이익 +21골드") && Says("판매 이익 +39골드") && s.Sales==0 && s.Cash==180,
                 "No comparison with refills or quoted sales were paid");
+            Need(Says("계산 이익 +18골드 · 추가 급여 최대 12골드"),"Wages counted beyond the last guest");
             yield return "ui-trade-refill-till";
             ShopClick("Close page");
             Need(s.Cashier==0 && hud.ActivePage=="Duties" && s.Cash==180,"Close lost the register");

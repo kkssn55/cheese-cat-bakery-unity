@@ -81,6 +81,84 @@ namespace CheeseCat.Tests
             Assert.That(s.Report.drinks==0 && Load(s).Report.cups==0);
         }
 
+        [TestCase(2, 0, 100, true, 10, 0)]
+        [TestCase(2, 3, 100, true, 10, 4)]
+        [TestCase(3, 40, 100, true, 10, 0)]
+        [TestCase(2, 40, 80, true, 8, 0)]
+        [TestCase(2, 40, 100, false, 10, 0)]
+        [TestCase(2, 40, 130, true, 10, 4)]
+        [TestCase(2, 999999988, 100, true, 10, 4)]
+        [TestCase(2, 999999989, 100, true, 10, 0)]
+        public void LiveBillPredictsTheReceiptWithoutChargingOrSpendingStock(
+            int day,int cash,int percent,bool enabled,int bread,int milk)
+        {
+            var s=Cafe(cash,day).Store;
+            if (!enabled) Assert.That(s.SetMilk(false));
+            Assert.That(s.SetTag(Bread.Cheese,percent));
+            Assert.That(s.CurrentBill().Payment,Is.Zero);
+            s.Advance(percent>100 ? BakeryBusiness.Visit : BakeryBusiness.Arrival);
+            var before=s.Snapshot();
+            var bill=s.CurrentBill();
+            Assert.That(bill.BreadPrice==bread && bill.Drink==milk && bill.Tips==0);
+            Assert.That(bill.Cost,Is.EqualTo(milk>0 ? 3 : 0));
+            Assert.That(bill.Payment,Is.EqualTo(bread+milk));
+            for (int i=0;i<120;i++) Assert.That(s.CurrentBill(),Is.EqualTo(bill));
+            Assert.That(s.Cash==cash && s.Materials==before.materials && s.Sales==0 &&
+                s.Stock(Bread.Cheese)==1 && s.Report.cups==0 && s.Completed==0);
+            Assert.That(Load(s).CurrentBill(),Is.EqualTo(bill));
+            Assert.That(s.Deal>0 ? s.Haggle() : s.Serve());
+            Assert.That(s.LastPrice==bill.Payment && s.Cash-cash==bill.Net &&
+                s.Materials-before.materials==bill.Cost && s.Report.drinks==milk);
+            Assert.That(s.CurrentBill().Payment==0 && !s.Serve() && !s.Haggle());
+            Assert.That(Load(s).Cash,Is.EqualTo(cash+bill.Net));
+        }
+
+        [Test]
+        public void TheQuoteTracksAnUnservedOrderAndNeverPromisesAFullTill()
+        {
+            var s=Cafe().Store;
+            s.Advance(BakeryBusiness.Arrival);
+            Assert.That(s.CurrentBill().Payment==14 && s.SetMilk(false));
+            Assert.That(s.CurrentBill().Payment==10 && s.SetMilk(true));
+            Assert.That(s.CurrentBill().Payment==14 && s.SetTag(Bread.Cheese,130));
+            Assert.That(s.CurrentBill().Payment,Is.Zero);
+            s.Advance(BakeryBusiness.Inspect);
+            var bill=s.CurrentBill();
+            Assert.That(s.CompareDeal(out var choice) && choice.Payment==bill.Payment && bill.Payment==14);
+            Assert.That(s.AcceptDeal(choice,true) && s.LastPrice==bill.Payment && s.Cash==40+bill.Net);
+
+            var full=Cafe(999999990).Store;
+            full.Advance(BakeryBusiness.Arrival);
+            Assert.That(full.CurrentBill().Payment==0 && !full.Serve());
+            Assert.That(full.SetTag(Bread.Cheese,130));
+            full.Advance(BakeryBusiness.Inspect);
+            Assert.That(full.Deal==10 && full.CurrentBill().Payment==0 && !full.Haggle());
+            Assert.That(!full.CanTakePayment(10) && full.CanTakePayment(9) && !full.CanTakePayment(0));
+            Assert.That(!full.CompareDeal(out _) && full.InspectCounter().Action!=Suggestion.Match);
+            Assert.That(full.Cash==999999990 && full.Sales==0 && full.Report.cups==0);
+            var empty=Cafe(ready:false).Store;
+            empty.Advance(BakeryBusiness.Visit);
+            Assert.That(empty.Wanted==Bread.Cheese && empty.CurrentBill().Payment==0);
+        }
+
+        [TestCase(40, 2, 4)]
+        [TestCase(999999987, 2, 0)]
+        [TestCase(999999988, 1, 0)]
+        [TestCase(999999989, 0, 0)]
+        public void LookingAtTheFinalLetterTipDoesNotUseItUp(int wallet,int tips,int drink)
+        {
+            var book=Cafe(wallet).Store.Snapshot();
+            book.dining.post=new NeighbourPost{left=1,issue=1,bread=Bread.Cheese,tip=2};
+            Assert.That(BakeryBusiness.TryRestore(book,out var s));
+            s.Advance(BakeryBusiness.Arrival);
+            var bill=s.CurrentBill();
+            Assert.That(bill.Payment==10+tips+drink && bill.Tips==tips && bill.Drink==drink);
+            Assert.That(s.Letter.left==1 && s.Report.neighbour==0 && s.Cash==wallet);
+            Assert.That(s.CurrentBill().Payment==bill.Payment && s.Letter.left==1);
+            Assert.That(s.Serve() && s.Letter.left==0 && s.Report.neighbour==tips);
+            Assert.That(s.Report.drinks==drink && Load(s).Cash==wallet+bill.Net);
+        }
+
         [Test]
         public void TheForecastAndTheCounterUseTheSameGuestAndCost()
         {

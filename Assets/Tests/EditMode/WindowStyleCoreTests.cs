@@ -27,6 +27,24 @@ namespace CheeseCat.Tests
             return Restore(b);
         }
 
+        [TestCase(Flowers, false, 2, 0)]
+        [TestCase(Flowers, true, 0, 4)]
+        [TestCase(Tea, true, 3, 4)]
+        [TestCase(Tea, false, 0, 0)]
+        public void ReceiptIncludesOnlyTheTipForTheActualOrder(WindowStyle style,bool milk,int tips,int drink)
+        {
+            var s=Open();
+            Assert.That(s.Decorate(style,s.StyleCost(style)));
+            if (!milk) Assert.That(s.SetMilk(false));
+            s.Advance(BakeryBusiness.Arrival);
+            int cash=s.Cash;
+            var bill=s.CurrentBill();
+            Assert.That(bill.Drink==drink && bill.Tips==tips && bill.Payment==10+drink+tips);
+            Assert.That(s.Report.teas==0 && s.Report.bouquets==0 && s.Sales==0);
+            Assert.That(s.Serve() && s.Cash-cash==bill.Net && s.LastPrice==bill.Payment);
+            Assert.That(Restore(s.Snapshot()).Cash,Is.EqualTo(cash+bill.Net));
+        }
+
         [Test]
         public void BothOutletsAndFourSeatsAreNeededEvenIfMoneyIsAvailable()
         {

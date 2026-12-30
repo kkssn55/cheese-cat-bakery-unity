@@ -119,6 +119,11 @@ namespace CheeseCat
         public readonly bool Automatic;
         public readonly MenuEstimate Keep,Plain,Original;
 
+        // Keep the same point in time and the same supply policy in all
+        // three columns, even if an old order is still on the counter.
+        public SignImpact Remove(bool restore) =>
+            new SignImpact(Keep,restore ? Original : Plain,Automatic,false);
+
         internal SignChoice(BakeryBusiness shop,Bread ticket,Bread previous)
         {
             Day=shop.Day;
@@ -131,6 +136,24 @@ namespace CheeseCat
             Keep=shop.EstimateBoard(Menu);
             Plain=shop.EstimateSign(Active,false);
             Original=shop.EstimateSign(previous,false);
+        }
+    }
+
+    // Compare the same remaining guests, including displaced orders.
+    // A manual baker can still fill the display. In automatic service a
+    // zero target can make a demanded loaf unavailable on either board.
+    public readonly struct SignImpact
+    {
+        public readonly int Before, After;
+        public readonly bool Limited, Tomorrow;
+        public int Difference => After-Before;
+
+        internal SignImpact(MenuEstimate before,MenuEstimate after,bool automatic,bool tomorrow)
+        {
+            Tomorrow=tomorrow;
+            Limited=automatic && (before.Uncovered>0 || after.Uncovered>0);
+            Before=Limited ? before.CoveredMargin : before.Margin;
+            After=Limited ? after.CoveredMargin : after.Margin;
         }
     }
 
@@ -231,7 +254,7 @@ namespace CheeseCat
         {
             offer=default;
             int amount=Deal;
-            if (amount<=0 || Cash>MaxCash-amount) return false;
+            if (!CanTakePayment(amount)) return false;
             var id=Wanted;
             int tag=PricePercent(id);
             int match=MatchingTag(id,tag,amount);
@@ -420,7 +443,7 @@ namespace CheeseCat
         }
 
         public bool CanServe => Continuous && Customer==BuyerStep.Looking && Stock(Wanted)>0 &&
-            Price(Wanted)<=Limit && Cash<=MaxCash-Price(Wanted);
+            Price(Wanted)<=Limit && CanTakePayment(Price(Wanted));
 
         // If the baker served early, the cat coming in from the door gets to
         // finish walking while the previous guest turns to leave.

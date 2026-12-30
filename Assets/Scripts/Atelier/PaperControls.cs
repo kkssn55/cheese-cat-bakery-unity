@@ -307,7 +307,11 @@ namespace CheeseCat.Atelier
         void ShowHint(PaperSurface owner,string words,bool keep)
         {
             // Another finger or a sale may already have replaced this hint.
-            if (words!=null) Toast(words,owner);
+            if (words!=null)
+            {
+                Toast(words,owner);
+                if (ReadingQuote(owner)) SetBalance(Store.Cash);
+            }
             else if (ReferenceEquals(hintOwner,owner))
             {
                 if (!keep) { HideNotice(); return; }
@@ -436,12 +440,12 @@ namespace CheeseCat.Atelier
                     slot.gameObject.SetActive(false);
                 }
             }
-            // A held order can arrive after DrawBakery. Clear both guest
-            // pictures before painting its price, even with the clock paused.
-            bool order=owner && ticket && owner.transform==ticket.transform && Store.Continuous && !sheet;
-            if (order) w=Mathf.Min(w,QueueStart-Gap-ToolLane);
+            // An order or investment hold may start after DrawBakery.
+            // Reserve both guest pictures, even with the clock paused.
+            bool quote=ReadingQuote(owner) && Store.Continuous && !sheet;
+            if (quote) w=Mathf.Min(w,QueueStart-Gap-ToolLane);
             Place(message.transform,.5f,0,x,y,w,h);
-            if (order) DrawCards(null);
+            if (quote) DrawCards(null);
             ghost.alpha=1;
             noticeY=y;
             expires=noticeTime()+NoticeSeconds;

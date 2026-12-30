@@ -93,15 +93,19 @@ namespace CheeseCat
         static int StyleTip(WindowStyle style,int drink) =>
             drink==0 ? (style==WindowStyle.FlowerShop ? 2 : 0) : (style==WindowStyle.TeaRoom ? 3 : 0);
 
-        int ServeInStyle(Bread id,int drink,int total)
+        int WindowTip(Bread id,int drink,int total,int available)
         {
             if (id!=Wanted || settlingOffline && ReturnSlip.mode!=ShopAbsence.Auto) return 0;
             int tip=StyleTip(Decor,drink);
-            if (tip==0 || Cash>MaxCash-total-tip) return 0;
+            return available>MaxCash-total-tip ? 0 : tip;
+        }
+
+        void RecordStyle(int drink,int tip)
+        {
+            if (tip==0) return;
             if (drink==0) book.report.bouquets++;
             else book.report.teas++;
             if (settlingOffline) book.returnSlip.styleTips+=tip;
-            return tip;
         }
 
         bool ValidStyle() => OwnsStyle(Decor) &&

@@ -417,8 +417,8 @@ namespace CheeseCat.Atelier
             if (!reactionReady && sample.Complete && dayBefore==store.Day && !hud.Blocked)
             {
                 string name=sample.kind==ChangeKind.Menu ? "새 메뉴" : ShopMenu.Get(sample.bread).Name;
-                hud.Notify(sample.orders==0 ? $"{name} 주문이 없었어요 · 달력에서 보기" :
-                    $"{name} {sample.orders}건 중 {sample.bought}건 판매 · 달력에서 보기");
+                hud.Notify(sample.orders==0 ? $"{name} 주문이 없었어요 · 날짜 눌러 보기" :
+                    $"{name} {sample.orders}건 중 {sample.bought}건 판매 · 날짜 눌러 보기");
             }
             reactionReady=sample.Complete;
             bool ready=goalReady;

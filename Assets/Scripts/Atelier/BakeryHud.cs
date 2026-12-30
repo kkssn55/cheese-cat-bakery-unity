@@ -19,7 +19,7 @@ namespace CheeseCat.Atelier
         Action<Foley> foley;
         RectTransform service;
         BakeryText calendar, tillGold, projectName;
-        Text guidance, recipeLabel, number, gateLabel, minutesLeft, ticketInfo, ticketExtra;
+        Text guidance, recipeLabel, number, gateLabel, gateAmount, minutesLeft, ticketInfo, ticketExtra;
         BakeryText ticketDetail;
         PaperButton gate, ticket;
         Image orderPad, pantryPad;
@@ -128,6 +128,9 @@ namespace CheeseCat.Atelier
             number=Caption(Face(batchButton),"",Theme.smallButton,.05f,.055f,.95f,.52f);
             gate=Key(service,"Shop door",DoorAction,0,0,0,0,null,PaperRole.Primary,true);
             gateLabel=Caption(Face(gate),"",Theme.button,.035f,.1f,.965f,.9f,TextAnchor.MiddleCenter,true);
+            gateAmount=Caption(Face(gate),"",Theme.smallButton,.05f,.055f,.95f,.50f);
+            gateAmount.name="Payment";
+            gateAmount.gameObject.SetActive(false);
             nextMarker=Picture(service,"Next stop",art.Tool("star"));
             nextMarker.material=stock.Print(2,Pigment.Cheese400);
             timerPaper=Sheet(service,"Baking",PaperRole.Card,0,0,true);
@@ -190,6 +193,7 @@ namespace CheeseCat.Atelier
 
         bool shortRequest, foldedTicket, ticketColumn;
         int ticketNamePixels, ticketTimePixels;
+        float ticketInset;
         // The tools on the right and left line up vertically at all widths.
         // The old day has no arrange key, so its ledger can use that space.
         float ToolLane => IconSize+Gap;
@@ -243,9 +247,9 @@ namespace CheeseCat.Atelier
             Place(dateCard.transform,0,1,gold+Gap+date/2,-top/2,date,top);
             FitCalendar();
             float taskW=Mathf.Min(task,U(344));
-            // Centre the task over the oven when the margins allow it.
-            float centre=Mathf.Clamp(.5f*space,date+gold+2*Gap+.5f*taskW,
-                date+gold+2*Gap+task-.5f*taskW);
+            // Balance the space between the wallet group and the two
+            // tools. A shorter timer keeps the same centre as the task.
+            float centre=date+gold+2*Gap+.5f*task;
             Place(tipPaper.transform,0,1,centre,-top/2,taskW,pill);
             float clock=Mathf.Min(task,Mathf.Max(U(280),minimum));
             float clockIcon=clock>=U(204) ? U(44) : 0;
@@ -391,11 +395,18 @@ namespace CheeseCat.Atelier
             if (digits!=tillGold.text.Length) FitBalance();
         }
 
+        // A receipt or investment quote is a snapshot of spendable gold.
+        // Let the coin keep flying, but do not show a halfway balance next
+        // to a live quote, even if the player pressed during the count-up.
+        bool ReadingQuote(PaperSurface owner) => owner &&
+            ((dateCard && dateCard.gameObject==owner.gameObject) || (ticket && ticket.gameObject==owner.gameObject));
+
         void SetBalance(int amount)
         {
-            if (shownGold<0)
+            if (shownGold<0 || ReadingQuote(hintOwner) || ReadingQuote(releasedHint))
             {
-                ShowBalance(targetGold=amount);
+                targetGold=amount;
+                if (shownGold!=amount) ShowBalance(amount);
                 return;
             }
             if (amount==targetGold) return;
@@ -497,12 +508,37 @@ namespace CheeseCat.Atelier
         float gateRest;
         // Don't bind a press to text that changes every second. These are the
         // parts of the order that can change what a customer tap actually does.
-        internal (int day,int guest,BuyerStep step,bool ready,int deal) Counter =>
-            (Store.Day,Store.Completed,Store.Customer,Store.CanServe,Store.Deal);
-        (int day,int guest,BuyerStep step,bool ready,int deal) priorCounter;
+        internal readonly struct TicketState
+        {
+            public readonly int Day, Guest, Deal;
+            public readonly CounterBill Bill;
+            readonly BuyerStep step;
+            readonly Bread bread;
+
+            public TicketState(BakeryBusiness store)
+            {
+                Day=store.Day;
+                Guest=store.Completed;
+                step=store.Customer;
+                bread=store.Wanted;
+                Deal=store.Deal;
+                Bill=store.CurrentBill();
+            }
+
+            public bool SamePayment(TicketState other) =>
+                Day==other.Day && Guest==other.Guest && bread==other.bread &&
+                Bill.BreadPrice==other.Bill.BreadPrice && Bill.Drink==other.Bill.Drink &&
+                Bill.Tips==other.Bill.Tips && Bill.Cost==other.Bill.Cost;
+
+            public bool Matches(TicketState other) =>
+                step==other.step && Deal==other.Deal && SamePayment(other);
+        }
+
+        internal TicketState Counter => new TicketState(Store);
+        TicketState priorCounter;
         void TicketPage()
         {
-            if (priorCounter!=Counter) return;
+            if (!priorCounter.Matches(Counter)) return;
             if (Store.CheckoutBranch>=0) ShowPage(Page.Dispatch);
             else CustomerPage();
         }
@@ -510,7 +546,7 @@ namespace CheeseCat.Atelier
 
         void AskMill()
         {
-            if (!run.AskMill(priorCounter.day,priorCounter.guest)) return;
+            if (!run.AskMill(priorCounter.Day,priorCounter.Guest)) return;
             if (Blocked) ShowPage(Page.Floor);
             gateRest=GateRest;
             savedStep=-1;
@@ -520,7 +556,7 @@ namespace CheeseCat.Atelier
 
         void DoorAction()
         {
-            if (gateRest>0 || priorCounter!=Counter) return;
+            if (gateRest>0 || !priorCounter.Matches(Counter)) return;
             if (millOffer)
             {
                 AskMill();
@@ -634,9 +670,15 @@ namespace CheeseCat.Atelier
             }
             if (AtTill)
             {
-                if (Store.Deal>0) return TaskText("가격표 "+Gold(Store.Price(Store.Wanted)),
-                    "이번만 "+Gold(Store.Deal)," · ");
+                var due=priorCounter.Bill;
+                if (Store.Deal>0) return due.BreadPrice==0 ? "금고 가득 참" :
+                    TaskText("가격표 "+Gold(Store.Price(Store.Wanted)),
+                    (due.Payment>due.BreadPrice ? "빵값 " : "이번만 ")+Gold(Store.Deal)," · ");
                 if (shownGap>0) return TaskText("지금 사면","원가 "+shownGap+" 부족"," · ");
+                if (due.Drink>0 && due.Tips>0)
+                    return TaskText("세트 "+(due.BreadPrice+due.Drink),"팁 "+due.Tips," · ");
+                if (due.Drink>0) return TaskText("빵 "+due.BreadPrice,"우유 "+due.Drink," · ");
+                if (due.Tips>0) return TaskText("빵 "+due.BreadPrice,"팁 "+due.Tips," · ");
                 return TaskText(Name(Store.Wanted),Gold(Store.Price(Store.Wanted))+"골드"," · ");
             }
             if (Store.PreviousBatches>0) return TaskText("이전 화덕","굽는 중");
@@ -719,15 +761,28 @@ namespace CheeseCat.Atelier
             }
             bool waiting=Store.Customer==BuyerStep.Waiting;
             var action=ThumbAction();
+            var due=priorCounter.Bill;
             string actionText=millOffer ? "무료 반죽" : openingOffer ? "자동 켜기" : Store.CanServe ?
-                Store.WindowOrder(Store.Wanted,Store.Price(Store.Wanted))>0 ? "세트 건네기" : "빵 건네기" :
+                due.Drink>0 ? "세트 건네기" : "빵 건네기" :
                 action==WorkPlace.Board ? (run.Choices().Multiple ? "빵 고르기" : "반죽하기") :
                 action==WorkPlace.Oven ? Store.Step==BakeStep.Dough ? "화덕에 넣기" : "빵 꺼내기" :
                 action==WorkPlace.Display ? "진열하기" :
                 Store.CanClose ? "오늘 결산" : Store.CanOpen ? "문 열기" :
-                Store.Deal>0 ? "할인해 팔기" : run.Guide==null && Store.InBowl>0 ? "재료 수정" : waiting ? "손님 응대" : Store.InBowl>0 || ShopRun.Pantry(run.Current) ? "재료 수정" :
+                priorCounter.Deal>0 && due.Payment>0 ? "할인해 팔기" :
+                run.Guide==null && Store.InBowl>0 && priorCounter.Deal==0 ? "재료 수정" : waiting ? "손님 응대" :
+                Store.InBowl>0 || ShopRun.Pantry(run.Current) ? "재료 수정" :
                 run.Pending>0 ? (run.ManualRoute ? "이동 취소" : "자동 끄기") :
                 Store.Hours==ShopHours.Preparing ? "주문 예상" : "영업 현황";
+            // Leave room for the kitchen clock. Quote the actual payment
+            // on the handoff itself even while an oven owns the top strip.
+            bool quote=!millOffer && !openingOffer && due.Payment>0;
+            if (quote!=gateAmount.gameObject.activeSelf)
+            {
+                gateLabel.rectTransform.anchorMin=new Vector2(.035f,quote ? .48f : .1f);
+                gateLabel.rectTransform.anchorMax=new Vector2(.965f,quote ? .96f : .9f);
+                gateAmount.gameObject.SetActive(quote);
+            }
+            if (quote) gateAmount.text=due.Payment+"골드";
             if (gateLabel.text!=actionText)
             {
                 gate.CancelPress();
@@ -772,7 +827,8 @@ namespace CheeseCat.Atelier
             }
             if (gateRest>0) gateRest-=dt;
             var now=Counter;
-            if (priorCounter.deal>0 && now.deal==0) gateRest=GateRest;
+            bool changedOrder=!priorCounter.Matches(now);
+            if (priorCounter.Deal>0 && now.Deal==0) gateRest=GateRest;
             DrawCards(room);
             DrawTrade(room,dt);
             var nextStation=run.Suggest();
@@ -784,7 +840,7 @@ namespace CheeseCat.Atelier
             if (millOffer!=run.CanAskMill || shownTicket!=ticketState || priorSide!=Store.SideBatch.count || priorCarried!=carried || priorWait!=wait || priorManual!=run.ManualRoute ||
                 priorQueue!=Store.WaitingBehind || priorReservation!=run.NextRecipe ||
                 nextStation!=direction || run.Reached!=WorkPlace.Floor || savedStep!=(int)Store.Step ||
-                priorCounter!=now || wasWorking!=run.IsWorking || queueTip!=planned)
+                changedOrder || wasWorking!=run.IsWorking || queueTip!=planned)
             {
                 shownTicket=ticketState;
                 priorSide=Store.SideBatch.count;
@@ -792,10 +848,10 @@ namespace CheeseCat.Atelier
                 priorCarried=carried;
                 priorWait=wait;
                 priorQueue=Store.WaitingBehind;
-                if (priorCounter!=now)
+                if (changedOrder)
                 {
                     ticket.CancelPress();
-                    if (priorCounter.day!=now.day || priorCounter.guest!=now.guest)
+                    if (!priorCounter.SamePayment(now))
                         gate.CancelPress();
                     priorCounter=now;
                 }
@@ -852,6 +908,13 @@ namespace CheeseCat.Atelier
                 var shelf=lensPosition(room,WorkPlace.Display);
                 if (!Store.Continuous && shelf.y+guard>Safe.sizeDelta.y-TicketTop-h)
                     start=Mathf.Max(start,shelf.x+guard);
+                // Separate the live order from the book, but spend only
+                // spare room. Always preserve the name and clock columns.
+                if (Store.Continuous)
+                {
+                    float readable=BakeryTheme.StandaloneLabel*pixelsPerPoint/scale;
+                    end-=Mathf.Clamp(end-start-readable,0,U(BakeryTheme.Related));
+                }
                 float w=Mathf.Clamp(end-start,Touch,U(328));
                 float cx=Mathf.Clamp((spot.x-last.xMin)/scale,Mathf.Min(start+w*.5f,end-w*.5f),end-w*.5f);
                 bool slim=w<U(280);
@@ -878,11 +941,18 @@ namespace CheeseCat.Atelier
                     ticketTimePixels=timePixels;
                     var id=Store.Wanted==Bread.None ? Store.LastSale : Store.Wanted;
                     PrintOrder(id,Store.Customer==BuyerStep.Waiting);
+                    // Keep the loaf and its copy together on a wide slip.
+                    // Centre the pair without moving the hit target. Reserve
+                    // a grid on each side for pixel rounding in the font.
+                    ticketInset=folded ? 0 : .5f*Mathf.Max(0,w*(right-left)-
+                        ticketInfo.preferredWidth-2*U(BakeryTheme.Grid));
                 }
+                left+=ticketInset/w;
+                right-=ticketInset/w;
                 bool stacked=ticketDetail.gameObject.activeSelf;
                 if (column) picture=Mathf.Min(picture,h*.28f);
                 float loafX=ticketExtra.gameObject.activeSelf ? -.23f*w : 0;
-                Position(hotLoaf.transform,column ? loafX : (picture-w)*.5f+gutter,
+                Position(hotLoaf.transform,column ? loafX : (picture-w)*.5f+gutter+ticketInset,
                     column ? h*.29f : stacked ? h*.22f : 0,picture,picture);
                 ticketInfo.rectTransform.anchorMin=column ? new Vector2(.05f,stacked ? .32f : .06f) :
                     new Vector2(left,stacked ? .49f : .07f);

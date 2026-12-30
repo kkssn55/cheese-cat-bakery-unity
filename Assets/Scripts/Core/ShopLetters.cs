@@ -116,14 +116,19 @@ namespace CheeseCat
         {
             if (!Continuous || settlingOffline || Letter.left==0) return 0;
             bool suitable=id==Wanted && (id==Letter.bread || Letter.bread==Bread.None);
-            int tip=suitable ? Math.Min(Letter.tip,MaxCash-Cash-price) : 0;
+            return suitable ? Math.Min(Letter.tip,MaxCash-Cash-price) : 0;
+        }
+
+        void RecordLetter(int tip)
+        {
+            // An unrequested loaf consumes a promise too, even with no tip.
+            if (!Continuous || settlingOffline || Letter.left==0) return;
             if (--book.dining.post.left==0)
             {
                 book.dining.post.tip=0;
                 book.dining.post.bread=Bread.None;
             }
             book.report.neighbour+=tip;
-            return tip;
         }
 
         bool ValidPost()

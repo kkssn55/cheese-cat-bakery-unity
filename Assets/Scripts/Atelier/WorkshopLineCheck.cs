@@ -267,7 +267,7 @@ namespace CheeseCat.Atelier
             int deal=s.Deal, tag=s.Price(Bread.Cheese), cash=s.Cash, stock=s.Stock(Bread.Cheese);
             Need(deal>0 && deal<tag,"Nobody found the bread too dear");
             TickBakery(.05f);
-            Need(Says("할인해 팔기") && hud.Safe.GetComponentsInChildren<Text>()
+            Need(GateSays("할인해 팔기",deal) && hud.Safe.GetComponentsInChildren<Text>()
                 .Any(t=>t.text.Replace("\n"," · ")==$"가격표 {tag} · 이번만 {deal}"),
                 "Missing the regular price or the one-off offer");
             foreach (var v in Shot("return-haggle")) yield return v;
@@ -275,7 +275,7 @@ namespace CheeseCat.Atelier
             Need(!hud.Blocked && s.Cash==cash+deal && s.Stock(Bread.Cheese)==stock-1 && s.Price(Bread.Cheese)==tag &&
                 s.Customer==BuyerStep.Leaving && s.LastPrice==deal,"One tap did not settle the price");
             Need(s.Mission.Ready && Says($"목표 달성 · {s.Mission.Reward}골드 받기"),"The goal passed without a word");
-            Need(SlipSays($"+{deal}골드\n가격표 {tag}골드",$"+{deal}\n정가 {tag}"),
+            Need(SlipSays($"+{deal}골드\n다음 가격 {tag}골드",$"+{deal}\n다음 {tag}"),
                 "The goal hid the one-off price");
             // The second tap of a double tap changes nothing.
             int pending=owner.Pending;

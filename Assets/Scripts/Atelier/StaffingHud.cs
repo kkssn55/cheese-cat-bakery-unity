@@ -154,18 +154,32 @@ namespace CheeseCat.Atelier
             Duty.Pantry => "flour", _ => "clock"
         });
 
+        static string TillCost(RegisterShift shift)
+        {
+            int gain=shift.Sales.Margin;
+            if (!shift.RestOption) return $"계산으로 바꾸면 판매 이익 {Signed(gain)}골드 · 급여 단가 동일";
+            if (gain<0) return shift.Next==Duty.Rest ?
+                $"쉬면 판매 이익 {Signed(-gain)}골드 · 추가 급여 없음" :
+                $"맡기면 판매 이익 {Signed(gain)}골드 · 급여도 나가요";
+            if (gain==0) return "판매 이익은 같아요 · 쉴 때는 무급";
+            int? threshold=shift.BreakEvenMs;
+            if (!threshold.HasValue)
+                return $"계산 이익 +{Count(gain)}골드 · 추가 급여 최대 {shift.MaxExtraWages}골드";
+            string time=Duration((threshold.Value+999)/1000);
+            return $"계산 이익 +{Count(gain)}골드 · {time} 급여와 같아요";
+        }
+
         // This comparison is opened from the paused, individual staff card.
         // Keep the timed drag view live. A look at either view never assigns a job.
         void TillPage()
         {
-            var offer=Store.CompareRegister();
-            var current=Store.Role(worker);
-            var next=current==Duty.Register ? Duty.Rest : Duty.Register;
-            if (offer.Alone.Requests==0 || !Store.CanAssign(worker,next) ||
-                next==Duty.Register && Store.Cashier>=0) { ShowPage(Page.Duties); return; }
+            if (!Store.QuoteRegister(worker,out var shift)) { ShowPage(Page.Duties); return; }
+            var offer=shift.Sales;
+            var next=shift.Next;
+            string name=StaffName(worker);
             Panel(MenuW,U(280));
-            Title("계산을 맡기면?");
-            Line($"남은 주문 {offer.Alone.Requests}건 · 할인 가능 {offer.Matched}건 · 보충과 재고 기준",
+            Title(name+(next==Duty.Rest ? "가 쉬면?" : "가 계산을 맡으면?"));
+            Line($"남은 주문 {offer.Alone.Requests}건 · 할인 가능 {offer.Matched}건 · 급여 {BakeryBusiness.WageInterval/1000}초당 1골드",
                 FirstY-U(20),Theme.caption);
             float w=(Inner-Theme.cardGap)/2;
             void Side(int side,string label,MenuEstimate q)
@@ -177,7 +191,7 @@ namespace CheeseCat.Atelier
             }
             // The left action always keeps this job. Put the current
             // forecast directly above it, even when the clerk is working.
-            if (current==Duty.Register)
+            if (next==Duty.Rest)
             {
                 Side(-1,"지금 · 자동 할인",offer.Staffed);
                 Side(1,"가격표대로",offer.Alone);
@@ -187,13 +201,11 @@ namespace CheeseCat.Atelier
                 Side(-1,"지금 · 가격표대로",offer.Alone);
                 Side(1,"자동 할인",offer.Staffed);
             }
-            Ribbon($"급여는 별도예요. 근무 {BakeryBusiness.WageInterval/1000}초당 1골드 · 휴식은 무급",FirstY-U(228));
+            Ribbon(TillCost(shift),FirstY-U(228));
             Footer("Keep till","그대로 두기",BackPage,-1,false);
-            string name=StaffName(worker);
             Payment("Change till",next==Duty.Rest ? name+" 쉬게 하기" : name+"에게 계산 맡기기",()=>
             {
-                if (Store.Role(worker)!=current || !Store.CompareRegister().Equals(offer) ||
-                    next==Duty.Register && Store.Cashier>=0 || !Store.Assign(worker,next))
+                if (!Store.QuoteRegister(worker,out var live) || !live.Equals(shift) || !Store.Assign(worker,next))
                 {
                     ShowPage(Page.Duties);
                     Notify("업무가 달라졌어요. 다시 비교해요.");

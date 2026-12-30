@@ -324,6 +324,12 @@ static class CounterQuotes
             choice!="keep" && (!s.EndSpecial(shown,restore) || s.EndSpecial(shown,!restore)))
             throw new Exception("Reusing a sign");
         var q=choice=="keep" ? shown.Keep : restore ? shown.Original : shown.Plain;
+        // The card compares each alternative to *keeping* the recommendation,
+        // with the same constraints even if only one side is short of stock.
+        var change=shown.Remove(restore);
+        if (choice!="keep" && (change.Before!=shown.Keep.CoveredMargin || change.After!=q.CoveredMargin ||
+            change.Limited!=(shown.Keep.Uncovered>0 || q.Uncovered>0) || change.Tomorrow))
+            throw new Exception($"Sign comparison mismatch {pair} {choice}");
         s=Restore(s.Snapshot());
         if (!s.EstimateBoard(s.MenuSelection).Equals(q) || s.Cash!=save.cash ||
             s.VisitTime!=save.visitTime || s.Pinned.Id!=save.pinned ||
@@ -400,7 +406,8 @@ static class CounterQuotes
         bool clerk=job==Duty.Register;
         if (!clerk && !s.Assign(0,job)) throw new Exception("No vacant till");
         var q=clerk ? offer.Staffed : offer.Alone;
-        if (!s.CompareRegister().Equals(offer) || !s.EstimateBoard(s.MenuSelection).Equals(q) ||
+        if (!s.QuoteRegister(0,out var shift) || shift.Current!=job || !shift.RestOption ||
+            !shift.Sales.Equals(offer) || !s.EstimateBoard(s.MenuSelection).Equals(q) ||
             s.ClerkMatches!=offer.Matched || s.Materials!=b.materials || s.WageBill>0)
             throw new Exception("Roster forecast changed with the assignment");
         var run=new ShopRun(s);
@@ -420,6 +427,9 @@ static class CounterQuotes
         // The employee is still on the clock until the last guest exits.
         int closing=elapsed-s.VisitTime;
         int wages=clerk ? Math.Min(s.Cash,closing/BakeryBusiness.WageInterval) : 0;
+        if (clerk && (Math.Min(s.Cash,shift.AdditionalWages(closing))!=wages || wages>shift.MaxExtraWages ||
+            offer.Margin>0 && (offer.Margin<=wages)!=(shift.BreakEvenMs<=closing)))
+            throw new Exception($"Pay comparison changed {pair} {wages} at {closing}ms");
         Restore(s.Snapshot());
         table.WriteLine(string.Join("\t",pair,b.day,id,s.PricePercent(id),s.Tables,s.Goal(id),b.stock[(int)id],
             b.team[0].fatigue/BakeryBusiness.WorkPerPoint,job,q.Requests,offer.Matched,q.Buyers,q.Covered,

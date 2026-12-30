@@ -39,6 +39,36 @@ namespace CheeseCat
         }
     }
 
+    // Only compare the *additional* wage of this worker with rest. An
+    // earlier part interval still counts after a break. The total time left
+    // depends on stock and future taps, so quote a threshold, not a payout.
+    public readonly struct RegisterShift
+    {
+        public readonly RegisterImpact Sales;
+        public readonly Duty Current;
+        readonly int longestShift;
+        public readonly int NextWageMs;
+        public int MaxExtraWages => AdditionalWages(longestShift);
+        public Duty Next => Current==Duty.Register ? Duty.Rest : Duty.Register;
+        public bool RestOption => Current==Duty.Rest || Next==Duty.Rest;
+
+        // The additional pay incurred by assigning this worker to the till
+        // rather than resting for this many milliseconds, before any cash cap.
+        public int AdditionalWages(int ms) => !RestOption || NextWageMs<=0 || ms<NextWageMs ?
+            0 : 1+(ms-NextWageMs)/BakeryBusiness.WageInterval;
+
+        public int? BreakEvenMs => RestOption && Sales.Margin>0 && Sales.Margin<=MaxExtraWages ?
+            NextWageMs+(Sales.Margin-1)*BakeryBusiness.WageInterval : (int?)null;
+
+        internal RegisterShift(RegisterImpact sales,Duty current,int worked,int remaining)
+        {
+            Sales=sales;
+            Current=current;
+            NextWageMs=BakeryBusiness.WageInterval-worked%BakeryBusiness.WageInterval;
+            longestShift=remaining;
+        }
+    }
+
     public sealed partial class BakeryBusiness
     {
         public const int WageInterval = 20000, WorkPerPoint = 4000, OvernightRest = 20;
@@ -129,6 +159,23 @@ namespace CheeseCat
                 return extra;
             }
         }
+        // For the paused individual card only. Do not recalculate on every
+        // frame of a drag. The longest remaining day lets every guest wait
+        // out the full patience period and includes the final walk out.
+        public bool QuoteRegister(int worker,out RegisterShift shift)
+        {
+            shift=default;
+            if (!Continuous || (uint)worker>=Staff || PreviewTomorrow) return false;
+            var current=Role(worker);
+            var next=current==Duty.Register ? Duty.Rest : Duty.Register;
+            if (!CanAssign(worker,next) || next==Duty.Register && Cashier>=0) return false;
+            var sale=CompareRegister();
+            if (sale.Alone.Requests==0) return false;
+            int remaining=sale.Alone.Requests*(Visit+Patience+Exit)-VisitTime;
+            shift=new RegisterShift(sale,current,Worker(worker).worked,remaining);
+            return true;
+        }
+
         public int KneadAt(int i) => KneadTime-5*EfficiencyFor(i,Duty.Baking);
         public int CarryAt(int i) => (uint)i<Staff ? CarryMs+Delay(i,Duty.Serving) : 0;
         public int DiscountAt(int i) => Math.Min(BatchLimit,PantryLimit(i));

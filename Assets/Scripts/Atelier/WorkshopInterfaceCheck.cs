@@ -422,6 +422,21 @@ namespace CheeseCat.Atelier
             }
         }
 
+        // A left-pinned image may not overlap anything, yet look detached
+        // from its heading. Check the combined width in drawn pixels.
+        void CheckChoice(Image image)
+        {
+            var card=image.transform.parent;
+            var title=card.GetComponentInChildren<Text>();
+            var picture=BoundsOf(image);
+            var marks=PrintedQuads(title).Where(q=>q.width>0 && q.height>0).ToArray();
+            float start=marks.Min(q=>q.xMin),end=marks.Max(q=>q.xMax);
+            float gap=start-picture.xMax;
+            float shift=(picture.xMin+end)*.5f-BoundsOf(card).center.x;
+            Need(gap>0 && gap<=picture.width*.8f && Mathf.Abs(shift)<=picture.width*.3f,
+                $"Separated choice on {measure} / {title.text} ({gap:F1} gap, {shift:F1} offset)");
+        }
+
         void CheckPrintSpacing(Text[] labels)
         {
             // Use actual letter quads. The empty padding of a text block may
@@ -449,6 +464,7 @@ namespace CheeseCat.Atelier
                 if (!image.isActiveAndEnabled || image.color.a==0) continue;
                 float pass=image.material.GetFloat("_Mode");
                 if (pass<1.5f || pass>=3.5f || !image.GetComponentInParent<PaperSurface>()) continue;
+                if (image.name=="Choice") CheckChoice(image);
                 var area=BoundsOf(image);
                 if (image.preserveAspect)
                 {

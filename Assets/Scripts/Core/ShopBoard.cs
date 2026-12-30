@@ -227,6 +227,13 @@ namespace CheeseCat
             return EstimateOrders(MenuSelection,id,recommend,OfferMilk,Decor,Cashier>=0);
         }
 
+        public SignImpact CompareSign(Bread id,bool recommend)
+        {
+            var after=EstimateSign(id,recommend);
+            if (after.Requests==0) return default;
+            return new SignImpact(EstimateBoard(MenuSelection),after,Automatic,PreviewTomorrow);
+        }
+
         // Simulate the same sequence twice. Matching the first low budget can
         // consume the only loaf that a later guest would buy at the full price.
         // No order, wage, fatigue or staff member is changed by a preview.

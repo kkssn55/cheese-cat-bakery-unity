@@ -80,6 +80,27 @@ namespace CheeseCat
         }
     }
 
+    // A single guest's receipt. The bakery pays for the milk separately.
+    // Any shipment triggered after this handoff belongs to the branch.
+    public readonly struct CounterBill
+    {
+        public readonly int BreadPrice, Drink, Cost;
+        internal readonly int Sign, Letter, Style;
+        public int Tips => Sign+Letter+Style;
+        public int Payment => BreadPrice+Drink+Tips;
+        public int Net => Payment-Cost;
+
+        internal CounterBill(int price,int drink,int cost,int sign,int letter,int style)
+        {
+            BreadPrice=price;
+            Drink=drink;
+            Cost=cost;
+            Sign=sign;
+            Letter=letter;
+            Style=style;
+        }
+    }
+
     public sealed partial class BakeryBusiness
     {
         public const int KneadTime = 1500, Arrival = 1920, Inspect = 1080, Exit = 2120;
@@ -420,8 +441,9 @@ namespace CheeseCat
             VisitTime < Arrival ? BuyerStep.Entering : VisitTime < Visit ? BuyerStep.Looking : BuyerStep.Waiting;
         public Bread Wanted => Customer == BuyerStep.None || Customer == BuyerStep.Leaving ? Bread.None : Request(Completed);
         public int Limit => Wanted == Bread.None ? 0 : Budget(Completed);
+        public bool CanTakePayment(int price) => price>0 && Cash<=MaxCash-price;
         public bool CanOffer(Bread id) => Customer == BuyerStep.Waiting && Known(id) &&
-            Stock(id) > 0 && Price(id) <= Limit && Cash <= MaxCash - Price(id);
+            Stock(id) > 0 && Price(id) <= Limit && CanTakePayment(Price(id));
 
         public bool Open()
         {
@@ -463,15 +485,37 @@ namespace CheeseCat
             return AtRegister(Wanted, quote);
         }
 
+        // Read-only, including for the last sale promised in a letter. Called
+        // by the live HUD without taking a snapshot or forecasting a whole day.
+        public CounterBill CurrentBill()
+        {
+            int price=CanServe ? Price(Wanted) : Deal;
+            return CanTakePayment(price) ? PriceTicket(Wanted,price) : default;
+        }
+
+        CounterBill PriceTicket(Bread id,int price)
+        {
+            int sign=SignTip(id,price);
+            int letter=LetterTip(id,price+sign);
+            int ticket=price+sign+letter;
+            int drink=WindowOrder(id,price);
+            // Check the cash limit in the same order as settlement. The
+            // ingredient is paid for before the window tip is credited.
+            if (drink>0 && Cash>MaxCash-ticket-drink+MilkCost) drink=0;
+            int cost=drink>0 ? MilkCost : 0;
+            int style=WindowTip(id,drink,ticket+drink,Cash-cost);
+            return new CounterBill(price,drink,cost,sign,letter,style);
+        }
+
         bool AtRegister(Bread id, int price)
         {
             if (id != Wanted) book.substituted++;
-            int extra = SignTip(id,price);
-            RecordCounter(id,price,extra);
-            int ticket = price + extra;
-            ticket += LetterTip(id,ticket);
-            int drink = ServeMilk(id,price,ticket);
-            int paid = ticket + drink + ServeInStyle(id,drink,ticket+drink);
+            var bill=PriceTicket(id,price);
+            RecordCounter(id,price,bill.Sign);
+            RecordLetter(bill.Letter);
+            ServeMilk(id,bill.Drink);
+            RecordStyle(bill.Drink,bill.Style);
+            int paid=bill.Payment;
             if (book.change.Active)
                 book.change.Observe(Wanted,id,Price(Wanted),price,paid,true,Limit,settlingOffline);
             Sell(id, paid);

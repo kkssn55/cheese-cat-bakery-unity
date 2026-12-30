@@ -53,7 +53,7 @@ namespace CheeseCat
             !WillPay(Wanted, Limit) ? Limit : 0;
 
         // One sale at the guest's price. The tag, and every later guest, keep the owner's price.
-        public bool Haggle() => Deal > 0 && Cash <= MaxCash - Deal && AtRegister(Wanted, Deal);
+        public bool Haggle() => CanTakePayment(Deal) && AtRegister(Wanted, Deal);
 
         // Move the clock on once, instead of keeping a second deadline in the book. An absence keeps
         // the full wait, because nobody is there to answer.

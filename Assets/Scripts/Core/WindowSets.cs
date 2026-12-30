@@ -38,10 +38,9 @@ namespace CheeseCat
         public int WindowOrder(Bread id,int price) => id!=Bread.None && id==Wanted &&
             price<=Limit ? MilkFor(Completed,id,price,OfferMilk) : 0;
 
-        int ServeMilk(Bread id,int breadPrice,int ticket)
+        void ServeMilk(Bread id,int drink)
         {
-            int drink=WindowOrder(id,breadPrice);
-            if (drink==0 || Cash>MaxCash-ticket-drink+MilkCost) return 0;
+            if (drink==0) return;
             if (book.cups==null || book.cups.Length==0) book.cups=ShopBook.Row();
             book.cups[(int)id]++;
             book.report.cups++;
@@ -54,7 +53,6 @@ namespace CheeseCat
                 book.returnSlip.cups++;
                 book.returnSlip.costs+=MilkCost;
             }
-            return drink;
         }
 
         bool ValidCups()

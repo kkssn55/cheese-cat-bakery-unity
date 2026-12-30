@@ -57,6 +57,82 @@ namespace CheeseCat.Tests
             return s;
         }
 
+        [TestCase(0,140000)]
+        [TestCase(19999,120001)]
+        [TestCase(20000,140000)]
+        [TestCase(20150,139850)]
+        public void OneDiscountCanEarnLessThanTheRemainingShift(int worked,int limit)
+        {
+            var book=OneLoaf().Snapshot();
+            book.team[0].worked=worked;
+            book.team[0].fatigue=worked;
+            Assert.That(BakeryBusiness.TryRestore(book,out var s));
+            Assert.That(s.SetTag(Bread.Cheese,130) && s.SetGoal(Bread.Cheese,0));
+            Assert.That(s.QuoteRegister(0,out var shift));
+            Assert.That(shift.Current==Duty.Register && shift.Next==Duty.Rest && shift.RestOption);
+            Assert.That(shift.Sales.Margin,Is.EqualTo(7));
+            Assert.That(shift.BreakEvenMs,Is.EqualTo(limit));
+            Assert.That(shift.NextWageMs,Is.EqualTo(limit-120000));
+            Assert.That(shift.AdditionalWages(limit-1),Is.EqualTo(6));
+            Assert.That(shift.AdditionalWages(limit),Is.EqualTo(7));
+            Assert.That(shift.AdditionalWages(limit+20000),Is.EqualTo(8));
+            Assert.That(s.Cash==175 && s.WageBill==worked/20000 && s.Worker(0).worked==worked);
+            Assert.That(s.Sales==0 && s.Served==0 && s.Stock(Bread.Cheese)==1 && s.Cashier==0);
+            Assert.That(s.Assign(0,Duty.Rest));
+            s=ExpansionCoreTests.Reload(s);
+            Assert.That(s.QuoteRegister(0,out var again));
+            Assert.That(again.Current==Duty.Rest && again.Next==Duty.Register);
+            Assert.That(again.BreakEvenMs==shift.BreakEvenMs && again.Sales.Equals(shift.Sales));
+            Assert.That(s.Assign(0,Duty.Register));
+            int billed=s.WageBill;
+            s.Advance(limit-1);
+            Assert.That(s.WageBill-billed,Is.EqualTo(6));
+            s.Advance(1);
+            Assert.That(s.WageBill-billed,Is.EqualTo(7));
+        }
+
+        [Test]
+        public void OnlyRestSavesAWorkingShiftAndTheOtherClerkCannotBeDisplaced()
+        {
+            var s=OneLoaf();
+            Assert.That(!s.QuoteRegister(1,out _) && !s.QuoteRegister(-1,out _));
+            Assert.That(s.QuoteRegister(0,out var offer));
+            Assert.That(offer.Sales.Margin,Is.EqualTo(-2));
+            Assert.That(offer.BreakEvenMs,Is.Null);
+            Assert.That(s.Assign(0,Duty.Baking));
+            Assert.That(s.QuoteRegister(0,out var other));
+            Assert.That(other.Current==Duty.Baking && other.Next==Duty.Register && !other.RestOption);
+            Assert.That(other.BreakEvenMs,Is.Null);
+            Assert.That(other.MaxExtraWages,Is.Zero);
+            Assert.That(other.AdditionalWages(60000),Is.Zero);
+            Assert.That(!Team().QuoteRegister(1,out _));
+            Assert.That(!new BakeryBusiness().QuoteRegister(0,out _));
+        }
+
+        [Test]
+        public void WageWindowIncludesTheWalkOutButCannotSpendTomorrowsPay()
+        {
+            var s=OneLoaf(0);
+            Assert.That(s.SetGoal(Bread.Cheese,2));
+            var run=new ShopRun(s);
+            run.Automate(true);
+            Assert.That(s.QuoteRegister(0,out var first));
+            Assert.That(first.Sales.Margin,Is.EqualTo(18));
+            Assert.That(first.MaxExtraWages,Is.EqualTo(12));
+            Assert.That(first.BreakEvenMs,Is.Null);
+            for (int i=0; i<640 && !s.PreviewTomorrow;i++)
+            {
+                Assert.That(s.QuoteRegister(0,out var now));
+                int left=(s.Guests-s.Completed)*(BakeryBusiness.Visit+BakeryBusiness.Patience+BakeryBusiness.Exit)-s.VisitTime;
+                int billed=s.Worker(0).worked;
+                Assert.That(now.MaxExtraWages,Is.EqualTo((billed+left)/20000-billed/20000));
+                s.Advance(1000);
+            }
+            Assert.That(s.PreviewTomorrow && !s.QuoteRegister(0,out _));
+            s.Advance(-s.VisitTime);
+            Assert.That(s.QuoteRegister(0,out var opened) && opened.NextWageMs==20000);
+        }
+
         [Test]
         public void MatchingTheFirstBudgetCanDisplaceAFullPriceSale()
         {

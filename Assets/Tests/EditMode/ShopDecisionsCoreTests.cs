@@ -265,8 +265,16 @@ namespace CheeseCat.Tests
             if (!automatic) Assert.That(choice.Keep.Covered==1 && choice.Original.Covered==1);
             s=Check(s);
             Assert.That(s.CompareSpecial(out var saved) && saved.Equals(choice) && s.Target.Id==Bread.Croissant);
+            var change=saved.Remove(restore);
+            Assert.That(change,Is.EqualTo(choice.Remove(restore)));
+            Assert.That(change.Before,Is.EqualTo(automatic ? choice.Keep.CoveredMargin : 29));
+            if (!automatic) Assert.That(change.Difference,Is.EqualTo(restore ? 9 : -3));
             Assert.That(s.EndSpecial(choice,restore));
-            Assert.That(s.EstimateBoard(s.MenuSelection),Is.EqualTo(restore ? choice.Original : choice.Plain));
+            var actual=s.EstimateBoard(s.MenuSelection);
+            Assert.That(actual,Is.EqualTo(restore ? choice.Original : choice.Plain));
+            Assert.That(change.Limited,Is.EqualTo(automatic && (choice.Keep.Uncovered>0 || actual.Uncovered>0)));
+            Assert.That(change.Tomorrow,Is.False);
+            Assert.That(change.After,Is.EqualTo(automatic ? actual.CoveredMargin : actual.Margin));
             Assert.That(s.Featured.Id==(restore ? Bread.Croissant : Bread.Cheese));
             Assert.That(s.Target.Id==Bread.Croissant && s.Special==Bread.None && s.Cash==40 && s.Sales==0);
             Assert.That(!s.EndSpecial(choice,!restore) && !Check(s).CompareSpecial(out _));
@@ -344,6 +352,42 @@ namespace CheeseCat.Tests
             Assert.That(!BakeryBusiness.TryRestore(b,out _));
         }
 
+        [TestCase(false,0)]
+        [TestCase(false,1)]
+        [TestCase(true,0)]
+        [TestCase(true,1)]
+        public void SignChangeUsesTheSameStockPolicyOnBothSides(bool automatic,int ready)
+        {
+            var s=Open(40,ready,automatic).Store;
+            Assert.That(s.SetGoal(Bread.Cheese,0) && s.Promote(Bread.Croissant));
+            var before=s.EstimateBoard(s.MenuSelection);
+            var q=s.CompareSign(Bread.Cheese,true);
+            Assert.That(q.Limited,Is.EqualTo(automatic));
+            Assert.That(q.Tomorrow,Is.False);
+            Assert.That(q.Before,Is.EqualTo(automatic ? before.CoveredMargin : before.Margin));
+            Assert.That(s.Cash==40 && s.Sales==0 && s.Stock(Bread.Cheese)==ready && s.Special==Bread.None);
+            Assert.That(Check(s).CompareSign(Bread.Cheese,true),Is.EqualTo(q));
+            Assert.That(s.Recommend(Bread.Cheese));
+            var after=s.EstimateBoard(s.MenuSelection);
+            Assert.That(q.After,Is.EqualTo(automatic ? after.CoveredMargin : after.Margin));
+            Assert.That(q.Difference,Is.EqualTo(q.After-q.Before));
+            Assert.That(s.Cash==40 && s.Sales==0 && s.Stock(Bread.Cheese)==ready);
+        }
+
+        [Test]
+        public void SignChangeShowsGainNoChangeAndAnUnavailableComparison()
+        {
+            var s=Open().Store;
+            var first=s.CompareSign(Bread.Cheese,true);
+            Assert.That((first.Before,first.After,first.Difference),Is.EqualTo((26,29,3)));
+            Assert.That(s.Recommend(Bread.Cheese));
+            Assert.That(s.CompareSign(Bread.Cheese,true).Difference,Is.Zero);
+            Assert.That(s.CompareSign(Bread.Cheese,false).Difference,Is.EqualTo(-3));
+            Assert.That(s.CompareSign(Bread.None,true),Is.EqualTo(default(SignImpact)));
+            Assert.That(s.CompareSign(Bread.Croissant,true),Is.EqualTo(default(SignImpact)));
+            Assert.That(Check(s).Cash==40 && s.Report.tips==0);
+        }
+
         [Test]
         public void AOneGoldTipCanDisplaceTwoMoreProfitableOrders()
         {
@@ -352,6 +396,8 @@ namespace CheeseCat.Tests
             var before=s.EstimateBoard(s.MenuSelection);
             var after=s.EstimateSign(Bread.Cheese,true);
             Assert.That((before.Buyers,before.Margin,after.Buyers,after.Margin),Is.EqualTo((4,38,4,29)));
+            var impact=s.CompareSign(Bread.Cheese,true);
+            Assert.That((impact.Before,impact.After,impact.Difference),Is.EqualTo((38,29,-9)));
             Assert.That(s.Featured.Id==Bread.Croissant && s.Special==Bread.None && s.Wanted==Bread.Croissant);
             Assert.That(s.Target.Id==Bread.Croissant && s.Cash==40 && s.Report.tips==0);
             Assert.That(s.Recommend(Bread.Cheese));
@@ -404,6 +450,8 @@ namespace CheeseCat.Tests
             for (int i=0;i<36*s.Guests && s.Completed<s.Guests;i++) s.Advance(1000);
             Assert.That(s.PreviewTomorrow);
             var quote=s.EstimateSign(Bread.Croissant,false);
+            var impact=s.CompareSign(Bread.Croissant,false);
+            Assert.That(impact.Tomorrow && impact.After==(impact.Limited ? quote.CoveredMargin : quote.Margin));
             Assert.That(s.EstimateSign(Bread.Cheese,true),Is.EqualTo(default(MenuEstimate)));
             Assert.That(s.Featured.Id==Bread.Cheese && s.Day==1 && s.Special==Bread.None);
             Assert.That(s.Promote(Bread.Croissant));
