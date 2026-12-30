@@ -48,6 +48,31 @@ namespace CheeseCat.Tests
             Assert.That(art.shopBubble, Is.Not.EqualTo(art.speech));
         }
 
+        [Test]
+        public void TheNotebookPantryAndOpeningUseTheReviewedIllustrations()
+        {
+            var art=WorkshopArt.Load();
+            const string root="Assets/Art/Interface/";
+            Assert.That(AssetDatabase.GetAssetPath(art.openingArt),Is.EqualTo(root+"ui/loading.png"));
+            Assert.That(art.notebook.Length,Is.EqualTo(ShopMenu.All.Count));
+            Assert.That(art.RecipePicture(Bread.None),Is.Null);
+            var extras=new Dictionary<Bread,string>
+            {
+                {Bread.Pudding,"pudding"}, {Bread.Cookie,"cookie"}, {Bread.Loaf,"bread_loaf"}
+            };
+            foreach (var recipe in ShopMenu.All)
+            {
+                var picture=art.RecipePicture(recipe.Id);
+                var path=extras.TryGetValue(recipe.Id,out string name)
+                    ? root+"desserts/"+name+".png" : "Assets/Art/"+WorkshopArt.OrderFile(recipe.Id)+".png";
+                Assert.That(AssetDatabase.GetAssetPath(picture),Is.EqualTo(path),recipe.Id.ToString());
+                Assert.That(art.MenuPicture(recipe.Id),Is.Not.EqualTo(picture));
+            }
+            foreach (Ingredient item in System.Enum.GetValues(typeof(Ingredient)))
+                Assert.That(AssetDatabase.GetAssetPath(art.IngredientPicture(item)),
+                    Is.EqualTo(root+"ingredients/"+item.ToString().ToLowerInvariant()+".png"));
+        }
+
         [TestCase("KneadingTable")]
         [TestCase("Service")]
         public void FabricHasNoCoincidentTrianglesOnEitherSide(string part)

@@ -7,6 +7,7 @@ namespace CheeseCat.Atelier
     // font or changing the actual text used for copy, input, and accessibility.
     public sealed class BakeryText : Text
     {
+        public int MinimumPoints { get; internal set; }
         public float Tracking { get; set; }
         public bool Tabular { get; set; } = true;
 

@@ -104,9 +104,9 @@ namespace CheeseCat.Atelier
             bool panel=paper.role==PaperRole.Panel || paper.role==PaperRole.Dialogue;
             bool card=paper.role==PaperRole.Card;
             bool capsule=paper.role==PaperRole.Tab || paper.role==PaperRole.Chip || paper.role==PaperRole.Gauge;
-            float radius=capsule ? limit : panel ? theme.panelRadius : card ? theme.cardRadius : theme.buttonRadius;
+            float radius=capsule ? limit : hud.PaperScale*(panel ? theme.panelRadius : card ? theme.cardRadius : theme.buttonRadius);
             float stroke=paper.role==PaperRole.Toast || paper.role==PaperRole.Gauge ? 0 :
-                paper.Chosen ? theme.chosenEdge : panel ? theme.panelEdge : theme.cardEdge;
+                hud.PaperScale*(paper.Chosen ? theme.chosenEdge : panel ? theme.panelEdge : theme.cardEdge);
             void Slice(Image layer,float inset)
             {
                 Need(layer.enabled && layer.sprite && layer.type==Image.Type.Sliced && layer.hasBorder &&
@@ -114,7 +114,7 @@ namespace CheeseCat.Atelier
                     Mathf.Approximately(layer.sprite.border.x/layer.pixelsPerUnitMultiplier,
                         Mathf.Max(.5f,Mathf.Min(radius,limit)-inset)), "Wrong corner on "+paper.name);
             }
-            Need(Mathf.Approximately(paper.Radius,radius) && paper.Thickness==stroke,"Style on "+paper.name);
+            Need(Mathf.Approximately(paper.Radius,radius) && Mathf.Approximately(paper.Thickness,stroke),"Style on "+paper.name);
             // Check the text quads while the button is down as well as at rest.
             if (paper.role==PaperRole.Chip && paper.Face.Find("Toggle") is RectTransform track)
             {
@@ -175,7 +175,8 @@ namespace CheeseCat.Atelier
                     Mathf.Approximately(paper.Face.localScale.y,theme.pressScale) &&
                     (!paper.Shadow.enabled || Mathf.Approximately(paper.Drop,theme.pressedDrop)),
                     "Pressed paper on "+measure+" "+paper.name);
-                Need(Relative(paper.Ground.color)<Relative(theme[paper.fill]),"No darker ink on "+paper.name);
+                Need(Relative(paper.Ground.color)<Relative(theme[paper.Inactive ? Pigment.Cream200 : paper.fill]),
+                    "No darker ink on "+paper.name);
             }
             if (paper.Shadow.enabled)
                 Need(paper.Drop>0 && paper.Shadow.rectTransform.anchoredPosition.y<0 && !paper.Inactive,
@@ -483,7 +484,12 @@ namespace CheeseCat.Atelier
                 float visible=raster*(label.transform.lossyScale.y/scale);
                 min=Mathf.Min(min,visible);
                 if (label.GetComponentInParent<PaperButton>())
+                {
                     Need(raster*theme.pressScale+.0001f>=theme.minimum,"Small pressed label on "+measure+" "+label.text);
+                    if (label is BakeryText caption)
+                        Need(raster*scale*theme.pressScale+.0001f>=caption.MinimumPoints*hud.PixelDensity,
+                            "Small pressed type on "+measure+" "+label.text);
+                }
             }
             string F(float v) => float.IsInfinity(v) ? "-" : v.ToString("0.000",CultureInfo.InvariantCulture);
             return string.Join("\t",measure,managing ? hud.ActivePage : "Rush",Screen.width,Screen.height,
@@ -548,7 +554,7 @@ namespace CheeseCat.Atelier
             Need(Says("첫 판매"),"An old hint hid the sale");
             down.OnPointerDown(a);
             down.OnPointerUp(a);
-            Need(!Says("첫 판매") && !Says("음악 10% 줄이기"),"Hint survived release");
+            Need(!Says("첫 판매") && Says("음악 10% 줄이기"),"Missing reason after blocked tap");
             ShopClick("Switch sound");
             var knob=hud.Safe.GetComponentInChildren<Slider>();
             var area=BoundsOf(knob);

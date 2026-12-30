@@ -67,8 +67,8 @@ namespace CheeseCat.Atelier
 
         void GrowthPage()
         {
-            Panel(GridW,U(266));
-            Title("우리 가게 키우기",Store.Transfer.day>0);
+            Panel(GridW,U(268));
+            Title("우리 가게 키우기");
             if (Store.Transfer.day>0) TopLink("Previous book","이전 장부",()=>ShowPage(Page.Transfer));
             string when=Store.Expanded ? "내일 또 확장할 수 있어요" : "하루에 한 가지를 골라요";
             Budget(when);
@@ -82,7 +82,7 @@ namespace CheeseCat.Atelier
                 var card=Key(Leaf,"Grow "+item,()=>{ selection=item; ShowPage(Page.Contract); },
                     StepX*(i-1),FirstY-U(152),CardW,U(204),null,PaperRole.Card);
                 var face=Face(card);
-                var picture=Draw(face,ProjectArt(item),0,U(54),U(63),U(63));
+                var picture=Draw(face,ProjectArt(item),0,U(56),U(64),U(64));
                 Label(face,$"{name}  {level}/2",Theme.body,0,0,CardW-24,TextRow);
                 if (complete)
                 {
@@ -93,36 +93,35 @@ namespace CheeseCat.Atelier
                 else if (locked)
                 {
                     picture.material=stock.Print(2,Pigment.Cocoa300);
-                    Symbol(face,Theme.padlock,-CardW*.30f,U(53),U(38),Pigment.Cocoa600);
+                    Symbol(face,Theme.padlock,-CardW*.30f,U(52),U(40),Pigment.Cocoa600);
                     Label(face,item==FitOut.Staff ? "증축 필요" : "채용 필요",Theme.caption,0,-U(52),CardW-24,TextRow);
                 }
                 else QuoteCost(face,price,0,-U(52),CardW-U(12));
             }
             WithSymbol(Footer("Team","알바 관리",()=>ShowPage(Page.Team),-1,false),art.Tool("crew_cookie"));
-            WithSymbol(Footer("Dispatch","지점 납품",()=>ShowPage(Page.Dispatch),1),art.Tool("outlet"));
+            WithSymbol(Footer("Dispatch","지점 납품",()=>ShowPage(Page.Dispatch),1,Store.Branches>0),art.Tool("outlet"));
         }
 
         void ContractPage()
         {
             var item=selection;
             int price=Store.ExpansionPrice(item);
-            Panel(DialogW,U(273));
+            Panel(DialogW,U(248));
             Title(ProjectName(item));
-            Draw(Leaf,ProjectArt(item),0,FirstY-U(40),U(76),U(76));
-            Line($"비용 {Count(price)}골드   ·   보유 {Gold(Store.Cash)}골드",FirstY-U(105));
+            EstimateRow(ProjectArt(item),price);
             string effect=item==FitOut.Floor ? "다음 날부터 손님이 2명 더 와요." :
                 item==FitOut.Staff ? "일한 시간 20초마다 1골드예요." :
                 $"{Name(BakeryBusiness.BranchBread(Store.Branches))} 한 개에 {BakeryBusiness.BranchPrice(Store.Branches)}골드를 받아요.";
-            Line(effect,FirstY-U(148),Theme.caption);
-            string benefit=item==FitOut.Floor ? "매장이 넓어져서 알바를 한 명 더 둘 수 있어요." :
+            ReadingLine(effect,FirstY-U(124));
+            string benefit=item==FitOut.Floor ? "알바를 한 명 더 둘 수 있어요." :
                 item==FitOut.Staff ? "계산, 진열, 반죽, 재료 중 하나를 맡겨요." :
                 $"진열된 빵을 하루 {BakeryBusiness.BranchLimit(Store.Branches)}개까지 보내요.";
-            Line(benefit,FirstY-U(185),Theme.caption);
+            ReadingLine(benefit,FirstY-U(160));
             string prompt=Store.Expanded ? "오늘은 이미 확장했어요." :
                 !Store.RoomFor(item) ? (item==FitOut.Staff ? "먼저 매장을 증축해 주세요." : "먼저 알바를 채용해 주세요.") :
                 price>Store.Cash ? Count(price-Store.Cash)+"골드 더 모아 주세요." :
                 IngredientWarning(item) ?? "오늘의 확장 기회를 사용해요.";
-            Ribbon(prompt,FirstY-U(236));
+            Ribbon(prompt,FirstY-U(216));
             Footer("Keep shop","돌아가기",BackPage,-1,false);
             var buy=Payment("Confirm growth",ProjectName(item),()=>
             {
@@ -138,7 +137,7 @@ namespace CheeseCat.Atelier
         {
             float h=Mathf.Max(U(120),ActionHeight+2*Theme.padding);
             Panel(MenuW,2*h+3*TextRow+Theme.cardGap,false);
-            Title("알바 관리",Store.Staff>0);
+            Title("알바 관리");
             if (Store.Staff>0) TopLink("Schedule","업무 배치",()=>ShowPage(Page.Schedule));
             Line($"오늘 예상 급여 {Count(Store.Wages)}골드   ·   어제 지급 {Count(Store.YesterdayWages)}골드",
                 FirstY-.5f*TextRow,Theme.caption);
@@ -149,11 +148,11 @@ namespace CheeseCat.Atelier
                 bool hired=i<Store.Staff;
                 var card=Note("Worker row "+i,0,y,Inner,h);
                 var row=card.transform;
-                var portrait=Draw(row,StaffPortrait(i),-Inner*.411f,0,U(79),U(79));
+                var portrait=Draw(row,StaffPortrait(i),-Inner*.411f,0,U(80),U(80));
                 if (!hired)
                 {
                     portrait.material=stock.Print(2,Pigment.Cocoa300);
-                    Symbol(row,Theme.padlock,-Inner*.375f,-U(22),U(31),Pigment.Cocoa600);
+                    Symbol(row,Theme.padlock,-Inner*.375f,-U(24),U(32),Pigment.Cocoa600);
                 }
                 string detail=hired ? $"피로 {Store.Fatigue(i)}   효율 {Store.Efficiency(i)}%   오늘 {Store.Worker(i).tasks}번" :
                     (i+1)+"단계 증축 후 채용해요";
@@ -171,7 +170,7 @@ namespace CheeseCat.Atelier
                 },Inner*.327f,0,Inner*.274f,ActionHeight,busy ? "이동 중" : hired ? "업무 선택" : "채용하기");
                 if (busy || !hired && i!=Store.Staff) Disabled(edit,busy ? "빵을 옮기는 중이에요" : "쿠키부터 채용해요");
             }
-            Line("자동 보충을 꺼도 일해요. 쉴 때는 급여가 나가지 않아요.",-Top+.62f*TextRow,Theme.caption);
+            Line("자동 보충을 꺼도 일해요. 쉴 때는 급여가 나가지 않아요.",-Top+.62f*TextRow,Theme.body);
         }
 
         void DutiesPage()
@@ -181,9 +180,9 @@ namespace CheeseCat.Atelier
                 (current==Duty.Register || Store.Cashier<0) && !Store.AtWorkWithTray(worker);
             if (compare) Panel(GridW,2*Row+TextRow+Gap);
             else Panel(GridW,2*Row+3*TextRow,false);
-            VisitHeading(StaffName(worker)+"의 업무");
+            Title(StaffName(worker)+"의 업무");
             TopLink("Skill pins","일솜씨",()=>SeePins(worker));
-            Line(JobTips[(int)current],FirstY-TextRow*.5f,Theme.caption);
+            Line(JobTips[(int)current],FirstY-TextRow*.5f,Theme.body);
             float y=FirstY-TextRow-Gap-ActionHeight/2;
             for (int i=0;i<5;i++)
             {
@@ -202,7 +201,7 @@ namespace CheeseCat.Atelier
             }
             WithSymbol(Key(Leaf,"Roster",()=>ShowPage(Page.Team),StepX,y-Row,CardW,ActionHeight,"알바 관리"),StaffPortrait(worker));
             if (compare) Footer("Compare till","자동 할인 비교",()=>ShowPage(Page.Till),0,false);
-            else Line("다른 알바가 맡은 업무를 고르면 서로 교대해요.",-Top+TextRow*.65f,Theme.caption);
+            else Line("다른 알바가 맡은 업무를 고르면 서로 교대해요.",-Top+TextRow*.65f,Theme.body);
         }
 
         // A closed outlet previews the route to opening it. Only active
@@ -255,13 +254,13 @@ namespace CheeseCat.Atelier
 
         void DispatchPage()
         {
-            float h=Mathf.Max(U(97),ActionHeight+Theme.padding);
+            float h=Mathf.Max(U(96),ActionHeight+Theme.padding);
             float space=PanelLimit-2*Theme.padding-Header-Row-Theme.cardGap;
             // Preserve full-size keys. Trim the inner card padding before the
             // shipping note and the second row can collide on a short screen.
             h=Mathf.Clamp((space-1.5f*TextRow)*.5f,ActionHeight,h);
             Panel(MenuW,2*h+Theme.cardGap+2*TextRow);
-            Title(Store.Branches==0 ? "지점 열기" : $"지점 매출 {Count(Store.BranchIncome)}골드",true);
+            Title(Store.Branches==0 ? "지점 열기" : $"지점 매출 {Count(Store.BranchIncome)}골드");
             TopLink("Street","마을 보기",OpenVillage);
             Bread low=Bread.None;
             var step=Store.NextOutletStep;
@@ -274,7 +273,7 @@ namespace CheeseCat.Atelier
                 var row=Note("Branch "+i,0,FirstY-h/2-(h+Theme.cardGap)*i,Inner,h).transform;
                 if (i>=Store.Branches)
                 {
-                    Draw(row,art.MenuPicture(id),-Inner*.424f,0,U(58),U(56));
+                    Draw(row,art.RecipePicture(id),-Inner*.424f,0,U(60),U(56));
                     Caption(row,SiteName(i)+"   ·   준비 중",Theme.body,.167f,.5f,.517f,.92f,TextAnchor.MiddleLeft);
                     Caption(row,$"{Name(id)} {offer.Price}골드 × {offer.Pieces}개",Theme.caption,
                         .167f,.08f,.517f,.5f,TextAnchor.MiddleLeft);
@@ -295,7 +294,7 @@ namespace CheeseCat.Atelier
                     raiseTarget=false;
                     ShowPage(Page.Offers);
                 },-Inner*.42f,0,Mathf.Max(U(88),Touch),ActionHeight,null,PaperRole.Tab);
-                Draw(Face(offers),art.MenuPicture(id),0,ActionHeight*.155f,U(41),U(35));
+                Draw(Face(offers),art.RecipePicture(id),0,ActionHeight*.155f,U(40),U(36));
                 Caption(Face(offers),"조건",Theme.minimum,.03f,.03f,.97f,.42f);
                 Surface(offers).Hint="메뉴와 납품 조건 고르기";
                 if (Store.Orders(i).current!=Store.Orders(i).next) Surface(offers).Paint(Pigment.Cheese400,true);
@@ -322,11 +321,11 @@ namespace CheeseCat.Atelier
                     ShowPage(Page.Dispatch);
                 },Inner*.25f+(w+Gap)/2,0,w,ActionHeight,waiting ? "자동 대기" : auto ? "자동 켜짐" : "자동 꺼짐",
                     PaperRole.Tab);
-                if (auto) Surface(deliver).Paint(Pigment.Cheese400,true);
+                if (auto) Surface(deliver).Paint(waiting ? Pigment.Cream200 : Pigment.Mint500,true);
             }
             float textTop=FirstY-2*h-Theme.cardGap;
             float textBottom=FooterY+ActionHeight/2;
-            Line(OutletTip(low),Mathf.Min(textBottom+TextRow,(textBottom+textTop)/2),Theme.caption);
+            Line(OutletTip(low),Mathf.Min(textBottom+TextRow,(textBottom+textTop)/2),Theme.body);
             if (Store.Branches==0)
             {
                 Footer("Next outlet",next,OutletProject);
@@ -363,7 +362,7 @@ namespace CheeseCat.Atelier
 
         void StreetPage()
         {
-            shade.gameObject.SetActive(false);
+            SetShade(false);
             float s=IconSize;
             var close=Close(Leaf,"Close page",BackPage);
             Place(close.transform,1,1,-s/2,-s/2,s,s);
@@ -373,27 +372,34 @@ namespace CheeseCat.Atelier
             Place(mode.transform,1,1,-s-Gap-modeWidth/2,-s/2,modeWidth,s);
             villageGuide=(RectTransform)mode.transform;
             if (Strolling) return;
-            float w=Store.Branches==0 ? U(170) : U(272);
+            // On short phones the home marker moves left of the door. Reserve
+            // its full width, a finger over the door, and both gaps before
+            // giving the passive balance label its preferred measure.
+            float room=Safe.sizeDelta.x*.5f-Mathf.Max(U(108),Touch)-Touch*.5f-2*Gap;
+            bool shortSign=room<U(272);
+            float w=Store.Branches==0 || shortSign ? U(208) : U(272);
             var sign=Sheet(Leaf,"Village balance",PaperRole.Chip,w,U(56),true);
             Place(sign.transform,0,1,w/2,-U(28),w,U(56));
             if (Store.Branches==0)
             {
-                Draw(sign.transform,art.Tool("shop"),-U(50),0,U(38),U(38));
+                Draw(sign.transform,art.Tool("shop"),-U(68),0,U(40),U(40));
                 Caption(sign.transform,"치즈 마을",Theme.body,.29f,.08f,.95f,.92f);
             }
             else
             {
                 Symbol(sign.transform,art.Tool("coin"),-w*.37f,0,U(36),Pigment.Cheese400);
-                Caption(sign.transform,$"지점 매출 {Count(Store.BranchIncome)}골드",Theme.smallButton,.19f,.05f,.95f,.95f);
+                string total=Count(Store.BranchIncome)+"골드";
+                Caption(sign.transform,shortSign ? "지점 "+total : "지점 매출 "+total,
+                    Theme.smallButton,.19f,.05f,.95f,.95f);
             }
-            addresses[0]=Key(Leaf,"Head office",()=>Visit(0),0,0,U(108),Touch,"본점",PaperRole.Chip,true);
+            addresses[0]=Key(Leaf,"Head office",()=>Visit(0),0,0,U(108),Touch,"본점",PaperRole.Secondary,true);
             for (int i=0;i<2;i++)
             {
                 int site=i;
                 bool open=i<Store.Branches;
                 string status=open ? $" {Store.Dispatches(i)}/{Store.Contract(i).Pieces}" : " 준비";
-                var address=Key(Leaf,"Visit "+i,()=>Visit(site+1),0,0,U(184),Touch,
-                    SiteName(i)+status,PaperRole.Chip,true);
+                var address=Key(Leaf,"Visit "+i,()=>Visit(site+1),0,0,U(228),Touch,
+                    SiteName(i)+status,PaperRole.Secondary,true);
                 if (open) Surface(address).Paint(Pigment.Cream50);
                 addresses[i+1]=address;
             }
@@ -414,9 +420,9 @@ namespace CheeseCat.Atelier
             {
                 var target=(RectTransform)addresses[i].transform;
                 var at=(room.Address(i)-last.center)/scale;
-                float edge=.5f*(Safe.sizeDelta.x-target.sizeDelta.x)-3;
+                float edge=.5f*(Safe.sizeDelta.x-target.sizeDelta.x)-BakeryTheme.Grid;
                 at.x=Mathf.Clamp(at.x,-edge,edge);
-                float top=.5f*(Safe.sizeDelta.y-target.sizeDelta.y)-3;
+                float top=.5f*(Safe.sizeDelta.y-target.sizeDelta.y)-BakeryTheme.Grid;
                 at.y=Mathf.Clamp(at.y,-top,top);
                 if (i==0)
                 {
@@ -444,10 +450,10 @@ namespace CheeseCat.Atelier
             Title("이전 가게 장부");
             Line($"{t.day}일차 매출 {Gold(t.sales)}골드   ·   재료비 {Gold(t.materials)}골드",FirstY-.55f*TextRow);
             Line($"지점 {Count(t.branchIncome)} · 위탁 {Count(t.awayIncome)}골드 포함",FirstY-1.65f*TextRow,Theme.caption);
-            Line($"남은 재료 {Gold(t.supplies)}골드어치부터 사용해요.",FirstY-2.75f*TextRow,Theme.caption);
+            Line($"남은 재료 {Gold(t.supplies)}골드어치부터 사용해요.",FirstY-2.75f*TextRow,Theme.body);
             Line(t.pending>0 && !Store.CanClaimTransfer ? "골드를 먼저 써 주세요." :
                 t.notice ? "자동 보충은 가게에서 켤 수 있어요." :
-                $"이전 투자 {Gold(t.purchases)}골드   ·   급여 {Count(t.wages)}골드",FirstY-3.85f*TextRow,Theme.caption);
+                $"이전 투자 {Gold(t.purchases)}골드   ·   급여 {Count(t.wages)}골드",FirstY-3.85f*TextRow,Theme.body);
             bool claim=Store.CanClaimTransfer;
             var collect=Footer("Transfer claim",t.pending==0 ? "수령 완료" : Gold(t.pending)+"골드 받기",()=>
             {

@@ -34,7 +34,7 @@ namespace CheeseCat.Atelier
             int goal=Store.Goal(choice.Bread), suggested=Store.DispatchGoal(choice.Bread);
             bool topUp=!tomorrow && goal<suggested && (suggested>1 || Store.AutoShip(outlet));
             bool changeGoal=topUp && raiseTarget;
-            Title(SiteName(outlet)+(topUp ? " · 납품" : outlet==0 ? "   ·   출근길 포장" : "   ·   소풍 간식"),topUp);
+            Title(SiteName(outlet)+(topUp ? " · 납품" : outlet==0 ? "   ·   출근길 포장" : "   ·   소풍 간식"));
             if (topUp)
             {
                 var option=TopLink("Order target",$"목표 {goal}→{suggested}",()=>
@@ -46,10 +46,10 @@ namespace CheeseCat.Atelier
             }
             Line(tomorrow ? "오늘 납품한 빵은 그대로 두고 내일부터 바꿔요." :
                 changeGoal ? DispatchCost(pick,suggested) :
-                topUp && suggested==1 ? "자동 납품하려면 목표가 필요해요. 왼쪽 위에서 선택해요." :
-                topUp ? $"본점 손님 몫까지 목표 {suggested}개 추천 · 왼쪽 위에서 선택해요." :
-                "첫 납품 전이라 지금 바꿀 수 있어요.",FirstY-U(17),Theme.caption);
-            float h=Mathf.Min(U(186),AlbumSpace-U(120));
+                topUp && suggested==1 ? "자동 납품하려면 목표가 필요해요. 위에서 선택해요." :
+                topUp ? $"본점 손님 몫까지 목표 {suggested}개 추천 · 위에서 선택해요." :
+                "첫 납품 전이라 지금 바꿀 수 있어요.",FirstY-U(16),Theme.body);
+            float h=Mathf.Min(U(188),AlbumSpace-U(120));
             float y=FirstY-U(40)-h*.5f;
             for (int i=0;i<BakeryBusiness.OffersPerBranch;i++)
             {
@@ -63,18 +63,17 @@ namespace CheeseCat.Atelier
                     ShowPage(Page.Offers);
                 },(i-1)*StepX,y,CardW,h,null,PaperRole.Card);
                 var row=Face(card);
-                // Keep the same 56-unit serving as the other recipe cards.
-                // The three rows of type occupy the lower 88 units.
-                float size=Mathf.Min(U(56),h-U(102));
-                Draw(row,art.MenuPicture(offer.Bread),0,(h-size)*.5f-U(7),size,size);
-                Label(row,Name(offer.Bread),Theme.body,0,-h/2+U(72),CardW-U(14),U(32),TextAnchor.MiddleCenter,true);
-                CoinLabel(row,$"{offer.Price}골드 × {offer.Pieces}개",0,-h/2+U(44),CardW-U(14),U(22),Theme.caption,U(27));
+                // Use three full lines even when the price has two digits.
+                float size=Mathf.Min(U(BakeryTheme.HeadingArt),h-U(120));
+                Draw(row,art.RecipePicture(offer.Bread),0,(h-size)*.5f-U(8),size,size);
+                Label(row,Name(offer.Bread),Theme.body,0,-h/2+U(96),CardW-U(16),TextRow,TextAnchor.MiddleCenter,true);
+                CoinLabel(row,$"{offer.Price}골드 × {offer.Pieces}개",0,-h/2+U(56),CardW-U(16),U(24),Theme.caption,TextRow);
                 string line=!known ? "레시피 필요" : i==current.next ? tomorrow ? "내일 계약" : "오늘 계약" :
                     $"최대 매출 {offer.Pieces*offer.Price}";
-                Label(row,line,Theme.caption,0,-h/2+U(18),CardW-U(12),U(27));
+                Label(row,line,Theme.caption,0,-h/2+U(20),CardW-U(12),TextRow);
                 if (!known)
                 {
-                    Symbol(row,Theme.padlock,-CardW*.35f,h*.5f-U(22),U(30),Pigment.Cocoa600);
+                    Symbol(row,Theme.padlock,-CardW*.35f,h*.5f-U(24),U(32),Pigment.Cocoa600);
                     Disabled(card,Name(offer.Bread)+"을 먼저 배워요");
                 }
                 else Selected(card,i==proposedOrder);
@@ -83,7 +82,7 @@ namespace CheeseCat.Atelier
             int margin=choice.Pieces*(choice.Price-Store.Cost(ShopMenu.Get(choice.Bread)));
             float top=y-h*.5f;
             Line($"오늘 원가로 모두 팔면   ·   매출 {choice.Pieces*choice.Price}   ·   이익 {Signed(margin)}골드",
-                top-U(21),Theme.caption);
+                top-U(20),Theme.caption);
             int inStore=Store.Stock(choice.Bread);
             int sending=Store.AvailableToShip(outlet,pick);
             string stock=tomorrow ? $"현재 재고 {inStore}개 · 자동 목표 {Store.Goal(choice.Bread)}개   ·   내일 다시 계산해요" :
@@ -92,7 +91,7 @@ namespace CheeseCat.Atelier
                 sending==0 ? Store.PreviewTomorrow ? "마지막 한 개는 내일 첫 손님 몫이에요." :
                     "남은 한 개는 본점 손님 몫이에요." :
                 $"지금 {sending}개 납품 시 +{sending*choice.Price}골드   ·   본점에 {inStore-sending}개 남아요";
-            Line(stock,top-U(57),Theme.caption);
+            Line(stock,top-U(56),Theme.body);
             Footer("Back to outlets","납품표",BackPage,-1,false);
             var apply=Footer("Sign order",changeGoal ? pick==current.next ? "목표만 적용" : "조건과 목표 적용" :
                 tomorrow ? "내일부터 변경" : "계약 바꾸기",()=>
@@ -104,7 +103,7 @@ namespace CheeseCat.Atelier
                 Toast(changeGoal ? $"{Name(choice.Bread)} 목표 {suggested}개 · {SiteName(outlet)}" :
                     SiteName(outlet)+(tomorrow ? " · 내일부터 " : " · 오늘부터 ")+Name(choice.Bread));
             },1);
-            if (pick==current.next && !changeGoal) Disabled(apply,topUp ? "왼쪽 위에서 목표를 선택해요" : "다른 납품 조건을 골라요");
+            if (pick==current.next && !changeGoal) Disabled(apply,topUp ? "위에서 목표를 선택해요" : "다른 납품 조건을 골라요");
         }
     }
 }

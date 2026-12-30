@@ -60,18 +60,26 @@ class Shop:
         return np.mean((np.abs(sample - rgb) < 16).all(axis=2)) >= minimum
 
     def focus(self, binary):
-        self.focus_when(binary, lambda: self.colour(195, 41, YELLOW) and self.colour(714, 332, YELLOW),
+        self.focus_when(binary, lambda: self.colour(225, 45, MINT) and self.colour(714, 332, YELLOW),
                         "new-shop")
 
     def focus_when(self, binary, state, label="start"):
         self.move(NEUTRAL)
-        wait_for(state, label, 45)
-        windows = [child for child in self.root.query_tree().children
-                   if binary.name in (child.get_wm_class() or ())]
+        # Xvfb has no window manager. Focus the mapped player before
+        # waiting for the storefront, or Unity can suspend on the opening
+        # illustration. Never click through the cover to acquire focus.
+        def game_windows():
+            return [child for child in self.root.query_tree().children
+                    if binary.name in (child.get_wm_class() or ())
+                    and child.get_attributes().map_state == X.IsViewable]
+
+        wait_for(game_windows, "visible player window", 45)
+        windows = game_windows()
         if len(windows) != 1:
             raise RuntimeError("Expected a single Linux game window")
         windows[0].set_input_focus(X.RevertToParent, X.CurrentTime)
         self.connection.sync()
+        wait_for(state, label, 45)
         self.mark("ready")
         time.sleep(1.4)
         self.save(label)
@@ -295,12 +303,12 @@ class Shop:
         self.tap("pet", (405, 192), .98, .28)
         self.tap("auto", (742, 345), .21, .5)
         wait_for(lambda: self.colour(614, 40, MINT), "auto on")
-        wait_for(lambda: not self.colour(195, 41, YELLOW), "first ingredients", 12)
+        wait_for(lambda: not self.colour(225, 45, MINT), "first ingredients", 12)
         wait_for(lambda: self.progress() >= 28, "first sale", 28)
         self.save("first-sale")
         # One sale can light the button temporarily. Wait for the second sale
         # and give the worker enough time to pay for the next piece.
-        wait_for(lambda: self.progress() >= 68 and self.colour(195, 41, YELLOW), "second sale", 28)
+        wait_for(lambda: self.progress() >= 68 and self.colour(225, 45, MINT), "second sale", 28)
         self.save("two-sales")
         time.sleep(2.9)
         self.tap("overview", CALENDAR)
@@ -310,7 +318,7 @@ class Shop:
         wait_for(lambda: self.colour(516, 312, YELLOW), "purchase button")
         time.sleep(1.25)
         self.tap("buy", (493, 301), .21, .28)
-        wait_for(lambda: self.colour(614, 40, MINT) and not self.colour(195, 41, YELLOW),
+        wait_for(lambda: self.colour(614, 40, MINT) and not self.colour(225, 45, MINT),
                  "return to live service")
         time.sleep(.73)
         self.save("expanded")
@@ -680,7 +688,7 @@ class Shop:
 
         self.tap("start-auto", (740, 344), .19, .7)
         wait_for(lambda: self.colour(614, 40, MINT), "auto on")
-        wait_for(lambda: not self.colour(195, 41, YELLOW), "ingredients", 12)
+        wait_for(lambda: not self.colour(225, 45, MINT), "ingredients", 12)
         # Each of these three sheets has a yellow primary in a different
         # place. Do not take a tap on a slow frame for an accepted choice.
         def daily():
@@ -1396,7 +1404,7 @@ class Shop:
         wait_for(options, "open settings")
         time.sleep(.65)
         self.save("settings")
-        paused = self.probe("menu", (616, 82), 18)
+        paused = self.probe("menu", (667, 82), 18)
         wait_for(lambda: not options(), "close settings")
         self.save("back")
         with (self.out / "response.tsv").open("w") as f:

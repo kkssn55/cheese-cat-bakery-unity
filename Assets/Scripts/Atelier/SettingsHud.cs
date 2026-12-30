@@ -16,14 +16,14 @@ namespace CheeseCat.Atelier
             Title("가게 설정");
 
             float y=FirstY-h/2;
-            float valueWidth=U(100), titleWidth=U(165), inset=U(Theme.gap);
+            float valueWidth=U(100), titleWidth=U(164), inset=U(Theme.gap);
             float step=Touch;
             float left=-Inner/2+titleWidth+step+Gap;
             float right=Inner/2-valueWidth-step-Gap;
             Label(Leaf,"마을 음악",Theme.body,(-Inner+titleWidth+inset)/2,y,titleWidth-inset,h,TextAnchor.MiddleLeft);
             var volume=Label(Leaf,"",Theme.body,(Inner-valueWidth-inset)/2,y,valueWidth-inset,h,TextAnchor.MiddleRight);
             var track=VolumeBar(left,right,y,h);
-            var hint=hintLine=Line("",FooterY+h/2+Gap+TextRow*.77f,Theme.caption);
+            var hint=hintLine=Line("",FooterY+h/2+Gap+TextRow*.77f,Theme.body);
             float second=y-h-Gap;
             float rowWidth=together ? (Inner-Gap)/2 : Inner;
             float offset=together ? (Inner+Gap)/4 : 0;
@@ -43,10 +43,10 @@ namespace CheeseCat.Atelier
             {
                 previewMusic=!previewMusic;
                 Refresh();
-            },0,FooterY,cell-Gap,ActionHeight,"미리 듣기");
+            },0,FooterY,cell-Gap,ActionHeight,"미리 듣기",PaperRole.Primary);
             WithSymbol(listen,art.Tool("pose_wave"));
             WithSymbol(Key(Leaf,"Rush",()=>{ previewMusic=false; rush(); },cell,FooterY,cell-Gap,ActionHeight,
-                "오븐 러시",PaperRole.Primary),art.Tool("oven"));
+                "오븐 러시",PaperRole.Secondary),art.Tool("oven"));
 
             void Refresh()
             {
@@ -59,7 +59,7 @@ namespace CheeseCat.Atelier
                 louder.interactable=mix.Percent<100;
                 Surface(louder).Hint=louder.interactable ? "음악 10% 키우기" : "음악이 가장 커요";
                 listen.GetComponentInChildren<Text>().text=previewMusic ? "듣기 중지" : "미리 듣기";
-                Surface(listen).Paint(previewMusic ? Pigment.Mint500 : Pigment.Cream100);
+                Surface(listen).Paint(previewMusic ? Pigment.Mint500 : Pigment.Cheese400);
                 listen.interactable=previewMusic || soundOn && mix.Audible;
                 hint.text=quietBook ? "체험 중인 영업은 저장되지 않아요." :
                     !soundOn ? "미리 들으려면 전체 소리를 켜세요." :
@@ -136,7 +136,7 @@ namespace CheeseCat.Atelier
             Surface(box).Style(noShadow:true,pressOnly:true);
             var face=Face(box);
             float usable=2*edge-w-Gap;
-            float stateWidth=Mathf.Min(U(110),usable*.34f);
+            float stateWidth=Mathf.Min(U(112),usable*.34f);
             float nameWidth=usable-stateWidth;
             Label(face,label,Theme.body,-edge+nameWidth/2,0,nameWidth,h,TextAnchor.MiddleLeft);
             Label(face,"",Theme.caption,-edge+nameWidth+stateWidth/2,0,stateWidth,h).name="State";

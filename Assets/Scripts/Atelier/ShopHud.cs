@@ -64,6 +64,7 @@ namespace CheeseCat.Atelier
             shade.rectTransform.sizeDelta=Vector2.zero;
             shade.color=Theme.Tint(Pigment.Cocoa900,Theme.dimOpacity);
             Safe=Box(canvas.transform,"Safe area");
+            ink=Safe.gameObject.AddComponent<CanvasGroup>();
             Fit(new Rect(0,0,Screen.width,Screen.height),Screen.width,Screen.height,Screen.dpi/160);
             welcome=Layer("Welcome");
             shop=Layer("Shift");
@@ -86,7 +87,7 @@ namespace CheeseCat.Atelier
         {
             welcome.gameObject.SetActive(!inside);
             shop.gameObject.SetActive(inside);
-            shade.gameObject.SetActive(!inside || report && report.gameObject.activeSelf);
+            SetShade(!inside || report && report.gameObject.activeSelf);
         }
 
         static RectTransform Box(Transform parent,string name)
@@ -108,6 +109,9 @@ namespace CheeseCat.Atelier
 
         public static float EdgeGuide(float density) => Acceptance.WideCutout*Mathf.Max(1,density);
         internal float PixelDensity => pixelsPerPoint;
+        // Below the reference size the type and illustrations grow for
+        // legibility. Keep paper and strokes on that same optical scale.
+        public float PaperScale => stock.Units;
 
 #if UNITY_IOS && !UNITY_EDITOR
         [System.Runtime.InteropServices.DllImport("__Internal")]
@@ -156,6 +160,12 @@ namespace CheeseCat.Atelier
             float fitY=safe.height<design && design>reserved
                 ? Mathf.Clamp01((safe.height-reserved)/(design-reserved)) : 1;
             Unit=Mathf.Max(1,Mathf.Max(TypeUnit,Touch/104f*fit)*fitY);
+            if (stock.Units!=Unit)
+            {
+                stock.Units=Unit;
+                foreach (var surface in canvas.GetComponentsInChildren<PaperSurface>(true))
+                    surface.Reprint();
+            }
             float margin=Mathf.Ceil(Theme.inset*scale)+1;
             float guide=EdgeGuide(density)+1;
             last=Rect.MinMaxRect(Mathf.Max(safe.xMin+margin,guide),safe.yMin+margin,
@@ -164,6 +174,7 @@ namespace CheeseCat.Atelier
             Safe.pivot=Vector2.zero;
             Safe.anchoredPosition=last.min/scale;
             Safe.sizeDelta=last.size/scale;
+            FitCover();
             if (logo) FitWelcome();
             if (progress) FitBadges();
             if (service)
@@ -186,7 +197,7 @@ namespace CheeseCat.Atelier
 
         void FitLettering()
         {
-            float w=Mathf.Min(U(494),Safe.sizeDelta.x*.48f);
+            float w=Mathf.Min(U(496),Safe.sizeDelta.x*.48f);
             if (profile)
             {
                 // Reserve the Open key and its gap before sizing the logo.

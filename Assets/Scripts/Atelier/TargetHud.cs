@@ -22,17 +22,16 @@ namespace CheeseCat.Atelier
             return $"목표까지 {-s.Remaining}칸 부족 · {after}";
         }
 
-        bool ShelfLink()
+        void ShelfLink()
         {
             var plan=Store.InspectShelf();
-            if (!plan.CanTrim) return false;
+            if (!plan.CanTrim) return;
             TopLink("Review shelf","목표 조정",()=>
             {
                 shelfFrom=page;
                 chosenBread=plan.Choice;
                 ShowPage(Page.ShelfGoal);
             });
-            return true;
         }
 
         void TicketGoal()
@@ -74,7 +73,7 @@ namespace CheeseCat.Atelier
             float row=y-ActionHeight/2-Gap;
             var accounted=Line("",row-.5f*TextRow,Theme.caption);
             var bill=Line("",row-1.56f*TextRow,Theme.caption);
-            var notice=hintLine=Line("",row-2.62f*TextRow,Theme.caption);
+            var notice=hintLine=Line("",row-2.62f*TextRow,Theme.body);
             Footer("Keep target",compare || ticket || shelf ? "취소" : "유지하기",BackPage,-1,false);
             var set=Footer("Set target",compare || shelf ? "목표만 바꾸기" : ticket ? "자동 보충 시작" : "목표 바꾸기",()=>
             {

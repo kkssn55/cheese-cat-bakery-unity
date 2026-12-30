@@ -90,11 +90,11 @@ namespace CheeseCat.Tests
                     var backdrop=sheet.GetComponent<PaperSurface>();
                     Assert.That(backdrop.Ground.sprite.texture,Is.SameAs(art.theme.capsule.texture));
                     Assert.That(backdrop.Ground.sprite.border.x/backdrop.Ground.pixelsPerUnitMultiplier,
-                        Is.EqualTo(art.theme.panelRadius-art.theme.panelEdge).Within(.01f));
+                        Is.EqualTo(hud.PaperScale*(art.theme.panelRadius-art.theme.panelEdge)).Within(.01f));
                     Assert.That(backdrop.Ground.type,Is.EqualTo(Image.Type.Sliced));
                     Assert.That(backdrop.Ground.hasBorder && backdrop.Rim.hasBorder);
-                    Assert.That(backdrop.Thickness,Is.EqualTo(art.theme.panelEdge));
-                    Assert.That(backdrop.Radius,Is.EqualTo(art.theme.panelRadius));
+                    Assert.That(backdrop.Thickness,Is.EqualTo(hud.PaperScale*art.theme.panelEdge).Within(.0001f));
+                    Assert.That(backdrop.Radius,Is.EqualTo(hud.PaperScale*art.theme.panelRadius).Within(.0001f));
                     Assert.That(ticket.GetComponentsInChildren<Graphic>(true).Length,Is.EqualTo(6));
 
                     int learned = 0;

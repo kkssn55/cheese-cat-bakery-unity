@@ -316,7 +316,7 @@ namespace CheeseCat.Atelier
             Need(!Says("첫 판 자동") && owner.Pending==1 && !s.Automatic,"Opening offer stole a manual pickup");
             yield return "ui-trade-hand-pick";
             foreach (var v in Live(74)) yield return v;
-            Need(s.InBowl==1 && !s.Automatic && s.Cash==40 && s.Materials==0 && Says("우유를 더해요") && !Says("첫 판 자동"),
+            Need(s.InBowl==1 && !s.Automatic && s.Cash==40 && s.Materials==0 && (Says("우유를 더해요") || Says("우유를\n더해요")) && !Says("첫 판 자동"),
                 "Picking flour charged for the preview");
             yield return "ui-trade-milk-next";
             RoundTrip();
@@ -1229,7 +1229,7 @@ namespace CheeseCat.Atelier
             Need(s.TrackProject(FitOut.SideOven),"Could not save for another oven");
             TickBakery(0);
             yield return null;
-            Need(Says("보조 화덕 263 더"),"Wrong amount left for second oven");
+            Need(CalendarSays("보조 화덕 263 더"),"Wrong amount left for second oven");
             yield return "ui-trade-long-goal";
             ShopClick("Calendar");
             yield return null;
@@ -1399,7 +1399,7 @@ namespace CheeseCat.Atelier
             Need(Says("받기"),"No daily cue on the floor");
             yield return "ui-trade-two-prizes";
             ShopClick("Mission");
-            Need(Says("왼쪽 위 ‘하루’에 보상 19골드가 있어요."),"No guide to the daily prize");
+            Need(Says("위쪽 ‘하루’에 보상 19골드가 있어요."),"No guide to the daily prize");
             yield return "ui-trade-today-link";
             ShopClick("Today");
             yield return "ui-trade-week";
@@ -1427,7 +1427,13 @@ namespace CheeseCat.Atelier
             ShopClick("Camera");
             yield return "ui-trade-camera";
             ShopClick("Take photo");
-            for (int i=0;i<20 && hud.Exposing;i++) yield return null;
+            bool sawPrint=false;
+            for (int i=0;i<20 && hud.Exposing;i++)
+            {
+                sawPrint|=Says("사진을 저장하고 있어요");
+                yield return null;
+            }
+            Need(sawPrint,"No saving state between the shutter and preview");
             Need(hud.ActivePage=="Picture" && File.Exists(spot),"No local picture");
             byte[] original=File.ReadAllBytes(spot);
             Need(original.Length>10000 && Says("이 기기에 보관한 사진"),"Unreadable picture");
@@ -1591,7 +1597,7 @@ namespace CheeseCat.Atelier
             house.day=2;
             house.opening=house.cash=455;
             s=Load(house);
-            Need(s.NextStyle==WindowStyle.FlowerShop && s.NextProject==null && Says("꽃집 창가 650"),
+            Need(s.NextStyle==WindowStyle.FlowerShop && s.NextProject==null && CalendarSays("꽃집 창가 650"),
                 "No investment after opening the park");
             yield return "ui-trade-after-park";
             ShopClick("Calendar");
@@ -1845,7 +1851,7 @@ namespace CheeseCat.Atelier
                 TickBakery(.05f);
                 if (tradeFilm) yield return null;
             }
-            Need(Says("곧 쿠키가 진열") && s.RunnerCanCollect && s.Step==BakeStep.Ready,
+            Need((Says("곧 쿠키가 진열") || Says("곧 쿠키가\n진열")) && s.RunnerCanCollect && s.Step==BakeStep.Ready,
                 "Missing hand-off after cancelling the reservation");
             yield return "ui-trade-carry-choice";
             for (int i=0;i<130 && s.AssistantBatches==0;i++)

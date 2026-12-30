@@ -5,20 +5,21 @@ using UnityEngine.UI;
 
 namespace CheeseCat.Atelier
 {
-    enum Illustration { Food, Portrait, Title, Awning, Linen }
+    enum Illustration { Food, Portrait, Title, Awning }
 
     // One set of masks and materials per canvas. Share the original art with the shop,
     // keeping its import settings, menu IDs and every painted mark intact.
     sealed class PaperStock : IDisposable
     {
         public readonly BakeryTheme Theme;
+        public float Units { get; set; }=1;
         public bool Disposed { get; private set; }
         readonly Sprite cap;
-        public readonly Sprite Awning, Linen;
+        public readonly Sprite Awning;
         readonly Dictionary<(int,Pigment,Illustration),Material> sheets=new Dictionary<(int,Pigment,Illustration),Material>();
-        public readonly Action<PaperSurface,string> ShowHint;
+        public readonly Action<PaperSurface,string,bool> ShowHint;
 
-        public PaperStock(WorkshopArt art,Action<PaperSurface,string> showHint)
+        public PaperStock(WorkshopArt art,Action<PaperSurface,string,bool> showHint)
         {
             Theme=art.theme;
             ShowHint=showHint;
@@ -26,13 +27,10 @@ namespace CheeseCat.Atelier
             // are nine-sliced to the panel, card and button radii.
             cap=Cut(Theme.capsule,new Vector4(2,3,3,3),47.9f);
 
-            // The awning above the shop, and the printed linen around the paper.
+            // The painted awning is reserved for the shop sign.
             // Cut in source coordinates so import size overrides keep the same marks.
             var shop=art.Tool("frame_cream");
-            var cloth=art.Tool("tray");
             Awning=Cut(shop,new Vector4(0,372,0,0)*(shop.rect.width/473),0);
-            float weave=cloth.rect.width/1450;
-            Linen=Cut(cloth,new Vector4(4,4,4,298)*weave,30*weave);
         }
 
         static Sprite Cut(Sprite source,Vector4 trim,float border)
@@ -104,7 +102,6 @@ namespace CheeseCat.Atelier
             foreach (var m in sheets.Values) Discard(m);
             sheets.Clear();
             Discard(cap);
-            Discard(Linen);
             Discard(Awning);
         }
     }

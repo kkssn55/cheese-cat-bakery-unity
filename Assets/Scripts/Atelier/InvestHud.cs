@@ -32,8 +32,8 @@ namespace CheeseCat.Atelier
             Invest.gameObject.SetActive(false);
 
             float chrome=ActionHeight+Touch+2*Theme.padding;
-            float h=Mathf.Min(U(353)+chrome,Safe.sizeDelta.y);
-            float tileH=Mathf.Min(U(200),h-chrome-U(89)-3*Gap);
+            float h=Mathf.Min(U(352)+chrome,Safe.sizeDelta.y);
+            float tileH=Mathf.Min(U(200),h-chrome-U(88)-3*Gap);
             float detailH=h-chrome-tileH-3*Gap;
             ledger=Sheet(shop,"Invest card",PaperRole.Panel,GridW,h);
             Close(ledger.transform,"Close invest",back);

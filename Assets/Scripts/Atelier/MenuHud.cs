@@ -16,16 +16,16 @@ namespace CheeseCat.Atelier
         {
             var id=Store.Stranded;
             if (id==Bread.None) { BackPage(); return; }
-            Panel(MenuW,U(278));
+            Panel(MenuW,U(280));
             Title("다음 손님에게 소개");
-            Draw(Leaf,art.MenuPicture(id),0,FirstY-U(40),U(74),U(74));
-            Line($"{Name(id)} {Store.Stock(id)}개 남음   ·   판매가 {Store.Price(id)}골드",FirstY-U(98));
+            Draw(Leaf,art.RecipePicture(id),0,FirstY-U(40),U(76),U(76));
+            Line($"{Name(id)} {Store.Stock(id)}개 남음   ·   판매가 {Store.Price(id)}골드",FirstY-U(100));
             int cap=Store.NextBudget(id);
             Ribbon(Store.PickInBudget(id) ?
                 $"다음 손님 예산 {cap}골드 · 결제할 때 매출로 잡혀요." :
-                $"다음 손님 예산 {cap}골드 · 비싸면 그냥 가실 수 있어요.",FirstY-U(149));
-            Line("지금 손님의 "+Name(Store.Wanted)+" 주문은 놓쳐요.",FirstY-U(202));
-            Line("한 분에게만 소개해요. 메뉴판과 가격표는 그대로예요.",FirstY-U(245),Theme.caption);
+                $"다음 손님 예산 {cap}골드 · 비싸면 그냥 가실 수 있어요.",FirstY-U(148));
+            Line("지금 손님의 "+Name(Store.Wanted)+" 주문은 놓쳐요.",FirstY-U(204));
+            Line("한 분에게만 소개해요. 메뉴판과 가격표는 그대로예요.",FirstY-U(244),Theme.body);
             Footer("Keep guest","기다리기",BackPage,-1,false);
             Footer("Send and introduce","보내고 소개하기",()=>
             {

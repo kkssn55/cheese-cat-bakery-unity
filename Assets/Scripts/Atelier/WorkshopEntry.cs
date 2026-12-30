@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using UnityEngine;
 
 namespace CheeseCat.Atelier
@@ -19,7 +20,7 @@ namespace CheeseCat.Atelier
         VillageMusic music;
         readonly FeedbackRouter feedback = new FeedbackRouter();
         float clock, opening, partialMs;
-        bool inside, paused, audible, buzzing;
+        bool inside, paused, audible, buzzing, preparing;
         bool isolated = false;
         Rect testSafe;
 
@@ -59,7 +60,22 @@ namespace CheeseCat.Atelier
             feedback.Haptics = buzzing;
             hud.SoundLabel(audible);
             hud.HapticsLabel(buzzing);
+            if (isolated) PrepareBakery();
+            else StartCoroutine(OpenBakery());
+        }
+
+        // Let Unity present the illustrated cover before loading the shop
+        // and building its scene. Never add a timed delay or advance a day
+        // from a button event while its owner is still being restored.
+        IEnumerator OpenBakery()
+        {
+            preparing=true;
+            hud.PrepareCover();
+            int frame=Time.frameCount;
+            do { yield return null; } while (Time.frameCount==frame || paused);
+            hud.Fit(Safe,Screen.width,Screen.height,Screen.dpi/160);
             PrepareBakery();
+            preparing=false;
         }
 
         // Implemented only in the Linux verifier and the simulator review export.
@@ -163,14 +179,18 @@ namespace CheeseCat.Atelier
         // village. The music follows real foreground time and the final page.
         void LateUpdate()
         {
+            if (preparing) return;
             DrawShift();
             DrawBehindPaper();
+            // The deterministic still gallery measures the settled view, even
+            // on a fast runner that advances several states in one frame.
+            hud.TurnPage(Time.unscaledDeltaTime,isolated);
             if (!paused) music?.Tick(managing && hud.MusicWanted,audible,Time.unscaledDeltaTime);
         }
 
         void Update()
         {
-            if (paused || isolated) return;
+            if (paused || isolated || preparing) return;
             if (managing) { PlayBakery(Time.deltaTime); return; }
             if (Input.GetKeyDown(KeyCode.Escape) && inside)
             {

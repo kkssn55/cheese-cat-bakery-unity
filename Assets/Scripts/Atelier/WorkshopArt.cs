@@ -41,6 +41,7 @@ namespace CheeseCat.Atelier
         // Issue #14 onboarding: the five coat portraits (Coat order), the chosen tick and the first pot.
         public Sprite[] coats;
         public Sprite[] tools, menu;
+        public Sprite[] notebook, pantry;
         public Sprite shopBoard, shopBubble;
         public GameObject mixingBowl, chalkboard, sunflowers, bakeryPost;
         public GameObject cherryTree, appleTree, flowerHedge, whiteFence, roseBush;
@@ -48,7 +49,7 @@ namespace CheeseCat.Atelier
         public Sprite tick;
         public GameObject pot;
         public Shader biscuit;
-        public Texture2D lettering;
+        public Texture2D lettering, openingArt;
         public Sprite door, down, paper, honey, mint, speech, paw, home, heart, coin, bar, fill, ribbon;
         public Sprite remainder, perfect, receiptPaper;
         // Issue #14 investments: the reviewed pictures of the breads that can be bought, in the order of
@@ -82,8 +83,14 @@ namespace CheeseCat.Atelier
             throw new InvalidOperationException("Missing bakery art " + name);
         }
 
-        // The shop and its display use the same picture. Oven Rush retains its own order set.
+        // World signs and the physical display keep their original atlas.
         public Sprite MenuPicture(Bread id) => id > Bread.None && (int)id <= menu.Length ? menu[(int)id-1] : null;
+
+        // The recipe book, price cards and the waiting line share the
+        // hand-painted Oven Rush order artwork. Only the three extra
+        // recipes and the pantry need their own illustrations.
+        public Sprite RecipePicture(Bread id) => id>Bread.None && (int)id<=notebook.Length ? notebook[(int)id-1] : null;
+        public Sprite IngredientPicture(Ingredient item) => pantry[(int)item];
 
         // The picture for an order of this bread, or nothing for a bread no guest can order.
         public Sprite OrderPicture(Bread bread)
@@ -133,6 +140,14 @@ namespace CheeseCat.Atelier
                 default: return LoafPicture(bread);
             }
         }
+
+        static Sprite Illustration(Bread bread) => bread switch
+        {
+            Bread.Pudding => Picture("desserts/pudding"),
+            Bread.Cookie => Picture("desserts/cookie"),
+            Bread.Loaf => Picture("desserts/bread_loaf"),
+            _ => Read<Sprite>("Art/"+OrderFile(bread)+".png")
+        };
 
         // In a build, referencing a glTF prefab directly also retains the normal and
         // metallic/roughness maps of its source material. Keep the actual mesh, UVs,
@@ -221,6 +236,7 @@ namespace CheeseCat.Atelier
                     Prop("town_ground_milk_crate") },
                 biscuit = brush,
                 lettering = Read<Texture2D>("Art/Interface/logo/logo_vertical.png"),
+                openingArt = Read<Texture2D>("Art/Interface/ui/loading.png"),
                 theme = style,
                 jua = style.typeface,
                 villageMusic = Read<AudioClip>("Audio/Village/AcousticWalk.ogg"),
@@ -245,6 +261,8 @@ namespace CheeseCat.Atelier
                         Picture("interface/tray"), Picture("cheese/pose_idle"), Picture("cheese/pose_wave"),
                         Picture("cheese/pose_sleepy"), Picture("cheese/pose_surprise"), Picture("cheese/pose_serve") }).ToArray(),
                 menu = ShopMenu.All.OrderBy(r => r.Id).Select(r => pastries[r.Id.ToString()]).ToArray(),
+                notebook = ShopMenu.All.OrderBy(r => r.Id).Select(r => Illustration(r.Id)).ToArray(),
+                pantry = new[] { Picture("ingredients/flour"),Picture("ingredients/milk"),Picture("ingredients/egg") },
                 shopBoard = Read<Sprite>("Art/Atelier/BakeryBoard.png"),
                 shopBubble = Read<Sprite>("Art/Atelier/BakeryBubble.png"),
                 mixingBowl = Prop("decor_mixing_bowl"),

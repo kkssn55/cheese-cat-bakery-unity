@@ -15,7 +15,7 @@ namespace CheeseCat.Atelier
         Text money, count, request, next, summary, score, soundLabel, hapticsLabel, seconds, nextLabel;
         float GaugeWidth => U(248);
         float GaugeHeight => U(64);
-        float RailWidth => U(131);
+        float RailWidth => U(132);
         float ActionClearance => ActionHeight+Gap;
         // Leave a full touch row for Home, Sound and Haptics on the left.
         // Stack the return key above the two switches only if the centred
@@ -26,11 +26,13 @@ namespace CheeseCat.Atelier
         // The reviewed loaf has a minimum size relative to screen height. On
         // 4:3 tablets the canvas matches both axes and falls below that size.
         // Grow the whole ticket so the words keep their gap beside the loaf.
-        float BubbleUnit => Mathf.Max(Unit,height/(Theme.reference.y*scale));
-        float BubbleWidth => 339*BubbleUnit;
+        float BubbleUnit => Mathf.Max(Unit,height/(Theme.reference.y*scale),.58f*pixelsPerPoint/scale);
+        // The guest can stand close to the right edge of a short safe
+        // area. Keep the tail on the guest without scaling the type or loaf down.
+        float BubbleWidth => Mathf.Min(339*BubbleUnit, Safe.sizeDelta.x*.426f);
         float BubbleHeight => 94*BubbleUnit;
         float ReceiptWidth => DialogW;
-        float ReceiptHeight => U(315)+ActionHeight;
+        float ReceiptHeight => U(364)+ActionHeight;
         public const float LoafLeft = .033f, LoafRight = .265f, InkLeft = .279f, InkRight = .96f;
         public const float LoafBottom = .117f, LoafTop = .883f, InkBottom = .205f, InkTop = .795f;
         const float ClockGap=5, QueueGap=3;
@@ -40,9 +42,9 @@ namespace CheeseCat.Atelier
 
         public void Connect(UnityAction act, UnityAction tomorrow, UnityAction sound, UnityAction haptics)
         {
-            wallet=Sheet(shop,"Sales",PaperRole.Chip,U(151),U(56),true);
+            wallet=Sheet(shop,"Sales",PaperRole.Chip,U(152),U(56),true);
             walletCoin=Symbol(wallet.transform,art.Tool("coin"),0,0,U(36),Pigment.Cheese400);
-            money=Caption(wallet.transform,"0",Theme.body,.322f,.07f,.94f,.93f);
+            money=Caption(wallet.transform,"0",Theme.smallButton,.322f,.07f,.94f,.93f);
             progress=Sheet(shop,"Today",PaperRole.Chip,U(168),U(56),true);
             FitBadges();
             count=Caption(progress.transform,"",Theme.smallButton,.065f,.08f,.935f,.92f);
@@ -57,10 +59,10 @@ namespace CheeseCat.Atelier
             Symbol(Face(stamp),art.Tool("star"),0,0,U(36),Pigment.Cheese400);
 
             meter=Sheet(shop,"Oven timer",PaperRole.Chip,GaugeWidth,GaugeHeight,true);
-            float x=-U(31),h=Theme.gaugeHeight;
+            float x=-U(32),h=Theme.gaugeHeight;
             var rest=Gauge(meter.transform,"Remainder",x,0,RailWidth,h,Pigment.Cream200);
             heat=Gauge(rest.transform,"Heat",0,0,RailWidth,h,Pigment.Cheese400);
-            float window=U(29);
+            float window=U(28);
             Gauge(meter.transform,"Perfect interval",x+(RailWidth+window)*.5f,0,window,h,Pigment.Mint500);
             seconds=Caption(meter.transform,"",Theme.smallButton,.772f,.07f,.956f,.93f);
             meter.gameObject.SetActive(false);
@@ -75,9 +77,9 @@ namespace CheeseCat.Atelier
 
             report=Sheet(shop,"Till receipt",PaperRole.Panel,ReceiptWidth,ReceiptHeight);
             summary=Label(report.transform,"",Theme.title,0,ReceiptHeight/2-U(56),
-                ReceiptWidth-2*Theme.padding,U(57),TextAnchor.MiddleCenter,true);
+                ReceiptWidth-2*Theme.padding,U(56),TextAnchor.MiddleCenter,true);
             BakerySign(summary,U(56),true);
-            score=Label(report.transform,"",Theme.body,0,ActionHeight/2-U(32),ReceiptWidth-2*Theme.padding,U(180));
+            score=Label(report.transform,"",Theme.body,0,ActionHeight/2-U(32),ReceiptWidth-2*Theme.padding,U(224));
             Tomorrow=Key(report.transform,"Next day",tomorrow,0,0,U(220),ActionHeight,null,PaperRole.Primary);
             Place(Tomorrow.transform,.5f,0,0,Theme.padding+ActionHeight/2,U(220),ActionHeight);
             nextLabel=Caption(Face(Tomorrow),"내일 문 열기",Theme.button,.04f,.08f,.96f,.92f,TextAnchor.MiddleCenter,true);
@@ -91,10 +93,10 @@ namespace CheeseCat.Atelier
 
         void FitBadges()
         {
-            float width=U(wideWallet ? 220 : 151);
+            float width=U(wideWallet ? 264 : 184);
             Place(wallet.transform,0,1,width/2,-U(28),width,U(56));
-            Position(walletCoin.transform,U(31.5f)-width/2,0,U(36),U(36));
-            FitTotal(money,wideWallet ? .24f : .322f,wideWallet);
+            Position(walletCoin.transform,U(BakeryTheme.KeyArt)-width/2,0,U(36),U(36));
+            FitTotal(money,wideWallet ? .24f : .32f,wideWallet);
             Place(progress.transform,0,1,width+U(84)+Gap,-U(28),U(168),U(56));
             if (Haptics) FitSwitches();
         }
@@ -172,7 +174,7 @@ namespace CheeseCat.Atelier
         {
             bool settling = day.Settling;
             report.gameObject.SetActive(settling);
-            shade.gameObject.SetActive(settling && shop.gameObject.activeSelf);
+            SetShade(settling && shop.gameObject.activeSelf);
             if (settling)
             {
                 string body = Receipt(day,out var title,out var button);
@@ -274,7 +276,7 @@ namespace CheeseCat.Atelier
                 Vector3 at = day.Target == Station.Board ? view.WindowPoint(-2.11f,.82f,.45f)
                     : day.Target == Station.Hearth ? view.WindowPoint(BakerPath.HearthX,1.52f,-1.02f)
                     : view.WindowPoint(2.05f,1.08f,.58f);
-                Float(stamp,at,Touch,Touch,Touch*.65f+U(6)*Mathf.Sin(clock*4));
+                Float(stamp,at,Touch,Touch,Touch*.65f+U(8)*Mathf.Sin(clock*4));
             }
         }
     }

@@ -17,7 +17,7 @@ namespace CheeseCat.Atelier
             var card=Card(place);
             Need(card,"No order card at place "+place);
             var id=owner.Store.Upcoming(place);
-            Need(card.GetComponentsInChildren<Image>().Any(i=>i!=card && i.sprite==art.MenuPicture(id)),
+            Need(card.GetComponentsInChildren<Image>().Any(i=>i!=card && i.sprite==art.RecipePicture(id)),
                 $"Card {place} does not show {id}");
             Need(card.GetComponentsInChildren<Image>().Any(i=>i.sprite==art.Tool("check"))==owner.Store.InCase(place),
                 "Wrong tick on card "+place);
@@ -137,6 +137,10 @@ namespace CheeseCat.Atelier
             TickBakery(0);
             yield return null;
         }
+
+        bool CalendarSays(string words) =>
+            hud.Safe.Find("Storefront/Calendar").GetComponentsInChildren<Text>()
+                .Any(t=>t.text.Replace('\n',' ')==words);
 
         bool Says(string words) => hud.Safe.GetComponentsInChildren<Text>().Any(t=>t.text==words);
     }

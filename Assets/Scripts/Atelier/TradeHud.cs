@@ -18,7 +18,7 @@ namespace CheeseCat.Atelier
         internal void TouchMark(Vector2 pixel)
         {
             tapFrame=Time.frameCount;
-            tapAge=.18f;
+            tapAge=BakeryTheme.TurnSeconds;
             mark=(pixel-last.min)/scale;
             DrawTap(0);
         }
@@ -29,7 +29,8 @@ namespace CheeseCat.Atelier
             // Several business ticks may be simulated before the first actual render.
             if (Time.frameCount!=tapFrame) tapAge=Mathf.Max(0,tapAge-dt);
             touchMark.gameObject.SetActive(tapAge>0);
-            float k=tapAge/.18f,size=U(51-21*k*k);
+            float k=tapAge/BakeryTheme.TurnSeconds;
+            float size=U(Mathf.Lerp(BakeryTheme.Loaf,BakeryTheme.KeyArt,k*k));
             mark.x=Mathf.Clamp(mark.x,size/2,Safe.sizeDelta.x-size/2);
             mark.y=Mathf.Clamp(mark.y,size/2,Safe.sizeDelta.y-size/2);
             touchMark.color=Theme.Tint(Pigment.Cream50,k);
@@ -43,7 +44,7 @@ namespace CheeseCat.Atelier
             dropMark.gameObject.SetActive(true);
             dropMark.sprite=art.Tool(fits ? "check" : "close");
             dropMark.material=stock.Print(2,fits ? Pigment.Mint500 : Pigment.Cocoa600);
-            float u=U(26);
+            float u=U(28);
             Place(dropMark.transform,0,0,Mathf.Clamp(pos.x,u,Safe.sizeDelta.x-u),
                 Mathf.Clamp(pos.y,ActionHeight+u,Safe.sizeDelta.y-u),2*u,2*u);
         }
@@ -60,8 +61,8 @@ namespace CheeseCat.Atelier
             {
                 var icon=bayMarks[i];
                 if (!Arranging || seatHover==i) { icon.gameObject.SetActive(false); continue; }
-                Vector2 p=(room.SeatPoint(i)-last.min)/scale+Vector2.up*U(27);
-                float u=U(18);
+                Vector2 p=(room.SeatPoint(i)-last.min)/scale+Vector2.up*U(28);
+                float u=U(20);
                 icon.gameObject.SetActive(p.x>=u && p.x<=Safe.sizeDelta.x-u &&
                     p.y>=ActionHeight+u && p.y<=Safe.sizeDelta.y-IconSize-u);
                 Place(icon.transform,0,0,p.x,p.y,2*u,2*u);
@@ -112,19 +113,19 @@ namespace CheeseCat.Atelier
         {
             for (int i=0;i<4;i++)
             {
-                bayMarks[i]=Symbol(service,art.Tool("check"),0,0,U(30),Pigment.Mint500);
+                bayMarks[i]=Symbol(service,art.Tool("check"),0,0,U(32),Pigment.Mint500);
                 bayMarks[i].gameObject.SetActive(false);
                 bayMarks[i].transform.SetAsFirstSibling();
             }
             touchMark=Symbol(service,art.Tool("star"),0,0,U(40),Pigment.Cheese400);
             touchMark.gameObject.SetActive(false);
             touchMark.transform.SetAsFirstSibling();
-            dropMark=Symbol(service,art.Tool("check"),0,0,U(47),Pigment.Mint500);
+            dropMark=Symbol(service,art.Tool("check"),0,0,U(48),Pigment.Mint500);
             dropMark.transform.SetAsFirstSibling();
             HideTarget();
             kitchenStatus=Caption(timerPaper.transform,"",Theme.caption,.07f,.08f,.93f,.48f);
             kitchenStatus.name="Second oven";
-            flyingCoin=Symbol(service,art.Tool("coin"),0,0,U(33),Pigment.Cheese400);
+            flyingCoin=Symbol(service,art.Tool("coin"),0,0,U(32),Pigment.Cheese400);
             flyingCoin.transform.SetAsFirstSibling();
             flyingCoin.gameObject.SetActive(false);
             preview=Picture(service,"Next addition",art.Tool("shop"));
@@ -250,6 +251,21 @@ namespace CheeseCat.Atelier
         }
 
         int calendarDay, shiftHint;
+        // A long project wraps at its price, never between digits. Store
+        // the two parts so a rotation can reflow the same live projection.
+        string projectCaption, projectAmount;
+        void ProjectCaption(string description,string cost)
+        {
+            projectCaption=description;
+            projectAmount=cost;
+            bool split=description.Length>=5 && dateCard.rectTransform.rect.width*scale<116*pixelsPerPoint;
+            projectName.text=description+(split ? "\n" : " ")+cost;
+            projectName.rectTransform.anchorMax=new Vector2(.96f,split ? .66f : .5f);
+            projectName.rectTransform.anchorMin=new Vector2(.04f,split ? .012f : .02f);
+            calendar.rectTransform.anchorMin=new Vector2(.04f,split ? .66f : .5f);
+            calendar.rectTransform.anchorMax=new Vector2(.96f,split ? .965f : .98f);
+        }
+
         void DrawCalendar(bool canDelegate)
         {
             int at=Store.Continuous ? Store.ShiftReview : -1;
@@ -298,13 +314,13 @@ namespace CheeseCat.Atelier
                     balanceCoin.rectTransform.anchoredPosition;
                 float t=1-(1-coinTime)*(1-coinTime);
                 var point=Vector2.Lerp(launch,end,t);
-                point.y=Mathf.Min(Safe.sizeDelta.y-U(20),point.y+U(82)*4*t*(1-t));
-                Place(flyingCoin.transform,0,0,point.x,point.y,U(35),U(35));
+                point.y=Mathf.Min(Safe.sizeDelta.y-U(20),point.y+U(84)*4*t*(1-t));
+                Place(flyingCoin.transform,0,0,point.x,point.y,U(36),U(36));
             }
             if (lastRate!=Store.PerMinute)
             {
                 lastRate=Store.PerMinute;
-                rate.text="분당 "+Signed(lastRate);
+                FitBalance();
             }
             // Share the floor bottleneck with the calendar sheet. A spare
             // showcase can be more urgent than the next room in the ladder.
@@ -327,21 +343,23 @@ namespace CheeseCat.Atelier
                     bool countdown=p.Shortfall>0 && (shownPin.HasValue || p.Preview);
                     string amount=countdown ? p.Shortfall+" 더" : !shownPin.HasValue ? Count(p.Cost) :
                         p.Ready ? "가능" : p.Item<=FitOut.Oven ? "대기" : "내일";
-                    projectName.text=ShortProject(p.Item)+" "+amount;
+                    ProjectCaption(ShortProject(p.Item),amount);
                     preview.sprite=PictureFor(p.Item);
                     preview.material=stock.Print(2,Pigment.Cocoa600);
-                    Surface(dateCard).Paint(p.Ready ? Pigment.Cheese400 : Pigment.Cream100);
+                    Surface(dateCard).Paint(p.Ready ? Pigment.Mint500 : Pigment.Cream100);
                 }
                 else if (styleCost>0)
                 {
-                    projectName.text=StyleName(style)+" "+Count(styleCost);
+                    ProjectCaption(StyleName(style),Count(styleCost));
                     preview.sprite=StyleArt(style);
                     preview.material=stock.Print(2,Pigment.Cocoa600);
-                    Surface(dateCard).Paint(Store.Cash>=styleCost ? Pigment.Cheese400 : Pigment.Cream100);
+                    Surface(dateCard).Paint(Store.Cash>=styleCost ? Pigment.Mint500 : Pigment.Cream100);
                 }
                 else
                 {
                     Surface(dateCard).Paint(Pigment.Cream100);
+                    projectAmount=projectCaption=null;
+                    FitCalendar();
                     projectName.text=live ? "영업 현황" : "오늘 장부";
                 }
             }
@@ -351,7 +369,7 @@ namespace CheeseCat.Atelier
             if (show)
             {
                 // Over the new wing. No input target, so the pantry remains usable.
-                float size=U(61);
+                float size=U(60);
                 var spot=room.WindowPoint(Store.FloorLevel==0 ? -4.85f : BakehouseView.WingX(0),.22f,1.16f);
                 float x=Mathf.Clamp((spot.x-last.xMin)/scale,IconSize+Gap+size/2,Safe.sizeDelta.x-size/2);
                 Place(preview.transform,0,0,x,Mathf.Clamp((spot.y-last.yMin)/scale,ActionHeight+Gap+size/2,
@@ -396,14 +414,15 @@ namespace CheeseCat.Atelier
         void FitOvenStatus()
         {
             var rect=timerPaper.rectTransform;
-            stackOven=rect.rect.width<U(157);
+            stackOven=rect.rect.width*scale/pixelsPerPoint < BakeryTheme.StandaloneLabel;
+            kitchenStatus.gameObject.SetActive(twoGauges);
             // Only the second oven needs a third line on short screens.
             // Keep the main countdown beside the bar, above the bread name.
             bool three=twoGauges && stackOven && sideBread!=Bread.None;
-            rect.sizeDelta=new Vector2(rect.sizeDelta.x,three ? Mathf.Max(Touch,U(102)) : U(twoGauges ? 81 : 56));
-            kitchenStatus.rectTransform.anchorMin=new Vector2(.07f,three ? .01f : .08f);
-            kitchenStatus.rectTransform.anchorMax=new Vector2(.93f,three ? .69f : rect.rect.width<U(184) ? .52f : .48f);
-            float y=three ? .218f*rect.sizeDelta.y : twoGauges ? U(15) : 0;
+            rect.sizeDelta=new Vector2(rect.sizeDelta.x,three ? Mathf.Max(Touch,U(112)) : U(twoGauges ? 92 : 64));
+            kitchenStatus.rectTransform.anchorMin=new Vector2(.025f,three ? .025f : .06f);
+            kitchenStatus.rectTransform.anchorMax=new Vector2(.975f,three ? .66f : twoGauges ? .48f : .64f);
+            float y=three ? .285f*rect.sizeDelta.y : twoGauges ? U(20) : 0;
             void Raise(RectTransform part) => part.anchoredPosition=new Vector2(part.anchoredPosition.x,y);
             Raise(timeIcon.rectTransform);
             Raise(timeTrack.rectTransform);
@@ -548,47 +567,56 @@ namespace CheeseCat.Atelier
         {
             var a=Store.InspectCounter();
             int review=Store.ShiftReview;
-            Panel(MenuW,U(168)+Row);
+            Panel(MenuW,U(196)+Row);
             var sample=Store.RecentChange;
-            if (sample.Active)
-            {
-                float left=Mathf.Max(Touch,U(148))+Gap;
-                float w=Mathf.Max(Touch,U(112));
-                float right=Store.Tables==4 ? 2*Touch+Gap : Touch;
-                var read=Key(Leaf,"Read reaction",()=>ShowPage(Page.Reaction),-Inner/2+left+w/2,
-                    HeadingY,w,Touch,$"반응 {sample.guests}/{CounterSample.Size}",PaperRole.Tab);
-                Surface(read).Hint="빵값이나 메뉴를 바꾼 뒤 찾아온 손님";
-                if (sample.Complete) Surface(read).Paint(Pigment.Mint500);
-                titleLine=Label(Leaf,"가게 한눈에",Theme.title,(left+w-right)/2,HeadingY,
-                    Inner-left-w-right-2*Gap,Mathf.Min(Touch,U(52)),TextAnchor.MiddleCenter,true);
-            }
-            else if (Store.Tables==4)
-                titleLine=Label(Leaf,"가게 한눈에",Theme.title,0,HeadingY,
-                    Inner-2*(Mathf.Max(2*Touch+Gap,U(148))+Gap),Mathf.Min(Touch,U(52)),TextAnchor.MiddleCenter,true);
-            else Title("가게 한눈에");
+            Title("가게 한눈에");
             if (Store.Tables==4)
             {
-                var window=Key(Leaf,"Milk sets",()=>ShowPage(Page.Window),Inner/2-1.5f*Touch-Gap,
-                    HeadingY,Touch,Touch,null,PaperRole.Icon);
+                var window=HeaderKey("Milk sets",null,()=>ShowPage(Page.Window),Touch,PaperRole.Icon);
                 // The selected stroke takes four units on the 56-unit key.
                 // Leave the full touch target and split its print above the rim.
-                bool small=Touch<U(70);
-                float icon=U(small ? 25 : 31);
-                Draw(Face(window),art.Tool("milk"),0,U(small ? 12 : 10),icon,icon);
+                bool small=Touch<U(72);
+                float icon=U(small ? Theme.body : BakeryTheme.KeyArt);
+                Draw(Face(window),art.IngredientPicture(Ingredient.Milk),0,U(small ? BakeryTheme.Related : BakeryTheme.Tight),icon,icon);
                 Caption(Face(window),"세트",Theme.minimum,.05f,small ? .06f : .02f,.95f,small ? .46f : .42f);
                 Surface(window).Hint="창가 우유 세트와 판매 내역";
-                if (Store.OfferMilk) Surface(window).Paint(Pigment.Cheese400,true);
+                if (Store.OfferMilk) Surface(window).Paint(Pigment.Mint500,true);
+            }
+            if (sample.Active)
+            {
+                var read=HeaderKey("Read reaction",$"반응 {sample.guests}/{CounterSample.Size}",
+                    ()=>ShowPage(Page.Reaction),Mathf.Max(Touch,U(BakeryTheme.FeatureArt)),PaperRole.Tab);
+                Surface(read).Hint="빵값이나 메뉴를 바꾼 뒤 찾아온 손님";
+                if (sample.Complete) Surface(read).Paint(Pigment.Mint500);
             }
             TopLink("Edit menu","메뉴판",()=>{ proposed=Store.MenuSelection; ShowPage(Page.Menu); });
-            float shiftWidth=Mathf.Max(Touch,U(178)), side=review<0 ? 0 : shiftWidth+Gap;
-            void Summary(string words,int row) =>
-                Label(Leaf,words,Theme.caption,-side*.5f,FirstY-U(row),Inner-side,TextRow);
+            float shiftWidth=Mathf.Max(Touch,U(232)), side=review<0 ? 0 : shiftWidth+Gap;
+            float area=Inner-side;
+            float left=-Inner*.5f;
+            float block=FirstY-FooterY-Row-ActionHeight*.5f-Gap;
+            float row=Mathf.Min(TextRow,(block-U(BakeryTheme.ReadingInset))/4);
+            float lead=block-3*row;
+            float start=FirstY-lead;
+            void Summary(string words,int index) =>
+                Label(Leaf,words,Theme.caption,left+area*.5f,start-(index+.5f)*row,area,row,TextAnchor.MiddleLeft);
             bool help=CanHelpNow(a);
-            Summary($"대기 {a.Queue}명   ·   재고 없는 주문 {a.Missing}건   ·   분당 {Signed(Store.PerMinute)}골드",18);
-            Ribbon(PressureNote(a),FirstY-U(64),side,help);
+            string why=PressureNote(a);
+            float size=Mathf.Min(lead-U(BakeryTheme.Tight),U(BakeryTheme.HeadingArt));
+            var note=Note("Counter advice",left+area*.5f,FirstY-lead*.5f,area,lead-U(BakeryTheme.Tight));
+            float inset=U(BakeryTheme.Related);
+            float available=area-2*inset;
+            var text=Label(note.transform,why,Theme.body,0,0,available,lead-U(BakeryTheme.Tight),TextAnchor.MiddleLeft);
+            if (available>=text.preferredWidth+size+inset)
+            {
+                var icon=a.Bread!=Bread.None ? art.RecipePicture(a.Bread) :
+                    art.Tool(help ? "pose_surprise" : "pose_kneading");
+                Draw(note.transform,icon,-available*.5f+size*.5f,0,size,size);
+                Position(text.transform,(size+inset)*.5f,0,available-size-inset,lead-U(BakeryTheme.Tight));
+            }
+            Summary($"대기 {a.Queue}명   ·   재고 없는 주문 {a.Missing}건   ·   분당 {Signed(Store.PerMinute)}골드",0);
             var r=Store.Report;
             string delivered=Store.AssistantBatches>0 ? $" · 진열 {Store.AssistantBatches}판" : "";
-            Summary($"직접 건넴 {r.assists}개 · 알바 계산 {Store.ClerkSales}개{delivered} · 팁 {r.AllTips}골드",106);
+            Summary($"직접 건넴 {r.assists}개 · 알바 계산 {Store.ClerkSales}개{delivered} · 팁 {r.AllTips}골드",1);
             var p=a.Project;
             var budget=p.HasValue ? Store.BudgetFor(p.Value) : default;
             bool low=budget.Missing>0;
@@ -597,7 +625,7 @@ namespace CheeseCat.Atelier
             Summary(low ? "구매하면 "+AfterPurchase(budget) :
                 p.HasValue && Store.SaleBeforeProject(p.Value,out var ticket) ? TicketBudget(ticket,0) :
                 p.HasValue ? (Store.TrackedProject.HasValue ? "내 목표 · " : "")+Benefit(p.Value) : Store.CanDecorate ?
-                StyleName(Store.Decor)+" · 단품과 세트에 맞춰 창가를 꾸며요." : "모든 지점이 문을 열었어요.",143);
+                StyleName(Store.Decor)+" · 단품과 세트에 맞춰 창가를 꾸며요." : "모든 지점이 문을 열었어요.",2);
             var y=FooterY+Row;
             if (review>=0)
                 ShiftLink(review,(FirstY+y+ActionHeight*.5f+Gap)*.5f,shiftWidth,Mathf.Max(Touch,2*TextRow));
@@ -608,7 +636,7 @@ namespace CheeseCat.Atelier
             else WithSymbol(Key(Leaf,"Work bench",()=>ShowPage(Page.Equipment),0,y,CardW,ActionHeight,"가게 설비"),art.Tool("oven"));
             var featured=Store.PreviewTomorrow ? Store.Featured.Id : Store.SuggestSpecial;
             WithSymbol(Key(Leaf,"Special",()=>Select(featured),StepX,y,CardW,ActionHeight,
-                (Store.PreviewTomorrow ? "내일 " : "추천 ")+Name(featured)),art.MenuPicture(featured));
+                (Store.PreviewTomorrow ? "내일 " : "추천 ")+Name(featured)),art.RecipePicture(featured));
             if (a.Action==Suggestion.Rest && review==Store.NeedsRest)
                 Footer("Quick help","가게 장부",()=>ShowPage(Page.Ledger),-1,false);
             else
@@ -644,30 +672,30 @@ namespace CheeseCat.Atelier
             if (!c.Active) { BackPage(); return; }
             bool price=c.kind==ChangeKind.Price;
             Panel(MenuW,U(280));
-            Title(price ? Name(c.bread)+" 가격을 바꾼 뒤" : "메뉴판을 바꾼 뒤",true);
+            Title(price ? Name(c.bread)+" 가격을 바꾼 뒤" : "메뉴판을 바꾼 뒤");
             TopLink("Compare reaction",Store.PreviewTomorrow ? "내일 예상" : "판매 예상",()=>ShowPage(Page.Compare));
             string tags=price ? $"{BakeryBusiness.TagPrice(c.bread,c.before)}골드에서 "+
                 $"{BakeryBusiness.TagPrice(c.bread,c.after)}골드로" : "지금 "+MenuSummary(c.after);
-            Line(price ? tags+"   ·   새 손님 "+c.guests+"/"+CounterSample.Size+"명" : tags,FirstY-U(17),Theme.caption);
+            Line(price ? tags+"   ·   새 손님 "+c.guests+"/"+CounterSample.Size+"명" : tags,FirstY-U(16),Theme.caption);
             float w=(Inner-Theme.cardGap)/2;
             void Result(int side,Sprite picture,string title,string amount,string detail)
             {
-                var card=Note(title,side*(w+Theme.cardGap)/2,FirstY-U(109),w,U(138)).transform;
+                var card=Note(title,side*(w+Theme.cardGap)/2,FirstY-U(108),w,U(140)).transform;
                 // Keep the book and loaf within the heading band on the narrow cards.
-                Draw(card,picture,-w*.33f,U(38),U(44),U(44));
-                Label(card,title,Theme.body,w*.08f,U(37),w*.65f,TextRow,TextAnchor.MiddleCenter,true);
-                Label(card,amount,Theme.body,0,-U(4),w-U(26),TextRow);
-                Label(card,detail,Theme.caption,0,-U(42),w-U(26),TextRow);
+                Draw(card,picture,-w*.33f,U(40),U(44),U(44));
+                Label(card,title,Theme.body,w*.08f,U(36),w*.65f,TextRow,TextAnchor.MiddleCenter,true);
+                Label(card,amount,Theme.body,0,-U(4),w-U(28),TextRow);
+                Label(card,detail,Theme.caption,0,-U(44),w-U(28),TextRow);
             }
-            Result(-1,price ? art.MenuPicture(c.bread) : art.Tool("basket"),$"주문 {c.orders}건",
+            Result(-1,price ? art.RecipePicture(c.bread) : art.Tool("basket"),$"주문 {c.orders}건",
                 $"판매 {c.bought}건 · {Count(c.receipts)}골드",$"이 중 할인 {c.cheaper}건 · 세트와 팁 포함");
             Result(1,art.Tool("book"),$"놓친 주문 {c.orders-c.bought-c.swapped}건",
                 $"예산 초과 {c.tooDear} · 품절 {c.empty}",$"기타 {c.Passed} · 다른 빵으로 변경 {c.swapped}");
             Line(c.skipTicket ? "이미 받은 주문은 빼고 다음 손님부터 세요." :
                 price ? "바꾼 빵을 찾은 주문만 세요. 다른 빵 매출은 장부에 있어요." :
-                $"새 손님 {c.guests}/{CounterSample.Size}명 · 자리를 비운 동안의 판매는 따로 세요.",FirstY-U(200),Theme.caption);
+                $"새 손님 {c.guests}/{CounterSample.Size}명 · 자리를 비운 동안의 판매는 따로 세요.",FirstY-U(200),Theme.body);
             Line(price ? "가격만 되돌려요. 받은 주문과 매출은 그대로예요." :
-                "이전 "+MenuSummary(c.before),FirstY-U(241),Theme.caption);
+                "이전 "+MenuSummary(c.before),FirstY-U(240),price ? Theme.body : Theme.caption);
             ReactionActions(c);
         }
 
@@ -678,14 +706,14 @@ namespace CheeseCat.Atelier
             Title(Name(offer.Bread)+" 할인");
             string when=offer.Tomorrow ? "내일" : "이후";
             Line($"지금은 둘 다 {offer.Payment}골드 결제  ·  {when} 같은 빵 주문 {offer.Keep.Requests}건",
-                FirstY-U(18),Theme.caption);
+                FirstY-U(20),Theme.caption);
             float w=(Inner-Theme.cardGap)/2;
             void Option(int side,string label,int price,MenuEstimate next)
             {
-                var card=Note(label,side*(w+Theme.cardGap)/2,FirstY-U(111),w,U(138)).transform;
-                ComparisonLabel(card,side<0 ? art.Tool("book") : art.MenuPicture(offer.Bread),label,w);
+                var card=Note(label,side*(w+Theme.cardGap)/2,FirstY-U(112),w,U(140)).transform;
+                ComparisonLabel(card,side<0 ? art.Tool("book") : art.RecipePicture(offer.Bread),label,w);
                 Label(card,$"다음부터 {price}골드",Theme.body,0,0,w-U(20),TextRow);
-                Label(card,$"수요 {next.Buyers}명 · 판매 가능 {next.Covered}명",Theme.caption,0,-U(41),w-U(20),TextRow);
+                Label(card,$"수요 {next.Buyers}명 · 판매 가능 {next.Covered}명",Theme.caption,0,-U(40),w-U(20),TextRow);
             }
             Option(-1,"가격표 변경",Store.Deal,offer.Change);
             Option(1,"이번만 할인",Store.Price(offer.Bread),offer.Keep);
@@ -695,7 +723,7 @@ namespace CheeseCat.Atelier
                 offer.Change.Buyers>0 && offer.Change.Covered==0 ? "다음에 팔 빵이 없어요. 한 판 더 구워 주세요." :
                 people==0 && gain==0 ? "이후 예상 판매 수와 이익이 같아요." :
                 $"가격표를 바꾸면   판매 {Signed(people)}명 · 예상 이익 {Signed(gain)}골드";
-            Ribbon(delta,FirstY-U(227));
+            Ribbon(delta,FirstY-U(228));
 
             void Sell(bool change)
             {
@@ -723,24 +751,24 @@ namespace CheeseCat.Atelier
             bool stocked=Store.Automatic && (undo.Uncovered>0 || keep.Uncovered>0);
             // Reserve the complete refill target below the two comparison cards.
             // At 320 pt high, a fixed row otherwise cuts into their bottom edge.
-            float cardHeight=U(stocked ? 126 : 136);
-            float cardCenter=U(39)+cardHeight*.5f;
-            float refill=Mathf.Max(U(226),cardCenter+cardHeight*.5f+Gap+Touch*.5f);
+            float cardHeight=U(stocked ? 128 : 136);
+            float cardCenter=U(40)+cardHeight*.5f;
+            float refill=Mathf.Max(U(228),cardCenter+cardHeight*.5f+Gap+Touch*.5f);
             Panel(MenuW,stocked ? Mathf.Max(U(280),refill+Touch*.5f) : U(280));
-            Title("유지할까, 되돌릴까?",true);
+            Title("유지할까, 되돌릴까?");
             TopLink("See reaction","실제 반응",BackPage);
             string when=Store.PreviewTomorrow ? "내일 주문" : "남은 주문";
             string bread=price ? Name(c.bread) : "전체 메뉴";
             string basis=stocked ? " · 현재 보충 기준" : Store.Automatic ? "" : " · 모두 구우면";
             Line($"{when} · {bread} {keep.Requests}건{basis}",
-                FirstY-U(17),Theme.caption);
+                FirstY-U(16),Theme.caption);
             float w=(Inner-Theme.cardGap)/2;
             void Choice(int side,string label,int selection,MenuEstimate quote)
             {
                 var card=Note(label,side*(w+Theme.cardGap)/2,FirstY-cardCenter,w,cardHeight).transform;
                 string tag=price ? Count(BakeryBusiness.TagPrice(c.bread,selection))+"골드" :
                     selection==0 ? "기본 메뉴" : BakeryBusiness.MenuCount(selection)+"종";
-                ComparisonLabel(card,price ? art.MenuPicture(c.bread) : art.Tool("basket"),label+" · "+tag,w);
+                ComparisonLabel(card,price ? art.RecipePicture(c.bread) : art.Tool("basket"),label+" · "+tag,w);
                 string buyers=stocked ? $"수요 {quote.Buyers}명 · 가능 {quote.Covered}명" : $"예상 구매 {quote.Buyers}명";
                 Label(card,buyers,Theme.body,0,0,w-U(20),TextRow);
                 Label(card,$"원가 뺀 이익 {Signed(stocked ? quote.CoveredMargin : quote.Margin)}골드",Theme.caption,0,-U(40),w-U(20),TextRow);
@@ -767,9 +795,9 @@ namespace CheeseCat.Atelier
             }
             else
             {
-                Line(gap,FirstY-U(195),Theme.body);
+                Line(gap,FirstY-U(196),Theme.body);
                 Line(price ? "새로 굽는 원가 기준 · 시간과 급여는 제외해요." :
-                    "이전 "+MenuSummary(c.before),FirstY-U(239),Theme.caption);
+                    "이전 "+MenuSummary(c.before),FirstY-U(240),price ? Theme.body : Theme.caption);
             }
             ReactionActions(c);
         }
@@ -818,7 +846,7 @@ namespace CheeseCat.Atelier
             float h=Mathf.Max(Touch,Mathf.Min(U(112),space/3));
             Panel(3*w+2*gap+2*Theme.padding,3*h+2*gap+TextRow+Gap,false);
             Title("다음 투자 고르기");
-            Line("달력에만 표시해요. 구매 전에는 돈이 나가지 않아요.",FirstY-TextRow/2,Theme.caption);
+            Line("달력에만 표시해요. 구매 전에는 돈이 나가지 않아요.",FirstY-TextRow/2,Theme.body);
             w=(Inner-2*gap)/3;
             for (int i=0;i<=OfferOrder.Length;i++)
             {
@@ -828,10 +856,10 @@ namespace CheeseCat.Atelier
                 var card=Key(Leaf,option.HasValue ? "Track "+item : "Follow advice",()=>Track(option),
                     (i%3-1)*(w+gap),FirstY-TextRow-Gap-h/2-i/3*(h+gap),w,h,null,PaperRole.Card);
                 var face=Face(card);
-                bool narrow=w<U(274);
-                float pictureWidth=U(narrow ? 48 : 58);
+                bool narrow=w<U(276);
+                float pictureWidth=U(narrow ? 40 : 48);
                 var picture=Draw(face,option.HasValue ? PictureFor(item) : art.Tool("paw"),
-                    -w/2+U(14)+pictureWidth/2,0,pictureWidth,pictureWidth);
+                    -w/2+U(12)+pictureWidth/2,U(narrow ? 20 : 0),pictureWidth,pictureWidth);
                 string name="자동 추천",effect="지금 필요한 것";
                 int price=0;
                 if (option.HasValue)
@@ -848,24 +876,32 @@ namespace CheeseCat.Atelier
                         effect=owned ? "완료" : item==FitOut.Branch ? "채용 필요" :
                             item==FitOut.SideOven && Store.FloorLevel>0 ? "화덕 교체 필요" : "증축 필요";
                         picture.material=stock.Print(2,Pigment.Cocoa300);
-                        Symbol(face,owned ? art.Tool("check") : Theme.padlock,-w/2+U(62),-U(19),U(34),
+                        Symbol(face,owned ? art.Tool("check") : Theme.padlock,-w/2+U(narrow ? 24 : 56),-U(20),U(28),
                             owned ? Pigment.Mint500 : Pigment.Cocoa600);
                         Disabled(card,effect);
                     }
                 }
                 bool tracked=Store.TrackedProject==option;
                 Selected(card,tracked);
-                float left=-w/2+U(22)+pictureWidth, right=w/2-U(tracked ? 41 : 12);
+                float left=-w/2+U(20)+pictureWidth, right=w/2-U(tracked ? 40 : 8);
                 if (price>0)
                 {
                     // Allow three digits after the picture. Leave the top right
                     // free for the same selection mark as on the recipe cards.
-                    float bill=U(price>=100 ? 74 : 62);
-                    CoinLabel(face,Count(price),right-bill/2,U(16),bill,U(22),Theme.caption,TextRow);
-                    right-=bill+U(4);
+                    float bill=U(price>=100 ? 84 : 72);
+                    // A tracked project also has a check at top right. Use
+                    // the amount alone if the coin would displace its name.
+                    if (right-bill-left<U(104))
+                    {
+                        bill=U(56);
+                        Label(face,Count(price),Theme.caption,right-bill/2,U(24),bill,TextRow);
+                    }
+                    else CoinLabel(face,Count(price),right-bill/2,U(24),bill,U(24),Theme.caption,TextRow);
+                    right-=bill+U(BakeryTheme.Grid);
                 }
-                Label(face,name,Theme.body,(left+right)/2,U(16),right-left,TextRow);
-                Label(face,effect,Theme.caption,U(34),-U(17),w-U(92),TextRow);
+                Label(face,name,Theme.smallButton,(left+right)/2,U(24),right-left,TextRow);
+                float indent=narrow ? option.HasValue && !can ? U(40) : 0 : U(48);
+                Label(face,effect,Theme.caption,indent/2,-U(20),w-indent-U(16),TextRow);
             }
         }
 
@@ -914,9 +950,10 @@ namespace CheeseCat.Atelier
             var budget=Store.BudgetFor(item);
             var p=budget.Offer;
             Panel(DialogW,U(268));
-            Title(TitleFor(item),item==FitOut.Showcase && ShelfLink());
+            Title(TitleFor(item));
+            if (item==FitOut.Showcase) ShelfLink();
             bool sellNow=Store.SaleBeforeProject(item,out var sale);
-            Draw(Leaf,PictureFor(item),sellNow ? -Inner*.35f : 0,FirstY-U(40),U(78),U(78));
+            if (!sellNow) EstimateRow(PictureFor(item),p.Cost,Store.TrackedProject==item);
             if (sellNow)
             {
                 // Quote the exact bread and the one-off price. Keep the
@@ -928,12 +965,16 @@ namespace CheeseCat.Atelier
                 else if (sale.Tips>0) extra+=(extra.Length>0 ? " · " : "")+$"팁 +{sale.Tips} 포함";
                 if (extra.Length==0)
                     extra=sale.Discount ? $"가격표 {sale.TagPrice}골드 유지" : "진열대에서 한 개";
-                Label(Leaf,ticket,Theme.caption,Inner*.12f,FirstY-U(21),Inner*.73f,TextRow);
-                Label(Leaf,extra,Theme.caption,Inner*.12f,FirstY-U(60),Inner*.73f,TextRow);
+                float d=U(BakeryTheme.SectionArt);
+                float start=U(BakeryTheme.ReadingInset);
+                Draw(Leaf,art.RecipePicture(sale.Bread),-Inner*.5f+start+d*.5f,FirstY-.5f*d,d,d);
+                float textWidth=Inner-3*start-d, x=(start+d)*.5f;
+                Label(Leaf,ticket,Theme.body,x,FirstY-U(20),textWidth,TextRow,TextAnchor.MiddleLeft);
+                Label(Leaf,extra,Theme.caption,x,FirstY-U(60),textWidth,TextRow,TextAnchor.MiddleLeft);
+                ReadingLine((Store.TrackedProject==item ? "내 목표   ·   " : "")+
+                    $"보유 {Count(Store.Cash)}   ·   비용 {Count(p.Cost)}골드",FirstY-U(108),Theme.caption);
             }
-            Line(Benefit(item),FirstY-U(110),Theme.caption);
-            Line((Store.TrackedProject==item ? "내 목표   ·   " : "")+
-                $"보유 {Count(Store.Cash)}   ·   비용 {Count(p.Cost)}골드",FirstY-U(151),Theme.caption);
+            ReadingLine(Benefit(item),FirstY-U(sellNow ? 148 : 132),Theme.caption);
             string wait=Store.WaitingForKitchen(item) ? "먼저 진열을 마쳐요" :
                 Store.WaitingForDay(item) ? "다음 영업일에 열려요" : null;
             string reserve=budget.Bread==Bread.None ? "남은 주문분 확보" :
@@ -942,7 +983,7 @@ namespace CheeseCat.Atelier
             string why=p.Shortfall>0 ? $"{Count(p.Shortfall)}골드 더 모아요" : wait ?? $"{balance} · {reserve}";
             int missing=budget.Missing;
             bool low=missing>0;
-            Ribbon(why,FirstY-U(197),information:low || sellNow);
+            Ribbon(why,FirstY-U(196));
             if (sellNow) Line(TicketBudget(sale,missing),FirstY-U(240),Theme.caption);
             else if (budget.Wages>0)
             {
@@ -954,9 +995,9 @@ namespace CheeseCat.Atelier
                 string tip=Store.OnDisplay>0 ? "진열한 빵을 먼저 팔아요." :
                     Store.Space<Store.Capacity ? "만들던 빵을 먼저 팔아요." :
                     "빵부터 구워 둘까요?";
-                Line($"{missing}골드 부족 · {tip}",FirstY-U(240),Theme.caption);
+                Line($"{missing}골드 부족 · {tip}",FirstY-U(240),Theme.body);
             }
-            else if (p.Shortfall>0 && wait!=null) Line(wait,FirstY-U(240),Theme.caption);
+            else if (p.Shortfall>0 && wait!=null) Line(wait,FirstY-U(240),Theme.body);
             else if (p.Shortfall>0 && Store.OnDisplay>0)
                 Line($"진열된 빵 {Store.OnDisplay}개 · 가격표 합계 {Count(Store.ShelfValue)}골드",FirstY-U(240),Theme.caption);
             else if (item==FitOut.Showcase)
@@ -966,11 +1007,11 @@ namespace CheeseCat.Atelier
                     FirstY-U(240),Theme.caption);
             }
             else if (item==FitOut.Tables)
-                Line("적정가 이상에 팔아야 우유도 나가요.",FirstY-U(240),Theme.caption);
+                Line("적정가 이상에 팔아야 우유도 나가요.",FirstY-U(240),Theme.body);
             else if (item==FitOut.Staff)
                 Line("근무 20초당 급여 1골드",FirstY-U(240),Theme.caption);
             else if (item==FitOut.SideOven)
-                Line("수동으로 고른 다음 판을 먼저 챙겨요.",FirstY-U(240),Theme.caption);
+                Line("수동으로 고른 다음 판을 먼저 챙겨요.",FirstY-U(240),Theme.body);
             if (sellNow)
             {
                 // An explicit counter action, never a deferred or automatic purchase.

@@ -31,6 +31,23 @@ namespace CheeseCat.Atelier
         public int rowHeight, tabHeight, chipHeight, gaugeHeight, thumb, toggleWidth, toggleHeight;
         public int dialogueHeight, portrait, charactersPerSecond;
 
+        // Spacing and optical sizes. All layout sizes are in reference units.
+        // UIKit points are applied only at the last step, after CanvasScaler.
+        public const int Grid = 4, Tight = 2*Grid, Related = 3*Grid;
+        public const int Line = 9*Grid, KeyArt = 8*Grid, HeadingArt = 14*Grid;
+        public const int SectionArt = 20*Grid, FeatureArt = 28*Grid;
+        public const int Navigation = 36*Grid, ReadingInset = 4*Grid;
+        public const int CardMeasure = 72*Grid, DialogMeasure = 152*Grid;
+        public const int PriceMeasure = 66*Grid, Loaf = 12*Grid;
+        public const int StandaloneLabel = 24*Grid;
+        public const int BodyPoints = 16, LabelPoints = 12, TitlePoints = 20;
+        public const float TurnSeconds = .20f;
+        public const int TurnDistance = 4*Grid;
+        public const int ButtonText = 26, BodyText = 24, CaptionText = 20;
+
+        // Keep a physical gap when two canvas edges land between device pixels.
+        public float KeyGap => gap+1;
+
         public Color32 this[Pigment ink] => palette[(int)ink];
         public int Colours => palette.Length;
 

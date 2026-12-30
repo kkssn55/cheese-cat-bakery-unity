@@ -1,3 +1,4 @@
+using UnityEngine;
 using UnityEngine.UI;
 
 namespace CheeseCat.Atelier
@@ -38,10 +39,12 @@ namespace CheeseCat.Atelier
             int rows=(count+2)/3;
             float gap=Theme.cardGap;
             float available=PanelLimit-2*Theme.padding-Header-TextRow-Theme.gap;
-            recipeHeight=UnityEngine.Mathf.Min(U(rows==1 ? 224 : 184),(available-(rows-1)*gap)/rows);
+            recipeHeight=Mathf.Min(U(rows==1 ? 224 : 184),(available-(rows-1)*gap)/rows);
             Panel(GridW,rows*recipeHeight+(rows-1)*gap+TextRow+Theme.gap,false);
-            Title(title,page!=Page.PickBread);
-            Line(hint,FirstY-TextRow/2,Theme.caption);
+            Title(title);
+            hintLine=Line(hint,FirstY-TextRow/2,Theme.body);
+            hintLine.alignment=TextAnchor.MiddleLeft;
+            hintLine.color=Theme[Pigment.Cocoa600];
             recipeTop=FirstY-TextRow-Theme.gap-recipeHeight/2;
         }
 
@@ -50,43 +53,58 @@ namespace CheeseCat.Atelier
             bool costing=page==Page.PickBread;
             bool listing=page==Page.Menu;
             int row=index/3;
-            int inRow=System.Math.Min(3,count-row*3);
+            int inRow=Mathf.Min(3,count);
             float x=(index%3-(inRow-1)*.5f)*StepX;
             float y=recipeTop-row*(recipeHeight+Theme.cardGap);
             var tile=Key(Leaf,(costing ? "Choose " : "Recipe ")+r.Id,tap,x,y,CardW,recipeHeight,null,PaperRole.Card);
             var face=Face(tile);
             bool hidden=Concealed(r), locked=!Store.Available(r.Id);
-            var icon=hidden ? art.Tool("star") : art.MenuPicture(r.Id);
+            var icon=hidden ? art.Tool("star") : art.RecipePicture(r.Id);
             string name=hidden ? "숨은 레시피" : r.Name;
             string price=page==Page.Supply ? (current ? "목표 1개" : "목표 0개") : listing ? $"목표 {Store.Goal(r.Id)}개" : costing ? QuoteBatch(r) : hidden ? "힌트 보기" : locked ?
                 Count(r.UnlockCost)+"골드" : page==Page.Book ? $"목표 {Store.Goal(r.Id)}개" :
                 page==Page.Prepare && Store.Customer==BuyerStep.Waiting && r.Id==Store.Wanted &&
                 run.Ticket==TicketPrep.Missing ? $"주문 · {Store.Seconds(r)}초" : $"{Store.Seconds(r)}초";
-            bool landscape=recipeHeight<U(150);
-            // Short screens used to drop the entire selling price. Keep the
-            // drawing beside the name and reserve a full row for the same
-            // coin and figures on either layout. Never reveal a hidden sale.
-            float size=landscape ? UnityEngine.Mathf.Min(U(50),recipeHeight*.47f) : U(56);
-            var picture=Draw(face,icon,landscape ? -CardW*.317f : 0,
-                recipeHeight*(landscape ? .185f : .245f),size,size);
+            // Give the art the first column and the loaf name the next.
+            // On small phones, use a full-width price row under both.
+            float pad=U(BakeryTheme.Related);
+            float line=TextRow;
+            float symbol=U(Theme.body);
+            float left=-CardW*.5f+pad;
+            bool narrow=CardW<U(BakeryTheme.PriceMeasure) || recipeHeight<U(BakeryTheme.Navigation) || SmallScreenScale<1 || height/pixelsPerPoint<=Acceptance.CompactHeight;
+            float d=narrow ? Mathf.Min(U(BakeryTheme.Loaf),recipeHeight*.5f,CardW*.17f) :
+                Mathf.Min(U(BakeryTheme.FeatureArt),recipeHeight-2*pad,CardW*.35f);
+            float textX=left+d+U(BakeryTheme.Tight);
+            float textW=CardW*.5f-pad-textX;
+            float baseY=Mathf.Min(line*.6f,(recipeHeight-line)*.5f-pad*.5f);
+            var picture=Draw(face,icon,left+d*.5f,narrow ? baseY : 0,d,d);
             if (locked)
             {
                 picture.material=stock.Print(2,Pigment.Cocoa300);
-                Symbol(face,Theme.padlock,CardW*(landscape ? .385f : -.35f),recipeHeight*.28f,U(30),Pigment.Cocoa600);
+                float lockY=(recipeHeight-symbol)*.5f-pad;
+                Symbol(face,Theme.padlock,(CardW-symbol)*.5f-pad,narrow ? -lockY : lockY,
+                    symbol,Pigment.Cocoa600);
             }
-            if (landscape)
-                Caption(face,name,Theme.body,.315f,.48f,current || locked ? .815f : .965f,.895f);
-            else Caption(face,name,Theme.body,.04f,.34f,.96f,.56f);
-
+            // Reserve the actual badge and its gap. On a narrow card
+            // the lock moves next to the price, clear of the loaf name.
+            float mark=narrow ? (current ? U(Theme.body) : 0) :
+                current || locked ? U(BakeryTheme.KeyArt+BakeryTheme.Tight) : 0;
+            if (baseY+line*.5f<recipeHeight*.5f-mark) mark=0;
+            Label(face,name,Theme.body,textX+(textW-mark)*.5f,baseY,textW-mark,line,TextAnchor.MiddleLeft);
+            if (narrow)
+            {
+                textX=left;
+                textW=CardW-2*pad-(locked ? symbol : 0);
+            }
+            float center=textX+textW*.5f;
             if (hidden)
-                Caption(face,price,Theme.caption,.04f,.06f,.96f,.365f);
+                Label(face,price,Theme.caption,center,-baseY,textW,line,TextAnchor.MiddleLeft);
             else
             {
                 string words=locked || costing ? price : Count(Store.Price(r.Id))+" · "+price;
-                CoinLabel(face,words,0,-recipeHeight*.265f,CardW-U(16),U(landscape ? 24 : 28),Theme.caption,TextRow);
+                CoinLabel(face,words,center,-baseY,textW,symbol,Theme.caption,line,true);
             }
-            // The shorter landscape cards share the name row with the badge.
-            Selected(tile,current,smallBadge:landscape && SmallScreenScale<1);
+            Selected(tile,current,smallBadge:narrow);
         }
 
         string QuoteBatch(Recipe recipe)

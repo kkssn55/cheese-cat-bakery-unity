@@ -25,9 +25,9 @@ namespace CheeseCat.Atelier
         BakeryTheme Theme => stock.Theme;
         bool hud, flat, hovered, pressOnly;
         float opacity=1;
-        internal void HintText(string words)
+        internal void HintText(string words,bool keep=false)
         {
-            if (stock!=null && !stock.Disposed) stock.ShowHint(this,words);
+            if (stock!=null && !stock.Disposed) stock.ShowHint(this,words,keep);
         }
 
         internal void Bind(PaperStock paper,Image hit)
@@ -39,21 +39,6 @@ namespace CheeseCat.Atelier
             Shadow=Picture("Under");
             Rim=Picture("Edge");
             Ground=Picture("Face");
-            if (role==PaperRole.Panel)
-            {
-                // Retain the corners of the tray's woven border. Only the band
-                // below the text stretches horizontally; wheat stalks stay out.
-                var hem=Picture("Linen");
-                hem.sprite=stock.Linen;
-                hem.material=stock.Print(3,Pigment.Cream200,Illustration.Linen);
-                hem.type=Image.Type.Sliced;
-                hem.pixelsPerUnitMultiplier=stock.Linen.rect.height/(Theme.padding*.55f);
-                var r=hem.rectTransform;
-                r.anchorMax=Vector2.right;
-                r.pivot=new Vector2(.5f,0);
-                r.sizeDelta=new Vector2(-2*Theme.panelRadius,Theme.padding*.55f);
-                r.anchoredPosition=new Vector2(0,Theme.panelEdge);
-            }
             Refresh();
         }
 
@@ -112,6 +97,8 @@ namespace CheeseCat.Atelier
             _ => Pigment.Cream200
         };
 
+        internal void Reprint() => Refresh();
+
         void Refresh()
         {
             // A late release or resize still clears state, but must not
@@ -124,16 +111,18 @@ namespace CheeseCat.Atelier
             bool toast=role==PaperRole.Toast;
             var size=((RectTransform)transform).rect.size;
             float limit=.5f*Mathf.Min(size.x,size.y);
-            Radius=pill ? limit : panel ? t.panelRadius : role==PaperRole.Card ? t.cardRadius : t.buttonRadius;
-            Thickness=toast || role==PaperRole.Gauge ? 0 : Chosen ? t.chosenEdge :
-                panel ? t.panelEdge : t.cardEdge;
+            Radius=pill ? limit : stock.Units*(panel ? t.panelRadius : role==PaperRole.Card ? t.cardRadius : t.buttonRadius);
+            Thickness=toast || role==PaperRole.Gauge ? 0 :
+                stock.Units*(Chosen ? t.chosenEdge : panel ? t.panelEdge : t.cardEdge);
             float alpha=opacity*(hud ? t.hudOpacity : 1);
-            bool accent=!Inactive && (Pressed || hovered && role==PaperRole.Primary);
+            bool accent=Pressed || !Inactive && hovered && role==PaperRole.Primary;
             if (pressOnly && !accent) alpha=0;
             // A secondary caption in cocoa-600 needs the full cream backdrop.
             // Tabs already start at cream-200, so use the darker cheese ink.
             if (accent) alpha=1;
-            var ink=Inactive ? Pigment.Cream200 : accent ? PressInk(fill) : fill;
+            // A blocked action responds without acquiring a raised edge.
+            var ink=Inactive ? Pressed ? Pigment.Cocoa300 : Pigment.Cream200 :
+                accent ? PressInk(fill) : fill;
             var line=Chosen ? Pigment.Cheese600 : edge;
             var softness=panel ? t.panelShadow : t.cardShadow;
             Drop=Inactive || flat || toast ? 0 : Pressed ? t.pressedDrop : key ? t.keyDrop : softness.x;
@@ -155,7 +144,7 @@ namespace CheeseCat.Atelier
             LayerStyle(Shadow,key ? line : Pigment.Cocoa900,key ? 0 : 4,-spread,Drop,
                 Drop<=0 ? 0 : key ? alpha : softness.z);
             LayerStyle(Rim,line,0,0,0,Thickness>0 ? alpha : 0);
-            LayerStyle(Ground,ink,panel || role==PaperRole.Card ? 1 : 0,Thickness,0,alpha);
+            LayerStyle(Ground,ink,0,Thickness,0,alpha);
 
             // The opaque sheet covers the middle tile of both slices. Keep
             // all eight painted edges, including the offset bottom shadow.

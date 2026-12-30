@@ -11,6 +11,7 @@ namespace CheeseCat.Atelier
         Component owner;
         PointerEventData pointer;
         public bool Pinching;
+        public bool Held => owner || Pinching;
         public System.Func<double> TestClock;
         public double Clock() => TestClock?.Invoke() ?? Time.realtimeSinceStartupAsDouble;
         public double PollInterval => TestClock==null ? Time.unscaledDeltaTime : 0;
@@ -98,8 +99,9 @@ namespace CheeseCat.Atelier
         {
             // One state machine for keyboard, touch, disabled and hover. No Selectable tint multiplier.
             if (!paper) paper=GetComponent<PaperSurface>();
-            if (paper) paper.State(state==SelectionState.Pressed ||
-                flashed==Time.frameCount && state!=SelectionState.Disabled,state==SelectionState.Disabled,
+            bool disabled=state==SelectionState.Disabled;
+            if (paper) paper.State(disabled ? held.HasValue && hinting && !cancelled :
+                state==SelectionState.Pressed || flashed==Time.frameCount,disabled,
                 state==SelectionState.Highlighted && Input.mousePresent && Input.touchCount==0);
         }
 
@@ -132,6 +134,7 @@ namespace CheeseCat.Atelier
         void Explain()
         {
             hinting=true;
+            if (!IsInteractable()) paper.State(true,true,false);
             paper.HintText(paper.Hint);
         }
 
@@ -152,9 +155,13 @@ namespace CheeseCat.Atelier
                 Time.unscaledTime-start>=PantryButton.HoldSeconds) Explain();
         }
 
-        void Clear()
+        void Clear(bool keepHint=false)
         {
-            if (hinting && paper) paper.HintText(null);
+            if (hinting && paper)
+            {
+                paper.HintText(null,keepHint);
+                if (paper.Inactive) paper.State(false,true,false);
+            }
             hinting=false;
             held=null;
             Contact?.End(this);
@@ -165,7 +172,7 @@ namespace CheeseCat.Atelier
             if (held!=e.pointerId) return;
             if (hinting || cancelled || steps.Repeated) e.eligibleForClick=false;
             else released=e.pointerId;
-            Clear();
+            Clear(!IsInteractable() && !cancelled);
             base.OnPointerUp(e);
         }
 

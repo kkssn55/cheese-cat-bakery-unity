@@ -13,6 +13,8 @@ namespace CheeseCat.Atelier
         internal Func<double> InputClock { set => contact.TestClock=value; }
         internal string ActivePage => page.ToString();
         internal Texture2D PhotoPrint => print;
+        internal float FirstFrameDrop(Transform target) =>
+            sheet && target.IsChildOf(sheet.transform) ? PaperTravel*Safe.lossyScale.y : 0;
 
         internal void InspectBusiness(ShopRun fixture)
         {
@@ -48,9 +50,18 @@ namespace CheeseCat.Atelier
             float scale=hud.Safe.lossyScale.x;
             int overlaps = 0;
             float guide = ShopHud.EdgeGuide(density);
+            var balance=hud.StreetOpen && !hud.Strolling ? hud.Safe.Find("Village/Village balance") : null;
+            if (hud.StreetOpen && !hud.Strolling) Need(balance,"No village balance");
             foreach (var button in hud.Safe.GetComponentsInChildren<Selectable>())
             {
                 var r = BoundsOf(button);
+                if (balance)
+                {
+                    var sign=BoundsOf(balance);
+                    float clear=art.theme.gap*scale;
+                    Need(r.xMin>=sign.xMax+clear || r.yMax<=sign.yMin-clear,
+                        "Village balance touches "+button.name);
+                }
                 float target = Mathf.Min(r.width,r.height);
                 minTouch = Mathf.Min(minTouch,target);
                 Need(target+.01f>=art.theme.touch*density,$"Small target {button.name} {target:F2}");
@@ -62,6 +73,9 @@ namespace CheeseCat.Atelier
                 Need(r.xMin>=interior.xMin-.1f && r.yMin>=interior.yMin-.1f &&
                     r.xMax<=interior.xMax+.1f && r.yMax<=interior.yMax+.1f,
                     $"Margin missing on {button.name} {r} vs {interior}");
+                // The rest of the transition stays between these two endpoints.
+                Need(r.yMin-hud.FirstFrameDrop(button.transform)>=interior.yMin-.1f,
+                    $"First frame outside margin on {button.name}");
                 foreach (var other in rects)
                 {
                     if (other.box.Overlaps(r)) overlaps++;
@@ -104,6 +118,12 @@ namespace CheeseCat.Atelier
                 // TextGenerator reports the raster before the button moves.
                 // Check the actual letters, including the press and any parent scale.
                 float reference = size/scale * (t.transform.lossyScale.y/scale);
+                if (t is BakeryText printed)
+                {
+                    float points=reference*scale/hud.PixelDensity;
+                    Need(points+.0001f>=printed.MinimumPoints,
+                        $"Small text on {t.transform.parent.name} {points:F2}pt < {printed.MinimumPoints}pt {t.text}");
+                }
                 minText1080 = Mathf.Min(minText1080,reference);
                 Need(reference+.0001f>=art.theme.minimum,
                     $"Small text {t.transform.parent.name} {size}px ({reference:F2}px at 1080p) {t.text}");

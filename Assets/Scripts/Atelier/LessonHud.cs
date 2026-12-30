@@ -25,15 +25,15 @@ namespace CheeseCat.Atelier
 
         public void ConnectLessons(UnityAction skip, UnityAction go, UnityAction later)
         {
-            float tile=Mathf.Max(Touch,U(98)),g=Gap;
+            float tile=Mathf.Max(Touch,U(100)),g=Gap;
             float w=art.coats.Length*tile+(art.coats.Length-1)*g+2*Theme.padding;
             float h=U(88)+tile+Touch+Theme.padding+g;
             profile=Sheet(welcome,"Profile card",PaperRole.Panel,w,h);
             Place(profile.transform,0,.5f,w/2,0,w,h);
             FitLettering();
-            var profileTitle=Label(profile.transform,"내 고양이",Theme.title,0,h/2-U(46),
+            var profileTitle=Label(profile.transform,"내 고양이",Theme.title,0,h/2-U(48),
                 w-2*Theme.padding,U(64),TextAnchor.MiddleCenter,true);
-            BakerySign(profileTitle,U(46),true);
+            BakerySign(profileTitle,U(48),true);
             var field=Sheet(profile.transform,"Name",PaperRole.Chip,w-2*Theme.padding,Touch);
             field.raycastTarget=true;
             Place(field.transform,.5f,0,0,Theme.padding+tile+g+Touch/2,w-2*Theme.padding,Touch);
@@ -69,21 +69,21 @@ namespace CheeseCat.Atelier
                 Coats[i]=key;
             }
             Choose(Coat.Cheese);
-            SkipWelcome=Key(welcome,"Skip lessons",skip,0,0,U(151),Touch,SkipWords);
-            Place(SkipWelcome.transform,1,1,-U(75.5f),-Touch/2,U(151),Touch);
+            SkipWelcome=Key(welcome,"Skip lessons",skip,0,0,U(152),Touch,SkipWords);
+            Place(SkipWelcome.transform,1,1,-U(152)*.5f,-Touch/2,U(152),Touch);
 
-            coach=Sheet(shop,"Coach",PaperRole.Chip,U(251),U(58),true);
+            coach=Sheet(shop,"Coach",PaperRole.Chip,U(252),U(60),true);
             coachLine=Caption(coach.transform,"",Theme.caption,.06f,.07f,.94f,.93f);
-            SkipShift=Key(shop,"Skip",skip,0,0,U(151),Touch,SkipWords,PaperRole.Secondary,true);
-            Place(SkipShift.transform,1,1,-U(75.5f),-Touch/2,U(151),Touch);
+            SkipShift=Key(shop,"Skip",skip,0,0,U(152),Touch,SkipWords,PaperRole.Secondary,true);
+            Place(SkipShift.transform,1,1,-U(152)*.5f,-Touch/2,U(152),Touch);
 
-            float lw=Mathf.Min(Safe.sizeDelta.x*.61f,U(560)),lh=U(233)+ActionHeight;
+            float lw=Mathf.Min(Safe.sizeDelta.x*.61f,U(560)),lh=U(284)+ActionHeight;
             lesson=Sheet(shop,"Lesson card",PaperRole.Panel,lw,lh);
             Place(lesson.transform,0,.5f,lw/2,0,lw,lh);
-            lessonTitle=Label(lesson.transform,"",Theme.title,0,lh/2-U(49),lw-2*Theme.padding,U(64),TextAnchor.MiddleCenter,true);
-            BakerySign(lessonTitle,U(49),true);
-            lessonBody=Caption(lesson.transform,"",Theme.body,.06f,.35f,.94f,.74f);
-            portrait=Draw(lesson.transform,art.coats[0],lw*.259f,(ActionHeight-U(60))*.5f,U(117),U(117),"Portrait");
+            lessonTitle=Label(lesson.transform,"",Theme.title,0,lh/2-U(48),lw-2*Theme.padding,U(64),TextAnchor.MiddleCenter,true);
+            BakerySign(lessonTitle,U(48),true);
+            lessonBody=Caption(lesson.transform,"",Theme.body,.06f,.33f,.94f,.74f);
+            portrait=Draw(lesson.transform,art.coats[0],lw*.259f,(ActionHeight-U(60))*.5f,U(116),U(116),"Portrait");
             float size=(lw-2*Theme.padding-g)/2;
             float y=-lh/2+Theme.padding+ActionHeight/2;
             Go=Key(lesson.transform,"Go",go,(size+g)/2,y,size,ActionHeight,null,PaperRole.Primary);
@@ -177,7 +177,7 @@ namespace CheeseCat.Atelier
             if (line.Length > 0)
             {
                 if (line != cachedCoach) coachLine.text = cachedCoach = line;
-                float w=Mathf.Min(U(282),(Safe.sizeDelta.x-WorkWidth)/2-2*Gap);
+                float w=Mathf.Min(U(284),(Safe.sizeDelta.x-WorkWidth)/2-2*Gap);
                 Place(coach.transform,1,0,-w/2,ActionHeight/2,w,U(56));
             }
             // Hidden while the oven gauge shares the top edge, and over the settlement cards.
@@ -188,7 +188,7 @@ namespace CheeseCat.Atelier
             {
                 report.gameObject.SetActive(false);
                 // Leave the room clear so the new pot can be seen.
-                shade.gameObject.SetActive(false);
+                SetShade(false);
                 string body = LessonBody(lessons,day);
                 if (body != cachedLesson || lessons.Step != shownLesson)
                 {

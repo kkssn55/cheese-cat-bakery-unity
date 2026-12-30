@@ -14,7 +14,7 @@ namespace CheeseCat.Atelier
         public Color32 Ink => Theme[Cocoa900];
         public float Touch { get; private set; }
         internal float FingerRadius => Touch*scale*.5f;
-        public float Gap => Theme.gap+1;
+        public float Gap => Theme.KeyGap;
         float ActionHeight => Mathf.Max(Touch,Theme.actionHeight);
         float IconSize => Mathf.Max(Touch,Theme.iconSize);
         float Unit { get; set; }=1;
@@ -52,7 +52,11 @@ namespace CheeseCat.Atelier
         {
             var image=stock.Make(parent,name,kind,false);
             Position(image.transform,0,0,w,h);
-            if (overlay) Surface(image).Style(atEdge:true);
+            // A value, explanation or caption cannot be pressed. Reserve elevation
+            // and a dark seam for things the player can actually interact with.
+            bool reading=kind==PaperRole.Card || kind==PaperRole.Chip;
+            if (reading) Surface(image).edge=Surface(image).fill;
+            if (overlay || reading) Surface(image).Style(atEdge:overlay,noShadow:reading);
             return image;
         }
 
@@ -90,15 +94,17 @@ namespace CheeseCat.Atelier
             text.font=Theme.typeface;
             // At phone scale a second synthetic stroke closes Jua's counters.
             // Keep the same face, size and tracking; only embolden above 22 px.
-            text.fontStyle=bold && size*Unit*scale>=22 ? FontStyle.Bold : FontStyle.Normal;
+            text.fontStyle=bold && size>=Theme.title && size*Unit*scale>=Theme.smallButton ? FontStyle.Bold : FontStyle.Normal;
             text.Tracking=bold && size>=Theme.title ? Theme.tracking : 0;
-            // TextGenerator fits in integer device pixels. On a 1024x768 tablet
-            // 19 canvas units can truncate to 11 px, just under the 18-unit floor.
-            // The print on a button shrinks, while the hit rectangle stays put.
-            // Round *after* reserving the press, including for hidden pages.
+            // Size for the most compressed frame of a press. UIKit points are
+            // converted once here, never by checking a particular phone model.
             float smallest=parent.GetComponentInParent<PaperButton>(true) ? Theme.pressScale : 1;
-            int minPixels=Mathf.CeilToInt(Theme.minimum*scale/smallest-.0001f);
-            int floor=Mathf.Max(Mathf.CeilToInt(Mathf.Max(11.6f*SmallScreenScale,minPixels)/scale-.0001f),Type(Theme.minimum));
+            int points=size>=Theme.title ? BakeryTheme.TitlePoints :
+                size>=Theme.body ? BakeryTheme.BodyPoints : BakeryTheme.LabelPoints;
+            text.MinimumPoints=points;
+            float pixels=Mathf.Max(Theme.minimum*scale,points*pixelsPerPoint);
+            int minPixels=Mathf.CeilToInt(pixels/smallest-.0001f);
+            int floor=Mathf.Max(Mathf.CeilToInt(minPixels/scale-.0001f),Type(Theme.minimum));
             var actual=Mathf.Max(floor,Type(size));
             text.fontSize=actual;
             text.resizeTextForBestFit=true;
@@ -157,17 +163,17 @@ namespace CheeseCat.Atelier
             var label=face.GetComponentInChildren<Text>();
             if (!label) return;
             var size=((RectTransform)key.transform).sizeDelta;
-            float d=U(32), space=U(12);
-            bool standing=size.y>=U(79) && size.x<size.y*3;
+            float d=U(BakeryTheme.KeyArt), space=U(BakeryTheme.Related);
+            bool standing=size.y>=U(80) && size.x<size.y*3;
             if (standing)
             {
                 float top=size.y*.205f;
                 Draw(face,icon,0,top,d,d,"Action picture");
-                Position(label.transform,0,-top,size.x-U(14),size.y*.38f);
+                Position(label.transform,0,-top,size.x-U(16),size.y*.38f);
             }
             else
             {
-                float w=Mathf.Min(size.x-U(22)-d-space,label.preferredWidth+U(8));
+                float w=Mathf.Min(size.x-U(24)-d-space,label.preferredWidth+U(8));
                 if (w<label.preferredWidth*.77f) return;
                 Draw(face,icon,-(w+space)*.5f,0,d,d,"Action picture");
                 Position(label.transform,(d+space)*.5f,0,w,size.y*.86f);
@@ -236,7 +242,7 @@ namespace CheeseCat.Atelier
         void Budget(string note)
         {
             budgetNote=note.Length>0 ? "   ·   "+note : "";
-            panelGold=Line("",FirstY-.5f*TextRow,Theme.caption);
+            panelGold=Line("",FirstY-.5f*TextRow,Theme.body);
             debit=0;
             BalanceText(0);
         }
@@ -273,11 +279,18 @@ namespace CheeseCat.Atelier
         double expires;
         float noticeY;
 
-        void ShowHint(PaperSurface owner,string words)
+        void ShowHint(PaperSurface owner,string words,bool keep)
         {
             // Another finger or a sale may already have replaced this hint.
             if (words!=null) Toast(words,owner);
-            else if (ReferenceEquals(hintOwner,owner)) HideNotice();
+            else if (ReferenceEquals(hintOwner,owner))
+            {
+                if (!keep) { HideNotice(); return; }
+                // A blocked tap can be shorter than one painted frame. Give
+                // its explanation a full reading interval after release.
+                hintOwner=null;
+                expires=noticeTime()+NoticeSeconds;
+            }
         }
 
         void Toast(string words,PaperSurface owner=null)
@@ -298,17 +311,29 @@ namespace CheeseCat.Atelier
             messageText.enabled=true;
             messageText.text=words;
             float w=Mathf.Min(Safe.sizeDelta.x-2*Theme.padding,
-                Mathf.Max(U(194),messageText.preferredWidth*1.14f+2*Theme.padding));
-            float h=U(56);
+                Mathf.Max(U(2*BakeryTheme.StandaloneLabel),messageText.preferredWidth*1.14f+2*Theme.padding));
+            float h=U(Theme.touch);
             // The toast never sits across prices or buttons. If there is no
             // free row below a sheet, temporarily borrow its hint or heading.
             float x=0,y=ActionHeight+Gap+h*.5f+(Posing ? Theme.padding : 0);
+            if (StreetOpen) y=h*.5f;
             if (sheet && !StreetOpen && !Posing)
             {
                 float space=(Safe.sizeDelta.y-PanelH)*.5f;
                 y=h*.5f;
                 var slot=hintLine ? hintLine : titleLine;
-                if (slot && space<h+Gap)
+                // Prefer the unused end of a leading title. The title's rect
+                // already excludes every header key, even before a canvas pass.
+                if (space<h+Gap && titleLine && titleLine.alignment==TextAnchor.MiddleLeft &&
+                    titleLine.rectTransform.parent==Leaf &&
+                    titleLine.preferredWidth+U(BakeryTheme.ReadingInset)+w<=titleLine.rectTransform.rect.width)
+                {
+                    var box=titleLine.rectTransform;
+                    x=box.anchoredPosition.x+(box.rect.width-w)*.5f;
+                    y=Safe.sizeDelta.y*.5f+box.anchoredPosition.y;
+                    h=Mathf.Min(U(BakeryTheme.Loaf),box.rect.height);
+                }
+                else if (slot && space<h+Gap)
                 {
                     hiddenLabel=slot;
                     var box=slot.rectTransform;
@@ -341,7 +366,7 @@ namespace CheeseCat.Atelier
                         }
                     }
                     w=Mathf.Min(available,w);
-                    h=Mathf.Min(U(48),box.rect.height+Gap*.6f);
+                    h=Mathf.Min(U(BakeryTheme.Loaf),box.rect.height+Gap*.6f);
                     slot.gameObject.SetActive(false);
                 }
             }
@@ -375,7 +400,7 @@ namespace CheeseCat.Atelier
             if (!sheet)
             {
                 var box=message.rectTransform;
-                box.anchoredPosition=new Vector2(box.anchoredPosition.x,noticeY+U(6)*t);
+                box.anchoredPosition=new Vector2(box.anchoredPosition.x,noticeY+U(8)*t);
             }
         }
     }

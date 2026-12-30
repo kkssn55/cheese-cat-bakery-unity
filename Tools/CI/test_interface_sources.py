@@ -74,6 +74,18 @@ class InterfaceSources(unittest.TestCase):
                              for field in ("role", "fill", "edge")]
             self.assertEqual(roles_and_ink, [i, *allowed[name]], name)
 
+    def test_literal_hud_measurements_share_the_four_unit_grid(self):
+        # U() scales reference lengths, never font sizes or physical touch floors.
+        # Check standalone measurements and both lengths of conditional layouts.
+        measure = re.compile(r"\bU\(\s*(\d+(?:\.\d+)?)[fF]?\s*\)")
+        choice = re.compile(r"\bU\([^()\n]*?\?\s*(\d+)\s*:\s*(\d+)\s*\)")
+        for path in SCRIPTS.glob("*.cs"):
+            src = LITERAL.sub(" ", path.read_text(encoding="utf-8"))
+            if "class ShopHud" not in src:
+                continue
+            for value in measure.findall(src) + [n for pair in choice.findall(src) for n in pair]:
+                self.assertEqual(float(value) % 4, 0, f"{path.name} · {value}")
+
     def test_gameplay_strings_have_no_pictograms(self):
         for folder in ("Core", "Atelier", "Town"):
             for path in (ASSETS / "Scripts" / folder).rglob("*.cs"):

@@ -166,14 +166,14 @@ namespace CheeseCat.Atelier
             Panel(MenuW,U(280));
             Title("계산을 맡기면?");
             Line($"남은 주문 {offer.Alone.Requests}건 · 할인 가능 {offer.Matched}건 · 보충과 재고 기준",
-                FirstY-U(18),Theme.caption);
+                FirstY-U(20),Theme.caption);
             float w=(Inner-Theme.cardGap)/2;
             void Side(int side,string label,MenuEstimate q)
             {
-                var card=Note(label,side*(w+Theme.cardGap)/2,FirstY-U(111),w,U(138)).transform;
+                var card=Note(label,side*(w+Theme.cardGap)/2,FirstY-U(112),w,U(140)).transform;
                 ComparisonLabel(card,side<0 ? StaffPortrait(worker) : JobPicture(next),label,w);
                 Label(card,$"예상 판매 {q.Covered}개 · 매출 {q.CoveredReceipts}",Theme.caption,0,0,w-U(20),TextRow);
-                Label(card,$"판매 이익 {Signed(q.CoveredMargin)}골드",Theme.body,0,-U(41),w-U(20),TextRow);
+                Label(card,$"판매 이익 {Signed(q.CoveredMargin)}골드",Theme.body,0,-U(40),w-U(20),TextRow);
             }
             // The left action always keeps this job. Put the current
             // forecast directly above it, even when the clerk is working.
@@ -187,7 +187,7 @@ namespace CheeseCat.Atelier
                 Side(-1,"지금 · 가격표대로",offer.Alone);
                 Side(1,"자동 할인",offer.Staffed);
             }
-            Ribbon($"급여는 별도예요. 근무 {BakeryBusiness.WageInterval/1000}초당 1골드 · 휴식은 무급",FirstY-U(227));
+            Ribbon($"급여는 별도예요. 근무 {BakeryBusiness.WageInterval/1000}초당 1골드 · 휴식은 무급",FirstY-U(228));
             Footer("Keep till","그대로 두기",BackPage,-1,false);
             string name=StaffName(worker);
             Payment("Change till",next==Duty.Rest ? name+" 쉬게 하기" : name+"에게 계산 맡기기",()=>
@@ -208,14 +208,18 @@ namespace CheeseCat.Atelier
         void SchedulePage()
         {
             Panel(MenuW,3*Row+2*TextRow,false);
-            VisitHeading("업무 배치");
+            Title("업무 배치");
             if (Store.Staff>0) TopLink("Training","일솜씨",()=>SeePins(worker));
-            // Balance the two captions around the three touch rows when
-            // the panel needs all the height of a shorter display.
-            float spare=Top+FirstY-3*ActionHeight-2*Gap;
-            float above=.9f*TextRow+Gap;
-            if (spare<above+TextRow) above=spare*.5f;
-            float y=FirstY-above-ActionHeight*.5f;
+            // Split the remaining space equally above and below the
+            // controls. On short displays the paper gutter, not the button
+            // or its 16 pt caption, gives up a few units.
+            float top=Top-Touch;
+            float low=-Top;
+            float spare=top-low-3*ActionHeight-2*Gap;
+            float inset=Mathf.Min(Theme.padding-U(BakeryTheme.Grid),Mathf.Max(0,2*TextRow+U(BakeryTheme.Tight)-spare));
+            low-=Mathf.Max(0,inset);
+            float room=(top-low-3*ActionHeight-2*Gap)*.5f;
+            float y=top-room-ActionHeight*.5f;
             if ((uint)worker>=Store.Staff) worker=0;
             if (Store.Staff==0)
             {
@@ -224,7 +228,7 @@ namespace CheeseCat.Atelier
                 return;
             }
             var r=roster=new Roster();
-            r.comparison=Line(MoveHelp,FirstY-Mathf.Min(TextRow*.43f,above*.5f),Theme.caption);
+            r.comparison=Line(MoveHelp,top-room*.5f);
             void Assign(int index,Duty job)
             {
                 if (r!=roster) return;
@@ -244,7 +248,7 @@ namespace CheeseCat.Atelier
                 int index=i;
                 var hit=r.people[i]=Key(Leaf,"Assign "+i,()=>{ worker=index; ShowPage(Page.Schedule); },
                     Store.Staff==1 ? 0 : (i-.5f)*StepX,y,CardW,ActionHeight,null,PaperRole.Card);
-                var portrait=Draw(Face(hit),StaffPortrait(i),-CardW*.35f,0,U(49),U(49));
+                var portrait=Draw(Face(hit),StaffPortrait(i),-CardW*.35f,0,U(48),U(48));
                 // Keep the name and its changing status in one column. Reserve
                 // the entire mint badge, even when the other employee is selected.
                 float edge=1-U(40)/CardW;
@@ -275,10 +279,10 @@ namespace CheeseCat.Atelier
                 var hit=r.slots[i]=Key(Leaf,"Slot "+job,()=>Assign(worker,job),
                     StepX*(i%3-1),y-Row*(1+i/3),CardW,ActionHeight,null,PaperRole.Tab);
                 Caption(Face(hit),label,Theme.smallButton,.33f,.07f,.96f,.93f);
-                Draw(Face(hit),on<0 ? JobPicture(job) : StaffPortrait(on),-CardW*.326f,0,U(43),U(43));
+                Draw(Face(hit),on<0 ? JobPicture(job) : StaffPortrait(on),-CardW*.326f,0,U(44),U(44));
             }
             Key(Leaf,"Go to work",()=>ShowPage(Page.Floor),StepX,y-2*Row,CardW,ActionHeight,"영업 계속",PaperRole.Primary);
-            r.detail=Line("",-Top+Mathf.Min(TextRow,spare-above)*.5f,Theme.caption);
+            r.detail=Line("",low+room*.5f);
             ShiftStatus();
         }
     }

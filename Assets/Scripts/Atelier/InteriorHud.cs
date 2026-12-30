@@ -28,31 +28,31 @@ namespace CheeseCat.Atelier
         {
             Panel(MenuW,U(296));
             Title("창가 꾸미기");
-            Line($"보유 {Count(Store.Cash)}골드   ·   오늘 창가 팁 {Store.Report.StyleTips}골드",FirstY-U(15),Theme.caption);
+            Line($"보유 {Count(Store.Cash)}골드   ·   오늘 창가 팁 {Store.Report.StyleTips}골드",FirstY-U(16),Theme.caption);
             float w=(Inner-Theme.cardGap)/2;
             void StyleCard(WindowStyle style,int side)
             {
                 int cost=Store.StyleCost(style);
                 var offer=Store.EstimateBoard(Store.MenuSelection,style:style);
                 bool dressed=Store.Decor==style;
-                var card=Key(Leaf,"Try "+style,()=>TryOn(style),side*(w+Theme.cardGap)/2,FirstY-U(143),
-                    w,U(194),null,PaperRole.Card);
+                var card=Key(Leaf,"Try "+style,()=>TryOn(style),side*(w+Theme.cardGap)/2,FirstY-U(144),
+                    w,U(196),null,PaperRole.Card);
                 Selected(card,dressed);
                 var face=Face(card);
-                Draw(face,StyleArt(style),-w*.31f,U(50),U(58),U(58));
-                Label(face,StyleName(style),Theme.body,w*.065f,U(62),w*.53f,TextRow);
+                Draw(face,StyleArt(style),-w*.31f,U(52),U(60),U(60));
+                Label(face,StyleName(style),Theme.body,w*.065f,U(68),w*.53f,TextRow);
                 if (cost>0)
-                    QuoteCost(face,cost,w*.065f,U(30),w*.53f);
-                else Label(face,dressed ? "사용 중" : "보유 중",Theme.caption,w*.065f,U(30),w*.53f,TextRow);
+                    QuoteCost(face,cost,w*.065f,U(24),w*.53f);
+                else Label(face,dressed ? "사용 중" : "보유 중",Theme.caption,w*.065f,U(24),w*.53f,TextRow);
                 string perk=side<0 ? "빵만 사면 팁 2골드" : "우유 세트에 팁 3골드";
-                Label(face,perk,Theme.caption,0,-U(15),w-U(22),TextRow);
+                Label(face,perk,Theme.caption,0,-U(16),w-U(24),TextRow);
                 string orders=Store.PreviewTomorrow ? "내일 주문" : "남은 주문";
-                Label(face,$"{orders} 팁 +{offer.StyleTips}골드",Theme.caption,0,-U(59),w-U(22),TextRow);
+                Label(face,$"{orders} 팁 +{offer.StyleTips}골드",Theme.caption,0,-U(60),w-U(24),TextRow);
                 Surface(card).Hint=StyleName(style)+" 미리 보기";
             }
             StyleCard(WindowStyle.FlowerShop,-1);
             StyleCard(WindowStyle.TeaRoom,1);
-            Line("카드를 누르면 미리 봐요. 한 번 사면 교체는 무료예요.",FirstY-U(267),Theme.caption);
+            Line("카드를 누르면 미리 봐요. 한 번 사면 교체는 무료예요.",FirstY-U(268),Theme.body);
             bool plain=Store.Decor==WindowStyle.Original;
             Footer("Original room",plain ? "돌아가기" : "원래 창가",()=>
             {
@@ -67,7 +67,7 @@ namespace CheeseCat.Atelier
         {
             // Keep all four real tables visible under the receipt. The same mesh
             // toggles as a purchase are used, without changing the ledger or its save.
-            shade.gameObject.SetActive(false);
+            SetShade(false);
             Panel(MenuW,ActionHeight,false);
             Position(Leaf,0,(Safe.sizeDelta.y-PanelH)/2,PanelW,PanelH);
             var style=tryStyle;

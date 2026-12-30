@@ -44,12 +44,12 @@ namespace CheeseCat.Atelier
             var ticket = hud.Safe.Find("Shift/Ticket");
             if (ticket == null || !ticket.gameObject.activeInHierarchy) return;
             var paper=ticket.GetComponent<PaperSurface>();
-            Need(paper && paper.role==PaperRole.Dialogue && paper.Radius==art.theme.panelRadius &&
+            Need(paper && paper.role==PaperRole.Dialogue && Mathf.Approximately(paper.Radius,hud.PaperScale*art.theme.panelRadius) &&
                 paper.Ground.type==Image.Type.Sliced && paper.Ground.hasBorder &&
                 paper.Ground.sprite.texture==art.theme.capsule.texture &&
                 Mathf.Approximately(paper.Ground.sprite.border.x/paper.Ground.pixelsPerUnitMultiplier,
-                    art.theme.panelRadius-art.theme.panelEdge) &&
-                paper.Thickness==art.theme.panelEdge && paper.fill==Pigment.Cream50,
+                    hud.PaperScale*(art.theme.panelRadius-art.theme.panelEdge)) &&
+                Mathf.Approximately(paper.Thickness,hud.PaperScale*art.theme.panelEdge) && paper.fill==Pigment.Cream50,
                 "Wrong order paper");
             var words = Words(ticket);
             Need(words.text == ShopHud.Request(day) && words.text.Contains(day.Ticket.Name),

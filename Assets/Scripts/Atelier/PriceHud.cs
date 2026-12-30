@@ -20,40 +20,39 @@ namespace CheeseCat.Atelier
             return $"매출 {Count(Store.YesterdaySales)} · "+money;
         }
 
-        void LastShift()
+        void LastShift(float height)
         {
-            var row=Key(Leaf,"Last shift",()=>ShowPage(Page.Review),0,FirstY-Row-Mathf.Max(Touch*.5f,1.43f*TextRow),
-                Inner,Mathf.Max(Touch,2.76f*TextRow),null,PaperRole.Card);
-            var face=Face(row);
+            var row=Key(Leaf,"Last shift",()=>ShowPage(Page.Review),0,FirstY-height*.5f,
+                Inner,height,null,PaperRole.Card);
             var r=Store.Yesterday;
-            Draw(face,art.Tool(r.empty+r.tooDear>0 ? "pose_surprise" : "pose_wave"),-Inner*.5f+U(64),0,U(78),U(78),"Cheese");
+            var face=LeadPicture(Face(row),art.Tool(r.empty+r.tooDear>0 ? "pose_surprise" : "pose_wave"),height);
             string tip=r.tooDear+r.empty>0 ? $"예산 초과 {r.tooDear}명 · 품절 {r.empty}명" :
                 $"직접 서빙 {r.assists}명 · 팁 {r.AllTips}골드";
-            Label(face,"어제 장부 보기   ·   "+tip,Theme.caption,U(49),.48f*TextRow,Inner-U(146),TextRow,
-                TextAnchor.MiddleCenter,true);
+            Label(face,"어제 장부 보기   ·   "+tip,Theme.smallButton,0,.5f*TextRow,face.rect.width,TextRow,
+                TextAnchor.MiddleLeft);
             Label(face,$"매출 {Count(Store.YesterdaySales)}   ·   이익 {Signed(Store.YesterdayProfit)}   ·   투자 {Count(Store.YesterdayPurchases)}",
-                Theme.caption,U(49),-.48f*TextRow,Inner-U(146),TextRow);
+                Theme.caption,0,-.5f*TextRow,face.rect.width,TextRow,TextAnchor.MiddleLeft);
         }
 
         void ReviewPage()
         {
             var r=Store.Yesterday;
             bool price=r.priceMiss!=Bread.None, stock=r.stockMiss!=Bread.None;
-            Panel(MenuW,U(294));
+            Panel(MenuW,U(296));
             Title(r.tooDear+r.empty>0 ? "어제 놓친 주문" : "어제의 빵 판매");
             int paid=r.premium-r.discounted;
             Line($"팔린 빵은 정가 대비 {Signed(paid)}골드   ·   팁 {r.AllTips}골드   ·   우유 {r.drinks}골드",
                 FirstY-U(20),Theme.caption);
-            float w=(Inner-Theme.cardGap)*.5f,h=Mathf.Min(U(186),AlbumSpace-U(98));
+            float w=(Inner-Theme.cardGap)*.5f,h=Mathf.Min(U(188),AlbumSpace-U(100));
             float y=FirstY-U(48)-h*.5f;
             void Cause(int side,Bread id,int count,string title,string amount)
             {
                 var card=Note(title,side*(w+Theme.cardGap)*.5f,y,w,h).transform;
-                Label(card,title+"   "+count+"명",Theme.body,0,h/2-U(26),w-U(12),U(34),TextAnchor.MiddleCenter,true);
+                Label(card,title+"   "+count+"명",Theme.body,0,h/2-U(28),w-U(12),U(36),TextAnchor.MiddleCenter,true);
                 if (id!=Bread.None)
                 {
-                    float size=Mathf.Min(U(62),h-U(98));
-                    Draw(card,art.MenuPicture(id),-w*.30f,0,size,size);
+                    float size=Mathf.Min(U(64),h-U(100));
+                    Draw(card,art.RecipePicture(id),-w*.30f,0,size,size);
                     Label(card,Name(id),Theme.body,w*.10f,0,w*.72f,TextRow);
                 }
                 else Label(card,count==0 ? "한 명도 놓치지 않았어요" : "이전 장부에는 빵 이름이 없어요",
@@ -65,7 +64,7 @@ namespace CheeseCat.Atelier
             Cause(1,r.stockMiss,r.empty,"품절",stock ?
                 $"지금 {Store.Stock(r.stockMiss)}개 · 보충 목표 {Store.Goal(r.stockMiss)}개" : "");
             Line(!price && !stock ? $"어제 이익 {Signed(Store.YesterdayProfit)}골드" :
-                "이유별로 마지막 주문을 적었어요.",y-h*.5f-U(26),Theme.caption);
+                "이유별로 마지막 주문을 적었어요.",y-h*.5f-U(28),Theme.body);
             if (price) Footer("Review price","가격 비교",()=>
             {
                 prior=Page.Review;
@@ -98,7 +97,7 @@ namespace CheeseCat.Atelier
             var recipe=ShopMenu.Get(id);
             Panel(MenuW,2*Row+4*TextRow);
             bool compare=Store.CompareLostOrder(id,out var yesterday);
-            Title((Store.PreviewTomorrow ? "내일 " : "")+recipe.Name+" 가격 비교",compare);
+            Title((Store.PreviewTomorrow ? "내일 " : "")+recipe.Name+" 가격 비교");
             int current=Store.PricePercent(id);
             var old=compare ? yesterday.Keep : Store.Estimate(id,current);
             float w=Inner;
@@ -124,18 +123,18 @@ namespace CheeseCat.Atelier
                 levels[i]=Gauge(rail.transform,"Estimate",0,0,space,Theme.gaugeHeight,i==0 ? Pigment.Mint500 : Pigment.Cheese400);
                 quantities[i]=Label(Leaf,"",Theme.caption,w*.32f,row,.355f*w,TextRow,TextAnchor.MiddleRight);
             }
-            var hint=Line("",middle-2.68f*TextRow,Theme.caption);
+            var hint=Line("",middle-2.68f*TextRow,Theme.body);
             string comparison=compare ? YesterdayComparison(id,yesterday) : null;
             int percent=current;
             Text jump=null;
             PaperSurface budgetKey=null;
             if (compare)
             {
-                var button=TopLink("Try budget","어제 예산",()=>
+                var button=HeaderKey("Try budget","어제 예산",()=>
                 {
                     int next=percent==yesterday.Match ? current : yesterday.Match;
                     bar.value=(next-BakeryBusiness.MinPercent)/10;
-                });
+                },LinkWidth+U(BakeryTheme.ReadingInset),PaperRole.Tab);
                 jump=Face(button).GetComponentInChildren<Text>();
                 budgetKey=Surface(button);
             }
