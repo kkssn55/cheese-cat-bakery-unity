@@ -233,7 +233,17 @@ namespace CheeseCat.Atelier
             var pictures=new[]{art.Tool("basket"),art.RecipePicture(store.Featured.Id),art.Tool("coin")};
             var text=hud.Safe.GetComponentsInChildren<Text>().Single(t=>t.name=="Day reward");
             var receipt=PrintedQuads(text).Where(q=>q.width>0 && q.height>0).ToArray();
-            var market=BoundsOf(surfaces.Single(p=>p.name=="Market day"));
+            var cardWeek=surfaces.Single(p=>p.name=="Market day");
+            var market=BoundsOf(cardWeek);
+            var loaf=cardWeek.GetComponentsInChildren<Image>().Single(p=>p.name=="Market loaf");
+            var food=BoundsOf(loaf);
+            var weekly=cardWeek.GetComponentsInChildren<Text>()
+                .SelectMany(t=>PrintedQuads(t)).Where(q=>q.width>0 && q.height>0).ToArray();
+            float lead=weekly.Min(r=>r.xMin)-food.xMax;
+            float shift=(food.xMin+weekly.Max(r=>r.xMax))*.5f-market.center.x;
+            Need(loaf.sprite==art.RecipePicture(v.Request) && !loaf.raycastTarget && lead>0 &&
+                lead<food.width*.8f && Mathf.Abs(shift)<food.width*.3f,
+                $"Weekly order detached on {measure} ({lead:F1} gap, {shift:F1} offset)");
             Need(receipt.Length>0 && receipt.Min(r=>r.yMin)>market.yMax,
                 "Daily reward touches weekly orders on "+measure);
             for (int i=0;i<goals.Length;i++)

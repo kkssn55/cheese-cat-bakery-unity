@@ -70,12 +70,18 @@ namespace CheeseCat.Atelier
             float market=AlbumSpace-height-U(BakeryTheme.Line)-receipt;
             var card=Note("Market day",0,y-receipt-market*.5f,Inner,market).transform;
             float d=Mathf.Min(U(84),market-U(8));
-            Draw(card,art.RecipePicture(v.Request),-Inner*.404f,0,d,d);
             string fair=v.festivalPaid ? "보상 받음" : v.FairComplete ? $"받을 보상 {VisitBook.FestivalGold}골드" : $"보상 {VisitBook.FestivalGold}골드";
-            Label(card,$"이번 주 장터   ·   {Name(v.Request)} {v.festival}/{VisitBook.FestivalOrders}개",Theme.body,
-                Inner*.07f,U(16),Inner*.8f,TextRow,TextAnchor.MiddleCenter,true);
-            Label(card,$"일요일까지 {v.DaysLeft}일   ·   {fair}",Theme.caption,
-                Inner*.07f,-U(16),Inner*.8f,TextRow);
+            // The picture and both lines form one group on the paper. Reserve
+            // space for the longer line before centring it, including the day
+            // counter after the prize has been collected.
+            float slot=d+U(BakeryTheme.Related);
+            float space=Inner-slot-2*U(BakeryTheme.ReadingInset);
+            var first=Label(card,$"이번 주 장터   ·   {Name(v.Request)} {v.festival}/{VisitBook.FestivalOrders}개",Theme.body,
+                slot*.5f,U(BakeryTheme.ReadingInset),space,TextRow,TextAnchor.MiddleCenter,true);
+            var second=Label(card,$"일요일까지 {v.DaysLeft}일   ·   {fair}",Theme.caption,
+                slot*.5f,-U(BakeryTheme.ReadingInset),space,TextRow);
+            float width=Mathf.Min(space,Mathf.Max(first.preferredWidth,second.preferredWidth)+U(BakeryTheme.Related));
+            Draw(card,art.RecipePicture(v.Request),-(width+slot-d)*.5f,0,d,d,"Market loaf");
 
             Footer("Continue sales","영업 계속",()=>ShowPage(Page.Floor),-1,false);
             if (v.Reward==0 && v.date!=0 && !v.FairComplete)
