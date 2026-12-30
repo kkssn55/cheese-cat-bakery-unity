@@ -23,6 +23,162 @@ def capture(name):
 
 
 class HandheldReview(unittest.TestCase):
+    def test_counter_hold_drag_and_repeat_pay_once(self):
+        rows = capture("counter/counter")
+        shop_trace.verify_counter(rows)
+        times = {e["event"]: float(e["gameWallSeconds"]) for e in table("counter/counter.tsv")}
+        for action in ("read", "drag"):
+            self.assertLess(times[action + "-down"] + .42, times[action + "-held"])
+            self.assertLess(times[action + "-held"], times[action + "-up"])
+            self.assertLess(times[action + "-up"], times[action + "-released"])
+        self.assertLess(times["sell-at-limit-up"], times["second-contact-down"])
+        self.assertLess(times["second-contact-up"], times["price-kept"])
+        self.assertLess(times["price-kept"], times["next-payment"])
+        self.assertEqual([0, 0, 0, 0, 0, 10, 28], [r["sales"] for r in rows])
+        self.assertEqual((25, 11, 21, 39), tuple(rows[i]["cash"] for i in (0, 4, 5, 6)))
+
+    def test_counter_rejects_early_cash_lost_tags_and_unpaid_bread(self):
+        def check(index, field, value):
+            row = capture("counter/counter")
+            row[index][field] = value
+            with self.subTest(at=index, field=field), self.assertRaises(RuntimeError):
+                shop_trace.verify_counter(row)
+        check(1, "sales", 10)
+        check(3, "stock", [0, 2, 0] + [0] * 7)
+        check(3, "made", [0, 3, 0])
+        check(2, "stock", [0, 3, -1] + [0] * 7)
+        check(4, "menu", 1)
+        check(5, "tags", [0, 100] + [0] * 8)
+        check(5, "completed", 2)
+        check(6, "cash", 49)
+        rows = capture("counter/counter")
+        rows[1]["made"][2] = rows[1]["stock"][2] = 2
+        self.assertEqual(15, rows[1]["materials"])
+        with self.assertRaisesRegex(RuntimeError, "Unpaid batch"):
+            shop_trace.verify_counter(rows)
+
+    def test_payment_replay_allows_the_cook_to_charge_during_the_tap(self):
+        rows = capture("counter/counter")
+        for row in rows[:5]:
+            self.assertEqual(0, row["made"][2])
+            row.update(cash=25, materials=15)
+        # Cash falls by four even though a loaf just sold for ten.
+        shop_trace.verify_counter(rows)
+        self.assertEqual(-4, rows[5]["cash"] - rows[4]["cash"])
+        rows[2].update(cash=11, materials=29)
+        with self.assertRaisesRegex(RuntimeError, "Unexpected batch"):
+            shop_trace.verify_counter(rows)
+
+    def test_a_single_discount_and_repricing_affect_different_guests(self):
+        once, lower = (capture("counter/" + key) for key in ("once", "reprice"))
+        for data, change in ((once, False), (lower, True)):
+            shop_trace.verify_discount(data, change)
+            with self.assertRaises(RuntimeError):
+                shop_trace.verify_discount(data, not change)
+        for i in (4, 5):
+            shop_trace.same(once[i], lower[i], "cash", "sales", "sold", "made", "stock", "materials")
+        self.assertEqual([10, -7, 17], [lower[-1][k] - once[-1][k] for k in ("sales", "materials", "cash")])
+        self.assertEqual([1, 0], [r[-1]["report"]["tooDear"] for r in (once, lower)])
+        for key in ("once", "reprice"):
+            log = {r["event"]: float(r["gameWallSeconds"]) for r in table("counter/" + key + ".tsv")}
+            stamps = [log[k] for k in ("quote", "same-guest", "paid", "roll", "third", "actual")]
+            self.assertEqual(stamps, sorted(set(stamps)))
+
+    def test_lifting_at_the_hold_boundary_suppresses_only_that_press(self):
+        data = table("counter/touch.tsv")
+        self.assertEqual(48, len(data))
+        self.assertEqual(48, len({(r["test"], r["screen"], r["floor"], r["ready"]) for r in data}))
+        for r in data:
+            ready = r["ready"] == "1"
+            previous = r["test"] == "previous"
+            fail = r["test"] == "edge" or (previous and r["screen"] == "2622x1206")
+            self.assertEqual(int(fail), int(r["eligible"]))
+            if r["test"] in ("read", "previous"):
+                self.assertEqual(str(int(not fail)), r["hint"])
+                if not ready:
+                    self.assertEqual(str(int(not previous)), r["clock"])
+            if fail:
+                self.assertEqual("Floor" if ready else "Customer", r["page"])
+                self.assertEqual(10 if ready else 0, int(r["sales"]))
+            else:
+                self.assertEqual(("Floor", "0", "0"), (r["page"], r["completed"], r["sales"]))
+                self.assertEqual(2 if ready else 0, int(r["stock"]))
+                self.assertEqual("Floor" if ready else "Customer", r["tapPage"])
+                self.assertEqual(10 if ready else 0, int(r["tapSales"]))
+                self.assertEqual(int(ready), int(r["tapCompleted"]))
+                self.assertEqual(int(ready), int(r["tapStock"]))
+
+    def test_counter_widths_keep_budget_time_and_milk_receipt(self):
+        matrix = table("counter/matrix.tsv")
+        sizes = {r["screen"] for r in matrix}
+        self.assertEqual(12, len(sizes))
+        self.assertEqual(1080, len(matrix))
+        names = {r["case"] for r in matrix}
+        self.assertEqual(90, len(names))
+        for size in sizes:
+            rows = {r["case"]: r for r in matrix if r["screen"] == size}
+            self.assertEqual(names, set(rows))
+            for r in rows.values():
+                self.assertGreaterEqual(float(r["touch"]), 56)
+                self.assertGreaterEqual(float(r["contrast"]), 4.5)
+                if "-wait-" in r["case"]:
+                    self.assertIn("30초", r["order"])
+                    self.assertIn("2명", r["order"])
+                if "-high-" in r["case"] and not r["case"].endswith("paid"):
+                    self.assertIn("예산", r["order"])
+                    self.assertIn("14초", r["order"])
+            for floor in "012":
+                name = "cake-high-" + floor
+                self.assertIn("120", rows[name]["order"])
+                self.assertEqual("딸기 케이크 120골드 · 우유 36골드", rows[name + "-held"]["hint"])
+                self.assertEqual(rows[name]["order"], rows[name + "-held"]["order"])
+                for value in ("156", "192"):
+                    self.assertIn(value, rows[name + "-paid"]["order"])
+
+    def test_discount_receipts_match_one_bread_and_one_drink(self):
+        rows = table("counter/receipts.tsv")
+        self.assertEqual(52, len(rows))
+        self.assertEqual(9, len({r["menu"] for r in rows}))
+        keys = {(r["menu"], r["floor"], r["action"]): r for r in rows}
+        self.assertEqual(len(rows), len(keys))
+        for r in rows:
+            self.assertEqual(1, int(r["completed"]))
+            self.assertEqual(int(r["sales"]), int(r["charge"]) + int(r["milk"]))
+            if r["action"] == "high":
+                pair = keys[r["menu"], r["floor"], "set"]
+                self.assertEqual(r["sales"], pair["sales"])
+                self.assertGreater(int(r["tag"]), int(r["charge"]))
+                self.assertEqual(int(r["sales"]) - 3, int(r["delta"]))
+
+    def test_two_screen_comparisons_include_all_order_cards(self):
+        scenes = {int(r["번호"]): r for r in table("scenes.tsv")}
+        data = table("counter/orders.tsv")
+        self.assertEqual(118, len(data))
+        before = None
+        for size in ("1136x640", "2622x1206"):
+            by_id = {int(r["id"]): r for r in data if r["screen"] == size}
+            self.assertEqual(59, len(by_id))
+            self.assertIn("치즈빵", by_id[14]["current"])
+            self.assertIn("2명 대기", by_id[14]["current"])
+            self.assertIn("예산 8골드", by_id[15]["current"])
+            self.assertIn("이번만 8", by_id[15]["added"])
+            self.assertIn("16", by_id[294]["current"])
+            self.assertIn("10", by_id[296]["current"].split("/")[-1])
+            if before:
+                self.assertEqual(before, set(by_id))
+            before = set(by_id)
+            for number, r in by_id.items():
+                self.assertEqual(r["file"], scenes[number]["파일"])
+                self.assertEqual(r["controls"], scenes[number]["조작수"])
+                self.assertRegex(r["original"], "^[a-f0-9]{64}$")
+                self.assertGreaterEqual(float(r["contrast"]), 4.5)
+                self.assertGreaterEqual(float(r["touch"]), 56)
+        photos = table("counter/photos.tsv")
+        self.assertTrue({"014.webp", "015.webp", "294.webp", "296.webp",
+                         "set.webp", "checkout.webp"} <= {r["file"] for r in photos})
+        for row in photos:
+            self.assertEqual(row["sha256"], hashlib.sha256((ROOT / "counter" / row["file"]).read_bytes()).hexdigest())
+
     def test_store_history_still_obeys_the_player_rules(self):
         checks = {
             "ladder": shop_trace.verify_ladder,
