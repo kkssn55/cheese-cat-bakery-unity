@@ -6,6 +6,41 @@ namespace CheeseCat.Tests
     {
         const int Cheese=1<<(int)Bread.Cheese, Roll=1<<(int)Bread.Croissant;
 
+        [TestCase(0,0,MenuChoice.Neither)]
+        [TestCase(0,1,MenuChoice.Change)]
+        [TestCase(1,0,MenuChoice.Change)]
+        [TestCase(1,1,MenuChoice.Change)]
+        [TestCase(-1,-1,MenuChoice.Keep)]
+        [TestCase(0,-1,MenuChoice.Keep)]
+        [TestCase(-1,0,MenuChoice.Keep)]
+        [TestCase(1,-1,MenuChoice.Neither)]
+        [TestCase(-1,1,MenuChoice.Neither)]
+        public void APriceComparisonOnlyEmphasizesAnUnambiguousGain(int orders,int profit,MenuChoice focus)
+        {
+            var now=new MenuEstimate(5,2,20,10);
+            var alternative=new MenuEstimate(5,2+orders,20+profit,10);
+            var choice=new SalesComparison(now,alternative,true);
+            Assert.That(choice.Buyers,Is.EqualTo(orders));
+            Assert.That(choice.Margin,Is.EqualTo(profit));
+            Assert.That(choice.Advantage,Is.EqualTo(focus));
+        }
+
+        [Test]
+        public void RefillLimitChangesWhichMenuIsWorthKeeping()
+        {
+            var now=new MenuEstimate(8,6,66,30);
+            var old=new MenuEstimate(8,7,100,49,uncovered:3,uncoveredMargin:27);
+            var hand=new SalesComparison(now,old,false);
+            Assert.That(!hand.Limited && hand.Buyers==1 && hand.Margin==15);
+            Assert.That(hand.Advantage,Is.EqualTo(MenuChoice.Change));
+            var limited=new SalesComparison(now,old,true);
+            Assert.That(limited.Limited && limited.Buyers==-2 && limited.Margin==-12);
+            Assert.That(limited.Advantage,Is.EqualTo(MenuChoice.Keep));
+            var reversed=new SalesComparison(old,now,true);
+            Assert.That(reversed.Limited && reversed.Buyers==2 && reversed.Margin==12);
+            Assert.That(reversed.Advantage,Is.EqualTo(MenuChoice.Change));
+        }
+
         static BakeryBusiness Read(ShopBook b)
         {
             Assert.That(BakeryBusiness.TryRestore(b,out var store),Is.True);

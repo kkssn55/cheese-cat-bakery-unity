@@ -136,7 +136,7 @@ namespace CheeseCat.Atelier
                         notice.text="보충 조건이 달라졌어요. 다시 비교해요.";
                         return;
                     }
-                    accounted.text=$"이전 {undo.Covered}명 · 이익 {Signed(undo.CoveredMargin)}   /   지금 {keep.Covered}명 · 이익 {Signed(keep.CoveredMargin)}";
+                    accounted.text=$"지금 {keep.Covered}명 · 이익 {Signed(keep.CoveredMargin)}   /   이전 {undo.Covered}명 · 이익 {Signed(undo.CoveredMargin)}";
                 }
                 else
                 {

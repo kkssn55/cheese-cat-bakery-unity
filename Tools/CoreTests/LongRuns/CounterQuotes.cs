@@ -552,6 +552,8 @@ static class CounterQuotes
         checks=0;
         int pairs=0;
         using var table=File.CreateText("discounts.tsv");
+        using var focus=File.CreateText("discount_choices.tsv");
+        focus.WriteLine("pair\tvolume\tmargin\thighlight");
         table.WriteLine("pair\tbread\tday\tdone\tmenu\tclerk\ttarget\tstock\told\tmatch\tpayment\tchange\ttag\tquotedDay\trequests\tbuyers\tcovered\tmargin\tsold\trefused\tempty\treceipts\trealMargin\topening\tcash\tleft\tdurationMs");
         foreach (int day in new[]{1,4,12})
         foreach (var id in new[]{Bread.Cheese,Bread.Croissant})
@@ -585,6 +587,9 @@ static class CounterQuotes
                 if (!copy.SetGoal(id,goal)) throw new Exception("Invalid target");
                 var save=copy.Snapshot();
                 pairs++;
+                if (!copy.CompareDeal(out var shown)) throw new Exception("No discount comparison");
+                var delta=shown.Following;
+                focus.WriteLine(string.Join("\t",pairs,delta.Buyers,delta.Margin,delta.Advantage));
                 CheckDeal(table,pairs,save,false);
                 CheckDeal(table,pairs,save,true);
             }
@@ -599,6 +604,8 @@ static class CounterQuotes
         checks=0;
         int pair=0;
         using var table=File.CreateText("quotes.tsv");
+        using var focus=File.CreateText("quote_choices.tsv");
+        focus.WriteLine("pair\tvolume\tmargin\thighlight");
         table.WriteLine("pair\tkind\tbread\told\tcurrent\ttag\tday\tdone\tcash\tcheese\troll\tclerk\ttables\tundo\tquotedDay\torders\tforecast\tmargin\tbuyers\trealMargin\tempty\tover\tsales\telapsedMs\tcovered\tplanMargin\tfirstMissing");
         using var targets=File.CreateText("refills.tsv");
         targets.WriteLine("pair\tgoal\tundo\tbatch\tbill\tafterTray\tspace\tremaining\tcovered\tplanMargin\tbuyers\trealMargin\tempty\tover\tsales\telapsedMs\tcheeseLeft\trollLeft\tcash");
@@ -643,6 +650,8 @@ static class CounterQuotes
             Play(table,pair,save,false);
             Play(table,pair,save,true);
             if (!s.CompareChange(s.RecentChange,out var current,out var previous)) throw new Exception("Lost note");
+            var delta=new SalesComparison(current,previous,s.Automatic);
+            focus.WriteLine(string.Join("\t",pair,delta.Buyers,delta.Margin,delta.Advantage));
             if (current.FirstMissing==Bread.None && previous.FirstMissing==Bread.None) continue;
             for (int goal=1;goal<=s.Capacity;goal++)
             {

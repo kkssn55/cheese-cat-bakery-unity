@@ -208,14 +208,14 @@ namespace CheeseCat.Tests
 
         // Keep the comparison on identical remaining guests. A week can
         // outlast this service and its prize is never a till transaction.
-        [TestCase(1, 0, 100, 0, 18, 3, FairChoice.Change)]
-        [TestCase(1, 0, 80, 4, -2, 0, FairChoice.Keep)]
-        [TestCase(12, 0, 120, 0, -7, 2, FairChoice.Neither)]
-        [TestCase(12, 0, 130, 0, -25, 1, FairChoice.Neither)]
-        [TestCase(12, 0, 130, 4, 11, -1, FairChoice.Neither)]
-        [TestCase(1, 7, 80, 2, 5, -1, FairChoice.Neither)]
+        [TestCase(1, 0, 100, 0, 18, 3, MenuChoice.Change)]
+        [TestCase(1, 0, 80, 4, -2, 0, MenuChoice.Keep)]
+        [TestCase(12, 0, 120, 0, -7, 2, MenuChoice.Neither)]
+        [TestCase(12, 0, 130, 0, -25, 1, MenuChoice.Neither)]
+        [TestCase(12, 0, 130, 4, 11, -1, MenuChoice.Neither)]
+        [TestCase(1, 7, 80, 2, 5, -1, MenuChoice.Neither)]
         public void CompareWeeklyProgressAndMarginBeforeHighlightingAnAction(
-            int day,int later,int tag,int menu,int margin,int progress,FairChoice choice)
+            int day,int later,int tag,int menu,int margin,int progress,MenuChoice choice)
         {
             var b=Shop(Monday+later*Day).Snapshot();
             b.day=day;
@@ -246,12 +246,12 @@ namespace CheeseCat.Tests
         public void FairWithNoAutomaticSupplyDoesNotNudgeThePlayerToSwitch()
         {
             var s=Shop();
-            Assert.That(s.CompareFair(out var manual) && manual.Advantage==FairChoice.Neither);
+            Assert.That(s.CompareFair(out var manual) && manual.Advantage==MenuChoice.Neither);
             new ShopRun(s).Automate(true);
             Assert.That(s.SetGoal(s.Visits.Request,0));
-            Assert.That(s.CompareFair(out var none) && none.Advantage==FairChoice.Neither);
+            Assert.That(s.CompareFair(out var none) && none.Advantage==MenuChoice.Neither);
             Assert.That(s.SetGoal(s.Visits.Request,1) && !s.PostFair(none));
-            Assert.That(s.CompareFair(out var again) && again.Advantage==FairChoice.Change);
+            Assert.That(s.CompareFair(out var again) && again.Advantage==MenuChoice.Change);
         }
 
         [Test]
@@ -263,7 +263,7 @@ namespace CheeseCat.Tests
             Assert.That(BakeryBusiness.TryRestore(b,out var s));
             Assert.That(s.CompareFair(out var cash) && cash.OtherBread.Covered==4 &&
                 cash.Supply.Batch==0 && cash.Supply.Missing>0 && cash.Supply.CashAfter==5 &&
-                cash.Cost==7 && cash.Supply.FreeSpace==6 && cash.SupplyBlocked && cash.Advantage==FairChoice.Neither);
+                cash.Cost==7 && cash.Supply.FreeSpace==6 && cash.SupplyBlocked && cash.Advantage==MenuChoice.Neither);
             // A different purse or occupied shelf invalidates the displayed next batch.
             b.opening=b.cash=40;
             Assert.That(BakeryBusiness.TryRestore(b,out s) && !s.PostFair(cash));
@@ -274,7 +274,7 @@ namespace CheeseCat.Tests
             Assert.That(BakeryBusiness.TryRestore(b,out s) && !s.PostFair(free));
             Assert.That(s.CompareFair(out var full) && full.Supply.FreeSpace==0 &&
                 full.Supply.SpaceAtTargets<0 && full.Supply.Batch==0 && full.OtherBread.Buyers==4 &&
-                full.SupplyBlocked && full.Advantage==FairChoice.Neither);
+                full.SupplyBlocked && full.Advantage==MenuChoice.Neither);
             Assert.That(s.Cash==10 && s.MenuSelection==0 && s.Stock(Bread.Cheese)==6);
         }
 

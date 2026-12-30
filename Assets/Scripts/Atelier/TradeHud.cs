@@ -895,6 +895,24 @@ namespace CheeseCat.Atelier
             return string.Join(" · ",list);
         }
 
+        // Single-loaf boards should name the bread they are about to
+        // keep or restore. Share the same portrait and title on market day.
+        void BoardHeading(Transform card,int menu,string label,float width,bool current)
+        {
+            int count=BakeryBusiness.MenuCount(menu);
+            if (count==1)
+            {
+                foreach (var recipe in ShopMenu.All)
+                {
+                    if ((menu & (1<<(int)recipe.Id))==0) continue;
+                    ComparisonLabel(card,art.RecipePicture(recipe.Id),label+" · "+recipe.Name+"만",width,current);
+                    return;
+                }
+            }
+            string title=menu==0 ? "기본 메뉴" : count+"종";
+            ComparisonLabel(card,art.Tool("basket"),label+" · "+title,width,current);
+        }
+
         void ReactionPage()
         {
             var c=Store.RecentChange;
@@ -974,14 +992,14 @@ namespace CheeseCat.Atelier
             void Option(int side,string label,int price,MenuEstimate next)
             {
                 var card=Note(label,side*(w+Theme.cardGap)/2,FirstY-U(112),w,U(140)).transform;
-                ComparisonLabel(card,side<0 ? art.Tool("book") : art.RecipePicture(offer.Bread),label,w);
+                ComparisonLabel(card,side<0 ? art.RecipePicture(offer.Bread) : art.Tool("book"),label,w);
                 Label(card,$"다음부터 {price}골드",Theme.body,0,0,w-U(20),TextRow);
                 Label(card,$"수요 {next.Buyers}명 · 판매 가능 {next.Covered}명",Theme.caption,0,-U(40),w-U(20),TextRow);
             }
-            Option(-1,"가격표 변경",Store.Deal,offer.Change);
-            Option(1,"이번만 할인",Store.Price(offer.Bread),offer.Keep);
-            var people=offer.Change.Covered-offer.Keep.Covered;
-            var gain=offer.Change.CoveredMargin-offer.Keep.CoveredMargin;
+            Option(-1,"이번만 할인",Store.Price(offer.Bread),offer.Keep);
+            Option(1,"가격표 변경",Store.Deal,offer.Change);
+            var comparison=offer.Following;
+            int people=comparison.Buyers, gain=comparison.Margin;
             string delta=offer.Keep.Requests==0 ? "오늘은 이 빵을 더 찾지 않아요. 가격표는 내일도 이어져요." :
                 offer.Change.Buyers>0 && offer.Change.Covered==0 ? "다음에 팔 빵이 없어요. 한 판 더 구워 주세요." :
                 people==0 && gain==0 ? "이후 예상 판매 수와 이익이 같아요." :
@@ -1002,8 +1020,8 @@ namespace CheeseCat.Atelier
                 Notify(change ? $"가격표 변경 · 다음부터 {Store.Price(offer.Bread)}골드" :
                     $"이번만 할인 · 가격표 {Store.Price(offer.Bread)}골드 유지");
             }
-            Footer("Change tag and sell","바꿔서 팔기",()=>Sell(true),-1,false);
-            Footer("Sell once","이번만 깎기",()=>Sell(false),1);
+            Footer("Sell once","이번만 깎기",()=>Sell(false),-1,comparison.Advantage==MenuChoice.Keep);
+            Footer("Change tag and sell","바꿔서 팔기",()=>Sell(true),1,comparison.Advantage==MenuChoice.Change);
         }
 
         void CompareReaction()
@@ -1011,7 +1029,8 @@ namespace CheeseCat.Atelier
             var c=Store.RecentChange;
             if (!Store.CompareChange(c,out var keep,out var undo)) { ShowPage(Page.Advice); return; }
             bool price=c.kind==ChangeKind.Price;
-            bool stocked=Store.Automatic && (undo.Uncovered>0 || keep.Uncovered>0);
+            var comparison=new SalesComparison(keep,undo,Store.Automatic);
+            bool stocked=comparison.Limited;
             // Reserve the complete refill target below the two comparison cards.
             // At 320 pt high, a fixed row otherwise cuts into their bottom edge.
             float cardHeight=U(stocked ? 128 : 136);
@@ -1029,17 +1048,19 @@ namespace CheeseCat.Atelier
             void Choice(int side,string label,int selection,MenuEstimate quote)
             {
                 var card=Note(label,side*(w+Theme.cardGap)/2,FirstY-cardCenter,w,cardHeight).transform;
-                string tag=price ? Count(BakeryBusiness.TagPrice(c.bread,selection))+"골드" :
-                    selection==0 ? "기본 메뉴" : BakeryBusiness.MenuCount(selection)+"종";
-                ComparisonLabel(card,price ? art.RecipePicture(c.bread) : art.Tool("basket"),label+" · "+tag,w,current:side>0);
+                if (price)
+                {
+                    string tag=Count(BakeryBusiness.TagPrice(c.bread,selection))+"골드";
+                    ComparisonLabel(card,art.RecipePicture(c.bread),label+" · "+tag,w,current:side<0);
+                }
+                else BoardHeading(card,selection,label,w,side<0);
                 string buyers=stocked ? $"수요 {quote.Buyers}명 · 가능 {quote.Covered}명" : $"예상 구매 {quote.Buyers}명";
                 Label(card,buyers,Theme.body,0,0,w-U(20),TextRow);
                 Label(card,$"원가 뺀 이익 {Signed(stocked ? quote.CoveredMargin : quote.Margin)}골드",Theme.caption,0,-U(40),w-U(20),TextRow);
             }
-            Choice(-1,"이전",c.before,undo);
-            Choice(1,"지금",c.after,keep);
-            int people=stocked ? undo.Covered-keep.Covered : undo.Buyers-keep.Buyers;
-            int gold=stocked ? undo.CoveredMargin-keep.CoveredMargin : undo.Margin-keep.Margin;
+            Choice(-1,"지금",c.after,keep);
+            Choice(1,"이전",c.before,undo);
+            int people=comparison.Buyers, gold=comparison.Margin;
             string gap=keep.Requests==0 ? "두 가격 모두 이 빵을 찾는 손님이 없어요." :
                 people==0 && gold==0 ? "두 선택의 예상 판매와 이익이 같아요." :
                 $"되돌리면   구매 {Signed(people)}명   ·   이익 {Signed(gold)}골드";
@@ -1058,26 +1079,28 @@ namespace CheeseCat.Atelier
             }
             else
             {
-                Line(gap,FirstY-U(196),Theme.body);
+                Line(gap,FirstY-U(208),Theme.body);
                 Line(price ? "새로 굽는 원가 기준 · 시간과 급여는 제외해요." :
-                    "이전 "+MenuSummary(c.before),FirstY-U(240),price ? Theme.body : Theme.caption);
+                    "이전 "+MenuSummary(c.before),FirstY-U(252),Theme.caption);
             }
-            ReactionActions(c);
+            ReactionActions(c,comparison.Advantage);
         }
 
-        void ReactionActions(CounterSample c)
+        // Actual customer reactions never predict the other board. Leave
+        // both actions neutral until the player opens a forecast.
+        void ReactionActions(CounterSample c,MenuChoice focus=MenuChoice.Neither)
         {
             bool price=c.kind==ChangeKind.Price;
             string keep=price ? BakeryBusiness.TagPrice(c.bread,c.after)+"골드 유지" : "지금 메뉴 유지";
             string revert=price ? BakeryBusiness.TagPrice(c.bread,c.before)+"골드로 복구" : "이전 메뉴로";
-            Footer("Keep change",keep,()=>ShowPage(Page.Advice),1);
+            Footer("Keep change",keep,()=>ShowPage(Page.Advice),-1,focus==MenuChoice.Keep);
             Footer("Undo change",revert,()=>
             {
                 if (!Store.RevertChange(c)) { BackPage(); return; }
                 Post(Foley.Page);
                 ShowPage(Page.Advice);
                 Toast(price ? revert : "이전 메뉴로 복구");
-            },-1,false);
+            },1,focus==MenuChoice.Change);
         }
 
         static readonly FitOut[] OfferOrder =

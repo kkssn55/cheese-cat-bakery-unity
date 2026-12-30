@@ -44,8 +44,6 @@ namespace CheeseCat
         }
     }
 
-    public enum FairChoice { Neither, Keep, Change }
-
     // Compare the active board with one featuring only the requested
     // loaf. If already on that board, compare going back to rotation.
     // None of these counts can award a stamp or book the weekly bonus.
@@ -69,17 +67,13 @@ namespace CheeseCat
 
         // Leave both actions neutral if the player must decide which
         // outcome matters more, or the next batch needs their attention.
-        public FairChoice Advantage
+        public MenuChoice Advantage
         {
             get
             {
                 if (!Automatic || Goal==0 || SupplyBlocked ||
-                    OtherBread.Requests==0 || OtherBread.Buyers==0) return FairChoice.Neither;
-                int margin=MarginChange, progress=ProgressChange;
-                if (margin==0 && progress==0) return FairChoice.Neither;
-                if (margin>=0 && progress>=0) return FairChoice.Change;
-                if (margin<=0 && progress<=0) return FairChoice.Keep;
-                return FairChoice.Neither;
+                    OtherBread.Requests==0 || OtherBread.Buyers==0) return MenuChoice.Neither;
+                return SalesComparison.Prefer(ProgressChange,MarginChange);
             }
         }
 

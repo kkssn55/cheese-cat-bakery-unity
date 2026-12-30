@@ -18,6 +18,32 @@ namespace CheeseCat
         public int refusedTag, refusedLimit;
     }
 
+    public enum MenuChoice { Neither, Keep, Change }
+
+    // A positive difference always favours the alternative. A yellow key may
+    // recommend it only if the player gives up neither margin nor volume.
+    public readonly struct SalesComparison
+    {
+        public readonly int Buyers, Margin;
+        public readonly bool Limited;
+        public MenuChoice Advantage => Prefer(Buyers,Margin);
+
+        public SalesComparison(MenuEstimate current,MenuEstimate other,bool automatic)
+        {
+            Limited=automatic && (current.Uncovered>0 || other.Uncovered>0);
+            Buyers=Limited ? other.Covered-current.Covered : other.Buyers-current.Buyers;
+            Margin=Limited ? other.CoveredMargin-current.CoveredMargin : other.Margin-current.Margin;
+        }
+
+        internal static MenuChoice Prefer(int progress,int profit)
+        {
+            if (profit==0 && progress==0) return MenuChoice.Neither;
+            if (profit>=0 && progress>=0) return MenuChoice.Change;
+            if (profit<=0 && progress<=0) return MenuChoice.Keep;
+            return MenuChoice.Neither;
+        }
+    }
+
     public readonly struct MenuEstimate
     {
         public readonly int Requests, Buyers, Receipts, Margin, Cups, StyleTips;
@@ -94,6 +120,10 @@ namespace CheeseCat
         public readonly Bread Bread;
         public readonly bool Tomorrow;
         public readonly MenuEstimate Keep,Change;
+
+        // The current sale is identical. This comparison covers later
+        // orders only, with bread actually available under each price.
+        public SalesComparison Following => new SalesComparison(Keep,Change,true);
 
         internal CounterDeal(int day,int guest,Bread bread,int original,int match,int paid,
             bool tomorrow,MenuEstimate keep,MenuEstimate change)

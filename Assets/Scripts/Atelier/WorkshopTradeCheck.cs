@@ -2317,18 +2317,29 @@ namespace CheeseCat.Atelier
             s=Load(seed.Snapshot());
             Need(s.PostMenu(2) && s.SetTag(Bread.Cheese,130),"No price comparison");
             yield return null;
+            void ExpectChoice(string left,string right,MenuChoice focus)
+            {
+                var a=KeyNamed(left);
+                var b=KeyNamed(right);
+                Need(BoundsOf(a).xMax<BoundsOf(b).xMin &&
+                    a.GetComponent<PaperSurface>().role==(focus==MenuChoice.Keep ? PaperRole.Primary : PaperRole.Secondary) &&
+                    b.GetComponent<PaperSurface>().role==(focus==MenuChoice.Change ? PaperRole.Primary : PaperRole.Secondary),
+                    "Choice order or recommendation changed on "+hud.ActivePage);
+            }
             IEnumerable<string> CompareNow()
             {
                 ShopClick("Calendar");
                 yield return null;
                 ShopClick("Read reaction");
                 yield return null;
+                ExpectChoice("Keep change","Undo change",MenuChoice.Neither);
                 ShopClick("Compare reaction");
             }
             foreach (var v in CompareNow()) yield return v;
             Need(Says("예상 구매 4명") && Says("예상 구매 0명") &&
                 Says("되돌리면   구매 +4명   ·   이익 +20골드") &&
                 s.Sales==0 && s.Price(Bread.Cheese)==13,"Price quote changed orders or omitted a loss");
+            ExpectChoice("Keep change","Undo change",MenuChoice.Change);
             yield return "ui-trade-compare-price";
             ShopClick("See reaction");
             Need(Says("판매 예상") && s.RecentChange.guests==0,"Quote created a sale");
@@ -2343,6 +2354,7 @@ namespace CheeseCat.Atelier
             yield return null;
             foreach (var v in CompareNow()) yield return v;
             Need(Says("두 가격 모두 이 빵을 찾는 손님이 없어요."),"Zero demand reported as a price rejection");
+            ExpectChoice("Keep change","Undo change",MenuChoice.Neither);
             yield return "ui-trade-compare-none";
             ShopClick("Close page");
             yield return null;
@@ -2422,11 +2434,13 @@ namespace CheeseCat.Atelier
             foreach (var v in CompareNow()) yield return v;
             var oldReaction=s.RecentChange;
             int cashBefore=s.Cash;
-            Need(s.Day==1 && s.PreviewTomorrow && s.Sales==40 && Says("수요 7명 · 가능 4명") &&
+            Need(s.Day==1 && s.PreviewTomorrow && s.Sales==40 && Says("지금 · 치즈빵만") &&
+                Says("수요 7명 · 가능 4명") &&
                 Says("되돌리면 -2명 · -12골드") && KeyNamed("Test refill"),"No way to fix a missing loaf");
+            ExpectChoice("Keep change","Undo change",MenuChoice.Keep);
             yield return "ui-trade-compare-short";
             ShopClick("Test refill");
-            Need(Says("이전 7명 · 이익 +51   /   지금 6명 · 이익 +36") && Says("지금 목표 0개   ·   새 목표 1개"),
+            Need(Says("지금 6명 · 이익 +36   /   이전 7명 · 이익 +51") && Says("지금 목표 0개   ·   새 목표 1개"),
                 "Wrong menu or price in the replenishment comparison");
             yield return "ui-trade-compare-preview";
             ShopClick("More loaves");
@@ -2446,6 +2460,7 @@ namespace CheeseCat.Atelier
             Need(s.Cash==cashBefore && s.MenuSelection==2 && s.RecentChange.Equals(oldReaction) &&
                 s.Goal(Bread.Croissant)==2 && !hud.Safe.GetComponentsInChildren<Button>().Any(b=>b.name=="Test refill") &&
                 Says("되돌리면   구매 +1명   ·   이익 +15골드"),"Refill silently changed the board or the sample");
+            ExpectChoice("Keep change","Undo change",MenuChoice.Change);
             yield return "ui-trade-compare-filled";
             ShopClick("Undo change");
             Need(s.Goal(Bread.Croissant)==2 && s.MenuSelection==0 && s.Price(Bread.Croissant)==14 &&
@@ -2466,7 +2481,7 @@ namespace CheeseCat.Atelier
             foreach (var v in CompareNow()) yield return v;
             yield return null;
             ShopClick("Test refill");
-            Need(Says("이전 4명 · 이익 +20   /   지금 0명 · 이익 0") && Says("재료비가 모자라요.") && s.Cash==0,
+            Need(Says("지금 0명 · 이익 0   /   이전 4명 · 이익 +20") && Says("재료비가 모자라요.") && s.Cash==0,
                 "Implied that an empty till could pay for the first tray");
             yield return "ui-trade-compare-empty";
             ShopClick("Keep target");
@@ -2790,6 +2805,7 @@ namespace CheeseCat.Atelier
             ShopClick("Compare discount");
             Need(Says("다음에 팔 빵이 없어요. 한 판 더 구워 주세요.") && Says("다음부터 16골드") &&
                 Says("다음부터 10골드"),"Missing explanation after last loaf");
+            ExpectChoice("Sell once","Change tag and sell",MenuChoice.Neither);
             yield return "ui-trade-discount-only";
             ShopClick("Close page");
             yield return null;
@@ -2815,6 +2831,7 @@ namespace CheeseCat.Atelier
             Need(Says("이번만 할인") && Says("가격표 변경") && s.CompareDeal(out var preview) &&
                 preview.Change.Covered>preview.Keep.Covered && preview.Keep.Requests==s.Guests-1,
                 "Next order comparison includes this guest");
+            ExpectChoice("Sell once","Change tag and sell",MenuChoice.Change);
             yield return "ui-trade-discount-repeat";
             ShopClick("Change tag and sell");
             Need(s.Sales==10 && s.Stock(Bread.Cheese)==2 && s.Price(Bread.Cheese)==10 &&
@@ -2841,6 +2858,7 @@ namespace CheeseCat.Atelier
             ShopClick("Compare discount");
             Need(s.CompareDeal(out var endQuote) && endQuote.Tomorrow && s.Day==1 && s.Sales==0,
                 "Preview crossed the day boundary");
+            ExpectChoice("Sell once","Change tag and sell",MenuChoice.Change);
             yield return "ui-trade-discount-tomorrow";
             ShopClick("Change tag and sell");
             Need(s.PreviewTomorrow && s.Sales==endQuote.Payment && s.PricePercent(Bread.Cheese)==endQuote.Match,
