@@ -181,7 +181,7 @@ namespace CheeseCat.Atelier
             }
             Need(bakery.VisibleTables==2 && s.NextProject==FitOut.Tables,"Missing opening seats");
             yield return "ui-trade-seats";
-            Need(!s.Automatic && Says("첫 판 자동") && (Says("치즈빵 3개 · 원가 15골드") ||
+            Need(!s.Automatic && Says("자동 켜기") && (Says("치즈빵 3개 · 원가 15골드") ||
                 Says("치즈빵 3개\n원가 15골드")) && s.Cash==40 && s.Materials==0,
                 "Missing opening quote or fresh shop opted into auto");
             ShopClick("Shop door");
@@ -341,10 +341,10 @@ namespace CheeseCat.Atelier
             yield return null;
             ShopClick("Bin Flour");
             foreach (var v in Live(1)) yield return v;
-            Need(!Says("첫 판 자동") && owner.Pending==1 && !s.Automatic,"Opening offer stole a manual pickup");
+            Need(!Says("자동 켜기") && owner.Pending==1 && !s.Automatic,"Opening offer stole a manual pickup");
             yield return "ui-trade-hand-pick";
             foreach (var v in Live(74)) yield return v;
-            Need(s.InBowl==1 && !s.Automatic && s.Cash==40 && s.Materials==0 && (Says("우유를 더해요") || Says("우유를\n더해요")) && !Says("첫 판 자동"),
+            Need(s.InBowl==1 && !s.Automatic && s.Cash==40 && s.Materials==0 && (Says("우유를 더해요") || Says("우유를\n더해요")) && !Says("자동 켜기"),
                 "Picking flour charged for the preview");
             yield return "ui-trade-milk-next";
             RoundTrip();

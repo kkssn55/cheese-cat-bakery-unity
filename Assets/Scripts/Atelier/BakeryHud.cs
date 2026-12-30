@@ -50,7 +50,7 @@ namespace CheeseCat.Atelier
         FitOut selection;
         Image tipPaper, goldCard, dateCard, balanceCoin;
         Button recipeButton, batchButton, optionsButton, journalButton;
-        Image journalIcon;
+        Image journalIcon, policyIcon;
         int shownGold=-1, targetGold;
         float countTime;
         int startGold;
@@ -81,9 +81,9 @@ namespace CheeseCat.Atelier
             rate=Caption(goldCard.transform,"",Theme.caption,.26f,.05f,.935f,.51f);
             tipPaper=Sheet(service,"Task",PaperRole.Card,0,0,true);
             guidance=Caption(tipPaper.transform,"",Theme.body,.04f,.04f,.96f,.96f);
-            manage=Key(service,"Ledger",()=>ShowPage(Store.Continuous ? Page.Policy : Page.Ledger),
-                0,0,0,Touch,null,PaperRole.Secondary,true);
-            automationLabel=Caption(Face(manage),"",Theme.smallButton,.07f,.09f,.93f,.91f);
+            manage=ShopTool("Ledger",()=>ShowPage(Store.Continuous ? Page.Policy : Page.Equipment),
+                "자동 꺼짐","자동 보충과 메뉴 설정",art.Tool("oven"),out policyIcon);
+            automationLabel=manage.GetComponentInChildren<Text>(true);
             journalButton=ShopTool("Day",()=>ShowPage(Page.Ledger),"장부","오늘 장부",art.Tool("book"),out journalIcon);
             optionsButton=ShopTool("Options",()=>ShowPage(Page.Options),"설정","가게 설정",art.Tool("gear"),out _);
             AddMissionButton();
@@ -206,7 +206,9 @@ namespace CheeseCat.Atelier
             float right=ToolLane;
             // Leave space for a goal and three digits inside the round
             // corners. Keep the money and recipe cues fixed for every plan.
-            float autoWidth=Mathf.Max(tile,U(BakeryTheme.FeatureArt));
+            // Keep the status on one line, even where the text floor
+            // outgrows a 64-unit desktop icon. Do not stretch the artwork.
+            float autoWidth=Mathf.Max(top,U(BakeryTheme.FeatureArt));
             float left=space-right-autoWidth-3*Gap;
             float point=pixelsPerPoint/scale;
             float minimum=(height/pixelsPerPoint<=Acceptance.CompactHeight ? 92 : 128)*point;
@@ -255,6 +257,10 @@ namespace CheeseCat.Atelier
             Place(optionsButton.transform,1,1,-top/2,-top/2,top,top);
             FitJournal();
             Place(manage.transform,1,1,-right-autoWidth/2,-top/2,autoWidth,top);
+            var icon=policyIcon.rectTransform;
+            var reference=journalIcon.rectTransform;
+            icon.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal,
+                top*(reference.anchorMax.x-reference.anchorMin.x));
             Place(village.transform,0,0,top/2,h+Gap+top/2,top,top);
             FitMissionButton();
 
@@ -411,7 +417,10 @@ namespace CheeseCat.Atelier
             ResetTrade();
             SetBalance(Store.Cash);
             FitJournal();
-            // The legacy day uses the ledger key. Keep its old passive date card
+            // One ledger entry in both modes. The legacy oven opens equipment
+            // directly because this shop has no automation policy.
+            Surface(manage).Hint=Store.Continuous ? "자동 보충과 메뉴 설정" : "진열대와 화덕 등 설비 바꾸기";
+            // Keep the old passive date card
             // transparent to touches on the flour bin directly underneath.
             dateCard.raycastTarget=Store.Continuous;
             var date=Surface(dateCard);
@@ -521,7 +530,7 @@ namespace CheeseCat.Atelier
                 run.Automate(true);
                 gateRest=GateRest;
                 Post();
-                Notify("자동 보충 시작 · 위에서 끌 수 있어요");
+                Notify("자동 보충 시작 · 설정 옆에서 꺼요");
                 return;
             }
             if (HandOver()) return;
@@ -672,7 +681,7 @@ namespace CheeseCat.Atelier
         void RefreshBar()
         {
             UpdateMissionButton();
-            automationLabel.text=!Store.Continuous ? "가게 장부" : Store.Automatic ? "자동 켜짐" : "자동 꺼짐";
+            automationLabel.text=!Store.Continuous ? "설비" : Store.Automatic ? "자동 켜짐" : "자동 꺼짐";
             Surface(manage).Paint(Store.Automatic ? Pigment.Mint500 : Pigment.Cream100);
             SetBalance(Store.Cash);
             var first=run.OpeningBatch;
@@ -701,7 +710,7 @@ namespace CheeseCat.Atelier
             }
             bool waiting=Store.Customer==BuyerStep.Waiting;
             var action=ThumbAction();
-            string actionText=millOffer ? "무료 반죽" : openingOffer ? "첫 판 자동" : Store.CanServe ?
+            string actionText=millOffer ? "무료 반죽" : openingOffer ? "자동 켜기" : Store.CanServe ?
                 Store.WindowOrder(Store.Wanted,Store.Price(Store.Wanted))>0 ? "세트 건네기" : "빵 건네기" :
                 action==WorkPlace.Board ? (run.Choices().Multiple ? "빵 고르기" : "반죽하기") :
                 action==WorkPlace.Oven ? Store.Step==BakeStep.Dough ? "화덕에 넣기" : "빵 꺼내기" :

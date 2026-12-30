@@ -579,19 +579,25 @@ namespace CheeseCat.Tests
                     "A nine-digit balance must own the top line without the coin");
                 Assert.That(Surface("Task").role,Is.EqualTo(PaperRole.Card));
                 Assert.That(Surface("Baking").role,Is.EqualTo(PaperRole.Card));
-                Assert.That(Surface("Ledger").role,Is.EqualTo(PaperRole.Secondary));
                 var reference=Surface("Options").Face;
                 void Shortcut(string key,string caption,string picture)
                 {
                     var surface=Surface(key);
                     Assert.That(surface.role,Is.EqualTo(PaperRole.Icon),key);
-                    Assert.That(surface.Face.rect.size,Is.EqualTo(reference.rect.size),key);
+                    if (key=="Ledger")
+                    {
+                        Assert.That(surface.Face.rect.height,Is.EqualTo(reference.rect.height),key);
+                        Assert.That(surface.Face.rect.width,Is.GreaterThanOrEqualTo(reference.rect.width),key);
+                    }
+                    else Assert.That(surface.Face.rect.size,Is.EqualTo(reference.rect.size),key);
                     var symbol=surface.Face.Find("Tool").GetComponent<Image>();
                     Assert.That(symbol.sprite,Is.EqualTo(art.Tool(picture)),key);
-                    Assert.That(symbol.rectTransform.rect.size,
-                        Is.EqualTo(reference.Find("Tool").GetComponent<Image>().rectTransform.rect.size),key);
+                    var baseline=reference.Find("Tool").GetComponent<Image>().rectTransform.rect.size;
+                    Assert.That(symbol.rectTransform.rect.width,Is.EqualTo(baseline.x).Within(.01f),key);
+                    Assert.That(symbol.rectTransform.rect.height,Is.EqualTo(baseline.y).Within(.01f),key);
                     Row(key,caption);
                 }
+                Shortcut("Ledger","자동 꺼짐","oven");
                 Shortcut("Day","장부","book");
                 Shortcut("Options","설정","gear");
                 Shortcut("Arrange","배치","round_table");
@@ -1376,7 +1382,7 @@ namespace CheeseCat.Tests
                         Is.GreaterThanOrEqualTo(art.theme.minimum-.01f),words);
                 }
 
-                Fits(Button("Shop door").GetComponentInChildren<Text>(),"첫 판 자동");
+                Fits(Button("Shop door").GetComponentInChildren<Text>(),"자동 켜기");
                 var recipe=Button("Recipes").transform.Find("Paper/Bread name").GetComponent<Text>();
                 var oven=hud.Safe.Find("Storefront/Baking/Second oven").GetComponent<Text>();
                 foreach (var bread in ShopMenu.All)

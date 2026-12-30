@@ -416,8 +416,10 @@ namespace CheeseCat.Atelier
             VerifyFloorContact();
             CheckStations();
             foreach (var v in ShopWait(35)) yield return v;
+            Need(CalendarSays("영업 준비") && Says("설비") && Says("장부") && !Says("가게 장부"),
+                "The manual counter must show the shop status, one ledger and a direct equipment key");
             foreach (var v in Shot("01-kitchen")) yield return v;
-            ShopClick("Ledger");
+            ShopClick("Day");
             foreach (var v in Shot("02-forecast")) yield return v;
             ShopClick("Ledger recipes");
             foreach (var v in Shot("03-recipes")) yield return v;
@@ -543,9 +545,8 @@ namespace CheeseCat.Atelier
             yield return null;
             ShopClick("Tomorrow");
             yield return null;
-            ShopClick("Day");
-            yield return null;
-            ShopClick("Equipment");
+            ShopClick("Ledger");
+            Need(hud.ActivePage=="Equipment","Manual oven did not open equipment directly");
             foreach (var v in Shot("16-equipment")) yield return v;
             ShopClick("Improve Showcase");
             foreach (var v in Shot("17-confirm")) yield return v;
@@ -672,7 +673,7 @@ namespace CheeseCat.Atelier
             TickBakery(0);
             RoundTrip();
             foreach (var v in Shot("32-full-case")) yield return v;
-            ShopClick("Ledger");
+            ShopClick("Day");
             foreach (var v in Shot("33-first-page")) yield return v;
             ShopClick("More loaves");
             foreach (var v in Shot("34-second-page")) yield return v;

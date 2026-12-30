@@ -409,8 +409,13 @@ namespace CheeseCat.Atelier
                     Surface(dateCard).Paint(Pigment.Cream100);
                     projectAmount=projectCaption=null;
                     FitCalendar();
-                    projectName.text=live ? "영업 현황" : "오늘 장부";
+                    if (live) projectName.text="영업 현황";
                 }
+            }
+            if (!live)
+            {
+                // Opening the doors changes the day state without a transaction.
+                projectName.text=Store.Hours==ShopHours.Preparing ? "영업 준비" : Store.CanClose ? "결산 대기" : "영업 중";
             }
             bool show=!Arranging && (next.HasValue && next!=FitOut.Tables && project.Preview ||
                 styleCost>0 && Store.Cash>=styleCost*7/10);
