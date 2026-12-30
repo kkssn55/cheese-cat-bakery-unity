@@ -2854,7 +2854,10 @@ namespace CheeseCat.Atelier
             ShopClick("Plan fair");
             Need(s.CompareFair(out var market) && market.NowBread.Requests==2 &&
                 market.OtherBread.Requests==5 && market.OtherBread.Covered==4 &&
-                Says("장터 빵 5건 · 최대 4개"),"Missing roll forecast");
+                Says("장터 빵 5건 · 최대 4개") && Says("바꾸면 목표 가능 · 이익 +18골드") &&
+                KeyNamed("Accept fair board").GetComponent<PaperSurface>().role==PaperRole.Primary &&
+                KeyNamed("Keep fair board").GetComponent<PaperSurface>().role==PaperRole.Secondary,
+                "Missing roll forecast");
             yield return "ui-trade-fair-choice";
             var confirmMarket=KeyNamed("Accept fair board");
             var heldMarket=new PointerEventData(EventSystem.current)
@@ -2896,7 +2899,10 @@ namespace CheeseCat.Atelier
             yield return "ui-trade-fair-accepted";
             ShopClick("Plan fair");
             Need(s.CompareFair(out var backToBoth) && backToBoth.Current==4 &&
-                backToBoth.Alternative==0 && s.MenuSelection==4,"No way back to the mixed menu");
+                backToBoth.Alternative==0 && s.MenuSelection==4 && Says("둘 다 목표 가능 · 바꾸면 이익 -2골드") &&
+                KeyNamed("Keep fair board").GetComponent<PaperSurface>().role==PaperRole.Primary &&
+                KeyNamed("Accept fair board").GetComponent<PaperSurface>().role==PaperRole.Secondary,
+                "Cheaper mixed menu marked as the better offer");
             yield return "ui-trade-fair-return";
             ShopClick("Close page");
             yield return null;
@@ -2963,7 +2969,10 @@ namespace CheeseCat.Atelier
             ShopClick("Today");
             yield return null;
             ShopClick("Plan fair");
-            Need(Says("한 개 더 구우려면 재료비 2골드가 더 필요해요.") && s.Cash==5,"No cost warning");
+            Need(Says("한 개 더 구우려면 재료비 2골드가 더 필요해요.") && s.Cash==5 &&
+                KeyNamed("Keep fair board").GetComponent<PaperSurface>().role==PaperRole.Secondary &&
+                KeyNamed("Accept fair board").GetComponent<PaperSurface>().role==PaperRole.Secondary,
+                "Unfunded offer highlighted on the market");
             yield return "ui-trade-fair-cost";
             var jammed=seed.Snapshot();
             jammed.automatic=true;

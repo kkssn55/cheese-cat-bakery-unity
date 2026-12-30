@@ -46,12 +46,9 @@ namespace CheeseCat.Atelier
                 float x=(second ? 1 : -1)*(w+Theme.cardGap)*.5f;
                 var row=Note("Invitation",x,FirstY-U(124),w,U(160)).transform;
                 string name=OrderName(v.Bread);
-                float halfName=U(name.Length*Theme.body*.5f);
-                Draw(row,v.Bread==Bread.None ? Theme.letter : art.RecipePicture(v.Bread),
-                    -halfName-U(8),U(48),U(56),U(56));
-                Label(row,name,Theme.body,U(36),U(48),2*halfName+U(24),TextRow);
-                Label(row,$"주문 {v.InLine}명 · 구매 예상 {v.Buyers}명",Theme.caption,0,-U(8),w-Theme.padding,TextRow);
-                Label(row,$"진열 {v.OnShelf}개 · 준비 중 {v.Preparing}개",Theme.caption,0,-U(48),w-Theme.padding,TextRow);
+                ComparisonLabel(row,v.Bread==Bread.None ? Theme.letter : art.RecipePicture(v.Bread),name,w);
+                Label(row,$"주문 {v.InLine}명 · 구매 예상 {v.Buyers}명",Theme.caption,0,0,w-Theme.padding,TextRow);
+                Label(row,$"진열 {v.OnShelf}개 · 준비 중 {v.Preparing}개",Theme.caption,0,-U(40),w-Theme.padding,TextRow);
                 Footer(second ? "Second choice" : "First choice","한 개에 +"+v.Tip+"골드",()=>
                 {
                     if (!Store.Answer(issue,second)) return;

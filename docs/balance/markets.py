@@ -44,16 +44,41 @@ def check(root):
             else:
                 assert r["prize"] == r["daily"] == 0
 
+    # Derive the two-button treatment independently, from the actual
+    # closing sales and margins, before adding any weekly or daily prizes.
+    with (root / "market_choices.tsv").open(encoding="utf-8") as stream:
+        hints = list(csv.DictReader(stream, delimiter="\t"))
+    assert len(hints) == 576
+    emphasis, conflicts = Counter(), 0
     more, faster, won = Counter(), Counter(), Counter()
     for i, values in enumerate(inputs, 1):
         a, b = pairs[i, 0], pairs[i, 1]
         assert all(tuple(r[k] for k in fields) == values for r in (a, b))
+        hint = hints[i - 1]
+        assert int(hint["pair"]) == i and int(hint["need"]) == 4
+        now, other = (max(0, 4 - r["fairSold"]) for r in (a, b))
+        progress, gain = now - other, b["margin"] - a["margin"]
+        assert (now, other) == (int(hint["remainingNow"]), int(hint["remainingOther"]))
+        assert (progress, gain) == (int(hint["progressChange"]), int(hint["marginChange"]))
+        assert hint["supplyBlocked"] == "0"  # All fixtures begin with room and cash.
+        choice = "Neither"
+        if b["goal"] and b["buyers"] and (progress or gain):
+            if progress >= 0 and gain >= 0:
+                choice = "Change"
+            if progress <= 0 and gain <= 0:
+                choice = "Keep"
+        conflicts += progress * gain < 0
+        assert choice == hint["highlight"], i
+        emphasis[choice] += 1
         diff = b["tradeCash"] - a["tradeCash"]
         sign = (diff > 0) - (diff < 0)
         more[sign] += 1
         won[bool(a["rewardMs"]), bool(b["rewardMs"])] += 1
         if 0 < b["rewardMs"] < (a["rewardMs"] or 300001):
             faster[sign] += 1
+    assert emphasis == {"Keep": 68, "Change": 136, "Neither": 372}
+    assert conflicts == 156
+    print(f"Current orders, no prize. Highlights {dict(emphasis)}, trade-offs {conflicts}")
     assert more == {-1: 357, 0: 1, 1: 218} and faster[-1] == 153
     assert won == {(False, False): 240, (False, True): 112, (True, True): 224}
     print(f"576 pairs. Cash before awards {dict(more)}, earlier finish {dict(faster)}, paid {dict(won)}")

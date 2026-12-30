@@ -427,7 +427,7 @@ namespace CheeseCat.Atelier
         void CheckChoice(Image image)
         {
             var card=image.transform.parent;
-            var title=card.GetComponentInChildren<Text>();
+            var title=card.Find("Choice label").GetComponent<Text>();
             var paper=card.GetComponent<PaperSurface>();
             bool now=title.text.StartsWith("지금 · ",StringComparison.Ordinal);
             Need(paper && paper.Chosen==now && (paper.name=="Current offer")==now,

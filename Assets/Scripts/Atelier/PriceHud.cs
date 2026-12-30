@@ -49,12 +49,7 @@ namespace CheeseCat.Atelier
             {
                 var card=Note(title,side*(w+Theme.cardGap)*.5f,y,w,h).transform;
                 Label(card,title+"   "+count+"명",Theme.body,0,h/2-U(28),w-U(12),U(36),TextAnchor.MiddleCenter,true);
-                if (id!=Bread.None)
-                {
-                    float size=Mathf.Min(U(64),h-U(100));
-                    Draw(card,art.RecipePicture(id),-w*.30f,0,size,size);
-                    Label(card,Name(id),Theme.body,w*.10f,0,w*.72f,TextRow);
-                }
+                if (id!=Bread.None) ComparisonLabel(card,art.RecipePicture(id),Name(id),w,height:0);
                 else Label(card,count==0 ? "한 명도 놓치지 않았어요" : "이전 장부에는 빵 이름이 없어요",
                     Theme.caption,0,-U(8),w-U(12),TextRow);
                 Label(card,amount,Theme.caption,0,-h/2+U(28),w-U(16),TextRow);

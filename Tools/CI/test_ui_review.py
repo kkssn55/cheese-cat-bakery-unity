@@ -201,7 +201,7 @@ class ScreenTests(unittest.TestCase):
 
     def test_only_the_current_offer_is_marked_and_not_pressable(self):
         marker = "Current offer:Card:1:Cream100:Cream100"
-        for page in ("Compare", "Till"):
+        for page in ("Compare", "Till", "Fair"):
             item = dict(self.row, page=page, contacts=self.contacts, cards=3, selected=2,
                         skins=self.skins + "|" + marker)
             self.assertEqual(ui_review.skin_map(item)["Current offer"][:2], ("Card", "1"))

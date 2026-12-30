@@ -241,6 +241,8 @@ static class CounterQuotes
         const long monday=1798383600;
         int pairs=0;
         using var table=File.CreateText("markets.tsv");
+        using var focus=File.CreateText("market_choices.tsv");
+        focus.WriteLine("pair\tneed\tremainingNow\tremainingOther\tprogressChange\tmarginChange\tsupplyBlocked\thighlight");
         table.WriteLine("pair\tbread\tday\tclerk\tbefore\tticket\tgoal\ttag\tchange\tmenu\torders\tbuyers\tfairMax\tallMax\tmarginMax\tfairSold\tallSold\tgross\tmargin\tendMs\tfirstMs\trewardMs\tunits\tweeklySales\treceipts\tprize\tdaily\topening\tcash\ttradeCash");
         foreach (long week in new[]{monday,monday+7*86400})
         foreach (int day in new[]{1,12})
@@ -263,6 +265,9 @@ static class CounterQuotes
             new ShopRun(s).Automate(true);
             var save=s.Snapshot();
             pairs++;
+            if (!s.CompareFair(out var q)) throw new Exception("Missing comparison");
+            focus.WriteLine(string.Join("\t",pairs,q.Need,q.RemainingNow,q.RemainingOther,
+                q.ProgressChange,q.MarginChange,q.SupplyBlocked?1:0,q.Advantage));
             MarketRun(table,pairs,save,false);
             MarketRun(table,pairs,save,true);
         }

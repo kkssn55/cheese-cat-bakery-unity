@@ -132,7 +132,8 @@ namespace CheeseCat.Atelier
             return card;
         }
 
-        void ComparisonLabel(Transform parent,Sprite item,string heading,float width,bool current=false)
+        void ComparisonLabel(Transform parent,Sprite item,string heading,float width,bool current=false,
+            int height=BakeryTheme.KeyArt+BakeryTheme.Tight)
         {
             // Show the existing choice in the same ink as the recipe grid.
             // The paper stays flat. Only the matching footer changes the decision.
@@ -147,11 +148,13 @@ namespace CheeseCat.Atelier
             float side=U(BakeryTheme.KeyArt+BakeryTheme.Tight);
             float gap=U(BakeryTheme.Tight);
             float room=width-side-gap-2*U(BakeryTheme.Related);
-            var picture=Draw(parent,item,0,side,side,side,"Choice");
-            var title=Label(parent,heading,Theme.body,(side+gap)*.5f,side,room,
+            float y=U(height);
+            var picture=Draw(parent,item,0,y,side,side,"Choice");
+            var title=Label(parent,heading,Theme.body,(side+gap)*.5f,y,room,
                 TextRow,TextAnchor.MiddleCenter,true);
+            title.name="Choice label";
             float line=Mathf.Min(room,title.preferredWidth+U(BakeryTheme.ReadingInset));
-            Position(picture.transform,-(line+gap)*.5f,side,side,side);
+            Position(picture.transform,-(line+gap)*.5f,y,side,side);
         }
 
         // The same labelled bread row sits above the price, stock and batch

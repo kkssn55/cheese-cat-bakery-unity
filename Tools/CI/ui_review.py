@@ -144,7 +144,7 @@ def skin_map(row):
                 or result[next(iter(labels))][:2] != ("Card", "0")):
             raise ValueError(f"Wrong wallet or work card on {row['file']}")
         expected.update({"Balance", *labels})
-    elif row["page"] in ("Compare", "Till"):
+    elif row["page"] in ("Compare", "Till", "Fair"):
         # A read-only card carries the same border and badge as a chosen recipe.
         # It sits above a footer action. It must never become another hit target.
         if ("Current offer" in expected

@@ -44,6 +44,8 @@ namespace CheeseCat
         }
     }
 
+    public enum FairChoice { Neither, Keep, Change }
+
     // Compare the active board with one featuring only the requested
     // loaf. If already on that board, compare going back to rotation.
     // None of these counts can award a stamp or book the weekly bonus.
@@ -55,6 +57,31 @@ namespace CheeseCat
         public readonly int Cost;
         public readonly GoalEstimate Supply;
         public readonly MenuEstimate Now,Other,NowBread,OtherBread;
+
+        // Count progress only up to the remaining weekly goal. When both
+        // boards can finish it, a fifth sale only affects the bakery margin.
+        // Never add the collectible prize to a forecast or assume a sale.
+        public int RemainingNow => Math.Max(0,Need-NowBread.Covered);
+        public int RemainingOther => Math.Max(0,Need-OtherBread.Covered);
+        public int ProgressChange => RemainingNow-RemainingOther;
+        public int MarginChange => Other.CoveredMargin-Now.CoveredMargin;
+        public bool SupplyBlocked => Supply.Missing>0 && Supply.Batch==0 || Supply.SpaceAtTargets<0;
+
+        // Leave both actions neutral if the player must decide which
+        // outcome matters more, or the next batch needs their attention.
+        public FairChoice Advantage
+        {
+            get
+            {
+                if (!Automatic || Goal==0 || SupplyBlocked ||
+                    OtherBread.Requests==0 || OtherBread.Buyers==0) return FairChoice.Neither;
+                int margin=MarginChange, progress=ProgressChange;
+                if (margin==0 && progress==0) return FairChoice.Neither;
+                if (margin>=0 && progress>=0) return FairChoice.Change;
+                if (margin<=0 && progress<=0) return FairChoice.Keep;
+                return FairChoice.Neither;
+            }
+        }
 
         internal FairPlan(BakeryBusiness store,BakeryBusiness trial,bool tomorrow,MenuEstimate now,
             MenuEstimate other,MenuEstimate nowBread,MenuEstimate otherBread)

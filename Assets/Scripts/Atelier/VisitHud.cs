@@ -114,27 +114,31 @@ namespace CheeseCat.Atelier
                         if ((menu & (1<<i))!=0) { bread=(Bread)i; break; }
                 string label=menu==0 ? "기본 메뉴" : one ? Name(bread)+"만" : BakeryBusiness.MenuCount(menu)+"종";
                 var card=Note(current ? "Fair now" : "Fair option",side*(w+Theme.cardGap)/2,FirstY-U(112),w,U(140)).transform;
-                Draw(card,one ? art.RecipePicture(bread) : art.Tool("basket"),-w*.5f+U(36),U(44),U(48),U(44));
-                Label(card,(current ? "지금 · " : "변경 · ")+label,Theme.body,U(24),U(44),w-U(76),TextRow,TextAnchor.MiddleCenter,true);
+                ComparisonLabel(card,one ? art.RecipePicture(bread) : art.Tool("basket"),
+                    (current ? "지금 · " : "변경 · ")+label,w,current);
                 Label(card,$"장터 빵 {fair.Requests}건 · 최대 {fair.Covered}개",Theme.caption,0,0,w-U(16),TextRow);
-                Label(card,$"전체 예상 이익 {Signed(all.CoveredMargin)}골드",Theme.caption,0,-U(44),w-U(16),TextRow);
+                Label(card,$"전체 예상 이익 {Signed(all.CoveredMargin)}골드",Theme.caption,0,-U(40),w-U(16),TextRow);
             }
             Choice(-1,plan.Current,plan.NowBread,plan.Now);
             Choice(1,plan.Alternative,plan.OtherBread,plan.Other);
             var supply=plan.Supply;
-            int gap=plan.Other.CoveredMargin-plan.Now.CoveredMargin;
+            string change=plan.MarginChange==0 ? "판매 이익 동일" : "이익 "+Signed(plan.MarginChange)+"골드";
             string advice=plan.OtherBread.Requests==0 ? "이미 받은 주문은 메뉴를 바꿔도 그대로예요." :
                 plan.OtherBread.Buyers==0 ? "장터 빵값이 손님 예산을 넘어요." :
                 !plan.Automatic || plan.Goal==0 ? $"진열 {plan.Stock}개 · 준비 {plan.Preparing}개 · 더 팔려면 직접 구워요" :
                 supply.Missing>0 && supply.FreeSpace==0 ? "진열대가 꽉 찼어요. 먼저 남은 빵을 팔아요." :
                 supply.Missing>0 && supply.Batch==0 ? $"한 개 더 구우려면 재료비 {plan.Cost-supply.CashAfter}골드가 더 필요해요." :
                 supply.SpaceAtTargets<0 ? $"바꾸면 진열대가 {-supply.SpaceAtTargets}칸 모자라요. 수량을 조절해요." :
-                plan.NowBread.Covered>=plan.Need ? "지금 메뉴로도 가능해요. 보상은 따로 받아요." :
-                plan.OtherBread.Covered>=plan.Need ? $"바꾸면 예상 이익 {Signed(gap)}골드 · 보상은 따로 받아요" :
+                plan.RemainingOther==0 && plan.RemainingNow==0 ?
+                    (plan.MarginChange==0 ? "둘 다 목표 가능 · 판매 이익 동일" : "둘 다 목표 가능 · 바꾸면 "+change) :
+                plan.RemainingOther==0 ? "바꾸면 목표 가능 · "+change :
+                plan.RemainingNow==0 ? $"바꾸면 {plan.RemainingOther}개 부족 · {change}" :
+                plan.ProgressChange!=0 && plan.MarginChange!=0 ?
+                    $"부족 {plan.RemainingNow}→{plan.RemainingOther}개 · {change}" :
                 plan.OtherBread.Buyers<plan.OtherBread.Requests ? "예산을 넘는 손님이 있어요. 빵값을 살펴봐요." :
-                "이번 주문만으로 모자라요. 다음 영업일에 이어져요.";
+                $"바꿔도 {plan.RemainingOther}개 부족 · 다음 영업일에 이어져요.";
             Ribbon(advice,FirstY-U(228));
-            Footer("Keep fair board","지금 메뉴 유지",BackPage,-1,false);
+            Footer("Keep fair board","지금 메뉴 유지",BackPage,-1,plan.Advantage==FairChoice.Keep);
             string label=plan.Alternative==0 ? "기본 메뉴로" : Name(id)+"만 팔기";
             Footer("Accept fair board",label,()=>
             {
@@ -147,7 +151,7 @@ namespace CheeseCat.Atelier
                 Post(Foley.Page);
                 ShowPage(Page.Daily);
                 Toast(plan.Alternative==0 ? "기본 메뉴로 돌아왔어요" : "새 주문부터 "+Name(id)+"만 팔아요");
-            },1);
+            },1,plan.Advantage==FairChoice.Change);
         }
 
         Sprite FriendPicture(Familiar cat) => cat==Familiar.Spectacles ? art.Tool("calico") :

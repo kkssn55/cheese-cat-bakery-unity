@@ -206,6 +206,54 @@ namespace CheeseCat.Tests
             Assert.That(Reload(s).Visits.Request!=sunday.Bread && s.Cash==40 && s.Visits.Reward==0);
         }
 
+        // Keep the comparison on identical remaining guests. A week can
+        // outlast this service and its prize is never a till transaction.
+        [TestCase(1, 0, 100, 0, 18, 3, FairChoice.Change)]
+        [TestCase(1, 0, 80, 4, -2, 0, FairChoice.Keep)]
+        [TestCase(12, 0, 120, 0, -7, 2, FairChoice.Neither)]
+        [TestCase(12, 0, 130, 0, -25, 1, FairChoice.Neither)]
+        [TestCase(12, 0, 130, 4, 11, -1, FairChoice.Neither)]
+        [TestCase(1, 7, 80, 2, 5, -1, FairChoice.Neither)]
+        public void CompareWeeklyProgressAndMarginBeforeHighlightingAnAction(
+            int day,int later,int tag,int menu,int margin,int progress,FairChoice choice)
+        {
+            var b=Shop(Monday+later*Day).Snapshot();
+            b.day=day;
+            if (day>1)
+            {
+                b.dining.moreTables=true;
+                b.regulars=2;
+                b.opening=b.cash=180;
+            }
+            Assert.That(BakeryBusiness.TryRestore(b,out var s));
+            var loaf=s.Visits.Request;
+            Assert.That(s.PostMenu(menu) && s.SetGoal(loaf,1) && s.SetTag(loaf,tag));
+            new ShopRun(s).Automate(true);
+            var start=s.Snapshot();
+            Assert.That(s.CompareFair(out var q));
+            Assert.That(q.MarginChange,Is.EqualTo(margin));
+            Assert.That(q.ProgressChange,Is.EqualTo(progress));
+            Assert.That(q.Advantage,Is.EqualTo(choice));
+            Assert.That(q.RemainingNow,Is.InRange(0,4));
+            Assert.That(q.RemainingOther,Is.InRange(0,4));
+            Assert.That(s.MenuSelection==menu && s.Cash==start.cash && s.Sales==0 && !s.CanCollectVisit);
+            var copy=Reload(s);
+            Assert.That(copy.CompareFair(out var again) && again.Equals(q));
+            Assert.That(copy.PostFair(q) && !copy.PostFair(q) && copy.VisitGold==0);
+        }
+
+        [Test]
+        public void FairWithNoAutomaticSupplyDoesNotNudgeThePlayerToSwitch()
+        {
+            var s=Shop();
+            Assert.That(s.CompareFair(out var manual) && manual.Advantage==FairChoice.Neither);
+            new ShopRun(s).Automate(true);
+            Assert.That(s.SetGoal(s.Visits.Request,0));
+            Assert.That(s.CompareFair(out var none) && none.Advantage==FairChoice.Neither);
+            Assert.That(s.SetGoal(s.Visits.Request,1) && !s.PostFair(none));
+            Assert.That(s.CompareFair(out var again) && again.Advantage==FairChoice.Change);
+        }
+
         [Test]
         public void MissingCashOrRoomIsVisibleBeforeSwitchingEvenWhenCustomersWouldPay()
         {
@@ -215,7 +263,7 @@ namespace CheeseCat.Tests
             Assert.That(BakeryBusiness.TryRestore(b,out var s));
             Assert.That(s.CompareFair(out var cash) && cash.OtherBread.Covered==4 &&
                 cash.Supply.Batch==0 && cash.Supply.Missing>0 && cash.Supply.CashAfter==5 &&
-                cash.Cost==7 && cash.Supply.FreeSpace==6);
+                cash.Cost==7 && cash.Supply.FreeSpace==6 && cash.SupplyBlocked && cash.Advantage==FairChoice.Neither);
             // A different purse or occupied shelf invalidates the displayed next batch.
             b.opening=b.cash=40;
             Assert.That(BakeryBusiness.TryRestore(b,out s) && !s.PostFair(cash));
@@ -225,7 +273,8 @@ namespace CheeseCat.Tests
             b.cash-=b.materials;
             Assert.That(BakeryBusiness.TryRestore(b,out s) && !s.PostFair(free));
             Assert.That(s.CompareFair(out var full) && full.Supply.FreeSpace==0 &&
-                full.Supply.SpaceAtTargets<0 && full.Supply.Batch==0 && full.OtherBread.Buyers==4);
+                full.Supply.SpaceAtTargets<0 && full.Supply.Batch==0 && full.OtherBread.Buyers==4 &&
+                full.SupplyBlocked && full.Advantage==FairChoice.Neither);
             Assert.That(s.Cash==10 && s.MenuSelection==0 && s.Stock(Bread.Cheese)==6);
         }
 
