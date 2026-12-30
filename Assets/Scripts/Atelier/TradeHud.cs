@@ -1037,13 +1037,13 @@ namespace CheeseCat.Atelier
             float cardCenter=U(40)+cardHeight*.5f;
             float refill=Mathf.Max(U(228),cardCenter+cardHeight*.5f+Gap+Touch*.5f);
             Panel(MenuW,stocked ? Mathf.Max(U(280),refill+Touch*.5f) : U(280));
-            Title("유지할까, 되돌릴까?");
+            Title(price ? Name(c.bread)+" 가격 비교" : "메뉴별 판매 비교");
             TopLink("See reaction","실제 반응",()=>ShowPage(Page.Reaction));
             string when=Store.PreviewTomorrow ? "내일 주문" : "남은 주문";
             string bread=price ? Name(c.bread) : "전체 메뉴";
             string basis=stocked ? " · 현재 보충 기준" : Store.Automatic ? "" : " · 모두 구우면";
             Line($"{when} · {bread} {keep.Requests}건{basis}",
-                FirstY-U(16),Theme.caption);
+                FirstY-U(16),Theme.caption).color=Theme[Pigment.Cocoa600];
             float w=(Inner-Theme.cardGap)/2;
             void Choice(int side,string label,int selection,MenuEstimate quote)
             {
@@ -1055,8 +1055,10 @@ namespace CheeseCat.Atelier
                 }
                 else BoardHeading(card,selection,label,w,side<0);
                 string buyers=stocked ? $"수요 {quote.Buyers}명 · 가능 {quote.Covered}명" : $"예상 구매 {quote.Buyers}명";
-                Label(card,buyers,Theme.body,0,0,w-U(20),TextRow);
-                Label(card,$"원가 뺀 이익 {Signed(stocked ? quote.CoveredMargin : quote.Margin)}골드",Theme.caption,0,-U(40),w-U(20),TextRow);
+                // Volume and earnings are both decision inputs. Use ink,
+                // not a smaller type size, to set off the supporting row.
+                Label(card,buyers,Theme.body,0,0,w-U(20),TextRow).color=Theme[Pigment.Cocoa600];
+                Label(card,$"원가 뺀 이익 {Signed(stocked ? quote.CoveredMargin : quote.Margin)}골드",Theme.body,0,-U(40),w-U(20),TextRow);
             }
             Choice(-1,"지금",c.after,keep);
             Choice(1,"이전",c.before,undo);
@@ -1081,7 +1083,7 @@ namespace CheeseCat.Atelier
             {
                 Line(gap,FirstY-U(208),Theme.body);
                 Line(price ? "새로 굽는 원가 기준 · 시간과 급여는 제외해요." :
-                    "이전 "+MenuSummary(c.before),FirstY-U(252),Theme.caption);
+                    "이전 "+MenuSummary(c.before),FirstY-U(252),Theme.caption).color=Theme[Pigment.Cocoa600];
             }
             ReactionActions(c,comparison.Advantage);
         }

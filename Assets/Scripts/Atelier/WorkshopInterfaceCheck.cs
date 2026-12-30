@@ -220,6 +220,33 @@ namespace CheeseCat.Atelier
                     "Unexpected shadow on "+paper.name);
         }
 
+        void CheckVisitGoals(PaperSurface[] surfaces)
+        {
+            var goals=surfaces.Where(p=>p.role==PaperRole.Card && p.transform.Find("Goal"))
+                .OrderBy(p=>BoundsOf(p).center.x).ToArray();
+            Need(goals.Length==3,"Missing daily card on "+measure);
+            var names=new[]{"진열한 빵","판매한 빵","매출"};
+            var store=owner.Store;
+            var v=store.Visits;
+            var progress=new[]{$"{v.displayed} / {VisitBook.Trays}개",$"{v.sold} / {VisitBook.Orders}개",
+                $"{v.revenue} / {VisitBook.Earnings}골드"};
+            var pictures=new[]{art.Tool("basket"),art.RecipePicture(store.Featured.Id),art.Tool("coin")};
+            for (int i=0;i<goals.Length;i++)
+            {
+                var card=goals[i];
+                var picture=card.GetComponentsInChildren<Image>().SingleOrDefault(x=>x.name=="Choice");
+                Need(picture && picture.isActiveAndEnabled && picture.color.a>0 && !picture.raycastTarget &&
+                    picture.sprite==pictures[i],"Missing daily picture on "+measure+" / "+names[i]);
+                var labels=card.GetComponentsInChildren<Text>();
+                Need(labels.Length==2 && labels[0].text==names[i] && labels[1].text==progress[i],
+                    "Daily label or amount is detached on "+measure);
+                var bar=BoundsOf(card.transform.Find("Goal"));
+                foreach (var mark in PrintedQuads(labels[1]))
+                    if (mark.width>0 && mark.height>0)
+                        Need(mark.yMin>bar.yMax,"Daily amount touches the progress bar on "+measure+" / "+names[i]);
+            }
+        }
+
         // A clipped or missing price can leave the same number of labels
         // on the card. Check what each visible recipe actually tells the player.
         void CheckRecipes(PaperSurface[] surfaces)
@@ -505,6 +532,7 @@ namespace CheeseCat.Atelier
                 "Conflicting action fills on "+measure);
             foreach (var paper in surfaces) CheckPaper(paper);
             if (managing && hud.ActivePage=="Options") CheckSoundControls(buttons);
+            if (managing && hud.ActivePage=="Daily") CheckVisitGoals(surfaces);
             if (managing) CheckRecipes(surfaces);
             int pictures=CheckArt();
             CheckPrintSpacing(ink);

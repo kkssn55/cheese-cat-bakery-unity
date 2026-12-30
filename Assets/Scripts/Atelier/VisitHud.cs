@@ -22,14 +22,15 @@ namespace CheeseCat.Atelier
         // small phones its height grows independently of the type scale.
         float AlbumSpace => FirstY-FooterY-ActionHeight*.5f-Gap;
 
-        void VisitGoal(int column,Sprite icon,string words,int have,int need,float y,float height)
+        void VisitGoal(int column,Sprite icon,string words,int have,int need,float y,float height,string unit="개")
         {
             float gap=Theme.cardGap,w=(Inner-2*gap)/3;
             var row=Note(words,column*(w+gap),y,w,height).transform;
-            float size=Mathf.Min(U(68),height-U(104));
-            if (size>=U(24)) Draw(row,icon,0,(height-size)*.5f-U(4),size,size);
-            Label(row,words,Theme.caption,0,-height*.5f+U(84),w-U(12),TextRow);
-            Label(row,$"{have} / {need}",Theme.body,0,-height*.5f+U(48),w-U(12),TextRow,TextAnchor.MiddleCenter,true);
+            // Keep the illustration beside its label. Stacking them lost
+            // all three pictures between the compact and regular type scales.
+            ComparisonLabel(row,icon,words,w,height:BakeryTheme.KeyArt-BakeryTheme.Grid);
+            Label(row,$"{have} / {need}{unit}",Theme.body,0,-U(BakeryTheme.ReadingInset),w-2*U(BakeryTheme.Related),
+                TextRow,TextAnchor.MiddleCenter,true);
             float width=w*.76f;
             var track=Gauge(row,"Goal",0,-height*.5f+U(16),width,Theme.gaugeHeight,Pigment.Cream200);
             var step=Gauge(track.transform,"Made",0,0,1,1,have==need ? Pigment.Mint500 : Pigment.Cheese400);
@@ -44,12 +45,12 @@ namespace CheeseCat.Atelier
             TopLink("Album","고양이 수첩",()=>ShowPage(Page.Friends));
             var y=FirstY;
             float height=Mathf.Min(U(164),AlbumSpace-U(152));
-            Line(v.sold==0 ? $"오늘 첫 판매에 도장 한 개   ·   지금 {v.stamps}/7개" :
+            Line(v.sold==0 ? $"첫 판매에 도장 한 개   ·   지금 {v.stamps}/7개" :
                 $"첫 판매 도장 {v.stamps}/7개   ·   쉬어도 이어져요",y-U(16),Theme.body);
             float centre=y-U(36)-height*.5f;
             VisitGoal(-1,art.Tool("basket"),"진열한 빵",v.displayed,VisitBook.Trays,centre,height);
             VisitGoal(0,art.RecipePicture(Store.Featured.Id),"판매한 빵",v.sold,VisitBook.Orders,centre,height);
-            VisitGoal(1,art.Tool("coin"),"매출",v.revenue,VisitBook.Earnings,centre,height);
+            VisitGoal(1,art.Tool("coin"),"매출",v.revenue,VisitBook.Earnings,centre,height,"골드");
             y-=height+U(36);
             // Daily and weekly prizes share a receipt. A completed short
             // mission is always a separate claim, in the other book.
@@ -58,7 +59,7 @@ namespace CheeseCat.Atelier
             string reward=dayDue && fairDue ? $"하루 {v.Prize}골드와 장터 {VisitBook.FestivalGold}골드를 함께 받아요." :
                 dayDue ? $"오늘 세 가지 달성   ·   하루 보상 {v.Prize}골드" :
                 v.collected ? "하루 보상을 받았어요. 내일 또 만나요!" :
-                $"세 가지를 마치면 {v.Prize}골드   ·   한국 자정에 새로 시작해요";
+                $"목표 보상 {v.Prize}골드   ·   한국 자정에 새로 시작해요";
             if (v.Reward>0 && !Store.CanCollectVisit) reward="지갑이 가득 찼어요. 골드를 먼저 써 주세요.";
             Line(reward,y-U(20),Theme.body);
 
