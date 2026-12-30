@@ -206,6 +206,21 @@ class App:
         listing = simctl("spawn", self.udid, "launchctl", "list")
         return any(APP_ID in line and line.split()[0] == str(self.pid) for line in listing.splitlines())
 
+    def process_identity(self):
+        """Host pid, start time and executable of the already verified Simulator app.
+
+        Simulator processes are macOS processes. During recordVideo, another
+        simctl spawn can block for minutes. Pin the same task across the clip,
+        and verify the bundle with launchctl on either side of recording.
+        """
+        if not self.pid or self.pid < 1:
+            return None
+        row = run("/bin/ps", "-p", str(self.pid), "-o", "pid=", "-o", "lstart=", "-o", "comm=", check=False)
+        fields = row.strip().split(maxsplit=6)
+        if len(fields) != 7 or fields[0] != str(self.pid) or not fields[-1].strip():
+            return None
+        return tuple(fields)
+
     def checkpoint(self):
         """Read only the revision, save time and receipt duration from matching simulator saves."""
         missing = Checkpoint(0, 0, 0)
@@ -395,15 +410,18 @@ def expect_village(udid, out, tag):
         game.expect(game.start(), "could not open the village review")
         screens = set()
 
-        def capture(scene):
+        def capture(scene, identity=None):
+            def present():
+                return game.alive() if identity is None else game.process_identity() == identity
+
             marker = directory / scene
             for tick in range(120):
                 if marker.is_file():
                     break
                 time.sleep(.5)
-                if tick % 10 == 9 and not game.alive():
+                if tick % 10 == 9 and not present():
                     break
-            game.expect(marker.is_file() and game.alive(), "did not reach " + scene)
+            game.expect(marker.is_file() and present(), "did not reach " + scene)
             # Let the simulator compositor present the held Unity frame.
             time.sleep(.4)
             png = game.shot(scene).read_bytes()
@@ -423,10 +441,13 @@ def expect_village(udid, out, tag):
         for scene in REVIEW[:-1]:
             capture(scene).unlink()
         start = capture(REVIEW[-1])
+        identity = game.process_identity()
+        game.expect(identity is not None, "could not identify the running village app")
         with record_walk(udid, out / f"{tag}-review-walk.mp4"):
             start.unlink()
             for scene in WALK:
-                capture(scene).unlink()
+                capture(scene, identity).unlink()
+        game.expect(game.process_identity() == identity and game.alive(), "village app changed during recording")
         game.expect("Exception" not in game.log.read_text(errors="replace"), "exception during village review")
     finally:
         if game.pid:

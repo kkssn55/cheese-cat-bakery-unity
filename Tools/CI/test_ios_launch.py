@@ -304,6 +304,24 @@ class IosLaunchTests(unittest.TestCase):
         self.assertNotIn("usedImages", text)
         self.assertIsNone(ios_launch.crash_summary(report.replace(ios_launch.APP_ID, "other.bundle")))
 
+    def test_host_identity_rejects_missing_or_wrong_process(self):
+        game = ios_launch.App("sim", Path("."), "test")
+        with mock.patch.object(ios_launch, "run") as run:
+            self.assertIsNone(game.process_identity())
+            run.assert_not_called()
+            game.pid = 77
+            for text in ("", "77 game", "78 Thu Dec 31 11:43:00 2026 /a path/Game"):
+                run.return_value = text
+                self.assertIsNone(game.process_identity())
+            run.return_value = "   77 Thu Dec 31 11:43:00 2026 /a path/Game\n"
+            before = game.process_identity()
+            self.assertIsNotNone(before)
+            run.return_value = "   77 Thu Dec 31 11:43:01 2026 /a path/Game\n"
+            self.assertNotEqual(before, game.process_identity())
+            run.return_value = "   77 Thu Dec 31 11:43:00 2026 /other/Game\n"
+            self.assertNotEqual(before, game.process_identity())
+            run.assert_called_with("/bin/ps", "-p", "77", "-o", "pid=", "-o", "lstart=", "-o", "comm=", check=False)
+
     def test_alive_uses_the_launched_process(self):
         game = ios_launch.App("sim", Path("."), "test")
         game.pid = 123
@@ -524,10 +542,15 @@ class VillageReviewTests(unittest.TestCase):
             simctl.assert_called_once_with("get_app_container", "sim", ios_launch.APP_ID, "data")
         self.assertEqual(original.read_text(), "existing")
 
-    def review(self, *, duplicate=False, changed=False, stuck=False):
+    def review(self, *, duplicate=False, changed=False, stuck=False, identity=None, exit_after=False):
         scenes = iter(ios_launch.REVIEW + ios_launch.WALK)
         before = ios_launch.Checkpoint(16, 1234, 41)
         after = before._replace(revision=17) if changed else before
+
+        def bundle_alive():
+            self.assertFalse(recorder.called and not recorder.return_value.__exit__.called,
+                             "spawned launchctl alongside recordVideo")
+            return not stuck and not (exit_after and recorder.called)
 
         def simulate(command, *args, **kwargs):
             if command == "get_app_container":
@@ -549,14 +572,27 @@ class VillageReviewTests(unittest.TestCase):
         with mock.patch.object(ios_launch, "simctl", side_effect=simulate) as simctl, \
              mock.patch.object(ios_launch, "record_walk") as recorder, \
              mock.patch.object(ios_launch.App, "checkpoint", side_effect=[before, after]), \
-             mock.patch.object(ios_launch.App, "alive", return_value=not stuck), \
+             mock.patch.object(ios_launch.App, "alive", side_effect=bundle_alive) as alive, \
+             mock.patch.object(ios_launch.App, "process_identity", return_value=("77", "Game"),
+                               side_effect=identity) as host_task, \
              mock.patch.object(ios_launch.time, "sleep"), mock.patch("builtins.print"):
             try:
                 ios_launch.expect_village("sim", self.out, "test")
                 recorder.assert_called_once_with("sim", self.out / "test-review-walk.mp4")
+                self.assertEqual(host_task.call_count, len(ios_launch.WALK) + 2)
+                self.assertEqual(alive.call_count, len(ios_launch.REVIEW) + 1)
             finally:
                 self.assertFalse(self.folder.exists())
                 simctl.assert_called_with("terminate", "sim", ios_launch.APP_ID, check=False)
+
+    def test_recorder_rejects_missing_or_replaced_app(self):
+        with self.assertRaisesRegex(ValueError, "could not identify"):
+            self.review(identity=[None])
+        for task in (None, ("77", "New starter")):
+            with self.assertRaisesRegex(ValueError, "did not reach"):
+                self.review(identity=[("77", "Game"), ("77", "Game"), task])
+        with self.assertRaisesRegex(ValueError, "app changed"):
+            self.review(exit_after=True)
 
     def test_twelve_simulator_screens_with_unchanged_save(self):
         self.review()
