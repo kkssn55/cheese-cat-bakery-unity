@@ -45,7 +45,9 @@ namespace CheeseCat.Atelier
             Application.targetFrameRate = 60;
             QualitySettings.antiAliasing = 2;
             sound = new ShopSound(gameObject,art.sounds);
-            hud = new ShopHud(transform,art,() => SetOpen(true),() => SetOpen(false));
+            Func<double> noticeClock=null;
+            ConfigureNoticeClock(ref noticeClock);
+            hud = new ShopHud(transform,art,() => SetOpen(true),() => SetOpen(false),noticeClock);
             hud.TapSound=TouchFeedback;
             ConfigureCheck();
             music = new VillageMusic(gameObject,art.villageMusic,isolated);
@@ -80,6 +82,8 @@ namespace CheeseCat.Atelier
 
         // Implemented only in the Linux verifier and the simulator review export.
         partial void ConfigureCheck();
+        partial void ConfigureNoticeClock(ref Func<double> read);
+        partial void AdvanceReviewTime(float dt);
 
         OvenDay LoadDay()
         {
@@ -213,6 +217,7 @@ namespace CheeseCat.Atelier
         void Tick(float dt, Vector2 axes)
         {
             clock += dt;
+            AdvanceReviewTime(dt);
             hud.Fit(Safe,Screen.width,Screen.height,Screen.dpi/160);
             opening = Mathf.MoveTowards(opening,inside ? 1 : 0,dt / .64f);
             view.Frame(opening,Safe,Screen.width,Screen.height,hud.PixelDensity);

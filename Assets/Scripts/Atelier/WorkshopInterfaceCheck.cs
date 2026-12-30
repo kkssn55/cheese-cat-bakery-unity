@@ -16,6 +16,20 @@ namespace CheeseCat.Atelier
     public sealed partial class WorkshopEntry
     {
         bool uiReview,storePaper;
+
+        // Give the two displays the same instant. ReadPixels, PNG encoding,
+        // paper measurements and time waiting for the GPU are not play time.
+        // Ordinary launches and real-time recordings still use Unity's clock.
+        double reviewTime;
+        partial void ConfigureNoticeClock(ref Func<double> read)
+        {
+            read=()=>uiReview ? reviewTime : Time.unscaledTimeAsDouble;
+        }
+
+        partial void AdvanceReviewTime(float dt)
+        {
+            if (uiReview) reviewTime+=dt;
+        }
         string measure,metrics;
         int skipped;
 

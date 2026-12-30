@@ -418,7 +418,8 @@ namespace CheeseCat.Atelier
             var before=Store.EstimateBoard(Store.MenuSelection);
             var after=Store.EstimateSign(id,recommend);
             bool limited=Store.Automatic && (before.Uncovered>0 || after.Uncovered>0);
-            string scope=limited ? "보충 기준" : "전체 마진";
+            string scope=limited ? "재고·보충 이익" :
+                Store.PreviewTomorrow ? "내일 주문 이익" : "남은 주문 이익";
             int from=limited ? before.CoveredMargin : before.Margin;
             int to=limited ? after.CoveredMargin : after.Margin;
             changes=from!=to;

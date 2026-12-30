@@ -824,26 +824,29 @@ namespace CheeseCat.Atelier
                     var card=Note(title,side*(w+Theme.cardGap)/2,FirstY-U(108),w,U(140)).transform;
                     ComparisonLabel(card,picture,title,w);
                     Label(card,amount,Theme.body,0,0,w-2*U(BakeryTheme.Related),TextRow);
-                    Label(card,detail,Theme.caption,0,-U(40),w-2*U(BakeryTheme.Related),TextRow);
+                    Label(card,detail,Theme.body,0,-U(40),w-2*U(BakeryTheme.Related),TextRow);
                 }
                 int lost=c.orders-c.bought-c.swapped;
                 string sale=c.bought>0 ? $"판매 {c.bought}건 · {Count(c.receipts)}골드" : "주문한 빵 판매 없음";
-                string paid=c.cheaper>0 ? $"할인 {c.cheaper}건 · 세트와 팁 포함" :
-                    c.bought>0 ? "할인 없이 판매 · 세트와 팁 포함" : c.swapped>0 ?
-                    "대신 판 빵은 장부에 기록해요" : "받은 금액이 없어요";
+                // The observation records the amount received, not its breakdown.
+                // Don't suggest that a set or a tip came with a particular sale.
+                int full=c.bought-c.cheaper;
+                string paid=c.cheaper>0 ? full>0 ? $"제값 {full}건 · 할인 {c.cheaper}건" : $"할인 {c.cheaper}건" :
+                    full>0 ? $"제값 {full}건" : c.swapped>0 ?
+                    "대체 판매는 장부에서" : "받은 금액이 없어요";
                 Result(-1,price ? art.RecipePicture(c.bread) : art.Tool("basket"),$"주문 {c.orders}건",sale,paid);
                 string reason=c.tooDear>0 && c.empty>0 ? $"예산 초과 {c.tooDear} · 품절 {c.empty}" :
                     c.tooDear>0 ? $"예산 초과 {c.tooDear}건" : c.empty>0 ? $"품절 {c.empty}건" :
                     lost>0 ? $"그 외 {c.Passed}건" : c.swapped>0 ? "다른 빵도 팔았어요" : "모두 팔았어요";
                 string more=c.Passed>0 && c.Passed!=lost ? $"기타 {c.Passed}건" : "";
-                if (c.swapped>0) more+=(more=="" ? "" : " · ")+$"다른 빵으로 변경 {c.swapped}건";
+                if (c.swapped>0) more+=(more=="" ? "" : " · ")+$"다른 빵 {c.swapped}건";
                 if (more=="") more=c.tooDear>0 ? "빵값을 비교해 보세요" : c.empty>0 ? "보충 목표를 확인해 보세요" :
-                    lost>0 ? "예산 초과나 품절은 아니에요" : c.Complete ? "네 명의 반응을 다 모았어요" :
+                    lost>0 ? "예산과 재고는 충분해요" : c.Complete ? "네 명의 반응을 모았어요" :
                     $"다음 {CounterSample.Size-c.guests}명도 지켜봐요";
                 Result(1,art.Tool("book"),lost>0 ? $"놓친 주문 {lost}건" : "놓친 주문 없음",reason,more);
             }
             Line(price ? c.orders==0 ? "위에서 두 가격의 예상 판매를 비교해 보세요." :
-                "이 빵을 찾은 주문만 세요. 전체 매출은 장부에 있어요." :
+                "이 빵을 찾은 손님만 세요. 금액은 실제 매출이에요." :
                 $"새 손님 {c.guests}/{CounterSample.Size}명 · 자리를 비운 동안의 판매는 따로 세요.",FirstY-U(204),Theme.body);
             Line(price ? "가격을 되돌려도 받은 주문과 매출은 그대로예요." :
                 "이전 "+MenuSummary(c.before),FirstY-U(244),Theme.caption);
@@ -956,13 +959,15 @@ namespace CheeseCat.Atelier
         void ReactionActions(CounterSample c)
         {
             bool price=c.kind==ChangeKind.Price;
-            Footer("Keep change","그대로 두기",()=>ShowPage(Page.Advice),1);
-            Footer("Undo change",price ? "이전 가격으로" : "이전 메뉴로",()=>
+            string keep=price ? BakeryBusiness.TagPrice(c.bread,c.after)+"골드 유지" : "지금 메뉴 유지";
+            string revert=price ? BakeryBusiness.TagPrice(c.bread,c.before)+"골드로 복구" : "이전 메뉴로";
+            Footer("Keep change",keep,()=>ShowPage(Page.Advice),1);
+            Footer("Undo change",revert,()=>
             {
                 if (!Store.RevertChange(c)) { BackPage(); return; }
                 Post(Foley.Page);
                 ShowPage(Page.Advice);
-                Toast(price ? "이전 빵값으로 복구" : "이전 메뉴로 복구");
+                Toast(price ? revert : "이전 메뉴로 복구");
             },-1,false);
         }
 

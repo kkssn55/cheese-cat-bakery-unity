@@ -256,7 +256,7 @@ namespace CheeseCat.Atelier
         Text panelGold;
         string budgetNote;
         int debit;
-        float spentAt;
+        double spentAt;
 
         void Budget(string note)
         {
@@ -275,7 +275,7 @@ namespace CheeseCat.Atelier
         {
             if (panelGold)
             {
-                spentAt=Time.unscaledTime;
+                spentAt=noticeTime();
                 debit=price;
                 BalanceText(debit);
             }
@@ -287,7 +287,7 @@ namespace CheeseCat.Atelier
         void FinishDebit()
         {
             if (debit<=0 || !panelGold) return;
-            float left=Mathf.Clamp01(1-(Time.unscaledTime-spentAt)/.28f);
+            float left=Mathf.Clamp01(1-(float)(noticeTime()-spentAt)/.28f);
             BalanceText(Mathf.RoundToInt(debit*left*left));
             if (left<=0) debit=0;
         }

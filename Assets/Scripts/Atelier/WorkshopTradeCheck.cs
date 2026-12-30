@@ -226,6 +226,8 @@ namespace CheeseCat.Atelier
             foreach (var v in Live(14)) yield return v;
             Need(!CameraPlan.Focusing && s.Tables==4 && s.Mission.Progress>0,"Lost first shift after purchase");
             RoundTrip();
+            if (uiReview) Need(Says("테이블 완성 · 30골드 사용"),
+                "The same one-second purchase receipt must survive at every resolution");
             yield return "ui-trade-first-floor";
             // The automatic cook may already have paid for another tray while
             // the camera showed the window seats. Compare cash at menu entry.
@@ -434,7 +436,7 @@ namespace CheeseCat.Atelier
             ShopClick("Skip purchase");
             yield return null;
             ShopClick("Special");
-            Need(s.Special==Bread.None && Says("추천 시 전체 마진 +26→+29"),
+            Need(s.Special==Bread.None && Says("추천 시 남은 주문 이익 +26→+29"),
                 "Missing whole-shop comparison for the suggested loaf");
             for (int tier=-1;tier<=1;tier++)
             {
@@ -447,7 +449,7 @@ namespace CheeseCat.Atelier
                 Says("3명 · 이익 +15") && Says("1명 · 이익 +7"),"Price comparison lost a trade-off or changed the counter");
             yield return "ui-trade-suggested";
             ShopClick("Promote");
-            Need(s.Special==Bread.Cheese && Says("해제 시 전체 마진 +29→+26"),
+            Need(s.Special==Bread.Cheese && Says("해제 시 남은 주문 이익 +29→+26"),
                 "No sign or missing cost of removing it");
             yield return "ui-trade-special";
             ShopClick("Fine price");
@@ -460,7 +462,7 @@ namespace CheeseCat.Atelier
             for (int i=0;i<6;i++) { ShopClick("Dearer"); if (tradeFilm) yield return null; }
             ShopClick("Apply price");
             Need(s.Price(Bread.Cheese)==13 && Says("10→13골드 · 수요 3→0명") &&
-                Says("직접 설정 13골드 · 해제 시 전체 마진 +11 유지"),
+                Says("직접 설정 13골드 · 해제 시 남은 주문 이익 +11 유지"),
                 "Missing custom tag or change in demand after moving the price slider");
             yield return null;
             ShopClick("Close page");
@@ -496,7 +498,8 @@ namespace CheeseCat.Atelier
             yield return "ui-trade-reaction";
             ShopClick("Read reaction");
             Need(s.RecentChange.receipts==10 && s.RecentChange.cheaper==1 && s.RecentChange.bought==1 &&
-                Says("판매 1건 · 10골드") && Says("할인 1건 · 세트와 팁 포함") && Says("놓친 주문 없음"),
+                Says("판매 1건 · 10골드") && Says("할인 1건") && Says("13골드 유지") &&
+                Says("10골드로 복구") && Says("놓친 주문 없음"),
                 "Expected tag instead of real receipts");
             RoundTrip();
             yield return "ui-trade-sample-price";
@@ -518,7 +521,8 @@ namespace CheeseCat.Atelier
             int cashBeforeReview=s.Cash;
             var sampleBefore=s.RecentChange;
             ShopClick("Review decision");
-            Need(Says("실제 반응"),"A completed trial opened the ledger instead of the comparison");
+            Need(Says("실제 반응") && Says("13골드 유지") && Says("10골드로 복구"),
+                "Comparison and actual receipts must offer the same two prices");
             yield return null;
             ShopClick("Close page");
             Need(Says("가게 한눈에") && s.Cash==cashBeforeReview && sampleBefore.Equals(s.RecentChange),
@@ -533,7 +537,8 @@ namespace CheeseCat.Atelier
             int keep=s.Cash;
             ShopClick("Undo change");
             Need(s.Cash==keep && s.Price(Bread.Cheese)==10 && s.RecentChange.guests==0 &&
-                s.RecentChange.before==130 && s.RecentChange.after==100,"Reversion rolled back cash or re-used old results");
+                s.RecentChange.before==130 && s.RecentChange.after==100 && Says("10골드로 복구"),
+                "Reversion rolled back cash, re-used old results or lost the price confirmation");
             yield return "ui-trade-reverted";
             ShopClick("Close page");
 
@@ -1350,17 +1355,11 @@ namespace CheeseCat.Atelier
             yield return "ui-trade-pair";
             if (uiReview && !tradeFilm)
             {
-                // The purchase notice expires in wall time. PNG encoding takes
-                // longer at 3x scale, so do not race that timer while comparing
-                // the three camera positions. The preceding frame records the
-                // purchase and the next three show the unobstructed shop.
+                // Let only the notice settle. Neither kitchen work nor
+                // a slow screenshot should move the camera comparison.
+                AdvanceReviewTime(2.25f);
+                hud.Fit(Safe,Screen.width,Screen.height,Screen.dpi/160);
                 var notice=hud.Safe.Find("Notice");
-                double limit=Time.unscaledTimeAsDouble+2.5;
-                while (notice && notice.gameObject.activeInHierarchy && Time.unscaledTimeAsDouble<limit)
-                {
-                    yield return null;
-                    hud.Fit(Safe,Screen.width,Screen.height,Screen.dpi/160);
-                }
                 Need(!notice || !notice.gameObject.activeInHierarchy,"Purchase notice covered the camera review");
             }
             Vector2 mid=Safe.center;
@@ -1801,10 +1800,10 @@ namespace CheeseCat.Atelier
             Need(s.Promote(Bread.Croissant),"Missing plain sign");
             yield return null;
             ShopClick("Calendar");
-            Need(Says("치즈빵 추천 시 전체 마진 +38→+29"),"No forewarning on the calendar");
+            Need(Says("치즈빵 추천 시 남은 주문 이익 +38→+29"),"No forewarning on the calendar");
             yield return "ui-trade-sign-cost";
             ShopClick("Special");
-            Need(Says("추천 시 전체 마진 +38→+29") &&
+            Need(Says("추천 시 남은 주문 이익 +38→+29") &&
                 s.Featured.Id==Bread.Croissant && s.Special==Bread.None && s.Cash==sign.cash,
                 "Tip hid the displaced croissant or a quote committed the change");
             yield return "ui-trade-sign-compare";
@@ -3108,8 +3107,12 @@ namespace CheeseCat.Atelier
                 Says("오늘의 빵 · 크루아상"),"Original loaf not restored");
             // A small sheet lends its heading to the success toast. Ensure the
             // heading returns when the toast expires, without changing the sign.
-            double afterNotice=Time.unscaledTimeAsDouble+2.25;
-            while (Time.unscaledTimeAsDouble<afterNotice) yield return null;
+            if (uiReview) AdvanceReviewTime(2.25f);
+            else
+            {
+                double afterNotice=Time.unscaledTimeAsDouble+2.25;
+                while (Time.unscaledTimeAsDouble<afterNotice) yield return null;
+            }
             hud.Fit(Safe,Screen.width,Screen.height,Screen.dpi/160);
             Need(Says("크루아상") && !Says("오늘의 빵 · 크루아상") && s.Featured.Id==Bread.Croissant,
                 "Restored title still covered by the notice");

@@ -349,6 +349,7 @@ namespace CheeseCat.Atelier
         bool goalReady, reactionReady;
         void TickBakery(float dt)
         {
+            AdvanceReviewTime(dt);
             hud.Fit(Safe,Screen.width,Screen.height,Screen.dpi/160);
             var store=owner.Store;
             if (hud.FrameTables()) CameraPlan.Home();

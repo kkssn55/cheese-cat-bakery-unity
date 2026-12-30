@@ -637,6 +637,9 @@ namespace CheeseCat.Tests
                 Canvas.ForceUpdateCanvases();
                 texts=hud.Safe.GetComponentsInChildren<BakeryText>();
                 Row("판매 1건","28골드");
+                Row("제값","1건");
+                Row(BakeryBusiness.TagPrice(Bread.Cake,120)+"골드","복구");
+                Row(BakeryBusiness.TagPrice(Bread.Cake,100)+"골드","유지");
                 Row("예산 초과 2","품절 1");
                 Assert.That(store.RecentChange,Is.EqualTo(day.change));
             }
@@ -914,6 +917,57 @@ namespace CheeseCat.Tests
             finally { Object.DestroyImmediate(parent); }
         }
 
+        [TestCase(1136,640,0,0,2)]
+        [TestCase(2622,1206,186,60,3)]
+        public void GrowthDebitAndReceiptUseTheSameClockEvenWhenReadingBackPixels(
+            int w,int h,int sides,int bottom,int density)
+        {
+            var seed=new BakeryBusiness();
+            seed.StartService();
+            var book=seed.Snapshot();
+            book.cash=book.opening=200;
+            Assert.That(BakeryBusiness.TryRestore(book,out var store));
+            var parent=new GameObject("Read the expansion receipt");
+            try
+            {
+                double now=100;
+                using var hud=new ShopHud(parent.transform,WorkshopArt.Load(),()=>{},()=>{},()=>now);
+                var safe=new Rect(sides,bottom,w-2*sides,h-bottom);
+                void Read() => PaperContrast.Fit(hud,safe,w,h,density);
+                void Click(string name) =>
+                    Array.Find(hud.Safe.GetComponentsInChildren<PaperButton>(),b=>b.name==name).onClick.Invoke();
+                bool Starts(string value) => Array.Exists(hud.Safe.GetComponentsInChildren<Text>(),
+                    t=>t.text.StartsWith(value,StringComparison.Ordinal));
+
+                Read();
+                hud.ConnectBakery(new ShopRun(store),()=>{},v=>{},v=>{},()=>{},()=>{},()=>{},new VillageMix(),()=>{});
+                hud.MainStore(false);
+                Click("Ledger");
+                Click("Growth");
+                Click("Grow Floor");
+                Click("Confirm growth");
+                Assert.That(store.Cash,Is.EqualTo(80));
+                Assert.That(store.Purchases,Is.EqualTo(120));
+                var notice=hud.Safe.Find("Notice");
+                Assert.That(notice.gameObject.activeSelf);
+                for (int i=0;i<12;i++) Read();
+                Assert.That(Starts("보유 200골드"));
+                now+=.14;
+                Read();
+                Assert.That(Starts("보유 110골드"));
+                now+=.86;
+                Read();
+                Assert.That(Starts("보유 80골드"));
+                Assert.That(notice.gameObject.activeSelf);
+                now+=1.25;
+                Read();
+                Assert.That(!notice.gameObject.activeSelf);
+                Assert.That(Starts("보유 80골드"));
+                Assert.That(store.Purchases,Is.EqualTo(120));
+            }
+            finally { Object.DestroyImmediate(parent); }
+        }
+
         [Test]
         public void PurchaseNoticeKeepsItsInkThroughTheLastVisibleFrame()
         {
@@ -1158,6 +1212,8 @@ namespace CheeseCat.Tests
                 hud.Today();
                 bool Says(string value) => Array.Exists(hud.Safe.GetComponentsInChildren<Text>(),t=>t.text==value);
                 Assert.That(Says($"수요 3명 · 판매 최대 {ready}명 · {3-ready}개 부족"));
+                Assert.That(Array.Exists(hud.Safe.GetComponentsInChildren<Text>(),
+                    t=>t.text.StartsWith("추천 시 재고·보충 이익 ")));
                 for (int tier=-1;tier<=1;tier++)
                 {
                     var button=Array.Find(hud.Safe.GetComponentsInChildren<PaperButton>(),b=>b.name=="Price "+tier);
