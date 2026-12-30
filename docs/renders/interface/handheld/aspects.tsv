@@ -1,0 +1,43 @@
+﻿장면	파일	화면	작은글	큰글	작은그림	큰그림	작은문구	큰문구
+12	continuous/return-off.png	Return	14	11	6	6	판매 | 0개 | 매출 | 0 | 0 | 재료비	판매 0개 | 매출 0 | 재료비 0
+14	continuous/return-line.png	Floor	22	21	14	14	품절 | 2명 30초	치즈빵 품절 / 2명 대기 · 30초
+15	continuous/return-haggle.png	Floor	22	21	14	14	예산 8 | 14초	비싸요 · 8골드 / 남은 시간 14초
+16	continuous/return-summary.png	Return	14	11	6	6	판매 | 7개 | 매출 | 94 | 재료비 | 45	판매 7개 | 매출 94 | 재료비 45
+21	continuous/return-capped.png	Return	14	11	6	6	판매 | 137개 | 매출 | 1,802 | 재료비 | 694	판매 137개 | 매출 1,802 | 재료비 694
+23	continuous/return-funds.png	Return	14	11	6	6	판매 | 0개 | 매출 | 0 | 0 | 재료비	판매 0개 | 매출 0 | 재료비 0
+36	continuous/growth-delivery.png	Floor	23	21	15	15	품절 | 23초 | 2명	치즈빵 품절 / 2명 대기 · 23초
+37	continuous/growth-floor.png	Floor	23	21	15	15	품절 | 22초 | 2명	치즈빵 품절 / 2명 대기 · 22초
+48	continuous/growth-return.png	Return	15	12	6	6	판매 | 41개 | 매출 | 480 | 재료비 | 176	판매 41개 | 매출 480 | 재료비 176
+54	continuous/prep-ready.png	Floor	22	21	16	16	준비됨 | 2명 26초	치즈빵 준비됨 / 2명 대기 · 26초
+76	interface/ui-trade-milk-next.png	Floor	22	21	15	15	품절 | 2명 30초	치즈빵 품절 / 2명 대기 · 30초
+82	interface/ui-trade-short.png	Floor	22	21	13	13	품절 | 2명 30초	치즈빵 품절 / 2명 대기 · 30초
+85	interface/ui-trade-focus.png	Floor	23	22	13	13	품절 | 2명 30초	치즈빵 품절 / 2명 대기 · 30초
+86	interface/ui-trade-four.png	Floor	23	22	13	13	품절 | 2명 29초	치즈빵 품절 / 2명 대기 · 29초
+90	interface/ui-trade-calendar.png	Floor	22	21	13	13	품절 | 2명 29초	치즈빵 품절 / 2명 대기 · 29초
+98	interface/ui-trade-expensive.png	Floor	22	21	14	14	예산 10 | 14초	비싸요 · 10골드 / 남은 시간 14초
+112	interface/ui-trade-serve.png	Floor	22	21	12	12	빵 | 건네기	눌러서 건네기
+142	interface/ui-trade-return-stock.png	Return	14	11	6	6	판매 | 0개 | 매출 | 0 | 0 | 재료비	판매 0개 | 매출 0 | 재료비 0
+152	interface/ui-trade-loyal.png	Floor	22	21	15	15	+12 | 팁 2 포함	+12 골드 / 팁 2골드 포함
+156	interface/ui-trade-serving.png	Floor	22	21	12	12	세트 | 건네기	우유 세트 건네기
+164	interface/ui-trade-register.png	Floor	22	21	15	15	쿠키 | 계산 중	쿠키가 계산 중이에요
+170	interface/ui-trade-stamps.png	Pins	9	10	7	7	계산과 재료 도장 두 배   ·   배지 없음   ·   배지 1개만 착용 | 계산 한 번에 피로 -1 · 최저 효율 80%   ·   금배지까지 18번	계산과 재료 도장 두 배   ·   배지 없음 | 계산 한 번에 피로 -1 · 최저 효율 80% | 금배지까지 18번 · 배지는 한 번에 하나만 달아요.
+171	interface/ui-trade-apprentice.png	Pins	9	10	7	7	계산과 재료 도장 두 배   ·   배지 없음   ·   배지 1개만 착용	계산과 재료 도장 두 배   ·   배지 없음 | 한 번에 한 가지 · 배지를 바꿔도 업무는 그대로예요.
+172	interface/ui-trade-worn.png	Pins	10	11	8	8	계산과 재료 도장 두 배   ·   계산 배지 착용   ·   배지 1개만 착용 | 계산 한 번에 피로 -1 · 최저 효율 80%   ·   금배지까지 18번	계산과 재료 도장 두 배   ·   계산 배지 착용 | 계산 한 번에 피로 -1 · 최저 효율 80% | 금배지까지 18번 · 배지는 한 번에 하나만 달아요.
+174	interface/ui-trade-gold-pin.png	Pins	9	10	7	7	진열과 반죽 도장 두 배   ·   배지 없음   ·   배지 1개만 착용	진열과 반죽 도장 두 배   ·   배지 없음 | 한 번에 한 가지 · 배지를 바꿔도 업무는 그대로예요.
+176	interface/ui-trade-pin-switch.png	Pins	9	10	8	8	계산과 재료 도장 두 배   ·   계산 배지 착용   ·   배지 1개만 착용 | 재료 한 번에 피로 -1 · 최저 효율 80%   ·   금배지까지 12번	계산과 재료 도장 두 배   ·   계산 배지 착용 | 재료 한 번에 피로 -1 · 최저 효율 80% | 금배지까지 12번 · 배지는 한 번에 하나만 달아요.
+182	interface/ui-trade-pair.png	Floor	23	22	15	15	굽는 중 | 2명 28초	치즈빵 굽는 중 / 2명 대기 · 28초
+183	interface/ui-trade-pan.png	Floor	24	22	16	16	굽는 중 | 28초 | 2명	치즈빵 굽는 중 / 2명 대기 · 28초
+184	interface/ui-trade-near.png	Floor	24	23	15	15	28초 | 2명	2명 28초
+185	interface/ui-trade-far.png	Floor	24	22	15	15	굽는 중 | 27초 | 2명	치즈빵 굽는 중 / 2명 대기 · 27초
+228	interface/ui-trade-decor-return.png	Return	15	12	6	6	판매 | 239개 | 매출 | 4,036 | 재료비 | 1,540	판매 239개 | 매출 4,036 | 재료비 1,540
+242	interface/ui-trade-carry-clock.png	Floor	23	22	15	15	굽는 중 | 2명 30초	치즈빵 굽는 중 / 2명 대기 · 30초
+243	interface/ui-trade-carry-choice.png	Floor	22	21	14	14	완성 | 2명 26초	치즈빵 완성 / 2명 대기 · 26초
+249	interface/ui-trade-ticket-baking.png	Floor	22	21	14	14	굽는 중 | 2명 20초	치즈빵 굽는 중 / 2명 대기 · 20초
+264	interface/ui-trade-wait-short.png	Floor	22	21	13	13	품절 | 2명 30초	치즈빵 품절 / 2명 대기 · 30초
+269	interface/ui-trade-wait-on.png	Floor	23	22	13	13	품절 | 2명 30초	치즈빵 품절 / 2명 대기 · 30초
+287	interface/ui-trade-mill-door.png	Floor	22	21	13	13	품절 | 2명 30초	치즈빵 품절 / 2명 대기 · 30초
+289	interface/ui-trade-mill-flour.png	Floor	23	22	14	14	준비 중 | 2명 30초	치즈빵 준비 중 / 2명 대기 · 30초
+290	interface/ui-trade-mill-mix.png	Floor	22	21	15	15	반죽 중 | 2명 24초	치즈빵 반죽 중 / 2명 대기 · 24초
+312	interface/ui-trade-fair-hold.png	Floor	22	21	13	13	품절 | 2명 30초	크루아상 품절 / 2명 대기 · 30초
+327	interface/ui-trade-route-sale.png	Floor	22	21	16	16	본점 10 | 역 앞 11	본점 +10골드 / 역 앞점 +11골드
+328	interface/ui-trade-route-tip.png	Floor	23	21	16	16	본점 12 | 공원 12 | 팁 2	본점 +12 (팁 2 포함) / 공원점 +12골드
