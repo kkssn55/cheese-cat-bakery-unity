@@ -632,6 +632,28 @@ class PriceRecoveryTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "unmet"):
             verify_recovery(self.rows)
 
+    def test_skipped_ticket_moves_the_recovery_to_the_next_day(self):
+        self.rows[3]["change"]["skipTicket"] = True
+        for i, row in enumerate(self.rows[4:8], 2):
+            row["completed"] = i
+            row["change"].update(orders=(i-1)//2, tooDear=(i-1)//2)
+        self.rows[-2]["completed"] = 5
+        sale = self.rows[-1]
+        sale.update(day=2, completed=1, opening=18, cash=28, materials=0,
+                    yesterdayMaterials=22, yesterdaySales=0)
+        verify_recovery(self.rows)
+        sale.update(cash=23, materials=5)
+        verify_recovery(self.rows)
+        for field, value in (("day", 3), ("completed", 2), ("yesterdaySales", 10),
+                             ("opening", 40), ("yesterdayMaterials", 0), ("materials", 27),
+                             ("cash", 28)):
+            with self.subTest(field=field):
+                previous = sale[field]
+                sale[field] = value
+                with self.assertRaises(RuntimeError):
+                    verify_recovery(self.rows)
+                sale[field] = previous
+
     def test_resume_cannot_sell_one_bun_twice(self):
         self.rows[-1].update(sales=20, cash=38)
         with self.assertRaisesRegex(RuntimeError, "first sale"):

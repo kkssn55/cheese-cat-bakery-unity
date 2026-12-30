@@ -17,7 +17,7 @@ import sys
 from tempfile import TemporaryDirectory
 import time
 
-from shop_input import MINT, YELLOW, Shop, wait_for
+from shop_input import MINT, MISSION, YELLOW, Shop, wait_for
 from shop_trace import check, read_both, verify_receipt_frames, verify_returns
 import village_audio
 
@@ -31,10 +31,15 @@ class Till(Shop):
         self.profile, self.player, self.data = profile, player, data
 
     def on_slip(self):
-        return self.colour(475, 298, YELLOW) and self.pixels(290, 74, 110, 45)[:, :, 0].mean() > 192
+        return self.colour(473, 312, YELLOW) and self.pixels(290, 74, 110, 45)[:, :, 0].mean() > 192
+
+    def wait_for_return(self, exe):
+        # A cold software-rendered launch can spend several seconds on the
+        # illustrated cover. Don't tap any part of it to focus the window.
+        self.focus_when(exe, self.on_slip, "start", timeout=90)
 
     def at_shop(self):
-        return self.colour(614, 40, MINT) and self.pixels(358, 345, 49, 26)[:, :, 0].mean() > 156
+        return self.colour(678, 34, MINT) and self.pixels(358, 345, 49, 26)[:, :, 0].mean() > 156
 
     def check(self, label, condition, timeout=15):
         start = time.monotonic()
@@ -125,11 +130,11 @@ def away(exe, dest):
         time.sleep(32)
 
         with session("two") as s:
-            s.focus_when(exe, s.on_slip)
+            s.wait_for_return(exe)
             s.check("off-return", lambda b: b["returnSlip"]["elapsed"] >= 30)
             time.sleep(2.6)
-            s.tap("continue", (490, 313))
-            s.tap("enable", (743, 344), .20, .7)
+            s.tap("continue", (514, 325), .34, ready=lambda: s.colour(225, 45, MINT))
+            s.tap("enable", (743, 344), .34, .7, ready=s.at_shop)
             s.check("cooking", lambda b: b["automatic"] and b["savedMode"] == 2 and
                     b["step"] == 3 and b["cash"] == 25 and b["returnSlip"]["elapsed"] == 0, 35)
             s.save("paid")
@@ -138,40 +143,40 @@ def away(exe, dest):
         time.sleep(182)
 
         with session("three") as s:
-            s.focus_when(exe, s.on_slip)
+            s.wait_for_return(exe)
             s.check("first-receipt", lambda b: b["returnSlip"]["elapsed"] >= 180)
             time.sleep(3.1)
             s.save("receipt")
         closed_at = rows[-1]["savedUtc"]
 
         with session("four") as s:
-            s.focus_when(exe, s.on_slip)
+            s.wait_for_return(exe)
             s.check("receipt-reopened", lambda b: b["savedUtc"] > closed_at)
             time.sleep(2)
-            s.tap("back", (502, 304))
+            s.tap("back", (514, 325), .34, ready=s.at_shop)
             s.check("dismissed", lambda b: b["returnSlip"]["elapsed"] == 0)
-            s.tap("first-task", (111, 117))
+            s.tap("first-task", MISSION)
             time.sleep(1.7)
-            s.tap("serve", (488, 300))
+            s.tap("serve", (514, 306))
             wait_for(s.at_shop, "live floor")
             for n in range(1, 10):
                 s.check(f"sale-{n}", lambda b: b["missionProgress"] == n and b["missionId"] == 0, 108)
                 s.save(f"sale-{n}")
             time.sleep(.65)
-            s.tap("task-done", (111, 118))
+            s.tap("task-done", MISSION)
             s.check("before-reward", lambda b: b["missionProgress"] == 9)
             time.sleep(2)
-            s.tap("claim", (487, 295), .23, .52)
+            s.tap("claim", (514, 306), .23, .52)
             s.check("reward", lambda b: b["missionId"] == 1)
             time.sleep(2.15)
             s.save("next-card")
 
         with session("five") as s:
             s.focus_when(exe, s.at_shop)
-            s.tap("restored", (111, 118))
+            s.tap("restored", MISSION)
             s.check("reward-restored", lambda b: b["missionId"] == 1 and b["returnSlip"]["elapsed"] == 0)
             time.sleep(1.75)
-            s.tap("same-button", (487, 295))
+            s.tap("same-button", (514, 306))
             wait_for(s.at_shop, "live after card")
             again = s.check("no-double-claim", lambda b: b["missionId"] == 1)
             # The same tap now closes the goal. Wait for the next real sale

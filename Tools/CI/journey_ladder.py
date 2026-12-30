@@ -2,7 +2,7 @@
 import json
 import time
 
-from shop_input import CALENDAR, POLICY, SHEET_EXIT, YELLOW
+from shop_input import CALENDAR, MINT, POLICY, SHEET_EXIT, YELLOW
 from shop_trace import LADDER, verify_ladder, verify_purchase
 
 # Position on the 852 x 393 comparison sheet and proof of ownership.
@@ -34,14 +34,9 @@ def play(scene, home):
     paper = (255, 249, 239)
     card = (255, 241, 214)
 
-    def advice():
-        return scene.colour(306, 262, card) and scene.colour(441, 182, paper)
-
-    def choices():
-        return scene.colour(598, 76, paper) and scene.colour(201, 179, card)
-
-    def quote():
-        return scene.colour(572, 167, paper) and not scene.colour(306, 262, card)
+    advice = scene.advice_visible
+    choices = scene.projects_visible
+    quote = scene.quote_visible
 
     samples = []
     trace = scene.out / "ladder.json"
@@ -65,14 +60,35 @@ def play(scene, home):
               b["cash"], b["investment"], b["step"], b["station"], b["park"], flush=True)
         return b
 
+    # A stalled software renderer can consume both edges of a brief tap
+    # together. Only retry navigation from the *same* page, never a purchase
+    # or a toggle. The dispatch key overlaps Profit on the preceding sheet.
+    ivory = (255, 227, 179)
+
+    def policy():
+        return scene.colour(415, 221, YELLOW) and scene.colour(582, 107, ivory)
+
+    def growth():
+        # A second branch adds a yellow target at this same position on
+        # Dispatch. Only Growth has bare paper instead of a village link.
+        return (scene.colour(625, 302, YELLOW) and scene.colour(555, 103, paper)
+                and scene.colour(587, 61, paper))
+
+    def dispatch():
+        return scene.colour(587, 61, ivory) and scene.colour(397, 137, card)
+
     def open_outlet(spot):
-        tap(spot + "-book", POLICY)
-        tap(spot + "-growth", (608, 233))
-        tap(spot + "-dispatch", (562, 312))
+        tap(spot + "-book", POLICY, ready=policy)
+        tap(spot + "-growth", (608, 233), .28, 1.25)
+        if policy() and not growth():
+            tap(spot + "-growth-again", (608, 233), .30, ready=growth)
+        if not growth():
+            raise RuntimeError(spot + " growth sheet did not open")
+        tap(spot + "-dispatch", (562, 312), .28, ready=dispatch)
 
     def close_outlet(spot):
-        tap(spot + "-back", SHEET_EXIT)
-        tap(spot + "-resume", SHEET_EXIT)
+        tap(spot + "-back", SHEET_EXIT, .28, ready=growth)
+        tap(spot + "-resume", SHEET_EXIT, .28, ready=lambda: scene.colour(678, 34, MINT))
 
     def set_contract(spot):
         # Station takes a cheese loaf, park takes a croissant. These are
@@ -80,19 +96,21 @@ def play(scene, home):
         station = spot == "station"
         y = 137 if station else 212
         open_outlet(spot)
-        tap(spot + "-terms", (200, y))
-        tap(spot + "-loaf", (426, 177), .18, 1.25)
-        tap(spot + "-accept", (562, 331))
+        tap(spot + "-terms", (200, y), .28, ready=lambda: scene.colour(640, 332, ivory))
+        tap(spot + "-loaf", (426, 177), .28, 1.25, ready=lambda: scene.colour(640, 331, YELLOW))
+        tap(spot + "-accept", (562, 331), .28, ready=dispatch)
         key = "railOrder" if station else "parkOrder"
         record(spot + "-signed", lambda b: b[key]["current"] == 1)
-        tap(spot + "-automatic", (623, y))
+        # Keep the pointer over the switch until its selected state paints.
+        # Moving it away before Unity polls release correctly cancels the tap.
+        tap(spot + "-automatic", (623, y), .28, ready=lambda: scene.colour(585, y, MINT))
         record(spot + "-enabled", lambda b: b["automaticBranches"] == (1 if station else 3))
         close_outlet(spot)
         # The first delivery lands with a live sale. Capture its ticket
         # once, after paint. Two PNG writes can outlast the customer's exit.
         receipt = record(spot + "-supplied", lambda b: b[spot] > 0 and b["visitTime"] < -1500,
                          360, wait_for_paint=.28)
-        tap(spot + "-receipt-dispatch", (643, 112), .22, .9)
+        tap(spot + "-receipt-dispatch", (643, 112), .22, .9, ready=dispatch)
         # Sample paper above the label in the primary goal (centred for
         # one outlet) and the village link. Both must be on this sheet.
         if not (scene.colour(460 if station else 610, 313, YELLOW) and
@@ -101,7 +119,7 @@ def play(scene, home):
         record(spot + "-checked", lambda b: b["day"] == receipt["day"] and b["sales"] == receipt["sales"])
         close_outlet(spot + "-receipt")
 
-    tap("start-auto", (738, 344), .18, .52)
+    tap("start-auto", (738, 344), .29, .52, ready=lambda: scene.colour(678, 34, MINT))
     record("first-sale", lambda b: b["sales"] > 0 and b["automatic"], 48)
 
     for name, pin, cost in LADDER:
@@ -130,7 +148,7 @@ def play(scene, home):
         # The tap records down/up separately. Take the comparison still after
         # the 0.28 s till animation and the camera move on a newly expanded
         # floor. A 12 fps recording can miss the intermediate frame entirely.
-        tap(name + "-pay", (514, 312), .21, .90)
+        tap(name + "-pay", (514, 312), .28, .90, ready=lambda: not quote())
         bought = record(name + "-bought", owns)
         verify_purchase(before, bought, cost)
         time.sleep(2.0)
@@ -148,10 +166,12 @@ def play(scene, home):
         style, x = (2, 563) if name == "tea" else (1, 289)
         record(name + "-ready", lambda b: b["cash"] >= cost + 28, 1500)
         tap(name + "-open", CALENDAR, ready=advice)
-        tap(name + "-windows", (562, 322))
-        tap(name + "-preview", (x, 194), .18, 2)
+        tap(name + "-windows", (562, 324), .28,
+            ready=lambda: scene.colour(248, 168, card) and scene.colour(632, 311, YELLOW))
+        tap(name + "-preview", (x, 194), .28, 2,
+            ready=lambda: scene.colour(180, 120, card) and scene.colour(642, 123, YELLOW))
         before = record(name + "-before")
-        tap(name + "-pay", (562, 121), .2, .90)
+        tap(name + "-pay", (562, 121), .28, .90, ready=lambda: not scene.colour(180, 120, card))
         after = record(name + "-bought", lambda b: b["dining"]["style"] == style)
         verify_purchase(before, after, cost)
         time.sleep(2.0)

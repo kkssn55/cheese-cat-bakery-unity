@@ -131,7 +131,7 @@ def verify_returns(rows):
 
 
 def verify_recovery(rows):
-    """One ordinary first day. Adjust quantities and prices while the bakery clock is paused."""
+    """Reprice a fresh bakery, allowing the recovered sale to land after rollover."""
     expected = ["target-one", "price-croissant", "price-cheese", "before-baking",
                 "guest-1", "guest-2", "guest-3", "guest-4", "reverted", "recovered"]
     check([r["event"] for r in rows] == expected, "Missing step in repricing")
@@ -139,12 +139,17 @@ def verify_recovery(rows):
         check(not row["automatic"] and row["step"] == 0 and row["materials"] == row["sales"] == 0
               and row["cash"] == 40 and row["targets"][1:3] == [3, 1], "Debit or target drift before baking")
     check(rows[1]["tags"][1:3] == [0, 130], "Incorrect croissant price")
+    skipped = int(rows[3]["change"]["skipTicket"])
     for i, row in enumerate(rows[3:8]):
         check(row["tags"][1:3] == [130, 130] and row["day"] == 1 and row["targets"][1:3] == [3, 1],
               "Tag or goal changed during service")
         c = row["change"]
+        # A skipped cheese ticket means this four-guest sample starts
+        # with a croissant. Only the two cheese requests count as refusals.
+        expected = (i + 1 - skipped) // 2
         check(c["bread"] == 1 and c["before"] == 100 and c["after"] == 130 and c["guests"] == i
-              and c["orders"] == c["tooDear"] == (i + 1) // 2 and not c["receipts"] and not row["sales"],
+              and row["completed"] == (i + skipped if i else 0) and c["orders"] == c["tooDear"] == expected
+              and not c["receipts"] and not row["sales"],
               "Unexpected unmet demand")
     before, undo, sale = rows[-3:]
     check(before["stock"][1:3] == [3, 1] and before["cash"] == 18 and before["materials"] == 22,
@@ -152,10 +157,23 @@ def verify_recovery(rows):
     same(before, undo, "day", "cash", "sales", "materials", "stock", "targets", "completed", "automatic")
     check(undo["tags"][1:3] == [0, 130] and undo["change"]["before"] == 130 and
           undo["change"]["after"] == 100 and not undo["change"]["guests"], "Undo changed the wrong price")
-    same(undo, sale, "day", "tags", "targets", "automatic")
-    check(sale["automatic"] and sale["sales"] == 10 and sale["cash"] + sale["materials"] == 50
-          and sale["stock"][1:3] == [2, 1] and sale["change"]["receipts"] == 10
-          and sale["change"]["bought"] == 1, "Expected a single first sale")
+    same(undo, sale, "tags", "targets", "automatic")
+    # A ticket already on the counter is skipped when we change the tag.
+    # In that case the four observed guests end the day. The next receipt
+    # must open on the carried balance, with the 22 already spent yesterday.
+    bought = sale["materials"] - undo["materials"]
+    if sale["day"] != undo["day"]:
+        check(undo["completed"] == 5 and sale["day"] == undo["day"] + 1
+              and sale["completed"] == 1 and sale.get("opening") == undo["cash"]
+              and sale.get("yesterdaySales") == 0 and sale.get("yesterdayMaterials") == undo["materials"],
+              "Unexpected carryover on repricing")
+        bought = sale["materials"]
+    else:
+        check(sale["completed"] == undo["completed"] + 1, "Skipped a customer on repricing")
+    check(sale["automatic"] and sale["sales"] == 10 and bought in (0, 5)
+          and sale["cash"] + bought == undo["cash"] + 10 and sale["stock"][1:3] == [2, 1]
+          and sale["change"]["receipts"] == 10 and sale["change"]["bought"] == 1,
+          "Expected a single first sale")
 
 
 def verify_kitchen(rows):
