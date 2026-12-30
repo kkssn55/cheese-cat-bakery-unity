@@ -203,7 +203,7 @@ namespace CheeseCat.Atelier
             return x;
         }
 
-        void Selected(Button button,bool on,bool smallBadge=false)
+        void Selected(Component button,bool on,bool smallBadge=false)
         {
             bool tab=Surface(button).role==PaperRole.Tab;
             var fill=tab ? on ? Cheese400 : Cream200 : Cream100;

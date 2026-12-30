@@ -1031,7 +1031,7 @@ namespace CheeseCat.Atelier
                 var card=Note(label,side*(w+Theme.cardGap)/2,FirstY-cardCenter,w,cardHeight).transform;
                 string tag=price ? Count(BakeryBusiness.TagPrice(c.bread,selection))+"골드" :
                     selection==0 ? "기본 메뉴" : BakeryBusiness.MenuCount(selection)+"종";
-                ComparisonLabel(card,price ? art.RecipePicture(c.bread) : art.Tool("basket"),label+" · "+tag,w);
+                ComparisonLabel(card,price ? art.RecipePicture(c.bread) : art.Tool("basket"),label+" · "+tag,w,current:side>0);
                 string buyers=stocked ? $"수요 {quote.Buyers}명 · 가능 {quote.Covered}명" : $"예상 구매 {quote.Buyers}명";
                 Label(card,buyers,Theme.body,0,0,w-U(20),TextRow);
                 Label(card,$"원가 뺀 이익 {Signed(stocked ? quote.CoveredMargin : quote.Margin)}골드",Theme.caption,0,-U(40),w-U(20),TextRow);

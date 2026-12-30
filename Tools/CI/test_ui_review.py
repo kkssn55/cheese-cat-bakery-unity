@@ -199,6 +199,19 @@ class ScreenTests(unittest.TestCase):
                 with self.subTest(bad=damage), self.assertRaises(ValueError):
                     ui_review.skin_map(dict(floor, skins=damage))
 
+    def test_only_the_current_offer_is_marked_and_not_pressable(self):
+        marker = "Current offer:Card:1:Cream100:Cream100"
+        for page in ("Compare", "Till"):
+            item = dict(self.row, page=page, contacts=self.contacts, cards=3, selected=2,
+                        skins=self.skins + "|" + marker)
+            self.assertEqual(ui_review.skin_map(item)["Current offer"][:2], ("Card", "1"))
+            for damage in (dict(page="Deal"), dict(page="Sign"), dict(skins=self.skins, selected=1),
+                           dict(skins=item["skins"].replace(marker, marker.replace(":1:", ":0:")), selected=1),
+                           dict(skins=item["skins"].replace(marker, marker.replace("Cream100", "Cheese400"))),
+                           dict(contacts=self.contacts + "|Current offer:on:9:20:20:90:60")):
+                with self.subTest(page=page, change=damage), self.assertRaises(ValueError):
+                    ui_review.skin_map(dict(item, **damage))
+
     def test_button_identity_and_state_must_match_even_with_equal_counts(self):
         left, = compare_interface.measurements(self.source, (1920, 1080), self.expected)
         left["contacts"] = self.contacts

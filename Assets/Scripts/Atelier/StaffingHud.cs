@@ -185,7 +185,7 @@ namespace CheeseCat.Atelier
             void Side(int side,string label,MenuEstimate q)
             {
                 var card=Note(label,side*(w+Theme.cardGap)/2,FirstY-U(112),w,U(140)).transform;
-                ComparisonLabel(card,side<0 ? StaffPortrait(worker) : JobPicture(next),label,w);
+                ComparisonLabel(card,side<0 ? StaffPortrait(worker) : JobPicture(next),label,w,current:side<0);
                 Label(card,$"예상 판매 {q.Covered}개 · 매출 {q.CoveredReceipts}",Theme.caption,0,0,w-U(20),TextRow);
                 Label(card,$"판매 이익 {Signed(q.CoveredMargin)}골드",Theme.body,0,-U(40),w-U(20),TextRow);
             }

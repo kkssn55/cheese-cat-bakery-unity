@@ -132,8 +132,15 @@ namespace CheeseCat.Atelier
             return card;
         }
 
-        void ComparisonLabel(Transform parent,Sprite item,string heading,float width)
+        void ComparisonLabel(Transform parent,Sprite item,string heading,float width,bool current=false)
         {
+            // Show the existing choice in the same ink as the recipe grid.
+            // The paper stays flat. Only the matching footer changes the decision.
+            if (current)
+            {
+                parent.name="Current offer";
+                Selected(parent,true,smallBadge:true);
+            }
             // Keep the picture and its caption together when the paper grows.
             // Reserve the same margin on both sides, then centre the pair
             // around the column of amounts below it.

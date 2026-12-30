@@ -195,7 +195,7 @@ namespace CheeseCat.Atelier
                     float inset=BakeryTheme.Tight*hud.PaperScale*paper.Face.lossyScale.x;
                     Need(Mathf.Min(bounds.xMax-badge.xMax,bounds.yMax-badge.yMax)+.1f>=inset,
                         "Selection crowds the rim on "+measure+" "+paper.name);
-                    foreach (var label in paper.Face.GetComponentsInChildren<Text>())
+                    foreach (var label in paper.GetComponentsInChildren<Text>())
                         if (label.isActiveAndEnabled)
                             foreach (var glyph in PrintedQuads(label))
                                 if (glyph.width>0 && glyph.height>0)
@@ -396,7 +396,7 @@ namespace CheeseCat.Atelier
             foreach (var button in buttons)
                 Add(button.name,button is PaperTrack track ? track.Knob : button.GetComponent<PaperSurface>());
             foreach (var paper in surfaces)
-                if (paper.name=="Balance" || paper.name=="Task" || paper.name=="Baking")
+                if (paper.name=="Balance" || paper.name=="Task" || paper.name=="Baking" || paper.name=="Current offer")
                     Add(paper.name,paper);
             records.Sort(StringComparer.Ordinal);
             return string.Join("|",records);
@@ -428,7 +428,15 @@ namespace CheeseCat.Atelier
         {
             var card=image.transform.parent;
             var title=card.GetComponentInChildren<Text>();
+            var paper=card.GetComponent<PaperSurface>();
+            bool now=title.text.StartsWith("지금 · ",StringComparison.Ordinal);
+            Need(paper && paper.Chosen==now && (paper.name=="Current offer")==now,
+                "Wrong active comparison on "+measure);
             var picture=BoundsOf(image);
+            if (now)
+                Need(!paper.GetComponent<Selectable>() && !paper.GetComponent<Image>().raycastTarget &&
+                    paper.Drop==0 && !picture.Overlaps(BoundsOf(paper.Face.Find("Chosen"))),
+                    "Active comparison masks the action on "+measure);
             var marks=PrintedQuads(title).Where(q=>q.width>0 && q.height>0).ToArray();
             float start=marks.Min(q=>q.xMin),end=marks.Max(q=>q.xMax);
             float gap=start-picture.xMax;
