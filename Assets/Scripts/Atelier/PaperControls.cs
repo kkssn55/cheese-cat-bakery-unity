@@ -439,6 +439,7 @@ namespace CheeseCat.Atelier
 
         void HideNotice()
         {
+            investmentReceipt=null;
             if (message) message.gameObject.SetActive(false);
             if (raisedHeading)
             {

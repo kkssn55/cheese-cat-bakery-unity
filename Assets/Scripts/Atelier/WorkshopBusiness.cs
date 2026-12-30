@@ -369,7 +369,12 @@ namespace CheeseCat.Atelier
             var pepper=store.Record(1);
             int sales=store.Sales, dayBefore=store.Day, missed=store.Missed, priced=store.PriceLosses;
             bool changed=store.Advance(ms);
+            // The counter may have just sold a milk set, paid wages, or
+            // rolled over to tomorrow. Only count the kitchen's own spend.
+            int beforeMix=store.Materials;
             owner.Tick(dt);
+            if (owner.SideStarted || owner.Reached==WorkPlace.Board)
+                hud.ShowBatchCost(store.Materials-beforeMix);
             if (!hadMail && store.HasLetter)
             {
                 changed=true;

@@ -1183,10 +1183,38 @@ namespace CheeseCat.Atelier
                 if (!Store.Improve(item)) return;
                 Purchased(item);
                 ShowPage(Page.Floor);
-                Notify(item==FitOut.Staff ? StaffName(Store.Staff-1)+" 출근 · "+Jobs[(int)Store.Role(Store.Staff-1)] :
-                    ShortProject(item)+" 완성 · "+Count(p.Cost)+"골드 사용");
+                InvestmentReceipt(item,p.Cost);
             },1,!low);
             if (!p.Ready) Disabled(buy,why);
+        }
+
+        // Only the live purchase notice may gain a second line item. Closing
+        // it or showing any newer message must also retire this receipt.
+        string investmentReceipt;
+        int mixingPaid;
+
+        void InvestmentReceipt(FitOut item,int price)
+        {
+            string name=item==FitOut.Staff ? StaffName(Store.Staff-1)+" 출근" : ShortProject(item);
+            string detail=item==FitOut.Staff ? name+" · "+Jobs[(int)Store.Role(Store.Staff-1)] :
+                name+" 완성 · "+Count(price)+"골드 사용";
+            Notify(detail);
+            investmentReceipt=name+" -"+Count(price);
+            mixingPaid=0;
+        }
+
+        internal void ShowBatchCost(int cost)
+        {
+            if (cost<=0 || investmentReceipt==null || Blocked || noticeTime()>=expires) return;
+            // A display case and a second oven can trigger two paid batches
+            // before this toast expires. Neither a sale nor a wage is dough.
+            string label=investmentReceipt;
+            int paid=mixingPaid+cost;
+            double until=expires;
+            Toast(label+" · 재료 -"+Count(paid)+"골드");
+            investmentReceipt=label;
+            mixingPaid=paid;
+            expires=until;
         }
 
         void Purchased(FitOut item)

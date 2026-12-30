@@ -222,12 +222,14 @@ namespace CheeseCat.Atelier
             Debug.Log($"Bakery first purchase {Screen.width} timeMs={until*50} before={purse} after={s.Cash} sold={s.Served}");
             foreach (var v in Live(6)) yield return v;
             Need(bakery.VisibleTables==4 && CameraPlan.Focusing,"No visible first investment");
+            if (uiReview) Need(s.Cash==9 && Says("테이블 완성 · 30골드 사용"),
+                "The table receipt was missing or showed a future ingredient cost");
             yield return "ui-trade-first-growth";
             foreach (var v in Live(14)) yield return v;
             Need(!CameraPlan.Focusing && s.Tables==4 && s.Mission.Progress>0,"Lost first shift after purchase");
             RoundTrip();
-            if (uiReview) Need(Says("테이블 완성 · 30골드 사용"),
-                "The same one-second purchase receipt must survive at every resolution");
+            if (uiReview) Need(s.Cash==4 && s.Purchases==30 && Says("테이블 -30 · 재료 -5골드"),
+                "One second after purchase the debit for the refill must be separate from the table");
             yield return "ui-trade-first-floor";
             // The automatic cook may already have paid for another tray while
             // the camera showed the window seats. Compare cash at menu entry.
@@ -2340,11 +2342,24 @@ namespace CheeseCat.Atelier
             Need(s.Capacity==10 && s.Cash==25 && s.Purchases==45 && s.Materials==0 &&
                 s.Goal(Bread.Cheese)==4 && s.Goal(Bread.Croissant)==5 && s.InspectShelf().Remaining==1,
                 "Equipment purchase also edited a goal or ordered extra bread");
-            // Freeze the shop while the real balance animation finishes.
-            for (int i=0;i<1800 && !Says("보유 25골드");i++)
+            // Only the receipt runs here. Do not release a new guest while the
+            // equipment sheet shows the debit, even on a slow capture host.
+            if (uiReview)
             {
-                yield return null;
+                Need(Says("보유 70골드"),"Receipt skipped its opening balance");
+                AdvanceReviewTime(.14f);
                 TickBakery(0);
+                Need(Says("보유 36골드"),"Wrong halfway balance on the case receipt");
+                AdvanceReviewTime(.14f);
+                TickBakery(0);
+            }
+            else
+            {
+                for (int i=0;i<1800 && !Says("보유 25골드");i++)
+                {
+                    yield return null;
+                    TickBakery(0);
+                }
             }
             Need(Says("보유 25골드") && s.VisitTime==0 && s.Cash==25,"Case debit did not settle");
             yield return "ui-trade-case-large";
