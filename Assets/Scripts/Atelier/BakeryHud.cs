@@ -19,7 +19,8 @@ namespace CheeseCat.Atelier
         Action<Foley> foley;
         RectTransform service;
         BakeryText calendar, tillGold, projectName;
-        Text guidance, recipeLabel, number, gateLabel, minutesLeft, ticketInfo, ticketDetail, ticketExtra;
+        Text guidance, recipeLabel, number, gateLabel, minutesLeft, ticketInfo, ticketExtra;
+        BakeryText ticketDetail;
         PaperButton gate, ticket;
         Image orderPad, pantryPad;
         Button manage;
@@ -188,6 +189,7 @@ namespace CheeseCat.Atelier
         }
 
         bool shortRequest, foldedTicket, ticketColumn;
+        int ticketNamePixels, ticketTimePixels;
         // The tools on the right and left line up vertically at all widths.
         // The old day has no arrange key, so its ledger can use that space.
         float ToolLane => IconSize+Gap;
@@ -551,7 +553,13 @@ namespace CheeseCat.Atelier
             else if (Store.Deal>0)
             {
                 // One tap, or they leave. Their ticket still opens the other choices.
-                if (Store.Haggle()) { gateRest=GateRest; Post(Foley.Coins); }
+                int tag=Store.Price(Store.Wanted);
+                if (Store.Haggle())
+                {
+                    gateRest=GateRest;
+                    Post(Foley.Coins);
+                    Notify($"이번만 할인 · 가격표 {tag}골드 유지");
+                }
                 else CustomerPage();
             }
             else if (run.Guide==null && Store.InBowl>0) ShowPage(Page.Portions);
@@ -626,9 +634,10 @@ namespace CheeseCat.Atelier
             }
             if (AtTill)
             {
-                if (Store.Deal>0) return TaskText(Store.Price(Store.Wanted)+"골드 대신","이번만 "+Store.Deal);
+                if (Store.Deal>0) return TaskText("가격표 "+Gold(Store.Price(Store.Wanted)),
+                    "이번만 "+Gold(Store.Deal)," · ");
                 if (shownGap>0) return TaskText("지금 사면","원가 "+shownGap+" 부족"," · ");
-                return TaskText(Name(Store.Wanted),"빵값 "+Gold(Store.Price(Store.Wanted))+"골드"," · ");
+                return TaskText(Name(Store.Wanted),Gold(Store.Price(Store.Wanted))+"골드"," · ");
             }
             if (Store.PreviousBatches>0) return TaskText("이전 화덕","굽는 중");
             if (Store.Step==BakeStep.Ready && Store.RunnerCanCollect) return TaskText("곧 "+StaffName(Store.Runner)+"가","진열");
@@ -716,7 +725,7 @@ namespace CheeseCat.Atelier
                 action==WorkPlace.Oven ? Store.Step==BakeStep.Dough ? "화덕에 넣기" : "빵 꺼내기" :
                 action==WorkPlace.Display ? "진열하기" :
                 Store.CanClose ? "오늘 결산" : Store.CanOpen ? "문 열기" :
-                Store.Deal>0 ? "깎아 팔기" : run.Guide==null && Store.InBowl>0 ? "재료 수정" : waiting ? "손님 응대" : Store.InBowl>0 || ShopRun.Pantry(run.Current) ? "재료 수정" :
+                Store.Deal>0 ? "할인해 팔기" : run.Guide==null && Store.InBowl>0 ? "재료 수정" : waiting ? "손님 응대" : Store.InBowl>0 || ShopRun.Pantry(run.Current) ? "재료 수정" :
                 run.Pending>0 ? (run.ManualRoute ? "이동 취소" : "자동 끄기") :
                 Store.Hours==ShopHours.Preparing ? "주문 예상" : "영업 현황";
             if (gateLabel.text!=actionText)
@@ -733,11 +742,14 @@ namespace CheeseCat.Atelier
             bool ticketOn=Store.Customer==BuyerStep.Looking || Store.Customer==BuyerStep.Waiting ||
                 Store.Customer==BuyerStep.Leaving && Store.LastSale!=Bread.None;
             ticket.gameObject.SetActive(ticketOn);
+            if (!ticketOn && releasedHint && releasedHint.transform==ticket.transform) HideNotice();
             if (ticketOn)
             {
                 var id=Store.Wanted==Bread.None ? Store.LastSale : Store.Wanted;
                 hotLoaf.sprite=art.RecipePicture(id);
-                PrintOrder(id,waiting);
+                // The usable width depends on the oven's position. Typeset the
+                // new order once, after the camera and the slip have settled.
+                ticketNamePixels=-1;
             }
         }
 
@@ -849,33 +861,43 @@ namespace CheeseCat.Atelier
                 // A narrow slip has room for one number alongside the bread.
                 // Split the queue and countdown instead of squeezing their digits.
                 bool column=folded && (Store.CheckoutBranch>=0 || w*scale<BakeryTheme.SectionArt*pixelsPerPoint);
-                if (shortRequest!=slim || foldedTicket!=folded || ticketColumn!=column)
+                float picture=U(slim ? BakeryTheme.KeyArt : BakeryTheme.Loaf);
+                float gutter=U(folded ? BakeryTheme.Grid : slim ? BakeryTheme.Tight : BakeryTheme.Related);
+                float left=(picture+2*gutter)/w;
+                float right=folded ? .94f : .97f;
+                const float inset=.05f;
+                int namePixels=Mathf.FloorToInt(w*(right-left)*scale);
+                int timePixels=Mathf.FloorToInt(w*(1-2*inset)*scale);
+                if (shortRequest!=slim || foldedTicket!=folded || ticketColumn!=column ||
+                    ticketNamePixels!=namePixels || ticketTimePixels!=timePixels)
                 {
                     shortRequest=slim;
                     foldedTicket=folded;
                     ticketColumn=column;
+                    ticketNamePixels=namePixels;
+                    ticketTimePixels=timePixels;
                     var id=Store.Wanted==Bread.None ? Store.LastSale : Store.Wanted;
                     PrintOrder(id,Store.Customer==BuyerStep.Waiting);
                 }
-                float picture=U(slim ? BakeryTheme.KeyArt : BakeryTheme.Loaf);
-                float gutter=U(folded ? BakeryTheme.Grid : slim ? BakeryTheme.Tight : BakeryTheme.Related);
                 bool stacked=ticketDetail.gameObject.activeSelf;
                 if (column) picture=Mathf.Min(picture,h*.28f);
                 float loafX=ticketExtra.gameObject.activeSelf ? -.23f*w : 0;
                 Position(hotLoaf.transform,column ? loafX : (picture-w)*.5f+gutter,
                     column ? h*.29f : stacked ? h*.22f : 0,picture,picture);
                 ticketInfo.rectTransform.anchorMin=column ? new Vector2(.05f,stacked ? .32f : .06f) :
-                    new Vector2((picture+2*gutter)/w,stacked ? .49f : .07f);
+                    new Vector2(left,stacked ? .49f : .07f);
                 ticketInfo.rectTransform.anchorMax=column ? new Vector2(.95f,.66f) :
-                    new Vector2(folded ? .94f : .97f,.93f);
-                ticketDetail.rectTransform.anchorMin=new Vector2(.05f,.06f);
-                ticketDetail.rectTransform.anchorMax=new Vector2(.95f,column ? .36f : .5f);
+                    new Vector2(right,.93f);
+                ticketDetail.rectTransform.anchorMin=new Vector2(inset,.06f);
+                ticketDetail.rectTransform.anchorMax=new Vector2(1-inset,column ? .36f : .5f);
                 Place(ticket.transform,0,1,cx,-TicketTop-h/2,w,h);
             }
         }
 
         float CardWidth => U(60);
         float CardHeight => U(52);
+        float QueueStart => Safe.sizeDelta.x-ToolLane-cards.Length*(CardWidth+1)-1;
+
         void DrawCards(BakehouseView room)
         {
             // Leave a lane for a sale or action hint at the bottom. A
@@ -887,8 +909,8 @@ namespace CheeseCat.Atelier
             if (alert && Store.Continuous)
             {
                 // Keep the ink left of the queue and off the village key.
-                float left=IconSize+Gap;
-                float edge=Safe.sizeDelta.x-bar-cards.Length*(CardWidth+1)-Gap;
+                float left=ToolLane;
+                float edge=QueueStart-Gap;
                 float width=alert.rect.width;
                 float centre=Mathf.Max(left+width*.5f,Mathf.Min(lane,edge-width*.5f));
                 var pos=alert.anchoredPosition;
@@ -910,7 +932,10 @@ namespace CheeseCat.Atelier
                 if (cardBreads[i].sprite!=picture) cardBreads[i].sprite=picture;
                 bool ready=Store.InCase(place);
                 if (cardChecks[i].gameObject.activeSelf!=ready) cardChecks[i].gameObject.SetActive(ready);
-                Vector2 at=((Vector2)room.WindowPoint(spot.X,.17f,spot.Z)-last.min)/scale;
+                // A press can reveal its label after the camera has drawn
+                // this frame. Reuse the current projection for that layout.
+                Vector2 at=room==null ? cards[i].rectTransform.anchoredPosition :
+                    ((Vector2)room.WindowPoint(spot.X,.17f,spot.Z)-last.min)/scale;
                 // Keep both tickets in reading order even when the guest is outside
                 // the zoomed viewport. Reserve room for the remaining card and stay
                 // clear of the cash register and the bottom row of controls.

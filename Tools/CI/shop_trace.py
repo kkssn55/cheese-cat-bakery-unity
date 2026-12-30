@@ -417,6 +417,40 @@ def verify_market(rows):
     same(rows[-2], rows[-1], "cash", "visitGold", "visits", "materials", "sales", "completed", "stock")
 
 
+def verify_counter(rows):
+    """Two ways out of a price hint, followed by a single discounted sale."""
+    events = ["at-till", "read-held", "read-released", "drag-held", "drag-released",
+              "price-kept", "next-payment"]
+    check([r["event"] for r in rows] == events, "Counter event order")
+    for i, r in enumerate(rows):
+        done = max(i - 4, 0)
+        for key in ("stock", "sold", "made", "targets", "tags", "price"):
+            check(len(r[key]) == 10 and r[key][0] == 0 and min(r[key]) >= 0, "Invalid " + key)
+        check(r["day"] == 1 and r["automatic"] and not r["menu"] and
+              r["targets"] == [0, 3, 2] + [0] * 7, "Wrong visit")
+        check(r["tags"][1] == 130 and r["price"][1] == 1 and not any(r["tags"][2:] + r["price"][2:]),
+              "One-off discount changed the tag")
+        check(r["completed"] == done and r["sales"] == (0, 10, 28)[done], "Unintended checkout")
+        check(not any((r["substituted"], r["purchases"], r["missionGold"], r["report"]["tooDear"],
+                       r["report"]["empty"])) and r["cash"] == 40 - r["materials"] + r["sales"],
+              "Unexpected debit, missed order or reward")
+        check(r["made"][1] == 3 and r["made"][2] in (0, 2) and not any(r["made"][3:]) and
+              5 * r["made"][1] + 7 * r["made"][2] <= r["materials"], "Unpaid batch")
+        check(r["sold"][1:3] == [int(done > 0), int(done > 1)] and not any(r["sold"][3:]) and
+              all(m == s + n for m, s, n in zip(r["made"], r["stock"], r["sold"])), "Counter inventory")
+        if not done:
+            check(r["stock"][1] == 3 and r["visitTime"] >= 3000 and r["change"]["skipTicket"],
+                  "Reading consumed or replaced the waiting loaf")
+    same(rows[0], rows[4], "tags", "change", "report", "sold")
+    # The cook may pay for the next two croissants during the hold.
+    # Separate that 14-gold debit from the price paid for one cheese loaf.
+    materials = [r["materials"] for r in rows]
+    check(materials == sorted(materials) and set(materials) <= {15, 29} and materials[-1] == 29,
+          "Unexpected batch or refund")
+    check(rows[5]["stock"][1] == 2 and rows[5]["cash"] - rows[4]["cash"] ==
+          10 - (materials[5] - materials[4]), "Unexpected first receipt")
+
+
 def verify_discount(rows, change_tag):
     """The first guest pays the same, the third responds to the chosen tag."""
     events = ["changed", "customer", "quote", "same-guest", "paid", "roll", "third", "actual"]

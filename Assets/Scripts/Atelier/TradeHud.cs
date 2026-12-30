@@ -71,7 +71,7 @@ namespace CheeseCat.Atelier
         Image flyingCoin, preview;
         Button editTables;
         int lastCash=-1,lastRate=int.MinValue,lastCompleted,seenDay,seenSales;
-        int seenTips, ticketTip;
+        int seenTips, ticketTip, nextTag;
         float coinTime=1;
         Vector2 launch;
         FitOut? shownProject, shownPin, focusAfterClose;
@@ -170,7 +170,7 @@ namespace CheeseCat.Atelier
             seenSales=Store.Sales;
             lastCompleted=Store.Completed;
             seenTips=Store.Report.neighbour;
-            ticketTip=0;
+            ticketTip=nextTag=0;
             coinTime=1;
             flyingCoin.gameObject.SetActive(false);
             shownProject=shownPin=focusAfterClose=null;
@@ -225,8 +225,18 @@ namespace CheeseCat.Atelier
             if (job!=WorkPlace.Floor) Order(job);
         }
 
-        // The narrow slip still shows the bread, what is happening and
-        // how long the guest will wait. Hold it for the itemized order.
+        // Use the real typeface and the same minimum raster as a held label.
+        // The time row reserves two digits, even after the clock reaches 9.
+        static bool FitsSlip(Text text,string words,int pixels)
+        {
+            var settings=text.GetGenerationSettings(Vector2.zero);
+            settings.resizeTextForBestFit=false;
+            settings.fontSize=text.resizeTextMinSize;
+            return text.cachedTextGeneratorForLayout.GetPreferredWidth(words,settings)+2<=pixels;
+        }
+
+        // The first line shares the row with the loaf. The queue and
+        // countdown have the entire second line, even on a small phone.
         (string label,string detail,string note) FoldedLine(Bread id,bool waiting)
         {
             if (Store.CheckoutBranch>=0)
@@ -236,28 +246,70 @@ namespace CheeseCat.Atelier
                     ticketTip>0 ? "팁 "+ticketTip : null);
             }
             if (Store.Wanted==Bread.None)
-                return ("+"+Store.LastPrice,ticketTip>0 ? "팁 "+ticketTip+" 포함" : null,null);
+            {
+                string detail=ticketTip>0 ? "팁 "+ticketTip+" 포함" :
+                    nextTag>0 ? "정가 "+nextTag : null;
+                return ("+"+Store.LastPrice,detail,null);
+            }
             if (Store.CanServe)
-                return (Store.WindowOrder(id,Store.Price(id))>0 ? "세트" : "빵","건네기",null);
+            {
+                bool set=Store.WindowOrder(id,Store.Price(id))>0;
+                if (!ticketColumn && FitsSlip(ticketInfo,Name(id),ticketNamePixels))
+                    return (Name(id),set ? "세트 건네기" : "건네기",null);
+                return (set ? "세트" : "빵","건네기",null);
+            }
             if (waiting && priorWait>0)
             {
                 string seconds=priorWait+"초";
-                if (Store.Deal>0) return ("예산 "+Store.Limit,seconds,null);
+                if (Store.Deal>0)
+                {
+                    if (ticketColumn) return (Gold(Store.Limit),seconds,"예산");
+                    string budget="예산 "+Store.Limit;
+                    return (FitsSlip(ticketInfo,"예산 000골드",ticketNamePixels) ?
+                        budget+"골드" : budget,seconds,null);
+                }
                 if (Store.Stock(id)>0) return Store.Cashier>=0 ?
                     (StaffName(Store.Cashier),"계산 중",null) : ("금고","가득 참",null);
                 string people=Store.WaitingBehind+"명";
-                return (OrderProgress(run.Ticket),ticketColumn ? seconds : people+" "+seconds,
-                    ticketColumn ? people : null);
+                string state=OrderProgress(run.Ticket);
+                if (ticketColumn) return (state,seconds,people);
+                string named=Name(id)+" "+state;
+                string queue=FitsSlip(ticketDetail,"2명 대기 · 00초",ticketTimePixels) ? " 대기 · " :
+                    FitsSlip(ticketDetail,"2명 대기 00초",ticketTimePixels) ? " 대기 " : " ";
+                return (FitsSlip(ticketInfo,named,ticketNamePixels) ? named : state,people+queue+seconds,null);
             }
-            return waiting && Store.Stock(id)>0 ? ("예산",Store.Limit+"골드",null) : ("주세요",null,null);
+            if (waiting && Store.Stock(id)>0) return ("예산",Store.Limit+"골드",null);
+            return !ticketColumn && FitsSlip(ticketInfo,Name(id),ticketNamePixels) ?
+                (Name(id),"주세요",null) : ("주세요",null,null);
         }
 
         void PrintOrder(Bread id,bool waiting)
         {
             string full=TicketLine(id,waiting);
-            Surface(ticket).Hint=foldedTicket ? full.Replace("\n"," · ") : null;
+            // A long press must never sell bread or open a sheet just
+            // because a larger phone has room for the entire label.
+            var slip=Surface(ticket);
+            string hint=Store.Continuous ? full.Replace("\n"," · ") : null;
+            if (Store.Continuous && (Store.CanServe || Store.Deal>0))
+            {
+                // The one-off amount on the task card is for bread. Milk
+                // is a separate line even when the customer pays their limit.
+                int price=Store.Deal>0 ? Store.Deal : Store.Price(id);
+                int milk=Store.WindowOrder(id,price);
+                hint=Name(id)+" "+price+"골드";
+                if (milk>0) hint+=" · 우유 "+milk+"골드";
+                else if (Store.Deal>0) hint=$"{Name(id)} · 이번만 {price}골드 · {priorWait}초";
+                else hint+=" · 짧게 눌러 건네기";
+            }
+            if (slip.Hint!=hint)
+            {
+                slip.Hint=hint;
+                if (hintOwner==slip) ShowHint(slip,hint,false);
+                else if (releasedHint==slip) HideNotice();
+            }
             (string label,string detail,string note)=foldedTicket ? FoldedLine(id,waiting) : (full,null,null);
             ticketInfo.text=label;
+            ticketDetail.Tracking=ticketColumn && nextTag>0 ? BakeryTheme.CompactTracking : 0;
             ticketDetail.text=detail;
             ticketDetail.gameObject.SetActive(detail!=null);
             ticketExtra.gameObject.SetActive(note!=null);
@@ -272,13 +324,17 @@ namespace CheeseCat.Atelier
                 string paid=ticketTip>0 ? $"+{Store.LastPrice} (팁 {ticketTip} 포함)" : $"+{Store.LastPrice}골드";
                 return $"본점 {paid}\n{SiteName(sent)} +{Store.Contract(sent).Price}골드";
             }
-            if (Store.Wanted==Bread.None) return ticketTip>0 ?
-                $"+{Store.LastPrice} 골드\n팁 {ticketTip}골드 포함" : "+"+Store.LastPrice+" 골드";
-            if (Store.CanServe) return Store.WindowOrder(id,Store.Price(id))>0 ?
-                "우유 세트 건네기" : "눌러서 건네기";
+            if (Store.Wanted==Bread.None)
+            {
+                if (ticketTip>0) return $"+{Store.LastPrice} 골드\n팁 {ticketTip}골드 포함";
+                if (nextTag>0) return $"+{Store.LastPrice}골드\n가격표 {nextTag}골드";
+                return "+"+Store.LastPrice+" 골드";
+            }
+            if (Store.CanServe) return Name(id)+"\n"+
+                (Store.WindowOrder(id,Store.Price(id))>0 ? "우유 세트 건네기" : "눌러서 건네기");
             if (waiting && priorWait>0)
             {
-                if (Store.Deal>0) return "비싸요 · "+Store.Limit+"골드\n남은 시간 "+priorWait+"초";
+                if (Store.Deal>0) return "예산 "+Store.Limit+"골드\n남은 시간 "+priorWait+"초";
                 if (Store.Stock(id)>0)
                     return Store.Cashier>=0 ? StaffName(Store.Cashier)+"가 계산 중이에요" : "금고가 가득 찼어요";
                 return Name(id)+" "+OrderProgress(run.Ticket)+"\n"+Store.WaitingBehind+"명 대기 · "+priorWait+"초";
@@ -347,8 +403,14 @@ namespace CheeseCat.Atelier
             // this ticket through the exit, even on the fourth sale when the
             // letter itself has expired. Never attribute a dispatch to it.
             if (seenDay!=Store.Day || lastCompleted!=Store.Completed)
-                ticketTip=changed && Store.Completed==lastCompleted+1 && Store.LastSale!=Bread.None ?
-                    Mathf.Max(0,Store.Report.neighbour-seenTips) : 0;
+            {
+                bool counterSale=changed && Store.Completed==lastCompleted+1 && Store.LastSale!=Bread.None;
+                ticketTip=counterSale ? Mathf.Max(0,Store.Report.neighbour-seenTips) : 0;
+                // A goal or a first visit can replace the temporary notice.
+                // Keep the next tag on the paid order until this guest leaves.
+                nextTag=counterSale && priorCounter.deal>0 ? Store.Price(Store.LastSale) : 0;
+            }
+            if (Store.Customer!=BuyerStep.Leaving) nextTag=0;
             seenTips=Store.Report.neighbour;
             seenDay=Store.Day;
             seenSales=Store.Sales;

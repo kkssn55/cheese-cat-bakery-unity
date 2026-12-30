@@ -300,8 +300,7 @@ namespace CheeseCat.Atelier
         readonly Func<double> noticeTime;
         const double NoticeSeconds=2, SettleSeconds=.16;
         CanvasGroup ghost;
-        PaperSurface hintOwner;
-        bool releasedHint;
+        PaperSurface hintOwner, releasedHint;
         double expires;
         float noticeY;
 
@@ -312,10 +311,10 @@ namespace CheeseCat.Atelier
             else if (ReferenceEquals(hintOwner,owner))
             {
                 if (!keep) { HideNotice(); return; }
-                // A blocked tap can be shorter than one painted frame. Give
-                // its explanation a full reading interval after release.
+                // A blocked tap or a hold at the threshold may be shorter
+                // than one painted frame. Let the player read it on release.
                 hintOwner=null;
-                releasedHint=true;
+                releasedHint=owner;
                 expires=noticeTime()+NoticeSeconds;
             }
         }
@@ -437,7 +436,12 @@ namespace CheeseCat.Atelier
                     slot.gameObject.SetActive(false);
                 }
             }
+            // A held order can arrive after DrawBakery. Clear both guest
+            // pictures before painting its price, even with the clock paused.
+            bool order=owner && ticket && owner.transform==ticket.transform && Store.Continuous && !sheet;
+            if (order) w=Mathf.Min(w,QueueStart-Gap-ToolLane);
             Place(message.transform,.5f,0,x,y,w,h);
+            if (order) DrawCards(null);
             ghost.alpha=1;
             noticeY=y;
             expires=noticeTime()+NoticeSeconds;
@@ -456,7 +460,7 @@ namespace CheeseCat.Atelier
             if (hiddenLabel) hiddenLabel.gameObject.SetActive(true);
             hiddenLabel=null;
             hintOwner=null;
-            releasedHint=false;
+            releasedHint=null;
         }
 
         void UpdateNotice()

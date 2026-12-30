@@ -151,9 +151,11 @@ namespace CheeseCat.Atelier
                 else if (IsInteractable() && steps.Tick(HeldSeconds)) onClick.Invoke();
                 return;
             }
-            if (held.HasValue && !cancelled && !hinting && paper && !string.IsNullOrEmpty(paper.Hint) &&
-                Time.unscaledTime-start>=PantryButton.HoldSeconds) Explain();
+            if (held.HasValue && HintDue(HeldSeconds)) Explain();
         }
+
+        bool HintDue(float seconds) => !cancelled && !hinting && !RepeatPreview &&
+            seconds>=PantryButton.HoldSeconds && paper && !string.IsNullOrEmpty(paper.Hint);
 
         void Clear(bool keepHint=false)
         {
@@ -167,12 +169,18 @@ namespace CheeseCat.Atelier
             Contact?.End(this);
         }
 
-        public override void OnPointerUp(PointerEventData e)
+        public override void OnPointerUp(PointerEventData e) => Release(e,HeldSeconds);
+
+        internal void Release(PointerEventData e,float seconds)
         {
             if (held!=e.pointerId) return;
+            // EventSystem can release the finger before Update on the
+            // frame crossing 420 ms. That is still a read, never a sale.
+            bool firstFrame=HintDue(seconds);
+            if (firstFrame) Explain();
             if (hinting || cancelled || steps.Repeated) e.eligibleForClick=false;
             else released=e.pointerId;
-            Clear(!IsInteractable() && !cancelled);
+            Clear(firstFrame || !IsInteractable() && !cancelled);
             base.OnPointerUp(e);
         }
 

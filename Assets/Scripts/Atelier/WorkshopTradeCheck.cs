@@ -26,17 +26,83 @@ namespace CheeseCat.Atelier
             File.WriteAllBytes(Path.Combine(folder,$"f{decisionFrame++:D5}.jpg"),frame.EncodeToJPG(95));
         }
 
-        // The order can fold on a phone. Verify BOTH the short action
-        // and the complete wording on the very same key, including tips.
-        bool SlipSays(string full,string folded,string column=null)
+        // Check the words and the hold gesture separately. Neither the
+        // presence of a hint nor the phone model determines the layout.
+        bool SlipSays(string full,string folded,string column=null,string hint=null)
         {
             var key=hud.Safe.Find("Storefront/Order");
             if (!key || !key.gameObject.activeInHierarchy) return false;
-            string label=string.Join("\n",key.GetComponentsInChildren<Text>().Select(t=>t.text));
-            string detail=key.GetComponent<PaperSurface>().Hint;
-            if (string.IsNullOrEmpty(detail)) return label==full;
-            bool narrow=BoundsOf(key).width<BakeryTheme.SectionArt*hud.PixelDensity;
-            return label==(narrow && column!=null ? column : folded) && detail==full.Replace("\n"," · ");
+            var words=key.GetComponentsInChildren<Text>();
+            string label=string.Join("\n",words.Select(t=>t.text));
+            if (key.GetComponent<PaperSurface>().Hint!=(hint ?? full.Replace("\n"," · "))) return false;
+            float points=BoundsOf(key).width/hud.PixelDensity;
+            if (points>=BakeryTheme.Navigation) return label==full;
+            if (points<BakeryTheme.SectionArt && column!=null) return label==column;
+            if (column==null || hint!=null) return label==folded;
+            // Two rows can give the entire second line to the clock. The
+            // shortest format still shows both numbers, never one or neither.
+            var expected=full.Split('\n');
+            var brief=folded.Split('\n');
+            if (words.Length!=2 || expected.Length!=2 || brief.Length!=2) return false;
+            bool room=points>=BakeryTheme.StandaloneLabel;
+            return (words[0].text==expected[0] || !room && words[0].text==brief[0]) &&
+                (words[1].text==expected[1] || !room && (words[1].text==expected[1].Replace(" · "," ") ||
+                    words[1].text==brief[1]));
+        }
+
+        // This exercises the actual Unity button. Keep the shop clock
+        // still during a hold so its purchase cannot be a self-service sale.
+        IEnumerable<string> HoldOrder(string hint,bool countDown=false)
+        {
+            var store=owner.Store;
+            var key=hud.Safe.Find("Storefront/Order");
+            var surface=key.GetComponent<PaperSurface>();
+            var touch=new PointerEventData(EventSystem.current)
+                {pointerId=5,position=BoundsOf(key).center,eligibleForClick=true};
+            var before=(store.Completed,store.Sales,store.Cash,store.OnDisplay,store.Report.assists);
+            ExecuteEvents.Execute(key.gameObject,touch,ExecuteEvents.pointerDownHandler);
+            float began=Time.unscaledTime;
+            while (Time.unscaledTime-began<PantryButton.HoldSeconds+.04f) yield return null;
+            yield return null;
+            Need(surface.Pressed && Says(hint),"Order hold did not show "+hint);
+            CheckOrderInk();
+            if (countDown)
+            {
+                store.Advance(1000);
+                TickBakery(0);
+                yield return null;
+                Need(Says("치즈빵 품절 · 2명 대기 · 29초") && !Says(hint),"Stale queue timer during hold");
+            }
+            ExecuteEvents.Execute(key.gameObject,touch,ExecuteEvents.pointerUpHandler);
+            ExecuteEvents.Execute(key.gameObject,touch,ExecuteEvents.pointerClickHandler);
+            TickBakery(0);
+            Need(!surface.Pressed && !touch.eligibleForClick && !Says(surface.Hint) && !hud.Blocked &&
+                before==(store.Completed,store.Sales,store.Cash,store.OnDisplay,store.Report.assists),
+                "Reading the order triggered a tap");
+        }
+
+        // No intervening Update. Hardware can report up on exactly
+        // the frame that separates a tap from a hold.
+        void ReleaseOrder(float seconds,bool reads)
+        {
+            var key=hud.Safe.Find("Storefront/Order").GetComponent<PaperButton>();
+            var touch=new PointerEventData(EventSystem.current)
+                {pointerId=8,position=BoundsOf(key).center,eligibleForClick=true};
+            ExecuteEvents.Execute(key.gameObject,touch,ExecuteEvents.pointerDownHandler);
+            key.Release(touch,seconds);
+            ExecuteEvents.Execute(key.gameObject,touch,ExecuteEvents.pointerClickHandler);
+            TickBakery(0);
+            Need(touch.eligibleForClick!=reads && !hud.Blocked &&
+                (!reads || Says(key.GetComponent<PaperSurface>().Hint)),
+                "Order release misread at "+seconds);
+        }
+
+        void CheckOrderInk()
+        {
+            Canvas.ForceUpdateCanvases();
+            CheckVisibleHud(hud.PixelDensity);
+            CheckPrintSpacing(hud.Safe.GetComponentsInChildren<Text>()
+                .Where(t=>t.isActiveAndEnabled && t.text.Length>0).ToArray());
         }
 
         IEnumerable<string> InspectTrading()
@@ -472,6 +538,41 @@ namespace CheeseCat.Atelier
             ShopClick("Close page");
             Need(!hud.Blocked,"Incorrect back stack");
 
+            // The longest set on the narrowest counter. The milk is
+            // charged separately and only this guest gets the lower price.
+            if (uiReview && !tradeFilm)
+            {
+                var cake=seed.Snapshot();
+                cake.day=2;
+                cake.floor=2;
+                cake.equipment=7;
+                cake.unlocked=120;
+                cake.ticket=cake.featured=Bread.Cake;
+                cake.dining.moreTables=true;
+                cake.visitTime=BakeryBusiness.Arrival+100;
+                cake.opening=cake.cash=4000;
+                Need(BakeryBusiness.TryRestore(cake,out var menu),"Cannot quote the cake");
+                cake.materials=menu.Cost(ShopMenu.Get(Bread.Cake));
+                cake.stock[(int)Bread.Cake]=cake.made[(int)Bread.Cake]=1;
+                cake.cash-=cake.materials;
+                s=Load(cake);
+                Need(s.SetTag(Bread.Cake,160),"No cake price");
+                s.Advance(BakeryBusiness.Inspect);
+                TickBakery(0);
+                yield return null;
+                Need(s.Deal==120 && s.Price(Bread.Cake)==192 && Says("할인해 팔기"),"Bad cake offer");
+                foreach (var v in HoldOrder("딸기 케이크 120골드 · 우유 36골드")) yield return v;
+                ShopClick("Shop door");
+                yield return null;
+                Need(s.Sales==156 && s.Cash==cake.cash+156-s.MilkCost && s.Report.cups==1 &&
+                    s.Price(Bread.Cake)==192 && Says("이번만 할인 · 가격표 192골드 유지") &&
+                    SlipSays("+156골드\n가격표 192골드","+156\n정가 192"),
+                    "Discount changed the next price or miscounted milk");
+                CheckOrderInk();
+                ShopClick("Shop door");
+                Need(s.Completed==1 && s.Sales==156 && !hud.Blocked,"Repeated cake sale");
+            }
+
             // Two paid loaves from the first batch. The budget cannot cover 130%.
             var order=seed.Snapshot();
             order.stock[1]=order.made[1]=2;
@@ -605,8 +706,22 @@ namespace CheeseCat.Atelier
             s=Load(order);
             yield return null;
             foreach (var v in Live(41)) yield return v;
-            Need(s.CanServe && SlipSays("눌러서 건네기","빵\n건네기"),"No early service");
+            const string cheeseQuote="치즈빵 10골드 · 짧게 눌러 건네기";
+            Need(s.CanServe && SlipSays("치즈빵\n눌러서 건네기","치즈빵\n건네기","빵\n건네기",cheeseQuote),
+                "No early service");
             yield return "ui-trade-serve";
+            if (uiReview && !tradeFilm)
+            {
+                foreach (var v in HoldOrder(cheeseQuote)) yield return v;
+                ReleaseOrder(PantryButton.HoldSeconds,true);
+                Need(s.Sales==0 && s.OnDisplay==2,"Sold on release before Update");
+                ReleaseOrder(PantryButton.HoldSeconds-.001f,false);
+                Need(s.Sales==10 && s.Completed==1 && s.Report.assists==1 && s.Stock(Bread.Cheese)==1,
+                    "The first tap after a hold did not hand over exactly one loaf");
+                s=Load(order);
+                foreach (var v in Live(41)) yield return v;
+                yield return null;
+            }
             var cat=(Vector2)lens.WorldToScreenPoint(bakery.Visitor.position+Vector3.up*.45f);
             Pointer(cat,true);
             for (int i=0;i<21;i++) TickBakery(.05f);
@@ -1055,8 +1170,12 @@ namespace CheeseCat.Atelier
             yield return null;
             ShopClick("Close page");
             foreach (var v in Live(42)) yield return v;
-            Need(s.CanServe && SlipSays("우유 세트 건네기","세트\n건네기"),"Missing set handoff");
+            const string setQuote="치즈빵 10골드 · 우유 4골드";
+            Need(s.CanServe && SlipSays("치즈빵\n우유 세트 건네기","치즈빵\n세트 건네기","세트\n건네기",setQuote),
+                "Missing set handoff");
             yield return "ui-trade-serving";
+            if (uiReview && !tradeFilm)
+                foreach (var v in HoldOrder(setQuote)) yield return v;
             ShopClick("Shop door");
             Need(s.Report.cups==1 && s.Cash==51 && s.Materials==7 && s.Sales==14,"Milk sold twice");
             RoundTrip();
@@ -2540,6 +2659,7 @@ namespace CheeseCat.Atelier
                 s.RecentChange.cheaper==1 && !s.Haggle(),"One sale must not change the tag");
             RoundTrip();
             foreach (var v in Live(3)) yield return v;
+            Need(SlipSays("+10골드\n가격표 16골드","+10\n정가 16"),"Receipt lost the original tag");
             yield return "ui-trade-discount-single";
 
             var recurring=PriceTicket(3,true);
@@ -2558,6 +2678,7 @@ namespace CheeseCat.Atelier
                 !s.Haggle(),"Tag did not change or the current guest counted twice");
             RoundTrip();
             foreach (var v in Live(3)) yield return v;
+            Need(SlipSays("+10골드\n가격표 10골드","+10\n정가 10"),"Receipt retained a superseded tag");
             yield return "ui-trade-discount-tag";
             for (int i=0;i<160 && s.Completed<2;i++)
                 foreach (var v in Live(1)) yield return v;

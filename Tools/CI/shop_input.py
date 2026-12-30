@@ -18,7 +18,7 @@ import time
 import numpy as np
 from PIL import Image
 from Xlib import X, display
-from shop_trace import (read_both, verify_break, verify_carry, verify_discount, verify_display, verify_invitation, verify_kitchen, verify_market,
+from shop_trace import (read_both, verify_break, verify_carry, verify_counter, verify_discount, verify_display, verify_invitation, verify_kitchen, verify_market,
                         verify_mill, verify_payment, verify_receipt_choice, verify_recovery, verify_register, verify_staffing, verify_signs, verify_supply, verify_ticket, verify_waiting)
 import village_audio
 
@@ -691,6 +691,54 @@ class Shop:
         verify_waiting(samples)
         time.sleep(1.55)
         self.save("served")
+
+    def counter(self, home):
+        # Start a real, overpriced order. Let the kitchen keep moving. Read
+        # the slip with a stationary finger, leave it with a drag, then make
+        # one immediate sale. No save editing, time control or Unity events.
+        rows = []
+
+        def observe(label, ready, timeout=5):
+            book = self.book_after(home, ready, label, timeout)
+            fields = ("day", "completed", "automatic", "cash", "sales", "materials", "made", "stock",
+                      "sold", "targets", "tags", "price", "purchases", "missionGold", "visitTime",
+                      "report", "substituted", "change")
+            rows.append(dict(event=label, menu=book["dining"]["menu"], **{k: book[k] for k in fields}))
+            (self.out / "counter.json").write_text(json.dumps(rows, indent=2) + "\n")
+            print(label, book["completed"], book["sales"], book["cash"], book["stock"][1], flush=True)
+            if label == "next-payment":
+                # StoreShop persists the ledger before the Unity frame is
+                # presented. Capture after the wallet has finished counting.
+                time.sleep(.72)
+            self.save(label)
+
+        self.high_tag()
+        ready = lambda b: b["completed"] == 0 and b["stock"][1] == 3 and b["visitTime"] >= 3000
+        observe("at-till", ready, 35)
+        time.sleep(.82)
+        point = (616, 112)
+        for label, cancel in (("read", False), ("drag", True)):
+            self.move(point)
+            time.sleep(.19)
+            self.mark(label + "-down")
+            self.press(True)
+            time.sleep(.85)
+            observe(label + "-held", ready)
+            if cancel:
+                self.move(NEUTRAL)
+                time.sleep(.38)
+            self.mark(label + "-up")
+            self.press(False)
+            time.sleep(.6)
+            self.move(NEUTRAL)
+            observe(label + "-released", ready)
+
+        self.tap("sell-at-limit", (740, 344), .16, .12)
+        self.tap("second-contact", (740, 344), .11, .32)
+        observe("price-kept", lambda b: b["completed"] == 1 and b["sales"] == 10)
+        observe("next-payment", lambda b: b["completed"] == 2, 35)
+        verify_counter(rows)
+        time.sleep(.9)
 
     def discount(self, home, change_tag):
         # Same waiting guest and same 13-gold tag. Price previews must
@@ -1385,6 +1433,8 @@ class Shop:
                      "park-supplied", "finished")
         elif "choices" in times:
             steps = ("choices", "lowered", "unchanged", "accepted", "safe", "market-1", "market-4", "festival-paid")
+        elif "price-kept" in times:
+            steps = ("at-till", "read-held", "read-released", "drag-held", "drag-released", "price-kept", "next-payment")
         elif "same-guest" in times:
             steps = ("changed", "customer", "quote", "same-guest", "paid", "roll", "third", "actual")
         elif "back-in-business" in times:
@@ -1497,7 +1547,7 @@ def exercise(exe, out, mode):
         with subprocess.Popen(command, env=env, stdout=subprocess.DEVNULL) as player:
             shop = None
             try:
-                if mode in ("settings", "ladder", "historical", "affordable", "signs", "ticket", "payment", "opening", "reprice", "once", "market", "decisions", "manual", "staffing", "rotation", "carry", "register", "invitation", "alternative", "waiting", "mill", "shelf", "sparse", "stocked", "recovery"):
+                if mode in ("settings", "ladder", "historical", "affordable", "signs", "ticket", "payment", "counter", "opening", "reprice", "once", "market", "decisions", "manual", "staffing", "rotation", "carry", "register", "invitation", "alternative", "waiting", "mill", "shelf", "sparse", "stocked", "recovery"):
                     with village_audio.capture(env, Path(work), out, long_session=mode == "ladder"):
                         shop = Shop(out)
                         shop.focus(exe)
@@ -1518,6 +1568,8 @@ def exercise(exe, out, mode):
                             shop.signs(home)
                         elif mode == "ticket":
                             shop.ticket(home)
+                        elif mode == "counter":
+                            shop.counter(home)
                         elif mode == "payment":
                             shop.payment(home)
                         elif mode == "opening":
@@ -1576,7 +1628,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("player", type=Path, help="Linux player executable")
     parser.add_argument("out", type=Path, help="A new output directory")
-    parser.add_argument("mode", choices=["settings", "ladder", "historical", "affordable", "signs", "ticket", "payment", "opening", "latency", "reprice", "once", "market", "decisions", "manual", "staffing", "rotation", "carry", "register", "invitation", "alternative", "waiting", "mill", "shelf", "sparse", "stocked", "recovery"])
+    parser.add_argument("mode", choices=["settings", "ladder", "historical", "affordable", "signs", "ticket", "payment", "counter", "opening", "latency", "reprice", "once", "market", "decisions", "manual", "staffing", "rotation", "carry", "register", "invitation", "alternative", "waiting", "mill", "shelf", "sparse", "stocked", "recovery"])
     args = parser.parse_args()
     exe = args.player.resolve(strict=True)
     if exe.name != "CheeseCatBakery.x86_64" or not os.access(exe, os.X_OK):

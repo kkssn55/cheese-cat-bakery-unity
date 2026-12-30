@@ -494,7 +494,8 @@ namespace CheeseCat.Atelier
                 if (button is Button) Need(button is PaperButton,"Unstyled button "+button.name);
                 if (managing && hud.ActivePage=="Floor" && (button.name=="Recipes" || button.name=="Order"))
                 {
-                    bool folded=button.name=="Order" && !string.IsNullOrEmpty(button.GetComponent<PaperSurface>().Hint);
+                    bool folded=button.name=="Order" && owner.Store.Continuous &&
+                        BoundsOf(button).width<BakeryTheme.Navigation*hud.PixelDensity;
                     bool narrow=BoundsOf(button).width<BakeryTheme.SectionArt*hud.PixelDensity;
                     CheckLoafCaption(button,folded && (narrow || owner.Store.CheckoutBranch>=0));
                 }
