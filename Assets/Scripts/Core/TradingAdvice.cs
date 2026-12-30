@@ -43,7 +43,8 @@ namespace CheeseCat
     {
         public readonly FitOut Item;
         public readonly int Cost, Shortfall, Balance;
-        public bool Preview => Shortfall*10<=Cost*3;
+        internal static bool InReach(int price,int shortfall) => price>0 && shortfall*10<=price*3;
+        public bool Preview => InReach(Cost,Shortfall);
         public readonly bool Ready;
         internal Investment(FitOut item,int price,int cash,bool ready)
         {
@@ -140,11 +141,14 @@ namespace CheeseCat
         // For the calendar, not a quote. Only the open estimate may simulate
         // tomorrow's payroll on a copy. Never hint that a purchase is safe on
         // the last walk to the door, or when there is no offer to accept.
-        public int? CounterReserveGap(Investment offer)
+        public int? CounterReserveGap(Investment offer) =>
+            offer.Ready ? ReserveAfter(offer.Balance) : null;
+
+        int? ReserveAfter(int remaining)
         {
-            if (!Continuous || !offer.Ready || PreviewTomorrow) return null;
-            if (offer.Balance>=CostCeiling) return 0;
-            return Math.Max(0,UncoveredPiece().cost-offer.Balance);
+            if (!Continuous || PreviewTomorrow || remaining<0) return null;
+            if (remaining>=CostCeiling) return 0;
+            return Math.Max(0,UncoveredPiece().cost-remaining);
         }
 
         public InvestmentBudget BudgetFor(FitOut option)

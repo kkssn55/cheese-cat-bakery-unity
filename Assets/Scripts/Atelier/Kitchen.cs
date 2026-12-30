@@ -36,11 +36,20 @@ namespace CheeseCat.Atelier
                         t.localPosition += World(ShopFloor.Hearth - BakerPath.HearthX,0,OvenFront - BakerPath.TrayZ);
                         break;
                     case "Service":
+                        part.gameObject.layer=GardenLayer;
                         t.localPosition += World(.07f,0,.08f);
                         t.localScale = new Vector3(1,1,1.51f);
                         break;
-                    case "BackDresser": PantryShelf(part); break;
-                    case "Wainscoting": WidenAisle(part); break;
+                    case "BackDresser":
+                        PantryShelf(part);
+                        part.gameObject.layer=GardenLayer;
+                        break;
+                    case "Wainscoting":
+                        // The wall changes only on expansion. The garden's
+                        // floor-level key invalidates colour and depth together.
+                        WidenAisle(part);
+                        part.gameObject.layer=GardenLayer;
+                        break;
                     case "MarketBasket":
                     case "Lighting":
                         t.gameObject.SetActive(false);

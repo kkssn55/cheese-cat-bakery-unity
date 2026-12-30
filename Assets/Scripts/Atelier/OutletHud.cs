@@ -37,12 +37,16 @@ namespace CheeseCat.Atelier
             Title(SiteName(outlet)+(topUp ? " · 납품" : outlet==0 ? "   ·   출근길 포장" : "   ·   소풍 간식"));
             if (topUp)
             {
-                var option=TopLink("Order target",$"목표 {goal}→{suggested}",()=>
+                var option=TopLink("Order target",changeGoal ? $"선택 {suggested}개" : $"목표 {goal}→{suggested}",()=>
                 {
                     raiseTarget=!raiseTarget;
                     ShowPage(Page.Offers);
                 });
-                if (changeGoal) Surface(option).Paint(Pigment.Cheese400,true);
+                if (changeGoal)
+                {
+                    Surface(option).Paint(Pigment.Mint500,true);
+                    Surface(option).Hint=$"원래 목표 {goal}개로 돌아가요";
+                }
             }
             Line(tomorrow ? "오늘 납품한 빵은 그대로 두고 내일부터 바꿔요." :
                 changeGoal ? DispatchCost(pick,suggested) :

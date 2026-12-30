@@ -152,16 +152,23 @@ namespace CheeseCat.Atelier
                 {
                     Vector2 a=lens.WorldToScreenPoint(BakehouseView.Centre(bin));
                     Vector2 b=lens.WorldToScreenPoint(BakehouseView.Centre(bin+1));
-                    // Expanded hit boxes may meet on short phones. A tap
-                    // travelling just four pixels must not change the jar.
-                    var before=(a+b)*.5f-Vector2.right*2;
-                    var after=before+Vector2.right*4;
-                    if (CounterAt(before)!=bin || CounterAt(after)!=bin+1) continue;
                     for (int i=0;i<2;i++)
                     {
-                        var down=i==0 ? before : after;
-                        var up=i==0 ? after : before;
                         var target=i==0 ? bin : bin+1;
+                        // Probe both sides of the actual edge. On wide phones
+                        // the middle of the pair can be bare counter, so a
+                        // midpoint-only test silently skips every jar.
+                        Vector2 inside=i==0 ? a : b, outside=i==0 ? b : a;
+                        for (int n=0;n<12;n++)
+                        {
+                            var mid=(inside+outside)*.5f;
+                            if (CounterAt(mid)==target) inside=mid;
+                            else outside=mid;
+                        }
+                        var drift=Vector2.right*(i==0 ? 2 : -2);
+                        var down=inside-drift;
+                        var up=inside+drift;
+                        Need(CounterAt(down)==target && CounterAt(up)!=target,"Could not reach the jar edge");
                         bakeryInput.Pointer(down,true,false,Safe,HitsHud);
                         bakeryInput.Pointer(up,false,true,Safe,HitsHud);
                         Need(owner.Pending==1 && owner.Current==target,"Drift into the next jar on floor "+level);
@@ -177,6 +184,10 @@ namespace CheeseCat.Atelier
                         bakeryInput.Release();
                         bakeryInput.Pointer(up,false,true,Safe,HitsHud);
                         Need(owner.Pending==0,"Cancelled jar added an ingredient");
+                        if (CounterAt(up)!=WorkPlace.Floor) continue;
+                        bakeryInput.Pointer(up,true,false,Safe,HitsHud);
+                        bakeryInput.Pointer(down,false,true,Safe,HitsHud);
+                        Need(owner.Pending==0,"Starting outside the jar added an ingredient");
                     }
                 }
             }

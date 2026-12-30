@@ -303,9 +303,10 @@ namespace CheeseCat.Atelier
                     ShowPage(Page.Offers);
                 },-Inner*.42f,0,Mathf.Max(U(88),Touch),ActionHeight,null,PaperRole.Tab);
                 Draw(Face(offers),art.RecipePicture(id),0,ActionHeight*.155f,U(40),U(36));
-                Caption(Face(offers),"조건",Theme.minimum,.03f,.03f,.97f,.42f);
-                Surface(offers).Hint="메뉴와 납품 조건 고르기";
-                if (Store.Orders(i).current!=Store.Orders(i).next) Surface(offers).Paint(Pigment.Cheese400,true);
+                bool changed=Store.Orders(i).current!=Store.Orders(i).next;
+                Caption(Face(offers),changed ? "예약" : "조건",Theme.minimum,.03f,.03f,.97f,.42f);
+                Surface(offers).Hint=changed ? "내일 납품할 빵 바꾸기" : "메뉴와 납품 조건 고르기";
+                if (changed) Surface(offers).Paint(Pigment.Mint500,true);
                 Caption(row,$"{SiteName(i)}   ·   {Store.Dispatches(i)}/{offer.Pieces}",
                     Theme.body,.167f,.5f,.517f,.92f,TextAnchor.MiddleLeft);
                 Caption(row,$"{Name(id)} {Store.Stock(id)}개   ·   {offer.Price}골드",Theme.caption,

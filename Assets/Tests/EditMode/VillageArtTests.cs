@@ -58,9 +58,29 @@ namespace CheeseCat.Tests
                     // The shop uses the same props for fixed shelves, movable
                     // tables and expansion wings. Match instances, not meshes.
                     var shell=room.Root.Find(art.shop.name);
+                    var fixedNames=new[]{"KneadingTable","Door","Service","BackDresser","Wainscoting"};
                     var permanent=shell.GetComponentsInChildren<MeshRenderer>(true)
-                        .Where(r=>r.name=="KneadingTable" || r.name=="Door").ToList();
-                    Assert.That(permanent.Select(r=>r.name),Is.EquivalentTo(new[]{"KneadingTable","Door"}));
+                        .Where(r=>fixedNames.Contains(r.name)).ToList();
+                    Assert.That(permanent.Select(r=>r.name),Is.EquivalentTo(fixedNames));
+                    // The panelling and orchard move with the number of bays.
+                    // Restoring a smaller shop must also restore both extents.
+                    var wall=permanent.Single(r=>r.name=="Wainscoting");
+                    var shop=new BakeryBusiness();
+                    shop.StartService();
+                    var cutout=new Rect(59,21,734,372);
+                    float original=0;
+                    foreach (int level in new[]{0,1,2,0})
+                    {
+                        var book=shop.Snapshot();
+                        book.floor=level;
+                        Assert.That(BakeryBusiness.TryRestore(book,out var grown));
+                        room.FitKitchen(grown,cutout,852,393,null,56,new Rect(59,80,734,250),new Vector2(100,56));
+                        if (original==0) original=wall.bounds.size.x;
+                        float extra=level*ShopFloor.WingWidth;
+                        Assert.That(room.AddedWidth,Is.EqualTo(extra).Within(.001f));
+                        Assert.That(wall.bounds.size.x,Is.EqualTo(original+extra).Within(.01f));
+                        Assert.That(orchard.localPosition.x,Is.EqualTo(extra).Within(.001f));
+                    }
                     foreach (var model in new[]{art.furniture[3],art.furniture[4],art.furniture[5],art.sunflowers,art.pot})
                     {
                         var pivot=room.Root.Cast<Transform>().Single(t=>t.name==model.name && t!=room.Pot);

@@ -422,8 +422,14 @@ static partial class Trading
         if (!BakeryBusiness.TryRestore(b,out var s) || !s.PostMenu(board)) throw new Exception("decorated shop");
         foreach (var id in new[]{Bread.Cheese,Bread.Melon})
             if (!s.SetTag(id,percent)) throw new Exception("room price");
+        var estimate=s.QuoteWindow(style);
         int cost=s.StyleCost(style);
+        if (s.Cash!=opening || s.Decor!=WindowStyle.Original || s.Purchases!=0 ||
+            estimate.Price!=cost || estimate.Balance!=opening-cost || estimate.Wages!=0 || estimate.Missing!=0)
+            throw new Exception("Window preview changed the shop or showed an incorrect debit");
         if (style!=WindowStyle.Original && !s.Decorate(style,cost)) throw new Exception("fitting");
+        if (!s.EstimateBoard(s.MenuSelection).Equals(estimate.Sales) || s.Cash!=estimate.Available)
+            throw new Exception("Installed shop differs from its preview");
         var run=new ShopRun(s);
         int served=0,cups=0,tips=0,earned=0,paid=0;
         for (int t=Step;t<=1200000;t+=Step)

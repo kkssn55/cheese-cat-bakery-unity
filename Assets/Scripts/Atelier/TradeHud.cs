@@ -75,6 +75,7 @@ namespace CheeseCat.Atelier
         float coinTime=1;
         Vector2 launch;
         FitOut? shownProject, shownPin, focusAfterClose;
+        WindowStyle shownStyle;
         bool couldBuy;
         int? shownGap;
         public bool Arranging { get; private set; }
@@ -173,6 +174,7 @@ namespace CheeseCat.Atelier
             coinTime=1;
             flyingCoin.gameObject.SetActive(false);
             shownProject=shownPin=focusAfterClose=null;
+            shownStyle=WindowStyle.Original;
             Arranging=false;
             tapAge=0;
             touchMark.gameObject.SetActive(false);
@@ -301,7 +303,7 @@ namespace CheeseCat.Atelier
             calendar.rectTransform.anchorMax=new Vector2(.96f,split ? .965f : .98f);
         }
 
-        void DrawCalendar(bool canDelegate,Investment project,int? reserve)
+        void DrawCalendar(bool canDelegate,FitOut? next,WindowStyle style,int? reserve)
         {
             int at=Store.Continuous ? Store.ShiftReview : -1;
             int hint=at<0 ? canDelegate ? 4 : 0 : Store.Role(at)!=Duty.Rest ? 1 : Store.RestMs(at)>0 ? 2 : 3;
@@ -309,7 +311,7 @@ namespace CheeseCat.Atelier
             bool serve=low && (Store.CanServe || Store.Deal>0);
             if (hint==0 && low) hint=serve ? 5 : 6;
             if (calendarDay==Store.Day && hint==shiftHint && shownGap==reserve &&
-                (!low || shownProject==project.Item)) return;
+                (!low || shownProject==next && shownStyle==style)) return;
             calendarDay=Store.Day;
             shiftHint=hint;
             string prompt=hint switch
@@ -321,7 +323,7 @@ namespace CheeseCat.Atelier
             FitCalendar();
             // Shift reminders keep their place. A hold still explains the
             // cost of this particular investment before opening its quote.
-            Surface(dateCard).Hint=low ? $"{ShortProject(project.Item)} 구매 시 다음 빵 원가 {reserve}골드 부족" :
+            Surface(dateCard).Hint=low ? $"{(next.HasValue ? ShortProject(next.Value) : StyleName(style))} 구매 시 다음 빵 원가 {reserve}골드 부족" :
                 hint==0 ? "다음 투자와 손님 대기" : hint==4 ?
                 "진열 담당과 다음 투자" : "알바 "+prompt+"와 다음 투자";
         }
@@ -374,14 +376,16 @@ namespace CheeseCat.Atelier
             var style=next.HasValue ? WindowStyle.Original : Store.NextStyle;
             int styleCost=Store.StyleCost(style);
             var project=next.HasValue ? Store.Project(next.Value) : default;
-            int? reserve=Store.CounterReserveGap(project);
-            DrawCalendar(advice.Action==Suggestion.Assign && advice.Problem!=Pressure.Price,project,reserve);
-            if (lastCash!=Store.Cash || shownProject!=next || shownPin!=Store.TrackedProject ||
+            int? reserve=next.HasValue ? Store.CounterReserveGap(project) : Store.StyleReserveGap(style);
+            bool showWindow=styleCost>0 && Store.PreviewStyle(style);
+            DrawCalendar(advice.Action==Suggestion.Assign && advice.Problem!=Pressure.Price,next,style,reserve);
+            if (lastCash!=Store.Cash || shownProject!=next || shownStyle!=style || shownPin!=Store.TrackedProject ||
                 couldBuy!=project.Ready || shownGap!=reserve)
             {
                 lastCash=Store.Cash;
                 SetBalance(lastCash);
                 shownProject=next;
+                shownStyle=style;
                 if (shownGap!=reserve) savedStep=-1;
                 shownGap=reserve;
                 couldBuy=project.Ready;
@@ -399,10 +403,11 @@ namespace CheeseCat.Atelier
                 }
                 else if (styleCost>0)
                 {
-                    ProjectCaption(StyleName(style),Count(styleCost));
+                    string amount=showWindow && styleCost>lastCash ? (styleCost-lastCash)+" 더" : Count(styleCost);
+                    ProjectCaption(StyleName(style),amount);
                     preview.sprite=StyleArt(style);
                     preview.material=stock.Print(2,Pigment.Cocoa600);
-                    Surface(dateCard).Paint(Store.Cash>=styleCost ? Pigment.Mint500 : Pigment.Cream100);
+                    Surface(dateCard).Paint(reserve==0 ? Pigment.Mint500 : Pigment.Cream100);
                 }
                 else
                 {
@@ -418,7 +423,7 @@ namespace CheeseCat.Atelier
                 projectName.text=Store.Hours==ShopHours.Preparing ? "영업 준비" : Store.CanClose ? "결산 대기" : "영업 중";
             }
             bool show=!Arranging && (next.HasValue && next!=FitOut.Tables && project.Preview ||
-                styleCost>0 && Store.Cash>=styleCost*7/10);
+                showWindow);
             preview.gameObject.SetActive(show);
             if (show)
             {
@@ -741,12 +746,13 @@ namespace CheeseCat.Atelier
             var p=a.Project;
             var budget=p.HasValue ? Store.BudgetFor(p.Value) : default;
             bool low=budget.Missing>0;
+            string windowNote=null;
+            if (!p.HasValue && Store.CanDecorate) windowNote=WindowAdvice(out low);
             // Show the consequence where the player can already choose
             // between serving and opening the separate investment sheet.
-            Summary(Store.TrackedProject.HasValue ? "목표" : "투자",low ? "구매하면 "+AfterPurchase(budget) :
+            Summary(Store.TrackedProject.HasValue ? "목표" : "투자",windowNote ?? (low ? "구매하면 "+AfterPurchase(budget) :
                 p.HasValue && Store.SaleBeforeProject(p.Value,out var ticket) ? TicketBudget(ticket,0) :
-                p.HasValue ? Benefit(p.Value) : Store.CanDecorate ?
-                StyleName(Store.Decor)+" · 단품과 세트에 맞춰 창가를 꾸며요." : "모든 지점이 문을 열었어요.",2);
+                p.HasValue ? Benefit(p.Value) : "모든 지점이 문을 열었어요."),2);
             var y=FooterY+Row;
             if (review>=0)
                 ShiftLink(review,FirstY-(block-air-row)*.5f,shiftWidth,
@@ -778,7 +784,7 @@ namespace CheeseCat.Atelier
                     ShowPage(Page.Plan);
                 },1,!help && !low && offer.Ready);
             }
-            else if (Store.CanDecorate) Footer("Window styles","창가 꾸미기",OpenStyles,1,!help);
+            else if (Store.CanDecorate) Footer("Window styles","창가 꾸미기",OpenStyles,1,!help && !low);
             else Footer("View team","알바 관리",()=>ShowPage(Page.Team),1,!help);
         }
 

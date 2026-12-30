@@ -16,19 +16,21 @@ namespace CheeseCat.Atelier
             Title("가게 설정");
 
             float y=FirstY-h/2;
-            float valueWidth=U(100), titleWidth=U(164), inset=U(Theme.gap);
+            // Keep room for all four glyphs of "100%" and a full gap
+            // from the + key. Neither the step keys nor the rail moves.
+            float valueWidth=U(128), titleWidth=U(152), inset=U(Theme.gap);
             float step=Touch;
             float left=-Inner/2+titleWidth+step+Gap;
             float right=Inner/2-valueWidth-step-Gap;
-            Label(Leaf,"마을 음악",Theme.body,(-Inner+titleWidth+inset)/2,y,titleWidth-inset,h,TextAnchor.MiddleLeft);
-            var volume=Label(Leaf,"",Theme.body,(Inner-valueWidth-inset)/2,y,valueWidth-inset,h,TextAnchor.MiddleRight);
+            Label(Leaf,"음악 볼륨",Theme.body,(-Inner+titleWidth+inset)/2,y,titleWidth-inset,h,TextAnchor.MiddleLeft);
+            var volume=Label(Leaf,"",Theme.body,(Inner-valueWidth)/2,y,valueWidth-2*inset,h,TextAnchor.MiddleRight);
             var track=VolumeBar(left,right,y,h);
             var hint=hintLine=Line("",FooterY+h/2+Gap+TextRow*.77f,Theme.body);
             float second=y-h-Gap;
             float rowWidth=together ? (Inner-Gap)/2 : Inner;
             float offset=together ? (Inner+Gap)/4 : 0;
             Button mute=null,master=null,quieter=null,louder=null,listen=null;
-            mute=Switch("Mute music","음악 음소거",-offset,second,rowWidth,h,()=>Change(mix.ToggleMute));
+            mute=Switch("Mute music","마을 음악",-offset,second,rowWidth,h,()=>Change(mix.ToggleMute));
             master=Switch("Switch sound","전체 소리",offset,together ? second : second-h-Gap,rowWidth,h,()=>
             {
                 soundOn=!soundOn;
@@ -55,7 +57,9 @@ namespace CheeseCat.Atelier
                 if (releasedHint) HideNotice();
                 volume.text=mix.Percent+"%";
                 track.SetValueWithoutNotify(mix.Percent/10);
-                UpdateSwitch(mute,mix.Muted);
+                // Both switches read positively, even when the master
+                // temporarily silences the saved village preference.
+                UpdateSwitch(mute,!mix.Muted);
                 UpdateSwitch(master,soundOn);
                 quieter.interactable=mix.Percent>0;
                 Surface(quieter).Hint=quieter.interactable ? "음악 10% 줄이기" : "음악이 가장 작아요";
@@ -65,12 +69,13 @@ namespace CheeseCat.Atelier
                 Surface(listen).Paint(previewMusic ? Pigment.Mint500 : Pigment.Cheese400);
                 listen.interactable=previewMusic || soundOn && mix.Audible;
                 hint.text=quietBook ? "체험 중인 영업은 저장되지 않아요." :
+                    !soundOn && mix.Muted ? "전체 소리와 마을 음악을 켜세요." :
                     !soundOn ? "미리 들으려면 전체 소리를 켜세요." :
                     mix.Muted ? "음악만 껐어요. 효과음은 그대로예요." :
                     mix.Percent==0 ? "미리 들으려면 음악을 키우세요." :
-                    "오븐 러시는 1분씩 세 판, 가게와 따로 저장돼요.";
+                    previewMusic ? "마을 음악을 듣고 있어요." : "마을에서 이 음량으로 재생돼요.";
                 Surface(listen).Hint=listen.interactable ? null : !soundOn ? "전체 소리를 켜면 들을 수 있어요." :
-                    mix.Muted ? "음악 음소거를 풀면 들을 수 있어요." : "음악을 키우면 들을 수 있어요.";
+                    mix.Muted ? "마을 음악을 켜면 들을 수 있어요." : "음악을 키우면 들을 수 있어요.";
             }
             void Change(UnityAction change)
             {

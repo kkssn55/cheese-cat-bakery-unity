@@ -574,7 +574,7 @@ namespace CheeseCat.Atelier
                     if (!Store.SetPrice(r.Id,tier)) return;
                     Post();
                     ShowPage(Page.Price);
-                },StepX*i,y,CardW,height,Store.Continuous ? null : quote+"골드",PaperRole.Tab);
+                },StepX*i,y,CardW,height,Store.Continuous ? null : quote+"골드",PaperRole.Card);
                 if (Store.Continuous) PriceBand(price,quote,Store.Estimate(r.Id,100+20*tier),height);
                 else WithSymbol(price,art.Tool("coin"));
                 Selected(price,on,true);
@@ -708,7 +708,7 @@ namespace CheeseCat.Atelier
                     Post();
                     ShowPage(Page.Floor);
                     Notify("재료를 돌려놨어요");
-                },StepX,FooterY,CardW,ActionHeight,"전부 빼기",PaperRole.Primary);
+                },StepX,FooterY,CardW,ActionHeight,"전부 빼기",PaperRole.Secondary);
             }
             else if (run.NextRecipe!=Bread.None)
                 Footer("Cancel reservation",Name(run.NextRecipe)+" 예약 취소",()=>
@@ -717,7 +717,7 @@ namespace CheeseCat.Atelier
                     Post();
                     ShowPage(Page.Floor);
                     Notify("다음 판 예약을 취소했어요");
-                });
+                },0,false);
             else Ribbon("재료비는 반죽할 때 한 번만 나가요.",FooterY);
         }
 

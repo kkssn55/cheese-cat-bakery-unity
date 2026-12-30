@@ -82,8 +82,8 @@ namespace CheeseCat.Atelier
                 // moving contacts and fire and hearth change with the bake.
                 var room=bakery.Root.GetComponentsInChildren<MeshRenderer>(true);
                 bool InBackdrop(MeshRenderer r) => ((1<<r.gameObject.layer)&BakehouseView.GardenMask)!=0;
-                Need(room.Any(r=>r.name=="KneadingTable" && InBackdrop(r)) &&
-                    room.Any(r=>r.name=="Door" && InBackdrop(r)) &&
+                Need(new[]{"KneadingTable","Door","Service","BackDresser","Wainscoting"}
+                        .All(name=>room.Any(r=>r.name==name && InBackdrop(r))) &&
                     room.Count(r=>r.name=="Linen and oak" && !InBackdrop(r))>=4 &&
                     !room.Any(r=>(r.name=="Hearth" || r.name=="Fire" || r.name=="Floorboards" ||
                         r.name=="Linen and oak" || r.name=="Saffron") && InBackdrop(r)),
@@ -1679,13 +1679,16 @@ namespace CheeseCat.Atelier
             house.day=2;
             house.opening=house.cash=455;
             s=Load(house);
-            Need(s.NextStyle==WindowStyle.FlowerShop && s.NextProject==null && CalendarSays("꽃집 창가 650"),
+            Need(s.NextStyle==WindowStyle.FlowerShop && s.NextProject==null && CalendarSays("꽃집 창가 195 더"),
                 "No investment after opening the park");
             yield return "ui-trade-after-park";
             ShopClick("Calendar");
+            Need(Says("구우면 팁 꽃집 12 · 다과실 21 / 꽃집까지 195골드") && s.Cash==455 && s.Purchases==0,
+                "Window quote should flag the unbaked orders on the counter");
             yield return "ui-trade-interior-link";
             ShopClick("Window styles");
-            Need(Says("650 · 195 부족") && Says("850 · 395 부족"),"Missing balances for window previews");
+            Need(Says("650 · 195 부족") && Says("850 · 395 부족") &&
+                Says("남은 팁 0 · 구우면 +12") && Says("남은 팁 0 · 구우면 +21"),"Missing balances or tips for window previews");
             yield return "ui-trade-interiors";
             ShopClick("Try FlowerShop");
             Need(bakery.ShownStyle==WindowStyle.FlowerShop && s.Decor==WindowStyle.Original &&
@@ -1712,7 +1715,8 @@ namespace CheeseCat.Atelier
                 "Milk forecast still shows zero remaining orders");
             yield return "ui-trade-evening-sets";
             ShopClick("Choose decor");
-            Need(hud.Safe.GetComponentsInChildren<Text>().Count(t=>t.text.StartsWith("내일 주문 팁 "))==2,
+            Need(hud.Safe.GetComponentsInChildren<Text>().Count(t=>t.text.StartsWith("내일 주문 팁 ") ||
+                t.text.StartsWith("내일 팁 "))==2,
                 "Window cards do not forecast the same day");
             yield return "ui-trade-evening-tips";
 

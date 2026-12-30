@@ -160,9 +160,10 @@ namespace CheeseCat.Atelier
                     "Selection border on "+paper.name);
             if (panel)
                 Need(paper.fill==Pigment.Cream50 && paper.edge==Pigment.Cocoa300,"Panel ink on "+paper.name);
+            if (paper.name=="Price -1" || paper.name=="Price 0" || paper.name=="Price 1")
+                Need(card && paper.fill==Pigment.Cream100,"Quick prices use the same paper as the recipe cards");
             bool choice=paper.role==PaperRole.Tab &&
-                (paper.name.StartsWith("Price ",StringComparison.Ordinal) ||
-                 paper.name.StartsWith("Quantity ",StringComparison.Ordinal) ||
+                (paper.name.StartsWith("Quantity ",StringComparison.Ordinal) ||
                  paper.name.StartsWith("Duty ",StringComparison.Ordinal));
             if (choice && !paper.Inactive)
                 Need(paper.fill==(paper.Chosen ? Pigment.Cheese400 : Pigment.Cream200),"Selection colour on "+paper.name);
@@ -461,6 +462,11 @@ namespace CheeseCat.Atelier
             var ink=hud.Safe.GetComponentsInChildren<Text>().Where(t=>t.isActiveAndEnabled && t.text.Length>0).ToArray();
             int primary=surfaces.Count(s=>s.role==PaperRole.Primary);
             Need(primary<=1,"Multiple primary buttons on "+measure);
+            // A selected value or a reservation must not look like a
+            // second call to action. Sliders may also use the yellow grip.
+            Need(buttons.OfType<PaperButton>().Count(b=>
+                b.TryGetComponent<PaperSurface>(out var skin) && skin.fill==Pigment.Cheese400)<=1,
+                "Conflicting action fills on "+measure);
             foreach (var paper in surfaces) CheckPaper(paper);
             if (managing) CheckRecipes(surfaces);
             int pictures=CheckArt();

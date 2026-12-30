@@ -282,10 +282,15 @@ namespace CheeseCat.Atelier
                     return;
                 }
                 var stop=CounterAt(pixel);
-                // The neighbouring jars can be closer than a thumb. A tap
-                // or a measured hold stays on the jar that was pressed.
-                // Drag, pinch, HUD and guest cancellation happen upstream.
-                if (pressedBin!=WorkPlace.Floor && ShopRun.Pantry(stop)) stop=pressedBin;
+                // The same small slip can end over the next jar on a narrow
+                // phone, or in the gap between jars on a wide one. A tap or
+                // measured hold belongs to the original jar in both cases.
+                // Starting on bare counter must not add an ingredient on lift.
+                if (owner.Store.Continuous && (stop==WorkPlace.Floor || ShopRun.Pantry(stop)))
+                {
+                    if (pressedBin!=WorkPlace.Floor) stop=pressedBin;
+                    else if (stop!=WorkPlace.Floor) return;
+                }
                 if (stop!=WorkPlace.Floor) { hud.Order(stop,ShopRun.Pantry(stop) && bakeryInput.Held); return; }
             }
             var ray=lens.ScreenPointToRay(pixel);

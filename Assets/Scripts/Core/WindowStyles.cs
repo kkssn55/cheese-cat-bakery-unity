@@ -3,6 +3,25 @@ namespace CheeseCat
     // Saved by name's numeric value. Zero is the original dining room, including v1/v5.
     public enum WindowStyle { Original, FlowerShop, TeaRoom }
 
+    // An open quote may test the next day's payroll. The live calendar uses
+    // only the cheap checks below and never copies a save every frame.
+    public readonly struct WindowQuote
+    {
+        public readonly int Price, Balance, Wages, Missing;
+        public readonly bool Tomorrow;
+        public readonly MenuEstimate Sales;
+        public int Available => Balance-Wages;
+        internal WindowQuote(int price,int balance,int wages,int missing,bool tomorrow,MenuEstimate sales)
+        {
+            Price=price;
+            Balance=balance;
+            Wages=wages;
+            Missing=missing;
+            Tomorrow=tomorrow;
+            Sales=sales;
+        }
+    }
+
     public sealed partial class BakeryBusiness
     {
         public WindowStyle Decor => book.dining.style;
@@ -20,6 +39,40 @@ namespace CheeseCat
         {
             if (OwnsStyle(style)) return 0;
             return style==WindowStyle.FlowerShop ? 650 : style==WindowStyle.TeaRoom ? 850 : -1;
+        }
+
+        public bool PreviewStyle(WindowStyle style)
+        {
+            int cost=StyleCost(style);
+            return CanDecorate && Investment.InReach(cost,System.Math.Max(0,cost-Cash));
+        }
+
+        public int? StyleReserveGap(WindowStyle style)
+        {
+            int cost=StyleCost(style);
+            return CanDecorate && cost>0 ? ReserveAfter(Cash-cost) : null;
+        }
+
+        // Charge only on a copy. With an unaffordable style we can still show
+        // its possible tips for the current orders, never a negative till.
+        public WindowQuote QuoteWindow(WindowStyle style)
+        {
+            int cost=StyleCost(style);
+            if (!CanDecorate || cost<0) return default;
+            var counter=this;
+            int balance=Cash-cost;
+            if (cost>0 && balance>=0)
+            {
+                counter=new BakeryBusiness(Snapshot());
+                if (!counter.Decorate(style,cost)) throw new System.InvalidOperationException("Invalid window preview");
+            }
+            bool tomorrow=PreviewTomorrow;
+            if (tomorrow) counter=counter.NextCounter();
+            int wages=tomorrow ? counter.YesterdayWages : 0;
+            int missing=cost>0 && balance>=0 ?
+                System.Math.Max(0,counter.UncoveredPiece().cost-counter.Cash) : 0;
+            var sales=counter.EstimateBoard(counter.MenuSelection,style:style);
+            return new WindowQuote(cost,balance,wages,missing,tomorrow,sales);
         }
 
         // A free switch cannot turn into a paid purchase after a save/load.

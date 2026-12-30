@@ -1324,6 +1324,10 @@ namespace CheeseCat.Tests
                 for (int tier=-1;tier<=1;tier++)
                 {
                     var key=BuyAt(tier);
+                    var card=key.GetComponent<PaperSurface>();
+                    Assert.That(card.role,Is.EqualTo(PaperRole.Card));
+                    Assert.That(card.fill,Is.EqualTo(Pigment.Cream100));
+                    Assert.That(card.Chosen,Is.EqualTo(tier==0));
                     var text=key.GetComponentsInChildren<Text>();
                     var estimate=store.Estimate(Bread.Cheese,100+20*tier);
                     var coin=Array.Find(key.GetComponentsInChildren<Image>(),i=>i.sprite==art.Tool("coin"));
@@ -1341,6 +1345,12 @@ namespace CheeseCat.Tests
                 BuyAt(1).onClick.Invoke();
                 Assert.That(store.Price(Bread.Cheese),Is.EqualTo(12));
                 Assert.That(Says("10→12골드 · 수요 3→1명"));
+                Assert.That(BuyAt(1).GetComponent<PaperSurface>().Chosen);
+                Assert.That(!BuyAt(0).GetComponent<PaperSurface>().Chosen);
+                var yellow=Array.FindAll(hud.Safe.GetComponentsInChildren<PaperButton>(),
+                    b=>b.GetComponent<PaperSurface>().fill==Pigment.Cheese400);
+                Assert.That(yellow.Length,Is.EqualTo(1));
+                Assert.That(yellow[0].name,Is.EqualTo("Pin recipe"));
                 BuyAt(1).onClick.Invoke();
                 Assert.That(Says("지금 판매가 · 12골드"));
                 Assert.That(Says("다 구우면 1/3명   ·   매출 12   ·   이익 +7"));
@@ -1429,6 +1439,7 @@ namespace CheeseCat.Tests
         [TestCase(1920,1080,1)]
         [TestCase(2622,1206,3)]
         [TestCase(2360,1640,2)]
+        [TestCase(1136,640,2)]
         public void SoundRowsOwnTheirWordsAndCancelAReleaseOnTheOtherRow(int w,int h,int density)
         {
             var parent=new GameObject("Sound controls");
@@ -1456,7 +1467,7 @@ namespace CheeseCat.Tests
                     var labels=row.GetComponentsInChildren<Text>();
                     Assert.That(labels.Length,Is.EqualTo(2));
                     var title=Array.Find(labels,t=>t!=State(row));
-                    Assert.That(title.text,Is.EqualTo(row==mute ? "음악 음소거" : "전체 소리"));
+                    Assert.That(title.text,Is.EqualTo(row==mute ? "마을 음악" : "전체 소리"));
                     var face=row.GetComponent<PaperSurface>().Face;
                     var track=(RectTransform)Knob(row).parent;
                     var nameBox=title.rectTransform;
@@ -1471,8 +1482,8 @@ namespace CheeseCat.Tests
                         Assert.That(rect.rect.Contains(rect.InverseTransformPoint(label.transform.position)),label.text);
                     }
                     Assert.That(row.GetComponentsInChildren<Selectable>().Length,Is.EqualTo(1));
-                    Assert.That(State(row).text,Is.EqualTo("꺼짐"));
-                    Assert.That(Knob(row).anchoredPosition.x,Is.Negative);
+                    Assert.That(State(row).text,Is.EqualTo(row==mute ? "켜짐" : "꺼짐"));
+                    Assert.That(Knob(row).anchoredPosition.x*(row==mute ? 1 : -1),Is.Positive);
                 }
 
                 var tap=new PointerEventData(EventSystem.current){pointerId=5,eligibleForClick=true};
@@ -1481,7 +1492,7 @@ namespace CheeseCat.Tests
                 mute.OnPointerDown(tap);
                 Assert.That(underlay.enabled,Is.True);
                 Assert.That((Color32)underlay.color,Is.EqualTo(art.theme[Pigment.Cream200]));
-                Assert.That(State(mute).text,Is.EqualTo("꺼짐"));
+                Assert.That(State(mute).text,Is.EqualTo("켜짐"));
                 mute.OnPointerExit(tap);
                 Assert.That(underlay.enabled,Is.False);
                 master.OnPointerEnter(tap);
@@ -1499,8 +1510,8 @@ namespace CheeseCat.Tests
                     row.OnPointerUp(tap);
                     row.OnPointerClick(tap);
                     row.OnPointerClick(tap);
-                    Assert.That(State(row).text,Is.EqualTo("켜짐"));
-                    Assert.That(Knob(row).anchoredPosition.x,Is.Positive);
+                    Assert.That(State(row).text,Is.EqualTo(row==mute ? "꺼짐" : "켜짐"));
+                    Assert.That(Knob(row).anchoredPosition.x*(row==mute ? -1 : 1),Is.Positive);
                 }
                 Press(mute);
                 Assert.That(mix.Muted);
@@ -1522,6 +1533,20 @@ namespace CheeseCat.Tests
                 Row("Music up").onClick.Invoke();
                 Assert.That(notice.gameObject.activeSelf,Is.True);
                 Assert.That(notice.GetComponentInChildren<Text>().text,Is.EqualTo("목표 보상 +8골드"));
+                Assert.That(mix.Muted && mix.Percent==40 && !preview.interactable);
+                master.onClick.Invoke();
+                Assert.That(State(mute).text,Is.EqualTo("꺼짐"));
+                mute.onClick.Invoke();
+                Assert.That(!mix.Muted && mix.Percent==40 && preview.interactable);
+                var plus=Row("Music up");
+                for (int i=0;i<6;i++) plus.onClick.Invoke();
+                Assert.That(!plus.interactable && mix.Percent==100);
+                var full=Array.Find(hud.Safe.GetComponentsInChildren<Text>(),t=>t.text=="100%");
+                Assert.That(full,Is.Not.Null);
+                var key=(RectTransform)plus.transform;
+                var percent=full.rectTransform;
+                Assert.That(percent.localPosition.x+percent.rect.xMin-key.localPosition.x-key.rect.xMax,
+                    Is.GreaterThanOrEqualTo(art.theme.gap-.01f));
             }
             finally { Object.DestroyImmediate(parent); }
         }

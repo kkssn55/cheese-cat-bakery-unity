@@ -68,6 +68,81 @@ namespace CheeseCat.Tests
             Assert.That(!s.OwnsStyle(Flowers) && s.Decor==Plain && s.Cash==649 && s.Purchases==0);
         }
 
+        [TestCase(Flowers,650,455)]
+        [TestCase(Tea,850,595)]
+        public void CalendarUsesTheSameThresholdAndLeavesRoomForDough(WindowStyle style,int price,int at)
+        {
+            Assert.That(!Open(at-1).PreviewStyle(style));
+            var s=Open(at);
+            Assert.That(s.PreviewStyle(style) && s.StyleReserveGap(style)==null);
+            var shortfall=s.QuoteWindow(style);
+            Assert.That(shortfall.Price==price && shortfall.Balance==at-price && shortfall.Missing==0);
+            Assert.That(s.Cash==at && s.Decor==Plain && s.Purchases==0);
+
+            s=Open(price);
+            int piece=s.NextPiece().cost;
+            Assert.That(piece,Is.GreaterThan(0));
+            Assert.That(s.StyleReserveGap(style),Is.EqualTo(piece));
+            Assert.That(s.QuoteWindow(style).Missing,Is.EqualTo(piece));
+            Assert.That(s.Decorate(style,price) && !s.PreviewStyle(style) && s.StyleReserveGap(style)==null);
+            Assert.That(s.StyleCost(Plain)==0 && s.QuoteWindow(Plain).Missing==0);
+
+            s=Open(price+piece);
+            Assert.That(s.StyleReserveGap(style)==0 && s.QuoteWindow(style).Missing==0);
+            Assert.That(!s.PreviewStyle(Plain) && !s.PreviewStyle((WindowStyle)9));
+        }
+
+        [Test]
+        public void AWindowQuotePricesMilkAndTipsAfterPayingForTheWindow()
+        {
+            var s=Open(850);
+            Assert.That(s.PostMenu(1<<(int)Bread.Cheese));
+            var before=s.EstimateBoard(s.MenuSelection,style:Tea);
+            var quote=s.QuoteWindow(Tea);
+            Assert.That(before.Cups,Is.GreaterThan(0));
+            Assert.That(quote.Sales.Cups==0 && quote.Sales.StyleTips==0);
+            Assert.That(s.Cash==850 && s.Purchases==0 && s.Decor==Plain);
+            Assert.That(s.Decorate(Tea,850));
+            Assert.That(s.EstimateBoard(s.MenuSelection),Is.EqualTo(quote.Sales));
+        }
+
+        [TestCase(Flowers,false)]
+        [TestCase(Tea,true)]
+        public void TipsShowWhatThePaidTrayCanServeBeforeMoreManualBaking(WindowStyle style,bool milk)
+        {
+            var s=Open();
+            Assert.That(s.PostMenu(1<<(int)Bread.Cheese));
+            if (!milk) Assert.That(s.SetMilk(false));
+            var quote=s.QuoteWindow(style);
+            var plan=quote.Sales;
+            Assert.That(plan.Covered,Is.EqualTo(2));
+            Assert.That(plan.CoveredStyleTips,Is.EqualTo(milk ? 3 : 4));
+            Assert.That(plan.UncoveredStyleTips,Is.GreaterThan(0));
+            Assert.That(s.Decorate(style,quote.Price));
+            var offer=s.Estimate(Bread.Cheese,100);
+            Assert.That(offer.CoveredStyleTips,Is.EqualTo(plan.CoveredStyleTips));
+            Assert.That(offer.StyleTips,Is.EqualTo(plan.StyleTips));
+            Assert.That(Restore(s.Snapshot()).QuoteWindow(style).Sales,Is.EqualTo(plan));
+            Assert.That(s.OnDisplay==2 && s.Materials==8 && s.Report.StyleTips==0);
+        }
+
+        [Test]
+        public void ClosingQuoteDeductsWagesOnACopyAndMatchesTheRealNextMorning()
+        {
+            var s=Open(864);
+            while (!s.PreviewTomorrow && s.Day==2) s.Advance(100);
+            Assert.That(s.PreviewTomorrow && s.Cash>=850);
+            int cash=s.Cash;
+            var plan=s.QuoteWindow(Tea);
+            Assert.That(s.Day==2 && s.Decor==Plain && s.Purchases==0 && s.Cash==cash);
+            Assert.That(plan.Tomorrow && s.StyleReserveGap(Tea)==null && plan.Balance==cash-850);
+            Assert.That(s.Decorate(Tea,850));
+            s.Advance(-s.VisitTime);
+            Assert.That(s.Day==3 && plan.Wages==s.YesterdayWages && plan.Available==s.Cash);
+            Assert.That(plan.Sales,Is.EqualTo(s.EstimateBoard(s.MenuSelection)));
+            Assert.That(plan.Missing,Is.EqualTo(System.Math.Max(0,s.NextPiece().cost-s.Cash)));
+        }
+
         [TestCase(Flowers,false,2)]
         [TestCase(Flowers,true,0)]
         [TestCase(Tea,false,0)]

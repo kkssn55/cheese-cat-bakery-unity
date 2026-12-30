@@ -770,10 +770,15 @@ class Shop:
         entry = record("choices", lambda b: b["automatic"] and b["visits"]["date"] > 0)
         week = (entry["visits"]["date"] + 2) // 7 + 1
         bread = 2 if week % 2 else 1
-        self.tap("market-recipe", HEADER_LINK)
-        wait_for(lambda: self.colour(383, 251, YELLOW), "regular price")
-        self.tap("lower", (244, 259))
-        wait_for(lambda: self.colour(197, 251, YELLOW), "market price")
+        # Price cards keep a cream face. Check the mint selection badge
+        # on the new card and its removal from the previous one.
+        def picked(x):
+            return self.colour(x, 249, MINT, .16)
+
+        self.tap("market-recipe", HEADER_LINK, .31)
+        wait_for(lambda: picked(497) and not picked(315), "regular price")
+        self.tap("lower", (244, 259), .31)
+        wait_for(lambda: picked(315) and not picked(497), "market price")
         self.tap("to-market", SHEET_EXIT)
         wait_for(comparing, "revised forecast")
         record("lowered", lambda b: b["price"][bread] == -1)

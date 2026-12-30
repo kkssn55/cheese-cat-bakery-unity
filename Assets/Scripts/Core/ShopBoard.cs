@@ -242,7 +242,7 @@ namespace CheeseCat
         MenuEstimate EstimateOrders(int selection,Bread first,bool signed,bool milk,WindowStyle style,bool clerk,int refill=0)
         {
             int requested=0,buyers=0,receipts=0,materials=0,cups=0,styleTips=0;
-            int missed=0, missingMargin=0, missingIncome=0;
+            int missed=0, missingMargin=0, missingIncome=0, missingTips=0;
             Bread firstMissing=Bread.None;
             // Consume each already paid piece at most once, in ticket order.
             // A buyer who refuses a price leaves the piece for the next guest.
@@ -270,10 +270,11 @@ namespace CheeseCat
                 if (missed==0) firstMissing=id;
                 missed++;
                 missingIncome+=income+tip;
+                missingTips+=tip;
                 missingMargin+=income+tip-cost-(drink>0 ? MilkCost : 0);
             }
             return new MenuEstimate(requested,buyers,receipts+styleTips,materials+MilkCost*cups,cups,styleTips,
-                missed,missingMargin,firstMissing,missingIncome);
+                missed,missingMargin,firstMissing,missingIncome,missingTips);
         }
     }
 }
