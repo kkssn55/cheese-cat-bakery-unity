@@ -11,6 +11,8 @@ namespace CheeseCat.Atelier
         public float Tracking { get; set; }
         public bool Tabular { get; set; } = true;
 
+        internal static float DigitWidth(float emPixels) => Mathf.Ceil(emPixels*.64f);
+
         protected override void OnPopulateMesh(VertexHelper mesh)
         {
             base.OnPopulateMesh(mesh);
@@ -23,7 +25,7 @@ namespace CheeseCat.Atelier
             if (em<=0) em=fontSize;
             float tracking=Tracking*em;
             float align=GetTextAnchorPivot(alignment).x;
-            float advance=Mathf.Ceil(em*.64f/unit)*unit;
+            float advance=DigitWidth(em/unit)*unit;
             float Extra(int i) => Tabular && value[i]>='0' && value[i]<='9' ?
                 advance-letters[i].charWidth*unit : 0;
             var v=UIVertex.simpleVert;

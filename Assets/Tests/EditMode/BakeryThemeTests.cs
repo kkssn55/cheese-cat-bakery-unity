@@ -481,6 +481,52 @@ namespace CheeseCat.Tests
             finally { Object.DestroyImmediate(parent); }
         }
 
+        [TestCase(1136,640,0,0,2)]
+        [TestCase(2622,1206,186,60,3)]
+        public void SpendingAcrossAMillionRestoresBodySizeInsideTheSameChip(int w,int h,int inset,int below,int density)
+        {
+            var parent=new GameObject("Wallet after a purchase");
+            try
+            {
+                var camera=parent.AddComponent<Camera>();
+                camera.enabled=false;
+                var art=WorkshopArt.Load();
+                using var room=new BakehouseView(art,parent.transform,camera);
+                using var hud=new ShopHud(parent.transform,art,()=>{},()=>{});
+                PaperContrast.Fit(hud,new Rect(inset,below,w-2*inset,h-below),w,h,density);
+                var seed=new BakeryBusiness();
+                seed.StartService();
+                var book=seed.Snapshot();
+                book.cash=book.opening=1000044;
+                Assert.That(BakeryBusiness.TryRestore(book,out var store));
+                hud.ConnectBakery(new ShopRun(store),()=>{},v=>{},v=>{},()=>{},()=>{},()=>{},new VillageMix(),()=>{});
+                hud.MainStore(false);
+                hud.DrawBakery(room,0,0,false);
+                Canvas.ForceUpdateCanvases();
+                var wallet=hud.Safe.Find("Storefront/Balance").GetComponent<PaperSurface>();
+                var amount=Array.Find(wallet.GetComponentsInChildren<BakeryText>(),v=>v.text=="1,000,044");
+                Assert.IsNotNull(amount);
+                var initial=wallet.Face.rect.size;
+                var date=hud.Safe.Find("Storefront/Calendar");
+                var origin=date.position;
+                Assert.That(amount.MinimumPoints,Is.EqualTo(BakeryTheme.LabelPoints));
+                Assert.That(store.Improve(FitOut.Showcase));
+                hud.DrawBakery(room,0,0,false);
+                hud.DrawBakery(room,.3f,.3f,false);
+                Canvas.ForceUpdateCanvases();
+                Assert.That(amount.text,Is.EqualTo("999,999"));
+                Assert.That(amount.MinimumPoints,Is.EqualTo(BakeryTheme.BodyPoints));
+                using var glyphs=new TextGenerator();
+                glyphs.Populate(amount.text,amount.GetGenerationSettings(amount.rectTransform.rect.size));
+                Assert.That(glyphs.fontSizeUsedForBestFit,Is.GreaterThanOrEqualTo(16*density));
+                Assert.That(glyphs.characterCountVisible,Is.EqualTo(amount.text.Length));
+                Assert.That(wallet.role,Is.EqualTo(PaperRole.Chip));
+                Assert.That(wallet.Face.rect.size,Is.EqualTo(initial));
+                Assert.That(date.position,Is.EqualTo(origin));
+            }
+            finally { Object.DestroyImmediate(parent); }
+        }
+
         [TestCase(568,320,59,21,1)]
         [TestCase(640,360,73,21,1)]
         [TestCase(1136,640,0,0,2)]

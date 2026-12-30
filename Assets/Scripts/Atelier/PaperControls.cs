@@ -87,6 +87,17 @@ namespace CheeseCat.Atelier
             return image;
         }
 
+        int PointSize(int points,float smallest=1)
+        {
+            float pixels=Mathf.Max(Theme.minimum*scale,points*pixelsPerPoint);
+            int minPixels=Mathf.CeilToInt(pixels/smallest-.0001f);
+            // TextGenerator truncates the product, including 48 × 0.3333333
+            // at 640 × 360. Preserve the minimum in the final pixel raster.
+            int floor=Mathf.Max(Mathf.CeilToInt(minPixels/scale),Type(Theme.minimum));
+            if (floor*scale<minPixels) floor++;
+            return floor;
+        }
+
         BakeryText Caption(Transform parent,string words,int size,float x0,float y0,float x1,float y1,
             TextAnchor align=TextAnchor.MiddleCenter,bool bold=false)
         {
@@ -102,12 +113,7 @@ namespace CheeseCat.Atelier
             int points=size>=Theme.title ? BakeryTheme.TitlePoints :
                 size>=Theme.body ? BakeryTheme.BodyPoints : BakeryTheme.LabelPoints;
             text.MinimumPoints=points;
-            float pixels=Mathf.Max(Theme.minimum*scale,points*pixelsPerPoint);
-            int minPixels=Mathf.CeilToInt(pixels/smallest-.0001f);
-            // TextGenerator truncates the product, including 48 × 0.3333333
-            // at 640 × 360. Preserve the minimum in the final pixel raster.
-            int floor=Mathf.Max(Mathf.CeilToInt(minPixels/scale),Type(Theme.minimum));
-            if (floor*scale<minPixels) floor++;
+            int floor=PointSize(points,smallest);
             var actual=Mathf.Max(floor,Type(size));
             text.fontSize=actual;
             text.resizeTextForBestFit=true;

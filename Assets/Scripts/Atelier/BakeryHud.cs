@@ -340,6 +340,16 @@ namespace CheeseCat.Atelier
             // Centre the coin and the amount together on phones. Leave one
             // stable slot per digit on the top row as the counter ticks.
             bool stacked=size.x<2*size.y;
+            // Size the whole number, including separators, in tabular slots.
+            // Leave one spare digit at each rounded end. Re-evaluate on
+            // shrink as well as growth so a small balance is prominent again.
+            float slotPixels=BakeryText.DigitWidth(BakeryTheme.BodyPoints*pixelsPerPoint);
+            bool compact=large && (tillGold.text.Length+2)*slotPixels>size.x*scale;
+            int points=compact ? BakeryTheme.LabelPoints : BakeryTheme.BodyPoints;
+            int floor=PointSize(points);
+            tillGold.MinimumPoints=points;
+            tillGold.fontSize=Mathf.Max(floor,Type(large ? Theme.caption : Theme.body));
+            tillGold.resizeTextMinSize=floor;
             if (lastRate!=int.MinValue) rate.text="분당 "+Signed(lastRate);
             float gap=U(BakeryTheme.Tight);
             float d=large || stacked ? U(BakeryTheme.KeyArt) : U(BakeryTheme.Line);
@@ -347,7 +357,7 @@ namespace CheeseCat.Atelier
             float right=.96f;
             if (stacked)
             {
-                float slot=Mathf.Ceil(tillGold.resizeTextMinSize*scale*.64f)/scale;
+                float slot=BakeryText.DigitWidth(tillGold.resizeTextMinSize*scale)/scale;
                 float print=large ? rate.preferredWidth+gap : Mathf.Max(2,tillGold.text.Length)*slot;
                 pad=Mathf.Max(gap,(size.x-d-gap-print)*.5f);
                 right=1-pad/size.x;
