@@ -234,6 +234,19 @@ class IosLaunchTests(unittest.TestCase):
                 self.assertEqual(run.call_args.kwargs["timeout"], 300)
                 output.assert_any_call("xcrun simctl launch", "exit=0 elapsed=166.5s", flush=True)
 
+    def test_launch_error_reports_reason_without_reusing_or_trusting_pid(self):
+        result = ios_launch.subprocess.CompletedProcess("xcrun", 1, f"{ios_launch.APP_ID}: 882\n",
+                                                        "FBSOpenApplicationErrorDomain\nDenied")
+        with mock.patch.object(ios_launch.subprocess, "run", return_value=result) as run, \
+                mock.patch("builtins.print") as output:
+            game = ios_launch.App("sim", Path("."), "ipad")
+            game.pid = 33
+            self.assertIsNone(game.start())
+            self.assertIsNone(game.pid)
+            run.assert_called_once()
+            output.assert_any_call("xcrun simctl launch failed", "FBSOpenApplicationErrorDomain\nDenied",
+                                   sep="\n", flush=True)
+
     def test_launch_timeout_preserves_diagnostics_without_second_launch(self):
         for logging in (False, True):
             with self.subTest(logging=logging), tempfile.TemporaryDirectory() as folder, \

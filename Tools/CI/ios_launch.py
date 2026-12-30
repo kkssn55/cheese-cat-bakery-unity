@@ -91,6 +91,11 @@ def run(*command, check=True):
         print(tool, f"exit={result.returncode} elapsed={time.monotonic() - started:.1f}s", flush=True)
     if check and result.returncode:
         raise ValueError(f"{' '.join(map(str, command))}\n{result.stdout}{result.stderr}")
+    if result.returncode and tool == "xcrun simctl launch":
+        # The negative control may fail before Unity starts or writes a log.
+        # Report the host error separately. Never parse its output as a pid.
+        print(tool + " failed", (result.stderr or result.stdout).strip()[:4096], sep="\n", flush=True)
+        return ""
     return result.stdout
 
 
