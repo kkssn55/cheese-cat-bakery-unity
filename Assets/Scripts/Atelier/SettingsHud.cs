@@ -50,6 +50,9 @@ namespace CheeseCat.Atelier
 
             void Refresh()
             {
+                // A slider movement or toggle supersedes the previous blocked
+                // key. Leave a held key or an unrelated sale notification alone.
+                if (releasedHint) HideNotice();
                 volume.text=mix.Percent+"%";
                 track.SetValueWithoutNotify(mix.Percent/10);
                 UpdateSwitch(mute,mix.Muted);

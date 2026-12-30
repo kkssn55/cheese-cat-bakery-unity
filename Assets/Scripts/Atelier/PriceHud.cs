@@ -141,7 +141,7 @@ namespace CheeseCat.Atelier
             Footer("Undo price","유지하기",BackPage,-1,false);
             var change=Footer("Apply price","가격 바꾸기",()=>
             {
-                if (Store.SetTag(id,percent)) { Post(); ShowPage(Page.Price); }
+                ChangeTag(id,percent);
             },1);
             void Refresh(float step)
             {

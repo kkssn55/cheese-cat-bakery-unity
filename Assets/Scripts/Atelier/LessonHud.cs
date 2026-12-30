@@ -62,8 +62,12 @@ namespace CheeseCat.Atelier
                 var coat=(Coat)i;
                 var key=Key(profile.transform,"Coat "+coat,()=>Choose(coat),0,0,tile,tile,null,PaperRole.Card);
                 Place(key.transform,.5f,0,(i-2)*(tile+g),Theme.padding+tile/2,tile,tile);
-                // Leave the right ear clear of the check on every coat.
-                Draw(Face(key),art.coats[i],-tile*.095f,tile*.135f,tile*.61f,tile*.61f,"Portrait");
+                // Keep a full margin around the coat and the 24-unit check,
+                // even on the 100-unit cards where the touch floor is lower.
+                float margin=U(BakeryTheme.Tight);
+                float portraitSize=Mathf.Min(tile*.61f,tile-3*margin-U(BakeryTheme.SmallCheck));
+                float x=Mathf.Min(-tile*.095f,tile/2-U(BakeryTheme.SmallCheck)-2*margin-portraitSize/2);
+                Draw(Face(key),art.coats[i],x,tile*.135f,portraitSize,portraitSize,"Portrait");
                 Caption(Face(key),CoatNames[i],Theme.caption,.04f,.035f,.96f,.30f);
                 Selected(key,true,smallBadge:true);
                 Coats[i]=key;

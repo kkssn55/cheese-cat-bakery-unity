@@ -422,8 +422,10 @@ namespace CheeseCat.Tests
             finally { Object.DestroyImmediate(parent); }
         }
 
+        // The ledger has its own lane now. A second line is only
+        // necessary on the shortest phone with both side cutouts.
         [TestCase(568,320,59,21,true)]
-        [TestCase(640,360,73,21,true)]
+        [TestCase(640,360,73,21,false)]
         [TestCase(640,360,44,21,false)]
         [TestCase(1920,1080,0,0,false)]
         public void SecondOvenAndLongDateReflowWhileTheSameBatchBakes(int w,int h,int inset,int below,bool wraps)
@@ -467,7 +469,7 @@ namespace CheeseCat.Tests
                     Assert.That(date.text,Is.EqualTo("10,000,000일"));
                     Assert.That(date.Tracking,Is.LessThan(0));
                     Assert.That(other.isActiveAndEnabled);
-                    string gap=wraps && (area==safe || w==568) ? "\n" : " ";
+                    string gap=wraps && area==safe ? "\n" : " ";
                     Assert.That(other.text,Does.EndWith("크루아상"+gap+((side.left+999)/1000)+"초"),area.ToString());
                     using var letters=new TextGenerator();
                     letters.Populate(other.text,other.GetGenerationSettings(other.rectTransform.rect.size));
@@ -482,8 +484,10 @@ namespace CheeseCat.Tests
         [TestCase(568,320,59,21,1)]
         [TestCase(640,360,73,21,1)]
         [TestCase(1136,640,0,0,2)]
+        [TestCase(852,393,59,21,1)]
         [TestCase(1920,1080,0,0,1)]
         [TestCase(2622,1206,186,60,3)]
+        [TestCase(2360,1640,0,40,2)]
         public void WalletAndDatePrintEveryDigitAndKeepTheSameControlRoles(int w,int h,int inset,int below,int density)
         {
             var parent=new GameObject("Counter limits");
@@ -527,10 +531,188 @@ namespace CheeseCat.Tests
                 Assert.That(Surface("Task").role,Is.EqualTo(PaperRole.Card));
                 Assert.That(Surface("Baking").role,Is.EqualTo(PaperRole.Card));
                 Assert.That(Surface("Ledger").role,Is.EqualTo(PaperRole.Secondary));
-                Assert.That(Surface("Ledger").transform.position.y,
-                    Is.EqualTo(Surface("Options").transform.position.y).Within(.01f));
+                var reference=Surface("Options").Face;
+                void Shortcut(string key,string caption,string picture)
+                {
+                    var surface=Surface(key);
+                    Assert.That(surface.role,Is.EqualTo(PaperRole.Icon),key);
+                    Assert.That(surface.Face.rect.size,Is.EqualTo(reference.rect.size),key);
+                    var symbol=surface.Face.Find("Tool").GetComponent<Image>();
+                    Assert.That(symbol.sprite,Is.EqualTo(art.Tool(picture)),key);
+                    Assert.That(symbol.rectTransform.rect.size,
+                        Is.EqualTo(reference.Find("Tool").GetComponent<Image>().rectTransform.rect.size),key);
+                    Row(key,caption);
+                }
+                Shortcut("Day","장부","book");
+                Shortcut("Options","설정","gear");
+                Shortcut("Arrange","배치","round_table");
+                Shortcut("Village","마을","shop");
+                var corner=Surface("Options").transform.position;
+                var ledger=Surface("Day").transform.position;
+                var layout=Surface("Arrange").transform.position;
+                Assert.That(Surface("Ledger").transform.position.y,Is.EqualTo(corner.y).Within(.01f));
+                Assert.That(ledger.x,Is.EqualTo(corner.x).Within(.01f));
+                Assert.That(ledger.y,Is.LessThan(corner.y));
+                Assert.That(layout.x,Is.EqualTo(corner.x).Within(.01f));
+                Assert.That(layout.y,Is.EqualTo(Surface("Village").transform.position.y).Within(.01f));
+                Assert.That(layout.y,Is.LessThan(ledger.y));
             }
             finally { Object.DestroyImmediate(parent); }
+        }
+
+        [TestCase(568,320,59,21,1)]
+        [TestCase(640,360,73,21,1)]
+        [TestCase(1136,640,0,0,2)]
+        [TestCase(852,393,59,21,1)]
+        [TestCase(1920,1080,0,0,1)]
+        [TestCase(2360,1640,0,40,2)]
+        [TestCase(2622,1206,186,60,3)]
+        public void ShiftReviewKeepsTheLastLostOrderAndTheEntireInvestmentVisible(
+            int w,int h,int inset,int bottom,int density)
+        {
+            var shop=new BakeryBusiness();
+            shop.StartService();
+            var day=shop.Snapshot();
+            day.opening=day.cash=1800;
+            day.floor=day.staff=2;
+            day.day=21;
+            day.dining.moreTables=true;
+            day.team[0].fatigue=80*BakeryBusiness.WorkPerPoint;
+            day.unlocked=1<<(int)Bread.Cake;
+            day.change=new CounterSample { kind=ChangeKind.Price, bread=Bread.Cake, before=120, after=100,
+                guests=4, orders=4, bought=1, tooDear=2, empty=1, receipts=28 };
+            Assert.That(BakeryBusiness.TryRestore(day,out var store));
+            Assert.That(store.TrackProject(FitOut.Showcase));
+            var parent=new GameObject("Review a busy counter");
+            try
+            {
+                var art=WorkshopArt.Load();
+                using var hud=new ShopHud(parent.transform,art,()=>{},()=>{});
+                PaperContrast.Fit(hud,new Rect(inset,bottom,w-inset*2,h-bottom),w,h,density);
+                hud.ConnectBakery(new ShopRun(store),()=>{},v=>{},v=>{},()=>{},()=>{},()=>{},new VillageMix(),()=>{});
+                hud.MainStore(false);
+                hud.Safe.Find("Storefront/Calendar").GetComponent<PaperButton>().onClick.Invoke();
+                Canvas.ForceUpdateCanvases();
+                var keys=hud.Safe.GetComponentsInChildren<PaperButton>();
+                var shift=Array.Find(keys,k=>k.name=="Review shift");
+                Assert.That(shift,Is.Not.Null);
+                var canvasScale=Mathf.Sqrt((float)w*h/(art.theme.reference.x*art.theme.reference.y));
+                foreach (var id in new[]{"Letter","Compare projects","Special"})
+                {
+                    var key=Array.Find(keys,k=>k.name==id);
+                    var icon=key.GetComponent<PaperSurface>().Face.Find("Action picture") as RectTransform;
+                    Assert.That(icon,Is.Not.Null,id);
+                    Assert.That(icon.rect.height*canvasScale/density,Is.GreaterThanOrEqualTo(BakeryTheme.KeyArtPoints-.01f),id);
+                    Assert.That(icon.rect.width,Is.EqualTo(icon.rect.height),id);
+                }
+                var reaction=Array.Find(keys,k=>k.name=="Read reaction");
+                Assert.That(reaction,Is.Not.Null);
+                var visitorLabels=reaction.GetComponentsInChildren<BakeryText>();
+                Assert.That(Array.Exists(visitorLabels,t=>t.text=="손님 반응"));
+                Assert.That(Array.Exists(visitorLabels,t=>t.text=="4/4명"));
+                var menu=Array.Find(keys,k=>k.name=="Edit menu");
+                Assert.That(reaction.GetComponent<RectTransform>().rect.size,
+                    Is.EqualTo(menu.GetComponent<RectTransform>().rect.size));
+                var texts=hud.Safe.GetComponentsInChildren<BakeryText>();
+                BakeryText Row(string prefix,string suffix)
+                {
+                    var label=Array.Find(texts,t=>t.text.StartsWith(prefix) && t.text.EndsWith(suffix));
+                    Assert.That(label,Is.Not.Null,prefix);
+                    string value=label.text;
+                    using var run=new TextGenerator();
+                    run.Populate(value,label.GetGenerationSettings(label.rectTransform.rect.size));
+                    Assert.That(run.characterCountVisible,Is.EqualTo(value.Length),value);
+                    Assert.That(run.lineCount,Is.EqualTo(1),value);
+                    Assert.That(run.fontSizeUsedForBestFit,Is.GreaterThanOrEqualTo(BakeryTheme.BodyPoints*density),value);
+                    return label;
+                }
+                var sample=Row("딸기 케이크","예산 초과 2건");
+                Assert.That(sample.text.Contains("판매 1/4") || sample.text.Contains("4건 중 1건 판매"));
+                var project=Row("지금 0/6칸","설치하면 10칸");
+                var box=RectTransformUtility.CalculateRelativeRectTransformBounds(hud.Safe,project.rectTransform);
+                var review=RectTransformUtility.CalculateRelativeRectTransformBounds(hud.Safe,shift.transform);
+                Assert.That(box.max.y,Is.LessThanOrEqualTo(review.min.y+.1f));
+                reaction.onClick.Invoke();
+                Canvas.ForceUpdateCanvases();
+                texts=hud.Safe.GetComponentsInChildren<BakeryText>();
+                Row("판매 1건","28골드");
+                Row("예산 초과 2","품절 1");
+                Assert.That(store.RecentChange,Is.EqualTo(day.change));
+            }
+            finally { Object.DestroyImmediate(parent); }
+        }
+
+        [TestCase(1136,640,0,0,2,true)]
+        [TestCase(2622,1206,186,60,3,false)]
+        [TestCase(568,320,59,21,1,false)]
+        [TestCase(852,393,59,21,1,true)]
+        public void CollectEitherRewardThenReloadTheOtherWithoutRepaying(int w,int h,int inset,int bottom,
+            int density,bool dailyFirst)
+        {
+            var seed=new BakeryBusiness();
+            seed.StartService();
+            var book=seed.Snapshot();
+            book.missionProgress=seed.Mission.Target;
+            book.visits=new VisitBook { date=20100, stamps=7, sold=VisitBook.Orders, displayed=VisitBook.Trays,
+                revenue=VisitBook.Earnings, festival=VisitBook.FestivalOrders };
+            var reward=seed.Mission.Reward;
+            int daily=book.visits.Reward;
+            Assert.That(daily,Is.EqualTo(19));
+            int initial=book.cash;
+            for (int visit=0;visit<2;visit++)
+            {
+                Assert.That(BakeryBusiness.TryRestore(book,out var store));
+                var parent=new GameObject("Two rewards, visit "+visit);
+                try
+                {
+                    using var hud=new ShopHud(parent.transform,WorkshopArt.Load(),()=>{},()=>{});
+                    PaperContrast.Fit(hud,new Rect(inset,bottom,w-inset*2,h-bottom),w,h,density);
+                    hud.ConnectBakery(new ShopRun(store),()=>{},v=>{},v=>{},()=>{},()=>{},()=>{},new VillageMix(),()=>{});
+                    hud.MainStore(false);
+                    void Click(string id)
+                    {
+                        Canvas.ForceUpdateCanvases();
+                        var key=Array.Find(hud.Safe.GetComponentsInChildren<PaperButton>(),k=>k.name==id);
+                        Assert.That(key,Is.Not.Null,id);
+                        Assert.That(key.interactable,Is.True,id);
+                        key.onClick.Invoke();
+                    }
+                    Click("Mission");
+                    var labels=Array.ConvertAll(hud.Safe.GetComponentsInChildren<Text>(),t=>t.text);
+                    bool takeDaily=visit==0 ? dailyFirst : !dailyFirst;
+                    if (visit==0)
+                    {
+                        CollectionAssert.Contains(labels,"하루 보상");
+                        CollectionAssert.Contains(labels,"+19골드");
+                        CollectionAssert.Contains(labels,$"목표 {reward}골드 받기");
+                        Assert.That(store.Cash,Is.EqualTo(initial));
+                    }
+                    else
+                    {
+                        Assert.That(store.Mission.Ready,Is.EqualTo(!takeDaily));
+                        Assert.That(store.Visits.Reward,Is.EqualTo(takeDaily ? daily : 0));
+                        CollectionAssert.DoesNotContain(labels,"하루 보상과 목표 보상은 따로 받아요.");
+                    }
+                    if (takeDaily)
+                    {
+                        Click("Today");
+                        Click("Claim today");
+                        Assert.That(store.CollectVisit(book.visits.date,daily),Is.False);
+                    }
+                    else
+                    {
+                        Click("Claim mission");
+                        Assert.That(store.ClaimMission(seed.Mission.Id),Is.False);
+                    }
+                    Assert.That(store.Cash,Is.EqualTo(book.cash+(takeDaily ? daily : reward)));
+                    book=store.Snapshot();
+                }
+                finally { Object.DestroyImmediate(parent); }
+            }
+            Assert.That(BakeryBusiness.TryRestore(book,out var final));
+            Assert.That(final.Cash,Is.EqualTo(initial+daily+reward));
+            Assert.That(final.CanClaimMission || final.CanCollectVisit,Is.False);
+            Assert.That(final.Mission.Id,Is.EqualTo(seed.Mission.Id+1));
         }
 
         [Test]
@@ -628,13 +810,29 @@ namespace CheeseCat.Tests
                 Separate(arrange,batch);
                 Separate(arrange,hud.Safe.Find("Storefront/Recipes"));
                 Separate(arrange,hud.Safe.Find("Storefront/Shop door"));
-                Assert.That(Bounds(arrange).yMin>Bounds(batch).yMax,Is.EqualTo(wraps));
+                Separate(arrange,hud.Safe.Find("Storefront/Day"));
+                Assert.That(Bounds(arrange).yMin,Is.GreaterThan(Bounds(batch).yMax));
 
                 hud.Challenge();
                 hud.Show(false);
                 var day=new OvenDay();
                 hud.ShowLessons(new Onboarding(),day,false);
                 Canvas.ForceUpdateCanvases();
+                for (int i=0;i<hud.Coats.Length;i++)
+                {
+                    hud.Choose((Coat)i);
+                    for (int j=0;j<hud.Coats.Length;j++)
+                    {
+                        var paper=hud.Coats[j].GetComponent<PaperSurface>();
+                        var marker=paper.Face.Find("Chosen");
+                        Assert.That(paper.Chosen,Is.EqualTo(i==j));
+                        Assert.That(marker.gameObject.activeSelf,Is.EqualTo(i==j));
+                        if (i!=j) continue;
+                        var face=Bounds(paper.Face.Find("Portrait"));
+                        Assert.That(Bounds(marker).xMin-face.xMax,
+                            Is.AtLeast(BakeryTheme.Tight*hud.PaperScale-.01f),paper.name);
+                    }
+                }
                 Separate(hud.Open,hud.Coats[2]);
                 Separate(hud.Open,hud.NameField);
                 Separate(hud.Safe.Find("Welcome/Profile card"),hud.Safe.Find("Welcome/치즈냥 베이커리"));
@@ -651,7 +849,8 @@ namespace CheeseCat.Tests
                     PaperContrast.Fit(hud,new Rect(0,0,w,h),w,h,1);
                     Canvas.ForceUpdateCanvases();
                     Assert.That(Bounds(hud.Home).yMin,Is.EqualTo(Bounds(hud.Sound).yMin).Within(.01f));
-                    Assert.That(Bounds(arrange).yMin,Is.EqualTo(Bounds(batch).yMin).Within(.01f));
+                    Assert.That(Bounds(arrange).yMin,Is.GreaterThan(Bounds(batch).yMax));
+                    Separate(arrange,hud.Safe.Find("Storefront/Shop door"));
                 }
             }
             finally { Object.DestroyImmediate(parent); }
@@ -812,7 +1011,7 @@ namespace CheeseCat.Tests
                     Assert.That(hud.Blocked,Is.False);
                 }
                 CheckPage("Calendar","가게 한눈에");
-                CheckPage("Mission","직접 하거나 자동으로 채워도 돼요.");
+                CheckPage("Mission",$"다음 목표   빵 {store.NextMission.Target}개 진열하기");
             }
             finally { Object.DestroyImmediate(parent); }
         }
@@ -903,6 +1102,59 @@ namespace CheeseCat.Tests
                 key.OnPointerClick(first);
                 key.OnPointerClick(first);
                 Assert.That(taps,Is.EqualTo(1));
+            }
+            finally { Object.DestroyImmediate(parent); }
+        }
+
+        [TestCase(568,320,59,21,1)]
+        [TestCase(1136,640,0,0,2)]
+        [TestCase(1920,1080,0,0,1)]
+        [TestCase(2360,1640,0,40,2)]
+        [TestCase(2622,1206,186,60,3)]
+        public void QuickPricesMatchTheLedgerWithoutChangingOrdersOrCoveringDemand(
+            int w,int h,int inset,int bottom,int density)
+        {
+            var parent=new GameObject("Shop prices");
+            try
+            {
+                var art=WorkshopArt.Load();
+                using var hud=new ShopHud(parent.transform,art,()=>{},()=>{});
+                PaperContrast.Fit(hud,new Rect(inset,bottom,w-inset*2,h-bottom),w,h,density);
+                var store=new BakeryBusiness();
+                store.StartService();
+                hud.ConnectBakery(new ShopRun(store),()=>{},v=>{},v=>{},()=>{},()=>{},()=>{},new VillageMix(),()=>{});
+                hud.MainStore(false);
+
+                PaperButton BuyAt(int tier) => Array.Find(hud.Safe.GetComponentsInChildren<PaperButton>(),
+                    b=>b.name=="Price "+tier);
+                bool Says(string value) => Array.Exists(hud.Safe.GetComponentsInChildren<Text>(),t=>t.text==value);
+                int wallet=store.Cash;
+                hud.Today();
+                Canvas.ForceUpdateCanvases();
+                for (int tier=-1;tier<=1;tier++)
+                {
+                    var key=BuyAt(tier);
+                    var text=key.GetComponentsInChildren<Text>();
+                    var estimate=store.Estimate(Bread.Cheese,100+20*tier);
+                    var coin=Array.Find(key.GetComponentsInChildren<Image>(),i=>i.sprite==art.Tool("coin"));
+                    var demand=Array.Find(text,t=>t.text=="구매 예상 "+estimate.Buyers+"명");
+                    Assert.That(Array.Exists(text,t=>t.text==BakeryBusiness.Quote(Bread.Cheese,tier)+"골드"));
+                    Assert.That(coin!=null && demand!=null,"Both the price unit and its forecast must fit");
+                    var icon=coin.rectTransform;
+                    var line=demand.rectTransform;
+                    Assert.That(icon.TransformPoint(new Vector3(0,icon.rect.yMin)).y,
+                        Is.GreaterThan(line.TransformPoint(new Vector3(0,line.rect.yMax)).y));
+                    Assert.That(Array.Exists(key.GetComponentsInChildren<Transform>(),t=>t.name=="Chosen"),
+                        Is.EqualTo(tier==0));
+                }
+                Assert.That(store.Price(Bread.Cheese),Is.EqualTo(10));
+                BuyAt(1).onClick.Invoke();
+                Assert.That(store.Price(Bread.Cheese),Is.EqualTo(12));
+                Assert.That(Says("10→12골드 · 수요 3→1명"));
+                BuyAt(1).onClick.Invoke();
+                Assert.That(Says("지금 판매가 · 12골드"));
+                Assert.That(store.Cash,Is.EqualTo(wallet));
+                Assert.That(store.Completed,Is.Zero);
             }
             finally { Object.DestroyImmediate(parent); }
         }
@@ -1065,7 +1317,20 @@ namespace CheeseCat.Tests
                 Press(master);
                 Assert.That(saves,Is.EqualTo(1));
                 Assert.That(masterChanges,Is.EqualTo(1));
-                Assert.That(Row("Preview music").interactable,Is.False);
+                var preview=Row("Preview music");
+                Assert.That(preview.interactable,Is.False);
+                tap.eligibleForClick=true;
+                preview.OnPointerDown(tap);
+                preview.OnPointerUp(tap);
+                var notice=hud.Safe.Find("Notice");
+                Assert.That(notice.gameObject.activeSelf,Is.True);
+                master.onClick.Invoke();
+                Assert.That(notice.gameObject.activeSelf,Is.False,
+                    "The prior blocked preview should not cover a new status");
+                hud.Notify("목표 보상 +8골드");
+                Row("Music up").onClick.Invoke();
+                Assert.That(notice.gameObject.activeSelf,Is.True);
+                Assert.That(notice.GetComponentInChildren<Text>().text,Is.EqualTo("목표 보상 +8골드"));
             }
             finally { Object.DestroyImmediate(parent); }
         }

@@ -56,7 +56,7 @@ namespace CheeseCat.Atelier
             Need(matches,key+" changed the kitchen");
         }
         readonly HashSet<string> gallery=new HashSet<string>();
-        const string Header="file\tpage\twidth\theight\tsafeLeft\tsafeBottom\tsafeRight\tsafeTop\tscale\tdensity\tcontrols\tminTouchPt\tgap\tminText\tprimaries\tlabels\tpanels\tdialogues\tcards\tselected\tsurfaces\tart\tclose\tcontacts\tcontrast\tweakest\n";
+        const string Header="file\tpage\twidth\theight\tsafeLeft\tsafeBottom\tsafeRight\tsafeTop\tscale\tdensity\tcontrols\tminTouchPt\tgap\tminText\tprimaries\tlabels\tpanels\tdialogues\tcards\tselected\tsurfaces\tart\tclose\tcontacts\tskins\tcontrast\tweakest\n";
         string Proof => Path.Combine(captures,"screens.tsv");
 
         // Skip *rendering* only intermediate simulation steps in the high-resolution
@@ -164,6 +164,10 @@ namespace CheeseCat.Atelier
                     // The check sprite is smaller than its mint backing. Measure
                     // the full backing against the rendered text, even mid-press.
                     var badge=BoundsOf(check);
+                    var bounds=BoundsOf(paper.Face);
+                    float inset=BakeryTheme.Tight*hud.PaperScale*paper.Face.lossyScale.x;
+                    Need(Mathf.Min(bounds.xMax-badge.xMax,bounds.yMax-badge.yMax)+.1f>=inset,
+                        "Selection crowds the rim on "+measure+" "+paper.name);
                     foreach (var label in paper.Face.GetComponentsInChildren<Text>())
                         if (label.isActiveAndEnabled)
                             foreach (var glyph in PrintedQuads(label))
@@ -234,8 +238,8 @@ namespace CheeseCat.Atelier
         }
 
         // Look at rendered glyphs, including tabular amounts and two-line sales.
-        // The receipt and recipe key put the loaf to the left. The three
-        // outlet offers stack it above the caption.
+        // A narrow order slip or a folded delivery places both lines
+        // under the bread. Wider slips put the first line to its right.
         void CheckLoafCaption(Selectable button,bool stacked)
         {
             var face=button.GetComponent<PaperSurface>().Face;
@@ -248,7 +252,7 @@ namespace CheeseCat.Atelier
                 if (!label.isActiveAndEnabled || string.IsNullOrEmpty(label.text)) continue;
                 foreach (var glyph in PrintedQuads(label))
                     if (glyph.width>0 && glyph.height>0)
-                        Need(stacked || label.name=="Order detail" ?
+                        Need(label.name!="Order note" && (stacked || label.name=="Order detail") ?
                                 glyph.yMax<=area.yMin : glyph.xMin>=area.xMax,
                             "Bread under "+label.text+" on "+measure);
             }
@@ -351,6 +355,26 @@ namespace CheeseCat.Atelier
             return string.Join("|",records);
         }
 
+        // Pixel positions and wrapping are responsive. The role, inks and
+        // actual selection of each named control must be identical, even
+        // if two devices report the same total number of selected cards.
+        string SkinMap(Selectable[] buttons,PaperSurface[] surfaces)
+        {
+            var records=new List<string>();
+            void Add(string key,PaperSurface paper)
+            {
+                Need(paper,"Missing control surface "+key+" on "+measure);
+                records.Add($"{key}:{paper.role}:{(paper.Chosen ? 1 : 0)}:{paper.fill}:{paper.edge}");
+            }
+            foreach (var button in buttons)
+                Add(button.name,button is PaperTrack track ? track.Knob : button.GetComponent<PaperSurface>());
+            foreach (var paper in surfaces)
+                if (paper.name=="Balance" || paper.name=="Task" || paper.name=="Baking")
+                    Add(paper.name,paper);
+            records.Sort(StringComparer.Ordinal);
+            return string.Join("|",records);
+        }
+
         // An ink rectangle can fit the text box but spill over a rounded corner.
         // Measure against the actual face, including its scale while held.
         void CheckRoundedInk(PaperSurface paper,Text label,Rect[] marks)
@@ -436,8 +460,11 @@ namespace CheeseCat.Atelier
             {
                 if (button is Button) Need(button is PaperButton,"Unstyled button "+button.name);
                 if (managing && hud.ActivePage=="Floor" && (button.name=="Recipes" || button.name=="Order"))
-                    CheckLoafCaption(button,button.name=="Order" && owner.Store.CheckoutBranch>=0 &&
-                        !string.IsNullOrEmpty(button.GetComponent<PaperSurface>().Hint));
+                {
+                    bool folded=button.name=="Order" && !string.IsNullOrEmpty(button.GetComponent<PaperSurface>().Hint);
+                    bool narrow=BoundsOf(button).width<BakeryTheme.SectionArt*hud.PixelDensity;
+                    CheckLoafCaption(button,folded && (narrow || owner.Store.CheckoutBranch>=0));
+                }
                 if (managing && hud.ActivePage=="Offers" && button.name.StartsWith("Offer ",StringComparison.Ordinal))
                     CheckLoafCaption(button,true);
                 if (managing && hud.ActivePage=="Compare" && button.name=="Test refill")
@@ -504,7 +531,7 @@ namespace CheeseCat.Atelier
             return string.Join("\t",measure,managing ? hud.ActivePage : "Rush",Screen.width,Screen.height,
                 F(Safe.xMin),F(Safe.yMin),F(Screen.width-Safe.xMax),F(Screen.height-Safe.yMax),
                 F(scale),F(hud.PixelDensity),buttons.Length,F(target/hud.PixelDensity),F(gap/scale),F(min),primary,ink.Length,
-                panels,dialogues,cards,chosen,surfaces.Length,pictures,close,HitMap(buttons));
+                panels,dialogues,cards,chosen,surfaces.Length,pictures,close,HitMap(buttons),SkinMap(buttons,surfaces));
         }
 
         void HideLetters()
@@ -565,6 +592,7 @@ namespace CheeseCat.Atelier
             down.OnPointerUp(a);
             Need(!Says("첫 판매") && Says("음악 10% 줄이기"),"Missing reason after blocked tap");
             ShopClick("Switch sound");
+            Need(!Says("음악 10% 줄이기"),"A completed change still explains the previous volume key");
             var knob=hud.Safe.GetComponentInChildren<Slider>();
             var area=BoundsOf(knob);
             // Use the rendered track, so a bad hit area, wrong direction or

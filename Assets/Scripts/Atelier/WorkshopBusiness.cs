@@ -282,6 +282,10 @@ namespace CheeseCat.Atelier
                     return;
                 }
                 var stop=CounterAt(pixel);
+                // The neighbouring jars can be closer than a thumb. A tap
+                // or a measured hold stays on the jar that was pressed.
+                // Drag, pinch, HUD and guest cancellation happen upstream.
+                if (pressedBin!=WorkPlace.Floor && ShopRun.Pantry(stop)) stop=pressedBin;
                 if (stop!=WorkPlace.Floor) { hud.Order(stop,ShopRun.Pantry(stop) && bakeryInput.Held); return; }
             }
             var ray=lens.ScreenPointToRay(pixel);
@@ -368,7 +372,7 @@ namespace CheeseCat.Atelier
             if (!hadMail && store.HasLetter)
             {
                 changed=true;
-                hud.Notify("단골의 편지 · 위쪽 봉투를 열어 봐요");
+                hud.Notify("단골 편지가 왔어요. 장부를 열어 보세요.");
                 Tone(Foley.Page);
             }
             if (changed || owner.SideStarted || owner.Reached!=WorkPlace.Floor)

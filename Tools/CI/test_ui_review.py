@@ -98,6 +98,8 @@ class ScreenTests(unittest.TestCase):
         self.contacts = ("Mute music:on:9:150.000:75.000:168.000:56.000|"
                          "Switch sound:on:9:334.000:75.000:200.000:56.000|"
                          "Preview music:off:9:550.000:75.000:86.000:56.000")
+        self.skins = ("Mute music:Card:1:Mint500:Cheese600|Switch sound:Card:0:Cream50:Cocoa300|"
+                      "Preview music:Primary:0:Cheese400:Cheese600")
         self.expected = ["options.png\tOptions"]
         self.taps = self.source / "response.tsv"
         self.baseline = ("button\tcallbackMs\treadbackMs\tchanged\tpixels\n"
@@ -125,6 +127,10 @@ class ScreenTests(unittest.TestCase):
         (self.source / "V5Posted.json").write_text("{}")
         (self.source / "crop.png").write_bytes(self.png)
         self.row["contacts"] = self.contacts
+        self.write(self.row)
+        with self.assertRaisesRegex(ValueError, "Missing control print map"):
+            ui_review.collect(self.source, self.out, self.expected)
+        self.row["skins"] = self.skins
         self.write(self.row)
         ui_review.collect(self.source, self.out, self.expected)
         self.assertEqual({p.name for p in self.out.iterdir()}, {"options.png", "screens.tsv", "complete.txt", "response.tsv"})
@@ -158,6 +164,40 @@ class ScreenTests(unittest.TestCase):
         self.assertEqual(len(ui_review.validate(self.source, self.expected)), 1)
         with self.assertRaisesRegex(ValueError, "Missing touch map"):
             ui_review.collect(self.source, self.out, self.expected)
+
+    def test_prints_match_by_name_even_if_the_selected_card_moves(self):
+        sample, = compare_interface.measurements(self.source, (1920, 1080), self.expected)
+        left = dict(sample, contacts=self.contacts, skins=self.skins, cards="2")
+        right = dict(left, size="2622x1206", skins="|".join(reversed(self.skins.split("|"))))
+        pair = compare_interface.compare([left], [right])
+        self.assertEqual(pair[0]["skins"], pair[1]["skins"])
+        compare_interface.save(pair, self.root / "pair.tsv")
+        with (self.root / "pair.tsv").open() as f:
+            self.assertEqual(list(csv.DictReader(f, delimiter="\t")), pair)
+        for change in (
+                self.skins.replace("Card:0:", "Card:1:").replace("Card:1:Mint500", "Card:0:Mint500"),
+                self.skins.replace("Card:0:", "Tab:0:"), self.skins.replace("Cocoa300", "Cheese600"),
+                self.skins.replace("Cream50", "Cream100")):
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, "Different control prints"):
+                compare_interface.compare([left], [dict(right, skins=change)])
+        del right["skins"]
+        with self.assertRaisesRegex(ValueError, "Different control prints"):
+            compare_interface.compare([left], [right])
+        del left["skins"]
+        with self.assertRaisesRegex(ValueError, "Missing control prints"):
+            compare_interface.compare([left], [right], pair)
+
+    def test_floor_wallet_and_station_readouts_are_not_interchangeable(self):
+        for card in ("Task", "Baking"):
+            tags = self.skins + f"|Balance:Chip:0:Cream100:Cream100|{card}:Card:0:Cream100:Cream100"
+            floor = dict(self.row, contacts=self.contacts, skins=tags, page="Floor", cards=3)
+            self.assertEqual(ui_review.skin_map(floor)["Balance"][0], "Chip")
+            for damage in (tags.replace("Chip", "Card"), tags.replace(card + ":Card", card + ":Chip"),
+                           tags.replace("Mint500", "Gray"), tags.replace(":1:", ":0:"),
+                           tags.replace("Switch sound", "Mute music"), tags.replace("Switch sound", "Other"),
+                           tags.split("|Balance")[0], tags + "|Baking:Card:0:Cream50:Cream50", ""):
+                with self.subTest(bad=damage), self.assertRaises(ValueError):
+                    ui_review.skin_map(dict(floor, skins=damage))
 
     def test_button_identity_and_state_must_match_even_with_equal_counts(self):
         left, = compare_interface.measurements(self.source, (1920, 1080), self.expected)

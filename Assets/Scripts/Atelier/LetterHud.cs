@@ -11,8 +11,9 @@ namespace CheeseCat.Atelier
             bool waiting=Store.HasLetter;
             if (waiting==hasMail) return;
             hasMail=waiting;
-            Surface(mail).Paint(waiting ? Pigment.Mint500 : Pigment.Cream100);
-            Surface(mail).Hint=waiting ? "단골의 편지와 오늘 장부" : "오늘 장부";
+            journalIcon.sprite=waiting ? Theme.letter : art.Tool("book");
+            Surface(journalButton).Paint(waiting ? Pigment.Mint500 : Pigment.Cream100);
+            Surface(journalButton).Hint=waiting ? "단골의 편지와 오늘 장부" : "오늘 장부";
         }
 
         static string OrderName(Bread bread) => bread==Bread.None ? "주문한 빵" : ShopMenu.Get(bread).Name;

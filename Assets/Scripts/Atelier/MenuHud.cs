@@ -78,6 +78,27 @@ namespace CheeseCat.Atelier
             }
         }
 
+        // The opening and proposed boards use the same tickets. Never
+        // compare the full demand on one side to stocked sales on the other.
+        string BoardForecast(int manual)
+        {
+            var from=Store.EstimateBoard(Store.MenuSelection);
+            var to=Store.EstimateBoard(proposed);
+            bool shortOnBread=from.Uncovered>0 || to.Uncovered>0;
+            bool limited=Store.Automatic && shortOnBread;
+            int oldBuyers=limited ? from.Covered : from.Buyers;
+            int buyers=limited ? to.Covered : to.Buyers;
+            int margin=limited ? to.CoveredMargin : to.Margin;
+            int delta=margin-(limited ? from.CoveredMargin : from.Margin);
+            string when=Store.PreviewTomorrow ? "내일 " : "";
+            string basis=limited ? "판매 최대" : shortOnBread ? "모두 구우면" : "예상";
+            string people=oldBuyers==buyers ? $"{buyers}명 유지" : $"{oldBuyers}→{buyers}명";
+            string change=delta==0 ? "유지" : "("+Signed(delta)+")";
+            string supply=manual>0 ? $" · {manual}종 목표 0개" :
+                limited && to.Uncovered>0 ? $" · {Name(to.FirstMissing)} 보충 필요" : "";
+            return $"{when}{basis} {people} · 이익 {Count(margin)} {change}{supply}";
+        }
+
         void MenuPage()
         {
             int count=0;
@@ -85,21 +106,12 @@ namespace CheeseCat.Atelier
                 if (Store.Known(r.Id)) count++;
             int noGoal=BakeryBusiness.MenuCount(Store.ManualItems(proposed));
             int used=BakeryBusiness.MenuCount(proposed);
-            var from=Store.EstimateBoard(Store.MenuSelection);
-            var to=Store.EstimateBoard(proposed);
-            string when=Store.PreviewTomorrow ? "내일 " : "";
-            string hint=$"{when}예상 {from.Buyers}→{to.Buyers}명   ·   원가 뺀 이익 {Signed(from.Margin)}→{Signed(to.Margin)}";
             string title=proposed==0 ? "메뉴판 · 기본" : $"메뉴판 · {used}/{Store.MenuCapacity}종";
-            if (proposed==Store.MenuSelection)
-                hint=proposed==0 ?  $"최대 {Store.MenuCapacity}종 · 고르지 않으면 기본 메뉴예요." :
-                    "모두 내리면 기본 메뉴로 돌아가요.";
-            else if (Store.Automatic && (from.Uncovered>0 || to.Uncovered>0))
-                hint=$"{when}판매 최대 {from.Covered}→{to.Covered}명 · 이익 {Signed(from.CoveredMargin)}→{Signed(to.CoveredMargin)}";
-            else if (!Store.Automatic && (from.Uncovered>0 || to.Uncovered>0))
-                hint=$"{when}모두 구우면 {from.Buyers}→{to.Buyers}명 · 이익 {Signed(from.Margin)}→{Signed(to.Margin)}";
-            if (noGoal!=0) hint+=$"   ·   {noGoal}종 목표 0개";
-            else if (Store.Automatic && proposed!=Store.MenuSelection && to.Uncovered>0)
-                hint+=$" · {Name(to.FirstMissing)} 등 보충 필요";
+            bool changed=proposed!=Store.MenuSelection;
+            string hint=changed ? BoardForecast(noGoal) :
+                noGoal>0 ? $"{noGoal}종은 목표가 0개예요. 보충할 빵을 고를 수 있어요." :
+                proposed==0 ? $"최대 {Store.MenuCapacity}종 · 빵을 골라 이익을 비교해요." :
+                "모두 내리면 기본 메뉴로 돌아가요.";
             Grid(count,title,hint);
             var post=TopLink("Post menu",noGoal>0 ? "보충 검토" : "적용하기",()=>
             {
@@ -107,7 +119,7 @@ namespace CheeseCat.Atelier
                 topUp=0;
                 ShowPage(Page.Supply);
             });
-            if (proposed==Store.MenuSelection && noGoal==0) Disabled(post,"바꿀 메뉴를 먼저 골라요");
+            if (!changed && noGoal==0) Disabled(post,"바꿀 메뉴를 먼저 골라요");
             else Surface(post).Paint(Pigment.Cheese400);
             int index=0;
             foreach (var r in ShopMenu.All)

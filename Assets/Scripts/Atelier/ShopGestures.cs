@@ -5,7 +5,8 @@ namespace CheeseCat.Atelier
     public sealed partial class WorkshopEntry
     {
         Vector2 previousPoint;
-        bool beganOnGuest;
+        bool beganOnGuest, beganWithTray;
+        WorkPlace pressedBin;
         (int day,int guest,BuyerStep step,bool ready,int deal) heldOrder;
 
         bool GuestAt(Vector2 pixel)
@@ -43,6 +44,8 @@ namespace CheeseCat.Atelier
             }
             Vector2 centre=lens.WorldToScreenPoint(bakery.Baker.position+Vector3.up*.59f);
             var stop=CounterAt(pixel);
+            pressedBin=ShopRun.Pantry(stop) ? stop : WorkPlace.Floor;
+            beganWithTray=!beganOnGuest && stop==WorkPlace.Display && owner.Store.Step==BakeStep.OnTray;
             float radius=Mathf.Max(hud.FingerRadius,CameraPlan.Pixels*.47f);
             catTouched=(centre-pixel).sqrMagnitude<=radius*radius;
             if (catTouched && stop!=WorkPlace.Floor)
@@ -107,6 +110,16 @@ namespace CheeseCat.Atelier
                 if (bakeryInput.Held || release) Pet(bakeryInput.Held);
                 return true;
             }
+            // The customer can be closer than a thumb to the display. A tap
+            // on the display belongs to this tray, even if the finger slides
+            // across their shared edge. If the worker already put it down,
+            // consume the release without opening the guest or selling twice.
+            if (release && !drag && beganWithTray)
+            {
+                if (owner.Store.Step==BakeStep.OnTray &&
+                    (CounterAt(pixel)==WorkPlace.Display || GuestAt(pixel))) hud.Order(WorkPlace.Display);
+                return true;
+            }
             if (release && !drag && (beganOnGuest || GuestAt(pixel)) &&
                 (!beganOnGuest || heldOrder!=hud.Counter || !GuestAt(pixel))) return true;
             if (drag && canPan)
@@ -129,6 +142,8 @@ namespace CheeseCat.Atelier
             }
             CameraPlan.Release();
             grabbedSeat=-1;
+            pressedBin=WorkPlace.Floor;
+            beganWithTray=false;
             panning=catTouched=stroked=canPan=false;
         }
 

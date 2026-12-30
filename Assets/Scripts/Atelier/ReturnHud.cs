@@ -8,18 +8,21 @@ namespace CheeseCat.Atelier
         Button missionButton;
         Text missionLabel, missionCounter;
 
-        Image missionLevel, missionIcon;
+        Image missionTrack, missionLevel, missionIcon;
         void AddMissionButton()
         {
             missionButton=Key(service,"Mission",()=>ShowPage(Page.Mission),0,0,0,0,null,PaperRole.Card,true);
             var face=Face(missionButton);
             missionLabel=Caption(face,"",Theme.caption,.05f,.607f,.95f,.959f);
             missionCounter=Caption(face,"",Theme.smallButton,.05f,.299f,.95f,.625f);
-            var bar=Gauge(face,"Goal track",0,0,U(80),Theme.gaugeHeight,Pigment.Cream200);
-            Place(bar.transform,.5f,0,0,Theme.gaugeHeight*.5f+7,U(80),Theme.gaugeHeight);
-            missionLevel=Gauge(bar.transform,"Goal progress",0,0,1,1,Pigment.Cheese400);
-            missionIcon=Symbol(face,Theme.gift,0,0,U(24),Pigment.Cheese400);
-            Place(missionIcon.transform,1,1,-U(8),-U(8),U(24),U(24));
+            missionTrack=Gauge(face,"Goal track",0,0,U(BakeryTheme.SectionArt),Theme.gaugeHeight,Pigment.Cream200);
+            Place(missionTrack.transform,.5f,0,0,Theme.gaugeHeight*.5f+BakeryTheme.Tight,
+                U(BakeryTheme.SectionArt),Theme.gaugeHeight);
+            missionLevel=Gauge(missionTrack.transform,"Goal progress",0,0,1,1,Pigment.Cheese400);
+            missionIcon=Picture(face,"Reward",Theme.gift);
+            missionIcon.rectTransform.anchorMin=new Vector2(.28f,.46f);
+            missionIcon.rectTransform.anchorMax=new Vector2(.72f,.94f);
+            missionIcon.rectTransform.offsetMin=missionIcon.rectTransform.offsetMax=Vector2.zero;
         }
 
         void FitMissionButton(BakehouseView room=null)
@@ -73,29 +76,57 @@ namespace CheeseCat.Atelier
             FitMissionButton();
             var m=Store.Mission;
             bool daily=Store.Visits.Reward>0;
-            Surface(missionButton).Paint(m.Ready || daily ? Pigment.Mint500 : Pigment.Cream100);
-            Surface(missionButton).Hint=daily ? "작은 목표와 하루 보상" : Store.Visits.date>0 ? "작은 목표와 하루 기록" : "작은 목표";
-            missionIcon.gameObject.SetActive(m.Ready || daily);
-            Surface(missionLevel).Paint(m.Ready ? Pigment.Mint500 : Pigment.Cheese400);
-            Level(missionLevel,(float)m.Progress/m.Target,U(80),Theme.gaugeHeight);
-            missionLabel.text=daily ? m.Ready ? "둘 다" : "하루" : m.Ready ? "완료" : MissionName(m);
-            missionCounter.text=m.Ready || daily ? "받기" : m.Kind==MissionKind.Revenue ?
-                (100*m.Progress/m.Target)+"%" : $"{m.Progress}/{m.Target}";
+            int rewards=(m.Ready ? 1 : 0)+(daily ? 1 : 0);
+            // The shortcut opens two independent receipts. Never imply that
+            // tapping the HUD spends either claim or pays them both at once.
+            Surface(missionButton).Paint(rewards>0 ? Pigment.Mint500 : Pigment.Cream100);
+            Surface(missionButton).Hint=daily ? m.Ready ? "목표와 하루 기록에서 하나씩 받아요" :
+                "하루 기록에서 보상을 받아요" : m.Ready ? "작은 목표에서 보상을 받아요" :
+                Store.Visits.date>0 ? "작은 목표와 하루 기록" : "작은 목표";
+            missionIcon.gameObject.SetActive(rewards>0);
+            missionLabel.gameObject.SetActive(rewards==0);
+            missionTrack.gameObject.SetActive(rewards==0);
+            missionCounter.rectTransform.anchorMin=new Vector2(.05f,rewards>0 ? .02f : .299f);
+            missionCounter.rectTransform.anchorMax=new Vector2(.95f,rewards>0 ? .46f : .625f);
+            if (rewards>0)
+            {
+                missionCounter.text=rewards==2 ? "보상 2개" : daily ? "하루 보상" : "목표 보상";
+                return;
+            }
+            Level(missionLevel,(float)m.Progress/m.Target,U(BakeryTheme.SectionArt),Theme.gaugeHeight);
+            missionLabel.text=MissionName(m);
+            missionCounter.text=m.Kind==MissionKind.Revenue ? (100*m.Progress/m.Target)+"%" : $"{m.Progress}/{m.Target}";
+        }
+
+        static string RemainingGoal(ShopMission m)
+        {
+            int left=m.Target-m.Progress;
+            return m.Kind switch
+            {
+                MissionKind.Sell => $"빵 {left}개를 더 팔면 돼요.",
+                MissionKind.Display => $"빵 {left}개를 더 진열해요.",
+                _ => $"매출 {left}골드가 남았어요."
+            };
         }
 
         void MissionPage()
         {
             var m=Store.Mission;
-            Panel(DialogW,U(276));
+            int dailyGold=Store.Visits.Reward;
+            bool both=m.Ready && dailyGold>0;
+            bool showTotal=!m.Ready && Store.MissionGold>0;
+            float h=U(BakeryTheme.Navigation), inset=U(BakeryTheme.ReadingInset);
+            Panel(DialogW,h+2*inset+(showTotal ? 3 : 2)*TextRow);
             if (Store.Visits.date==0) Title("치즈의 작은 목표");
             else
             {
                 Title("작은 목표");
-                var daily=HeaderKey("Today","하루",()=>ShowPage(Page.Daily),Touch,PaperRole.Tab);
+                var daily=dailyGold>0 ?
+                    SplitLink("Today","하루 보상",$"+{dailyGold}골드",()=>ShowPage(Page.Daily)) :
+                    TopLink("Today","하루 기록",()=>ShowPage(Page.Daily));
                 Surface(daily).Hint="하루 기록과 주간 장터";
-                if (Store.Visits.Reward>0) Surface(daily).Paint(Pigment.Mint500,true);
+                if (dailyGold>0) Surface(daily).Paint(Pigment.Mint500,true);
             }
-            float h=U(BakeryTheme.Navigation), inset=U(BakeryTheme.ReadingInset);
             var card=Note("Goal",0,FirstY-h*.5f,Inner,h);
             var icon=m.Ready ? Theme.gift : m.Kind==MissionKind.Revenue ?
                 art.Tool("coin") : art.RecipePicture(Store.Featured.Id);
@@ -107,20 +138,29 @@ namespace CheeseCat.Atelier
             var bar=Gauge(card.transform,"Progress",center,0,w,Theme.gaugeHeight,Pigment.Cream200);
             var done=Gauge(bar.transform,"Done",0,0,1,1,m.Ready ? Pigment.Mint500 : Pigment.Cheese400);
             Level(done,(float)m.Progress/m.Target,w,Theme.gaugeHeight);
-            Label(card.transform,$"{m.Progress} / {m.Target}   ·   보상 {m.Reward}골드",Theme.caption,
+            string state=m.Ready ? "달성" : $"보상 {m.Reward}골드";
+            Label(card.transform,$"{m.Progress} / {m.Target}   ·   {state}",Theme.caption,
                 center,-TextRow,w,TextRow,TextAnchor.MiddleLeft);
+
+            // The next task only starts on collection. Never send the player
+            // back to work on a full progress bar or imply a combined payment.
             float y=FirstY-h-inset-.5f*TextRow;
-            ReadingLine(m.Ready ? Store.CanClaimMission ? "다 채웠어요! 보상을 받아요." :
-                "지갑이 가득 찼어요. 골드를 먼저 써 주세요." :
-                $"오늘 받은 보상   {Count(Store.MissionGold)}골드",y);
-            ReadingLine($"다음 목표   {Objective(Store.NextMission)}",y-TextRow,Theme.smallButton);
-            hintLine=ReadingLine(Store.Visits.Reward>0 ? $"위쪽 ‘하루’에 보상 {Store.Visits.Reward}골드가 있어요." :
-                Store.Visits.date>0 ? "위쪽 ‘하루’에서 도장과 수첩을 봐요." :
-                "직접 하거나 자동으로 채워도 돼요.",y-2*TextRow);
+            string next=$"다음 목표   {Objective(Store.NextMission)}";
+            ReadingLine(m.Ready ? next : RemainingGoal(m),y);
+            if (showTotal)
+            {
+                y-=TextRow;
+                ReadingLine($"오늘 받은 목표 보상   {Count(Store.MissionGold)}골드",y,Theme.smallButton);
+            }
+            string hint=!m.Ready ? next : !Store.CanClaimMission ? "지갑이 가득 찼어요. 골드를 먼저 써 주세요." :
+                both ? "하루 보상과 목표 보상은 따로 받아요." : "보상을 받으면 다음 목표가 시작돼요.";
+            hintLine=ReadingLine(hint,y-TextRow,Theme.smallButton);
+            hintLine.color=Theme[Pigment.Cocoa600];
             if (m.Ready)
             {
                 Footer("Back to shop","영업 계속",()=>ShowPage(Page.Floor),-1,false);
-                var reward=Footer("Claim mission",$"{m.Reward}골드 받기",()=>
+                string claim=both ? $"목표 {m.Reward}골드 받기" : $"{m.Reward}골드 받기";
+                var reward=Footer("Claim mission",claim,()=>
                 {
                     if (!Store.ClaimMission(m.Id)) return;
                     Post(Foley.Reward);

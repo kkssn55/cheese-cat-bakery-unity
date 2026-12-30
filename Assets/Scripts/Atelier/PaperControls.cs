@@ -104,7 +104,10 @@ namespace CheeseCat.Atelier
             text.MinimumPoints=points;
             float pixels=Mathf.Max(Theme.minimum*scale,points*pixelsPerPoint);
             int minPixels=Mathf.CeilToInt(pixels/smallest-.0001f);
-            int floor=Mathf.Max(Mathf.CeilToInt(minPixels/scale-.0001f),Type(Theme.minimum));
+            // TextGenerator truncates the product, including 48 × 0.3333333
+            // at 640 × 360. Preserve the minimum in the final pixel raster.
+            int floor=Mathf.Max(Mathf.CeilToInt(minPixels/scale),Type(Theme.minimum));
+            if (floor*scale<minPixels) floor++;
             var actual=Mathf.Max(floor,Type(size));
             text.fontSize=actual;
             text.resizeTextForBestFit=true;
@@ -163,13 +166,17 @@ namespace CheeseCat.Atelier
             var label=face.GetComponentInChildren<Text>();
             if (!label) return;
             var size=((RectTransform)key.transform).sizeDelta;
-            float d=U(BakeryTheme.KeyArt), space=U(BakeryTheme.Related);
-            bool standing=size.y>=U(80) && size.x<size.y*3;
+            // The 32-unit drawing otherwise shrinks to 14pt on a short phone,
+            // less than the word it identifies. Preserve its silhouette and
+            // leave the full text line free when the key is stacked.
+            float d=Mathf.Max(U(BakeryTheme.KeyArt),BakeryTheme.KeyArtPoints*pixelsPerPoint/scale);
+            float space=U(BakeryTheme.Related);
+            bool standing=size.y>=U(BakeryTheme.SectionArt) && size.x<size.y*3;
             if (standing)
             {
                 float top=size.y*.205f;
                 Draw(face,icon,0,top,d,d,"Action picture");
-                Position(label.transform,0,-top,size.x-U(16),size.y*.38f);
+                Position(label.transform,0,-top,size.x-U(BakeryTheme.ReadingInset),size.y*.38f);
             }
             else
             {
@@ -203,17 +210,20 @@ namespace CheeseCat.Atelier
                 return;
             }
             if (!on) return;
-            float d=U(smallBadge ? 24 : 32);
+            float d=U(smallBadge ? BakeryTheme.SmallCheck : BakeryTheme.Check);
             var badge=Sheet(face,"Chosen",PaperRole.Gauge,d,d);
             Surface(badge).Paint(Mint500);
             Surface(badge).Style(noShadow:true);
-            float inset=d*(smallBadge ? .52f : .62f);
+            // A full grid step of paper separates the mint backing from
+            // the selection stroke, including on the smallest recipe card.
+            float inset=d*.5f+U(BakeryTheme.Tight);
             if (tab)
             {
                 // On a rounded end the top right corner is outside the
                 // printed area. Keep the whole check within the capsule.
                 float h=((RectTransform)button.transform).sizeDelta.y;
-                inset=Mathf.Max(inset,h*.18f+d*.38f);
+                float radius=h*.5f;
+                inset=Mathf.Max(inset,radius-(radius-inset)/Mathf.Sqrt(2));
             }
             Place(badge.transform,1,1,-inset,-inset,d,d);
             Symbol(badge.transform,art.Tool("check"),0,0,.65f*d,Cocoa900);
@@ -285,6 +295,7 @@ namespace CheeseCat.Atelier
         const double NoticeSeconds=2, SettleSeconds=.16;
         CanvasGroup ghost;
         PaperSurface hintOwner;
+        bool releasedHint;
         double expires;
         float noticeY;
 
@@ -298,6 +309,7 @@ namespace CheeseCat.Atelier
                 // A blocked tap can be shorter than one painted frame. Give
                 // its explanation a full reading interval after release.
                 hintOwner=null;
+                releasedHint=true;
                 expires=noticeTime()+NoticeSeconds;
             }
         }
@@ -307,14 +319,28 @@ namespace CheeseCat.Atelier
 
         // Fit the message under a leading title if it cannot sit by its
         // side. The links and close button stay put during both messages.
-        bool SplitHeading(ref float x,ref float y,float w,ref float h)
+        bool SplitHeading(ref float x,ref float y,ref float w,ref float h)
         {
             if (hintLine || !titleLine || titleLine.alignment!=TextAnchor.MiddleLeft ||
                 titleLine.rectTransform.parent!=Leaf) return false;
             var box=titleLine.rectTransform;
             float note=U(BakeryTheme.Loaf);
             float upper=box.rect.height-note-U(BakeryTheme.Tight);
-            if (upper<titleLine.preferredHeight || box.rect.width<w) return false;
+            if (upper<titleLine.preferredHeight) return false;
+            // The preferred toast includes extra padding. If the title slot
+            // fits the whole label at its natural size, let that padding yield
+            // first. Both left and right insets stay inside the paper edge.
+            if (w>box.rect.width)
+            {
+                float printable=box.rect.width*(messageText.rectTransform.anchorMax.x-
+                    messageText.rectTransform.anchorMin.x);
+                if (printable<messageText.preferredWidth+U(BakeryTheme.Tight)) return false;
+                w=box.rect.width;
+            }
+            // Keep the gap to the first content row larger than the gap
+            // within this title / notice pair. Never squeeze the title.
+            float inset=Mathf.Min(U(BakeryTheme.Tight),upper-titleLine.preferredHeight);
+            upper-=inset;
             raisedHeading=box;
             headingPosition=box.anchoredPosition;
             headingSize=box.sizeDelta;
@@ -323,7 +349,7 @@ namespace CheeseCat.Atelier
             box.sizeDelta=new Vector2(headingSize.x,upper);
             box.anchoredPosition=headingPosition+Vector2.up*shift;
             x=headingPosition.x-(box.rect.width-w)*.5f;
-            y=Safe.sizeDelta.y*.5f+bottom+note*.5f;
+            y=Safe.sizeDelta.y*.5f+bottom+inset+note*.5f;
             h=note;
             return true;
         }
@@ -368,7 +394,7 @@ namespace CheeseCat.Atelier
                     y=Safe.sizeDelta.y*.5f+box.anchoredPosition.y;
                     h=Mathf.Min(U(BakeryTheme.Loaf),box.rect.height);
                 }
-                else if (slot && space<h+Gap && !SplitHeading(ref x,ref y,w,ref h))
+                else if (slot && space<h+Gap && !SplitHeading(ref x,ref y,ref w,ref h))
                 {
                     hiddenLabel=slot;
                     var box=slot.rectTransform;
@@ -423,6 +449,7 @@ namespace CheeseCat.Atelier
             if (hiddenLabel) hiddenLabel.gameObject.SetActive(true);
             hiddenLabel=null;
             hintOwner=null;
+            releasedHint=false;
         }
 
         void UpdateNotice()

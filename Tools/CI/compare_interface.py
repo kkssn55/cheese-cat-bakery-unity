@@ -57,6 +57,7 @@ def compare(reference, phone, prior=None):
     # expose a moved or disabled key even when its size, neighbours and PNG did
     # not change. Old comparison sheets have no per-button measurements.
     track = "contacts" in reference[0]
+    printed = "skins" in reference[0]
     for left, right in zip(reference, phone):
         name = left["file"]
         for key in ("file", "page", "controls", "primaries", "panels", "dialogues", "cards", "selected", "close"):
@@ -71,6 +72,9 @@ def compare(reference, phone, prior=None):
 
         if ("contacts" in left) != track or receivers(left) != receivers(right):
             raise ValueError(f"Different touch receivers on {name}")
+        if (any(("skins" in row) != printed for row in (left, right))
+                or printed and ui_review.skin_map(left) != ui_review.skin_map(right)):
+            raise ValueError(f"Different control prints on {name}")
         if left["size"] == right["size"]:
             raise ValueError("Expected two different resolutions")
         for row in left, right:
@@ -79,8 +83,12 @@ def compare(reference, phone, prior=None):
             if track:
                 values["density"] = row["density"]
                 values["contacts"] = "|".join(sorted(row["contacts"].split("|")))
+            if printed:
+                values["skins"] = "|".join(sorted(row["skins"].split("|")))
             old = previous.pop((name, row["size"]), None)
             if old:
+                if "skins" in old and not printed:
+                    raise ValueError(f"Missing control prints on {name}")
                 if "contacts" in old and not track:
                     raise ValueError(f"Missing touch measurements on {name}")
                 changes.extend(k for k, v in values.items() if k in old and old[k] != v)
@@ -99,6 +107,8 @@ def compare(reference, phone, prior=None):
 
 def save(rows, target):
     fields = FIELDS + TOUCH if rows and "contacts" in rows[0] else FIELDS
+    if rows and "skins" in rows[0]:
+        fields += ("skins",)
     with target.open("w", newline="", encoding="utf-8") as table:
         writer = csv.DictWriter(table, fieldnames=fields, delimiter="\t", lineterminator="\n")
         writer.writeheader()

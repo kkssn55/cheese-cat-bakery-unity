@@ -983,6 +983,40 @@ namespace CheeseCat.Tests
             }
         }
 
+        [TestCase(0)]
+        [TestCase(1)]
+        [TestCase(3)]
+        public void TheQueueAndTheTillUseTheSameOrderCountUntilPayment(int stocked)
+        {
+            var shop=Open(40,stocked,false).Store;
+            void Inspect()
+            {
+                var a=shop.InspectCounter();
+                Assert.That(a.Queue,Is.EqualTo(shop.WaitingBehind));
+                Assert.That(a.Orders,Is.EqualTo(a.Queue+(shop.Wanted==Bread.None ? 0 : 1)));
+                int missing=shop.Wanted!=Bread.None && shop.Stock(shop.Wanted)==0 ? 1 : 0;
+                for (int i=1;i<=a.Queue;i++) if (!shop.InCase(i)) missing++;
+                Assert.That(a.Missing,Is.EqualTo(missing));
+                Assert.That(a.Missing,Is.InRange(0,a.Orders));
+            }
+            Inspect();
+            shop.Advance(BakeryBusiness.Arrival);
+            Inspect();
+            if (stocked==0)
+            {
+                shop.Advance(BakeryBusiness.Inspect);
+                Assert.That(shop.InspectCounter().Orders,Is.EqualTo(3));
+                Assert.That(shop.InspectCounter().Missing,Is.EqualTo(3));
+                Assert.That(shop.LetGo());
+            }
+            else Assert.That(shop.Serve());
+            Assert.That(shop.Customer,Is.EqualTo(BuyerStep.Leaving));
+            Inspect();
+            Assert.That(shop.InspectCounter().Orders,Is.EqualTo(shop.WaitingBehind));
+            shop.Advance(BakeryBusiness.Exit+BakeryBusiness.Visit);
+            Inspect();
+        }
+
         [Test]
         public void AdviceSeparatesPhysicalShortagePriceAndManualPriority()
         {

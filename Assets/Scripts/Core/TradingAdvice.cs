@@ -11,7 +11,9 @@ namespace CheeseCat
         public readonly Pressure Problem;
         public readonly Suggestion Action;
         public readonly Bread Bread;
-        public readonly int Queue, Seconds, Missing;
+        // Queue counts only the line behind the visitor. Orders and Missing
+        // count the same tickets, including the current order until checkout.
+        public readonly int Queue, Orders, Seconds, Missing;
         public readonly FitOut? Project;
         // The left-hand shortcut changes a waiting order or addresses an
         // immediate blocker. Don't promote a passive ledger or a rest report.
@@ -24,12 +26,13 @@ namespace CheeseCat
             _ => false
         };
 
-        public Advice(Pressure problem,Suggestion action,Bread bread,int queue,int seconds,int missing,FitOut? project)
+        public Advice(Pressure problem,Suggestion action,Bread bread,int queue,int seconds,int missing,FitOut? project,bool atCounter=false)
         {
             Problem=problem;
             Action=action;
             Bread=bread;
             Queue=queue;
+            Orders=queue+(atCounter ? 1 : 0);
             Seconds=seconds;
             Missing=missing;
             Project=project;
@@ -296,12 +299,12 @@ namespace CheeseCat
         {
             var id=Wanted;
             int seconds=Customer==BuyerStep.Waiting ? (Visit+Patience-VisitTime+999)/1000 : 0;
-            int missing=0;
-            for (int i=1;i<=WaitingBehind;i++) if (!InCase(i)) missing++;
+            int queue=WaitingBehind, missing=0;
+            for (int i=1;i<=queue;i++) if (!InCase(i)) missing++;
             if (id!=Bread.None && Stock(id)==0) missing++;
             FitOut? next=NextProject;
             Advice Tip(Pressure problem,Suggestion action,Bread bread) =>
-                new Advice(problem,action,bread,WaitingBehind,seconds,missing,TrackedProject ?? next);
+                new Advice(problem,action,bread,queue,seconds,missing,TrackedProject ?? next,id!=Bread.None);
 
             if (id!=Bread.None && Reserved(id)==0)
             {

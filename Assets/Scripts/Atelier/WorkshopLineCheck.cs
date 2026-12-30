@@ -90,7 +90,100 @@ namespace CheeseCat.Atelier
                 var shelf=(Vector2)lens.WorldToScreenPoint(BakehouseView.Centre(WorkPlace.Display));
                 var guest=(Vector2)lens.WorldToScreenPoint(bakery.Visitor.position+Vector3.up*.45f);
                 Need(!GuestAt(Vector2.Lerp(shelf,guest,.4f)) && GuestAt(guest),"Shelf and customer share the same action");
-                Need(SlipSays("치즈빵 품절\n2명 대기 · 30초","품절\n30초"),"Missing wait or status");
+                Need(SlipSays("치즈빵 품절\n2명 대기 · 30초","품절\n2명 30초","품절\n30초\n2명"),"Missing wait or status");
+                InspectJarEdges(level);
+                InspectTray(level,shelf,guest);
+            }
+        }
+
+        // The counter and visitor share a narrow edge. A 4 px drift from
+        // the shelf must not open a different action over a carried tray.
+        void InspectTray(int level,Vector2 shelf,Vector2 guest)
+        {
+            var store=owner.Store;
+            Need(store.SetPortions(1) && store.Add(Ingredient.Flour) && store.Add(Ingredient.Milk) &&
+                store.Knead(),"Tray fixture could not prepare one loaf");
+            store.Advance(store.Remaining);
+            Need(store.UseOven(),"Tray fixture could not bake");
+            store.Advance(store.Remaining);
+            Need(store.UseOven() && store.Customer==BuyerStep.Waiting,"Visitor left before the tray");
+            var towards=(guest-shelf).normalized;
+            var edge=(guest+shelf)*.5f;
+            var a=edge-towards*2;
+            var b=edge+towards*2;
+            int sales=store.Sales;
+            void Tap(Vector2 down,Vector2 up)
+            {
+                bakeryInput.Pointer(down,true,false,Safe,HitsHud);
+                bakeryInput.Pointer(up,false,true,Safe,HitsHud);
+                Need(!hud.Blocked && store.Sales==sales && store.Step==BakeStep.OnTray,
+                    "A shelf tap changed the order on floor "+level);
+            }
+            if (CounterAt(a)==WorkPlace.Display && !GuestAt(a) && GuestAt(b))
+            {
+                Tap(b,a);
+                Need(owner.Pending==0,"Moving off a guest selected a shelf");
+                Tap(a,b);
+                Need(owner.Pending==1 && owner.Current==WorkPlace.Display,
+                    "Lost the tray at the visitor boundary on floor "+level);
+                owner.Cancel();
+            }
+            Tap(shelf,shelf);
+            Need(owner.Pending==1 && owner.Current==WorkPlace.Display,"Tray target unreachable");
+            owner.Cancel();
+
+            // Service can finish while the finger is still down. Release
+            // must not turn that same tap into a customer interaction.
+            bakeryInput.Pointer(shelf,true,false,Safe,HitsHud);
+            Need(store.Display(),"Could not clear the tray");
+            bakeryInput.Pointer(shelf,false,true,Safe,HitsHud);
+            Need(owner.Pending==0 && !hud.Blocked && store.Sales==sales && store.Stock(Bread.Cheese)==1,
+                "Shelf release followed another action");
+        }
+
+        void InspectJarEdges(int level)
+        {
+            var timer=bakeryInput.Seconds;
+            float clock=0;
+            bakeryInput.Seconds=()=>clock;
+            try
+            {
+                for (var bin=WorkPlace.Flour;bin<WorkPlace.Egg;bin++)
+                {
+                    Vector2 a=lens.WorldToScreenPoint(BakehouseView.Centre(bin));
+                    Vector2 b=lens.WorldToScreenPoint(BakehouseView.Centre(bin+1));
+                    // Expanded hit boxes may meet on short phones. A tap
+                    // travelling just four pixels must not change the jar.
+                    var before=(a+b)*.5f-Vector2.right*2;
+                    var after=before+Vector2.right*4;
+                    if (CounterAt(before)!=bin || CounterAt(after)!=bin+1) continue;
+                    for (int i=0;i<2;i++)
+                    {
+                        var down=i==0 ? before : after;
+                        var up=i==0 ? after : before;
+                        var target=i==0 ? bin : bin+1;
+                        bakeryInput.Pointer(down,true,false,Safe,HitsHud);
+                        bakeryInput.Pointer(up,false,true,Safe,HitsHud);
+                        Need(owner.Pending==1 && owner.Current==target,"Drift into the next jar on floor "+level);
+                        owner.Cancel();
+                        int needed=owner.Missing(target);
+                        bakeryInput.Pointer(down,true,false,Safe,HitsHud);
+                        clock+=PantryButton.HoldSeconds+.05f;
+                        bakeryInput.Pointer(up,false,true,Safe,HitsHud);
+                        Need(owner.Pending==needed && (needed==0 || owner.Current==target),
+                            "A long press measured the wrong ingredient");
+                        owner.Cancel();
+                        bakeryInput.Pointer(down,true,false,Safe,HitsHud);
+                        bakeryInput.Release();
+                        bakeryInput.Pointer(up,false,true,Safe,HitsHud);
+                        Need(owner.Pending==0,"Cancelled jar added an ingredient");
+                    }
+                }
+            }
+            finally
+            {
+                bakeryInput.Release();
+                bakeryInput.Seconds=timer;
             }
         }
 

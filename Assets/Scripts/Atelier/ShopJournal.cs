@@ -114,6 +114,15 @@ namespace CheeseCat.Atelier
             return HeaderKey(id,words,action,LinkWidth,PaperRole.Tab);
         }
 
+        Button SplitLink(string id,string label,string amount,UnityAction action)
+        {
+            var key=TopLink(id,null,action);
+            var face=Face(key);
+            Caption(face,label,Theme.smallButton,.06f,.5f,.94f,.92f);
+            Caption(face,amount,Theme.caption,.06f,.08f,.94f,.5f);
+            return key;
+        }
+
         Image Note(string id,float x,float y,float w,float h)
         {
             var card=Sheet(Leaf,id,PaperRole.Card,w,h);
@@ -178,7 +187,7 @@ namespace CheeseCat.Atelier
             Label(bar.transform,text,Theme.body,0,0,Inner-2*U(BakeryTheme.ReadingInset),TextRow);
         }
 
-        Page prior, scheduleFrom, ticketFrom;
+        Page prior, scheduleFrom, ticketFrom, compareFrom=Page.Reaction;
         void RemoveSheet()
         {
             HideNotice();
@@ -208,7 +217,7 @@ namespace CheeseCat.Atelier
             else if (page==Page.ShelfGoal) ShowPage(shelfFrom);
             else if (page==Page.TicketGoal) ShowPage(Store.Customer==BuyerStep.Waiting ? ticketFrom : Page.Floor);
             else if (page==Page.Deal) ShowPage(Store.Deal>0 ? Page.Customer : Page.Floor);
-            else if (page==Page.Compare) ShowPage(Page.Reaction);
+            else if (page==Page.Compare) ShowPage(compareFrom);
             else if (page==Page.Interiors) ShowPage(styleOrigin);
             else if (page==Page.Fitting) ShowPage(Page.Interiors);
             else if (page==Page.Supply) ShowPage(Page.Menu);
@@ -235,6 +244,10 @@ namespace CheeseCat.Atelier
 
         void ShowPage(Page nextPage)
         {
+            // The price/menu preview has two entry points. A refill preview
+            // below it must not overwrite the route back to its caller.
+            if (nextPage==Page.Compare && (page==Page.Advice || page==Page.Reaction))
+                compareFrom=page;
             if (nextPage==Page.Schedule && page!=Page.Schedule && page!=Page.Pins)
                 scheduleFrom=page==Page.Advice ? Page.Advice : Page.Team;
             RemoveSheet();
@@ -398,13 +411,46 @@ namespace CheeseCat.Atelier
                 StepX,FooterY,CardW,ActionHeight,"빵별 손익"),art.Tool("coin"));
         }
 
-        string MarginChange(Bread id,bool recommend)
+        string MarginChange(Bread id,bool recommend,out bool changes)
         {
             var before=Store.EstimateBoard(Store.MenuSelection);
             var after=Store.EstimateSign(id,recommend);
-            if (Store.Automatic && (before.Uncovered>0 || after.Uncovered>0))
-                return $"보충 기준 {Signed(before.CoveredMargin)}→{Signed(after.CoveredMargin)}";
-            return $"전체 마진 {Signed(before.Margin)}→{Signed(after.Margin)}";
+            bool limited=Store.Automatic && (before.Uncovered>0 || after.Uncovered>0);
+            string scope=limited ? "보충 기준" : "전체 마진";
+            int from=limited ? before.CoveredMargin : before.Margin;
+            int to=limited ? after.CoveredMargin : after.Margin;
+            changes=from!=to;
+            return !changes ? $"{scope} {Signed(to)} 유지" : $"{scope} {Signed(from)}→{Signed(to)}";
+        }
+
+        // Use the same remaining orders, budget and cashier rules as the
+        // fine price slider. These previews never edit a tag or today's plan.
+        static string BuyerCount(MenuEstimate offer) =>
+            offer.Requests==0 ? "주문 없음" : $"구매 예상 {offer.Buyers}명";
+
+        void PriceBand(Button key,int quote,MenuEstimate offer,float height)
+        {
+            var face=Face(key);
+            float width=CardW-2*U(BakeryTheme.ReadingInset);
+            // At desktop scale a 32-unit coin would intrude into the line below.
+            float line=height*.4f, shift=(line+U(BakeryTheme.Grid))*.5f;
+            CoinLabel(face,quote+"골드",0,shift,width,Mathf.Min(line,U(BakeryTheme.KeyArt)),
+                Theme.smallButton,line);
+            Label(face,BuyerCount(offer),Theme.caption,0,-shift,width,line);
+        }
+
+        void ChangeTag(Bread id,int percent)
+        {
+            int oldPrice=Store.Price(id);
+            var before=Store.Estimate(id,Store.PricePercent(id));
+            if (!Store.SetTag(id,percent)) return;
+            var after=Store.Estimate(id,percent);
+            Post();
+            ShowPage(Page.Price);
+            string price=$"{oldPrice}→{Store.Price(id)}골드";
+            if (after.Requests==0) Toast(price+" · 주문 없음");
+            else if (before.Buyers==after.Buyers) Toast(price+$" · 수요 {after.Buyers}명 유지");
+            else Toast(price+$" · 수요 {before.Buyers}→{after.Buyers}명");
         }
 
         void RecipeDetails()
@@ -479,21 +525,26 @@ namespace CheeseCat.Atelier
             bool featured=Store.Featured.Id==r.Id;
             bool special=Store.Continuous && !Store.PreviewTomorrow && Store.SuggestSpecial==r.Id;
             bool active=special && Store.Special==r.Id;
-            string priceLine=Store.Continuous ? $"적정가 {r.Price} · 판매가 {Store.Price(r.Id)}" : "판매가";
+            int percent=Store.PricePercent(r.Id);
+            bool preset=percent==80 || percent==100 || percent==120;
+            string selected=preset ? "현재" : "직접 설정";
+            string priceLine=Store.Continuous ? $"{selected} {Store.Price(r.Id)}골드" : "판매가";
             bool compareSign=active && Store.CompareSpecial(out _);
             if (compareSign)
                 priceLine+=" · 추천 해제 전 두 빵을 비교해요";
             else if (Store.Continuous && Store.Listed(r.Id) && (special || !featured))
             {
                 string action=active ? "해제" : special ? "추천" : "교체";
-                priceLine+=" · "+action+" 시 "+MarginChange(r.Id,special && !active);
+                priceLine+=" · "+action+" 시 "+MarginChange(r.Id,special && !active,out _);
             }
             Line(priceLine,FirstY-U(176)+squeeze,Theme.caption);
             if (Store.Continuous) TopLink("Fine price","가격 비교",()=>ShowPage(Page.Tags));
             for(int i=-1;i<=1;i++)
             {
                 int tier=i;
-                bool on=Store.PricePercent(r.Id)==100+20*tier;
+                bool on=percent==100+20*tier;
+                int quote=BakeryBusiness.Quote(r.Id,tier);
+                float height=Mathf.Max(Touch,Theme.tabHeight);
                 var price=Key(Leaf,"Price "+tier,()=>
                 {
                     if (on)
@@ -501,12 +552,17 @@ namespace CheeseCat.Atelier
                         Toast("지금 판매가 · "+Gold(Store.Price(r.Id))+"골드");
                         return;
                     }
+                    if (Store.Continuous)
+                    {
+                        ChangeTag(r.Id,100+20*tier);
+                        return;
+                    }
                     if (!Store.SetPrice(r.Id,tier)) return;
                     Post();
                     ShowPage(Page.Price);
-                },StepX*i,y,CardW,Mathf.Max(Touch,Theme.tabHeight),
-                    BakeryBusiness.Quote(r.Id,tier)+"골드",PaperRole.Tab);
-                WithSymbol(price,art.Tool("coin"));
+                },StepX*i,y,CardW,height,Store.Continuous ? null : quote+"골드",PaperRole.Tab);
+                if (Store.Continuous) PriceBand(price,quote,Store.Estimate(r.Id,100+20*tier),height);
+                else WithSymbol(price,art.Tool("coin"));
                 Selected(price,on,true);
             }
             if (Store.Continuous)
@@ -666,7 +722,7 @@ namespace CheeseCat.Atelier
                 // Keep the ledger shortcut stable. A letter never intercepts a
                 // trip to equipment or expansion, including after a reload.
                 var post=HeaderKey("Open letter",null,()=>ShowPage(Page.Post),Touch,PaperRole.Icon);
-                Symbol(Face(post),Theme.letter,0,0,U(36));
+                PrintTool(post,"편지",Theme.letter);
                 Surface(post).Paint(Pigment.Mint500);
                 Surface(post).Hint="단골 편지";
             }

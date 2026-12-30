@@ -50,7 +50,7 @@ namespace CheeseCat.Atelier
             {
                 var plan=Store.Estimate(id,Store.PricePercent(id));
                 if (Store.Automatic && plan.Uncovered>0) return StockForecast(plan);
-                return $"예상 {plan.Buyers}/{plan.Requests}명   ·   매출 {Count(plan.Receipts)}   ·   마진 {Signed(plan.Margin)}";
+                return $"이 빵 {plan.Buyers}/{plan.Requests}명   ·   매출 {Count(plan.Receipts)}   ·   마진 {Signed(plan.Margin)}";
             }
             return Store.Cashier>=0 ? $"손님 {guests}명 · 계산 담당이 흥정해요" :
                 $"이 가격에 살 손님  {guests}명 중 {Store.Demand(id,true)}명";
@@ -343,14 +343,8 @@ namespace CheeseCat.Atelier
             if (two) Footer("Cheese goal",Name(park)+" 목표 "+Store.Goal(park)+"개",()=>Select(park),1);
         }
 
-        void AddVillageButton()
-        {
-            village=Key(service,"Village",OpenVillage,0,0,0,0,null,PaperRole.Icon,true);
-            var face=Face(village);
-            Draw(face,art.Tool("shop"),0,IconSize*.16f,IconSize*.60f,IconSize*.50f);
-            Caption(face,"마을",Theme.caption,.05f,.025f,.95f,.45f);
-            Surface(village).Hint="마을 지도와 산책";
-        }
+        void AddVillageButton() =>
+            village=ShopTool("Village",OpenVillage,"마을","마을 지도와 산책",art.Tool("shop"),out _);
 
         void OpenVillage()
         {

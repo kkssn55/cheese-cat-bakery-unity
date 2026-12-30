@@ -119,6 +119,39 @@ def contact_map(row):
     return actual
 
 
+PIGMENTS = frozenset(("Cream50", "Cream100", "Cream200", "Cheese400", "Cheese500", "Cheese600",
+                      "Cocoa900", "Cocoa600", "Cocoa300", "Berry500", "Mint500", "Sky400", "Danger500"))
+ROLES = frozenset(("Primary", "Secondary", "Icon", "Card", "Tab", "Chip", "Gauge"))
+
+
+def skin_map(row):
+    """Compare print semantics by static control name, independent of wrapping and screen position."""
+    result = {}
+    for record in (row.get("skins") or "").split("|"):
+        parts = record.split(":")
+        if len(parts) != 5:
+            raise ValueError(f"Invalid control print on {row['file']}")
+        key, role, selected, fill, edge = parts
+        if (key in result or role not in ROLES or selected not in ("0", "1")
+                or fill not in PIGMENTS or edge not in PIGMENTS):
+            raise ValueError(f"Invalid control print on {row['file']}")
+        result[key] = (role, selected, fill, edge)
+    expected = {record.partition(":")[0] for record in (row.get("contacts") or "").split("|")}
+    if row["page"] == "Floor":
+        # These two readouts are intentionally not hit targets.
+        labels = {"Task", "Baking"} & result.keys()
+        if (len(labels) != 1 or result.get("Balance", ())[:2] != ("Chip", "0")
+                or result[next(iter(labels))][:2] != ("Card", "0")):
+            raise ValueError(f"Wrong wallet or work card on {row['file']}")
+        expected.update({"Balance", *labels})
+    if expected != result.keys():
+        raise ValueError(f"Control print coverage on {row['file']}")
+    if (sum(v[:2] == ("Card", "1") for v in result.values()) != int(row["selected"])
+            or sum(v[0] == "Primary" for v in result.values()) != int(row["primaries"])):
+        raise ValueError(f"Control print counts on {row['file']}")
+    return result
+
+
 def check_screen(row, root):
     name = row["file"]
     if not re.fullmatch(r"(?:[a-z]+/)?[A-Za-z0-9-]+\.png", name):
@@ -162,9 +195,11 @@ def check_screen(row, root):
         raise ValueError(f"Control gap on {name} was {row['gap']}")
     if not math.isclose(float(row["scale"]), math.sqrt(width * height / (1920 * 1080)), abs_tol=.00051):
         raise ValueError(f"Unexpected canvas scale on {name}")
-    # Earlier galleries are still readable. Newly captured ones require contacts in collect().
+    # Earlier galleries remain readable. New captures require both maps in collect().
     if "contacts" in row:
         contact_map(row)
+    if "skins" in row:
+        skin_map(row)
     return width, height
 
 
@@ -215,6 +250,8 @@ def collect(source, target, expected=None):
     rows = validate(source, expected)
     if "contacts" not in rows[0]:
         raise ValueError("Missing touch map in the new gallery")
+    if "skins" not in rows[0]:
+        raise ValueError("Missing control print map in the new gallery")
     samples = tap_probes(source / "response.tsv")
     touches = [record.split(":")[1] for row in rows for record in row["contacts"].split("|")]
     print("Unity touch map", *(f"{kind}={touches.count(kind)}" for kind in ("on", "off", "pass")),
