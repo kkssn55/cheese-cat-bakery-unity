@@ -105,7 +105,7 @@ namespace CheeseCat.Atelier
                 if (Store.Goal(id)!=current || !Store.SetGoal(id,selected)) return;
                 Post(Foley.Page);
                 ShowPage(Page.Price);
-                Toast(Name(id)+" · "+(selected==0 ? "자동 보충 쉬기" : $"보충 목표 {selected}개"));
+                Toast(selected==0 ? "자동 보충 쉬기" : $"보충 목표 {current}→{selected}개");
             },1);
             void Refresh(float value)
             {

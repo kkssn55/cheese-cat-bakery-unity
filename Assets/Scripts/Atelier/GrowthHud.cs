@@ -27,10 +27,7 @@ namespace CheeseCat.Atelier
         {
             if (Store.PreviewTomorrow)
             {
-                var next=Store.Estimate(id,Store.PricePercent(id));
-                if (Store.Automatic && next.Uncovered>0) return "내일 "+StockForecast(next);
-                return next.Requests==0 ? "내일은 이 빵을 찾는 손님이 없어요." :
-                    $"내일 예상 {next.Buyers}/{next.Requests}명   ·   매출 {Count(next.Receipts)}   ·   마진 {Signed(next.Margin)}";
+                return PriceForecast(id,"내일 ");
             }
             int guests=Store.Demand(id);
             if (Store.Branches==2 && Store.Contract(0).Bread==id && Store.Contract(1).Bread==id)
@@ -46,18 +43,24 @@ namespace CheeseCat.Atelier
                 return $"본점 {guests}명 · {SiteName(i)} {offer}";
             }
             if (guests==0) return "이 빵을 찾는 손님이 없어요";
-            if (Store.Continuous)
-            {
-                var plan=Store.Estimate(id,Store.PricePercent(id));
-                if (Store.Automatic && plan.Uncovered>0) return StockForecast(plan);
-                return $"이 빵 {plan.Buyers}/{plan.Requests}명   ·   매출 {Count(plan.Receipts)}   ·   마진 {Signed(plan.Margin)}";
-            }
+            if (Store.Continuous) return PriceForecast(id,"");
             return Store.Cashier>=0 ? $"손님 {guests}명 · 계산 담당이 흥정해요" :
                 $"이 가격에 살 손님  {guests}명 중 {Store.Demand(id,true)}명";
         }
 
-        string StockForecast(MenuEstimate offer) =>
-            $"수요 {offer.Buyers}명 · 가능 {offer.Covered}명 · 목표 0개 · 이익 {Signed(offer.CoveredMargin)}";
+        string PriceForecast(Bread id,string when)
+        {
+            var plan=Store.Estimate(id,Store.PricePercent(id));
+            if (plan.Requests==0) return "내일은 이 빵을 찾는 손님이 없어요.";
+            if (plan.Buyers==0)
+                return Store.FirstBuyerBelow(id,Store.PricePercent(id),out int tag,out var lower)
+                    ? $"{when}{plan.Requests}명 모두 예산 초과 · {tag}골드면 {lower.Buyers}명"
+                    : $"{when}{plan.Requests}명 모두 예산 초과";
+            if (Store.Automatic && plan.Uncovered>0)
+                return $"{when}수요 {plan.Buyers}명 · 판매 최대 {plan.Covered}명 · {plan.Uncovered}개 부족";
+            string basis=!Store.Automatic && plan.Uncovered>0 ? "다 구우면" : "예상 판매";
+            return $"{when}{basis} {plan.Buyers}/{plan.Requests}명   ·   매출 {Count(plan.Receipts)}   ·   이익 {Signed(plan.Margin)}";
+        }
 
         Sprite StaffPortrait(int index) => art.Tool(index==0 ? "crew_cookie" : "crew_pepper");
         Sprite ProjectArt(FitOut item) => item==FitOut.Floor ? art.Tool("shop") : item==FitOut.Staff ?

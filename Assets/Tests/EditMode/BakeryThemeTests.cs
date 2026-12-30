@@ -644,6 +644,7 @@ namespace CheeseCat.Tests
         }
 
         [TestCase(1136,640,0,0,2,true)]
+        [TestCase(1920,1080,0,0,1,true)]
         [TestCase(2622,1206,186,60,3,false)]
         [TestCase(568,320,59,21,1,false)]
         [TestCase(852,393,59,21,1,true)]
@@ -686,8 +687,8 @@ namespace CheeseCat.Tests
                         var dailyKey=Array.Find(hud.Safe.GetComponentsInChildren<PaperButton>(),k=>k.name=="Today");
                         Assert.That(dailyKey.GetComponent<PaperSurface>().Chosen,Is.True);
                         CheckHeaderInk(dailyKey);
-                        CollectionAssert.Contains(labels,"하루 보상");
-                        CollectionAssert.Contains(labels,"+19골드");
+                        CollectionAssert.Contains(labels,"보상 보기");
+                        CollectionAssert.Contains(labels,"19골드");
                         CollectionAssert.Contains(labels,$"목표 {reward}골드 받기");
                         Assert.That(store.Cash,Is.EqualTo(initial));
                     }
@@ -695,13 +696,23 @@ namespace CheeseCat.Tests
                     {
                         Assert.That(store.Mission.Ready,Is.EqualTo(!takeDaily));
                         Assert.That(store.Visits.Reward,Is.EqualTo(takeDaily ? daily : 0));
-                        CollectionAssert.DoesNotContain(labels,"하루 보상과 목표 보상은 따로 받아요.");
+                        CollectionAssert.DoesNotContain(labels,"위의 보상은 하루 기록에서 따로 받아요.");
                     }
                     if (takeDaily)
                     {
                         Click("Today");
+                        Assert.That(store.Cash,Is.EqualTo(book.cash),"Preview must not pay");
+                        var receipt=Array.ConvertAll(hud.Safe.GetComponentsInChildren<Text>(),t=>t.text);
+                        CollectionAssert.Contains(receipt,"하루 14골드와 장터 5골드를 함께 받아요.");
+                        CollectionAssert.Contains(receipt,"합계 19골드 받기");
                         Click("Claim today");
                         Assert.That(store.CollectVisit(book.visits.date,daily),Is.False);
+                        if (visit==0)
+                        {
+                            Click("See goal");
+                            Assert.That(store.Mission.Ready);
+                            Assert.That(store.CanCollectVisit,Is.False);
+                        }
                     }
                     else
                     {
@@ -1123,6 +1134,57 @@ namespace CheeseCat.Tests
             finally { Object.DestroyImmediate(parent); }
         }
 
+        [TestCase(0)]
+        [TestCase(1)]
+        public void QuickPricesUseAvailableLoavesWhenTheAutoGoalIsZero(int ready)
+        {
+            var seed=new BakeryBusiness();
+            seed.StartService();
+            seed.SetGoal(Bread.Cheese,0);
+            var book=seed.Snapshot();
+            book.stock[(int)Bread.Cheese]=book.made[(int)Bread.Cheese]=ready;
+            book.materials=ready*5;
+            book.cash-=book.materials;
+            Assert.That(BakeryBusiness.TryRestore(book,out var store));
+            var run=new ShopRun(store);
+            run.Automate(true);
+            var parent=new GameObject("Manual loaf");
+            try
+            {
+                using var hud=new ShopHud(parent.transform,WorkshopArt.Load(),()=>{},()=>{});
+                PaperContrast.Fit(hud,new Rect(59,21,450,299),568,320,1);
+                hud.ConnectBakery(run,()=>{},v=>{},v=>{},()=>{},()=>{},()=>{},new VillageMix(),()=>{});
+                hud.MainStore(false);
+                hud.Today();
+                bool Says(string value) => Array.Exists(hud.Safe.GetComponentsInChildren<Text>(),t=>t.text==value);
+                Assert.That(Says($"수요 3명 · 판매 최대 {ready}명 · {3-ready}개 부족"));
+                for (int tier=-1;tier<=1;tier++)
+                {
+                    var button=Array.Find(hud.Safe.GetComponentsInChildren<PaperButton>(),b=>b.name=="Price "+tier);
+                    var expected=ready==0 ? "재고 없음" : $"1명 · 이익 +{5+2*tier}";
+                    Assert.That(Array.Exists(button.GetComponentsInChildren<Text>(),t=>t.text==expected));
+                }
+                Assert.That(!Says("3명 · 이익 +15"));
+                void Click(string key) =>
+                    Array.Find(hud.Safe.GetComponentsInChildren<PaperButton>(),b=>b.name==key).onClick.Invoke();
+                Click("Fine price");
+                Assert.That(Says("판매 최대"));
+                Assert.That(Says($"{ready}/3명"));
+                Assert.That(Says(ready==0 ? "0" : "+5"));
+                Assert.That(Says($"수요 3명 · 목표 0개 · {3-ready}개 부족"));
+                Click("Dearer");
+                Assert.That(Says(ready==0 ? "0" : "+6  (+1)"));
+                Assert.That(!Says("+18  (+3)"));
+                Click("Undo price");
+                Assert.That(store.Price(Bread.Cheese),Is.EqualTo(10));
+                Assert.That(store.Stock(Bread.Cheese),Is.EqualTo(ready));
+                Assert.That(store.Cash,Is.EqualTo(40-5*ready));
+                Assert.That(store.Completed,Is.Zero);
+                Assert.That(store.Automatic);
+            }
+            finally { Object.DestroyImmediate(parent); }
+        }
+
         [TestCase(568,320,59,21,1)]
         [TestCase(1136,640,0,0,2)]
         [TestCase(1920,1080,0,0,1)]
@@ -1154,7 +1216,7 @@ namespace CheeseCat.Tests
                     var text=key.GetComponentsInChildren<Text>();
                     var estimate=store.Estimate(Bread.Cheese,100+20*tier);
                     var coin=Array.Find(key.GetComponentsInChildren<Image>(),i=>i.sprite==art.Tool("coin"));
-                    var demand=Array.Find(text,t=>t.text=="구매 예상 "+estimate.Buyers+"명");
+                    var demand=Array.Find(text,t=>t.text==$"{estimate.Buyers}명 · 이익 +{estimate.Margin}");
                     Assert.That(Array.Exists(text,t=>t.text==BakeryBusiness.Quote(Bread.Cheese,tier)+"골드"));
                     Assert.That(coin!=null && demand!=null,"Both the price unit and its forecast must fit");
                     var icon=coin.rectTransform;
@@ -1170,6 +1232,7 @@ namespace CheeseCat.Tests
                 Assert.That(Says("10→12골드 · 수요 3→1명"));
                 BuyAt(1).onClick.Invoke();
                 Assert.That(Says("지금 판매가 · 12골드"));
+                Assert.That(Says("다 구우면 1/3명   ·   매출 12   ·   이익 +7"));
                 Assert.That(store.Cash,Is.EqualTo(wallet));
                 Assert.That(store.Completed,Is.Zero);
             }

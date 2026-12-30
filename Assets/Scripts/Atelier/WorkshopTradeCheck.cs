@@ -434,19 +434,20 @@ namespace CheeseCat.Atelier
             ShopClick("Skip purchase");
             yield return null;
             ShopClick("Special");
-            Need(s.Special==Bread.None && Says("현재 10골드 · 추천 시 전체 마진 +26→+29"),
+            Need(s.Special==Bread.None && Says("추천 시 전체 마진 +26→+29"),
                 "Missing whole-shop comparison for the suggested loaf");
             for (int tier=-1;tier<=1;tier++)
             {
                 var offer=s.Estimate(Bread.Cheese,100+20*tier);
                 var band=KeyNamed("Price "+tier).GetComponentsInChildren<Text>();
                 Need(band.Any(t=>t.text==BakeryBusiness.Quote(Bread.Cheese,tier)+"골드") &&
-                    band.Any(t=>t.text=="구매 예상 "+offer.Buyers+"명"),"Missing quick-price forecast "+tier);
+                    band.Any(t=>t.text==$"{offer.Buyers}명 · 이익 +{offer.Margin}"),"Missing quick-price forecast "+tier);
             }
-            Need(s.PricePercent(Bread.Cheese)==100 && s.Cash==10,"Quick-price previews changed the counter");
+            Need(s.PricePercent(Bread.Cheese)==100 && s.Cash==10 && Says("3명 · 이익 +9") &&
+                Says("3명 · 이익 +15") && Says("1명 · 이익 +7"),"Price comparison lost a trade-off or changed the counter");
             yield return "ui-trade-suggested";
             ShopClick("Promote");
-            Need(s.Special==Bread.Cheese && Says("현재 10골드 · 해제 시 전체 마진 +29→+26"),
+            Need(s.Special==Bread.Cheese && Says("해제 시 전체 마진 +29→+26"),
                 "No sign or missing cost of removing it");
             yield return "ui-trade-special";
             ShopClick("Fine price");
@@ -558,7 +559,7 @@ namespace CheeseCat.Atelier
             ShopClick("Post menu");
             yield return null;
             ShopClick("Special");
-            Need(Says("내일의 빵") && s.Special==Bread.None && Says("내일 원가 4   ·   이익 +6   ·   굽기 6초"),
+            Need(Says("내일의 빵") && s.Special==Bread.None && Says("내일 원가 4   ·   개당 +6   ·   굽기 6초"),
                 "Stale promotion or ingredient prices after the last ticket");
             yield return "ui-trade-evening-bread";
             ShopClick("Fine price");
@@ -1473,11 +1474,13 @@ namespace CheeseCat.Atelier
             Need(s.Mission.Ready && Says("보상 2개") && !Says("둘 다"),"No separate reward cue on the floor");
             yield return "ui-trade-two-prizes";
             ShopClick("Mission");
-            Need(Says("하루 보상") && Says("+19골드") && Says($"목표 {s.Mission.Reward}골드 받기") &&
-                Says("하루 보상과 목표 보상은 따로 받아요.") && !Says("직접 하거나"),
+            Need(Says("보상 보기") && Says("19골드") && Says($"목표 {s.Mission.Reward}골드 받기") &&
+                Says("위의 보상은 하루 기록에서 따로 받아요.") && !Says("직접 하거나"),
                 "No guide to the two separate claims");
             yield return "ui-trade-today-link";
             ShopClick("Today");
+            Need(Says("하루 14골드와 장터 5골드를 함께 받아요.") && Says("합계 19골드 받기") &&
+                s.Visits.Reward==19,"A visit preview lost a reward or collected it prematurely");
             yield return "ui-trade-week";
             int beforeClaim=s.Cash;
             int stamp=s.Visits.date;
@@ -1485,6 +1488,7 @@ namespace CheeseCat.Atelier
             Need(s.Cash==beforeClaim+19 && !s.CollectVisit(stamp,19) && s.Mission.Ready,
                 "Daily claim paid twice or spent the separate mission");
             RoundTrip();
+            Need(Says("목표 보상 보기") && !Says("합계 19골드 받기"),"No route to the outstanding goal");
             yield return "ui-trade-collected";
             ShopClick("Album");
             Need(s.AlbumSize==5 && s.Recognise(Familiar.Cookie),"Missing employee");
@@ -1800,7 +1804,7 @@ namespace CheeseCat.Atelier
             Need(Says("치즈빵 추천 시 전체 마진 +38→+29"),"No forewarning on the calendar");
             yield return "ui-trade-sign-cost";
             ShopClick("Special");
-            Need(Says("현재 10골드 · 추천 시 전체 마진 +38→+29") &&
+            Need(Says("추천 시 전체 마진 +38→+29") &&
                 s.Featured.Id==Bread.Croissant && s.Special==Bread.None && s.Cash==sign.cash,
                 "Tip hid the displaced croissant or a quote committed the change");
             yield return "ui-trade-sign-compare";
@@ -2645,6 +2649,7 @@ namespace CheeseCat.Atelier
             ShopClick("Mission");
             yield return null;
             ShopClick("Today");
+            Need(Says("장터 5골드 받기") && !Says("하루 5골드 받기"),"Fair prize looked like a daily goal");
             yield return "ui-trade-fair-prize";
             int beforeMarket=s.Cash;
             ShopClick("Claim today");

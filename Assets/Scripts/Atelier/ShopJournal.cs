@@ -425,10 +425,13 @@ namespace CheeseCat.Atelier
             return !changes ? $"{scope} {Signed(to)} 유지" : $"{scope} {Signed(from)}→{Signed(to)}";
         }
 
-        // Use the same remaining orders, budget and cashier rules as the
-        // fine price slider. These previews never edit a tag or today's plan.
-        static string BuyerCount(MenuEstimate offer) =>
-            offer.Requests==0 ? "주문 없음" : $"구매 예상 {offer.Buyers}명";
+        string PriceOutcome(MenuEstimate offer)
+        {
+            if (offer.Requests==0) return "주문 없음";
+            if (offer.Buyers==0) return "예산 초과";
+            int buyers=ProjectedSales(offer);
+            return buyers==0 ? "재고 없음" : $"{buyers}명 · 이익 {Signed(ProjectedProfit(offer))}";
+        }
 
         void PriceBand(Button key,int quote,MenuEstimate offer,float height)
         {
@@ -438,7 +441,7 @@ namespace CheeseCat.Atelier
             float line=height*.4f, shift=(line+U(BakeryTheme.Grid))*.5f;
             CoinLabel(face,quote+"골드",0,shift,width,Mathf.Min(line,U(BakeryTheme.KeyArt)),
                 Theme.smallButton,line);
-            Label(face,BuyerCount(offer),Theme.caption,0,-shift,width,line);
+            Label(face,PriceOutcome(offer),Theme.caption,0,-shift,width,line);
         }
 
         void ChangeTag(Bread id,int percent)
@@ -501,7 +504,7 @@ namespace CheeseCat.Atelier
             string when=Store.PreviewTomorrow ? "내일 " : "";
             int cost=Store.ForecastCost(r);
             string stats=known ?
-                $"{when}원가 {cost}   ·   이익 {Signed(Store.Price(r.Id)-cost)}   ·   굽기 {Store.Seconds(r)}초" :
+                $"{when}원가 {cost}   ·   개당 {Signed(Store.Price(r.Id)-cost)}   ·   굽기 {Store.Seconds(r)}초" :
                 $"한 개 원가 {Store.Cost(r)}골드   ·   굽기 {Store.Seconds(r)}초";
             float details=Inner*.5f-left;
             Label(Leaf,stats,Theme.caption,left+details*.5f,FirstY-depth*.76f,details,TextRow,TextAnchor.MiddleLeft);
@@ -529,16 +532,24 @@ namespace CheeseCat.Atelier
             bool active=special && Store.Special==r.Id;
             int percent=Store.PricePercent(r.Id);
             bool preset=percent==80 || percent==100 || percent==120;
-            string selected=preset ? "현재" : "직접 설정";
-            string priceLine=Store.Continuous ? $"{selected} {Store.Price(r.Id)}골드" : "판매가";
+            // The checked tab already gives the price. A custom slider
+            // setting has no checked tab and needs its own amount.
+            string priceLine=Store.Continuous ? "" : "판매가";
             bool compareSign=active && Store.CompareSpecial(out _);
             if (compareSign)
-                priceLine+=" · 추천 해제 전 두 빵을 비교해요";
+                priceLine="추천 해제 전 두 빵을 비교해요";
             else if (Store.Continuous && Store.Listed(r.Id) && (special || !featured))
             {
                 string action=active ? "해제" : special ? "추천" : "교체";
-                priceLine+=" · "+action+" 시 "+MarginChange(r.Id,special && !active,out _);
+                priceLine=action+" 시 "+MarginChange(r.Id,special && !active,out _);
             }
+            if (Store.Continuous && !preset)
+            {
+                string custom=$"직접 설정 {Store.Price(r.Id)}골드";
+                priceLine=priceLine=="" ? custom : custom+" · "+priceLine;
+            }
+            else if (priceLine=="")
+                priceLine=Store.Listed(r.Id) ? "다른 가격을 누르면 바로 바뀌어요" : "메뉴판에 올려야 새 주문이 들어와요";
             Line(priceLine,FirstY-U(176)+squeeze,Theme.caption);
             if (Store.Continuous) TopLink("Fine price","가격 비교",()=>ShowPage(Page.Tags));
             for(int i=-1;i<=1;i++)

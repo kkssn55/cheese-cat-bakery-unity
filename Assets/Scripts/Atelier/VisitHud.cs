@@ -51,8 +51,16 @@ namespace CheeseCat.Atelier
             VisitGoal(0,art.RecipePicture(Store.Featured.Id),"판매한 빵",v.sold,VisitBook.Orders,centre,height);
             VisitGoal(1,art.Tool("coin"),"매출",v.revenue,VisitBook.Earnings,centre,height);
             y-=height+U(36);
-            Line(v.collected ? "하루 보상을 받았어요. 내일 또 만나요!" :
-                $"세 가지를 마치면 {v.Prize}골드   ·   한국 자정에 새로 시작해요",y-U(20),Theme.body);
+            // Daily and weekly prizes share a receipt. A completed short
+            // mission is always a separate claim, in the other book.
+            bool dayDue=v.Complete && !v.collected;
+            bool fairDue=v.FairComplete && !v.festivalPaid;
+            string reward=dayDue && fairDue ? $"하루 {v.Prize}골드와 장터 {VisitBook.FestivalGold}골드를 함께 받아요." :
+                dayDue ? $"오늘 세 가지 달성   ·   하루 보상 {v.Prize}골드" :
+                v.collected ? "하루 보상을 받았어요. 내일 또 만나요!" :
+                $"세 가지를 마치면 {v.Prize}골드   ·   한국 자정에 새로 시작해요";
+            if (v.Reward>0 && !Store.CanCollectVisit) reward="지갑이 가득 찼어요. 골드를 먼저 써 주세요.";
+            Line(reward,y-U(20),Theme.body);
 
             float market=AlbumSpace-height-U(76);
             var card=Note("Market day",0,y-U(40)-market*.5f,Inner,market).transform;
@@ -67,11 +75,14 @@ namespace CheeseCat.Atelier
             Footer("Continue sales","영업 계속",()=>ShowPage(Page.Floor),-1,false);
             if (v.Reward==0 && v.date!=0 && !v.FairComplete)
                 Footer("Plan fair","장터 메뉴 비교",()=>ShowPage(Page.Fair),1);
+            else if (v.Reward==0 && Store.Mission.Ready)
+                Footer("See goal","목표 보상 보기",()=>ShowPage(Page.Mission),1);
             else if (v.Reward==0)
                 Footer("Prepare fair","빵 준비",()=>ShowPage(Page.Prepare),1);
             else
             {
-                var prize=Footer("Claim today",v.Reward+"골드 받기",()=>
+                string source=dayDue && fairDue ? "합계" : dayDue ? "하루" : "장터";
+                var prize=Footer("Claim today",$"{source} {v.Reward}골드 받기",()=>
                 {
                     if (!Store.CollectVisit(v.date,v.Reward)) return;
                     Post(Foley.Reward);

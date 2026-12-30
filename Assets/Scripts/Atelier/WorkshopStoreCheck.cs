@@ -362,6 +362,8 @@ namespace CheeseCat.Atelier
             ShopClick("More loaves");
             yield return null;
             ShopClick("Set target");
+            Need(Says("보충 목표 3→4개") && Says("보충 목표 4개") && Says("치즈빵"),
+                "Missing change in stock while returning to the recipe");
             yield return "live-target";
             ShopClick("Close page");
             yield return null;

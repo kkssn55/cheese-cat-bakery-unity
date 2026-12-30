@@ -75,7 +75,8 @@ namespace CheeseCat.Atelier
         {
             FitMissionButton();
             var m=Store.Mission;
-            bool daily=Store.Visits.Reward>0;
+            int dailyGold=Store.Visits.Reward;
+            bool daily=dailyGold>0;
             int rewards=(m.Ready ? 1 : 0)+(daily ? 1 : 0);
             // The shortcut opens two independent receipts. Never imply that
             // tapping the HUD spends either claim or pays them both at once.
@@ -90,7 +91,8 @@ namespace CheeseCat.Atelier
             missionCounter.rectTransform.anchorMax=new Vector2(.95f,rewards>0 ? .46f : .625f);
             if (rewards>0)
             {
-                missionCounter.text=rewards==2 ? "보상 2개" : daily ? "하루 보상" : "목표 보상";
+                missionCounter.text=rewards==2 ? "보상 2개" : !daily ? "목표 보상" :
+                    dailyGold==VisitBook.FestivalGold ? "장터 보상" : "하루 보상";
                 return;
             }
             Level(missionLevel,(float)m.Progress/m.Target,U(BakeryTheme.SectionArt),Theme.gaugeHeight);
@@ -122,9 +124,9 @@ namespace CheeseCat.Atelier
             {
                 Title("작은 목표");
                 var daily=dailyGold>0 ?
-                    SplitLink("Today","하루 보상",$"+{dailyGold}골드",()=>ShowPage(Page.Daily)) :
+                    SplitLink("Today","보상 보기",$"{dailyGold}골드",()=>ShowPage(Page.Daily)) :
                     TopLink("Today","하루 기록",()=>ShowPage(Page.Daily));
-                Surface(daily).Hint="하루 기록과 주간 장터";
+                Surface(daily).Hint=dailyGold>0 ? "하루 기록에서 보상 내역을 확인해요" : "하루 기록과 주간 장터";
                 if (dailyGold>0) Surface(daily).Paint(Pigment.Mint500,true);
             }
             var card=Note("Goal",0,FirstY-h*.5f,Inner,h);
@@ -153,7 +155,7 @@ namespace CheeseCat.Atelier
                 ReadingLine($"오늘 받은 목표 보상   {Count(Store.MissionGold)}골드",y,Theme.smallButton);
             }
             string hint=!m.Ready ? next : !Store.CanClaimMission ? "지갑이 가득 찼어요. 골드를 먼저 써 주세요." :
-                both ? "하루 보상과 목표 보상은 따로 받아요." : "보상을 받으면 다음 목표가 시작돼요.";
+                both ? "위의 보상은 하루 기록에서 따로 받아요." : "보상을 받으면 다음 목표가 시작돼요.";
             hintLine=ReadingLine(hint,y-TextRow,Theme.smallButton);
             hintLine.color=Theme[Pigment.Cocoa600];
             if (m.Ready)

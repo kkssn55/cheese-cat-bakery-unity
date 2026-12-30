@@ -75,16 +75,28 @@ namespace CheeseCat.Atelier
             if (!price && !stock) Footer("Back to policy","돌아가기",BackPage);
         }
 
+        // Every price control compares the same visitors and supply. In
+        // manual play the player can still bake the missing pieces. In auto
+        // mode a zero target limits the forecast to the paid batch on hand.
+        int ProjectedSales(MenuEstimate plan) => Store.Automatic ? plan.Covered : plan.Buyers;
+        int ProjectedProfit(MenuEstimate plan) => Store.Automatic ? plan.CoveredMargin : plan.Margin;
+
         string YesterdayComparison(Bread id,BudgetChoice offer)
         {
-            int people=offer.Change.Buyers-offer.Keep.Buyers;
-            int profit=offer.Change.Margin-offer.Keep.Margin;
+            int people=ProjectedSales(offer.Change)-ProjectedSales(offer.Keep);
+            int profit=ProjectedProfit(offer.Change)-ProjectedProfit(offer.Keep);
             string price=$"어제 예산 {offer.Gold}골드";
             if (offer.Change.Buyers==0 && offer.Keep.Buyers==0 &&
                 Store.FirstBuyerBelow(id,offer.Match,out var lower,out var more))
             {
                 string shortage=more.Uncovered>0 ? $" · {more.Uncovered}개 더 구워요" : "";
                 return $"{price}도 0명 · {lower}골드면 {more.Buyers}명"+shortage;
+            }
+            if (Store.Automatic && (offer.Keep.Uncovered>0 || offer.Change.Uncovered>0))
+            {
+                if (people==0 && profit==0)
+                    return $"{price} · 재고로는 {offer.Change.Covered}명까지 팔아요";
+                return $"{price} · 판매 {Signed(people)}명 · 이익 {Signed(profit)}골드";
             }
             string stock=offer.Change.Uncovered>0 ? $" · 빵 {offer.Change.Uncovered}개 부족" : "";
             if (people==0 && profit==0) return price+"로 바꿔도 수요와 이익은 같아요"+stock;
@@ -115,10 +127,11 @@ namespace CheeseCat.Atelier
             float space=Inner*.39f;
             var quantities=new Text[2];
             var levels=new Image[2];
+            string sales=Store.Automatic && Store.Goal(id)==0 ? "판매 최대" : "구매 예상";
             for (int i=0;i<2;i++)
             {
                 float row=middle-(i+.5f)*TextRow;
-                Label(Leaf,i==0 ? "구매 예상" : "원가 뺀 이익",Theme.caption,-w*.388f,row,w*.222f,TextRow);
+                Label(Leaf,i==0 ? sales : "원가 뺀 이익",Theme.caption,-w*.388f,row,w*.222f,TextRow);
                 var rail=Gauge(Leaf,i==0 ? "Buyers" : "Yield",-w*.065f,row,space,Theme.gaugeHeight,Pigment.Cream200);
                 levels[i]=Gauge(rail.transform,"Estimate",0,0,space,Theme.gaugeHeight,i==0 ? Pigment.Mint500 : Pigment.Cheese400);
                 quantities[i]=Label(Leaf,"",Theme.caption,w*.32f,row,.355f*w,TextRow,TextAnchor.MiddleRight);
@@ -150,16 +163,18 @@ namespace CheeseCat.Atelier
                 line($"적정가 {recipe.Price}골드   ·   {percent}%   ·   판매가 {price}골드");
                 var plan=percent==current ? old :
                     compare && percent==yesterday.Match ? yesterday.Change : Store.Estimate(id,percent);
-                quantities[0].text=$"{plan.Buyers}/{plan.Requests}명  ({Signed(plan.Buyers-old.Buyers)})";
-                quantities[1].text=$"{Signed(plan.Margin)}  ({Signed(plan.Margin-old.Margin)})";
-                Level(levels[0],(float)plan.Buyers/Mathf.Max(1,plan.Requests),space,Theme.gaugeHeight);
+                int buyers=ProjectedSales(plan), margin=ProjectedProfit(plan);
+                int delta=buyers-ProjectedSales(old), gain=margin-ProjectedProfit(old);
+                quantities[0].text=$"{buyers}/{plan.Requests}명"+(delta==0 ? "" : $"  ({Signed(delta)})");
+                quantities[1].text=Signed(margin)+(gain==0 ? "" : $"  ({Signed(gain)})");
+                Level(levels[0],(float)buyers/Mathf.Max(1,plan.Requests),space,Theme.gaugeHeight);
                 // Keep the scale fixed across tags. A drink and the chosen
                 // room can increase the per-ticket ceiling used for the graph.
                 int drink=Store.OfferMilk ? BakeryBusiness.MilkPrice(id)-Store.ForecastMilkCost : 0;
                 int tip=Store.Decor==WindowStyle.FlowerShop ? 2 :
                     Store.Decor==WindowStyle.TeaRoom && drink>0 ? 3 : 0;
                 int peak=Mathf.Max(1,(BakeryBusiness.TagPrice(id,160)+1+drink+tip-Store.ForecastCost(recipe))*plan.Requests);
-                Level(levels[1],(float)plan.Margin/peak,space,Theme.gaugeHeight);
+                Level(levels[1],(float)margin/peak,space,Theme.gaugeHeight);
                 minus.interactable=step>0;
                 plus.interactable=step<9;
                 Surface(minus).Hint="적정가의 70%가 가장 낮아요";
@@ -184,13 +199,14 @@ namespace CheeseCat.Atelier
                     hint.text=$"{plan.Requests}명 모두 예산 초과 · {nextPrice}골드면 {lower.Buyers}명"+more;
                     return;
                 }
-                string orders=Store.PreviewTomorrow ? "내일 주문" : "남은 주문";
+                int lost=plan.Requests-plan.Buyers;
+                string over=lost>0 ? $" · 예산 초과 {lost}명" : "";
                 hint.text=plan.Requests==0 ? (Store.PreviewTomorrow ? "내일은 이 빵을 찾는 손님이 없어요." : "오늘 이 빵을 찾는 손님이 더 없어요.") :
-                    plan.Uncovered>0 && Store.Automatic ? $"자동 보충 없음 · 지금 {plan.Covered}명까지 · {plan.Uncovered}개 더 구워야 해요." :
-                    plan.Uncovered>0 ? $"전부 팔려면 {plan.Uncovered}개 더 구워요. 예산 초과 {plan.Requests-plan.Buyers}명" :
-                    Store.Cashier>=0 && percent>=130 ? $"예산 120% 이상만 흥정 · {plan.Requests-plan.Buyers}명은 예산 초과" :
+                    plan.Uncovered>0 && Store.Automatic ? $"수요 {plan.Buyers}명 · 목표 0개 · {plan.Uncovered}개 부족" :
+                    plan.Uncovered>0 ? $"전부 팔려면 {plan.Uncovered}개 더 구워요"+over :
+                    Store.Cashier>=0 && percent>=130 ? "예산 120% 이상만 흥정"+over :
                     Store.Cashier>=0 ? "계산 담당이 손님 예산에 맞춰 팔아요." :
-                    $"{orders} 기준 · 매출 {Count(plan.Receipts)}골드 · {plan.Requests-plan.Buyers}명은 예산 초과";
+                    $"예상 매출 {Count(plan.Receipts)}골드"+over;
             }
             bar.onValueChanged.AddListener(Refresh);
             Refresh(bar.value);
