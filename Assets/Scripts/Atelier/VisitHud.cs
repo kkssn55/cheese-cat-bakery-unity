@@ -59,7 +59,7 @@ namespace CheeseCat.Atelier
             string reward=dayDue && fairDue ? $"하루 {v.Prize}골드와 장터 {VisitBook.FestivalGold}골드를 함께 받아요." :
                 dayDue ? $"오늘 세 가지 달성   ·   하루 보상 {v.Prize}골드" :
                 v.collected ? "하루 보상을 받았어요. 내일 또 만나요!" :
-                $"목표 보상 {v.Prize}골드   ·   한국 자정에 새로 시작해요";
+                $"하루 목표 {v.GoalsMet}/3   ·   모두 마치면 {v.Prize}골드   ·   한국 자정까지";
             if (v.Reward>0 && !Store.CanCollectVisit) reward="지갑이 가득 찼어요. 골드를 먼저 써 주세요.";
             Line(reward,y-U(20),Theme.body);
 
@@ -67,7 +67,7 @@ namespace CheeseCat.Atelier
             var card=Note("Market day",0,y-U(40)-market*.5f,Inner,market).transform;
             float d=Mathf.Min(U(84),market-U(8));
             Draw(card,art.RecipePicture(v.Request),-Inner*.404f,0,d,d);
-            string fair=v.festivalPaid ? "보상 받음" : $"보상 {VisitBook.FestivalGold}골드";
+            string fair=v.festivalPaid ? "보상 받음" : v.FairComplete ? $"받을 보상 {VisitBook.FestivalGold}골드" : $"보상 {VisitBook.FestivalGold}골드";
             Label(card,$"이번 주 장터   ·   {Name(v.Request)} {v.festival}/{VisitBook.FestivalOrders}개",Theme.body,
                 Inner*.07f,U(16),Inner*.8f,TextRow,TextAnchor.MiddleCenter,true);
             Label(card,$"일요일까지 {v.DaysLeft}일   ·   {fair}",Theme.caption,

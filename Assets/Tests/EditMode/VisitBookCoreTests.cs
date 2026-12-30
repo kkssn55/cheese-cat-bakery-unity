@@ -7,6 +7,38 @@ namespace CheeseCat.Tests
         const long Monday=1798383600; // 2026-12-28, 00:00 in Korea
         const int Day=86400;
 
+        [Test]
+        public void AWeeklyRewardDoesNotFillAnyDailyStep()
+        {
+            var v=new VisitBook { festival=VisitBook.FestivalOrders, stamps=1, displayed=VisitBook.Trays-1,
+                sold=VisitBook.Orders-1, revenue=VisitBook.Earnings-1 };
+            Assert.That(v.GoalsMet==0 && !v.Complete && v.Reward==VisitBook.FestivalGold);
+            v.festivalPaid=true;
+            v.revenue++;
+            Assert.That(v.GoalsMet==1 && !v.Complete && v.Reward==0);
+            v.sold++;
+            Assert.That(v.GoalsMet==2 && !v.Complete && v.Reward==0);
+            v.displayed++;
+            Assert.That(v.GoalsMet==3 && v.Complete && v.Reward==7);
+            v.collected=true;
+            Assert.That(v.GoalsMet==3 && v.Reward==0);
+        }
+
+        [Test]
+        public void DailyProgressCountsOnlyCompletedStepsInAnyOrder()
+        {
+            for (int mask=0;mask<8;mask++)
+            {
+                var v=new VisitBook {
+                    sold=(mask&1)==0 ? 1 : VisitBook.Orders,
+                    displayed=(mask&2)==0 ? 0 : VisitBook.Trays,
+                    revenue=(mask&4)==0 ? 1 : VisitBook.Earnings
+                };
+                Assert.That(v.GoalsMet,Is.EqualTo((mask&1)+((mask>>1)&1)+(mask>>2)));
+                Assert.That(v.Complete,Is.EqualTo(mask==7));
+            }
+        }
+
         static BakeryBusiness Shop(long utc=Monday)
         {
             var s=new BakeryBusiness();

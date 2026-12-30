@@ -17,7 +17,8 @@ namespace CheeseCat
         public Bread Request => Week%2==0 ? Bread.Cheese : Bread.Croissant;
         public int DaysLeft => 7-(date+2)%7;
         public int Prize => (sold==0 ? stamps%7+1 : stamps)==7 ? 14 : 7;
-        public bool Complete => sold==Orders && displayed==Trays && revenue==Earnings;
+        public int GoalsMet => (sold==Orders ? 1 : 0)+(displayed==Trays ? 1 : 0)+(revenue==Earnings ? 1 : 0);
+        public bool Complete => GoalsMet==3;
         public bool FairComplete => festival==FestivalOrders;
         public int Reward => (Complete && !collected ? Prize : 0) +
             (FairComplete && !festivalPaid ? FestivalGold : 0);

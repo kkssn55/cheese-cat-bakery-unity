@@ -1088,20 +1088,32 @@ namespace CheeseCat.Atelier
             ReactionActions(c,comparison.Advantage);
         }
 
+        // Read both footer choices with their columns. Naming the only
+        // changed loaf saves a trip to the full list for a six vs seven board.
+        static string RestoreBoardLabel(CounterSample c)
+        {
+            if (c.before==0) return "기본 메뉴로 복구";
+            var changed=c.ChangedListing;
+            if (changed!=Bread.None)
+                return Name(changed)+(c.RestoresListing ? " 다시 올리기" : " 메뉴에서 빼기");
+            return "이전 메뉴로 복구";
+        }
+
         // Actual customer reactions never predict the other board. Leave
         // both actions neutral until the player opens a forecast.
         void ReactionActions(CounterSample c,MenuChoice focus=MenuChoice.Neither)
         {
             bool price=c.kind==ChangeKind.Price;
             string keep=price ? BakeryBusiness.TagPrice(c.bread,c.after)+"골드 유지" : "지금 메뉴 유지";
-            string revert=price ? BakeryBusiness.TagPrice(c.bread,c.before)+"골드로 복구" : "이전 메뉴로";
+            string revert=price ? BakeryBusiness.TagPrice(c.bread,c.before)+"골드로 복구" : RestoreBoardLabel(c);
             Footer("Keep change",keep,()=>ShowPage(Page.Advice),-1,focus==MenuChoice.Keep);
             Footer("Undo change",revert,()=>
             {
                 if (!Store.RevertChange(c)) { BackPage(); return; }
                 Post(Foley.Page);
                 ShowPage(Page.Advice);
-                Toast(price ? revert : "이전 메뉴로 복구");
+                if (price || c.ChangedListing==Bread.None) Toast(revert);
+                else Toast(Name(c.ChangedListing)+(c.RestoresListing ? " 다시 판매해요" : " 메뉴에서 내렸어요"));
             },1,focus==MenuChoice.Change);
         }
 

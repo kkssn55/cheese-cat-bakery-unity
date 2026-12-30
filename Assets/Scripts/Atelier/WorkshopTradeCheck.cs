@@ -2404,7 +2404,7 @@ namespace CheeseCat.Atelier
             yield return null;
             foreach (var v in CompareNow()) yield return v;
             Need(s.Wanted==Bread.Cheese && s.OfferMilk && Says("남은 주문 · 전체 메뉴 11건 · 현재 보충 기준") &&
-                Says("이전 · 7종") && Says("지금 · 6종"),
+                Says("이전 · 7종") && Says("지금 · 6종") && Says("치즈빵 다시 올리기"),
                 "Menu quote rewrote the current order");
             yield return "ui-trade-compare-menu";
             ShopClick("Test refill");
@@ -2436,7 +2436,7 @@ namespace CheeseCat.Atelier
             int cashBefore=s.Cash;
             Need(s.Day==1 && s.PreviewTomorrow && s.Sales==40 && Says("지금 · 치즈빵만") &&
                 Says("수요 7명 · 가능 4명") &&
-                Says("되돌리면 -2명 · -12골드") && KeyNamed("Test refill"),"No way to fix a missing loaf");
+                Says("되돌리면 -2명 · -12골드") && Says("기본 메뉴로 복구") && KeyNamed("Test refill"),"No way to fix a missing loaf");
             ExpectChoice("Keep change","Undo change",MenuChoice.Keep);
             yield return "ui-trade-compare-short";
             ShopClick("Test refill");
@@ -2879,6 +2879,8 @@ namespace CheeseCat.Atelier
             ShopClick("Mission");
             yield return null;
             ShopClick("Today");
+            Need(Says("하루 목표 0/3   ·   모두 마치면 7골드   ·   한국 자정까지") && Says("장터 메뉴 비교"),
+                "The empty daily page promised a payout");
             yield return "ui-trade-fair-shortcut";
             ShopClick("Plan fair");
             Need(s.CompareFair(out var market) && market.NowBread.Requests==2 &&
@@ -2957,6 +2959,8 @@ namespace CheeseCat.Atelier
             yield return null;
             ShopClick("Today");
             Need(Says("장터 5골드 받기") && !Says("하루 5골드 받기"),"Fair prize looked like a daily goal");
+            Need(Says("하루 목표 0/3   ·   모두 마치면 7골드   ·   한국 자정까지") &&
+                Says("장터 5골드 받기") && !Says("하루 7골드 받기"),"Weekly and daily pay overlap");
             yield return "ui-trade-fair-prize";
             int beforeMarket=s.Cash;
             ShopClick("Claim today");

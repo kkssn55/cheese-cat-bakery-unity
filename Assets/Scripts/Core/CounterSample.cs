@@ -16,6 +16,23 @@ namespace CheeseCat
         public bool skipTicket;
         public int guests, orders, bought, cheaper, swapped, tooDear, empty, receipts;
 
+        // Zero is the rotating menu. Its actual range depends on the day
+        // and the shop, so a single changed bit is not a single-loaf edit
+        // when either board uses that mode.
+        public Bread ChangedListing
+        {
+            get
+            {
+                if (kind!=ChangeKind.Menu || before==0 || after==0) return Bread.None;
+                int changed=before^after;
+                foreach (var recipe in ShopMenu.All)
+                    if (changed==(1<<(int)recipe.Id)) return recipe.Id;
+                return Bread.None;
+            }
+        }
+
+        public bool RestoresListing => ChangedListing!=Bread.None && (before & ~after)!=0;
+
         public bool Active => kind!=ChangeKind.None;
         public bool Complete => guests==Size;
         public int Passed => orders-bought-swapped-tooDear-empty;

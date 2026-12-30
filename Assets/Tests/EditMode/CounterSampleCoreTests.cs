@@ -41,6 +41,56 @@ namespace CheeseCat.Tests
             Assert.That(reversed.Advantage,Is.EqualTo(MenuChoice.Change));
         }
 
+        [Test]
+        public void ARevertNamesOnlyTheSingleListingItWillChange()
+        {
+            foreach (var recipe in ShopMenu.All)
+            {
+                int bit=1<<(int)recipe.Id;
+                int initial=recipe.Id==Bread.Cheese ? Roll : Cheese;
+                foreach (bool reintroduce in new[]{true,false})
+                {
+                    int extra=initial|bit;
+                    var change=new CounterSample { kind=ChangeKind.Menu,
+                        before=reintroduce ? extra : initial, after=reintroduce ? initial : extra };
+                    Assert.That(change.ChangedListing,Is.EqualTo(recipe.Id));
+                    Assert.That(change.RestoresListing,Is.EqualTo(reintroduce));
+                }
+            }
+        }
+
+        [TestCase(ChangeKind.None,0,0)]
+        [TestCase(ChangeKind.Menu,0,Cheese)]
+        [TestCase(ChangeKind.Menu,Roll,0)]
+        [TestCase(ChangeKind.Menu,Cheese,Roll)]
+        [TestCase(ChangeKind.Menu,Cheese,Cheese)]
+        [TestCase(ChangeKind.Price,100,110)]
+        public void ARevertNeverDescribesTheRotatingBoardOrASwapAsAddingOneBread(
+            ChangeKind kind,int first,int second)
+        {
+            var sample=new CounterSample { kind=kind,before=first,after=second };
+            Assert.That(sample.ChangedListing,Is.EqualTo(Bread.None));
+            Assert.That(sample.RestoresListing,Is.False);
+        }
+
+        [Test]
+        public void ReversingTheListingPreservesTheHeldOrderAndSwapsTheNextRevert()
+        {
+            var shop=Begin(1);
+            Assert.That(shop.PostMenu(Cheese|Roll));
+            shop.Advance(BakeryBusiness.Arrival);
+            int beforeCash=shop.Cash;
+            var requested=shop.Wanted;
+            Assert.That(shop.PostMenu(Roll));
+            var change=shop.RecentChange;
+            Assert.That(change.ChangedListing==Bread.Cheese && change.RestoresListing && change.skipTicket);
+            var loaded=Read(shop.Snapshot());
+            Assert.That(loaded.RecentChange,Is.EqualTo(change));
+            Assert.That(loaded.RevertChange(change) && !loaded.RevertChange(change));
+            Assert.That(loaded.RecentChange.ChangedListing==Bread.Cheese && !loaded.RecentChange.RestoresListing);
+            Assert.That(loaded.Wanted==requested && loaded.Cash==beforeCash && loaded.MenuSelection==(Cheese|Roll));
+        }
+
         static BakeryBusiness Read(ShopBook b)
         {
             Assert.That(BakeryBusiness.TryRestore(b,out var store),Is.True);
