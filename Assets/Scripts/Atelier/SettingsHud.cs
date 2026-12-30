@@ -65,10 +65,15 @@ namespace CheeseCat.Atelier
                 Surface(quieter).Hint=quieter.interactable ? "음악 10% 줄이기" : "음악이 가장 작아요";
                 louder.interactable=mix.Percent<100;
                 Surface(louder).Hint=louder.interactable ? "음악 10% 키우기" : "음악이 가장 커요";
-                listen.GetComponentInChildren<Text>().text=previewMusic ? "듣기 중지" : "미리 듣기";
-                Surface(listen).Paint(previewMusic ? Pigment.Mint500 : Pigment.Cheese400);
-                listen.interactable=previewMusic || soundOn && mix.Audible;
+                // A muted preview will resume at the same position unless
+                // cancelled. It is still actionable, but is no longer playing.
+                bool canHear=soundOn && mix.Audible;
+                bool waiting=previewMusic && !canHear;
+                listen.GetComponentInChildren<Text>().text=waiting ? "듣기 취소" : previewMusic ? "듣기 중지" : "미리 듣기";
+                Surface(listen).Paint(waiting ? Pigment.Cream100 : previewMusic ? Pigment.Mint500 : Pigment.Cheese400);
+                listen.interactable=previewMusic || canHear;
                 hint.text=quietBook ? "체험 중인 영업은 저장되지 않아요." :
+                    waiting ? ResumeHint() :
                     !soundOn && mix.Muted ? "전체 소리와 마을 음악을 켜세요." :
                     !soundOn ? "미리 들으려면 전체 소리를 켜세요." :
                     mix.Muted ? "음악만 껐어요. 효과음은 그대로예요." :
@@ -76,6 +81,14 @@ namespace CheeseCat.Atelier
                     previewMusic ? "마을 음악을 듣고 있어요." : "마을에서 이 음량으로 재생돼요.";
                 Surface(listen).Hint=listen.interactable ? null : !soundOn ? "전체 소리를 켜면 들을 수 있어요." :
                     mix.Muted ? "마을 음악을 켜면 들을 수 있어요." : "음악을 키우면 들을 수 있어요.";
+            }
+            string ResumeHint()
+            {
+                if (mix.Percent==0 && (!soundOn || mix.Muted)) return "소리를 켜고 음량을 올리면 이어 들어요.";
+                if (!soundOn && mix.Muted) return "두 스위치를 켜면 이어 들어요.";
+                if (!soundOn) return "전체 소리를 켜면 이어 들어요.";
+                if (mix.Muted) return "마을 음악을 켜면 이어 들어요.";
+                return "음량을 올리면 이어 들어요.";
             }
             void Change(UnityAction change)
             {

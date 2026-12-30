@@ -1547,6 +1547,46 @@ namespace CheeseCat.Tests
                 var percent=full.rectTransform;
                 Assert.That(percent.localPosition.x+percent.rect.xMin-key.localPosition.x-key.rect.xMax,
                     Is.GreaterThanOrEqualTo(art.theme.gap-.01f));
+
+                // A pending preview may be cancelled while silent. Its button
+                // must not continue to report that sound is playing.
+                void ExpectPreview(string caption,Pigment fill,bool enabled)
+                {
+                    Assert.That(preview.interactable,Is.EqualTo(enabled));
+                    Assert.That(preview.GetComponentInChildren<Text>().text,Is.EqualTo(caption));
+                    Assert.That(preview.GetComponent<PaperSurface>().fill,Is.EqualTo(fill));
+                    foreach (var row in new[]{mute,master})
+                    {
+                        var track=Knob(row).parent.GetComponent<PaperSurface>();
+                        bool on=State(row).text=="켜짐";
+                        Assert.That((Color32)track.Ground.color,Is.EqualTo(art.theme[on ? Pigment.Mint500 : Pigment.Cocoa300]));
+                        Assert.That(Knob(row).anchoredPosition.x*(on ? 1 : -1),Is.Positive);
+                    }
+                }
+                preview.onClick.Invoke();
+                ExpectPreview("듣기 중지",Pigment.Mint500,true);
+                mute.onClick.Invoke();
+                ExpectPreview("듣기 취소",Pigment.Cream100,true);
+                master.onClick.Invoke();
+                Assert.That(Array.Exists(hud.Safe.GetComponentsInChildren<Text>(),
+                    t=>t.text=="두 스위치를 켜면 이어 들어요."));
+                mute.onClick.Invoke();
+                ExpectPreview("듣기 취소",Pigment.Cream100,true);
+                master.onClick.Invoke();
+                ExpectPreview("듣기 중지",Pigment.Mint500,true);
+                var volume=hud.Safe.GetComponentInChildren<Slider>();
+                volume.value=0;
+                ExpectPreview("듣기 취소",Pigment.Cream100,true);
+                mute.onClick.Invoke();
+                Assert.That(Array.Exists(hud.Safe.GetComponentsInChildren<Text>(),
+                    t=>t.text=="소리를 켜고 음량을 올리면 이어 들어요."));
+                preview.onClick.Invoke();
+                ExpectPreview("미리 듣기",Pigment.Cheese400,false);
+                mute.onClick.Invoke();
+                ExpectPreview("미리 듣기",Pigment.Cheese400,false);
+                volume.value=3;
+                ExpectPreview("미리 듣기",Pigment.Cheese400,true);
+                Assert.That(mix.Percent,Is.EqualTo(30));
             }
             finally { Object.DestroyImmediate(parent); }
         }

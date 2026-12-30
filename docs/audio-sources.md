@@ -6,7 +6,9 @@
 
 ## 가게 설정에서 듣기
 
-화면 개편 후에는 왼쪽 스위치가 ‘마을 음악 켜짐’일 때 음악이 나온다. 아래 녹음 당시에는 왼쪽이 ‘음악 음소거 꺼짐’이었다. 기기에 저장되는 음소거 여부는 예전과 같다.
+화면 개편 후에는 왼쪽 스위치가 ‘마을 음악 켜짐’일 때 음악이 나온다. 아래 첫 녹음 당시에는 왼쪽이 ‘음악 음소거 꺼짐’이었다. 기기에 저장되는 음소거 여부는 예전과 같다.
+
+[현재 설정](renders/interface/handheld/392.webp)에서 ‘미리 듣기’를 누르면 ‘듣기 중지’로 바뀐다. 듣는 중에 마을 음악이나 전체 소리를 끄거나 볼륨을 0으로 낮추면 [듣기 취소](renders/interface/handheld/pause.webp)가 나타난다. 음량을 되돌리고 두 스위치를 켜면 이어 듣는다. [취소한 뒤](renders/interface/handheld/cancel.webp)에는 음량을 올려도 재생하지 않는다. [조작 시각](renders/interface/handheld/settings.tsv) · [녹음 수치](renders/interface/handheld/settings-audio.json)
 
 [![기본 음량 30%와 미리 듣기 단추가 보이는 가게 설정](renders/bakery/music-settings-852.png)](renders/bakery/music-settings-852.png)
 

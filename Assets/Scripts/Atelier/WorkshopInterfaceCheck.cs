@@ -132,6 +132,18 @@ namespace CheeseCat.Atelier
             // Check the text quads while the button is down as well as at rest.
             if (paper.role==PaperRole.Chip && paper.Face.Find("Toggle") is RectTransform track)
             {
+                bool village=paper.name=="Mute music";
+                Need(village || paper.name=="Switch sound","Unexpected switch "+paper.name);
+                bool on=village ? !music.Mix.Muted : audible;
+                var state=paper.Face.Find("State").GetComponent<Text>();
+                var knob=(RectTransform)track.Find("Knob");
+                float travel=(theme.toggleWidth-theme.toggleHeight)*.5f*hud.PaperScale;
+                Need(state.isActiveAndEnabled && state.text==(on ? "켜짐" : "꺼짐") &&
+                    paper.Face.GetComponentsInChildren<Text>().Any(t=>t.text==(village ? "마을 음악" : "전체 소리")) &&
+                    Mathf.Abs(knob.anchoredPosition.x-(on ? travel : -travel))<.01f &&
+                    ((Color32)track.GetComponent<PaperSurface>().Ground.color).Equals(theme[on ? Pigment.Mint500 : Pigment.Cocoa300]) &&
+                    ((Color32)knob.GetComponent<PaperSurface>().Ground.color).Equals(theme[Pigment.Cream50]),
+                    "Switch text, thumb or ink disagrees with audio setting on "+measure+" "+paper.name);
                 var bounds=BoundsOf(paper.Face);
                 float gutter=theme.gap*paper.Face.lossyScale.x;
                 Need(BoundsOf(track).xMax<=bounds.xMax-gutter+.1f,"Switch touches edge on "+measure);
@@ -468,6 +480,7 @@ namespace CheeseCat.Atelier
                 b.TryGetComponent<PaperSurface>(out var skin) && skin.fill==Pigment.Cheese400)<=1,
                 "Conflicting action fills on "+measure);
             foreach (var paper in surfaces) CheckPaper(paper);
+            if (managing && hud.ActivePage=="Options") CheckSoundControls(buttons);
             if (managing) CheckRecipes(surfaces);
             int pictures=CheckArt();
             CheckPrintSpacing(ink);
@@ -589,6 +602,30 @@ namespace CheeseCat.Atelier
             ExecuteEvents.Execute(button.gameObject,tap,ExecuteEvents.pointerExitHandler);
             ExecuteEvents.Execute(button.gameObject,tap,ExecuteEvents.pointerUpHandler);
             Need(!button.GetComponent<PaperSurface>().Pressed,"Did not cancel press on "+id);
+        }
+
+        void CheckSoundControls(Selectable[] buttons)
+        {
+            var mix=music.Mix;
+            Selectable Control(string name) => buttons.Single(b=>b.name==name);
+            var slider=(Slider)Control("Music volume");
+            Need(mix.Percent==10*Mathf.RoundToInt(slider.value) && Says(mix.Percent+"%") &&
+                Control("Music up").IsInteractable()==(mix.Percent<100) &&
+                Control("Music down").IsInteractable()==(mix.Percent>0),
+                "Volume rail, level and limits disagree on "+measure);
+            var listen=Control("Preview music");
+            bool requested=hud.MusicWanted;
+            bool ready=audible && mix.Audible;
+            var text=requested ? ready ? "듣기 중지" : "듣기 취소" : "미리 듣기";
+            var fill=requested ? ready ? Pigment.Mint500 : Pigment.Cream100 : Pigment.Cheese400;
+            Need(listen.GetComponentInChildren<Text>().text==text && listen.IsInteractable()==(ready || requested) &&
+                listen.GetComponent<PaperSurface>().fill==fill,"Wrong preview state on "+measure);
+            foreach (var name in new[] { "Mute music","Switch sound" })
+            {
+                var row=Control(name).GetComponent<PaperSurface>();
+                Need(row && row.role==PaperRole.Chip && row.Face.Find("Toggle/Knob"),
+                    "Missing music switch on "+measure+" "+name);
+            }
         }
 
         IEnumerable<string> InspectOptions()

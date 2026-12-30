@@ -81,6 +81,7 @@ def play(shop, profile):
 
     yellow = (255, 201, 60)
     mint = (111, 191, 154)
+    cream = (255, 241, 214)
     off = (201, 166, 137)
     # Centres of the 30% and 80% thumb positions. Check both the screen
     # and the saved percent so the rail alone cannot count as a change.
@@ -97,18 +98,24 @@ def play(shop, profile):
     # Hit the label, knob and state separately with the real pointer.
     switch('mute', (245, 208))
     settings_check(400, 208, off)
+    # The saved preview is paused. Cancel stays usable on cream, then
+    # Stop comes back on mint as soon as the very same preview resumes.
+    settings_check(385, 319, cream)
     check_saved(profile, 80, True, True)
     switch('unmute', (392, 208))
     settings_check(370, 208, mint)
+    settings_check(385, 319, mint)
     check_saved(profile, 80, False, True)
     switch('master-off', (475, 208))
     settings_check(671, 208, off)
+    settings_check(385, 319, cream)
     check_saved(profile, 80, False, False)
     swipe('restore', high, low, 22, .06)
     settings_check(*low, yellow, .8)
     check_saved(profile, 30, False, False)
     switch('master-on', (550, 208))
     settings_check(641, 208, mint)
+    settings_check(385, 319, mint)
     check_saved(profile, 30, False, True)
     switch('return', (667, 82))
     settings_check(225, 45, mint)

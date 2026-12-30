@@ -148,7 +148,10 @@ namespace CheeseCat.Atelier
                         {
                             CheckVisibleHud(Mathf.Max(1,Screen.dpi/160));
                             if (label=="settings" || label=="muted" || label=="master-off")
+                            {
+                                CheckSoundControls(hud.Safe.GetComponentsInChildren<UnityEngine.UI.Selectable>());
                                 CaptureMusicPage(label);
+                            }
                             Debug.Log($"Bakery music {label} time={now:F3} sample={sample}");
                             previous=label;
                         }
