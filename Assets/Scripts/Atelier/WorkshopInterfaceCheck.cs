@@ -231,6 +231,11 @@ namespace CheeseCat.Atelier
             var progress=new[]{$"{v.displayed} / {VisitBook.Trays}개",$"{v.sold} / {VisitBook.Orders}개",
                 $"{v.revenue} / {VisitBook.Earnings}골드"};
             var pictures=new[]{art.Tool("basket"),art.RecipePicture(store.Featured.Id),art.Tool("coin")};
+            var text=hud.Safe.GetComponentsInChildren<Text>().Single(t=>t.name=="Day reward");
+            var receipt=PrintedQuads(text).Where(q=>q.width>0 && q.height>0).ToArray();
+            var market=BoundsOf(surfaces.Single(p=>p.name=="Market day"));
+            Need(receipt.Length>0 && receipt.Min(r=>r.yMin)>market.yMax,
+                "Daily reward touches weekly orders on "+measure);
             for (int i=0;i<goals.Length;i++)
             {
                 var card=goals[i];
@@ -241,6 +246,8 @@ namespace CheeseCat.Atelier
                 Need(labels.Length==2 && labels[0].text==names[i] && labels[1].text==progress[i],
                     "Daily label or amount is detached on "+measure);
                 var bar=BoundsOf(card.transform.Find("Goal"));
+                Need(bar.yMin-receipt.Max(r=>r.yMax)>=bar.height*.5f,
+                    "Daily progress touches the reward on "+measure+" / "+names[i]);
                 foreach (var mark in PrintedQuads(labels[1]))
                     if (mark.width>0 && mark.height>0)
                         Need(mark.yMin>bar.yMax,"Daily amount touches the progress bar on "+measure+" / "+names[i]);
@@ -558,6 +565,12 @@ namespace CheeseCat.Atelier
                     var above=surfaces.Where(p=>p.role==PaperRole.Card).ToArray();
                     Need(above.Length==2 && above.All(p=>BoundsOf(p).yMin-BoundsOf(button).yMax+.1f>=
                         theme.gap*hud.Safe.lossyScale.x),"Refill touches the comparison cards on "+measure);
+                    var trial=BoundsOf(button);
+                    var left=above.Min(p=>BoundsOf(p).xMin);
+                    var right=above.Max(p=>BoundsOf(p).xMax);
+                    Need(Mathf.Abs(trial.center.x-(left+right)*.5f)<1 &&
+                        trial.width>(right-left)*.5f,"Refill belongs to only one column on "+measure);
+                    CheckLoafCaption(button,false);
                 }
                 if (button.name!="Close page" && button.name!="Close invest") continue;
                 var r=(RectTransform)button.transform;

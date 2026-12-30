@@ -2403,7 +2403,8 @@ namespace CheeseCat.Atelier
             TickBakery(0);
             yield return null;
             foreach (var v in CompareNow()) yield return v;
-            Need(s.Wanted==Bread.Cheese && s.OfferMilk && Says("남은 주문 · 전체 메뉴 11건 · 현재 보충 기준") &&
+            Need(s.Wanted==Bread.Cheese && s.OfferMilk && Says("남은 주문 11건 · 복구하면 +1명 · 이익 +5골드") &&
+                Says("초코 도넛 목표 0개 · 보충 비교") &&
                 Says("이전 · 7종") && Says("지금 · 6종") && Says("치즈빵 다시 올리기"),
                 "Menu quote rewrote the current order");
             yield return "ui-trade-compare-menu";
@@ -2436,7 +2437,9 @@ namespace CheeseCat.Atelier
             int cashBefore=s.Cash;
             Need(s.Day==1 && s.PreviewTomorrow && s.Sales==40 && Says("지금 · 치즈빵만") &&
                 Says("수요 7명 · 가능 4명") &&
-                Says("되돌리면 -2명 · -12골드") && Says("기본 메뉴로 복구") && KeyNamed("Test refill"),"No way to fix a missing loaf");
+                Says("내일 주문 8건 · 복구하면 -2명 · 이익 -12골드") &&
+                Says("크루아상 목표 0개 · 보충 비교") && Says("기본 메뉴로 복구") &&
+                KeyNamed("Test refill"),"No way to fix a missing loaf");
             ExpectChoice("Keep change","Undo change",MenuChoice.Keep);
             yield return "ui-trade-compare-short";
             ShopClick("Test refill");

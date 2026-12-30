@@ -1041,9 +1041,13 @@ namespace CheeseCat.Atelier
             TopLink("See reaction","실제 반응",()=>ShowPage(Page.Reaction));
             string when=Store.PreviewTomorrow ? "내일 주문" : "남은 주문";
             string bread=price ? Name(c.bread) : "전체 메뉴";
-            string basis=stocked ? " · 현재 보충 기준" : Store.Automatic ? "" : " · 모두 구우면";
-            Line($"{when} · {bread} {keep.Requests}건{basis}",
-                FirstY-U(16),Theme.caption).color=Theme[Pigment.Cocoa600];
+            int people=comparison.Buyers, gold=comparison.Margin;
+            string basis=Store.Automatic ? "" : " · 모두 구우면";
+            string delta=people==0 && gold==0 ? "예상 판매와 이익이 같아요" :
+                $"복구하면 {Signed(people)}명 · 이익 {Signed(gold)}골드";
+            string summary=stocked ? $"{when} {keep.Requests}건 · {delta}" :
+                $"{when} · {bread} {keep.Requests}건{basis}";
+            Line(summary,FirstY-U(16),stocked ? Theme.body : Theme.caption).color=Theme[Pigment.Cocoa600];
             float w=(Inner-Theme.cardGap)/2;
             void Choice(int side,string label,int selection,MenuEstimate quote)
             {
@@ -1062,21 +1066,23 @@ namespace CheeseCat.Atelier
             }
             Choice(-1,"지금",c.after,keep);
             Choice(1,"이전",c.before,undo);
-            int people=comparison.Buyers, gold=comparison.Margin;
             string gap=keep.Requests==0 ? "두 가격 모두 이 빵을 찾는 손님이 없어요." :
                 people==0 && gold==0 ? "두 선택의 예상 판매와 이익이 같아요." :
                 $"되돌리면   구매 {Signed(people)}명   ·   이익 {Signed(gold)}골드";
             if (stocked)
             {
                 var missing=keep.Uncovered>0 ? keep.FirstMissing : undo.FirstMissing;
-                float y=FirstY-refill, width=Inner*.44f;
-                Label(Leaf,$"되돌리면 {Signed(people)}명 · {Signed(gold)}골드",Theme.caption,-(width+Gap)*.5f,
-                    y,Inner-width-Gap,TextRow);
+                // The trial recomputes both columns. Span the centre line so
+                // it cannot be read as part of the restore button on the right.
+                float width=Mathf.Min(Inner,U(2*BakeryTheme.CardMeasure));
                 var change=Key(Leaf,"Test refill",()=>
                 {
                     chosenBread=missing;
                     ShowPage(Page.CompareGoal);
-                },(Inner-width)*.5f,y,width,Touch,Name(missing)+" 보충 보기",PaperRole.Tab);
+                },0,FirstY-refill,width,Touch,null,PaperRole.Tab);
+                Caption(Face(change),Name(missing)+" 목표 0개 · 보충 비교",Theme.body,
+                    .06f,.07f,.94f,.93f,TextAnchor.MiddleCenter);
+                WithSymbol(change,art.RecipePicture(missing));
                 Surface(change).Hint="목표가 0개예요. 바꿨을 때의 이익을 비교해요.";
             }
             else
