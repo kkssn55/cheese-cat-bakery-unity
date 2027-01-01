@@ -1800,6 +1800,10 @@ class HandheldReview(unittest.TestCase):
                    for r in table("alternatives/screens.tsv") if r["size"] == "1136x640"]
         self.assertEqual(len(counter), 58)
         expected[at:at] = counter
+        # The archived price screenshot shows the old two-step route. At
+        # the same point in the walk, the player now edits the goal directly.
+        self.assertEqual(expected[37], "continuous/growth-loaf.png\tPrice")
+        expected[37] = "continuous/growth-loaf.png\tTarget"
         cursor = expected.index("interface/ui-trade-refill-till.png\tTill") + 1
         prices = [f'interface/ui-shift-{r["scene"]}.png\t{r["page"]}'
                   for r in table("menu-pricing/screens.tsv") if r["size"] == "1136x640"

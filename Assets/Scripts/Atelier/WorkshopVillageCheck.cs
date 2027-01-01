@@ -37,7 +37,8 @@ namespace CheeseCat.Atelier
             ShopClick("Village");
             foreach (var v in Shot("village-first")) yield return v;
             TapBuilding(1);
-            Need(hud.Blocked && shop.Branches==0,"A platform tap bought a shop");
+            Need(hud.ActivePage=="Contract" && shop.Branches==0 && Says("매장 증축"),
+                "A station tap skipped the first estimate or bought a shop");
             yield return null;
             ShopClick("Close page");
             Need(!hud.Blocked,"No way back from proposed branch");

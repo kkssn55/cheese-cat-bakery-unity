@@ -133,24 +133,30 @@ namespace CheeseCat.Atelier
             if (paper.role==PaperRole.Chip && paper.Face.Find("Toggle") is RectTransform track)
             {
                 bool village=paper.name=="Mute music";
-                Need(village || paper.name=="Switch sound","Unexpected switch "+paper.name);
-                bool on=village ? !music.Mix.Muted : audible;
+                int outlet=paper.name=="Auto ship 0" ? 0 : paper.name=="Auto ship 1" ? 1 : -1;
+                Need(outlet>=0 || village || paper.name=="Switch sound","Unexpected switch "+paper.name);
+                bool on=outlet>=0 ? owner.Store.AutoShip(outlet) : village ? !music.Mix.Muted : audible;
+                bool waiting=outlet>=0 && on && (!owner.Store.Automatic || owner.Store.Goal(owner.Store.Contract(outlet).Bread)==0);
+                string text=outlet<0 ? on ? "켜짐" : "꺼짐" : waiting ? "자동 대기" : on ? "자동 켜짐" : "자동 꺼짐";
                 var state=paper.Face.Find("State").GetComponent<Text>();
                 var knob=(RectTransform)track.Find("Knob");
                 float travel=(theme.toggleWidth-theme.toggleHeight)*.5f*hud.PaperScale;
-                Need(state.isActiveAndEnabled && state.text==(on ? "켜짐" : "꺼짐") &&
-                    paper.Face.GetComponentsInChildren<Text>().Any(t=>t.text==(village ? "마을 음악" : "전체 소리")) &&
+                Need(state.isActiveAndEnabled && state.text==text &&
+                    (outlet>=0 || paper.Face.GetComponentsInChildren<Text>().Any(t=>t.text==(village ? "마을 음악" : "전체 소리"))) &&
                     Mathf.Abs(knob.anchoredPosition.x-(on ? travel : -travel))<.01f &&
                     ((Color32)track.GetComponent<PaperSurface>().Ground.color).Equals(theme[on ? Pigment.Mint500 : Pigment.Cocoa300]) &&
                     ((Color32)knob.GetComponent<PaperSurface>().Ground.color).Equals(theme[Pigment.Cream50]),
-                    "Switch text, thumb or ink disagrees with audio setting on "+measure+" "+paper.name);
+                    "Switch text, thumb or ink disagrees with saved setting on "+measure+" "+paper.name);
                 var bounds=BoundsOf(paper.Face);
                 float gutter=theme.gap*paper.Face.lossyScale.x;
-                Need(BoundsOf(track).xMax<=bounds.xMax-gutter+.1f,"Switch touches edge on "+measure);
+                var rail=BoundsOf(track);
+                Need(rail.xMax<=bounds.xMax-gutter+.1f && rail.xMin>=bounds.xMin+gutter-.1f &&
+                    rail.yMin>bounds.yMin && rail.yMax<bounds.yMax,"Switch touches edge on "+measure+" "+paper.name);
                 foreach (var label in paper.Face.GetComponentsInChildren<Text>())
                     foreach (var glyph in PrintedQuads(label))
                         if (glyph.width>0 && glyph.height>0)
-                            Need(glyph.xMin>=bounds.xMin+gutter*.5f,"Switch text touches edge on "+measure);
+                            Need(glyph.xMin>=bounds.xMin+gutter*.5f && !glyph.Overlaps(rail),
+                                "Switch covers text or touches edge on "+measure+" "+paper.name);
             }
             // A switch has a stationary, transparent hit target. Its track
             // and grip are both visible nine-slices, checked separately.
@@ -179,8 +185,7 @@ namespace CheeseCat.Atelier
             if (paper.role==PaperRole.Tab)
                 Need(paper.name=="Order target" ||
                     paper.name.StartsWith("Duty ",StringComparison.Ordinal) ||
-                    paper.name.StartsWith("Slot ",StringComparison.Ordinal) ||
-                    paper.name.StartsWith("Auto ship ",StringComparison.Ordinal),
+                    paper.name.StartsWith("Slot ",StringComparison.Ordinal),
                     "Navigation or action rendered as a choice on "+measure+" / "+paper.name);
             if (paper.name=="Post menu" || paper.name=="Post goals")
                 Need(paper.role==(paper.Inactive ? PaperRole.Secondary : PaperRole.Primary),

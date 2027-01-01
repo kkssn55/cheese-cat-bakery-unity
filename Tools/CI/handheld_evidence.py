@@ -19,6 +19,8 @@ class HandheldEvidence:
     proof: Path
     totals: tuple
     required_pair: tuple
+    metrics = ("page", "keys", "primary", "selected", "wallet", "day",
+               "account", "toast", "track", "requires", "payment", "state")
 
     @classmethod
     def setUpClass(cls):
@@ -50,8 +52,7 @@ class HandheldEvidence:
             self.assertEqual(sum(int(r["keys"]) for r in shots.values()), self.totals[1])
             for scene, shot in shots.items():
                 with self.subTest(size=size, scene=scene):
-                    for metric in ("page", "keys", "primary", "selected", "wallet", "day",
-                                   "account", "toast", "track", "requires", "payment", "state"):
+                    for metric in self.metrics:
                         self.assertEqual(shot[metric], base[scene][metric], metric)
                     self.assertGreaterEqual(float(shot["touch"]), 56)
                     self.assertGreaterEqual(float(shot["contrast"]), 4.5)
@@ -70,7 +71,7 @@ class HandheldEvidence:
                             self.assertEqual((float(key["scale"]), float(key["down"])), (.96, -3))
                         if key["state"] == "off":
                             self.assertEqual((key["motion"], float(key["drop"])), ("disabled", 0))
-                            if name == shot["payment"]:
+                            if name == shot.get("payment"):
                                 self.assertEqual((key["role"], key["edge"]), ("Secondary", "Cocoa300"))
                         if shot["page"] == "Growth" and name.startswith("Grow "):
                             for link in ("Team", "Dispatch"):

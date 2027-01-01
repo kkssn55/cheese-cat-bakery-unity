@@ -353,17 +353,23 @@ namespace CheeseCat.Atelier
                 "직접 한 개씩 보내거나 오른쪽에서 자동 납품을 켜세요.";
         }
 
-        void DispatchPage()
+        int mapStop=-1;
+
+        void DispatchPage(bool entering)
         {
-            float h=Mathf.Max(U(96),ActionHeight+Theme.padding);
+            // On tablets a full tap can be shorter than the text and its
+            // switch. Give each its own line and centre the pair as a unit.
+            float track=U(Theme.toggleHeight), inset=U(BakeryTheme.Grid);
+            float toggleHeight=Mathf.Max(ActionHeight,TextRow+track+2*inset);
+            float h=Mathf.Max(toggleHeight,Mathf.Max(U(96),ActionHeight+Theme.padding));
             float space=PanelLimit-2*Theme.padding-Header-Row-Theme.cardGap;
             // Preserve full-size keys. Trim the inner card padding before the
             // shipping note and the second row can collide on a short screen.
-            h=Mathf.Clamp((space-1.5f*TextRow)*.5f,ActionHeight,h);
+            h=Mathf.Clamp((space-1.5f*TextRow)*.5f,toggleHeight,h);
             Panel(MenuW,2*h+Theme.cardGap+2*TextRow);
             Title(Store.Branches==0 ? "지점 열기" : $"지점 매출 {Count(Store.BranchIncome)}골드");
             TopLink("Street","마을 보기",OpenVillage);
-            Bread low=Bread.None;
+            Bread low=Store.DispatchShortage(mapStop);
             var step=Store.NextOutletStep;
             string next=step is FitOut item ? $"{ProjectName(item)} · {Store.ExpansionPrice(item)}골드" : "";
             for (int i=0;i<2;i++)
@@ -385,9 +391,7 @@ namespace CheeseCat.Atelier
                     continue;
                 }
                 bool auto=Store.AutoShip(i);
-                bool waiting=auto && (!Store.Automatic || Store.Goal(id)==0);
-                if (auto && Store.Dispatches(i)<offer.Pieces && Store.Goal(id)<Store.DispatchGoal(id) &&
-                    (low==Bread.None || Store.Goal(id)==0)) low=id;
+                bool waiting=Store.DispatchWaiting(i);
                 var offers=Key(row,"Orders "+site,()=>OpenOrders(site),
                     -Inner*.42f,0,Mathf.Max(U(88),Touch),ActionHeight);
                 Draw(Face(offers),art.RecipePicture(id),0,ActionHeight*.155f,U(40),U(36));
@@ -399,6 +403,12 @@ namespace CheeseCat.Atelier
                     Theme.body,.167f,.5f,.517f,.92f,TextAnchor.MiddleLeft);
                 Caption(row,$"{Name(id)} {Store.Stock(id)}개   ·   {offer.Price}골드",Theme.caption,
                     .167f,.08f,.517f,.5f,TextAnchor.MiddleLeft);
+                if (mapStop==i)
+                {
+                    // Highlight the location without making the row itself
+                    // an action or implying any bread has shipped.
+                    Surface(row).Paint(Pigment.Cream200);
+                }
                 string label=Store.CanShip(i) ? "1개 납품" : Store.Dispatches(i)>=offer.Pieces ?
                     "오늘 완료" : Store.Stock(id)==0 ? "재고 없음" :
                     Store.Spare(id)>0 ? "지갑 가득" : Store.PreviewTomorrow ? "내일 몫" : "손님 몫";
@@ -411,18 +421,24 @@ namespace CheeseCat.Atelier
                     Toast($"{SiteName(site)} · {Name(id)} 한 개 +{offer.Price}골드");
                 },Inner*.25f-(w+Gap)/2,0,w,ActionHeight,label);
                 if (!Store.CanShip(i)) Disabled(send,label);
+                else if (entering) send.ProtectConfirmation(2*FingerRadius,()=>Notify("보낼 지점을 확인해요"));
                 var deliver=Key(row,"Auto ship "+i,()=>
                 {
                     if (!Store.SetAutoShip(site,!auto)) return;
                     Post();
                     ShowPage(Page.Dispatch);
-                },Inner*.25f+(w+Gap)/2,0,w,ActionHeight,waiting ? "자동 대기" : auto ? "자동 켜짐" : "자동 꺼짐",
-                    PaperRole.Tab);
-                if (auto) Surface(deliver).Paint(waiting ? Pigment.Cream200 : Pigment.Mint500,true);
+                },Inner*.25f+(w+Gap)/2,0,w,toggleHeight,null,PaperRole.Chip);
+                deliver.ProtectConfirmation(2*FingerRadius,()=>Notify("자동 납품을 확인해요"));
+                var face=Face(deliver);
+                Surface(deliver).Style(noShadow:true,pressOnly:true);
+                string status=waiting ? "자동 대기" : auto ? "자동 켜짐" : "자동 꺼짐";
+                Label(face,"",Theme.caption,0,(track+inset)*.5f,w-2*inset,TextRow).name="State";
+                ToggleArt(face,0,-(TextRow+inset)*.5f);
+                UpdateSwitch(deliver,auto,status);
             }
             float textTop=FirstY-2*h-Theme.cardGap;
             float textBottom=FooterY+ActionHeight/2;
-            Line(OutletTip(low),Mathf.Min(textBottom+TextRow,(textBottom+textTop)/2),Theme.body);
+            Line(OutletTip(low),(textBottom+textTop-inset)*.5f,Theme.body);
             if (Store.Branches==0)
             {
                 Footer("Next outlet",next,OutletProject);
@@ -431,8 +447,17 @@ namespace CheeseCat.Atelier
             var rail=Store.Contract(0).Bread;
             var park=Store.Contract(1).Bread;
             bool two=Store.Branches==2 && rail!=park;
-            Footer("Loaf goal",Name(rail)+" 목표 "+Store.Goal(rail)+"개",()=>Select(rail),two ? -1 : 0,!two);
-            if (two) Footer("Cheese goal",Name(park)+" 목표 "+Store.Goal(park)+"개",()=>Select(park),1);
+            // Lead with the goal mentioned in the hint. If there is no
+            // shortage, keep the location chosen on the map in focus.
+            bool first=!two || (low==Bread.None ? mapStop==0 : low==rail);
+            Footer("Loaf goal",Name(rail)+" 목표 "+Store.Goal(rail)+"개",()=>DispatchTarget(rail),two ? -1 : 0,first);
+            if (two) Footer("Cheese goal",Name(park)+" 목표 "+Store.Goal(park)+"개",()=>DispatchTarget(park),1,!first);
+        }
+
+        void DispatchTarget(Bread id)
+        {
+            chosenBread=id;
+            ShowPage(Page.Target);
         }
 
         void AddVillageButton() =>
@@ -444,11 +469,29 @@ namespace CheeseCat.Atelier
             ShowPage(Page.Street);
         }
 
+        // Tapping a painted doorway can put a payment or a switch beneath
+        // that same finger just as tapping a paper address can.
+        internal void VisitDoor(int id,Vector2 pixel)
+        {
+            using (contact.OpenFrom(pixel)) Visit(id);
+        }
+
         public void Visit(int id)
         {
             if (page!=Page.Street || (uint)id>=addresses.Length) return;
             if (id==0) ShowPage(Page.Floor);
-            else ShowPage(id<=Store.Branches ? Page.Dispatch : Page.Growth);
+            else if (id<=Store.Branches)
+            {
+                mapStop=id-1;
+                ShowPage(Page.Dispatch);
+            }
+            else if (id==Store.Branches+1)
+            {
+                // Open the same estimate as the delivery book. Leave the
+                // project unpinned and every purchase behind confirmation.
+                OutletProject();
+            }
+            else ShowPage(Page.Growth);
         }
 
         void StreetPage()
@@ -467,10 +510,13 @@ namespace CheeseCat.Atelier
             // its full width, a finger over the door, and both gaps before
             // giving the passive balance label its preferred measure.
             float room=Safe.sizeDelta.x*.5f-Mathf.Max(U(108),Touch)-Touch*.5f-2*Gap;
-            bool shortSign=room<U(272);
-            float w=Store.Branches==0 || shortSign ? U(208) : U(272);
-            var sign=Sheet(Leaf,"Village balance",PaperRole.Chip,w,U(56),true);
-            Place(sign.transform,0,1,w/2,-U(28),w,U(56));
+            float w=Store.Branches==0 ? U(208) : Mathf.Min(room,U(272));
+            // A transferred v5 day may include four digits. Keep the income
+            // label and coin when the small sign cannot fit both on one line.
+            bool twoLines=Store.BranchIncome>=100 && w<U(272);
+            float height=U(twoLines ? BakeryTheme.SectionArt : BakeryTheme.HeadingArt);
+            var sign=Sheet(Leaf,"Village balance",PaperRole.Chip,w,height,true);
+            Place(sign.transform,0,1,w/2,-height/2,w,height);
             if (Store.Branches==0)
             {
                 Draw(sign.transform,art.Tool("shop"),-U(68),0,U(40),U(40));
@@ -478,22 +524,56 @@ namespace CheeseCat.Atelier
             }
             else
             {
-                Symbol(sign.transform,art.Tool("coin"),-w*.37f,0,U(36),Pigment.Cheese400);
-                string total=Count(Store.BranchIncome)+"골드";
-                Caption(sign.transform,shortSign ? "지점 "+total : "지점 매출 "+total,
-                    Theme.smallButton,.19f,.05f,.95f,.95f);
+                Symbol(sign.transform,art.Tool("coin"),-w*.38f,0,U(36),Pigment.Cheese400);
+                string amount=Count(Store.BranchIncome)+"골드";
+                if (twoLines)
+                {
+                    Caption(sign.transform,"지점 매출",Theme.caption,.20f,.49f,.94f,.94f);
+                    Caption(sign.transform,amount,Theme.smallButton,.20f,.06f,.94f,.51f);
+                }
+                else Caption(sign.transform,"지점 매출 "+amount,Theme.smallButton,.20f,.05f,.96f,.95f);
             }
             addresses[0]=Key(Leaf,"Head office",()=>Visit(0),0,0,U(108),Touch,"본점",PaperRole.Secondary,true);
-            for (int i=0;i<2;i++)
+            for (int i=0;i<2;i++) addresses[i+1]=VillageAddress(i);
+        }
+
+        PaperButton VillageAddress(int site)
+        {
+            float w=U(240);
+            var key=Key(Leaf,"Visit "+site,()=>Visit(site+1),0,0,w,Touch,null,PaperRole.Secondary,true);
+            var face=Face(key);
+            string detail,hint;
+            Sprite picture;
+            if (site<Store.Branches)
             {
-                int site=i;
-                bool open=i<Store.Branches;
-                string status=open ? $" {Store.Dispatches(i)}/{Store.Contract(i).Pieces}" : " 준비";
-                var address=Key(Leaf,"Visit "+i,()=>Visit(site+1),0,0,U(228),Touch,
-                    SiteName(i)+status,PaperRole.Secondary,true);
-                if (open) Surface(address).Paint(Pigment.Cream50);
-                addresses[i+1]=address;
+                var order=Store.Contract(site);
+                picture=art.RecipePicture(order.Bread);
+                int sent=Store.Dispatches(site);
+                string state=sent==order.Pieces ? "완료" : !Store.AutoShip(site) ? "납품" :
+                    Store.DispatchWaiting(site) ? "대기" : "자동";
+                detail=$"{state} {sent}/{order.Pieces}";
+                hint=$"{SiteName(site)} · {Name(order.Bread)} {sent}/{order.Pieces}개 납품";
             }
+            else if (site==Store.Branches && Store.NextOutletStep is FitOut step)
+            {
+                picture=ProjectArt(step);
+                int price=Store.ExpansionPrice(step);
+                string action=step==FitOut.Floor ? "증축" : step==FitOut.Staff ? "채용" : "출점";
+                detail=Store.Expanded ? "내일 "+action : step==FitOut.Floor ? "증축 필요" :
+                    step==FitOut.Staff ? "알바 채용" : Store.Cash<price ? $"{price-Store.Cash}골드 부족" : $"{price}골드";
+                hint=ProjectName(step)+" 견적 보기";
+            }
+            else
+            {
+                picture=Theme.padlock;
+                detail="역 앞점 먼저";
+                hint="역 앞점을 먼저 열어요";
+            }
+            Surface(key).Hint=hint;
+            Draw(face,picture,-U(76),0,U(BakeryTheme.HeadingArt),U(BakeryTheme.HeadingArt));
+            Caption(face,SiteName(site),Theme.body,.36f,.48f,.96f,.94f,TextAnchor.MiddleLeft);
+            Caption(face,detail,Theme.caption,.36f,.08f,.96f,.48f,TextAnchor.MiddleLeft).color=Theme[Pigment.Cocoa600];
+            return key;
         }
 
         void DrawAddresses(BakehouseView room)
@@ -511,6 +591,9 @@ namespace CheeseCat.Atelier
             {
                 var target=(RectTransform)addresses[i].transform;
                 var at=(room.Address(i)-last.center)/scale;
+                // Leave a strip of grass between the walking lane and the
+                // labels. House taps and portraits stay above the hit area.
+                if (i>0) at.y-=U(BakeryTheme.SmallCheck);
                 float edge=.5f*(Safe.sizeDelta.x-target.sizeDelta.x)-BakeryTheme.Grid;
                 at.x=Mathf.Clamp(at.x,-edge,edge);
                 float top=.5f*(Safe.sizeDelta.y-target.sizeDelta.y)-BakeryTheme.Grid;

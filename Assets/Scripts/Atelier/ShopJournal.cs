@@ -351,7 +351,8 @@ namespace CheeseCat.Atelier
             // the recipe, with the report one step behind it.
             if ((nextPage==Page.Tags || nextPage==Page.Target) && nextPage!=page)
                 editFrom=nextPage==Page.Tags && (page==Page.Floor || page==Page.Customer) ? page :
-                    page==Page.Review ? Page.Review : Page.Price;
+                    page==Page.Review ? Page.Review :
+                    nextPage==Page.Target && page==Page.Dispatch ? Page.Dispatch : Page.Price;
             // The price/menu preview has two entry points. A refill preview
             // below it must not overwrite the route back to its caller.
             if (nextPage==Page.Compare && (page==Page.Advice || page==Page.Reaction))
@@ -365,7 +366,7 @@ namespace CheeseCat.Atelier
             // estimate. Neither may replace the page the player came from.
             if (nextPage==Page.Contract && page!=Page.Contract)
             {
-                contractFrom=page;
+                contractFrom=page==Page.Street ? streetFrom : page;
                 requestedContract=null;
             }
             if (nextPage==Page.Schedule && page!=Page.Schedule && page!=Page.Pins && page!=Page.Contract)
@@ -378,8 +379,11 @@ namespace CheeseCat.Atelier
                 plannedPrice=null;
                 menuFrom=page==Page.Growth ? Page.Growth : Page.Advice;
             }
+            if (nextPage!=Page.Dispatch && nextPage!=Page.Street && nextPage!=Page.Stroll &&
+                nextPage!=Page.Target && nextPage!=Page.Offers) mapStop=-1;
             if (nextPage==Page.Offers && page!=Page.Offers)
                 offersFrom=page==Page.Growth ? Page.Growth : Page.Dispatch;
+            bool enteringDispatch=page!=Page.Dispatch;
             RemoveSheet();
             page=nextPage;
             if (page!=Page.Options) previewMusic=false;
@@ -439,7 +443,7 @@ namespace CheeseCat.Atelier
                 case Page.Pins: PinsPage(); break;
                 case Page.Duties: DutiesPage(); break;
                 case Page.Till: TillPage(); break;
-                case Page.Dispatch: DispatchPage(); break;
+                case Page.Dispatch: DispatchPage(enteringDispatch); break;
                 case Page.Transfer: TransferPage(); break;
                 case Page.Mission: MissionPage(); break;
                 case Page.Daily: DailyPage(); break;

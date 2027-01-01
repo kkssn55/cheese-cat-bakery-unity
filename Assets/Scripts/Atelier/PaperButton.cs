@@ -15,7 +15,26 @@ namespace CheeseCat.Atelier
         public System.Func<double> TestClock;
         public double Clock() => TestClock?.Invoke() ?? Time.realtimeSinceStartupAsDouble;
         public double PollInterval => TestClock==null ? Time.unscaledDeltaTime : 0;
-        public PurchaseTap OpeningTap;
+        public PurchaseTap OpeningTap { get; private set; }
+
+        // Buttons and storefronts share the opening gesture with controls
+        // built during the click, never with another screen or later input.
+        public Opening OpenFrom(Vector2 at) => new Opening(this,at);
+
+        public readonly struct Opening : System.IDisposable
+        {
+            readonly PaperContact owner;
+            readonly PurchaseTap previous;
+
+            public Opening(PaperContact contact,Vector2 at)
+            {
+                owner=contact;
+                previous=owner.OpeningTap;
+                owner.OpeningTap=new PurchaseTap(owner.Clock(),at.x,at.y);
+            }
+
+            public void Dispose() => owner.OpeningTap=previous;
+        }
 
         public bool Begin(Component control,PointerEventData touch)
         {
@@ -238,10 +257,7 @@ namespace CheeseCat.Atelier
                 return;
             }
             if (Contact==null) { Activate(e); return; }
-            var previous=Contact.OpeningTap;
-            Contact.OpeningTap=new PurchaseTap(Contact.Clock(),e.position.x,e.position.y);
-            try { Activate(e); }
-            finally { Contact.OpeningTap=previous; }
+            using (Contact.OpenFrom(e.position)) Activate(e);
         }
 
         protected virtual void Activate(PointerEventData e) => base.OnPointerClick(e);

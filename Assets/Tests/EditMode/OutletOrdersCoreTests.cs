@@ -41,6 +41,55 @@ namespace CheeseCat.Tests
             Assert.That(Reload(s).Orders(0),Is.EqualTo(default(OrderBook)));
         }
 
+        [Test]
+        public void ABranchSwitchWaitsForBothTheKitchenAndItsOwnRecipe()
+        {
+            var run=Shop();
+            var s=run.Store;
+            run.Automate(false);
+            Assert.That(s.SetGoal(Bread.Loaf,1) && s.SetAutoShip(0,true));
+            Assert.That(s.DispatchWaiting(0) && !s.DispatchWaiting(1));
+            Assert.That(!s.DispatchWaiting(-1) && !s.DispatchWaiting(2) && !Shop(branches:0).Store.DispatchWaiting(0));
+            run.Automate(true);
+            Assert.That(!s.DispatchWaiting(0));
+            Assert.That(s.SetGoal(Bread.Loaf,0) && s.DispatchWaiting(0));
+            s=Reload(s);
+            Assert.That(s.DispatchWaiting(0) && s.AutoShip(0) && s.Automatic);
+            Assert.That(s.SetAutoShip(0,false) && !s.DispatchWaiting(0));
+            Assert.That(s.DispatchShortage(0),Is.EqualTo(Bread.None));
+        }
+
+        [Test]
+        public void TheSelectedShopBreaksTiesButNeverHidesAnEmptyTarget()
+        {
+            var s=Shop().Store;
+            Assert.That(s.PostMenu(1<<(int)Bread.Loaf) && s.SetGoal(Bread.Loaf,0) &&
+                s.SetGoal(Bread.Cheese,0) && s.SetAutoShip(1,true) && s.SetAutoShip(0,true));
+            int cash=s.Cash;
+            Assert.That(s.DispatchShortage(),Is.EqualTo(Bread.Loaf));
+            Assert.That(s.DispatchShortage(1),Is.EqualTo(Bread.Cheese));
+            Assert.That(s.DispatchShortage(0),Is.EqualTo(Bread.Loaf));
+            Assert.That(s.SetGoal(Bread.Loaf,1) && s.DispatchGoal(Bread.Loaf)>1);
+            Assert.That(s.DispatchShortage(0),Is.EqualTo(Bread.Cheese));
+            Assert.That(s.SetGoal(Bread.Cheese,1));
+            Assert.That(Reload(s).DispatchShortage(1),Is.EqualTo(Bread.Loaf));
+            Assert.That(s.SetGoal(Bread.Loaf,s.DispatchGoal(Bread.Loaf)));
+            Assert.That(s.DispatchShortage(0),Is.EqualTo(Bread.None));
+            Assert.That(s.Shipped==0 && s.Cash==cash && s.Materials==0);
+        }
+
+        [Test]
+        public void ACompletedOrderCannotPullFocusAwayFromAnotherBranch()
+        {
+            var s=With(Bread.Cheese,6);
+            Assert.That(s.Order(0,1) && s.SetGoal(Bread.Cheese,0) &&
+                s.SetAutoShip(0,true) && s.SetAutoShip(1,true));
+            for (int i=0;i<3;i++) Assert.That(s.Ship(0));
+            Assert.That(s.DispatchShortage(0),Is.EqualTo(Bread.Cheese));
+            Assert.That(s.SetAutoShip(1,false));
+            Assert.That(Reload(s).DispatchShortage(0),Is.EqualTo(Bread.None));
+        }
+
         [TestCase(0,0,0,FitOut.Floor)]
         [TestCase(1,0,0,FitOut.Staff)]
         [TestCase(2,1,0,FitOut.Branch)]

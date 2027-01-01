@@ -161,19 +161,24 @@ namespace CheeseCat.Atelier
             float nameWidth=usable-stateWidth;
             Label(face,label,Theme.body,-edge+nameWidth/2,0,nameWidth,h,TextAnchor.MiddleLeft);
             Label(face,"",Theme.caption,-edge+nameWidth+stateWidth/2,0,stateWidth,h).name="State";
-            var bed=Gauge(face,"Toggle",center,0,w,U(Theme.toggleHeight),Pigment.Cream200);
-            Gauge(bed.transform,"Knob",0,0,U(Theme.thumb),U(Theme.thumb),Pigment.Cream50);
+            ToggleArt(face,center,0);
             return box;
         }
 
-        void UpdateSwitch(Button box,bool on)
+        void ToggleArt(Transform face,float x,float y)
+        {
+            var bed=Gauge(face,"Toggle",x,y,U(Theme.toggleWidth),U(Theme.toggleHeight),Pigment.Cream200);
+            Gauge(bed.transform,"Knob",0,0,U(Theme.thumb),U(Theme.thumb),Pigment.Cream50);
+        }
+
+        void UpdateSwitch(Button box,bool on,string state=null)
         {
             var face=Face(box);
             var bed=face.Find("Toggle");
             Surface(bed).Paint(on ? Pigment.Mint500 : Pigment.Cocoa300);
             var knob=(RectTransform)bed.Find("Knob");
             knob.anchoredPosition=Vector2.right*((on ? 1 : -1)*U(Theme.toggleWidth-Theme.toggleHeight)*.5f);
-            face.Find("State").GetComponent<Text>().text=on ? "켜짐" : "꺼짐";
+            face.Find("State").GetComponent<Text>().text=state ?? (on ? "켜짐" : "꺼짐");
         }
     }
 }

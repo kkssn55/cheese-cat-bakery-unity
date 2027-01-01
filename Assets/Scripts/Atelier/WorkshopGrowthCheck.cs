@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using UnityEngine;
 
 namespace CheeseCat.Atelier
@@ -121,20 +122,34 @@ namespace CheeseCat.Atelier
             yield return null;
             ShopClick("Auto ship 0");
             yield return null;
+            Need(s.AutoShip(0) && s.Goal(Bread.Loaf)==0,"Enabled outlet changed the target");
+            var toggle=hud.Safe.GetComponentsInChildren<PaperButton>().Single(x=>x.name=="Auto ship 0");
+            Click(toggle,BoundsOf(toggle).center,.11);
+            Need(s.AutoShip(0) && s.Shipped==1,"A double tap disabled the outlet or shipped bread");
+            yield return null;
             ShopClick("Auto ship 1");
             yield return null;
             ShopClick("Loaf goal");
             yield return null;
-            ShopClick("Goal");
+            Need(hud.ActivePage=="Target" && Says("식빵 보충 목표"),"Dispatch goal opened a price card");
+            string beforeTarget=Serialize(owner);
+            ShopClick("More loaves");
+            yield return null;
+            ShopClick("Keep target");
+            yield return null;
+            Need(hud.ActivePage=="Dispatch" && Serialize(owner)==beforeTarget,"Cancel lost the order or changed stock");
+            ShopClick("Loaf goal");
             yield return null;
             ShopClick("More loaves");
             yield return null;
             ShopClick("More loaves");
             yield return null;
-            ShopClick("Set target");
-            Need(s.Goal(Bread.Loaf)==2 && s.AutoShip(0) && s.AutoShip(1),"Lost branch policy");
             foreach (var v in Shot("growth-loaf")) yield return v;
-            ShopClick("Close page");
+            Need(s.Goal(Bread.Loaf)==0 && s.Stock(Bread.Loaf)==2,"Preview changed the station order");
+            ShopClick("Set target");
+            Need(hud.ActivePage=="Dispatch" && s.Goal(Bread.Loaf)==2 && s.AutoShip(0) && s.AutoShip(1),
+                "Lost branch policy");
+            RoundTrip();
             foreach (var v in Shot("growth-wait")) yield return v;
             ShopClick("Street");
             foreach (var v in Shot("growth-street")) yield return v;

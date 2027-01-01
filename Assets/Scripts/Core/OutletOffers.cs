@@ -56,6 +56,31 @@ namespace CheeseCat
             return true;
         }
 
+        // One place for the two independent switches. The global kitchen
+        // can be off while a proprietor keeps a standing branch order.
+        public bool DispatchWaiting(int branch) => AutoShip(branch) &&
+            (!Automatic || Goal(Contract(branch).Bread)==0);
+
+        // Prefer an empty target over a low one. A selected location wins
+        // equal shortages. Fulfilled, manual and closed outlets need no edit.
+        public Bread DispatchShortage(int preferred=-1)
+        {
+            Bread result=Bread.None;
+            int rank=0;
+            for (int site=0; site<Branches; site++)
+            {
+                var order=Contract(site);
+                int goal=Goal(order.Bread);
+                if (!AutoShip(site) || Dispatches(site)>=order.Pieces || goal>=DispatchGoal(order.Bread))
+                    continue;
+                int need=(goal==0 ? 4 : 2)+(site==preferred ? 1 : 0);
+                if (need<=rank) continue;
+                result=order.Bread;
+                rank=need;
+            }
+            return result;
+        }
+
         // With a one-item sign, one piece is sold at the counter and the next
         // visitor needs another. Only the third can travel on that sale.
         // A mixer can cover two more visitors during the next bake. This is

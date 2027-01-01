@@ -90,8 +90,10 @@ namespace CheeseCat.Atelier
                 }
                 if (Store.Goal(id)!=current || !Store.SetGoal(id,selected)) return;
                 Post(Foley.Page);
-                ShowPage(Page.Price);
-                Toast(selected==0 ? "자동 보충 쉬기" : $"보충 목표 {current}→{selected}개");
+                bool dispatch=editFrom==Page.Dispatch;
+                ShowPage(dispatch ? Page.Dispatch : Page.Price);
+                Toast(dispatch ? $"{Name(id)} 목표 {current}→{selected}개" :
+                    selected==0 ? "자동 보충 쉬기" : $"보충 목표 {current}→{selected}개");
             },"지금 설정과 같아요");
             void Refresh(float value)
             {
