@@ -275,6 +275,68 @@ namespace CheeseCat.Atelier
                     "Previous sales need a separate scope");
         }
 
+        void CheckPreviewControls(Selectable[] buttons,bool price)
+        {
+            // Use actual hit rectangles, including the two disabled states.
+            // The heading may offer a trial, but must not shift either row.
+            Selectable Find(string id) => buttons.Single(b=>b.name==id);
+            var track=(PaperTrack)Find(price ? "Selling price" : "Target stock");
+            var less=Find(price ? "Cheaper" : "Fewer loaves");
+            var more=Find(price ? "Dearer" : "More loaves");
+            var cancel=Find(price ? "Undo price" : "Keep target");
+            var apply=Find(price ? "Apply price" : "Set target");
+            var rail=BoundsOf(track);
+            var left=BoundsOf(less);
+            var right=BoundsOf(more);
+            var back=BoundsOf(cancel);
+            var save=BoundsOf(apply);
+            bool Close(float a,float b) => Mathf.Abs(a-b)<.5f;
+            Need(Close(left.center.y,rail.center.y) && Close(right.center.y,rail.center.y) &&
+                Close(left.width,right.width) && Close(rail.xMin-left.xMax,right.xMin-rail.xMax) &&
+                Close(back.xMin,left.xMin) && Close(save.xMax,right.xMax) &&
+                Close(back.width,save.width) && Close(back.center.y,save.center.y) &&
+                Close(rail.center.x,.5f*(back.xMax+save.xMin)),"Drifting preview grid on "+measure);
+            Need(less.IsInteractable()==(track.value>track.minValue) &&
+                more.IsInteractable()==(track.value<track.maxValue),"Step past the stop on "+measure);
+            bool pending=apply.IsInteractable();
+            var action=apply.GetComponentInChildren<Text>().text;
+            Need(cancel.IsInteractable() && cancel.GetComponentInChildren<Text>().text==(pending ? "취소" : "돌아가기") &&
+                (pending ? action.Contains(price ? "골드" : Mathf.RoundToInt(track.value)+"개") :
+                    action=="변경 없음"),"Action disagrees with preview on "+measure);
+        }
+
+        void CheckReview(PaperSurface[] surfaces)
+        {
+            var r=owner.Store.Yesterday;
+            var price=surfaces.SingleOrDefault(p=>p.name=="Review price");
+            var goal=surfaces.SingleOrDefault(p=>p.name=="Review stock");
+            var cards=surfaces.Where(p=>p.role==PaperRole.Card).OrderBy(p=>BoundsOf(p).center.x).ToArray();
+            if (surfaces.Any(p=>p.name=="Back to orders"))
+            {
+                Need(!price && !goal && cards.Length==2 && cards[0].name=="Day income" &&
+                    cards[1].name=="Day expense","Mixed order controls into the statement on "+measure);
+                return;
+            }
+            Need((price!=null)==(r.priceMiss!=Bread.None) && (goal!=null)==(r.stockMiss!=Bread.None),
+                "Missing or invented ticket in the report on "+measure);
+            Need(cards.Length==(price && goal ? 2 : 1),"Repeated an empty cause on "+measure);
+            foreach (var card in cards)
+            {
+                var key=card.name=="예산 초과" ? price : card.name=="품절" ? goal :
+                    surfaces.Single(p=>p.name=="Back to policy");
+                Need(key && Mathf.Abs(BoundsOf(card).center.x-BoundsOf(key).center.x)<1 &&
+                    BoundsOf(card).yMin>BoundsOf(key).yMax,"Review action under the wrong ticket on "+measure);
+                if (cards.Length!=1) continue;
+                var labels=card.GetComponentsInChildren<Text>();
+                var picture=card.GetComponentsInChildren<Image>().Single(i=>i.name=="Review picture");
+                var icon=BoundsOf(picture);
+                Need(labels.Length==3 && icon.width>=BakeryTheme.KeyArtPoints*hud.PixelDensity &&
+                    labels.All(t=>BoundsOf(t).xMin>icon.xMax &&
+                        Mathf.Abs((icon.xMin+BoundsOf(t).xMax)*.5f-BoundsOf(card).center.x)<1),
+                    "Review left the loaf behind on "+measure);
+            }
+        }
+
         void CheckVisitGoals(PaperSurface[] surfaces)
         {
             var goals=surfaces.Where(p=>p.role==PaperRole.Card && p.transform.Find("Goal"))
@@ -606,6 +668,10 @@ namespace CheeseCat.Atelier
             if (managing && hud.ActivePage=="Options") CheckSoundControls(buttons);
             if (managing && hud.ActivePage=="Daily") CheckVisitGoals(surfaces);
             if (managing && hud.ActivePage=="Ledger") CheckLedger(surfaces);
+            if (managing && hud.ActivePage=="Review") CheckReview(surfaces);
+            if (managing && (hud.ActivePage=="Tags" || hud.ActivePage=="Target" ||
+                hud.ActivePage=="CompareGoal" || hud.ActivePage=="TicketGoal" || hud.ActivePage=="ShelfGoal"))
+                CheckPreviewControls(buttons,hud.ActivePage=="Tags");
             if (managing) CheckRecipes(surfaces);
             int pictures=CheckArt();
             CheckPrintSpacing(ink);

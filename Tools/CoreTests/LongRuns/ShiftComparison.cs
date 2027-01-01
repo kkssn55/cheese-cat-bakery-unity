@@ -16,7 +16,8 @@ static partial class Trading
         int resting=-1,breaks,returns,wages,sold,over,misses,sales;
         Duty savedRole=Duty.Automatic;
         int available,longest,prior,lastHint=-1;
-        int profit,atTen,atTwenty,lastSign,offers,previews,seenAt=-1,delegations;
+        long profit,atTen,atTwenty;
+        int lastSign,offers,previews,seenAt=-1,delegations;
         bool reviewing=false,returnHint=false,cover=false,hasMail=false,canDelegate=false;
 
         public ShiftComparison(BakeryBusiness store,ShiftPolicy plan)

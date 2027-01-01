@@ -53,29 +53,15 @@ namespace CheeseCat.Atelier
             var c=Store.RecentChange;
             if (compare && !Store.CompareRefill(c,id,0,out _,out _,out _)) { ShowPage(Page.Compare); return; }
             int current=Store.Goal(id), selected=shelf ? offer.Suggested : compare || ticket ? 1 : current;
-            Panel(MenuW,2*Row+4*TextRow);
+            PreviewPanel();
             Title(Name(id)+(shelf ? " 목표 조정" : compare ? " 보충 비교" : " 보충 목표"));
             var quantity=BreadRow(id);
-            float y=FirstY-TextRow-Gap-ActionHeight/2;
-            float edge=Inner/2-Touch/2;
-            var less=Key(Leaf,"Fewer loaves",()=>{},-edge,y,Touch,ActionHeight,"-");
-            var more=Key(Leaf,"More loaves",()=>{},edge,y,Touch,ActionHeight,"+");
-            var bar=PaperSlider("Target stock",-edge+Touch/2+Gap,edge-Touch/2-Gap,y,ActionHeight,Store.Capacity);
-            if (shelf)
-            {
-                bar.minValue=offer.Minimum;
-                bar.maxValue=current;
-            }
-            bar.SetValueWithoutNotify(selected);
-            less.RepeatPreview=more.RepeatPreview=true;
-            less.onClick.AddListener(()=>bar.value--);
-            more.onClick.AddListener(()=>bar.value++);
-            float row=y-ActionHeight/2-Gap;
-            var accounted=Line("",row-.5f*TextRow,Theme.caption);
-            var bill=Line("",row-1.56f*TextRow,Theme.caption);
-            var notice=hintLine=Line("",row-2.62f*TextRow,Theme.body);
-            Footer("Keep target",compare || ticket || shelf ? "취소" : "유지하기",BackPage,-1,false);
-            var set=Footer("Set target",compare || shelf ? "목표만 바꾸기" : ticket ? "자동 보충 시작" : "목표 바꾸기",()=>
+            var bar=PreviewTrack("Target stock",shelf ? offer.Minimum : 0,shelf ? current : Store.Capacity,
+                selected,"Fewer loaves","More loaves",out var less,out var more);
+            var accounted=Line("",PreviewRow(0),Theme.caption);
+            var bill=Line("",PreviewRow(1),Theme.caption);
+            var notice=hintLine=Line("",PreviewNoteY,Theme.body);
+            var confirm=PreviewActions("Keep target","Set target",()=>
             {
                 if (shelf)
                 {
@@ -106,7 +92,7 @@ namespace CheeseCat.Atelier
                 Post(Foley.Page);
                 ShowPage(Page.Price);
                 Toast(selected==0 ? "자동 보충 쉬기" : $"보충 목표 {current}→{selected}개");
-            },1);
+            },"지금 설정과 같아요");
             void Refresh(float value)
             {
                 selected=Mathf.RoundToInt(value);
@@ -123,8 +109,7 @@ namespace CheeseCat.Atelier
                     more.interactable=selected<current;
                     Surface(less).Hint=$"주문과 준비한 빵을 위해 {offer.Minimum}개는 남겨요";
                     Surface(more).Hint="원래 목표까지 올릴 수 있어요";
-                    set.interactable=current!=selected;
-                    Surface(set).Hint=set.interactable ? null : "지금 설정과 같아요";
+                    confirm(current==selected ? null : $"목표만 {selected}개로");
                     return;
                 }
                 bool previous=compare && c.kind==ChangeKind.Menu && !Store.EstimateGoal(id,0).Active;
@@ -132,7 +117,7 @@ namespace CheeseCat.Atelier
                 {
                     if (!Store.CompareRefill(c,id,selected,out var keep,out var undo,out plan))
                     {
-                        set.interactable=false;
+                        confirm(null);
                         notice.text="보충 조건이 달라졌어요. 다시 비교해요.";
                         return;
                     }
@@ -149,9 +134,10 @@ namespace CheeseCat.Atelier
                     plan.Missing==0 ? "이미 준비한 빵으로 충분해요." :
                     plan.FreeSpace==0 ? "빈자리가 생기면 구울 수 있어요." :
                     plan.Batch==0 ? "재료비가 모자라요." :
-                    $"{when} 한 판 {plan.Batch}개 · 재료비 {Count(plan.Bill)} · 잔액 {Count(plan.CashAfter)}골드";
+                    !Store.Automatic ? $"보유 {Count(Store.Cash)}골드   ·   {plan.Batch}개 구우면 {Count(plan.Bill)}골드 필요" :
+                    $"{when} 한 판 {plan.Batch}개 · 재료비 {Count(plan.Bill)} · 예상 잔액 {Count(plan.CashAfter)}골드";
                 notice.text=selected<plan.Paid ? "이미 만든 빵과 굽는 중인 빵은 그대로 둬요." :
-                    !Store.Automatic ? "자동 보충이 꺼져 있어요. 목표만 바뀌어요." :
+                    !Store.Automatic ? "자동 보충 꺼짐 · 목표만 저장해요." :
                     plan.SpaceAtTargets<0 ? $"전체 목표까지 진열 {-plan.SpaceAtTargets}칸 부족 · 팔리면 보충" :
                     ticket && !Store.Listed(id) ? "지금 받은 주문은 메뉴가 바뀌어도 챙겨요." :
                     ticket && selected>0 ? "다음 주문에도 이 목표에 맞춰 구워요." :
@@ -163,8 +149,8 @@ namespace CheeseCat.Atelier
                 more.interactable=selected<Store.Capacity;
                 Surface(less).Hint="0개면 이 빵은 자동으로 굽지 않아요";
                 Surface(more).Hint=$"진열대에 {Store.Capacity}개까지 들어가요";
-                set.interactable=current!=selected;
-                Surface(set).Hint=set.interactable ? null : "지금 설정과 같아요";
+                confirm(current==selected ? null : ticket ? $"{selected}개로 보충 시작" :
+                    compare ? $"목표만 {selected}개로" : $"목표 {selected}개로 변경");
             }
             bar.onValueChanged.AddListener(Refresh);
             Refresh(selected);

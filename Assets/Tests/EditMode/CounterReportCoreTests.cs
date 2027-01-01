@@ -32,6 +32,127 @@ namespace CheeseCat.Tests
         }
 
         [Test]
+        public void ImportedLedgerDoesNotTurnAnExtremeLossIntoIncome()
+        {
+            var book=AfterMiss().Snapshot();
+            book.previous=default;
+            book.yesterdaySales=0;
+            book.yesterdayMaterials=int.MaxValue;
+            book.yesterdayWages=200;
+            book.yesterdayAdjustment=-1000000;
+            Assert.That(BakeryBusiness.TryRestore(book,out var s));
+            var copy=Reload(s);
+            Assert.That(copy.YesterdayExpenses==2147483847L && copy.YesterdayProfit==-2148483847L);
+            book.yesterdaySales=int.MaxValue;
+            book.yesterdayWages=book.yesterdayMaterials=0;
+            book.yesterdayAdjustment=1000000;
+            Assert.That(BakeryBusiness.TryRestore(book,out s));
+            Assert.That(Reload(s).YesterdayProfit==2148483647L);
+        }
+
+        [Test]
+        public void ReadThePostedIngredientsWithoutChargingForTheBatchTwice()
+        {
+            var s=Open(0);
+            for (int i=0;i<s.Guests;i++)
+            {
+                s.Advance(BakeryBusiness.Visit-s.VisitTime);
+                Assert.That(s.LetGo());
+            }
+            Assert.That(s.PreviewTomorrow && s.Cash==40);
+            Assert.That(s.Add(Ingredient.Flour) && s.Add(Ingredient.Milk) && s.SetPortions(1) && s.Knead());
+            Assert.That(s.Cash==35 && s.Materials==5 && s.Reserved(Bread.Cheese)==1);
+            s.Advance(-s.VisitTime);
+            s=Reload(s);
+            Assert.That(s.YesterdayMaterials==5 && s.YesterdayProfit==-5 && s.YesterdayAdjustment==0 &&
+                s.YesterdaySales==0 && s.YesterdayPurchases==0 && s.YesterdayWages==0);
+            Assert.That(s.Day==2 && s.Cash==35 && s.Materials==0 && s.ReviewOrders(Bread.Cheese).Ready==1);
+            s=Reload(s);
+            Assert.That(s.Cash==s.Opening && s.Reserved(Bread.Cheese)==1 && s.Materials==0);
+        }
+
+        [Test]
+        public void LastShiftComparesThePresentPriceWithoutChangingTheOriginalBudget()
+        {
+            var s=AfterMiss();
+            var receipt=s.Yesterday;
+            var old=s.ReviewOrders(Bread.Cheese);
+            Assert.That(!old.Tomorrow && old.Listed && old.Requests>0 && old.Buyers==0);
+            Assert.That(old.OverBudget,Is.EqualTo(old.Requests));
+            Assert.That(s.SetTag(Bread.Cheese,100));
+            var today=Reload(s).ReviewOrders(Bread.Cheese);
+            Assert.That(today.Requests==old.Requests && today.Buyers>0 && today.OverBudget<old.OverBudget);
+            Assert.That(today.Buyers,Is.EqualTo(s.Estimate(Bread.Cheese,100).Buyers));
+            Assert.That(s.Yesterday.Equals(receipt) && s.Sales==0);
+            Assert.That(s.ReviewOrders(Bread.None),Is.EqualTo(default(OrderReview)));
+            Assert.That(s.ReviewOrders(Bread.Cake),Is.EqualTo(default(OrderReview)));
+            Assert.That(Open().ReviewOrders(Bread.Cheese),Is.EqualTo(default(OrderReview)));
+        }
+
+        [Test]
+        public void LastShiftSeesPaidDoughAndDoesNotCountAnEmptyTargetAsAFullShelf()
+        {
+            var s=AfterMiss();
+            const Bread id=Bread.Croissant;
+            Assert.That(s.Yesterday.stockMiss==id && s.SetTag(id,80) && s.SetGoal(id,0));
+            var manual=s.ReviewOrders(id);
+            Assert.That(manual.Requests>0 && manual.Short==manual.Buyers && !manual.CanRestart);
+            var run=new ShopRun(s);
+            run.Automate(true);
+            var awake=Reload(s).ReviewOrders(id);
+            Assert.That(awake.CanRestart && awake.Short>0);
+            Assert.That(s.Add(Ingredient.Flour) && s.Add(Ingredient.Flour) && s.Add(Ingredient.Milk));
+            Assert.That(s.SetPortions(1) && s.Knead());
+            int cash=s.Cash;
+            var paid=Reload(s).ReviewOrders(id);
+            Assert.That(!paid.CanRestart && paid.Ready==1 && s.Stock(id)==0 &&
+                paid.Short==awake.Short-1 && paid.Target==0 && cash==s.Cash);
+            Assert.That(s.SetGoal(id,3) && s.ReviewOrders(id).Short==paid.Short);
+        }
+
+        [Test]
+        public void LastShiftCannotPromoteRestockingAnUnlistedUnaffordableOrFullCounter()
+        {
+            const Bread id=Bread.Croissant;
+            var seed=AfterMiss().Snapshot();
+            seed.automatic=true;
+            seed.targets[(int)id]=0;
+            foreach (var problem in new[] { "off menu", "no cash", "full shelf", "no buyer" })
+            {
+                var record=seed.Copy();
+                if (problem=="no cash") record.cash=record.opening=0;
+                if (problem=="full shelf") record.stock[1]=record.made[1]=record.carried[1]=6;
+                Assert.That(BakeryBusiness.TryRestore(record,out var s),problem);
+                Assert.That(s.SetTag(id,problem=="no buyer" ? 160 : 80));
+                if (problem=="off menu") Assert.That(s.PostMenu(1<<(int)Bread.Cheese));
+                var r=Reload(s).ReviewOrders(id);
+                Assert.That(!r.CanRestart,problem);
+                if (problem=="off menu") Assert.That(!r.Listed && r.Requests==0);
+                if (problem=="no buyer") Assert.That(r.Requests>0 && r.Buyers==0 && r.Short==0);
+            }
+        }
+
+        [Test]
+        public void OnTheLastExitTheReviewMatchesTheNextMorningAndDoesNotAdvanceTime()
+        {
+            var s=AfterMiss();
+            for (int i=s.Completed, total=s.Guests;i<total;i++)
+            {
+                int before=s.Completed;
+                s.Advance(BakeryBusiness.Visit-s.VisitTime);
+                if (s.Customer==BuyerStep.Waiting) Assert.That(s.LetGo());
+                Assert.That(s.Completed,Is.EqualTo(before+1));
+            }
+            Assert.That(s.PreviewTomorrow && s.Day==2);
+            int time=s.VisitTime,cash=s.Cash;
+            var next=s.ReviewOrders(Bread.Cheese);
+            Assert.That(next.Tomorrow && next.Requests>0 && s.Cash==cash && s.Day==2 && s.VisitTime==time);
+            s.Advance(-time);
+            Assert.That(s.Day==3 && s.Demand(Bread.Cheese)==next.Requests &&
+                s.Demand(Bread.Cheese,true)==next.Buyers && s.Reserved(Bread.Cheese)==next.Ready);
+        }
+
+        [Test]
         public void LedgerSeparatesPostedPriceReceiptsAndRemainingOrders()
         {
             var s=Open();
@@ -178,6 +299,9 @@ namespace CheeseCat.Tests
                     for (int step=70;step<start;step+=10)
                         if (s.Estimate(id,step).Buyers>0) expected=step;
                 Assert.That(s.FirstBuyerBelow(id,start,out var price,out var next),Is.EqualTo(expected>0));
+                Assert.That(s.FirstBuyerStep(id,start,out int tick,out var offer),Is.EqualTo(expected>0));
+                Assert.That(tick,Is.EqualTo(expected));
+                Assert.That(offer,Is.EqualTo(next));
                 Assert.That(price,Is.EqualTo(BakeryBusiness.TagPrice(id,expected)));
                 Assert.That(next,Is.EqualTo(expected>0 ? s.Estimate(id,expected) : default));
                 if (expected>0) Assert.That(next.Requests==old.Requests &&

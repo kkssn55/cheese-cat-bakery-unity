@@ -21,7 +21,7 @@ namespace CheeseCat.Atelier
         float U(float px) => px*Unit;
         bool Compact => Touch>100;
         int Type(int px) => Mathf.CeilToInt(U(px));
-        internal static string Count(int n) => n.ToString("N0",CultureInfo.InvariantCulture);
+        internal static string Count(long n) => n.ToString("N0",CultureInfo.InvariantCulture);
         static bool LongTotal(int amount) => amount>=100000;
 
         // TextGenerator measures proportional glyphs. Leave enough width

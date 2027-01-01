@@ -51,12 +51,12 @@ namespace CheeseCat.Atelier
         {
             Page.Options => art.Tool("gear"),
             Page.Mission or Page.Daily or Page.Fair => Theme.calendar,
-            Page.Book or Page.Menu or Page.Ledger or Page.Breakdown or Page.Summary => art.Tool("book"),
+            Page.Book or Page.Menu or Page.Ledger or Page.Review or Page.Breakdown or Page.Summary => art.Tool("book"),
             Page.Prepare or Page.PickBread or Page.Portions => art.Tool("basket"),
             Page.Policy or Page.Equipment or Page.Investments => art.Tool("oven"),
             Page.Advice or Page.Growth or Page.Plan or Page.Offers => art.Tool("shop"),
             Page.Dispatch or Page.Transfer or Page.Contract => art.Tool("outlet"),
-            Page.ReadOnly or Page.Return or Page.Review or Page.Schedule => art.Tool("clock"),
+            Page.ReadOnly or Page.Return or Page.Schedule => art.Tool("clock"),
             Page.Reaction or Page.Post or Page.Friends => Theme.letter,
             Page.Interiors or Page.Duties or Page.Pins or Page.Team => art.Tool("round_table"),
             _ => null
@@ -160,6 +160,54 @@ namespace CheeseCat.Atelier
             Position(picture.transform,-(line+gap)*.5f,y,side,side);
         }
 
+        // The price and target share a thumb, hit area, row grid and
+        // footer. Changing the quantity must not move the confirm key.
+        float PreviewTrackY => FirstY-TextRow-Gap-ActionHeight*.5f;
+        float PreviewNoteY => FooterY+ActionHeight*.5f+Gap+.5f*TextRow;
+        float PreviewRow(int index)
+        {
+            float top=PreviewTrackY-ActionHeight*.5f-Gap;
+            float step=(top-PreviewNoteY-.5f*TextRow)*.5f;
+            return top-(index+.5f)*step;
+        }
+
+        void PreviewPanel() => Panel(MenuW,Row+4*TextRow+3*Gap+U(BakeryTheme.ReadingInset));
+
+        // A quiet key says why it is unavailable without requiring a tap.
+        // Name the commitment on the live key, even with a thumb on the rail.
+        Action<string> PreviewActions(string cancelId,string applyId,UnityAction apply,string idleHint)
+        {
+            var cancel=Footer(cancelId,"돌아가기",BackPage,-1,false);
+            var commit=Footer(applyId,"변경 없음",apply,1);
+            var back=Face(cancel).GetComponentInChildren<Text>();
+            var label=Face(commit).GetComponentInChildren<Text>();
+            var paper=Surface(commit);
+            return words=>
+            {
+                bool pending=!string.IsNullOrEmpty(words);
+                back.text=pending ? "취소" : "돌아가기";
+                label.text=words ?? "변경 없음";
+                commit.interactable=pending;
+                paper.Hint=pending ? null : idleHint;
+            };
+        }
+
+        Slider PreviewTrack(string name,int minimum,int maximum,int value,string lessId,string moreId,
+            out PaperButton less,out PaperButton more)
+        {
+            float edge=(Inner-Touch)*.5f;
+            less=Key(Leaf,lessId,()=>{},-edge,PreviewTrackY,Touch,ActionHeight,"-");
+            more=Key(Leaf,moreId,()=>{},edge,PreviewTrackY,Touch,ActionHeight,"+");
+            float span=edge-Touch*.5f-Gap;
+            var bar=PaperSlider(name,-span,span,PreviewTrackY,ActionHeight,maximum);
+            bar.minValue=minimum;
+            bar.SetValueWithoutNotify(value);
+            less.RepeatPreview=more.RepeatPreview=true;
+            less.onClick.AddListener(()=>bar.value--);
+            more.onClick.AddListener(()=>bar.value++);
+            return bar;
+        }
+
         // The same labelled bread row sits above the price, stock and batch
         // controls. Keep the picture out of the slider's hit area and retain
         // the original words even while the value changes during a drag.
@@ -209,7 +257,8 @@ namespace CheeseCat.Atelier
             Label(bar.transform,text,Theme.body,0,0,Inner-2*U(BakeryTheme.ReadingInset),TextRow);
         }
 
-        Page prior, scheduleFrom, ticketFrom, compareFrom=Page.Reaction;
+        bool lookingAtProfit;
+        Page prior, scheduleFrom, ticketFrom, compareFrom=Page.Reaction, editFrom=Page.Price;
         void RemoveSheet()
         {
             HideNotice();
@@ -233,7 +282,13 @@ namespace CheeseCat.Atelier
             else if (!Blocked) ShowPage(Page.Options);
             else if (page==Page.Return) LeaveReturn(Page.Floor);
             else if (page==Page.Transfer) LeaveTransfer();
-            else if (page==Page.Tags || page==Page.Target || page==Page.Sign) ShowPage(Page.Price);
+            else if (page==Page.Tags || page==Page.Target) ShowPage(editFrom);
+            else if (page==Page.Sign) ShowPage(Page.Price);
+            else if (page==Page.Review && lookingAtProfit)
+            {
+                lookingAtProfit=false;
+                ShowPage(Page.Review);
+            }
             else if (page==Page.Review) ShowPage(Page.Policy);
             else if (page==Page.CompareGoal) ShowPage(Page.Compare);
             else if (page==Page.ShelfGoal) ShowPage(shelfFrom);
@@ -266,6 +321,12 @@ namespace CheeseCat.Atelier
 
         void ShowPage(Page nextPage)
         {
+            if (nextPage!=Page.Review || page!=Page.Review) lookingAtProfit=false;
+            // Cancel a direct review in one step. A redraw for a safe-area
+            // change keeps the original caller. Confirmed edits still open
+            // the recipe, with the report one step behind it.
+            if ((nextPage==Page.Tags || nextPage==Page.Target) && nextPage!=page)
+                editFrom=page==Page.Review ? Page.Review : Page.Price;
             // The price/menu preview has two entry points. A refill preview
             // below it must not overwrite the route back to its caller.
             if (nextPage==Page.Compare && (page==Page.Advice || page==Page.Reaction))
@@ -1084,7 +1145,7 @@ namespace CheeseCat.Atelier
             }
         }
 
-        static string Signed(int n) => n>0 ? "+"+Count(n) : Count(n);
+        static string Signed(long n) => n>0 ? "+"+Count(n) : Count(n);
         void Receipt()
         {
             Panel(DialogW,U(240));

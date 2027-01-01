@@ -36,6 +36,29 @@ namespace CheeseCat
         }
     }
 
+    // A missed sale records the last example for a reason. Compare it with
+    // orders still open now. A positive refill target can cover more than
+    // one batch, so it isn't an upper bound on the number sold today.
+    public readonly struct OrderReview
+    {
+        public readonly bool Tomorrow, Listed, CanRestart;
+        public readonly int Requests, Buyers, Ready, Target;
+        public int OverBudget => Requests-Buyers;
+        public int Short => Math.Max(0,Buyers-Ready);
+
+        internal OrderReview(BakeryBusiness counter,Bread id,bool tomorrow)
+        {
+            Tomorrow=tomorrow;
+            Listed=counter.Listed(id);
+            Requests=counter.Demand(id);
+            Buyers=counter.Demand(id,true);
+            Ready=counter.Reserved(id);
+            Target=counter.Goal(id);
+            CanRestart=counter.Automatic && Listed && Target==0 && Ready==0 && Buyers>0 &&
+                counter.EstimateGoal(id,1).Batch>0;
+        }
+    }
+
     public enum MenuChoice { Neither, Keep, Change }
 
     // A positive difference always favours the alternative. A yellow key may
@@ -246,6 +269,13 @@ namespace CheeseCat
             return true;
         }
 
+        public OrderReview ReviewOrders(Bread id)
+        {
+            if (!Continuous || !HasSettlement || id==Bread.None ||
+                (id!=Yesterday.priceMiss && id!=Yesterday.stockMiss) || !Known(id)) return default;
+            return new OrderReview(PreviewTomorrow ? NextCounter() : this,id,PreviewTomorrow);
+        }
+
         // A receipt is evidence of a lost sale, not a promise that the
         // next guest has the same budget. Compare both prices against
         // the same remaining orders. This action only moves a slider.
@@ -271,7 +301,16 @@ namespace CheeseCat
         // loaves already prepared or eligible for automatic replenishment.
         public bool FirstBuyerBelow(Bread id,int percent,out int price,out MenuEstimate plan)
         {
-            price=0;
+            bool found=FirstBuyerStep(id,percent,out int step,out plan);
+            price=found ? TagPrice(id,step) : 0;
+            return found;
+        }
+
+        // Move the UI thumb to the actual tick. Going backwards from a
+        // rounded amount could pick another tag with the same gold value.
+        public bool FirstBuyerStep(Bread id,int percent,out int matchingPercent,out MenuEstimate plan)
+        {
+            matchingPercent=0;
             plan=default;
             if (!Continuous || !Known(id) || percent<=MinPercent || percent>MaxPercent || percent%10!=0)
                 return false;
@@ -282,7 +321,7 @@ namespace CheeseCat
             {
                 var lower=counter.Estimate(id,step);
                 if (lower.Buyers==0) continue;
-                price=TagPrice(id,step);
+                matchingPercent=step;
                 plan=lower;
                 return true;
             }

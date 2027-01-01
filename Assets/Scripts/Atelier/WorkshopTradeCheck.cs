@@ -881,28 +881,49 @@ namespace CheeseCat.Atelier
             Need(receipt.priceMiss==Bread.Cheese && receipt.stockMiss==Bread.Croissant &&
                 Says("빵값 13골드 · 예산 12골드"),"Lost the last declined ticket");
             yield return "ui-trade-misses";
+            // Read the settled cash components, including the costs of
+            // batches started while the previous guest was leaving.
+            int openingCash=s.Cash;
+            ShopClick("Review money");
+            yield return null;
+            Need(Says("영업 비용") && Says($"재료비 {s.YesterdayMaterials}골드") &&
+                Says($"팁 {receipt.AllTips}골드 포함") && Says($"우유 {receipt.cups}잔 · {receipt.drinks}골드 포함") &&
+                s.Cash==openingCash && s.Sales==0 && s.Yesterday.Equals(receipt),
+                "Opening the statement posted another receipt");
+            ShopClick("Close page");
+            yield return null;
+            Need(hud.ActivePage=="Review" && Says("가격 비교") && Says("보충 목표 보기"),
+                "Closing the statement lost the order list");
             ShopClick("Review price");
             yield return "ui-trade-reprice";
             var earlierSample=s.RecentChange;
             int earlierCash=s.Cash;
-            Need(Says("예산 12골드") && s.CompareLostOrder(Bread.Cheese,out _),
+            Need(Says("돌아가기") && Says("변경 없음") && !KeyNamed("Apply price").interactable &&
+                Says("예산 12골드") && s.CompareLostOrder(Bread.Cheese,out _),
                 "Cannot try yesterday's budget");
             ShopClick("Try budget");
             yield return null;
-            Need(Says("현재 13골드") && Says("적정가 10골드   ·   120%   ·   판매가 12골드") &&
+            Need(Says("현재 13골드") && Says("취소") && Says("12골드로 바꾸기") && KeyNamed("Apply price").interactable &&
+                Says("적정가 10골드   ·   120%   ·   판매가 12골드") &&
                 s.Price(Bread.Cheese)==13 && s.Yesterday.Equals(receipt) && s.RecentChange.Equals(earlierSample) &&
                 earlierCash==s.Cash && s.Sales==0,"A comparison was booked as a sale or changed the tag");
             Need(s.FirstBuyerBelow(Bread.Cheese,120,out var lowerTag,out var possible) &&
                 lowerTag==10 && possible.Buyers>0 && possible.Uncovered>0 &&
-                Says($"어제 예산 12골드도 0명 · 10골드면 {possible.Buyers}명 · {possible.Uncovered}개 더 구워요"),
+                Says($"어제 예산 12골드도 0명 · 10골드면 {possible.Buyers}명 · {possible.Uncovered}개 부족"),
                 "Yesterday's quote failed to explain today's empty demand");
             yield return "ui-trade-try-budget";
-            ShopClick("Cheaper");
+            Need(Says("10골드 보기"),"Missing preview of the first price with buyers");
+            ShopClick("Try demand");
             yield return null;
-            ShopClick("Cheaper");
+            Need(Says("현재 13골드") && Says("예산 12골드") && s.Price(Bread.Cheese)==13 &&
+                s.Yesterday.Equals(receipt) && s.Cash==earlierCash,"Preview posted or rewrote a historical ticket");
+            ShopClick("Try demand");
+            yield return null;
+            Need(!KeyNamed("Apply price").interactable && Says("변경 없음") && Says("10골드 보기"),"No return to original price");
+            ShopClick("Try demand");
             yield return null;
             Need(Says($"적정가 10골드   ·   100%   ·   판매가 {lowerTag}골드") &&
-                Says($"{possible.Buyers}/{possible.Requests}명  (+{possible.Buyers})") &&
+                Says($"{possible.Buyers}/{possible.Requests}명") && Says($"{possible.Margin}골드") &&
                 s.RecentChange.Equals(earlierSample) && s.Sales==0,"An exploratory discount changed the shop");
             yield return "ui-trade-next-buyer";
             ShopClick("Try budget");
@@ -914,8 +935,6 @@ namespace CheeseCat.Atelier
             ShopClick("Try budget");
             yield return null;
             ShopClick("Undo price");
-            yield return null;
-            ShopClick("Close page");
             yield return null;
             Need(hud.ActivePage=="Review" && s.Price(Bread.Cheese)==13 &&
                 s.RecentChange.Equals(earlierSample),"Cancelled budget trial didn't return to the report");
@@ -929,6 +948,7 @@ namespace CheeseCat.Atelier
             OtherFinger("Apply price");
             OtherFinger("Cheaper");
             OtherFinger("Try budget");
+            OtherFinger("Try demand");
             Need(heldPrice.value==9 && s.Price(Bread.Cheese)==13,"Saved an unfinished price");
             ExecuteEvents.Execute(heldPrice.gameObject,priceFinger,ExecuteEvents.pointerUpHandler);
             heldPrice.value=6;
@@ -944,7 +964,7 @@ namespace CheeseCat.Atelier
             ShopClick("Fine price");
             yield return null;
             Need(!hud.Safe.GetComponentsInChildren<Button>().Any(x=>x.name=="Try budget") &&
-                s.Price(Bread.Cheese)==12 && s.RecentChange.before==130 && s.RecentChange.after==120,
+                Says("10골드 보기") && s.Price(Bread.Cheese)==12 && s.RecentChange.before==130 && s.RecentChange.after==120,
                 "Already matched budget was proposed twice");
             ShopClick("Close page");
             yield return null;
@@ -952,10 +972,11 @@ namespace CheeseCat.Atelier
             yield return null;
             Need(s.Price(Bread.Cheese)==12 && s.Yesterday.Equals(receipt) && Says("빵값 13골드 · 예산 12골드"),
                 "Today's price rewrote yesterday's tag");
-            ShopClick("Review stock");
-            yield return null;
             int beforeGoal=s.Goal(Bread.Croissant);
-            ShopClick("Goal");
+            ShopClick("Review stock");
+            Need(hud.ActivePage=="Target" && Says("변경 없음") && Says("돌아가기") &&
+                !KeyNamed("Set target").interactable && s.Goal(Bread.Croissant)==beforeGoal,
+                "Review did not open the correct target directly");
             yield return "ui-trade-target";
             var track=hud.Safe.GetComponentInChildren<PaperTrack>();
             var trackArea=BoundsOf(track);
@@ -983,13 +1004,15 @@ namespace CheeseCat.Atelier
             drag.position=stray.position;
             ExecuteEvents.Execute(track.gameObject,drag,ExecuteEvents.dragHandler);
             ExecuteEvents.Execute(track.gameObject,drag,ExecuteEvents.pointerUpHandler);
-            Need(!track.Knob.Pressed && track.value==0 && Says("이 빵은 직접 구울 때만 만들어요."),
+            Need(!track.Knob.Pressed && track.value==0 && Says("이 빵은 직접 구울 때만 만들어요.") &&
+                Says("취소") && Says("목표 0개로 변경") && KeyNamed("Set target").interactable,
                 "Could not drag back to manual baking");
             yield return "ui-trade-target-zero";
             ShopClick("Keep target");
-            Need(s.Goal(Bread.Croissant)==beforeGoal,"Cancelled preview committed a change");
+            Need(hud.ActivePage=="Review" && s.Goal(Bread.Croissant)==beforeGoal &&
+                s.Cash==earlierCash && s.Yesterday.Equals(receipt),"Cancelled preview changed the report");
             yield return null;
-            ShopClick("Goal");
+            ShopClick("Review stock");
             yield return null;
             ShopClick("Fewer loaves");
             Need(s.Goal(Bread.Croissant)==beforeGoal && Says("지금 목표 2개   ·   새 목표 1개"),
@@ -1002,8 +1025,14 @@ namespace CheeseCat.Atelier
             ShopClick("Set target");
             Need(s.Goal(Bread.Croissant)==beforeGoal+1,"Changed the wrong target");
             yield return "ui-trade-restock";
+            ShopClick("Goal");
+            yield return null;
+            ShopClick("Keep target");
+            yield return null;
+            Need(hud.ActivePage=="Price" && s.Goal(Bread.Croissant)==beforeGoal+1,
+                "A later recipe reused the previous report shortcut");
             ShopClick("Close page");
-            Need(s.Yesterday.Equals(receipt) && Says("지금 0개 · 보충 목표 3개"),"No feedback after restock");
+            Need(s.Yesterday.Equals(receipt) && Says("준비 0개 · 보충 목표 3개"),"No feedback after restock");
             yield return "ui-trade-revised";
             ShopClick("Close page");
             yield return null;
@@ -1021,6 +1050,37 @@ namespace CheeseCat.Atelier
             ShopClick("Back to policy");
             yield return null;
             ShopClick("Close page");
+
+            // Test the one-cause form too. The very same goal, opened
+            // directly from a receipt or from a recipe, has different back
+            // destinations. Only this fixture has a known stock example.
+            var rollOnly=s.Snapshot();
+            rollOnly.previous=new CounterReport { empty=receipt.empty, stockMiss=receipt.stockMiss };
+            rollOnly.automatic=true;
+            rollOnly.targets[(int)Bread.Croissant]=0;
+            s=Load(rollOnly);
+            yield return null;
+            ShopClick("Ledger");
+            yield return null;
+            ShopClick("Last shift");
+            yield return null;
+            int savedCash=s.Cash;
+            Need(Says("크루아상   ·   품절") && s.ReviewOrders(Bread.Croissant).CanRestart &&
+                KeyNamed("Review stock").GetComponent<PaperSurface>().role==PaperRole.Primary &&
+                !hud.Safe.GetComponentsInChildren<Button>().Any(b=>b.name=="Review price"),
+                "The only actionable record should point to croissant supply");
+            ShopClick("Review stock");
+            yield return null;
+            ShopClick("More loaves");
+            yield return null;
+            ShopClick("Close page");
+            yield return null;
+            Need(hud.ActivePage=="Review" && s.Cash==savedCash && s.Goal(Bread.Croissant)==0,
+                "Closing a direct restock preview applied the target");
+            ShopClick("Close page");
+            yield return null;
+            ShopClick("Close page");
+            RoundTrip();
 
             var list=seed.Snapshot();
             list.unlocked=120; // all four recipe studies
@@ -2460,7 +2520,7 @@ namespace CheeseCat.Atelier
                 "Wrong menu or price in the replenishment comparison");
             yield return "ui-trade-compare-preview";
             ShopClick("More loaves");
-            Need(Says("내일 한 판 2개 · 재료비 10 · 잔액 45골드") && Says("이전 메뉴로 돌아가야 이 빵을 보충해요.") &&
+            Need(Says("내일 한 판 2개 · 재료비 10 · 예상 잔액 45골드") && Says("이전 메뉴로 돌아가야 이 빵을 보충해요.") &&
                 s.Goal(Bread.Croissant)==0,
                 "Did not use tomorrow's cost for the older board");
             yield return "ui-trade-compare-two";
@@ -2528,11 +2588,11 @@ namespace CheeseCat.Atelier
                 "Missing a choice between a one-off batch and future refills");
             yield return "ui-trade-wait-choice";
             ShopClick("Refill order");
-            Need(Says("지금 목표 0개   ·   새 목표 1개") && Says("지금 한 판 1개 · 재료비 5 · 잔액 35골드"),
+            Need(Says("지금 목표 0개   ·   새 목표 1개") && Says("지금 한 판 1개 · 재료비 5 · 예상 잔액 35골드"),
                 "Wrong bill for a waiting guest");
             yield return "ui-trade-wait-target";
             ShopClick("More loaves");
-            Need(Says("지금 한 판 2개 · 재료비 10 · 잔액 30골드") && s.Goal(Bread.Cheese)==0 && s.Cash==40,
+            Need(Says("지금 한 판 2개 · 재료비 10 · 예상 잔액 30골드") && s.Goal(Bread.Cheese)==0 && s.Cash==40,
                 "Target preview paid for the batch");
             yield return "ui-trade-wait-two";
             ShopClick("Keep target");
@@ -3321,8 +3381,8 @@ namespace CheeseCat.Atelier
             yield return null;
             ShopClick("Try budget");
             yield return null;
-            Need(Says("어제 예산 14골드로 바꾸면 수요 +1명 · 이익 -3골드") &&
-                Says("3/3명  (+1)") && Says("+27  (-3)") && s.Price(Bread.Croissant)==20 && s.Sales==0,
+            Need(Says("어제 예산 14골드 · 수요 +1명 · 이익 -3골드") &&
+                Says("3/3명  (+1)") && Says("27골드  (-3)") && s.Price(Bread.Croissant)==20 && s.Sales==0,
                 "A larger volume hid the loss per batch");
             yield return "ui-trade-more-for-less";
             ShopClick("Undo price");

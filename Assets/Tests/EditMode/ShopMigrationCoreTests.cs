@@ -75,6 +75,9 @@ namespace CheeseCat.Tests
             Assert.That(s.Automatic && s.Continuous && s.ReturnSlip.Pending);
             Assert.That(s.Day == 2 && s.Cash == 61 && s.Sales == 28 && s.ReturnSlip.Net == 21);
             Assert.That(s.Goal(Bread.Cheese) == 3 && s.Goal(Bread.Croissant) == 2 && s.OnDisplay == 4);
+            Assert.That(s.YesterdaySales == 48 && s.YesterdayMaterials == 51 && s.YesterdayWages == 0 &&
+                s.YesterdayAdjustment == 0 && s.YesterdayProfit == -3);
+            Assert.That(s.ReviewOrders(Bread.Cheese), Is.EqualTo(default(OrderReview)));
             Assert.That(s.LastSale == Bread.Croissant && s.Customer == BuyerStep.Leaving);
             Assert.That(!run.ResumeShop(Start + 1800) && !run.ResumeShop(Start));
             Assert.That(s.Cash, Is.EqualTo(61));
@@ -296,7 +299,9 @@ namespace CheeseCat.Tests
             var run = Reload(Read("V5Shift"));
             var s = run.Store;
             Assert.That(s.Day == 13 && s.Regulars == 1 && s.Cash == 2423);
-            Assert.That(s.YesterdaySales == 1238 && s.YesterdayWages == 30 && s.YesterdayProfit == 578);
+            Assert.That(s.YesterdaySales == 1238 && s.YesterdayMaterials == 570 && s.YesterdayWages == 30 &&
+                s.YesterdayAdjustment == -60 && s.YesterdayProfit == 578);
+            Assert.That(s.ReviewOrders(Bread.Croissant), Is.EqualTo(default(OrderReview)));
             Assert.That(s.Sales == 0 && s.WageBill == 0 && s.Transfer.supplies == 1155);
             Assert.That(s.ClaimTransfer() && s.Cash == 2598);
             s = Reload(run).Store;

@@ -28,7 +28,12 @@ namespace CheeseCat
         public bool CanManage => Continuous || Hours == ShopHours.Preparing;
         public bool HasSettlement => book.hasSettlement;
         public int YesterdaySales => book.yesterdaySales;
-        public int YesterdayProfit => YesterdaySales - book.yesterdayMaterials - YesterdayWages + book.yesterdayAdjustment;
+        public int YesterdayMaterials => book.yesterdayMaterials;
+        public int YesterdayAdjustment => book.yesterdayAdjustment;
+        // Imported ledgers store the components separately. Add them as
+        // wide values so a high cost cannot wrap around into a surplus.
+        public long YesterdayExpenses => (long)YesterdayMaterials + YesterdayWages;
+        public long YesterdayProfit => YesterdaySales - YesterdayExpenses + YesterdayAdjustment;
         public int YesterdayPurchases => book.yesterdayPurchases;
 
         public void StartService()
