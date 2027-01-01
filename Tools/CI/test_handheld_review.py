@@ -442,6 +442,58 @@ class HandheldReview(unittest.TestCase):
             self.assertGreaterEqual(float(r["touch"]), 56)
             self.assertGreaterEqual(float(r["contrast"]), 4.5)
 
+    def test_both_phones_keep_all_controls_and_mark_the_current_offer(self):
+        previous = table("scenes.tsv")
+        stats = table("totals/review.tsv")
+        self.assertEqual([row["screen"] for row in stats], ["1136x640", "2622x1206"])
+        states = table("totals/states.tsv")
+        wallet = table("totals/bar.tsv")
+        receipts = table("totals/counter.tsv")
+        self.assertEqual((len(states), len(wallet), len(receipts)), (902, 196, 118))
+        aligned = []
+        for summary in stats:
+            size = summary["screen"]
+            frames = [r for r in states if r["screen"] == size]
+            self.assertEqual(len(frames), len(previous))
+            self.assertEqual([int(summary[k]) for k in ("states", "pages", "roles", "targets", "selected", "wallets")],
+                             [451, 56, 3427, 3213, 171, 98])
+            self.assertEqual(len({r["page"] for r in frames}), int(summary["pages"]))
+            for key in ("targets", "roles", "selected", "wallets"):
+                self.assertEqual(sum(int(r[key]) for r in frames), int(summary[key]))
+            for key, floor in (("touch", 56), ("contrast", 4.5)):
+                self.assertEqual(min(float(r[key]) for r in frames), float(summary[key]))
+                self.assertGreaterEqual(float(summary[key]), floor)
+
+            for row, old in zip(frames, previous):
+                self.assertEqual((row["id"], row["source"], row["page"], row["targets"]),
+                                 (old["번호"], old["파일"], old["화면"], old["조작수"]))
+                self.assertRegex(row["sha256"], r"^[a-f0-9]{64}$")
+                self.assertEqual(int(row["wallets"]), int(old["잔액_종류"] == "Chip"))
+                self.assertEqual(int(row["selected"]), int(old["선택수"]) +
+                                 int(row["page"] in ("Compare", "Till", "Fair")))
+            aligned.append([tuple(r[k] for k in ("source", "page", "roles", "targets", "selected", "wallets"))
+                            for r in frames])
+
+            bar = [r for r in wallet if r["screen"] == size]
+            self.assertEqual([r["id"] for r in bar], [r["id"] for r in frames if r["wallets"] == "1"])
+            self.assertEqual(sum(r["label"] == "Task" for r in bar), 86)
+            for r in bar:
+                if r["label"] == "Task":
+                    self.assertLess(abs(float(r["shiftNowPx"])), .21)
+                else:
+                    self.assertEqual((r["label"], r["shiftNowPx"]), ("Baking", "-"))
+            old_orders = {int(r["id"]): r for r in table("counter/orders.tsv") if r["screen"] == size}
+            rows = [r for r in receipts if r["screen"] == size]
+            self.assertEqual([int(r["id"]) for r in rows], sorted(old_orders))
+            self.assertEqual(sum(r["key"] != r["oldKey"] or r["receipt"] != old_orders[int(r["id"])]["current"]
+                                 for r in rows), int(summary["copy"]))
+            nearby = [(float(r["gapBefore"]), float(r["gapNow"])) for r in rows if r["gapNow"] != "-"]
+            self.assertEqual(len(nearby), int(summary["near"]))
+            self.assertTrue(all(second >= first >= 0 for first, second in nearby))
+            self.assertEqual(sum(first < second for first, second in nearby), int(summary["widened"]))
+            self.assertEqual(min(second for _, second in nearby), float(summary["gap"]))
+        self.assertEqual(*aligned)
+
     def test_total_examples_have_full_frames_for_both_phones(self):
         # Check the actual encoded frame, so a scaled contact sheet or a
         # duplicate phone column cannot silently replace a full viewport.
