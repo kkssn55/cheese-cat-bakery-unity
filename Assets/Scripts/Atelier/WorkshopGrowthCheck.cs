@@ -53,6 +53,9 @@ namespace CheeseCat.Atelier
                 else yield return uiReview ? "ui-contract-"+item : null;
                 ShopClick("Confirm growth");
                 Need(s.Expanded && s.Cash==cash-cost && s.Guests==guests && s.Level(item)==2,"Failed to expand "+item);
+                Need(Says("보유 "+ShopHud.Count(s.Cash)+"골드") &&
+                    Says(item==FitOut.Branch ? "두 지점 모두 영업 중" : "오늘은 확장을 마쳤어요"),
+                    "Wrong opening wallet or expansion limit after "+item);
                 RoundTrip();
                 yield return uiReview ? "ui-bought-"+item : null;
                 if (item==FitOut.Branch) break;

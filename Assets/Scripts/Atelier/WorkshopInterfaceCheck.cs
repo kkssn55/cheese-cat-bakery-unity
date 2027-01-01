@@ -185,6 +185,21 @@ namespace CheeseCat.Atelier
             if (paper.name=="Post menu" || paper.name=="Post goals")
                 Need(paper.role==(paper.Inactive ? PaperRole.Secondary : PaperRole.Primary),
                     "Menu confirmation is missing its action style on "+measure);
+            if (paper.Inactive && !paper.Chosen && (paper.role==PaperRole.Primary || paper.role==PaperRole.Secondary))
+                Need(!paper.Shadow.enabled && ((Color32)paper.Rim.color).Equals(theme.Tint(Pigment.Cocoa300,paper.Rim.color.a)),
+                    "Inactive action has a raised or highlighted edge on "+measure+" "+paper.name);
+            if (paper.name is "Confirm growth" or "Invest now" or "Buy equipment" or "Learn" or "Apply style")
+            {
+                var seal=paper.Face.GetComponentsInChildren<Image>().SingleOrDefault(i=>i.sprite==theme.padlock);
+                Need(paper.Inactive==(bool)seal && (!paper.Inactive ||
+                    paper.role==PaperRole.Secondary && !string.IsNullOrEmpty(paper.Hint)),
+                    "Blocked payment must have a lock and a reason on "+measure+" "+paper.name);
+                if (seal)
+                    foreach (var label in paper.Face.GetComponentsInChildren<Text>())
+                        foreach (var glyph in PrintedQuads(label))
+                            if (glyph.width>0 && glyph.height>0)
+                                Need(!glyph.Overlaps(BoundsOf(seal)),"Payment lock covers "+label.text+" on "+measure);
+            }
             if (paper.name.StartsWith("Quantity ",StringComparison.Ordinal))
             {
                 var labels=paper.Face.GetComponentsInChildren<Text>();

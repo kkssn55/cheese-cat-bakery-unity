@@ -1,0 +1,1225 @@
+size	scene	canvas	page	keys	primary	selected	touch	contrast	gap	wallet	day	account	toast	track	requires	payment	state	example	source
+568x320	gain-open	0.296	Contract	4	1	0	56.252	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-open.png
+568x320	gain-auto	0.296	Contract	4	1	0	56.252	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-auto.png
+568x320	gain-zero	0.296	Contract	4	1	0	56.252	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-zero.png
+568x320	gain-dear	0.296	Contract	4	1	0	56.252	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-dear.png
+568x320	gain-ticket	0.296	Contract	4	1	0	56.252	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-ticket.png
+568x320	gain-tomorrow	0.296	Contract	4	1	0	56.252	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-tomorrow.png
+568x320	gain-later	0.296	Contract	4	1	0	56.252	7.542	17.000		다음 영업일에 확장할 수 있어요.	보유 80   ·   180골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-later.png
+568x320	gain-cheap	0.296	Contract	4	1	0	56.252	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-cheap.png
+568x320	check-20-equipment	0.296	Upgrade	3	0	0	56.252	9.316	17.000			보유 20   ·   25골드 부족				Buy equipment	off	-	interface/ui-shift-up-check-20-equipment.png
+568x320	check-20-hold	0.296	Upgrade	3	0	0	56.252	5.129	17.000			보유 20   ·   25골드 부족				Buy equipment	off	-	interface/ui-shift-up-check-20-hold.png
+568x320	check-20-study	0.296	Price	2	0	0	56.252	9.316	376.248							Learn	off	-	interface/ui-shift-up-check-20-study.png
+568x320	check-20-lesson	0.296	Price	2	0	0	56.252	5.129	376.248							Learn	off	-	interface/ui-shift-up-check-20-lesson.png
+568x320	check-20-project	0.296	Plan	3	0	0	56.252	9.316	17.000							Invest now	off	-	interface/ui-shift-up-check-20-project.png
+568x320	check-20-invest	0.296	Plan	3	0	0	56.252	5.129	17.000							Invest now	off	-	interface/ui-shift-up-check-20-invest.png
+568x320	check-20-swap	0.296	Contract	4	0	0	56.252	9.316	17.000			보유 20   ·   100골드 부족		목표 변경		Confirm growth	off	-	interface/ui-shift-up-check-20-swap.png
+568x320	check-20-swapped	0.296	Contract	4	0	0	56.252	9.316	17.000			보유 20   ·   100골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-up-check-20-swapped.png
+568x320	check-20-lock	0.296	Contract	4	0	0	56.252	5.129	17.000			보유 20   ·   100골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-up-check-20-lock.png
+568x320	check-45-equipment	0.296	Upgrade	3	1	0	56.252	7.542	17.000			보유 45   ·   구매 후 0골드				Buy equipment	on	-	interface/ui-shift-up-check-45-equipment.png
+568x320	check-45-study	0.296	Price	2	0	0	56.252	9.316	376.248							Learn	off	-	interface/ui-shift-up-check-45-study.png
+568x320	check-45-lesson	0.296	Price	2	0	0	56.252	5.129	376.248							Learn	off	-	interface/ui-shift-up-check-45-lesson.png
+568x320	check-45-project	0.296	Plan	3	0	0	56.252	9.316	17.000							Invest now	off	-	interface/ui-shift-up-check-45-project.png
+568x320	check-45-invest	0.296	Plan	3	0	0	56.252	5.129	17.000							Invest now	off	-	interface/ui-shift-up-check-45-invest.png
+568x320	check-45-swap	0.296	Contract	4	0	0	56.252	9.316	17.000			보유 45   ·   75골드 부족		목표 변경		Confirm growth	off	-	interface/ui-shift-up-check-45-swap.png
+568x320	check-45-swapped	0.296	Contract	4	0	0	56.252	9.316	17.000			보유 45   ·   75골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-up-check-45-swapped.png
+568x320	check-45-lock	0.296	Contract	4	0	0	56.252	5.129	17.000			보유 45   ·   75골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-up-check-45-lock.png
+568x320	check-455-room	0.296	Fitting	3	0	0	56.252	9.316	16.000							Apply style	off	-	interface/ui-shift-up-check-455-room.png
+568x320	check-455-block	0.296	Fitting	3	0	0	56.252	5.129	16.000				195골드 부족			Apply style	off	-	interface/ui-shift-up-check-455-block.png
+568x320	check-650-room	0.296	Fitting	3	0	0	56.252	10.372	16.000							Apply style	on	-	interface/ui-shift-up-check-650-room.png
+568x320	lock-000-ask	0.296	Contract	3	1	0	56.252	7.542	17.000			보유 40   ·   200골드 부족			증축 견적			-	interface/ui-shift-up-lock-000-ask.png
+568x320	lock-000-step	0.296	Contract	4	1	0	56.252	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-lock-000-step.png
+568x320	lock-000-track	0.296	Contract	4	0	0	56.252	9.316	17.000			보유 40   ·   80골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-up-lock-000-track.png
+568x320	lock-000-back	0.296	Contract	3	1	0	56.252	7.542	17.000			보유 40   ·   200골드 부족			증축 견적			-	interface/ui-shift-up-lock-000-back.png
+568x320	lock-000-floor	0.296	Floor	12	1	0	56.252	5.220	17.000									-	interface/ui-shift-up-lock-000-floor.png
+568x320	lock-100-ask	0.296	Contract	3	1	0	56.252	7.542	17.000			보유 230   ·   10골드 부족			채용 견적			-	interface/ui-shift-up-lock-100-ask.png
+568x320	lock-100-step	0.296	Contract	4	1	0	56.252	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 230   ·   구매 후 130골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-lock-100-step.png
+568x320	lock-100-track	0.296	Contract	4	1	0	56.252	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 230   ·   구매 후 130골드		목표 해제		Confirm growth	on	-	interface/ui-shift-up-lock-100-track.png
+568x320	lock-100-back	0.296	Contract	3	1	0	56.252	7.542	17.000			보유 230   ·   10골드 부족			채용 견적			-	interface/ui-shift-up-lock-100-back.png
+568x320	lock-100-floor	0.296	Floor	12	1	0	56.252	5.220	17.000									-	interface/ui-shift-up-lock-100-floor.png
+568x320	lock-110-ask	0.296	Contract	3	1	0	56.252	7.542	17.000			보유 500   ·   구매 후 300골드			증축 견적			-	interface/ui-shift-up-lock-110-ask.png
+568x320	lock-110-step	0.296	Contract	4	1	0	56.252	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 500   ·   구매 후 240골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-lock-110-step.png
+568x320	lock-110-track	0.296	Contract	4	1	0	56.252	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 500   ·   구매 후 240골드		목표 해제		Confirm growth	on	-	interface/ui-shift-up-lock-110-track.png
+568x320	lock-110-back	0.296	Contract	3	1	0	56.252	7.542	17.000			보유 500   ·   구매 후 300골드			증축 견적			-	interface/ui-shift-up-lock-110-back.png
+568x320	lock-110-floor	0.296	Floor	12	1	0	56.252	5.220	17.000									-	interface/ui-shift-up-lock-110-floor.png
+568x320	lock-111-ask	0.296	Contract	3	1	0	56.252	7.542	17.000			보유 275   ·   165골드 부족			증축 견적			-	interface/ui-shift-up-lock-111-ask.png
+568x320	lock-111-step	0.296	Contract	4	1	0	56.252	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 275   ·   구매 후 15골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-lock-111-step.png
+568x320	lock-111-track	0.296	Contract	4	1	0	56.252	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 275   ·   구매 후 15골드		목표 해제		Confirm growth	on	-	interface/ui-shift-up-lock-111-track.png
+568x320	lock-111-back	0.296	Contract	3	1	0	56.252	7.542	17.000			보유 275   ·   165골드 부족			증축 견적			-	interface/ui-shift-up-lock-111-back.png
+568x320	lock-111-floor	0.296	Floor	12	1	0	56.252	5.220	17.000									-	interface/ui-shift-up-lock-111-floor.png
+568x320	lock-211-ask	0.296	Contract	3	1	0	56.252	7.542	17.000			보유 200   ·   240골드 부족			채용 견적			-	interface/ui-shift-up-lock-211-ask.png
+568x320	lock-211-step	0.296	Contract	4	1	0	56.252	7.542	17.000			보유 200   ·   구매 후 0골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-lock-211-step.png
+568x320	lock-211-track	0.296	Contract	4	1	0	56.252	7.542	17.000			보유 200   ·   구매 후 0골드		목표 해제		Confirm growth	on	-	interface/ui-shift-up-lock-211-track.png
+568x320	lock-211-back	0.296	Contract	3	1	0	56.252	7.542	17.000			보유 200   ·   240골드 부족			채용 견적			-	interface/ui-shift-up-lock-211-back.png
+568x320	lock-211-floor	0.296	Floor	12	1	0	56.252	5.220	17.000									-	interface/ui-shift-up-lock-211-floor.png
+568x320	000-40	0.296	Growth	6	0	0	56.252	10.372	17.000	보유 40골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-000-40.png
+568x320	000-40-quote	0.296	Contract	4	1	0	56.252	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-000-40-quote.png
+568x320	000-120	0.296	Growth	6	0	0	56.252	10.372	17.000	보유 120골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-000-120.png
+568x320	000-120-quote	0.296	Contract	4	1	0	56.252	7.542	17.000			보유 120   ·   구매 후 0골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-000-120-quote.png
+568x320	000-120-paid	0.296	Growth	6	0	0	56.252	5.556	17.000	보유 0골드	오늘은 확장을 마쳤어요		확장 완료  -120골드					-	interface/ui-shift-up-000-120-paid.png
+568x320	000-120-paying	0.296	Growth	6	0	0	56.252	5.556	17.000	보유 0골드	오늘은 확장을 마쳤어요		확장 완료  -120골드					-	interface/ui-shift-up-000-120-paying.png
+568x320	000-120-next	0.296	Growth	6	0	0	56.252	10.372	17.000	보유 0골드	오늘은 확장을 마쳤어요							-	interface/ui-shift-up-000-120-next.png
+568x320	100-250	0.296	Growth	6	0	0	56.252	10.372	17.000	보유 250골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-100-250.png
+568x320	100-250-quote	0.296	Contract	4	1	0	56.252	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 250   ·   구매 후 150골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-100-250-quote.png
+568x320	100-250-paid	0.296	Growth	6	0	0	56.252	5.556	17.000	보유 150골드	오늘은 확장을 마쳤어요		쿠키 출근  -100골드					-	interface/ui-shift-up-100-250-paid.png
+568x320	100-250-paying	0.296	Growth	6	0	0	56.252	5.556	17.000	보유 150골드	오늘은 확장을 마쳤어요		쿠키 출근  -100골드					-	interface/ui-shift-up-100-250-paying.png
+568x320	100-250-next	0.296	Growth	6	0	0	56.252	10.372	17.000	보유 150골드	오늘은 확장을 마쳤어요							-	interface/ui-shift-up-100-250-next.png
+568x320	110-1000	0.296	Growth	6	0	0	56.252	10.372	17.000	보유 1,000골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-110-1000.png
+568x320	110-1000-quote	0.296	Contract	4	1	0	56.252	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 1,000   ·   구매 후 760골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-110-1000-quote.png
+568x320	110-1000-paid	0.296	Growth	6	1	0	56.252	5.556	17.000	보유 760골드	오늘은 확장을 마쳤어요		확장 완료  -240골드					-	interface/ui-shift-up-110-1000-paid.png
+568x320	110-1000-paying	0.296	Growth	6	1	0	56.252	5.556	17.000	보유 760골드	오늘은 확장을 마쳤어요		확장 완료  -240골드					-	interface/ui-shift-up-110-1000-paying.png
+568x320	110-1000-next	0.296	Growth	6	1	0	56.252	7.542	17.000	보유 760골드	오늘은 확장을 마쳤어요							-	interface/ui-shift-up-110-1000-next.png
+568x320	111-2000	0.296	Growth	6	1	0	56.252	7.542	17.000	보유 2,000골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-111-2000.png
+568x320	111-2000-quote	0.296	Contract	4	1	0	56.252	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 2,000   ·   구매 후 1,740골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-111-2000-quote.png
+568x320	111-2000-paid	0.296	Growth	6	1	1	56.252	5.556	17.000	보유 1,740골드	오늘은 확장을 마쳤어요		확장 완료  -260골드					-	interface/ui-shift-up-111-2000-paid.png
+568x320	111-2000-paying	0.296	Growth	6	1	1	56.252	5.556	17.000	보유 1,740골드	오늘은 확장을 마쳤어요		확장 완료  -260골드					-	interface/ui-shift-up-111-2000-paying.png
+568x320	111-2000-next	0.296	Growth	6	1	1	56.252	7.542	17.000	보유 1,740골드	오늘은 확장을 마쳤어요							-	interface/ui-shift-up-111-2000-next.png
+568x320	211-200	0.296	Growth	6	1	1	56.252	7.542	17.000	보유 200골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-211-200.png
+568x320	211-200-quote	0.296	Contract	4	1	0	56.252	7.542	17.000			보유 200   ·   구매 후 0골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-211-200-quote.png
+568x320	211-200-paid	0.296	Growth	6	1	2	56.252	5.556	17.000	보유 0골드	오늘은 확장을 마쳤어요		후추 출근  -200골드					-	interface/ui-shift-up-211-200-paid.png
+568x320	211-200-paying	0.296	Growth	6	1	2	56.252	5.556	17.000	보유 0골드	오늘은 확장을 마쳤어요		후추 출근  -200골드					-	interface/ui-shift-up-211-200-paying.png
+568x320	211-200-next	0.296	Growth	6	1	2	56.252	7.542	17.000	보유 0골드	오늘은 확장을 마쳤어요							-	interface/ui-shift-up-211-200-next.png
+568x320	221-440	0.296	Growth	6	1	2	56.252	7.542	17.000	보유 440골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-221-440.png
+568x320	221-440-quote	0.296	Contract	4	1	0	56.252	7.542	17.000			보유 440   ·   구매 후 0골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-221-440-quote.png
+568x320	221-440-paid	0.296	Growth	6	1	3	56.252	5.556	17.000	보유 0골드	두 지점 모두 영업 중		확장 완료  -440골드					-	interface/ui-shift-up-221-440-paid.png
+568x320	221-440-paying	0.296	Growth	6	1	3	56.252	5.556	17.000	보유 0골드	두 지점 모두 영업 중		확장 완료  -440골드					-	interface/ui-shift-up-221-440-paying.png
+568x320	221-440-next	0.296	Growth	6	1	3	56.252	7.542	17.000	보유 0골드	두 지점 모두 영업 중							-	interface/ui-shift-up-221-440-next.png
+568x320	221-1487	0.296	Growth	6	1	2	56.252	7.542	17.000	보유 1,487골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-221-1487.png
+568x320	221-1487-quote	0.296	Contract	4	1	0	56.252	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 1,487   ·   구매 후 1,047골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-221-1487-quote.png
+568x320	221-1487-paid	0.296	Growth	6	1	3	56.252	5.556	17.000	보유 1,047골드	두 지점 모두 영업 중		확장 완료  -440골드					-	interface/ui-shift-up-221-1487-paid.png
+568x320	221-1487-paying	0.296	Growth	6	1	3	56.252	5.556	17.000	보유 1,047골드	두 지점 모두 영업 중		확장 완료  -440골드					-	interface/ui-shift-up-221-1487-paying.png
+568x320	221-1487-next	0.296	Growth	6	1	3	56.252	7.542	17.000	보유 1,047골드	두 지점 모두 영업 중							-	interface/ui-shift-up-221-1487-next.png
+568x320	222-999999999	0.296	Growth	6	1	3	56.252	7.542	17.000	보유 999,999,999골드	두 지점 모두 영업 중							-	interface/ui-shift-up-222-999999999.png
+568x320	000-999999999	0.296	Growth	6	0	0	56.252	10.372	17.000	보유 999,999,999골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-000-999999999.png
+568x320	gear-70	0.296	Equipment	4	0	0	56.252	10.372	72.000	보유 70골드								-	interface/ui-shift-up-gear-70.png
+568x320	gear-70-quote	0.296	Upgrade	3	1	0	56.252	7.542	17.000			보유 70   ·   구매 후 25골드				Buy equipment	on	-	interface/ui-shift-up-gear-70-quote.png
+568x320	gear-70-paid	0.296	Equipment	4	0	0	56.252	5.556	72.000	보유 25골드			진열대 설치  -45골드					-	interface/ui-shift-up-gear-70-paid.png
+568x320	gear-70-paying	0.296	Equipment	4	0	0	56.252	5.556	72.000	보유 25골드			진열대 설치  -45골드					-	interface/ui-shift-up-gear-70-paying.png
+568x320	gear-70-next	0.296	Equipment	4	0	0	56.252	9.316	72.000	보유 25골드								-	interface/ui-shift-up-gear-70-next.png
+568x320	gear-999999999	0.296	Equipment	4	0	0	56.252	10.372	72.000	보유 999,999,999골드								-	interface/ui-shift-up-gear-999999999.png
+568x320	gear-999999999-quote	0.296	Upgrade	3	1	0	56.252	7.542	17.000							Buy equipment	on	-	interface/ui-shift-up-gear-999999999-quote.png
+568x320	gear-999999999-paid	0.296	Equipment	4	0	0	56.252	5.556	72.000	보유 999,999,954골드			진열대 설치  -45골드					-	interface/ui-shift-up-gear-999999999-paid.png
+568x320	gear-999999999-paying	0.296	Equipment	4	0	0	56.252	5.556	72.000	보유 999,999,954골드			진열대 설치  -45골드					-	interface/ui-shift-up-gear-999999999-paying.png
+568x320	gear-999999999-next	0.296	Equipment	4	0	0	56.252	9.316	72.000	보유 999,999,954골드								-	interface/ui-shift-up-gear-999999999-next.png
+640x360	gain-open	0.333	Contract	4	1	0	56.333	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-open.png
+640x360	gain-auto	0.333	Contract	4	1	0	56.333	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-auto.png
+640x360	gain-zero	0.333	Contract	4	1	0	56.333	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-zero.png
+640x360	gain-dear	0.333	Contract	4	1	0	56.333	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-dear.png
+640x360	gain-ticket	0.333	Contract	4	1	0	56.333	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-ticket.png
+640x360	gain-tomorrow	0.333	Contract	4	1	0	56.333	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-tomorrow.png
+640x360	gain-later	0.333	Contract	4	1	0	56.333	7.542	17.000		다음 영업일에 확장할 수 있어요.	보유 80   ·   180골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-later.png
+640x360	gain-cheap	0.333	Contract	4	1	0	56.333	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-cheap.png
+640x360	check-20-equipment	0.333	Upgrade	3	0	0	56.333	9.316	17.000			보유 20   ·   25골드 부족				Buy equipment	off	-	interface/ui-shift-up-check-20-equipment.png
+640x360	check-20-hold	0.333	Upgrade	3	0	0	56.333	5.129	17.000			보유 20   ·   25골드 부족				Buy equipment	off	-	interface/ui-shift-up-check-20-hold.png
+640x360	check-20-study	0.333	Price	2	0	0	56.333	9.316	414.600							Learn	off	-	interface/ui-shift-up-check-20-study.png
+640x360	check-20-lesson	0.333	Price	2	0	0	56.333	5.129	414.600							Learn	off	-	interface/ui-shift-up-check-20-lesson.png
+640x360	check-20-project	0.333	Plan	3	0	0	56.333	9.316	17.000							Invest now	off	-	interface/ui-shift-up-check-20-project.png
+640x360	check-20-invest	0.333	Plan	3	0	0	56.333	5.129	17.000							Invest now	off	-	interface/ui-shift-up-check-20-invest.png
+640x360	check-20-swap	0.333	Contract	4	0	0	56.333	9.316	17.000			보유 20   ·   100골드 부족		목표 변경		Confirm growth	off	-	interface/ui-shift-up-check-20-swap.png
+640x360	check-20-swapped	0.333	Contract	4	0	0	56.333	9.316	17.000			보유 20   ·   100골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-up-check-20-swapped.png
+640x360	check-20-lock	0.333	Contract	4	0	0	56.333	5.129	17.000			보유 20   ·   100골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-up-check-20-lock.png
+640x360	check-45-equipment	0.333	Upgrade	3	1	0	56.333	7.542	17.000			보유 45   ·   구매 후 0골드				Buy equipment	on	-	interface/ui-shift-up-check-45-equipment.png
+640x360	check-45-study	0.333	Price	2	0	0	56.333	9.316	414.600							Learn	off	-	interface/ui-shift-up-check-45-study.png
+640x360	check-45-lesson	0.333	Price	2	0	0	56.333	5.129	414.600							Learn	off	-	interface/ui-shift-up-check-45-lesson.png
+640x360	check-45-project	0.333	Plan	3	0	0	56.333	9.316	17.000							Invest now	off	-	interface/ui-shift-up-check-45-project.png
+640x360	check-45-invest	0.333	Plan	3	0	0	56.333	5.129	17.000							Invest now	off	-	interface/ui-shift-up-check-45-invest.png
+640x360	check-45-swap	0.333	Contract	4	0	0	56.333	9.316	17.000			보유 45   ·   75골드 부족		목표 변경		Confirm growth	off	-	interface/ui-shift-up-check-45-swap.png
+640x360	check-45-swapped	0.333	Contract	4	0	0	56.333	9.316	17.000			보유 45   ·   75골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-up-check-45-swapped.png
+640x360	check-45-lock	0.333	Contract	4	0	0	56.333	5.129	17.000			보유 45   ·   75골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-up-check-45-lock.png
+640x360	check-455-room	0.333	Fitting	3	0	0	56.333	9.316	16.000							Apply style	off	-	interface/ui-shift-up-check-455-room.png
+640x360	check-455-block	0.333	Fitting	3	0	0	56.333	5.129	16.000				195골드 부족			Apply style	off	-	interface/ui-shift-up-check-455-block.png
+640x360	check-650-room	0.333	Fitting	3	0	0	56.333	10.372	16.000							Apply style	on	-	interface/ui-shift-up-check-650-room.png
+640x360	lock-000-ask	0.333	Contract	3	1	0	56.333	7.542	17.000			보유 40   ·   200골드 부족			증축 견적			-	interface/ui-shift-up-lock-000-ask.png
+640x360	lock-000-step	0.333	Contract	4	1	0	56.333	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-lock-000-step.png
+640x360	lock-000-track	0.333	Contract	4	0	0	56.333	9.316	17.000			보유 40   ·   80골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-up-lock-000-track.png
+640x360	lock-000-back	0.333	Contract	3	1	0	56.333	7.542	17.000			보유 40   ·   200골드 부족			증축 견적			-	interface/ui-shift-up-lock-000-back.png
+640x360	lock-000-floor	0.333	Floor	12	1	0	56.333	5.220	17.000									-	interface/ui-shift-up-lock-000-floor.png
+640x360	lock-100-ask	0.333	Contract	3	1	0	56.333	7.542	17.000			보유 230   ·   10골드 부족			채용 견적			-	interface/ui-shift-up-lock-100-ask.png
+640x360	lock-100-step	0.333	Contract	4	1	0	56.333	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 230   ·   구매 후 130골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-lock-100-step.png
+640x360	lock-100-track	0.333	Contract	4	1	0	56.333	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 230   ·   구매 후 130골드		목표 해제		Confirm growth	on	-	interface/ui-shift-up-lock-100-track.png
+640x360	lock-100-back	0.333	Contract	3	1	0	56.333	7.542	17.000			보유 230   ·   10골드 부족			채용 견적			-	interface/ui-shift-up-lock-100-back.png
+640x360	lock-100-floor	0.333	Floor	12	1	0	56.333	5.220	17.000									-	interface/ui-shift-up-lock-100-floor.png
+640x360	lock-110-ask	0.333	Contract	3	1	0	56.333	7.542	17.000			보유 500   ·   구매 후 300골드			증축 견적			-	interface/ui-shift-up-lock-110-ask.png
+640x360	lock-110-step	0.333	Contract	4	1	0	56.333	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 500   ·   구매 후 240골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-lock-110-step.png
+640x360	lock-110-track	0.333	Contract	4	1	0	56.333	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 500   ·   구매 후 240골드		목표 해제		Confirm growth	on	-	interface/ui-shift-up-lock-110-track.png
+640x360	lock-110-back	0.333	Contract	3	1	0	56.333	7.542	17.000			보유 500   ·   구매 후 300골드			증축 견적			-	interface/ui-shift-up-lock-110-back.png
+640x360	lock-110-floor	0.333	Floor	12	1	0	56.333	5.220	17.000									-	interface/ui-shift-up-lock-110-floor.png
+640x360	lock-111-ask	0.333	Contract	3	1	0	56.333	7.542	17.000			보유 275   ·   165골드 부족			증축 견적			-	interface/ui-shift-up-lock-111-ask.png
+640x360	lock-111-step	0.333	Contract	4	1	0	56.333	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 275   ·   구매 후 15골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-lock-111-step.png
+640x360	lock-111-track	0.333	Contract	4	1	0	56.333	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 275   ·   구매 후 15골드		목표 해제		Confirm growth	on	-	interface/ui-shift-up-lock-111-track.png
+640x360	lock-111-back	0.333	Contract	3	1	0	56.333	7.542	17.000			보유 275   ·   165골드 부족			증축 견적			-	interface/ui-shift-up-lock-111-back.png
+640x360	lock-111-floor	0.333	Floor	12	1	0	56.333	5.220	17.000									-	interface/ui-shift-up-lock-111-floor.png
+640x360	lock-211-ask	0.333	Contract	3	1	0	56.333	7.542	17.000			보유 200   ·   240골드 부족			채용 견적			-	interface/ui-shift-up-lock-211-ask.png
+640x360	lock-211-step	0.333	Contract	4	1	0	56.333	7.542	17.000			보유 200   ·   구매 후 0골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-lock-211-step.png
+640x360	lock-211-track	0.333	Contract	4	1	0	56.333	7.542	17.000			보유 200   ·   구매 후 0골드		목표 해제		Confirm growth	on	-	interface/ui-shift-up-lock-211-track.png
+640x360	lock-211-back	0.333	Contract	3	1	0	56.333	7.542	17.000			보유 200   ·   240골드 부족			채용 견적			-	interface/ui-shift-up-lock-211-back.png
+640x360	lock-211-floor	0.333	Floor	12	1	0	56.333	5.220	17.000									-	interface/ui-shift-up-lock-211-floor.png
+640x360	000-40	0.333	Growth	6	0	0	56.333	10.372	17.000	보유 40골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-000-40.png
+640x360	000-40-quote	0.333	Contract	4	1	0	56.333	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-000-40-quote.png
+640x360	000-120	0.333	Growth	6	0	0	56.333	10.372	17.000	보유 120골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-000-120.png
+640x360	000-120-quote	0.333	Contract	4	1	0	56.333	7.542	17.000			보유 120   ·   구매 후 0골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-000-120-quote.png
+640x360	000-120-paid	0.333	Growth	6	0	0	56.333	5.556	17.000	보유 0골드	오늘은 확장을 마쳤어요		확장 완료  -120골드					-	interface/ui-shift-up-000-120-paid.png
+640x360	000-120-paying	0.333	Growth	6	0	0	56.333	5.556	17.000	보유 0골드	오늘은 확장을 마쳤어요		확장 완료  -120골드					-	interface/ui-shift-up-000-120-paying.png
+640x360	000-120-next	0.333	Growth	6	0	0	56.333	10.372	17.000	보유 0골드	오늘은 확장을 마쳤어요							-	interface/ui-shift-up-000-120-next.png
+640x360	100-250	0.333	Growth	6	0	0	56.333	10.372	17.000	보유 250골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-100-250.png
+640x360	100-250-quote	0.333	Contract	4	1	0	56.333	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 250   ·   구매 후 150골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-100-250-quote.png
+640x360	100-250-paid	0.333	Growth	6	0	0	56.333	5.556	17.000	보유 150골드	오늘은 확장을 마쳤어요		쿠키 출근  -100골드					-	interface/ui-shift-up-100-250-paid.png
+640x360	100-250-paying	0.333	Growth	6	0	0	56.333	5.556	17.000	보유 150골드	오늘은 확장을 마쳤어요		쿠키 출근  -100골드					-	interface/ui-shift-up-100-250-paying.png
+640x360	100-250-next	0.333	Growth	6	0	0	56.333	10.372	17.000	보유 150골드	오늘은 확장을 마쳤어요							-	interface/ui-shift-up-100-250-next.png
+640x360	110-1000	0.333	Growth	6	0	0	56.333	10.372	17.000	보유 1,000골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-110-1000.png
+640x360	110-1000-quote	0.333	Contract	4	1	0	56.333	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 1,000   ·   구매 후 760골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-110-1000-quote.png
+640x360	110-1000-paid	0.333	Growth	6	1	0	56.333	5.556	17.000	보유 760골드	오늘은 확장을 마쳤어요		확장 완료  -240골드					-	interface/ui-shift-up-110-1000-paid.png
+640x360	110-1000-paying	0.333	Growth	6	1	0	56.333	5.556	17.000	보유 760골드	오늘은 확장을 마쳤어요		확장 완료  -240골드					-	interface/ui-shift-up-110-1000-paying.png
+640x360	110-1000-next	0.333	Growth	6	1	0	56.333	7.542	17.000	보유 760골드	오늘은 확장을 마쳤어요							-	interface/ui-shift-up-110-1000-next.png
+640x360	111-2000	0.333	Growth	6	1	0	56.333	7.542	17.000	보유 2,000골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-111-2000.png
+640x360	111-2000-quote	0.333	Contract	4	1	0	56.333	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 2,000   ·   구매 후 1,740골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-111-2000-quote.png
+640x360	111-2000-paid	0.333	Growth	6	1	1	56.333	5.556	17.000	보유 1,740골드	오늘은 확장을 마쳤어요		확장 완료  -260골드					-	interface/ui-shift-up-111-2000-paid.png
+640x360	111-2000-paying	0.333	Growth	6	1	1	56.333	5.556	17.000	보유 1,740골드	오늘은 확장을 마쳤어요		확장 완료  -260골드					-	interface/ui-shift-up-111-2000-paying.png
+640x360	111-2000-next	0.333	Growth	6	1	1	56.333	7.542	17.000	보유 1,740골드	오늘은 확장을 마쳤어요							-	interface/ui-shift-up-111-2000-next.png
+640x360	211-200	0.333	Growth	6	1	1	56.333	7.542	17.000	보유 200골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-211-200.png
+640x360	211-200-quote	0.333	Contract	4	1	0	56.333	7.542	17.000			보유 200   ·   구매 후 0골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-211-200-quote.png
+640x360	211-200-paid	0.333	Growth	6	1	2	56.333	5.556	17.000	보유 0골드	오늘은 확장을 마쳤어요		후추 출근  -200골드					-	interface/ui-shift-up-211-200-paid.png
+640x360	211-200-paying	0.333	Growth	6	1	2	56.333	5.556	17.000	보유 0골드	오늘은 확장을 마쳤어요		후추 출근  -200골드					-	interface/ui-shift-up-211-200-paying.png
+640x360	211-200-next	0.333	Growth	6	1	2	56.333	7.542	17.000	보유 0골드	오늘은 확장을 마쳤어요							-	interface/ui-shift-up-211-200-next.png
+640x360	221-440	0.333	Growth	6	1	2	56.333	7.542	17.000	보유 440골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-221-440.png
+640x360	221-440-quote	0.333	Contract	4	1	0	56.333	7.542	17.000			보유 440   ·   구매 후 0골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-221-440-quote.png
+640x360	221-440-paid	0.333	Growth	6	1	3	56.333	5.556	17.000	보유 0골드	두 지점 모두 영업 중		확장 완료  -440골드					-	interface/ui-shift-up-221-440-paid.png
+640x360	221-440-paying	0.333	Growth	6	1	3	56.333	5.556	17.000	보유 0골드	두 지점 모두 영업 중		확장 완료  -440골드					-	interface/ui-shift-up-221-440-paying.png
+640x360	221-440-next	0.333	Growth	6	1	3	56.333	7.542	17.000	보유 0골드	두 지점 모두 영업 중							-	interface/ui-shift-up-221-440-next.png
+640x360	221-1487	0.333	Growth	6	1	2	56.333	7.542	17.000	보유 1,487골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-221-1487.png
+640x360	221-1487-quote	0.333	Contract	4	1	0	56.333	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 1,487   ·   구매 후 1,047골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-221-1487-quote.png
+640x360	221-1487-paid	0.333	Growth	6	1	3	56.333	5.556	17.000	보유 1,047골드	두 지점 모두 영업 중		확장 완료  -440골드					-	interface/ui-shift-up-221-1487-paid.png
+640x360	221-1487-paying	0.333	Growth	6	1	3	56.333	5.556	17.000	보유 1,047골드	두 지점 모두 영업 중		확장 완료  -440골드					-	interface/ui-shift-up-221-1487-paying.png
+640x360	221-1487-next	0.333	Growth	6	1	3	56.333	7.542	17.000	보유 1,047골드	두 지점 모두 영업 중							-	interface/ui-shift-up-221-1487-next.png
+640x360	222-999999999	0.333	Growth	6	1	3	56.333	7.542	17.000	보유 999,999,999골드	두 지점 모두 영업 중							-	interface/ui-shift-up-222-999999999.png
+640x360	000-999999999	0.333	Growth	6	0	0	56.333	10.372	17.000	보유 999,999,999골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-000-999999999.png
+640x360	gear-70	0.333	Equipment	4	0	0	56.333	10.372	72.000	보유 70골드								-	interface/ui-shift-up-gear-70.png
+640x360	gear-70-quote	0.333	Upgrade	3	1	0	56.333	7.542	17.000			보유 70   ·   구매 후 25골드				Buy equipment	on	-	interface/ui-shift-up-gear-70-quote.png
+640x360	gear-70-paid	0.333	Equipment	4	0	0	56.333	5.556	72.000	보유 25골드			진열대 설치  -45골드					-	interface/ui-shift-up-gear-70-paid.png
+640x360	gear-70-paying	0.333	Equipment	4	0	0	56.333	5.556	72.000	보유 25골드			진열대 설치  -45골드					-	interface/ui-shift-up-gear-70-paying.png
+640x360	gear-70-next	0.333	Equipment	4	0	0	56.333	9.316	72.000	보유 25골드								-	interface/ui-shift-up-gear-70-next.png
+640x360	gear-999999999	0.333	Equipment	4	0	0	56.333	10.372	72.000	보유 999,999,999골드								-	interface/ui-shift-up-gear-999999999.png
+640x360	gear-999999999-quote	0.333	Upgrade	3	1	0	56.333	7.542	17.000							Buy equipment	on	-	interface/ui-shift-up-gear-999999999-quote.png
+640x360	gear-999999999-paid	0.333	Equipment	4	0	0	56.333	5.556	72.000	보유 999,999,954골드			진열대 설치  -45골드					-	interface/ui-shift-up-gear-999999999-paid.png
+640x360	gear-999999999-paying	0.333	Equipment	4	0	0	56.333	5.556	72.000	보유 999,999,954골드			진열대 설치  -45골드					-	interface/ui-shift-up-gear-999999999-paying.png
+640x360	gear-999999999-next	0.333	Equipment	4	0	0	56.333	9.316	72.000	보유 999,999,954골드								-	interface/ui-shift-up-gear-999999999-next.png
+852x393	gain-open	0.402	Contract	4	1	0	56.258	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-open.png
+852x393	gain-auto	0.402	Contract	4	1	0	56.258	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-auto.png
+852x393	gain-zero	0.402	Contract	4	1	0	56.258	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-zero.png
+852x393	gain-dear	0.402	Contract	4	1	0	56.258	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-dear.png
+852x393	gain-ticket	0.402	Contract	4	1	0	56.258	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-ticket.png
+852x393	gain-tomorrow	0.402	Contract	4	1	0	56.258	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-tomorrow.png
+852x393	gain-later	0.402	Contract	4	1	0	56.258	7.542	17.000		다음 영업일에 확장할 수 있어요.	보유 80   ·   180골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-later.png
+852x393	gain-cheap	0.402	Contract	4	1	0	56.258	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-cheap.png
+852x393	check-20-equipment	0.402	Upgrade	3	0	0	56.258	9.316	17.000			보유 20   ·   25골드 부족				Buy equipment	off	-	interface/ui-shift-up-check-20-equipment.png
+852x393	check-20-hold	0.402	Upgrade	3	0	0	56.258	5.129	17.000			보유 20   ·   25골드 부족				Buy equipment	off	-	interface/ui-shift-up-check-20-hold.png
+852x393	check-20-study	0.402	Price	2	0	0	56.258	9.316	349.544							Learn	off	-	interface/ui-shift-up-check-20-study.png
+852x393	check-20-lesson	0.402	Price	2	0	0	56.258	5.129	349.544							Learn	off	-	interface/ui-shift-up-check-20-lesson.png
+852x393	check-20-project	0.402	Plan	3	0	0	56.258	9.316	17.000							Invest now	off	-	interface/ui-shift-up-check-20-project.png
+852x393	check-20-invest	0.402	Plan	3	0	0	56.258	5.129	17.000							Invest now	off	-	interface/ui-shift-up-check-20-invest.png
+852x393	check-20-swap	0.402	Contract	4	0	0	56.258	9.316	17.000			보유 20   ·   100골드 부족		목표 변경		Confirm growth	off	-	interface/ui-shift-up-check-20-swap.png
+852x393	check-20-swapped	0.402	Contract	4	0	0	56.258	9.316	17.000			보유 20   ·   100골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-up-check-20-swapped.png
+852x393	check-20-lock	0.402	Contract	4	0	0	56.258	5.129	17.000			보유 20   ·   100골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-up-check-20-lock.png
+852x393	check-45-equipment	0.402	Upgrade	3	1	0	56.258	7.542	17.000			보유 45   ·   구매 후 0골드				Buy equipment	on	-	interface/ui-shift-up-check-45-equipment.png
+852x393	check-45-study	0.402	Price	2	0	0	56.258	9.316	349.544							Learn	off	-	interface/ui-shift-up-check-45-study.png
+852x393	check-45-lesson	0.402	Price	2	0	0	56.258	5.129	349.544							Learn	off	-	interface/ui-shift-up-check-45-lesson.png
+852x393	check-45-project	0.402	Plan	3	0	0	56.258	9.316	17.000							Invest now	off	-	interface/ui-shift-up-check-45-project.png
+852x393	check-45-invest	0.402	Plan	3	0	0	56.258	5.129	17.000							Invest now	off	-	interface/ui-shift-up-check-45-invest.png
+852x393	check-45-swap	0.402	Contract	4	0	0	56.258	9.316	17.000			보유 45   ·   75골드 부족		목표 변경		Confirm growth	off	-	interface/ui-shift-up-check-45-swap.png
+852x393	check-45-swapped	0.402	Contract	4	0	0	56.258	9.316	17.000			보유 45   ·   75골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-up-check-45-swapped.png
+852x393	check-45-lock	0.402	Contract	4	0	0	56.258	5.129	17.000			보유 45   ·   75골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-up-check-45-lock.png
+852x393	check-455-room	0.402	Fitting	3	0	0	56.258	9.316	16.000							Apply style	off	-	interface/ui-shift-up-check-455-room.png
+852x393	check-455-block	0.402	Fitting	3	0	0	56.258	5.129	16.000				195골드 부족			Apply style	off	-	interface/ui-shift-up-check-455-block.png
+852x393	check-650-room	0.402	Fitting	3	0	0	56.258	10.372	16.000							Apply style	on	-	interface/ui-shift-up-check-650-room.png
+852x393	lock-000-ask	0.402	Contract	3	1	0	56.258	7.542	17.000			보유 40   ·   200골드 부족			증축 견적			-	interface/ui-shift-up-lock-000-ask.png
+852x393	lock-000-step	0.402	Contract	4	1	0	56.258	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-lock-000-step.png
+852x393	lock-000-track	0.402	Contract	4	0	0	56.258	9.316	17.000			보유 40   ·   80골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-up-lock-000-track.png
+852x393	lock-000-back	0.402	Contract	3	1	0	56.258	7.542	17.000			보유 40   ·   200골드 부족			증축 견적			-	interface/ui-shift-up-lock-000-back.png
+852x393	lock-000-floor	0.402	Floor	12	1	0	56.258	5.220	17.000									-	interface/ui-shift-up-lock-000-floor.png
+852x393	lock-100-ask	0.402	Contract	3	1	0	56.258	7.542	17.000			보유 230   ·   10골드 부족			채용 견적			-	interface/ui-shift-up-lock-100-ask.png
+852x393	lock-100-step	0.402	Contract	4	1	0	56.258	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 230   ·   구매 후 130골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-lock-100-step.png
+852x393	lock-100-track	0.402	Contract	4	1	0	56.258	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 230   ·   구매 후 130골드		목표 해제		Confirm growth	on	-	interface/ui-shift-up-lock-100-track.png
+852x393	lock-100-back	0.402	Contract	3	1	0	56.258	7.542	17.000			보유 230   ·   10골드 부족			채용 견적			-	interface/ui-shift-up-lock-100-back.png
+852x393	lock-100-floor	0.402	Floor	12	1	0	56.258	5.220	17.000									-	interface/ui-shift-up-lock-100-floor.png
+852x393	lock-110-ask	0.402	Contract	3	1	0	56.258	7.542	17.000			보유 500   ·   구매 후 300골드			증축 견적			-	interface/ui-shift-up-lock-110-ask.png
+852x393	lock-110-step	0.402	Contract	4	1	0	56.258	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 500   ·   구매 후 240골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-lock-110-step.png
+852x393	lock-110-track	0.402	Contract	4	1	0	56.258	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 500   ·   구매 후 240골드		목표 해제		Confirm growth	on	-	interface/ui-shift-up-lock-110-track.png
+852x393	lock-110-back	0.402	Contract	3	1	0	56.258	7.542	17.000			보유 500   ·   구매 후 300골드			증축 견적			-	interface/ui-shift-up-lock-110-back.png
+852x393	lock-110-floor	0.402	Floor	12	1	0	56.258	5.220	17.000									-	interface/ui-shift-up-lock-110-floor.png
+852x393	lock-111-ask	0.402	Contract	3	1	0	56.258	7.542	17.000			보유 275   ·   165골드 부족			증축 견적			-	interface/ui-shift-up-lock-111-ask.png
+852x393	lock-111-step	0.402	Contract	4	1	0	56.258	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 275   ·   구매 후 15골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-lock-111-step.png
+852x393	lock-111-track	0.402	Contract	4	1	0	56.258	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 275   ·   구매 후 15골드		목표 해제		Confirm growth	on	-	interface/ui-shift-up-lock-111-track.png
+852x393	lock-111-back	0.402	Contract	3	1	0	56.258	7.542	17.000			보유 275   ·   165골드 부족			증축 견적			-	interface/ui-shift-up-lock-111-back.png
+852x393	lock-111-floor	0.402	Floor	12	1	0	56.258	5.220	17.000									-	interface/ui-shift-up-lock-111-floor.png
+852x393	lock-211-ask	0.402	Contract	3	1	0	56.258	7.542	17.000			보유 200   ·   240골드 부족			채용 견적			-	interface/ui-shift-up-lock-211-ask.png
+852x393	lock-211-step	0.402	Contract	4	1	0	56.258	7.542	17.000			보유 200   ·   구매 후 0골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-lock-211-step.png
+852x393	lock-211-track	0.402	Contract	4	1	0	56.258	7.542	17.000			보유 200   ·   구매 후 0골드		목표 해제		Confirm growth	on	-	interface/ui-shift-up-lock-211-track.png
+852x393	lock-211-back	0.402	Contract	3	1	0	56.258	7.542	17.000			보유 200   ·   240골드 부족			채용 견적			-	interface/ui-shift-up-lock-211-back.png
+852x393	lock-211-floor	0.402	Floor	12	1	0	56.258	5.220	17.000									-	interface/ui-shift-up-lock-211-floor.png
+852x393	000-40	0.402	Growth	6	0	0	56.258	10.372	17.000	보유 40골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-000-40.png
+852x393	000-40-quote	0.402	Contract	4	1	0	56.258	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-000-40-quote.png
+852x393	000-120	0.402	Growth	6	0	0	56.258	10.372	17.000	보유 120골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-000-120.png
+852x393	000-120-quote	0.402	Contract	4	1	0	56.258	7.542	17.000			보유 120   ·   구매 후 0골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-000-120-quote.png
+852x393	000-120-paid	0.402	Growth	6	0	0	56.258	5.556	17.000	보유 0골드	오늘은 확장을 마쳤어요		확장 완료  -120골드					-	interface/ui-shift-up-000-120-paid.png
+852x393	000-120-paying	0.402	Growth	6	0	0	56.258	5.556	17.000	보유 0골드	오늘은 확장을 마쳤어요		확장 완료  -120골드					-	interface/ui-shift-up-000-120-paying.png
+852x393	000-120-next	0.402	Growth	6	0	0	56.258	10.372	17.000	보유 0골드	오늘은 확장을 마쳤어요							-	interface/ui-shift-up-000-120-next.png
+852x393	100-250	0.402	Growth	6	0	0	56.258	10.372	17.000	보유 250골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-100-250.png
+852x393	100-250-quote	0.402	Contract	4	1	0	56.258	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 250   ·   구매 후 150골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-100-250-quote.png
+852x393	100-250-paid	0.402	Growth	6	0	0	56.258	5.556	17.000	보유 150골드	오늘은 확장을 마쳤어요		쿠키 출근  -100골드					-	interface/ui-shift-up-100-250-paid.png
+852x393	100-250-paying	0.402	Growth	6	0	0	56.258	5.556	17.000	보유 150골드	오늘은 확장을 마쳤어요		쿠키 출근  -100골드					-	interface/ui-shift-up-100-250-paying.png
+852x393	100-250-next	0.402	Growth	6	0	0	56.258	10.372	17.000	보유 150골드	오늘은 확장을 마쳤어요							-	interface/ui-shift-up-100-250-next.png
+852x393	110-1000	0.402	Growth	6	0	0	56.258	10.372	17.000	보유 1,000골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-110-1000.png
+852x393	110-1000-quote	0.402	Contract	4	1	0	56.258	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 1,000   ·   구매 후 760골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-110-1000-quote.png
+852x393	110-1000-paid	0.402	Growth	6	1	0	56.258	5.556	17.000	보유 760골드	오늘은 확장을 마쳤어요		확장 완료  -240골드					-	interface/ui-shift-up-110-1000-paid.png
+852x393	110-1000-paying	0.402	Growth	6	1	0	56.258	5.556	17.000	보유 760골드	오늘은 확장을 마쳤어요		확장 완료  -240골드					-	interface/ui-shift-up-110-1000-paying.png
+852x393	110-1000-next	0.402	Growth	6	1	0	56.258	7.542	17.000	보유 760골드	오늘은 확장을 마쳤어요							-	interface/ui-shift-up-110-1000-next.png
+852x393	111-2000	0.402	Growth	6	1	0	56.258	7.542	17.000	보유 2,000골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-111-2000.png
+852x393	111-2000-quote	0.402	Contract	4	1	0	56.258	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 2,000   ·   구매 후 1,740골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-111-2000-quote.png
+852x393	111-2000-paid	0.402	Growth	6	1	1	56.258	5.556	17.000	보유 1,740골드	오늘은 확장을 마쳤어요		확장 완료  -260골드					-	interface/ui-shift-up-111-2000-paid.png
+852x393	111-2000-paying	0.402	Growth	6	1	1	56.258	5.556	17.000	보유 1,740골드	오늘은 확장을 마쳤어요		확장 완료  -260골드					-	interface/ui-shift-up-111-2000-paying.png
+852x393	111-2000-next	0.402	Growth	6	1	1	56.258	7.542	17.000	보유 1,740골드	오늘은 확장을 마쳤어요							-	interface/ui-shift-up-111-2000-next.png
+852x393	211-200	0.402	Growth	6	1	1	56.258	7.542	17.000	보유 200골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-211-200.png
+852x393	211-200-quote	0.402	Contract	4	1	0	56.258	7.542	17.000			보유 200   ·   구매 후 0골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-211-200-quote.png
+852x393	211-200-paid	0.402	Growth	6	1	2	56.258	5.556	17.000	보유 0골드	오늘은 확장을 마쳤어요		후추 출근  -200골드					-	interface/ui-shift-up-211-200-paid.png
+852x393	211-200-paying	0.402	Growth	6	1	2	56.258	5.556	17.000	보유 0골드	오늘은 확장을 마쳤어요		후추 출근  -200골드					-	interface/ui-shift-up-211-200-paying.png
+852x393	211-200-next	0.402	Growth	6	1	2	56.258	7.542	17.000	보유 0골드	오늘은 확장을 마쳤어요							-	interface/ui-shift-up-211-200-next.png
+852x393	221-440	0.402	Growth	6	1	2	56.258	7.542	17.000	보유 440골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-221-440.png
+852x393	221-440-quote	0.402	Contract	4	1	0	56.258	7.542	17.000			보유 440   ·   구매 후 0골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-221-440-quote.png
+852x393	221-440-paid	0.402	Growth	6	1	3	56.258	5.556	17.000	보유 0골드	두 지점 모두 영업 중		확장 완료  -440골드					-	interface/ui-shift-up-221-440-paid.png
+852x393	221-440-paying	0.402	Growth	6	1	3	56.258	5.556	17.000	보유 0골드	두 지점 모두 영업 중		확장 완료  -440골드					-	interface/ui-shift-up-221-440-paying.png
+852x393	221-440-next	0.402	Growth	6	1	3	56.258	7.542	17.000	보유 0골드	두 지점 모두 영업 중							-	interface/ui-shift-up-221-440-next.png
+852x393	221-1487	0.402	Growth	6	1	2	56.258	7.542	17.000	보유 1,487골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-221-1487.png
+852x393	221-1487-quote	0.402	Contract	4	1	0	56.258	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 1,487   ·   구매 후 1,047골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-221-1487-quote.png
+852x393	221-1487-paid	0.402	Growth	6	1	3	56.258	5.556	17.000	보유 1,047골드	두 지점 모두 영업 중		확장 완료  -440골드					-	interface/ui-shift-up-221-1487-paid.png
+852x393	221-1487-paying	0.402	Growth	6	1	3	56.258	5.556	17.000	보유 1,047골드	두 지점 모두 영업 중		확장 완료  -440골드					-	interface/ui-shift-up-221-1487-paying.png
+852x393	221-1487-next	0.402	Growth	6	1	3	56.258	7.542	17.000	보유 1,047골드	두 지점 모두 영업 중							-	interface/ui-shift-up-221-1487-next.png
+852x393	222-999999999	0.402	Growth	6	1	3	56.258	7.542	17.000	보유 999,999,999골드	두 지점 모두 영업 중							-	interface/ui-shift-up-222-999999999.png
+852x393	000-999999999	0.402	Growth	6	0	0	56.258	10.372	17.000	보유 999,999,999골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-000-999999999.png
+852x393	gear-70	0.402	Equipment	4	0	0	56.258	10.372	72.000	보유 70골드								-	interface/ui-shift-up-gear-70.png
+852x393	gear-70-quote	0.402	Upgrade	3	1	0	56.258	7.542	17.000			보유 70   ·   구매 후 25골드				Buy equipment	on	-	interface/ui-shift-up-gear-70-quote.png
+852x393	gear-70-paid	0.402	Equipment	4	0	0	56.258	5.556	72.000	보유 25골드			진열대 설치  -45골드					-	interface/ui-shift-up-gear-70-paid.png
+852x393	gear-70-paying	0.402	Equipment	4	0	0	56.258	5.556	72.000	보유 25골드			진열대 설치  -45골드					-	interface/ui-shift-up-gear-70-paying.png
+852x393	gear-70-next	0.402	Equipment	4	0	0	56.258	9.316	72.000	보유 25골드								-	interface/ui-shift-up-gear-70-next.png
+852x393	gear-999999999	0.402	Equipment	4	0	0	56.258	10.372	72.000	보유 999,999,999골드								-	interface/ui-shift-up-gear-999999999.png
+852x393	gear-999999999-quote	0.402	Upgrade	3	1	0	56.258	7.542	17.000							Buy equipment	on	-	interface/ui-shift-up-gear-999999999-quote.png
+852x393	gear-999999999-paid	0.402	Equipment	4	0	0	56.258	5.556	72.000	보유 999,999,954골드			진열대 설치  -45골드					-	interface/ui-shift-up-gear-999999999-paid.png
+852x393	gear-999999999-paying	0.402	Equipment	4	0	0	56.258	5.556	72.000	보유 999,999,954골드			진열대 설치  -45골드					-	interface/ui-shift-up-gear-999999999-paying.png
+852x393	gear-999999999-next	0.402	Equipment	4	0	0	56.258	9.316	72.000	보유 999,999,954골드								-	interface/ui-shift-up-gear-999999999-next.png
+1136x640	gain-open	0.592	Contract	4	1	0	56.252	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	매장 증축 | 달력에 표시 | 비용 120골드 | 보유 40   ·   80골드 부족 | 다음 날부터 손님이 2명 더 와요. | 메뉴 3→5칸 · 알바 한 자리 추가 | 돌아가기 | 오늘 4개 팔면 예상 이익 +26골드 | 매장 증축	interface/ui-shift-up-gain-open.png
+1136x640	gain-auto	0.592	Contract	4	1	0	56.252	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	매장 증축 | 달력에 표시 | 비용 120골드 | 보유 40   ·   80골드 부족 | 다음 날부터 손님이 2명 더 와요. | 메뉴 3→5칸 · 알바 한 자리 추가 | 돌아가기 | 오늘 4개 팔면 예상 이익 +26골드 | 매장 증축	interface/ui-shift-up-gain-auto.png
+1136x640	gain-zero	0.592	Contract	4	1	0	56.252	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	매장 증축 | 달력에 표시 | 비용 120골드 | 보유 40   ·   80골드 부족 | 다음 날부터 손님이 2명 더 와요. | 메뉴 3→5칸 · 알바 한 자리 추가 | 돌아가기 | 치즈빵 보충 목표를 확인해요. | 매장 증축	interface/ui-shift-up-gain-zero.png
+1136x640	gain-dear	0.592	Contract	4	1	0	56.252	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	매장 증축 | 달력에 표시 | 비용 120골드 | 보유 40   ·   80골드 부족 | 다음 날부터 손님이 2명 더 와요. | 메뉴 3→5칸 · 알바 한 자리 추가 | 돌아가기 | 손님 예산에 맞춰 가격을 내려 보세요. | 매장 증축	interface/ui-shift-up-gain-dear.png
+1136x640	gain-ticket	0.592	Contract	4	1	0	56.252	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	매장 증축 | 달력에 표시 | 비용 120골드 | 보유 40   ·   80골드 부족 | 다음 날부터 손님이 2명 더 와요. | 메뉴 3→5칸 · 알바 한 자리 추가 | 돌아가기 | 지금 팔면 +10골드 | 매장 증축	interface/ui-shift-up-gain-ticket.png
+1136x640	gain-tomorrow	0.592	Contract	4	1	0	56.252	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	매장 증축 | 달력에 표시 | 비용 120골드 | 보유 40   ·   80골드 부족 | 다음 날부터 손님이 2명 더 와요. | 메뉴 3→5칸 · 알바 한 자리 추가 | 돌아가기 | 내일 5개 팔면 예상 이익 +44골드 | 매장 증축	interface/ui-shift-up-gain-tomorrow.png
+1136x640	gain-later	0.592	Contract	4	1	0	56.252	7.542	17.000		다음 영업일에 확장할 수 있어요.	보유 80   ·   180골드 부족		달력에 표시		Confirm growth	off	매장 증축 | 달력에 표시 | 비용 260골드 | 보유 80   ·   180골드 부족 | 다음 날부터 손님이 2명 더 와요. | 메뉴 5→7칸 · 알바 한 자리 추가 | 돌아가기 | 다음 영업일에 확장할 수 있어요. | 매장 증축	interface/ui-shift-up-gain-later.png
+1136x640	gain-cheap	0.592	Contract	4	1	0	56.252	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	매장 증축 | 달력에 표시 | 비용 120골드 | 보유 40   ·   80골드 부족 | 다음 날부터 손님이 2명 더 와요. | 메뉴 3→5칸 · 알바 한 자리 추가 | 돌아가기 | 오늘 5개 팔면 예상 이익 +18골드 | 매장 증축	interface/ui-shift-up-gain-cheap.png
+1136x640	check-20-equipment	0.592	Upgrade	3	0	0	56.252	9.316	17.000			보유 20   ·   25골드 부족				Buy equipment	off	진열대 바꾸기 | 비용 45골드 | 보유 20   ·   25골드 부족 | 지금 0/6칸 사용 · 설치하면 10칸 | 돌아가기 | 설치하기	interface/ui-shift-up-check-20-equipment.png
+1136x640	check-20-hold	0.592	Upgrade	3	0	0	56.252	5.129	17.000			보유 20   ·   25골드 부족				Buy equipment	off	진열대 바꾸기 | 비용 45골드 | 보유 20   ·   25골드 부족 | 25골드 더 모아 주세요. | 돌아가기 | 설치하기	interface/ui-shift-up-check-20-hold.png
+1136x640	check-20-study	0.592	Price	2	0	0	56.252	9.316	376.736							Learn	off	멜론빵 | 2개 | 1개 | 1개 | 한 개 원가 11골드   ·   굽기 12초 | 판매가 30골드    ·    보유 20골드 | 280골드 더 필요해요 | 300골드로 배우기	interface/ui-shift-up-check-20-study.png
+1136x640	check-20-lesson	0.592	Price	2	0	0	56.252	5.129	376.736							Learn	off	멜론빵 | 2개 | 1개 | 1개 | 한 개 원가 11골드   ·   굽기 12초 | 판매가 30골드    ·    보유 20골드 | 280골드 더 필요해요 | 300골드로 배우기	interface/ui-shift-up-check-20-lesson.png
+1136x640	check-20-project	0.592	Plan	3	0	0	56.252	9.316	17.000							Invest now	off	매장 증축 | 내 목표   ·   비용 120골드 | 보유 20골드 | 손님 2명 · 알바 한 자리 · 메뉴 2종 추가 | 100골드 더 모아요 | 돌아가기 | 구매하기	interface/ui-shift-up-check-20-project.png
+1136x640	check-20-invest	0.592	Plan	3	0	0	56.252	5.129	17.000							Invest now	off	매장 증축 | 내 목표   ·   비용 120골드 | 보유 20골드 | 손님 2명 · 알바 한 자리 · 메뉴 2종 추가 | 100골드 더 모아요 | 돌아가기 | 구매하기	interface/ui-shift-up-check-20-invest.png
+1136x640	check-20-swap	0.592	Contract	4	0	0	56.252	9.316	17.000			보유 20   ·   100골드 부족		목표 변경		Confirm growth	off	매장 증축 | 목표 변경 | 비용 120골드 | 보유 20   ·   100골드 부족 | 다음 날부터 손님이 2명 더 와요. | 메뉴 3→5칸 · 알바 한 자리 추가 | 돌아가기 | 오늘 4개 팔면 예상 이익 +26골드 | 매장 증축	interface/ui-shift-up-check-20-swap.png
+1136x640	check-20-swapped	0.592	Contract	4	0	0	56.252	9.316	17.000			보유 20   ·   100골드 부족		목표 해제		Confirm growth	off	매장 증축 | 목표 해제 | 비용 120골드 | 보유 20   ·   100골드 부족 | 다음 날부터 손님이 2명 더 와요. | 메뉴 3→5칸 · 알바 한 자리 추가 | 돌아가기 | 오늘 4개 팔면 예상 이익 +26골드 | 매장 증축	interface/ui-shift-up-check-20-swapped.png
+1136x640	check-20-lock	0.592	Contract	4	0	0	56.252	5.129	17.000			보유 20   ·   100골드 부족		목표 해제		Confirm growth	off	매장 증축 | 목표 해제 | 비용 120골드 | 보유 20   ·   100골드 부족 | 다음 날부터 손님이 2명 더 와요. | 메뉴 3→5칸 · 알바 한 자리 추가 | 돌아가기 | 100골드 더 모아 주세요. | 매장 증축	interface/ui-shift-up-check-20-lock.png
+1136x640	check-45-equipment	0.592	Upgrade	3	1	0	56.252	7.542	17.000			보유 45   ·   구매 후 0골드				Buy equipment	on	진열대 바꾸기 | 비용 45골드 | 보유 45   ·   구매 후 0골드 | 지금 0/6칸 사용 · 설치하면 10칸 | 구매 후 0골드 · 치즈빵 원가 5골드 부족 | 돌아가기 | 설치하기	interface/ui-shift-up-check-45-equipment.png
+1136x640	check-45-study	0.592	Price	2	0	0	56.252	9.316	376.736							Learn	off	멜론빵 | 2개 | 1개 | 1개 | 한 개 원가 11골드   ·   굽기 12초 | 판매가 30골드    ·    보유 45골드 | 255골드 더 필요해요 | 300골드로 배우기	interface/ui-shift-up-check-45-study.png
+1136x640	check-45-lesson	0.592	Price	2	0	0	56.252	5.129	376.736							Learn	off	멜론빵 | 2개 | 1개 | 1개 | 한 개 원가 11골드   ·   굽기 12초 | 판매가 30골드    ·    보유 45골드 | 255골드 더 필요해요 | 300골드로 배우기	interface/ui-shift-up-check-45-lesson.png
+1136x640	check-45-project	0.592	Plan	3	0	0	56.252	9.316	17.000							Invest now	off	매장 증축 | 내 목표   ·   비용 120골드 | 보유 45골드 | 손님 2명 · 알바 한 자리 · 메뉴 2종 추가 | 75골드 더 모아요 | 돌아가기 | 구매하기	interface/ui-shift-up-check-45-project.png
+1136x640	check-45-invest	0.592	Plan	3	0	0	56.252	5.129	17.000							Invest now	off	매장 증축 | 내 목표   ·   비용 120골드 | 보유 45골드 | 손님 2명 · 알바 한 자리 · 메뉴 2종 추가 | 75골드 더 모아요 | 돌아가기 | 구매하기	interface/ui-shift-up-check-45-invest.png
+1136x640	check-45-swap	0.592	Contract	4	0	0	56.252	9.316	17.000			보유 45   ·   75골드 부족		목표 변경		Confirm growth	off	매장 증축 | 목표 변경 | 비용 120골드 | 보유 45   ·   75골드 부족 | 다음 날부터 손님이 2명 더 와요. | 메뉴 3→5칸 · 알바 한 자리 추가 | 돌아가기 | 오늘 4개 팔면 예상 이익 +26골드 | 매장 증축	interface/ui-shift-up-check-45-swap.png
+1136x640	check-45-swapped	0.592	Contract	4	0	0	56.252	9.316	17.000			보유 45   ·   75골드 부족		목표 해제		Confirm growth	off	매장 증축 | 목표 해제 | 비용 120골드 | 보유 45   ·   75골드 부족 | 다음 날부터 손님이 2명 더 와요. | 메뉴 3→5칸 · 알바 한 자리 추가 | 돌아가기 | 오늘 4개 팔면 예상 이익 +26골드 | 매장 증축	interface/ui-shift-up-check-45-swapped.png
+1136x640	check-45-lock	0.592	Contract	4	0	0	56.252	5.129	17.000			보유 45   ·   75골드 부족		목표 해제		Confirm growth	off	매장 증축 | 목표 해제 | 비용 120골드 | 보유 45   ·   75골드 부족 | 다음 날부터 손님이 2명 더 와요. | 메뉴 3→5칸 · 알바 한 자리 추가 | 돌아가기 | 75골드 더 모아 주세요. | 매장 증축	interface/ui-shift-up-check-45-lock.png
+1136x640	check-455-room	0.592	Fitting	3	0	0	56.252	9.316	16.000							Apply style	off	꽃집 창가   ·   195골드 부족 | 다시 고르기 | 650골드로 꾸미기	interface/ui-shift-up-check-455-room.png
+1136x640	check-455-block	0.592	Fitting	3	0	0	56.252	5.129	16.000				195골드 부족			Apply style	off	꽃집 창가   ·   195골드 부족 | 다시 고르기 | 650골드로 꾸미기 | 195골드 부족	interface/ui-shift-up-check-455-block.png
+1136x640	check-650-room	0.592	Fitting	3	0	0	56.252	10.372	16.000							Apply style	on	꽃집 창가   ·   재료비 4골드 부족 | 다시 고르기 | 650골드로 꾸미기	interface/ui-shift-up-check-650-room.png
+1136x640	lock-000-ask	0.592	Contract	3	1	0	56.252	7.542	17.000			보유 40   ·   200골드 부족			증축 견적			역 앞점 열기 | 비용 240골드 | 보유 40   ·   200골드 부족 | 식빵 한 개에 8골드를 받아요. | 진열된 빵을 하루 3개까지 보내요. | 돌아가기 | 먼저 매장을 넓혀요. | 증축 견적	interface/ui-shift-up-lock-000-ask.png
+1136x640	lock-000-step	0.592	Contract	4	1	0	56.252	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	매장 증축 | 달력에 표시 | 비용 120골드 | 보유 40   ·   80골드 부족 | 다음 날부터 손님이 2명 더 와요. | 메뉴 3→5칸 · 알바 한 자리 추가 | 돌아가기 | 오늘 5개 팔면 예상 이익 +42골드 | 매장 증축	interface/ui-shift-up-lock-000-step.png
+1136x640	lock-000-track	0.592	Contract	4	0	0	56.252	9.316	17.000			보유 40   ·   80골드 부족		목표 해제		Confirm growth	off	매장 증축 | 목표 해제 | 비용 120골드 | 보유 40   ·   80골드 부족 | 다음 날부터 손님이 2명 더 와요. | 메뉴 3→5칸 · 알바 한 자리 추가 | 돌아가기 | 오늘 5개 팔면 예상 이익 +42골드 | 매장 증축	interface/ui-shift-up-lock-000-track.png
+1136x640	lock-000-back	0.592	Contract	3	1	0	56.252	7.542	17.000			보유 40   ·   200골드 부족			증축 견적			역 앞점 열기 | 비용 240골드 | 보유 40   ·   200골드 부족 | 식빵 한 개에 8골드를 받아요. | 진열된 빵을 하루 3개까지 보내요. | 돌아가기 | 먼저 매장을 넓혀요. | 증축 견적	interface/ui-shift-up-lock-000-back.png
+1136x640	lock-000-floor	0.592	Floor	12	1	0	56.252	5.220	17.000									12일 · 투자 보기 | 증축 80골드 더 | 40 | 분당 0 | 예상 구매 3명 · 재료비 12골드 | 직접 운영 | 장부 | 설정 | 판매 | 0/9 | 마을 | 레시피 · 3개 | 치즈빵 | 0/1 | 0/1 | 0 | 재료 담기 | 배치	interface/ui-shift-up-lock-000-floor.png
+1136x640	lock-100-ask	0.592	Contract	3	1	0	56.252	7.542	17.000			보유 230   ·   10골드 부족			채용 견적			역 앞점 열기 | 비용 240골드 | 보유 230   ·   10골드 부족 | 식빵 한 개에 8골드를 받아요. | 진열된 빵을 하루 3개까지 보내요. | 돌아가기 | 쿠키 채용이 먼저예요. | 채용 견적	interface/ui-shift-up-lock-100-ask.png
+1136x640	lock-100-step	0.592	Contract	4	1	0	56.252	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 230   ·   구매 후 130골드		달력에 표시		Confirm growth	on	쿠키 채용 | 달력에 표시 | 비용 100골드 | 보유 230   ·   구매 후 130골드 | 일한 시간 20초마다 1골드예요. | 계산부터 맡아요. 업무는 바꿀 수 있어요. | 돌아가기 | 오늘의 확장 기회를 사용해요. | 쿠키 채용	interface/ui-shift-up-lock-100-step.png
+1136x640	lock-100-track	0.592	Contract	4	1	0	56.252	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 230   ·   구매 후 130골드		목표 해제		Confirm growth	on	쿠키 채용 | 목표 해제 | 비용 100골드 | 보유 230   ·   구매 후 130골드 | 일한 시간 20초마다 1골드예요. | 계산부터 맡아요. 업무는 바꿀 수 있어요. | 돌아가기 | 오늘의 확장 기회를 사용해요. | 쿠키 채용	interface/ui-shift-up-lock-100-track.png
+1136x640	lock-100-back	0.592	Contract	3	1	0	56.252	7.542	17.000			보유 230   ·   10골드 부족			채용 견적			역 앞점 열기 | 비용 240골드 | 보유 230   ·   10골드 부족 | 식빵 한 개에 8골드를 받아요. | 진열된 빵을 하루 3개까지 보내요. | 돌아가기 | 쿠키 채용이 먼저예요. | 채용 견적	interface/ui-shift-up-lock-100-back.png
+1136x640	lock-100-floor	0.592	Floor	12	1	0	56.252	5.220	17.000									12일 · 투자 보기 | 채용 가능 | 230 | 분당 0 | 예상 구매 5명 · 재료비 12골드 | 직접 운영 | 장부 | 설정 | 판매 | 0/9 | 마을 | 레시피 · 3개 | 치즈빵 | 0/1 | 0/1 | 0 | 재료 담기 | 배치	interface/ui-shift-up-lock-100-floor.png
+1136x640	lock-110-ask	0.592	Contract	3	1	0	56.252	7.542	17.000			보유 500   ·   구매 후 300골드			증축 견적			후추 채용 | 비용 200골드 | 보유 500   ·   구매 후 300골드 | 일한 시간 20초마다 1골드예요. | 진열부터 맡아요. 업무는 바꿀 수 있어요. | 돌아가기 | 먼저 매장을 넓혀요. | 증축 견적	interface/ui-shift-up-lock-110-ask.png
+1136x640	lock-110-step	0.592	Contract	4	1	0	56.252	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 500   ·   구매 후 240골드		달력에 표시		Confirm growth	on	매장 증축 | 달력에 표시 | 비용 260골드 | 보유 500   ·   구매 후 240골드 | 다음 날부터 손님이 2명 더 와요. | 메뉴 5→7칸 · 알바 한 자리 추가 | 돌아가기 | 오늘의 확장 기회를 사용해요. | 매장 증축	interface/ui-shift-up-lock-110-step.png
+1136x640	lock-110-track	0.592	Contract	4	1	0	56.252	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 500   ·   구매 후 240골드		목표 해제		Confirm growth	on	매장 증축 | 목표 해제 | 비용 260골드 | 보유 500   ·   구매 후 240골드 | 다음 날부터 손님이 2명 더 와요. | 메뉴 5→7칸 · 알바 한 자리 추가 | 돌아가기 | 오늘의 확장 기회를 사용해요. | 매장 증축	interface/ui-shift-up-lock-110-track.png
+1136x640	lock-110-back	0.592	Contract	3	1	0	56.252	7.542	17.000			보유 500   ·   구매 후 300골드			증축 견적			후추 채용 | 비용 200골드 | 보유 500   ·   구매 후 300골드 | 일한 시간 20초마다 1골드예요. | 진열부터 맡아요. 업무는 바꿀 수 있어요. | 돌아가기 | 먼저 매장을 넓혀요. | 증축 견적	interface/ui-shift-up-lock-110-back.png
+1136x640	lock-110-floor	0.592	Floor	12	1	0	56.252	5.220	17.000									12일 · 투자 보기 | 증축 가능 | 500 | 분당 0 | 예상 구매 6명 · 재료비 12골드 | 직접 운영 | 장부 | 설정 | 판매 | 0/9 | 마을 | 레시피 · 3개 | 치즈빵 | 0/1 | 0/1 | 0 | 재료 담기 | 배치	interface/ui-shift-up-lock-110-floor.png
+1136x640	lock-111-ask	0.592	Contract	3	1	0	56.252	7.542	17.000			보유 275   ·   165골드 부족			증축 견적			공원점 열기 | 비용 440골드 | 보유 275   ·   165골드 부족 | 치즈빵 한 개에 12골드를 받아요. | 진열된 빵을 하루 5개까지 보내요. | 돌아가기 | 먼저 매장을 넓혀요. | 증축 견적	interface/ui-shift-up-lock-111-ask.png
+1136x640	lock-111-step	0.592	Contract	4	1	0	56.252	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 275   ·   구매 후 15골드		달력에 표시		Confirm growth	on	매장 증축 | 달력에 표시 | 비용 260골드 | 보유 275   ·   구매 후 15골드 | 다음 날부터 손님이 2명 더 와요. | 메뉴 5→7칸 · 알바 한 자리 추가 | 돌아가기 | 오늘의 확장 기회를 사용해요. | 매장 증축	interface/ui-shift-up-lock-111-step.png
+1136x640	lock-111-track	0.592	Contract	4	1	0	56.252	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 275   ·   구매 후 15골드		목표 해제		Confirm growth	on	매장 증축 | 목표 해제 | 비용 260골드 | 보유 275   ·   구매 후 15골드 | 다음 날부터 손님이 2명 더 와요. | 메뉴 5→7칸 · 알바 한 자리 추가 | 돌아가기 | 오늘의 확장 기회를 사용해요. | 매장 증축	interface/ui-shift-up-lock-111-track.png
+1136x640	lock-111-back	0.592	Contract	3	1	0	56.252	7.542	17.000			보유 275   ·   165골드 부족			증축 견적			공원점 열기 | 비용 440골드 | 보유 275   ·   165골드 부족 | 치즈빵 한 개에 12골드를 받아요. | 진열된 빵을 하루 5개까지 보내요. | 돌아가기 | 먼저 매장을 넓혀요. | 증축 견적	interface/ui-shift-up-lock-111-back.png
+1136x640	lock-111-floor	0.592	Floor	12	1	0	56.252	5.220	17.000									12일 · 투자 보기 | 증축 가능 | 275 | 분당 0 | 예상 구매 6명 · 재료비 12골드 | 직접 운영 | 장부 | 설정 | 판매 | 0/9 | 마을 | 레시피 · 3개 | 치즈빵 | 0/1 | 0/1 | 0 | 재료 담기 | 배치	interface/ui-shift-up-lock-111-floor.png
+1136x640	lock-211-ask	0.592	Contract	3	1	0	56.252	7.542	17.000			보유 200   ·   240골드 부족			채용 견적			공원점 열기 | 비용 440골드 | 보유 200   ·   240골드 부족 | 치즈빵 한 개에 12골드를 받아요. | 진열된 빵을 하루 5개까지 보내요. | 돌아가기 | 후추 채용이 먼저예요. | 채용 견적	interface/ui-shift-up-lock-211-ask.png
+1136x640	lock-211-step	0.592	Contract	4	1	0	56.252	7.542	17.000			보유 200   ·   구매 후 0골드		달력에 표시		Confirm growth	on	후추 채용 | 달력에 표시 | 비용 200골드 | 보유 200   ·   구매 후 0골드 | 일한 시간 20초마다 1골드예요. | 진열부터 맡아요. 업무는 바꿀 수 있어요. | 돌아가기 | 구매 후 0골드 · 치즈빵 원가 4골드 부족 | 후추 채용	interface/ui-shift-up-lock-211-step.png
+1136x640	lock-211-track	0.592	Contract	4	1	0	56.252	7.542	17.000			보유 200   ·   구매 후 0골드		목표 해제		Confirm growth	on	후추 채용 | 목표 해제 | 비용 200골드 | 보유 200   ·   구매 후 0골드 | 일한 시간 20초마다 1골드예요. | 진열부터 맡아요. 업무는 바꿀 수 있어요. | 돌아가기 | 구매 후 0골드 · 치즈빵 원가 4골드 부족 | 후추 채용	interface/ui-shift-up-lock-211-track.png
+1136x640	lock-211-back	0.592	Contract	3	1	0	56.252	7.542	17.000			보유 200   ·   240골드 부족			채용 견적			공원점 열기 | 비용 440골드 | 보유 200   ·   240골드 부족 | 치즈빵 한 개에 12골드를 받아요. | 진열된 빵을 하루 5개까지 보내요. | 돌아가기 | 후추 채용이 먼저예요. | 채용 견적	interface/ui-shift-up-lock-211-back.png
+1136x640	lock-211-floor	0.592	Floor	12	1	0	56.252	5.220	17.000									12일 | 사면 원가 4 부족 | 채용 200골드 | 200 | 분당 0 | 예상 구매 7명 · 재료비 12골드 | 직접 운영 | 장부 | 설정 | 판매 | 0/9 | 마을 | 레시피 · 3개 | 치즈빵 | 0/1 | 0/1 | 0 | 재료 담기 | 배치	interface/ui-shift-up-lock-211-floor.png
+1136x640	000-40	0.592	Growth	6	0	0	56.252	10.372	17.000	보유 40골드	확장은 하루에 한 번이에요							우리 가게 키우기 | 보유 40골드 | 확장은 하루에 한 번이에요 | 증축  0/2 | 메뉴 3→5칸 | 120 · 80 부족 | 알바  0/2 | 쿠키 · 계산 | 증축 필요 | 지점  0/2 | 역 앞점 · 식빵 | 채용 필요 | 알바 관리 | 지점 납품	interface/ui-shift-up-000-40.png
+1136x640	000-40-quote	0.592	Contract	4	1	0	56.252	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	매장 증축 | 달력에 표시 | 비용 120골드 | 보유 40   ·   80골드 부족 | 다음 날부터 손님이 2명 더 와요. | 메뉴 3→5칸 · 알바 한 자리 추가 | 돌아가기 | 오늘 4개 팔면 예상 이익 +26골드 | 매장 증축	interface/ui-shift-up-000-40-quote.png
+1136x640	000-120	0.592	Growth	6	0	0	56.252	10.372	17.000	보유 120골드	확장은 하루에 한 번이에요							우리 가게 키우기 | 보유 120골드 | 확장은 하루에 한 번이에요 | 증축  0/2 | 메뉴 3→5칸 | 120 | 알바  0/2 | 쿠키 · 계산 | 증축 필요 | 지점  0/2 | 역 앞점 · 식빵 | 채용 필요 | 알바 관리 | 지점 납품	interface/ui-shift-up-000-120.png
+1136x640	000-120-quote	0.592	Contract	4	1	0	56.252	7.542	17.000			보유 120   ·   구매 후 0골드		달력에 표시		Confirm growth	on	매장 증축 | 달력에 표시 | 비용 120골드 | 보유 120   ·   구매 후 0골드 | 다음 날부터 손님이 2명 더 와요. | 메뉴 3→5칸 · 알바 한 자리 추가 | 돌아가기 | 구매 후 0골드 · 치즈빵 원가 5골드 부족 | 매장 증축	interface/ui-shift-up-000-120-quote.png
+1136x640	000-120-paid	0.592	Growth	6	0	0	56.252	5.556	17.000	보유 0골드	오늘은 확장을 마쳤어요		확장 완료  -120골드					우리 가게 키우기 | 보유 0골드 | 오늘은 확장을 마쳤어요 | 증축  1/2 | 메뉴 5→7칸 | 260 · 260 부족 | 알바  0/2 | 쿠키 · 계산 | 100 · 100 부족 | 지점  0/2 | 역 앞점 · 식빵 | 채용 필요 | 알바 관리 | 지점 납품 | 확장 완료  -120골드	interface/ui-shift-up-000-120-paid.png
+1136x640	000-120-paying	0.592	Growth	6	0	0	56.252	5.556	17.000	보유 0골드	오늘은 확장을 마쳤어요		확장 완료  -120골드					우리 가게 키우기 | 보유 0골드 | 오늘은 확장을 마쳤어요 | 증축  1/2 | 메뉴 5→7칸 | 260 · 260 부족 | 알바  0/2 | 쿠키 · 계산 | 100 · 100 부족 | 지점  0/2 | 역 앞점 · 식빵 | 채용 필요 | 알바 관리 | 지점 납품 | 확장 완료  -120골드	interface/ui-shift-up-000-120-paying.png
+1136x640	000-120-next	0.592	Growth	6	0	0	56.252	10.372	17.000	보유 0골드	오늘은 확장을 마쳤어요							우리 가게 키우기 | 보유 0골드 | 오늘은 확장을 마쳤어요 | 증축  1/2 | 메뉴 5→7칸 | 260 · 260 부족 | 알바  0/2 | 쿠키 · 계산 | 100 · 100 부족 | 지점  0/2 | 역 앞점 · 식빵 | 채용 필요 | 알바 관리 | 지점 납품	interface/ui-shift-up-000-120-next.png
+1136x640	100-250	0.592	Growth	6	0	0	56.252	10.372	17.000	보유 250골드	확장은 하루에 한 번이에요							우리 가게 키우기 | 보유 250골드 | 확장은 하루에 한 번이에요 | 증축  1/2 | 메뉴 5→7칸 | 260 · 10 부족 | 알바  0/2 | 쿠키 · 계산 | 100 | 지점  0/2 | 역 앞점 · 식빵 | 채용 필요 | 알바 관리 | 지점 납품	interface/ui-shift-up-100-250.png
+1136x640	100-250-quote	0.592	Contract	4	1	0	56.252	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 250   ·   구매 후 150골드		달력에 표시		Confirm growth	on	쿠키 채용 | 달력에 표시 | 비용 100골드 | 보유 250   ·   구매 후 150골드 | 일한 시간 20초마다 1골드예요. | 계산부터 맡아요. 업무는 바꿀 수 있어요. | 돌아가기 | 오늘의 확장 기회를 사용해요. | 쿠키 채용	interface/ui-shift-up-100-250-quote.png
+1136x640	100-250-paid	0.592	Growth	6	0	0	56.252	5.556	17.000	보유 150골드	오늘은 확장을 마쳤어요		쿠키 출근  -100골드					우리 가게 키우기 | 보유 150골드 | 오늘은 확장을 마쳤어요 | 증축  1/2 | 메뉴 5→7칸 | 260 · 110 부족 | 알바  1/2 | 후추 · 진열 | 증축 필요 | 지점  0/2 | 역 앞점 · 식빵 | 240 · 90 부족 | 알바 관리 | 지점 납품 | 쿠키 출근  -100골드	interface/ui-shift-up-100-250-paid.png
+1136x640	100-250-paying	0.592	Growth	6	0	0	56.252	5.556	17.000	보유 150골드	오늘은 확장을 마쳤어요		쿠키 출근  -100골드					우리 가게 키우기 | 보유 150골드 | 오늘은 확장을 마쳤어요 | 증축  1/2 | 메뉴 5→7칸 | 260 · 110 부족 | 알바  1/2 | 후추 · 진열 | 증축 필요 | 지점  0/2 | 역 앞점 · 식빵 | 240 · 90 부족 | 알바 관리 | 지점 납품 | 쿠키 출근  -100골드	interface/ui-shift-up-100-250-paying.png
+1136x640	100-250-next	0.592	Growth	6	0	0	56.252	10.372	17.000	보유 150골드	오늘은 확장을 마쳤어요							우리 가게 키우기 | 보유 150골드 | 오늘은 확장을 마쳤어요 | 증축  1/2 | 메뉴 5→7칸 | 260 · 110 부족 | 알바  1/2 | 후추 · 진열 | 증축 필요 | 지점  0/2 | 역 앞점 · 식빵 | 240 · 90 부족 | 알바 관리 | 지점 납품	interface/ui-shift-up-100-250-next.png
+1136x640	110-1000	0.592	Growth	6	0	0	56.252	10.372	17.000	보유 1,000골드	확장은 하루에 한 번이에요							우리 가게 키우기 | 보유 1,000골드 | 확장은 하루에 한 번이에요 | 증축  1/2 | 메뉴 5→7칸 | 260 | 알바  1/2 | 후추 · 진열 | 증축 필요 | 지점  0/2 | 역 앞점 · 식빵 | 240 | 알바 관리 | 지점 납품	interface/ui-shift-up-110-1000.png
+1136x640	110-1000-quote	0.592	Contract	4	1	0	56.252	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 1,000   ·   구매 후 760골드		달력에 표시		Confirm growth	on	역 앞점 열기 | 달력에 표시 | 비용 240골드 | 보유 1,000   ·   구매 후 760골드 | 식빵 한 개에 8골드를 받아요. | 진열된 빵을 하루 3개까지 보내요. | 돌아가기 | 오늘의 확장 기회를 사용해요. | 역 앞점 열기	interface/ui-shift-up-110-1000-quote.png
+1136x640	110-1000-paid	0.592	Growth	6	1	0	56.252	5.556	17.000	보유 760골드	오늘은 확장을 마쳤어요		확장 완료  -240골드					우리 가게 키우기 | 보유 760골드 | 오늘은 확장을 마쳤어요 | 증축  1/2 | 메뉴 5→7칸 | 260 | 알바  1/2 | 후추 · 진열 | 증축 필요 | 지점  1/2 | 공원점 · 치즈빵 | 채용 필요 | 알바 관리 | 지점 납품 | 확장 완료  -240골드	interface/ui-shift-up-110-1000-paid.png
+1136x640	110-1000-paying	0.592	Growth	6	1	0	56.252	5.556	17.000	보유 760골드	오늘은 확장을 마쳤어요		확장 완료  -240골드					우리 가게 키우기 | 보유 760골드 | 오늘은 확장을 마쳤어요 | 증축  1/2 | 메뉴 5→7칸 | 260 | 알바  1/2 | 후추 · 진열 | 증축 필요 | 지점  1/2 | 공원점 · 치즈빵 | 채용 필요 | 알바 관리 | 지점 납품 | 확장 완료  -240골드	interface/ui-shift-up-110-1000-paying.png
+1136x640	110-1000-next	0.592	Growth	6	1	0	56.252	7.542	17.000	보유 760골드	오늘은 확장을 마쳤어요							우리 가게 키우기 | 보유 760골드 | 오늘은 확장을 마쳤어요 | 증축  1/2 | 메뉴 5→7칸 | 260 | 알바  1/2 | 후추 · 진열 | 증축 필요 | 지점  1/2 | 공원점 · 치즈빵 | 채용 필요 | 알바 관리 | 지점 납품	interface/ui-shift-up-110-1000-next.png
+1136x640	111-2000	0.592	Growth	6	1	0	56.252	7.542	17.000	보유 2,000골드	확장은 하루에 한 번이에요							우리 가게 키우기 | 보유 2,000골드 | 확장은 하루에 한 번이에요 | 증축  1/2 | 메뉴 5→7칸 | 260 | 알바  1/2 | 후추 · 진열 | 증축 필요 | 지점  1/2 | 공원점 · 치즈빵 | 채용 필요 | 알바 관리 | 지점 납품	interface/ui-shift-up-111-2000.png
+1136x640	111-2000-quote	0.592	Contract	4	1	0	56.252	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 2,000   ·   구매 후 1,740골드		달력에 표시		Confirm growth	on	매장 증축 | 달력에 표시 | 비용 260골드 | 보유 2,000   ·   구매 후 1,740골드 | 다음 날부터 손님이 2명 더 와요. | 메뉴 5→7칸 · 알바 한 자리 추가 | 돌아가기 | 오늘의 확장 기회를 사용해요. | 매장 증축	interface/ui-shift-up-111-2000-quote.png
+1136x640	111-2000-paid	0.592	Growth	6	1	1	56.252	5.556	17.000	보유 1,740골드	오늘은 확장을 마쳤어요		확장 완료  -260골드					우리 가게 키우기 | 보유 1,740골드 | 오늘은 확장을 마쳤어요 | 증축  2/2 | 메뉴 7칸 | 완료 | 알바  1/2 | 후추 · 진열 | 200 | 지점  1/2 | 공원점 · 치즈빵 | 채용 필요 | 알바 관리 | 지점 납품 | 확장 완료  -260골드	interface/ui-shift-up-111-2000-paid.png
+1136x640	111-2000-paying	0.592	Growth	6	1	1	56.252	5.556	17.000	보유 1,740골드	오늘은 확장을 마쳤어요		확장 완료  -260골드					우리 가게 키우기 | 보유 1,740골드 | 오늘은 확장을 마쳤어요 | 증축  2/2 | 메뉴 7칸 | 완료 | 알바  1/2 | 후추 · 진열 | 200 | 지점  1/2 | 공원점 · 치즈빵 | 채용 필요 | 알바 관리 | 지점 납품 | 확장 완료  -260골드	interface/ui-shift-up-111-2000-paying.png
+1136x640	111-2000-next	0.592	Growth	6	1	1	56.252	7.542	17.000	보유 1,740골드	오늘은 확장을 마쳤어요							우리 가게 키우기 | 보유 1,740골드 | 오늘은 확장을 마쳤어요 | 증축  2/2 | 메뉴 7칸 | 완료 | 알바  1/2 | 후추 · 진열 | 200 | 지점  1/2 | 공원점 · 치즈빵 | 채용 필요 | 알바 관리 | 지점 납품	interface/ui-shift-up-111-2000-next.png
+1136x640	211-200	0.592	Growth	6	1	1	56.252	7.542	17.000	보유 200골드	확장은 하루에 한 번이에요							우리 가게 키우기 | 보유 200골드 | 확장은 하루에 한 번이에요 | 증축  2/2 | 메뉴 7칸 | 완료 | 알바  1/2 | 후추 · 진열 | 200 | 지점  1/2 | 공원점 · 치즈빵 | 채용 필요 | 알바 관리 | 지점 납품	interface/ui-shift-up-211-200.png
+1136x640	211-200-quote	0.592	Contract	4	1	0	56.252	7.542	17.000			보유 200   ·   구매 후 0골드		달력에 표시		Confirm growth	on	후추 채용 | 달력에 표시 | 비용 200골드 | 보유 200   ·   구매 후 0골드 | 일한 시간 20초마다 1골드예요. | 진열부터 맡아요. 업무는 바꿀 수 있어요. | 돌아가기 | 구매 후 0골드 · 치즈빵 원가 4골드 부족 | 후추 채용	interface/ui-shift-up-211-200-quote.png
+1136x640	211-200-paid	0.592	Growth	6	1	2	56.252	5.556	17.000	보유 0골드	오늘은 확장을 마쳤어요		후추 출근  -200골드					우리 가게 키우기 | 보유 0골드 | 오늘은 확장을 마쳤어요 | 증축  2/2 | 메뉴 7칸 | 완료 | 알바  2/2 | 쿠키 · 후추 | 완료 | 지점  1/2 | 공원점 · 치즈빵 | 440 · 440 부족 | 알바 관리 | 지점 납품 | 후추 출근  -200골드	interface/ui-shift-up-211-200-paid.png
+1136x640	211-200-paying	0.592	Growth	6	1	2	56.252	5.556	17.000	보유 0골드	오늘은 확장을 마쳤어요		후추 출근  -200골드					우리 가게 키우기 | 보유 0골드 | 오늘은 확장을 마쳤어요 | 증축  2/2 | 메뉴 7칸 | 완료 | 알바  2/2 | 쿠키 · 후추 | 완료 | 지점  1/2 | 공원점 · 치즈빵 | 440 · 440 부족 | 알바 관리 | 지점 납품 | 후추 출근  -200골드	interface/ui-shift-up-211-200-paying.png
+1136x640	211-200-next	0.592	Growth	6	1	2	56.252	7.542	17.000	보유 0골드	오늘은 확장을 마쳤어요							우리 가게 키우기 | 보유 0골드 | 오늘은 확장을 마쳤어요 | 증축  2/2 | 메뉴 7칸 | 완료 | 알바  2/2 | 쿠키 · 후추 | 완료 | 지점  1/2 | 공원점 · 치즈빵 | 440 · 440 부족 | 알바 관리 | 지점 납품	interface/ui-shift-up-211-200-next.png
+1136x640	221-440	0.592	Growth	6	1	2	56.252	7.542	17.000	보유 440골드	확장은 하루에 한 번이에요							우리 가게 키우기 | 보유 440골드 | 확장은 하루에 한 번이에요 | 증축  2/2 | 메뉴 7칸 | 완료 | 알바  2/2 | 쿠키 · 후추 | 완료 | 지점  1/2 | 공원점 · 치즈빵 | 440 | 알바 관리 | 지점 납품	interface/ui-shift-up-221-440.png
+1136x640	221-440-quote	0.592	Contract	4	1	0	56.252	7.542	17.000			보유 440   ·   구매 후 0골드		달력에 표시		Confirm growth	on	공원점 열기 | 달력에 표시 | 비용 440골드 | 보유 440   ·   구매 후 0골드 | 치즈빵 한 개에 12골드를 받아요. | 진열된 빵을 하루 5개까지 보내요. | 돌아가기 | 구매 후 0골드 · 치즈빵 원가 4골드 부족 | 공원점 열기	interface/ui-shift-up-221-440-quote.png
+1136x640	221-440-paid	0.592	Growth	6	1	3	56.252	5.556	17.000	보유 0골드	두 지점 모두 영업 중		확장 완료  -440골드					우리 가게 키우기 | 보유 0골드 | 두 지점 모두 영업 중 | 증축  2/2 | 메뉴 7칸 | 완료 | 알바  2/2 | 쿠키 · 후추 | 완료 | 지점  2/2 | 역 앞 · 공원 | 완료 | 알바 관리 | 지점 납품 | 확장 완료  -440골드	interface/ui-shift-up-221-440-paid.png
+1136x640	221-440-paying	0.592	Growth	6	1	3	56.252	5.556	17.000	보유 0골드	두 지점 모두 영업 중		확장 완료  -440골드					우리 가게 키우기 | 보유 0골드 | 두 지점 모두 영업 중 | 증축  2/2 | 메뉴 7칸 | 완료 | 알바  2/2 | 쿠키 · 후추 | 완료 | 지점  2/2 | 역 앞 · 공원 | 완료 | 알바 관리 | 지점 납품 | 확장 완료  -440골드	interface/ui-shift-up-221-440-paying.png
+1136x640	221-440-next	0.592	Growth	6	1	3	56.252	7.542	17.000	보유 0골드	두 지점 모두 영업 중							우리 가게 키우기 | 보유 0골드 | 두 지점 모두 영업 중 | 증축  2/2 | 메뉴 7칸 | 완료 | 알바  2/2 | 쿠키 · 후추 | 완료 | 지점  2/2 | 역 앞 · 공원 | 완료 | 알바 관리 | 지점 납품	interface/ui-shift-up-221-440-next.png
+1136x640	221-1487	0.592	Growth	6	1	2	56.252	7.542	17.000	보유 1,487골드	확장은 하루에 한 번이에요							우리 가게 키우기 | 보유 1,487골드 | 확장은 하루에 한 번이에요 | 증축  2/2 | 메뉴 7칸 | 완료 | 알바  2/2 | 쿠키 · 후추 | 완료 | 지점  1/2 | 공원점 · 치즈빵 | 440 | 알바 관리 | 지점 납품	interface/ui-shift-up-221-1487.png
+1136x640	221-1487-quote	0.592	Contract	4	1	0	56.252	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 1,487   ·   구매 후 1,047골드		달력에 표시		Confirm growth	on	공원점 열기 | 달력에 표시 | 비용 440골드 | 보유 1,487   ·   구매 후 1,047골드 | 치즈빵 한 개에 12골드를 받아요. | 진열된 빵을 하루 5개까지 보내요. | 돌아가기 | 오늘의 확장 기회를 사용해요. | 공원점 열기	interface/ui-shift-up-221-1487-quote.png
+1136x640	221-1487-paid	0.592	Growth	6	1	3	56.252	5.556	17.000	보유 1,047골드	두 지점 모두 영업 중		확장 완료  -440골드					우리 가게 키우기 | 보유 1,047골드 | 두 지점 모두 영업 중 | 증축  2/2 | 메뉴 7칸 | 완료 | 알바  2/2 | 쿠키 · 후추 | 완료 | 지점  2/2 | 역 앞 · 공원 | 완료 | 알바 관리 | 지점 납품 | 확장 완료  -440골드	interface/ui-shift-up-221-1487-paid.png
+1136x640	221-1487-paying	0.592	Growth	6	1	3	56.252	5.556	17.000	보유 1,047골드	두 지점 모두 영업 중		확장 완료  -440골드					우리 가게 키우기 | 보유 1,047골드 | 두 지점 모두 영업 중 | 증축  2/2 | 메뉴 7칸 | 완료 | 알바  2/2 | 쿠키 · 후추 | 완료 | 지점  2/2 | 역 앞 · 공원 | 완료 | 알바 관리 | 지점 납품 | 확장 완료  -440골드	interface/ui-shift-up-221-1487-paying.png
+1136x640	221-1487-next	0.592	Growth	6	1	3	56.252	7.542	17.000	보유 1,047골드	두 지점 모두 영업 중							우리 가게 키우기 | 보유 1,047골드 | 두 지점 모두 영업 중 | 증축  2/2 | 메뉴 7칸 | 완료 | 알바  2/2 | 쿠키 · 후추 | 완료 | 지점  2/2 | 역 앞 · 공원 | 완료 | 알바 관리 | 지점 납품	interface/ui-shift-up-221-1487-next.png
+1136x640	222-999999999	0.592	Growth	6	1	3	56.252	7.542	17.000	보유 999,999,999골드	두 지점 모두 영업 중							우리 가게 키우기 | 보유 999,999,999골드 | 두 지점 모두 영업 중 | 증축  2/2 | 메뉴 7칸 | 완료 | 알바  2/2 | 쿠키 · 후추 | 완료 | 지점  2/2 | 역 앞 · 공원 | 완료 | 알바 관리 | 지점 납품	interface/ui-shift-up-222-999999999.png
+1136x640	000-999999999	0.592	Growth	6	0	0	56.252	10.372	17.000	보유 999,999,999골드	확장은 하루에 한 번이에요							우리 가게 키우기 | 보유 999,999,999골드 | 확장은 하루에 한 번이에요 | 증축  0/2 | 메뉴 3→5칸 | 120 | 알바  0/2 | 쿠키 · 계산 | 증축 필요 | 지점  0/2 | 역 앞점 · 식빵 | 채용 필요 | 알바 관리 | 지점 납품	interface/ui-shift-up-000-999999999.png
+1136x640	gear-70	0.592	Equipment	4	0	0	56.252	10.372	72.000	보유 70골드								가게 설비 | 보유 70골드 | 진열대 | 사용 0칸 · 현재 6칸 | 45 | 설치 보기 | 반죽기 | 한 판 3개에서 5개 | 90 · 20 부족 | 설치 보기 | 화덕 | 굽는 시간 단축 | 150 · 80 부족 | 설치 보기	interface/ui-shift-up-gear-70.png
+1136x640	gear-70-quote	0.592	Upgrade	3	1	0	56.252	7.542	17.000			보유 70   ·   구매 후 25골드				Buy equipment	on	진열대 바꾸기 | 비용 45골드 | 보유 70   ·   구매 후 25골드 | 지금 0/6칸 사용 · 설치하면 10칸 | 돌아가기 | 설치하기	interface/ui-shift-up-gear-70-quote.png
+1136x640	gear-70-paid	0.592	Equipment	4	0	0	56.252	5.556	72.000	보유 25골드			진열대 설치  -45골드					가게 설비 | 보유 25골드 | 진열대 | 사용 0칸 · 현재 10칸 | 45 | 설치함 | 반죽기 | 한 판 3개에서 5개 | 90 · 65 부족 | 설치 보기 | 화덕 | 굽는 시간 단축 | 150 · 125 부족 | 설치 보기 | 진열대 설치  -45골드	interface/ui-shift-up-gear-70-paid.png
+1136x640	gear-70-paying	0.592	Equipment	4	0	0	56.252	5.556	72.000	보유 25골드			진열대 설치  -45골드					가게 설비 | 보유 25골드 | 진열대 | 사용 0칸 · 현재 10칸 | 45 | 설치함 | 반죽기 | 한 판 3개에서 5개 | 90 · 65 부족 | 설치 보기 | 화덕 | 굽는 시간 단축 | 150 · 125 부족 | 설치 보기 | 진열대 설치  -45골드	interface/ui-shift-up-gear-70-paying.png
+1136x640	gear-70-next	0.592	Equipment	4	0	0	56.252	9.316	72.000	보유 25골드								가게 설비 | 보유 25골드 | 진열대 | 사용 0칸 · 현재 10칸 | 45 | 설치함 | 반죽기 | 한 판 3개에서 5개 | 90 · 65 부족 | 설치 보기 | 화덕 | 굽는 시간 단축 | 150 · 125 부족 | 설치 보기	interface/ui-shift-up-gear-70-next.png
+1136x640	gear-999999999	0.592	Equipment	4	0	0	56.252	10.372	72.000	보유 999,999,999골드								가게 설비 | 보유 999,999,999골드 | 진열대 | 사용 0칸 · 현재 6칸 | 45 | 설치 보기 | 반죽기 | 한 판 3개에서 5개 | 90 | 설치 보기 | 화덕 | 굽는 시간 단축 | 150 | 설치 보기	interface/ui-shift-up-gear-999999999.png
+1136x640	gear-999999999-quote	0.592	Upgrade	3	1	0	56.252	7.542	17.000							Buy equipment	on	진열대 바꾸기 | 비용 45골드 | 보유 999,999,999골드 | 구매 후 999,999,954골드 | 지금 0/6칸 사용 · 설치하면 10칸 | 돌아가기 | 설치하기	interface/ui-shift-up-gear-999999999-quote.png
+1136x640	gear-999999999-paid	0.592	Equipment	4	0	0	56.252	5.556	72.000	보유 999,999,954골드			진열대 설치  -45골드					가게 설비 | 보유 999,999,954골드 | 진열대 | 사용 0칸 · 현재 10칸 | 45 | 설치함 | 반죽기 | 한 판 3개에서 5개 | 90 | 설치 보기 | 화덕 | 굽는 시간 단축 | 150 | 설치 보기 | 진열대 설치  -45골드	interface/ui-shift-up-gear-999999999-paid.png
+1136x640	gear-999999999-paying	0.592	Equipment	4	0	0	56.252	5.556	72.000	보유 999,999,954골드			진열대 설치  -45골드					가게 설비 | 보유 999,999,954골드 | 진열대 | 사용 0칸 · 현재 10칸 | 45 | 설치함 | 반죽기 | 한 판 3개에서 5개 | 90 | 설치 보기 | 화덕 | 굽는 시간 단축 | 150 | 설치 보기 | 진열대 설치  -45골드	interface/ui-shift-up-gear-999999999-paying.png
+1136x640	gear-999999999-next	0.592	Equipment	4	0	0	56.252	9.316	72.000	보유 999,999,954골드								가게 설비 | 보유 999,999,954골드 | 진열대 | 사용 0칸 · 현재 10칸 | 45 | 설치함 | 반죽기 | 한 판 3개에서 5개 | 90 | 설치 보기 | 화덕 | 굽는 시간 단축 | 150 | 설치 보기	interface/ui-shift-up-gear-999999999-next.png
+1334x750	gain-open	0.695	Contract	4	1	0	56.264	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-open.png
+1334x750	gain-auto	0.695	Contract	4	1	0	56.264	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-auto.png
+1334x750	gain-zero	0.695	Contract	4	1	0	56.264	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-zero.png
+1334x750	gain-dear	0.695	Contract	4	1	0	56.264	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-dear.png
+1334x750	gain-ticket	0.695	Contract	4	1	0	56.264	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-ticket.png
+1334x750	gain-tomorrow	0.695	Contract	4	1	0	56.264	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-tomorrow.png
+1334x750	gain-later	0.695	Contract	4	1	0	56.264	7.542	17.000		다음 영업일에 확장할 수 있어요.	보유 80   ·   180골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-later.png
+1334x750	gain-cheap	0.695	Contract	4	1	0	56.264	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-cheap.png
+1334x750	check-20-equipment	0.695	Upgrade	3	0	0	56.264	9.316	17.000			보유 20   ·   25골드 부족				Buy equipment	off	-	interface/ui-shift-up-check-20-equipment.png
+1334x750	check-20-hold	0.695	Upgrade	3	0	0	56.264	5.129	17.000			보유 20   ·   25골드 부족				Buy equipment	off	-	interface/ui-shift-up-check-20-hold.png
+1334x750	check-20-study	0.695	Price	2	0	0	56.264	9.316	363.231							Learn	off	-	interface/ui-shift-up-check-20-study.png
+1334x750	check-20-lesson	0.695	Price	2	0	0	56.264	5.129	363.231							Learn	off	-	interface/ui-shift-up-check-20-lesson.png
+1334x750	check-20-project	0.695	Plan	3	0	0	56.264	9.316	17.000							Invest now	off	-	interface/ui-shift-up-check-20-project.png
+1334x750	check-20-invest	0.695	Plan	3	0	0	56.264	5.129	17.000							Invest now	off	-	interface/ui-shift-up-check-20-invest.png
+1334x750	check-20-swap	0.695	Contract	4	0	0	56.264	9.316	17.000			보유 20   ·   100골드 부족		목표 변경		Confirm growth	off	-	interface/ui-shift-up-check-20-swap.png
+1334x750	check-20-swapped	0.695	Contract	4	0	0	56.264	9.316	17.000			보유 20   ·   100골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-up-check-20-swapped.png
+1334x750	check-20-lock	0.695	Contract	4	0	0	56.264	5.129	17.000			보유 20   ·   100골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-up-check-20-lock.png
+1334x750	check-45-equipment	0.695	Upgrade	3	1	0	56.264	7.542	17.000			보유 45   ·   구매 후 0골드				Buy equipment	on	-	interface/ui-shift-up-check-45-equipment.png
+1334x750	check-45-study	0.695	Price	2	0	0	56.264	9.316	363.231							Learn	off	-	interface/ui-shift-up-check-45-study.png
+1334x750	check-45-lesson	0.695	Price	2	0	0	56.264	5.129	363.231							Learn	off	-	interface/ui-shift-up-check-45-lesson.png
+1334x750	check-45-project	0.695	Plan	3	0	0	56.264	9.316	17.000							Invest now	off	-	interface/ui-shift-up-check-45-project.png
+1334x750	check-45-invest	0.695	Plan	3	0	0	56.264	5.129	17.000							Invest now	off	-	interface/ui-shift-up-check-45-invest.png
+1334x750	check-45-swap	0.695	Contract	4	0	0	56.264	9.316	17.000			보유 45   ·   75골드 부족		목표 변경		Confirm growth	off	-	interface/ui-shift-up-check-45-swap.png
+1334x750	check-45-swapped	0.695	Contract	4	0	0	56.264	9.316	17.000			보유 45   ·   75골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-up-check-45-swapped.png
+1334x750	check-45-lock	0.695	Contract	4	0	0	56.264	5.129	17.000			보유 45   ·   75골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-up-check-45-lock.png
+1334x750	check-455-room	0.695	Fitting	3	0	0	56.264	9.316	16.000							Apply style	off	-	interface/ui-shift-up-check-455-room.png
+1334x750	check-455-block	0.695	Fitting	3	0	0	56.264	5.129	16.000				195골드 부족			Apply style	off	-	interface/ui-shift-up-check-455-block.png
+1334x750	check-650-room	0.695	Fitting	3	0	0	56.264	10.372	16.000							Apply style	on	-	interface/ui-shift-up-check-650-room.png
+1334x750	lock-000-ask	0.695	Contract	3	1	0	56.264	7.542	17.000			보유 40   ·   200골드 부족			증축 견적			-	interface/ui-shift-up-lock-000-ask.png
+1334x750	lock-000-step	0.695	Contract	4	1	0	56.264	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-lock-000-step.png
+1334x750	lock-000-track	0.695	Contract	4	0	0	56.264	9.316	17.000			보유 40   ·   80골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-up-lock-000-track.png
+1334x750	lock-000-back	0.695	Contract	3	1	0	56.264	7.542	17.000			보유 40   ·   200골드 부족			증축 견적			-	interface/ui-shift-up-lock-000-back.png
+1334x750	lock-000-floor	0.695	Floor	12	1	0	56.264	5.220	17.000									-	interface/ui-shift-up-lock-000-floor.png
+1334x750	lock-100-ask	0.695	Contract	3	1	0	56.264	7.542	17.000			보유 230   ·   10골드 부족			채용 견적			-	interface/ui-shift-up-lock-100-ask.png
+1334x750	lock-100-step	0.695	Contract	4	1	0	56.264	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 230   ·   구매 후 130골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-lock-100-step.png
+1334x750	lock-100-track	0.695	Contract	4	1	0	56.264	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 230   ·   구매 후 130골드		목표 해제		Confirm growth	on	-	interface/ui-shift-up-lock-100-track.png
+1334x750	lock-100-back	0.695	Contract	3	1	0	56.264	7.542	17.000			보유 230   ·   10골드 부족			채용 견적			-	interface/ui-shift-up-lock-100-back.png
+1334x750	lock-100-floor	0.695	Floor	12	1	0	56.264	5.220	17.000									-	interface/ui-shift-up-lock-100-floor.png
+1334x750	lock-110-ask	0.695	Contract	3	1	0	56.264	7.542	17.000			보유 500   ·   구매 후 300골드			증축 견적			-	interface/ui-shift-up-lock-110-ask.png
+1334x750	lock-110-step	0.695	Contract	4	1	0	56.264	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 500   ·   구매 후 240골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-lock-110-step.png
+1334x750	lock-110-track	0.695	Contract	4	1	0	56.264	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 500   ·   구매 후 240골드		목표 해제		Confirm growth	on	-	interface/ui-shift-up-lock-110-track.png
+1334x750	lock-110-back	0.695	Contract	3	1	0	56.264	7.542	17.000			보유 500   ·   구매 후 300골드			증축 견적			-	interface/ui-shift-up-lock-110-back.png
+1334x750	lock-110-floor	0.695	Floor	12	1	0	56.264	5.220	17.000									-	interface/ui-shift-up-lock-110-floor.png
+1334x750	lock-111-ask	0.695	Contract	3	1	0	56.264	7.542	17.000			보유 275   ·   165골드 부족			증축 견적			-	interface/ui-shift-up-lock-111-ask.png
+1334x750	lock-111-step	0.695	Contract	4	1	0	56.264	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 275   ·   구매 후 15골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-lock-111-step.png
+1334x750	lock-111-track	0.695	Contract	4	1	0	56.264	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 275   ·   구매 후 15골드		목표 해제		Confirm growth	on	-	interface/ui-shift-up-lock-111-track.png
+1334x750	lock-111-back	0.695	Contract	3	1	0	56.264	7.542	17.000			보유 275   ·   165골드 부족			증축 견적			-	interface/ui-shift-up-lock-111-back.png
+1334x750	lock-111-floor	0.695	Floor	12	1	0	56.264	5.220	17.000									-	interface/ui-shift-up-lock-111-floor.png
+1334x750	lock-211-ask	0.695	Contract	3	1	0	56.264	7.542	17.000			보유 200   ·   240골드 부족			채용 견적			-	interface/ui-shift-up-lock-211-ask.png
+1334x750	lock-211-step	0.695	Contract	4	1	0	56.264	7.542	17.000			보유 200   ·   구매 후 0골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-lock-211-step.png
+1334x750	lock-211-track	0.695	Contract	4	1	0	56.264	7.542	17.000			보유 200   ·   구매 후 0골드		목표 해제		Confirm growth	on	-	interface/ui-shift-up-lock-211-track.png
+1334x750	lock-211-back	0.695	Contract	3	1	0	56.264	7.542	17.000			보유 200   ·   240골드 부족			채용 견적			-	interface/ui-shift-up-lock-211-back.png
+1334x750	lock-211-floor	0.695	Floor	12	1	0	56.264	5.220	17.000									-	interface/ui-shift-up-lock-211-floor.png
+1334x750	000-40	0.695	Growth	6	0	0	56.264	10.372	17.000	보유 40골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-000-40.png
+1334x750	000-40-quote	0.695	Contract	4	1	0	56.264	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-000-40-quote.png
+1334x750	000-120	0.695	Growth	6	0	0	56.264	10.372	17.000	보유 120골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-000-120.png
+1334x750	000-120-quote	0.695	Contract	4	1	0	56.264	7.542	17.000			보유 120   ·   구매 후 0골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-000-120-quote.png
+1334x750	000-120-paid	0.695	Growth	6	0	0	56.264	5.556	17.000	보유 0골드	오늘은 확장을 마쳤어요		확장 완료  -120골드					-	interface/ui-shift-up-000-120-paid.png
+1334x750	000-120-paying	0.695	Growth	6	0	0	56.264	5.556	17.000	보유 0골드	오늘은 확장을 마쳤어요		확장 완료  -120골드					-	interface/ui-shift-up-000-120-paying.png
+1334x750	000-120-next	0.695	Growth	6	0	0	56.264	10.372	17.000	보유 0골드	오늘은 확장을 마쳤어요							-	interface/ui-shift-up-000-120-next.png
+1334x750	100-250	0.695	Growth	6	0	0	56.264	10.372	17.000	보유 250골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-100-250.png
+1334x750	100-250-quote	0.695	Contract	4	1	0	56.264	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 250   ·   구매 후 150골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-100-250-quote.png
+1334x750	100-250-paid	0.695	Growth	6	0	0	56.264	5.556	17.000	보유 150골드	오늘은 확장을 마쳤어요		쿠키 출근  -100골드					-	interface/ui-shift-up-100-250-paid.png
+1334x750	100-250-paying	0.695	Growth	6	0	0	56.264	5.556	17.000	보유 150골드	오늘은 확장을 마쳤어요		쿠키 출근  -100골드					-	interface/ui-shift-up-100-250-paying.png
+1334x750	100-250-next	0.695	Growth	6	0	0	56.264	10.372	17.000	보유 150골드	오늘은 확장을 마쳤어요							-	interface/ui-shift-up-100-250-next.png
+1334x750	110-1000	0.695	Growth	6	0	0	56.264	10.372	17.000	보유 1,000골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-110-1000.png
+1334x750	110-1000-quote	0.695	Contract	4	1	0	56.264	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 1,000   ·   구매 후 760골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-110-1000-quote.png
+1334x750	110-1000-paid	0.695	Growth	6	1	0	56.264	5.556	17.000	보유 760골드	오늘은 확장을 마쳤어요		확장 완료  -240골드					-	interface/ui-shift-up-110-1000-paid.png
+1334x750	110-1000-paying	0.695	Growth	6	1	0	56.264	5.556	17.000	보유 760골드	오늘은 확장을 마쳤어요		확장 완료  -240골드					-	interface/ui-shift-up-110-1000-paying.png
+1334x750	110-1000-next	0.695	Growth	6	1	0	56.264	7.542	17.000	보유 760골드	오늘은 확장을 마쳤어요							-	interface/ui-shift-up-110-1000-next.png
+1334x750	111-2000	0.695	Growth	6	1	0	56.264	7.542	17.000	보유 2,000골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-111-2000.png
+1334x750	111-2000-quote	0.695	Contract	4	1	0	56.264	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 2,000   ·   구매 후 1,740골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-111-2000-quote.png
+1334x750	111-2000-paid	0.695	Growth	6	1	1	56.264	5.556	17.000	보유 1,740골드	오늘은 확장을 마쳤어요		확장 완료  -260골드					-	interface/ui-shift-up-111-2000-paid.png
+1334x750	111-2000-paying	0.695	Growth	6	1	1	56.264	5.556	17.000	보유 1,740골드	오늘은 확장을 마쳤어요		확장 완료  -260골드					-	interface/ui-shift-up-111-2000-paying.png
+1334x750	111-2000-next	0.695	Growth	6	1	1	56.264	7.542	17.000	보유 1,740골드	오늘은 확장을 마쳤어요							-	interface/ui-shift-up-111-2000-next.png
+1334x750	211-200	0.695	Growth	6	1	1	56.264	7.542	17.000	보유 200골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-211-200.png
+1334x750	211-200-quote	0.695	Contract	4	1	0	56.264	7.542	17.000			보유 200   ·   구매 후 0골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-211-200-quote.png
+1334x750	211-200-paid	0.695	Growth	6	1	2	56.264	5.556	17.000	보유 0골드	오늘은 확장을 마쳤어요		후추 출근  -200골드					-	interface/ui-shift-up-211-200-paid.png
+1334x750	211-200-paying	0.695	Growth	6	1	2	56.264	5.556	17.000	보유 0골드	오늘은 확장을 마쳤어요		후추 출근  -200골드					-	interface/ui-shift-up-211-200-paying.png
+1334x750	211-200-next	0.695	Growth	6	1	2	56.264	7.542	17.000	보유 0골드	오늘은 확장을 마쳤어요							-	interface/ui-shift-up-211-200-next.png
+1334x750	221-440	0.695	Growth	6	1	2	56.264	7.542	17.000	보유 440골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-221-440.png
+1334x750	221-440-quote	0.695	Contract	4	1	0	56.264	7.542	17.000			보유 440   ·   구매 후 0골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-221-440-quote.png
+1334x750	221-440-paid	0.695	Growth	6	1	3	56.264	5.556	17.000	보유 0골드	두 지점 모두 영업 중		확장 완료  -440골드					-	interface/ui-shift-up-221-440-paid.png
+1334x750	221-440-paying	0.695	Growth	6	1	3	56.264	5.556	17.000	보유 0골드	두 지점 모두 영업 중		확장 완료  -440골드					-	interface/ui-shift-up-221-440-paying.png
+1334x750	221-440-next	0.695	Growth	6	1	3	56.264	7.542	17.000	보유 0골드	두 지점 모두 영업 중							-	interface/ui-shift-up-221-440-next.png
+1334x750	221-1487	0.695	Growth	6	1	2	56.264	7.542	17.000	보유 1,487골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-221-1487.png
+1334x750	221-1487-quote	0.695	Contract	4	1	0	56.264	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 1,487   ·   구매 후 1,047골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-221-1487-quote.png
+1334x750	221-1487-paid	0.695	Growth	6	1	3	56.264	5.556	17.000	보유 1,047골드	두 지점 모두 영업 중		확장 완료  -440골드					-	interface/ui-shift-up-221-1487-paid.png
+1334x750	221-1487-paying	0.695	Growth	6	1	3	56.264	5.556	17.000	보유 1,047골드	두 지점 모두 영업 중		확장 완료  -440골드					-	interface/ui-shift-up-221-1487-paying.png
+1334x750	221-1487-next	0.695	Growth	6	1	3	56.264	7.542	17.000	보유 1,047골드	두 지점 모두 영업 중							-	interface/ui-shift-up-221-1487-next.png
+1334x750	222-999999999	0.695	Growth	6	1	3	56.264	7.542	17.000	보유 999,999,999골드	두 지점 모두 영업 중							-	interface/ui-shift-up-222-999999999.png
+1334x750	000-999999999	0.695	Growth	6	0	0	56.264	10.372	17.000	보유 999,999,999골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-000-999999999.png
+1334x750	gear-70	0.695	Equipment	4	0	0	56.264	10.372	72.000	보유 70골드								-	interface/ui-shift-up-gear-70.png
+1334x750	gear-70-quote	0.695	Upgrade	3	1	0	56.264	7.542	17.000			보유 70   ·   구매 후 25골드				Buy equipment	on	-	interface/ui-shift-up-gear-70-quote.png
+1334x750	gear-70-paid	0.695	Equipment	4	0	0	56.264	5.556	72.000	보유 25골드			진열대 설치  -45골드					-	interface/ui-shift-up-gear-70-paid.png
+1334x750	gear-70-paying	0.695	Equipment	4	0	0	56.264	5.556	72.000	보유 25골드			진열대 설치  -45골드					-	interface/ui-shift-up-gear-70-paying.png
+1334x750	gear-70-next	0.695	Equipment	4	0	0	56.264	9.316	72.000	보유 25골드								-	interface/ui-shift-up-gear-70-next.png
+1334x750	gear-999999999	0.695	Equipment	4	0	0	56.264	10.372	72.000	보유 999,999,999골드								-	interface/ui-shift-up-gear-999999999.png
+1334x750	gear-999999999-quote	0.695	Upgrade	3	1	0	56.264	7.542	17.000							Buy equipment	on	-	interface/ui-shift-up-gear-999999999-quote.png
+1334x750	gear-999999999-paid	0.695	Equipment	4	0	0	56.264	5.556	72.000	보유 999,999,954골드			진열대 설치  -45골드					-	interface/ui-shift-up-gear-999999999-paid.png
+1334x750	gear-999999999-paying	0.695	Equipment	4	0	0	56.264	5.556	72.000	보유 999,999,954골드			진열대 설치  -45골드					-	interface/ui-shift-up-gear-999999999-paying.png
+1334x750	gear-999999999-next	0.695	Equipment	4	0	0	56.264	9.316	72.000	보유 999,999,954골드								-	interface/ui-shift-up-gear-999999999-next.png
+1792x828	gain-open	0.846	Contract	4	1	0	56.253	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-open.png
+1792x828	gain-auto	0.846	Contract	4	1	0	56.253	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-auto.png
+1792x828	gain-zero	0.846	Contract	4	1	0	56.253	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-zero.png
+1792x828	gain-dear	0.846	Contract	4	1	0	56.253	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-dear.png
+1792x828	gain-ticket	0.846	Contract	4	1	0	56.253	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-ticket.png
+1792x828	gain-tomorrow	0.846	Contract	4	1	0	56.253	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-tomorrow.png
+1792x828	gain-later	0.846	Contract	4	1	0	56.253	7.542	17.000		다음 영업일에 확장할 수 있어요.	보유 80   ·   180골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-later.png
+1792x828	gain-cheap	0.846	Contract	4	1	0	56.253	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-cheap.png
+1792x828	check-20-equipment	0.846	Upgrade	3	0	0	56.253	9.316	17.000			보유 20   ·   25골드 부족				Buy equipment	off	-	interface/ui-shift-up-check-20-equipment.png
+1792x828	check-20-hold	0.846	Upgrade	3	0	0	56.253	5.129	17.000			보유 20   ·   25골드 부족				Buy equipment	off	-	interface/ui-shift-up-check-20-hold.png
+1792x828	check-20-study	0.846	Price	2	0	0	56.253	9.316	304.115							Learn	off	-	interface/ui-shift-up-check-20-study.png
+1792x828	check-20-lesson	0.846	Price	2	0	0	56.253	5.129	304.115							Learn	off	-	interface/ui-shift-up-check-20-lesson.png
+1792x828	check-20-project	0.846	Plan	3	0	0	56.253	9.316	17.000							Invest now	off	-	interface/ui-shift-up-check-20-project.png
+1792x828	check-20-invest	0.846	Plan	3	0	0	56.253	5.129	17.000							Invest now	off	-	interface/ui-shift-up-check-20-invest.png
+1792x828	check-20-swap	0.846	Contract	4	0	0	56.253	9.316	17.000			보유 20   ·   100골드 부족		목표 변경		Confirm growth	off	-	interface/ui-shift-up-check-20-swap.png
+1792x828	check-20-swapped	0.846	Contract	4	0	0	56.253	9.316	17.000			보유 20   ·   100골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-up-check-20-swapped.png
+1792x828	check-20-lock	0.846	Contract	4	0	0	56.253	5.129	17.000			보유 20   ·   100골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-up-check-20-lock.png
+1792x828	check-45-equipment	0.846	Upgrade	3	1	0	56.253	7.542	17.000			보유 45   ·   구매 후 0골드				Buy equipment	on	-	interface/ui-shift-up-check-45-equipment.png
+1792x828	check-45-study	0.846	Price	2	0	0	56.253	9.316	304.115							Learn	off	-	interface/ui-shift-up-check-45-study.png
+1792x828	check-45-lesson	0.846	Price	2	0	0	56.253	5.129	304.115							Learn	off	-	interface/ui-shift-up-check-45-lesson.png
+1792x828	check-45-project	0.846	Plan	3	0	0	56.253	9.316	17.000							Invest now	off	-	interface/ui-shift-up-check-45-project.png
+1792x828	check-45-invest	0.846	Plan	3	0	0	56.253	5.129	17.000							Invest now	off	-	interface/ui-shift-up-check-45-invest.png
+1792x828	check-45-swap	0.846	Contract	4	0	0	56.253	9.316	17.000			보유 45   ·   75골드 부족		목표 변경		Confirm growth	off	-	interface/ui-shift-up-check-45-swap.png
+1792x828	check-45-swapped	0.846	Contract	4	0	0	56.253	9.316	17.000			보유 45   ·   75골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-up-check-45-swapped.png
+1792x828	check-45-lock	0.846	Contract	4	0	0	56.253	5.129	17.000			보유 45   ·   75골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-up-check-45-lock.png
+1792x828	check-455-room	0.846	Fitting	3	0	0	56.253	9.316	16.000							Apply style	off	-	interface/ui-shift-up-check-455-room.png
+1792x828	check-455-block	0.846	Fitting	3	0	0	56.253	5.129	16.000				195골드 부족			Apply style	off	-	interface/ui-shift-up-check-455-block.png
+1792x828	check-650-room	0.846	Fitting	3	0	0	56.253	10.372	16.000							Apply style	on	-	interface/ui-shift-up-check-650-room.png
+1792x828	lock-000-ask	0.846	Contract	3	1	0	56.253	7.542	17.000			보유 40   ·   200골드 부족			증축 견적			-	interface/ui-shift-up-lock-000-ask.png
+1792x828	lock-000-step	0.846	Contract	4	1	0	56.253	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-lock-000-step.png
+1792x828	lock-000-track	0.846	Contract	4	0	0	56.253	9.316	17.000			보유 40   ·   80골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-up-lock-000-track.png
+1792x828	lock-000-back	0.846	Contract	3	1	0	56.253	7.542	17.000			보유 40   ·   200골드 부족			증축 견적			-	interface/ui-shift-up-lock-000-back.png
+1792x828	lock-000-floor	0.846	Floor	12	1	0	56.253	5.220	17.000									-	interface/ui-shift-up-lock-000-floor.png
+1792x828	lock-100-ask	0.846	Contract	3	1	0	56.253	7.542	17.000			보유 230   ·   10골드 부족			채용 견적			-	interface/ui-shift-up-lock-100-ask.png
+1792x828	lock-100-step	0.846	Contract	4	1	0	56.253	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 230   ·   구매 후 130골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-lock-100-step.png
+1792x828	lock-100-track	0.846	Contract	4	1	0	56.253	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 230   ·   구매 후 130골드		목표 해제		Confirm growth	on	-	interface/ui-shift-up-lock-100-track.png
+1792x828	lock-100-back	0.846	Contract	3	1	0	56.253	7.542	17.000			보유 230   ·   10골드 부족			채용 견적			-	interface/ui-shift-up-lock-100-back.png
+1792x828	lock-100-floor	0.846	Floor	12	1	0	56.253	5.220	17.000									-	interface/ui-shift-up-lock-100-floor.png
+1792x828	lock-110-ask	0.846	Contract	3	1	0	56.253	7.542	17.000			보유 500   ·   구매 후 300골드			증축 견적			-	interface/ui-shift-up-lock-110-ask.png
+1792x828	lock-110-step	0.846	Contract	4	1	0	56.253	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 500   ·   구매 후 240골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-lock-110-step.png
+1792x828	lock-110-track	0.846	Contract	4	1	0	56.253	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 500   ·   구매 후 240골드		목표 해제		Confirm growth	on	-	interface/ui-shift-up-lock-110-track.png
+1792x828	lock-110-back	0.846	Contract	3	1	0	56.253	7.542	17.000			보유 500   ·   구매 후 300골드			증축 견적			-	interface/ui-shift-up-lock-110-back.png
+1792x828	lock-110-floor	0.846	Floor	12	1	0	56.253	5.220	17.000									-	interface/ui-shift-up-lock-110-floor.png
+1792x828	lock-111-ask	0.846	Contract	3	1	0	56.253	7.542	17.000			보유 275   ·   165골드 부족			증축 견적			-	interface/ui-shift-up-lock-111-ask.png
+1792x828	lock-111-step	0.846	Contract	4	1	0	56.253	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 275   ·   구매 후 15골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-lock-111-step.png
+1792x828	lock-111-track	0.846	Contract	4	1	0	56.253	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 275   ·   구매 후 15골드		목표 해제		Confirm growth	on	-	interface/ui-shift-up-lock-111-track.png
+1792x828	lock-111-back	0.846	Contract	3	1	0	56.253	7.542	17.000			보유 275   ·   165골드 부족			증축 견적			-	interface/ui-shift-up-lock-111-back.png
+1792x828	lock-111-floor	0.846	Floor	12	1	0	56.253	5.220	17.000									-	interface/ui-shift-up-lock-111-floor.png
+1792x828	lock-211-ask	0.846	Contract	3	1	0	56.253	7.542	17.000			보유 200   ·   240골드 부족			채용 견적			-	interface/ui-shift-up-lock-211-ask.png
+1792x828	lock-211-step	0.846	Contract	4	1	0	56.253	7.542	17.000			보유 200   ·   구매 후 0골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-lock-211-step.png
+1792x828	lock-211-track	0.846	Contract	4	1	0	56.253	7.542	17.000			보유 200   ·   구매 후 0골드		목표 해제		Confirm growth	on	-	interface/ui-shift-up-lock-211-track.png
+1792x828	lock-211-back	0.846	Contract	3	1	0	56.253	7.542	17.000			보유 200   ·   240골드 부족			채용 견적			-	interface/ui-shift-up-lock-211-back.png
+1792x828	lock-211-floor	0.846	Floor	12	1	0	56.253	5.220	17.000									-	interface/ui-shift-up-lock-211-floor.png
+1792x828	000-40	0.846	Growth	6	0	0	56.253	10.372	17.000	보유 40골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-000-40.png
+1792x828	000-40-quote	0.846	Contract	4	1	0	56.253	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-000-40-quote.png
+1792x828	000-120	0.846	Growth	6	0	0	56.253	10.372	17.000	보유 120골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-000-120.png
+1792x828	000-120-quote	0.846	Contract	4	1	0	56.253	7.542	17.000			보유 120   ·   구매 후 0골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-000-120-quote.png
+1792x828	000-120-paid	0.846	Growth	6	0	0	56.253	5.556	17.000	보유 0골드	오늘은 확장을 마쳤어요		확장 완료  -120골드					-	interface/ui-shift-up-000-120-paid.png
+1792x828	000-120-paying	0.846	Growth	6	0	0	56.253	5.556	17.000	보유 0골드	오늘은 확장을 마쳤어요		확장 완료  -120골드					-	interface/ui-shift-up-000-120-paying.png
+1792x828	000-120-next	0.846	Growth	6	0	0	56.253	10.372	17.000	보유 0골드	오늘은 확장을 마쳤어요							-	interface/ui-shift-up-000-120-next.png
+1792x828	100-250	0.846	Growth	6	0	0	56.253	10.372	17.000	보유 250골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-100-250.png
+1792x828	100-250-quote	0.846	Contract	4	1	0	56.253	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 250   ·   구매 후 150골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-100-250-quote.png
+1792x828	100-250-paid	0.846	Growth	6	0	0	56.253	5.556	17.000	보유 150골드	오늘은 확장을 마쳤어요		쿠키 출근  -100골드					-	interface/ui-shift-up-100-250-paid.png
+1792x828	100-250-paying	0.846	Growth	6	0	0	56.253	5.556	17.000	보유 150골드	오늘은 확장을 마쳤어요		쿠키 출근  -100골드					-	interface/ui-shift-up-100-250-paying.png
+1792x828	100-250-next	0.846	Growth	6	0	0	56.253	10.372	17.000	보유 150골드	오늘은 확장을 마쳤어요							-	interface/ui-shift-up-100-250-next.png
+1792x828	110-1000	0.846	Growth	6	0	0	56.253	10.372	17.000	보유 1,000골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-110-1000.png
+1792x828	110-1000-quote	0.846	Contract	4	1	0	56.253	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 1,000   ·   구매 후 760골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-110-1000-quote.png
+1792x828	110-1000-paid	0.846	Growth	6	1	0	56.253	5.556	17.000	보유 760골드	오늘은 확장을 마쳤어요		확장 완료  -240골드					-	interface/ui-shift-up-110-1000-paid.png
+1792x828	110-1000-paying	0.846	Growth	6	1	0	56.253	5.556	17.000	보유 760골드	오늘은 확장을 마쳤어요		확장 완료  -240골드					-	interface/ui-shift-up-110-1000-paying.png
+1792x828	110-1000-next	0.846	Growth	6	1	0	56.253	7.542	17.000	보유 760골드	오늘은 확장을 마쳤어요							-	interface/ui-shift-up-110-1000-next.png
+1792x828	111-2000	0.846	Growth	6	1	0	56.253	7.542	17.000	보유 2,000골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-111-2000.png
+1792x828	111-2000-quote	0.846	Contract	4	1	0	56.253	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 2,000   ·   구매 후 1,740골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-111-2000-quote.png
+1792x828	111-2000-paid	0.846	Growth	6	1	1	56.253	5.556	17.000	보유 1,740골드	오늘은 확장을 마쳤어요		확장 완료  -260골드					-	interface/ui-shift-up-111-2000-paid.png
+1792x828	111-2000-paying	0.846	Growth	6	1	1	56.253	5.556	17.000	보유 1,740골드	오늘은 확장을 마쳤어요		확장 완료  -260골드					-	interface/ui-shift-up-111-2000-paying.png
+1792x828	111-2000-next	0.846	Growth	6	1	1	56.253	7.542	17.000	보유 1,740골드	오늘은 확장을 마쳤어요							-	interface/ui-shift-up-111-2000-next.png
+1792x828	211-200	0.846	Growth	6	1	1	56.253	7.542	17.000	보유 200골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-211-200.png
+1792x828	211-200-quote	0.846	Contract	4	1	0	56.253	7.542	17.000			보유 200   ·   구매 후 0골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-211-200-quote.png
+1792x828	211-200-paid	0.846	Growth	6	1	2	56.253	5.556	17.000	보유 0골드	오늘은 확장을 마쳤어요		후추 출근  -200골드					-	interface/ui-shift-up-211-200-paid.png
+1792x828	211-200-paying	0.846	Growth	6	1	2	56.253	5.556	17.000	보유 0골드	오늘은 확장을 마쳤어요		후추 출근  -200골드					-	interface/ui-shift-up-211-200-paying.png
+1792x828	211-200-next	0.846	Growth	6	1	2	56.253	7.542	17.000	보유 0골드	오늘은 확장을 마쳤어요							-	interface/ui-shift-up-211-200-next.png
+1792x828	221-440	0.846	Growth	6	1	2	56.253	7.542	17.000	보유 440골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-221-440.png
+1792x828	221-440-quote	0.846	Contract	4	1	0	56.253	7.542	17.000			보유 440   ·   구매 후 0골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-221-440-quote.png
+1792x828	221-440-paid	0.846	Growth	6	1	3	56.253	5.556	17.000	보유 0골드	두 지점 모두 영업 중		확장 완료  -440골드					-	interface/ui-shift-up-221-440-paid.png
+1792x828	221-440-paying	0.846	Growth	6	1	3	56.253	5.556	17.000	보유 0골드	두 지점 모두 영업 중		확장 완료  -440골드					-	interface/ui-shift-up-221-440-paying.png
+1792x828	221-440-next	0.846	Growth	6	1	3	56.253	7.542	17.000	보유 0골드	두 지점 모두 영업 중							-	interface/ui-shift-up-221-440-next.png
+1792x828	221-1487	0.846	Growth	6	1	2	56.253	7.542	17.000	보유 1,487골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-221-1487.png
+1792x828	221-1487-quote	0.846	Contract	4	1	0	56.253	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 1,487   ·   구매 후 1,047골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-221-1487-quote.png
+1792x828	221-1487-paid	0.846	Growth	6	1	3	56.253	5.556	17.000	보유 1,047골드	두 지점 모두 영업 중		확장 완료  -440골드					-	interface/ui-shift-up-221-1487-paid.png
+1792x828	221-1487-paying	0.846	Growth	6	1	3	56.253	5.556	17.000	보유 1,047골드	두 지점 모두 영업 중		확장 완료  -440골드					-	interface/ui-shift-up-221-1487-paying.png
+1792x828	221-1487-next	0.846	Growth	6	1	3	56.253	7.542	17.000	보유 1,047골드	두 지점 모두 영업 중							-	interface/ui-shift-up-221-1487-next.png
+1792x828	222-999999999	0.846	Growth	6	1	3	56.253	7.542	17.000	보유 999,999,999골드	두 지점 모두 영업 중							-	interface/ui-shift-up-222-999999999.png
+1792x828	000-999999999	0.846	Growth	6	0	0	56.253	10.372	17.000	보유 999,999,999골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-000-999999999.png
+1792x828	gear-70	0.846	Equipment	4	0	0	56.253	10.372	72.000	보유 70골드								-	interface/ui-shift-up-gear-70.png
+1792x828	gear-70-quote	0.846	Upgrade	3	1	0	56.253	7.542	17.000			보유 70   ·   구매 후 25골드				Buy equipment	on	-	interface/ui-shift-up-gear-70-quote.png
+1792x828	gear-70-paid	0.846	Equipment	4	0	0	56.253	5.556	72.000	보유 25골드			진열대 설치  -45골드					-	interface/ui-shift-up-gear-70-paid.png
+1792x828	gear-70-paying	0.846	Equipment	4	0	0	56.253	5.556	72.000	보유 25골드			진열대 설치  -45골드					-	interface/ui-shift-up-gear-70-paying.png
+1792x828	gear-70-next	0.846	Equipment	4	0	0	56.253	9.316	72.000	보유 25골드								-	interface/ui-shift-up-gear-70-next.png
+1792x828	gear-999999999	0.846	Equipment	4	0	0	56.253	10.372	72.000	보유 999,999,999골드								-	interface/ui-shift-up-gear-999999999.png
+1792x828	gear-999999999-quote	0.846	Upgrade	3	1	0	56.253	7.542	17.000							Buy equipment	on	-	interface/ui-shift-up-gear-999999999-quote.png
+1792x828	gear-999999999-paid	0.846	Equipment	4	0	0	56.253	5.556	72.000	보유 999,999,954골드			진열대 설치  -45골드					-	interface/ui-shift-up-gear-999999999-paid.png
+1792x828	gear-999999999-paying	0.846	Equipment	4	0	0	56.253	5.556	72.000	보유 999,999,954골드			진열대 설치  -45골드					-	interface/ui-shift-up-gear-999999999-paying.png
+1792x828	gear-999999999-next	0.846	Equipment	4	0	0	56.253	9.316	72.000	보유 999,999,954골드								-	interface/ui-shift-up-gear-999999999-next.png
+1920x1080	gain-open	1.000	Contract	4	1	0	56.000	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-open.png
+1920x1080	gain-auto	1.000	Contract	4	1	0	56.000	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-auto.png
+1920x1080	gain-zero	1.000	Contract	4	1	0	56.000	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-zero.png
+1920x1080	gain-dear	1.000	Contract	4	1	0	56.000	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-dear.png
+1920x1080	gain-ticket	1.000	Contract	4	1	0	56.000	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-ticket.png
+1920x1080	gain-tomorrow	1.000	Contract	4	1	0	56.000	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-tomorrow.png
+1920x1080	gain-later	1.000	Contract	4	1	0	56.000	7.542	17.000		다음 영업일에 확장할 수 있어요.	보유 80   ·   180골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-later.png
+1920x1080	gain-cheap	1.000	Contract	4	1	0	56.000	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-cheap.png
+1920x1080	check-20-equipment	1.000	Upgrade	3	0	0	56.000	9.316	17.000			보유 20   ·   25골드 부족				Buy equipment	off	-	interface/ui-shift-up-check-20-equipment.png
+1920x1080	check-20-hold	1.000	Upgrade	3	0	0	56.000	5.129	17.000			보유 20   ·   25골드 부족				Buy equipment	off	-	interface/ui-shift-up-check-20-hold.png
+1920x1080	check-20-study	1.000	Price	2	0	0	56.000	9.316	258.000							Learn	off	-	interface/ui-shift-up-check-20-study.png
+1920x1080	check-20-lesson	1.000	Price	2	0	0	56.000	5.129	258.000							Learn	off	-	interface/ui-shift-up-check-20-lesson.png
+1920x1080	check-20-project	1.000	Plan	3	0	0	56.000	9.316	17.000							Invest now	off	-	interface/ui-shift-up-check-20-project.png
+1920x1080	check-20-invest	1.000	Plan	3	0	0	56.000	5.129	17.000							Invest now	off	-	interface/ui-shift-up-check-20-invest.png
+1920x1080	check-20-swap	1.000	Contract	4	0	0	56.000	9.316	17.000			보유 20   ·   100골드 부족		목표 변경		Confirm growth	off	-	interface/ui-shift-up-check-20-swap.png
+1920x1080	check-20-swapped	1.000	Contract	4	0	0	56.000	9.316	17.000			보유 20   ·   100골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-up-check-20-swapped.png
+1920x1080	check-20-lock	1.000	Contract	4	0	0	56.000	5.129	17.000			보유 20   ·   100골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-up-check-20-lock.png
+1920x1080	check-45-equipment	1.000	Upgrade	3	1	0	56.000	7.542	17.000			보유 45   ·   구매 후 0골드				Buy equipment	on	-	interface/ui-shift-up-check-45-equipment.png
+1920x1080	check-45-study	1.000	Price	2	0	0	56.000	9.316	258.000							Learn	off	-	interface/ui-shift-up-check-45-study.png
+1920x1080	check-45-lesson	1.000	Price	2	0	0	56.000	5.129	258.000							Learn	off	-	interface/ui-shift-up-check-45-lesson.png
+1920x1080	check-45-project	1.000	Plan	3	0	0	56.000	9.316	17.000							Invest now	off	-	interface/ui-shift-up-check-45-project.png
+1920x1080	check-45-invest	1.000	Plan	3	0	0	56.000	5.129	17.000							Invest now	off	-	interface/ui-shift-up-check-45-invest.png
+1920x1080	check-45-swap	1.000	Contract	4	0	0	56.000	9.316	17.000			보유 45   ·   75골드 부족		목표 변경		Confirm growth	off	-	interface/ui-shift-up-check-45-swap.png
+1920x1080	check-45-swapped	1.000	Contract	4	0	0	56.000	9.316	17.000			보유 45   ·   75골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-up-check-45-swapped.png
+1920x1080	check-45-lock	1.000	Contract	4	0	0	56.000	5.129	17.000			보유 45   ·   75골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-up-check-45-lock.png
+1920x1080	check-455-room	1.000	Fitting	3	0	0	56.000	9.316	16.000							Apply style	off	-	interface/ui-shift-up-check-455-room.png
+1920x1080	check-455-block	1.000	Fitting	3	0	0	56.000	5.129	16.000				195골드 부족			Apply style	off	-	interface/ui-shift-up-check-455-block.png
+1920x1080	check-650-room	1.000	Fitting	3	0	0	56.000	10.372	16.000							Apply style	on	-	interface/ui-shift-up-check-650-room.png
+1920x1080	lock-000-ask	1.000	Contract	3	1	0	56.000	7.542	17.000			보유 40   ·   200골드 부족			증축 견적			-	interface/ui-shift-up-lock-000-ask.png
+1920x1080	lock-000-step	1.000	Contract	4	1	0	56.000	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-lock-000-step.png
+1920x1080	lock-000-track	1.000	Contract	4	0	0	56.000	9.316	17.000			보유 40   ·   80골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-up-lock-000-track.png
+1920x1080	lock-000-back	1.000	Contract	3	1	0	56.000	7.542	17.000			보유 40   ·   200골드 부족			증축 견적			-	interface/ui-shift-up-lock-000-back.png
+1920x1080	lock-000-floor	1.000	Floor	12	1	0	64.000	5.220	17.000									-	interface/ui-shift-up-lock-000-floor.png
+1920x1080	lock-100-ask	1.000	Contract	3	1	0	56.000	7.542	17.000			보유 230   ·   10골드 부족			채용 견적			-	interface/ui-shift-up-lock-100-ask.png
+1920x1080	lock-100-step	1.000	Contract	4	1	0	56.000	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 230   ·   구매 후 130골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-lock-100-step.png
+1920x1080	lock-100-track	1.000	Contract	4	1	0	56.000	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 230   ·   구매 후 130골드		목표 해제		Confirm growth	on	-	interface/ui-shift-up-lock-100-track.png
+1920x1080	lock-100-back	1.000	Contract	3	1	0	56.000	7.542	17.000			보유 230   ·   10골드 부족			채용 견적			-	interface/ui-shift-up-lock-100-back.png
+1920x1080	lock-100-floor	1.000	Floor	12	1	0	64.000	5.220	17.000									-	interface/ui-shift-up-lock-100-floor.png
+1920x1080	lock-110-ask	1.000	Contract	3	1	0	56.000	7.542	17.000			보유 500   ·   구매 후 300골드			증축 견적			-	interface/ui-shift-up-lock-110-ask.png
+1920x1080	lock-110-step	1.000	Contract	4	1	0	56.000	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 500   ·   구매 후 240골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-lock-110-step.png
+1920x1080	lock-110-track	1.000	Contract	4	1	0	56.000	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 500   ·   구매 후 240골드		목표 해제		Confirm growth	on	-	interface/ui-shift-up-lock-110-track.png
+1920x1080	lock-110-back	1.000	Contract	3	1	0	56.000	7.542	17.000			보유 500   ·   구매 후 300골드			증축 견적			-	interface/ui-shift-up-lock-110-back.png
+1920x1080	lock-110-floor	1.000	Floor	12	1	0	64.000	5.220	17.000									-	interface/ui-shift-up-lock-110-floor.png
+1920x1080	lock-111-ask	1.000	Contract	3	1	0	56.000	7.542	17.000			보유 275   ·   165골드 부족			증축 견적			-	interface/ui-shift-up-lock-111-ask.png
+1920x1080	lock-111-step	1.000	Contract	4	1	0	56.000	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 275   ·   구매 후 15골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-lock-111-step.png
+1920x1080	lock-111-track	1.000	Contract	4	1	0	56.000	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 275   ·   구매 후 15골드		목표 해제		Confirm growth	on	-	interface/ui-shift-up-lock-111-track.png
+1920x1080	lock-111-back	1.000	Contract	3	1	0	56.000	7.542	17.000			보유 275   ·   165골드 부족			증축 견적			-	interface/ui-shift-up-lock-111-back.png
+1920x1080	lock-111-floor	1.000	Floor	12	1	0	64.000	5.220	17.000									-	interface/ui-shift-up-lock-111-floor.png
+1920x1080	lock-211-ask	1.000	Contract	3	1	0	56.000	7.542	17.000			보유 200   ·   240골드 부족			채용 견적			-	interface/ui-shift-up-lock-211-ask.png
+1920x1080	lock-211-step	1.000	Contract	4	1	0	56.000	7.542	17.000			보유 200   ·   구매 후 0골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-lock-211-step.png
+1920x1080	lock-211-track	1.000	Contract	4	1	0	56.000	7.542	17.000			보유 200   ·   구매 후 0골드		목표 해제		Confirm growth	on	-	interface/ui-shift-up-lock-211-track.png
+1920x1080	lock-211-back	1.000	Contract	3	1	0	56.000	7.542	17.000			보유 200   ·   240골드 부족			채용 견적			-	interface/ui-shift-up-lock-211-back.png
+1920x1080	lock-211-floor	1.000	Floor	12	1	0	64.000	5.220	17.000									-	interface/ui-shift-up-lock-211-floor.png
+1920x1080	000-40	1.000	Growth	6	0	0	56.000	10.372	17.000	보유 40골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-000-40.png
+1920x1080	000-40-quote	1.000	Contract	4	1	0	56.000	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-000-40-quote.png
+1920x1080	000-120	1.000	Growth	6	0	0	56.000	10.372	17.000	보유 120골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-000-120.png
+1920x1080	000-120-quote	1.000	Contract	4	1	0	56.000	7.542	17.000			보유 120   ·   구매 후 0골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-000-120-quote.png
+1920x1080	000-120-paid	1.000	Growth	6	0	0	56.000	7.753	17.000	보유 0골드	오늘은 확장을 마쳤어요		확장 완료  -120골드					-	interface/ui-shift-up-000-120-paid.png
+1920x1080	000-120-paying	1.000	Growth	6	0	0	56.000	7.753	17.000	보유 0골드	오늘은 확장을 마쳤어요		확장 완료  -120골드					-	interface/ui-shift-up-000-120-paying.png
+1920x1080	000-120-next	1.000	Growth	6	0	0	56.000	10.372	17.000	보유 0골드	오늘은 확장을 마쳤어요							-	interface/ui-shift-up-000-120-next.png
+1920x1080	100-250	1.000	Growth	6	0	0	56.000	10.372	17.000	보유 250골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-100-250.png
+1920x1080	100-250-quote	1.000	Contract	4	1	0	56.000	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 250   ·   구매 후 150골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-100-250-quote.png
+1920x1080	100-250-paid	1.000	Growth	6	0	0	56.000	7.846	17.000	보유 150골드	오늘은 확장을 마쳤어요		쿠키 출근  -100골드					-	interface/ui-shift-up-100-250-paid.png
+1920x1080	100-250-paying	1.000	Growth	6	0	0	56.000	7.846	17.000	보유 150골드	오늘은 확장을 마쳤어요		쿠키 출근  -100골드					-	interface/ui-shift-up-100-250-paying.png
+1920x1080	100-250-next	1.000	Growth	6	0	0	56.000	10.372	17.000	보유 150골드	오늘은 확장을 마쳤어요							-	interface/ui-shift-up-100-250-next.png
+1920x1080	110-1000	1.000	Growth	6	0	0	56.000	10.372	17.000	보유 1,000골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-110-1000.png
+1920x1080	110-1000-quote	1.000	Contract	4	1	0	56.000	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 1,000   ·   구매 후 760골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-110-1000-quote.png
+1920x1080	110-1000-paid	1.000	Growth	6	1	0	56.000	7.542	17.000	보유 760골드	오늘은 확장을 마쳤어요		확장 완료  -240골드					-	interface/ui-shift-up-110-1000-paid.png
+1920x1080	110-1000-paying	1.000	Growth	6	1	0	56.000	7.542	17.000	보유 760골드	오늘은 확장을 마쳤어요		확장 완료  -240골드					-	interface/ui-shift-up-110-1000-paying.png
+1920x1080	110-1000-next	1.000	Growth	6	1	0	56.000	7.542	17.000	보유 760골드	오늘은 확장을 마쳤어요							-	interface/ui-shift-up-110-1000-next.png
+1920x1080	111-2000	1.000	Growth	6	1	0	56.000	7.542	17.000	보유 2,000골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-111-2000.png
+1920x1080	111-2000-quote	1.000	Contract	4	1	0	56.000	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 2,000   ·   구매 후 1,740골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-111-2000-quote.png
+1920x1080	111-2000-paid	1.000	Growth	6	1	1	56.000	7.542	17.000	보유 1,740골드	오늘은 확장을 마쳤어요		확장 완료  -260골드					-	interface/ui-shift-up-111-2000-paid.png
+1920x1080	111-2000-paying	1.000	Growth	6	1	1	56.000	7.542	17.000	보유 1,740골드	오늘은 확장을 마쳤어요		확장 완료  -260골드					-	interface/ui-shift-up-111-2000-paying.png
+1920x1080	111-2000-next	1.000	Growth	6	1	1	56.000	7.542	17.000	보유 1,740골드	오늘은 확장을 마쳤어요							-	interface/ui-shift-up-111-2000-next.png
+1920x1080	211-200	1.000	Growth	6	1	1	56.000	7.542	17.000	보유 200골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-211-200.png
+1920x1080	211-200-quote	1.000	Contract	4	1	0	56.000	7.542	17.000			보유 200   ·   구매 후 0골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-211-200-quote.png
+1920x1080	211-200-paid	1.000	Growth	6	1	2	56.000	7.542	17.000	보유 0골드	오늘은 확장을 마쳤어요		후추 출근  -200골드					-	interface/ui-shift-up-211-200-paid.png
+1920x1080	211-200-paying	1.000	Growth	6	1	2	56.000	7.542	17.000	보유 0골드	오늘은 확장을 마쳤어요		후추 출근  -200골드					-	interface/ui-shift-up-211-200-paying.png
+1920x1080	211-200-next	1.000	Growth	6	1	2	56.000	7.542	17.000	보유 0골드	오늘은 확장을 마쳤어요							-	interface/ui-shift-up-211-200-next.png
+1920x1080	221-440	1.000	Growth	6	1	2	56.000	7.542	17.000	보유 440골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-221-440.png
+1920x1080	221-440-quote	1.000	Contract	4	1	0	56.000	7.542	17.000			보유 440   ·   구매 후 0골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-221-440-quote.png
+1920x1080	221-440-paid	1.000	Growth	6	1	3	56.000	7.542	17.000	보유 0골드	두 지점 모두 영업 중		확장 완료  -440골드					-	interface/ui-shift-up-221-440-paid.png
+1920x1080	221-440-paying	1.000	Growth	6	1	3	56.000	7.542	17.000	보유 0골드	두 지점 모두 영업 중		확장 완료  -440골드					-	interface/ui-shift-up-221-440-paying.png
+1920x1080	221-440-next	1.000	Growth	6	1	3	56.000	7.542	17.000	보유 0골드	두 지점 모두 영업 중							-	interface/ui-shift-up-221-440-next.png
+1920x1080	221-1487	1.000	Growth	6	1	2	56.000	7.542	17.000	보유 1,487골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-221-1487.png
+1920x1080	221-1487-quote	1.000	Contract	4	1	0	56.000	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 1,487   ·   구매 후 1,047골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-221-1487-quote.png
+1920x1080	221-1487-paid	1.000	Growth	6	1	3	56.000	7.542	17.000	보유 1,047골드	두 지점 모두 영업 중		확장 완료  -440골드					-	interface/ui-shift-up-221-1487-paid.png
+1920x1080	221-1487-paying	1.000	Growth	6	1	3	56.000	7.542	17.000	보유 1,047골드	두 지점 모두 영업 중		확장 완료  -440골드					-	interface/ui-shift-up-221-1487-paying.png
+1920x1080	221-1487-next	1.000	Growth	6	1	3	56.000	7.542	17.000	보유 1,047골드	두 지점 모두 영업 중							-	interface/ui-shift-up-221-1487-next.png
+1920x1080	222-999999999	1.000	Growth	6	1	3	56.000	7.542	17.000	보유 999,999,999골드	두 지점 모두 영업 중							-	interface/ui-shift-up-222-999999999.png
+1920x1080	000-999999999	1.000	Growth	6	0	0	56.000	10.372	17.000	보유 999,999,999골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-000-999999999.png
+1920x1080	gear-70	1.000	Equipment	4	0	0	56.000	10.372	72.000	보유 70골드								-	interface/ui-shift-up-gear-70.png
+1920x1080	gear-70-quote	1.000	Upgrade	3	1	0	56.000	7.542	17.000			보유 70   ·   구매 후 25골드				Buy equipment	on	-	interface/ui-shift-up-gear-70-quote.png
+1920x1080	gear-70-paid	1.000	Equipment	4	0	0	56.000	7.965	72.000	보유 25골드			진열대 설치  -45골드					-	interface/ui-shift-up-gear-70-paid.png
+1920x1080	gear-70-paying	1.000	Equipment	4	0	0	56.000	7.965	72.000	보유 25골드			진열대 설치  -45골드					-	interface/ui-shift-up-gear-70-paying.png
+1920x1080	gear-70-next	1.000	Equipment	4	0	0	56.000	9.316	72.000	보유 25골드								-	interface/ui-shift-up-gear-70-next.png
+1920x1080	gear-999999999	1.000	Equipment	4	0	0	56.000	10.372	72.000	보유 999,999,999골드								-	interface/ui-shift-up-gear-999999999.png
+1920x1080	gear-999999999-quote	1.000	Upgrade	3	1	0	56.000	7.542	17.000							Buy equipment	on	-	interface/ui-shift-up-gear-999999999-quote.png
+1920x1080	gear-999999999-paid	1.000	Equipment	4	0	0	56.000	7.965	72.000	보유 999,999,954골드			진열대 설치  -45골드					-	interface/ui-shift-up-gear-999999999-paid.png
+1920x1080	gear-999999999-paying	1.000	Equipment	4	0	0	56.000	7.965	72.000	보유 999,999,954골드			진열대 설치  -45골드					-	interface/ui-shift-up-gear-999999999-paying.png
+1920x1080	gear-999999999-next	1.000	Equipment	4	0	0	56.000	9.316	72.000	보유 999,999,954골드								-	interface/ui-shift-up-gear-999999999-next.png
+2340x1080	gain-open	1.104	Contract	4	1	0	56.302	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-open.png
+2340x1080	gain-auto	1.104	Contract	4	1	0	56.302	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-auto.png
+2340x1080	gain-zero	1.104	Contract	4	1	0	56.302	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-zero.png
+2340x1080	gain-dear	1.104	Contract	4	1	0	56.302	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-dear.png
+2340x1080	gain-ticket	1.104	Contract	4	1	0	56.302	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-ticket.png
+2340x1080	gain-tomorrow	1.104	Contract	4	1	0	56.302	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-tomorrow.png
+2340x1080	gain-later	1.104	Contract	4	1	0	56.302	7.542	17.000		다음 영업일에 확장할 수 있어요.	보유 80   ·   180골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-later.png
+2340x1080	gain-cheap	1.104	Contract	4	1	0	56.302	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-cheap.png
+2340x1080	check-20-equipment	1.104	Upgrade	3	0	0	56.302	9.316	17.000			보유 20   ·   25골드 부족				Buy equipment	off	-	interface/ui-shift-up-check-20-equipment.png
+2340x1080	check-20-hold	1.104	Upgrade	3	0	0	56.302	5.129	17.000			보유 20   ·   25골드 부족				Buy equipment	off	-	interface/ui-shift-up-check-20-hold.png
+2340x1080	check-20-study	1.104	Price	2	0	0	56.302	9.316	344.885							Learn	off	-	interface/ui-shift-up-check-20-study.png
+2340x1080	check-20-lesson	1.104	Price	2	0	0	56.302	5.129	344.885							Learn	off	-	interface/ui-shift-up-check-20-lesson.png
+2340x1080	check-20-project	1.104	Plan	3	0	0	56.302	9.316	17.000							Invest now	off	-	interface/ui-shift-up-check-20-project.png
+2340x1080	check-20-invest	1.104	Plan	3	0	0	56.302	5.129	17.000							Invest now	off	-	interface/ui-shift-up-check-20-invest.png
+2340x1080	check-20-swap	1.104	Contract	4	0	0	56.302	9.316	17.000			보유 20   ·   100골드 부족		목표 변경		Confirm growth	off	-	interface/ui-shift-up-check-20-swap.png
+2340x1080	check-20-swapped	1.104	Contract	4	0	0	56.302	9.316	17.000			보유 20   ·   100골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-up-check-20-swapped.png
+2340x1080	check-20-lock	1.104	Contract	4	0	0	56.302	5.129	17.000			보유 20   ·   100골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-up-check-20-lock.png
+2340x1080	check-45-equipment	1.104	Upgrade	3	1	0	56.302	7.542	17.000			보유 45   ·   구매 후 0골드				Buy equipment	on	-	interface/ui-shift-up-check-45-equipment.png
+2340x1080	check-45-study	1.104	Price	2	0	0	56.302	9.316	344.885							Learn	off	-	interface/ui-shift-up-check-45-study.png
+2340x1080	check-45-lesson	1.104	Price	2	0	0	56.302	5.129	344.885							Learn	off	-	interface/ui-shift-up-check-45-lesson.png
+2340x1080	check-45-project	1.104	Plan	3	0	0	56.302	9.316	17.000							Invest now	off	-	interface/ui-shift-up-check-45-project.png
+2340x1080	check-45-invest	1.104	Plan	3	0	0	56.302	5.129	17.000							Invest now	off	-	interface/ui-shift-up-check-45-invest.png
+2340x1080	check-45-swap	1.104	Contract	4	0	0	56.302	9.316	17.000			보유 45   ·   75골드 부족		목표 변경		Confirm growth	off	-	interface/ui-shift-up-check-45-swap.png
+2340x1080	check-45-swapped	1.104	Contract	4	0	0	56.302	9.316	17.000			보유 45   ·   75골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-up-check-45-swapped.png
+2340x1080	check-45-lock	1.104	Contract	4	0	0	56.302	5.129	17.000			보유 45   ·   75골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-up-check-45-lock.png
+2340x1080	check-455-room	1.104	Fitting	3	0	0	56.302	9.316	16.000							Apply style	off	-	interface/ui-shift-up-check-455-room.png
+2340x1080	check-455-block	1.104	Fitting	3	0	0	56.302	5.129	16.000				195골드 부족			Apply style	off	-	interface/ui-shift-up-check-455-block.png
+2340x1080	check-650-room	1.104	Fitting	3	0	0	56.302	10.372	16.000							Apply style	on	-	interface/ui-shift-up-check-650-room.png
+2340x1080	lock-000-ask	1.104	Contract	3	1	0	56.302	7.542	17.000			보유 40   ·   200골드 부족			증축 견적			-	interface/ui-shift-up-lock-000-ask.png
+2340x1080	lock-000-step	1.104	Contract	4	1	0	56.302	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-lock-000-step.png
+2340x1080	lock-000-track	1.104	Contract	4	0	0	56.302	9.316	17.000			보유 40   ·   80골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-up-lock-000-track.png
+2340x1080	lock-000-back	1.104	Contract	3	1	0	56.302	7.542	17.000			보유 40   ·   200골드 부족			증축 견적			-	interface/ui-shift-up-lock-000-back.png
+2340x1080	lock-000-floor	1.104	Floor	12	1	0	56.302	5.220	17.000									-	interface/ui-shift-up-lock-000-floor.png
+2340x1080	lock-100-ask	1.104	Contract	3	1	0	56.302	7.542	17.000			보유 230   ·   10골드 부족			채용 견적			-	interface/ui-shift-up-lock-100-ask.png
+2340x1080	lock-100-step	1.104	Contract	4	1	0	56.302	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 230   ·   구매 후 130골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-lock-100-step.png
+2340x1080	lock-100-track	1.104	Contract	4	1	0	56.302	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 230   ·   구매 후 130골드		목표 해제		Confirm growth	on	-	interface/ui-shift-up-lock-100-track.png
+2340x1080	lock-100-back	1.104	Contract	3	1	0	56.302	7.542	17.000			보유 230   ·   10골드 부족			채용 견적			-	interface/ui-shift-up-lock-100-back.png
+2340x1080	lock-100-floor	1.104	Floor	12	1	0	56.302	5.220	17.000									-	interface/ui-shift-up-lock-100-floor.png
+2340x1080	lock-110-ask	1.104	Contract	3	1	0	56.302	7.542	17.000			보유 500   ·   구매 후 300골드			증축 견적			-	interface/ui-shift-up-lock-110-ask.png
+2340x1080	lock-110-step	1.104	Contract	4	1	0	56.302	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 500   ·   구매 후 240골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-lock-110-step.png
+2340x1080	lock-110-track	1.104	Contract	4	1	0	56.302	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 500   ·   구매 후 240골드		목표 해제		Confirm growth	on	-	interface/ui-shift-up-lock-110-track.png
+2340x1080	lock-110-back	1.104	Contract	3	1	0	56.302	7.542	17.000			보유 500   ·   구매 후 300골드			증축 견적			-	interface/ui-shift-up-lock-110-back.png
+2340x1080	lock-110-floor	1.104	Floor	12	1	0	56.302	5.220	17.000									-	interface/ui-shift-up-lock-110-floor.png
+2340x1080	lock-111-ask	1.104	Contract	3	1	0	56.302	7.542	17.000			보유 275   ·   165골드 부족			증축 견적			-	interface/ui-shift-up-lock-111-ask.png
+2340x1080	lock-111-step	1.104	Contract	4	1	0	56.302	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 275   ·   구매 후 15골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-lock-111-step.png
+2340x1080	lock-111-track	1.104	Contract	4	1	0	56.302	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 275   ·   구매 후 15골드		목표 해제		Confirm growth	on	-	interface/ui-shift-up-lock-111-track.png
+2340x1080	lock-111-back	1.104	Contract	3	1	0	56.302	7.542	17.000			보유 275   ·   165골드 부족			증축 견적			-	interface/ui-shift-up-lock-111-back.png
+2340x1080	lock-111-floor	1.104	Floor	12	1	0	56.302	5.220	17.000									-	interface/ui-shift-up-lock-111-floor.png
+2340x1080	lock-211-ask	1.104	Contract	3	1	0	56.302	7.542	17.000			보유 200   ·   240골드 부족			채용 견적			-	interface/ui-shift-up-lock-211-ask.png
+2340x1080	lock-211-step	1.104	Contract	4	1	0	56.302	7.542	17.000			보유 200   ·   구매 후 0골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-lock-211-step.png
+2340x1080	lock-211-track	1.104	Contract	4	1	0	56.302	7.542	17.000			보유 200   ·   구매 후 0골드		목표 해제		Confirm growth	on	-	interface/ui-shift-up-lock-211-track.png
+2340x1080	lock-211-back	1.104	Contract	3	1	0	56.302	7.542	17.000			보유 200   ·   240골드 부족			채용 견적			-	interface/ui-shift-up-lock-211-back.png
+2340x1080	lock-211-floor	1.104	Floor	12	1	0	56.302	5.220	17.000									-	interface/ui-shift-up-lock-211-floor.png
+2340x1080	000-40	1.104	Growth	6	0	0	56.302	10.372	17.000	보유 40골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-000-40.png
+2340x1080	000-40-quote	1.104	Contract	4	1	0	56.302	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-000-40-quote.png
+2340x1080	000-120	1.104	Growth	6	0	0	56.302	10.372	17.000	보유 120골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-000-120.png
+2340x1080	000-120-quote	1.104	Contract	4	1	0	56.302	7.542	17.000			보유 120   ·   구매 후 0골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-000-120-quote.png
+2340x1080	000-120-paid	1.104	Growth	6	0	0	56.302	5.556	17.000	보유 0골드	오늘은 확장을 마쳤어요		확장 완료  -120골드					-	interface/ui-shift-up-000-120-paid.png
+2340x1080	000-120-paying	1.104	Growth	6	0	0	56.302	5.556	17.000	보유 0골드	오늘은 확장을 마쳤어요		확장 완료  -120골드					-	interface/ui-shift-up-000-120-paying.png
+2340x1080	000-120-next	1.104	Growth	6	0	0	56.302	10.372	17.000	보유 0골드	오늘은 확장을 마쳤어요							-	interface/ui-shift-up-000-120-next.png
+2340x1080	100-250	1.104	Growth	6	0	0	56.302	10.372	17.000	보유 250골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-100-250.png
+2340x1080	100-250-quote	1.104	Contract	4	1	0	56.302	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 250   ·   구매 후 150골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-100-250-quote.png
+2340x1080	100-250-paid	1.104	Growth	6	0	0	56.302	5.556	17.000	보유 150골드	오늘은 확장을 마쳤어요		쿠키 출근  -100골드					-	interface/ui-shift-up-100-250-paid.png
+2340x1080	100-250-paying	1.104	Growth	6	0	0	56.302	5.556	17.000	보유 150골드	오늘은 확장을 마쳤어요		쿠키 출근  -100골드					-	interface/ui-shift-up-100-250-paying.png
+2340x1080	100-250-next	1.104	Growth	6	0	0	56.302	10.372	17.000	보유 150골드	오늘은 확장을 마쳤어요							-	interface/ui-shift-up-100-250-next.png
+2340x1080	110-1000	1.104	Growth	6	0	0	56.302	10.372	17.000	보유 1,000골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-110-1000.png
+2340x1080	110-1000-quote	1.104	Contract	4	1	0	56.302	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 1,000   ·   구매 후 760골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-110-1000-quote.png
+2340x1080	110-1000-paid	1.104	Growth	6	1	0	56.302	5.556	17.000	보유 760골드	오늘은 확장을 마쳤어요		확장 완료  -240골드					-	interface/ui-shift-up-110-1000-paid.png
+2340x1080	110-1000-paying	1.104	Growth	6	1	0	56.302	5.556	17.000	보유 760골드	오늘은 확장을 마쳤어요		확장 완료  -240골드					-	interface/ui-shift-up-110-1000-paying.png
+2340x1080	110-1000-next	1.104	Growth	6	1	0	56.302	7.542	17.000	보유 760골드	오늘은 확장을 마쳤어요							-	interface/ui-shift-up-110-1000-next.png
+2340x1080	111-2000	1.104	Growth	6	1	0	56.302	7.542	17.000	보유 2,000골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-111-2000.png
+2340x1080	111-2000-quote	1.104	Contract	4	1	0	56.302	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 2,000   ·   구매 후 1,740골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-111-2000-quote.png
+2340x1080	111-2000-paid	1.104	Growth	6	1	1	56.302	5.556	17.000	보유 1,740골드	오늘은 확장을 마쳤어요		확장 완료  -260골드					-	interface/ui-shift-up-111-2000-paid.png
+2340x1080	111-2000-paying	1.104	Growth	6	1	1	56.302	5.556	17.000	보유 1,740골드	오늘은 확장을 마쳤어요		확장 완료  -260골드					-	interface/ui-shift-up-111-2000-paying.png
+2340x1080	111-2000-next	1.104	Growth	6	1	1	56.302	7.542	17.000	보유 1,740골드	오늘은 확장을 마쳤어요							-	interface/ui-shift-up-111-2000-next.png
+2340x1080	211-200	1.104	Growth	6	1	1	56.302	7.542	17.000	보유 200골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-211-200.png
+2340x1080	211-200-quote	1.104	Contract	4	1	0	56.302	7.542	17.000			보유 200   ·   구매 후 0골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-211-200-quote.png
+2340x1080	211-200-paid	1.104	Growth	6	1	2	56.302	5.556	17.000	보유 0골드	오늘은 확장을 마쳤어요		후추 출근  -200골드					-	interface/ui-shift-up-211-200-paid.png
+2340x1080	211-200-paying	1.104	Growth	6	1	2	56.302	5.556	17.000	보유 0골드	오늘은 확장을 마쳤어요		후추 출근  -200골드					-	interface/ui-shift-up-211-200-paying.png
+2340x1080	211-200-next	1.104	Growth	6	1	2	56.302	7.542	17.000	보유 0골드	오늘은 확장을 마쳤어요							-	interface/ui-shift-up-211-200-next.png
+2340x1080	221-440	1.104	Growth	6	1	2	56.302	7.542	17.000	보유 440골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-221-440.png
+2340x1080	221-440-quote	1.104	Contract	4	1	0	56.302	7.542	17.000			보유 440   ·   구매 후 0골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-221-440-quote.png
+2340x1080	221-440-paid	1.104	Growth	6	1	3	56.302	5.556	17.000	보유 0골드	두 지점 모두 영업 중		확장 완료  -440골드					-	interface/ui-shift-up-221-440-paid.png
+2340x1080	221-440-paying	1.104	Growth	6	1	3	56.302	5.556	17.000	보유 0골드	두 지점 모두 영업 중		확장 완료  -440골드					-	interface/ui-shift-up-221-440-paying.png
+2340x1080	221-440-next	1.104	Growth	6	1	3	56.302	7.542	17.000	보유 0골드	두 지점 모두 영업 중							-	interface/ui-shift-up-221-440-next.png
+2340x1080	221-1487	1.104	Growth	6	1	2	56.302	7.542	17.000	보유 1,487골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-221-1487.png
+2340x1080	221-1487-quote	1.104	Contract	4	1	0	56.302	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 1,487   ·   구매 후 1,047골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-221-1487-quote.png
+2340x1080	221-1487-paid	1.104	Growth	6	1	3	56.302	5.556	17.000	보유 1,047골드	두 지점 모두 영업 중		확장 완료  -440골드					-	interface/ui-shift-up-221-1487-paid.png
+2340x1080	221-1487-paying	1.104	Growth	6	1	3	56.302	5.556	17.000	보유 1,047골드	두 지점 모두 영업 중		확장 완료  -440골드					-	interface/ui-shift-up-221-1487-paying.png
+2340x1080	221-1487-next	1.104	Growth	6	1	3	56.302	7.542	17.000	보유 1,047골드	두 지점 모두 영업 중							-	interface/ui-shift-up-221-1487-next.png
+2340x1080	222-999999999	1.104	Growth	6	1	3	56.302	7.542	17.000	보유 999,999,999골드	두 지점 모두 영업 중							-	interface/ui-shift-up-222-999999999.png
+2340x1080	000-999999999	1.104	Growth	6	0	0	56.302	10.372	17.000	보유 999,999,999골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-000-999999999.png
+2340x1080	gear-70	1.104	Equipment	4	0	0	56.302	10.372	72.000	보유 70골드								-	interface/ui-shift-up-gear-70.png
+2340x1080	gear-70-quote	1.104	Upgrade	3	1	0	56.302	7.542	17.000			보유 70   ·   구매 후 25골드				Buy equipment	on	-	interface/ui-shift-up-gear-70-quote.png
+2340x1080	gear-70-paid	1.104	Equipment	4	0	0	56.302	5.556	72.000	보유 25골드			진열대 설치  -45골드					-	interface/ui-shift-up-gear-70-paid.png
+2340x1080	gear-70-paying	1.104	Equipment	4	0	0	56.302	5.556	72.000	보유 25골드			진열대 설치  -45골드					-	interface/ui-shift-up-gear-70-paying.png
+2340x1080	gear-70-next	1.104	Equipment	4	0	0	56.302	9.316	72.000	보유 25골드								-	interface/ui-shift-up-gear-70-next.png
+2340x1080	gear-999999999	1.104	Equipment	4	0	0	56.302	10.372	72.000	보유 999,999,999골드								-	interface/ui-shift-up-gear-999999999.png
+2340x1080	gear-999999999-quote	1.104	Upgrade	3	1	0	56.302	7.542	17.000							Buy equipment	on	-	interface/ui-shift-up-gear-999999999-quote.png
+2340x1080	gear-999999999-paid	1.104	Equipment	4	0	0	56.302	5.556	72.000	보유 999,999,954골드			진열대 설치  -45골드					-	interface/ui-shift-up-gear-999999999-paid.png
+2340x1080	gear-999999999-paying	1.104	Equipment	4	0	0	56.302	5.556	72.000	보유 999,999,954골드			진열대 설치  -45골드					-	interface/ui-shift-up-gear-999999999-paying.png
+2340x1080	gear-999999999-next	1.104	Equipment	4	0	0	56.302	9.316	72.000	보유 999,999,954골드								-	interface/ui-shift-up-gear-999999999-next.png
+2360x1640	gain-open	1.366	Contract	4	1	0	56.014	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-open.png
+2360x1640	gain-auto	1.366	Contract	4	1	0	56.014	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-auto.png
+2360x1640	gain-zero	1.366	Contract	4	1	0	56.014	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-zero.png
+2360x1640	gain-dear	1.366	Contract	4	1	0	56.014	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-dear.png
+2360x1640	gain-ticket	1.366	Contract	4	1	0	56.014	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-ticket.png
+2360x1640	gain-tomorrow	1.366	Contract	4	1	0	56.014	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-tomorrow.png
+2360x1640	gain-later	1.366	Contract	4	1	0	56.014	7.542	17.000		다음 영업일에 확장할 수 있어요.	보유 80   ·   180골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-later.png
+2360x1640	gain-cheap	1.366	Contract	4	1	0	56.014	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-cheap.png
+2360x1640	check-20-equipment	1.366	Upgrade	3	0	0	56.014	9.316	17.000			보유 20   ·   25골드 부족				Buy equipment	off	-	interface/ui-shift-up-check-20-equipment.png
+2360x1640	check-20-hold	1.366	Upgrade	3	0	0	56.014	5.129	17.000			보유 20   ·   25골드 부족				Buy equipment	off	-	interface/ui-shift-up-check-20-hold.png
+2360x1640	check-20-study	1.366	Price	2	0	0	56.014	9.316	245.000							Learn	off	-	interface/ui-shift-up-check-20-study.png
+2360x1640	check-20-lesson	1.366	Price	2	0	0	56.014	5.129	245.000							Learn	off	-	interface/ui-shift-up-check-20-lesson.png
+2360x1640	check-20-project	1.366	Plan	3	0	0	56.014	9.316	17.000							Invest now	off	-	interface/ui-shift-up-check-20-project.png
+2360x1640	check-20-invest	1.366	Plan	3	0	0	56.014	5.129	17.000							Invest now	off	-	interface/ui-shift-up-check-20-invest.png
+2360x1640	check-20-swap	1.366	Contract	4	0	0	56.014	9.316	17.000			보유 20   ·   100골드 부족		목표 변경		Confirm growth	off	-	interface/ui-shift-up-check-20-swap.png
+2360x1640	check-20-swapped	1.366	Contract	4	0	0	56.014	9.316	17.000			보유 20   ·   100골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-up-check-20-swapped.png
+2360x1640	check-20-lock	1.366	Contract	4	0	0	56.014	5.129	17.000			보유 20   ·   100골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-up-check-20-lock.png
+2360x1640	check-45-equipment	1.366	Upgrade	3	1	0	56.014	7.542	17.000			보유 45   ·   구매 후 0골드				Buy equipment	on	-	interface/ui-shift-up-check-45-equipment.png
+2360x1640	check-45-study	1.366	Price	2	0	0	56.014	9.316	245.000							Learn	off	-	interface/ui-shift-up-check-45-study.png
+2360x1640	check-45-lesson	1.366	Price	2	0	0	56.014	5.129	245.000							Learn	off	-	interface/ui-shift-up-check-45-lesson.png
+2360x1640	check-45-project	1.366	Plan	3	0	0	56.014	9.316	17.000							Invest now	off	-	interface/ui-shift-up-check-45-project.png
+2360x1640	check-45-invest	1.366	Plan	3	0	0	56.014	5.129	17.000							Invest now	off	-	interface/ui-shift-up-check-45-invest.png
+2360x1640	check-45-swap	1.366	Contract	4	0	0	56.014	9.316	17.000			보유 45   ·   75골드 부족		목표 변경		Confirm growth	off	-	interface/ui-shift-up-check-45-swap.png
+2360x1640	check-45-swapped	1.366	Contract	4	0	0	56.014	9.316	17.000			보유 45   ·   75골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-up-check-45-swapped.png
+2360x1640	check-45-lock	1.366	Contract	4	0	0	56.014	5.129	17.000			보유 45   ·   75골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-up-check-45-lock.png
+2360x1640	check-455-room	1.366	Fitting	3	0	0	56.014	9.316	16.000							Apply style	off	-	interface/ui-shift-up-check-455-room.png
+2360x1640	check-455-block	1.366	Fitting	3	0	0	56.014	5.129	16.000				195골드 부족			Apply style	off	-	interface/ui-shift-up-check-455-block.png
+2360x1640	check-650-room	1.366	Fitting	3	0	0	56.014	10.372	16.000							Apply style	on	-	interface/ui-shift-up-check-650-room.png
+2360x1640	lock-000-ask	1.366	Contract	3	1	0	56.014	7.542	17.000			보유 40   ·   200골드 부족			증축 견적			-	interface/ui-shift-up-lock-000-ask.png
+2360x1640	lock-000-step	1.366	Contract	4	1	0	56.014	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-lock-000-step.png
+2360x1640	lock-000-track	1.366	Contract	4	0	0	56.014	9.316	17.000			보유 40   ·   80골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-up-lock-000-track.png
+2360x1640	lock-000-back	1.366	Contract	3	1	0	56.014	7.542	17.000			보유 40   ·   200골드 부족			증축 견적			-	interface/ui-shift-up-lock-000-back.png
+2360x1640	lock-000-floor	1.366	Floor	12	1	0	56.014	5.220	17.000									-	interface/ui-shift-up-lock-000-floor.png
+2360x1640	lock-100-ask	1.366	Contract	3	1	0	56.014	7.542	17.000			보유 230   ·   10골드 부족			채용 견적			-	interface/ui-shift-up-lock-100-ask.png
+2360x1640	lock-100-step	1.366	Contract	4	1	0	56.014	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 230   ·   구매 후 130골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-lock-100-step.png
+2360x1640	lock-100-track	1.366	Contract	4	1	0	56.014	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 230   ·   구매 후 130골드		목표 해제		Confirm growth	on	-	interface/ui-shift-up-lock-100-track.png
+2360x1640	lock-100-back	1.366	Contract	3	1	0	56.014	7.542	17.000			보유 230   ·   10골드 부족			채용 견적			-	interface/ui-shift-up-lock-100-back.png
+2360x1640	lock-100-floor	1.366	Floor	12	1	0	56.014	5.220	17.000									-	interface/ui-shift-up-lock-100-floor.png
+2360x1640	lock-110-ask	1.366	Contract	3	1	0	56.014	7.542	17.000			보유 500   ·   구매 후 300골드			증축 견적			-	interface/ui-shift-up-lock-110-ask.png
+2360x1640	lock-110-step	1.366	Contract	4	1	0	56.014	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 500   ·   구매 후 240골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-lock-110-step.png
+2360x1640	lock-110-track	1.366	Contract	4	1	0	56.014	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 500   ·   구매 후 240골드		목표 해제		Confirm growth	on	-	interface/ui-shift-up-lock-110-track.png
+2360x1640	lock-110-back	1.366	Contract	3	1	0	56.014	7.542	17.000			보유 500   ·   구매 후 300골드			증축 견적			-	interface/ui-shift-up-lock-110-back.png
+2360x1640	lock-110-floor	1.366	Floor	12	1	0	56.014	5.220	17.000									-	interface/ui-shift-up-lock-110-floor.png
+2360x1640	lock-111-ask	1.366	Contract	3	1	0	56.014	7.542	17.000			보유 275   ·   165골드 부족			증축 견적			-	interface/ui-shift-up-lock-111-ask.png
+2360x1640	lock-111-step	1.366	Contract	4	1	0	56.014	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 275   ·   구매 후 15골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-lock-111-step.png
+2360x1640	lock-111-track	1.366	Contract	4	1	0	56.014	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 275   ·   구매 후 15골드		목표 해제		Confirm growth	on	-	interface/ui-shift-up-lock-111-track.png
+2360x1640	lock-111-back	1.366	Contract	3	1	0	56.014	7.542	17.000			보유 275   ·   165골드 부족			증축 견적			-	interface/ui-shift-up-lock-111-back.png
+2360x1640	lock-111-floor	1.366	Floor	12	1	0	56.014	5.220	17.000									-	interface/ui-shift-up-lock-111-floor.png
+2360x1640	lock-211-ask	1.366	Contract	3	1	0	56.014	7.542	17.000			보유 200   ·   240골드 부족			채용 견적			-	interface/ui-shift-up-lock-211-ask.png
+2360x1640	lock-211-step	1.366	Contract	4	1	0	56.014	7.542	17.000			보유 200   ·   구매 후 0골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-lock-211-step.png
+2360x1640	lock-211-track	1.366	Contract	4	1	0	56.014	7.542	17.000			보유 200   ·   구매 후 0골드		목표 해제		Confirm growth	on	-	interface/ui-shift-up-lock-211-track.png
+2360x1640	lock-211-back	1.366	Contract	3	1	0	56.014	7.542	17.000			보유 200   ·   240골드 부족			채용 견적			-	interface/ui-shift-up-lock-211-back.png
+2360x1640	lock-211-floor	1.366	Floor	12	1	0	56.014	5.220	17.000									-	interface/ui-shift-up-lock-211-floor.png
+2360x1640	000-40	1.366	Growth	6	0	0	56.014	10.372	17.000	보유 40골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-000-40.png
+2360x1640	000-40-quote	1.366	Contract	4	1	0	56.014	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-000-40-quote.png
+2360x1640	000-120	1.366	Growth	6	0	0	56.014	10.372	17.000	보유 120골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-000-120.png
+2360x1640	000-120-quote	1.366	Contract	4	1	0	56.014	7.542	17.000			보유 120   ·   구매 후 0골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-000-120-quote.png
+2360x1640	000-120-paid	1.366	Growth	6	0	0	56.014	7.812	17.000	보유 0골드	오늘은 확장을 마쳤어요		확장 완료  -120골드					-	interface/ui-shift-up-000-120-paid.png
+2360x1640	000-120-paying	1.366	Growth	6	0	0	56.014	7.812	17.000	보유 0골드	오늘은 확장을 마쳤어요		확장 완료  -120골드					-	interface/ui-shift-up-000-120-paying.png
+2360x1640	000-120-next	1.366	Growth	6	0	0	56.014	10.372	17.000	보유 0골드	오늘은 확장을 마쳤어요							-	interface/ui-shift-up-000-120-next.png
+2360x1640	100-250	1.366	Growth	6	0	0	56.014	10.372	17.000	보유 250골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-100-250.png
+2360x1640	100-250-quote	1.366	Contract	4	1	0	56.014	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 250   ·   구매 후 150골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-100-250-quote.png
+2360x1640	100-250-paid	1.366	Growth	6	0	0	56.014	7.753	17.000	보유 150골드	오늘은 확장을 마쳤어요		쿠키 출근  -100골드					-	interface/ui-shift-up-100-250-paid.png
+2360x1640	100-250-paying	1.366	Growth	6	0	0	56.014	7.753	17.000	보유 150골드	오늘은 확장을 마쳤어요		쿠키 출근  -100골드					-	interface/ui-shift-up-100-250-paying.png
+2360x1640	100-250-next	1.366	Growth	6	0	0	56.014	10.372	17.000	보유 150골드	오늘은 확장을 마쳤어요							-	interface/ui-shift-up-100-250-next.png
+2360x1640	110-1000	1.366	Growth	6	0	0	56.014	10.372	17.000	보유 1,000골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-110-1000.png
+2360x1640	110-1000-quote	1.366	Contract	4	1	0	56.014	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 1,000   ·   구매 후 760골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-110-1000-quote.png
+2360x1640	110-1000-paid	1.366	Growth	6	1	0	56.014	7.542	17.000	보유 760골드	오늘은 확장을 마쳤어요		확장 완료  -240골드					-	interface/ui-shift-up-110-1000-paid.png
+2360x1640	110-1000-paying	1.366	Growth	6	1	0	56.014	7.542	17.000	보유 760골드	오늘은 확장을 마쳤어요		확장 완료  -240골드					-	interface/ui-shift-up-110-1000-paying.png
+2360x1640	110-1000-next	1.366	Growth	6	1	0	56.014	7.542	17.000	보유 760골드	오늘은 확장을 마쳤어요							-	interface/ui-shift-up-110-1000-next.png
+2360x1640	111-2000	1.366	Growth	6	1	0	56.014	7.542	17.000	보유 2,000골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-111-2000.png
+2360x1640	111-2000-quote	1.366	Contract	4	1	0	56.014	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 2,000   ·   구매 후 1,740골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-111-2000-quote.png
+2360x1640	111-2000-paid	1.366	Growth	6	1	1	56.014	7.542	17.000	보유 1,740골드	오늘은 확장을 마쳤어요		확장 완료  -260골드					-	interface/ui-shift-up-111-2000-paid.png
+2360x1640	111-2000-paying	1.366	Growth	6	1	1	56.014	7.542	17.000	보유 1,740골드	오늘은 확장을 마쳤어요		확장 완료  -260골드					-	interface/ui-shift-up-111-2000-paying.png
+2360x1640	111-2000-next	1.366	Growth	6	1	1	56.014	7.542	17.000	보유 1,740골드	오늘은 확장을 마쳤어요							-	interface/ui-shift-up-111-2000-next.png
+2360x1640	211-200	1.366	Growth	6	1	1	56.014	7.542	17.000	보유 200골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-211-200.png
+2360x1640	211-200-quote	1.366	Contract	4	1	0	56.014	7.542	17.000			보유 200   ·   구매 후 0골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-211-200-quote.png
+2360x1640	211-200-paid	1.366	Growth	6	1	2	56.014	7.542	17.000	보유 0골드	오늘은 확장을 마쳤어요		후추 출근  -200골드					-	interface/ui-shift-up-211-200-paid.png
+2360x1640	211-200-paying	1.366	Growth	6	1	2	56.014	7.542	17.000	보유 0골드	오늘은 확장을 마쳤어요		후추 출근  -200골드					-	interface/ui-shift-up-211-200-paying.png
+2360x1640	211-200-next	1.366	Growth	6	1	2	56.014	7.542	17.000	보유 0골드	오늘은 확장을 마쳤어요							-	interface/ui-shift-up-211-200-next.png
+2360x1640	221-440	1.366	Growth	6	1	2	56.014	7.542	17.000	보유 440골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-221-440.png
+2360x1640	221-440-quote	1.366	Contract	4	1	0	56.014	7.542	17.000			보유 440   ·   구매 후 0골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-221-440-quote.png
+2360x1640	221-440-paid	1.366	Growth	6	1	3	56.014	7.542	17.000	보유 0골드	두 지점 모두 영업 중		확장 완료  -440골드					-	interface/ui-shift-up-221-440-paid.png
+2360x1640	221-440-paying	1.366	Growth	6	1	3	56.014	7.542	17.000	보유 0골드	두 지점 모두 영업 중		확장 완료  -440골드					-	interface/ui-shift-up-221-440-paying.png
+2360x1640	221-440-next	1.366	Growth	6	1	3	56.014	7.542	17.000	보유 0골드	두 지점 모두 영업 중							-	interface/ui-shift-up-221-440-next.png
+2360x1640	221-1487	1.366	Growth	6	1	2	56.014	7.542	17.000	보유 1,487골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-221-1487.png
+2360x1640	221-1487-quote	1.366	Contract	4	1	0	56.014	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 1,487   ·   구매 후 1,047골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-221-1487-quote.png
+2360x1640	221-1487-paid	1.366	Growth	6	1	3	56.014	7.542	17.000	보유 1,047골드	두 지점 모두 영업 중		확장 완료  -440골드					-	interface/ui-shift-up-221-1487-paid.png
+2360x1640	221-1487-paying	1.366	Growth	6	1	3	56.014	7.542	17.000	보유 1,047골드	두 지점 모두 영업 중		확장 완료  -440골드					-	interface/ui-shift-up-221-1487-paying.png
+2360x1640	221-1487-next	1.366	Growth	6	1	3	56.014	7.542	17.000	보유 1,047골드	두 지점 모두 영업 중							-	interface/ui-shift-up-221-1487-next.png
+2360x1640	222-999999999	1.366	Growth	6	1	3	56.014	7.542	17.000	보유 999,999,999골드	두 지점 모두 영업 중							-	interface/ui-shift-up-222-999999999.png
+2360x1640	000-999999999	1.366	Growth	6	0	0	56.014	10.372	17.000	보유 999,999,999골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-000-999999999.png
+2360x1640	gear-70	1.366	Equipment	4	0	0	56.014	10.372	72.000	보유 70골드								-	interface/ui-shift-up-gear-70.png
+2360x1640	gear-70-quote	1.366	Upgrade	3	1	0	56.014	7.542	17.000			보유 70   ·   구매 후 25골드				Buy equipment	on	-	interface/ui-shift-up-gear-70-quote.png
+2360x1640	gear-70-paid	1.366	Equipment	4	0	0	56.014	8.000	72.000	보유 25골드			진열대 설치  -45골드					-	interface/ui-shift-up-gear-70-paid.png
+2360x1640	gear-70-paying	1.366	Equipment	4	0	0	56.014	8.000	72.000	보유 25골드			진열대 설치  -45골드					-	interface/ui-shift-up-gear-70-paying.png
+2360x1640	gear-70-next	1.366	Equipment	4	0	0	56.014	9.316	72.000	보유 25골드								-	interface/ui-shift-up-gear-70-next.png
+2360x1640	gear-999999999	1.366	Equipment	4	0	0	56.014	10.372	72.000	보유 999,999,999골드								-	interface/ui-shift-up-gear-999999999.png
+2360x1640	gear-999999999-quote	1.366	Upgrade	3	1	0	56.014	7.542	17.000							Buy equipment	on	-	interface/ui-shift-up-gear-999999999-quote.png
+2360x1640	gear-999999999-paid	1.366	Equipment	4	0	0	56.014	8.000	72.000	보유 999,999,954골드			진열대 설치  -45골드					-	interface/ui-shift-up-gear-999999999-paid.png
+2360x1640	gear-999999999-paying	1.366	Equipment	4	0	0	56.014	8.000	72.000	보유 999,999,954골드			진열대 설치  -45골드					-	interface/ui-shift-up-gear-999999999-paying.png
+2360x1640	gear-999999999-next	1.366	Equipment	4	0	0	56.014	9.316	72.000	보유 999,999,954골드								-	interface/ui-shift-up-gear-999999999-next.png
+2436x1125	gain-open	1.150	Contract	4	1	0	56.331	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-open.png
+2436x1125	gain-auto	1.150	Contract	4	1	0	56.331	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-auto.png
+2436x1125	gain-zero	1.150	Contract	4	1	0	56.331	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-zero.png
+2436x1125	gain-dear	1.150	Contract	4	1	0	56.331	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-dear.png
+2436x1125	gain-ticket	1.150	Contract	4	1	0	56.331	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-ticket.png
+2436x1125	gain-tomorrow	1.150	Contract	4	1	0	56.331	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-tomorrow.png
+2436x1125	gain-later	1.150	Contract	4	1	0	56.331	7.542	17.000		다음 영업일에 확장할 수 있어요.	보유 80   ·   180골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-later.png
+2436x1125	gain-cheap	1.150	Contract	4	1	0	56.331	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-cheap.png
+2436x1125	check-20-equipment	1.150	Upgrade	3	0	0	56.331	9.316	17.000			보유 20   ·   25골드 부족				Buy equipment	off	-	interface/ui-shift-up-check-20-equipment.png
+2436x1125	check-20-hold	1.150	Upgrade	3	0	0	56.331	5.129	17.000			보유 20   ·   25골드 부족				Buy equipment	off	-	interface/ui-shift-up-check-20-hold.png
+2436x1125	check-20-study	1.150	Price	2	0	0	56.331	9.316	332.654							Learn	off	-	interface/ui-shift-up-check-20-study.png
+2436x1125	check-20-lesson	1.150	Price	2	0	0	56.331	5.129	332.654							Learn	off	-	interface/ui-shift-up-check-20-lesson.png
+2436x1125	check-20-project	1.150	Plan	3	0	0	56.331	9.316	17.000							Invest now	off	-	interface/ui-shift-up-check-20-project.png
+2436x1125	check-20-invest	1.150	Plan	3	0	0	56.331	5.129	17.000							Invest now	off	-	interface/ui-shift-up-check-20-invest.png
+2436x1125	check-20-swap	1.150	Contract	4	0	0	56.331	9.316	17.000			보유 20   ·   100골드 부족		목표 변경		Confirm growth	off	-	interface/ui-shift-up-check-20-swap.png
+2436x1125	check-20-swapped	1.150	Contract	4	0	0	56.331	9.316	17.000			보유 20   ·   100골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-up-check-20-swapped.png
+2436x1125	check-20-lock	1.150	Contract	4	0	0	56.331	5.129	17.000			보유 20   ·   100골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-up-check-20-lock.png
+2436x1125	check-45-equipment	1.150	Upgrade	3	1	0	56.331	7.542	17.000			보유 45   ·   구매 후 0골드				Buy equipment	on	-	interface/ui-shift-up-check-45-equipment.png
+2436x1125	check-45-study	1.150	Price	2	0	0	56.331	9.316	332.654							Learn	off	-	interface/ui-shift-up-check-45-study.png
+2436x1125	check-45-lesson	1.150	Price	2	0	0	56.331	5.129	332.654							Learn	off	-	interface/ui-shift-up-check-45-lesson.png
+2436x1125	check-45-project	1.150	Plan	3	0	0	56.331	9.316	17.000							Invest now	off	-	interface/ui-shift-up-check-45-project.png
+2436x1125	check-45-invest	1.150	Plan	3	0	0	56.331	5.129	17.000							Invest now	off	-	interface/ui-shift-up-check-45-invest.png
+2436x1125	check-45-swap	1.150	Contract	4	0	0	56.331	9.316	17.000			보유 45   ·   75골드 부족		목표 변경		Confirm growth	off	-	interface/ui-shift-up-check-45-swap.png
+2436x1125	check-45-swapped	1.150	Contract	4	0	0	56.331	9.316	17.000			보유 45   ·   75골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-up-check-45-swapped.png
+2436x1125	check-45-lock	1.150	Contract	4	0	0	56.331	5.129	17.000			보유 45   ·   75골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-up-check-45-lock.png
+2436x1125	check-455-room	1.150	Fitting	3	0	0	56.331	9.316	16.000							Apply style	off	-	interface/ui-shift-up-check-455-room.png
+2436x1125	check-455-block	1.150	Fitting	3	0	0	56.331	5.129	16.000				195골드 부족			Apply style	off	-	interface/ui-shift-up-check-455-block.png
+2436x1125	check-650-room	1.150	Fitting	3	0	0	56.331	10.372	16.000							Apply style	on	-	interface/ui-shift-up-check-650-room.png
+2436x1125	lock-000-ask	1.150	Contract	3	1	0	56.331	7.542	17.000			보유 40   ·   200골드 부족			증축 견적			-	interface/ui-shift-up-lock-000-ask.png
+2436x1125	lock-000-step	1.150	Contract	4	1	0	56.331	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-lock-000-step.png
+2436x1125	lock-000-track	1.150	Contract	4	0	0	56.331	9.316	17.000			보유 40   ·   80골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-up-lock-000-track.png
+2436x1125	lock-000-back	1.150	Contract	3	1	0	56.331	7.542	17.000			보유 40   ·   200골드 부족			증축 견적			-	interface/ui-shift-up-lock-000-back.png
+2436x1125	lock-000-floor	1.150	Floor	12	1	0	56.331	5.220	17.000									-	interface/ui-shift-up-lock-000-floor.png
+2436x1125	lock-100-ask	1.150	Contract	3	1	0	56.331	7.542	17.000			보유 230   ·   10골드 부족			채용 견적			-	interface/ui-shift-up-lock-100-ask.png
+2436x1125	lock-100-step	1.150	Contract	4	1	0	56.331	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 230   ·   구매 후 130골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-lock-100-step.png
+2436x1125	lock-100-track	1.150	Contract	4	1	0	56.331	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 230   ·   구매 후 130골드		목표 해제		Confirm growth	on	-	interface/ui-shift-up-lock-100-track.png
+2436x1125	lock-100-back	1.150	Contract	3	1	0	56.331	7.542	17.000			보유 230   ·   10골드 부족			채용 견적			-	interface/ui-shift-up-lock-100-back.png
+2436x1125	lock-100-floor	1.150	Floor	12	1	0	56.331	5.220	17.000									-	interface/ui-shift-up-lock-100-floor.png
+2436x1125	lock-110-ask	1.150	Contract	3	1	0	56.331	7.542	17.000			보유 500   ·   구매 후 300골드			증축 견적			-	interface/ui-shift-up-lock-110-ask.png
+2436x1125	lock-110-step	1.150	Contract	4	1	0	56.331	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 500   ·   구매 후 240골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-lock-110-step.png
+2436x1125	lock-110-track	1.150	Contract	4	1	0	56.331	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 500   ·   구매 후 240골드		목표 해제		Confirm growth	on	-	interface/ui-shift-up-lock-110-track.png
+2436x1125	lock-110-back	1.150	Contract	3	1	0	56.331	7.542	17.000			보유 500   ·   구매 후 300골드			증축 견적			-	interface/ui-shift-up-lock-110-back.png
+2436x1125	lock-110-floor	1.150	Floor	12	1	0	56.331	5.220	17.000									-	interface/ui-shift-up-lock-110-floor.png
+2436x1125	lock-111-ask	1.150	Contract	3	1	0	56.331	7.542	17.000			보유 275   ·   165골드 부족			증축 견적			-	interface/ui-shift-up-lock-111-ask.png
+2436x1125	lock-111-step	1.150	Contract	4	1	0	56.331	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 275   ·   구매 후 15골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-lock-111-step.png
+2436x1125	lock-111-track	1.150	Contract	4	1	0	56.331	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 275   ·   구매 후 15골드		목표 해제		Confirm growth	on	-	interface/ui-shift-up-lock-111-track.png
+2436x1125	lock-111-back	1.150	Contract	3	1	0	56.331	7.542	17.000			보유 275   ·   165골드 부족			증축 견적			-	interface/ui-shift-up-lock-111-back.png
+2436x1125	lock-111-floor	1.150	Floor	12	1	0	56.331	5.220	17.000									-	interface/ui-shift-up-lock-111-floor.png
+2436x1125	lock-211-ask	1.150	Contract	3	1	0	56.331	7.542	17.000			보유 200   ·   240골드 부족			채용 견적			-	interface/ui-shift-up-lock-211-ask.png
+2436x1125	lock-211-step	1.150	Contract	4	1	0	56.331	7.542	17.000			보유 200   ·   구매 후 0골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-lock-211-step.png
+2436x1125	lock-211-track	1.150	Contract	4	1	0	56.331	7.542	17.000			보유 200   ·   구매 후 0골드		목표 해제		Confirm growth	on	-	interface/ui-shift-up-lock-211-track.png
+2436x1125	lock-211-back	1.150	Contract	3	1	0	56.331	7.542	17.000			보유 200   ·   240골드 부족			채용 견적			-	interface/ui-shift-up-lock-211-back.png
+2436x1125	lock-211-floor	1.150	Floor	12	1	0	56.331	5.220	17.000									-	interface/ui-shift-up-lock-211-floor.png
+2436x1125	000-40	1.150	Growth	6	0	0	56.331	10.372	17.000	보유 40골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-000-40.png
+2436x1125	000-40-quote	1.150	Contract	4	1	0	56.331	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-000-40-quote.png
+2436x1125	000-120	1.150	Growth	6	0	0	56.331	10.372	17.000	보유 120골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-000-120.png
+2436x1125	000-120-quote	1.150	Contract	4	1	0	56.331	7.542	17.000			보유 120   ·   구매 후 0골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-000-120-quote.png
+2436x1125	000-120-paid	1.150	Growth	6	0	0	56.331	5.556	17.000	보유 0골드	오늘은 확장을 마쳤어요		확장 완료  -120골드					-	interface/ui-shift-up-000-120-paid.png
+2436x1125	000-120-paying	1.150	Growth	6	0	0	56.331	5.556	17.000	보유 0골드	오늘은 확장을 마쳤어요		확장 완료  -120골드					-	interface/ui-shift-up-000-120-paying.png
+2436x1125	000-120-next	1.150	Growth	6	0	0	56.331	10.372	17.000	보유 0골드	오늘은 확장을 마쳤어요							-	interface/ui-shift-up-000-120-next.png
+2436x1125	100-250	1.150	Growth	6	0	0	56.331	10.372	17.000	보유 250골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-100-250.png
+2436x1125	100-250-quote	1.150	Contract	4	1	0	56.331	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 250   ·   구매 후 150골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-100-250-quote.png
+2436x1125	100-250-paid	1.150	Growth	6	0	0	56.331	5.556	17.000	보유 150골드	오늘은 확장을 마쳤어요		쿠키 출근  -100골드					-	interface/ui-shift-up-100-250-paid.png
+2436x1125	100-250-paying	1.150	Growth	6	0	0	56.331	5.556	17.000	보유 150골드	오늘은 확장을 마쳤어요		쿠키 출근  -100골드					-	interface/ui-shift-up-100-250-paying.png
+2436x1125	100-250-next	1.150	Growth	6	0	0	56.331	10.372	17.000	보유 150골드	오늘은 확장을 마쳤어요							-	interface/ui-shift-up-100-250-next.png
+2436x1125	110-1000	1.150	Growth	6	0	0	56.331	10.372	17.000	보유 1,000골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-110-1000.png
+2436x1125	110-1000-quote	1.150	Contract	4	1	0	56.331	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 1,000   ·   구매 후 760골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-110-1000-quote.png
+2436x1125	110-1000-paid	1.150	Growth	6	1	0	56.331	5.556	17.000	보유 760골드	오늘은 확장을 마쳤어요		확장 완료  -240골드					-	interface/ui-shift-up-110-1000-paid.png
+2436x1125	110-1000-paying	1.150	Growth	6	1	0	56.331	5.556	17.000	보유 760골드	오늘은 확장을 마쳤어요		확장 완료  -240골드					-	interface/ui-shift-up-110-1000-paying.png
+2436x1125	110-1000-next	1.150	Growth	6	1	0	56.331	7.542	17.000	보유 760골드	오늘은 확장을 마쳤어요							-	interface/ui-shift-up-110-1000-next.png
+2436x1125	111-2000	1.150	Growth	6	1	0	56.331	7.542	17.000	보유 2,000골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-111-2000.png
+2436x1125	111-2000-quote	1.150	Contract	4	1	0	56.331	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 2,000   ·   구매 후 1,740골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-111-2000-quote.png
+2436x1125	111-2000-paid	1.150	Growth	6	1	1	56.331	5.556	17.000	보유 1,740골드	오늘은 확장을 마쳤어요		확장 완료  -260골드					-	interface/ui-shift-up-111-2000-paid.png
+2436x1125	111-2000-paying	1.150	Growth	6	1	1	56.331	5.556	17.000	보유 1,740골드	오늘은 확장을 마쳤어요		확장 완료  -260골드					-	interface/ui-shift-up-111-2000-paying.png
+2436x1125	111-2000-next	1.150	Growth	6	1	1	56.331	7.542	17.000	보유 1,740골드	오늘은 확장을 마쳤어요							-	interface/ui-shift-up-111-2000-next.png
+2436x1125	211-200	1.150	Growth	6	1	1	56.331	7.542	17.000	보유 200골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-211-200.png
+2436x1125	211-200-quote	1.150	Contract	4	1	0	56.331	7.542	17.000			보유 200   ·   구매 후 0골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-211-200-quote.png
+2436x1125	211-200-paid	1.150	Growth	6	1	2	56.331	5.556	17.000	보유 0골드	오늘은 확장을 마쳤어요		후추 출근  -200골드					-	interface/ui-shift-up-211-200-paid.png
+2436x1125	211-200-paying	1.150	Growth	6	1	2	56.331	5.556	17.000	보유 0골드	오늘은 확장을 마쳤어요		후추 출근  -200골드					-	interface/ui-shift-up-211-200-paying.png
+2436x1125	211-200-next	1.150	Growth	6	1	2	56.331	7.542	17.000	보유 0골드	오늘은 확장을 마쳤어요							-	interface/ui-shift-up-211-200-next.png
+2436x1125	221-440	1.150	Growth	6	1	2	56.331	7.542	17.000	보유 440골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-221-440.png
+2436x1125	221-440-quote	1.150	Contract	4	1	0	56.331	7.542	17.000			보유 440   ·   구매 후 0골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-221-440-quote.png
+2436x1125	221-440-paid	1.150	Growth	6	1	3	56.331	5.556	17.000	보유 0골드	두 지점 모두 영업 중		확장 완료  -440골드					-	interface/ui-shift-up-221-440-paid.png
+2436x1125	221-440-paying	1.150	Growth	6	1	3	56.331	5.556	17.000	보유 0골드	두 지점 모두 영업 중		확장 완료  -440골드					-	interface/ui-shift-up-221-440-paying.png
+2436x1125	221-440-next	1.150	Growth	6	1	3	56.331	7.542	17.000	보유 0골드	두 지점 모두 영업 중							-	interface/ui-shift-up-221-440-next.png
+2436x1125	221-1487	1.150	Growth	6	1	2	56.331	7.542	17.000	보유 1,487골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-221-1487.png
+2436x1125	221-1487-quote	1.150	Contract	4	1	0	56.331	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 1,487   ·   구매 후 1,047골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-221-1487-quote.png
+2436x1125	221-1487-paid	1.150	Growth	6	1	3	56.331	5.556	17.000	보유 1,047골드	두 지점 모두 영업 중		확장 완료  -440골드					-	interface/ui-shift-up-221-1487-paid.png
+2436x1125	221-1487-paying	1.150	Growth	6	1	3	56.331	5.556	17.000	보유 1,047골드	두 지점 모두 영업 중		확장 완료  -440골드					-	interface/ui-shift-up-221-1487-paying.png
+2436x1125	221-1487-next	1.150	Growth	6	1	3	56.331	7.542	17.000	보유 1,047골드	두 지점 모두 영업 중							-	interface/ui-shift-up-221-1487-next.png
+2436x1125	222-999999999	1.150	Growth	6	1	3	56.331	7.542	17.000	보유 999,999,999골드	두 지점 모두 영업 중							-	interface/ui-shift-up-222-999999999.png
+2436x1125	000-999999999	1.150	Growth	6	0	0	56.331	10.372	17.000	보유 999,999,999골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-000-999999999.png
+2436x1125	gear-70	1.150	Equipment	4	0	0	56.331	10.372	72.000	보유 70골드								-	interface/ui-shift-up-gear-70.png
+2436x1125	gear-70-quote	1.150	Upgrade	3	1	0	56.331	7.542	17.000			보유 70   ·   구매 후 25골드				Buy equipment	on	-	interface/ui-shift-up-gear-70-quote.png
+2436x1125	gear-70-paid	1.150	Equipment	4	0	0	56.331	5.556	72.000	보유 25골드			진열대 설치  -45골드					-	interface/ui-shift-up-gear-70-paid.png
+2436x1125	gear-70-paying	1.150	Equipment	4	0	0	56.331	5.556	72.000	보유 25골드			진열대 설치  -45골드					-	interface/ui-shift-up-gear-70-paying.png
+2436x1125	gear-70-next	1.150	Equipment	4	0	0	56.331	9.316	72.000	보유 25골드								-	interface/ui-shift-up-gear-70-next.png
+2436x1125	gear-999999999	1.150	Equipment	4	0	0	56.331	10.372	72.000	보유 999,999,999골드								-	interface/ui-shift-up-gear-999999999.png
+2436x1125	gear-999999999-quote	1.150	Upgrade	3	1	0	56.331	7.542	17.000							Buy equipment	on	-	interface/ui-shift-up-gear-999999999-quote.png
+2436x1125	gear-999999999-paid	1.150	Equipment	4	0	0	56.331	5.556	72.000	보유 999,999,954골드			진열대 설치  -45골드					-	interface/ui-shift-up-gear-999999999-paid.png
+2436x1125	gear-999999999-paying	1.150	Equipment	4	0	0	56.331	5.556	72.000	보유 999,999,954골드			진열대 설치  -45골드					-	interface/ui-shift-up-gear-999999999-paying.png
+2436x1125	gear-999999999-next	1.150	Equipment	4	0	0	56.331	9.316	72.000	보유 999,999,954골드								-	interface/ui-shift-up-gear-999999999-next.png
+2556x1179	gain-open	1.206	Contract	4	1	0	56.258	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-open.png
+2556x1179	gain-auto	1.206	Contract	4	1	0	56.258	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-auto.png
+2556x1179	gain-zero	1.206	Contract	4	1	0	56.258	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-zero.png
+2556x1179	gain-dear	1.206	Contract	4	1	0	56.258	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-dear.png
+2556x1179	gain-ticket	1.206	Contract	4	1	0	56.258	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-ticket.png
+2556x1179	gain-tomorrow	1.206	Contract	4	1	0	56.258	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-tomorrow.png
+2556x1179	gain-later	1.206	Contract	4	1	0	56.258	7.542	17.000		다음 영업일에 확장할 수 있어요.	보유 80   ·   180골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-later.png
+2556x1179	gain-cheap	1.206	Contract	4	1	0	56.258	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-cheap.png
+2556x1179	check-20-equipment	1.206	Upgrade	3	0	0	56.258	9.316	17.000			보유 20   ·   25골드 부족				Buy equipment	off	-	interface/ui-shift-up-check-20-equipment.png
+2556x1179	check-20-hold	1.206	Upgrade	3	0	0	56.258	5.129	17.000			보유 20   ·   25골드 부족				Buy equipment	off	-	interface/ui-shift-up-check-20-hold.png
+2556x1179	check-20-study	1.206	Price	2	0	0	56.258	9.316	318.385							Learn	off	-	interface/ui-shift-up-check-20-study.png
+2556x1179	check-20-lesson	1.206	Price	2	0	0	56.258	5.129	318.385							Learn	off	-	interface/ui-shift-up-check-20-lesson.png
+2556x1179	check-20-project	1.206	Plan	3	0	0	56.258	9.316	17.000							Invest now	off	-	interface/ui-shift-up-check-20-project.png
+2556x1179	check-20-invest	1.206	Plan	3	0	0	56.258	5.129	17.000							Invest now	off	-	interface/ui-shift-up-check-20-invest.png
+2556x1179	check-20-swap	1.206	Contract	4	0	0	56.258	9.316	17.000			보유 20   ·   100골드 부족		목표 변경		Confirm growth	off	-	interface/ui-shift-up-check-20-swap.png
+2556x1179	check-20-swapped	1.206	Contract	4	0	0	56.258	9.316	17.000			보유 20   ·   100골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-up-check-20-swapped.png
+2556x1179	check-20-lock	1.206	Contract	4	0	0	56.258	5.129	17.000			보유 20   ·   100골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-up-check-20-lock.png
+2556x1179	check-45-equipment	1.206	Upgrade	3	1	0	56.258	7.542	17.000			보유 45   ·   구매 후 0골드				Buy equipment	on	-	interface/ui-shift-up-check-45-equipment.png
+2556x1179	check-45-study	1.206	Price	2	0	0	56.258	9.316	318.385							Learn	off	-	interface/ui-shift-up-check-45-study.png
+2556x1179	check-45-lesson	1.206	Price	2	0	0	56.258	5.129	318.385							Learn	off	-	interface/ui-shift-up-check-45-lesson.png
+2556x1179	check-45-project	1.206	Plan	3	0	0	56.258	9.316	17.000							Invest now	off	-	interface/ui-shift-up-check-45-project.png
+2556x1179	check-45-invest	1.206	Plan	3	0	0	56.258	5.129	17.000							Invest now	off	-	interface/ui-shift-up-check-45-invest.png
+2556x1179	check-45-swap	1.206	Contract	4	0	0	56.258	9.316	17.000			보유 45   ·   75골드 부족		목표 변경		Confirm growth	off	-	interface/ui-shift-up-check-45-swap.png
+2556x1179	check-45-swapped	1.206	Contract	4	0	0	56.258	9.316	17.000			보유 45   ·   75골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-up-check-45-swapped.png
+2556x1179	check-45-lock	1.206	Contract	4	0	0	56.258	5.129	17.000			보유 45   ·   75골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-up-check-45-lock.png
+2556x1179	check-455-room	1.206	Fitting	3	0	0	56.258	9.316	16.000							Apply style	off	-	interface/ui-shift-up-check-455-room.png
+2556x1179	check-455-block	1.206	Fitting	3	0	0	56.258	5.129	16.000				195골드 부족			Apply style	off	-	interface/ui-shift-up-check-455-block.png
+2556x1179	check-650-room	1.206	Fitting	3	0	0	56.258	10.372	16.000							Apply style	on	-	interface/ui-shift-up-check-650-room.png
+2556x1179	lock-000-ask	1.206	Contract	3	1	0	56.258	7.542	17.000			보유 40   ·   200골드 부족			증축 견적			-	interface/ui-shift-up-lock-000-ask.png
+2556x1179	lock-000-step	1.206	Contract	4	1	0	56.258	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-lock-000-step.png
+2556x1179	lock-000-track	1.206	Contract	4	0	0	56.258	9.316	17.000			보유 40   ·   80골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-up-lock-000-track.png
+2556x1179	lock-000-back	1.206	Contract	3	1	0	56.258	7.542	17.000			보유 40   ·   200골드 부족			증축 견적			-	interface/ui-shift-up-lock-000-back.png
+2556x1179	lock-000-floor	1.206	Floor	12	1	0	56.258	5.220	17.000									-	interface/ui-shift-up-lock-000-floor.png
+2556x1179	lock-100-ask	1.206	Contract	3	1	0	56.258	7.542	17.000			보유 230   ·   10골드 부족			채용 견적			-	interface/ui-shift-up-lock-100-ask.png
+2556x1179	lock-100-step	1.206	Contract	4	1	0	56.258	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 230   ·   구매 후 130골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-lock-100-step.png
+2556x1179	lock-100-track	1.206	Contract	4	1	0	56.258	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 230   ·   구매 후 130골드		목표 해제		Confirm growth	on	-	interface/ui-shift-up-lock-100-track.png
+2556x1179	lock-100-back	1.206	Contract	3	1	0	56.258	7.542	17.000			보유 230   ·   10골드 부족			채용 견적			-	interface/ui-shift-up-lock-100-back.png
+2556x1179	lock-100-floor	1.206	Floor	12	1	0	56.258	5.220	17.000									-	interface/ui-shift-up-lock-100-floor.png
+2556x1179	lock-110-ask	1.206	Contract	3	1	0	56.258	7.542	17.000			보유 500   ·   구매 후 300골드			증축 견적			-	interface/ui-shift-up-lock-110-ask.png
+2556x1179	lock-110-step	1.206	Contract	4	1	0	56.258	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 500   ·   구매 후 240골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-lock-110-step.png
+2556x1179	lock-110-track	1.206	Contract	4	1	0	56.258	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 500   ·   구매 후 240골드		목표 해제		Confirm growth	on	-	interface/ui-shift-up-lock-110-track.png
+2556x1179	lock-110-back	1.206	Contract	3	1	0	56.258	7.542	17.000			보유 500   ·   구매 후 300골드			증축 견적			-	interface/ui-shift-up-lock-110-back.png
+2556x1179	lock-110-floor	1.206	Floor	12	1	0	56.258	5.220	17.000									-	interface/ui-shift-up-lock-110-floor.png
+2556x1179	lock-111-ask	1.206	Contract	3	1	0	56.258	7.542	17.000			보유 275   ·   165골드 부족			증축 견적			-	interface/ui-shift-up-lock-111-ask.png
+2556x1179	lock-111-step	1.206	Contract	4	1	0	56.258	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 275   ·   구매 후 15골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-lock-111-step.png
+2556x1179	lock-111-track	1.206	Contract	4	1	0	56.258	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 275   ·   구매 후 15골드		목표 해제		Confirm growth	on	-	interface/ui-shift-up-lock-111-track.png
+2556x1179	lock-111-back	1.206	Contract	3	1	0	56.258	7.542	17.000			보유 275   ·   165골드 부족			증축 견적			-	interface/ui-shift-up-lock-111-back.png
+2556x1179	lock-111-floor	1.206	Floor	12	1	0	56.258	5.220	17.000									-	interface/ui-shift-up-lock-111-floor.png
+2556x1179	lock-211-ask	1.206	Contract	3	1	0	56.258	7.542	17.000			보유 200   ·   240골드 부족			채용 견적			-	interface/ui-shift-up-lock-211-ask.png
+2556x1179	lock-211-step	1.206	Contract	4	1	0	56.258	7.542	17.000			보유 200   ·   구매 후 0골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-lock-211-step.png
+2556x1179	lock-211-track	1.206	Contract	4	1	0	56.258	7.542	17.000			보유 200   ·   구매 후 0골드		목표 해제		Confirm growth	on	-	interface/ui-shift-up-lock-211-track.png
+2556x1179	lock-211-back	1.206	Contract	3	1	0	56.258	7.542	17.000			보유 200   ·   240골드 부족			채용 견적			-	interface/ui-shift-up-lock-211-back.png
+2556x1179	lock-211-floor	1.206	Floor	12	1	0	56.258	5.220	17.000									-	interface/ui-shift-up-lock-211-floor.png
+2556x1179	000-40	1.206	Growth	6	0	0	56.258	10.372	17.000	보유 40골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-000-40.png
+2556x1179	000-40-quote	1.206	Contract	4	1	0	56.258	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-000-40-quote.png
+2556x1179	000-120	1.206	Growth	6	0	0	56.258	10.372	17.000	보유 120골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-000-120.png
+2556x1179	000-120-quote	1.206	Contract	4	1	0	56.258	7.542	17.000			보유 120   ·   구매 후 0골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-000-120-quote.png
+2556x1179	000-120-paid	1.206	Growth	6	0	0	56.258	5.556	17.000	보유 0골드	오늘은 확장을 마쳤어요		확장 완료  -120골드					-	interface/ui-shift-up-000-120-paid.png
+2556x1179	000-120-paying	1.206	Growth	6	0	0	56.258	5.556	17.000	보유 0골드	오늘은 확장을 마쳤어요		확장 완료  -120골드					-	interface/ui-shift-up-000-120-paying.png
+2556x1179	000-120-next	1.206	Growth	6	0	0	56.258	10.372	17.000	보유 0골드	오늘은 확장을 마쳤어요							-	interface/ui-shift-up-000-120-next.png
+2556x1179	100-250	1.206	Growth	6	0	0	56.258	10.372	17.000	보유 250골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-100-250.png
+2556x1179	100-250-quote	1.206	Contract	4	1	0	56.258	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 250   ·   구매 후 150골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-100-250-quote.png
+2556x1179	100-250-paid	1.206	Growth	6	0	0	56.258	5.556	17.000	보유 150골드	오늘은 확장을 마쳤어요		쿠키 출근  -100골드					-	interface/ui-shift-up-100-250-paid.png
+2556x1179	100-250-paying	1.206	Growth	6	0	0	56.258	5.556	17.000	보유 150골드	오늘은 확장을 마쳤어요		쿠키 출근  -100골드					-	interface/ui-shift-up-100-250-paying.png
+2556x1179	100-250-next	1.206	Growth	6	0	0	56.258	10.372	17.000	보유 150골드	오늘은 확장을 마쳤어요							-	interface/ui-shift-up-100-250-next.png
+2556x1179	110-1000	1.206	Growth	6	0	0	56.258	10.372	17.000	보유 1,000골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-110-1000.png
+2556x1179	110-1000-quote	1.206	Contract	4	1	0	56.258	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 1,000   ·   구매 후 760골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-110-1000-quote.png
+2556x1179	110-1000-paid	1.206	Growth	6	1	0	56.258	5.556	17.000	보유 760골드	오늘은 확장을 마쳤어요		확장 완료  -240골드					-	interface/ui-shift-up-110-1000-paid.png
+2556x1179	110-1000-paying	1.206	Growth	6	1	0	56.258	5.556	17.000	보유 760골드	오늘은 확장을 마쳤어요		확장 완료  -240골드					-	interface/ui-shift-up-110-1000-paying.png
+2556x1179	110-1000-next	1.206	Growth	6	1	0	56.258	7.542	17.000	보유 760골드	오늘은 확장을 마쳤어요							-	interface/ui-shift-up-110-1000-next.png
+2556x1179	111-2000	1.206	Growth	6	1	0	56.258	7.542	17.000	보유 2,000골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-111-2000.png
+2556x1179	111-2000-quote	1.206	Contract	4	1	0	56.258	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 2,000   ·   구매 후 1,740골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-111-2000-quote.png
+2556x1179	111-2000-paid	1.206	Growth	6	1	1	56.258	5.556	17.000	보유 1,740골드	오늘은 확장을 마쳤어요		확장 완료  -260골드					-	interface/ui-shift-up-111-2000-paid.png
+2556x1179	111-2000-paying	1.206	Growth	6	1	1	56.258	5.556	17.000	보유 1,740골드	오늘은 확장을 마쳤어요		확장 완료  -260골드					-	interface/ui-shift-up-111-2000-paying.png
+2556x1179	111-2000-next	1.206	Growth	6	1	1	56.258	7.542	17.000	보유 1,740골드	오늘은 확장을 마쳤어요							-	interface/ui-shift-up-111-2000-next.png
+2556x1179	211-200	1.206	Growth	6	1	1	56.258	7.542	17.000	보유 200골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-211-200.png
+2556x1179	211-200-quote	1.206	Contract	4	1	0	56.258	7.542	17.000			보유 200   ·   구매 후 0골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-211-200-quote.png
+2556x1179	211-200-paid	1.206	Growth	6	1	2	56.258	5.556	17.000	보유 0골드	오늘은 확장을 마쳤어요		후추 출근  -200골드					-	interface/ui-shift-up-211-200-paid.png
+2556x1179	211-200-paying	1.206	Growth	6	1	2	56.258	5.556	17.000	보유 0골드	오늘은 확장을 마쳤어요		후추 출근  -200골드					-	interface/ui-shift-up-211-200-paying.png
+2556x1179	211-200-next	1.206	Growth	6	1	2	56.258	7.542	17.000	보유 0골드	오늘은 확장을 마쳤어요							-	interface/ui-shift-up-211-200-next.png
+2556x1179	221-440	1.206	Growth	6	1	2	56.258	7.542	17.000	보유 440골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-221-440.png
+2556x1179	221-440-quote	1.206	Contract	4	1	0	56.258	7.542	17.000			보유 440   ·   구매 후 0골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-221-440-quote.png
+2556x1179	221-440-paid	1.206	Growth	6	1	3	56.258	5.556	17.000	보유 0골드	두 지점 모두 영업 중		확장 완료  -440골드					-	interface/ui-shift-up-221-440-paid.png
+2556x1179	221-440-paying	1.206	Growth	6	1	3	56.258	5.556	17.000	보유 0골드	두 지점 모두 영업 중		확장 완료  -440골드					-	interface/ui-shift-up-221-440-paying.png
+2556x1179	221-440-next	1.206	Growth	6	1	3	56.258	7.542	17.000	보유 0골드	두 지점 모두 영업 중							-	interface/ui-shift-up-221-440-next.png
+2556x1179	221-1487	1.206	Growth	6	1	2	56.258	7.542	17.000	보유 1,487골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-221-1487.png
+2556x1179	221-1487-quote	1.206	Contract	4	1	0	56.258	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 1,487   ·   구매 후 1,047골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-221-1487-quote.png
+2556x1179	221-1487-paid	1.206	Growth	6	1	3	56.258	5.556	17.000	보유 1,047골드	두 지점 모두 영업 중		확장 완료  -440골드					-	interface/ui-shift-up-221-1487-paid.png
+2556x1179	221-1487-paying	1.206	Growth	6	1	3	56.258	5.556	17.000	보유 1,047골드	두 지점 모두 영업 중		확장 완료  -440골드					-	interface/ui-shift-up-221-1487-paying.png
+2556x1179	221-1487-next	1.206	Growth	6	1	3	56.258	7.542	17.000	보유 1,047골드	두 지점 모두 영업 중							-	interface/ui-shift-up-221-1487-next.png
+2556x1179	222-999999999	1.206	Growth	6	1	3	56.258	7.542	17.000	보유 999,999,999골드	두 지점 모두 영업 중							-	interface/ui-shift-up-222-999999999.png
+2556x1179	000-999999999	1.206	Growth	6	0	0	56.258	10.372	17.000	보유 999,999,999골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-000-999999999.png
+2556x1179	gear-70	1.206	Equipment	4	0	0	56.258	10.372	72.000	보유 70골드								-	interface/ui-shift-up-gear-70.png
+2556x1179	gear-70-quote	1.206	Upgrade	3	1	0	56.258	7.542	17.000			보유 70   ·   구매 후 25골드				Buy equipment	on	-	interface/ui-shift-up-gear-70-quote.png
+2556x1179	gear-70-paid	1.206	Equipment	4	0	0	56.258	5.556	72.000	보유 25골드			진열대 설치  -45골드					-	interface/ui-shift-up-gear-70-paid.png
+2556x1179	gear-70-paying	1.206	Equipment	4	0	0	56.258	5.556	72.000	보유 25골드			진열대 설치  -45골드					-	interface/ui-shift-up-gear-70-paying.png
+2556x1179	gear-70-next	1.206	Equipment	4	0	0	56.258	9.316	72.000	보유 25골드								-	interface/ui-shift-up-gear-70-next.png
+2556x1179	gear-999999999	1.206	Equipment	4	0	0	56.258	10.372	72.000	보유 999,999,999골드								-	interface/ui-shift-up-gear-999999999.png
+2556x1179	gear-999999999-quote	1.206	Upgrade	3	1	0	56.258	7.542	17.000							Buy equipment	on	-	interface/ui-shift-up-gear-999999999-quote.png
+2556x1179	gear-999999999-paid	1.206	Equipment	4	0	0	56.258	5.556	72.000	보유 999,999,954골드			진열대 설치  -45골드					-	interface/ui-shift-up-gear-999999999-paid.png
+2556x1179	gear-999999999-paying	1.206	Equipment	4	0	0	56.258	5.556	72.000	보유 999,999,954골드			진열대 설치  -45골드					-	interface/ui-shift-up-gear-999999999-paying.png
+2556x1179	gear-999999999-next	1.206	Equipment	4	0	0	56.258	9.316	72.000	보유 999,999,954골드								-	interface/ui-shift-up-gear-999999999-next.png
+2622x1206	gain-open	1.235	Contract	4	1	0	56.393	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-open.png
+2622x1206	gain-auto	1.235	Contract	4	1	0	56.393	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-auto.png
+2622x1206	gain-zero	1.235	Contract	4	1	0	56.393	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-zero.png
+2622x1206	gain-dear	1.235	Contract	4	1	0	56.393	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-dear.png
+2622x1206	gain-ticket	1.235	Contract	4	1	0	56.393	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-ticket.png
+2622x1206	gain-tomorrow	1.235	Contract	4	1	0	56.393	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-tomorrow.png
+2622x1206	gain-later	1.235	Contract	4	1	0	56.393	7.542	17.000		다음 영업일에 확장할 수 있어요.	보유 80   ·   180골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-later.png
+2622x1206	gain-cheap	1.235	Contract	4	1	0	56.393	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-gain-cheap.png
+2622x1206	check-20-equipment	1.235	Upgrade	3	0	0	56.393	9.316	17.000			보유 20   ·   25골드 부족				Buy equipment	off	-	interface/ui-shift-up-check-20-equipment.png
+2622x1206	check-20-hold	1.235	Upgrade	3	0	0	56.393	5.129	17.000			보유 20   ·   25골드 부족				Buy equipment	off	-	interface/ui-shift-up-check-20-hold.png
+2622x1206	check-20-study	1.235	Price	2	0	0	56.393	9.316	312.269							Learn	off	-	interface/ui-shift-up-check-20-study.png
+2622x1206	check-20-lesson	1.235	Price	2	0	0	56.393	5.129	312.269							Learn	off	-	interface/ui-shift-up-check-20-lesson.png
+2622x1206	check-20-project	1.235	Plan	3	0	0	56.393	9.316	17.000							Invest now	off	-	interface/ui-shift-up-check-20-project.png
+2622x1206	check-20-invest	1.235	Plan	3	0	0	56.393	5.129	17.000							Invest now	off	-	interface/ui-shift-up-check-20-invest.png
+2622x1206	check-20-swap	1.235	Contract	4	0	0	56.393	9.316	17.000			보유 20   ·   100골드 부족		목표 변경		Confirm growth	off	-	interface/ui-shift-up-check-20-swap.png
+2622x1206	check-20-swapped	1.235	Contract	4	0	0	56.393	9.316	17.000			보유 20   ·   100골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-up-check-20-swapped.png
+2622x1206	check-20-lock	1.235	Contract	4	0	0	56.393	5.129	17.000			보유 20   ·   100골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-up-check-20-lock.png
+2622x1206	check-45-equipment	1.235	Upgrade	3	1	0	56.393	7.542	17.000			보유 45   ·   구매 후 0골드				Buy equipment	on	-	interface/ui-shift-up-check-45-equipment.png
+2622x1206	check-45-study	1.235	Price	2	0	0	56.393	9.316	312.269							Learn	off	-	interface/ui-shift-up-check-45-study.png
+2622x1206	check-45-lesson	1.235	Price	2	0	0	56.393	5.129	312.269							Learn	off	-	interface/ui-shift-up-check-45-lesson.png
+2622x1206	check-45-project	1.235	Plan	3	0	0	56.393	9.316	17.000							Invest now	off	-	interface/ui-shift-up-check-45-project.png
+2622x1206	check-45-invest	1.235	Plan	3	0	0	56.393	5.129	17.000							Invest now	off	-	interface/ui-shift-up-check-45-invest.png
+2622x1206	check-45-swap	1.235	Contract	4	0	0	56.393	9.316	17.000			보유 45   ·   75골드 부족		목표 변경		Confirm growth	off	-	interface/ui-shift-up-check-45-swap.png
+2622x1206	check-45-swapped	1.235	Contract	4	0	0	56.393	9.316	17.000			보유 45   ·   75골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-up-check-45-swapped.png
+2622x1206	check-45-lock	1.235	Contract	4	0	0	56.393	5.129	17.000			보유 45   ·   75골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-up-check-45-lock.png
+2622x1206	check-455-room	1.235	Fitting	3	0	0	56.393	9.316	16.000							Apply style	off	-	interface/ui-shift-up-check-455-room.png
+2622x1206	check-455-block	1.235	Fitting	3	0	0	56.393	5.129	16.000				195골드 부족			Apply style	off	-	interface/ui-shift-up-check-455-block.png
+2622x1206	check-650-room	1.235	Fitting	3	0	0	56.393	10.372	16.000							Apply style	on	-	interface/ui-shift-up-check-650-room.png
+2622x1206	lock-000-ask	1.235	Contract	3	1	0	56.393	7.542	17.000			보유 40   ·   200골드 부족			증축 견적			-	interface/ui-shift-up-lock-000-ask.png
+2622x1206	lock-000-step	1.235	Contract	4	1	0	56.393	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-lock-000-step.png
+2622x1206	lock-000-track	1.235	Contract	4	0	0	56.393	9.316	17.000			보유 40   ·   80골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-up-lock-000-track.png
+2622x1206	lock-000-back	1.235	Contract	3	1	0	56.393	7.542	17.000			보유 40   ·   200골드 부족			증축 견적			-	interface/ui-shift-up-lock-000-back.png
+2622x1206	lock-000-floor	1.235	Floor	12	1	0	56.393	5.220	17.000									-	interface/ui-shift-up-lock-000-floor.png
+2622x1206	lock-100-ask	1.235	Contract	3	1	0	56.393	7.542	17.000			보유 230   ·   10골드 부족			채용 견적			-	interface/ui-shift-up-lock-100-ask.png
+2622x1206	lock-100-step	1.235	Contract	4	1	0	56.393	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 230   ·   구매 후 130골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-lock-100-step.png
+2622x1206	lock-100-track	1.235	Contract	4	1	0	56.393	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 230   ·   구매 후 130골드		목표 해제		Confirm growth	on	-	interface/ui-shift-up-lock-100-track.png
+2622x1206	lock-100-back	1.235	Contract	3	1	0	56.393	7.542	17.000			보유 230   ·   10골드 부족			채용 견적			-	interface/ui-shift-up-lock-100-back.png
+2622x1206	lock-100-floor	1.235	Floor	12	1	0	56.393	5.220	17.000									-	interface/ui-shift-up-lock-100-floor.png
+2622x1206	lock-110-ask	1.235	Contract	3	1	0	56.393	7.542	17.000			보유 500   ·   구매 후 300골드			증축 견적			-	interface/ui-shift-up-lock-110-ask.png
+2622x1206	lock-110-step	1.235	Contract	4	1	0	56.393	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 500   ·   구매 후 240골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-lock-110-step.png
+2622x1206	lock-110-track	1.235	Contract	4	1	0	56.393	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 500   ·   구매 후 240골드		목표 해제		Confirm growth	on	-	interface/ui-shift-up-lock-110-track.png
+2622x1206	lock-110-back	1.235	Contract	3	1	0	56.393	7.542	17.000			보유 500   ·   구매 후 300골드			증축 견적			-	interface/ui-shift-up-lock-110-back.png
+2622x1206	lock-110-floor	1.235	Floor	12	1	0	56.393	5.220	17.000									-	interface/ui-shift-up-lock-110-floor.png
+2622x1206	lock-111-ask	1.235	Contract	3	1	0	56.393	7.542	17.000			보유 275   ·   165골드 부족			증축 견적			-	interface/ui-shift-up-lock-111-ask.png
+2622x1206	lock-111-step	1.235	Contract	4	1	0	56.393	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 275   ·   구매 후 15골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-lock-111-step.png
+2622x1206	lock-111-track	1.235	Contract	4	1	0	56.393	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 275   ·   구매 후 15골드		목표 해제		Confirm growth	on	-	interface/ui-shift-up-lock-111-track.png
+2622x1206	lock-111-back	1.235	Contract	3	1	0	56.393	7.542	17.000			보유 275   ·   165골드 부족			증축 견적			-	interface/ui-shift-up-lock-111-back.png
+2622x1206	lock-111-floor	1.235	Floor	12	1	0	56.393	5.220	17.000									-	interface/ui-shift-up-lock-111-floor.png
+2622x1206	lock-211-ask	1.235	Contract	3	1	0	56.393	7.542	17.000			보유 200   ·   240골드 부족			채용 견적			-	interface/ui-shift-up-lock-211-ask.png
+2622x1206	lock-211-step	1.235	Contract	4	1	0	56.393	7.542	17.000			보유 200   ·   구매 후 0골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-lock-211-step.png
+2622x1206	lock-211-track	1.235	Contract	4	1	0	56.393	7.542	17.000			보유 200   ·   구매 후 0골드		목표 해제		Confirm growth	on	-	interface/ui-shift-up-lock-211-track.png
+2622x1206	lock-211-back	1.235	Contract	3	1	0	56.393	7.542	17.000			보유 200   ·   240골드 부족			채용 견적			-	interface/ui-shift-up-lock-211-back.png
+2622x1206	lock-211-floor	1.235	Floor	12	1	0	56.393	5.220	17.000									-	interface/ui-shift-up-lock-211-floor.png
+2622x1206	000-40	1.235	Growth	6	0	0	56.393	10.372	17.000	보유 40골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-000-40.png
+2622x1206	000-40-quote	1.235	Contract	4	1	0	56.393	7.542	17.000			보유 40   ·   80골드 부족		달력에 표시		Confirm growth	off	-	interface/ui-shift-up-000-40-quote.png
+2622x1206	000-120	1.235	Growth	6	0	0	56.393	10.372	17.000	보유 120골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-000-120.png
+2622x1206	000-120-quote	1.235	Contract	4	1	0	56.393	7.542	17.000			보유 120   ·   구매 후 0골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-000-120-quote.png
+2622x1206	000-120-paid	1.235	Growth	6	0	0	56.393	5.556	17.000	보유 0골드	오늘은 확장을 마쳤어요		확장 완료  -120골드					-	interface/ui-shift-up-000-120-paid.png
+2622x1206	000-120-paying	1.235	Growth	6	0	0	56.393	5.556	17.000	보유 0골드	오늘은 확장을 마쳤어요		확장 완료  -120골드					-	interface/ui-shift-up-000-120-paying.png
+2622x1206	000-120-next	1.235	Growth	6	0	0	56.393	10.372	17.000	보유 0골드	오늘은 확장을 마쳤어요							-	interface/ui-shift-up-000-120-next.png
+2622x1206	100-250	1.235	Growth	6	0	0	56.393	10.372	17.000	보유 250골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-100-250.png
+2622x1206	100-250-quote	1.235	Contract	4	1	0	56.393	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 250   ·   구매 후 150골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-100-250-quote.png
+2622x1206	100-250-paid	1.235	Growth	6	0	0	56.393	5.556	17.000	보유 150골드	오늘은 확장을 마쳤어요		쿠키 출근  -100골드					-	interface/ui-shift-up-100-250-paid.png
+2622x1206	100-250-paying	1.235	Growth	6	0	0	56.393	5.556	17.000	보유 150골드	오늘은 확장을 마쳤어요		쿠키 출근  -100골드					-	interface/ui-shift-up-100-250-paying.png
+2622x1206	100-250-next	1.235	Growth	6	0	0	56.393	10.372	17.000	보유 150골드	오늘은 확장을 마쳤어요							-	interface/ui-shift-up-100-250-next.png
+2622x1206	110-1000	1.235	Growth	6	0	0	56.393	10.372	17.000	보유 1,000골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-110-1000.png
+2622x1206	110-1000-quote	1.235	Contract	4	1	0	56.393	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 1,000   ·   구매 후 760골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-110-1000-quote.png
+2622x1206	110-1000-paid	1.235	Growth	6	1	0	56.393	5.556	17.000	보유 760골드	오늘은 확장을 마쳤어요		확장 완료  -240골드					-	interface/ui-shift-up-110-1000-paid.png
+2622x1206	110-1000-paying	1.235	Growth	6	1	0	56.393	5.556	17.000	보유 760골드	오늘은 확장을 마쳤어요		확장 완료  -240골드					-	interface/ui-shift-up-110-1000-paying.png
+2622x1206	110-1000-next	1.235	Growth	6	1	0	56.393	7.542	17.000	보유 760골드	오늘은 확장을 마쳤어요							-	interface/ui-shift-up-110-1000-next.png
+2622x1206	111-2000	1.235	Growth	6	1	0	56.393	7.542	17.000	보유 2,000골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-111-2000.png
+2622x1206	111-2000-quote	1.235	Contract	4	1	0	56.393	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 2,000   ·   구매 후 1,740골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-111-2000-quote.png
+2622x1206	111-2000-paid	1.235	Growth	6	1	1	56.393	5.556	17.000	보유 1,740골드	오늘은 확장을 마쳤어요		확장 완료  -260골드					-	interface/ui-shift-up-111-2000-paid.png
+2622x1206	111-2000-paying	1.235	Growth	6	1	1	56.393	5.556	17.000	보유 1,740골드	오늘은 확장을 마쳤어요		확장 완료  -260골드					-	interface/ui-shift-up-111-2000-paying.png
+2622x1206	111-2000-next	1.235	Growth	6	1	1	56.393	7.542	17.000	보유 1,740골드	오늘은 확장을 마쳤어요							-	interface/ui-shift-up-111-2000-next.png
+2622x1206	211-200	1.235	Growth	6	1	1	56.393	7.542	17.000	보유 200골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-211-200.png
+2622x1206	211-200-quote	1.235	Contract	4	1	0	56.393	7.542	17.000			보유 200   ·   구매 후 0골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-211-200-quote.png
+2622x1206	211-200-paid	1.235	Growth	6	1	2	56.393	5.556	17.000	보유 0골드	오늘은 확장을 마쳤어요		후추 출근  -200골드					-	interface/ui-shift-up-211-200-paid.png
+2622x1206	211-200-paying	1.235	Growth	6	1	2	56.393	5.556	17.000	보유 0골드	오늘은 확장을 마쳤어요		후추 출근  -200골드					-	interface/ui-shift-up-211-200-paying.png
+2622x1206	211-200-next	1.235	Growth	6	1	2	56.393	7.542	17.000	보유 0골드	오늘은 확장을 마쳤어요							-	interface/ui-shift-up-211-200-next.png
+2622x1206	221-440	1.235	Growth	6	1	2	56.393	7.542	17.000	보유 440골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-221-440.png
+2622x1206	221-440-quote	1.235	Contract	4	1	0	56.393	7.542	17.000			보유 440   ·   구매 후 0골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-221-440-quote.png
+2622x1206	221-440-paid	1.235	Growth	6	1	3	56.393	5.556	17.000	보유 0골드	두 지점 모두 영업 중		확장 완료  -440골드					-	interface/ui-shift-up-221-440-paid.png
+2622x1206	221-440-paying	1.235	Growth	6	1	3	56.393	5.556	17.000	보유 0골드	두 지점 모두 영업 중		확장 완료  -440골드					-	interface/ui-shift-up-221-440-paying.png
+2622x1206	221-440-next	1.235	Growth	6	1	3	56.393	7.542	17.000	보유 0골드	두 지점 모두 영업 중							-	interface/ui-shift-up-221-440-next.png
+2622x1206	221-1487	1.235	Growth	6	1	2	56.393	7.542	17.000	보유 1,487골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-221-1487.png
+2622x1206	221-1487-quote	1.235	Contract	4	1	0	56.393	7.542	17.000		오늘의 확장 기회를 사용해요.	보유 1,487   ·   구매 후 1,047골드		달력에 표시		Confirm growth	on	-	interface/ui-shift-up-221-1487-quote.png
+2622x1206	221-1487-paid	1.235	Growth	6	1	3	56.393	5.556	17.000	보유 1,047골드	두 지점 모두 영업 중		확장 완료  -440골드					-	interface/ui-shift-up-221-1487-paid.png
+2622x1206	221-1487-paying	1.235	Growth	6	1	3	56.393	5.556	17.000	보유 1,047골드	두 지점 모두 영업 중		확장 완료  -440골드					-	interface/ui-shift-up-221-1487-paying.png
+2622x1206	221-1487-next	1.235	Growth	6	1	3	56.393	7.542	17.000	보유 1,047골드	두 지점 모두 영업 중							-	interface/ui-shift-up-221-1487-next.png
+2622x1206	222-999999999	1.235	Growth	6	1	3	56.393	7.542	17.000	보유 999,999,999골드	두 지점 모두 영업 중							-	interface/ui-shift-up-222-999999999.png
+2622x1206	000-999999999	1.235	Growth	6	0	0	56.393	10.372	17.000	보유 999,999,999골드	확장은 하루에 한 번이에요							-	interface/ui-shift-up-000-999999999.png
+2622x1206	gear-70	1.235	Equipment	4	0	0	56.393	10.372	72.000	보유 70골드								-	interface/ui-shift-up-gear-70.png
+2622x1206	gear-70-quote	1.235	Upgrade	3	1	0	56.393	7.542	17.000			보유 70   ·   구매 후 25골드				Buy equipment	on	-	interface/ui-shift-up-gear-70-quote.png
+2622x1206	gear-70-paid	1.235	Equipment	4	0	0	56.393	5.556	72.000	보유 25골드			진열대 설치  -45골드					-	interface/ui-shift-up-gear-70-paid.png
+2622x1206	gear-70-paying	1.235	Equipment	4	0	0	56.393	5.556	72.000	보유 25골드			진열대 설치  -45골드					-	interface/ui-shift-up-gear-70-paying.png
+2622x1206	gear-70-next	1.235	Equipment	4	0	0	56.393	9.316	72.000	보유 25골드								-	interface/ui-shift-up-gear-70-next.png
+2622x1206	gear-999999999	1.235	Equipment	4	0	0	56.393	10.372	72.000	보유 999,999,999골드								-	interface/ui-shift-up-gear-999999999.png
+2622x1206	gear-999999999-quote	1.235	Upgrade	3	1	0	56.393	7.542	17.000							Buy equipment	on	-	interface/ui-shift-up-gear-999999999-quote.png
+2622x1206	gear-999999999-paid	1.235	Equipment	4	0	0	56.393	5.556	72.000	보유 999,999,954골드			진열대 설치  -45골드					-	interface/ui-shift-up-gear-999999999-paid.png
+2622x1206	gear-999999999-paying	1.235	Equipment	4	0	0	56.393	5.556	72.000	보유 999,999,954골드			진열대 설치  -45골드					-	interface/ui-shift-up-gear-999999999-paying.png
+2622x1206	gear-999999999-next	1.235	Equipment	4	0	0	56.393	9.316	72.000	보유 999,999,954골드								-	interface/ui-shift-up-gear-999999999-next.png

@@ -55,7 +55,9 @@ namespace CheeseCat.Atelier
             Page.Prepare or Page.PickBread or Page.Portions => art.Tool("basket"),
             Page.Policy or Page.Equipment or Page.Investments => art.Tool("oven"),
             Page.Advice or Page.Growth or Page.Plan or Page.Offers => art.Tool("shop"),
-            Page.Dispatch or Page.Transfer or Page.Contract => art.Tool("outlet"),
+            Page.Contract => selection==FitOut.Floor ? art.Tool("shop") :
+                selection==FitOut.Staff ? art.Tool("round_table") : art.Tool("outlet"),
+            Page.Dispatch or Page.Transfer => art.Tool("outlet"),
             Page.ReadOnly or Page.Return or Page.Schedule => art.Tool("clock"),
             Page.Reaction or Page.Post or Page.Friends => Theme.letter,
             Page.Interiors or Page.Duties or Page.Pins or Page.Team => art.Tool("round_table"),
@@ -106,9 +108,15 @@ namespace CheeseCat.Atelier
                 primary ? PaperRole.Primary : PaperRole.Secondary);
         }
 
-        Button Payment(string id,string words,UnityAction action,int side=0,bool primary=true)
+        Button Payment(string id,string words,UnityAction action,int side=0,bool primary=true,string blocked=null)
         {
-            var key=(PaperButton)Footer(id,words,action,side,primary);
+            var key=(PaperButton)Footer(id,words,action,side,primary && blocked==null);
+            if (blocked!=null)
+            {
+                WithSymbol(key,Theme.padlock);
+                Disabled(key,blocked);
+                return key;
+            }
             key.ProtectPayment(2*FingerRadius,()=>Notify("한 번 더 눌러 확인해요"));
             return key;
         }
@@ -263,7 +271,9 @@ namespace CheeseCat.Atelier
         {
             HideNotice();
             ReleasePhoto();
-            titleLine=hintLine=panelGold=quantityNote=null;
+            titleLine=hintLine=blockedNote=null;
+            receiptCoin=null;
+            spending=false;
             roster=null;
             if (sheet)
             {
@@ -310,7 +320,14 @@ namespace CheeseCat.Atelier
             else if (page==Page.Duties) ShowPage(Page.Team);
             else if (page==Page.Stroll) ShowPage(Page.Street);
             else if (page==Page.Street) ShowPage(streetFrom);
-            else if (page==Page.Contract || page==Page.Team || page==Page.Dispatch) ShowPage(Page.Growth);
+            else if (page==Page.Contract && requestedContract.HasValue)
+            {
+                selection=requestedContract.Value;
+                requestedContract=null;
+                ShowPage(Page.Contract);
+            }
+            else if (page==Page.Contract) ShowPage(contractFrom);
+            else if (page==Page.Team || page==Page.Dispatch) ShowPage(Page.Growth);
             else if (page==Page.PickBread) ShowPage(choiceOrigin);
             else if (page==Page.Portions) ShowPage(trayFrom);
             else if (page==Page.Price) ShowPage(prior);
@@ -338,7 +355,14 @@ namespace CheeseCat.Atelier
             // from the counter still returns straight to the counter.
             if (nextPage==Page.Portions && page!=Page.Portions && page!=Page.Alternative)
                 trayFrom=page==Page.Prepare ? Page.Prepare : Page.Floor;
-            if (nextPage==Page.Schedule && page!=Page.Schedule && page!=Page.Pins)
+            // A prerequisite and a change of safe area rebuild the same
+            // estimate. Neither may replace the page the player came from.
+            if (nextPage==Page.Contract && page!=Page.Contract)
+            {
+                contractFrom=page;
+                requestedContract=null;
+            }
+            if (nextPage==Page.Schedule && page!=Page.Schedule && page!=Page.Pins && page!=Page.Contract)
                 scheduleFrom=page==Page.Advice ? Page.Advice : Page.Team;
             RemoveSheet();
             page=nextPage;
@@ -638,15 +662,14 @@ namespace CheeseCat.Atelier
                 bool funds=Store.Cash>=r.UnlockCost;
                 string why=!Store.CanManage ? "영업 준비 중에 배워요" : Store.Step!=BakeStep.Empty ?
                     "진열 후 배울 수 있어요" : !funds ? Count(r.UnlockCost-Store.Cash)+"골드 더 필요해요" : "";
-                if (why!="") hintLine=Line(why,FirstY-U(184),Theme.body);
-                var study=Payment("Learn",Count(r.UnlockCost)+"골드로 배우기",()=>
+                if (why!="") blockedNote=hintLine=Line(why,FirstY-U(184),Theme.body);
+                Payment("Learn",Count(r.UnlockCost)+"골드로 배우기",()=>
                 {
                     if (!Store.Learn(r.Id)) return;
                     Post(Foley.Upgrade);
                     ShowPage(Page.Price);
                     PurchaseNotice("새 메뉴 · "+r.Name,r.UnlockCost);
-                });
-                if (why!="") Disabled(study,why);
+                },blocked:why=="" ? null : why);
                 return;
             }
             float readingY=FirstY-U(132)+squeeze+lift;
@@ -950,7 +973,7 @@ namespace CheeseCat.Atelier
                     note=$"추천 {shown.Count}개 · 판매가 {shown.UnitPrice}골드 · 예상 구매 {shown.Buyers}명";
                 else
                     note="재료비는 반죽할 때 한 번만 나가요.";
-                quantityNote=Ribbon(note,FooterY);
+                blockedNote=Ribbon(note,FooterY);
             }
         }
 
@@ -1071,14 +1094,14 @@ namespace CheeseCat.Atelier
 
         void EquipmentPage()
         {
-            Panel(GridW,U(272)+Row,false);
+            Panel(GridW,U(292)+Row,false);
             Title("가게 설비");
             Budget("");
             float h=U(216)+ActionHeight;
             for (int i=0;i<3;i++)
             {
                 var item=(FitOut)i;
-                var card=Note(UpgradeLabel(item),StepX*(i-1),FirstY-TextRow-Gap-h/2,CardW,h);
+                var card=Note(UpgradeLabel(item),StepX*(i-1),FirstY-U(BakeryTheme.HeadingArt)-Gap-h/2,CardW,h);
                 float y=h/2;
                 Draw(card.transform,UpgradeArt(item),0,y-U(48),U(56),U(56));
                 Label(card.transform,UpgradeLabel(item),Theme.body,0,y-U(100),CardW-24,TextRow);
@@ -1132,18 +1155,18 @@ namespace CheeseCat.Atelier
             Title(UpgradeLabel(selection)+" 바꾸기");
             if (shelf) ShelfLink();
             EstimateRow(UpgradeArt(selection),cost);
-            ReadingLine(shelf ? ShelfImpact() : UpgradeEffect(selection),FirstY-U(124),shelf ? Theme.caption : Theme.body);
-            if (!idle) ReadingLine("굽는 빵이 없을 때 바꿀 수 있어요.",FirstY-U(168));
+            blockedNote=ReadingLine(shelf ? ShelfImpact() : UpgradeEffect(selection),FirstY-U(124),shelf ? Theme.caption : Theme.body);
+            if (!idle) blockedNote=ReadingLine("굽는 빵이 없을 때 바꿀 수 있어요.",FirstY-U(168));
             else if (warning!=null) Ribbon(warning,FirstY-U(172));
             Footer("Cancel","돌아가기",()=>ShowPage(Page.Equipment),-1,false);
-            var buy=Payment("Buy equipment",cost>Store.Cash ? "골드 부족" : "설치하기",()=>
+            string blocked=!idle ? "먼저 진열을 마쳐 주세요" : cost>Store.Cash ? Count(cost-Store.Cash)+"골드 더 모아 주세요." : null;
+            Payment("Buy equipment","설치하기",()=>
             {
                 if (!Store.Improve(selection)) return;
                 Purchased(selection);
                 ShowPage(Page.Equipment);
                 PurchaseNotice(UpgradeLabel(selection)+" 설치",cost);
-            },1);
-            if (!idle || cost>Store.Cash) Disabled(buy,idle ? "골드가 부족해요" : "먼저 진열을 마쳐 주세요");
+            },1,blocked:blocked);
         }
 
         public void CustomerPage()

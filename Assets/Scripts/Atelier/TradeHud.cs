@@ -1374,7 +1374,7 @@ namespace CheeseCat.Atelier
             string why=p.Shortfall>0 ? $"{Count(p.Shortfall)}골드 더 모아요" : wait ?? $"{balance} · {reserve}";
             int missing=budget.Missing;
             bool low=missing>0;
-            Ribbon(why,FirstY-U(196));
+            blockedNote=Ribbon(why,FirstY-U(196));
             if (sellNow) Line(TicketBudget(sale,missing),FirstY-U(240),Theme.caption);
             else if (budget.Wages>0)
             {
@@ -1410,14 +1410,13 @@ namespace CheeseCat.Atelier
                     ()=>SellForProject(sale),-1,low);
             }
             else Footer("Skip purchase","돌아가기",BackPage,-1,false);
-            var buy=Payment("Invest now",item==FitOut.Staff ? "채용하기" : "구매하기",()=>
+            Payment("Invest now",item==FitOut.Staff ? "채용하기" : "구매하기",()=>
             {
                 if (!Store.Improve(item)) return;
                 Purchased(item);
                 ShowPage(Page.Floor);
                 InvestmentReceipt(item,p.Cost);
-            },1,!low);
-            if (!p.Ready) Disabled(buy,why);
+            },1,!low,p.Ready ? null : why);
         }
 
         // Only the live purchase notice may gain a second line item. Closing

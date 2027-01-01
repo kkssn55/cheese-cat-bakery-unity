@@ -93,8 +93,16 @@ namespace CheeseCat
             return true;
         }
 
-        public FitOut? NextOutletStep => Branches >= 2 ? (FitOut?)null :
-            RoomFor(FitOut.Branch) ? FitOut.Branch : RoomFor(FitOut.Staff) ? FitOut.Staff : FitOut.Floor;
+        // A next hire may require a floor even if we can already open
+        // a branch. Quotes depend on the requested tier, never the wallet.
+        public FitOut? ExpansionStep(FitOut target)
+        {
+            if (target < FitOut.Floor || target > FitOut.Branch || Level(target) == 2) return null;
+            if (RoomFor(target)) return target;
+            return target == FitOut.Branch && RoomFor(FitOut.Staff) ? FitOut.Staff : FitOut.Floor;
+        }
+
+        public FitOut? NextOutletStep => ExpansionStep(FitOut.Branch);
 
         public bool CanShip(int branch) => AvailableToShip(branch, Orders(branch).current) > 0;
 

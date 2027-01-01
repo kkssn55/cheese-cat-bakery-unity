@@ -345,6 +345,35 @@ namespace CheeseCat.Atelier
                 Need(Says("120 · 80 부족") && hud.Safe.GetComponentsInChildren<Button>().Any(b=>b.name=="Grow Floor" && b.interactable),
                     "Expansion quote must show what is missing and still open");
                 yield return "ui-growth-locked";
+                ShopClick("Grow Branch");
+                yield return null;
+                Need(Says("먼저 매장을 넓혀요."),"A new shop must see the first reachable project");
+                ShopClick("Required estimate");
+                yield return null;
+                const string income="오늘 4개 팔면 예상 이익 +26골드";
+                Need(Says("달력에 표시") && Says(income),"Expected the reachable quote and the opening board margin");
+                foreach (var ignored in InspectPress("Confirm growth",null,false))
+                {
+                    Need(Says("80골드 더 모아 주세요.") && !Says(income) &&
+                        hud.Safe.GetComponentsInChildren<Text>().Count(t=>t.text=="매장 증축")==2,
+                        "A blocked payment must explain the gap without hiding the project title");
+                    yield return null;
+                }
+                Need(Says(income) && owner.Store.Cash==40,"Cancelling the touch must restore the same estimate");
+                ShopClick("Track expansion");
+                yield return null;
+                Need(owner.Store.TrackedProject==FitOut.Floor && Says("목표 해제") &&
+                    owner.Store.Cash==40 && !owner.Store.Expanded,"Tracking an estimate spent or built something");
+                RoundTrip();
+                ShopClick("Track expansion");
+                yield return null;
+                Need(!owner.Store.TrackedProject.HasValue && owner.Store.Cash==40,"Could not remove the goal");
+                ShopClick("Keep shop");
+                yield return null;
+                Need(Says("먼저 매장을 넓혀요."),"A prerequisite lost the outlet estimate");
+                ShopClick("Close page");
+                yield return null;
+                Need(hud.ActivePage=="Growth","An outlet estimate lost the growth page");
                 ShopClick("Close page");
                 yield return null;
             }

@@ -172,6 +172,17 @@ namespace CheeseCat.Atelier
             var label=face.GetComponentInChildren<Text>();
             if (!label) return;
             var size=((RectTransform)key.transform).sizeDelta;
+            // Price and verb stay on one baseline, whether the quote is
+            // blocked or ready. The ink matches the lock on a recipe card.
+            if (icon==Theme.padlock)
+            {
+                float seal=Mathf.Max(U(BakeryTheme.KeyArt),BakeryTheme.KeyArtPoints*pixelsPerPoint/scale);
+                float spaceForInk=size.x-U(BakeryTheme.ReadingInset)-seal-U(BakeryTheme.Tight);
+                float words=Mathf.Min(spaceForInk,label.preferredWidth+U(BakeryTheme.Grid));
+                Symbol(face,icon,-(words+U(BakeryTheme.Tight))*.5f,0,seal,Pigment.Cocoa600);
+                Position(label.transform,(seal+U(BakeryTheme.Tight))*.5f,0,words,size.y*.86f);
+                return;
+            }
             // The 32-unit drawing otherwise shrinks to 14pt on a short phone,
             // less than the word it identifies. Preserve its silhouette and
             // leave the full text line free when the key is stacked.
@@ -258,46 +269,59 @@ namespace CheeseCat.Atelier
         }
 
         Image message;
-        Text messageText, titleLine, hintLine, hiddenLabel, quantityNote;
+        Text messageText, titleLine, hintLine, hiddenLabel, blockedNote;
         string previousNote;
-        Text panelGold;
-        string budgetNote;
-        int debit;
+        RectTransform receiptCoin;
         double spentAt;
+        bool spending;
 
+        // The card quotes and the wallet must agree even on the first frame.
+        // Animate only the stamped coin, never a spendable intermediate total.
         void Budget(string note)
         {
-            budgetNote=note.Length>0 ? "   ·   "+note : "";
-            panelGold=Line("",FirstY-.5f*TextRow,Theme.body);
-            debit=0;
-            BalanceText(0);
-        }
-
-        void BalanceText(int change)
-        {
-            panelGold.text="보유 "+Count(Store.Cash+change)+"골드"+budgetNote;
+            bool split=note.Length>0;
+            float h=U(BakeryTheme.HeadingArt), y=FirstY-h*.5f;
+            float d=U(BakeryTheme.KeyArt), gap=U(BakeryTheme.Tight);
+            var wallet=Sheet(Leaf,"Available gold",PaperRole.Chip,1,h);
+            var text=Label(wallet.transform,"보유 "+Count(Store.Cash)+"골드",Theme.body,0,0,Inner,TextRow);
+            float pad=U(Theme.padding);
+            // Jua's narrow '1' would otherwise shift a long total into the coin.
+            int places=Count(Store.Cash).Length;
+            float slots=places*BakeryText.DigitWidth(text.fontSize*scale)/scale;
+            float amount=Mathf.Max(text.preferredWidth,slots+text.fontSize*4)+U(BakeryTheme.ReadingInset);
+            float width=2*pad+d+gap+amount;
+            Position(wallet.transform,split ? (width-Inner)*.5f : 0,y,width,h);
+            Position(text.transform,(d+gap)*.5f,0,amount,TextRow);
+            receiptCoin=Symbol(wallet.transform,art.Tool("coin"),(d-width)*.5f+pad,0,d,Cheese400).rectTransform;
+            if (split)
+                Label(Leaf,note,LongTotal(Store.Cash) ? Theme.caption : Theme.body,
+                    (width+Gap)*.5f,y,Inner-width-Gap,TextRow,TextAnchor.MiddleRight);
         }
 
         void PurchaseNotice(string what,int price)
         {
-            if (panelGold)
+            if (receiptCoin)
             {
                 spentAt=noticeTime();
-                debit=price;
-                BalanceText(debit);
+                spending=true;
+                FinishDebit();
             }
-            // Also keep the floor balance in sync if the player immediately steps back.
             SetBalance(Store.Cash);
             Toast(what+"  -"+Count(price)+"골드");
         }
 
         void FinishDebit()
         {
-            if (debit<=0 || !panelGold) return;
-            float left=Mathf.Clamp01(1-(float)(noticeTime()-spentAt)/.28f);
-            BalanceText(Mathf.RoundToInt(debit*left*left));
-            if (left<=0) debit=0;
+            if (!spending || !receiptCoin) return;
+            float t=Mathf.Clamp01((float)(noticeTime()-spentAt)/.28f);
+            var p=receiptCoin.anchoredPosition;
+            // Follow the token grid inside the capsule. Never move the label.
+            p.y=Mathf.SmoothStep(U(BakeryTheme.Grid),-U(BakeryTheme.Grid),Mathf.Min(1,2*t))+
+                Mathf.SmoothStep(0,U(BakeryTheme.Grid),Mathf.Max(0,2*t-1));
+            receiptCoin.anchoredPosition=p;
+            if (t>=1) spending=false;
         }
+
         readonly Func<double> noticeTime;
         const double NoticeSeconds=2, SettleSeconds=.16;
         CanvasGroup ghost;
@@ -368,12 +392,12 @@ namespace CheeseCat.Atelier
         {
             HideNotice();
             hintOwner=owner;
-            // A disabled count explains its shortfall in the same line as
+            // A blocked action explains its shortfall in the same line as
             // the payment rule. The title, price and controls stay visible.
-            if (owner && owner.Inactive && quantityNote)
+            if (owner && owner.Inactive && blockedNote)
             {
-                previousNote=quantityNote.text;
-                quantityNote.text=words;
+                previousNote=blockedNote.text;
+                blockedNote.text=words;
                 return;
             }
             if (!message)
@@ -463,7 +487,7 @@ namespace CheeseCat.Atelier
         void HideNotice()
         {
             investmentReceipt=null;
-            if (previousNote!=null && quantityNote) quantityNote.text=previousNote;
+            if (previousNote!=null && blockedNote) blockedNote.text=previousNote;
             previousNote=null;
             if (message) message.gameObject.SetActive(false);
             if (raisedHeading)

@@ -70,70 +70,134 @@ namespace CheeseCat.Atelier
 
         void GrowthPage()
         {
-            Panel(GridW,U(268));
+            Panel(GridW,U(296));
             Title("우리 가게 키우기");
             if (Store.Transfer.day>0) TopLink("Previous book","이전 장부",()=>ShowPage(Page.Transfer));
-            string when=Store.Expanded ? "내일 또 확장할 수 있어요" : "하루에 한 가지를 골라요";
-            Budget(when);
+            Budget(!Store.NextOutletStep.HasValue ? "두 지점 모두 영업 중" :
+                Store.Expanded ? "오늘은 확장을 마쳤어요" : "확장은 하루에 한 번이에요");
+            // On a 360pt display with a home bar the panel can reach
+            // its height limit before the art does. Reserve both rows of
+            // controls before laying out the drawing and the three lines.
+            float top=FirstY-U(BakeryTheme.HeadingArt+BakeryTheme.ReadingInset);
+            float space=top-FooterY-ActionHeight*.5f-Gap;
+            bool shortCard=space<U(224);
+            float height=Mathf.Min(space,U(shortCard ? 200 : 224));
+            float iconY=U(shortCard ? 64 : 72);
             for (int i=0;i<3;i++)
             {
                 var item=FitOut.Floor+i;
                 int level=Store.Level(item);
                 string name=item==FitOut.Floor ? "증축" : item==FitOut.Staff ? "알바" : "지점";
                 bool complete=level==2, locked=!complete && !Store.RoomFor(item);
-                int price=Store.ExpansionPrice(item);
+                float width=CardW-2*U(BakeryTheme.Related);
                 var card=Key(Leaf,"Grow "+item,()=>{ selection=item; ShowPage(Page.Contract); },
-                    StepX*(i-1),FirstY-U(152),CardW,U(204),null,PaperRole.Card);
+                    StepX*(i-1),top-height*.5f,CardW,height,null,PaperRole.Card);
                 var face=Face(card);
-                var picture=Draw(face,ProjectArt(item),0,U(56),U(64),U(64));
-                Label(face,$"{name}  {level}/2",Theme.body,0,0,CardW-24,TextRow);
+                float image=U(shortCard ? BakeryTheme.Loaf : BakeryTheme.HeadingArt);
+                var picture=Draw(face,ProjectArt(item),0,iconY,image,image);
+                Label(face,$"{name}  {level}/2",Theme.body,0,U(shortCard ? 12 : 16),width,TextRow);
+                string benefit=item==FitOut.Floor ? complete ? $"메뉴 {Store.MenuCapacity}칸" :
+                        $"메뉴 {Store.MenuCapacity}→{Store.MenuCapacity+2}칸" :
+                    item==FitOut.Staff ? complete ? "쿠키 · 후추" : StaffName(level)+" · "+Jobs[(int)Store.HiringRole] :
+                    complete ? "역 앞 · 공원" : SiteName(level)+" · "+Name(Store.Contract(level).Bread);
+                Label(face,benefit,Theme.caption,0,-U(28),width,TextRow);
+                float status=-iconY;
                 if (complete)
                 {
-                    Label(face,"완료",Theme.caption,0,-U(52),CardW-24,TextRow);
+                    Label(face,"완료",Theme.caption,0,status,width,TextRow);
                     Selected(card,true);
                     Disabled(card,"두 단계 모두 마쳤어요");
                 }
                 else if (locked)
                 {
                     picture.material=stock.Print(2,Pigment.Cocoa300);
-                    Symbol(face,Theme.padlock,-CardW*.30f,U(52),U(40),Pigment.Cocoa600);
-                    Label(face,item==FitOut.Staff ? "증축 필요" : "채용 필요",Theme.caption,0,-U(52),CardW-24,TextRow);
+                    Symbol(face,Theme.padlock,-CardW*.30f,iconY,U(40),Pigment.Cocoa600);
+                    Label(face,item==FitOut.Staff ? "증축 필요" : "채용 필요",Theme.caption,0,status,width,TextRow);
                 }
-                else QuoteCost(face,price,0,-U(52),CardW-U(12));
+                else QuoteCost(face,Store.ExpansionPrice(item),0,status,CardW-U(BakeryTheme.Related));
             }
             WithSymbol(Footer("Team","알바 관리",()=>ShowPage(Page.Team),-1,false),art.Tool("crew_cookie"));
             WithSymbol(Footer("Dispatch","지점 납품",()=>ShowPage(Page.Dispatch),1,Store.Branches>0),art.Tool("outlet"));
         }
 
+        Page contractFrom=Page.Growth;
+        FitOut? requestedContract;
+
         void ContractPage()
         {
             var item=selection;
             int price=Store.ExpansionPrice(item);
+            bool ready=Store.CanExpand(item);
+            bool trackable=Store.CanTrack(item);
+            var tracked=Store.TrackedProject;
+            bool pinned=tracked==item;
+            bool replacing=tracked.HasValue && !pinned;
             Panel(DialogW,U(248));
             Title(ProjectName(item));
+            if (trackable)
+                TopLink("Track expansion",pinned ? "목표 해제" :
+                    replacing ? "목표 변경" : "달력에 표시",()=>
+                {
+                    if (!Store.TrackProject(pinned ? (FitOut?)null : item)) return;
+                    Post(Foley.Page);
+                    ShowPage(Page.Contract);
+                },!ready && !tracked.HasValue ? PaperRole.Primary : PaperRole.Secondary);
             EstimateRow(ProjectArt(item),price);
             string effect=item==FitOut.Floor ? "다음 날부터 손님이 2명 더 와요." :
                 item==FitOut.Staff ? "일한 시간 20초마다 1골드예요." :
-                $"{Name(BakeryBusiness.BranchBread(Store.Branches))} 한 개에 {BakeryBusiness.BranchPrice(Store.Branches)}골드를 받아요.";
+                $"{Name(Store.Contract(Store.Branches).Bread)} 한 개에 {Store.Contract(Store.Branches).Price}골드를 받아요.";
             ReadingLine(effect,FirstY-U(124));
-            string benefit=item==FitOut.Floor ? "알바를 한 명 더 둘 수 있어요." :
-                item==FitOut.Staff ? "계산, 진열, 반죽, 재료 중 하나를 맡겨요." :
-                $"진열된 빵을 하루 {BakeryBusiness.BranchLimit(Store.Branches)}개까지 보내요.";
+            string benefit=item==FitOut.Floor ? $"메뉴 {Store.MenuCapacity}→{Store.MenuCapacity+2}칸 · 알바 한 자리 추가" :
+                item==FitOut.Staff ? $"{Jobs[(int)Store.HiringRole]}부터 맡아요. 업무는 바꿀 수 있어요." :
+                $"진열된 빵을 하루 {Store.Contract(Store.Branches).Pieces}개까지 보내요.";
             ReadingLine(benefit,FirstY-U(160));
-            string prompt=Store.Expanded ? "오늘은 이미 확장했어요." :
-                !Store.RoomFor(item) ? (item==FitOut.Staff ? "먼저 매장을 증축해 주세요." : "먼저 알바를 채용해 주세요.") :
-                price>Store.Cash ? Count(price-Store.Cash)+"골드 더 모아 주세요." :
-                IngredientWarning(item) ?? "오늘의 확장 기회를 사용해요.";
-            Ribbon(prompt,FirstY-U(216));
             Footer("Keep shop","돌아가기",BackPage,-1,false);
-            var buy=Payment("Confirm growth",ProjectName(item),()=>
+
+            // A locked outlet can depend on both a floor and a hire. Open
+            // the first reachable estimate, with a separate guarded payment.
+            if (Store.ExpansionStep(item) is FitOut step && step!=item)
+            {
+                string reason=step==FitOut.Floor ? "먼저 매장을 넓혀요." :
+                    StaffName(Store.Staff)+" 채용이 먼저예요.";
+                Ribbon(reason,FirstY-U(216));
+                Footer("Required estimate",step==FitOut.Floor ? "증축 견적" : "채용 견적",()=>
+                {
+                    requestedContract=item;
+                    selection=step;
+                    ShowPage(Page.Contract);
+                },1);
+                return;
+            }
+
+            string blocked=ready ? null : !trackable ? "지금은 확장할 수 없어요." :
+                Store.Expanded ? "다음 영업일에 확장할 수 있어요." :
+                Count(price-Store.Cash)+"골드 더 모아 주세요.";
+            string prompt=ready ? IngredientWarning(item) ?? "오늘의 확장 기회를 사용해요." :
+                !trackable || Store.Expanded ? blocked : ExpansionIncome(item);
+            blockedNote=Ribbon(prompt,FirstY-U(216));
+            Payment("Confirm growth",ProjectName(item),()=>
             {
                 if (!Store.Improve(item)) return;
                 Purchased(item);
                 ShowPage(Page.Growth);
                 PurchaseNotice(item==FitOut.Staff ? StaffName(Store.Staff-1)+" 출근" : "확장 완료",price);
-            },1);
-            if (!Store.CanExpand(item)) Disabled(buy,prompt);
+            },1,blocked:blocked);
+        }
+
+        // A ready ticket is a cash delta (ingredients are already paid).
+        // A board estimate instead deducts production costs. Neither reserves
+        // money, credits a sale or predicts how quickly the shop can bake.
+        string ExpansionIncome(FitOut item)
+        {
+            if (Store.SaleBeforeProject(item,out var sale))
+                return (sale.Discount ? "이번만 할인하면 " : "지금 팔면 ")+Signed(sale.Net)+"골드";
+            var board=Store.EstimateBoard(Store.MenuSelection);
+            if (board.Requests==0) return "다음 주문을 기다려요.";
+            if (board.Buyers==0) return "손님 예산에 맞춰 가격을 내려 보세요.";
+            int buyers=ProjectedSales(board);
+            if (buyers==0) return $"{Name(board.FirstMissing)} 보충 목표를 확인해요.";
+            string when=Store.PreviewTomorrow ? "내일" : "오늘";
+            return $"{when} {buyers}개 팔면 예상 이익 {Signed(ProjectedProfit(board))}골드";
         }
 
         void TeamPage()

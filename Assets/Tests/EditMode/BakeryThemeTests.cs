@@ -1061,12 +1061,15 @@ namespace CheeseCat.Tests
                 var notice=hud.Safe.Find("Notice");
                 Assert.That(notice.gameObject.activeSelf);
                 for (int i=0;i<12;i++) Read();
-                Assert.That(Starts("보유 200골드"));
+                var wallet=Array.Find(hud.Safe.GetComponentsInChildren<PaperSurface>(),s=>s.name=="Available gold");
+                var coin=(RectTransform)wallet.transform.Find("coin");
+                Assert.That(wallet.role==PaperRole.Chip && coin.anchoredPosition.y>0 && Starts("보유 80골드"));
                 now+=.14;
                 Read();
-                Assert.That(Starts("보유 110골드"));
+                Assert.That(coin.anchoredPosition.y<0 && Starts("보유 80골드"));
                 now+=.86;
                 Read();
+                Assert.That(coin.anchoredPosition.y,Is.EqualTo(0f).Within(.01f));
                 Assert.That(Starts("보유 80골드"));
                 Assert.That(notice.gameObject.activeSelf);
                 now+=1.25;
@@ -1074,6 +1077,176 @@ namespace CheeseCat.Tests
                 Assert.That(!notice.gameObject.activeSelf);
                 Assert.That(Starts("보유 80골드"));
                 Assert.That(store.Purchases,Is.EqualTo(120));
+            }
+            finally { Object.DestroyImmediate(parent); }
+        }
+
+        [TestCase(640,360,44,21,1)]
+        [TestCase(1136,640,0,0,2)]
+        [TestCase(2622,1206,186,60,3)]
+        public void ExpansionCardsLeaveTheCrewRowClearAndShortfallIsAPreview(
+            int w,int h,int sides,int bottom,int density)
+        {
+            var store=new BakeryBusiness();
+            store.StartService();
+            var parent=new GameObject("Choose an expansion without spending");
+            var art=WorkshopArt.Load();
+            try
+            {
+                using var hud=new ShopHud(parent.transform,art,()=>{},()=>{});
+                PaperContrast.Fit(hud,new Rect(sides,bottom,w-2*sides,h-bottom),w,h,density);
+                hud.ConnectBakery(new ShopRun(store),()=>{},v=>{},v=>{},()=>{},()=>{},()=>{},new VillageMix(),()=>{});
+                hud.MainStore(false);
+                PaperButton Find(string name) =>
+                    Array.Find(hud.Safe.GetComponentsInChildren<PaperButton>(),b=>b.name==name);
+                void Click(string name)
+                {
+                    var key=Find(name);
+                    Assert.That(key && key.IsInteractable(),Is.True,name);
+                    key.onClick.Invoke();
+                    Canvas.ForceUpdateCanvases();
+                }
+                Rect Bounds(Component target)
+                {
+                    var corners=new Vector3[4];
+                    ((RectTransform)target.transform).GetWorldCorners(corners);
+                    var a=hud.Safe.InverseTransformPoint(corners[0]);
+                    var b=hud.Safe.InverseTransformPoint(corners[2]);
+                    return Rect.MinMaxRect(a.x,a.y,b.x,b.y);
+                }
+                Click("Ledger");
+                Click("Growth");
+                foreach (var name in new[]{"Grow Floor","Grow Staff","Grow Branch"})
+                {
+                    var card=Bounds(Find(name));
+                    Assert.That(card.height,Is.AtLeast(hud.Touch-.01f));
+                    foreach (var link in new[]{"Team","Dispatch"})
+                    {
+                        var footer=Bounds(Find(link));
+                        Assert.That(footer.height,Is.AtLeast(hud.Touch-.01f));
+                        Assert.That(card.yMin-footer.yMax,Is.AtLeast(art.theme.gap-.1f),name);
+                    }
+                }
+                Click("Grow Floor");
+                var pay=Find("Confirm growth");
+                var paper=pay.GetComponent<PaperSurface>();
+                var symbol=Array.Find(paper.Face.GetComponentsInChildren<Image>(),i=>i.sprite==art.theme.padlock);
+                var words=Bounds(paper.Face.GetComponentInChildren<Text>());
+                Assert.That(!pay.interactable && paper.Inactive && !paper.Shadow.enabled && symbol);
+                Assert.That(paper.role,Is.EqualTo(PaperRole.Secondary));
+                Assert.That(paper.Hint,Does.Contain("80골드"));
+                Assert.That(Bounds(symbol).xMax,Is.LessThan(words.xMin));
+                Assert.That(Bounds(symbol).center.y,Is.EqualTo(words.center.y).Within(.1f));
+                Assert.That(Find("Track expansion").GetComponent<PaperSurface>().role,Is.EqualTo(PaperRole.Primary));
+                Click("Track expansion");
+                Assert.That(Find("Track expansion").GetComponent<PaperSurface>().role,Is.EqualTo(PaperRole.Secondary));
+                Assert.That(store.TrackedProject==FitOut.Floor && store.Cash==40 && !store.Expanded);
+                Assert.That(BakeryBusiness.TryRestore(store.Snapshot(),out var saved));
+                Assert.That(saved.TrackedProject==FitOut.Floor && saved.Cash==40 && saved.Purchases==0);
+            }
+            finally { Object.DestroyImmediate(parent); }
+        }
+
+        [TestCase(1136,640,0,0,2,0,0,0,true)]
+        [TestCase(2622,1206,186,60,3,0,0,0,true)]
+        [TestCase(1136,640,0,0,2,1,0,0,true)]
+        [TestCase(2622,1206,186,60,3,1,1,0,false)]
+        [TestCase(1136,640,0,0,2,2,1,1,true)]
+        public void AGoalFromALockedExpansionRetainsTheOriginalQuote(
+            int w,int h,int sides,int bottom,int density,int floor,int staff,int branches,bool outlet)
+        {
+            var seed=new BakeryBusiness();
+            seed.StartService();
+            var book=seed.Snapshot();
+            book.floor=floor;
+            book.staff=staff;
+            book.branches=branches;
+            book.opening=book.cash=500;
+            Assert.That(BakeryBusiness.TryRestore(book,out var store));
+            var parent=new GameObject("Follow a locked expansion");
+            try
+            {
+                using var hud=new ShopHud(parent.transform,WorkshopArt.Load(),()=>{},()=>{});
+                var safe=new Rect(sides,bottom,w-2*sides,h-bottom);
+                void Fit(int shift=0) => PaperContrast.Fit(hud,new Rect(safe.x+shift,safe.y,
+                    safe.width-2*shift,safe.height),w,h,density);
+                PaperButton Find(string title) => Array.Find(hud.Safe.GetComponentsInChildren<PaperButton>(),b=>b.name==title);
+                void Click(string title)
+                {
+                    var key=Find(title);
+                    Assert.That(key && key.IsInteractable(),Is.True,title);
+                    key.onClick.Invoke();
+                    Canvas.ForceUpdateCanvases();
+                }
+                Fit();
+                hud.ConnectBakery(new ShopRun(store),()=>{},v=>{},v=>{},()=>{},()=>{},()=>{},new VillageMix(),()=>{});
+                hud.MainStore(false);
+                Click("Ledger");
+                Click("Growth");
+                var request=outlet ? FitOut.Branch : FitOut.Staff;
+                var step=store.ExpansionStep(request).Value;
+                bool Goal(string text) => Array.Exists(Find("Track expansion").GetComponentsInChildren<Text>(),
+                    t=>t.text==text);
+                Assert.That(store.TrackProject(FitOut.Showcase));
+                Click("Grow "+request);
+                Assert.That(Find("Confirm growth")==null && Find("Track expansion")==null);
+                Click("Required estimate");
+                Assert.That(Find("Confirm growth") && store.TrackedProject==FitOut.Showcase && Goal("목표 변경"));
+                Click("Track expansion");
+                Assert.That(Goal("목표 해제"));
+                Assert.That(store.TrackedProject,Is.EqualTo(step));
+                Assert.That(store.Cash==500 && !store.Expanded && store.Purchases==0);
+                Fit(2*density);
+                Click("Keep shop");
+                Assert.That(Find("Required estimate") && Find("Confirm growth")==null);
+                Click("Close page");
+                Click("Grow "+step);
+                Click("Track expansion");
+                Assert.That(!store.TrackedProject.HasValue && store.Cash==500 && !store.Expanded);
+                Assert.That(Goal("달력에 표시"));
+                Click("Track expansion");
+                Click("Confirm growth");
+                Assert.That(store.Expanded && !store.TrackedProject.HasValue);
+                Assert.That(store.Cash,Is.EqualTo(500-store.Purchases));
+                Assert.That(store.Level(step),Is.EqualTo(step==FitOut.Floor ? floor+1 : staff+1));
+            }
+            finally { Object.DestroyImmediate(parent); }
+        }
+
+        [TestCase(1136,640,0,0,2)]
+        [TestCase(2622,1206,186,60,3)]
+        public void TheSecondBranchRetiresTomorrowsConstructionHint(
+            int w,int h,int sides,int bottom,int density)
+        {
+            var seed=new BakeryBusiness();
+            seed.StartService();
+            var book=seed.Snapshot();
+            book.floor=book.staff=2;
+            book.branches=1;
+            book.cash=book.opening=440;
+            Assert.That(BakeryBusiness.TryRestore(book,out var store));
+            var parent=new GameObject("Last outlet");
+            try
+            {
+                using var hud=new ShopHud(parent.transform,WorkshopArt.Load(),()=>{},()=>{});
+                void Fit() => PaperContrast.Fit(hud,new Rect(sides,bottom,w-2*sides,h-bottom),w,h,density);
+                PaperButton Key(string name) => Array.Find(hud.Safe.GetComponentsInChildren<PaperButton>(),b=>b.name==name);
+                void Click(string name) => Key(name).onClick.Invoke();
+                bool Says(string words) => Array.Exists(hud.Safe.GetComponentsInChildren<Text>(),t=>t.text==words);
+                Fit();
+                hud.ConnectBakery(new ShopRun(store),()=>{},v=>{},v=>{},()=>{},()=>{},()=>{},new VillageMix(),()=>{});
+                hud.MainStore(false);
+                Click("Ledger");
+                Click("Growth");
+                Assert.That(Says("공원점 · 치즈빵"));
+                Click("Grow Branch");
+                Click("Confirm growth");
+                Fit();
+                Assert.That(Says("보유 0골드") && Says("두 지점 모두 영업 중"));
+                Assert.That(store.Cash==0 && store.Branches==2 && store.Expanded);
+                foreach (string name in new[]{"Grow Floor","Grow Staff","Grow Branch"})
+                    Assert.That(!Key(name).IsInteractable() && Key(name).GetComponent<PaperSurface>().Chosen);
+                Assert.That(Key("Dispatch").IsInteractable() && Key("Team").IsInteractable());
             }
             finally { Object.DestroyImmediate(parent); }
         }

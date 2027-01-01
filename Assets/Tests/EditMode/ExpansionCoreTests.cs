@@ -45,6 +45,72 @@ namespace CheeseCat.Tests
             Assert.That(s.Day, Is.EqualTo(today + 1));
         }
 
+        [TestCase(100,4,26)]
+        [TestCase(70,5,18)]
+        [TestCase(160,0,0)]
+        public void SavingForAFloorDoesNotBuyItOrInflateTheMenuMargin(int tag,int buyers,int profit)
+        {
+            var s=new BakeryBusiness();
+            s.StartService();
+            if (tag!=100)
+                Assert.That(s.SetTag(Bread.Cheese,tag) && s.SetTag(Bread.Croissant,tag));
+            Assert.That(s.TrackProject(FitOut.Floor));
+            s=Reload(s);
+            var board=s.EstimateBoard(s.MenuSelection);
+            Assert.That(board.Buyers,Is.EqualTo(buyers));
+            Assert.That(board.Margin,Is.EqualTo(profit));
+            Assert.That(s.Cash==40 && s.Purchases==0 && !s.Expanded && s.TrackedProject==FitOut.Floor);
+            Assert.That(!s.Improve(FitOut.Floor));
+            Assert.That(Reload(s).Cash,Is.EqualTo(40));
+        }
+
+        [Test]
+        public void FirstReachableQuoteDependsOnTheRequestedTierNotTheWallet()
+        {
+            for (int floor=0;floor<=2;floor++)
+            for (int staff=0;staff<=floor;staff++)
+            for (int outlets=0;outlets<=staff;outlets++)
+            {
+                var s=Shop(floor,staff,outlets,0).Store;
+                foreach (var item in new[]{FitOut.Floor,FitOut.Staff,FitOut.Branch})
+                {
+                    var step=s.ExpansionStep(item);
+                    if (s.Level(item)==2)
+                    {
+                        Assert.That(step,Is.Null);
+                        continue;
+                    }
+                    Assert.That(step.HasValue);
+                    Assert.That(s.RoomFor(step.Value) && !s.CanExpand(step.Value));
+                    Assert.That(s.TrackProject(step.Value));
+                    var restored=Reload(s);
+                    Assert.That(restored.TrackedProject,Is.EqualTo(step));
+                    Assert.That(restored.InspectCounter().Project,Is.EqualTo(step));
+                    Assert.That(!restored.Expanded && restored.Cash==0 && restored.Purchases==0);
+                    Assert.That(s.TrackProject(null));
+                }
+                Assert.That(s.ExpansionStep(FitOut.Tables),Is.Null);
+                Assert.That(s.ExpansionStep(FitOut.Showcase),Is.Null);
+            }
+        }
+
+        [Test]
+        public void ASecondHireNeedsADifferentEstimateFromTheFirstOutlet()
+        {
+            var s=Shop(1,1,0,500).Store;
+            Assert.That(s.ExpansionStep(FitOut.Staff),Is.EqualTo(FitOut.Floor));
+            Assert.That(s.ExpansionStep(FitOut.Branch),Is.EqualTo(FitOut.Branch));
+            Assert.That(!s.TrackProject(FitOut.Staff) && s.TrackProject(FitOut.Floor));
+            Assert.That(s.Improve(FitOut.Floor) && s.MenuCapacity==7);
+            Assert.That(!s.TrackedProject.HasValue && s.ExpansionStep(FitOut.Staff)==FitOut.Staff);
+            Assert.That(!s.CanExpand(FitOut.Staff) && s.TrackProject(FitOut.Staff));
+            s=Reload(s);
+            Assert.That(s.Cash==240 && s.Purchases==260 && s.Expanded && !s.Improve(FitOut.Staff));
+            NextDay(s);
+            Assert.That(s.CanExpand(FitOut.Staff) && s.Improve(FitOut.Staff));
+            Assert.That(!s.TrackedProject.HasValue && s.Staff==2 && s.Purchases==200);
+        }
+
         [TestCase(Duty.Serving, Duty.Register)]
         [TestCase(Duty.Register, Duty.Serving)]
         [TestCase(Duty.Pantry, Duty.Serving)]

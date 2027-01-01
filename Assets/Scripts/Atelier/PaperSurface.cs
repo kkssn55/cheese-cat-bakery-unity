@@ -123,7 +123,7 @@ namespace CheeseCat.Atelier
             // A blocked action responds without acquiring a raised edge.
             var ink=Inactive ? Pressed ? Pigment.Cocoa300 : Pigment.Cream200 :
                 accent ? PressInk(fill) : fill;
-            var line=Chosen ? Pigment.Cheese600 : edge;
+            var line=Chosen ? Pigment.Cheese600 : Inactive && key ? Pigment.Cocoa300 : edge;
             var softness=panel ? t.panelShadow : t.cardShadow;
             Drop=Inactive || flat || toast ? 0 : Pressed ? t.pressedDrop : key ? t.keyDrop : softness.x;
             Face.localScale=Vector3.one*(Pressed ? t.pressScale : 1);

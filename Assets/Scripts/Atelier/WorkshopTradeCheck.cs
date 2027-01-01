@@ -2772,10 +2772,10 @@ namespace CheeseCat.Atelier
             // equipment sheet shows the debit, even on a slow capture host.
             if (uiReview)
             {
-                Need(Says("보유 70골드"),"Receipt skipped its opening balance");
+                Need(Says("보유 25골드"),"Receipt still shows the opening balance");
                 AdvanceReviewTime(.14f);
                 TickBakery(0);
-                Need(Says("보유 36골드"),"Wrong halfway balance on the case receipt");
+                Need(Says("보유 25골드"),"Coin motion changed available cash");
                 AdvanceReviewTime(.14f);
                 TickBakery(0);
             }
