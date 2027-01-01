@@ -1,0 +1,865 @@
+size	scene	canvas	page	keys	primary	selected	touch	contrast	gap	title	action	toast	tip	price	alternative	menu	apply	chosen	period	unpaid	paid	before	after	without	with	example	source
+568x320	bid-rows-book	0.296	Book	11	0	1	56.252	5.808	17.000	메뉴와 가격			빵을 눌러 가격과 목표 재고를 정해요.					Recipe Cheese								-	interface/ui-shift-bid-rows-book.png
+568x320	bid-rows-menu	0.296	Menu	9	0	0	56.252	5.808	17.000	메뉴판 · 기본			최대 7종 · 빵을 골라 이익을 비교해요.			적용하기										-	interface/ui-shift-bid-rows-menu.png
+568x320	bid-rows-pick	0.296	Menu	10	1	1	56.252	5.448	17.000	메뉴판	Post menu		딸기 케이크 예산 초과 · 192골드 수요 0명	수요 4명 / 144골드 보기		적용하기		Recipe Cake								-	interface/ui-shift-bid-rows-pick.png
+568x320	bid-rows-quote	0.296	Menu	10	1	1	56.252	5.448	17.000	메뉴판	Post menu		192→144골드 · 수요 4명 · 직접 4개 굽기	192골드로 / 되돌리기		적용하기		Recipe Cake								-	interface/ui-shift-bid-rows-quote.png
+568x320	bid-rows-revert	0.296	Menu	10	1	1	56.252	5.448	17.000	메뉴판	Post menu		딸기 케이크 예산 초과 · 192골드 수요 0명	수요 4명 / 144골드 보기		적용하기		Recipe Cake								-	interface/ui-shift-bid-rows-revert.png
+568x320	bid-rows-cancel	0.296	Menu	10	1	1	56.252	5.448	17.000	메뉴판	Post menu		딸기 케이크 예산 초과 · 192골드 수요 0명	수요 4명 / 144골드 보기		적용하기		Recipe Cake								-	interface/ui-shift-bid-rows-cancel.png
+568x320	bid-rows-priced	0.296	Growth	6	0	1	56.252	5.556	17.000	우리 가게 키우기		딸기 케이크 144골드 · 목표 10개	확장은 하루에 한 번이에요					Grow Floor								-	interface/ui-shift-bid-rows-priced.png
+568x320	bid-rows-1-open	0.296	Supply	4	1	0	56.252	5.448	17.000	보충할 빵	Post goals		192골드에 살 손님이 없어요 · 가격을 비교해요	수요 4명 / 144골드 보기			목표 유지		오늘 기준	0골드	26골드	0명	0명	0골드	0골드	-	interface/ui-shift-bid-rows-1-open.png
+568x320	bid-rows-1-marked	0.296	Supply	4	1	1	56.252	5.448	17.000	보충할 빵	Post goals		192골드에 살 손님 0명 · 구우면 26골드가 들어요	수요 4명 / 144골드 보기			보충 적용	Recipe Cake	오늘 기준	0골드	26골드	0명	0명	0골드	0골드	-	interface/ui-shift-bid-rows-1-marked.png
+568x320	bid-rows-both	0.296	Supply	4	1	1	56.252	5.448	17.000	보충할 빵	Post goals		192→144골드 · 팔릴 때마다 1개씩 다시 구워요	192골드로 / 되돌리기			함께 적용	Recipe Cake	오늘 기준	0골드	26골드	0명	4명	0골드	472골드	-	interface/ui-shift-bid-rows-both.png
+568x320	bid-rows-only	0.296	Supply	4	1	0	56.252	5.448	17.000	보충할 빵	Post goals		192→144골드 · 빵을 누르면 1개씩 자동으로 채워요	192골드로 / 되돌리기			가격 적용		오늘 기준	0골드	26골드	0명	4명	0골드	472골드	-	interface/ui-shift-bid-rows-only.png
+568x320	bid-rows-back	0.296	Menu	10	1	1	56.252	5.448	17.000	메뉴판	Post menu		192→144골드 · 수요 4명 · 목표 0개	192골드로 / 되돌리기		보충 검토		Recipe Cake								-	interface/ui-shift-bid-rows-back.png
+568x320	bid-rows-review	0.296	Supply	4	1	1	56.252	5.448	17.000	보충할 빵	Post goals		192→144골드 · 팔릴 때마다 1개씩 다시 구워요	192골드로 / 되돌리기			함께 적용	Recipe Cake	오늘 기준	0골드	26골드	0명	4명	0골드	472골드	-	interface/ui-shift-bid-rows-review.png
+568x320	bid-rows-confirmed	0.296	Growth	6	0	1	56.252	5.556	17.000	우리 가게 키우기		딸기 케이크 144골드 · 목표 1개	확장은 하루에 한 번이에요					Grow Floor								-	interface/ui-shift-bid-rows-confirmed.png
+568x320	aid-normal	0.296	Menu	12	1	1	56.252	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 9명 · 재료비 26골드 부족		무료 반죽 / 치즈빵	적용하기		Recipe Cake								-	interface/ui-shift-aid-normal.png
+568x320	aid-normal-preview	0.296	Menu	12	1	1	56.252	5.448	17.000	메뉴판	Post menu		치즈빵 메뉴 · 무료 반죽 1개 시작		딸기 케이크 / 되돌리기	반죽 시작		Recipe Cheese								-	interface/ui-shift-aid-normal-preview.png
+568x320	aid-normal-undo	0.296	Menu	12	1	1	56.252	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 9명 · 재료비 26골드 부족		무료 반죽 / 치즈빵	적용하기		Recipe Cake								-	interface/ui-shift-aid-normal-undo.png
+568x320	aid-normal-sent	0.296	Floor	12	1	0	56.252	5.220	17.000	-	Shop door	치즈빵 메뉴 · 무료 반죽 1개	-					Bin Flour|Bin Milk								-	interface/ui-shift-aid-normal-sent.png
+568x320	aid-normal-full	0.296	Menu	12	1	1	56.252	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 7명 · 진열 공간 필요		진열 10개 / 치즈빵	적용하기		Recipe Cake								-	interface/ui-shift-aid-normal-full.png
+568x320	aid-normal-full-preview	0.296	Menu	12	1	1	56.252	5.448	17.000	메뉴판	Post menu		치즈빵 메뉴 · 진열 10개 · 수요 7명		딸기 케이크 / 되돌리기	적용하기		Recipe Cheese								-	interface/ui-shift-aid-normal-full-preview.png
+568x320	aid-normal-full-undo	0.296	Menu	12	1	1	56.252	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 7명 · 진열 공간 필요		진열 10개 / 치즈빵	적용하기		Recipe Cake								-	interface/ui-shift-aid-normal-full-undo.png
+568x320	aid-normal-full-sent	0.296	Advice	8	1	0	56.252	5.556	17.000	가게 한눈에	Next project	치즈빵 메뉴 · 목표 3개	지금													-	interface/ui-shift-aid-normal-full-sent.png
+568x320	solo-normal-menu	0.296	Menu	11	1	1	56.252	5.808	17.000	메뉴판 · 1/7종	Post menu		판매 최대 5→0명 · 이익 0 (-42) · 1종 목표 0개			보충 검토		Recipe Cake								-	interface/ui-shift-solo-normal-menu.png
+568x320	solo-normal-open	0.296	Supply	3	1	0	56.252	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-normal-open.png
+568x320	solo-normal-marked	0.296	Supply	3	1	1	56.252	5.808	17.000	보충할 빵	Post goals		팔릴 때마다 1개씩 다시 구워요				보충 적용	Recipe Cake	오늘 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-normal-marked.png
+568x320	solo-normal-cleared	0.296	Supply	3	1	0	56.252	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-normal-cleared.png
+568x320	solo-normal-sent	0.296	Advice	8	1	0	56.252	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-normal-sent.png
+568x320	solo-tight-menu	0.296	Menu	12	1	1	56.252	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 9명 · 재료비 1골드 부족		원가 18 / 초코 도넛	보충 검토		Recipe Cake								-	interface/ui-shift-solo-tight-menu.png
+568x320	solo-tight-open	0.296	Supply	3	1	0	56.252	5.808	17.000	보충할 빵	Post goals		첫 반죽에 1골드 더 필요해요				목표 유지		오늘 기준	0골드	26골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-tight-open.png
+568x320	solo-tight-marked	0.296	Supply	3	1	1	56.252	5.808	17.000	보충할 빵	Post goals		첫 반죽에 1골드 더 필요해요				목표 저장	Recipe Cake	오늘 기준	0골드	26골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-tight-marked.png
+568x320	solo-tight-cleared	0.296	Supply	3	1	0	56.252	5.808	17.000	보충할 빵	Post goals		첫 반죽에 1골드 더 필요해요				목표 유지		오늘 기준	0골드	26골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-tight-cleared.png
+568x320	solo-tight-sent	0.296	Advice	8	1	0	56.252	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-tight-sent.png
+568x320	solo-empty-menu	0.296	Menu	12	1	1	56.252	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 9명 · 재료비 26골드 부족		무료 반죽 / 치즈빵	보충 검토		Recipe Cake								-	interface/ui-shift-solo-empty-menu.png
+568x320	solo-empty-open	0.296	Supply	3	1	0	56.252	5.808	17.000	보충할 빵	Post goals		첫 반죽에 26골드 더 필요해요				목표 유지		오늘 기준	0골드	26골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-empty-open.png
+568x320	solo-empty-marked	0.296	Supply	3	1	1	56.252	5.808	17.000	보충할 빵	Post goals		첫 반죽에 26골드 더 필요해요				목표 저장	Recipe Cake	오늘 기준	0골드	26골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-empty-marked.png
+568x320	solo-empty-cleared	0.296	Supply	3	1	0	56.252	5.808	17.000	보충할 빵	Post goals		첫 반죽에 26골드 더 필요해요				목표 유지		오늘 기준	0골드	26골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-empty-cleared.png
+568x320	solo-empty-sent	0.296	Advice	8	1	0	56.252	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-empty-sent.png
+568x320	solo-full-menu	0.296	Menu	12	1	1	56.252	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 7명 · 진열 공간 필요		진열 10개 / 치즈빵	보충 검토		Recipe Cake								-	interface/ui-shift-solo-full-menu.png
+568x320	solo-full-open	0.296	Supply	3	1	0	56.252	5.808	17.000	보충할 빵	Post goals		진열대를 한 칸 비워야 구울 수 있어요				목표 유지		오늘 기준	0골드	29골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-full-open.png
+568x320	solo-full-marked	0.296	Supply	3	1	1	56.252	5.808	17.000	보충할 빵	Post goals		진열대를 한 칸 비워야 구울 수 있어요				목표 저장	Recipe Cake	오늘 기준	0골드	29골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-full-marked.png
+568x320	solo-full-cleared	0.296	Supply	3	1	0	56.252	5.808	17.000	보충할 빵	Post goals		진열대를 한 칸 비워야 구울 수 있어요				목표 유지		오늘 기준	0골드	29골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-full-cleared.png
+568x320	solo-full-sent	0.296	Advice	8	1	0	56.252	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-full-sent.png
+568x320	solo-sample-menu	0.296	Menu	11	1	1	56.252	5.808	17.000	메뉴판 · 1/7종	Post menu		치즈빵 수요 9명 · 무료 반죽으로 시작			보충 검토		Recipe Cheese								-	interface/ui-shift-solo-sample-menu.png
+568x320	solo-sample-open	0.296	Supply	3	1	0	56.252	5.808	17.000	보충할 빵	Post goals		첫 치즈빵은 무료 반죽으로 직접 구워요				목표 유지		오늘 기준	0골드	무료	0명	보류	0골드	보류	-	interface/ui-shift-solo-sample-open.png
+568x320	solo-sample-marked	0.296	Supply	3	1	1	56.252	5.808	17.000	보충할 빵	Post goals		첫 치즈빵은 무료 반죽으로 직접 구워요				목표 저장	Recipe Cheese	오늘 기준	0골드	무료	0명	보류	0골드	보류	-	interface/ui-shift-solo-sample-marked.png
+568x320	solo-sample-cleared	0.296	Supply	3	1	0	56.252	5.808	17.000	보충할 빵	Post goals		첫 치즈빵은 무료 반죽으로 직접 구워요				목표 유지		오늘 기준	0골드	무료	0명	보류	0골드	보류	-	interface/ui-shift-solo-sample-cleared.png
+568x320	solo-sample-sent	0.296	Advice	8	1	0	56.252	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-sample-sent.png
+568x320	solo-stock-menu	0.296	Menu	11	1	1	56.252	5.808	17.000	메뉴판 · 1/7종	Post menu		판매 최대 6→1명 · 이익 5 (-55) · 1종 목표 0개			보충 검토		Recipe Cheese								-	interface/ui-shift-solo-stock-menu.png
+568x320	solo-stock-open	0.296	Supply	3	1	0	56.252	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	준비됨	1명	7명	5골드	35골드	-	interface/ui-shift-solo-stock-open.png
+568x320	solo-stock-marked	0.296	Supply	3	1	1	56.252	5.808	17.000	보충할 빵	Post goals		팔릴 때마다 1개씩 다시 구워요				보충 적용	Recipe Cheese	오늘 기준	0골드	준비됨	1명	7명	5골드	35골드	-	interface/ui-shift-solo-stock-marked.png
+568x320	solo-stock-cleared	0.296	Supply	3	1	0	56.252	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	준비됨	1명	7명	5골드	35골드	-	interface/ui-shift-solo-stock-cleared.png
+568x320	solo-stock-sent	0.296	Advice	8	1	0	56.252	5.556	17.000	가게 한눈에	Next project	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-stock-sent.png
+568x320	solo-later-menu	0.296	Menu	11	1	1	56.252	5.808	17.000	메뉴판 · 1/7종	Post menu		내일 판매 최대 3→0명 · 이익 0 (-21) · 1종 목표 0개			보충 검토		Recipe Cake								-	interface/ui-shift-solo-later-menu.png
+568x320	solo-later-open	0.296	Supply	3	1	0	56.252	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		내일 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-later-open.png
+568x320	solo-later-marked	0.296	Supply	3	1	1	56.252	5.808	17.000	보충할 빵	Post goals		팔릴 때마다 1개씩 다시 구워요				보충 적용	Recipe Cake	내일 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-later-marked.png
+568x320	solo-later-cleared	0.296	Supply	3	1	0	56.252	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		내일 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-later-cleared.png
+568x320	solo-later-sent	0.296	Advice	8	1	0	56.252	5.556	17.000	가게 한눈에	Next project	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-later-sent.png
+568x320	solo-mixed-menu	0.296	Menu	11	1	2	56.252	5.808	17.000	메뉴판 · 2/7종	Post menu		판매 최대 5→6명 · 이익 72 (+30) · 1종 목표 0개			보충 검토		Recipe Cake|Recipe Croissant								-	interface/ui-shift-solo-mixed-menu.png
+568x320	solo-mixed-open	0.296	Supply	3	1	0	56.252	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	26골드	6명	9명	72골드	354골드	-	interface/ui-shift-solo-mixed-open.png
+568x320	solo-mixed-marked	0.296	Supply	3	1	1	56.252	5.808	17.000	보충할 빵	Post goals		팔릴 때마다 1개씩 다시 구워요				보충 적용	Recipe Cake	오늘 기준	0골드	26골드	6명	9명	72골드	354골드	-	interface/ui-shift-solo-mixed-marked.png
+568x320	solo-mixed-cleared	0.296	Supply	3	1	0	56.252	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	26골드	6명	9명	72골드	354골드	-	interface/ui-shift-solo-mixed-cleared.png
+568x320	solo-mixed-sent	0.296	Advice	8	1	0	56.252	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-mixed-sent.png
+568x320	solo-short-menu	0.296	Menu	11	1	1	56.252	5.808	17.000	메뉴판 · 1/7종	Post menu		판매 최대 5→0명 · 이익 0 (-42) · 1종 목표 0개			보충 검토		Recipe Cake								-	interface/ui-shift-solo-short-menu.png
+568x320	solo-short-open	0.296	Supply	3	1	0	56.252	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-short-open.png
+568x320	solo-short-marked	0.296	Supply	3	1	1	56.252	5.808	17.000	보충할 빵	Post goals		팔릴 때마다 1개씩 다시 구워요				보충 적용	Recipe Cake	오늘 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-short-marked.png
+568x320	solo-short-cleared	0.296	Supply	3	1	0	56.252	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-short-cleared.png
+568x320	solo-short-sent	0.296	Advice	8	1	0	56.252	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-short-sent.png
+568x320	solo-both-menu	0.296	Menu	11	1	2	56.252	5.808	17.000	메뉴판 · 2/7종	Post menu		판매 최대 3→0명 · 이익 0 (-18) · 2종 목표 0개			보충 검토		Recipe Cake|Recipe Croissant								-	interface/ui-shift-solo-both-menu.png
+568x320	solo-both-open	0.296	Supply	4	1	0	56.252	5.808	17.000	보충할 빵	Post goals		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.				목표 유지									-	interface/ui-shift-solo-both-open.png
+568x320	solo-both-marked	0.296	Supply	4	1	1	56.252	5.808	17.000	보충할 빵	Post goals		목표 1개씩 1종 · 판매 최대 0→3명 · 진열 여유 9칸				보충 적용	Recipe Cake								-	interface/ui-shift-solo-both-marked.png
+568x320	solo-both-cleared	0.296	Supply	4	1	0	56.252	5.808	17.000	보충할 빵	Post goals		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.				목표 유지									-	interface/ui-shift-solo-both-cleared.png
+568x320	solo-both-sent	0.296	Advice	8	1	0	56.252	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-both-sent.png
+640x360	bid-rows-book	0.333	Book	11	0	1	56.333	5.808	17.000	메뉴와 가격			빵을 눌러 가격과 목표 재고를 정해요.					Recipe Cheese								-	interface/ui-shift-bid-rows-book.png
+640x360	bid-rows-menu	0.333	Menu	9	0	0	56.333	5.808	17.000	메뉴판 · 기본			최대 7종 · 빵을 골라 이익을 비교해요.			적용하기										-	interface/ui-shift-bid-rows-menu.png
+640x360	bid-rows-pick	0.333	Menu	10	1	1	56.333	5.448	17.000	메뉴판	Post menu		딸기 케이크 예산 초과 · 192골드 수요 0명	수요 4명 / 144골드 보기		적용하기		Recipe Cake								-	interface/ui-shift-bid-rows-pick.png
+640x360	bid-rows-quote	0.333	Menu	10	1	1	56.333	5.448	17.000	메뉴판	Post menu		192→144골드 · 수요 4명 · 직접 4개 굽기	192골드로 / 되돌리기		적용하기		Recipe Cake								-	interface/ui-shift-bid-rows-quote.png
+640x360	bid-rows-revert	0.333	Menu	10	1	1	56.333	5.448	17.000	메뉴판	Post menu		딸기 케이크 예산 초과 · 192골드 수요 0명	수요 4명 / 144골드 보기		적용하기		Recipe Cake								-	interface/ui-shift-bid-rows-revert.png
+640x360	bid-rows-cancel	0.333	Menu	10	1	1	56.333	5.448	17.000	메뉴판	Post menu		딸기 케이크 예산 초과 · 192골드 수요 0명	수요 4명 / 144골드 보기		적용하기		Recipe Cake								-	interface/ui-shift-bid-rows-cancel.png
+640x360	bid-rows-priced	0.333	Growth	6	0	1	56.333	5.556	17.000	우리 가게 키우기		딸기 케이크 144골드 · 목표 10개	확장은 하루에 한 번이에요					Grow Floor								-	interface/ui-shift-bid-rows-priced.png
+640x360	bid-rows-1-open	0.333	Supply	4	1	0	56.333	5.448	17.000	보충할 빵	Post goals		192골드에 살 손님이 없어요 · 가격을 비교해요	수요 4명 / 144골드 보기			목표 유지		오늘 기준	0골드	26골드	0명	0명	0골드	0골드	-	interface/ui-shift-bid-rows-1-open.png
+640x360	bid-rows-1-marked	0.333	Supply	4	1	1	56.333	5.448	17.000	보충할 빵	Post goals		192골드에 살 손님 0명 · 구우면 26골드가 들어요	수요 4명 / 144골드 보기			보충 적용	Recipe Cake	오늘 기준	0골드	26골드	0명	0명	0골드	0골드	-	interface/ui-shift-bid-rows-1-marked.png
+640x360	bid-rows-both	0.333	Supply	4	1	1	56.333	5.448	17.000	보충할 빵	Post goals		192→144골드 · 팔릴 때마다 1개씩 다시 구워요	192골드로 / 되돌리기			함께 적용	Recipe Cake	오늘 기준	0골드	26골드	0명	4명	0골드	472골드	-	interface/ui-shift-bid-rows-both.png
+640x360	bid-rows-only	0.333	Supply	4	1	0	56.333	5.448	17.000	보충할 빵	Post goals		192→144골드 · 빵을 누르면 1개씩 자동으로 채워요	192골드로 / 되돌리기			가격 적용		오늘 기준	0골드	26골드	0명	4명	0골드	472골드	-	interface/ui-shift-bid-rows-only.png
+640x360	bid-rows-back	0.333	Menu	10	1	1	56.333	5.448	17.000	메뉴판	Post menu		192→144골드 · 수요 4명 · 목표 0개	192골드로 / 되돌리기		보충 검토		Recipe Cake								-	interface/ui-shift-bid-rows-back.png
+640x360	bid-rows-review	0.333	Supply	4	1	1	56.333	5.448	17.000	보충할 빵	Post goals		192→144골드 · 팔릴 때마다 1개씩 다시 구워요	192골드로 / 되돌리기			함께 적용	Recipe Cake	오늘 기준	0골드	26골드	0명	4명	0골드	472골드	-	interface/ui-shift-bid-rows-review.png
+640x360	bid-rows-confirmed	0.333	Growth	6	0	1	56.333	5.556	17.000	우리 가게 키우기		딸기 케이크 144골드 · 목표 1개	확장은 하루에 한 번이에요					Grow Floor								-	interface/ui-shift-bid-rows-confirmed.png
+640x360	aid-normal	0.333	Menu	12	1	1	56.333	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 9명 · 재료비 26골드 부족		무료 반죽 / 치즈빵	적용하기		Recipe Cake								-	interface/ui-shift-aid-normal.png
+640x360	aid-normal-preview	0.333	Menu	12	1	1	56.333	5.448	17.000	메뉴판	Post menu		치즈빵 메뉴 · 무료 반죽 1개 시작		딸기 케이크 / 되돌리기	반죽 시작		Recipe Cheese								-	interface/ui-shift-aid-normal-preview.png
+640x360	aid-normal-undo	0.333	Menu	12	1	1	56.333	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 9명 · 재료비 26골드 부족		무료 반죽 / 치즈빵	적용하기		Recipe Cake								-	interface/ui-shift-aid-normal-undo.png
+640x360	aid-normal-sent	0.333	Floor	12	1	0	56.333	5.220	17.000	-	Shop door	치즈빵 메뉴 · 무료 반죽 1개	-					Bin Flour|Bin Milk								-	interface/ui-shift-aid-normal-sent.png
+640x360	aid-normal-full	0.333	Menu	12	1	1	56.333	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 7명 · 진열 공간 필요		진열 10개 / 치즈빵	적용하기		Recipe Cake								-	interface/ui-shift-aid-normal-full.png
+640x360	aid-normal-full-preview	0.333	Menu	12	1	1	56.333	5.448	17.000	메뉴판	Post menu		치즈빵 메뉴 · 진열 10개 · 수요 7명		딸기 케이크 / 되돌리기	적용하기		Recipe Cheese								-	interface/ui-shift-aid-normal-full-preview.png
+640x360	aid-normal-full-undo	0.333	Menu	12	1	1	56.333	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 7명 · 진열 공간 필요		진열 10개 / 치즈빵	적용하기		Recipe Cake								-	interface/ui-shift-aid-normal-full-undo.png
+640x360	aid-normal-full-sent	0.333	Advice	8	1	0	56.333	5.556	17.000	가게 한눈에	Next project	치즈빵 메뉴 · 목표 3개	지금													-	interface/ui-shift-aid-normal-full-sent.png
+640x360	solo-normal-menu	0.333	Menu	11	1	1	56.333	5.808	17.000	메뉴판 · 1/7종	Post menu		판매 최대 5→0명 · 이익 0 (-42) · 1종 목표 0개			보충 검토		Recipe Cake								-	interface/ui-shift-solo-normal-menu.png
+640x360	solo-normal-open	0.333	Supply	3	1	0	56.333	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-normal-open.png
+640x360	solo-normal-marked	0.333	Supply	3	1	1	56.333	5.808	17.000	보충할 빵	Post goals		팔릴 때마다 1개씩 다시 구워요				보충 적용	Recipe Cake	오늘 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-normal-marked.png
+640x360	solo-normal-cleared	0.333	Supply	3	1	0	56.333	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-normal-cleared.png
+640x360	solo-normal-sent	0.333	Advice	8	1	0	56.333	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-normal-sent.png
+640x360	solo-tight-menu	0.333	Menu	12	1	1	56.333	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 9명 · 재료비 1골드 부족		원가 18 / 초코 도넛	보충 검토		Recipe Cake								-	interface/ui-shift-solo-tight-menu.png
+640x360	solo-tight-open	0.333	Supply	3	1	0	56.333	5.808	17.000	보충할 빵	Post goals		첫 반죽에 1골드 더 필요해요				목표 유지		오늘 기준	0골드	26골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-tight-open.png
+640x360	solo-tight-marked	0.333	Supply	3	1	1	56.333	5.808	17.000	보충할 빵	Post goals		첫 반죽에 1골드 더 필요해요				목표 저장	Recipe Cake	오늘 기준	0골드	26골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-tight-marked.png
+640x360	solo-tight-cleared	0.333	Supply	3	1	0	56.333	5.808	17.000	보충할 빵	Post goals		첫 반죽에 1골드 더 필요해요				목표 유지		오늘 기준	0골드	26골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-tight-cleared.png
+640x360	solo-tight-sent	0.333	Advice	8	1	0	56.333	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-tight-sent.png
+640x360	solo-empty-menu	0.333	Menu	12	1	1	56.333	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 9명 · 재료비 26골드 부족		무료 반죽 / 치즈빵	보충 검토		Recipe Cake								-	interface/ui-shift-solo-empty-menu.png
+640x360	solo-empty-open	0.333	Supply	3	1	0	56.333	5.808	17.000	보충할 빵	Post goals		첫 반죽에 26골드 더 필요해요				목표 유지		오늘 기준	0골드	26골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-empty-open.png
+640x360	solo-empty-marked	0.333	Supply	3	1	1	56.333	5.808	17.000	보충할 빵	Post goals		첫 반죽에 26골드 더 필요해요				목표 저장	Recipe Cake	오늘 기준	0골드	26골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-empty-marked.png
+640x360	solo-empty-cleared	0.333	Supply	3	1	0	56.333	5.808	17.000	보충할 빵	Post goals		첫 반죽에 26골드 더 필요해요				목표 유지		오늘 기준	0골드	26골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-empty-cleared.png
+640x360	solo-empty-sent	0.333	Advice	8	1	0	56.333	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-empty-sent.png
+640x360	solo-full-menu	0.333	Menu	12	1	1	56.333	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 7명 · 진열 공간 필요		진열 10개 / 치즈빵	보충 검토		Recipe Cake								-	interface/ui-shift-solo-full-menu.png
+640x360	solo-full-open	0.333	Supply	3	1	0	56.333	5.808	17.000	보충할 빵	Post goals		진열대를 한 칸 비워야 구울 수 있어요				목표 유지		오늘 기준	0골드	29골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-full-open.png
+640x360	solo-full-marked	0.333	Supply	3	1	1	56.333	5.808	17.000	보충할 빵	Post goals		진열대를 한 칸 비워야 구울 수 있어요				목표 저장	Recipe Cake	오늘 기준	0골드	29골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-full-marked.png
+640x360	solo-full-cleared	0.333	Supply	3	1	0	56.333	5.808	17.000	보충할 빵	Post goals		진열대를 한 칸 비워야 구울 수 있어요				목표 유지		오늘 기준	0골드	29골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-full-cleared.png
+640x360	solo-full-sent	0.333	Advice	8	1	0	56.333	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-full-sent.png
+640x360	solo-sample-menu	0.333	Menu	11	1	1	56.333	5.808	17.000	메뉴판 · 1/7종	Post menu		치즈빵 수요 9명 · 무료 반죽으로 시작			보충 검토		Recipe Cheese								-	interface/ui-shift-solo-sample-menu.png
+640x360	solo-sample-open	0.333	Supply	3	1	0	56.333	5.808	17.000	보충할 빵	Post goals		첫 치즈빵은 무료 반죽으로 직접 구워요				목표 유지		오늘 기준	0골드	무료	0명	보류	0골드	보류	-	interface/ui-shift-solo-sample-open.png
+640x360	solo-sample-marked	0.333	Supply	3	1	1	56.333	5.808	17.000	보충할 빵	Post goals		첫 치즈빵은 무료 반죽으로 직접 구워요				목표 저장	Recipe Cheese	오늘 기준	0골드	무료	0명	보류	0골드	보류	-	interface/ui-shift-solo-sample-marked.png
+640x360	solo-sample-cleared	0.333	Supply	3	1	0	56.333	5.808	17.000	보충할 빵	Post goals		첫 치즈빵은 무료 반죽으로 직접 구워요				목표 유지		오늘 기준	0골드	무료	0명	보류	0골드	보류	-	interface/ui-shift-solo-sample-cleared.png
+640x360	solo-sample-sent	0.333	Advice	8	1	0	56.333	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-sample-sent.png
+640x360	solo-stock-menu	0.333	Menu	11	1	1	56.333	5.808	17.000	메뉴판 · 1/7종	Post menu		판매 최대 6→1명 · 이익 5 (-55) · 1종 목표 0개			보충 검토		Recipe Cheese								-	interface/ui-shift-solo-stock-menu.png
+640x360	solo-stock-open	0.333	Supply	3	1	0	56.333	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	준비됨	1명	7명	5골드	35골드	-	interface/ui-shift-solo-stock-open.png
+640x360	solo-stock-marked	0.333	Supply	3	1	1	56.333	5.808	17.000	보충할 빵	Post goals		팔릴 때마다 1개씩 다시 구워요				보충 적용	Recipe Cheese	오늘 기준	0골드	준비됨	1명	7명	5골드	35골드	-	interface/ui-shift-solo-stock-marked.png
+640x360	solo-stock-cleared	0.333	Supply	3	1	0	56.333	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	준비됨	1명	7명	5골드	35골드	-	interface/ui-shift-solo-stock-cleared.png
+640x360	solo-stock-sent	0.333	Advice	8	1	0	56.333	5.556	17.000	가게 한눈에	Next project	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-stock-sent.png
+640x360	solo-later-menu	0.333	Menu	11	1	1	56.333	5.808	17.000	메뉴판 · 1/7종	Post menu		내일 판매 최대 3→0명 · 이익 0 (-21) · 1종 목표 0개			보충 검토		Recipe Cake								-	interface/ui-shift-solo-later-menu.png
+640x360	solo-later-open	0.333	Supply	3	1	0	56.333	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		내일 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-later-open.png
+640x360	solo-later-marked	0.333	Supply	3	1	1	56.333	5.808	17.000	보충할 빵	Post goals		팔릴 때마다 1개씩 다시 구워요				보충 적용	Recipe Cake	내일 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-later-marked.png
+640x360	solo-later-cleared	0.333	Supply	3	1	0	56.333	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		내일 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-later-cleared.png
+640x360	solo-later-sent	0.333	Advice	8	1	0	56.333	5.556	17.000	가게 한눈에	Next project	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-later-sent.png
+640x360	solo-mixed-menu	0.333	Menu	11	1	2	56.333	5.808	17.000	메뉴판 · 2/7종	Post menu		판매 최대 5→6명 · 이익 72 (+30) · 1종 목표 0개			보충 검토		Recipe Cake|Recipe Croissant								-	interface/ui-shift-solo-mixed-menu.png
+640x360	solo-mixed-open	0.333	Supply	3	1	0	56.333	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	26골드	6명	9명	72골드	354골드	-	interface/ui-shift-solo-mixed-open.png
+640x360	solo-mixed-marked	0.333	Supply	3	1	1	56.333	5.808	17.000	보충할 빵	Post goals		팔릴 때마다 1개씩 다시 구워요				보충 적용	Recipe Cake	오늘 기준	0골드	26골드	6명	9명	72골드	354골드	-	interface/ui-shift-solo-mixed-marked.png
+640x360	solo-mixed-cleared	0.333	Supply	3	1	0	56.333	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	26골드	6명	9명	72골드	354골드	-	interface/ui-shift-solo-mixed-cleared.png
+640x360	solo-mixed-sent	0.333	Advice	8	1	0	56.333	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-mixed-sent.png
+640x360	solo-short-menu	0.333	Menu	11	1	1	56.333	5.808	17.000	메뉴판 · 1/7종	Post menu		판매 최대 5→0명 · 이익 0 (-42) · 1종 목표 0개			보충 검토		Recipe Cake								-	interface/ui-shift-solo-short-menu.png
+640x360	solo-short-open	0.333	Supply	3	1	0	56.333	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-short-open.png
+640x360	solo-short-marked	0.333	Supply	3	1	1	56.333	5.808	17.000	보충할 빵	Post goals		팔릴 때마다 1개씩 다시 구워요				보충 적용	Recipe Cake	오늘 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-short-marked.png
+640x360	solo-short-cleared	0.333	Supply	3	1	0	56.333	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-short-cleared.png
+640x360	solo-short-sent	0.333	Advice	8	1	0	56.333	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-short-sent.png
+640x360	solo-both-menu	0.333	Menu	11	1	2	56.333	5.808	17.000	메뉴판 · 2/7종	Post menu		판매 최대 3→0명 · 이익 0 (-18) · 2종 목표 0개			보충 검토		Recipe Cake|Recipe Croissant								-	interface/ui-shift-solo-both-menu.png
+640x360	solo-both-open	0.333	Supply	4	1	0	56.333	5.808	17.000	보충할 빵	Post goals		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.				목표 유지									-	interface/ui-shift-solo-both-open.png
+640x360	solo-both-marked	0.333	Supply	4	1	1	56.333	5.808	17.000	보충할 빵	Post goals		목표 1개씩 1종 · 판매 최대 0→3명 · 진열 여유 9칸				보충 적용	Recipe Cake								-	interface/ui-shift-solo-both-marked.png
+640x360	solo-both-cleared	0.333	Supply	4	1	0	56.333	5.808	17.000	보충할 빵	Post goals		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.				목표 유지									-	interface/ui-shift-solo-both-cleared.png
+640x360	solo-both-sent	0.333	Advice	8	1	0	56.333	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-both-sent.png
+852x393	bid-rows-book	0.402	Book	11	0	1	56.258	5.808	17.000	메뉴와 가격			빵을 눌러 가격과 목표 재고를 정해요.					Recipe Cheese								-	interface/ui-shift-bid-rows-book.png
+852x393	bid-rows-menu	0.402	Menu	9	0	0	56.258	5.808	17.000	메뉴판 · 기본			최대 7종 · 빵을 골라 이익을 비교해요.			적용하기										-	interface/ui-shift-bid-rows-menu.png
+852x393	bid-rows-pick	0.402	Menu	10	1	1	56.258	5.448	17.000	메뉴판	Post menu		딸기 케이크 예산 초과 · 192골드 수요 0명	수요 4명 / 144골드 보기		적용하기		Recipe Cake								-	interface/ui-shift-bid-rows-pick.png
+852x393	bid-rows-quote	0.402	Menu	10	1	1	56.258	5.448	17.000	메뉴판	Post menu		192→144골드 · 수요 4명 · 직접 4개 굽기	192골드로 / 되돌리기		적용하기		Recipe Cake								-	interface/ui-shift-bid-rows-quote.png
+852x393	bid-rows-revert	0.402	Menu	10	1	1	56.258	5.448	17.000	메뉴판	Post menu		딸기 케이크 예산 초과 · 192골드 수요 0명	수요 4명 / 144골드 보기		적용하기		Recipe Cake								-	interface/ui-shift-bid-rows-revert.png
+852x393	bid-rows-cancel	0.402	Menu	10	1	1	56.258	5.448	17.000	메뉴판	Post menu		딸기 케이크 예산 초과 · 192골드 수요 0명	수요 4명 / 144골드 보기		적용하기		Recipe Cake								-	interface/ui-shift-bid-rows-cancel.png
+852x393	bid-rows-priced	0.402	Growth	6	0	1	56.258	5.556	17.000	우리 가게 키우기		딸기 케이크 144골드 · 목표 10개	확장은 하루에 한 번이에요					Grow Floor								-	interface/ui-shift-bid-rows-priced.png
+852x393	bid-rows-1-open	0.402	Supply	4	1	0	56.258	5.448	17.000	보충할 빵	Post goals		192골드에 살 손님이 없어요 · 가격을 비교해요	수요 4명 / 144골드 보기			목표 유지		오늘 기준	0골드	26골드	0명	0명	0골드	0골드	-	interface/ui-shift-bid-rows-1-open.png
+852x393	bid-rows-1-marked	0.402	Supply	4	1	1	56.258	5.448	17.000	보충할 빵	Post goals		192골드에 살 손님 0명 · 구우면 26골드가 들어요	수요 4명 / 144골드 보기			보충 적용	Recipe Cake	오늘 기준	0골드	26골드	0명	0명	0골드	0골드	-	interface/ui-shift-bid-rows-1-marked.png
+852x393	bid-rows-both	0.402	Supply	4	1	1	56.258	5.448	17.000	보충할 빵	Post goals		192→144골드 · 팔릴 때마다 1개씩 다시 구워요	192골드로 / 되돌리기			함께 적용	Recipe Cake	오늘 기준	0골드	26골드	0명	4명	0골드	472골드	-	interface/ui-shift-bid-rows-both.png
+852x393	bid-rows-only	0.402	Supply	4	1	0	56.258	5.448	17.000	보충할 빵	Post goals		192→144골드 · 빵을 누르면 1개씩 자동으로 채워요	192골드로 / 되돌리기			가격 적용		오늘 기준	0골드	26골드	0명	4명	0골드	472골드	-	interface/ui-shift-bid-rows-only.png
+852x393	bid-rows-back	0.402	Menu	10	1	1	56.258	5.448	17.000	메뉴판	Post menu		192→144골드 · 수요 4명 · 목표 0개	192골드로 / 되돌리기		보충 검토		Recipe Cake								-	interface/ui-shift-bid-rows-back.png
+852x393	bid-rows-review	0.402	Supply	4	1	1	56.258	5.448	17.000	보충할 빵	Post goals		192→144골드 · 팔릴 때마다 1개씩 다시 구워요	192골드로 / 되돌리기			함께 적용	Recipe Cake	오늘 기준	0골드	26골드	0명	4명	0골드	472골드	-	interface/ui-shift-bid-rows-review.png
+852x393	bid-rows-confirmed	0.402	Growth	6	0	1	56.258	5.556	17.000	우리 가게 키우기		딸기 케이크 144골드 · 목표 1개	확장은 하루에 한 번이에요					Grow Floor								-	interface/ui-shift-bid-rows-confirmed.png
+852x393	aid-normal	0.402	Menu	12	1	1	56.258	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 9명 · 재료비 26골드 부족		무료 반죽 / 치즈빵	적용하기		Recipe Cake								-	interface/ui-shift-aid-normal.png
+852x393	aid-normal-preview	0.402	Menu	12	1	1	56.258	5.448	17.000	메뉴판	Post menu		치즈빵 메뉴 · 무료 반죽 1개 시작		딸기 케이크 / 되돌리기	반죽 시작		Recipe Cheese								-	interface/ui-shift-aid-normal-preview.png
+852x393	aid-normal-undo	0.402	Menu	12	1	1	56.258	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 9명 · 재료비 26골드 부족		무료 반죽 / 치즈빵	적용하기		Recipe Cake								-	interface/ui-shift-aid-normal-undo.png
+852x393	aid-normal-sent	0.402	Floor	12	1	0	56.258	5.220	17.000	-	Shop door	치즈빵 메뉴 · 무료 반죽 1개	-					Bin Flour|Bin Milk								-	interface/ui-shift-aid-normal-sent.png
+852x393	aid-normal-full	0.402	Menu	12	1	1	56.258	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 7명 · 진열 공간 필요		진열 10개 / 치즈빵	적용하기		Recipe Cake								-	interface/ui-shift-aid-normal-full.png
+852x393	aid-normal-full-preview	0.402	Menu	12	1	1	56.258	5.448	17.000	메뉴판	Post menu		치즈빵 메뉴 · 진열 10개 · 수요 7명		딸기 케이크 / 되돌리기	적용하기		Recipe Cheese								-	interface/ui-shift-aid-normal-full-preview.png
+852x393	aid-normal-full-undo	0.402	Menu	12	1	1	56.258	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 7명 · 진열 공간 필요		진열 10개 / 치즈빵	적용하기		Recipe Cake								-	interface/ui-shift-aid-normal-full-undo.png
+852x393	aid-normal-full-sent	0.402	Advice	8	1	0	56.258	5.556	17.000	가게 한눈에	Next project	치즈빵 메뉴 · 목표 3개	지금													-	interface/ui-shift-aid-normal-full-sent.png
+852x393	solo-normal-menu	0.402	Menu	11	1	1	56.258	5.808	17.000	메뉴판 · 1/7종	Post menu		판매 최대 5→0명 · 이익 0 (-42) · 1종 목표 0개			보충 검토		Recipe Cake								-	interface/ui-shift-solo-normal-menu.png
+852x393	solo-normal-open	0.402	Supply	3	1	0	56.258	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-normal-open.png
+852x393	solo-normal-marked	0.402	Supply	3	1	1	56.258	5.808	17.000	보충할 빵	Post goals		팔릴 때마다 1개씩 다시 구워요				보충 적용	Recipe Cake	오늘 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-normal-marked.png
+852x393	solo-normal-cleared	0.402	Supply	3	1	0	56.258	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-normal-cleared.png
+852x393	solo-normal-sent	0.402	Advice	8	1	0	56.258	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-normal-sent.png
+852x393	solo-tight-menu	0.402	Menu	12	1	1	56.258	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 9명 · 재료비 1골드 부족		원가 18 / 초코 도넛	보충 검토		Recipe Cake								-	interface/ui-shift-solo-tight-menu.png
+852x393	solo-tight-open	0.402	Supply	3	1	0	56.258	5.808	17.000	보충할 빵	Post goals		첫 반죽에 1골드 더 필요해요				목표 유지		오늘 기준	0골드	26골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-tight-open.png
+852x393	solo-tight-marked	0.402	Supply	3	1	1	56.258	5.808	17.000	보충할 빵	Post goals		첫 반죽에 1골드 더 필요해요				목표 저장	Recipe Cake	오늘 기준	0골드	26골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-tight-marked.png
+852x393	solo-tight-cleared	0.402	Supply	3	1	0	56.258	5.808	17.000	보충할 빵	Post goals		첫 반죽에 1골드 더 필요해요				목표 유지		오늘 기준	0골드	26골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-tight-cleared.png
+852x393	solo-tight-sent	0.402	Advice	8	1	0	56.258	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-tight-sent.png
+852x393	solo-empty-menu	0.402	Menu	12	1	1	56.258	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 9명 · 재료비 26골드 부족		무료 반죽 / 치즈빵	보충 검토		Recipe Cake								-	interface/ui-shift-solo-empty-menu.png
+852x393	solo-empty-open	0.402	Supply	3	1	0	56.258	5.808	17.000	보충할 빵	Post goals		첫 반죽에 26골드 더 필요해요				목표 유지		오늘 기준	0골드	26골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-empty-open.png
+852x393	solo-empty-marked	0.402	Supply	3	1	1	56.258	5.808	17.000	보충할 빵	Post goals		첫 반죽에 26골드 더 필요해요				목표 저장	Recipe Cake	오늘 기준	0골드	26골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-empty-marked.png
+852x393	solo-empty-cleared	0.402	Supply	3	1	0	56.258	5.808	17.000	보충할 빵	Post goals		첫 반죽에 26골드 더 필요해요				목표 유지		오늘 기준	0골드	26골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-empty-cleared.png
+852x393	solo-empty-sent	0.402	Advice	8	1	0	56.258	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-empty-sent.png
+852x393	solo-full-menu	0.402	Menu	12	1	1	56.258	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 7명 · 진열 공간 필요		진열 10개 / 치즈빵	보충 검토		Recipe Cake								-	interface/ui-shift-solo-full-menu.png
+852x393	solo-full-open	0.402	Supply	3	1	0	56.258	5.808	17.000	보충할 빵	Post goals		진열대를 한 칸 비워야 구울 수 있어요				목표 유지		오늘 기준	0골드	29골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-full-open.png
+852x393	solo-full-marked	0.402	Supply	3	1	1	56.258	5.808	17.000	보충할 빵	Post goals		진열대를 한 칸 비워야 구울 수 있어요				목표 저장	Recipe Cake	오늘 기준	0골드	29골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-full-marked.png
+852x393	solo-full-cleared	0.402	Supply	3	1	0	56.258	5.808	17.000	보충할 빵	Post goals		진열대를 한 칸 비워야 구울 수 있어요				목표 유지		오늘 기준	0골드	29골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-full-cleared.png
+852x393	solo-full-sent	0.402	Advice	8	1	0	56.258	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-full-sent.png
+852x393	solo-sample-menu	0.402	Menu	11	1	1	56.258	5.808	17.000	메뉴판 · 1/7종	Post menu		치즈빵 수요 9명 · 무료 반죽으로 시작			보충 검토		Recipe Cheese								-	interface/ui-shift-solo-sample-menu.png
+852x393	solo-sample-open	0.402	Supply	3	1	0	56.258	5.808	17.000	보충할 빵	Post goals		첫 치즈빵은 무료 반죽으로 직접 구워요				목표 유지		오늘 기준	0골드	무료	0명	보류	0골드	보류	-	interface/ui-shift-solo-sample-open.png
+852x393	solo-sample-marked	0.402	Supply	3	1	1	56.258	5.808	17.000	보충할 빵	Post goals		첫 치즈빵은 무료 반죽으로 직접 구워요				목표 저장	Recipe Cheese	오늘 기준	0골드	무료	0명	보류	0골드	보류	-	interface/ui-shift-solo-sample-marked.png
+852x393	solo-sample-cleared	0.402	Supply	3	1	0	56.258	5.808	17.000	보충할 빵	Post goals		첫 치즈빵은 무료 반죽으로 직접 구워요				목표 유지		오늘 기준	0골드	무료	0명	보류	0골드	보류	-	interface/ui-shift-solo-sample-cleared.png
+852x393	solo-sample-sent	0.402	Advice	8	1	0	56.258	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-sample-sent.png
+852x393	solo-stock-menu	0.402	Menu	11	1	1	56.258	5.808	17.000	메뉴판 · 1/7종	Post menu		판매 최대 6→1명 · 이익 5 (-55) · 1종 목표 0개			보충 검토		Recipe Cheese								-	interface/ui-shift-solo-stock-menu.png
+852x393	solo-stock-open	0.402	Supply	3	1	0	56.258	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	준비됨	1명	7명	5골드	35골드	-	interface/ui-shift-solo-stock-open.png
+852x393	solo-stock-marked	0.402	Supply	3	1	1	56.258	5.808	17.000	보충할 빵	Post goals		팔릴 때마다 1개씩 다시 구워요				보충 적용	Recipe Cheese	오늘 기준	0골드	준비됨	1명	7명	5골드	35골드	-	interface/ui-shift-solo-stock-marked.png
+852x393	solo-stock-cleared	0.402	Supply	3	1	0	56.258	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	준비됨	1명	7명	5골드	35골드	-	interface/ui-shift-solo-stock-cleared.png
+852x393	solo-stock-sent	0.402	Advice	8	1	0	56.258	5.556	17.000	가게 한눈에	Next project	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-stock-sent.png
+852x393	solo-later-menu	0.402	Menu	11	1	1	56.258	5.808	17.000	메뉴판 · 1/7종	Post menu		내일 판매 최대 3→0명 · 이익 0 (-21) · 1종 목표 0개			보충 검토		Recipe Cake								-	interface/ui-shift-solo-later-menu.png
+852x393	solo-later-open	0.402	Supply	3	1	0	56.258	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		내일 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-later-open.png
+852x393	solo-later-marked	0.402	Supply	3	1	1	56.258	5.808	17.000	보충할 빵	Post goals		팔릴 때마다 1개씩 다시 구워요				보충 적용	Recipe Cake	내일 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-later-marked.png
+852x393	solo-later-cleared	0.402	Supply	3	1	0	56.258	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		내일 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-later-cleared.png
+852x393	solo-later-sent	0.402	Advice	8	1	0	56.258	5.556	17.000	가게 한눈에	Next project	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-later-sent.png
+852x393	solo-mixed-menu	0.402	Menu	11	1	2	56.258	5.808	17.000	메뉴판 · 2/7종	Post menu		판매 최대 5→6명 · 이익 72 (+30) · 1종 목표 0개			보충 검토		Recipe Cake|Recipe Croissant								-	interface/ui-shift-solo-mixed-menu.png
+852x393	solo-mixed-open	0.402	Supply	3	1	0	56.258	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	26골드	6명	9명	72골드	354골드	-	interface/ui-shift-solo-mixed-open.png
+852x393	solo-mixed-marked	0.402	Supply	3	1	1	56.258	5.808	17.000	보충할 빵	Post goals		팔릴 때마다 1개씩 다시 구워요				보충 적용	Recipe Cake	오늘 기준	0골드	26골드	6명	9명	72골드	354골드	-	interface/ui-shift-solo-mixed-marked.png
+852x393	solo-mixed-cleared	0.402	Supply	3	1	0	56.258	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	26골드	6명	9명	72골드	354골드	-	interface/ui-shift-solo-mixed-cleared.png
+852x393	solo-mixed-sent	0.402	Advice	8	1	0	56.258	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-mixed-sent.png
+852x393	solo-short-menu	0.402	Menu	11	1	1	56.258	5.808	17.000	메뉴판 · 1/7종	Post menu		판매 최대 5→0명 · 이익 0 (-42) · 1종 목표 0개			보충 검토		Recipe Cake								-	interface/ui-shift-solo-short-menu.png
+852x393	solo-short-open	0.402	Supply	3	1	0	56.258	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-short-open.png
+852x393	solo-short-marked	0.402	Supply	3	1	1	56.258	5.808	17.000	보충할 빵	Post goals		팔릴 때마다 1개씩 다시 구워요				보충 적용	Recipe Cake	오늘 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-short-marked.png
+852x393	solo-short-cleared	0.402	Supply	3	1	0	56.258	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-short-cleared.png
+852x393	solo-short-sent	0.402	Advice	8	1	0	56.258	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-short-sent.png
+852x393	solo-both-menu	0.402	Menu	11	1	2	56.258	5.808	17.000	메뉴판 · 2/7종	Post menu		판매 최대 3→0명 · 이익 0 (-18) · 2종 목표 0개			보충 검토		Recipe Cake|Recipe Croissant								-	interface/ui-shift-solo-both-menu.png
+852x393	solo-both-open	0.402	Supply	4	1	0	56.258	5.808	17.000	보충할 빵	Post goals		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.				목표 유지									-	interface/ui-shift-solo-both-open.png
+852x393	solo-both-marked	0.402	Supply	4	1	1	56.258	5.808	17.000	보충할 빵	Post goals		목표 1개씩 1종 · 판매 최대 0→3명 · 진열 여유 9칸				보충 적용	Recipe Cake								-	interface/ui-shift-solo-both-marked.png
+852x393	solo-both-cleared	0.402	Supply	4	1	0	56.258	5.808	17.000	보충할 빵	Post goals		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.				목표 유지									-	interface/ui-shift-solo-both-cleared.png
+852x393	solo-both-sent	0.402	Advice	8	1	0	56.258	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-both-sent.png
+1136x640	bid-rows-book	0.592	Book	11	0	1	56.252	5.808	17.000	메뉴와 가격			빵을 눌러 가격과 목표 재고를 정해요.					Recipe Cheese								메뉴와 가격 | 빵을 눌러 가격과 목표 재고를 정해요. | 미리 준비 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 192 · 목표 10개 | 숨은 레시피 | 우유 힌트 | 숨은 레시피 | 밀가루 힌트 | 식빵 | 7 · 목표 0개	interface/ui-shift-bid-rows-book.png
+1136x640	bid-rows-menu	0.592	Menu	9	0	0	56.252	5.808	17.000	메뉴판 · 기본			최대 7종 · 빵을 골라 이익을 비교해요.			적용하기										메뉴판 · 기본 | 최대 7종 · 빵을 골라 이익을 비교해요. | 적용하기 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 192 · 목표 10개 | 식빵 | 7 · 목표 0개	interface/ui-shift-bid-rows-menu.png
+1136x640	bid-rows-pick	0.592	Menu	10	1	1	56.252	5.448	17.000	메뉴판	Post menu		딸기 케이크 예산 초과 · 192골드 수요 0명	수요 4명 / 144골드 보기		적용하기		Recipe Cake								메뉴판 | 딸기 케이크 예산 초과 · 192골드 수요 0명 | 적용하기 | 수요 4명 | 144골드 보기 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 192 · 목표 10개 | 식빵 | 7 · 목표 0개	interface/ui-shift-bid-rows-pick.png
+1136x640	bid-rows-quote	0.592	Menu	10	1	1	56.252	5.448	17.000	메뉴판	Post menu		192→144골드 · 수요 4명 · 직접 4개 굽기	192골드로 / 되돌리기		적용하기		Recipe Cake								메뉴판 | 192→144골드 · 수요 4명 · 직접 4개 굽기 | 적용하기 | 192골드로 | 되돌리기 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 144 · 목표 10개 | 식빵 | 7 · 목표 0개	interface/ui-shift-bid-rows-quote.png
+1136x640	bid-rows-revert	0.592	Menu	10	1	1	56.252	5.448	17.000	메뉴판	Post menu		딸기 케이크 예산 초과 · 192골드 수요 0명	수요 4명 / 144골드 보기		적용하기		Recipe Cake								메뉴판 | 딸기 케이크 예산 초과 · 192골드 수요 0명 | 적용하기 | 수요 4명 | 144골드 보기 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 192 · 목표 10개 | 식빵 | 7 · 목표 0개	interface/ui-shift-bid-rows-revert.png
+1136x640	bid-rows-cancel	0.592	Menu	10	1	1	56.252	5.448	17.000	메뉴판	Post menu		딸기 케이크 예산 초과 · 192골드 수요 0명	수요 4명 / 144골드 보기		적용하기		Recipe Cake								메뉴판 | 딸기 케이크 예산 초과 · 192골드 수요 0명 | 적용하기 | 수요 4명 | 144골드 보기 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 192 · 목표 10개 | 식빵 | 7 · 목표 0개	interface/ui-shift-bid-rows-cancel.png
+1136x640	bid-rows-priced	0.592	Growth	6	0	1	56.252	5.556	17.000	우리 가게 키우기		딸기 케이크 144골드 · 목표 10개	확장은 하루에 한 번이에요					Grow Floor								우리 가게 키우기 | 보유 23,456골드 | 확장은 하루에 한 번이에요 | 증축  2/2 | 메뉴 1/7종 | 메뉴판 편집 | 알바  0/2 | 쿠키 · 계산 | 100 | 지점  0/2 | 역 앞점 · 식빵 | 채용 필요 | 알바 관리 | 지점 납품 | 딸기 케이크 144골드 · 목표 10개	interface/ui-shift-bid-rows-priced.png
+1136x640	bid-rows-1-open	0.592	Supply	4	1	0	56.252	5.448	17.000	보충할 빵	Post goals		192골드에 살 손님이 없어요 · 가격을 비교해요	수요 4명 / 144골드 보기			목표 유지		오늘 기준	0골드	26골드	0명	0명	0골드	0골드	보충할 빵 | 192골드에 살 손님이 없어요 · 가격을 비교해요 | 목표 유지 | 수요 4명 | 144골드 보기 | 오늘 기준 | 목표 0개 | 목표 1개 | 첫 재료비 | 0골드 | 26골드 | 최대 판매 | 0명 | 0명 | 다 팔면 이익 | 0골드 | 0골드 | 딸기 케이크 | 192 · 목표 0개	interface/ui-shift-bid-rows-1-open.png
+1136x640	bid-rows-1-marked	0.592	Supply	4	1	1	56.252	5.448	17.000	보충할 빵	Post goals		192골드에 살 손님 0명 · 구우면 26골드가 들어요	수요 4명 / 144골드 보기			보충 적용	Recipe Cake	오늘 기준	0골드	26골드	0명	0명	0골드	0골드	보충할 빵 | 192골드에 살 손님 0명 · 구우면 26골드가 들어요 | 보충 적용 | 수요 4명 | 144골드 보기 | 오늘 기준 | 목표 0개 | 목표 1개 | 첫 재료비 | 0골드 | 26골드 | 최대 판매 | 0명 | 0명 | 다 팔면 이익 | 0골드 | 0골드 | 딸기 케이크 | 192 · 목표 1개	interface/ui-shift-bid-rows-1-marked.png
+1136x640	bid-rows-both	0.592	Supply	4	1	1	56.252	5.448	17.000	보충할 빵	Post goals		192→144골드 · 팔릴 때마다 1개씩 다시 구워요	192골드로 / 되돌리기			함께 적용	Recipe Cake	오늘 기준	0골드	26골드	0명	4명	0골드	472골드	보충할 빵 | 192→144골드 · 팔릴 때마다 1개씩 다시 구워요 | 함께 적용 | 192골드로 | 되돌리기 | 오늘 기준 | 목표 0개 | 목표 1개 | 첫 재료비 | 0골드 | 26골드 | 최대 판매 | 0명 | 4명 | 다 팔면 이익 | 0골드 | 472골드 | 딸기 케이크 | 144 · 목표 1개	interface/ui-shift-bid-rows-both.png
+1136x640	bid-rows-only	0.592	Supply	4	1	0	56.252	5.448	17.000	보충할 빵	Post goals		192→144골드 · 빵을 누르면 1개씩 자동으로 채워요	192골드로 / 되돌리기			가격 적용		오늘 기준	0골드	26골드	0명	4명	0골드	472골드	보충할 빵 | 192→144골드 · 빵을 누르면 1개씩 자동으로 채워요 | 가격 적용 | 192골드로 | 되돌리기 | 오늘 기준 | 목표 0개 | 목표 1개 | 첫 재료비 | 0골드 | 26골드 | 최대 판매 | 0명 | 4명 | 다 팔면 이익 | 0골드 | 472골드 | 딸기 케이크 | 144 · 목표 0개	interface/ui-shift-bid-rows-only.png
+1136x640	bid-rows-back	0.592	Menu	10	1	1	56.252	5.448	17.000	메뉴판	Post menu		192→144골드 · 수요 4명 · 목표 0개	192골드로 / 되돌리기		보충 검토		Recipe Cake								메뉴판 | 192→144골드 · 수요 4명 · 목표 0개 | 보충 검토 | 192골드로 | 되돌리기 | 치즈빵 | 10 · 목표 0개 | 크루아상 | 18 · 목표 0개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 144 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-bid-rows-back.png
+1136x640	bid-rows-review	0.592	Supply	4	1	1	56.252	5.448	17.000	보충할 빵	Post goals		192→144골드 · 팔릴 때마다 1개씩 다시 구워요	192골드로 / 되돌리기			함께 적용	Recipe Cake	오늘 기준	0골드	26골드	0명	4명	0골드	472골드	보충할 빵 | 192→144골드 · 팔릴 때마다 1개씩 다시 구워요 | 함께 적용 | 192골드로 | 되돌리기 | 오늘 기준 | 목표 0개 | 목표 1개 | 첫 재료비 | 0골드 | 26골드 | 최대 판매 | 0명 | 4명 | 다 팔면 이익 | 0골드 | 472골드 | 딸기 케이크 | 144 · 목표 1개	interface/ui-shift-bid-rows-review.png
+1136x640	bid-rows-confirmed	0.592	Growth	6	0	1	56.252	5.556	17.000	우리 가게 키우기		딸기 케이크 144골드 · 목표 1개	확장은 하루에 한 번이에요					Grow Floor								우리 가게 키우기 | 보유 23,456골드 | 확장은 하루에 한 번이에요 | 증축  2/2 | 메뉴 1/7종 | 메뉴판 편집 | 알바  0/2 | 쿠키 · 계산 | 100 | 지점  0/2 | 역 앞점 · 식빵 | 채용 필요 | 알바 관리 | 지점 납품 | 딸기 케이크 144골드 · 목표 1개	interface/ui-shift-bid-rows-confirmed.png
+1136x640	aid-normal	0.592	Menu	12	1	1	56.252	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 9명 · 재료비 26골드 부족		무료 반죽 / 치즈빵	적용하기		Recipe Cake								메뉴판 | 딸기 케이크 수요 9명 · 재료비 26골드 부족 | 적용하기 | 무료 반죽 | 치즈빵 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 120 · 목표 1개 | 우유 푸딩 | 10 · 목표 0개 | 바삭 쿠키 | 18 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-aid-normal.png
+1136x640	aid-normal-preview	0.592	Menu	12	1	1	56.252	5.448	17.000	메뉴판	Post menu		치즈빵 메뉴 · 무료 반죽 1개 시작		딸기 케이크 / 되돌리기	반죽 시작		Recipe Cheese								메뉴판 | 치즈빵 메뉴 · 무료 반죽 1개 시작 | 반죽 시작 | 딸기 케이크 | 되돌리기 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 120 · 목표 1개 | 우유 푸딩 | 10 · 목표 0개 | 바삭 쿠키 | 18 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-aid-normal-preview.png
+1136x640	aid-normal-undo	0.592	Menu	12	1	1	56.252	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 9명 · 재료비 26골드 부족		무료 반죽 / 치즈빵	적용하기		Recipe Cake								메뉴판 | 딸기 케이크 수요 9명 · 재료비 26골드 부족 | 적용하기 | 무료 반죽 | 치즈빵 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 120 · 목표 1개 | 우유 푸딩 | 10 · 목표 0개 | 바삭 쿠키 | 18 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-aid-normal-undo.png
+1136x640	aid-normal-sent	0.592	Floor	12	1	0	56.252	5.220	17.000	-	Shop door	치즈빵 메뉴 · 무료 반죽 1개	-					Bin Flour|Bin Milk								12일 · 투자 보기 | 테이블 30골드 | 0 | 분당 0 | 밀가루 · 담으러 가요 | 자동 운영 | 장부 | 설정 | 판매 | 0/9 | 마을 | 직접 · 1개 | 치즈빵 | 1/1 | 1/1 | 0 | 재료 수정 | 배치 | 치즈빵 메뉴 · 무료 반죽 1개	interface/ui-shift-aid-normal-sent.png
+1136x640	aid-normal-full	0.592	Menu	12	1	1	56.252	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 7명 · 진열 공간 필요		진열 10개 / 치즈빵	적용하기		Recipe Cake								메뉴판 | 딸기 케이크 수요 7명 · 진열 공간 필요 | 적용하기 | 진열 10개 | 치즈빵 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 120 · 목표 1개 | 우유 푸딩 | 10 · 목표 0개 | 바삭 쿠키 | 18 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-aid-normal-full.png
+1136x640	aid-normal-full-preview	0.592	Menu	12	1	1	56.252	5.448	17.000	메뉴판	Post menu		치즈빵 메뉴 · 진열 10개 · 수요 7명		딸기 케이크 / 되돌리기	적용하기		Recipe Cheese								메뉴판 | 치즈빵 메뉴 · 진열 10개 · 수요 7명 | 적용하기 | 딸기 케이크 | 되돌리기 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 120 · 목표 1개 | 우유 푸딩 | 10 · 목표 0개 | 바삭 쿠키 | 18 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-aid-normal-full-preview.png
+1136x640	aid-normal-full-undo	0.592	Menu	12	1	1	56.252	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 7명 · 진열 공간 필요		진열 10개 / 치즈빵	적용하기		Recipe Cake								메뉴판 | 딸기 케이크 수요 7명 · 진열 공간 필요 | 적용하기 | 진열 10개 | 치즈빵 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 120 · 목표 1개 | 우유 푸딩 | 10 · 목표 0개 | 바삭 쿠키 | 18 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-aid-normal-full-undo.png
+1136x640	aid-normal-full-sent	0.592	Advice	8	1	0	56.252	5.556	17.000	가게 한눈에	Next project	치즈빵 메뉴 · 목표 3개	지금													가게 한눈에 | 손님 반응 | 0/4명 | 메뉴판 | 치즈빵 추천 시 전체 이익 35→54 (+19) | 지금 | 주문 2건 모두 준비됨 · 분당 0골드 | 오늘 | 매출 0골드 · 이익 -50골드 | 투자 | 다음 영업일부터 손님 2명 추가 · 우유 세트 | 단골 편지 | 투자 비교 | 추천 치즈빵 | 가게 장부 | 테이블 30골드 | 치즈빵 메뉴 · 목표 3개	interface/ui-shift-aid-normal-full-sent.png
+1136x640	solo-normal-menu	0.592	Menu	11	1	1	56.252	5.808	17.000	메뉴판 · 1/7종	Post menu		판매 최대 5→0명 · 이익 0 (-42) · 1종 목표 0개			보충 검토		Recipe Cake								메뉴판 · 1/7종 | 판매 최대 5→0명 · 이익 0 (-42) · 1종 목표 0개 | 보충 검토 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 120 · 목표 0개 | 우유 푸딩 | 10 · 목표 0개 | 바삭 쿠키 | 18 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-solo-normal-menu.png
+1136x640	solo-normal-open	0.592	Supply	3	1	0	56.252	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	26골드	0명	9명	0골드	846골드	보충할 빵 | 빵을 누르면 1개씩 자동으로 채워요 | 목표 유지 | 오늘 기준 | 목표 0개 | 목표 1개 | 첫 재료비 | 0골드 | 26골드 | 최대 판매 | 0명 | 9명 | 다 팔면 이익 | 0골드 | 846골드 | 딸기 케이크 | 120 · 목표 0개	interface/ui-shift-solo-normal-open.png
+1136x640	solo-normal-marked	0.592	Supply	3	1	1	56.252	5.808	17.000	보충할 빵	Post goals		팔릴 때마다 1개씩 다시 구워요				보충 적용	Recipe Cake	오늘 기준	0골드	26골드	0명	9명	0골드	846골드	보충할 빵 | 팔릴 때마다 1개씩 다시 구워요 | 보충 적용 | 오늘 기준 | 목표 0개 | 목표 1개 | 첫 재료비 | 0골드 | 26골드 | 최대 판매 | 0명 | 9명 | 다 팔면 이익 | 0골드 | 846골드 | 딸기 케이크 | 120 · 목표 1개	interface/ui-shift-solo-normal-marked.png
+1136x640	solo-normal-cleared	0.592	Supply	3	1	0	56.252	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	26골드	0명	9명	0골드	846골드	보충할 빵 | 빵을 누르면 1개씩 자동으로 채워요 | 목표 유지 | 오늘 기준 | 목표 0개 | 목표 1개 | 첫 재료비 | 0골드 | 26골드 | 최대 판매 | 0명 | 9명 | 다 팔면 이익 | 0골드 | 846골드 | 딸기 케이크 | 120 · 목표 0개	interface/ui-shift-solo-normal-cleared.png
+1136x640	solo-normal-sent	0.592	Advice	8	1	0	56.252	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													가게 한눈에 | 손님 반응 | 0/4명 | 메뉴판 | 딸기 케이크 품절 · 지금 한 판 구워요. | 지금 | 주문 2건 중 2건 부족 · 분당 0골드 | 오늘 | 매출 0골드 · 이익 0골드 | 투자 | 다음 영업일부터 손님 2명 추가 · 우유 세트 | 단골 편지 | 투자 비교 | 추천 딸기 케이크 | 재료 담기 | 테이블 30골드 | 1종 · 목표 1개씩	interface/ui-shift-solo-normal-sent.png
+1136x640	solo-tight-menu	0.592	Menu	12	1	1	56.252	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 9명 · 재료비 1골드 부족		원가 18 / 초코 도넛	보충 검토		Recipe Cake								메뉴판 | 딸기 케이크 수요 9명 · 재료비 1골드 부족 | 보충 검토 | 원가 18 | 초코 도넛 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 120 · 목표 0개 | 우유 푸딩 | 10 · 목표 0개 | 바삭 쿠키 | 18 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-solo-tight-menu.png
+1136x640	solo-tight-open	0.592	Supply	3	1	0	56.252	5.808	17.000	보충할 빵	Post goals		첫 반죽에 1골드 더 필요해요				목표 유지		오늘 기준	0골드	26골드	0명	보류	0골드	보류	보충할 빵 | 첫 반죽에 1골드 더 필요해요 | 목표 유지 | 오늘 기준 | 목표 0개 | 목표 1개 | 첫 재료비 | 0골드 | 26골드 | 최대 판매 | 0명 | 보류 | 다 팔면 이익 | 0골드 | 보류 | 딸기 케이크 | 120 · 목표 0개	interface/ui-shift-solo-tight-open.png
+1136x640	solo-tight-marked	0.592	Supply	3	1	1	56.252	5.808	17.000	보충할 빵	Post goals		첫 반죽에 1골드 더 필요해요				목표 저장	Recipe Cake	오늘 기준	0골드	26골드	0명	보류	0골드	보류	보충할 빵 | 첫 반죽에 1골드 더 필요해요 | 목표 저장 | 오늘 기준 | 목표 0개 | 목표 1개 | 첫 재료비 | 0골드 | 26골드 | 최대 판매 | 0명 | 보류 | 다 팔면 이익 | 0골드 | 보류 | 딸기 케이크 | 120 · 목표 1개	interface/ui-shift-solo-tight-marked.png
+1136x640	solo-tight-cleared	0.592	Supply	3	1	0	56.252	5.808	17.000	보충할 빵	Post goals		첫 반죽에 1골드 더 필요해요				목표 유지		오늘 기준	0골드	26골드	0명	보류	0골드	보류	보충할 빵 | 첫 반죽에 1골드 더 필요해요 | 목표 유지 | 오늘 기준 | 목표 0개 | 목표 1개 | 첫 재료비 | 0골드 | 26골드 | 최대 판매 | 0명 | 보류 | 다 팔면 이익 | 0골드 | 보류 | 딸기 케이크 | 120 · 목표 0개	interface/ui-shift-solo-tight-cleared.png
+1136x640	solo-tight-sent	0.592	Advice	8	1	0	56.252	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													가게 한눈에 | 손님 반응 | 0/4명 | 메뉴판 | 재료비 부족 · 남은 빵을 메뉴에 올려요. | 지금 | 주문 2건 중 2건 부족 · 분당 0골드 | 오늘 | 매출 0골드 · 이익 0골드 | 투자 | 다음 영업일부터 손님 2명 추가 · 우유 세트 | 단골 편지 | 투자 비교 | 추천 딸기 케이크 | 메뉴판 편집 | 테이블 5골드 더 | 1종 · 목표 1개씩	interface/ui-shift-solo-tight-sent.png
+1136x640	solo-empty-menu	0.592	Menu	12	1	1	56.252	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 9명 · 재료비 26골드 부족		무료 반죽 / 치즈빵	보충 검토		Recipe Cake								메뉴판 | 딸기 케이크 수요 9명 · 재료비 26골드 부족 | 보충 검토 | 무료 반죽 | 치즈빵 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 120 · 목표 0개 | 우유 푸딩 | 10 · 목표 0개 | 바삭 쿠키 | 18 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-solo-empty-menu.png
+1136x640	solo-empty-open	0.592	Supply	3	1	0	56.252	5.808	17.000	보충할 빵	Post goals		첫 반죽에 26골드 더 필요해요				목표 유지		오늘 기준	0골드	26골드	0명	보류	0골드	보류	보충할 빵 | 첫 반죽에 26골드 더 필요해요 | 목표 유지 | 오늘 기준 | 목표 0개 | 목표 1개 | 첫 재료비 | 0골드 | 26골드 | 최대 판매 | 0명 | 보류 | 다 팔면 이익 | 0골드 | 보류 | 딸기 케이크 | 120 · 목표 0개	interface/ui-shift-solo-empty-open.png
+1136x640	solo-empty-marked	0.592	Supply	3	1	1	56.252	5.808	17.000	보충할 빵	Post goals		첫 반죽에 26골드 더 필요해요				목표 저장	Recipe Cake	오늘 기준	0골드	26골드	0명	보류	0골드	보류	보충할 빵 | 첫 반죽에 26골드 더 필요해요 | 목표 저장 | 오늘 기준 | 목표 0개 | 목표 1개 | 첫 재료비 | 0골드 | 26골드 | 최대 판매 | 0명 | 보류 | 다 팔면 이익 | 0골드 | 보류 | 딸기 케이크 | 120 · 목표 1개	interface/ui-shift-solo-empty-marked.png
+1136x640	solo-empty-cleared	0.592	Supply	3	1	0	56.252	5.808	17.000	보충할 빵	Post goals		첫 반죽에 26골드 더 필요해요				목표 유지		오늘 기준	0골드	26골드	0명	보류	0골드	보류	보충할 빵 | 첫 반죽에 26골드 더 필요해요 | 목표 유지 | 오늘 기준 | 목표 0개 | 목표 1개 | 첫 재료비 | 0골드 | 26골드 | 최대 판매 | 0명 | 보류 | 다 팔면 이익 | 0골드 | 보류 | 딸기 케이크 | 120 · 목표 0개	interface/ui-shift-solo-empty-cleared.png
+1136x640	solo-empty-sent	0.592	Advice	8	1	0	56.252	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													가게 한눈에 | 손님 반응 | 0/4명 | 메뉴판 | 밀가루 가게에서 치즈빵 한 개를 지원해요. | 지금 | 주문 2건 중 2건 부족 · 분당 0골드 | 오늘 | 매출 0골드 · 이익 0골드 | 투자 | 다음 영업일부터 손님 2명 추가 · 우유 세트 | 단골 편지 | 투자 비교 | 추천 딸기 케이크 | 무료 반죽 | 테이블 30골드 더 | 1종 · 목표 1개씩	interface/ui-shift-solo-empty-sent.png
+1136x640	solo-full-menu	0.592	Menu	12	1	1	56.252	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 7명 · 진열 공간 필요		진열 10개 / 치즈빵	보충 검토		Recipe Cake								메뉴판 | 딸기 케이크 수요 7명 · 진열 공간 필요 | 보충 검토 | 진열 10개 | 치즈빵 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 120 · 목표 0개 | 우유 푸딩 | 10 · 목표 0개 | 바삭 쿠키 | 18 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-solo-full-menu.png
+1136x640	solo-full-open	0.592	Supply	3	1	0	56.252	5.808	17.000	보충할 빵	Post goals		진열대를 한 칸 비워야 구울 수 있어요				목표 유지		오늘 기준	0골드	29골드	0명	보류	0골드	보류	보충할 빵 | 진열대를 한 칸 비워야 구울 수 있어요 | 목표 유지 | 오늘 기준 | 목표 0개 | 목표 1개 | 첫 재료비 | 0골드 | 29골드 | 최대 판매 | 0명 | 보류 | 다 팔면 이익 | 0골드 | 보류 | 딸기 케이크 | 120 · 목표 0개	interface/ui-shift-solo-full-open.png
+1136x640	solo-full-marked	0.592	Supply	3	1	1	56.252	5.808	17.000	보충할 빵	Post goals		진열대를 한 칸 비워야 구울 수 있어요				목표 저장	Recipe Cake	오늘 기준	0골드	29골드	0명	보류	0골드	보류	보충할 빵 | 진열대를 한 칸 비워야 구울 수 있어요 | 목표 저장 | 오늘 기준 | 목표 0개 | 목표 1개 | 첫 재료비 | 0골드 | 29골드 | 최대 판매 | 0명 | 보류 | 다 팔면 이익 | 0골드 | 보류 | 딸기 케이크 | 120 · 목표 1개	interface/ui-shift-solo-full-marked.png
+1136x640	solo-full-cleared	0.592	Supply	3	1	0	56.252	5.808	17.000	보충할 빵	Post goals		진열대를 한 칸 비워야 구울 수 있어요				목표 유지		오늘 기준	0골드	29골드	0명	보류	0골드	보류	보충할 빵 | 진열대를 한 칸 비워야 구울 수 있어요 | 목표 유지 | 오늘 기준 | 목표 0개 | 목표 1개 | 첫 재료비 | 0골드 | 29골드 | 최대 판매 | 0명 | 보류 | 다 팔면 이익 | 0골드 | 보류 | 딸기 케이크 | 120 · 목표 0개	interface/ui-shift-solo-full-cleared.png
+1136x640	solo-full-sent	0.592	Advice	8	1	0	56.252	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													가게 한눈에 | 손님 반응 | 0/4명 | 메뉴판 | 빈칸 없음 · 남은 빵을 메뉴에 올려요. | 지금 | 주문 2건 중 2건 부족 · 분당 0골드 | 오늘 | 매출 0골드 · 이익 -50골드 | 투자 | 다음 영업일부터 손님 2명 추가 · 우유 세트 | 단골 편지 | 투자 비교 | 추천 딸기 케이크 | 메뉴판 편집 | 테이블 30골드 | 1종 · 목표 1개씩	interface/ui-shift-solo-full-sent.png
+1136x640	solo-sample-menu	0.592	Menu	11	1	1	56.252	5.808	17.000	메뉴판 · 1/7종	Post menu		치즈빵 수요 9명 · 무료 반죽으로 시작			보충 검토		Recipe Cheese								메뉴판 · 1/7종 | 치즈빵 수요 9명 · 무료 반죽으로 시작 | 보충 검토 | 치즈빵 | 10 · 목표 0개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 120 · 목표 0개 | 우유 푸딩 | 10 · 목표 0개 | 바삭 쿠키 | 18 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-solo-sample-menu.png
+1136x640	solo-sample-open	0.592	Supply	3	1	0	56.252	5.808	17.000	보충할 빵	Post goals		첫 치즈빵은 무료 반죽으로 직접 구워요				목표 유지		오늘 기준	0골드	무료	0명	보류	0골드	보류	보충할 빵 | 첫 치즈빵은 무료 반죽으로 직접 구워요 | 목표 유지 | 오늘 기준 | 목표 0개 | 목표 1개 | 첫 재료비 | 0골드 | 무료 | 최대 판매 | 0명 | 보류 | 다 팔면 이익 | 0골드 | 보류 | 치즈빵 | 10 · 목표 0개	interface/ui-shift-solo-sample-open.png
+1136x640	solo-sample-marked	0.592	Supply	3	1	1	56.252	5.808	17.000	보충할 빵	Post goals		첫 치즈빵은 무료 반죽으로 직접 구워요				목표 저장	Recipe Cheese	오늘 기준	0골드	무료	0명	보류	0골드	보류	보충할 빵 | 첫 치즈빵은 무료 반죽으로 직접 구워요 | 목표 저장 | 오늘 기준 | 목표 0개 | 목표 1개 | 첫 재료비 | 0골드 | 무료 | 최대 판매 | 0명 | 보류 | 다 팔면 이익 | 0골드 | 보류 | 치즈빵 | 10 · 목표 1개	interface/ui-shift-solo-sample-marked.png
+1136x640	solo-sample-cleared	0.592	Supply	3	1	0	56.252	5.808	17.000	보충할 빵	Post goals		첫 치즈빵은 무료 반죽으로 직접 구워요				목표 유지		오늘 기준	0골드	무료	0명	보류	0골드	보류	보충할 빵 | 첫 치즈빵은 무료 반죽으로 직접 구워요 | 목표 유지 | 오늘 기준 | 목표 0개 | 목표 1개 | 첫 재료비 | 0골드 | 무료 | 최대 판매 | 0명 | 보류 | 다 팔면 이익 | 0골드 | 보류 | 치즈빵 | 10 · 목표 0개	interface/ui-shift-solo-sample-cleared.png
+1136x640	solo-sample-sent	0.592	Advice	8	1	0	56.252	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													가게 한눈에 | 손님 반응 | 0/4명 | 메뉴판 | 밀가루 가게에서 치즈빵 한 개를 지원해요. | 지금 | 주문 2건 중 2건 부족 · 분당 0골드 | 오늘 | 매출 0골드 · 이익 0골드 | 투자 | 다음 영업일부터 손님 2명 추가 · 우유 세트 | 단골 편지 | 투자 비교 | 추천 치즈빵 | 무료 반죽 | 테이블 30골드 더 | 1종 · 목표 1개씩	interface/ui-shift-solo-sample-sent.png
+1136x640	solo-stock-menu	0.592	Menu	11	1	1	56.252	5.808	17.000	메뉴판 · 1/7종	Post menu		판매 최대 6→1명 · 이익 5 (-55) · 1종 목표 0개			보충 검토		Recipe Cheese								메뉴판 · 1/7종 | 판매 최대 6→1명 · 이익 5 (-55) · 1종 목표 0개 | 보충 검토 | 치즈빵 | 10 · 목표 0개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 120 · 목표 0개 | 우유 푸딩 | 10 · 목표 0개 | 바삭 쿠키 | 18 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-solo-stock-menu.png
+1136x640	solo-stock-open	0.592	Supply	3	1	0	56.252	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	준비됨	1명	7명	5골드	35골드	보충할 빵 | 빵을 누르면 1개씩 자동으로 채워요 | 목표 유지 | 오늘 기준 | 목표 0개 | 목표 1개 | 첫 재료비 | 0골드 | 준비됨 | 최대 판매 | 1명 | 7명 | 다 팔면 이익 | 5골드 | 35골드 | 치즈빵 | 10 · 목표 0개	interface/ui-shift-solo-stock-open.png
+1136x640	solo-stock-marked	0.592	Supply	3	1	1	56.252	5.808	17.000	보충할 빵	Post goals		팔릴 때마다 1개씩 다시 구워요				보충 적용	Recipe Cheese	오늘 기준	0골드	준비됨	1명	7명	5골드	35골드	보충할 빵 | 팔릴 때마다 1개씩 다시 구워요 | 보충 적용 | 오늘 기준 | 목표 0개 | 목표 1개 | 첫 재료비 | 0골드 | 준비됨 | 최대 판매 | 1명 | 7명 | 다 팔면 이익 | 5골드 | 35골드 | 치즈빵 | 10 · 목표 1개	interface/ui-shift-solo-stock-marked.png
+1136x640	solo-stock-cleared	0.592	Supply	3	1	0	56.252	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	준비됨	1명	7명	5골드	35골드	보충할 빵 | 빵을 누르면 1개씩 자동으로 채워요 | 목표 유지 | 오늘 기준 | 목표 0개 | 목표 1개 | 첫 재료비 | 0골드 | 준비됨 | 최대 판매 | 1명 | 7명 | 다 팔면 이익 | 5골드 | 35골드 | 치즈빵 | 10 · 목표 0개	interface/ui-shift-solo-stock-cleared.png
+1136x640	solo-stock-sent	0.592	Advice	8	1	0	56.252	5.556	17.000	가게 한눈에	Next project	1종 · 목표 1개씩	지금													가게 한눈에 | 손님 반응 | 0/4명 | 메뉴판 | 치즈빵 추천 시 전체 이익 35→54 (+19) | 지금 | 주문 2건 중 1건 부족 · 분당 0골드 | 오늘 | 매출 0골드 · 이익 -5골드 | 투자 | 다음 영업일부터 손님 2명 추가 · 우유 세트 | 단골 편지 | 투자 비교 | 추천 치즈빵 | 가게 장부 | 테이블 30골드 | 1종 · 목표 1개씩	interface/ui-shift-solo-stock-sent.png
+1136x640	solo-later-menu	0.592	Menu	11	1	1	56.252	5.808	17.000	메뉴판 · 1/7종	Post menu		내일 판매 최대 3→0명 · 이익 0 (-21) · 1종 목표 0개			보충 검토		Recipe Cake								메뉴판 · 1/7종 | 내일 판매 최대 3→0명 · 이익 0 (-21) · 1종 목표 0개 | 보충 검토 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 120 · 목표 0개 | 우유 푸딩 | 10 · 목표 0개 | 바삭 쿠키 | 18 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-solo-later-menu.png
+1136x640	solo-later-open	0.592	Supply	3	1	0	56.252	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		내일 기준	0골드	26골드	0명	9명	0골드	846골드	보충할 빵 | 빵을 누르면 1개씩 자동으로 채워요 | 목표 유지 | 내일 기준 | 목표 0개 | 목표 1개 | 첫 재료비 | 0골드 | 26골드 | 최대 판매 | 0명 | 9명 | 다 팔면 이익 | 0골드 | 846골드 | 딸기 케이크 | 120 · 목표 0개	interface/ui-shift-solo-later-open.png
+1136x640	solo-later-marked	0.592	Supply	3	1	1	56.252	5.808	17.000	보충할 빵	Post goals		팔릴 때마다 1개씩 다시 구워요				보충 적용	Recipe Cake	내일 기준	0골드	26골드	0명	9명	0골드	846골드	보충할 빵 | 팔릴 때마다 1개씩 다시 구워요 | 보충 적용 | 내일 기준 | 목표 0개 | 목표 1개 | 첫 재료비 | 0골드 | 26골드 | 최대 판매 | 0명 | 9명 | 다 팔면 이익 | 0골드 | 846골드 | 딸기 케이크 | 120 · 목표 1개	interface/ui-shift-solo-later-marked.png
+1136x640	solo-later-cleared	0.592	Supply	3	1	0	56.252	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		내일 기준	0골드	26골드	0명	9명	0골드	846골드	보충할 빵 | 빵을 누르면 1개씩 자동으로 채워요 | 목표 유지 | 내일 기준 | 목표 0개 | 목표 1개 | 첫 재료비 | 0골드 | 26골드 | 최대 판매 | 0명 | 9명 | 다 팔면 이익 | 0골드 | 846골드 | 딸기 케이크 | 120 · 목표 0개	interface/ui-shift-solo-later-cleared.png
+1136x640	solo-later-sent	0.592	Advice	8	1	0	56.252	5.556	17.000	가게 한눈에	Next project	1종 · 목표 1개씩	지금													가게 한눈에 | 손님 반응 | 0/4명 | 메뉴판 | 내일 첫 주문 · 딸기 케이크 | 지금 | 주문 2건 중 2건 부족 · 분당 0골드 | 오늘 | 매출 0골드 · 이익 0골드 | 투자 | 다음 영업일부터 손님 2명 추가 · 우유 세트 | 새 편지 | 투자 비교 | 내일 딸기 케이크 | 가게 장부 | 테이블 30골드 | 1종 · 목표 1개씩	interface/ui-shift-solo-later-sent.png
+1136x640	solo-mixed-menu	0.592	Menu	11	1	2	56.252	5.808	17.000	메뉴판 · 2/7종	Post menu		판매 최대 5→6명 · 이익 72 (+30) · 1종 목표 0개			보충 검토		Recipe Cake|Recipe Croissant								메뉴판 · 2/7종 | 판매 최대 5→6명 · 이익 72 (+30) · 1종 목표 0개 | 보충 검토 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 1개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 120 · 목표 0개 | 우유 푸딩 | 10 · 목표 0개 | 바삭 쿠키 | 18 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-solo-mixed-menu.png
+1136x640	solo-mixed-open	0.592	Supply	3	1	0	56.252	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	26골드	6명	9명	72골드	354골드	보충할 빵 | 빵을 누르면 1개씩 자동으로 채워요 | 목표 유지 | 오늘 기준 | 목표 0개 | 목표 1개 | 첫 재료비 | 0골드 | 26골드 | 최대 판매 | 6명 | 9명 | 다 팔면 이익 | 72골드 | 354골드 | 딸기 케이크 | 120 · 목표 0개	interface/ui-shift-solo-mixed-open.png
+1136x640	solo-mixed-marked	0.592	Supply	3	1	1	56.252	5.808	17.000	보충할 빵	Post goals		팔릴 때마다 1개씩 다시 구워요				보충 적용	Recipe Cake	오늘 기준	0골드	26골드	6명	9명	72골드	354골드	보충할 빵 | 팔릴 때마다 1개씩 다시 구워요 | 보충 적용 | 오늘 기준 | 목표 0개 | 목표 1개 | 첫 재료비 | 0골드 | 26골드 | 최대 판매 | 6명 | 9명 | 다 팔면 이익 | 72골드 | 354골드 | 딸기 케이크 | 120 · 목표 1개	interface/ui-shift-solo-mixed-marked.png
+1136x640	solo-mixed-cleared	0.592	Supply	3	1	0	56.252	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	26골드	6명	9명	72골드	354골드	보충할 빵 | 빵을 누르면 1개씩 자동으로 채워요 | 목표 유지 | 오늘 기준 | 목표 0개 | 목표 1개 | 첫 재료비 | 0골드 | 26골드 | 최대 판매 | 6명 | 9명 | 다 팔면 이익 | 72골드 | 354골드 | 딸기 케이크 | 120 · 목표 0개	interface/ui-shift-solo-mixed-cleared.png
+1136x640	solo-mixed-sent	0.592	Advice	8	1	0	56.252	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													가게 한눈에 | 손님 반응 | 0/4명 | 메뉴판 | 크루아상 품절 · 지금 한 판 구워요. | 지금 | 주문 2건 중 2건 부족 · 분당 0골드 | 오늘 | 매출 0골드 · 이익 0골드 | 투자 | 다음 영업일부터 손님 2명 추가 · 우유 세트 | 단골 편지 | 투자 비교 | 추천 딸기 케이크 | 재료 담기 | 테이블 30골드 | 1종 · 목표 1개씩	interface/ui-shift-solo-mixed-sent.png
+1136x640	solo-short-menu	0.592	Menu	11	1	1	56.252	5.808	17.000	메뉴판 · 1/7종	Post menu		판매 최대 5→0명 · 이익 0 (-42) · 1종 목표 0개			보충 검토		Recipe Cake								메뉴판 · 1/7종 | 판매 최대 5→0명 · 이익 0 (-42) · 1종 목표 0개 | 보충 검토 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 120 · 목표 0개 | 우유 푸딩 | 10 · 목표 0개 | 바삭 쿠키 | 18 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-solo-short-menu.png
+1136x640	solo-short-open	0.592	Supply	3	1	0	56.252	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	26골드	0명	9명	0골드	846골드	보충할 빵 | 빵을 누르면 1개씩 자동으로 채워요 | 목표 유지 | 오늘 기준 | 목표 0개 | 목표 1개 | 첫 재료비 | 0골드 | 26골드 | 최대 판매 | 0명 | 9명 | 다 팔면 이익 | 0골드 | 846골드 | 딸기 케이크 | 120 · 목표 0개	interface/ui-shift-solo-short-open.png
+1136x640	solo-short-marked	0.592	Supply	3	1	1	56.252	5.808	17.000	보충할 빵	Post goals		팔릴 때마다 1개씩 다시 구워요				보충 적용	Recipe Cake	오늘 기준	0골드	26골드	0명	9명	0골드	846골드	보충할 빵 | 팔릴 때마다 1개씩 다시 구워요 | 보충 적용 | 오늘 기준 | 목표 0개 | 목표 1개 | 첫 재료비 | 0골드 | 26골드 | 최대 판매 | 0명 | 9명 | 다 팔면 이익 | 0골드 | 846골드 | 딸기 케이크 | 120 · 목표 1개	interface/ui-shift-solo-short-marked.png
+1136x640	solo-short-cleared	0.592	Supply	3	1	0	56.252	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	26골드	0명	9명	0골드	846골드	보충할 빵 | 빵을 누르면 1개씩 자동으로 채워요 | 목표 유지 | 오늘 기준 | 목표 0개 | 목표 1개 | 첫 재료비 | 0골드 | 26골드 | 최대 판매 | 0명 | 9명 | 다 팔면 이익 | 0골드 | 846골드 | 딸기 케이크 | 120 · 목표 0개	interface/ui-shift-solo-short-cleared.png
+1136x640	solo-short-sent	0.592	Advice	8	1	0	56.252	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													가게 한눈에 | 손님 반응 | 0/4명 | 메뉴판 | 딸기 케이크 품절 · 지금 한 판 구워요. | 지금 | 주문 2건 중 2건 부족 · 분당 0골드 | 오늘 | 매출 0골드 · 이익 0골드 | 투자 | 다음 영업일부터 손님 2명 추가 · 우유 세트 | 단골 편지 | 투자 비교 | 추천 딸기 케이크 | 재료 담기 | 테이블 4골드 더 | 1종 · 목표 1개씩	interface/ui-shift-solo-short-sent.png
+1136x640	solo-both-menu	0.592	Menu	11	1	2	56.252	5.808	17.000	메뉴판 · 2/7종	Post menu		판매 최대 3→0명 · 이익 0 (-18) · 2종 목표 0개			보충 검토		Recipe Cake|Recipe Croissant								메뉴판 · 2/7종 | 판매 최대 3→0명 · 이익 0 (-18) · 2종 목표 0개 | 보충 검토 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 0개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 120 · 목표 0개 | 우유 푸딩 | 10 · 목표 0개 | 바삭 쿠키 | 18 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-solo-both-menu.png
+1136x640	solo-both-open	0.592	Supply	4	1	0	56.252	5.808	17.000	보충할 빵	Post goals		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.				목표 유지									보충할 빵 | 보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요. | 목표 유지 | 크루아상 | 18 · 목표 0개 | 딸기 케이크 | 120 · 목표 0개	interface/ui-shift-solo-both-open.png
+1136x640	solo-both-marked	0.592	Supply	4	1	1	56.252	5.808	17.000	보충할 빵	Post goals		목표 1개씩 1종 · 판매 최대 0→3명 · 진열 여유 9칸				보충 적용	Recipe Cake								보충할 빵 | 목표 1개씩 1종 · 판매 최대 0→3명 · 진열 여유 9칸 | 보충 적용 | 크루아상 | 18 · 목표 0개 | 딸기 케이크 | 120 · 목표 1개	interface/ui-shift-solo-both-marked.png
+1136x640	solo-both-cleared	0.592	Supply	4	1	0	56.252	5.808	17.000	보충할 빵	Post goals		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.				목표 유지									보충할 빵 | 보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요. | 목표 유지 | 크루아상 | 18 · 목표 0개 | 딸기 케이크 | 120 · 목표 0개	interface/ui-shift-solo-both-cleared.png
+1136x640	solo-both-sent	0.592	Advice	8	1	0	56.252	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													가게 한눈에 | 손님 반응 | 0/4명 | 메뉴판 | 크루아상 보충 목표가 0개예요. | 지금 | 주문 2건 중 2건 부족 · 분당 0골드 | 오늘 | 매출 0골드 · 이익 0골드 | 투자 | 다음 영업일부터 손님 2명 추가 · 우유 세트 | 단골 편지 | 투자 비교 | 추천 딸기 케이크 | 재고 조정 | 테이블 30골드 | 1종 · 목표 1개씩	interface/ui-shift-solo-both-sent.png
+1334x750	bid-rows-book	0.695	Book	11	0	1	56.264	5.808	17.000	메뉴와 가격			빵을 눌러 가격과 목표 재고를 정해요.					Recipe Cheese								-	interface/ui-shift-bid-rows-book.png
+1334x750	bid-rows-menu	0.695	Menu	9	0	0	56.264	5.808	17.000	메뉴판 · 기본			최대 7종 · 빵을 골라 이익을 비교해요.			적용하기										-	interface/ui-shift-bid-rows-menu.png
+1334x750	bid-rows-pick	0.695	Menu	10	1	1	56.264	5.448	17.000	메뉴판	Post menu		딸기 케이크 예산 초과 · 192골드 수요 0명	수요 4명 / 144골드 보기		적용하기		Recipe Cake								-	interface/ui-shift-bid-rows-pick.png
+1334x750	bid-rows-quote	0.695	Menu	10	1	1	56.264	5.448	17.000	메뉴판	Post menu		192→144골드 · 수요 4명 · 직접 4개 굽기	192골드로 / 되돌리기		적용하기		Recipe Cake								-	interface/ui-shift-bid-rows-quote.png
+1334x750	bid-rows-revert	0.695	Menu	10	1	1	56.264	5.448	17.000	메뉴판	Post menu		딸기 케이크 예산 초과 · 192골드 수요 0명	수요 4명 / 144골드 보기		적용하기		Recipe Cake								-	interface/ui-shift-bid-rows-revert.png
+1334x750	bid-rows-cancel	0.695	Menu	10	1	1	56.264	5.448	17.000	메뉴판	Post menu		딸기 케이크 예산 초과 · 192골드 수요 0명	수요 4명 / 144골드 보기		적용하기		Recipe Cake								-	interface/ui-shift-bid-rows-cancel.png
+1334x750	bid-rows-priced	0.695	Growth	6	0	1	56.264	5.556	17.000	우리 가게 키우기		딸기 케이크 144골드 · 목표 10개	확장은 하루에 한 번이에요					Grow Floor								-	interface/ui-shift-bid-rows-priced.png
+1334x750	bid-rows-1-open	0.695	Supply	4	1	0	56.264	5.448	17.000	보충할 빵	Post goals		192골드에 살 손님이 없어요 · 가격을 비교해요	수요 4명 / 144골드 보기			목표 유지		오늘 기준	0골드	26골드	0명	0명	0골드	0골드	-	interface/ui-shift-bid-rows-1-open.png
+1334x750	bid-rows-1-marked	0.695	Supply	4	1	1	56.264	5.448	17.000	보충할 빵	Post goals		192골드에 살 손님 0명 · 구우면 26골드가 들어요	수요 4명 / 144골드 보기			보충 적용	Recipe Cake	오늘 기준	0골드	26골드	0명	0명	0골드	0골드	-	interface/ui-shift-bid-rows-1-marked.png
+1334x750	bid-rows-both	0.695	Supply	4	1	1	56.264	5.448	17.000	보충할 빵	Post goals		192→144골드 · 팔릴 때마다 1개씩 다시 구워요	192골드로 / 되돌리기			함께 적용	Recipe Cake	오늘 기준	0골드	26골드	0명	4명	0골드	472골드	-	interface/ui-shift-bid-rows-both.png
+1334x750	bid-rows-only	0.695	Supply	4	1	0	56.264	5.448	17.000	보충할 빵	Post goals		192→144골드 · 빵을 누르면 1개씩 자동으로 채워요	192골드로 / 되돌리기			가격 적용		오늘 기준	0골드	26골드	0명	4명	0골드	472골드	-	interface/ui-shift-bid-rows-only.png
+1334x750	bid-rows-back	0.695	Menu	10	1	1	56.264	5.448	17.000	메뉴판	Post menu		192→144골드 · 수요 4명 · 목표 0개	192골드로 / 되돌리기		보충 검토		Recipe Cake								-	interface/ui-shift-bid-rows-back.png
+1334x750	bid-rows-review	0.695	Supply	4	1	1	56.264	5.448	17.000	보충할 빵	Post goals		192→144골드 · 팔릴 때마다 1개씩 다시 구워요	192골드로 / 되돌리기			함께 적용	Recipe Cake	오늘 기준	0골드	26골드	0명	4명	0골드	472골드	-	interface/ui-shift-bid-rows-review.png
+1334x750	bid-rows-confirmed	0.695	Growth	6	0	1	56.264	5.556	17.000	우리 가게 키우기		딸기 케이크 144골드 · 목표 1개	확장은 하루에 한 번이에요					Grow Floor								-	interface/ui-shift-bid-rows-confirmed.png
+1334x750	aid-normal	0.695	Menu	12	1	1	56.264	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 9명 · 재료비 26골드 부족		무료 반죽 / 치즈빵	적용하기		Recipe Cake								-	interface/ui-shift-aid-normal.png
+1334x750	aid-normal-preview	0.695	Menu	12	1	1	56.264	5.448	17.000	메뉴판	Post menu		치즈빵 메뉴 · 무료 반죽 1개 시작		딸기 케이크 / 되돌리기	반죽 시작		Recipe Cheese								-	interface/ui-shift-aid-normal-preview.png
+1334x750	aid-normal-undo	0.695	Menu	12	1	1	56.264	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 9명 · 재료비 26골드 부족		무료 반죽 / 치즈빵	적용하기		Recipe Cake								-	interface/ui-shift-aid-normal-undo.png
+1334x750	aid-normal-sent	0.695	Floor	12	1	0	56.264	5.220	17.000	-	Shop door	치즈빵 메뉴 · 무료 반죽 1개	-					Bin Flour|Bin Milk								-	interface/ui-shift-aid-normal-sent.png
+1334x750	aid-normal-full	0.695	Menu	12	1	1	56.264	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 7명 · 진열 공간 필요		진열 10개 / 치즈빵	적용하기		Recipe Cake								-	interface/ui-shift-aid-normal-full.png
+1334x750	aid-normal-full-preview	0.695	Menu	12	1	1	56.264	5.448	17.000	메뉴판	Post menu		치즈빵 메뉴 · 진열 10개 · 수요 7명		딸기 케이크 / 되돌리기	적용하기		Recipe Cheese								-	interface/ui-shift-aid-normal-full-preview.png
+1334x750	aid-normal-full-undo	0.695	Menu	12	1	1	56.264	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 7명 · 진열 공간 필요		진열 10개 / 치즈빵	적용하기		Recipe Cake								-	interface/ui-shift-aid-normal-full-undo.png
+1334x750	aid-normal-full-sent	0.695	Advice	8	1	0	56.264	5.556	17.000	가게 한눈에	Next project	치즈빵 메뉴 · 목표 3개	지금													-	interface/ui-shift-aid-normal-full-sent.png
+1334x750	solo-normal-menu	0.695	Menu	11	1	1	56.264	5.808	17.000	메뉴판 · 1/7종	Post menu		판매 최대 5→0명 · 이익 0 (-42) · 1종 목표 0개			보충 검토		Recipe Cake								-	interface/ui-shift-solo-normal-menu.png
+1334x750	solo-normal-open	0.695	Supply	3	1	0	56.264	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-normal-open.png
+1334x750	solo-normal-marked	0.695	Supply	3	1	1	56.264	5.808	17.000	보충할 빵	Post goals		팔릴 때마다 1개씩 다시 구워요				보충 적용	Recipe Cake	오늘 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-normal-marked.png
+1334x750	solo-normal-cleared	0.695	Supply	3	1	0	56.264	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-normal-cleared.png
+1334x750	solo-normal-sent	0.695	Advice	8	1	0	56.264	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-normal-sent.png
+1334x750	solo-tight-menu	0.695	Menu	12	1	1	56.264	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 9명 · 재료비 1골드 부족		원가 18 / 초코 도넛	보충 검토		Recipe Cake								-	interface/ui-shift-solo-tight-menu.png
+1334x750	solo-tight-open	0.695	Supply	3	1	0	56.264	5.808	17.000	보충할 빵	Post goals		첫 반죽에 1골드 더 필요해요				목표 유지		오늘 기준	0골드	26골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-tight-open.png
+1334x750	solo-tight-marked	0.695	Supply	3	1	1	56.264	5.808	17.000	보충할 빵	Post goals		첫 반죽에 1골드 더 필요해요				목표 저장	Recipe Cake	오늘 기준	0골드	26골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-tight-marked.png
+1334x750	solo-tight-cleared	0.695	Supply	3	1	0	56.264	5.808	17.000	보충할 빵	Post goals		첫 반죽에 1골드 더 필요해요				목표 유지		오늘 기준	0골드	26골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-tight-cleared.png
+1334x750	solo-tight-sent	0.695	Advice	8	1	0	56.264	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-tight-sent.png
+1334x750	solo-empty-menu	0.695	Menu	12	1	1	56.264	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 9명 · 재료비 26골드 부족		무료 반죽 / 치즈빵	보충 검토		Recipe Cake								-	interface/ui-shift-solo-empty-menu.png
+1334x750	solo-empty-open	0.695	Supply	3	1	0	56.264	5.808	17.000	보충할 빵	Post goals		첫 반죽에 26골드 더 필요해요				목표 유지		오늘 기준	0골드	26골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-empty-open.png
+1334x750	solo-empty-marked	0.695	Supply	3	1	1	56.264	5.808	17.000	보충할 빵	Post goals		첫 반죽에 26골드 더 필요해요				목표 저장	Recipe Cake	오늘 기준	0골드	26골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-empty-marked.png
+1334x750	solo-empty-cleared	0.695	Supply	3	1	0	56.264	5.808	17.000	보충할 빵	Post goals		첫 반죽에 26골드 더 필요해요				목표 유지		오늘 기준	0골드	26골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-empty-cleared.png
+1334x750	solo-empty-sent	0.695	Advice	8	1	0	56.264	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-empty-sent.png
+1334x750	solo-full-menu	0.695	Menu	12	1	1	56.264	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 7명 · 진열 공간 필요		진열 10개 / 치즈빵	보충 검토		Recipe Cake								-	interface/ui-shift-solo-full-menu.png
+1334x750	solo-full-open	0.695	Supply	3	1	0	56.264	5.808	17.000	보충할 빵	Post goals		진열대를 한 칸 비워야 구울 수 있어요				목표 유지		오늘 기준	0골드	29골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-full-open.png
+1334x750	solo-full-marked	0.695	Supply	3	1	1	56.264	5.808	17.000	보충할 빵	Post goals		진열대를 한 칸 비워야 구울 수 있어요				목표 저장	Recipe Cake	오늘 기준	0골드	29골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-full-marked.png
+1334x750	solo-full-cleared	0.695	Supply	3	1	0	56.264	5.808	17.000	보충할 빵	Post goals		진열대를 한 칸 비워야 구울 수 있어요				목표 유지		오늘 기준	0골드	29골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-full-cleared.png
+1334x750	solo-full-sent	0.695	Advice	8	1	0	56.264	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-full-sent.png
+1334x750	solo-sample-menu	0.695	Menu	11	1	1	56.264	5.808	17.000	메뉴판 · 1/7종	Post menu		치즈빵 수요 9명 · 무료 반죽으로 시작			보충 검토		Recipe Cheese								-	interface/ui-shift-solo-sample-menu.png
+1334x750	solo-sample-open	0.695	Supply	3	1	0	56.264	5.808	17.000	보충할 빵	Post goals		첫 치즈빵은 무료 반죽으로 직접 구워요				목표 유지		오늘 기준	0골드	무료	0명	보류	0골드	보류	-	interface/ui-shift-solo-sample-open.png
+1334x750	solo-sample-marked	0.695	Supply	3	1	1	56.264	5.808	17.000	보충할 빵	Post goals		첫 치즈빵은 무료 반죽으로 직접 구워요				목표 저장	Recipe Cheese	오늘 기준	0골드	무료	0명	보류	0골드	보류	-	interface/ui-shift-solo-sample-marked.png
+1334x750	solo-sample-cleared	0.695	Supply	3	1	0	56.264	5.808	17.000	보충할 빵	Post goals		첫 치즈빵은 무료 반죽으로 직접 구워요				목표 유지		오늘 기준	0골드	무료	0명	보류	0골드	보류	-	interface/ui-shift-solo-sample-cleared.png
+1334x750	solo-sample-sent	0.695	Advice	8	1	0	56.264	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-sample-sent.png
+1334x750	solo-stock-menu	0.695	Menu	11	1	1	56.264	5.808	17.000	메뉴판 · 1/7종	Post menu		판매 최대 6→1명 · 이익 5 (-55) · 1종 목표 0개			보충 검토		Recipe Cheese								-	interface/ui-shift-solo-stock-menu.png
+1334x750	solo-stock-open	0.695	Supply	3	1	0	56.264	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	준비됨	1명	7명	5골드	35골드	-	interface/ui-shift-solo-stock-open.png
+1334x750	solo-stock-marked	0.695	Supply	3	1	1	56.264	5.808	17.000	보충할 빵	Post goals		팔릴 때마다 1개씩 다시 구워요				보충 적용	Recipe Cheese	오늘 기준	0골드	준비됨	1명	7명	5골드	35골드	-	interface/ui-shift-solo-stock-marked.png
+1334x750	solo-stock-cleared	0.695	Supply	3	1	0	56.264	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	준비됨	1명	7명	5골드	35골드	-	interface/ui-shift-solo-stock-cleared.png
+1334x750	solo-stock-sent	0.695	Advice	8	1	0	56.264	5.556	17.000	가게 한눈에	Next project	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-stock-sent.png
+1334x750	solo-later-menu	0.695	Menu	11	1	1	56.264	5.808	17.000	메뉴판 · 1/7종	Post menu		내일 판매 최대 3→0명 · 이익 0 (-21) · 1종 목표 0개			보충 검토		Recipe Cake								-	interface/ui-shift-solo-later-menu.png
+1334x750	solo-later-open	0.695	Supply	3	1	0	56.264	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		내일 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-later-open.png
+1334x750	solo-later-marked	0.695	Supply	3	1	1	56.264	5.808	17.000	보충할 빵	Post goals		팔릴 때마다 1개씩 다시 구워요				보충 적용	Recipe Cake	내일 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-later-marked.png
+1334x750	solo-later-cleared	0.695	Supply	3	1	0	56.264	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		내일 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-later-cleared.png
+1334x750	solo-later-sent	0.695	Advice	8	1	0	56.264	5.556	17.000	가게 한눈에	Next project	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-later-sent.png
+1334x750	solo-mixed-menu	0.695	Menu	11	1	2	56.264	5.808	17.000	메뉴판 · 2/7종	Post menu		판매 최대 5→6명 · 이익 72 (+30) · 1종 목표 0개			보충 검토		Recipe Cake|Recipe Croissant								-	interface/ui-shift-solo-mixed-menu.png
+1334x750	solo-mixed-open	0.695	Supply	3	1	0	56.264	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	26골드	6명	9명	72골드	354골드	-	interface/ui-shift-solo-mixed-open.png
+1334x750	solo-mixed-marked	0.695	Supply	3	1	1	56.264	5.808	17.000	보충할 빵	Post goals		팔릴 때마다 1개씩 다시 구워요				보충 적용	Recipe Cake	오늘 기준	0골드	26골드	6명	9명	72골드	354골드	-	interface/ui-shift-solo-mixed-marked.png
+1334x750	solo-mixed-cleared	0.695	Supply	3	1	0	56.264	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	26골드	6명	9명	72골드	354골드	-	interface/ui-shift-solo-mixed-cleared.png
+1334x750	solo-mixed-sent	0.695	Advice	8	1	0	56.264	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-mixed-sent.png
+1334x750	solo-short-menu	0.695	Menu	11	1	1	56.264	5.808	17.000	메뉴판 · 1/7종	Post menu		판매 최대 5→0명 · 이익 0 (-42) · 1종 목표 0개			보충 검토		Recipe Cake								-	interface/ui-shift-solo-short-menu.png
+1334x750	solo-short-open	0.695	Supply	3	1	0	56.264	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-short-open.png
+1334x750	solo-short-marked	0.695	Supply	3	1	1	56.264	5.808	17.000	보충할 빵	Post goals		팔릴 때마다 1개씩 다시 구워요				보충 적용	Recipe Cake	오늘 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-short-marked.png
+1334x750	solo-short-cleared	0.695	Supply	3	1	0	56.264	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-short-cleared.png
+1334x750	solo-short-sent	0.695	Advice	8	1	0	56.264	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-short-sent.png
+1334x750	solo-both-menu	0.695	Menu	11	1	2	56.264	5.808	17.000	메뉴판 · 2/7종	Post menu		판매 최대 3→0명 · 이익 0 (-18) · 2종 목표 0개			보충 검토		Recipe Cake|Recipe Croissant								-	interface/ui-shift-solo-both-menu.png
+1334x750	solo-both-open	0.695	Supply	4	1	0	56.264	5.808	17.000	보충할 빵	Post goals		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.				목표 유지									-	interface/ui-shift-solo-both-open.png
+1334x750	solo-both-marked	0.695	Supply	4	1	1	56.264	5.808	17.000	보충할 빵	Post goals		목표 1개씩 1종 · 판매 최대 0→3명 · 진열 여유 9칸				보충 적용	Recipe Cake								-	interface/ui-shift-solo-both-marked.png
+1334x750	solo-both-cleared	0.695	Supply	4	1	0	56.264	5.808	17.000	보충할 빵	Post goals		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.				목표 유지									-	interface/ui-shift-solo-both-cleared.png
+1334x750	solo-both-sent	0.695	Advice	8	1	0	56.264	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-both-sent.png
+1792x828	bid-rows-book	0.846	Book	11	0	1	56.253	5.808	17.000	메뉴와 가격			빵을 눌러 가격과 목표 재고를 정해요.					Recipe Cheese								-	interface/ui-shift-bid-rows-book.png
+1792x828	bid-rows-menu	0.846	Menu	9	0	0	56.253	5.808	17.000	메뉴판 · 기본			최대 7종 · 빵을 골라 이익을 비교해요.			적용하기										-	interface/ui-shift-bid-rows-menu.png
+1792x828	bid-rows-pick	0.846	Menu	10	1	1	56.253	5.448	17.000	메뉴판	Post menu		딸기 케이크 예산 초과 · 192골드 수요 0명	수요 4명 / 144골드 보기		적용하기		Recipe Cake								-	interface/ui-shift-bid-rows-pick.png
+1792x828	bid-rows-quote	0.846	Menu	10	1	1	56.253	5.448	17.000	메뉴판	Post menu		192→144골드 · 수요 4명 · 직접 4개 굽기	192골드로 / 되돌리기		적용하기		Recipe Cake								-	interface/ui-shift-bid-rows-quote.png
+1792x828	bid-rows-revert	0.846	Menu	10	1	1	56.253	5.448	17.000	메뉴판	Post menu		딸기 케이크 예산 초과 · 192골드 수요 0명	수요 4명 / 144골드 보기		적용하기		Recipe Cake								-	interface/ui-shift-bid-rows-revert.png
+1792x828	bid-rows-cancel	0.846	Menu	10	1	1	56.253	5.448	17.000	메뉴판	Post menu		딸기 케이크 예산 초과 · 192골드 수요 0명	수요 4명 / 144골드 보기		적용하기		Recipe Cake								-	interface/ui-shift-bid-rows-cancel.png
+1792x828	bid-rows-priced	0.846	Growth	6	0	1	56.253	5.556	17.000	우리 가게 키우기		딸기 케이크 144골드 · 목표 10개	확장은 하루에 한 번이에요					Grow Floor								-	interface/ui-shift-bid-rows-priced.png
+1792x828	bid-rows-1-open	0.846	Supply	4	1	0	56.253	5.448	17.000	보충할 빵	Post goals		192골드에 살 손님이 없어요 · 가격을 비교해요	수요 4명 / 144골드 보기			목표 유지		오늘 기준	0골드	26골드	0명	0명	0골드	0골드	-	interface/ui-shift-bid-rows-1-open.png
+1792x828	bid-rows-1-marked	0.846	Supply	4	1	1	56.253	5.448	17.000	보충할 빵	Post goals		192골드에 살 손님 0명 · 구우면 26골드가 들어요	수요 4명 / 144골드 보기			보충 적용	Recipe Cake	오늘 기준	0골드	26골드	0명	0명	0골드	0골드	-	interface/ui-shift-bid-rows-1-marked.png
+1792x828	bid-rows-both	0.846	Supply	4	1	1	56.253	5.448	17.000	보충할 빵	Post goals		192→144골드 · 팔릴 때마다 1개씩 다시 구워요	192골드로 / 되돌리기			함께 적용	Recipe Cake	오늘 기준	0골드	26골드	0명	4명	0골드	472골드	-	interface/ui-shift-bid-rows-both.png
+1792x828	bid-rows-only	0.846	Supply	4	1	0	56.253	5.448	17.000	보충할 빵	Post goals		192→144골드 · 빵을 누르면 1개씩 자동으로 채워요	192골드로 / 되돌리기			가격 적용		오늘 기준	0골드	26골드	0명	4명	0골드	472골드	-	interface/ui-shift-bid-rows-only.png
+1792x828	bid-rows-back	0.846	Menu	10	1	1	56.253	5.448	17.000	메뉴판	Post menu		192→144골드 · 수요 4명 · 목표 0개	192골드로 / 되돌리기		보충 검토		Recipe Cake								-	interface/ui-shift-bid-rows-back.png
+1792x828	bid-rows-review	0.846	Supply	4	1	1	56.253	5.448	17.000	보충할 빵	Post goals		192→144골드 · 팔릴 때마다 1개씩 다시 구워요	192골드로 / 되돌리기			함께 적용	Recipe Cake	오늘 기준	0골드	26골드	0명	4명	0골드	472골드	-	interface/ui-shift-bid-rows-review.png
+1792x828	bid-rows-confirmed	0.846	Growth	6	0	1	56.253	5.556	17.000	우리 가게 키우기		딸기 케이크 144골드 · 목표 1개	확장은 하루에 한 번이에요					Grow Floor								-	interface/ui-shift-bid-rows-confirmed.png
+1792x828	aid-normal	0.846	Menu	12	1	1	56.253	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 9명 · 재료비 26골드 부족		무료 반죽 / 치즈빵	적용하기		Recipe Cake								-	interface/ui-shift-aid-normal.png
+1792x828	aid-normal-preview	0.846	Menu	12	1	1	56.253	5.448	17.000	메뉴판	Post menu		치즈빵 메뉴 · 무료 반죽 1개 시작		딸기 케이크 / 되돌리기	반죽 시작		Recipe Cheese								-	interface/ui-shift-aid-normal-preview.png
+1792x828	aid-normal-undo	0.846	Menu	12	1	1	56.253	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 9명 · 재료비 26골드 부족		무료 반죽 / 치즈빵	적용하기		Recipe Cake								-	interface/ui-shift-aid-normal-undo.png
+1792x828	aid-normal-sent	0.846	Floor	12	1	0	56.253	5.220	17.000	-	Shop door	치즈빵 메뉴 · 무료 반죽 1개	-					Bin Flour|Bin Milk								-	interface/ui-shift-aid-normal-sent.png
+1792x828	aid-normal-full	0.846	Menu	12	1	1	56.253	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 7명 · 진열 공간 필요		진열 10개 / 치즈빵	적용하기		Recipe Cake								-	interface/ui-shift-aid-normal-full.png
+1792x828	aid-normal-full-preview	0.846	Menu	12	1	1	56.253	5.448	17.000	메뉴판	Post menu		치즈빵 메뉴 · 진열 10개 · 수요 7명		딸기 케이크 / 되돌리기	적용하기		Recipe Cheese								-	interface/ui-shift-aid-normal-full-preview.png
+1792x828	aid-normal-full-undo	0.846	Menu	12	1	1	56.253	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 7명 · 진열 공간 필요		진열 10개 / 치즈빵	적용하기		Recipe Cake								-	interface/ui-shift-aid-normal-full-undo.png
+1792x828	aid-normal-full-sent	0.846	Advice	8	1	0	56.253	5.556	17.000	가게 한눈에	Next project	치즈빵 메뉴 · 목표 3개	지금													-	interface/ui-shift-aid-normal-full-sent.png
+1792x828	solo-normal-menu	0.846	Menu	11	1	1	56.253	5.808	17.000	메뉴판 · 1/7종	Post menu		판매 최대 5→0명 · 이익 0 (-42) · 1종 목표 0개			보충 검토		Recipe Cake								-	interface/ui-shift-solo-normal-menu.png
+1792x828	solo-normal-open	0.846	Supply	3	1	0	56.253	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-normal-open.png
+1792x828	solo-normal-marked	0.846	Supply	3	1	1	56.253	5.808	17.000	보충할 빵	Post goals		팔릴 때마다 1개씩 다시 구워요				보충 적용	Recipe Cake	오늘 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-normal-marked.png
+1792x828	solo-normal-cleared	0.846	Supply	3	1	0	56.253	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-normal-cleared.png
+1792x828	solo-normal-sent	0.846	Advice	8	1	0	56.253	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-normal-sent.png
+1792x828	solo-tight-menu	0.846	Menu	12	1	1	56.253	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 9명 · 재료비 1골드 부족		원가 18 / 초코 도넛	보충 검토		Recipe Cake								-	interface/ui-shift-solo-tight-menu.png
+1792x828	solo-tight-open	0.846	Supply	3	1	0	56.253	5.808	17.000	보충할 빵	Post goals		첫 반죽에 1골드 더 필요해요				목표 유지		오늘 기준	0골드	26골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-tight-open.png
+1792x828	solo-tight-marked	0.846	Supply	3	1	1	56.253	5.808	17.000	보충할 빵	Post goals		첫 반죽에 1골드 더 필요해요				목표 저장	Recipe Cake	오늘 기준	0골드	26골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-tight-marked.png
+1792x828	solo-tight-cleared	0.846	Supply	3	1	0	56.253	5.808	17.000	보충할 빵	Post goals		첫 반죽에 1골드 더 필요해요				목표 유지		오늘 기준	0골드	26골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-tight-cleared.png
+1792x828	solo-tight-sent	0.846	Advice	8	1	0	56.253	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-tight-sent.png
+1792x828	solo-empty-menu	0.846	Menu	12	1	1	56.253	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 9명 · 재료비 26골드 부족		무료 반죽 / 치즈빵	보충 검토		Recipe Cake								-	interface/ui-shift-solo-empty-menu.png
+1792x828	solo-empty-open	0.846	Supply	3	1	0	56.253	5.808	17.000	보충할 빵	Post goals		첫 반죽에 26골드 더 필요해요				목표 유지		오늘 기준	0골드	26골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-empty-open.png
+1792x828	solo-empty-marked	0.846	Supply	3	1	1	56.253	5.808	17.000	보충할 빵	Post goals		첫 반죽에 26골드 더 필요해요				목표 저장	Recipe Cake	오늘 기준	0골드	26골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-empty-marked.png
+1792x828	solo-empty-cleared	0.846	Supply	3	1	0	56.253	5.808	17.000	보충할 빵	Post goals		첫 반죽에 26골드 더 필요해요				목표 유지		오늘 기준	0골드	26골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-empty-cleared.png
+1792x828	solo-empty-sent	0.846	Advice	8	1	0	56.253	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-empty-sent.png
+1792x828	solo-full-menu	0.846	Menu	12	1	1	56.253	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 7명 · 진열 공간 필요		진열 10개 / 치즈빵	보충 검토		Recipe Cake								-	interface/ui-shift-solo-full-menu.png
+1792x828	solo-full-open	0.846	Supply	3	1	0	56.253	5.808	17.000	보충할 빵	Post goals		진열대를 한 칸 비워야 구울 수 있어요				목표 유지		오늘 기준	0골드	29골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-full-open.png
+1792x828	solo-full-marked	0.846	Supply	3	1	1	56.253	5.808	17.000	보충할 빵	Post goals		진열대를 한 칸 비워야 구울 수 있어요				목표 저장	Recipe Cake	오늘 기준	0골드	29골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-full-marked.png
+1792x828	solo-full-cleared	0.846	Supply	3	1	0	56.253	5.808	17.000	보충할 빵	Post goals		진열대를 한 칸 비워야 구울 수 있어요				목표 유지		오늘 기준	0골드	29골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-full-cleared.png
+1792x828	solo-full-sent	0.846	Advice	8	1	0	56.253	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-full-sent.png
+1792x828	solo-sample-menu	0.846	Menu	11	1	1	56.253	5.808	17.000	메뉴판 · 1/7종	Post menu		치즈빵 수요 9명 · 무료 반죽으로 시작			보충 검토		Recipe Cheese								-	interface/ui-shift-solo-sample-menu.png
+1792x828	solo-sample-open	0.846	Supply	3	1	0	56.253	5.808	17.000	보충할 빵	Post goals		첫 치즈빵은 무료 반죽으로 직접 구워요				목표 유지		오늘 기준	0골드	무료	0명	보류	0골드	보류	-	interface/ui-shift-solo-sample-open.png
+1792x828	solo-sample-marked	0.846	Supply	3	1	1	56.253	5.808	17.000	보충할 빵	Post goals		첫 치즈빵은 무료 반죽으로 직접 구워요				목표 저장	Recipe Cheese	오늘 기준	0골드	무료	0명	보류	0골드	보류	-	interface/ui-shift-solo-sample-marked.png
+1792x828	solo-sample-cleared	0.846	Supply	3	1	0	56.253	5.808	17.000	보충할 빵	Post goals		첫 치즈빵은 무료 반죽으로 직접 구워요				목표 유지		오늘 기준	0골드	무료	0명	보류	0골드	보류	-	interface/ui-shift-solo-sample-cleared.png
+1792x828	solo-sample-sent	0.846	Advice	8	1	0	56.253	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-sample-sent.png
+1792x828	solo-stock-menu	0.846	Menu	11	1	1	56.253	5.808	17.000	메뉴판 · 1/7종	Post menu		판매 최대 6→1명 · 이익 5 (-55) · 1종 목표 0개			보충 검토		Recipe Cheese								-	interface/ui-shift-solo-stock-menu.png
+1792x828	solo-stock-open	0.846	Supply	3	1	0	56.253	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	준비됨	1명	7명	5골드	35골드	-	interface/ui-shift-solo-stock-open.png
+1792x828	solo-stock-marked	0.846	Supply	3	1	1	56.253	5.808	17.000	보충할 빵	Post goals		팔릴 때마다 1개씩 다시 구워요				보충 적용	Recipe Cheese	오늘 기준	0골드	준비됨	1명	7명	5골드	35골드	-	interface/ui-shift-solo-stock-marked.png
+1792x828	solo-stock-cleared	0.846	Supply	3	1	0	56.253	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	준비됨	1명	7명	5골드	35골드	-	interface/ui-shift-solo-stock-cleared.png
+1792x828	solo-stock-sent	0.846	Advice	8	1	0	56.253	5.556	17.000	가게 한눈에	Next project	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-stock-sent.png
+1792x828	solo-later-menu	0.846	Menu	11	1	1	56.253	5.808	17.000	메뉴판 · 1/7종	Post menu		내일 판매 최대 3→0명 · 이익 0 (-21) · 1종 목표 0개			보충 검토		Recipe Cake								-	interface/ui-shift-solo-later-menu.png
+1792x828	solo-later-open	0.846	Supply	3	1	0	56.253	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		내일 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-later-open.png
+1792x828	solo-later-marked	0.846	Supply	3	1	1	56.253	5.808	17.000	보충할 빵	Post goals		팔릴 때마다 1개씩 다시 구워요				보충 적용	Recipe Cake	내일 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-later-marked.png
+1792x828	solo-later-cleared	0.846	Supply	3	1	0	56.253	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		내일 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-later-cleared.png
+1792x828	solo-later-sent	0.846	Advice	8	1	0	56.253	5.556	17.000	가게 한눈에	Next project	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-later-sent.png
+1792x828	solo-mixed-menu	0.846	Menu	11	1	2	56.253	5.808	17.000	메뉴판 · 2/7종	Post menu		판매 최대 5→6명 · 이익 72 (+30) · 1종 목표 0개			보충 검토		Recipe Cake|Recipe Croissant								-	interface/ui-shift-solo-mixed-menu.png
+1792x828	solo-mixed-open	0.846	Supply	3	1	0	56.253	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	26골드	6명	9명	72골드	354골드	-	interface/ui-shift-solo-mixed-open.png
+1792x828	solo-mixed-marked	0.846	Supply	3	1	1	56.253	5.808	17.000	보충할 빵	Post goals		팔릴 때마다 1개씩 다시 구워요				보충 적용	Recipe Cake	오늘 기준	0골드	26골드	6명	9명	72골드	354골드	-	interface/ui-shift-solo-mixed-marked.png
+1792x828	solo-mixed-cleared	0.846	Supply	3	1	0	56.253	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	26골드	6명	9명	72골드	354골드	-	interface/ui-shift-solo-mixed-cleared.png
+1792x828	solo-mixed-sent	0.846	Advice	8	1	0	56.253	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-mixed-sent.png
+1792x828	solo-short-menu	0.846	Menu	11	1	1	56.253	5.808	17.000	메뉴판 · 1/7종	Post menu		판매 최대 5→0명 · 이익 0 (-42) · 1종 목표 0개			보충 검토		Recipe Cake								-	interface/ui-shift-solo-short-menu.png
+1792x828	solo-short-open	0.846	Supply	3	1	0	56.253	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-short-open.png
+1792x828	solo-short-marked	0.846	Supply	3	1	1	56.253	5.808	17.000	보충할 빵	Post goals		팔릴 때마다 1개씩 다시 구워요				보충 적용	Recipe Cake	오늘 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-short-marked.png
+1792x828	solo-short-cleared	0.846	Supply	3	1	0	56.253	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-short-cleared.png
+1792x828	solo-short-sent	0.846	Advice	8	1	0	56.253	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-short-sent.png
+1792x828	solo-both-menu	0.846	Menu	11	1	2	56.253	5.808	17.000	메뉴판 · 2/7종	Post menu		판매 최대 3→0명 · 이익 0 (-18) · 2종 목표 0개			보충 검토		Recipe Cake|Recipe Croissant								-	interface/ui-shift-solo-both-menu.png
+1792x828	solo-both-open	0.846	Supply	4	1	0	56.253	5.808	17.000	보충할 빵	Post goals		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.				목표 유지									-	interface/ui-shift-solo-both-open.png
+1792x828	solo-both-marked	0.846	Supply	4	1	1	56.253	5.808	17.000	보충할 빵	Post goals		목표 1개씩 1종 · 판매 최대 0→3명 · 진열 여유 9칸				보충 적용	Recipe Cake								-	interface/ui-shift-solo-both-marked.png
+1792x828	solo-both-cleared	0.846	Supply	4	1	0	56.253	5.808	17.000	보충할 빵	Post goals		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.				목표 유지									-	interface/ui-shift-solo-both-cleared.png
+1792x828	solo-both-sent	0.846	Advice	8	1	0	56.253	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-both-sent.png
+1920x1080	bid-rows-book	1.000	Book	11	0	1	56.000	5.808	17.000	메뉴와 가격			빵을 눌러 가격과 목표 재고를 정해요.					Recipe Cheese								-	interface/ui-shift-bid-rows-book.png
+1920x1080	bid-rows-menu	1.000	Menu	9	0	0	56.000	5.808	17.000	메뉴판 · 기본			최대 7종 · 빵을 골라 이익을 비교해요.			적용하기										-	interface/ui-shift-bid-rows-menu.png
+1920x1080	bid-rows-pick	1.000	Menu	10	1	1	56.000	5.448	17.000	메뉴판	Post menu		딸기 케이크 예산 초과 · 192골드 수요 0명	수요 4명 / 144골드 보기		적용하기		Recipe Cake								-	interface/ui-shift-bid-rows-pick.png
+1920x1080	bid-rows-quote	1.000	Menu	10	1	1	56.000	5.448	17.000	메뉴판	Post menu		192→144골드 · 수요 4명 · 직접 4개 굽기	192골드로 / 되돌리기		적용하기		Recipe Cake								-	interface/ui-shift-bid-rows-quote.png
+1920x1080	bid-rows-revert	1.000	Menu	10	1	1	56.000	5.448	17.000	메뉴판	Post menu		딸기 케이크 예산 초과 · 192골드 수요 0명	수요 4명 / 144골드 보기		적용하기		Recipe Cake								-	interface/ui-shift-bid-rows-revert.png
+1920x1080	bid-rows-cancel	1.000	Menu	10	1	1	56.000	5.448	17.000	메뉴판	Post menu		딸기 케이크 예산 초과 · 192골드 수요 0명	수요 4명 / 144골드 보기		적용하기		Recipe Cake								-	interface/ui-shift-bid-rows-cancel.png
+1920x1080	bid-rows-priced	1.000	Growth	6	0	1	56.000	7.841	17.000	우리 가게 키우기		딸기 케이크 144골드 · 목표 10개	확장은 하루에 한 번이에요					Grow Floor								-	interface/ui-shift-bid-rows-priced.png
+1920x1080	bid-rows-1-open	1.000	Supply	4	1	0	56.000	5.448	17.000	보충할 빵	Post goals		192골드에 살 손님이 없어요 · 가격을 비교해요	수요 4명 / 144골드 보기			목표 유지		오늘 기준	0골드	26골드	0명	0명	0골드	0골드	-	interface/ui-shift-bid-rows-1-open.png
+1920x1080	bid-rows-1-marked	1.000	Supply	4	1	1	56.000	5.448	17.000	보충할 빵	Post goals		192골드에 살 손님 0명 · 구우면 26골드가 들어요	수요 4명 / 144골드 보기			보충 적용	Recipe Cake	오늘 기준	0골드	26골드	0명	0명	0골드	0골드	-	interface/ui-shift-bid-rows-1-marked.png
+1920x1080	bid-rows-both	1.000	Supply	4	1	1	56.000	5.448	17.000	보충할 빵	Post goals		192→144골드 · 팔릴 때마다 1개씩 다시 구워요	192골드로 / 되돌리기			함께 적용	Recipe Cake	오늘 기준	0골드	26골드	0명	4명	0골드	472골드	-	interface/ui-shift-bid-rows-both.png
+1920x1080	bid-rows-only	1.000	Supply	4	1	0	56.000	5.448	17.000	보충할 빵	Post goals		192→144골드 · 빵을 누르면 1개씩 자동으로 채워요	192골드로 / 되돌리기			가격 적용		오늘 기준	0골드	26골드	0명	4명	0골드	472골드	-	interface/ui-shift-bid-rows-only.png
+1920x1080	bid-rows-back	1.000	Menu	10	1	1	56.000	5.448	17.000	메뉴판	Post menu		192→144골드 · 수요 4명 · 목표 0개	192골드로 / 되돌리기		보충 검토		Recipe Cake								-	interface/ui-shift-bid-rows-back.png
+1920x1080	bid-rows-review	1.000	Supply	4	1	1	56.000	5.448	17.000	보충할 빵	Post goals		192→144골드 · 팔릴 때마다 1개씩 다시 구워요	192골드로 / 되돌리기			함께 적용	Recipe Cake	오늘 기준	0골드	26골드	0명	4명	0골드	472골드	-	interface/ui-shift-bid-rows-review.png
+1920x1080	bid-rows-confirmed	1.000	Growth	6	0	1	56.000	7.725	17.000	우리 가게 키우기		딸기 케이크 144골드 · 목표 1개	확장은 하루에 한 번이에요					Grow Floor								-	interface/ui-shift-bid-rows-confirmed.png
+1920x1080	aid-normal	1.000	Menu	12	1	1	56.000	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 9명 · 재료비 26골드 부족		무료 반죽 / 치즈빵	적용하기		Recipe Cake								-	interface/ui-shift-aid-normal.png
+1920x1080	aid-normal-preview	1.000	Menu	12	1	1	56.000	5.448	17.000	메뉴판	Post menu		치즈빵 메뉴 · 무료 반죽 1개 시작		딸기 케이크 / 되돌리기	반죽 시작		Recipe Cheese								-	interface/ui-shift-aid-normal-preview.png
+1920x1080	aid-normal-undo	1.000	Menu	12	1	1	56.000	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 9명 · 재료비 26골드 부족		무료 반죽 / 치즈빵	적용하기		Recipe Cake								-	interface/ui-shift-aid-normal-undo.png
+1920x1080	aid-normal-sent	1.000	Floor	12	1	0	64.000	5.220	17.000	-	Shop door	치즈빵 메뉴 · 무료 반죽 1개	-					Bin Flour|Bin Milk								-	interface/ui-shift-aid-normal-sent.png
+1920x1080	aid-normal-full	1.000	Menu	12	1	1	56.000	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 7명 · 진열 공간 필요		진열 10개 / 치즈빵	적용하기		Recipe Cake								-	interface/ui-shift-aid-normal-full.png
+1920x1080	aid-normal-full-preview	1.000	Menu	12	1	1	56.000	5.448	17.000	메뉴판	Post menu		치즈빵 메뉴 · 진열 10개 · 수요 7명		딸기 케이크 / 되돌리기	적용하기		Recipe Cheese								-	interface/ui-shift-aid-normal-full-preview.png
+1920x1080	aid-normal-full-undo	1.000	Menu	12	1	1	56.000	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 7명 · 진열 공간 필요		진열 10개 / 치즈빵	적용하기		Recipe Cake								-	interface/ui-shift-aid-normal-full-undo.png
+1920x1080	aid-normal-full-sent	1.000	Advice	8	1	0	56.000	5.808	17.000	가게 한눈에	Next project	치즈빵 메뉴 · 목표 3개	지금													-	interface/ui-shift-aid-normal-full-sent.png
+1920x1080	solo-normal-menu	1.000	Menu	11	1	1	56.000	5.808	17.000	메뉴판 · 1/7종	Post menu		판매 최대 5→0명 · 이익 0 (-42) · 1종 목표 0개			보충 검토		Recipe Cake								-	interface/ui-shift-solo-normal-menu.png
+1920x1080	solo-normal-open	1.000	Supply	3	1	0	56.000	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-normal-open.png
+1920x1080	solo-normal-marked	1.000	Supply	3	1	1	56.000	5.808	17.000	보충할 빵	Post goals		팔릴 때마다 1개씩 다시 구워요				보충 적용	Recipe Cake	오늘 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-normal-marked.png
+1920x1080	solo-normal-cleared	1.000	Supply	3	1	0	56.000	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-normal-cleared.png
+1920x1080	solo-normal-sent	1.000	Advice	8	1	0	56.000	5.808	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-normal-sent.png
+1920x1080	solo-tight-menu	1.000	Menu	12	1	1	56.000	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 9명 · 재료비 1골드 부족		원가 18 / 초코 도넛	보충 검토		Recipe Cake								-	interface/ui-shift-solo-tight-menu.png
+1920x1080	solo-tight-open	1.000	Supply	3	1	0	56.000	5.808	17.000	보충할 빵	Post goals		첫 반죽에 1골드 더 필요해요				목표 유지		오늘 기준	0골드	26골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-tight-open.png
+1920x1080	solo-tight-marked	1.000	Supply	3	1	1	56.000	5.808	17.000	보충할 빵	Post goals		첫 반죽에 1골드 더 필요해요				목표 저장	Recipe Cake	오늘 기준	0골드	26골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-tight-marked.png
+1920x1080	solo-tight-cleared	1.000	Supply	3	1	0	56.000	5.808	17.000	보충할 빵	Post goals		첫 반죽에 1골드 더 필요해요				목표 유지		오늘 기준	0골드	26골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-tight-cleared.png
+1920x1080	solo-tight-sent	1.000	Advice	8	1	0	56.000	5.808	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-tight-sent.png
+1920x1080	solo-empty-menu	1.000	Menu	12	1	1	56.000	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 9명 · 재료비 26골드 부족		무료 반죽 / 치즈빵	보충 검토		Recipe Cake								-	interface/ui-shift-solo-empty-menu.png
+1920x1080	solo-empty-open	1.000	Supply	3	1	0	56.000	5.808	17.000	보충할 빵	Post goals		첫 반죽에 26골드 더 필요해요				목표 유지		오늘 기준	0골드	26골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-empty-open.png
+1920x1080	solo-empty-marked	1.000	Supply	3	1	1	56.000	5.808	17.000	보충할 빵	Post goals		첫 반죽에 26골드 더 필요해요				목표 저장	Recipe Cake	오늘 기준	0골드	26골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-empty-marked.png
+1920x1080	solo-empty-cleared	1.000	Supply	3	1	0	56.000	5.808	17.000	보충할 빵	Post goals		첫 반죽에 26골드 더 필요해요				목표 유지		오늘 기준	0골드	26골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-empty-cleared.png
+1920x1080	solo-empty-sent	1.000	Advice	8	1	0	56.000	5.808	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-empty-sent.png
+1920x1080	solo-full-menu	1.000	Menu	12	1	1	56.000	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 7명 · 진열 공간 필요		진열 10개 / 치즈빵	보충 검토		Recipe Cake								-	interface/ui-shift-solo-full-menu.png
+1920x1080	solo-full-open	1.000	Supply	3	1	0	56.000	5.808	17.000	보충할 빵	Post goals		진열대를 한 칸 비워야 구울 수 있어요				목표 유지		오늘 기준	0골드	29골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-full-open.png
+1920x1080	solo-full-marked	1.000	Supply	3	1	1	56.000	5.808	17.000	보충할 빵	Post goals		진열대를 한 칸 비워야 구울 수 있어요				목표 저장	Recipe Cake	오늘 기준	0골드	29골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-full-marked.png
+1920x1080	solo-full-cleared	1.000	Supply	3	1	0	56.000	5.808	17.000	보충할 빵	Post goals		진열대를 한 칸 비워야 구울 수 있어요				목표 유지		오늘 기준	0골드	29골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-full-cleared.png
+1920x1080	solo-full-sent	1.000	Advice	8	1	0	56.000	5.808	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-full-sent.png
+1920x1080	solo-sample-menu	1.000	Menu	11	1	1	56.000	5.808	17.000	메뉴판 · 1/7종	Post menu		치즈빵 수요 9명 · 무료 반죽으로 시작			보충 검토		Recipe Cheese								-	interface/ui-shift-solo-sample-menu.png
+1920x1080	solo-sample-open	1.000	Supply	3	1	0	56.000	5.808	17.000	보충할 빵	Post goals		첫 치즈빵은 무료 반죽으로 직접 구워요				목표 유지		오늘 기준	0골드	무료	0명	보류	0골드	보류	-	interface/ui-shift-solo-sample-open.png
+1920x1080	solo-sample-marked	1.000	Supply	3	1	1	56.000	5.808	17.000	보충할 빵	Post goals		첫 치즈빵은 무료 반죽으로 직접 구워요				목표 저장	Recipe Cheese	오늘 기준	0골드	무료	0명	보류	0골드	보류	-	interface/ui-shift-solo-sample-marked.png
+1920x1080	solo-sample-cleared	1.000	Supply	3	1	0	56.000	5.808	17.000	보충할 빵	Post goals		첫 치즈빵은 무료 반죽으로 직접 구워요				목표 유지		오늘 기준	0골드	무료	0명	보류	0골드	보류	-	interface/ui-shift-solo-sample-cleared.png
+1920x1080	solo-sample-sent	1.000	Advice	8	1	0	56.000	5.808	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-sample-sent.png
+1920x1080	solo-stock-menu	1.000	Menu	11	1	1	56.000	5.808	17.000	메뉴판 · 1/7종	Post menu		판매 최대 6→1명 · 이익 5 (-55) · 1종 목표 0개			보충 검토		Recipe Cheese								-	interface/ui-shift-solo-stock-menu.png
+1920x1080	solo-stock-open	1.000	Supply	3	1	0	56.000	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	준비됨	1명	7명	5골드	35골드	-	interface/ui-shift-solo-stock-open.png
+1920x1080	solo-stock-marked	1.000	Supply	3	1	1	56.000	5.808	17.000	보충할 빵	Post goals		팔릴 때마다 1개씩 다시 구워요				보충 적용	Recipe Cheese	오늘 기준	0골드	준비됨	1명	7명	5골드	35골드	-	interface/ui-shift-solo-stock-marked.png
+1920x1080	solo-stock-cleared	1.000	Supply	3	1	0	56.000	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	준비됨	1명	7명	5골드	35골드	-	interface/ui-shift-solo-stock-cleared.png
+1920x1080	solo-stock-sent	1.000	Advice	8	1	0	56.000	5.808	17.000	가게 한눈에	Next project	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-stock-sent.png
+1920x1080	solo-later-menu	1.000	Menu	11	1	1	56.000	5.808	17.000	메뉴판 · 1/7종	Post menu		내일 판매 최대 3→0명 · 이익 0 (-21) · 1종 목표 0개			보충 검토		Recipe Cake								-	interface/ui-shift-solo-later-menu.png
+1920x1080	solo-later-open	1.000	Supply	3	1	0	56.000	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		내일 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-later-open.png
+1920x1080	solo-later-marked	1.000	Supply	3	1	1	56.000	5.808	17.000	보충할 빵	Post goals		팔릴 때마다 1개씩 다시 구워요				보충 적용	Recipe Cake	내일 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-later-marked.png
+1920x1080	solo-later-cleared	1.000	Supply	3	1	0	56.000	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		내일 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-later-cleared.png
+1920x1080	solo-later-sent	1.000	Advice	8	1	0	56.000	5.808	17.000	가게 한눈에	Next project	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-later-sent.png
+1920x1080	solo-mixed-menu	1.000	Menu	11	1	2	56.000	5.808	17.000	메뉴판 · 2/7종	Post menu		판매 최대 5→6명 · 이익 72 (+30) · 1종 목표 0개			보충 검토		Recipe Cake|Recipe Croissant								-	interface/ui-shift-solo-mixed-menu.png
+1920x1080	solo-mixed-open	1.000	Supply	3	1	0	56.000	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	26골드	6명	9명	72골드	354골드	-	interface/ui-shift-solo-mixed-open.png
+1920x1080	solo-mixed-marked	1.000	Supply	3	1	1	56.000	5.808	17.000	보충할 빵	Post goals		팔릴 때마다 1개씩 다시 구워요				보충 적용	Recipe Cake	오늘 기준	0골드	26골드	6명	9명	72골드	354골드	-	interface/ui-shift-solo-mixed-marked.png
+1920x1080	solo-mixed-cleared	1.000	Supply	3	1	0	56.000	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	26골드	6명	9명	72골드	354골드	-	interface/ui-shift-solo-mixed-cleared.png
+1920x1080	solo-mixed-sent	1.000	Advice	8	1	0	56.000	5.808	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-mixed-sent.png
+1920x1080	solo-short-menu	1.000	Menu	11	1	1	56.000	5.808	17.000	메뉴판 · 1/7종	Post menu		판매 최대 5→0명 · 이익 0 (-42) · 1종 목표 0개			보충 검토		Recipe Cake								-	interface/ui-shift-solo-short-menu.png
+1920x1080	solo-short-open	1.000	Supply	3	1	0	56.000	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-short-open.png
+1920x1080	solo-short-marked	1.000	Supply	3	1	1	56.000	5.808	17.000	보충할 빵	Post goals		팔릴 때마다 1개씩 다시 구워요				보충 적용	Recipe Cake	오늘 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-short-marked.png
+1920x1080	solo-short-cleared	1.000	Supply	3	1	0	56.000	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-short-cleared.png
+1920x1080	solo-short-sent	1.000	Advice	8	1	0	56.000	5.808	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-short-sent.png
+1920x1080	solo-both-menu	1.000	Menu	11	1	2	56.000	5.808	17.000	메뉴판 · 2/7종	Post menu		판매 최대 3→0명 · 이익 0 (-18) · 2종 목표 0개			보충 검토		Recipe Cake|Recipe Croissant								-	interface/ui-shift-solo-both-menu.png
+1920x1080	solo-both-open	1.000	Supply	4	1	0	56.000	5.808	17.000	보충할 빵	Post goals		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.				목표 유지									-	interface/ui-shift-solo-both-open.png
+1920x1080	solo-both-marked	1.000	Supply	4	1	1	56.000	5.808	17.000	보충할 빵	Post goals		목표 1개씩 1종 · 판매 최대 0→3명 · 진열 여유 9칸				보충 적용	Recipe Cake								-	interface/ui-shift-solo-both-marked.png
+1920x1080	solo-both-cleared	1.000	Supply	4	1	0	56.000	5.808	17.000	보충할 빵	Post goals		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.				목표 유지									-	interface/ui-shift-solo-both-cleared.png
+1920x1080	solo-both-sent	1.000	Advice	8	1	0	56.000	5.808	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-both-sent.png
+2340x1080	bid-rows-book	1.104	Book	11	0	1	56.302	5.808	17.000	메뉴와 가격			빵을 눌러 가격과 목표 재고를 정해요.					Recipe Cheese								-	interface/ui-shift-bid-rows-book.png
+2340x1080	bid-rows-menu	1.104	Menu	9	0	0	56.302	5.808	17.000	메뉴판 · 기본			최대 7종 · 빵을 골라 이익을 비교해요.			적용하기										-	interface/ui-shift-bid-rows-menu.png
+2340x1080	bid-rows-pick	1.104	Menu	10	1	1	56.302	5.448	17.000	메뉴판	Post menu		딸기 케이크 예산 초과 · 192골드 수요 0명	수요 4명 / 144골드 보기		적용하기		Recipe Cake								-	interface/ui-shift-bid-rows-pick.png
+2340x1080	bid-rows-quote	1.104	Menu	10	1	1	56.302	5.448	17.000	메뉴판	Post menu		192→144골드 · 수요 4명 · 직접 4개 굽기	192골드로 / 되돌리기		적용하기		Recipe Cake								-	interface/ui-shift-bid-rows-quote.png
+2340x1080	bid-rows-revert	1.104	Menu	10	1	1	56.302	5.448	17.000	메뉴판	Post menu		딸기 케이크 예산 초과 · 192골드 수요 0명	수요 4명 / 144골드 보기		적용하기		Recipe Cake								-	interface/ui-shift-bid-rows-revert.png
+2340x1080	bid-rows-cancel	1.104	Menu	10	1	1	56.302	5.448	17.000	메뉴판	Post menu		딸기 케이크 예산 초과 · 192골드 수요 0명	수요 4명 / 144골드 보기		적용하기		Recipe Cake								-	interface/ui-shift-bid-rows-cancel.png
+2340x1080	bid-rows-priced	1.104	Growth	6	0	1	56.302	5.556	17.000	우리 가게 키우기		딸기 케이크 144골드 · 목표 10개	확장은 하루에 한 번이에요					Grow Floor								-	interface/ui-shift-bid-rows-priced.png
+2340x1080	bid-rows-1-open	1.104	Supply	4	1	0	56.302	5.448	17.000	보충할 빵	Post goals		192골드에 살 손님이 없어요 · 가격을 비교해요	수요 4명 / 144골드 보기			목표 유지		오늘 기준	0골드	26골드	0명	0명	0골드	0골드	-	interface/ui-shift-bid-rows-1-open.png
+2340x1080	bid-rows-1-marked	1.104	Supply	4	1	1	56.302	5.448	17.000	보충할 빵	Post goals		192골드에 살 손님 0명 · 구우면 26골드가 들어요	수요 4명 / 144골드 보기			보충 적용	Recipe Cake	오늘 기준	0골드	26골드	0명	0명	0골드	0골드	-	interface/ui-shift-bid-rows-1-marked.png
+2340x1080	bid-rows-both	1.104	Supply	4	1	1	56.302	5.448	17.000	보충할 빵	Post goals		192→144골드 · 팔릴 때마다 1개씩 다시 구워요	192골드로 / 되돌리기			함께 적용	Recipe Cake	오늘 기준	0골드	26골드	0명	4명	0골드	472골드	-	interface/ui-shift-bid-rows-both.png
+2340x1080	bid-rows-only	1.104	Supply	4	1	0	56.302	5.448	17.000	보충할 빵	Post goals		192→144골드 · 빵을 누르면 1개씩 자동으로 채워요	192골드로 / 되돌리기			가격 적용		오늘 기준	0골드	26골드	0명	4명	0골드	472골드	-	interface/ui-shift-bid-rows-only.png
+2340x1080	bid-rows-back	1.104	Menu	10	1	1	56.302	5.448	17.000	메뉴판	Post menu		192→144골드 · 수요 4명 · 목표 0개	192골드로 / 되돌리기		보충 검토		Recipe Cake								-	interface/ui-shift-bid-rows-back.png
+2340x1080	bid-rows-review	1.104	Supply	4	1	1	56.302	5.448	17.000	보충할 빵	Post goals		192→144골드 · 팔릴 때마다 1개씩 다시 구워요	192골드로 / 되돌리기			함께 적용	Recipe Cake	오늘 기준	0골드	26골드	0명	4명	0골드	472골드	-	interface/ui-shift-bid-rows-review.png
+2340x1080	bid-rows-confirmed	1.104	Growth	6	0	1	56.302	5.556	17.000	우리 가게 키우기		딸기 케이크 144골드 · 목표 1개	확장은 하루에 한 번이에요					Grow Floor								-	interface/ui-shift-bid-rows-confirmed.png
+2340x1080	aid-normal	1.104	Menu	12	1	1	56.302	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 9명 · 재료비 26골드 부족		무료 반죽 / 치즈빵	적용하기		Recipe Cake								-	interface/ui-shift-aid-normal.png
+2340x1080	aid-normal-preview	1.104	Menu	12	1	1	56.302	5.448	17.000	메뉴판	Post menu		치즈빵 메뉴 · 무료 반죽 1개 시작		딸기 케이크 / 되돌리기	반죽 시작		Recipe Cheese								-	interface/ui-shift-aid-normal-preview.png
+2340x1080	aid-normal-undo	1.104	Menu	12	1	1	56.302	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 9명 · 재료비 26골드 부족		무료 반죽 / 치즈빵	적용하기		Recipe Cake								-	interface/ui-shift-aid-normal-undo.png
+2340x1080	aid-normal-sent	1.104	Floor	12	1	0	56.302	5.220	17.000	-	Shop door	치즈빵 메뉴 · 무료 반죽 1개	-					Bin Flour|Bin Milk								-	interface/ui-shift-aid-normal-sent.png
+2340x1080	aid-normal-full	1.104	Menu	12	1	1	56.302	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 7명 · 진열 공간 필요		진열 10개 / 치즈빵	적용하기		Recipe Cake								-	interface/ui-shift-aid-normal-full.png
+2340x1080	aid-normal-full-preview	1.104	Menu	12	1	1	56.302	5.448	17.000	메뉴판	Post menu		치즈빵 메뉴 · 진열 10개 · 수요 7명		딸기 케이크 / 되돌리기	적용하기		Recipe Cheese								-	interface/ui-shift-aid-normal-full-preview.png
+2340x1080	aid-normal-full-undo	1.104	Menu	12	1	1	56.302	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 7명 · 진열 공간 필요		진열 10개 / 치즈빵	적용하기		Recipe Cake								-	interface/ui-shift-aid-normal-full-undo.png
+2340x1080	aid-normal-full-sent	1.104	Advice	8	1	0	56.302	5.556	17.000	가게 한눈에	Next project	치즈빵 메뉴 · 목표 3개	지금													-	interface/ui-shift-aid-normal-full-sent.png
+2340x1080	solo-normal-menu	1.104	Menu	11	1	1	56.302	5.808	17.000	메뉴판 · 1/7종	Post menu		판매 최대 5→0명 · 이익 0 (-42) · 1종 목표 0개			보충 검토		Recipe Cake								-	interface/ui-shift-solo-normal-menu.png
+2340x1080	solo-normal-open	1.104	Supply	3	1	0	56.302	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-normal-open.png
+2340x1080	solo-normal-marked	1.104	Supply	3	1	1	56.302	5.808	17.000	보충할 빵	Post goals		팔릴 때마다 1개씩 다시 구워요				보충 적용	Recipe Cake	오늘 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-normal-marked.png
+2340x1080	solo-normal-cleared	1.104	Supply	3	1	0	56.302	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-normal-cleared.png
+2340x1080	solo-normal-sent	1.104	Advice	8	1	0	56.302	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-normal-sent.png
+2340x1080	solo-tight-menu	1.104	Menu	12	1	1	56.302	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 9명 · 재료비 1골드 부족		원가 18 / 초코 도넛	보충 검토		Recipe Cake								-	interface/ui-shift-solo-tight-menu.png
+2340x1080	solo-tight-open	1.104	Supply	3	1	0	56.302	5.808	17.000	보충할 빵	Post goals		첫 반죽에 1골드 더 필요해요				목표 유지		오늘 기준	0골드	26골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-tight-open.png
+2340x1080	solo-tight-marked	1.104	Supply	3	1	1	56.302	5.808	17.000	보충할 빵	Post goals		첫 반죽에 1골드 더 필요해요				목표 저장	Recipe Cake	오늘 기준	0골드	26골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-tight-marked.png
+2340x1080	solo-tight-cleared	1.104	Supply	3	1	0	56.302	5.808	17.000	보충할 빵	Post goals		첫 반죽에 1골드 더 필요해요				목표 유지		오늘 기준	0골드	26골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-tight-cleared.png
+2340x1080	solo-tight-sent	1.104	Advice	8	1	0	56.302	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-tight-sent.png
+2340x1080	solo-empty-menu	1.104	Menu	12	1	1	56.302	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 9명 · 재료비 26골드 부족		무료 반죽 / 치즈빵	보충 검토		Recipe Cake								-	interface/ui-shift-solo-empty-menu.png
+2340x1080	solo-empty-open	1.104	Supply	3	1	0	56.302	5.808	17.000	보충할 빵	Post goals		첫 반죽에 26골드 더 필요해요				목표 유지		오늘 기준	0골드	26골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-empty-open.png
+2340x1080	solo-empty-marked	1.104	Supply	3	1	1	56.302	5.808	17.000	보충할 빵	Post goals		첫 반죽에 26골드 더 필요해요				목표 저장	Recipe Cake	오늘 기준	0골드	26골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-empty-marked.png
+2340x1080	solo-empty-cleared	1.104	Supply	3	1	0	56.302	5.808	17.000	보충할 빵	Post goals		첫 반죽에 26골드 더 필요해요				목표 유지		오늘 기준	0골드	26골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-empty-cleared.png
+2340x1080	solo-empty-sent	1.104	Advice	8	1	0	56.302	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-empty-sent.png
+2340x1080	solo-full-menu	1.104	Menu	12	1	1	56.302	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 7명 · 진열 공간 필요		진열 10개 / 치즈빵	보충 검토		Recipe Cake								-	interface/ui-shift-solo-full-menu.png
+2340x1080	solo-full-open	1.104	Supply	3	1	0	56.302	5.808	17.000	보충할 빵	Post goals		진열대를 한 칸 비워야 구울 수 있어요				목표 유지		오늘 기준	0골드	29골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-full-open.png
+2340x1080	solo-full-marked	1.104	Supply	3	1	1	56.302	5.808	17.000	보충할 빵	Post goals		진열대를 한 칸 비워야 구울 수 있어요				목표 저장	Recipe Cake	오늘 기준	0골드	29골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-full-marked.png
+2340x1080	solo-full-cleared	1.104	Supply	3	1	0	56.302	5.808	17.000	보충할 빵	Post goals		진열대를 한 칸 비워야 구울 수 있어요				목표 유지		오늘 기준	0골드	29골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-full-cleared.png
+2340x1080	solo-full-sent	1.104	Advice	8	1	0	56.302	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-full-sent.png
+2340x1080	solo-sample-menu	1.104	Menu	11	1	1	56.302	5.808	17.000	메뉴판 · 1/7종	Post menu		치즈빵 수요 9명 · 무료 반죽으로 시작			보충 검토		Recipe Cheese								-	interface/ui-shift-solo-sample-menu.png
+2340x1080	solo-sample-open	1.104	Supply	3	1	0	56.302	5.808	17.000	보충할 빵	Post goals		첫 치즈빵은 무료 반죽으로 직접 구워요				목표 유지		오늘 기준	0골드	무료	0명	보류	0골드	보류	-	interface/ui-shift-solo-sample-open.png
+2340x1080	solo-sample-marked	1.104	Supply	3	1	1	56.302	5.808	17.000	보충할 빵	Post goals		첫 치즈빵은 무료 반죽으로 직접 구워요				목표 저장	Recipe Cheese	오늘 기준	0골드	무료	0명	보류	0골드	보류	-	interface/ui-shift-solo-sample-marked.png
+2340x1080	solo-sample-cleared	1.104	Supply	3	1	0	56.302	5.808	17.000	보충할 빵	Post goals		첫 치즈빵은 무료 반죽으로 직접 구워요				목표 유지		오늘 기준	0골드	무료	0명	보류	0골드	보류	-	interface/ui-shift-solo-sample-cleared.png
+2340x1080	solo-sample-sent	1.104	Advice	8	1	0	56.302	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-sample-sent.png
+2340x1080	solo-stock-menu	1.104	Menu	11	1	1	56.302	5.808	17.000	메뉴판 · 1/7종	Post menu		판매 최대 6→1명 · 이익 5 (-55) · 1종 목표 0개			보충 검토		Recipe Cheese								-	interface/ui-shift-solo-stock-menu.png
+2340x1080	solo-stock-open	1.104	Supply	3	1	0	56.302	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	준비됨	1명	7명	5골드	35골드	-	interface/ui-shift-solo-stock-open.png
+2340x1080	solo-stock-marked	1.104	Supply	3	1	1	56.302	5.808	17.000	보충할 빵	Post goals		팔릴 때마다 1개씩 다시 구워요				보충 적용	Recipe Cheese	오늘 기준	0골드	준비됨	1명	7명	5골드	35골드	-	interface/ui-shift-solo-stock-marked.png
+2340x1080	solo-stock-cleared	1.104	Supply	3	1	0	56.302	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	준비됨	1명	7명	5골드	35골드	-	interface/ui-shift-solo-stock-cleared.png
+2340x1080	solo-stock-sent	1.104	Advice	8	1	0	56.302	5.556	17.000	가게 한눈에	Next project	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-stock-sent.png
+2340x1080	solo-later-menu	1.104	Menu	11	1	1	56.302	5.808	17.000	메뉴판 · 1/7종	Post menu		내일 판매 최대 3→0명 · 이익 0 (-21) · 1종 목표 0개			보충 검토		Recipe Cake								-	interface/ui-shift-solo-later-menu.png
+2340x1080	solo-later-open	1.104	Supply	3	1	0	56.302	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		내일 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-later-open.png
+2340x1080	solo-later-marked	1.104	Supply	3	1	1	56.302	5.808	17.000	보충할 빵	Post goals		팔릴 때마다 1개씩 다시 구워요				보충 적용	Recipe Cake	내일 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-later-marked.png
+2340x1080	solo-later-cleared	1.104	Supply	3	1	0	56.302	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		내일 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-later-cleared.png
+2340x1080	solo-later-sent	1.104	Advice	8	1	0	56.302	5.556	17.000	가게 한눈에	Next project	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-later-sent.png
+2340x1080	solo-mixed-menu	1.104	Menu	11	1	2	56.302	5.808	17.000	메뉴판 · 2/7종	Post menu		판매 최대 5→6명 · 이익 72 (+30) · 1종 목표 0개			보충 검토		Recipe Cake|Recipe Croissant								-	interface/ui-shift-solo-mixed-menu.png
+2340x1080	solo-mixed-open	1.104	Supply	3	1	0	56.302	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	26골드	6명	9명	72골드	354골드	-	interface/ui-shift-solo-mixed-open.png
+2340x1080	solo-mixed-marked	1.104	Supply	3	1	1	56.302	5.808	17.000	보충할 빵	Post goals		팔릴 때마다 1개씩 다시 구워요				보충 적용	Recipe Cake	오늘 기준	0골드	26골드	6명	9명	72골드	354골드	-	interface/ui-shift-solo-mixed-marked.png
+2340x1080	solo-mixed-cleared	1.104	Supply	3	1	0	56.302	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	26골드	6명	9명	72골드	354골드	-	interface/ui-shift-solo-mixed-cleared.png
+2340x1080	solo-mixed-sent	1.104	Advice	8	1	0	56.302	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-mixed-sent.png
+2340x1080	solo-short-menu	1.104	Menu	11	1	1	56.302	5.808	17.000	메뉴판 · 1/7종	Post menu		판매 최대 5→0명 · 이익 0 (-42) · 1종 목표 0개			보충 검토		Recipe Cake								-	interface/ui-shift-solo-short-menu.png
+2340x1080	solo-short-open	1.104	Supply	3	1	0	56.302	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-short-open.png
+2340x1080	solo-short-marked	1.104	Supply	3	1	1	56.302	5.808	17.000	보충할 빵	Post goals		팔릴 때마다 1개씩 다시 구워요				보충 적용	Recipe Cake	오늘 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-short-marked.png
+2340x1080	solo-short-cleared	1.104	Supply	3	1	0	56.302	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-short-cleared.png
+2340x1080	solo-short-sent	1.104	Advice	8	1	0	56.302	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-short-sent.png
+2340x1080	solo-both-menu	1.104	Menu	11	1	2	56.302	5.808	17.000	메뉴판 · 2/7종	Post menu		판매 최대 3→0명 · 이익 0 (-18) · 2종 목표 0개			보충 검토		Recipe Cake|Recipe Croissant								-	interface/ui-shift-solo-both-menu.png
+2340x1080	solo-both-open	1.104	Supply	4	1	0	56.302	5.808	17.000	보충할 빵	Post goals		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.				목표 유지									-	interface/ui-shift-solo-both-open.png
+2340x1080	solo-both-marked	1.104	Supply	4	1	1	56.302	5.808	17.000	보충할 빵	Post goals		목표 1개씩 1종 · 판매 최대 0→3명 · 진열 여유 9칸				보충 적용	Recipe Cake								-	interface/ui-shift-solo-both-marked.png
+2340x1080	solo-both-cleared	1.104	Supply	4	1	0	56.302	5.808	17.000	보충할 빵	Post goals		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.				목표 유지									-	interface/ui-shift-solo-both-cleared.png
+2340x1080	solo-both-sent	1.104	Advice	8	1	0	56.302	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-both-sent.png
+2360x1640	bid-rows-book	1.366	Book	11	0	1	56.014	5.808	17.000	메뉴와 가격			빵을 눌러 가격과 목표 재고를 정해요.					Recipe Cheese								-	interface/ui-shift-bid-rows-book.png
+2360x1640	bid-rows-menu	1.366	Menu	9	0	0	56.014	5.808	17.000	메뉴판 · 기본			최대 7종 · 빵을 골라 이익을 비교해요.			적용하기										-	interface/ui-shift-bid-rows-menu.png
+2360x1640	bid-rows-pick	1.366	Menu	10	1	1	56.014	5.448	17.000	메뉴판	Post menu		딸기 케이크 예산 초과 · 192골드 수요 0명	수요 4명 / 144골드 보기		적용하기		Recipe Cake								-	interface/ui-shift-bid-rows-pick.png
+2360x1640	bid-rows-quote	1.366	Menu	10	1	1	56.014	5.448	17.000	메뉴판	Post menu		192→144골드 · 수요 4명 · 직접 4개 굽기	192골드로 / 되돌리기		적용하기		Recipe Cake								-	interface/ui-shift-bid-rows-quote.png
+2360x1640	bid-rows-revert	1.366	Menu	10	1	1	56.014	5.448	17.000	메뉴판	Post menu		딸기 케이크 예산 초과 · 192골드 수요 0명	수요 4명 / 144골드 보기		적용하기		Recipe Cake								-	interface/ui-shift-bid-rows-revert.png
+2360x1640	bid-rows-cancel	1.366	Menu	10	1	1	56.014	5.448	17.000	메뉴판	Post menu		딸기 케이크 예산 초과 · 192골드 수요 0명	수요 4명 / 144골드 보기		적용하기		Recipe Cake								-	interface/ui-shift-bid-rows-cancel.png
+2360x1640	bid-rows-priced	1.366	Growth	6	0	1	56.014	7.782	17.000	우리 가게 키우기		딸기 케이크 144골드 · 목표 10개	확장은 하루에 한 번이에요					Grow Floor								-	interface/ui-shift-bid-rows-priced.png
+2360x1640	bid-rows-1-open	1.366	Supply	4	1	0	56.014	5.448	17.000	보충할 빵	Post goals		192골드에 살 손님이 없어요 · 가격을 비교해요	수요 4명 / 144골드 보기			목표 유지		오늘 기준	0골드	26골드	0명	0명	0골드	0골드	-	interface/ui-shift-bid-rows-1-open.png
+2360x1640	bid-rows-1-marked	1.366	Supply	4	1	1	56.014	5.448	17.000	보충할 빵	Post goals		192골드에 살 손님 0명 · 구우면 26골드가 들어요	수요 4명 / 144골드 보기			보충 적용	Recipe Cake	오늘 기준	0골드	26골드	0명	0명	0골드	0골드	-	interface/ui-shift-bid-rows-1-marked.png
+2360x1640	bid-rows-both	1.366	Supply	4	1	1	56.014	5.448	17.000	보충할 빵	Post goals		192→144골드 · 팔릴 때마다 1개씩 다시 구워요	192골드로 / 되돌리기			함께 적용	Recipe Cake	오늘 기준	0골드	26골드	0명	4명	0골드	472골드	-	interface/ui-shift-bid-rows-both.png
+2360x1640	bid-rows-only	1.366	Supply	4	1	0	56.014	5.448	17.000	보충할 빵	Post goals		192→144골드 · 빵을 누르면 1개씩 자동으로 채워요	192골드로 / 되돌리기			가격 적용		오늘 기준	0골드	26골드	0명	4명	0골드	472골드	-	interface/ui-shift-bid-rows-only.png
+2360x1640	bid-rows-back	1.366	Menu	10	1	1	56.014	5.448	17.000	메뉴판	Post menu		192→144골드 · 수요 4명 · 목표 0개	192골드로 / 되돌리기		보충 검토		Recipe Cake								-	interface/ui-shift-bid-rows-back.png
+2360x1640	bid-rows-review	1.366	Supply	4	1	1	56.014	5.448	17.000	보충할 빵	Post goals		192→144골드 · 팔릴 때마다 1개씩 다시 구워요	192골드로 / 되돌리기			함께 적용	Recipe Cake	오늘 기준	0골드	26골드	0명	4명	0골드	472골드	-	interface/ui-shift-bid-rows-review.png
+2360x1640	bid-rows-confirmed	1.366	Growth	6	0	1	56.014	7.782	17.000	우리 가게 키우기		딸기 케이크 144골드 · 목표 1개	확장은 하루에 한 번이에요					Grow Floor								-	interface/ui-shift-bid-rows-confirmed.png
+2360x1640	aid-normal	1.366	Menu	12	1	1	56.014	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 9명 · 재료비 26골드 부족		무료 반죽 / 치즈빵	적용하기		Recipe Cake								-	interface/ui-shift-aid-normal.png
+2360x1640	aid-normal-preview	1.366	Menu	12	1	1	56.014	5.448	17.000	메뉴판	Post menu		치즈빵 메뉴 · 무료 반죽 1개 시작		딸기 케이크 / 되돌리기	반죽 시작		Recipe Cheese								-	interface/ui-shift-aid-normal-preview.png
+2360x1640	aid-normal-undo	1.366	Menu	12	1	1	56.014	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 9명 · 재료비 26골드 부족		무료 반죽 / 치즈빵	적용하기		Recipe Cake								-	interface/ui-shift-aid-normal-undo.png
+2360x1640	aid-normal-sent	1.366	Floor	12	1	0	56.014	5.220	17.000	-	Shop door	치즈빵 메뉴 · 무료 반죽 1개	-					Bin Flour|Bin Milk								-	interface/ui-shift-aid-normal-sent.png
+2360x1640	aid-normal-full	1.366	Menu	12	1	1	56.014	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 7명 · 진열 공간 필요		진열 10개 / 치즈빵	적용하기		Recipe Cake								-	interface/ui-shift-aid-normal-full.png
+2360x1640	aid-normal-full-preview	1.366	Menu	12	1	1	56.014	5.448	17.000	메뉴판	Post menu		치즈빵 메뉴 · 진열 10개 · 수요 7명		딸기 케이크 / 되돌리기	적용하기		Recipe Cheese								-	interface/ui-shift-aid-normal-full-preview.png
+2360x1640	aid-normal-full-undo	1.366	Menu	12	1	1	56.014	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 7명 · 진열 공간 필요		진열 10개 / 치즈빵	적용하기		Recipe Cake								-	interface/ui-shift-aid-normal-full-undo.png
+2360x1640	aid-normal-full-sent	1.366	Advice	8	1	0	56.014	5.808	17.000	가게 한눈에	Next project	치즈빵 메뉴 · 목표 3개	지금													-	interface/ui-shift-aid-normal-full-sent.png
+2360x1640	solo-normal-menu	1.366	Menu	11	1	1	56.014	5.808	17.000	메뉴판 · 1/7종	Post menu		판매 최대 5→0명 · 이익 0 (-42) · 1종 목표 0개			보충 검토		Recipe Cake								-	interface/ui-shift-solo-normal-menu.png
+2360x1640	solo-normal-open	1.366	Supply	3	1	0	56.014	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-normal-open.png
+2360x1640	solo-normal-marked	1.366	Supply	3	1	1	56.014	5.808	17.000	보충할 빵	Post goals		팔릴 때마다 1개씩 다시 구워요				보충 적용	Recipe Cake	오늘 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-normal-marked.png
+2360x1640	solo-normal-cleared	1.366	Supply	3	1	0	56.014	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-normal-cleared.png
+2360x1640	solo-normal-sent	1.366	Advice	8	1	0	56.014	5.808	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-normal-sent.png
+2360x1640	solo-tight-menu	1.366	Menu	12	1	1	56.014	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 9명 · 재료비 1골드 부족		원가 18 / 초코 도넛	보충 검토		Recipe Cake								-	interface/ui-shift-solo-tight-menu.png
+2360x1640	solo-tight-open	1.366	Supply	3	1	0	56.014	5.808	17.000	보충할 빵	Post goals		첫 반죽에 1골드 더 필요해요				목표 유지		오늘 기준	0골드	26골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-tight-open.png
+2360x1640	solo-tight-marked	1.366	Supply	3	1	1	56.014	5.808	17.000	보충할 빵	Post goals		첫 반죽에 1골드 더 필요해요				목표 저장	Recipe Cake	오늘 기준	0골드	26골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-tight-marked.png
+2360x1640	solo-tight-cleared	1.366	Supply	3	1	0	56.014	5.808	17.000	보충할 빵	Post goals		첫 반죽에 1골드 더 필요해요				목표 유지		오늘 기준	0골드	26골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-tight-cleared.png
+2360x1640	solo-tight-sent	1.366	Advice	8	1	0	56.014	5.808	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-tight-sent.png
+2360x1640	solo-empty-menu	1.366	Menu	12	1	1	56.014	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 9명 · 재료비 26골드 부족		무료 반죽 / 치즈빵	보충 검토		Recipe Cake								-	interface/ui-shift-solo-empty-menu.png
+2360x1640	solo-empty-open	1.366	Supply	3	1	0	56.014	5.808	17.000	보충할 빵	Post goals		첫 반죽에 26골드 더 필요해요				목표 유지		오늘 기준	0골드	26골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-empty-open.png
+2360x1640	solo-empty-marked	1.366	Supply	3	1	1	56.014	5.808	17.000	보충할 빵	Post goals		첫 반죽에 26골드 더 필요해요				목표 저장	Recipe Cake	오늘 기준	0골드	26골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-empty-marked.png
+2360x1640	solo-empty-cleared	1.366	Supply	3	1	0	56.014	5.808	17.000	보충할 빵	Post goals		첫 반죽에 26골드 더 필요해요				목표 유지		오늘 기준	0골드	26골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-empty-cleared.png
+2360x1640	solo-empty-sent	1.366	Advice	8	1	0	56.014	5.808	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-empty-sent.png
+2360x1640	solo-full-menu	1.366	Menu	12	1	1	56.014	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 7명 · 진열 공간 필요		진열 10개 / 치즈빵	보충 검토		Recipe Cake								-	interface/ui-shift-solo-full-menu.png
+2360x1640	solo-full-open	1.366	Supply	3	1	0	56.014	5.808	17.000	보충할 빵	Post goals		진열대를 한 칸 비워야 구울 수 있어요				목표 유지		오늘 기준	0골드	29골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-full-open.png
+2360x1640	solo-full-marked	1.366	Supply	3	1	1	56.014	5.808	17.000	보충할 빵	Post goals		진열대를 한 칸 비워야 구울 수 있어요				목표 저장	Recipe Cake	오늘 기준	0골드	29골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-full-marked.png
+2360x1640	solo-full-cleared	1.366	Supply	3	1	0	56.014	5.808	17.000	보충할 빵	Post goals		진열대를 한 칸 비워야 구울 수 있어요				목표 유지		오늘 기준	0골드	29골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-full-cleared.png
+2360x1640	solo-full-sent	1.366	Advice	8	1	0	56.014	5.808	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-full-sent.png
+2360x1640	solo-sample-menu	1.366	Menu	11	1	1	56.014	5.808	17.000	메뉴판 · 1/7종	Post menu		치즈빵 수요 9명 · 무료 반죽으로 시작			보충 검토		Recipe Cheese								-	interface/ui-shift-solo-sample-menu.png
+2360x1640	solo-sample-open	1.366	Supply	3	1	0	56.014	5.808	17.000	보충할 빵	Post goals		첫 치즈빵은 무료 반죽으로 직접 구워요				목표 유지		오늘 기준	0골드	무료	0명	보류	0골드	보류	-	interface/ui-shift-solo-sample-open.png
+2360x1640	solo-sample-marked	1.366	Supply	3	1	1	56.014	5.808	17.000	보충할 빵	Post goals		첫 치즈빵은 무료 반죽으로 직접 구워요				목표 저장	Recipe Cheese	오늘 기준	0골드	무료	0명	보류	0골드	보류	-	interface/ui-shift-solo-sample-marked.png
+2360x1640	solo-sample-cleared	1.366	Supply	3	1	0	56.014	5.808	17.000	보충할 빵	Post goals		첫 치즈빵은 무료 반죽으로 직접 구워요				목표 유지		오늘 기준	0골드	무료	0명	보류	0골드	보류	-	interface/ui-shift-solo-sample-cleared.png
+2360x1640	solo-sample-sent	1.366	Advice	8	1	0	56.014	5.808	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-sample-sent.png
+2360x1640	solo-stock-menu	1.366	Menu	11	1	1	56.014	5.808	17.000	메뉴판 · 1/7종	Post menu		판매 최대 6→1명 · 이익 5 (-55) · 1종 목표 0개			보충 검토		Recipe Cheese								-	interface/ui-shift-solo-stock-menu.png
+2360x1640	solo-stock-open	1.366	Supply	3	1	0	56.014	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	준비됨	1명	7명	5골드	35골드	-	interface/ui-shift-solo-stock-open.png
+2360x1640	solo-stock-marked	1.366	Supply	3	1	1	56.014	5.808	17.000	보충할 빵	Post goals		팔릴 때마다 1개씩 다시 구워요				보충 적용	Recipe Cheese	오늘 기준	0골드	준비됨	1명	7명	5골드	35골드	-	interface/ui-shift-solo-stock-marked.png
+2360x1640	solo-stock-cleared	1.366	Supply	3	1	0	56.014	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	준비됨	1명	7명	5골드	35골드	-	interface/ui-shift-solo-stock-cleared.png
+2360x1640	solo-stock-sent	1.366	Advice	8	1	0	56.014	5.808	17.000	가게 한눈에	Next project	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-stock-sent.png
+2360x1640	solo-later-menu	1.366	Menu	11	1	1	56.014	5.808	17.000	메뉴판 · 1/7종	Post menu		내일 판매 최대 3→0명 · 이익 0 (-21) · 1종 목표 0개			보충 검토		Recipe Cake								-	interface/ui-shift-solo-later-menu.png
+2360x1640	solo-later-open	1.366	Supply	3	1	0	56.014	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		내일 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-later-open.png
+2360x1640	solo-later-marked	1.366	Supply	3	1	1	56.014	5.808	17.000	보충할 빵	Post goals		팔릴 때마다 1개씩 다시 구워요				보충 적용	Recipe Cake	내일 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-later-marked.png
+2360x1640	solo-later-cleared	1.366	Supply	3	1	0	56.014	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		내일 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-later-cleared.png
+2360x1640	solo-later-sent	1.366	Advice	8	1	0	56.014	5.808	17.000	가게 한눈에	Next project	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-later-sent.png
+2360x1640	solo-mixed-menu	1.366	Menu	11	1	2	56.014	5.808	17.000	메뉴판 · 2/7종	Post menu		판매 최대 5→6명 · 이익 72 (+30) · 1종 목표 0개			보충 검토		Recipe Cake|Recipe Croissant								-	interface/ui-shift-solo-mixed-menu.png
+2360x1640	solo-mixed-open	1.366	Supply	3	1	0	56.014	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	26골드	6명	9명	72골드	354골드	-	interface/ui-shift-solo-mixed-open.png
+2360x1640	solo-mixed-marked	1.366	Supply	3	1	1	56.014	5.808	17.000	보충할 빵	Post goals		팔릴 때마다 1개씩 다시 구워요				보충 적용	Recipe Cake	오늘 기준	0골드	26골드	6명	9명	72골드	354골드	-	interface/ui-shift-solo-mixed-marked.png
+2360x1640	solo-mixed-cleared	1.366	Supply	3	1	0	56.014	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	26골드	6명	9명	72골드	354골드	-	interface/ui-shift-solo-mixed-cleared.png
+2360x1640	solo-mixed-sent	1.366	Advice	8	1	0	56.014	5.808	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-mixed-sent.png
+2360x1640	solo-short-menu	1.366	Menu	11	1	1	56.014	5.808	17.000	메뉴판 · 1/7종	Post menu		판매 최대 5→0명 · 이익 0 (-42) · 1종 목표 0개			보충 검토		Recipe Cake								-	interface/ui-shift-solo-short-menu.png
+2360x1640	solo-short-open	1.366	Supply	3	1	0	56.014	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-short-open.png
+2360x1640	solo-short-marked	1.366	Supply	3	1	1	56.014	5.808	17.000	보충할 빵	Post goals		팔릴 때마다 1개씩 다시 구워요				보충 적용	Recipe Cake	오늘 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-short-marked.png
+2360x1640	solo-short-cleared	1.366	Supply	3	1	0	56.014	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-short-cleared.png
+2360x1640	solo-short-sent	1.366	Advice	8	1	0	56.014	5.808	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-short-sent.png
+2360x1640	solo-both-menu	1.366	Menu	11	1	2	56.014	5.808	17.000	메뉴판 · 2/7종	Post menu		판매 최대 3→0명 · 이익 0 (-18) · 2종 목표 0개			보충 검토		Recipe Cake|Recipe Croissant								-	interface/ui-shift-solo-both-menu.png
+2360x1640	solo-both-open	1.366	Supply	4	1	0	56.014	5.808	17.000	보충할 빵	Post goals		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.				목표 유지									-	interface/ui-shift-solo-both-open.png
+2360x1640	solo-both-marked	1.366	Supply	4	1	1	56.014	5.808	17.000	보충할 빵	Post goals		목표 1개씩 1종 · 판매 최대 0→3명 · 진열 여유 9칸				보충 적용	Recipe Cake								-	interface/ui-shift-solo-both-marked.png
+2360x1640	solo-both-cleared	1.366	Supply	4	1	0	56.014	5.808	17.000	보충할 빵	Post goals		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.				목표 유지									-	interface/ui-shift-solo-both-cleared.png
+2360x1640	solo-both-sent	1.366	Advice	8	1	0	56.014	5.808	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-both-sent.png
+2436x1125	bid-rows-book	1.150	Book	11	0	1	56.331	5.808	17.000	메뉴와 가격			빵을 눌러 가격과 목표 재고를 정해요.					Recipe Cheese								-	interface/ui-shift-bid-rows-book.png
+2436x1125	bid-rows-menu	1.150	Menu	9	0	0	56.331	5.808	17.000	메뉴판 · 기본			최대 7종 · 빵을 골라 이익을 비교해요.			적용하기										-	interface/ui-shift-bid-rows-menu.png
+2436x1125	bid-rows-pick	1.150	Menu	10	1	1	56.331	5.448	17.000	메뉴판	Post menu		딸기 케이크 예산 초과 · 192골드 수요 0명	수요 4명 / 144골드 보기		적용하기		Recipe Cake								-	interface/ui-shift-bid-rows-pick.png
+2436x1125	bid-rows-quote	1.150	Menu	10	1	1	56.331	5.448	17.000	메뉴판	Post menu		192→144골드 · 수요 4명 · 직접 4개 굽기	192골드로 / 되돌리기		적용하기		Recipe Cake								-	interface/ui-shift-bid-rows-quote.png
+2436x1125	bid-rows-revert	1.150	Menu	10	1	1	56.331	5.448	17.000	메뉴판	Post menu		딸기 케이크 예산 초과 · 192골드 수요 0명	수요 4명 / 144골드 보기		적용하기		Recipe Cake								-	interface/ui-shift-bid-rows-revert.png
+2436x1125	bid-rows-cancel	1.150	Menu	10	1	1	56.331	5.448	17.000	메뉴판	Post menu		딸기 케이크 예산 초과 · 192골드 수요 0명	수요 4명 / 144골드 보기		적용하기		Recipe Cake								-	interface/ui-shift-bid-rows-cancel.png
+2436x1125	bid-rows-priced	1.150	Growth	6	0	1	56.331	5.556	17.000	우리 가게 키우기		딸기 케이크 144골드 · 목표 10개	확장은 하루에 한 번이에요					Grow Floor								-	interface/ui-shift-bid-rows-priced.png
+2436x1125	bid-rows-1-open	1.150	Supply	4	1	0	56.331	5.448	17.000	보충할 빵	Post goals		192골드에 살 손님이 없어요 · 가격을 비교해요	수요 4명 / 144골드 보기			목표 유지		오늘 기준	0골드	26골드	0명	0명	0골드	0골드	-	interface/ui-shift-bid-rows-1-open.png
+2436x1125	bid-rows-1-marked	1.150	Supply	4	1	1	56.331	5.448	17.000	보충할 빵	Post goals		192골드에 살 손님 0명 · 구우면 26골드가 들어요	수요 4명 / 144골드 보기			보충 적용	Recipe Cake	오늘 기준	0골드	26골드	0명	0명	0골드	0골드	-	interface/ui-shift-bid-rows-1-marked.png
+2436x1125	bid-rows-both	1.150	Supply	4	1	1	56.331	5.448	17.000	보충할 빵	Post goals		192→144골드 · 팔릴 때마다 1개씩 다시 구워요	192골드로 / 되돌리기			함께 적용	Recipe Cake	오늘 기준	0골드	26골드	0명	4명	0골드	472골드	-	interface/ui-shift-bid-rows-both.png
+2436x1125	bid-rows-only	1.150	Supply	4	1	0	56.331	5.448	17.000	보충할 빵	Post goals		192→144골드 · 빵을 누르면 1개씩 자동으로 채워요	192골드로 / 되돌리기			가격 적용		오늘 기준	0골드	26골드	0명	4명	0골드	472골드	-	interface/ui-shift-bid-rows-only.png
+2436x1125	bid-rows-back	1.150	Menu	10	1	1	56.331	5.448	17.000	메뉴판	Post menu		192→144골드 · 수요 4명 · 목표 0개	192골드로 / 되돌리기		보충 검토		Recipe Cake								-	interface/ui-shift-bid-rows-back.png
+2436x1125	bid-rows-review	1.150	Supply	4	1	1	56.331	5.448	17.000	보충할 빵	Post goals		192→144골드 · 팔릴 때마다 1개씩 다시 구워요	192골드로 / 되돌리기			함께 적용	Recipe Cake	오늘 기준	0골드	26골드	0명	4명	0골드	472골드	-	interface/ui-shift-bid-rows-review.png
+2436x1125	bid-rows-confirmed	1.150	Growth	6	0	1	56.331	5.556	17.000	우리 가게 키우기		딸기 케이크 144골드 · 목표 1개	확장은 하루에 한 번이에요					Grow Floor								-	interface/ui-shift-bid-rows-confirmed.png
+2436x1125	aid-normal	1.150	Menu	12	1	1	56.331	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 9명 · 재료비 26골드 부족		무료 반죽 / 치즈빵	적용하기		Recipe Cake								-	interface/ui-shift-aid-normal.png
+2436x1125	aid-normal-preview	1.150	Menu	12	1	1	56.331	5.448	17.000	메뉴판	Post menu		치즈빵 메뉴 · 무료 반죽 1개 시작		딸기 케이크 / 되돌리기	반죽 시작		Recipe Cheese								-	interface/ui-shift-aid-normal-preview.png
+2436x1125	aid-normal-undo	1.150	Menu	12	1	1	56.331	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 9명 · 재료비 26골드 부족		무료 반죽 / 치즈빵	적용하기		Recipe Cake								-	interface/ui-shift-aid-normal-undo.png
+2436x1125	aid-normal-sent	1.150	Floor	12	1	0	56.331	5.220	17.000	-	Shop door	치즈빵 메뉴 · 무료 반죽 1개	-					Bin Flour|Bin Milk								-	interface/ui-shift-aid-normal-sent.png
+2436x1125	aid-normal-full	1.150	Menu	12	1	1	56.331	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 7명 · 진열 공간 필요		진열 10개 / 치즈빵	적용하기		Recipe Cake								-	interface/ui-shift-aid-normal-full.png
+2436x1125	aid-normal-full-preview	1.150	Menu	12	1	1	56.331	5.448	17.000	메뉴판	Post menu		치즈빵 메뉴 · 진열 10개 · 수요 7명		딸기 케이크 / 되돌리기	적용하기		Recipe Cheese								-	interface/ui-shift-aid-normal-full-preview.png
+2436x1125	aid-normal-full-undo	1.150	Menu	12	1	1	56.331	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 7명 · 진열 공간 필요		진열 10개 / 치즈빵	적용하기		Recipe Cake								-	interface/ui-shift-aid-normal-full-undo.png
+2436x1125	aid-normal-full-sent	1.150	Advice	8	1	0	56.331	5.556	17.000	가게 한눈에	Next project	치즈빵 메뉴 · 목표 3개	지금													-	interface/ui-shift-aid-normal-full-sent.png
+2436x1125	solo-normal-menu	1.150	Menu	11	1	1	56.331	5.808	17.000	메뉴판 · 1/7종	Post menu		판매 최대 5→0명 · 이익 0 (-42) · 1종 목표 0개			보충 검토		Recipe Cake								-	interface/ui-shift-solo-normal-menu.png
+2436x1125	solo-normal-open	1.150	Supply	3	1	0	56.331	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-normal-open.png
+2436x1125	solo-normal-marked	1.150	Supply	3	1	1	56.331	5.808	17.000	보충할 빵	Post goals		팔릴 때마다 1개씩 다시 구워요				보충 적용	Recipe Cake	오늘 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-normal-marked.png
+2436x1125	solo-normal-cleared	1.150	Supply	3	1	0	56.331	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-normal-cleared.png
+2436x1125	solo-normal-sent	1.150	Advice	8	1	0	56.331	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-normal-sent.png
+2436x1125	solo-tight-menu	1.150	Menu	12	1	1	56.331	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 9명 · 재료비 1골드 부족		원가 18 / 초코 도넛	보충 검토		Recipe Cake								-	interface/ui-shift-solo-tight-menu.png
+2436x1125	solo-tight-open	1.150	Supply	3	1	0	56.331	5.808	17.000	보충할 빵	Post goals		첫 반죽에 1골드 더 필요해요				목표 유지		오늘 기준	0골드	26골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-tight-open.png
+2436x1125	solo-tight-marked	1.150	Supply	3	1	1	56.331	5.808	17.000	보충할 빵	Post goals		첫 반죽에 1골드 더 필요해요				목표 저장	Recipe Cake	오늘 기준	0골드	26골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-tight-marked.png
+2436x1125	solo-tight-cleared	1.150	Supply	3	1	0	56.331	5.808	17.000	보충할 빵	Post goals		첫 반죽에 1골드 더 필요해요				목표 유지		오늘 기준	0골드	26골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-tight-cleared.png
+2436x1125	solo-tight-sent	1.150	Advice	8	1	0	56.331	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-tight-sent.png
+2436x1125	solo-empty-menu	1.150	Menu	12	1	1	56.331	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 9명 · 재료비 26골드 부족		무료 반죽 / 치즈빵	보충 검토		Recipe Cake								-	interface/ui-shift-solo-empty-menu.png
+2436x1125	solo-empty-open	1.150	Supply	3	1	0	56.331	5.808	17.000	보충할 빵	Post goals		첫 반죽에 26골드 더 필요해요				목표 유지		오늘 기준	0골드	26골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-empty-open.png
+2436x1125	solo-empty-marked	1.150	Supply	3	1	1	56.331	5.808	17.000	보충할 빵	Post goals		첫 반죽에 26골드 더 필요해요				목표 저장	Recipe Cake	오늘 기준	0골드	26골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-empty-marked.png
+2436x1125	solo-empty-cleared	1.150	Supply	3	1	0	56.331	5.808	17.000	보충할 빵	Post goals		첫 반죽에 26골드 더 필요해요				목표 유지		오늘 기준	0골드	26골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-empty-cleared.png
+2436x1125	solo-empty-sent	1.150	Advice	8	1	0	56.331	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-empty-sent.png
+2436x1125	solo-full-menu	1.150	Menu	12	1	1	56.331	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 7명 · 진열 공간 필요		진열 10개 / 치즈빵	보충 검토		Recipe Cake								-	interface/ui-shift-solo-full-menu.png
+2436x1125	solo-full-open	1.150	Supply	3	1	0	56.331	5.808	17.000	보충할 빵	Post goals		진열대를 한 칸 비워야 구울 수 있어요				목표 유지		오늘 기준	0골드	29골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-full-open.png
+2436x1125	solo-full-marked	1.150	Supply	3	1	1	56.331	5.808	17.000	보충할 빵	Post goals		진열대를 한 칸 비워야 구울 수 있어요				목표 저장	Recipe Cake	오늘 기준	0골드	29골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-full-marked.png
+2436x1125	solo-full-cleared	1.150	Supply	3	1	0	56.331	5.808	17.000	보충할 빵	Post goals		진열대를 한 칸 비워야 구울 수 있어요				목표 유지		오늘 기준	0골드	29골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-full-cleared.png
+2436x1125	solo-full-sent	1.150	Advice	8	1	0	56.331	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-full-sent.png
+2436x1125	solo-sample-menu	1.150	Menu	11	1	1	56.331	5.808	17.000	메뉴판 · 1/7종	Post menu		치즈빵 수요 9명 · 무료 반죽으로 시작			보충 검토		Recipe Cheese								-	interface/ui-shift-solo-sample-menu.png
+2436x1125	solo-sample-open	1.150	Supply	3	1	0	56.331	5.808	17.000	보충할 빵	Post goals		첫 치즈빵은 무료 반죽으로 직접 구워요				목표 유지		오늘 기준	0골드	무료	0명	보류	0골드	보류	-	interface/ui-shift-solo-sample-open.png
+2436x1125	solo-sample-marked	1.150	Supply	3	1	1	56.331	5.808	17.000	보충할 빵	Post goals		첫 치즈빵은 무료 반죽으로 직접 구워요				목표 저장	Recipe Cheese	오늘 기준	0골드	무료	0명	보류	0골드	보류	-	interface/ui-shift-solo-sample-marked.png
+2436x1125	solo-sample-cleared	1.150	Supply	3	1	0	56.331	5.808	17.000	보충할 빵	Post goals		첫 치즈빵은 무료 반죽으로 직접 구워요				목표 유지		오늘 기준	0골드	무료	0명	보류	0골드	보류	-	interface/ui-shift-solo-sample-cleared.png
+2436x1125	solo-sample-sent	1.150	Advice	8	1	0	56.331	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-sample-sent.png
+2436x1125	solo-stock-menu	1.150	Menu	11	1	1	56.331	5.808	17.000	메뉴판 · 1/7종	Post menu		판매 최대 6→1명 · 이익 5 (-55) · 1종 목표 0개			보충 검토		Recipe Cheese								-	interface/ui-shift-solo-stock-menu.png
+2436x1125	solo-stock-open	1.150	Supply	3	1	0	56.331	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	준비됨	1명	7명	5골드	35골드	-	interface/ui-shift-solo-stock-open.png
+2436x1125	solo-stock-marked	1.150	Supply	3	1	1	56.331	5.808	17.000	보충할 빵	Post goals		팔릴 때마다 1개씩 다시 구워요				보충 적용	Recipe Cheese	오늘 기준	0골드	준비됨	1명	7명	5골드	35골드	-	interface/ui-shift-solo-stock-marked.png
+2436x1125	solo-stock-cleared	1.150	Supply	3	1	0	56.331	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	준비됨	1명	7명	5골드	35골드	-	interface/ui-shift-solo-stock-cleared.png
+2436x1125	solo-stock-sent	1.150	Advice	8	1	0	56.331	5.556	17.000	가게 한눈에	Next project	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-stock-sent.png
+2436x1125	solo-later-menu	1.150	Menu	11	1	1	56.331	5.808	17.000	메뉴판 · 1/7종	Post menu		내일 판매 최대 3→0명 · 이익 0 (-21) · 1종 목표 0개			보충 검토		Recipe Cake								-	interface/ui-shift-solo-later-menu.png
+2436x1125	solo-later-open	1.150	Supply	3	1	0	56.331	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		내일 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-later-open.png
+2436x1125	solo-later-marked	1.150	Supply	3	1	1	56.331	5.808	17.000	보충할 빵	Post goals		팔릴 때마다 1개씩 다시 구워요				보충 적용	Recipe Cake	내일 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-later-marked.png
+2436x1125	solo-later-cleared	1.150	Supply	3	1	0	56.331	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		내일 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-later-cleared.png
+2436x1125	solo-later-sent	1.150	Advice	8	1	0	56.331	5.556	17.000	가게 한눈에	Next project	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-later-sent.png
+2436x1125	solo-mixed-menu	1.150	Menu	11	1	2	56.331	5.808	17.000	메뉴판 · 2/7종	Post menu		판매 최대 5→6명 · 이익 72 (+30) · 1종 목표 0개			보충 검토		Recipe Cake|Recipe Croissant								-	interface/ui-shift-solo-mixed-menu.png
+2436x1125	solo-mixed-open	1.150	Supply	3	1	0	56.331	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	26골드	6명	9명	72골드	354골드	-	interface/ui-shift-solo-mixed-open.png
+2436x1125	solo-mixed-marked	1.150	Supply	3	1	1	56.331	5.808	17.000	보충할 빵	Post goals		팔릴 때마다 1개씩 다시 구워요				보충 적용	Recipe Cake	오늘 기준	0골드	26골드	6명	9명	72골드	354골드	-	interface/ui-shift-solo-mixed-marked.png
+2436x1125	solo-mixed-cleared	1.150	Supply	3	1	0	56.331	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	26골드	6명	9명	72골드	354골드	-	interface/ui-shift-solo-mixed-cleared.png
+2436x1125	solo-mixed-sent	1.150	Advice	8	1	0	56.331	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-mixed-sent.png
+2436x1125	solo-short-menu	1.150	Menu	11	1	1	56.331	5.808	17.000	메뉴판 · 1/7종	Post menu		판매 최대 5→0명 · 이익 0 (-42) · 1종 목표 0개			보충 검토		Recipe Cake								-	interface/ui-shift-solo-short-menu.png
+2436x1125	solo-short-open	1.150	Supply	3	1	0	56.331	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-short-open.png
+2436x1125	solo-short-marked	1.150	Supply	3	1	1	56.331	5.808	17.000	보충할 빵	Post goals		팔릴 때마다 1개씩 다시 구워요				보충 적용	Recipe Cake	오늘 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-short-marked.png
+2436x1125	solo-short-cleared	1.150	Supply	3	1	0	56.331	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-short-cleared.png
+2436x1125	solo-short-sent	1.150	Advice	8	1	0	56.331	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-short-sent.png
+2436x1125	solo-both-menu	1.150	Menu	11	1	2	56.331	5.808	17.000	메뉴판 · 2/7종	Post menu		판매 최대 3→0명 · 이익 0 (-18) · 2종 목표 0개			보충 검토		Recipe Cake|Recipe Croissant								-	interface/ui-shift-solo-both-menu.png
+2436x1125	solo-both-open	1.150	Supply	4	1	0	56.331	5.808	17.000	보충할 빵	Post goals		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.				목표 유지									-	interface/ui-shift-solo-both-open.png
+2436x1125	solo-both-marked	1.150	Supply	4	1	1	56.331	5.808	17.000	보충할 빵	Post goals		목표 1개씩 1종 · 판매 최대 0→3명 · 진열 여유 9칸				보충 적용	Recipe Cake								-	interface/ui-shift-solo-both-marked.png
+2436x1125	solo-both-cleared	1.150	Supply	4	1	0	56.331	5.808	17.000	보충할 빵	Post goals		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.				목표 유지									-	interface/ui-shift-solo-both-cleared.png
+2436x1125	solo-both-sent	1.150	Advice	8	1	0	56.331	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-both-sent.png
+2556x1179	bid-rows-book	1.206	Book	11	0	1	56.258	5.808	17.000	메뉴와 가격			빵을 눌러 가격과 목표 재고를 정해요.					Recipe Cheese								-	interface/ui-shift-bid-rows-book.png
+2556x1179	bid-rows-menu	1.206	Menu	9	0	0	56.258	5.808	17.000	메뉴판 · 기본			최대 7종 · 빵을 골라 이익을 비교해요.			적용하기										-	interface/ui-shift-bid-rows-menu.png
+2556x1179	bid-rows-pick	1.206	Menu	10	1	1	56.258	5.448	17.000	메뉴판	Post menu		딸기 케이크 예산 초과 · 192골드 수요 0명	수요 4명 / 144골드 보기		적용하기		Recipe Cake								-	interface/ui-shift-bid-rows-pick.png
+2556x1179	bid-rows-quote	1.206	Menu	10	1	1	56.258	5.448	17.000	메뉴판	Post menu		192→144골드 · 수요 4명 · 직접 4개 굽기	192골드로 / 되돌리기		적용하기		Recipe Cake								-	interface/ui-shift-bid-rows-quote.png
+2556x1179	bid-rows-revert	1.206	Menu	10	1	1	56.258	5.448	17.000	메뉴판	Post menu		딸기 케이크 예산 초과 · 192골드 수요 0명	수요 4명 / 144골드 보기		적용하기		Recipe Cake								-	interface/ui-shift-bid-rows-revert.png
+2556x1179	bid-rows-cancel	1.206	Menu	10	1	1	56.258	5.448	17.000	메뉴판	Post menu		딸기 케이크 예산 초과 · 192골드 수요 0명	수요 4명 / 144골드 보기		적용하기		Recipe Cake								-	interface/ui-shift-bid-rows-cancel.png
+2556x1179	bid-rows-priced	1.206	Growth	6	0	1	56.258	5.556	17.000	우리 가게 키우기		딸기 케이크 144골드 · 목표 10개	확장은 하루에 한 번이에요					Grow Floor								-	interface/ui-shift-bid-rows-priced.png
+2556x1179	bid-rows-1-open	1.206	Supply	4	1	0	56.258	5.448	17.000	보충할 빵	Post goals		192골드에 살 손님이 없어요 · 가격을 비교해요	수요 4명 / 144골드 보기			목표 유지		오늘 기준	0골드	26골드	0명	0명	0골드	0골드	-	interface/ui-shift-bid-rows-1-open.png
+2556x1179	bid-rows-1-marked	1.206	Supply	4	1	1	56.258	5.448	17.000	보충할 빵	Post goals		192골드에 살 손님 0명 · 구우면 26골드가 들어요	수요 4명 / 144골드 보기			보충 적용	Recipe Cake	오늘 기준	0골드	26골드	0명	0명	0골드	0골드	-	interface/ui-shift-bid-rows-1-marked.png
+2556x1179	bid-rows-both	1.206	Supply	4	1	1	56.258	5.448	17.000	보충할 빵	Post goals		192→144골드 · 팔릴 때마다 1개씩 다시 구워요	192골드로 / 되돌리기			함께 적용	Recipe Cake	오늘 기준	0골드	26골드	0명	4명	0골드	472골드	-	interface/ui-shift-bid-rows-both.png
+2556x1179	bid-rows-only	1.206	Supply	4	1	0	56.258	5.448	17.000	보충할 빵	Post goals		192→144골드 · 빵을 누르면 1개씩 자동으로 채워요	192골드로 / 되돌리기			가격 적용		오늘 기준	0골드	26골드	0명	4명	0골드	472골드	-	interface/ui-shift-bid-rows-only.png
+2556x1179	bid-rows-back	1.206	Menu	10	1	1	56.258	5.448	17.000	메뉴판	Post menu		192→144골드 · 수요 4명 · 목표 0개	192골드로 / 되돌리기		보충 검토		Recipe Cake								-	interface/ui-shift-bid-rows-back.png
+2556x1179	bid-rows-review	1.206	Supply	4	1	1	56.258	5.448	17.000	보충할 빵	Post goals		192→144골드 · 팔릴 때마다 1개씩 다시 구워요	192골드로 / 되돌리기			함께 적용	Recipe Cake	오늘 기준	0골드	26골드	0명	4명	0골드	472골드	-	interface/ui-shift-bid-rows-review.png
+2556x1179	bid-rows-confirmed	1.206	Growth	6	0	1	56.258	5.556	17.000	우리 가게 키우기		딸기 케이크 144골드 · 목표 1개	확장은 하루에 한 번이에요					Grow Floor								-	interface/ui-shift-bid-rows-confirmed.png
+2556x1179	aid-normal	1.206	Menu	12	1	1	56.258	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 9명 · 재료비 26골드 부족		무료 반죽 / 치즈빵	적용하기		Recipe Cake								-	interface/ui-shift-aid-normal.png
+2556x1179	aid-normal-preview	1.206	Menu	12	1	1	56.258	5.448	17.000	메뉴판	Post menu		치즈빵 메뉴 · 무료 반죽 1개 시작		딸기 케이크 / 되돌리기	반죽 시작		Recipe Cheese								-	interface/ui-shift-aid-normal-preview.png
+2556x1179	aid-normal-undo	1.206	Menu	12	1	1	56.258	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 9명 · 재료비 26골드 부족		무료 반죽 / 치즈빵	적용하기		Recipe Cake								-	interface/ui-shift-aid-normal-undo.png
+2556x1179	aid-normal-sent	1.206	Floor	12	1	0	56.258	5.220	17.000	-	Shop door	치즈빵 메뉴 · 무료 반죽 1개	-					Bin Flour|Bin Milk								-	interface/ui-shift-aid-normal-sent.png
+2556x1179	aid-normal-full	1.206	Menu	12	1	1	56.258	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 7명 · 진열 공간 필요		진열 10개 / 치즈빵	적용하기		Recipe Cake								-	interface/ui-shift-aid-normal-full.png
+2556x1179	aid-normal-full-preview	1.206	Menu	12	1	1	56.258	5.448	17.000	메뉴판	Post menu		치즈빵 메뉴 · 진열 10개 · 수요 7명		딸기 케이크 / 되돌리기	적용하기		Recipe Cheese								-	interface/ui-shift-aid-normal-full-preview.png
+2556x1179	aid-normal-full-undo	1.206	Menu	12	1	1	56.258	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 7명 · 진열 공간 필요		진열 10개 / 치즈빵	적용하기		Recipe Cake								-	interface/ui-shift-aid-normal-full-undo.png
+2556x1179	aid-normal-full-sent	1.206	Advice	8	1	0	56.258	5.556	17.000	가게 한눈에	Next project	치즈빵 메뉴 · 목표 3개	지금													-	interface/ui-shift-aid-normal-full-sent.png
+2556x1179	solo-normal-menu	1.206	Menu	11	1	1	56.258	5.808	17.000	메뉴판 · 1/7종	Post menu		판매 최대 5→0명 · 이익 0 (-42) · 1종 목표 0개			보충 검토		Recipe Cake								-	interface/ui-shift-solo-normal-menu.png
+2556x1179	solo-normal-open	1.206	Supply	3	1	0	56.258	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-normal-open.png
+2556x1179	solo-normal-marked	1.206	Supply	3	1	1	56.258	5.808	17.000	보충할 빵	Post goals		팔릴 때마다 1개씩 다시 구워요				보충 적용	Recipe Cake	오늘 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-normal-marked.png
+2556x1179	solo-normal-cleared	1.206	Supply	3	1	0	56.258	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-normal-cleared.png
+2556x1179	solo-normal-sent	1.206	Advice	8	1	0	56.258	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-normal-sent.png
+2556x1179	solo-tight-menu	1.206	Menu	12	1	1	56.258	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 9명 · 재료비 1골드 부족		원가 18 / 초코 도넛	보충 검토		Recipe Cake								-	interface/ui-shift-solo-tight-menu.png
+2556x1179	solo-tight-open	1.206	Supply	3	1	0	56.258	5.808	17.000	보충할 빵	Post goals		첫 반죽에 1골드 더 필요해요				목표 유지		오늘 기준	0골드	26골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-tight-open.png
+2556x1179	solo-tight-marked	1.206	Supply	3	1	1	56.258	5.808	17.000	보충할 빵	Post goals		첫 반죽에 1골드 더 필요해요				목표 저장	Recipe Cake	오늘 기준	0골드	26골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-tight-marked.png
+2556x1179	solo-tight-cleared	1.206	Supply	3	1	0	56.258	5.808	17.000	보충할 빵	Post goals		첫 반죽에 1골드 더 필요해요				목표 유지		오늘 기준	0골드	26골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-tight-cleared.png
+2556x1179	solo-tight-sent	1.206	Advice	8	1	0	56.258	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-tight-sent.png
+2556x1179	solo-empty-menu	1.206	Menu	12	1	1	56.258	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 9명 · 재료비 26골드 부족		무료 반죽 / 치즈빵	보충 검토		Recipe Cake								-	interface/ui-shift-solo-empty-menu.png
+2556x1179	solo-empty-open	1.206	Supply	3	1	0	56.258	5.808	17.000	보충할 빵	Post goals		첫 반죽에 26골드 더 필요해요				목표 유지		오늘 기준	0골드	26골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-empty-open.png
+2556x1179	solo-empty-marked	1.206	Supply	3	1	1	56.258	5.808	17.000	보충할 빵	Post goals		첫 반죽에 26골드 더 필요해요				목표 저장	Recipe Cake	오늘 기준	0골드	26골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-empty-marked.png
+2556x1179	solo-empty-cleared	1.206	Supply	3	1	0	56.258	5.808	17.000	보충할 빵	Post goals		첫 반죽에 26골드 더 필요해요				목표 유지		오늘 기준	0골드	26골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-empty-cleared.png
+2556x1179	solo-empty-sent	1.206	Advice	8	1	0	56.258	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-empty-sent.png
+2556x1179	solo-full-menu	1.206	Menu	12	1	1	56.258	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 7명 · 진열 공간 필요		진열 10개 / 치즈빵	보충 검토		Recipe Cake								-	interface/ui-shift-solo-full-menu.png
+2556x1179	solo-full-open	1.206	Supply	3	1	0	56.258	5.808	17.000	보충할 빵	Post goals		진열대를 한 칸 비워야 구울 수 있어요				목표 유지		오늘 기준	0골드	29골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-full-open.png
+2556x1179	solo-full-marked	1.206	Supply	3	1	1	56.258	5.808	17.000	보충할 빵	Post goals		진열대를 한 칸 비워야 구울 수 있어요				목표 저장	Recipe Cake	오늘 기준	0골드	29골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-full-marked.png
+2556x1179	solo-full-cleared	1.206	Supply	3	1	0	56.258	5.808	17.000	보충할 빵	Post goals		진열대를 한 칸 비워야 구울 수 있어요				목표 유지		오늘 기준	0골드	29골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-full-cleared.png
+2556x1179	solo-full-sent	1.206	Advice	8	1	0	56.258	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-full-sent.png
+2556x1179	solo-sample-menu	1.206	Menu	11	1	1	56.258	5.808	17.000	메뉴판 · 1/7종	Post menu		치즈빵 수요 9명 · 무료 반죽으로 시작			보충 검토		Recipe Cheese								-	interface/ui-shift-solo-sample-menu.png
+2556x1179	solo-sample-open	1.206	Supply	3	1	0	56.258	5.808	17.000	보충할 빵	Post goals		첫 치즈빵은 무료 반죽으로 직접 구워요				목표 유지		오늘 기준	0골드	무료	0명	보류	0골드	보류	-	interface/ui-shift-solo-sample-open.png
+2556x1179	solo-sample-marked	1.206	Supply	3	1	1	56.258	5.808	17.000	보충할 빵	Post goals		첫 치즈빵은 무료 반죽으로 직접 구워요				목표 저장	Recipe Cheese	오늘 기준	0골드	무료	0명	보류	0골드	보류	-	interface/ui-shift-solo-sample-marked.png
+2556x1179	solo-sample-cleared	1.206	Supply	3	1	0	56.258	5.808	17.000	보충할 빵	Post goals		첫 치즈빵은 무료 반죽으로 직접 구워요				목표 유지		오늘 기준	0골드	무료	0명	보류	0골드	보류	-	interface/ui-shift-solo-sample-cleared.png
+2556x1179	solo-sample-sent	1.206	Advice	8	1	0	56.258	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-sample-sent.png
+2556x1179	solo-stock-menu	1.206	Menu	11	1	1	56.258	5.808	17.000	메뉴판 · 1/7종	Post menu		판매 최대 6→1명 · 이익 5 (-55) · 1종 목표 0개			보충 검토		Recipe Cheese								-	interface/ui-shift-solo-stock-menu.png
+2556x1179	solo-stock-open	1.206	Supply	3	1	0	56.258	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	준비됨	1명	7명	5골드	35골드	-	interface/ui-shift-solo-stock-open.png
+2556x1179	solo-stock-marked	1.206	Supply	3	1	1	56.258	5.808	17.000	보충할 빵	Post goals		팔릴 때마다 1개씩 다시 구워요				보충 적용	Recipe Cheese	오늘 기준	0골드	준비됨	1명	7명	5골드	35골드	-	interface/ui-shift-solo-stock-marked.png
+2556x1179	solo-stock-cleared	1.206	Supply	3	1	0	56.258	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	준비됨	1명	7명	5골드	35골드	-	interface/ui-shift-solo-stock-cleared.png
+2556x1179	solo-stock-sent	1.206	Advice	8	1	0	56.258	5.556	17.000	가게 한눈에	Next project	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-stock-sent.png
+2556x1179	solo-later-menu	1.206	Menu	11	1	1	56.258	5.808	17.000	메뉴판 · 1/7종	Post menu		내일 판매 최대 3→0명 · 이익 0 (-21) · 1종 목표 0개			보충 검토		Recipe Cake								-	interface/ui-shift-solo-later-menu.png
+2556x1179	solo-later-open	1.206	Supply	3	1	0	56.258	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		내일 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-later-open.png
+2556x1179	solo-later-marked	1.206	Supply	3	1	1	56.258	5.808	17.000	보충할 빵	Post goals		팔릴 때마다 1개씩 다시 구워요				보충 적용	Recipe Cake	내일 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-later-marked.png
+2556x1179	solo-later-cleared	1.206	Supply	3	1	0	56.258	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		내일 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-later-cleared.png
+2556x1179	solo-later-sent	1.206	Advice	8	1	0	56.258	5.556	17.000	가게 한눈에	Next project	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-later-sent.png
+2556x1179	solo-mixed-menu	1.206	Menu	11	1	2	56.258	5.808	17.000	메뉴판 · 2/7종	Post menu		판매 최대 5→6명 · 이익 72 (+30) · 1종 목표 0개			보충 검토		Recipe Cake|Recipe Croissant								-	interface/ui-shift-solo-mixed-menu.png
+2556x1179	solo-mixed-open	1.206	Supply	3	1	0	56.258	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	26골드	6명	9명	72골드	354골드	-	interface/ui-shift-solo-mixed-open.png
+2556x1179	solo-mixed-marked	1.206	Supply	3	1	1	56.258	5.808	17.000	보충할 빵	Post goals		팔릴 때마다 1개씩 다시 구워요				보충 적용	Recipe Cake	오늘 기준	0골드	26골드	6명	9명	72골드	354골드	-	interface/ui-shift-solo-mixed-marked.png
+2556x1179	solo-mixed-cleared	1.206	Supply	3	1	0	56.258	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	26골드	6명	9명	72골드	354골드	-	interface/ui-shift-solo-mixed-cleared.png
+2556x1179	solo-mixed-sent	1.206	Advice	8	1	0	56.258	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-mixed-sent.png
+2556x1179	solo-short-menu	1.206	Menu	11	1	1	56.258	5.808	17.000	메뉴판 · 1/7종	Post menu		판매 최대 5→0명 · 이익 0 (-42) · 1종 목표 0개			보충 검토		Recipe Cake								-	interface/ui-shift-solo-short-menu.png
+2556x1179	solo-short-open	1.206	Supply	3	1	0	56.258	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-short-open.png
+2556x1179	solo-short-marked	1.206	Supply	3	1	1	56.258	5.808	17.000	보충할 빵	Post goals		팔릴 때마다 1개씩 다시 구워요				보충 적용	Recipe Cake	오늘 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-short-marked.png
+2556x1179	solo-short-cleared	1.206	Supply	3	1	0	56.258	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-short-cleared.png
+2556x1179	solo-short-sent	1.206	Advice	8	1	0	56.258	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-short-sent.png
+2556x1179	solo-both-menu	1.206	Menu	11	1	2	56.258	5.808	17.000	메뉴판 · 2/7종	Post menu		판매 최대 3→0명 · 이익 0 (-18) · 2종 목표 0개			보충 검토		Recipe Cake|Recipe Croissant								-	interface/ui-shift-solo-both-menu.png
+2556x1179	solo-both-open	1.206	Supply	4	1	0	56.258	5.808	17.000	보충할 빵	Post goals		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.				목표 유지									-	interface/ui-shift-solo-both-open.png
+2556x1179	solo-both-marked	1.206	Supply	4	1	1	56.258	5.808	17.000	보충할 빵	Post goals		목표 1개씩 1종 · 판매 최대 0→3명 · 진열 여유 9칸				보충 적용	Recipe Cake								-	interface/ui-shift-solo-both-marked.png
+2556x1179	solo-both-cleared	1.206	Supply	4	1	0	56.258	5.808	17.000	보충할 빵	Post goals		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.				목표 유지									-	interface/ui-shift-solo-both-cleared.png
+2556x1179	solo-both-sent	1.206	Advice	8	1	0	56.258	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-both-sent.png
+2622x1206	bid-rows-book	1.235	Book	11	0	1	56.393	5.808	17.000	메뉴와 가격			빵을 눌러 가격과 목표 재고를 정해요.					Recipe Cheese								-	interface/ui-shift-bid-rows-book.png
+2622x1206	bid-rows-menu	1.235	Menu	9	0	0	56.393	5.808	17.000	메뉴판 · 기본			최대 7종 · 빵을 골라 이익을 비교해요.			적용하기										-	interface/ui-shift-bid-rows-menu.png
+2622x1206	bid-rows-pick	1.235	Menu	10	1	1	56.393	5.448	17.000	메뉴판	Post menu		딸기 케이크 예산 초과 · 192골드 수요 0명	수요 4명 / 144골드 보기		적용하기		Recipe Cake								-	interface/ui-shift-bid-rows-pick.png
+2622x1206	bid-rows-quote	1.235	Menu	10	1	1	56.393	5.448	17.000	메뉴판	Post menu		192→144골드 · 수요 4명 · 직접 4개 굽기	192골드로 / 되돌리기		적용하기		Recipe Cake								-	interface/ui-shift-bid-rows-quote.png
+2622x1206	bid-rows-revert	1.235	Menu	10	1	1	56.393	5.448	17.000	메뉴판	Post menu		딸기 케이크 예산 초과 · 192골드 수요 0명	수요 4명 / 144골드 보기		적용하기		Recipe Cake								-	interface/ui-shift-bid-rows-revert.png
+2622x1206	bid-rows-cancel	1.235	Menu	10	1	1	56.393	5.448	17.000	메뉴판	Post menu		딸기 케이크 예산 초과 · 192골드 수요 0명	수요 4명 / 144골드 보기		적용하기		Recipe Cake								-	interface/ui-shift-bid-rows-cancel.png
+2622x1206	bid-rows-priced	1.235	Growth	6	0	1	56.393	5.556	17.000	우리 가게 키우기		딸기 케이크 144골드 · 목표 10개	확장은 하루에 한 번이에요					Grow Floor								-	interface/ui-shift-bid-rows-priced.png
+2622x1206	bid-rows-1-open	1.235	Supply	4	1	0	56.393	5.448	17.000	보충할 빵	Post goals		192골드에 살 손님이 없어요 · 가격을 비교해요	수요 4명 / 144골드 보기			목표 유지		오늘 기준	0골드	26골드	0명	0명	0골드	0골드	-	interface/ui-shift-bid-rows-1-open.png
+2622x1206	bid-rows-1-marked	1.235	Supply	4	1	1	56.393	5.448	17.000	보충할 빵	Post goals		192골드에 살 손님 0명 · 구우면 26골드가 들어요	수요 4명 / 144골드 보기			보충 적용	Recipe Cake	오늘 기준	0골드	26골드	0명	0명	0골드	0골드	-	interface/ui-shift-bid-rows-1-marked.png
+2622x1206	bid-rows-both	1.235	Supply	4	1	1	56.393	5.448	17.000	보충할 빵	Post goals		192→144골드 · 팔릴 때마다 1개씩 다시 구워요	192골드로 / 되돌리기			함께 적용	Recipe Cake	오늘 기준	0골드	26골드	0명	4명	0골드	472골드	-	interface/ui-shift-bid-rows-both.png
+2622x1206	bid-rows-only	1.235	Supply	4	1	0	56.393	5.448	17.000	보충할 빵	Post goals		192→144골드 · 빵을 누르면 1개씩 자동으로 채워요	192골드로 / 되돌리기			가격 적용		오늘 기준	0골드	26골드	0명	4명	0골드	472골드	-	interface/ui-shift-bid-rows-only.png
+2622x1206	bid-rows-back	1.235	Menu	10	1	1	56.393	5.448	17.000	메뉴판	Post menu		192→144골드 · 수요 4명 · 목표 0개	192골드로 / 되돌리기		보충 검토		Recipe Cake								-	interface/ui-shift-bid-rows-back.png
+2622x1206	bid-rows-review	1.235	Supply	4	1	1	56.393	5.448	17.000	보충할 빵	Post goals		192→144골드 · 팔릴 때마다 1개씩 다시 구워요	192골드로 / 되돌리기			함께 적용	Recipe Cake	오늘 기준	0골드	26골드	0명	4명	0골드	472골드	-	interface/ui-shift-bid-rows-review.png
+2622x1206	bid-rows-confirmed	1.235	Growth	6	0	1	56.393	5.556	17.000	우리 가게 키우기		딸기 케이크 144골드 · 목표 1개	확장은 하루에 한 번이에요					Grow Floor								-	interface/ui-shift-bid-rows-confirmed.png
+2622x1206	aid-normal	1.235	Menu	12	1	1	56.393	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 9명 · 재료비 26골드 부족		무료 반죽 / 치즈빵	적용하기		Recipe Cake								-	interface/ui-shift-aid-normal.png
+2622x1206	aid-normal-preview	1.235	Menu	12	1	1	56.393	5.448	17.000	메뉴판	Post menu		치즈빵 메뉴 · 무료 반죽 1개 시작		딸기 케이크 / 되돌리기	반죽 시작		Recipe Cheese								-	interface/ui-shift-aid-normal-preview.png
+2622x1206	aid-normal-undo	1.235	Menu	12	1	1	56.393	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 9명 · 재료비 26골드 부족		무료 반죽 / 치즈빵	적용하기		Recipe Cake								-	interface/ui-shift-aid-normal-undo.png
+2622x1206	aid-normal-sent	1.235	Floor	12	1	0	56.393	5.220	17.000	-	Shop door	치즈빵 메뉴 · 무료 반죽 1개	-					Bin Flour|Bin Milk								-	interface/ui-shift-aid-normal-sent.png
+2622x1206	aid-normal-full	1.235	Menu	12	1	1	56.393	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 7명 · 진열 공간 필요		진열 10개 / 치즈빵	적용하기		Recipe Cake								-	interface/ui-shift-aid-normal-full.png
+2622x1206	aid-normal-full-preview	1.235	Menu	12	1	1	56.393	5.448	17.000	메뉴판	Post menu		치즈빵 메뉴 · 진열 10개 · 수요 7명		딸기 케이크 / 되돌리기	적용하기		Recipe Cheese								-	interface/ui-shift-aid-normal-full-preview.png
+2622x1206	aid-normal-full-undo	1.235	Menu	12	1	1	56.393	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 7명 · 진열 공간 필요		진열 10개 / 치즈빵	적용하기		Recipe Cake								-	interface/ui-shift-aid-normal-full-undo.png
+2622x1206	aid-normal-full-sent	1.235	Advice	8	1	0	56.393	5.556	17.000	가게 한눈에	Next project	치즈빵 메뉴 · 목표 3개	지금													-	interface/ui-shift-aid-normal-full-sent.png
+2622x1206	solo-normal-menu	1.235	Menu	11	1	1	56.393	5.808	17.000	메뉴판 · 1/7종	Post menu		판매 최대 5→0명 · 이익 0 (-42) · 1종 목표 0개			보충 검토		Recipe Cake								-	interface/ui-shift-solo-normal-menu.png
+2622x1206	solo-normal-open	1.235	Supply	3	1	0	56.393	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-normal-open.png
+2622x1206	solo-normal-marked	1.235	Supply	3	1	1	56.393	5.808	17.000	보충할 빵	Post goals		팔릴 때마다 1개씩 다시 구워요				보충 적용	Recipe Cake	오늘 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-normal-marked.png
+2622x1206	solo-normal-cleared	1.235	Supply	3	1	0	56.393	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-normal-cleared.png
+2622x1206	solo-normal-sent	1.235	Advice	8	1	0	56.393	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-normal-sent.png
+2622x1206	solo-tight-menu	1.235	Menu	12	1	1	56.393	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 9명 · 재료비 1골드 부족		원가 18 / 초코 도넛	보충 검토		Recipe Cake								-	interface/ui-shift-solo-tight-menu.png
+2622x1206	solo-tight-open	1.235	Supply	3	1	0	56.393	5.808	17.000	보충할 빵	Post goals		첫 반죽에 1골드 더 필요해요				목표 유지		오늘 기준	0골드	26골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-tight-open.png
+2622x1206	solo-tight-marked	1.235	Supply	3	1	1	56.393	5.808	17.000	보충할 빵	Post goals		첫 반죽에 1골드 더 필요해요				목표 저장	Recipe Cake	오늘 기준	0골드	26골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-tight-marked.png
+2622x1206	solo-tight-cleared	1.235	Supply	3	1	0	56.393	5.808	17.000	보충할 빵	Post goals		첫 반죽에 1골드 더 필요해요				목표 유지		오늘 기준	0골드	26골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-tight-cleared.png
+2622x1206	solo-tight-sent	1.235	Advice	8	1	0	56.393	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-tight-sent.png
+2622x1206	solo-empty-menu	1.235	Menu	12	1	1	56.393	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 9명 · 재료비 26골드 부족		무료 반죽 / 치즈빵	보충 검토		Recipe Cake								-	interface/ui-shift-solo-empty-menu.png
+2622x1206	solo-empty-open	1.235	Supply	3	1	0	56.393	5.808	17.000	보충할 빵	Post goals		첫 반죽에 26골드 더 필요해요				목표 유지		오늘 기준	0골드	26골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-empty-open.png
+2622x1206	solo-empty-marked	1.235	Supply	3	1	1	56.393	5.808	17.000	보충할 빵	Post goals		첫 반죽에 26골드 더 필요해요				목표 저장	Recipe Cake	오늘 기준	0골드	26골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-empty-marked.png
+2622x1206	solo-empty-cleared	1.235	Supply	3	1	0	56.393	5.808	17.000	보충할 빵	Post goals		첫 반죽에 26골드 더 필요해요				목표 유지		오늘 기준	0골드	26골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-empty-cleared.png
+2622x1206	solo-empty-sent	1.235	Advice	8	1	0	56.393	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-empty-sent.png
+2622x1206	solo-full-menu	1.235	Menu	12	1	1	56.393	5.448	17.000	메뉴판	Post menu		딸기 케이크 수요 7명 · 진열 공간 필요		진열 10개 / 치즈빵	보충 검토		Recipe Cake								-	interface/ui-shift-solo-full-menu.png
+2622x1206	solo-full-open	1.235	Supply	3	1	0	56.393	5.808	17.000	보충할 빵	Post goals		진열대를 한 칸 비워야 구울 수 있어요				목표 유지		오늘 기준	0골드	29골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-full-open.png
+2622x1206	solo-full-marked	1.235	Supply	3	1	1	56.393	5.808	17.000	보충할 빵	Post goals		진열대를 한 칸 비워야 구울 수 있어요				목표 저장	Recipe Cake	오늘 기준	0골드	29골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-full-marked.png
+2622x1206	solo-full-cleared	1.235	Supply	3	1	0	56.393	5.808	17.000	보충할 빵	Post goals		진열대를 한 칸 비워야 구울 수 있어요				목표 유지		오늘 기준	0골드	29골드	0명	보류	0골드	보류	-	interface/ui-shift-solo-full-cleared.png
+2622x1206	solo-full-sent	1.235	Advice	8	1	0	56.393	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-full-sent.png
+2622x1206	solo-sample-menu	1.235	Menu	11	1	1	56.393	5.808	17.000	메뉴판 · 1/7종	Post menu		치즈빵 수요 9명 · 무료 반죽으로 시작			보충 검토		Recipe Cheese								-	interface/ui-shift-solo-sample-menu.png
+2622x1206	solo-sample-open	1.235	Supply	3	1	0	56.393	5.808	17.000	보충할 빵	Post goals		첫 치즈빵은 무료 반죽으로 직접 구워요				목표 유지		오늘 기준	0골드	무료	0명	보류	0골드	보류	-	interface/ui-shift-solo-sample-open.png
+2622x1206	solo-sample-marked	1.235	Supply	3	1	1	56.393	5.808	17.000	보충할 빵	Post goals		첫 치즈빵은 무료 반죽으로 직접 구워요				목표 저장	Recipe Cheese	오늘 기준	0골드	무료	0명	보류	0골드	보류	-	interface/ui-shift-solo-sample-marked.png
+2622x1206	solo-sample-cleared	1.235	Supply	3	1	0	56.393	5.808	17.000	보충할 빵	Post goals		첫 치즈빵은 무료 반죽으로 직접 구워요				목표 유지		오늘 기준	0골드	무료	0명	보류	0골드	보류	-	interface/ui-shift-solo-sample-cleared.png
+2622x1206	solo-sample-sent	1.235	Advice	8	1	0	56.393	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-sample-sent.png
+2622x1206	solo-stock-menu	1.235	Menu	11	1	1	56.393	5.808	17.000	메뉴판 · 1/7종	Post menu		판매 최대 6→1명 · 이익 5 (-55) · 1종 목표 0개			보충 검토		Recipe Cheese								-	interface/ui-shift-solo-stock-menu.png
+2622x1206	solo-stock-open	1.235	Supply	3	1	0	56.393	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	준비됨	1명	7명	5골드	35골드	-	interface/ui-shift-solo-stock-open.png
+2622x1206	solo-stock-marked	1.235	Supply	3	1	1	56.393	5.808	17.000	보충할 빵	Post goals		팔릴 때마다 1개씩 다시 구워요				보충 적용	Recipe Cheese	오늘 기준	0골드	준비됨	1명	7명	5골드	35골드	-	interface/ui-shift-solo-stock-marked.png
+2622x1206	solo-stock-cleared	1.235	Supply	3	1	0	56.393	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	준비됨	1명	7명	5골드	35골드	-	interface/ui-shift-solo-stock-cleared.png
+2622x1206	solo-stock-sent	1.235	Advice	8	1	0	56.393	5.556	17.000	가게 한눈에	Next project	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-stock-sent.png
+2622x1206	solo-later-menu	1.235	Menu	11	1	1	56.393	5.808	17.000	메뉴판 · 1/7종	Post menu		내일 판매 최대 3→0명 · 이익 0 (-21) · 1종 목표 0개			보충 검토		Recipe Cake								-	interface/ui-shift-solo-later-menu.png
+2622x1206	solo-later-open	1.235	Supply	3	1	0	56.393	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		내일 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-later-open.png
+2622x1206	solo-later-marked	1.235	Supply	3	1	1	56.393	5.808	17.000	보충할 빵	Post goals		팔릴 때마다 1개씩 다시 구워요				보충 적용	Recipe Cake	내일 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-later-marked.png
+2622x1206	solo-later-cleared	1.235	Supply	3	1	0	56.393	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		내일 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-later-cleared.png
+2622x1206	solo-later-sent	1.235	Advice	8	1	0	56.393	5.556	17.000	가게 한눈에	Next project	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-later-sent.png
+2622x1206	solo-mixed-menu	1.235	Menu	11	1	2	56.393	5.808	17.000	메뉴판 · 2/7종	Post menu		판매 최대 5→6명 · 이익 72 (+30) · 1종 목표 0개			보충 검토		Recipe Cake|Recipe Croissant								-	interface/ui-shift-solo-mixed-menu.png
+2622x1206	solo-mixed-open	1.235	Supply	3	1	0	56.393	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	26골드	6명	9명	72골드	354골드	-	interface/ui-shift-solo-mixed-open.png
+2622x1206	solo-mixed-marked	1.235	Supply	3	1	1	56.393	5.808	17.000	보충할 빵	Post goals		팔릴 때마다 1개씩 다시 구워요				보충 적용	Recipe Cake	오늘 기준	0골드	26골드	6명	9명	72골드	354골드	-	interface/ui-shift-solo-mixed-marked.png
+2622x1206	solo-mixed-cleared	1.235	Supply	3	1	0	56.393	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	26골드	6명	9명	72골드	354골드	-	interface/ui-shift-solo-mixed-cleared.png
+2622x1206	solo-mixed-sent	1.235	Advice	8	1	0	56.393	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-mixed-sent.png
+2622x1206	solo-short-menu	1.235	Menu	11	1	1	56.393	5.808	17.000	메뉴판 · 1/7종	Post menu		판매 최대 5→0명 · 이익 0 (-42) · 1종 목표 0개			보충 검토		Recipe Cake								-	interface/ui-shift-solo-short-menu.png
+2622x1206	solo-short-open	1.235	Supply	3	1	0	56.393	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-short-open.png
+2622x1206	solo-short-marked	1.235	Supply	3	1	1	56.393	5.808	17.000	보충할 빵	Post goals		팔릴 때마다 1개씩 다시 구워요				보충 적용	Recipe Cake	오늘 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-short-marked.png
+2622x1206	solo-short-cleared	1.235	Supply	3	1	0	56.393	5.808	17.000	보충할 빵	Post goals		빵을 누르면 1개씩 자동으로 채워요				목표 유지		오늘 기준	0골드	26골드	0명	9명	0골드	846골드	-	interface/ui-shift-solo-short-cleared.png
+2622x1206	solo-short-sent	1.235	Advice	8	1	0	56.393	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-short-sent.png
+2622x1206	solo-both-menu	1.235	Menu	11	1	2	56.393	5.808	17.000	메뉴판 · 2/7종	Post menu		판매 최대 3→0명 · 이익 0 (-18) · 2종 목표 0개			보충 검토		Recipe Cake|Recipe Croissant								-	interface/ui-shift-solo-both-menu.png
+2622x1206	solo-both-open	1.235	Supply	4	1	0	56.393	5.808	17.000	보충할 빵	Post goals		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.				목표 유지									-	interface/ui-shift-solo-both-open.png
+2622x1206	solo-both-marked	1.235	Supply	4	1	1	56.393	5.808	17.000	보충할 빵	Post goals		목표 1개씩 1종 · 판매 최대 0→3명 · 진열 여유 9칸				보충 적용	Recipe Cake								-	interface/ui-shift-solo-both-marked.png
+2622x1206	solo-both-cleared	1.235	Supply	4	1	0	56.393	5.808	17.000	보충할 빵	Post goals		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.				목표 유지									-	interface/ui-shift-solo-both-cleared.png
+2622x1206	solo-both-sent	1.235	Advice	8	1	0	56.393	5.556	17.000	가게 한눈에	Quick help	1종 · 목표 1개씩	지금													-	interface/ui-shift-solo-both-sent.png

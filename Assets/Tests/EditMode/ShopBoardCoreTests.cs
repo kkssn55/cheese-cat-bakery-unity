@@ -162,6 +162,120 @@ namespace CheeseCat.Tests
             Assert.That(Read(s).Goal(Bread.Melon),Is.EqualTo(4));
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void OneEmptyTargetComparesTheSamePriceAndLiveOrderWithOrWithoutRefill(bool trial)
+        {
+            var s=Open();
+            Assert.That(s.SetTag(Bread.Croissant,160) && s.SetGoal(Bread.Croissant,0));
+            s.Advance(BakeryBusiness.Arrival);
+            var wanted=s.Wanted;
+            int cash=s.Cash;
+            Assert.That(s.InspectMenuItem(Roll,out var q) && q.CanCompare);
+            Assert.That(s.CompareRefillChoice(Roll,trial ? q : (BoardPrice?)null,out var sheet));
+            Assert.That(sheet.Id==Bread.Croissant && !sheet.Blocked && !sheet.Tomorrow);
+            Assert.That(sheet.FirstCost==s.BatchCost(ShopMenu.Get(sheet.Id),1) && sheet.FirstCost==sheet.First.Bill);
+            Assert.That(s.MenuSelection==0 && s.PricePercent(sheet.Id)==160 && s.Goal(sheet.Id)==0 &&
+                s.Wanted==wanted && s.Cash==cash && s.Materials==0);
+            var other=Read(s);
+            Assert.That(trial ? s.PostMenuPrice(q) : s.PostMenu(Roll));
+            Assert.That(trial ? other.PostMenuPrice(q,Roll) : other.PostMenu(Roll,Roll));
+            Assert.That(sheet.Manual,Is.EqualTo(s.EstimateBoard(Roll)));
+            Assert.That(sheet.Refilled,Is.EqualTo(other.EstimateBoard(Roll)));
+            Assert.That(sheet.Refilled.Buyers,Is.EqualTo(sheet.Manual.Buyers));
+            Assert.That(sheet.Refilled.Covered>sheet.Manual.Covered,Is.EqualTo(trial));
+            Assert.That(Read(other).Goal(sheet.Id)==1 && s.Wanted==wanted && other.Wanted==wanted &&
+                s.Cash==cash && other.Cash==cash);
+        }
+
+        [Test]
+        public void OnlyOneNewGoalOnALiveAutomaticMenuHasATwoColumnQuote()
+        {
+            var s=Open();
+            Assert.That(s.SetTag(Bread.Croissant,160) && s.SetGoal(Bread.Croissant,0));
+            Assert.That(s.InspectMenuItem(Roll,out var q) && q.CanCompare);
+            Assert.That(!s.CompareRefillChoice(0,null,out _) && !s.CompareRefillChoice(-1,null,out _));
+            Assert.That(!s.CompareRefillChoice(Roll|Melon,null,out _) && !s.CompareRefillChoice(Melon,q,out _));
+            Assert.That(!s.CompareRefillChoice(Cheese,null,out _));
+            Assert.That(s.CompareRefillChoice(Cheese|Roll,null,out var item) && item.Id==Bread.Croissant);
+            Assert.That(item.Refilled,Is.EqualTo(s.EstimateBoard(Cheese|Roll,refill:Roll)));
+            Assert.That(s.SetTag(Bread.Croissant,100));
+            Assert.That(!s.CompareRefillChoice(Roll,q,out _),"A stale price was projected");
+            new ShopRun(s).Automate(false);
+            Assert.That(!s.CompareRefillChoice(Roll,null,out _));
+            Assert.That(s.MenuSelection==0 && s.Goal(Bread.Croissant)==0);
+        }
+
+        [TestCase(0,0,true)]
+        [TestCase(4,0,true)]
+        [TestCase(5,0,false)]
+        [TestCase(0,1,false)]
+        public void PaidLoavesAndTheFreeManualBagNeverBecomeAnAutomaticCharge(int cash,int ready,bool blocked)
+        {
+            var b=Open().Snapshot();
+            b.cash=cash;
+            b.made[1]=b.stock[1]=ready;
+            b.opening=cash+(b.materials=ready*5);
+            Assert.That(BakeryBusiness.TryRestore(b,out var s));
+            Assert.That(s.SetGoal(Bread.Cheese,0) && s.Automatic);
+            Assert.That(s.CompareRefillChoice(Cheese,null,out var offer));
+            Assert.That(offer.Blocked==blocked && offer.Sample==s.Sample && offer.First.Paid==ready);
+            Assert.That(offer.FirstCost,Is.EqualTo(blocked || ready>0 ? 0 : 5));
+            Assert.That(offer.Manual.Covered,Is.EqualTo(ready));
+            Assert.That(s.PostMenu(Cheese,Cheese) && s.Cash==cash && s.Reserved(Bread.Cheese)==ready);
+            Assert.That(Read(s).Materials,Is.EqualTo(ready*5));
+        }
+
+        [TestCase(0)]
+        [TestCase(6)]
+        public void FirstBatchQuoteSeparatesAnEmptyTillAndAFullShelf(int ready)
+        {
+            var b=Open().Snapshot();
+            b.cash=0;
+            b.made[1]=b.stock[1]=ready;
+            b.opening=b.materials=ready*5;
+            Assert.That(BakeryBusiness.TryRestore(b,out var s));
+            Assert.That(s.SetGoal(Bread.Croissant,0));
+            Assert.That(s.CompareRefillChoice(Roll,null,out var offer));
+            Assert.That(offer.Blocked && !offer.Sample && offer.First.Paid==0 && offer.First.Batch==0);
+            Assert.That(offer.FirstCost,Is.EqualTo(s.BatchCost(ShopMenu.Get(Bread.Croissant),1)));
+            Assert.That(offer.First.MissingGold,Is.EqualTo(ready==0 ? offer.FirstCost : 0));
+            Assert.That(offer.First.FreeSpace,Is.EqualTo(s.Capacity-ready));
+            Assert.That(Read(s).OnDisplay==ready && s.Cash==0 && s.Goal(Bread.Croissant)==0);
+        }
+
+        [Test]
+        public void PaidBatchInTheOvenIsNotASecondBill()
+        {
+            var s=Open();
+            Assert.That(s.SetGoal(Bread.Cheese,0));
+            Assert.That(s.Add(Ingredient.Milk) && s.Add(Ingredient.Flour) && s.Knead());
+            int gold=s.Cash;
+            Assert.That(s.CompareRefillChoice(Cheese,null,out var offer));
+            Assert.That(!offer.Blocked && offer.FirstCost==0 && offer.First.Paid==s.Count &&
+                offer.First.Stock==0 && offer.First.Making>0);
+            Assert.That(offer.Manual.Covered,Is.EqualTo(s.Count));
+            Assert.That(Read(s).Cash==gold && s.Step==BakeStep.Kneading);
+        }
+
+        [Test]
+        public void LastTicketUsesTomorrowsCostsWithoutAdvancingTheClock()
+        {
+            var s=Open();
+            Assert.That(s.SetGoal(Bread.Croissant,0));
+            for (int i=0;i<180 && s.Completed<s.Guests;i++) s.Advance(1000);
+            Assert.That(s.PreviewTomorrow);
+            int cash=s.Cash;
+            Assert.That(s.CompareRefillChoice(Roll,null,out var next) && next.Tomorrow);
+            Assert.That(s.Day==1 && s.Cash==cash && s.MenuSelection==0 && s.PreviewTomorrow);
+            s.Advance(-s.VisitTime);
+            Assert.That(s.Day==2 && s.PostMenu(Roll));
+            Assert.That(next.Manual,Is.EqualTo(s.EstimateBoard(Roll)));
+            Assert.That(next.First,Is.EqualTo(s.EstimateGoal(Bread.Croissant,1)));
+            Assert.That(s.PostMenu(Roll,Roll));
+            Assert.That(next.Refilled,Is.EqualTo(s.EstimateBoard(Roll)));
+        }
+
         [Test]
         public void MoreGoalsThanShelvesWarnButDoNotReserveOrIncreaseCapacity()
         {

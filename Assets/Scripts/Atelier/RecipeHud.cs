@@ -109,7 +109,7 @@ namespace CheeseCat.Atelier
             bool listing=page==Page.Menu;
             int row=index/3;
             int inRow=Mathf.Min(3,count);
-            float x=(index%3-(inRow-1)*.5f)*StepX;
+            float x=page==Page.Supply && count==1 ? -StepX : (index%3-(inRow-1)*.5f)*StepX;
             float y=recipeTop-row*(recipeHeight+Theme.cardGap);
             var tile=Key(Leaf,(costing ? "Choose " : "Recipe ")+r.Id,tap,x,y,CardW,recipeHeight,null,PaperRole.Card);
             var face=Face(tile);

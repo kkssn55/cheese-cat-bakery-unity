@@ -381,12 +381,20 @@ namespace CheeseCat.Atelier
             Need(Says("192 · 목표 0개") && s.Price(cake)==192,"Undo lost the posted price");
             yield return "ui-shift-menu-reset";
             ShopClick("Post menu");yield return null;
+            ShopClick("Recipe Cake");yield return null;
+            Need(Says("192골드에 살 손님 0명 · 구우면 26골드가 들어요") &&
+                Says("보충 적용") && s.Cash==23456 && s.Goal(cake)==0,
+                "Zero demand hid the cost of unsold stock");
+            ShopClick("Recipe Cake");yield return null;
             ShopClick("Try menu price");yield return null;
-            Need(Says("가격 적용") && Says("144 · 목표 0개"),"Must allow a manual goal");
+            Need(Says("가격 적용") && Says("144 · 목표 0개") && Says("192골드로") &&
+                Says("첫 재료비") && Says("최대 판매") && Says("0명") && Says("4명") &&
+                Says("0골드") && Says("472골드") && s.Price(cake)==192,"Must compare without posting");
             yield return "ui-shift-menu-manual";
             ShopClick("Recipe Cake");yield return null;
-            Need(Says("함께 적용") && Says("192→144골드 · 수요 4명 · 판매 이익 +472") &&
-                Says("144 · 목표 1개"),"No sales estimate for the new price");
+            Need(Says("함께 적용") && Says("192→144골드 · 팔릴 때마다 1개씩 다시 구워요") &&
+                Says("4명") && Says("472골드") && Says("26골드") && Says("144 · 목표 1개") &&
+                s.Cash==23456 && s.Goal(cake)==0,"No sales estimate for the new price");
             yield return "ui-shift-menu-together";
             ShopClick("Close page");yield return null;
             Need(Says("144 · 목표 0개"),"Lost the pending price or kept the discarded target");

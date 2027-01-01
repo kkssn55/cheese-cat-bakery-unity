@@ -310,9 +310,9 @@ namespace CheeseCat.Atelier
             return $"{price} · 수요 {Signed(people)}명 · 이익 {Signed(profit)}골드";
         }
 
-        // One pair of labels and one check position for price and bread
-        // comparisons. Only the primary key commits the owner's choice.
-        System.Action<bool> TrialKey(string name,string context,string label,string checkedTitle,
+        // This key is an action, never a second selected recipe. The
+        // upper label names what the next touch will restore.
+        System.Action<bool> TrialKey(string name,string context,string label,string restore,
             string why,string undo,UnityEngine.Events.UnityAction tap)
         {
             var button=HeaderKey(name,null,tap,LinkWidth+U(2*BakeryTheme.ReadingInset),PaperRole.Secondary);
@@ -323,9 +323,7 @@ namespace CheeseCat.Atelier
             var paper=Surface(button);
             return on=>
             {
-                Selected(button,on,true);
-                source.rectTransform.offsetMax=on ? Vector2.left*U(BakeryTheme.SmallCheck) : Vector2.zero;
-                source.text=on ? checkedTitle : context;
+                source.text=on ? restore : context;
                 caption.text=on ? "되돌리기" : label;
                 paper.Hint=on ? undo : why;
             };
@@ -334,7 +332,7 @@ namespace CheeseCat.Atelier
         System.Action<int> PriceTrial(string name,int tick,int gold,int posted,string context,
             string why,UnityEngine.Events.UnityAction tap)
         {
-            var paint=TrialKey(name,context,$"{gold}골드 보기",$"{gold}골드",why,
+            var paint=TrialKey(name,context,$"{gold}골드 보기",$"{posted}골드로",why,
                 $"판매가 {posted}골드로 돌아가요",tap);
             return value=>paint(value==tick);
         }

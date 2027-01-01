@@ -232,7 +232,7 @@ namespace CheeseCat.Atelier
                     (labels[0].text=="되돌리기" || labels[0].text.EndsWith("개 보기",StringComparison.Ordinal)),
                     "A dispatch preview must remain an action on "+measure);
             }
-            if (trial) Need(paper.role==PaperRole.Secondary && paper.fill==Pigment.Cream100,
+            if (trial) Need(!paper.Chosen && paper.role==PaperRole.Secondary && paper.fill==Pigment.Cream100,
                 "Wrong preview key on "+measure+" "+paper.name);
             if (card || choice || trial)
             {
@@ -447,6 +447,9 @@ namespace CheeseCat.Atelier
             var store=owner.Store;
             var cards=surfaces.Where(p=>p.role==PaperRole.Card).ToArray();
             Need(cards.Length>0,"No recipe cards on "+measure);
+            if (page=="Supply" && cards.Length==1)
+                Need(Says("첫 재료비") && Says("최대 판매") && Says("다 팔면 이익") &&
+                    Says("목표 0개") && Says("목표 1개"),"Missing refill columns on "+measure);
             foreach (var card in cards)
             {
                 string prefix=page=="PickBread" ? "Choose " : "Recipe ";
@@ -512,7 +515,7 @@ namespace CheeseCat.Atelier
                     string detail=page=="Prepare" ? store.Seconds(r)+"초" :
                         page=="Supply" ? (card.Chosen ? "목표 1개" : "목표 0개") : "목표 "+store.Goal(r.Id)+"개";
                     int tag=store.Price(r.Id);
-                    if (surfaces.Any(p=>p.name=="Try menu price" && p.Chosen) &&
+                    if (surfaces.Any(p=>p.name=="Try menu price") && Says("되돌리기") &&
                         store.InspectMenuItem(1<<(int)r.Id,out var quote) && quote.CanCompare) tag=quote.Price;
                     Need(words.StartsWith(ShopHud.Count(tag)+" · ") && words.EndsWith(detail),
                         "Missing price or goal on "+card.name+" at "+measure);

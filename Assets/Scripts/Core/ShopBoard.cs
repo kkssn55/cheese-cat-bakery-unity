@@ -25,6 +25,30 @@ namespace CheeseCat
         }
     }
 
+    // Both columns use the same proposed menu, prices and unserved tickets.
+    // Margins use the usual ingredient basis. Cash for the first tray may be
+    // lower thanks to paid stock, a pantry worker or a migrated supply credit.
+    public readonly struct RefillChoice
+    {
+        public readonly Bread Id;
+        public readonly MenuEstimate Manual, Refilled;
+        public readonly GoalEstimate First;
+        public readonly int FirstCost;
+        public readonly bool Tomorrow, Sample;
+        public bool Blocked => First.Paid==0 && First.Batch==0;
+
+        internal RefillChoice(BakeryBusiness shop,int selection,Bread id,bool tomorrow)
+        {
+            Id=id;
+            Tomorrow=tomorrow;
+            Manual=shop.EstimateBoard(selection);
+            Refilled=shop.EstimateBoard(selection,refill:1<<(int)id);
+            First=shop.EstimateGoal(id,1);
+            Sample=id==Bread.Cheese && shop.Sample;
+            FirstCost=First.Paid>0 || Sample ? 0 : shop.BatchCost(ShopMenu.Get(id),1);
+        }
+    }
+
     // A comparison belongs to a particular draft and queue. Never persist
     // the draft or treat the projected buyers as orders already received.
     public readonly struct BoardPrice
@@ -291,6 +315,24 @@ namespace CheeseCat
                 choice=new MenuAlternative(shown,alternative,stock,cost);
             }
             return bestRank>0;
+        }
+
+        // The owner has just one zero-target line left to decide. Preview
+        // the same opt-in as PostMenu without posting a sign or paying a bill.
+        public bool CompareRefillChoice(int selection,BoardPrice? price,out RefillChoice choice)
+        {
+            choice=default;
+            int mask=ManualItems(selection);
+            if (!Continuous || !CanList(selection) || MenuCount(mask)!=1) return false;
+            var draft=new BakeryBusiness(Snapshot());
+            if (price.HasValue)
+            {
+                if (price.Value.Selection!=selection || !draft.PostMenuPrice(price.Value)) return false;
+            }
+            else if (!draft.PostMenu(selection)) return false;
+            var shop=draft.PreviewTomorrow ? draft.NextCounter() : draft;
+            choice=new RefillChoice(shop,selection,Headliner(mask),PreviewTomorrow);
+            return true;
         }
 
         public bool PostMenuPrice(BoardPrice shown,int refill=0)

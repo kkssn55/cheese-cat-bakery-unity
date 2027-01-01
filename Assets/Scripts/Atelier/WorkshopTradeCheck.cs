@@ -972,8 +972,10 @@ namespace CheeseCat.Atelier
             bool ChosenQuote(string key,int amount)
             {
                 var button=KeyNamed(key);
-                return button.GetComponent<PaperSurface>().Chosen &&
-                    button.GetComponentsInChildren<Text>().Any(t=>t.text==amount+"골드");
+                var words=button.GetComponentsInChildren<Text>();
+                return !button.GetComponent<PaperSurface>().Chosen &&
+                    words.Any(t=>t.text=="되돌리기") && words.Any(t=>t.text.EndsWith("골드로")) &&
+                    Says(amount+"골드로 바꾸기");
             }
             Need(Says("10골드 보기") && Says($"수요 {possible.Buyers}명") && ChosenQuote("Try budget",12),
                 "Quick previews lost the reach, source or selected price");

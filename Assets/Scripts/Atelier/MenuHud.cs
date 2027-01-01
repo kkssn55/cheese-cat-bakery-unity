@@ -243,7 +243,7 @@ namespace CheeseCat.Atelier
             preview(trying ? quote.Match : quote.Original);
         }
 
-        string BoardHint(BoardPrice quote,bool refill,string fallback)
+        string BoardHint(BoardPrice quote,string fallback)
         {
             bool preview=plannedPrice.HasValue;
             if (!quote.CanCompare && !quote.Blocked(false)) return fallback;
@@ -262,8 +262,7 @@ namespace CheeseCat.Atelier
                 return $"{people} · 재료비 {supply.MissingGold}골드 부족";
             }
             if (missing>0 && !supply.Automatic) return $"{people} · 직접 {missing}개 굽기";
-            if (missing>0 && supply.Target==0 && !refill)
-                return people+(page==Page.Supply ? " · 빵을 눌러 보충" : " · 목표 0개");
+            if (missing>0 && supply.Target==0) return people+" · 목표 0개";
             return $"{people} · 판매 이익 {Signed(quote.Plan.Margin)}";
         }
 
@@ -297,6 +296,56 @@ namespace CheeseCat.Atelier
                 $"다음 손님부터 {BakeryBusiness.MenuCount(proposed)}종");
         }
 
+        // The other two recipe columns compare the whole menu on the
+        // same tickets. Only the loaf is selectable, not either number.
+        void SupplyReading(RefillChoice quote,bool on)
+        {
+            float step=Mathf.Min(TextRow+U(BakeryTheme.Tight),(recipeHeight-TextRow)/3);
+            float start=StepX*.5f;
+            float width=2*CardW+Theme.cardGap-2*U(BakeryTheme.Related);
+            float number=width/3;
+            void Reading(int i,string label,string without,string with)
+            {
+                float y=recipeTop+(1.5f-i)*step;
+                int font=i==0 ? Theme.caption : Theme.body;
+                Label(Leaf,label,Theme.caption,start-number,y,number,TextRow,TextAnchor.MiddleLeft).color=Theme[Pigment.Cocoa600];
+                Label(Leaf,without,font,start,y,number,TextRow,TextAnchor.MiddleRight,!on && i==0)
+                    .color=Theme[on ? Pigment.Cocoa600 : Pigment.Cocoa900];
+                Label(Leaf,with,font,start+number,y,number,TextRow,TextAnchor.MiddleRight,on && i==0)
+                    .color=Theme[on ? Pigment.Cocoa900 : Pigment.Cocoa600];
+            }
+            var first=quote.First;
+            string bill=first.Paid>0 ? "준비됨" : quote.Sample ? "무료" : Count(quote.FirstCost)+"골드";
+            Reading(0,quote.Tomorrow ? "내일 기준" : "오늘 기준","목표 0개","목표 1개");
+            Reading(1,"첫 재료비","0골드",bill);
+            Reading(2,"최대 판매",quote.Manual.Covered+"명",quote.Blocked ? "보류" : quote.Refilled.Covered+"명");
+            Reading(3,"다 팔면 이익",Count(quote.Manual.CoveredMargin)+"골드",
+                quote.Blocked ? "보류" : Count(quote.Refilled.CoveredMargin)+"골드");
+        }
+
+        string SupplyHint(RefillChoice quote,bool on,bool compare)
+        {
+            var first=quote.First;
+            string tag=plannedPrice.HasValue ? $"{Store.Price(quote.Id)}→{plannedPrice.Value.Price}골드 · " : "";
+            if (quote.Blocked)
+            {
+                if (first.FreeSpace==0) return tag+"진열대를 한 칸 비워야 구울 수 있어요";
+                if (quote.Sample) return tag+"첫 치즈빵은 무료 반죽으로 직접 구워요";
+                return tag+$"첫 반죽에 {first.MissingGold}골드 더 필요해요";
+            }
+            if (!plannedPrice.HasValue && compare)
+            {
+                int posted=Store.Price(quote.Id);
+                if (on && first.Paid==0 && quote.FirstCost>0)
+                    return $"{posted}골드에 살 손님 0명 · 구우면 {quote.FirstCost}골드가 들어요";
+                return $"{posted}골드에 살 손님이 없어요 · 가격을 비교해요";
+            }
+            if (!on) return tag+"빵을 누르면 1개씩 자동으로 채워요";
+            if (first.SpaceAtTargets<0) return tag+$"모두 채우려면 진열 {-first.SpaceAtTargets}칸이 더 필요해요";
+            if (quote.Manual.Covered==quote.Refilled.Covered) return tag+"보충해도 남은 주문의 판매량은 같아요";
+            return tag+"팔릴 때마다 1개씩 다시 구워요";
+        }
+
         void SupplyPage()
         {
             int choices=Store.ManualItems(proposed);
@@ -304,18 +353,27 @@ namespace CheeseCat.Atelier
             int space=Store.TargetSpace(proposed,topUp);
             string capacity=space<0 ? $"진열 {-space}칸 부족" :
                 space==0 ? "진열대가 꽉 차요" : $"진열 여유 {space}칸";
-            var plain=Store.EstimateBoard(proposed);
-            var plan=topUp==0 ? plain : Store.EstimateBoard(proposed,refill:topUp);
             bool compare=PriceComparison(out var quote);
-            Grid(count,"보충할 빵",BoardHint(quote,selected>0,selected==0 ?
-                $"보충 없이 최대 {plain.Covered}명 · 빵을 누르면 목표가 1개가 돼요." :
-                $"목표 1개씩 {selected}종 · 판매 최대 {plain.Covered}→{plan.Covered}명 · {capacity}"));
+            bool single=Store.CompareRefillChoice(proposed,plannedPrice,out var choice);
+            string hint;
+            if (single) hint=SupplyHint(choice,selected>0,compare);
+            else
+            {
+                var plain=Store.EstimateBoard(proposed);
+                var plan=topUp==0 ? plain : Store.EstimateBoard(proposed,refill:topUp);
+                hint=selected==0 ? $"보충 없이 최대 {plain.Covered}명 · 빵을 누르면 목표가 1개가 돼요." :
+                    $"목표 1개씩 {selected}종 · 판매 최대 {plain.Covered}→{plan.Covered}명 · {capacity}";
+            }
+            Grid(count,"보충할 빵",hint);
             // On a short menu, Review and Confirm can occupy the exact
             // same rectangle. A second tap must not silently keep a zero goal.
-            var confirm=(PaperButton)TopLink("Post goals",plannedPrice.HasValue ? (selected>0 ? "함께 적용" : "가격 적용") :
-                selected==0 ? "목표 유지" : "보충 적용",()=>PostBoard(topUp),PaperRole.Primary);
+            string action=plannedPrice.HasValue ? (selected>0 ? "함께 적용" : "가격 적용") :
+                selected==0 ? "목표 유지" : single && choice.Blocked ? "목표 저장" : "보충 적용";
+            var confirm=(PaperButton)TopLink("Post goals",action,()=>PostBoard(topUp),PaperRole.Primary);
             if (selected==0) confirm.ProtectConfirmation(2*FingerRadius,()=>Notify("보충할 빵을 확인해요"));
             if (compare) PriceKey(quote);
+            if (single)
+                SupplyReading(choice,selected>0);
             int index=0;
             foreach (var r in ShopMenu.All)
             {
@@ -366,7 +424,7 @@ namespace CheeseCat.Atelier
             bool compare=PriceComparison(out var quote);
             bool swap=Replacement(out var choice,quote);
             bool mill=differentBread.HasValue && differentBread.Value.Mill;
-            string detail=differentBread.HasValue ? ReplacementHint(differentBread.Value) : BoardHint(quote,false,hint);
+            string detail=differentBread.HasValue ? ReplacementHint(differentBread.Value) : BoardHint(quote,hint);
             Grid(count,compare || swap ? "메뉴판" : title,detail);
             bool keep=differentBread.HasValue && !mill && !changed && noGoal==0;
             bool canPost=changed || noGoal>0 || plannedPrice.HasValue || mill || keep;
