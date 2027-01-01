@@ -82,7 +82,7 @@ namespace CheeseCat.Atelier
 
         void WriteTaps()
         {
-            Need(responses.Count==TouchSamples*2 && presses.Count>0,"Missing tap probes");
+            Need(responses.Count==TouchSamples*6 && presses.Count>0,"Missing tap probes");
             File.WriteAllLines(Path.Combine(captures,"response.tsv"),
                 new[]{"button\tcallbackMs\treadbackMs\tchanged\tpixels\tendOfFrameMs"}.Concat(responses));
         }

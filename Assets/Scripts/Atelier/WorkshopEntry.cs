@@ -189,6 +189,7 @@ namespace CheeseCat.Atelier
             // The deterministic still gallery measures the settled view, even
             // on a fast runner that advances several states in one frame.
             hud.TurnPage(Time.unscaledDeltaTime,isolated);
+            if (backdrop) hud.CropBackdrop(backdrop);
             if (!paused) music?.Tick(managing && hud.MusicWanted,audible,Time.unscaledDeltaTime);
         }
 

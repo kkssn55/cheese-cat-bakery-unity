@@ -106,6 +106,9 @@ class ScreenTests(unittest.TestCase):
                          + "Options\t1.0200\t18.0100\t53\t81\n" * 12
                          + "Close page\t0.2300\t120.0050\t16\t81\n" * 12)
         self.taps.write_text(self.baseline)
+        self.order_taps = ("button\tcallbackMs\treadbackMs\tchanged\tpixels\tendOfFrameMs\n" +
+                           "".join(f"{key}\t1.0200\t120.0050\t53\t81\t15.0000\n" * 12 for key in
+                                   ("Options", "Close page", "Recipes", "Batch", "Recipe Croissant", "Quantity 1")))
 
         def chunk(key, value):
             return struct.pack(">I", len(value)) + key + value + struct.pack(">I", zlib.crc32(key + value))
@@ -132,7 +135,11 @@ class ScreenTests(unittest.TestCase):
             ui_review.collect(self.source, self.out, self.expected)
         self.row["skins"] = self.skins
         self.write(self.row)
+        with self.assertRaisesRegex(ValueError, "Incomplete tap"):
+            ui_review.collect(self.source, self.out, self.expected)
+        self.taps.write_text(self.order_taps)
         ui_review.collect(self.source, self.out, self.expected)
+        self.assertEqual((self.out / "response.tsv").read_text(), self.order_taps)
         self.assertEqual({p.name for p in self.out.iterdir()}, {"options.png", "screens.tsv", "complete.txt", "response.tsv"})
 
     def test_hit_locations_are_measured_independently_of_the_minimum(self):
@@ -306,6 +313,21 @@ class ScreenTests(unittest.TestCase):
                 self.taps.write_text(self.baseline.replace(field, value, 1))
                 with self.assertRaisesRegex(ValueError, "Invalid tap"):
                     ui_review.tap_probes(self.taps)
+
+    def test_order_probes_require_all_four_actions_in_their_actual_order(self):
+        self.taps.write_text(self.order_taps)
+        for current in (False, True):
+            rows = ui_review.tap_probes(self.taps, current=current)
+            self.assertEqual(len(rows), 72)
+            self.assertEqual([row[0] for row in rows[::12]], list(ui_review.ORDER_PROBES))
+        for old, new in (("Batch", "Recipes"), ("Quantity 1", "Quantity 3"), ("Recipe Croissant", "Recipe Cheese"),
+                         ("15.0000", "121.0000"), ("endOfFrameMs", "timing")):
+            self.taps.write_text(self.order_taps.replace(old, new, 1))
+            with self.subTest(old=old), self.assertRaises(ValueError):
+                ui_review.tap_probes(self.taps, current=True)
+        self.taps.write_text(self.order_taps.rsplit("\n", 2)[0])
+        with self.assertRaisesRegex(ValueError, "Incomplete"):
+            ui_review.tap_probes(self.taps)
 
     def test_frame_time_is_bounded_by_callback_and_readback(self):
         split = self.baseline.replace("pixels\n", "pixels\tendOfFrameMs\n").replace("\t81\n", "\t81\t15.0000\n")

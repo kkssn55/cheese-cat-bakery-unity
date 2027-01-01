@@ -8,6 +8,39 @@ namespace CheeseCat.Atelier
         internal Transform StillPage => Blocked && !StreetOpen && !Scheduling && !Posing &&
             page!=Page.Picture && sheet ? sheet.transform : null;
 
+        UnderSheet dimCrop, roomCrop;
+
+        // Both layers fully cover this canvas. Wait for the transition to
+        // settle. Keep all painted corners, plus two pixels of inner bleed.
+        Rect CoveredPaper()
+        {
+            if (turn.Moving || ink.alpha<1 || !Centred || !StillPage) return default;
+            var paper=sheet.GetComponent<PaperSurface>();
+            if (!paper || !paper.Ground.isActiveAndEnabled || !paper.Ground.fillCenter ||
+                paper.Ground.color.a<1 || paper.Face.localScale!=Vector3.one) return default;
+            var face=paper.Face;
+            var pad=Vector2.one*(paper.Radius+2/scale);
+            var frame=canvas.transform;
+            Vector2 lo=frame.InverseTransformPoint(face.TransformPoint(face.rect.min+pad));
+            Vector2 hi=frame.InverseTransformPoint(face.TransformPoint(face.rect.max-pad));
+            return Rect.MinMaxRect(lo.x,lo.y,hi.x,hi.y);
+        }
+
+        internal void CropBackdrop(RawImage room)
+        {
+            // Metal renders the room directly. Keep the native path intact.
+            if (!room && !dimCrop) return;
+            var area=room && room.isActiveAndEnabled ? CoveredPaper() : default;
+            if (area.width>0 && area.height>0)
+            {
+                if (!dimCrop) dimCrop=shade.gameObject.AddComponent<UnderSheet>();
+                if (!roomCrop || roomCrop.transform!=room.transform)
+                    roomCrop=room.gameObject.AddComponent<UnderSheet>();
+            }
+            if (dimCrop) dimCrop.Omit(area);
+            if (roomCrop) roomCrop.Omit(area);
+        }
+
         internal RawImage UnderPaper()
         {
             var layer=Box(canvas.transform,"Paused bakery");
@@ -104,8 +137,12 @@ namespace CheeseCat.Atelier
             heldPage=null;
             if (backdrop)
             {
+                hud.CropBackdrop(null);
                 backdrop.gameObject.SetActive(false);
                 Destroy(backdrop.gameObject);
+                // Destroy is deferred. A later pass in this frame must not
+                // reapply the old cut to the next page's dimming image.
+                backdrop=null;
             }
             if (!still) return;
             if (lens) lens.enabled=true;

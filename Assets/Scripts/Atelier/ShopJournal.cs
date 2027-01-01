@@ -258,7 +258,7 @@ namespace CheeseCat.Atelier
         }
 
         bool lookingAtProfit;
-        Page prior, scheduleFrom, ticketFrom, compareFrom=Page.Reaction, editFrom=Page.Price;
+        Page prior, scheduleFrom, ticketFrom, trayFrom, compareFrom=Page.Reaction, editFrom=Page.Price;
         void RemoveSheet()
         {
             HideNotice();
@@ -312,6 +312,7 @@ namespace CheeseCat.Atelier
             else if (page==Page.Street) ShowPage(streetFrom);
             else if (page==Page.Contract || page==Page.Team || page==Page.Dispatch) ShowPage(Page.Growth);
             else if (page==Page.PickBread) ShowPage(choiceOrigin);
+            else if (page==Page.Portions) ShowPage(trayFrom);
             else if (page==Page.Price) ShowPage(prior);
             else if (page==Page.Upgrade) ShowPage(Page.Equipment);
             else if (page==Page.Tips) ShowPage(Page.Options);
@@ -332,6 +333,11 @@ namespace CheeseCat.Atelier
             // below it must not overwrite the route back to its caller.
             if (nextPage==Page.Compare && (page==Page.Advice || page==Page.Reaction))
                 compareFrom=page;
+            // Pricing a tray is a preview. Keep the book open underneath it, even
+            // after a safe-area redraw or a detour to a cheaper recipe. A hold
+            // from the counter still returns straight to the counter.
+            if (nextPage==Page.Portions && page!=Page.Portions && page!=Page.Alternative)
+                trayFrom=page==Page.Prepare ? Page.Prepare : Page.Floor;
             if (nextPage==Page.Schedule && page!=Page.Schedule && page!=Page.Pins)
                 scheduleFrom=page==Page.Advice ? Page.Advice : Page.Team;
             RemoveSheet();

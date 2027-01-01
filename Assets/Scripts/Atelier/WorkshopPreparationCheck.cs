@@ -18,6 +18,10 @@ namespace CheeseCat.Atelier
             var key=hud.Safe.Find("Storefront/Recipes").GetComponent<PantryButton>();
             int gold=shop.Cash, count=shop.Portions;
             Need(!hud.Safe.Find("Storefront/Batch") && key && key.Measure!=null,"Extra tray touch target");
+            // Start on a settled frame so the readback compares the same
+            // painted surface. Each press slides off without placing an order.
+            for (int i=0;i<6;i++) yield return null;
+            foreach (var mark in ProbeTaps("Recipes")) yield return mark;
             var point=BoundsOf(key).center;
             var tap=new PointerEventData(EventSystem.current){pointerId=4,position=point,eligibleForClick=true};
             key.OnPointerDown(tap);
@@ -34,11 +38,26 @@ namespace CheeseCat.Atelier
                 .Select(t=>t.text).SequenceEqual(new[]{"치즈빵","수량"}),"Tap lost the quantity shortcut");
             CheckOrderInk();
             // tray-recipes
+            for (int i=0;i<3;i++) yield return null;
+            foreach (var mark in ProbeTaps("Batch")) yield return mark;
+            foreach (var mark in ProbeTaps("Recipe Croissant")) yield return mark;
             ShopClick("Batch");
-            yield return null;
+            // Compare the first frame of a smaller sheet with its settled
+            // frame. A stale cut from the book would expose the bright room.
+            yield return LiveMenu;
+            for (int i=0;i<2;i++) yield return null;
+            yield return CachedMenu;
             Need(hud.ActivePage=="Portions" && Says("구울 수량과 재료비"),"Missing tap route");
             CheckOrderInk();
             // tray-amount
+            foreach (var mark in ProbeTaps("Quantity 1")) yield return mark;
+            ShopClick("Close page");
+            yield return null;
+            Need(hud.ActivePage=="Prepare" && shop.Cash==gold && shop.Portions==count &&
+                shop.Materials==0 && owner.Pending==0 && !owner.ManualRoute,
+                "Inspecting the tray lost the recipe book or started a pickup");
+            CheckOrderInk();
+            // tray-back
             ShopClick("Close page");
             yield return null;
             Need(!hud.Blocked,"Did not return to the counter");
@@ -398,6 +417,16 @@ namespace CheeseCat.Atelier
             yield return "ui-shift-low-from-batch";
             ShopClick("Close page");yield return null;
             Need(hud.ActivePage=="Portions","Lost the batch page");
+            ShopClick("Close page");yield return null;
+            Need(!hud.Blocked,"A held tray returned to an old recipe book");
+            ShopClick("Recipes");yield return null;
+            ShopClick("Batch");yield return null;
+            ShopClick("Affordable loaf");yield return null;
+            ShopClick("Close page");yield return null;
+            Need(hud.ActivePage=="Portions","Lost the tray after checking another recipe");
+            ShopClick("Close page");yield return null;
+            Need(hud.ActivePage=="Prepare" && s.Cash==6 && s.Materials==5 && owner.Pending==0,
+                "The alternative changed the book or spent the order");
             ShopClick("Close page");yield return null;
             ShopClick("Shop door");yield return null;
             ShopClick("Gather other");yield return null;

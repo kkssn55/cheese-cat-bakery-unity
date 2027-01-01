@@ -290,8 +290,13 @@ namespace CheeseCat.Atelier
                     if (metal)
                         Need(lens.enabled && !still && !backdrop,"Metal switched camera target under the ledger");
                     else
+                    {
                         Need(still && !lens.enabled && backdrop && !backdrop.raycastTarget,
                             "Missing or interactive background on the ledger");
+                        var dim=hud.Safe.parent.Find("Receipt shade").GetComponent<Image>();
+                        Need(dim.raycastTarget && dim.GetComponent<UnderSheet>() && backdrop.GetComponent<UnderSheet>(),
+                            "The settled menu lost its original layers or touch shield");
+                    }
                 }
                 CheckMenuView();
                 foreach (var mark in ProbeTaps("Close page")) yield return mark;

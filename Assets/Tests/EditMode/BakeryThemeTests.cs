@@ -1440,7 +1440,23 @@ namespace CheeseCat.Tests
                     Assert.That(gap,Is.GreaterThanOrEqualTo(art.theme.gap));
                     previous=current;
                 }
+                var cash=store.Cash;
+                var amount=store.Portions;
+                PaperContrast.Fit(hud,new Rect(1,0,w-2,h),w,h,density);
+                Assert.That(Button("Quantity 1"),Is.Not.Null);
                 hud.BackPage();
+                Assert.That(Button("Recipe Cheese"),Is.Not.Null);
+                Assert.That(Button("Recipe Cheese").GetComponentsInChildren<Text>()[1].text,
+                    Is.EqualTo("15골드  3개  6초"));
+                Button("Close page").onClick.Invoke();
+                Assert.That(hud.Blocked,Is.False);
+                ((PantryButton)tray).Measure.Invoke();
+                Assert.That(Button("Quantity 1"),Is.Not.Null);
+                Button("Close page").onClick.Invoke();
+                Assert.That(hud.Blocked,Is.False);
+                Assert.That(store.Cash,Is.EqualTo(cash));
+                Assert.That(store.Portions,Is.EqualTo(amount));
+                Assert.That(store.Materials,Is.Zero);
 
                 store.Advance(store.Guests*(BakeryBusiness.Visit+BakeryBusiness.Patience+BakeryBusiness.Exit));
                 Assert.That(store.HasSettlement);

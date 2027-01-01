@@ -239,20 +239,28 @@ def validate(source, expected=None):
     return rows
 
 
-def tap_probes(path):
+MENU_PROBES = ("Options", "Close page")
+ORDER_PROBES = MENU_PROBES + ("Recipes", "Batch", "Recipe Croissant", "Quantity 1")
+PRESS_COUNT = 12
+
+
+def tap_probes(path, *, current=False):
     """Export only named controls and bounded, finite timing and pixel counts."""
-    if not path.is_file() or (isinstance(path, Path) and path.is_symlink()) or capture_size(path) > 4096:
+    if not path.is_file() or (isinstance(path, Path) and path.is_symlink()) or capture_size(path) > 8192:
         raise ValueError("Missing or invalid tap probes")
     fields = ["button", "callbackMs", "readbackMs", "changed", "pixels"]
     with path.open(encoding="utf-8-sig", newline="") as table:
         data = list(csv.reader(table, delimiter="\t"))
     # Historical builds have five columns. New probes also mark the
     # instant before ReadPixels. Do not infer this time from the total.
-    if len(data) != 25 or data[0] not in (fields, fields + ["endOfFrameMs"]):
+    legacy = not current and len(data) == 1 + PRESS_COUNT * len(MENU_PROBES)
+    keys = MENU_PROBES if legacy else ORDER_PROBES
+    if (len(data) != 1 + PRESS_COUNT * len(keys)
+            or data[0] != fields + ["endOfFrameMs"] and not (legacy and data[0] == fields)):
         raise ValueError("Incomplete tap samples")
     split = len(data[0]) == 6
     for i, r in enumerate(data[1:]):
-        if (len(r) != len(data[0]) or r[0] != ("Options" if i < 12 else "Close page")
+        if (len(r) != len(data[0]) or r[0] != keys[i // PRESS_COUNT]
                 or not all(re.fullmatch(r"[0-9]{1,6}\.\d{4}", d, re.ASCII) for d in r[1:3] + r[5:])
                 or not all(re.fullmatch(r"[0-9]{1,7}", d) for d in r[3:5])
                 or not 0 <= float(r[1]) <= float(r[2]) or float(r[2]) <= 0
@@ -299,11 +307,11 @@ def collect(source, target, expected=None):
         raise ValueError("Missing control print map in the new gallery")
     for row in rows:
         check_tray(row)
-    samples = tap_probes(source / "response.tsv")
+    samples = tap_probes(source / "response.tsv", current=True)
     touches = [record.split(":")[1] for row in rows for record in row["contacts"].split("|")]
     print("Unity touch map", *(f"{kind}={touches.count(kind)}" for kind in ("on", "off", "pass")),
           f"probes={9*len(touches)}")
-    for name in ("Options", "Close page"):
+    for name in ORDER_PROBES:
         events = [r for r in samples if r[0] == name]
         times = [float(r[2]) for r in events]
         median = statistics.median(times)

@@ -289,6 +289,37 @@ class HandheldReview(unittest.TestCase):
         self.assertEqual({(size, case, key) for (size, case), r in frames.items()
                           for key in roles if key != "Order" or r["order"] != "–"}, seen)
 
+    def test_order_backdrop_benchmark_alternated_with_the_same_composition(self):
+        sizes = ("1136x640", "2622x1206")
+        frames = table("taps/frames.tsv")
+        presses = table("taps/background.tsv")
+        self.assertEqual((len(frames), len(presses)), (10, 96))
+        for size in sizes:
+            shots = [r for r in frames if r["size"] == size]
+            self.assertEqual([(r["step"], r["page"]) for r in shots], [
+                ("recipes", "Prepare"), ("first", "Portions"), ("steady", "Portions"),
+                ("back", "Prepare"), ("choice", "PickBread")])
+            for shot in shots:
+                self.assertEqual(shot["preview"], size + "-" + shot["step"] + ".webp")
+                info = (ROOT / "taps" / shot["preview"]).read_bytes()
+                self.assertEqual(hashlib.sha256(info).hexdigest(), shot["previewSha"])
+                self.assertRegex(shot["pngSha"], "^[a-f0-9]{64}$")
+                self.assertGreaterEqual(float(shot["minTouchPt"]), 56)
+                self.assertGreaterEqual(float(shot["contrast"]), 4.5)
+                self.assertEqual([float(shot[k]) for k in ("left", "bottom", "right", "top")],
+                                 [0, 0, 0, 0] if size == sizes[0] else [186, 60, 186, 0])
+            data = [r for r in presses if r["size"] == size]
+            self.assertEqual(len(data), 48)
+            self.assertEqual(len({r["stillSha"] for r in data}), 1)
+            for i, row in enumerate(data):
+                self.assertRegex(row["stillSha"], "^[a-f0-9]{64}$")
+                self.assertEqual(row["button"], "Batch")
+                self.assertEqual((int(row["block"]), int(row["cropped"]), int(row["sample"])),
+                                 (i // 12 + 1, i // 12 % 2, i % 12 + 1))
+                self.assertTrue(0 <= float(row["callbackMs"]) <= float(row["endOfFrameMs"])
+                                <= float(row["readbackMs"]))
+                self.assertTrue(0 < int(row["pixels"]) <= 10 * int(row["changed"]) <= 10 * int(row["pixels"]))
+
     def test_costs_choices_and_stock_on_the_recipe_sheet(self):
         screens = table("batch/screens.tsv")
         keys = table("batch/keys.tsv")
