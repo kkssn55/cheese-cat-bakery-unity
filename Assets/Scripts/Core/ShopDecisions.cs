@@ -65,8 +65,10 @@ namespace CheeseCat
     // recommend it only if the player gives up neither margin nor volume.
     public readonly struct SalesComparison
     {
-        public readonly int Buyers, Margin;
+        public readonly int Buyers, Margin, Receipts;
         public readonly bool Limited;
+        public int Materials => Receipts-Margin;
+        public bool MoreSalesForLessProfit => Buyers>0 && Margin<0;
         public MenuChoice Advantage => Prefer(Buyers,Margin);
 
         public SalesComparison(MenuEstimate current,MenuEstimate other,bool automatic)
@@ -74,6 +76,7 @@ namespace CheeseCat
             Limited=automatic && (current.Uncovered>0 || other.Uncovered>0);
             Buyers=Limited ? other.Covered-current.Covered : other.Buyers-current.Buyers;
             Margin=Limited ? other.CoveredMargin-current.CoveredMargin : other.Margin-current.Margin;
+            Receipts=Limited ? other.CoveredReceipts-current.CoveredReceipts : other.Receipts-current.Receipts;
         }
 
         internal static MenuChoice Prefer(int progress,int profit)

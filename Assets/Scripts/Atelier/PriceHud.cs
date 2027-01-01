@@ -200,10 +200,18 @@ namespace CheeseCat.Atelier
         int ProjectedSales(MenuEstimate plan) => Store.Automatic ? plan.Covered : plan.Buyers;
         int ProjectedProfit(MenuEstimate plan) => Store.Automatic ? plan.CoveredMargin : plan.Margin;
 
+        // A larger order count can cost more to fill than the extra cash
+        // coming in. Explain the two totals behind the bars, in gold.
+        static string PriceBreakdown(SalesComparison difference)
+        {
+            string revenue=difference.Receipts==0 ? "매출 유지" : $"매출 {Signed(difference.Receipts)}";
+            return $"{revenue} · 재료비 {Signed(difference.Materials)} · 이익 {Signed(difference.Margin)}골드";
+        }
+
         string YesterdayComparison(Bread id,BudgetChoice offer)
         {
-            int people=ProjectedSales(offer.Change)-ProjectedSales(offer.Keep);
-            int profit=ProjectedProfit(offer.Change)-ProjectedProfit(offer.Keep);
+            var difference=new SalesComparison(offer.Keep,offer.Change,Store.Automatic);
+            int people=difference.Buyers, profit=difference.Margin;
             string price=$"어제 예산 {offer.Gold}골드";
             if (offer.Change.Buyers==0 && offer.Keep.Buyers==0 &&
                 Store.FirstBuyerBelow(id,offer.Match,out var lower,out var more))
@@ -211,7 +219,7 @@ namespace CheeseCat.Atelier
                 string shortage=more.Uncovered>0 ? $" · {more.Uncovered}개 부족" : "";
                 return $"{price}도 0명 · {lower}골드면 {more.Buyers}명"+shortage;
             }
-            if (Store.Automatic && (offer.Keep.Uncovered>0 || offer.Change.Uncovered>0))
+            if (difference.Limited)
             {
                 if (people==0 && profit==0)
                     return $"{price} · 재고로는 {offer.Change.Covered}명까지 팔아요";
@@ -223,6 +231,8 @@ namespace CheeseCat.Atelier
                 if (people==0 && profit==0) return price+" · 수요와 이익 유지"+missing;
                 return $"{offer.Gold}골드면 수요 {Signed(people)}명 · 이익 {Signed(profit)}"+missing;
             }
+            if (difference.MoreSalesForLessProfit)
+                return $"{price}면 {people}개 더 팔아도 이익은 {Count(-profit)}골드 줄어요";
             if (people==0 && profit==0) return price+" · 수요와 이익이 같아요";
             return $"{price} · 수요 {Signed(people)}명 · 이익 {Signed(profit)}골드";
         }
@@ -236,7 +246,7 @@ namespace CheeseCat.Atelier
             int current=Store.PricePercent(id);
             bool canTry=Store.FirstBuyerStep(id,current,out int reachable,out var example) &&
                 (!compare || reachable!=yesterday.Match);
-            string amount=$"{BakeryBusiness.TagPrice(id,reachable)}골드 보기";
+            int posted=Store.Price(id);
             string sub=canTry && compare ? " 가격" : " 가격 비교";
             Title((Store.PreviewTomorrow ? "내일 " : "")+recipe.Name+sub);
             var old=compare ? yesterday.Keep : Store.Estimate(id,current);
@@ -270,44 +280,38 @@ namespace CheeseCat.Atelier
             var hint=Line("",PreviewNoteY,Theme.body);
             string comparison=compare ? YesterdayComparison(id,yesterday) : null;
             int percent=current;
-            Text jump=null;
-            PaperSurface budgetKey=null;
-            if (compare)
+            System.Action<int> Trial(string name,int tick,int gold,string why)
             {
-                var button=HeaderKey("Try budget","어제 예산",()=>
+                string amount=$"{gold}골드 보기";
+                var button=HeaderKey(name,amount,()=>
                 {
-                    int next=percent==yesterday.Match ? current : yesterday.Match;
+                    int next=percent==tick ? current : tick;
                     bar.value=(next-BakeryBusiness.MinPercent)/10;
                 },LinkWidth+U(2*BakeryTheme.ReadingInset),PaperRole.Secondary);
-                jump=Face(button).GetComponentInChildren<Text>();
-                budgetKey=Surface(button);
-            }
-            // The first amount that reaches today's customers is a second
-            // trial, never a recommendation to discount. Leave both the
-            // current price and yesterday's actual quote within one tap.
-            Text preview=null;
-            PaperSurface reach=null;
-            if (canTry)
-            {
-                var button=HeaderKey("Try demand",amount,()=>
+                var caption=Face(button).GetComponentInChildren<Text>();
+                var paper=Surface(button);
+                return value=>
                 {
-                    int next=percent==reachable ? current : reachable;
-                    bar.value=(next-BakeryBusiness.MinPercent)/10;
-                },LinkWidth+U(2*BakeryTheme.ReadingInset),PaperRole.Secondary);
-                preview=Face(button).GetComponentInChildren<Text>();
-                reach=Surface(button);
+                    caption.text=value==tick ? "되돌리기" : amount;
+                    paper.Hint=value==tick ? $"판매가 {posted}골드로 돌아가요" : why;
+                };
             }
+            var budget=compare ? Trial("Try budget",yesterday.Match,yesterday.Gold,"어제 놓친 주문의 예산으로 비교해요") : null;
+            var demand=canTry ? Trial("Try demand",reachable,BakeryBusiness.TagPrice(id,reachable),
+                "손님이 살 수 있는 가격으로 비교해요") : null;
             var confirm=PreviewActions("Undo price","Apply price",()=>ChangeTag(id,percent),"지금 가격이에요");
             void Refresh(float value)
             {
                 percent=BakeryBusiness.MinPercent+10*Mathf.RoundToInt(value);
                 int price=BakeryBusiness.TagPrice(id,percent);
-                line($"적정가 {recipe.Price}골드   ·   {percent}%   ·   판매가 {price}골드");
+                string quote=percent==current ? $"판매가 {posted}골드" : $"{posted} → {price}골드";
+                line($"적정가 {recipe.Price}골드   ·   {percent}%   ·   {quote}");
                 var plan=percent==current ? old :
                     canTry && percent==reachable ? example :
                     compare && percent==yesterday.Match ? yesterday.Change : Store.Estimate(id,percent);
                 int buyers=ProjectedSales(plan), margin=ProjectedProfit(plan);
-                int delta=buyers-ProjectedSales(old), gain=margin-ProjectedProfit(old);
+                var difference=new SalesComparison(old,plan,Store.Automatic);
+                int delta=difference.Buyers, gain=difference.Margin;
                 quantities[0].text=$"{buyers}/{plan.Requests}명"+(delta==0 || buyers==delta ? "" : $"  ({Signed(delta)})");
                 quantities[1].text=Count(margin)+"골드"+(gain==0 || margin==gain ? "" : $"  ({Signed(gain)})");
                 Level(levels[0],(float)buyers/Mathf.Max(1,plan.Requests),space,Theme.gaugeHeight);
@@ -323,22 +327,17 @@ namespace CheeseCat.Atelier
                 Surface(minus).Hint="적정가의 70%가 가장 낮아요";
                 Surface(plus).Hint="적정가의 160%가 가장 높아요";
                 confirm(current==percent ? null : $"{price}골드로 바꾸기");
-                if (canTry)
+                demand?.Invoke(percent);
+                budget?.Invoke(percent);
+                if (difference.MoreSalesForLessProfit && plan.Uncovered==0)
                 {
-                    bool trying=percent==reachable;
-                    preview.text=trying ? $"현재 {Store.Price(id)}골드" : amount;
-                    reach.Hint=trying ? "현재 가격으로 돌아가요" : "손님이 살 수 있는 가격으로 비교해요";
+                    hint.text=PriceBreakdown(difference);
+                    return;
                 }
-                if (compare)
+                if (compare && (percent==current || percent==yesterday.Match))
                 {
-                    bool matched=percent==yesterday.Match;
-                    jump.text=matched ? $"현재 {Store.Price(id)}골드" : $"예산 {yesterday.Gold}골드";
-                    budgetKey.Hint=matched ? "현재 가격으로 돌아가요" : "어제 놓친 주문의 예산으로 비교해요";
-                    if (percent==current || percent==yesterday.Match)
-                    {
-                        hint.text=comparison;
-                        return;
-                    }
+                    hint.text=comparison;
+                    return;
                 }
                 if (plan.Requests>0 && plan.Buyers==0 &&
                     Store.FirstBuyerBelow(id,percent,out var nextPrice,out var lower))

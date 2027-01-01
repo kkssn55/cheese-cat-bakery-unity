@@ -26,6 +26,33 @@ namespace CheeseCat.Tests
         }
 
         [Test]
+        public void ExtraGuestDoesNotPayForTheThirdCroissant()
+        {
+            var keep=new MenuEstimate(3,2,40,10);
+            var lower=new MenuEstimate(3,3,42,15);
+            var change=new SalesComparison(keep,lower,true);
+            Assert.That(change.MoreSalesForLessProfit && change.Buyers==1 &&
+                change.Receipts==2 && change.Materials==5 && change.Margin==-3);
+            Assert.That(change.Advantage,Is.EqualTo(MenuChoice.Neither));
+            var undo=new SalesComparison(lower,keep,true);
+            Assert.That(!undo.MoreSalesForLessProfit && undo.Buyers==-1 &&
+                undo.Receipts==-2 && undo.Materials==-5 && undo.Margin==3);
+        }
+
+        [Test]
+        public void OnlyCoveredLoavesCountTowardTheAutomaticBreakdown()
+        {
+            var keep=new MenuEstimate(3,2,40,10);
+            var trial=new MenuEstimate(3,3,42,15,uncovered:1,uncoveredMargin:9,uncoveredReceipts:14);
+            var auto=new SalesComparison(keep,trial,true);
+            Assert.That(auto.Limited && !auto.MoreSalesForLessProfit && auto.Buyers==0 &&
+                auto.Receipts==-12 && auto.Materials==0 && auto.Margin==-12);
+            var manual=new SalesComparison(keep,trial,false);
+            Assert.That(manual.MoreSalesForLessProfit && manual.Receipts==2 &&
+                manual.Materials==5 && manual.Margin==-3);
+        }
+
+        [Test]
         public void RefillLimitChangesWhichMenuIsWorthKeeping()
         {
             var now=new MenuEstimate(8,6,66,30);
