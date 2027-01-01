@@ -363,15 +363,16 @@ namespace CheeseCat.Atelier
             float note=U(BakeryTheme.Loaf);
             float upper=box.rect.height-note-U(BakeryTheme.Tight);
             if (upper<titleLine.preferredHeight) return false;
-            // The preferred toast includes extra padding. If the title slot
-            // fits the whole label at its natural size, let that padding yield
-            // first. Both left and right insets stay inside the paper edge.
-            if (w>box.rect.width)
+            // A long receipt may also use the space underneath the raised
+            // section picture. Keep the whole title and the right-side keys.
+            float extra=Mathf.Min(headingIndent,Mathf.Max(0,w-box.rect.width));
+            float available=box.rect.width+extra;
+            if (w>available)
             {
-                float printable=box.rect.width*(messageText.rectTransform.anchorMax.x-
+                float printable=available*(messageText.rectTransform.anchorMax.x-
                     messageText.rectTransform.anchorMin.x);
                 if (printable<messageText.preferredWidth+U(BakeryTheme.Tight)) return false;
-                w=box.rect.width;
+                w=available;
             }
             // Keep the gap to the first content row larger than the gap
             // within this title / notice pair. Never squeeze the title.
@@ -384,7 +385,7 @@ namespace CheeseCat.Atelier
             float bottom=headingPosition.y-box.rect.height*.5f;
             box.sizeDelta=new Vector2(headingSize.x,upper);
             box.anchoredPosition=headingPosition+Vector2.up*shift;
-            x=headingPosition.x-(box.rect.width-w)*.5f;
+            x=headingPosition.x-(box.rect.width-w)*.5f-extra;
             y=Safe.sizeDelta.y*.5f+bottom+inset+note*.5f;
             h=note;
             return true;

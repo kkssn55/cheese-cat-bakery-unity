@@ -17,6 +17,118 @@ namespace CheeseCat.Tests
             return run;
         }
 
+        [Test]
+        public void MenuPriceOfferIsForOneKnownOverpricedBreadOnly()
+        {
+            var s=Open().Store;
+            int only=1<<(int)Bread.Croissant;
+            Assert.That(s.InspectMenuItem(only,out var standard));
+            Assert.That(!standard.CanCompare && !s.PostMenuPrice(standard));
+            Assert.That(s.SetTag(Bread.Croissant,160));
+            foreach (int mask in new[]{0,1,-1,1<<(int)Bread.Cake,only|2,only|1,only|1<<24})
+                Assert.That(!s.InspectMenuItem(mask,out _),mask.ToString());
+            Assert.That(s.InspectMenuItem(only,out var q));
+            Assert.That(q.CanCompare && q.Current.Buyers==0 && q.Id==Bread.Croissant && q.Match<160 && q.Plan.Buyers>0);
+            Assert.That(s.PricePercent(q.Id)==160 && s.MenuSelection==0 && s.Cash==40);
+            Assert.That(!s.PostMenuPrice(default));
+        }
+
+        [TestCase(false,false)]
+        [TestCase(true,false)]
+        [TestCase(true,true)]
+        public void PostingOnePriceAndAnOptionalGoalPreservesTheActiveOrder(bool automatic,bool replenish)
+        {
+            var s=Open(40,1,automatic).Store;
+            const Bread id=Bread.Croissant;
+            int only=1<<(int)id;
+            Assert.That(s.SetTag(id,160) && s.SetGoal(id,0));
+            s.Advance(BakeryBusiness.Arrival);
+            var wanted=s.Wanted;
+            Assert.That(wanted==Bread.Cheese);
+            Assert.That(s.InspectMenuItem(only,out var q));
+            Assert.That(q.Supply.Target==0 && q.Plan.Requests==s.Guests-1);
+            Assert.That(!s.PostMenuPrice(q,only|2));
+            Assert.That(s.MenuSelection==0 && s.PricePercent(id)==160 && s.Goal(id)==0);
+            Assert.That(s.PostMenuPrice(q,replenish ? only : 0));
+            Assert.That(s.MenuSelection==only && s.Price(id)==q.Price && s.PricePercent(id)==q.Match);
+            Assert.That(s.Wanted==wanted && s.Cash==40 && s.Reserved(wanted)==1);
+            Assert.That(s.Estimate(id,q.Match).Buyers,Is.EqualTo(q.Plan.Buyers));
+            Assert.That(s.Estimate(id,q.Match+10).Buyers,Is.Zero);
+            Assert.That(!s.PostMenuPrice(q));
+            var restored=Check(s);
+            Assert.That(restored.Goal(id)==(replenish ? 1 : 0) && restored.Price(id)==q.Price &&
+                restored.MenuSelection==only && restored.Wanted==wanted && restored.Automatic==automatic);
+        }
+
+        [TestCase("time")]
+        [TestCase("price")]
+        [TestCase("goal")]
+        [TestCase("menu")]
+        [TestCase("mode")]
+        public void AnOldComparisonCannotPostEitherPartOfTheBoard(string change)
+        {
+            var run=Open();
+            var s=run.Store;
+            int only=1<<(int)Bread.Croissant;
+            Assert.That(s.SetTag(Bread.Croissant,160) && s.SetGoal(Bread.Croissant,0));
+            Assert.That(s.InspectMenuItem(only,out var q));
+            if (change=="time") s.Advance(1);
+            if (change=="price") Assert.That(s.SetTag(q.Id,150));
+            if (change=="goal") Assert.That(s.SetGoal(q.Id,2));
+            if (change=="menu") Assert.That(s.PostMenu(2));
+            if (change=="mode") run.Automate(false);
+            int tag=s.PricePercent(q.Id),goal=s.Goal(q.Id),menu=s.MenuSelection;
+            Assert.That(!s.PostMenuPrice(q));
+            Assert.That(s.PricePercent(q.Id)==tag && s.Goal(q.Id)==goal && s.MenuSelection==menu);
+        }
+
+        [Test]
+        public void MenuOfferAtClosingQuotesTomorrowWithoutAdvancingBusiness()
+        {
+            var s=Open(0).Store;
+            int only=1<<(int)Bread.Croissant;
+            for (int i=0;i<36*s.Guests && s.Completed<s.Guests;i++) s.Advance(1000);
+            Assert.That(s.PreviewTomorrow && s.SetTag(Bread.Croissant,160));
+            Assert.That(s.InspectMenuItem(only,out var q));
+            Assert.That(q.Tomorrow && q.Supply.MissingGold>0 && q.Supply.Ready==0);
+            Assert.That(s.Day==1 && s.Cash==0 && s.PostMenuPrice(q));
+            Assert.That(s.Day==1 && s.PreviewTomorrow);
+            s.Advance(-s.VisitTime);
+            Assert.That(s.Day==2 && s.Cash==0 && !s.PostMenuPrice(q));
+            Assert.That(s.Estimate(q.Id,q.Match),Is.EqualTo(q.Plan));
+        }
+
+        [TestCase(0,0,true)]
+        [TestCase(0,1,false)]
+        [TestCase(0,6,false)]
+        [TestCase(20,0,false)]
+        public void PaidPiecesAndFreeDoughChangeTheFirstBakeWarning(int cash,int ready,bool sample)
+        {
+            var s=Open(cash,ready).Store;
+            Assert.That(s.InspectMenuItem(2,out var bread));
+            Assert.That(!bread.CanCompare && bread.Supply.FreeSample==sample);
+            Assert.That(bread.Blocked(false)==sample && bread.Supply.Ready==ready);
+            Assert.That(bread.ToPrepare(false),Is.EqualTo(Math.Max(0,bread.Current.Buyers-ready)));
+            Assert.That(s.SetTag(Bread.Cheese,160));
+            Assert.That(s.InspectMenuItem(2,out var lower));
+            Assert.That(lower.CanCompare && !lower.Blocked(false) && lower.Blocked(true)==sample);
+        }
+
+        [TestCase(0,0)]
+        [TestCase(0,6)]
+        [TestCase(40,6)]
+        [TestCase(40,0)]
+        public void AnAcceptedPriceDoesNotPayForMissingIngredientsOrClearTheCase(int cash,int ready)
+        {
+            var s=Open(cash,ready).Store;
+            int only=1<<(int)Bread.Croissant;
+            Assert.That(s.InspectMenuItem(only,out var q));
+            Assert.That(q.Current.Buyers>0 && !q.CanCompare && q.Blocked(false)==(cash==0 || ready==6));
+            Assert.That(q.Supply.FreeSpace==6-ready && q.Supply.FreeSample==false);
+            Assert.That((q.Supply.MissingGold>0)==(cash==0));
+            Assert.That(!s.PostMenuPrice(q) && s.MenuSelection==0 && s.OnDisplay==ready && s.Cash==cash);
+        }
+
         static BakeryBusiness AtDiscount(bool automatic=true,int pieces=2,int percent=130)
         {
             var s=Open(40,pieces,automatic).Store;

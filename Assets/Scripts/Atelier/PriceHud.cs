@@ -310,6 +310,31 @@ namespace CheeseCat.Atelier
             return $"{price} · 수요 {Signed(people)}명 · 이익 {Signed(profit)}골드";
         }
 
+        // The same preview and undo affordance belongs on the price
+        // slider, the proposed menu and the optional refill screen.
+        System.Action<int> PriceTrial(string name,int tick,int gold,int posted,string context,
+            string why,UnityEngine.Events.UnityAction tap)
+        {
+            string amount=$"{gold}골드 보기";
+            var button=HeaderKey(name,null,tap,LinkWidth+U(2*BakeryTheme.ReadingInset),PaperRole.Secondary);
+            var face=Face(button);
+            var source=Caption(face,context,Theme.caption,.06f,.5f,.94f,.84f);
+            source.color=Theme[Pigment.Cocoa600];
+            var caption=Caption(face,amount,Theme.smallButton,.06f,.16f,.94f,.5f);
+            var paper=Surface(button);
+            return value=>
+            {
+                bool on=value==tick;
+                Selected(button,on,true);
+                // Put the actual previewed amount next to its check.
+                // The main quote shows the posted price it returns to.
+                source.rectTransform.offsetMax=on ? Vector2.left*U(BakeryTheme.SmallCheck) : Vector2.zero;
+                source.text=on ? $"{gold}골드" : context;
+                caption.text=on ? "되돌리기" : amount;
+                paper.Hint=on ? $"판매가 {posted}골드로 돌아가요" : why;
+            };
+        }
+
         void TagsPage()
         {
             var id=chosenBread;
@@ -374,31 +399,12 @@ namespace CheeseCat.Atelier
             var hint=Line("",PreviewNoteY,Theme.body);
             string comparison=compare ? YesterdayComparison(id,yesterday) : null;
             int percent=current;
-            System.Action<int> Trial(string name,int tick,int gold,string context,string why)
-            {
-                string amount=$"{gold}골드 보기";
-                var button=HeaderKey(name,null,()=>
+            System.Action<int> Trial(string name,int tick,int gold,string context,string why) =>
+                PriceTrial(name,tick,gold,posted,context,why,()=>
                 {
                     int next=percent==tick ? current : tick;
                     bar.value=(next-BakeryBusiness.MinPercent)/10;
-                },LinkWidth+U(2*BakeryTheme.ReadingInset),PaperRole.Secondary);
-                var face=Face(button);
-                var source=Caption(face,context,Theme.caption,.06f,.5f,.94f,.84f);
-                source.color=Theme[Pigment.Cocoa600];
-                var caption=Caption(face,amount,Theme.smallButton,.06f,.16f,.94f,.5f);
-                var paper=Surface(button);
-                return value=>
-                {
-                    bool on=value==tick;
-                    Selected(button,on,true);
-                    // Put the actual previewed amount next to its check.
-                    // The main quote shows the posted price it returns to.
-                    source.rectTransform.offsetMax=on ? Vector2.left*U(BakeryTheme.SmallCheck) : Vector2.zero;
-                    source.text=on ? $"{gold}골드" : context;
-                    caption.text=on ? "되돌리기" : amount;
-                    paper.Hint=on ? $"판매가 {posted}골드로 돌아가요" : why;
-                };
-            }
+                });
             var budget=live ? Trial("Try order",batchQuote.Match,batchQuote.Limit,"손님 예산",
                 "이 손님의 예산에 맞춘 가격을 미리 봐요") :
                 compare ? Trial("Try budget",yesterday.Match,yesterday.Gold,"어제 예산",

@@ -218,7 +218,7 @@ namespace CheeseCat.Atelier
             if (choice && !paper.Inactive)
                 Need(paper.fill==(paper.Chosen ? Pigment.Cheese400 : Pigment.Cream200),"Selection colour on "+paper.name);
             bool trial=paper.name=="Try prior" || paper.name=="Try demand" ||
-                paper.name=="Try budget" || paper.name=="Try order";
+                paper.name=="Try budget" || paper.name=="Try order" || paper.name=="Try menu price";
             if (trial) Need(paper.role==PaperRole.Secondary && paper.fill==Pigment.Cream100,
                 "Wrong preview key on "+measure+" "+paper.name);
             if (card || choice || trial)
@@ -498,7 +498,10 @@ namespace CheeseCat.Atelier
                 {
                     string detail=page=="Prepare" ? store.Seconds(r)+"초" :
                         page=="Supply" ? (card.Chosen ? "목표 1개" : "목표 0개") : "목표 "+store.Goal(r.Id)+"개";
-                    Need(words.StartsWith(ShopHud.Count(store.Price(r.Id))+" · ") && words.EndsWith(detail),
+                    int tag=store.Price(r.Id);
+                    if (surfaces.Any(p=>p.name=="Try menu price" && p.Chosen) &&
+                        store.InspectMenuItem(1<<(int)r.Id,out var quote) && quote.CanCompare) tag=quote.Price;
+                    Need(words.StartsWith(ShopHud.Count(tag)+" · ") && words.EndsWith(detail),
                         "Missing price or goal on "+card.name+" at "+measure);
                 }
             }

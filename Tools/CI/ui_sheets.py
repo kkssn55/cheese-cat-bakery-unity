@@ -30,11 +30,12 @@ def read_table(path):
         return list(csv.DictReader(source, delimiter="\t"))
 
 
-def live_titles(archive, orders):
-    """Keep the archived reference sheets intact when inserting the order sequence."""
+def live_titles(archive, orders, menu):
+    """Keep reference numbers intact and splice in each new sequence by file."""
     files = [row["파일"] for row in archive]
     at = files.index("interface/ui-trade-mill.png") + 1
-    merged = archive[:at] + orders + archive[at:]
+    counter = files.index("interface/ui-trade-refill-till.png") + 1
+    merged = archive[:at] + orders + archive[at:counter] + menu + archive[counter:]
     if [row["파일"] for row in merged] != [s.split("\t")[0] for s in ui_review.capture_list()]:
         raise ValueError("Captions do not match the live UI capture order")
     return [dict(row, 번호=str(n)) for n, row in enumerate(merged, 1)]
@@ -123,7 +124,8 @@ def main():
     parser.add_argument("output", type=Path, help="A new folder, separate from the review inputs")
     args = parser.parse_args()
     names = live_titles(read_table(REPORT / "comparison.tsv"),
-                        read_table(REPORT / "handheld/alternatives/captions.tsv"))
+                        read_table(REPORT / "handheld/alternatives/captions.tsv"),
+                        read_table(REPORT / "handheld/menu-pricing/captions.tsv"))
     items = paired(read_table(args.metrics), names, ui_review.capture_list())
     with zipfile.ZipFile(args.reference) as ref, zipfile.ZipFile(args.phone) as phone:
         for archive in (ref, phone):

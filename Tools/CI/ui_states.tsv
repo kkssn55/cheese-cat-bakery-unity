@@ -411,6 +411,16 @@ interface/ui-trade-displace.png	Till
 interface/ui-trade-rest-till.png	Duties
 interface/ui-trade-return-till.png	Till
 interface/ui-trade-refill-till.png	Till
+interface/ui-shift-menu-high.png	Menu
+interface/ui-shift-menu-trial.png	Menu
+interface/ui-shift-menu-reset.png	Menu
+interface/ui-shift-menu-manual.png	Supply
+interface/ui-shift-menu-together.png	Supply
+interface/ui-shift-menu-back.png	Menu
+interface/ui-shift-menu-reopened.png	Menu
+interface/ui-shift-menu-applied.png	Growth
+interface/ui-shift-menu-cash.png	Menu
+interface/ui-shift-menu-room.png	Menu
 bakery/01-kitchen.png	Floor
 bakery/02-forecast.png	Ledger
 bakery/03-recipes.png	Book

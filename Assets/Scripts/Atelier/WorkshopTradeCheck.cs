@@ -12,7 +12,7 @@ namespace CheeseCat.Atelier
     public sealed partial class WorkshopEntry
     {
         bool tradeOnly, tradeFilm;
-        const int DecisionViews=355;
+        const int DecisionViews=365;
         int decisionFrame;
 
         // The optional film uses the same pointer events and 20 Hz shop ticks as the
@@ -3781,6 +3781,7 @@ namespace CheeseCat.Atelier
             ShopClick("Close page");
             Need(s.Cashier==0 && hud.ActivePage=="Duties" && s.Cash==180,"Close lost the register");
 
+            if (uiReview) foreach (var v in InspectMenuPricing(seed,Load)) yield return v;
             audible=before;
             Debug.Log($"Bakery trading {Screen.width} screens={DecisionViews} assist=1 clerk=1 handoffMs=320 focusMs=600 zoom=0.8..1.6");
         }

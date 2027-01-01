@@ -181,7 +181,7 @@ namespace CheeseCat.Atelier
             {
                 string detail=page==Page.Supply ? (current ? "목표 1개" : "목표 0개") :
                     listing || page==Page.Book ? $"목표 {Store.Goal(r.Id)}개" : $"{Store.Seconds(r)}초";
-                string words=costing ? $"{tray.Count}개 {tray.Cost}골드" : Count(Store.Price(r.Id))+" · "+detail;
+                string words=costing ? $"{tray.Count}개 {tray.Cost}골드" : Count(BoardTag(r.Id))+" · "+detail;
                 CoinLabel(face,words,center,-baseY,textW,symbol,Theme.caption,line,!stacked);
             }
             Selected(tile,current,smallBadge:!stacked);

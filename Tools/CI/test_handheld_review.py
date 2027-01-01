@@ -28,18 +28,24 @@ class HandheldReview(unittest.TestCase):
         states = ui_review.capture_list()
         old = ui_sheets.read_table(ROOT.parent / "comparison.tsv")
         extra = table("alternatives/captions.tsv")
-        titles = ui_sheets.live_titles(old, extra)
+        menu = table("menu-pricing/captions.tsv")
+        titles = ui_sheets.live_titles(old, extra, menu)
         measurements = (dict(file=path, page=page, size=size, minTouchPt="56", minText="16", contrast="4.5")
                         for path, page in (state.split("\t") for state in states)
                         for size in ui_sheets.SIZES)
         pairs = ui_sheets.paired(measurements, titles, states)
-        self.assertEqual(len(pairs), 509)
+        self.assertEqual(len(pairs), 519)
         self.assertEqual(len(set(row["화면"] for row in extra)), 58)
         self.assertEqual([title for _, title, _ in pairs[74:132]], [row["화면"] for row in extra])
         self.assertEqual(pairs[132][1], old[74]["화면"])
         for invalid in (extra[:-1], extra + extra[:1], list(reversed(extra))):
             with self.assertRaises(ValueError):
-                ui_sheets.live_titles(old, invalid)
+                ui_sheets.live_titles(old, invalid, menu)
+        self.assertEqual([title for _, title, _ in pairs[413:423]], [row["화면"] for row in menu])
+        self.assertEqual(pairs[423][1], old[355]["화면"])
+        for invalid in (menu[:-1], menu + menu[:1], list(reversed(menu))):
+            with self.assertRaises(ValueError):
+                ui_sheets.live_titles(old, extra, invalid)
 
     def test_customer_can_buy_after_a_shortfall_but_never_twice(self):
         story = capture("alternatives/substitute")
@@ -1794,6 +1800,12 @@ class HandheldReview(unittest.TestCase):
                    for r in table("alternatives/screens.tsv") if r["size"] == "1136x640"]
         self.assertEqual(len(counter), 58)
         expected[at:at] = counter
+        cursor = expected.index("interface/ui-trade-refill-till.png\tTill") + 1
+        prices = [f'interface/ui-shift-{r["scene"]}.png\t{r["page"]}'
+                  for r in table("menu-pricing/screens.tsv") if r["size"] == "1136x640"
+                  and r["scene"].startswith("menu-")]
+        self.assertEqual(len(prices), 10)
+        expected[cursor:cursor] = prices
         self.assertEqual(ui_review.capture_list(), expected)
         sheets = table("sheets.tsv")
         self.assertEqual(len(sheets), len({r["번호"] for r in sheets}))

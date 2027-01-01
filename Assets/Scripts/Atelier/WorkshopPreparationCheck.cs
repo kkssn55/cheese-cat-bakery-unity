@@ -352,6 +352,85 @@ namespace CheeseCat.Atelier
                 "The same tray was lost, duplicated or paid too soon");
         }
 
+        // Try a new sign from a completed expansion. Confirming is the
+        // only gesture allowed to alter the price, board or automatic goal.
+        IEnumerable<string> InspectMenuPricing(BakeryBusiness seed,System.Func<ShopBook,BakeryBusiness> load)
+        {
+            const Bread cake=Bread.Cake;
+            var start=seed.Snapshot();
+            start.day=12;
+            start.floor=2;
+            start.opening=start.cash=23456;
+            start.equipment=7;
+            start.unlocked=120;
+            start.automatic=true;
+            var s=load(start);
+            yield return null;
+            Need(s.SetTag(cake,160) && s.SetGoal(cake,0),"Missing premium cake");
+            TickBakery(0);
+            ShopClick("Ledger");yield return null;
+            ShopClick("Growth");yield return null;
+            ShopClick("Grow Floor");yield return null;
+            ShopClick("Recipe Cake");yield return null;
+            Need(Says("딸기 케이크 예산 초과 · 192골드 수요 0명") && Says("144골드 보기"),"Missing price comparison");
+            yield return "ui-shift-menu-high";
+            ShopClick("Try menu price");yield return null;
+            Need(Says("192→144골드 · 수요 4명 · 목표 0개") && Says("되돌리기"),"Missing empty target");
+            yield return "ui-shift-menu-trial";
+            ShopClick("Try menu price");yield return null;
+            Need(Says("192 · 목표 0개") && s.Price(cake)==192,"Undo lost the posted price");
+            yield return "ui-shift-menu-reset";
+            ShopClick("Post menu");yield return null;
+            ShopClick("Try menu price");yield return null;
+            Need(Says("가격 적용") && Says("144 · 목표 0개"),"Must allow a manual goal");
+            yield return "ui-shift-menu-manual";
+            ShopClick("Recipe Cake");yield return null;
+            Need(Says("함께 적용") && Says("192→144골드 · 수요 4명 · 판매 이익 +472") &&
+                Says("144 · 목표 1개"),"No sales estimate for the new price");
+            yield return "ui-shift-menu-together";
+            ShopClick("Close page");yield return null;
+            Need(Says("144 · 목표 0개"),"Lost the pending price or kept the discarded target");
+            yield return "ui-shift-menu-back";
+            ShopClick("Close page");yield return null;
+            Need(s.Price(cake)==192 && s.Goal(cake)==0 && s.MenuSelection==0,"A preview reached the ledger");
+            ShopClick("Grow Floor");yield return null;
+            ShopClick("Recipe Cake");yield return null;
+            Need(Says("192 · 목표 0개") && !Says("되돌리기"),"Discarded draft was revived");
+            yield return "ui-shift-menu-reopened";
+            ShopClick("Try menu price");yield return null;
+            ShopClick("Post menu");yield return null;
+            ShopClick("Recipe Cake");yield return null;
+            ShopClick("Post goals");yield return null;
+            Need(s.Price(cake)==144 && s.Goal(cake)==1 && s.MenuSelection==(1<<(int)cake) &&
+                s.Cash==23456 && Says("딸기 케이크 144골드 · 목표 1개"),"Wrong menu receipt");
+            yield return "ui-shift-menu-applied";
+            RoundTrip();
+
+            foreach (bool full in new[]{false,true})
+            {
+                var state=seed.Snapshot();
+                state.day=full ? 1 : 12;
+                state.floor=2;
+                state.equipment=7;
+                state.unlocked=120;
+                state.automatic=true;
+                state.cash=full ? 120 : 0;
+                state.stock[1]=state.made[1]=full ? BakeryBusiness.LargeCase : 0;
+                state.materials=state.stock[1]*5;
+                state.opening=state.cash+state.materials;
+                s=load(state);
+                yield return null;
+                Need(s.SetGoal(cake,1),"No refill for accepted cake prices");
+                TickBakery(0);
+                ShopClick("Calendar");yield return null;
+                ShopClick("Edit menu");yield return null;
+                ShopClick("Recipe Cake");yield return null;
+                Need(Says(full ? "딸기 케이크 수요 7명 · 진열 공간 필요" : "딸기 케이크 수요 9명 · 재료비 26골드 부족"),
+                    "A profit estimate hid a blocked first batch");
+                yield return full ? "ui-shift-menu-room" : "ui-shift-menu-cash";
+            }
+        }
+
         // Run these on the real counter. Every named step is part of
         // both the reference gallery and the iOS simulator comparison.
         IEnumerable<string> InspectBudgetChoice(BakeryBusiness seed,System.Func<ShopBook,BakeryBusiness> Load)

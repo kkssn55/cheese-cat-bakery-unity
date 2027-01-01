@@ -170,18 +170,69 @@ namespace CheeseCat.Atelier
         }
 
         Page menuFrom=Page.Advice;
+        BoardPrice? plannedPrice;
+
+        int BoardTag(Bread id) => (page==Page.Menu || page==Page.Supply) &&
+            plannedPrice.HasValue && plannedPrice.Value.Id==id ? plannedPrice.Value.Price : Store.Price(id);
+
+        bool PriceComparison(out BoardPrice quote)
+        {
+            bool found=Store.InspectMenuItem(proposed,out quote) && quote.CanCompare;
+            if (!found || !quote.Equals(plannedPrice)) plannedPrice=null;
+            return found;
+        }
+
+        void PriceKey(BoardPrice quote)
+        {
+            bool trying=plannedPrice.HasValue;
+            int posted=Store.Price(quote.Id);
+            var preview=PriceTrial("Try menu price",quote.Match,quote.Price,posted,$"수요 {quote.Plan.Buyers}명",
+                "손님 예산에 맞춘 가격을 비교해요",()=>
+                {
+                    plannedPrice=trying ? (BoardPrice?)null : quote;
+                    ShowPage(page);
+                });
+            preview(trying ? quote.Match : quote.Original);
+        }
+
+        string BoardHint(BoardPrice quote,bool refill,string fallback)
+        {
+            bool preview=plannedPrice.HasValue;
+            if (!quote.CanCompare && !quote.Blocked(false)) return fallback;
+            string when=quote.Tomorrow ? "내일 " : "";
+            int original=Store.Price(quote.Id);
+            if (quote.CanCompare && !preview)
+                return $"{when}{Name(quote.Id)} 예산 초과 · {original}골드 수요 0명";
+            var supply=quote.Supply;
+            int missing=quote.ToPrepare(preview);
+            string people=preview ? $"{when}{original}→{quote.Price}골드 · 수요 {quote.Plan.Buyers}명" :
+                $"{when}{Name(quote.Id)} 수요 {quote.Current.Buyers}명";
+            if (quote.Blocked(preview))
+            {
+                if (supply.FreeSpace==0) return $"{people} · 진열 공간 필요";
+                if (supply.FreeSample) return $"{people} · 무료 반죽으로 시작";
+                return $"{people} · 재료비 {supply.MissingGold}골드 부족";
+            }
+            if (missing>0 && !supply.Automatic) return $"{people} · 직접 {missing}개 굽기";
+            if (missing>0 && supply.Target==0 && !refill)
+                return people+(page==Page.Supply ? " · 빵을 눌러 보충" : " · 목표 0개");
+            return $"{people} · 판매 이익 {Signed(quote.Plan.Margin)}";
+        }
+
 
         void PostBoard(int selections)
         {
-            if (!Store.PostMenu(proposed,selections))
+            var price=plannedPrice;
+            if (price.HasValue ? !Store.PostMenuPrice(price.Value,selections) : !Store.PostMenu(proposed,selections))
             {
                 ShowPage(Page.Menu);
-                Toast("목표가 달라졌어요. 다시 골라 주세요.");
+                Toast("메뉴 조건이 바뀌었어요. 다시 확인해 주세요.");
                 return;
             }
             Post(1.28f);
             ShowPage(menuFrom);
-            Toast(selections!=0 ? $"{BakeryBusiness.MenuCount(selections)}종 · 목표 1개씩" :
+            Toast(price.HasValue ? $"{Name(price.Value.Id)} {price.Value.Price}골드 · 목표 {Store.Goal(price.Value.Id)}개" :
+                selections!=0 ? $"{BakeryBusiness.MenuCount(selections)}종 · 목표 1개씩" :
                 proposed==0 ? "기본 메뉴를 걸었어요" :
                 $"다음 손님부터 {BakeryBusiness.MenuCount(proposed)}종");
         }
@@ -195,10 +246,13 @@ namespace CheeseCat.Atelier
                 space==0 ? "진열대가 꽉 차요" : $"진열 여유 {space}칸";
             var plain=Store.EstimateBoard(proposed);
             var plan=topUp==0 ? plain : Store.EstimateBoard(proposed,refill:topUp);
-            Grid(count,"보충할 빵",selected==0 ?
+            bool compare=PriceComparison(out var quote);
+            Grid(count,"보충할 빵",BoardHint(quote,selected>0,selected==0 ?
                 $"보충 없이 최대 {plain.Covered}명 · 빵을 누르면 목표가 1개가 돼요." :
-                $"목표 1개씩 {selected}종 · 판매 최대 {plain.Covered}→{plan.Covered}명 · {capacity}");
-            TopLink("Post goals",selected==0 ? "그대로 적용" : "보충 적용",()=>PostBoard(topUp),PaperRole.Primary);
+                $"목표 1개씩 {selected}종 · 판매 최대 {plain.Covered}→{plan.Covered}명 · {capacity}"));
+            TopLink("Post goals",plannedPrice.HasValue ? (selected>0 ? "함께 적용" : "가격 적용") :
+                selected==0 ? "그대로 적용" : "보충 적용",()=>PostBoard(topUp),PaperRole.Primary);
+            if (compare) PriceKey(quote);
             int index=0;
             foreach (var r in ShopMenu.All)
             {
@@ -246,14 +300,16 @@ namespace CheeseCat.Atelier
                 noGoal>0 ? $"{noGoal}종은 목표가 0개예요. 보충할 빵을 고를 수 있어요." :
                 proposed==0 ? $"최대 {Store.MenuCapacity}종 · 빵을 골라 이익을 비교해요." :
                 "모두 내리면 기본 메뉴로 돌아가요.";
-            Grid(count,title,hint);
-            bool canPost=changed || noGoal>0;
+            bool compare=PriceComparison(out var quote);
+            Grid(count,compare ? "메뉴판" : title,BoardHint(quote,false,hint));
+            bool canPost=changed || noGoal>0 || plannedPrice.HasValue;
             var post=TopLink("Post menu",noGoal>0 ? "보충 검토" : "적용하기",()=>
             {
                 if (noGoal==0) { PostBoard(0); return; }
                 topUp=0;
                 ShowPage(Page.Supply);
             },canPost ? PaperRole.Primary : PaperRole.Secondary);
+            if (compare) PriceKey(quote);
             if (!canPost) Disabled(post,"바꿀 메뉴를 먼저 골라요");
             int index=0;
             foreach (var r in ShopMenu.All)
@@ -267,6 +323,7 @@ namespace CheeseCat.Atelier
                         Toast($"지금은 {Store.MenuCapacity}종까지 · 한 가지를 먼저 내려요");
                         return;
                     }
+                    plannedPrice=null;
                     proposed^=mask;
                     ShowPage(Page.Menu);
                 });

@@ -66,7 +66,7 @@ namespace CheeseCat.Atelier
 
         // Reserve navigation slots from the fixed upper-right exit inwards.
         // No title needs to know whether a letter, link or counter is visible.
-        float headerReserve;
+        float headerReserve, headingIndent;
         Button HeaderKey(string id,string words,UnityAction action,float width,PaperRole role)
         {
             float x=Inner*.5f-headerReserve-width*.5f;
@@ -86,7 +86,8 @@ namespace CheeseCat.Atelier
             float indent=sizeArt+U(BakeryTheme.Related);
             var artForSection=SectionPicture();
             bool show=artForSection && end-left-indent>=titleLine.preferredWidth;
-            if (show) left+=indent;
+            headingIndent=show ? indent : 0;
+            left+=headingIndent;
             Position(titleLine.transform,(left+end)*.5f,HeadingY,end-left,Touch);
             if (show)
             {
@@ -275,6 +276,7 @@ namespace CheeseCat.Atelier
             HideNotice();
             ReleasePhoto();
             titleLine=hintLine=blockedNote=null;
+            headingIndent=0;
             receiptCoin=null;
             spending=false;
             roster=null;
@@ -371,7 +373,10 @@ namespace CheeseCat.Atelier
             // Redrawing, changing a proposed item or returning from supply
             // must not change the destination of Cancel or Apply.
             if (nextPage==Page.Menu && page!=Page.Menu && page!=Page.Supply)
+            {
+                plannedPrice=null;
                 menuFrom=page==Page.Growth ? Page.Growth : Page.Advice;
+            }
             if (nextPage==Page.Offers && page!=Page.Offers)
                 offersFrom=page==Page.Growth ? Page.Growth : Page.Dispatch;
             RemoveSheet();

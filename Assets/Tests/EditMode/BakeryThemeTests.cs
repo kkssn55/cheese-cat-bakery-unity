@@ -1276,6 +1276,84 @@ namespace CheeseCat.Tests
             finally { Object.DestroyImmediate(parent); }
         }
 
+        [TestCase(568,320,59,21,1)]
+        [TestCase(640,360,44,21,1)]
+        [TestCase(1136,640,0,0,2)]
+        [TestCase(2436,1125,132,63,3)]
+        [TestCase(2622,1206,186,60,3)]
+        [TestCase(2360,1640,0,40,2)]
+        public void AComparedPriceSurvivesReviewButClosingTheMenuCancelsEverything(
+            int w,int h,int sides,int bottom,int density)
+        {
+            var seed=new BakeryBusiness();
+            seed.StartService();
+            var book=seed.Snapshot();
+            book.day=12;
+            book.floor=2;
+            book.equipment=7;
+            book.unlocked=120;
+            book.opening=book.cash=23456;
+            Assert.That(BakeryBusiness.TryRestore(book,out var store));
+            Assert.That(store.SetGoal(Bread.Cake,0) && store.SetTag(Bread.Cake,160));
+            var run=new ShopRun(store);
+            run.Automate(true);
+            var parent=new GameObject("Menu fit");
+            try
+            {
+                using var hud=new ShopHud(parent.transform,WorkshopArt.Load(),()=>{},()=>{});
+                PaperButton Key(string name) => Array.Find(hud.Safe.GetComponentsInChildren<PaperButton>(),b=>b.name==name);
+                void Click(string name) => Key(name).onClick.Invoke();
+                void Check(Bread id,string words,bool chosen)
+                {
+                    Canvas.ForceUpdateCanvases();
+                    var key=Key("Recipe "+id);
+                    Assert.That(key.GetComponent<PaperSurface>().Chosen,Is.EqualTo(chosen));
+                    var labels=key.GetComponentsInChildren<Text>();
+                    Assert.That(labels[1].text,Is.EqualTo(words));
+                    foreach (var label in labels)
+                    {
+                        using var letters=new TextGenerator();
+                        letters.Populate(label.text,label.GetGenerationSettings(label.rectTransform.rect.size));
+                        Assert.That(letters.lineCount,Is.EqualTo(1),label.text);
+                        Assert.That(letters.characterCountVisible,Is.EqualTo(label.text.Length),label.text);
+                    }
+                }
+                PaperContrast.Fit(hud,new Rect(sides,bottom,w-2*sides,h-bottom),w,h,density);
+                hud.ConnectBakery(run,()=>{},v=>{},v=>{},()=>{},()=>{},()=>{},new VillageMix(),()=>{});
+                hud.MainStore(false);
+                Click("Ledger");
+                Click("Growth");
+                Click("Grow Floor");
+                Click("Recipe Cake");
+                Check(Bread.Cake,"192 · 목표 0개",true);
+                var toggle=Key("Try menu price").GetComponent<PaperSurface>();
+                Assert.That(toggle.role==PaperRole.Secondary && !toggle.Chosen);
+                Click("Try menu price");
+                Assert.That(Key("Try menu price").GetComponent<PaperSurface>().Chosen);
+                Check(Bread.Cake,"144 · 목표 0개",true);
+                Click("Post menu");
+                Check(Bread.Cake,"144 · 목표 0개",false);
+                Click("Recipe Cake");
+                Check(Bread.Cake,"144 · 목표 1개",true);
+                Assert.That(store.Goal(Bread.Cake)==0 && store.MenuSelection==0 && store.Price(Bread.Cake)==192);
+                Click("Close page");
+                Check(Bread.Cake,"144 · 목표 0개",true);
+                Click("Close page");
+                Assert.That(store.Goal(Bread.Cake)==0 && store.MenuSelection==0 && store.Price(Bread.Cake)==192);
+                Click("Grow Floor");
+                Click("Recipe Cake");
+                Check(Bread.Cake,"192 · 목표 0개",true);
+                Click("Post menu");
+                Click("Try menu price");
+                Click("Recipe Cake");
+                Check(Bread.Cake,"144 · 목표 1개",true);
+                Click("Post goals");
+                Assert.That(store.Goal(Bread.Cake)==1 && store.MenuSelection==(1<<(int)Bread.Cake) &&
+                    store.Price(Bread.Cake)==144 && Key("Grow Floor"));
+            }
+            finally { Object.DestroyImmediate(parent); }
+        }
+
         [TestCase(640,360,44,21,1)]
         [TestCase(1136,640,0,0,2)]
         [TestCase(2622,1206,186,60,3)]
@@ -1402,6 +1480,68 @@ namespace CheeseCat.Tests
                 now+=.18;
                 hud.Fit(safe,1024,768,1);
                 Assert.That(!notice.gameObject.activeSelf && !label.isActiveAndEnabled && !paper.isActiveAndEnabled);
+            }
+            finally { Object.DestroyImmediate(parent); }
+        }
+
+        [TestCase(568,320,59,21,1)]
+        [TestCase(640,360,44,21,1)]
+        [TestCase(1136,640,0,0,2)]
+        [TestCase(2622,1206,186,60,3)]
+        [TestCase(2360,1640,0,40,2)]
+        public void MenuReceiptKeepsTheHeadingAndTheReactionKey(
+            int w,int h,int inset,int bottom,int density)
+        {
+            var parent=new GameObject("Menu receipt");
+            try
+            {
+                double now=10;
+                var safe=new Rect(inset,bottom,w-inset*2,h-bottom);
+                using var hud=new ShopHud(parent.transform,WorkshopArt.Load(),()=>{},()=>{},()=>now);
+                PaperContrast.Fit(hud,safe,w,h,density);
+                var seed=new BakeryBusiness();
+                seed.StartService();
+                var b=seed.Snapshot();
+                b.day=12;
+                b.floor=2;
+                b.unlocked=120;
+                b.equipment=7;
+                b.automatic=true;
+                b.cash=b.opening=120;
+                Assert.That(BakeryBusiness.TryRestore(b,out var s));
+                Assert.That(s.SetGoal(Bread.Cake,1) && s.SetTag(Bread.Cake,160));
+                s.Advance(BakeryBusiness.Arrival);
+                var ticket=s.Wanted;
+                hud.ConnectBakery(new ShopRun(s),()=>{},v=>{},v=>{},()=>{},()=>{},()=>{},new VillageMix(),()=>{});
+                hud.MainStore(false);
+                PaperButton Button(string id) =>
+                    Array.Find(hud.Safe.GetComponentsInChildren<PaperButton>(),key=>key.name==id);
+                foreach (string key in new[]{"Calendar","Edit menu","Recipe Cake","Try menu price","Post menu"})
+                    Button(key).onClick.Invoke();
+                Canvas.ForceUpdateCanvases();
+                var heading=Array.Find(hud.Safe.GetComponentsInChildren<Text>(),t=>t.text=="가게 한눈에");
+                Assert.That(heading && heading.isActiveAndEnabled);
+                var receipt=hud.Safe.Find("Notice");
+                Assert.That(receipt.gameObject.activeSelf);
+                Assert.That(receipt.GetComponentInChildren<Text>().text,Is.EqualTo("딸기 케이크 144골드 · 목표 1개"));
+                var edit=Button("Edit menu");
+                var reaction=Button("Read reaction");
+                var close=Button("Close page");
+                var corners=new Vector3[4];
+                ((RectTransform)receipt).GetWorldCorners(corners);
+                var link=new Vector3[4];
+                edit.GetComponent<RectTransform>().GetWorldCorners(link);
+                if (corners[0].y<link[2].y && corners[2].y>link[0].y)
+                    Assert.That(corners[2].x,Is.LessThan(link[0].x));
+                Assert.That(s.Wanted==ticket && s.RecentChange.skipTicket);
+                now+=2.2;
+                hud.Fit(safe,w,h,density);
+                Canvas.ForceUpdateCanvases();
+                Assert.That(heading.isActiveAndEnabled && !receipt.gameObject.activeSelf);
+                Assert.That(edit==Button("Edit menu") && reaction==Button("Read reaction") && close==Button("Close page"));
+                var after=new Vector3[4];
+                edit.GetComponent<RectTransform>().GetWorldCorners(after);
+                Assert.That(after,Is.EqualTo(link));
             }
             finally { Object.DestroyImmediate(parent); }
         }

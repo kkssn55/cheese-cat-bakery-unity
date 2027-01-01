@@ -25,6 +25,43 @@ namespace CheeseCat
         }
     }
 
+    // A comparison belongs to a particular draft and queue. Never persist
+    // the draft or treat the projected buyers as orders already received.
+    public readonly struct BoardPrice
+    {
+        public readonly Bread Id;
+        public readonly int Selection, OriginalMenu, Day, Guest, VisitTime;
+        public readonly int Original, Match, Price;
+        public readonly bool Tomorrow;
+        public readonly PriceSupply Supply;
+        public readonly MenuEstimate Current, Plan;
+        public bool CanCompare => Match>0;
+
+        // Paid pieces include the oven. Reuse them before asking the owner
+        // to find more room or money, even if the new goal is zero.
+        public int ToPrepare(bool compare) => Supply.Short((compare ? Plan : Current).Buyers);
+        public bool Blocked(bool compare) => Supply.Ready==0 && ToPrepare(compare)>0 &&
+            (Supply.FreeSpace==0 || Supply.MissingGold>0 || Supply.FreeSample);
+
+        internal BoardPrice(BakeryBusiness shop,int selection,Bread id,int match,
+            int price,PriceSupply supply,MenuEstimate current,MenuEstimate plan)
+        {
+            Id=id;
+            Selection=selection;
+            OriginalMenu=shop.MenuSelection;
+            Day=shop.Day;
+            Guest=shop.Completed;
+            VisitTime=shop.VisitTime;
+            Original=shop.PricePercent(id);
+            Match=match;
+            Price=price;
+            Tomorrow=shop.PreviewTomorrow;
+            Supply=supply;
+            Current=current;
+            Plan=plan;
+        }
+    }
+
     // One footprint for today's paid pieces plus any still missing at
     // the owner's goals. A smaller target never discards prepaid dough.
     public readonly struct ShelfPlan
@@ -175,6 +212,34 @@ namespace CheeseCat
             int batch=Math.Min(Math.Min(missing,Space),Affordable(recipe));
             return new GoalEstimate(active,Stock(id),paid-Stock(id),missing,Space,
                 SpaceWith(MenuSelection,0,id,target),batch,batch==0 ? 0 : BatchCost(recipe,batch),Cash);
+        }
+
+        // Evaluate the proposed sign, including the order already in a
+        // visitor's paws. Comparing on the live menu can miss a new listing.
+        public bool InspectMenuItem(int selection,out BoardPrice offer)
+        {
+            offer=default;
+            if (Hours==ShopHours.Closed || MenuCount(selection)!=1 || !CanList(selection)) return false;
+            var id=Headliner(selection);
+            var draft=new BakeryBusiness(Snapshot());
+            if (!draft.PostMenu(selection)) return false;
+            var counter=draft.PreviewTomorrow ? draft.NextCounter() : draft;
+            int tag=PricePercent(id);
+            var current=counter.Estimate(id,tag);
+            counter.FirstBuyerStep(id,tag,out int match,out var plan);
+            offer=new BoardPrice(this,selection,id,match,TagPrice(id,match),
+                counter.SupplyAtCounter(id),current,plan);
+            return true;
+        }
+
+        public bool PostMenuPrice(BoardPrice shown,int refill=0)
+        {
+            // Recheck every precondition before the first write. The matched
+            // step was just validated for a known item in an open store.
+            if (!shown.CanCompare || !InspectMenuItem(shown.Selection,out var current) ||
+                !shown.Equals(current) ||
+                !PostMenu(shown.Selection,refill)) return false;
+            return SetTag(shown.Id,shown.Match);
         }
 
         public bool PostMenu(int selection,int refill=0)
