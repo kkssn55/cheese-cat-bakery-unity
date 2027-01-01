@@ -635,7 +635,7 @@ namespace CheeseCat.Atelier
             ShopClick("Skip purchase");
             yield return null;
             ShopClick("Special");
-            Need(s.Special==Bread.None && Says("추천 시 전체 이익 26→29 (+3)"),
+            Need(s.Special==Bread.None && Says("이 빵") && Says("가게") && Says("추천 시 이익 26→29 (+3)"),
                 "Missing whole-shop comparison for the suggested loaf");
             for (int tier=-1;tier<=1;tier++)
             {
@@ -648,7 +648,7 @@ namespace CheeseCat.Atelier
                 Says("3명 · 이익 +15") && Says("1명 · 이익 +7"),"Price comparison lost a trade-off or changed the counter");
             yield return "ui-trade-suggested";
             ShopClick("Promote");
-            Need(s.Special==Bread.Cheese && Says("추천 · 전체 예상 이익 3골드 증가") && Says("해제 시 전체 이익 29→26 (-3)"),
+            Need(s.Special==Bread.Cheese && Says("추천 · 전체 예상 이익 3골드 증가") && Says("해제 시 이익 29→26 (-3)"),
                 "No sign or missing cost of removing it");
             yield return "ui-trade-special";
             ShopClick("Fine price");
@@ -661,8 +661,26 @@ namespace CheeseCat.Atelier
             for (int i=0;i<6;i++) { ShopClick("Dearer"); if (tradeFilm) yield return null; }
             ShopClick("Apply price");
             Need(s.Price(Bread.Cheese)==13 && Says("10→13골드 · 수요 3→0명") &&
-                Says("직접 설정 13골드") && Says("해제 시 전체 이익 11 유지"),
+                Says("직접 설정 13골드") && Says("해제 시 이익 11 유지"),
                 "Missing custom tag or change in demand after moving the price slider");
+            var postedPrice=s.RecentChange;
+            yield return null;
+            ShopClick("Fine price");
+            yield return null;
+            Need(Says("직전 가격") && Says("10골드 보기") && Says("12골드 보기"),
+                "Previous price and first affordable price not both available");
+            ShopClick("Try prior");
+            Need(ChosenQuote("Try prior",10) && Says("적정가 10골드   ·   100%   ·   13 → 10골드") &&
+                Says("10골드로 바꾸기"),
+                "Could not compare the last change against current demand");
+            ShopClick("Try demand");
+            Need(Says("12골드로 바꾸기") && Says("직전 가격"),"Previous price latched over demand");
+            ShopClick("Try prior");
+            ShopClick("Try prior");
+            Need(Says("변경 없음") && Says("직전 가격"),"Did not return to posted price");
+            ShopClick("Undo price");
+            Need(s.RecentChange.Equals(postedPrice) && s.Price(Bread.Cheese)==13 && hud.ActivePage=="Price",
+                "Comparing the prior price changed the shop");
             yield return null;
             ShopClick("Close page");
             yield return null;
@@ -951,19 +969,25 @@ namespace CheeseCat.Atelier
                 Says($"어제 예산 12골드도 0명 · 10골드면 {possible.Buyers}명 · {possible.Uncovered}개 부족"),
                 "Yesterday's quote failed to explain today's empty demand");
             yield return "ui-trade-try-budget";
-            Need(Says("10골드 보기") && Says($"수요 {possible.Buyers}명") && Says("13골드로"),
-                "Quick previews lost the reach, source or return price");
+            bool ChosenQuote(string key,int amount)
+            {
+                var button=KeyNamed(key);
+                return button.GetComponent<PaperSurface>().Chosen &&
+                    button.GetComponentsInChildren<Text>().Any(t=>t.text==amount+"골드");
+            }
+            Need(Says("10골드 보기") && Says($"수요 {possible.Buyers}명") && ChosenQuote("Try budget",12),
+                "Quick previews lost the reach, source or selected price");
             ShopClick("Try demand");
             yield return null;
             Need(Says("구매 의향") && Says("보충 시 이익") &&
                 Says("준비 1개 · 2개 더 필요 · 예산 초과 2명"),"A buyer was presented as prepared stock");
-            Need(Says("13골드로") && Says("되돌리기") && Says("어제 예산") && Says("12골드 보기") &&
+            Need(ChosenQuote("Try demand",10) && !ChosenQuote("Try budget",12) && Says("되돌리기") && Says("어제 예산") && Says("12골드 보기") &&
                 s.Price(Bread.Cheese)==13 &&
                 s.Yesterday.Equals(receipt) && s.Cash==earlierCash,"Preview posted or rewrote a historical ticket");
             ShopClick("Try demand");
             yield return null;
             Need(!KeyNamed("Apply price").interactable && Says("변경 없음") && Says("10골드 보기") &&
-                Says("원가 뺀 이익") && !Says("보충 시 이익") && !Says("13골드로"),"No return to original price");
+                Says("원가 뺀 이익") && !Says("보충 시 이익") && !Says("되돌리기"),"No return to original price");
             ShopClick("Try demand");
             yield return null;
             Need(Says($"적정가 10골드   ·   100%   ·   13 → {lowerTag}골드") &&
@@ -2183,7 +2207,7 @@ namespace CheeseCat.Atelier
             Need(Says("치즈빵 추천 시 전체 이익 38→29 (-9)"),"No forewarning on the calendar");
             yield return "ui-trade-sign-cost";
             ShopClick("Special");
-            Need(Says("크루아상 대신 추천 · 전체 이익 38→29 (-9)") && Says("추천 판매당 팁 1") && Says("추천하기") &&
+            Need(Says("크루아상 대신 추천 · 이익 38→29 (-9)") && Says("추천 판매당 팁 1") && Says("추천하기") &&
                 s.Featured.Id==Bread.Croissant && s.Special==Bread.None && s.Cash==sign.cash,
                 "Tip hid the displaced croissant or a quote committed the change");
             yield return "ui-trade-sign-compare";

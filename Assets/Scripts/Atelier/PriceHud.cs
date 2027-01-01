@@ -330,7 +330,15 @@ namespace CheeseCat.Atelier
             bool canTry=!live && Store.FirstBuyerStep(id,current,out reachable,out example) &&
                 (!compare || reachable!=yesterday.Match);
             int posted=Store.Price(id);
-            string sub=canTry && compare ? " 가격" : " 가격 비교";
+            // Two comparison keys fit beside the title. Keep order recovery
+            // first, then offer the last price only if it is a distinct choice.
+            int priorTick=0;
+            bool tryPrior=!live && !(canTry && compare) && Store.TryPreviousPrice(id,out priorTick);
+            int priorGold=tryPrior ? BakeryBusiness.TagPrice(id,priorTick) : 0;
+            if (compare && priorGold==yesterday.Gold ||
+                canTry && priorGold==BakeryBusiness.TagPrice(id,reachable)) tryPrior=false;
+            bool paired=canTry && compare || tryPrior && (compare || canTry);
+            string sub=paired ? " 가격" : " 가격 비교";
             Title((Store.PreviewTomorrow ? "내일 " : "")+recipe.Name+sub);
             var old=compare ? yesterday.Keep : Store.Estimate(id,current);
             float w=Inner;
@@ -381,9 +389,14 @@ namespace CheeseCat.Atelier
                 var paper=Surface(button);
                 return value=>
                 {
-                    source.text=value==tick ? $"{posted}골드로" : context;
-                    caption.text=value==tick ? "되돌리기" : amount;
-                    paper.Hint=value==tick ? $"판매가 {posted}골드로 돌아가요" : why;
+                    bool on=value==tick;
+                    Selected(button,on,true);
+                    // Put the actual previewed amount next to its check.
+                    // The main quote shows the posted price it returns to.
+                    source.rectTransform.offsetMax=on ? Vector2.left*U(BakeryTheme.SmallCheck) : Vector2.zero;
+                    source.text=on ? $"{gold}골드" : context;
+                    caption.text=on ? "되돌리기" : amount;
+                    paper.Hint=on ? $"판매가 {posted}골드로 돌아가요" : why;
                 };
             }
             var budget=live ? Trial("Try order",batchQuote.Match,batchQuote.Limit,"손님 예산",
@@ -392,6 +405,8 @@ namespace CheeseCat.Atelier
                 "어제 놓친 주문의 예산으로 비교해요") : null;
             var demand=canTry ? Trial("Try demand",reachable,BakeryBusiness.TagPrice(id,reachable),
                 $"수요 {example.Buyers}명","손님이 살 수 있는 가격으로 비교해요") : null;
+            var previous=tryPrior ? Trial("Try prior",priorTick,priorGold,"직전 가격",
+                "바꾸기 전 가격을 남은 주문과 재고로 다시 비교해요") : null;
             var confirm=PreviewActions("Undo price","Apply price",()=>
             {
                 if (live && !batchQuote.Matches(run.BatchOffer))
@@ -430,6 +445,7 @@ namespace CheeseCat.Atelier
                 Surface(minus).Hint="적정가의 70%가 가장 낮아요";
                 Surface(plus).Hint="적정가의 160%가 가장 높아요";
                 confirm(current==percent ? null : $"{price}골드로 바꾸기");
+                previous?.Invoke(percent);
                 demand?.Invoke(percent);
                 budget?.Invoke(percent);
                 if (live)

@@ -74,6 +74,18 @@ namespace CheeseCat
     {
         public CounterSample RecentChange => book.change;
 
+        // The last posted price is a comparison point, not a second
+        // transaction. Re-evaluate the offer against today's stock and guests.
+        public bool TryPreviousPrice(Bread id,out int percent)
+        {
+            percent=0;
+            var change=RecentChange;
+            if (change.kind!=ChangeKind.Price || change.bread!=id || !ValidChange() ||
+                TagPrice(id,change.before)==Price(id)) return false;
+            percent=change.before;
+            return true;
+        }
+
         void ObservePrice(Bread id,int price)
         {
             int previous=PricePercent(id);

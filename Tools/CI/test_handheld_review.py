@@ -542,6 +542,62 @@ class HandheldReview(unittest.TestCase):
             for i in range(1, limit + 1):
                 self.assertEqual(present[case, f"Quantity {i}"], set(sizes))
 
+    def test_price_choices_read_as_previews_then_apply_once_at_every_width(self):
+        sizes = {r["screen"] for r in table("totals/sizes.tsv")}
+        names = "first higher fine prior return custom both restore demand result".split()
+        expected = {("price-" + n, s) for n in names for s in sizes}
+        shots = table("quotes/screens.tsv")
+        self.assertEqual(len(shots), 120)
+        self.assertEqual({(r["case"], r["size"]) for r in shots}, expected)
+        buttons = table("quotes/keys.tsv")
+        self.assertEqual(len(buttons), 924)
+        chosen = {"first": "Price 0", "higher": "Price 1", "prior": "Try prior",
+                  "restore": "Try prior", "demand": "Try demand", "result": "Price 0"}
+        media = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in (ROOT / "quotes").glob("*.webp")}
+        common = {}
+        for r in shots:
+            size, case = r["size"], r["case"]
+            name = case.removeprefix("price-")
+            self.assertGreaterEqual(float(r["touch"]), 56)
+            self.assertGreaterEqual(float(r["contrast"]), 4.5)
+            w, h = map(float, size.split("x"))
+            keys = [k for k in buttons if (k["case"], k["size"]) == (case, size)]
+            self.assertEqual(len(keys), int(r["controls"]))
+            self.assertEqual(len({k["key"] for k in keys}), len(keys))
+            selected = [k["key"] for k in keys if k["chosen"] == "1"]
+            self.assertEqual(selected, [chosen[name]] if name in chosen else [])
+            self.assertEqual(r["chosen"], chosen.get(name, "–"))
+            for k in keys:
+                x, y, width, height = (float(k[v]) for v in ("x", "y", "width", "height"))
+                self.assertGreaterEqual(min(width, height) / float(r["density"]), 55.999)
+                self.assertGreaterEqual(min(x-float(r["left"]), y-float(r["bottom"]),
+                                            w-float(r["right"])-x-width, h-float(r["top"])-y-height), -.01)
+                appearance = tuple(k[v] for v in ("role", "chosen", "fill", "edge", "state", "motion"))
+                self.assertEqual(common.setdefault((case, k["key"]), appearance), appearance)
+                if k["key"] in ("Try demand", "Try prior"):
+                    self.assertEqual((k["role"], k["fill"], k["state"]), ("Secondary", "Cream100", "on"))
+                    self.assertEqual((float(k["scale"]), float(k["down"])), (.96, -3))
+            if r["page"] == "Price":
+                self.assertIn(" | 이 빵 | ", r["lines"])
+                self.assertIn(" | 가게 | ", r["lines"])
+                if name in ("first", "result"):
+                    self.assertIn("매출 30   ·   이익 +15 | 가게 | 추천 시 이익 26→29 (+3)", r["lines"])
+            else:
+                self.assertEqual(r["page"], "Tags")
+                self.assertEqual(r["previous"], "10골드 / 되돌리기" if name in ("restore", "prior")
+                                 else "직전 가격 / 10골드 보기")
+                if name in ("both", "restore", "demand"):
+                    self.assertEqual(r["demand"], "12골드 / 되돌리기" if name == "demand" else "수요 1명 / 12골드 보기")
+                target = {"restore": 10, "prior": 10, "demand": 12}.get(name)
+                self.assertEqual(r["apply"], f"{target}골드로 바꾸기" if target else "변경 없음")
+                confirm = next(k for k in keys if k["key"] == "Apply price")
+                self.assertEqual(confirm["state"], "on" if target else "off")
+            if size in ("1136x640", "2622x1206"):
+                self.assertEqual(media.pop(f"{size}-{case}.webp"), r["webpSha256"])
+        for r in table("quotes/before.tsv"):
+            self.assertEqual(media.pop(f"{r['size']}-old-{r['case']}.webp"), r["webpSha256"])
+        self.assertFalse(media)
+
     def test_price_preview_explains_the_first_limiting_factor(self):
         slips = {r["case"]: r["lines"].split(" | ") for r in table("prices/read.tsv")}
         self.assertEqual(len(slips), 44)

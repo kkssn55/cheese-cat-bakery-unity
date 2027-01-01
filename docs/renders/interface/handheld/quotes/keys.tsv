@@ -1,0 +1,925 @@
+size	case	key	x	y	width	height	role	chosen	fill	edge	state	motion	scale	down
+568x320	price-first	Close page	429.642	247.748	56.252	56.252	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+568x320	price-first	Fine price	353.664	247.748	70.945	56.252	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+568x320	price-first	Price -1	82.106	98.285	129.859	56.252	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+568x320	price-first	Price 0	219.07	98.285	129.859	56.252	Card	1	Cream100	Cocoa300	on	button	0.960	-3.00
+568x320	price-first	Price 1	356.035	98.285	129.859	56.252	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+568x320	price-first	Goal	82.106	37.0	129.859	56.252	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+568x320	price-first	Promote	219.07	37.0	129.859	56.252	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+568x320	price-first	Pin recipe	356.035	37.0	129.859	56.252	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+568x320	price-higher	Close page	429.642	247.748	56.252	56.252	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+568x320	price-higher	Fine price	353.664	247.748	70.945	56.252	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+568x320	price-higher	Price -1	82.106	98.285	129.859	56.252	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+568x320	price-higher	Price 0	219.07	98.285	129.859	56.252	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+568x320	price-higher	Price 1	356.035	98.285	129.859	56.252	Card	1	Cream100	Cocoa300	on	button	0.960	-3.00
+568x320	price-higher	Goal	82.106	37.0	129.859	56.252	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+568x320	price-higher	Promote	219.07	37.0	129.859	56.252	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+568x320	price-higher	Pin recipe	356.035	37.0	129.859	56.252	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+568x320	price-fine	Close page	429.642	247.748	56.252	56.252	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+568x320	price-fine	Cheaper	82.106	164.468	56.252	56.252	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+568x320	price-fine	Dearer	429.642	164.468	56.252	56.252	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+568x320	price-fine	Selling price	143.391	164.468	281.218	56.252	Gauge	0	Cheese400	Cocoa300	on	knob	0.960	-3.00
+568x320	price-fine	Try prior	338.325	247.748	86.284	56.252	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+568x320	price-fine	Undo price	82.106	37.0	199.378	56.252	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+568x320	price-fine	Apply price	286.517	37.0	199.378	56.252	Primary	0	Cheese400	Cheese600	off	disabled	1.000	0.00
+568x320	price-prior	Close page	429.642	247.748	56.252	56.252	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+568x320	price-prior	Cheaper	82.106	164.468	56.252	56.252	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+568x320	price-prior	Dearer	429.642	164.468	56.252	56.252	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+568x320	price-prior	Selling price	143.391	164.468	281.218	56.252	Gauge	0	Cheese400	Cocoa300	on	knob	0.960	-3.00
+568x320	price-prior	Try prior	338.325	247.748	86.284	56.252	Secondary	1	Cream100	Cocoa300	on	button	0.960	-3.00
+568x320	price-prior	Undo price	82.106	37.0	199.378	56.252	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+568x320	price-prior	Apply price	286.517	37.0	199.378	56.252	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+568x320	price-return	Close page	429.642	247.748	56.252	56.252	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+568x320	price-return	Cheaper	82.106	164.468	56.252	56.252	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+568x320	price-return	Dearer	429.642	164.468	56.252	56.252	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+568x320	price-return	Selling price	143.391	164.468	281.218	56.252	Gauge	0	Cheese400	Cocoa300	on	knob	0.960	-3.00
+568x320	price-return	Try prior	338.325	247.748	86.284	56.252	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+568x320	price-return	Undo price	82.106	37.0	199.378	56.252	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+568x320	price-return	Apply price	286.517	37.0	199.378	56.252	Primary	0	Cheese400	Cheese600	off	disabled	1.000	0.00
+568x320	price-custom	Close page	429.642	247.748	56.252	56.252	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+568x320	price-custom	Fine price	353.664	247.748	70.945	56.252	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+568x320	price-custom	Price -1	82.106	98.285	129.859	56.252	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+568x320	price-custom	Price 0	219.07	98.285	129.859	56.252	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+568x320	price-custom	Price 1	356.035	98.285	129.859	56.252	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+568x320	price-custom	Goal	82.106	37.0	129.859	56.252	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+568x320	price-custom	Promote	219.07	37.0	129.859	56.252	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+568x320	price-custom	Pin recipe	356.035	37.0	129.859	56.252	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+568x320	price-both	Close page	429.642	247.748	56.252	56.252	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+568x320	price-both	Cheaper	82.106	164.468	56.252	56.252	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+568x320	price-both	Dearer	429.642	164.468	56.252	56.252	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+568x320	price-both	Selling price	143.391	164.468	281.218	56.252	Gauge	0	Cheese400	Cocoa300	on	knob	0.960	-3.00
+568x320	price-both	Try demand	338.325	247.748	86.284	56.252	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+568x320	price-both	Try prior	247.008	247.748	86.284	56.252	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+568x320	price-both	Undo price	82.106	37.0	199.378	56.252	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+568x320	price-both	Apply price	286.517	37.0	199.378	56.252	Primary	0	Cheese400	Cheese600	off	disabled	1.000	0.00
+568x320	price-restore	Close page	429.642	247.748	56.252	56.252	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+568x320	price-restore	Cheaper	82.106	164.468	56.252	56.252	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+568x320	price-restore	Dearer	429.642	164.468	56.252	56.252	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+568x320	price-restore	Selling price	143.391	164.468	281.218	56.252	Gauge	0	Cheese400	Cocoa300	on	knob	0.960	-3.00
+568x320	price-restore	Try demand	338.325	247.748	86.284	56.252	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+568x320	price-restore	Try prior	247.008	247.748	86.284	56.252	Secondary	1	Cream100	Cocoa300	on	button	0.960	-3.00
+568x320	price-restore	Undo price	82.106	37.0	199.378	56.252	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+568x320	price-restore	Apply price	286.517	37.0	199.378	56.252	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+568x320	price-demand	Close page	429.642	247.748	56.252	56.252	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+568x320	price-demand	Cheaper	82.106	164.468	56.252	56.252	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+568x320	price-demand	Dearer	429.642	164.468	56.252	56.252	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+568x320	price-demand	Selling price	143.391	164.468	281.218	56.252	Gauge	0	Cheese400	Cocoa300	on	knob	0.960	-3.00
+568x320	price-demand	Try demand	338.325	247.748	86.284	56.252	Secondary	1	Cream100	Cocoa300	on	button	0.960	-3.00
+568x320	price-demand	Try prior	247.008	247.748	86.284	56.252	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+568x320	price-demand	Undo price	82.106	37.0	199.378	56.252	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+568x320	price-demand	Apply price	286.517	37.0	199.378	56.252	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+568x320	price-result	Close page	429.642	247.748	56.252	56.252	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+568x320	price-result	Fine price	353.664	247.748	70.945	56.252	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+568x320	price-result	Price -1	82.106	98.285	129.859	56.252	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+568x320	price-result	Price 0	219.07	98.285	129.859	56.252	Card	1	Cream100	Cocoa300	on	button	0.960	-3.00
+568x320	price-result	Price 1	356.035	98.285	129.859	56.252	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+568x320	price-result	Goal	82.106	37.0	129.859	56.252	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+568x320	price-result	Promote	219.07	37.0	129.859	56.252	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+568x320	price-result	Pin recipe	356.035	37.0	129.859	56.252	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+640x360	price-first	Close page	514.667	278.667	56.333	56.333	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+640x360	price-first	Fine price	420.2	278.667	88.8	56.333	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+640x360	price-first	Price -1	69.0	108.0	162.0	56.333	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+640x360	price-first	Price 0	239.0	108.0	162.0	56.333	Card	1	Cream100	Cocoa300	on	button	0.960	-3.00
+640x360	price-first	Price 1	409.0	108.0	162.0	56.333	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+640x360	price-first	Goal	69.0	46.0	162.0	56.333	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+640x360	price-first	Promote	239.0	46.0	162.0	56.333	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+640x360	price-first	Pin recipe	409.0	46.0	162.0	56.333	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+640x360	price-higher	Close page	514.667	278.667	56.333	56.333	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+640x360	price-higher	Fine price	420.2	278.667	88.8	56.333	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+640x360	price-higher	Price -1	69.0	108.0	162.0	56.333	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+640x360	price-higher	Price 0	239.0	108.0	162.0	56.333	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+640x360	price-higher	Price 1	409.0	108.0	162.0	56.333	Card	1	Cream100	Cocoa300	on	button	0.960	-3.00
+640x360	price-higher	Goal	69.0	46.0	162.0	56.333	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+640x360	price-higher	Promote	239.0	46.0	162.0	56.333	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+640x360	price-higher	Pin recipe	409.0	46.0	162.0	56.333	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+640x360	price-fine	Close page	514.667	278.667	56.333	56.333	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+640x360	price-fine	Cheaper	69.0	189.733	56.333	56.333	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+640x360	price-fine	Dearer	514.667	189.733	56.333	56.333	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+640x360	price-fine	Selling price	131.0	189.733	378.0	56.333	Gauge	0	Cheese400	Cocoa300	on	knob	0.960	-3.00
+640x360	price-fine	Try prior	401.0	278.667	108.0	56.333	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+640x360	price-fine	Undo price	69.0	46.0	248.167	56.333	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+640x360	price-fine	Apply price	322.833	46.0	248.167	56.333	Primary	0	Cheese400	Cheese600	off	disabled	1.000	0.00
+640x360	price-prior	Close page	514.667	278.667	56.333	56.333	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+640x360	price-prior	Cheaper	69.0	189.733	56.333	56.333	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+640x360	price-prior	Dearer	514.667	189.733	56.333	56.333	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+640x360	price-prior	Selling price	131.0	189.733	378.0	56.333	Gauge	0	Cheese400	Cocoa300	on	knob	0.960	-3.00
+640x360	price-prior	Try prior	401.0	278.667	108.0	56.333	Secondary	1	Cream100	Cocoa300	on	button	0.960	-3.00
+640x360	price-prior	Undo price	69.0	46.0	248.167	56.333	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+640x360	price-prior	Apply price	322.833	46.0	248.167	56.333	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+640x360	price-return	Close page	514.667	278.667	56.333	56.333	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+640x360	price-return	Cheaper	69.0	189.733	56.333	56.333	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+640x360	price-return	Dearer	514.667	189.733	56.333	56.333	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+640x360	price-return	Selling price	131.0	189.733	378.0	56.333	Gauge	0	Cheese400	Cocoa300	on	knob	0.960	-3.00
+640x360	price-return	Try prior	401.0	278.667	108.0	56.333	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+640x360	price-return	Undo price	69.0	46.0	248.167	56.333	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+640x360	price-return	Apply price	322.833	46.0	248.167	56.333	Primary	0	Cheese400	Cheese600	off	disabled	1.000	0.00
+640x360	price-custom	Close page	514.667	278.667	56.333	56.333	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+640x360	price-custom	Fine price	420.2	278.667	88.8	56.333	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+640x360	price-custom	Price -1	69.0	108.0	162.0	56.333	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+640x360	price-custom	Price 0	239.0	108.0	162.0	56.333	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+640x360	price-custom	Price 1	409.0	108.0	162.0	56.333	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+640x360	price-custom	Goal	69.0	46.0	162.0	56.333	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+640x360	price-custom	Promote	239.0	46.0	162.0	56.333	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+640x360	price-custom	Pin recipe	409.0	46.0	162.0	56.333	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+640x360	price-both	Close page	514.667	278.667	56.333	56.333	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+640x360	price-both	Cheaper	69.0	189.733	56.333	56.333	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+640x360	price-both	Dearer	514.667	189.733	56.333	56.333	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+640x360	price-both	Selling price	131.0	189.733	378.0	56.333	Gauge	0	Cheese400	Cocoa300	on	knob	0.960	-3.00
+640x360	price-both	Try demand	401.0	278.667	108.0	56.333	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+640x360	price-both	Try prior	287.333	278.667	108.0	56.333	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+640x360	price-both	Undo price	69.0	46.0	248.167	56.333	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+640x360	price-both	Apply price	322.833	46.0	248.167	56.333	Primary	0	Cheese400	Cheese600	off	disabled	1.000	0.00
+640x360	price-restore	Close page	514.667	278.667	56.333	56.333	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+640x360	price-restore	Cheaper	69.0	189.733	56.333	56.333	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+640x360	price-restore	Dearer	514.667	189.733	56.333	56.333	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+640x360	price-restore	Selling price	131.0	189.733	378.0	56.333	Gauge	0	Cheese400	Cocoa300	on	knob	0.960	-3.00
+640x360	price-restore	Try demand	401.0	278.667	108.0	56.333	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+640x360	price-restore	Try prior	287.333	278.667	108.0	56.333	Secondary	1	Cream100	Cocoa300	on	button	0.960	-3.00
+640x360	price-restore	Undo price	69.0	46.0	248.167	56.333	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+640x360	price-restore	Apply price	322.833	46.0	248.167	56.333	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+640x360	price-demand	Close page	514.667	278.667	56.333	56.333	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+640x360	price-demand	Cheaper	69.0	189.733	56.333	56.333	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+640x360	price-demand	Dearer	514.667	189.733	56.333	56.333	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+640x360	price-demand	Selling price	131.0	189.733	378.0	56.333	Gauge	0	Cheese400	Cocoa300	on	knob	0.960	-3.00
+640x360	price-demand	Try demand	401.0	278.667	108.0	56.333	Secondary	1	Cream100	Cocoa300	on	button	0.960	-3.00
+640x360	price-demand	Try prior	287.333	278.667	108.0	56.333	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+640x360	price-demand	Undo price	69.0	46.0	248.167	56.333	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+640x360	price-demand	Apply price	322.833	46.0	248.167	56.333	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+640x360	price-result	Close page	514.667	278.667	56.333	56.333	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+640x360	price-result	Fine price	420.2	278.667	88.8	56.333	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+640x360	price-result	Price -1	69.0	108.0	162.0	56.333	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+640x360	price-result	Price 0	239.0	108.0	162.0	56.333	Card	1	Cream100	Cocoa300	on	button	0.960	-3.00
+640x360	price-result	Price 1	409.0	108.0	162.0	56.333	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+640x360	price-result	Goal	69.0	46.0	162.0	56.333	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+640x360	price-result	Promote	239.0	46.0	162.0	56.333	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+640x360	price-result	Pin recipe	409.0	46.0	162.0	56.333	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+852x393	price-first	Close page	638.587	293.475	56.258	56.258	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+852x393	price-first	Fine price	542.955	293.475	88.8	56.258	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+852x393	price-first	Price -1	157.156	106.356	172.8	56.258	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+852x393	price-first	Price 0	339.6	106.356	172.8	56.258	Card	1	Cream100	Cocoa300	on	button	0.960	-3.00
+852x393	price-first	Price 1	522.044	106.356	172.8	56.258	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+852x393	price-first	Goal	157.156	43.268	172.8	56.258	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+852x393	price-first	Promote	339.6	43.268	172.8	56.258	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+852x393	price-first	Pin recipe	522.044	43.268	172.8	56.258	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+852x393	price-higher	Close page	638.587	293.475	56.258	56.258	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+852x393	price-higher	Fine price	542.955	293.475	88.8	56.258	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+852x393	price-higher	Price -1	157.156	106.356	172.8	56.258	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+852x393	price-higher	Price 0	339.6	106.356	172.8	56.258	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+852x393	price-higher	Price 1	522.044	106.356	172.8	56.258	Card	1	Cream100	Cocoa300	on	button	0.960	-3.00
+852x393	price-higher	Goal	157.156	43.268	172.8	56.258	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+852x393	price-higher	Promote	339.6	43.268	172.8	56.258	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+852x393	price-higher	Pin recipe	522.044	43.268	172.8	56.258	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+852x393	price-fine	Close page	638.587	292.922	56.258	56.258	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+852x393	price-fine	Cheaper	157.156	201.803	56.258	56.258	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+852x393	price-fine	Dearer	638.587	201.803	56.258	56.258	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+852x393	price-fine	Selling price	220.245	201.803	411.511	56.258	Gauge	0	Cheese400	Cocoa300	on	knob	0.960	-3.00
+852x393	price-fine	Try prior	523.755	292.922	108.0	56.258	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+852x393	price-fine	Undo price	157.156	43.821	265.429	56.258	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+852x393	price-fine	Apply price	429.416	43.821	265.429	56.258	Primary	0	Cheese400	Cheese600	off	disabled	1.000	0.00
+852x393	price-prior	Close page	638.587	292.922	56.258	56.258	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+852x393	price-prior	Cheaper	157.156	201.803	56.258	56.258	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+852x393	price-prior	Dearer	638.587	201.803	56.258	56.258	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+852x393	price-prior	Selling price	220.245	201.803	411.511	56.258	Gauge	0	Cheese400	Cocoa300	on	knob	0.960	-3.00
+852x393	price-prior	Try prior	523.755	292.922	108.0	56.258	Secondary	1	Cream100	Cocoa300	on	button	0.960	-3.00
+852x393	price-prior	Undo price	157.156	43.821	265.429	56.258	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+852x393	price-prior	Apply price	429.416	43.821	265.429	56.258	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+852x393	price-return	Close page	638.587	292.922	56.258	56.258	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+852x393	price-return	Cheaper	157.156	201.803	56.258	56.258	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+852x393	price-return	Dearer	638.587	201.803	56.258	56.258	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+852x393	price-return	Selling price	220.245	201.803	411.511	56.258	Gauge	0	Cheese400	Cocoa300	on	knob	0.960	-3.00
+852x393	price-return	Try prior	523.755	292.922	108.0	56.258	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+852x393	price-return	Undo price	157.156	43.821	265.429	56.258	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+852x393	price-return	Apply price	429.416	43.821	265.429	56.258	Primary	0	Cheese400	Cheese600	off	disabled	1.000	0.00
+852x393	price-custom	Close page	638.587	293.475	56.258	56.258	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+852x393	price-custom	Fine price	542.955	293.475	88.8	56.258	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+852x393	price-custom	Price -1	157.156	106.356	172.8	56.258	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+852x393	price-custom	Price 0	339.6	106.356	172.8	56.258	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+852x393	price-custom	Price 1	522.044	106.356	172.8	56.258	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+852x393	price-custom	Goal	157.156	43.268	172.8	56.258	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+852x393	price-custom	Promote	339.6	43.268	172.8	56.258	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+852x393	price-custom	Pin recipe	522.044	43.268	172.8	56.258	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+852x393	price-both	Close page	638.587	292.922	56.258	56.258	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+852x393	price-both	Cheaper	157.156	201.803	56.258	56.258	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+852x393	price-both	Dearer	638.587	201.803	56.258	56.258	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+852x393	price-both	Selling price	220.245	201.803	411.511	56.258	Gauge	0	Cheese400	Cocoa300	on	knob	0.960	-3.00
+852x393	price-both	Try demand	523.755	292.922	108.0	56.258	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+852x393	price-both	Try prior	408.924	292.922	108.0	56.258	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+852x393	price-both	Undo price	157.156	43.821	265.429	56.258	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+852x393	price-both	Apply price	429.416	43.821	265.429	56.258	Primary	0	Cheese400	Cheese600	off	disabled	1.000	0.00
+852x393	price-restore	Close page	638.587	292.922	56.258	56.258	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+852x393	price-restore	Cheaper	157.156	201.803	56.258	56.258	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+852x393	price-restore	Dearer	638.587	201.803	56.258	56.258	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+852x393	price-restore	Selling price	220.245	201.803	411.511	56.258	Gauge	0	Cheese400	Cocoa300	on	knob	0.960	-3.00
+852x393	price-restore	Try demand	523.755	292.922	108.0	56.258	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+852x393	price-restore	Try prior	408.924	292.922	108.0	56.258	Secondary	1	Cream100	Cocoa300	on	button	0.960	-3.00
+852x393	price-restore	Undo price	157.156	43.821	265.429	56.258	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+852x393	price-restore	Apply price	429.416	43.821	265.429	56.258	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+852x393	price-demand	Close page	638.587	292.922	56.258	56.258	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+852x393	price-demand	Cheaper	157.156	201.803	56.258	56.258	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+852x393	price-demand	Dearer	638.587	201.803	56.258	56.258	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+852x393	price-demand	Selling price	220.245	201.803	411.511	56.258	Gauge	0	Cheese400	Cocoa300	on	knob	0.960	-3.00
+852x393	price-demand	Try demand	523.755	292.922	108.0	56.258	Secondary	1	Cream100	Cocoa300	on	button	0.960	-3.00
+852x393	price-demand	Try prior	408.924	292.922	108.0	56.258	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+852x393	price-demand	Undo price	157.156	43.821	265.429	56.258	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+852x393	price-demand	Apply price	429.416	43.821	265.429	56.258	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+852x393	price-result	Close page	638.587	293.475	56.258	56.258	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+852x393	price-result	Fine price	542.955	293.475	88.8	56.258	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+852x393	price-result	Price -1	157.156	106.356	172.8	56.258	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+852x393	price-result	Price 0	339.6	106.356	172.8	56.258	Card	1	Cream100	Cocoa300	on	button	0.960	-3.00
+852x393	price-result	Price 1	522.044	106.356	172.8	56.258	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+852x393	price-result	Goal	157.156	43.268	172.8	56.258	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+852x393	price-result	Promote	339.6	43.268	172.8	56.258	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+852x393	price-result	Pin recipe	522.044	43.268	172.8	56.258	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+1136x640	price-first	Close page	884.459	483.284	112.505	112.505	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1136x640	price-first	Fine price	732.302	483.284	142.091	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1136x640	price-first	Price -1	139.036	166.782	276.502	112.505	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1136x640	price-first	Price 0	429.749	166.782	276.502	112.505	Card	1	Cream100	Cocoa300	on	button	0.960	-3.00
+1136x640	price-first	Price 1	720.462	166.782	276.502	112.505	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1136x640	price-first	Goal	139.036	44.211	276.502	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1136x640	price-first	Promote	429.749	44.211	276.502	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1136x640	price-first	Pin recipe	720.462	44.211	276.502	112.505	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+1136x640	price-higher	Close page	884.459	483.284	112.505	112.505	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1136x640	price-higher	Fine price	732.302	483.284	142.091	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1136x640	price-higher	Price -1	139.036	166.782	276.502	112.505	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1136x640	price-higher	Price 0	429.749	166.782	276.502	112.505	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1136x640	price-higher	Price 1	720.462	166.782	276.502	112.505	Card	1	Cream100	Cocoa300	on	button	0.960	-3.00
+1136x640	price-higher	Goal	139.036	44.211	276.502	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1136x640	price-higher	Promote	429.749	44.211	276.502	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1136x640	price-higher	Pin recipe	720.462	44.211	276.502	112.505	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+1136x640	price-fine	Close page	884.459	482.961	112.505	112.505	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1136x640	price-fine	Cheaper	139.036	316.353	112.505	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1136x640	price-fine	Dearer	884.459	316.353	112.505	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1136x640	price-fine	Selling price	261.607	316.353	612.786	112.505	Gauge	0	Cheese400	Cocoa300	on	knob	0.960	-3.00
+1136x640	price-fine	Try prior	701.579	482.961	172.814	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1136x640	price-fine	Undo price	139.036	44.535	423.931	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1136x640	price-fine	Apply price	573.033	44.535	423.93	112.505	Primary	0	Cheese400	Cheese600	off	disabled	1.000	0.00
+1136x640	price-prior	Close page	884.459	482.961	112.505	112.505	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1136x640	price-prior	Cheaper	139.036	316.353	112.505	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1136x640	price-prior	Dearer	884.459	316.353	112.505	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1136x640	price-prior	Selling price	261.607	316.353	612.786	112.505	Gauge	0	Cheese400	Cocoa300	on	knob	0.960	-3.00
+1136x640	price-prior	Try prior	701.579	482.961	172.814	112.505	Secondary	1	Cream100	Cocoa300	on	button	0.960	-3.00
+1136x640	price-prior	Undo price	139.036	44.535	423.931	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1136x640	price-prior	Apply price	573.033	44.535	423.93	112.505	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+1136x640	price-return	Close page	884.459	482.961	112.505	112.505	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1136x640	price-return	Cheaper	139.036	316.353	112.505	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1136x640	price-return	Dearer	884.459	316.353	112.505	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1136x640	price-return	Selling price	261.607	316.353	612.786	112.505	Gauge	0	Cheese400	Cocoa300	on	knob	0.960	-3.00
+1136x640	price-return	Try prior	701.579	482.961	172.814	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1136x640	price-return	Undo price	139.036	44.535	423.931	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1136x640	price-return	Apply price	573.033	44.535	423.93	112.505	Primary	0	Cheese400	Cheese600	off	disabled	1.000	0.00
+1136x640	price-custom	Close page	884.459	483.284	112.505	112.505	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1136x640	price-custom	Fine price	732.302	483.284	142.091	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1136x640	price-custom	Price -1	139.036	166.782	276.502	112.505	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1136x640	price-custom	Price 0	429.749	166.782	276.502	112.505	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1136x640	price-custom	Price 1	720.462	166.782	276.502	112.505	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1136x640	price-custom	Goal	139.036	44.211	276.502	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1136x640	price-custom	Promote	429.749	44.211	276.502	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1136x640	price-custom	Pin recipe	720.462	44.211	276.502	112.505	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+1136x640	price-both	Close page	884.459	482.961	112.505	112.505	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1136x640	price-both	Cheaper	139.036	316.353	112.505	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1136x640	price-both	Dearer	884.459	316.353	112.505	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1136x640	price-both	Selling price	261.607	316.353	612.786	112.505	Gauge	0	Cheese400	Cocoa300	on	knob	0.960	-3.00
+1136x640	price-both	Try demand	701.579	482.961	172.814	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1136x640	price-both	Try prior	518.7	482.961	172.814	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1136x640	price-both	Undo price	139.036	44.535	423.931	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1136x640	price-both	Apply price	573.033	44.535	423.93	112.505	Primary	0	Cheese400	Cheese600	off	disabled	1.000	0.00
+1136x640	price-restore	Close page	884.459	482.961	112.505	112.505	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1136x640	price-restore	Cheaper	139.036	316.353	112.505	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1136x640	price-restore	Dearer	884.459	316.353	112.505	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1136x640	price-restore	Selling price	261.607	316.353	612.786	112.505	Gauge	0	Cheese400	Cocoa300	on	knob	0.960	-3.00
+1136x640	price-restore	Try demand	701.579	482.961	172.814	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1136x640	price-restore	Try prior	518.7	482.961	172.814	112.505	Secondary	1	Cream100	Cocoa300	on	button	0.960	-3.00
+1136x640	price-restore	Undo price	139.036	44.535	423.931	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1136x640	price-restore	Apply price	573.033	44.535	423.93	112.505	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+1136x640	price-demand	Close page	884.459	482.961	112.505	112.505	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1136x640	price-demand	Cheaper	139.036	316.353	112.505	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1136x640	price-demand	Dearer	884.459	316.353	112.505	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1136x640	price-demand	Selling price	261.607	316.353	612.786	112.505	Gauge	0	Cheese400	Cocoa300	on	knob	0.960	-3.00
+1136x640	price-demand	Try demand	701.579	482.961	172.814	112.505	Secondary	1	Cream100	Cocoa300	on	button	0.960	-3.00
+1136x640	price-demand	Try prior	518.7	482.961	172.814	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1136x640	price-demand	Undo price	139.036	44.535	423.931	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1136x640	price-demand	Apply price	573.033	44.535	423.93	112.505	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+1136x640	price-result	Close page	884.459	483.284	112.505	112.505	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1136x640	price-result	Fine price	732.302	483.284	142.091	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1136x640	price-result	Price -1	139.036	166.782	276.502	112.505	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1136x640	price-result	Price 0	429.749	166.782	276.502	112.505	Card	1	Cream100	Cocoa300	on	button	0.960	-3.00
+1136x640	price-result	Price 1	720.462	166.782	276.502	112.505	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1136x640	price-result	Goal	139.036	44.211	276.502	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1136x640	price-result	Promote	429.749	44.211	276.502	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1136x640	price-result	Pin recipe	720.462	44.211	276.502	112.505	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+1334x750	price-first	Close page	1038.567	554.666	112.528	112.528	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1334x750	price-first	Fine price	866.623	554.666	160.136	112.528	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1334x750	price-first	Price -1	182.905	207.143	311.616	112.528	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1334x750	price-first	Price 0	511.192	207.143	311.616	112.528	Card	1	Cream100	Cocoa300	on	button	0.960	-3.00
+1334x750	price-first	Price 1	839.479	207.143	311.616	112.528	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1334x750	price-first	Goal	182.905	82.806	311.616	112.528	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1334x750	price-first	Promote	511.192	82.806	311.616	112.528	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1334x750	price-first	Pin recipe	839.479	82.806	311.616	112.528	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+1334x750	price-higher	Close page	1038.567	554.666	112.528	112.528	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1334x750	price-higher	Fine price	866.623	554.666	160.136	112.528	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1334x750	price-higher	Price -1	182.905	207.143	311.616	112.528	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1334x750	price-higher	Price 0	511.192	207.143	311.616	112.528	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1334x750	price-higher	Price 1	839.479	207.143	311.616	112.528	Card	1	Cream100	Cocoa300	on	button	0.960	-3.00
+1334x750	price-higher	Goal	182.905	82.806	311.616	112.528	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1334x750	price-higher	Promote	511.192	82.806	311.616	112.528	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1334x750	price-higher	Pin recipe	839.479	82.806	311.616	112.528	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+1334x750	price-fine	Close page	1038.567	552.902	112.528	112.528	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1334x750	price-fine	Cheaper	182.905	378.5	112.528	112.528	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1334x750	price-fine	Dearer	1038.567	378.5	112.528	112.528	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1334x750	price-fine	Selling price	307.241	378.5	719.518	112.528	Gauge	0	Cheese400	Cocoa300	on	knob	0.960	-3.00
+1334x750	price-fine	Try prior	831.998	552.902	194.76	112.528	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1334x750	price-fine	Undo price	182.905	84.57	478.191	112.528	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1334x750	price-fine	Apply price	672.904	84.57	478.191	112.528	Primary	0	Cheese400	Cheese600	off	disabled	1.000	0.00
+1334x750	price-prior	Close page	1038.567	552.902	112.528	112.528	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1334x750	price-prior	Cheaper	182.905	378.5	112.528	112.528	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1334x750	price-prior	Dearer	1038.567	378.5	112.528	112.528	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1334x750	price-prior	Selling price	307.241	378.5	719.518	112.528	Gauge	0	Cheese400	Cocoa300	on	knob	0.960	-3.00
+1334x750	price-prior	Try prior	831.998	552.902	194.76	112.528	Secondary	1	Cream100	Cocoa300	on	button	0.960	-3.00
+1334x750	price-prior	Undo price	182.905	84.57	478.191	112.528	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1334x750	price-prior	Apply price	672.904	84.57	478.191	112.528	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+1334x750	price-return	Close page	1038.567	552.902	112.528	112.528	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1334x750	price-return	Cheaper	182.905	378.5	112.528	112.528	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1334x750	price-return	Dearer	1038.567	378.5	112.528	112.528	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1334x750	price-return	Selling price	307.241	378.5	719.518	112.528	Gauge	0	Cheese400	Cocoa300	on	knob	0.960	-3.00
+1334x750	price-return	Try prior	831.998	552.902	194.76	112.528	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1334x750	price-return	Undo price	182.905	84.57	478.191	112.528	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1334x750	price-return	Apply price	672.904	84.57	478.191	112.528	Primary	0	Cheese400	Cheese600	off	disabled	1.000	0.00
+1334x750	price-custom	Close page	1038.567	554.666	112.528	112.528	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1334x750	price-custom	Fine price	866.623	554.666	160.136	112.528	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1334x750	price-custom	Price -1	182.905	207.143	311.616	112.528	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1334x750	price-custom	Price 0	511.192	207.143	311.616	112.528	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1334x750	price-custom	Price 1	839.479	207.143	311.616	112.528	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1334x750	price-custom	Goal	182.905	82.806	311.616	112.528	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1334x750	price-custom	Promote	511.192	82.806	311.616	112.528	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1334x750	price-custom	Pin recipe	839.479	82.806	311.616	112.528	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+1334x750	price-both	Close page	1038.567	552.902	112.528	112.528	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1334x750	price-both	Cheaper	182.905	378.5	112.528	112.528	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1334x750	price-both	Dearer	1038.567	378.5	112.528	112.528	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1334x750	price-both	Selling price	307.241	378.5	719.518	112.528	Gauge	0	Cheese400	Cocoa300	on	knob	0.960	-3.00
+1334x750	price-both	Try demand	831.998	552.902	194.76	112.528	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1334x750	price-both	Try prior	625.43	552.902	194.76	112.528	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1334x750	price-both	Undo price	182.905	84.57	478.191	112.528	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1334x750	price-both	Apply price	672.904	84.57	478.191	112.528	Primary	0	Cheese400	Cheese600	off	disabled	1.000	0.00
+1334x750	price-restore	Close page	1038.567	552.902	112.528	112.528	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1334x750	price-restore	Cheaper	182.905	378.5	112.528	112.528	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1334x750	price-restore	Dearer	1038.567	378.5	112.528	112.528	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1334x750	price-restore	Selling price	307.241	378.5	719.518	112.528	Gauge	0	Cheese400	Cocoa300	on	knob	0.960	-3.00
+1334x750	price-restore	Try demand	831.998	552.902	194.76	112.528	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1334x750	price-restore	Try prior	625.43	552.902	194.76	112.528	Secondary	1	Cream100	Cocoa300	on	button	0.960	-3.00
+1334x750	price-restore	Undo price	182.905	84.57	478.191	112.528	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1334x750	price-restore	Apply price	672.904	84.57	478.191	112.528	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+1334x750	price-demand	Close page	1038.567	552.902	112.528	112.528	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1334x750	price-demand	Cheaper	182.905	378.5	112.528	112.528	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1334x750	price-demand	Dearer	1038.567	378.5	112.528	112.528	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1334x750	price-demand	Selling price	307.241	378.5	719.518	112.528	Gauge	0	Cheese400	Cocoa300	on	knob	0.960	-3.00
+1334x750	price-demand	Try demand	831.998	552.902	194.76	112.528	Secondary	1	Cream100	Cocoa300	on	button	0.960	-3.00
+1334x750	price-demand	Try prior	625.43	552.902	194.76	112.528	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1334x750	price-demand	Undo price	182.905	84.57	478.191	112.528	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1334x750	price-demand	Apply price	672.904	84.57	478.191	112.528	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+1334x750	price-result	Close page	1038.567	554.666	112.528	112.528	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1334x750	price-result	Fine price	866.623	554.666	160.136	112.528	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1334x750	price-result	Price -1	182.905	207.143	311.616	112.528	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1334x750	price-result	Price 0	511.192	207.143	311.616	112.528	Card	1	Cream100	Cocoa300	on	button	0.960	-3.00
+1334x750	price-result	Price 1	839.479	207.143	311.616	112.528	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1334x750	price-result	Goal	182.905	82.806	311.616	112.528	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1334x750	price-result	Promote	511.192	82.806	311.616	112.528	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1334x750	price-result	Pin recipe	839.479	82.806	311.616	112.528	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+1792x828	price-first	Close page	1271.126	618.415	112.505	112.505	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1792x828	price-first	Fine price	1096.642	618.415	160.104	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1792x828	price-first	Price -1	408.368	265.965	311.553	112.505	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1792x828	price-first	Price 0	740.223	265.965	311.553	112.505	Card	1	Cream100	Cocoa300	on	button	0.960	-3.00
+1792x828	price-first	Price 1	1072.078	265.965	311.554	112.505	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1792x828	price-first	Goal	408.368	139.08	311.553	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1792x828	price-first	Promote	740.223	139.08	311.553	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1792x828	price-first	Pin recipe	1072.078	139.08	311.554	112.505	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+1792x828	price-higher	Close page	1271.126	618.415	112.505	112.505	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1792x828	price-higher	Fine price	1096.642	618.415	160.104	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1792x828	price-higher	Price -1	408.368	265.965	311.553	112.505	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1792x828	price-higher	Price 0	740.223	265.965	311.553	112.505	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1792x828	price-higher	Price 1	1072.078	265.965	311.554	112.505	Card	1	Cream100	Cocoa300	on	button	0.960	-3.00
+1792x828	price-higher	Goal	408.368	139.08	311.553	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1792x828	price-higher	Promote	740.223	139.08	311.553	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1792x828	price-higher	Pin recipe	1072.078	139.08	311.554	112.505	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+1792x828	price-fine	Close page	1271.126	620.514	112.505	112.505	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1792x828	price-fine	Cheaper	408.368	441.149	112.505	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1792x828	price-fine	Dearer	1271.126	441.149	112.505	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1792x828	price-fine	Selling price	535.254	441.149	721.492	112.505	Gauge	0	Cheese400	Cocoa300	on	knob	0.960	-3.00
+1792x828	price-fine	Try prior	1062.025	620.514	194.721	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1792x828	price-fine	Undo price	408.368	136.981	480.442	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1792x828	price-fine	Apply price	903.19	136.981	480.442	112.505	Primary	0	Cheese400	Cheese600	off	disabled	1.000	0.00
+1792x828	price-prior	Close page	1271.126	620.514	112.505	112.505	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1792x828	price-prior	Cheaper	408.368	441.149	112.505	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1792x828	price-prior	Dearer	1271.126	441.149	112.505	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1792x828	price-prior	Selling price	535.254	441.149	721.492	112.505	Gauge	0	Cheese400	Cocoa300	on	knob	0.960	-3.00
+1792x828	price-prior	Try prior	1062.025	620.514	194.721	112.505	Secondary	1	Cream100	Cocoa300	on	button	0.960	-3.00
+1792x828	price-prior	Undo price	408.368	136.981	480.442	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1792x828	price-prior	Apply price	903.19	136.981	480.442	112.505	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+1792x828	price-return	Close page	1271.126	620.514	112.505	112.505	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1792x828	price-return	Cheaper	408.368	441.149	112.505	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1792x828	price-return	Dearer	1271.126	441.149	112.505	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1792x828	price-return	Selling price	535.254	441.149	721.492	112.505	Gauge	0	Cheese400	Cocoa300	on	knob	0.960	-3.00
+1792x828	price-return	Try prior	1062.025	620.514	194.721	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1792x828	price-return	Undo price	408.368	136.981	480.442	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1792x828	price-return	Apply price	903.19	136.981	480.442	112.505	Primary	0	Cheese400	Cheese600	off	disabled	1.000	0.00
+1792x828	price-custom	Close page	1271.126	618.415	112.505	112.505	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1792x828	price-custom	Fine price	1096.642	618.415	160.104	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1792x828	price-custom	Price -1	408.368	265.965	311.553	112.505	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1792x828	price-custom	Price 0	740.223	265.965	311.553	112.505	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1792x828	price-custom	Price 1	1072.078	265.965	311.554	112.505	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1792x828	price-custom	Goal	408.368	139.08	311.553	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1792x828	price-custom	Promote	740.223	139.08	311.553	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1792x828	price-custom	Pin recipe	1072.078	139.08	311.554	112.505	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+1792x828	price-both	Close page	1271.126	620.514	112.505	112.505	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1792x828	price-both	Cheaper	408.368	441.149	112.505	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1792x828	price-both	Dearer	1271.126	441.149	112.505	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1792x828	price-both	Selling price	535.254	441.149	721.492	112.505	Gauge	0	Cheese400	Cocoa300	on	knob	0.960	-3.00
+1792x828	price-both	Try demand	1062.025	620.514	194.721	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1792x828	price-both	Try prior	852.924	620.514	194.721	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1792x828	price-both	Undo price	408.368	136.981	480.442	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1792x828	price-both	Apply price	903.19	136.981	480.442	112.505	Primary	0	Cheese400	Cheese600	off	disabled	1.000	0.00
+1792x828	price-restore	Close page	1271.126	620.514	112.505	112.505	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1792x828	price-restore	Cheaper	408.368	441.149	112.505	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1792x828	price-restore	Dearer	1271.126	441.149	112.505	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1792x828	price-restore	Selling price	535.254	441.149	721.492	112.505	Gauge	0	Cheese400	Cocoa300	on	knob	0.960	-3.00
+1792x828	price-restore	Try demand	1062.025	620.514	194.721	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1792x828	price-restore	Try prior	852.924	620.514	194.721	112.505	Secondary	1	Cream100	Cocoa300	on	button	0.960	-3.00
+1792x828	price-restore	Undo price	408.368	136.981	480.442	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1792x828	price-restore	Apply price	903.19	136.981	480.442	112.505	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+1792x828	price-demand	Close page	1271.126	620.514	112.505	112.505	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1792x828	price-demand	Cheaper	408.368	441.149	112.505	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1792x828	price-demand	Dearer	1271.126	441.149	112.505	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1792x828	price-demand	Selling price	535.254	441.149	721.492	112.505	Gauge	0	Cheese400	Cocoa300	on	knob	0.960	-3.00
+1792x828	price-demand	Try demand	1062.025	620.514	194.721	112.505	Secondary	1	Cream100	Cocoa300	on	button	0.960	-3.00
+1792x828	price-demand	Try prior	852.924	620.514	194.721	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1792x828	price-demand	Undo price	408.368	136.981	480.442	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1792x828	price-demand	Apply price	903.19	136.981	480.442	112.505	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+1792x828	price-result	Close page	1271.126	618.415	112.505	112.505	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1792x828	price-result	Fine price	1096.642	618.415	160.104	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1792x828	price-result	Price -1	408.368	265.965	311.553	112.505	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1792x828	price-result	Price 0	740.223	265.965	311.553	112.505	Card	1	Cream100	Cocoa300	on	button	0.960	-3.00
+1792x828	price-result	Price 1	1072.078	265.965	311.554	112.505	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1792x828	price-result	Goal	408.368	139.08	311.553	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1792x828	price-result	Promote	740.223	139.08	311.553	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1792x828	price-result	Pin recipe	1072.078	139.08	311.554	112.505	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+1920x1080	price-first	Close page	1378.0	707.0	56.0	56.0	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1920x1080	price-first	Fine price	1213.0	707.0	148.0	56.0	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1920x1080	price-first	Price -1	486.0	412.0	300.0	60.0	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1920x1080	price-first	Price 0	810.0	412.0	300.0	60.0	Card	1	Cream100	Cocoa300	on	button	0.960	-3.00
+1920x1080	price-first	Price 1	1134.0	412.0	300.0	60.0	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1920x1080	price-first	Goal	486.0	317.0	300.0	72.0	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1920x1080	price-first	Promote	810.0	317.0	300.0	72.0	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1920x1080	price-first	Pin recipe	1134.0	317.0	300.0	72.0	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+1920x1080	price-higher	Close page	1378.0	707.0	56.0	56.0	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1920x1080	price-higher	Fine price	1213.0	707.0	148.0	56.0	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1920x1080	price-higher	Price -1	486.0	412.0	300.0	60.0	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1920x1080	price-higher	Price 0	810.0	412.0	300.0	60.0	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1920x1080	price-higher	Price 1	1134.0	412.0	300.0	60.0	Card	1	Cream100	Cocoa300	on	button	0.960	-3.00
+1920x1080	price-higher	Goal	486.0	317.0	300.0	72.0	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1920x1080	price-higher	Promote	810.0	317.0	300.0	72.0	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1920x1080	price-higher	Pin recipe	1134.0	317.0	300.0	72.0	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+1920x1080	price-fine	Close page	1378.0	714.5	56.0	56.0	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1920x1080	price-fine	Cheaper	486.0	573.5	56.0	72.0	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1920x1080	price-fine	Dearer	1378.0	573.5	56.0	72.0	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1920x1080	price-fine	Selling price	559.0	573.5	802.0	72.0	Gauge	0	Cheese400	Cocoa300	on	knob	0.960	-3.00
+1920x1080	price-fine	Try prior	1181.0	714.5	180.0	56.0	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1920x1080	price-fine	Undo price	486.0	309.5	465.5	72.0	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1920x1080	price-fine	Apply price	968.5	309.5	465.5	72.0	Primary	0	Cheese400	Cheese600	off	disabled	1.000	0.00
+1920x1080	price-prior	Close page	1378.0	714.5	56.0	56.0	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1920x1080	price-prior	Cheaper	486.0	573.5	56.0	72.0	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1920x1080	price-prior	Dearer	1378.0	573.5	56.0	72.0	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1920x1080	price-prior	Selling price	559.0	573.5	802.0	72.0	Gauge	0	Cheese400	Cocoa300	on	knob	0.960	-3.00
+1920x1080	price-prior	Try prior	1181.0	714.5	180.0	56.0	Secondary	1	Cream100	Cocoa300	on	button	0.960	-3.00
+1920x1080	price-prior	Undo price	486.0	309.5	465.5	72.0	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1920x1080	price-prior	Apply price	968.5	309.5	465.5	72.0	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+1920x1080	price-return	Close page	1378.0	714.5	56.0	56.0	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1920x1080	price-return	Cheaper	486.0	573.5	56.0	72.0	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1920x1080	price-return	Dearer	1378.0	573.5	56.0	72.0	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1920x1080	price-return	Selling price	559.0	573.5	802.0	72.0	Gauge	0	Cheese400	Cocoa300	on	knob	0.960	-3.00
+1920x1080	price-return	Try prior	1181.0	714.5	180.0	56.0	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1920x1080	price-return	Undo price	486.0	309.5	465.5	72.0	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1920x1080	price-return	Apply price	968.5	309.5	465.5	72.0	Primary	0	Cheese400	Cheese600	off	disabled	1.000	0.00
+1920x1080	price-custom	Close page	1378.0	707.0	56.0	56.0	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1920x1080	price-custom	Fine price	1213.0	707.0	148.0	56.0	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1920x1080	price-custom	Price -1	486.0	412.0	300.0	60.0	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1920x1080	price-custom	Price 0	810.0	412.0	300.0	60.0	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1920x1080	price-custom	Price 1	1134.0	412.0	300.0	60.0	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1920x1080	price-custom	Goal	486.0	317.0	300.0	72.0	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1920x1080	price-custom	Promote	810.0	317.0	300.0	72.0	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1920x1080	price-custom	Pin recipe	1134.0	317.0	300.0	72.0	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+1920x1080	price-both	Close page	1378.0	714.5	56.0	56.0	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1920x1080	price-both	Cheaper	486.0	573.5	56.0	72.0	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1920x1080	price-both	Dearer	1378.0	573.5	56.0	72.0	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1920x1080	price-both	Selling price	559.0	573.5	802.0	72.0	Gauge	0	Cheese400	Cocoa300	on	knob	0.960	-3.00
+1920x1080	price-both	Try demand	1181.0	714.5	180.0	56.0	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1920x1080	price-both	Try prior	984.0	714.5	180.0	56.0	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1920x1080	price-both	Undo price	486.0	309.5	465.5	72.0	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1920x1080	price-both	Apply price	968.5	309.5	465.5	72.0	Primary	0	Cheese400	Cheese600	off	disabled	1.000	0.00
+1920x1080	price-restore	Close page	1378.0	714.5	56.0	56.0	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1920x1080	price-restore	Cheaper	486.0	573.5	56.0	72.0	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1920x1080	price-restore	Dearer	1378.0	573.5	56.0	72.0	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1920x1080	price-restore	Selling price	559.0	573.5	802.0	72.0	Gauge	0	Cheese400	Cocoa300	on	knob	0.960	-3.00
+1920x1080	price-restore	Try demand	1181.0	714.5	180.0	56.0	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1920x1080	price-restore	Try prior	984.0	714.5	180.0	56.0	Secondary	1	Cream100	Cocoa300	on	button	0.960	-3.00
+1920x1080	price-restore	Undo price	486.0	309.5	465.5	72.0	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1920x1080	price-restore	Apply price	968.5	309.5	465.5	72.0	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+1920x1080	price-demand	Close page	1378.0	714.5	56.0	56.0	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1920x1080	price-demand	Cheaper	486.0	573.5	56.0	72.0	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1920x1080	price-demand	Dearer	1378.0	573.5	56.0	72.0	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1920x1080	price-demand	Selling price	559.0	573.5	802.0	72.0	Gauge	0	Cheese400	Cocoa300	on	knob	0.960	-3.00
+1920x1080	price-demand	Try demand	1181.0	714.5	180.0	56.0	Secondary	1	Cream100	Cocoa300	on	button	0.960	-3.00
+1920x1080	price-demand	Try prior	984.0	714.5	180.0	56.0	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1920x1080	price-demand	Undo price	486.0	309.5	465.5	72.0	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1920x1080	price-demand	Apply price	968.5	309.5	465.5	72.0	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+1920x1080	price-result	Close page	1378.0	707.0	56.0	56.0	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1920x1080	price-result	Fine price	1213.0	707.0	148.0	56.0	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1920x1080	price-result	Price -1	486.0	412.0	300.0	60.0	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1920x1080	price-result	Price 0	810.0	412.0	300.0	60.0	Card	1	Cream100	Cocoa300	on	button	0.960	-3.00
+1920x1080	price-result	Price 1	1134.0	412.0	300.0	60.0	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1920x1080	price-result	Goal	486.0	317.0	300.0	72.0	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1920x1080	price-result	Promote	810.0	317.0	300.0	72.0	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1920x1080	price-result	Pin recipe	1134.0	317.0	300.0	72.0	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+2340x1080	price-first	Close page	1729.203	830.597	168.908	168.908	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2340x1080	price-first	Fine price	1470.068	830.597	240.368	168.908	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2340x1080	price-first	Price -1	441.889	331.17	467.744	168.907	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2340x1080	price-first	Price 0	936.128	331.17	467.744	168.907	Card	1	Cream100	Cocoa300	on	button	0.960	-3.00
+2340x1080	price-first	Price 1	1430.367	331.17	467.744	168.907	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2340x1080	price-first	Goal	441.889	143.495	467.744	168.907	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2340x1080	price-first	Promote	936.128	143.495	467.744	168.907	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2340x1080	price-first	Pin recipe	1430.367	143.495	467.744	168.907	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+2340x1080	price-higher	Close page	1729.203	830.597	168.908	168.908	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2340x1080	price-higher	Fine price	1470.068	830.597	240.368	168.908	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2340x1080	price-higher	Price -1	441.889	331.17	467.744	168.907	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2340x1080	price-higher	Price 0	936.128	331.17	467.744	168.907	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2340x1080	price-higher	Price 1	1430.367	331.17	467.744	168.907	Card	1	Cream100	Cocoa300	on	button	0.960	-3.00
+2340x1080	price-higher	Goal	441.889	143.495	467.744	168.907	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2340x1080	price-higher	Promote	936.128	143.495	467.744	168.907	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2340x1080	price-higher	Pin recipe	1430.367	143.495	467.744	168.907	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+2340x1080	price-fine	Close page	1729.203	830.597	168.908	168.908	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2340x1080	price-fine	Cheaper	441.889	566.791	168.907	168.908	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2340x1080	price-fine	Dearer	1729.203	566.791	168.908	168.908	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2340x1080	price-fine	Selling price	629.564	566.791	1080.872	168.908	Gauge	0	Cheese400	Cocoa300	on	knob	0.960	-3.00
+2340x1080	price-fine	Try prior	1418.096	830.597	292.34	168.908	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2340x1080	price-fine	Undo price	441.889	143.495	718.727	168.907	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2340x1080	price-fine	Apply price	1179.384	143.495	718.727	168.907	Primary	0	Cheese400	Cheese600	off	disabled	1.000	0.00
+2340x1080	price-prior	Close page	1729.203	830.597	168.908	168.908	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2340x1080	price-prior	Cheaper	441.889	566.791	168.907	168.908	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2340x1080	price-prior	Dearer	1729.203	566.791	168.908	168.908	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2340x1080	price-prior	Selling price	629.564	566.791	1080.872	168.908	Gauge	0	Cheese400	Cocoa300	on	knob	0.960	-3.00
+2340x1080	price-prior	Try prior	1418.096	830.597	292.34	168.908	Secondary	1	Cream100	Cocoa300	on	button	0.960	-3.00
+2340x1080	price-prior	Undo price	441.889	143.495	718.727	168.907	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2340x1080	price-prior	Apply price	1179.384	143.495	718.727	168.907	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+2340x1080	price-return	Close page	1729.203	830.597	168.908	168.908	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2340x1080	price-return	Cheaper	441.889	566.791	168.907	168.908	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2340x1080	price-return	Dearer	1729.203	566.791	168.908	168.908	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2340x1080	price-return	Selling price	629.564	566.791	1080.872	168.908	Gauge	0	Cheese400	Cocoa300	on	knob	0.960	-3.00
+2340x1080	price-return	Try prior	1418.096	830.597	292.34	168.908	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2340x1080	price-return	Undo price	441.889	143.495	718.727	168.907	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2340x1080	price-return	Apply price	1179.384	143.495	718.727	168.907	Primary	0	Cheese400	Cheese600	off	disabled	1.000	0.00
+2340x1080	price-custom	Close page	1729.203	830.597	168.908	168.908	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2340x1080	price-custom	Fine price	1470.068	830.597	240.368	168.908	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2340x1080	price-custom	Price -1	441.889	331.17	467.744	168.907	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2340x1080	price-custom	Price 0	936.128	331.17	467.744	168.907	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2340x1080	price-custom	Price 1	1430.367	331.17	467.744	168.907	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2340x1080	price-custom	Goal	441.889	143.495	467.744	168.907	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2340x1080	price-custom	Promote	936.128	143.495	467.744	168.907	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2340x1080	price-custom	Pin recipe	1430.367	143.495	467.744	168.907	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+2340x1080	price-both	Close page	1729.203	830.597	168.908	168.908	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2340x1080	price-both	Cheaper	441.889	566.791	168.907	168.908	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2340x1080	price-both	Dearer	1729.203	566.791	168.908	168.908	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2340x1080	price-both	Selling price	629.564	566.791	1080.872	168.908	Gauge	0	Cheese400	Cocoa300	on	knob	0.960	-3.00
+2340x1080	price-both	Try demand	1418.096	830.597	292.34	168.908	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2340x1080	price-both	Try prior	1106.989	830.597	292.34	168.908	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2340x1080	price-both	Undo price	441.889	143.495	718.727	168.907	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2340x1080	price-both	Apply price	1179.384	143.495	718.727	168.907	Primary	0	Cheese400	Cheese600	off	disabled	1.000	0.00
+2340x1080	price-restore	Close page	1729.203	830.597	168.908	168.908	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2340x1080	price-restore	Cheaper	441.889	566.791	168.907	168.908	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2340x1080	price-restore	Dearer	1729.203	566.791	168.908	168.908	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2340x1080	price-restore	Selling price	629.564	566.791	1080.872	168.908	Gauge	0	Cheese400	Cocoa300	on	knob	0.960	-3.00
+2340x1080	price-restore	Try demand	1418.096	830.597	292.34	168.908	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2340x1080	price-restore	Try prior	1106.989	830.597	292.34	168.908	Secondary	1	Cream100	Cocoa300	on	button	0.960	-3.00
+2340x1080	price-restore	Undo price	441.889	143.495	718.727	168.907	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2340x1080	price-restore	Apply price	1179.384	143.495	718.727	168.907	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+2340x1080	price-demand	Close page	1729.203	830.597	168.908	168.908	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2340x1080	price-demand	Cheaper	441.889	566.791	168.907	168.908	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2340x1080	price-demand	Dearer	1729.203	566.791	168.908	168.908	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2340x1080	price-demand	Selling price	629.564	566.791	1080.872	168.908	Gauge	0	Cheese400	Cocoa300	on	knob	0.960	-3.00
+2340x1080	price-demand	Try demand	1418.096	830.597	292.34	168.908	Secondary	1	Cream100	Cocoa300	on	button	0.960	-3.00
+2340x1080	price-demand	Try prior	1106.989	830.597	292.34	168.908	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2340x1080	price-demand	Undo price	441.889	143.495	718.727	168.907	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2340x1080	price-demand	Apply price	1179.384	143.495	718.727	168.907	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+2340x1080	price-result	Close page	1729.203	830.597	168.908	168.908	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2340x1080	price-result	Fine price	1470.068	830.597	240.368	168.908	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2340x1080	price-result	Price -1	441.889	331.17	467.744	168.907	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2340x1080	price-result	Price 0	936.128	331.17	467.744	168.907	Card	1	Cream100	Cocoa300	on	button	0.960	-3.00
+2340x1080	price-result	Price 1	1430.367	331.17	467.744	168.907	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2340x1080	price-result	Goal	441.889	143.495	467.744	168.907	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2340x1080	price-result	Promote	936.128	143.495	467.744	168.907	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2340x1080	price-result	Pin recipe	1430.367	143.495	467.744	168.907	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+2360x1640	price-first	Close page	1715.552	1054.057	112.029	112.029	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2360x1640	price-first	Fine price	1490.128	1054.057	202.198	112.029	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2360x1640	price-first	Price -1	532.419	629.168	409.861	112.029	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2360x1640	price-first	Price 0	975.069	629.168	409.861	112.029	Card	1	Cream100	Cocoa300	on	button	0.960	-3.00
+2360x1640	price-first	Price 1	1417.719	629.168	409.861	112.029	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2360x1640	price-first	Goal	532.419	493.914	409.861	112.029	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2360x1640	price-first	Promote	975.069	493.914	409.861	112.029	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2360x1640	price-first	Pin recipe	1417.719	493.914	409.861	112.029	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+2360x1640	price-higher	Close page	1715.552	1054.057	112.029	112.029	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2360x1640	price-higher	Fine price	1490.128	1054.057	202.198	112.029	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2360x1640	price-higher	Price -1	532.419	629.168	409.861	112.029	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2360x1640	price-higher	Price 0	975.069	629.168	409.861	112.029	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2360x1640	price-higher	Price 1	1417.719	629.168	409.861	112.029	Card	1	Cream100	Cocoa300	on	button	0.960	-3.00
+2360x1640	price-higher	Goal	532.419	493.914	409.861	112.029	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2360x1640	price-higher	Promote	975.069	493.914	409.861	112.029	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2360x1640	price-higher	Pin recipe	1417.719	493.914	409.861	112.029	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+2360x1640	price-fine	Close page	1715.552	1064.304	112.029	112.029	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2360x1640	price-fine	Cheaper	532.419	858.007	112.029	112.029	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2360x1640	price-fine	Dearer	1715.552	858.007	112.029	112.029	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2360x1640	price-fine	Selling price	667.674	858.007	1024.653	112.029	Gauge	0	Cheese400	Cocoa300	on	knob	0.960	-3.00
+2360x1640	price-fine	Try prior	1446.41	1064.304	245.917	112.029	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2360x1640	price-fine	Undo price	532.419	483.667	635.968	112.029	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2360x1640	price-fine	Apply price	1191.613	483.667	635.968	112.029	Primary	0	Cheese400	Cheese600	off	disabled	1.000	0.00
+2360x1640	price-prior	Close page	1715.552	1064.304	112.029	112.029	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2360x1640	price-prior	Cheaper	532.419	858.007	112.029	112.029	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2360x1640	price-prior	Dearer	1715.552	858.007	112.029	112.029	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2360x1640	price-prior	Selling price	667.674	858.007	1024.653	112.029	Gauge	0	Cheese400	Cocoa300	on	knob	0.960	-3.00
+2360x1640	price-prior	Try prior	1446.41	1064.304	245.917	112.029	Secondary	1	Cream100	Cocoa300	on	button	0.960	-3.00
+2360x1640	price-prior	Undo price	532.419	483.667	635.968	112.029	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2360x1640	price-prior	Apply price	1191.613	483.667	635.968	112.029	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+2360x1640	price-return	Close page	1715.552	1064.304	112.029	112.029	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2360x1640	price-return	Cheaper	532.419	858.007	112.029	112.029	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2360x1640	price-return	Dearer	1715.552	858.007	112.029	112.029	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2360x1640	price-return	Selling price	667.674	858.007	1024.653	112.029	Gauge	0	Cheese400	Cocoa300	on	knob	0.960	-3.00
+2360x1640	price-return	Try prior	1446.41	1064.304	245.917	112.029	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2360x1640	price-return	Undo price	532.419	483.667	635.968	112.029	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2360x1640	price-return	Apply price	1191.613	483.667	635.968	112.029	Primary	0	Cheese400	Cheese600	off	disabled	1.000	0.00
+2360x1640	price-custom	Close page	1715.552	1054.057	112.029	112.029	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2360x1640	price-custom	Fine price	1490.128	1054.057	202.198	112.029	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2360x1640	price-custom	Price -1	532.419	629.168	409.861	112.029	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2360x1640	price-custom	Price 0	975.069	629.168	409.861	112.029	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2360x1640	price-custom	Price 1	1417.719	629.168	409.861	112.029	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2360x1640	price-custom	Goal	532.419	493.914	409.861	112.029	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2360x1640	price-custom	Promote	975.069	493.914	409.861	112.029	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2360x1640	price-custom	Pin recipe	1417.719	493.914	409.861	112.029	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+2360x1640	price-both	Close page	1715.552	1064.304	112.029	112.029	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2360x1640	price-both	Cheaper	532.419	858.007	112.029	112.029	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2360x1640	price-both	Dearer	1715.552	858.007	112.029	112.029	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2360x1640	price-both	Selling price	667.674	858.007	1024.653	112.029	Gauge	0	Cheese400	Cocoa300	on	knob	0.960	-3.00
+2360x1640	price-both	Try demand	1446.41	1064.304	245.917	112.029	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2360x1640	price-both	Try prior	1177.267	1064.304	245.917	112.029	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2360x1640	price-both	Undo price	532.419	483.667	635.968	112.029	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2360x1640	price-both	Apply price	1191.613	483.667	635.968	112.029	Primary	0	Cheese400	Cheese600	off	disabled	1.000	0.00
+2360x1640	price-restore	Close page	1715.552	1064.304	112.029	112.029	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2360x1640	price-restore	Cheaper	532.419	858.007	112.029	112.029	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2360x1640	price-restore	Dearer	1715.552	858.007	112.029	112.029	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2360x1640	price-restore	Selling price	667.674	858.007	1024.653	112.029	Gauge	0	Cheese400	Cocoa300	on	knob	0.960	-3.00
+2360x1640	price-restore	Try demand	1446.41	1064.304	245.917	112.029	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2360x1640	price-restore	Try prior	1177.267	1064.304	245.917	112.029	Secondary	1	Cream100	Cocoa300	on	button	0.960	-3.00
+2360x1640	price-restore	Undo price	532.419	483.667	635.968	112.029	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2360x1640	price-restore	Apply price	1191.613	483.667	635.968	112.029	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+2360x1640	price-demand	Close page	1715.552	1064.304	112.029	112.029	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2360x1640	price-demand	Cheaper	532.419	858.007	112.029	112.029	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2360x1640	price-demand	Dearer	1715.552	858.007	112.029	112.029	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2360x1640	price-demand	Selling price	667.674	858.007	1024.653	112.029	Gauge	0	Cheese400	Cocoa300	on	knob	0.960	-3.00
+2360x1640	price-demand	Try demand	1446.41	1064.304	245.917	112.029	Secondary	1	Cream100	Cocoa300	on	button	0.960	-3.00
+2360x1640	price-demand	Try prior	1177.267	1064.304	245.917	112.029	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2360x1640	price-demand	Undo price	532.419	483.667	635.968	112.029	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2360x1640	price-demand	Apply price	1191.613	483.667	635.968	112.029	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+2360x1640	price-result	Close page	1715.552	1054.057	112.029	112.029	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2360x1640	price-result	Fine price	1490.128	1054.057	202.198	112.029	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2360x1640	price-result	Price -1	532.419	629.168	409.861	112.029	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2360x1640	price-result	Price 0	975.069	629.168	409.861	112.029	Card	1	Cream100	Cocoa300	on	button	0.960	-3.00
+2360x1640	price-result	Price 1	1417.719	629.168	409.861	112.029	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2360x1640	price-result	Goal	532.419	493.914	409.861	112.029	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2360x1640	price-result	Promote	975.069	493.914	409.861	112.029	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2360x1640	price-result	Pin recipe	1417.719	493.914	409.861	112.029	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+2436x1125	price-first	Close page	1778.57	866.481	168.993	168.993	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2436x1125	price-first	Fine price	1518.536	866.481	240.491	168.993	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2436x1125	price-first	Price -1	488.437	341.063	467.982	168.993	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2436x1125	price-first	Price 0	984.009	341.063	467.982	168.993	Card	1	Cream100	Cocoa300	on	button	0.960	-3.00
+2436x1125	price-first	Price 1	1479.582	341.063	467.982	168.993	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2436x1125	price-first	Goal	488.437	152.526	467.982	168.993	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2436x1125	price-first	Promote	984.009	152.526	467.982	168.993	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2436x1125	price-first	Pin recipe	1479.582	152.526	467.982	168.993	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+2436x1125	price-higher	Close page	1778.57	866.481	168.993	168.993	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2436x1125	price-higher	Fine price	1518.536	866.481	240.491	168.993	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2436x1125	price-higher	Price -1	488.437	341.063	467.982	168.993	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2436x1125	price-higher	Price 0	984.009	341.063	467.982	168.993	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2436x1125	price-higher	Price 1	1479.582	341.063	467.982	168.993	Card	1	Cream100	Cocoa300	on	button	0.960	-3.00
+2436x1125	price-higher	Goal	488.437	152.526	467.982	168.993	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2436x1125	price-higher	Promote	984.009	152.526	467.982	168.993	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2436x1125	price-higher	Pin recipe	1479.582	152.526	467.982	168.993	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+2436x1125	price-fine	Close page	1778.57	866.547	168.993	168.993	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2436x1125	price-fine	Cheaper	488.437	601.119	168.993	168.993	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2436x1125	price-fine	Dearer	1778.57	601.119	168.993	168.993	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2436x1125	price-fine	Selling price	676.973	601.119	1082.053	168.993	Gauge	0	Cheese400	Cocoa300	on	knob	0.960	-3.00
+2436x1125	price-fine	Try prior	1466.538	866.547	292.489	168.993	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2436x1125	price-fine	Undo price	488.437	152.459	719.792	168.993	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2436x1125	price-fine	Apply price	1227.772	152.459	719.792	168.993	Primary	0	Cheese400	Cheese600	off	disabled	1.000	0.00
+2436x1125	price-prior	Close page	1778.57	866.547	168.993	168.993	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2436x1125	price-prior	Cheaper	488.437	601.119	168.993	168.993	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2436x1125	price-prior	Dearer	1778.57	601.119	168.993	168.993	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2436x1125	price-prior	Selling price	676.973	601.119	1082.053	168.993	Gauge	0	Cheese400	Cocoa300	on	knob	0.960	-3.00
+2436x1125	price-prior	Try prior	1466.538	866.547	292.489	168.993	Secondary	1	Cream100	Cocoa300	on	button	0.960	-3.00
+2436x1125	price-prior	Undo price	488.437	152.459	719.792	168.993	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2436x1125	price-prior	Apply price	1227.772	152.459	719.792	168.993	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+2436x1125	price-return	Close page	1778.57	866.547	168.993	168.993	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2436x1125	price-return	Cheaper	488.437	601.119	168.993	168.993	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2436x1125	price-return	Dearer	1778.57	601.119	168.993	168.993	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2436x1125	price-return	Selling price	676.973	601.119	1082.053	168.993	Gauge	0	Cheese400	Cocoa300	on	knob	0.960	-3.00
+2436x1125	price-return	Try prior	1466.538	866.547	292.489	168.993	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2436x1125	price-return	Undo price	488.437	152.459	719.792	168.993	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2436x1125	price-return	Apply price	1227.772	152.459	719.792	168.993	Primary	0	Cheese400	Cheese600	off	disabled	1.000	0.00
+2436x1125	price-custom	Close page	1778.57	866.481	168.993	168.993	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2436x1125	price-custom	Fine price	1518.536	866.481	240.491	168.993	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2436x1125	price-custom	Price -1	488.437	341.063	467.982	168.993	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2436x1125	price-custom	Price 0	984.009	341.063	467.982	168.993	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2436x1125	price-custom	Price 1	1479.582	341.063	467.982	168.993	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2436x1125	price-custom	Goal	488.437	152.526	467.982	168.993	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2436x1125	price-custom	Promote	984.009	152.526	467.982	168.993	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2436x1125	price-custom	Pin recipe	1479.582	152.526	467.982	168.993	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+2436x1125	price-both	Close page	1778.57	866.547	168.993	168.993	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2436x1125	price-both	Cheaper	488.437	601.119	168.993	168.993	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2436x1125	price-both	Dearer	1778.57	601.119	168.993	168.993	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2436x1125	price-both	Selling price	676.973	601.119	1082.053	168.993	Gauge	0	Cheese400	Cocoa300	on	knob	0.960	-3.00
+2436x1125	price-both	Try demand	1466.538	866.547	292.489	168.993	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2436x1125	price-both	Try prior	1154.506	866.547	292.489	168.993	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2436x1125	price-both	Undo price	488.437	152.459	719.792	168.993	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2436x1125	price-both	Apply price	1227.772	152.459	719.792	168.993	Primary	0	Cheese400	Cheese600	off	disabled	1.000	0.00
+2436x1125	price-restore	Close page	1778.57	866.547	168.993	168.993	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2436x1125	price-restore	Cheaper	488.437	601.119	168.993	168.993	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2436x1125	price-restore	Dearer	1778.57	601.119	168.993	168.993	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2436x1125	price-restore	Selling price	676.973	601.119	1082.053	168.993	Gauge	0	Cheese400	Cocoa300	on	knob	0.960	-3.00
+2436x1125	price-restore	Try demand	1466.538	866.547	292.489	168.993	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2436x1125	price-restore	Try prior	1154.506	866.547	292.489	168.993	Secondary	1	Cream100	Cocoa300	on	button	0.960	-3.00
+2436x1125	price-restore	Undo price	488.437	152.459	719.792	168.993	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2436x1125	price-restore	Apply price	1227.772	152.459	719.792	168.993	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+2436x1125	price-demand	Close page	1778.57	866.547	168.993	168.993	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2436x1125	price-demand	Cheaper	488.437	601.119	168.993	168.993	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2436x1125	price-demand	Dearer	1778.57	601.119	168.993	168.993	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2436x1125	price-demand	Selling price	676.973	601.119	1082.053	168.993	Gauge	0	Cheese400	Cocoa300	on	knob	0.960	-3.00
+2436x1125	price-demand	Try demand	1466.538	866.547	292.489	168.993	Secondary	1	Cream100	Cocoa300	on	button	0.960	-3.00
+2436x1125	price-demand	Try prior	1154.506	866.547	292.489	168.993	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2436x1125	price-demand	Undo price	488.437	152.459	719.792	168.993	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2436x1125	price-demand	Apply price	1227.772	152.459	719.792	168.993	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+2436x1125	price-result	Close page	1778.57	866.481	168.993	168.993	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2436x1125	price-result	Fine price	1518.536	866.481	240.491	168.993	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2436x1125	price-result	Price -1	488.437	341.063	467.982	168.993	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2436x1125	price-result	Price 0	984.009	341.063	467.982	168.993	Card	1	Cream100	Cocoa300	on	button	0.960	-3.00
+2436x1125	price-result	Price 1	1479.582	341.063	467.982	168.993	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2436x1125	price-result	Goal	488.437	152.526	467.982	168.993	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2436x1125	price-result	Promote	984.009	152.526	467.982	168.993	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2436x1125	price-result	Pin recipe	1479.582	152.526	467.982	168.993	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+2556x1179	price-first	Close page	1839.216	894.561	168.773	168.773	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2556x1179	price-first	Fine price	1578.546	894.561	240.177	168.773	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2556x1179	price-first	Price -1	548.011	367.933	467.371	168.773	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2556x1179	price-first	Price 0	1044.314	367.933	467.371	168.773	Card	1	Cream100	Cocoa300	on	button	0.960	-3.00
+2556x1179	price-first	Price 1	1540.618	367.933	467.371	168.773	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2556x1179	price-first	Goal	548.011	178.667	467.371	168.773	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2556x1179	price-first	Promote	1044.314	178.667	467.371	168.773	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2556x1179	price-first	Pin recipe	1540.618	178.667	467.371	168.773	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+2556x1179	price-higher	Close page	1839.216	894.561	168.773	168.773	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2556x1179	price-higher	Fine price	1578.546	894.561	240.177	168.773	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2556x1179	price-higher	Price -1	548.011	367.933	467.371	168.773	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2556x1179	price-higher	Price 0	1044.314	367.933	467.371	168.773	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2556x1179	price-higher	Price 1	1540.618	367.933	467.371	168.773	Card	1	Cream100	Cocoa300	on	button	0.960	-3.00
+2556x1179	price-higher	Goal	548.011	178.667	467.371	168.773	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2556x1179	price-higher	Promote	1044.314	178.667	467.371	168.773	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2556x1179	price-higher	Pin recipe	1540.618	178.667	467.371	168.773	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+2556x1179	price-fine	Close page	1839.216	896.091	168.773	168.773	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2556x1179	price-fine	Cheaper	548.011	629.114	168.773	168.773	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2556x1179	price-fine	Dearer	1839.216	629.114	168.773	168.773	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2556x1179	price-fine	Selling price	737.277	629.114	1081.445	168.773	Gauge	0	Cheese400	Cocoa300	on	knob	0.960	-3.00
+2556x1179	price-fine	Try prior	1526.616	896.091	292.107	168.773	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2556x1179	price-fine	Undo price	548.011	177.136	719.742	168.773	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2556x1179	price-fine	Apply price	1288.247	177.136	719.742	168.773	Primary	0	Cheese400	Cheese600	off	disabled	1.000	0.00
+2556x1179	price-prior	Close page	1839.216	896.091	168.773	168.773	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2556x1179	price-prior	Cheaper	548.011	629.114	168.773	168.773	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2556x1179	price-prior	Dearer	1839.216	629.114	168.773	168.773	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2556x1179	price-prior	Selling price	737.277	629.114	1081.445	168.773	Gauge	0	Cheese400	Cocoa300	on	knob	0.960	-3.00
+2556x1179	price-prior	Try prior	1526.616	896.091	292.107	168.773	Secondary	1	Cream100	Cocoa300	on	button	0.960	-3.00
+2556x1179	price-prior	Undo price	548.011	177.136	719.742	168.773	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2556x1179	price-prior	Apply price	1288.247	177.136	719.742	168.773	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+2556x1179	price-return	Close page	1839.216	896.091	168.773	168.773	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2556x1179	price-return	Cheaper	548.011	629.114	168.773	168.773	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2556x1179	price-return	Dearer	1839.216	629.114	168.773	168.773	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2556x1179	price-return	Selling price	737.277	629.114	1081.445	168.773	Gauge	0	Cheese400	Cocoa300	on	knob	0.960	-3.00
+2556x1179	price-return	Try prior	1526.616	896.091	292.107	168.773	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2556x1179	price-return	Undo price	548.011	177.136	719.742	168.773	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2556x1179	price-return	Apply price	1288.247	177.136	719.742	168.773	Primary	0	Cheese400	Cheese600	off	disabled	1.000	0.00
+2556x1179	price-custom	Close page	1839.216	894.561	168.773	168.773	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2556x1179	price-custom	Fine price	1578.546	894.561	240.177	168.773	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2556x1179	price-custom	Price -1	548.011	367.933	467.371	168.773	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2556x1179	price-custom	Price 0	1044.314	367.933	467.371	168.773	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2556x1179	price-custom	Price 1	1540.618	367.933	467.371	168.773	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2556x1179	price-custom	Goal	548.011	178.667	467.371	168.773	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2556x1179	price-custom	Promote	1044.314	178.667	467.371	168.773	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2556x1179	price-custom	Pin recipe	1540.618	178.667	467.371	168.773	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+2556x1179	price-both	Close page	1839.216	896.091	168.773	168.773	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2556x1179	price-both	Cheaper	548.011	629.114	168.773	168.773	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2556x1179	price-both	Dearer	1839.216	629.114	168.773	168.773	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2556x1179	price-both	Selling price	737.277	629.114	1081.445	168.773	Gauge	0	Cheese400	Cocoa300	on	knob	0.960	-3.00
+2556x1179	price-both	Try demand	1526.616	896.091	292.107	168.773	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2556x1179	price-both	Try prior	1214.015	896.091	292.107	168.773	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2556x1179	price-both	Undo price	548.011	177.136	719.742	168.773	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2556x1179	price-both	Apply price	1288.247	177.136	719.742	168.773	Primary	0	Cheese400	Cheese600	off	disabled	1.000	0.00
+2556x1179	price-restore	Close page	1839.216	896.091	168.773	168.773	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2556x1179	price-restore	Cheaper	548.011	629.114	168.773	168.773	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2556x1179	price-restore	Dearer	1839.216	629.114	168.773	168.773	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2556x1179	price-restore	Selling price	737.277	629.114	1081.445	168.773	Gauge	0	Cheese400	Cocoa300	on	knob	0.960	-3.00
+2556x1179	price-restore	Try demand	1526.616	896.091	292.107	168.773	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2556x1179	price-restore	Try prior	1214.015	896.091	292.107	168.773	Secondary	1	Cream100	Cocoa300	on	button	0.960	-3.00
+2556x1179	price-restore	Undo price	548.011	177.136	719.742	168.773	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2556x1179	price-restore	Apply price	1288.247	177.136	719.742	168.773	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+2556x1179	price-demand	Close page	1839.216	896.091	168.773	168.773	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2556x1179	price-demand	Cheaper	548.011	629.114	168.773	168.773	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2556x1179	price-demand	Dearer	1839.216	629.114	168.773	168.773	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2556x1179	price-demand	Selling price	737.277	629.114	1081.445	168.773	Gauge	0	Cheese400	Cocoa300	on	knob	0.960	-3.00
+2556x1179	price-demand	Try demand	1526.616	896.091	292.107	168.773	Secondary	1	Cream100	Cocoa300	on	button	0.960	-3.00
+2556x1179	price-demand	Try prior	1214.015	896.091	292.107	168.773	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2556x1179	price-demand	Undo price	548.011	177.136	719.742	168.773	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2556x1179	price-demand	Apply price	1288.247	177.136	719.742	168.773	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+2556x1179	price-result	Close page	1839.216	894.561	168.773	168.773	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2556x1179	price-result	Fine price	1578.546	894.561	240.177	168.773	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2556x1179	price-result	Price -1	548.011	367.933	467.371	168.773	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2556x1179	price-result	Price 0	1044.314	367.933	467.371	168.773	Card	1	Cream100	Cocoa300	on	button	0.960	-3.00
+2556x1179	price-result	Price 1	1540.618	367.933	467.371	168.773	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2556x1179	price-result	Goal	548.011	178.667	467.371	168.773	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2556x1179	price-result	Promote	1044.314	178.667	467.371	168.773	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2556x1179	price-result	Pin recipe	1540.618	178.667	467.371	168.773	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+2622x1206	price-first	Close page	1874.204	907.881	169.18	169.18	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2622x1206	price-first	Fine price	1612.455	907.881	240.756	169.18	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2622x1206	price-first	Price -1	578.617	379.112	468.498	169.18	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2622x1206	price-first	Price 0	1076.751	379.112	468.498	169.18	Card	1	Cream100	Cocoa300	on	button	0.960	-3.00
+2622x1206	price-first	Price 1	1574.886	379.112	468.498	169.18	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2622x1206	price-first	Goal	578.617	188.939	468.498	169.18	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2622x1206	price-first	Promote	1076.751	188.939	468.498	169.18	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2622x1206	price-first	Pin recipe	1574.886	188.939	468.498	169.18	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+2622x1206	price-higher	Close page	1874.204	907.881	169.18	169.18	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2622x1206	price-higher	Fine price	1612.455	907.881	240.756	169.18	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2622x1206	price-higher	Price -1	578.617	379.112	468.498	169.18	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2622x1206	price-higher	Price 0	1076.751	379.112	468.498	169.18	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2622x1206	price-higher	Price 1	1574.886	379.112	468.498	169.18	Card	1	Cream100	Cocoa300	on	button	0.960	-3.00
+2622x1206	price-higher	Goal	578.617	188.939	468.498	169.18	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2622x1206	price-higher	Promote	1076.751	188.939	468.498	169.18	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2622x1206	price-higher	Pin recipe	1574.886	188.939	468.498	169.18	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+2622x1206	price-fine	Close page	1874.204	910.09	169.18	169.18	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2622x1206	price-fine	Cheaper	578.617	641.597	169.18	169.18	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2622x1206	price-fine	Dearer	1874.204	641.597	169.18	169.18	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2622x1206	price-fine	Selling price	768.789	641.597	1084.421	169.18	Gauge	0	Cheese400	Cocoa300	on	knob	0.960	-3.00
+2622x1206	price-fine	Try prior	1560.4	910.09	292.811	169.18	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2622x1206	price-fine	Undo price	578.617	186.731	721.887	169.18	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2622x1206	price-fine	Apply price	1321.496	186.731	721.887	169.18	Primary	0	Cheese400	Cheese600	off	disabled	1.000	0.00
+2622x1206	price-prior	Close page	1874.204	910.09	169.18	169.18	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2622x1206	price-prior	Cheaper	578.617	641.597	169.18	169.18	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2622x1206	price-prior	Dearer	1874.204	641.597	169.18	169.18	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2622x1206	price-prior	Selling price	768.789	641.597	1084.421	169.18	Gauge	0	Cheese400	Cocoa300	on	knob	0.960	-3.00
+2622x1206	price-prior	Try prior	1560.4	910.09	292.811	169.18	Secondary	1	Cream100	Cocoa300	on	button	0.960	-3.00
+2622x1206	price-prior	Undo price	578.617	186.731	721.887	169.18	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2622x1206	price-prior	Apply price	1321.496	186.731	721.887	169.18	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+2622x1206	price-return	Close page	1874.204	910.09	169.18	169.18	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2622x1206	price-return	Cheaper	578.617	641.597	169.18	169.18	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2622x1206	price-return	Dearer	1874.204	641.597	169.18	169.18	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2622x1206	price-return	Selling price	768.789	641.597	1084.421	169.18	Gauge	0	Cheese400	Cocoa300	on	knob	0.960	-3.00
+2622x1206	price-return	Try prior	1560.4	910.09	292.811	169.18	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2622x1206	price-return	Undo price	578.617	186.731	721.887	169.18	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2622x1206	price-return	Apply price	1321.496	186.731	721.887	169.18	Primary	0	Cheese400	Cheese600	off	disabled	1.000	0.00
+2622x1206	price-custom	Close page	1874.204	907.881	169.18	169.18	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2622x1206	price-custom	Fine price	1612.455	907.881	240.756	169.18	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2622x1206	price-custom	Price -1	578.617	379.112	468.498	169.18	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2622x1206	price-custom	Price 0	1076.751	379.112	468.498	169.18	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2622x1206	price-custom	Price 1	1574.886	379.112	468.498	169.18	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2622x1206	price-custom	Goal	578.617	188.939	468.498	169.18	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2622x1206	price-custom	Promote	1076.751	188.939	468.498	169.18	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2622x1206	price-custom	Pin recipe	1574.886	188.939	468.498	169.18	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+2622x1206	price-both	Close page	1874.204	910.09	169.18	169.18	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2622x1206	price-both	Cheaper	578.617	641.597	169.18	169.18	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2622x1206	price-both	Dearer	1874.204	641.597	169.18	169.18	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2622x1206	price-both	Selling price	768.789	641.597	1084.421	169.18	Gauge	0	Cheese400	Cocoa300	on	knob	0.960	-3.00
+2622x1206	price-both	Try demand	1560.4	910.09	292.811	169.18	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2622x1206	price-both	Try prior	1246.596	910.09	292.811	169.18	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2622x1206	price-both	Undo price	578.617	186.731	721.887	169.18	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2622x1206	price-both	Apply price	1321.496	186.731	721.887	169.18	Primary	0	Cheese400	Cheese600	off	disabled	1.000	0.00
+2622x1206	price-restore	Close page	1874.204	910.09	169.18	169.18	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2622x1206	price-restore	Cheaper	578.617	641.597	169.18	169.18	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2622x1206	price-restore	Dearer	1874.204	641.597	169.18	169.18	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2622x1206	price-restore	Selling price	768.789	641.597	1084.421	169.18	Gauge	0	Cheese400	Cocoa300	on	knob	0.960	-3.00
+2622x1206	price-restore	Try demand	1560.4	910.09	292.811	169.18	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2622x1206	price-restore	Try prior	1246.596	910.09	292.811	169.18	Secondary	1	Cream100	Cocoa300	on	button	0.960	-3.00
+2622x1206	price-restore	Undo price	578.617	186.731	721.887	169.18	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2622x1206	price-restore	Apply price	1321.496	186.731	721.887	169.18	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+2622x1206	price-demand	Close page	1874.204	910.09	169.18	169.18	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2622x1206	price-demand	Cheaper	578.617	641.597	169.18	169.18	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2622x1206	price-demand	Dearer	1874.204	641.597	169.18	169.18	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2622x1206	price-demand	Selling price	768.789	641.597	1084.421	169.18	Gauge	0	Cheese400	Cocoa300	on	knob	0.960	-3.00
+2622x1206	price-demand	Try demand	1560.4	910.09	292.811	169.18	Secondary	1	Cream100	Cocoa300	on	button	0.960	-3.00
+2622x1206	price-demand	Try prior	1246.596	910.09	292.811	169.18	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2622x1206	price-demand	Undo price	578.617	186.731	721.887	169.18	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2622x1206	price-demand	Apply price	1321.496	186.731	721.887	169.18	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
+2622x1206	price-result	Close page	1874.204	907.881	169.18	169.18	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2622x1206	price-result	Fine price	1612.455	907.881	240.756	169.18	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2622x1206	price-result	Price -1	578.617	379.112	468.498	169.18	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2622x1206	price-result	Price 0	1076.751	379.112	468.498	169.18	Card	1	Cream100	Cocoa300	on	button	0.960	-3.00
+2622x1206	price-result	Price 1	1574.886	379.112	468.498	169.18	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2622x1206	price-result	Goal	578.617	188.939	468.498	169.18	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2622x1206	price-result	Promote	1076.751	188.939	468.498	169.18	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2622x1206	price-result	Pin recipe	1574.886	188.939	468.498	169.18	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00

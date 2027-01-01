@@ -504,9 +504,9 @@ namespace CheeseCat.Atelier
 
         // The three bands are for one bread. Keep the shop-wide change
         // separate, using the same unit before and after the actual tap.
-        static string SignForecast(SignImpact change)
+        static string SignForecast(SignImpact change,bool labeled=false)
         {
-            string scope=(change.Tomorrow ? "내일 " : "")+(change.Limited ? "재고·보충 이익" : "전체 이익");
+            string scope=(change.Tomorrow ? "내일 " : "")+(change.Limited ? "재고·보충 이익" : labeled ? "이익" : "전체 이익");
             if (change.Difference==0) return $"{scope} {Count(change.Before)} 유지";
             return $"{scope} {Count(change.Before)}→{Count(change.After)} ({Signed(change.Difference)})";
         }
@@ -519,19 +519,32 @@ namespace CheeseCat.Atelier
             return $"{action} · {scope} {result}";
         }
 
-        // Keep the outgoing loaf and both totals on one line. A higher
-        // per-sale tip can still mean less profit for the whole shop.
+        // Keep the forecast for this bread and a change to the entire
+        // menu in separate, aligned rows. Only the first is the current offer.
+        Text PriceReading(string scope,string value,float y,bool current=false)
+        {
+            var parent=current ? Note("Next",0,y,Inner,U(Theme.chipHeight)).transform : Leaf;
+            float row=current ? 0 : y;
+            float inset=U(BakeryTheme.ReadingInset), key=U(BakeryTheme.SectionArt);
+            float edge=-Inner*.5f+inset, start=edge+key+U(BakeryTheme.Related);
+            float width=-edge-start;
+            var label=Label(parent,scope,Theme.caption,edge+key*.5f,row,key,TextRow,TextAnchor.MiddleLeft);
+            label.color=Theme[Pigment.Cocoa600];
+            return Label(parent,value,current ? Theme.body : Theme.caption,
+                start+width*.5f,row,width,TextRow,TextAnchor.MiddleLeft);
+        }
+
+        // A bigger tip per sale can still reduce profit for the whole shop.
         void SignLine(float y,string action,bool special,bool featured,SignImpact impact)
         {
-            string forecast=SignForecast(impact);
-            if (featured) { Line(action+" 시 "+forecast,y); return; }
+            string forecast=SignForecast(impact,true);
+            if (featured) { PriceReading("가게",action+" 시 "+forecast,y); return; }
             string previous=Name(Store.Featured.Id);
             string change=previous+(special ? " 대신 추천" : " 대신 올리면")+" · "+forecast;
-            var line=Line(change,y);
-            int room=Mathf.FloorToInt((Inner-U(BakeryTheme.ReadingInset))*scale);
+            var line=PriceReading("가게",change,y);
+            int room=Mathf.FloorToInt(line.rectTransform.rect.width*scale);
             if (FitsLabel(line,change,room)) return;
-            // Keep both amounts when a long name meets four-digit margins.
-            string scope=impact.Tomorrow ? "내일 이익" : impact.Limited ? "보충 이익" : "전체 이익";
+            string scope=impact.Tomorrow ? "내일 이익" : impact.Limited ? "보충 이익" : "이익";
             line.text=previous+" 대신 · "+scope+" "+Count(impact.Before)+"→"+Count(impact.After);
         }
 
@@ -636,7 +649,9 @@ namespace CheeseCat.Atelier
                 if (why!="") Disabled(study,why);
                 return;
             }
-            Ribbon(Forecast(r.Id),FirstY-U(132)+squeeze+lift);
+            float readingY=FirstY-U(132)+squeeze+lift;
+            if (Store.Continuous) PriceReading("이 빵",Forecast(r.Id),readingY,true);
+            else Ribbon(Forecast(r.Id),readingY);
             float y=FooterY+Row;
             bool featured=Store.Featured.Id==r.Id;
             bool special=Store.Continuous && !Store.PreviewTomorrow && Store.SuggestSpecial==r.Id;
@@ -652,13 +667,13 @@ namespace CheeseCat.Atelier
             SignImpact impact=default;
             float changeY=FirstY-U(176)+squeeze+lift;
             if (!Store.Continuous) Line("판매가",changeY,Theme.caption);
-            else if (compareSign) Line($"{Name(signs.Previous)} 대신 추천 중 · 해제 전 비교해요",changeY);
+            else if (compareSign) PriceReading("가게",$"{Name(signs.Previous)} 대신 추천 중 · 해제 전 비교해요",changeY);
             else if (listed && (special || !featured))
             {
                 impact=Store.CompareSign(r.Id,special && !active);
                 SignLine(changeY,action,special,featured,impact);
             }
-            else Line(listed ? "다른 가격을 누르면 바로 바뀌어요" : "메뉴판에 올려야 새 주문이 들어와요",changeY);
+            else PriceReading("안내",listed ? "다른 가격을 누르면 바로 바뀌어요" : "메뉴판에 올려야 새 주문이 들어와요",changeY);
             if (Store.Continuous && (!preset || special))
             {
                 string note=!preset ? $"직접 설정 {Store.Price(r.Id)}골드" :

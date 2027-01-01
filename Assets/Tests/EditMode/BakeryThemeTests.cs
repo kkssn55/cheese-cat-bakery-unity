@@ -1323,8 +1323,9 @@ namespace CheeseCat.Tests
                 hud.ConnectBakery(new ShopRun(store),()=>{},v=>{},v=>{},()=>{},()=>{},()=>{},new VillageMix(),()=>{});
                 hud.MainStore(false);
 
-                PaperButton BuyAt(int tier) => Array.Find(hud.Safe.GetComponentsInChildren<PaperButton>(),
-                    b=>b.name=="Price "+tier);
+                PaperButton Key(string name) => Array.Find(hud.Safe.GetComponentsInChildren<PaperButton>(),
+                    b=>b.name==name);
+                PaperButton BuyAt(int tier) => Key("Price "+tier);
                 bool Says(string value) => Array.Exists(hud.Safe.GetComponentsInChildren<Text>(),t=>t.text==value);
                 int wallet=store.Cash;
                 hud.Today();
@@ -1362,6 +1363,32 @@ namespace CheeseCat.Tests
                 BuyAt(1).onClick.Invoke();
                 Assert.That(Says("지금 판매가 · 12골드"));
                 Assert.That(Says("다 구우면 1/3명   ·   매출 12   ·   이익 +7"));
+                Assert.That(Says("이 빵") && Says("가게"));
+                var sample=store.RecentChange;
+                Key("Fine price").onClick.Invoke();
+                var prior=Key("Try prior");
+                var paper=prior.GetComponent<PaperSurface>();
+                Assert.That(paper.role==PaperRole.Secondary && !paper.Chosen && Says("직전 가격") && Says("10골드 보기"));
+                prior.onClick.Invoke();
+                Assert.That(paper.Chosen && Says("10골드") && Says("되돌리기") && Says("10골드로 바꾸기"));
+                var check=paper.Face.Find("Chosen");
+                Assert.That(check && check.gameObject.activeInHierarchy);
+                Key("Dearer").onClick.Invoke();
+                Assert.That(!paper.Chosen && !check.gameObject.activeInHierarchy && Says("직전 가격"));
+                Key("Cheaper").onClick.Invoke();
+                Assert.That(paper.Chosen && check.gameObject.activeInHierarchy);
+                prior.onClick.Invoke();
+                Assert.That(!paper.Chosen && !Key("Apply price").interactable);
+                prior.onClick.Invoke();
+                Key("Undo price").onClick.Invoke();
+                Assert.That(store.RecentChange,Is.EqualTo(sample));
+                Assert.That(store.Price(Bread.Cheese),Is.EqualTo(12));
+                Key("Fine price").onClick.Invoke();
+                Key("Try prior").onClick.Invoke();
+                Key("Apply price").onClick.Invoke();
+                Assert.That(store.Price(Bread.Cheese),Is.EqualTo(10));
+                Assert.That(BuyAt(0).GetComponent<PaperSurface>().Chosen);
+                Assert.That(store.TryPreviousPrice(Bread.Cheese,out var tick) && tick==120);
                 Assert.That(store.Cash,Is.EqualTo(wallet));
                 Assert.That(store.Completed,Is.Zero);
             }

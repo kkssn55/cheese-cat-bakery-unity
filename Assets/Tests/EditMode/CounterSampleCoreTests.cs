@@ -491,6 +491,41 @@ namespace CheeseCat.Tests
         }
 
         [Test]
+        public void PriorPriceFollowsTheLastDecisionWithoutSpendingOrRenewingItsSample()
+        {
+            var s=Begin();
+            Assert.That(!s.TryPreviousPrice(Bread.Cheese,out var tick) && tick==0);
+            Assert.That(s.SetTag(Bread.Cheese,130));
+            s.Advance(BakeryBusiness.Visit);
+            Assert.That(s.Haggle());
+            s=Read(s.Snapshot());
+            var sold=s.RecentChange;
+            Assert.That(!s.TryPreviousPrice(Bread.Croissant,out tick) && tick==0);
+            Assert.That(s.TryPreviousPrice(Bread.Cheese,out tick) && tick==100);
+            var preview=s.Estimate(Bread.Cheese,tick);
+            Assert.That(preview.Requests,Is.EqualTo(2));
+            Assert.That(s.Price(Bread.Cheese)==13 && s.Cash==50 && s.Stock(Bread.Cheese)==1);
+            Assert.That(s.RecentChange,Is.EqualTo(sold));
+            Assert.That(s.SetTag(Bread.Cheese,tick));
+            Assert.That(s.TryPreviousPrice(Bread.Cheese,out tick) && tick==130);
+            Assert.That(!s.RevertChange(sold) && s.PostMenu(Cheese));
+            Assert.That(!Read(s.Snapshot()).TryPreviousPrice(Bread.Cheese,out tick) && tick==0);
+        }
+
+        [Test]
+        public void AdjacentTicksForTheSameRoundedGoldDoNotOfferASecondPrice()
+        {
+            var b=Begin().Snapshot();
+            b.floor=1;
+            var shop=Read(b);
+            Assert.That(shop.SetTag(Bread.Loaf,80) && shop.SetTag(Bread.Loaf,90));
+            Assert.That(shop.Price(Bread.Loaf),Is.EqualTo(6));
+            Assert.That(!Read(shop.Snapshot()).TryPreviousPrice(Bread.Loaf,out var tick) && tick==0);
+            Assert.That(shop.SetTag(Bread.Loaf,100));
+            Assert.That(shop.TryPreviousPrice(Bread.Loaf,out tick) && tick==90);
+        }
+
+        [Test]
         public void SameTagOrAnotherPreviewCannotWipeTheRecordOrChargeAnotherSale()
         {
             var s=Begin();
