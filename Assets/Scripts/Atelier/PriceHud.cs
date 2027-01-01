@@ -129,7 +129,7 @@ namespace CheeseCat.Atelier
         {
             float inset=U(BakeryTheme.ReadingInset),gap=U(BakeryTheme.Tight);
             float size=Mathf.Min(U(BakeryTheme.FeatureArt),height-2*gap);
-            float max=Inner-3*inset-size;
+            float max=((RectTransform)card).rect.width-3*inset-size;
             float step=TextRow+gap;
             var heading=Label(card,title,Theme.body,0,step,max,TextRow,TextAnchor.MiddleLeft);
             var history=Label(card,detail,Theme.caption,0,0,max,TextRow,TextAnchor.MiddleLeft);
@@ -309,9 +309,19 @@ namespace CheeseCat.Atelier
             var id=chosenBread;
             var recipe=ShopMenu.Get(id);
             PreviewPanel();
-            bool compare=Store.CompareLostOrder(id,out var yesterday);
+            bool live=editFrom==Page.Floor || editFrom==Page.Customer;
+            if (live && (batchQuote.Match==0 || batchQuote.Id!=id || !batchQuote.Matches(run.BatchOffer)))
+            {
+                ShowPage(Page.Floor);
+                Notify("손님 주문을 다시 확인해요");
+                return;
+            }
+            BudgetChoice yesterday=default;
+            bool compare=!live && Store.CompareLostOrder(id,out yesterday);
             int current=Store.PricePercent(id);
-            bool canTry=Store.FirstBuyerStep(id,current,out int reachable,out var example) &&
+            int reachable=0;
+            MenuEstimate example=default;
+            bool canTry=!live && Store.FirstBuyerStep(id,current,out reachable,out example) &&
                 (!compare || reachable!=yesterday.Match);
             int posted=Store.Price(id);
             string sub=canTry && compare ? " 가격" : " 가격 비교";
@@ -333,7 +343,7 @@ namespace CheeseCat.Atelier
             var quantities=new Text[2];
             var levels=new Image[2];
             var supply=Store.SupplyAtCounter(id);
-            string sales=Store.Automatic ? "판매 최대" : "구매 의향";
+            string sales=live ? "남은 수요" : Store.Automatic ? "판매 최대" : "구매 의향";
             Text earnings=null;
             for (int i=0;i<2;i++)
             {
@@ -370,11 +380,22 @@ namespace CheeseCat.Atelier
                     paper.Hint=value==tick ? $"판매가 {posted}골드로 돌아가요" : why;
                 };
             }
-            var budget=compare ? Trial("Try budget",yesterday.Match,yesterday.Gold,"어제 예산",
+            var budget=live ? Trial("Try order",batchQuote.Match,batchQuote.Limit,"손님 예산",
+                "이 손님의 예산에 맞춘 가격을 미리 봐요") :
+                compare ? Trial("Try budget",yesterday.Match,yesterday.Gold,"어제 예산",
                 "어제 놓친 주문의 예산으로 비교해요") : null;
             var demand=canTry ? Trial("Try demand",reachable,BakeryBusiness.TagPrice(id,reachable),
                 $"수요 {example.Buyers}명","손님이 살 수 있는 가격으로 비교해요") : null;
-            var confirm=PreviewActions("Undo price","Apply price",()=>ChangeTag(id,percent),"지금 가격이에요");
+            var confirm=PreviewActions("Undo price","Apply price",()=>
+            {
+                if (live && !batchQuote.Matches(run.BatchOffer))
+                {
+                    ShowPage(Page.Floor);
+                    Notify("손님 주문을 다시 확인해요");
+                    return;
+                }
+                ChangeTag(id,percent);
+            },"지금 가격이에요");
             void Refresh(float value)
             {
                 percent=BakeryBusiness.MinPercent+10*Mathf.RoundToInt(value);
@@ -405,6 +426,17 @@ namespace CheeseCat.Atelier
                 confirm(current==percent ? null : $"{price}골드로 바꾸기");
                 demand?.Invoke(percent);
                 budget?.Invoke(percent);
+                if (live)
+                {
+                    // The chart includes the whole queue. The decision here
+                    // concerns the next unpaid guest, including a clerk's match.
+                    int limit=batchQuote.Limit;
+                    int paying=Store.OrderPayment(batchQuote,percent);
+                    string effect=paying==0 ? $"{price-limit}골드 초과" : paying<price ?
+                        $"직원이 {paying}골드에 판매" : "구매 가능";
+                    hint.text=$"이 손님 예산 {limit}골드 · {effect}";
+                    return;
+                }
                 if (difference.MoreSalesForLessProfit)
                 {
                     hint.text=PriceBreakdown(difference);

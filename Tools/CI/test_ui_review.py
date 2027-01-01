@@ -257,6 +257,19 @@ class ScreenTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "Invalid tap"):
                     ui_review.tap_probes(self.taps)
 
+    def test_frame_time_is_bounded_by_callback_and_readback(self):
+        split = self.baseline.replace("pixels\n", "pixels\tendOfFrameMs\n").replace("\t81\n", "\t81\t15.0000\n")
+        self.taps.write_text(split)
+        self.assertTrue(all(row[5] == "15.0000" for row in ui_review.tap_probes(self.taps)))
+        for invalid in ("nan", "0.0001", "18.0101", "14", "12.0000\t4.0000", ""):
+            with self.subTest(value=invalid):
+                self.taps.write_text(split.replace("15.0000", invalid, 1))
+                with self.assertRaisesRegex(ValueError, "Invalid tap"):
+                    ui_review.tap_probes(self.taps)
+        self.taps.write_text(split.replace("endOfFrameMs", "timing"))
+        with self.assertRaisesRegex(ValueError, "Incomplete"):
+            ui_review.tap_probes(self.taps)
+
     def test_tap_samples_are_required_and_cannot_be_symlinks(self):
         self.taps.write_text(self.baseline[:self.baseline.rfind("\n", 0, -1)])
         with self.assertRaisesRegex(ValueError, "Incomplete"):

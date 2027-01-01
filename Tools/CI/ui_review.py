@@ -5,6 +5,7 @@ import hashlib
 import math
 import re
 import shutil
+import statistics
 import struct
 import zipfile
 import zlib
@@ -240,13 +241,17 @@ def tap_probes(path):
     fields = ["button", "callbackMs", "readbackMs", "changed", "pixels"]
     with path.open(encoding="utf-8-sig", newline="") as table:
         data = list(csv.reader(table, delimiter="\t"))
-    if not data or data[0] != fields or len(data) != 25:
+    # Historical builds have five columns. New probes also mark the
+    # instant before ReadPixels. Do not infer this time from the total.
+    if len(data) != 25 or data[0] not in (fields, fields + ["endOfFrameMs"]):
         raise ValueError("Incomplete tap samples")
+    split = len(data[0]) == 6
     for i, r in enumerate(data[1:]):
-        if (len(r) != len(fields) or r[0] != ("Options" if i < 12 else "Close page")
-                or not all(re.fullmatch(r"[0-9]{1,6}\.\d{4}", d, re.ASCII) for d in r[1:3])
-                or not all(re.fullmatch(r"[0-9]{1,7}", d) for d in r[3:])
+        if (len(r) != len(data[0]) or r[0] != ("Options" if i < 12 else "Close page")
+                or not all(re.fullmatch(r"[0-9]{1,6}\.\d{4}", d, re.ASCII) for d in r[1:3] + r[5:])
+                or not all(re.fullmatch(r"[0-9]{1,7}", d) for d in r[3:5])
                 or not 0 <= float(r[1]) <= float(r[2]) or float(r[2]) <= 0
+                or split and not float(r[1]) <= float(r[5]) <= float(r[2])
                 or not 1 <= int(r[3]) <= int(r[4]) <= 1000000 or int(r[3])*10 < int(r[4])):
             raise ValueError(f"Invalid tap sample {i+1}")
     return data[1:]
@@ -264,10 +269,17 @@ def collect(source, target, expected=None):
     print("Unity touch map", *(f"{kind}={touches.count(kind)}" for kind in ("on", "off", "pass")),
           f"probes={9*len(touches)}")
     for name in ("Options", "Close page"):
-        times = sorted(float(r[2]) for r in samples if r[0] == name)
-        median = (times[5]+times[6])/2
+        events = [r for r in samples if r[0] == name]
+        times = [float(r[2]) for r in events]
+        median = statistics.median(times)
         print(f"Button {name} pointer to pixel readback ms median={median:.2f} "
               f"peak={max(times):.2f} under100={sum(v < 100 for v in times)}/{len(times)}")
+        if len(events[0]) == 6:
+            frame = [float(r[5]) for r in events]
+            stall = [float(r[2])-float(r[5]) for r in events]
+            print(f"Button {name} pointer to end of frame ms median={statistics.median(frame):.2f} "
+                  f"peak={max(frame):.2f} under100={sum(v < 100 for v in frame)}/{len(frame)} "
+                  f"ReadPixels ms median={statistics.median(stall):.2f} peak={max(stall):.2f}")
     target.mkdir(parents=True)
     shutil.copyfile(source / "response.tsv", target / "response.tsv")
     for path in ["screens.tsv", "complete.txt", *(row["file"] for row in rows)]:

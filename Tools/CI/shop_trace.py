@@ -507,6 +507,31 @@ def verify_display(rows):
           last["cash"] == 39, "Stock or cost after editing")
 
 
+def verify_substitute(rows):
+    """Replay the fourth customer's purchase after an early investment."""
+    steps = ["tag-roll", "tag-cheese"]
+    for guest in range(1, 4):
+        steps += [f"order-{guest}-{phase}" for phase in ("selected", "picked", "dough", "ready", "carried", "sold")]
+    steps += ["shortfall", "roll-wanted", "only-one", "oven", "displayed", "substitute-sale"]
+    check([r["event"] for r in rows] == steps, "Missing order or repeated action")
+    for i, r in enumerate(rows):
+        sale = sum(i >= limit for limit in (7, 13, 19, 25))
+        revenue = (0, 7, 20, 27, 34)[sale]
+        bought = 45 if i >= 20 else 0
+        spent = sum(price for limit, price in ((4, 5), (10, 7), (16, 5), (22, 5)) if i >= limit)
+        check((r["day"], r["completed"], r["sales"], r["materials"], r["cash"], r["purchases"]) ==
+              (1, sale, revenue, spent, 40 + revenue - bought - spent, bought), "Unbalanced " + r["event"])
+        check(r["substituted"] == int(i == 25) and r["sold"][1:3] == [sale - int(sale >= 2), int(sale >= 2)]
+              and sum(r["sold"]) == sale, "Wrong customer or bread")
+        check(r["tags"][1:3] == [70 if i else 0, 70] and r["targets"][1:3] == [3, 2] and
+              not r["automatic"] and not r["menu"] and not r["missionGold"], "Changed a policy")
+        check(sum(r["stock"]) == r["stock"][1] == int(i == 24), "Missing or extra stock")
+        if i in (22, 23):
+            check(r["batch"] == 1 and r["count"] == 1, "Commissioned the wrong tray")
+    check(rows[23]["step"] == 3 and rows[25]["step"] == 0 and rows[25]["made"] == rows[25]["sold"],
+          "Did not finish the single loaf")
+
+
 def verify_tray(rows):
     """Two manual orders, debited once each at the board, with unchanged refill policy."""
     stages = ("selected", "picked", "dough", "ready", "carried", "sold")

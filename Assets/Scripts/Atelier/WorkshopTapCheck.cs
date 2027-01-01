@@ -56,6 +56,9 @@ namespace CheeseCat.Atelier
 
         void MeasureTap(string label)
         {
+            // Timestamp entry to the end-of-frame probe separately. A slow
+            // frame and a GPU-to-CPU readback stall need different fixes.
+            long endOfFrame=Clock.GetTimestamp();
             keyArea.ReadPixels(tapRect,0,0,false);
             long received=Clock.GetTimestamp();
             var pixels=keyArea.GetPixels32();
@@ -74,14 +77,14 @@ namespace CheeseCat.Atelier
             Need(changed*10>=pixels.Length,"No visible press on "+probing);
             double Ms(long t) => 1000.0*(t-beganTap)/Clock.Frequency;
             responses.Add(FormattableString.Invariant(
-                $"{probing}\t{Ms(handledTap):F4}\t{Ms(received):F4}\t{changed}\t{pixels.Length}"));
+                $"{probing}\t{Ms(handledTap):F4}\t{Ms(received):F4}\t{changed}\t{pixels.Length}\t{Ms(endOfFrame):F4}"));
         }
 
         void WriteTaps()
         {
             Need(responses.Count==TouchSamples*2 && presses.Count>0,"Missing tap probes");
             File.WriteAllLines(Path.Combine(captures,"response.tsv"),
-                new[]{"button\tcallbackMs\treadbackMs\tchanged\tpixels"}.Concat(responses));
+                new[]{"button\tcallbackMs\treadbackMs\tchanged\tpixels\tendOfFrameMs"}.Concat(responses));
         }
     }
 }

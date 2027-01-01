@@ -438,6 +438,14 @@ namespace CheeseCat.Atelier
                 if (!store.Available(r.Id))
                     Need(words==ShopHud.Count(r.UnlockCost)+"골드" && artOnCard.Any(i=>i.sprite==art.theme.padlock),
                         "Missing unlock price on "+card.name);
+                else if (page=="Prepare" && owner.BatchOffer.MissingGold>0)
+                {
+                    int cost=store.BatchCost(r,1);
+                    int gap=cost-store.Cash;
+                    Need(words==(gap>0 ? $"{gap}골드 부족" : $"재료비 {cost}골드") &&
+                        card.GetComponent<Button>().interactable==(gap<=0) && !card.Chosen,
+                        "Wrong cost or selection on "+card.name);
+                }
                 else if (page=="PickBread")
                     Need(words.Contains("개 ") && words.EndsWith("골드"),"Missing batch price on "+card.name);
                 else

@@ -7,6 +7,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../../Assets/Scripts/Core/*.cs" />
-    <Compile Include="Program.cs;Assignments.cs;Routes.cs;Replay.cs;Soak.cs;Preparation.cs;Trading.cs;ShiftComparison.cs;Service.cs;CounterQuotes.cs;PurchaseTiming.cs;FirstProjects.cs" />
+    <Compile Include="Program.cs;Assignments.cs;Routes.cs;Replay.cs;Soak.cs;Preparation.cs;Trading.cs;ShiftComparison.cs;Service.cs;CounterQuotes.cs;OrderChoices.cs;PurchaseTiming.cs;FirstProjects.cs" />
   </ItemGroup>
 </Project>

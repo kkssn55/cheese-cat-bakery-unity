@@ -12,7 +12,7 @@ namespace CheeseCat.Atelier
     public sealed partial class WorkshopEntry
     {
         bool tradeOnly, tradeFilm;
-        const int DecisionViews=297;
+        const int DecisionViews=355;
         int decisionFrame;
 
         // The optional film uses the same pointer events and 20 Hz shop ticks as the
@@ -126,9 +126,9 @@ namespace CheeseCat.Atelier
 
         // No intervening Update. Hardware can report up on exactly
         // the frame that separates a tap from a hold.
-        void ReleaseOrder(float seconds,bool reads)
+        void ReleaseKey(float seconds,bool reads,string keyName)
         {
-            var key=hud.Safe.Find("Storefront/Order").GetComponent<PaperButton>();
+            var key=hud.Safe.Find("Storefront/"+keyName).GetComponent<PaperButton>();
             var touch=new PointerEventData(EventSystem.current)
                 {pointerId=8,position=BoundsOf(key).center,eligibleForClick=true};
             ExecuteEvents.Execute(key.gameObject,touch,ExecuteEvents.pointerDownHandler);
@@ -137,7 +137,7 @@ namespace CheeseCat.Atelier
             TickBakery(0);
             Need(touch.eligibleForClick!=reads && !hud.Blocked &&
                 (!reads || Says(key.GetComponent<PaperSurface>().Hint)),
-                "Order release misread at "+seconds);
+                keyName+" release misread at "+seconds);
         }
 
         bool GateSays(string action,int amount=0)
@@ -510,6 +510,7 @@ namespace CheeseCat.Atelier
                 s=Load(assisted);
                 yield return null;
                 foreach (var v in InspectNextPickup(s)) yield return v;
+                foreach (var v in InspectBudgetChoice(seed,Load)) yield return v;
                 var small=seed.Snapshot();
                 small.cash=small.opening=7;
                 s=Load(small);
@@ -864,9 +865,9 @@ namespace CheeseCat.Atelier
             if (uiReview && !tradeFilm)
             {
                 foreach (var v in HoldOrder(cheeseQuote)) yield return v;
-                ReleaseOrder(PantryButton.HoldSeconds,true);
+                ReleaseKey(PantryButton.HoldSeconds,true,"Order");
                 Need(s.Sales==0 && s.OnDisplay==2,"Sold on release before Update");
-                ReleaseOrder(PantryButton.HoldSeconds-.001f,false);
+                ReleaseKey(PantryButton.HoldSeconds-.001f,false,"Order");
                 Need(s.Sales==10 && s.Completed==1 && s.Report.assists==1 && s.Stock(Bread.Cheese)==1,
                     "The first tap after a hold did not hand over exactly one loaf");
                 s=Load(order);

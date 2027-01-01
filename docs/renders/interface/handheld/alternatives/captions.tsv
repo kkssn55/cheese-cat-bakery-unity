@@ -1,0 +1,59 @@
+파일	화면
+interface/ui-shift-high-check.png	크루아상 가격과 예산
+interface/ui-shift-high-match.png	손님 예산에 맞추기
+interface/ui-shift-high-cancel.png	가격 변경 취소
+interface/ui-shift-high-done.png	가격표 변경 완료
+interface/ui-shift-high-go.png	크루아상 재료 담기
+interface/ui-shift-low-check.png	지갑에 맞는 빵 찾기
+interface/ui-shift-low-disabled.png	치즈빵 수량 제한
+interface/ui-shift-low-from-batch.png	수량표에서 다른 빵 고르기
+interface/ui-shift-low-go.png	치즈빵 재료 확인
+interface/ui-shift-low-bill.png	직접 반죽할 차례
+interface/ui-shift-low-ready.png	직접 구운 빵 권하기
+interface/ui-shift-low-confirm.png	대체 판매 확인
+interface/ui-shift-low-done.png	직접 판매 완료
+interface/ui-shift-once-go.png	한 개만 맡기기
+interface/ui-shift-once-before.png	맡긴 빵 결제 전
+interface/ui-shift-once-bill.png	맡긴 빵 반죽
+interface/ui-shift-once-bake.png	맡긴 빵 굽기
+interface/ui-shift-once-paid.png	맡긴 빵 결제 내역
+interface/ui-shift-once-guest.png	기다리는 손님
+interface/ui-shift-once-tray.png	맡긴 빵 완성
+interface/ui-shift-once-ready.png	맡긴 빵 진열
+interface/ui-shift-once-offer.png	맡긴 빵 판매 확인
+interface/ui-shift-once-done.png	맡긴 빵 판매 완료
+interface/ui-shift-once-short.png	다시 부족한 재료비
+interface/ui-shift-once-hand.png	굽는 중 직접 인계
+interface/ui-shift-once-take.png	직접 꺼낼 차례
+interface/ui-shift-scoop-choose.png	준비할 빵 선택
+interface/ui-shift-scoop-cost.png	재료비가 부족한 주문
+interface/ui-shift-scoop-hand.png	그릇을 직접 채우기
+interface/ui-shift-scoop-stop.png	재료 놓기 취소
+interface/ui-shift-scoop-first.png	첫 재료 담기
+interface/ui-shift-scoop-ready.png	주문 빵 재료 확인
+interface/ui-shift-scoop-cheese.png	그릇에 가능한 치즈빵
+interface/ui-shift-scoop-confirm.png	그릇 재료 사용 확인
+interface/ui-shift-scoop-more.png	여분 재료와 다른 빵
+interface/ui-shift-scoop-guest.png	손님에게 주문 확인
+interface/ui-shift-scoop-other.png	손님에게서 다른 빵 보기
+interface/ui-shift-scoop-return.png	그릇 재료 다시 확인
+interface/ui-shift-scoop-board.png	그릇에서 작업대로
+interface/ui-shift-scoop-dough.png	대체 반죽 완성
+interface/ui-shift-scoop-high.png	여유가 있을 때 빵 선택
+interface/ui-shift-scoop-order.png	주문 빵으로 준비
+interface/ui-shift-cake.png	케이크 예산 초과
+interface/ui-shift-cake-check.png	케이크 가격표
+interface/ui-shift-cake-match.png	케이크 예산 맞추기
+interface/ui-shift-cake-batch.png	케이크 수량과 원가
+interface/ui-shift-cake-low.png	케이크 재료비 부족
+interface/ui-shift-cake-both.png	이익이 큰 대안
+interface/ui-shift-cake-fast.png	빨리 굽는 대안
+interface/ui-shift-cake-return.png	이익 비교로 돌아가기
+interface/ui-shift-cake-missing.png	멜론빵 추가 수량 부족
+interface/ui-shift-cake-ready.png	대신 권할 빵 진열
+interface/ui-shift-cake-confirm.png	케이크 손님 판매 확인
+interface/ui-shift-cake-done.png	케이크 손님 결제 완료
+interface/ui-shift-high-wait.png	예산 초과 안내
+interface/ui-shift-low-wait.png	재료비 부족 안내
+interface/ui-shift-both-wait.png	가격과 잔액 모두 부족
+interface/ui-shift-ready-wait.png	품절 주문 다음 행동

@@ -15,23 +15,44 @@ namespace CheeseCat
         public readonly int Buyers;
         public readonly bool ByHand;
         readonly int day, guest;
+        readonly Mix bowl;
         public bool Suggested => Buyers>0;
 
+        // A blocked quote has a recipe and a per-piece cost, but no
+        // accepted quantity. It must never start work on its own.
+        public readonly int Limit, Match, MissingGold;
+        public bool Blocked => Match!=0 || MissingGold>0;
+        internal OpeningQuote(BakeryBusiness store,Bread id,int limit,int match,int missingGold)
+            : this(store,new RefillPlan(id,0))
+        {
+            Limit=limit;
+            Match=match;
+            MissingGold=missingGold;
+        }
+
         internal OpeningQuote(BakeryBusiness store,RefillPlan batch,bool byHand=false,int buyers=0)
+            : this()
         {
             day=store.Day;
             guest=store.Completed;
+            bowl=store.Bowl;
             ByHand=byHand;
             Buyers=buyers;
             Id=batch.Id;
             Count=batch.Count;
             UnitPrice=store.Price(Id);
-            Cost=store.BatchCost(ShopMenu.Get(Id),Count);
+            Cost=store.BatchCost(ShopMenu.Get(Id),Math.Max(1,Count));
         }
 
-        public bool Matches(OpeningQuote other) => Id==other.Id && Count==other.Count &&
+        internal bool ForGuest(BakeryBusiness store) =>
+            store.Customer==BuyerStep.Waiting && day==store.Day && guest==store.Completed && Id==store.Wanted;
+
+        public bool Matches(OpeningQuote other) => bowl.Matches(other.bowl) && SameTerms(other);
+
+        internal bool SameTerms(OpeningQuote other) => Id==other.Id && Count==other.Count &&
             day==other.day && guest==other.guest && ByHand==other.ByHand && Buyers==other.Buyers &&
-            UnitPrice==other.UnitPrice && Cost==other.Cost;
+            UnitPrice==other.UnitPrice && Cost==other.Cost && Limit==other.Limit &&
+            Match==other.Match && MissingGold==other.MissingGold;
     }
 
     // Taps mark real stops. Only reaching the correct counter can change ingredients or bread.
@@ -40,6 +61,7 @@ namespace CheeseCat
     {
         // Four flour, three milk and three eggs may be ordered before the first step.
         // Leave room to tap the board and oven during that walk.
+        const int TakeMs=270, ReachMs=360;
         const int MaxStops = 4 + 3 + 3 + 2;
         readonly Queue<WorkPlace> pending = new Queue<WorkPlace>(MaxStops);
         public readonly BakeryBusiness Store;
@@ -101,7 +123,7 @@ namespace CheeseCat
         {
             get
             {
-                if (Store.Automatic) return default;
+                if (Store.Automatic || Commission!=Bread.None) return default;
                 if (HoldingBowl)
                 {
                     if (!CanGather || CheckBatch(Store.Pinned,Store.Portions)!=BakeProblem.None) return default;
@@ -110,9 +132,15 @@ namespace CheeseCat
                 // Leave the first automatic invitation alone. After a visit,
                 // offer an unpaid pickup for the next guest in line.
                 if (Store.Day==1 && Store.Completed==0) return FirstOffer;
-                if (!CanGather) return default;
-                var batch=Store.CounterBatch(out int buyers);
-                return batch.Count>0 ? new OpeningQuote(Store,batch,true,buyers) : default;
+                if (CanGather) return Store.CounterBatch();
+                // A partly filled bowl belongs to the player. Only revisit a
+                // shortage for that same pinned recipe, while the cook is free.
+                if (Store.InBowl==0 || !CanChangeOrder || Store.Step!=BakeStep.Empty ||
+                    Store.Trial!=null || Store.Sample || Store.PreviousBatches!=0 ||
+                    NextRecipe!=Bread.None || Store.Portions!=1 || !Fits(Store.Bowl,Store.Pinned.Ingredients))
+                    return default;
+                var order=Store.CounterBatch();
+                return order.MissingGold>0 && order.Id==Store.Pinned.Id ? order : default;
             }
         }
 
@@ -121,21 +149,38 @@ namespace CheeseCat
         // apply a stale quote to the next guest or a newly occupied bowl.
         public bool SelectPortions(OpeningQuote shown,int count)
         {
-            if (count<1 || count>Store.BatchLimit || !shown.Matches(BatchOffer)) return false;
-            var recipe=shown.Count>0 ? ShopMenu.Get(shown.Id) : Guide;
+            if (Commission!=Bread.None || count<1 || count>Store.BatchLimit || !shown.Matches(BatchOffer)) return false;
+            var recipe=shown.Id!=Bread.None ? ShopMenu.Get(shown.Id) : Guide;
             if (recipe==null || count>Store.Space ||
                 (Store.BatchCost(recipe,count)>Store.Cash &&
                     !(Store.Sample && recipe.Id==Bread.Cheese && count==1))) return false;
-            if (shown.Count>0 && !Store.Mark(shown.Id)) return false;
+            if (shown.Id!=Bread.None && !Store.Mark(shown.Id)) return false;
             if (!Store.SetPortions(count)) return false;
             HoldBowl();
             return true;
         }
 
+        // Deliberate scoops can be used for a different recipe. Keep the
+        // ratio under the finger, including when only the cheaper bake fits.
+        // The bowl is editable and Knead still checks the full cost.
+        public bool PickIngredient(OpeningQuote shown,WorkPlace bin,bool measured)
+        {
+            if (!Pantry(bin) || !shown.Matches(BatchOffer)) return false;
+            if (shown.Blocked || shown.Suggested)
+            {
+                var r=ShopMenu.Get(shown.Id);
+                if (measured && Measure(r.Ingredients,Type(bin))<=Measure(Store.Bowl,Type(bin)))
+                    return Deny("다른 조합은 짧게 눌러요");
+                if (!Store.Mark(shown.Id) || !Store.SetPortions(Math.Max(1,shown.Count))) return false;
+            }
+            return measured ? MeasureBin(bin) : Queue(bin);
+        }
+
         // A bread card always means "prepare this tray by hand". Only
         // the separate gold key may opt into automatic operation.
-        public bool PickQuotedRecipe(OpeningQuote shown) => shown.Count>0 &&
-            shown.Matches(BatchOffer) && Prepare(shown.Id,shown.Id,shown.Count);
+        public bool PickQuotedRecipe(OpeningQuote shown) =>
+            (shown.Count>0 || shown.Match>0 && shown.MissingGold==0) && shown.Matches(BatchOffer) &&
+            Prepare(shown.Id,shown.Id,Math.Max(1,shown.Count));
 
         public bool StartFromOffer(OpeningQuote shown)
         {
@@ -148,6 +193,7 @@ namespace CheeseCat
         public void Automate(bool enabled)
         {
             if (enabled == Store.Automatic) return;
+            TakeOver();
             if (autoStop) StopRoute();
             HoldingBowl = false;
             Store.SetAutomatic(enabled);
@@ -293,7 +339,11 @@ namespace CheeseCat
             }
             if (skip<0 && !Store.ReturnOne(type)) return false;
             bool mixing=pending.Contains(WorkPlace.Board);
-            if (mixing) millOrder=false;
+            if (mixing)
+            {
+                millOrder=false;
+                Commission=Bread.None;
+            }
             var prior=Current;
             int size=Pending;
             for (i=0;i<size;i++)
@@ -313,6 +363,7 @@ namespace CheeseCat
 
         void StopRoute()
         {
+            Commission=Bread.None;
             Store.Collecting = false;
             millOrder = autoStop = false;
             pending.Clear();
@@ -331,6 +382,7 @@ namespace CheeseCat
             if (!CanRoute || IsWorking) return;
             CancelReservation();
             HoldingBowl = false;
+            Commission=Bread.None;
             Store.Collecting = millOrder = autoStop = waiting = false;
             pending.Clear();
             Cook.Expand(Store.FloorLevel);
@@ -363,6 +415,19 @@ namespace CheeseCat
         public bool Queue(WorkPlace job)
         {
             Notice = null;
+            if (Commission!=Bread.None)
+            {
+                // A tap only takes over a step that can actually start. A
+                // premature oven or shelf tap must leave the unpaid route
+                // and its check at the board intact.
+                bool oven=job==WorkPlace.Oven && (Store.Step==BakeStep.Dough ||
+                    Store.Step==BakeStep.Kneading || Store.Step==BakeStep.InOven || Store.Step==BakeStep.Ready);
+                bool display=job==WorkPlace.Display && Store.Step==BakeStep.OnTray;
+                if (!CanRoute || !oven && !display)
+                    return Deny(job==WorkPlace.Display ? "빵을 꺼낸 뒤 진열해요" :
+                        job==WorkPlace.Oven ? "먼저 반죽을 만들어요" : "치즈가 한 개를 준비 중이에요");
+                TakeOver();
+            }
             if (autoStop)
             {
                 if (job == Current)
@@ -463,6 +528,7 @@ namespace CheeseCat
                 return;
             }
             StartReservedRecipe();
+            ContinueCommission();
             Dispatch();
             if (Pending > 0 && !Cook.Active) Cook.Approach(Current);
             if (!Cook.Active) return;
@@ -493,6 +559,12 @@ namespace CheeseCat
                     return;
                 }
             }
+            if (Commission!=Bread.None && p==WorkPlace.Board && !SameCommission())
+            {
+                TakeOver();
+                Deny("주문이 바뀌어 반죽을 멈췄어요");
+                return;
+            }
             bool refill = autoStop && p == WorkPlace.Board;
             autoStop = false;
             bool ok;
@@ -518,10 +590,11 @@ namespace CheeseCat
                 Cancel();
                 return;
             }
+            if (p==WorkPlace.Display) Commission=Bread.None;
             if (Pantry(p)) HoldingBowl = false;
             Reached = p;
             Actions++;
-            ReachTime = Pantry(p) ? .27f : .36f;
+            ReachTime = (Pantry(p) ? TakeMs : ReachMs) / 1000f;
             Suggest();
         }
     }

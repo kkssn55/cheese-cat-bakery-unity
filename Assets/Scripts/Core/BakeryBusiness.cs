@@ -285,22 +285,31 @@ namespace CheeseCat
             return Allowance(id, band, book.dining.special == id);
         }
 
-        // Use the same budget and clerk rule as the real till. A manual
-        // discount remains a separate decision, never a production forecast.
-        internal RefillPlan CounterBatch(out int buyers)
+        // Cost and budget apply to a single unsupplied order. Keep them
+        // together so a price change cannot hide a shortage of ingredients.
+        internal OpeningQuote CounterBatch()
         {
-            buyers=0;
             // Payment advances Completed before the guest walks away.
-            // Keep the outgoing receipt intact while the kitchen prepares
-            // for the first person still in line. Never quote tomorrow's
-            // recipe using today's prices, stock or supply costs.
             if (!Continuous || Automatic || Completed>=Guests || WindowPick!=Bread.None) return default;
             var id=Customer==BuyerStep.Leaving ? Upcoming(1) : Wanted;
-            if (id==Bread.None || !Known(id) || Reserved(id)>0 ||
-                !WillPay(id,Budget(Completed))) return default;
-            buyers=Demand(id,true);
-            int count=SupplyAtCounter(id).FirstTray(buyers);
-            return count>0 ? new RefillPlan(id,count) : default;
+            if (id==Bread.None || !Known(id) || Reserved(id)>0 || Space==0) return default;
+            int limit=Budget(Completed);
+            int match=WillPay(id,limit) ? 0 : MatchingTag(id,PricePercent(id),limit);
+            var supply=SupplyAtCounter(id);
+            if (match!=0 || supply.MissingGold>0)
+                return new OpeningQuote(this,id,limit,match,supply.MissingGold);
+            int buyers=Demand(id,true);
+            int count=supply.FirstTray(buyers);
+            return count>0 ? new OpeningQuote(this,new RefillPlan(id,count),true,buyers) : default;
+        }
+
+        // The price preview must describe this ticket separately from
+        // total demand. Apply the same clerk rule as Estimate and Checkout.
+        public int OrderPayment(OpeningQuote quote,int percent)
+        {
+            if (!quote.Blocked || !quote.Matches(CounterBatch())) return 0;
+            int tag=TagPrice(quote.Id,percent);
+            return tag>0 && WillPay(quote.Id,percent,quote.Limit) ? Math.Min(tag,quote.Limit) : 0;
         }
 
         public int Demand(Bread bread, bool affordable = false)

@@ -23,7 +23,7 @@ from shop_trace import (
     read_both, verify_break, verify_carry, verify_counter, verify_discount, verify_display, verify_invitation,
     verify_kitchen, verify_margin, verify_market, verify_mill, verify_opening, verify_payment,
     verify_receipt_choice, verify_recovery, verify_register, verify_signs, verify_staffing, verify_stock_review,
-    verify_supply, verify_ticket, verify_tray, verify_waiting,
+    verify_supply, verify_ticket, verify_tray, verify_waiting, verify_substitute,
 )
 import village_audio
 
@@ -1259,6 +1259,67 @@ class Shop:
         time.sleep(1.9)
         self.save("next-batch")
 
+    def substitute(self, home):
+        # A clean shop can run short even without a test save. Both labels
+        # at 70%, three separate manual trays, then the larger showcase.
+        samples = []
+
+        def record(event, condition, timeout=25):
+            return self.case_record(home, "substitute", samples, event, condition, timeout)
+
+        self.open_recipe("policy", "croissant")
+        for index, bread in ((2, "roll"), (1, "cheese")):
+            if index == 1:
+                self.tap("cheese", CHEESE, .24, ready=self.recipe_visible)
+            self.tap("edit-" + bread, HEADER_LINK, .27)
+            self.slide("lower-" + bread, PRICES[3], PRICES[0])
+            self.tap("apply-" + bread, APPLY_VALUE, .27, ready=self.recipe_visible)
+            record("tag-" + bread, lambda b: b["tags"][index] == 70)
+            self.tap("back-" + bread, SHEET_EXIT, .27, ready=self.book_visible)
+        self.tap("back-shop", SHEET_EXIT, .28)
+
+        action = KITCHEN_ACTION
+        for guest, bread in enumerate((1, 2, 1), 1):
+            label = f"order-{guest}-"
+            if guest > 1:
+                self.book_after(home, lambda b: b["completed"] == guest - 1 and b["visitTime"] >= 0,
+                                label + "guest", timeout=14)
+            self.tap(label + "sizes", TRAY_SIZE)
+            self.tap(label + "one", FIRST_COST)
+            record(label + "selected", lambda b: b["portions"] == 1 and b["pinned"] == bread)
+            self.tap(label + "collect", action)
+            record(label + "picked", lambda b: b["bowl"]["milk"] == 1 and b["bowl"]["flour"] == bread)
+            self.tap(label + "make", action)
+            record(label + "dough", lambda b: b["step"] == 2 and b["batch"] == bread)
+            self.tap(label + "load", action)
+            record(label + "ready", lambda b: b["step"] == 4)
+            self.tap(label + "take", action)
+            record(label + "carried", lambda b: b["step"] == 5)
+            self.tap(label + "display", action)
+            record(label + "sold", lambda b: b["completed"] == guest and sum(b["sold"]) == guest)
+
+        self.tap("ledger", DAY_BOOK)
+        self.tap("equipment", (515, 318))
+        self.tap("reserve", (295, 303), .23, 1.9)
+        self.tap("buy-case", (493, 293))
+        record("shortfall", lambda b: b["purchases"] == 45 and b["cash"] == 5)
+        self.tap("exit", SHEET_EXIT, .23, 1.6)
+        record("roll-wanted", lambda b: b["completed"] == 3 and b["visitTime"] >= 0)
+        self.tap("compare", action, .26, 1.65)
+        self.tap("one-loaf", APPLY_VALUE, .25)
+        record("only-one", lambda b: b["step"] in (1, 2, 3) and b["materials"] == 22)
+        record("oven", lambda b: b["step"] == 3)
+        self.tap("check-payment", TRAY_SIZE, .23, 1.4)
+        self.tap("keep-baking", (562, 263))
+        record("displayed", lambda b: b["step"] == 0 and b["stock"][1] == 1)
+        time.sleep(.82)
+        self.save("ready-to-offer")
+        self.tap("offer", action, .28)
+        record("substitute-sale", lambda b: b["completed"] == 4 and b["substituted"] == 1)
+        time.sleep(1.24)
+        self.save("receipt")
+        verify_substitute(samples)
+
     def tray(self, home):
         # Both decisions come from the regular shift HUD. Selecting a size
         # changes neither the player's automatic targets nor the till.
@@ -1681,6 +1742,9 @@ class Shop:
             steps = ("set-one", "apply-cheese", "start-auto", "report", "quote-again", "undo-cheese", "recovered-sale")
         elif "tipped" in times:
             steps = ("tracked", "sale", "new-post", "accepted", "tipped", "bought")
+        elif "substitute-sale" in times:
+            steps = ("tag-cheese", "order-1-sold", "order-2-sold", "order-3-sold", "shortfall",
+                     "compare", "one-loaf", "only-one", "oven", "check-payment", "displayed", "substitute-sale")
         elif "two-served" in times:
             steps = ("cheese-selected", "cheese-picked", "cheese-dough", "cheese-ready",
                      "cheese-sold", "next-guest", "croissant-dough", "croissant-sold")
@@ -1774,7 +1838,7 @@ def exercise(exe, out, mode):
         with subprocess.Popen(command, env=env, stdout=subprocess.DEVNULL) as player:
             shop = None
             try:
-                if mode in ("settings", "ladder", "historical", "affordable", "steady", "reduce", "signs", "ticket", "payment", "counter", "opening", "reprice", "once", "market", "decisions", "manual", "tray", "staffing", "rotation", "carry", "register", "invitation", "alternative", "waiting", "mill", "shelf", "sparse", "stocked", "holdzero", "restock", "recovery"):
+                if mode in ("settings", "ladder", "historical", "affordable", "steady", "reduce", "signs", "ticket", "payment", "counter", "opening", "reprice", "once", "market", "decisions", "manual", "tray", "substitute", "staffing", "rotation", "carry", "register", "invitation", "alternative", "waiting", "mill", "shelf", "sparse", "stocked", "holdzero", "restock", "recovery"):
                     with village_audio.capture(env, Path(work), out, long_session=mode == "ladder"):
                         shop = Shop(out)
                         shop.focus(exe)
@@ -1821,6 +1885,8 @@ def exercise(exe, out, mode):
                             shop.review_stock(home, mode == "restock")
                         elif mode == "recovery":
                             shop.recovery(home)
+                        elif mode == "substitute":
+                            shop.substitute(home)
                         elif mode == "tray":
                             shop.tray(home)
                         elif mode == "manual":
@@ -1861,7 +1927,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("player", type=Path, help="Linux player executable")
     parser.add_argument("out", type=Path, help="A new output directory")
-    parser.add_argument("mode", choices=["settings", "ladder", "historical", "affordable", "steady", "reduce", "signs", "ticket", "payment", "counter", "opening", "latency", "reprice", "once", "market", "decisions", "manual", "tray", "staffing", "rotation", "carry", "register", "invitation", "alternative", "waiting", "mill", "shelf", "sparse", "stocked", "holdzero", "restock", "recovery"])
+    parser.add_argument("mode", choices=["settings", "ladder", "historical", "affordable", "steady", "reduce", "signs", "ticket", "payment", "counter", "opening", "latency", "reprice", "once", "market", "decisions", "manual", "tray", "substitute", "staffing", "rotation", "carry", "register", "invitation", "alternative", "waiting", "mill", "shelf", "sparse", "stocked", "holdzero", "restock", "recovery"])
     args = parser.parse_args()
     exe = args.player.resolve(strict=True)
     if exe.name != "CheeseCatBakery.x86_64" or not os.access(exe, os.X_OK):

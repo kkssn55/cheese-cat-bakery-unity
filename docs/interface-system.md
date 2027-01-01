@@ -154,7 +154,8 @@ Metal에서는 영업 중과 설정·장부를 연 동안 모두 카메라가 �
 
 카메라가 고정되고 같은 장면이 이어질 때는 정원과 멀리 있는 문·반죽대·밀가루·우유·잼 선반·화분을 [깊이와 함께 보관](../Assets/Scripts/Atelier/ShopSurroundings.cs)한다. 움직이는 테이블을 복제한 **뒤에** 원래 반죽대에만 표시한다. 화덕 주변 가구, 불꽃, 직원, 손님과 그림자를 받는 바닥은 매번 새로 그린다. 가구 뒤에 가려지는 바닥의 비용을 아끼기 위해 가구, 마루, 잔디 순서로 그린다. 안전영역, 시점, 증축이 바뀌면 다시 준비한다. [화면 검사](../Assets/Scripts/Atelier/WorkshopTradeCheck.cs)는 원래 매장과의 차이, 깊이 버퍼가 사라진 뒤의 회복, 화덕이 달아오른 시점과 재사용을 끈 화면의 차이를 확인한다.
 
-- [WorkshopPointerCheck](../Assets/Scripts/Atelier/WorkshopPointerCheck.cs)는 Unity 안에서 입력 처리부터 눌린 화면의 픽셀을 읽을 때까지 잰다. 운영체제의 입력 대기와 실제 디스플레이 지연은 포함하지 않는다.
+- [WorkshopTapCheck](../Assets/Scripts/Atelier/WorkshopTapCheck.cs)는 설정과 닫기를 12회씩 누른다. `response.tsv`의 세 값은 같은 입력 이벤트부터 잰 밀리초다. `callbackMs`는 누름 처리 직후, `endOfFrameMs`는 프레임 끝에서 픽셀을 읽기 직전, `readbackMs`는 픽셀을 읽은 직후다. 마지막 두 값의 차이는 그래픽 작업이 끝나기를 기다린 시간도 포함한다. 이 차이를 빼서 100ms 기준을 통과시킬 수 없다. OS의 입력 대기와 실제 디스플레이 지연은 측정하지 않는다. [검사기](../Tools/CI/ui_review.py)는 과거 5열 표와 새 6열 표를 모두 읽고, 기록 시각이 뒤집힌 표는 거부한다.
+- `substitute`는 새 가게에서 치즈빵과 크루아상을 직접 굽고 진열대를 산 뒤, [남은 5골드로 손님을 맞는다](renders/interface/handheld/alternatives/README.md). 반죽할 때 실제로 지불한 금액, 진열 수, 권유 전후 판매 수와 영수증을 함께 확인한다.
 - [shop_input.py](../Tools/CI/shop_input.py)는 빈 저장 폴더, 가상 X11 화면과 전용 오디오 장치에 일반 플레이어를 띄운다. 테스트 모드나 시간 가속 없이 설정 버튼을 누르는 포인터 이벤트부터 40×40 영역이 어두워질 때까지 잰다. 밖으로 끌어서 취소한 뒤 마지막 한 번만 열거나 닫는다. 가상 화면 결과에는 소프트웨어 렌더링의 부하가 포함된다. 실기에서 엄지로 누르는 검사는 별도다.
 - [`settings`](../Tools/CI/journey_settings.py)는 설정에서 음량을 30%에서 80%로 끌어 올리고 음악과 전체 소리를 따로 끈다. 다시 30%로 복원하고 지도·산책·가게·설정으로 이동한다. 버튼과 손잡이의 출력 색, 다시 연 설정, 저장한 값, 전용 장치의 19개 구간을 확인한다. [완주 기록과 재현 조건](renders/interface/README.md#설정에서-마을까지-직접-누르기)에서 5ms 이상 음이 끊긴 경우도 볼 수 있다.
 - `opening`은 새 가게에서 첫 판을 굽고 테이블 구매 전후로 미리보기와 배치, 진열 상태를 확인한다. `decisions`는 치즈빵 가격을 올렸다 되돌리고 메뉴를 한 종으로 줄인다. 두 번의 손님 반응과 되돌리기 전후를 화면 녹화와 임시 저장 폴더에서 확인한다. 게임에 장부나 시각을 주입하지 않는다. 녹화와 함께 `journey.tsv`에 HUD가 보인 뒤 지난 시간과 원본 영상 시각을 남긴다.
@@ -194,7 +195,7 @@ python3 Tools/CI/ui_sheets.py reference-interface.zip ios-interface.zip docs/ren
 
 촬영 순서가 달라져도 파일명과 화면 이름이 맞아야 하며, PNG의 SHA-256이 측정표와 일치해야 한다. [65장 모음](renders/interface/current/README.md)에는 번호·제목과 측정값을 게임 화면 밖에 표시했다. 이후 촬영에서는 `compare_interface.py`에 `--baseline docs/renders/interface/current/screens.tsv`를 지정해 터치 대상의 이름과 좌표·크기까지 대조한다.
 
-[장면 목록](../Tools/CI/ui_states.tsv)에는 가게와 마을의 55개 페이지와 오븐 러시를 포함한 451개 상태가 있다. 저장을 보호하는 첫 화면부터 버튼을 누르는 순간, 주문과 보상, 결산, 마을, 첫 영업, 바쁜 가게까지 같은 순서로 검수한다. [기기별 결과](renders/interface/current/README.md#두-해상도에서-같은-장면-찾기)에서 번호를 찾을 수 있다.
+[CI 장면 목록](../Tools/CI/ui_states.tsv)에는 가게·마을·오븐 러시를 합쳐 **57종 509장면**이 있다. 저장 보호 화면부터 손님 결제까지 같은 순서로 찍는다. 75~132번은 [손님 예산과 다른 빵, 직접 이어받기](renders/interface/handheld/alternatives/README.md)다. [기존 451장면](renders/interface/current/README.md#두-해상도에서-같은-장면-찾기)의 번호는 바꾸지 않았다. 새 자료와 짝을 맞출 때는 화면 이름과 파일명을 함께 쓴다. `selected`는 선택된 카드 수다. 버튼, 아이콘, 탭까지 포함한 선택 상태는 `skins`로 대조한다.
 
 터치 영역은 버튼을 누르는 동안에도 가로·세로 모두 **56pt** 이상이어야 한다. 화면의 인치당 픽셀 수를 160으로 나눈 값만으로 iOS의 1pt를 구할 수 없다. 예를 들어 iPad A16에서 이 방법은 1.65배를 주지만 실제 창은 2배다. 수정 전에는 마을의 92.9픽셀짜리 버튼이 46.45pt에 그쳤다. [iOS 연동 코드](../Assets/Plugins/iOS/CheeseCatMotion.mm)에서 Unity의 실제 창을 표시하는 뷰의 `contentScaleFactor`를 읽는다. [ShopHud](../Assets/Scripts/Atelier/ShopHud.cs)는 1, 이 배율, `Screen.dpi / 160` 중 큰 값으로 최소 크기를 구하고 기준 캔버스 단위로 올림한다. 뷰가 아직 없는 첫 프레임과 Linux 촬영에서는 기존 가로 화면 보정을 쓴다. [시뮬레이터 검사](../Tools/CI/ios_launch.py)는 HUD 측정이 끝나면 iPhone 17에서 3배·168px, iPad A16에서 2배·112px 하한을 별도로 확인한다. 실기기에서 손으로 누르는 검증은 따로 진행해야 한다.
 

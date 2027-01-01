@@ -196,7 +196,25 @@ namespace CheeseCat.Atelier
             return point;
         }
 
-        static string OrderProgress(TicketPrep state) => state switch
+        // The icon always means the original request. Do not relabel a
+        // substitute as an order or keep saying sold out while it bakes.
+        string ReplacementStatus()
+        {
+            if (shelfOffer.Count>0) return "대신 권하기";
+            if (shownReplacement==Bread.None) return null;
+            switch (Store.Step)
+            {
+                case BakeStep.InOven: return "대신 굽는 중";
+                case BakeStep.Ready:
+                case BakeStep.OnTray: return "대신 완성";
+                default: return "대신 준비 중";
+            }
+        }
+
+        // An exact recipe can still cost more than the whole till.
+        // Report the same obstacle on folded slips and wide tickets.
+        string OrderProgress(TicketPrep state) =>
+            batchQuote.MissingGold>0 ? "잔액 부족" : batchQuote.Match>0 ? "예산 초과" : state switch
         {
             TicketPrep.Picking => "준비 중", TicketPrep.Reserved => "다음 판",
             TicketPrep.Bowl => "준비됨", TicketPrep.Kneading => "반죽 중",
@@ -252,12 +270,14 @@ namespace CheeseCat.Atelier
                 string detail=ticketTip>0 ? "팁 "+ticketTip+" 포함" :
                     nextTag>0 ? "다음 "+nextTag : paidMilk>0 ? "우유 원가 -"+paidMilk : null;
                 string amount="+"+Store.LastPrice;
-                // Under the loaf, keep the digits clear of both rounded
-                // corners even during the 0.96 press. Beside it the unit
-                // can use the wider first row without shrinking the type.
-                string withUnit=amount+"골드";
-                bool room=!ticketColumn && FitsLabel(ticketInfo,withUnit,ticketNamePixels);
-                return (room ? withUnit : amount,detail,null);
+                // The stacked slip has a full-width row below the loaf.
+                // Reserve the widest digits including '1' in tabular ink.
+                // The same amount must still fit when the receipt is held.
+                int room=ticketColumn ? ticketTimePixels : ticketNamePixels;
+                string width="+".PadRight(amount.Length,'0')+"골드";
+                bool fits=FitsLabel(ticketInfo,width,room-Mathf.CeilToInt(U(BakeryTheme.Grid)*scale));
+                if (fits) return (amount+"골드",detail,null);
+                return (amount,detail ?? (firstVisit.HasValue ? null : "골드"),null);
             }
             if (Store.CanServe)
             {
@@ -279,6 +299,14 @@ namespace CheeseCat.Atelier
                 if (Store.Stock(id)>0) return Store.Cashier>=0 ?
                     (StaffName(Store.Cashier),"계산 중",null) : ("금고","가득 참",null);
                 string people=Store.WaitingBehind+"명";
+                var substitute=ReplacementStatus();
+                if (substitute!=null)
+                {
+                    if (ticketColumn) return (shelfOffer.Count>0 ? "권하기" : "준비 중",seconds,"대신");
+                    string compact=shelfOffer.Count>0 ? "권하기" : Store.Step==BakeStep.InOven ? "굽는 중" : "준비 중";
+                    return (FitsLabel(ticketInfo,substitute,ticketNamePixels) ? substitute : compact,
+                        people+" · "+seconds,null);
+                }
                 string state=OrderProgress(run.Ticket);
                 if (ticketColumn) return (state,seconds,people);
                 string named=Name(id)+" "+state;
@@ -301,6 +329,10 @@ namespace CheeseCat.Atelier
             var due=priorCounter.Bill;
             if (Store.Continuous && Store.CheckoutBranch<0 && Store.Customer==BuyerStep.Leaving && paidMilk>0)
                 hint=$"매출 {Store.LastPrice} · 우유 원가 -{paidMilk} · 잔액 +{Store.LastPrice-paidMilk}";
+            if (waiting && shownReplacement!=Bread.None)
+                hint=Name(id)+" 대신 "+Name(shownReplacement)+" 준비 중 · "+priorWait+"초";
+            if (waiting && shelfOffer.Count>0)
+                hint=Name(id)+" 대신 "+Name(shelfOffer.Id)+" "+shelfOffer.UnitPrice+"골드 · "+priorWait+"초";
             if (due.BreadPrice>0)
             {
                 // All three values fit on one line at the smallest
@@ -357,7 +389,9 @@ namespace CheeseCat.Atelier
                     return "예산 "+Store.Limit+"골드\n남은 시간 "+priorWait+"초";
                 if (Store.Stock(id)>0)
                     return Store.Cashier>=0 ? StaffName(Store.Cashier)+"가 계산 중이에요" : "금고가 가득 찼어요";
-                return Name(id)+" "+OrderProgress(run.Ticket)+"\n"+Store.WaitingBehind+"명 대기 · "+priorWait+"초";
+                string replacement=ReplacementStatus();
+                return (replacement ?? Name(id)+" "+OrderProgress(run.Ticket))+"\n"+
+                    Store.WaitingBehind+"명 대기 · "+priorWait+"초";
             }
             if (waiting && Store.Stock(id)>0) return Store.Limit+"골드까지요";
             return (Store.Special==id ? "추천 빵" : Name(id))+(shortRequest ? "\n주세요" : " 주세요");

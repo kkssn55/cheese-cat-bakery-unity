@@ -6,6 +6,100 @@ namespace CheeseCat.Atelier
     {
         int proposed, topUp;
 
+        void CompareOrder()
+        {
+            if (batchQuote.Match==0 || !batchQuote.Matches(run.BatchOffer)) { savedStep=-1; return; }
+            chosenBread=batchQuote.Id;
+            ShowPage(Page.Tags);
+        }
+
+        bool preferHand;
+
+        void OpenAlternative(bool byHand=false)
+        {
+            preferHand=byHand;
+            choiceOrigin=page;
+            ShowPage(Page.Alternative);
+        }
+
+        void AlternativePage()
+        {
+            var order=batchQuote;
+            var best=run.Alternative(order);
+            var manualChoice=run.Alternative(order,true);
+            var other=preferHand ? manualChoice : best;
+            if (other.Count!=1 || !otherLoaf.Matches(best)) { ShowPage(Page.Floor); return; }
+            Panel(MenuW,U(296));
+            var bowl=Store.Bowl;
+            var need=ShopMenu.Get(other.Id).Ingredients;
+            int extra=0, missing=0;
+            string returns=null, more=null;
+            for (var item=Ingredient.Flour;item<=Ingredient.Egg;item++)
+            {
+                int left=ShopRun.Measure(bowl,item)-ShopRun.Measure(need,item);
+                if (left>0)
+                {
+                    returns=extra==0 ? IngredientName(item) : "재료";
+                    extra+=left;
+                }
+                if (left<0)
+                {
+                    more=missing==0 ? IngredientName(item) : "재료";
+                    missing-=left;
+                }
+            }
+            Title(Store.InBowl==0 ? "다른 빵 권하기" : "그릇에 담은 재료 쓰기");
+            if (manualChoice.Count>0 && manualChoice.Id!=best.Id)
+            {
+                var next=preferHand ? best : manualChoice;
+                SplitLink("Compare loaf",Name(next.Id),preferHand ? "+"+(next.UnitPrice-next.Cost)+"골드" :
+                    "직접 "+run.OfferSeconds(next.Id)+"초",()=>
+                {
+                    preferHand=!preferHand;
+                    ShowPage(Page.Alternative);
+                });
+            }
+            Line($"보유 {Store.Cash}골드   ·   손님 예산 {order.Limit}골드",FirstY-U(20),Theme.body);
+            float w=(Inner-Theme.cardGap)/2;
+            void Option(int side,OpeningQuote loaf,string detail)
+            {
+                float h=3*TextRow+4*U(BakeryTheme.Tight);
+                var card=Note(Name(loaf.Id),side*(w+Theme.cardGap)/2,FirstY-TextRow-Gap-h*.5f,w,h).transform;
+                ReviewPicture(card,art.RecipePicture(loaf.Id),h,Name(loaf.Id),$"재료비 {loaf.Cost}골드",detail);
+            }
+            Option(-1,order,$"{order.MissingGold}골드 부족");
+            Option(1,other,$"판매가 {other.UnitPrice}골드");
+            string handling=extra>0 && missing>0 ? $"{returns} {extra}개 빼고 {more} {missing}개 더" :
+                extra>0 ? $"{returns} {extra}개 돌려놓기" : missing==0 ? "담은 재료 그대로" :
+                Store.InBowl>0 ? $"{more} {missing}개만 더 담기" : $"빵 한 개 이익 {other.UnitPrice-other.Cost}골드";
+            Line($"반죽 후 잔액 {Store.Cash-other.Cost}골드 · {handling}",FirstY-U(224),Theme.body);
+            int byHand=run.OfferSeconds(other.Id);
+            int withCheese=run.OfferSeconds(other.Id,true);
+            bool enough=byHand<=run.OrderTimeLeft;
+            Line($"{Name(other.Id)} 한 개 · 남은 {run.OrderTimeLeft}초 안에 손님에게 권해요",FirstY-U(268),Theme.body);
+            void Choose(bool once)
+            {
+                if (!(once ? run.BakeAlternative(order,other) : run.PrepareAlternative(order,other)))
+                {
+                    ShowPage(Page.Floor);
+                    Notify("주문과 재료비를 다시 확인해요");
+                    return;
+                }
+                if (!once && missing!=0) { FinishRecipe(other.Id,other.Id); return; }
+                ShowPage(Page.Floor);
+                Post();
+                if (once) Notify(Name(other.Id)+" 한 개 · 진열까지 맡겼어요");
+            }
+            var manual=Footer("Gather other",null,()=>Choose(false),-1,false);
+            string start=missing==0 ? "바로 반죽" : "재료 담기";
+            Caption(Face(manual),"직접 준비",Theme.button,.06f,.50f,.94f,.90f);
+            Caption(Face(manual),$"약 {byHand}초 · "+(enough ? start : "시간 부족"),Theme.body,.06f,.10f,.94f,.50f);
+            if (!enough) Disabled(manual,"손님이 떠나기 전에 끝내기 어려워요");
+            var onceKey=Footer("Bake once",null,()=>Choose(true),1);
+            Caption(Face(onceKey),"치즈에게 맡기기",Theme.button,.06f,.50f,.94f,.90f);
+            Caption(Face(onceKey),$"약 {withCheese}초 · 진열까지",Theme.body,.06f,.10f,.94f,.50f);
+        }
+
         void Introduce()
         {
             choiceOrigin=page;

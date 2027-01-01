@@ -298,7 +298,7 @@ namespace CheeseCat.Atelier
             else if (page==Page.Interiors) ShowPage(styleOrigin);
             else if (page==Page.Fitting) ShowPage(Page.Interiors);
             else if (page==Page.Supply) ShowPage(Page.Menu);
-            else if (page==Page.Introduce) ShowPage(choiceOrigin);
+            else if (page==Page.Introduce || page==Page.Alternative) ShowPage(choiceOrigin);
             else if (page==Page.Plan || page==Page.Investments || page==Page.Reaction || page==Page.Menu || page==Page.Post || page==Page.Window) ShowPage(Page.Advice);
             else if (page==Page.Camera || page==Page.Picture) ShowPage(Page.Friends);
             else if (page==Page.Daily) ShowPage(Page.Mission);
@@ -326,7 +326,8 @@ namespace CheeseCat.Atelier
             // change keeps the original caller. Confirmed edits still open
             // the recipe, with the report one step behind it.
             if ((nextPage==Page.Tags || nextPage==Page.Target) && nextPage!=page)
-                editFrom=page==Page.Review ? Page.Review : Page.Price;
+                editFrom=nextPage==Page.Tags && (page==Page.Floor || page==Page.Customer) ? page :
+                    page==Page.Review ? Page.Review : Page.Price;
             // The price/menu preview has two entry points. A refill preview
             // below it must not overwrite the route back to its caller.
             if (nextPage==Page.Compare && (page==Page.Advice || page==Page.Reaction))
@@ -377,6 +378,7 @@ namespace CheeseCat.Atelier
                 case Page.Reaction: ReactionPage(); break;
                 case Page.Compare: CompareReaction(); break;
                 case Page.Deal: DealPage(); break;
+                case Page.Alternative: AlternativePage(); break;
                 case Page.CompareGoal:
                 case Page.ShelfGoal:
                 case Page.TicketGoal:
@@ -553,7 +555,7 @@ namespace CheeseCat.Atelier
             if (!Store.SetTag(id,percent)) return;
             var after=Store.Estimate(id,percent);
             Post();
-            ShowPage(Page.Price);
+            ShowPage(page==Page.Tags && (editFrom==Page.Floor || editFrom==Page.Customer) ? Page.Floor : Page.Price);
             string price=$"{oldPrice}→{Store.Price(id)}골드";
             if (after.Requests==0) Toast(price+" · 주문 없음");
             else if (before.Buyers==after.Buyers) Toast(price+$" · 수요 {after.Buyers}명 유지");
@@ -771,11 +773,27 @@ namespace CheeseCat.Atelier
             Payment("Clear tip","추천만 해제",()=>Choose(false),1,false);
         }
 
+        // Do not offer quantity buttons for a committed single loaf.
+        // Looking at the price does not interrupt the ongoing trip.
+        void CommissionPage()
+        {
+            var id=run.Commission;
+            Panel(MenuW,3*TextRow);
+            Title("치즈에게 맡긴 빵");
+            BreadRow(id)($"{Name(id)} 한 개 · 진열까지 맡겼어요");
+            string cost=Store.Step==BakeStep.Empty ? "반죽할 때 결제" : "결제 완료";
+            Line($"재료비 {run.CommissionCost}골드 · {cost}",FirstY-1.5f*TextRow,Theme.body);
+            Line("진열한 빵은 손님에게 직접 권해요.",FirstY-2.5f*TextRow,Theme.body);
+            Footer("Take over","이어받기",()=>{ ShowPage(Page.Floor); ResumeByHand(); },-1,false);
+            Footer("Keep baking","계속 맡기기",()=>ShowPage(Page.Floor),1);
+        }
+
         void BatchSize()
         {
+            if (run.Commission!=Bread.None) { CommissionPage(); return; }
             var shown=run.BatchOffer;
-            var r=shown.Count>0 ? ShopMenu.Get(shown.Id) : run.Guide;
-            int amount=shown.Count>0 ? shown.Count : Store.Sample && r?.Id==Bread.Cheese ? 1 : Store.Portions;
+            var r=shown.Id!=Bread.None ? ShopMenu.Get(shown.Id) : run.Guide;
+            int amount=shown.Count>0 ? shown.Count : shown.Blocked ? 0 : Store.Sample && r?.Id==Bread.Cheese ? 1 : Store.Portions;
             int space=Store.Space;
             float counts=Store.BatchLimit*Touch+(Store.BatchLimit-1)*Gap;
             var planned=run.Plan;
@@ -785,6 +803,10 @@ namespace CheeseCat.Atelier
             float detail=inBowl ? 3*TextRow : 2*TextRow;
             Panel(Mathf.Max(GridW,counts+2*Theme.padding),Row+detail+2*Gap);
             Title("구울 수량과 재료비");
+            if (shown.MissingGold>0 && otherLoaf.Count==1)
+            {
+                SplitLink("Affordable loaf",Name(otherLoaf.Id),otherLoaf.Cost+"골드로",()=>OpenAlternative());
+            }
             string correction=null;
             if (r==null)
             {
@@ -881,6 +903,8 @@ namespace CheeseCat.Atelier
                     note="밀가루 가게가 치즈빵 1개를 지원해요.";
                 else if (r!=null && Store.BatchCost(r,1)>Store.Cash)
                     note=$"1개를 구우려면 {Store.BatchCost(r,1)-Store.Cash}골드가 더 필요해요.";
+                else if (shown.Match>0)
+                    note=$"예산 {shown.Limit}골드 · 판매가 {shown.UnitPrice}골드 · 직접 구울 수 있어요.";
                 else if (shown.Suggested)
                     note=$"추천 {shown.Count}개 · 판매가 {shown.UnitPrice}골드 · 예상 구매 {shown.Buyers}명";
                 else
@@ -1147,13 +1171,32 @@ namespace CheeseCat.Atelier
                 Post(.84f);
                 ShowPage(Page.Floor);
             });
+            bool useStock=substitute!=Bread.None && batchQuote.MissingGold>0;
             if (substitute!=Bread.None)
-                Answer("Offer",Name(substitute)+" 권하기",()=>
+            {
+                var order=batchQuote;
+                var display=shelfOffer;
+                var offer=Answer("Offer",useStock ? null : Name(substitute)+" 권하기",()=>
                 {
-                    if (!Store.Offer(substitute)) return;
+                    if (useStock ? display.Id!=substitute || !run.OfferFromShelf(order,display) : !Store.Offer(substitute))
+                    {
+                        ShowPage(Page.Floor);
+                        Notify("주문과 진열 가격을 다시 확인해요");
+                        return;
+                    }
+                    gateRest=GateRest;
                     Post(Foley.Coins);
                     ShowPage(Page.Floor);
-                });
+                },useStock);
+                if (useStock)
+                {
+                    var face=Face(offer);
+                    Caption(face,Name(substitute),Theme.button,.06f,.50f,.94f,.90f);
+                    Caption(face,$"{Store.Price(substitute)}골드에 권하기",Theme.body,.06f,.10f,.94f,.50f);
+                }
+            }
+            // Never promote an unaffordable batch above a sale from stock.
+            if (useStock) return;
             int amount=Store.Deal>0 ? Store.Deal : BakeryBusiness.Quote(id,tier);
             if (stocked && !Store.CanTakePayment(amount))
             {
@@ -1169,12 +1212,24 @@ namespace CheeseCat.Atelier
                     Post(Foley.Coins);
                     ShowPage(Page.Floor);
                 },true);
+            else if (run.Replacement!=Bread.None)
+            {
+                var follow=Answer("View substitute",null,()=>ShowPage(Page.Floor),true);
+                Caption(Face(follow),Name(run.Replacement)+" 준비 중",Theme.button,.06f,.50f,.94f,.90f);
+                Caption(Face(follow),"주방으로 돌아가기",Theme.body,.06f,.10f,.94f,.50f);
+            }
             else if (run.CanAskMill && id==Bread.Cheese)
                 Answer("Mill order","무료 재료로 치즈빵 반죽",AskMill,true);
-            else if (run.Ticket!=TicketPrep.Missing)
+            else if (batchQuote.Match>0 && batchQuote.MissingGold==0)
+                Answer("Check budget","판매가와 예산 비교",CompareOrder,true);
+            else if (otherLoaf.Count>0)
+                Answer("Check other","다른 빵 보기",()=>OpenAlternative(),true);
+            else if (run.Ticket!=TicketPrep.Missing && !batchQuote.Blocked)
                 Answer("Continue order",FollowTicket(),ContinueTicket,true);
             else if (Store.Stranded!=Bread.None)
                 Answer("Window pick","다음 손님에게 소개",Introduce,true);
+            else if (batchQuote.MissingGold>0)
+                Answer("Check costs","다른 레시피 보기",()=>ShowPage(Page.Prepare),true);
             else
             {
                 var make=Answer("Make order",run.CanPrepare ? Name(id)+" 재료 담기" : "먼저 작업을 마쳐요",

@@ -34,6 +34,11 @@ def records(name):
         yield from csv.DictReader(f, delimiter="\t")
 
 
+def archived_states():
+    """Original paired gallery. Live CI also covers decisions added after this archive."""
+    return [r["파일"] + "\t" + r["화면"] for r in records("handheld/scenes.tsv")]
+
+
 @lru_cache(maxsize=2048)
 def luminance(rgb):
     if not re.fullmatch(r"#[0-9A-F]{6}", rgb):
@@ -78,7 +83,7 @@ class InterfaceEvidenceTests(unittest.TestCase):
         self.assertFalse(expected)
 
     def test_native_pairs_and_checklist(self):
-        states = ui_review.capture_list()
+        states = archived_states()
         left, right = [], []
         metrics = iter(records("metrics.tsv"))
         labels = ("터치 pt", "간격", "글자", "대비", "측정 위치", "라벨 수", "패널",
@@ -238,7 +243,7 @@ class InterfaceEvidenceTests(unittest.TestCase):
         self.check_sheet_frames("current/", "screens.tsv")
 
     def check_sheet_frames(self, folder, metrics):
-        pages = ui_sheets.paired(records(folder + metrics), records("comparison.tsv"), ui_review.capture_list())
+        pages = ui_sheets.paired(records(folder + metrics), records("comparison.tsv"), archived_states())
         sheets = iter(records(folder + "sheets.tsv"))
         frames = iter(records(folder + "sheet-match.tsv"))
         for start in range(0, len(pages), 7):
@@ -306,7 +311,7 @@ class InterfaceEvidenceTests(unittest.TestCase):
     def test_hud_notices_leave_controls_in_place(self):
         sizes = NATIVE + ("2360x1640",)
         wanted = set(itertools.product((61, 65, 86, 147, 270, 290, 291), sizes))
-        states = ui_review.capture_list()
+        states = archived_states()
         notices = {}
         for item in records("timed-notices.tsv"):
             n, size = int(item["n"]), item["size"]
@@ -680,7 +685,7 @@ class InterfaceEvidenceTests(unittest.TestCase):
         previous = {(r["file"], r["size"]): r for name in ("metrics.tsv", "tablet.tsv")
                     for r in records(name)}
         expected = {(r["가로 px"] + "x" + r["세로 px"], r["파일"], r["코드"]): r for r in records("touch.tsv")}
-        states = [s.split("\t") for s in ui_review.capture_list()]
+        states = [s.split("\t") for s in archived_states()]
         mappings = {}
         for table, sizes in (("final.tsv", NATIVE + ("2360x1640",)),
                              ("safes.tsv", ("568x320", "640x360", "852x393", "1024x768"))):
@@ -721,7 +726,7 @@ class InterfaceEvidenceTests(unittest.TestCase):
         # A new line in each of the three totals replaces a single block of text
         # on the narrow return card. No close button, price or target may vanish.
         returns = {12, 16, 21, 23, 48, 142, 228}
-        for r, (state, size) in zip(rows, itertools.product(ui_review.capture_list(), sizes), strict=True):
+        for r, (state, size) in zip(rows, itertools.product(archived_states(), sizes), strict=True):
             key = state.split("\t")[0], size
             old = previous.pop(key)
             for k in ("index", "file", "title", "size", "density"):
@@ -946,7 +951,7 @@ class InterfaceEvidenceTests(unittest.TestCase):
         self.check_restored_labels("current/", latest)
 
     def check_restored_labels(self, folder, phone):
-        states = [s.split("\t")[0] for s in ui_review.capture_list()]
+        states = [s.split("\t")[0] for s in archived_states()]
         prior = {r["파일"]: r["1920x1080"] for r in records("line-diffs.tsv")}
         labels = defaultdict(list)
         for r in records(folder + "return-type.tsv"):
@@ -1003,7 +1008,7 @@ class InterfaceEvidenceTests(unittest.TestCase):
 
     def test_touch_geometry_and_pressed_controls(self):
         sizes = PRESSED + ("1024x768", "2360x1640")
-        states = {line.split("\t")[0] for line in ui_review.capture_list()}
+        states = {line.split("\t")[0] for line in archived_states()}
         hits = {}
         for row in records("touch.tsv"):
             size = row["가로 px"] + "x" + row["세로 px"]
@@ -1047,7 +1052,7 @@ class InterfaceEvidenceTests(unittest.TestCase):
         self.assertFalse(pending)
 
     def check_labels(self, table, sizes, pressed):
-        screens = [line.split("\t")[0] for line in ui_review.capture_list()]
+        screens = [line.split("\t")[0] for line in archived_states()]
         groups = defaultdict(list)
         for row in records(table):
             size = row["화면 크기" if pressed else "검사 빌드 화면"]

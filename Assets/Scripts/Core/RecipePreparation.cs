@@ -109,7 +109,7 @@ namespace CheeseCat
 
         // A manual recipe can take over an unpaid automatic trip to the board.
         // It must never steal a paid batch's route, or replace a queued knead.
-        bool CanPickUp => CanRoute && Store.CanMix &&
+        bool CanPickUp => Commission==Bread.None && CanRoute && Store.CanMix &&
             (autoStop ? Current == WorkPlace.Board :
                 !pending.Contains(WorkPlace.Board) && !pending.Contains(WorkPlace.Oven) &&
                 !pending.Contains(WorkPlace.Display));
@@ -117,7 +117,7 @@ namespace CheeseCat
         // A paid tray can occupy Cheese's paws. One replaceable, unpaid reservation
         // waits for the bowl. Like the walk itself it is local to the active visit.
         public Bread NextRecipe { get; private set; }
-        public bool CanReserve => !CanPickUp && CanRoute && Store.Serving && Store.Batch != null &&
+        public bool CanReserve => Commission==Bread.None && !CanPickUp && CanRoute && Store.Serving && Store.Batch != null &&
             Store.InBowl == 0 && !Mixing;
         public bool CanPrepare => CanPickUp || CanReserve;
         public void CancelReservation()

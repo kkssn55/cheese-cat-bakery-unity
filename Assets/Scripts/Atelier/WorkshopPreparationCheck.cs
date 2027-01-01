@@ -129,6 +129,340 @@ namespace CheeseCat.Atelier
                 "The same tray was lost, duplicated or paid too soon");
         }
 
+        // Run these on the real counter. Every named step is part of
+        // both the reference gallery and the iOS simulator comparison.
+        IEnumerable<string> InspectBudgetChoice(BakeryBusiness seed,System.Func<ShopBook,BakeryBusiness> Load)
+        {
+            BakeryBusiness After(int start,int tag)
+            {
+                var b=seed.Snapshot();
+                b.stock[1]=b.made[1]=1;
+                b.opening=start;b.cash=start-5;b.materials=5;
+                b.visitTime=BakeryBusiness.Arrival+100;
+                var now=Load(b);
+                Need(now.VisitDay(1798383600) && now.SetTag(Bread.Croissant,tag),"Missing order price");
+                TickBakery(0);
+                ShopClick("Shop door");
+                Need(now.Completed==1 && now.LastSale==Bread.Cheese && now.LastPrice==10,"Sale failed");
+                if (start<40) Need(now.Improve(FitOut.Tables),"Cannot install tables");
+                for (int i=0;i<16;i++) TickBakery(.05f);
+                return now;
+            }
+            var s=After(40,160);
+            yield return null;
+            Need(GateSays("가격 비교"),"No price action");
+            RepriceDuringPress(()=>Need(s.SetTag(Bread.Croissant,120),"No matching tag"));
+            Need(GateSays("재료 담기") && owner.Pending==0,"Repriced under a finger");
+            Need(s.SetTag(Bread.Croissant,160),"No premium tag");
+            TickBakery(0);
+            ShopClick("Shop door");yield return null;
+            yield return "ui-shift-high-check";
+            ShopClick("Try order");yield return null;
+            yield return "ui-shift-high-match";
+            Need(Says("이 손님 예산 22골드 · 구매 가능") && s.Price(Bread.Croissant)==29,
+                "Queue and current budget confused");
+            ShopClick("Undo price");yield return null;
+            Need(!hud.Blocked && s.Price(Bread.Croissant)==29 && s.Materials==5,"Wrong cancel price");
+            yield return "ui-shift-high-cancel";
+            ShopClick("Shop door");yield return null;
+            ShopClick("Try order");yield return null;
+            ShopClick("Apply price");yield return null;
+            Need(!hud.Blocked && s.Price(Bread.Croissant)==22 && s.Materials==5 && s.Cash==45 &&
+                owner.BatchOffer.Suggested && GateSays("재료 담기"),"Missing pickup");
+            yield return "ui-shift-high-done";
+            ShopClick("Shop door");yield return null;
+            Need(owner.Pending==3 && s.Pinned.Id==Bread.Croissant && s.Cash==45,"Different pickup price");
+            yield return "ui-shift-high-go";
+            s=After(31,100);yield return null;
+            Need(GateSays("다른 빵 보기"),"No alternative");
+            RepriceDuringPress(()=>Need(s.SetTag(Bread.Cheese,90),"No alternative tag"));
+            Need(GateSays("다른 빵 보기") && owner.Pending==0,"Changed the quoted substitute");
+            Need(s.SetTag(Bread.Cheese,100),"No standard tag");
+            TickBakery(0);
+            ShopClick("Shop door");yield return null;
+            Need(Says("반죽 후 잔액 1골드 · 빵 한 개 이익 5골드") && s.Cash==6,"Hidden cost");
+            yield return "ui-shift-low-check";
+            ShopClick("Close page");yield return null;
+            Need(!hud.Blocked && s.Materials==5 && owner.Pending==0,"Wrong cancel");
+            ShopClick("Batch");yield return null;
+            Need(Says("1개를 구우려면 1골드가 더 필요해요.") &&
+                !hud.Safe.GetComponentsInChildren<Button>().Single(b=>b.name=="Quantity 1").interactable,
+                "Unaffordable button");
+            yield return "ui-shift-low-disabled";
+            ShopClick("Affordable loaf");yield return null;
+            Need(s.Cash==6 && owner.Pending==0 && hud.ActivePage=="Alternative","Spent during comparison");
+            yield return "ui-shift-low-from-batch";
+            ShopClick("Close page");yield return null;
+            Need(hud.ActivePage=="Portions","Lost the batch page");
+            ShopClick("Close page");yield return null;
+            ShopClick("Shop door");yield return null;
+            ShopClick("Gather other");yield return null;
+            Need(owner.Pending==2 && !s.Automatic && s.Portions==1 && s.Pinned.Id==Bread.Cheese &&
+                s.Cash==6 && s.Served==1,"Other didn't start");
+            yield return "ui-shift-low-go";
+            void Until(System.Func<bool> done)
+            {
+                for (int i=0;i<530 && !done();i++)TickBakery(.05f);
+                Need(done(),"Incomplete alternative "+s.Step+" "+s.Customer+" "+owner.Pending);
+            }
+            Until(()=>s.InBowl==2 && owner.Pending==0 && !owner.IsWorking);
+            yield return null;
+            yield return "ui-shift-low-bill";
+            ShopClick("Shop door");
+            Until(()=>s.Step==BakeStep.Dough);
+            Need(s.Cash==1 && s.Materials==10,"Paid twice");
+            ShopClick("Shop door");Until(()=>s.Step==BakeStep.Ready);
+            ShopClick("Shop door");Until(()=>s.Step==BakeStep.OnTray);
+            ShopClick("Shop door");Until(()=>s.OnDisplay==1 && owner.CanChangeOrder);
+            for (int i=0;i<15;i++) TickBakery(.05f);
+            yield return null;
+            yield return "ui-shift-low-ready";
+            ShopClick("Order");RevealOrder();yield return null;
+            Need(Says("치즈빵") && Says("10골드에 권하기"),"Hidden substitute price");
+            yield return "ui-shift-low-confirm";
+            ShopClick("Offer");yield return null;
+            Need(s.Cash==11 && s.Served==2 && s.LastPrice==10 && s.Materials==10,"Sale failed");
+            yield return "ui-shift-low-done";
+            s=After(31,100);yield return null;
+            ShopClick("Shop door");yield return null;
+            ShopClick("Bake once");yield return null;
+            Need(owner.Pending==3 && !s.Automatic && s.Cash==6 && owner.Commission==Bread.Cheese,"Not delegated");
+            yield return "ui-shift-once-go";
+            ShopClick("Batch");yield return null;
+            Need(Says("재료비 5골드 · 반죽할 때 결제") && Says("이어받기"),"Missing cost before payment");
+            yield return "ui-shift-once-before";
+            ShopClick("Keep baking");yield return null;
+            hud.Order(WorkPlace.Oven);
+            Need(owner.Pending==3 && owner.Commission==Bread.Cheese,"An early oven tap cancelled the route");
+            Until(()=>s.Step==BakeStep.Kneading);yield return null;
+            Need(GateSays("이어받기") && s.Cash==1 && s.Materials==10,"Takeover missing");
+            yield return "ui-shift-once-bill";
+            Until(()=>s.Step==BakeStep.InOven);
+            for (int i=0;i<35;i++) TickBakery(.05f);
+            yield return null;
+            yield return "ui-shift-once-bake";
+            ShopClick("Bin Milk");yield return null;
+            Need(Says("재료비 5골드 · 결제 완료") && Says("이어받기"),"Missing receipt");
+            yield return "ui-shift-once-paid";
+            ShopClick("Close page");yield return null;
+            Need(owner.Replacement==Bread.Cheese,"Missing replacement");
+            ShopClick("Order");RevealOrder();yield return null;
+            Need(Says("치즈빵 준비 중") && Says("주방으로 돌아가기"),"Missing return key");
+            yield return "ui-shift-once-guest";
+            ShopClick("View substitute");yield return null;
+            Until(()=>s.Step==BakeStep.OnTray);yield return null;
+            yield return "ui-shift-once-tray";
+            Until(()=>s.OnDisplay==1 && owner.CanChangeOrder);
+            Need(owner.Commission==Bread.None && !s.Automatic && s.Served==1 && s.Substitute==Bread.Cheese,"Order not returned");
+            for (int i=0;i<15;i++) TickBakery(.05f);
+            yield return null;
+            yield return "ui-shift-once-ready";
+            ShopClick("Order");RevealOrder();yield return null;
+            yield return "ui-shift-once-offer";
+            ShopClick("Close page");yield return null;
+            Need(GateSays("대신 권하기",10),"Missing shelf price");
+            RepriceDuringPress(()=>Need(s.SetTag(Bread.Cheese,90),"Cannot resize shelf price"));
+            Need(GateSays("대신 권하기",9) && s.Cash==1 && s.Stock(Bread.Cheese)==1,"Stale shelf sale");
+            Need(s.SetTag(Bread.Cheese,100),"Cannot restore shelf price");
+            TickBakery(0);
+            ShopClick("Shop door");
+            ShopClick("Shop door");yield return null;
+            Need(s.Cash==11 && s.Served==2 && s.LastPrice==10 && s.Materials==10,"Unpaid cheese");
+            yield return "ui-shift-once-done";
+            s=After(31,100);yield return null;
+            Until(()=>s.Wanted==Bread.Croissant && owner.OrderTimeLeft==owner.OfferSeconds(Bread.Cheese)-1);
+            yield return null;
+            ShopClick("Shop door");yield return null;
+            Need(!hud.Safe.GetComponentsInChildren<Button>().Single(b=>b.name=="Gather other").interactable &&
+                Says("치즈에게 맡기기"),"No cutoff");
+            yield return "ui-shift-once-short";
+            ShopClick("Bake once");yield return null;
+            Until(()=>s.Step==BakeStep.InOven);
+            yield return null;
+            ReleaseKey(PantryButton.HoldSeconds,true,"Shop door");
+            yield return null;
+            Need(owner.Commission==Bread.Cheese && s.Cash==1 && Says("이미 낸 재료비는 다시 안 내요"),
+                "Reading the handoff hint took over the paid loaf");
+            CheckOrderInk();
+            ReleaseKey(PantryButton.HoldSeconds-.001f,false,"Shop door");
+            yield return null;
+            var door=hud.Safe.Find("Storefront/Shop door").GetComponent<PaperSurface>();
+            Need(owner.Commission==Bread.None && s.Cash==1 && s.Step==BakeStep.InOven && owner.Pending==0 &&
+                Says("다음 빵") && string.IsNullOrEmpty(door.Hint) &&
+                hud.Safe.Find("Storefront/Baking").GetComponentsInChildren<Image>().Any(x=>x.sprite==art.RecipePicture(Bread.Cheese)),
+                "Lost the current loaf or the next recipe on handoff");
+            yield return "ui-shift-once-hand";
+            Until(()=>s.Step==BakeStep.Ready);
+            yield return null;
+            Need(s.OnDisplay==0 && !s.Automatic && s.Materials==10 && GateSays("빵 꺼내기") &&
+                Says("다음 빵") && owner.Replacement==Bread.Cheese,"Lost paid loaf");
+            yield return "ui-shift-once-take";
+            foreach (var step in InspectManualOrder(After)) yield return step;
+            foreach (var step in InspectCounterPrices(seed,Load)) yield return step;
+            // Compare the same visitor at the counter, after the previous
+            // receipt disappears. Keep even the unblocked order as a control.
+            foreach (string reason in new[]{"high","low","both","ready"})
+            {
+                bool poor=reason=="low" || reason=="both";
+                bool dear=reason=="high" || reason=="both";
+                s=After(poor ? 31 : 40,dear ? 160 : 100);
+                for (int i=0;i<102;i++) TickBakery(.05f);
+                yield return null;
+                Need(s.Customer==BuyerStep.Waiting && GateSays(poor ? "다른 빵 보기" :
+                    dear ? "가격 비교" : "재료 담기"),"Wrong counter advice "+reason);
+                yield return "ui-shift-"+reason+"-wait";
+            }
+        }
+
+        // All breads unlocked, a three-digit tag and enough time to
+        // choose between a profitable commission and a quick manual tray.
+        IEnumerable<string> InspectCounterPrices(BakeryBusiness seed,System.Func<ShopBook,BakeryBusiness> Load)
+        {
+            BakeryBusiness Long(Bread id,int cash,int tag,Bread stock=Bread.None)
+            {
+                var b=seed.Snapshot();
+                b.floor=1;
+                foreach (var r in Recipe.All)
+                {
+                    if (r.Hidden) b.known|=1<<(int)r.Id;
+                    else if (r.Id>=Bread.Melon) b.unlocked|=1<<(int)r.Id;
+                }
+                b.day=2;b.featured=id;b.ticket=id;
+                b.visitTime=BakeryBusiness.Visit+150;
+                b.cash=b.opening=90;
+                var now=Load(b);
+                b.visitTime=BakeryBusiness.Visit+150;
+                if (stock!=Bread.None)
+                {
+                    b.made[(int)stock]=1;b.stock[(int)stock]=1;
+                    b.materials+=now.BatchCost(ShopMenu.Get(stock),1);
+                }
+                b.cash=cash;b.opening=cash+b.materials-b.sales;
+                now=Load(b);
+                Need(now.SetTag(id,tag),"Tag");
+                if (stock!=Bread.None) Need(now.SetTag(stock,150),"Stock tag");
+                TickBakery(0);
+                return now;
+            }
+            var s=Long(Bread.Cake,90,160);
+            yield return null;
+            Need(GateSays("가격 비교"),"No price action "+s.Wanted+" "+s.Limit+" "+owner.BatchOffer.Id);
+            yield return "ui-shift-cake";
+            ShopClick("Shop door");yield return null;
+            yield return "ui-shift-cake-check";
+            ShopClick("Try order");yield return null;
+            yield return "ui-shift-cake-match";
+            ShopClick("Undo price");yield return null;
+            ShopClick("Batch");yield return null;
+            yield return "ui-shift-cake-batch";
+            s=Long(Bread.Cake,17,160);
+            yield return null;
+            yield return "ui-shift-cake-low";
+            Need(GateSays("다른 빵 보기"),"No alternative "+s.Cash+" "+owner.BatchOffer.MissingGold);
+            ShopClick("Shop door");yield return null;
+            Need(Says("멜론빵") && Says("판매가 30골드") &&
+                !hud.Safe.GetComponentsInChildren<Button>().Single(b=>b.name=="Gather other").interactable,
+                "Slow loaf offered by hand");
+            yield return "ui-shift-cake-both";
+            ShopClick("Compare loaf");yield return null;
+            Need(Says("치즈빵") && Says("판매가 10골드") &&
+                hud.Safe.GetComponentsInChildren<Button>().Single(b=>b.name=="Gather other").interactable,
+                "Cannot choose a faster tray");
+            Need(s.Cash==17 && owner.Pending==0,"Spent while comparing recipes");
+            yield return "ui-shift-cake-fast";
+            ShopClick("Compare loaf");yield return null;
+            yield return "ui-shift-cake-return";
+            ShopClick("Close page");yield return null;
+            ShopClick("Batch");yield return null;
+            yield return "ui-shift-cake-missing";
+            s=Long(Bread.Cake,6,160,Bread.Donut);
+            yield return null;
+            Need(s.Substitute==Bread.Donut,"No replacement");
+            yield return "ui-shift-cake-ready";
+            ShopClick("Order");RevealOrder();yield return null;
+            yield return "ui-shift-cake-confirm";
+            ShopClick("Offer");yield return null;
+            Need(s.LastPrice==113 && s.Served==1 && Says("+113골드"),"Donut price "+s.LastPrice);
+            yield return "ui-shift-cake-done";
+        }
+
+        // Compare a held ingredient with the order at release, then test
+        // the explicit bowl conversion with and without a surplus scoop.
+        IEnumerable<string> InspectManualOrder(System.Func<int,int,BakeryBusiness> After)
+        {
+            var s=After(31,100);yield return null;
+            ShopClick("Recipes");yield return null;
+            yield return "ui-shift-scoop-choose";
+            Need(Says("1골드 부족") && Says("재료비 5골드") && !hud.Safe.GetComponentsInChildren<Button>()
+                .Single(b=>b.name=="Recipe Croissant").interactable,"Missing live cost");
+            ShopClick("Recipe Cheese");yield return null;
+            Need(owner.Pending==0 && s.Cash==6 && hud.Blocked,"Short wallet loaded the expensive recipe");
+            yield return "ui-shift-scoop-cost";
+            ShopClick("Close page");yield return null;
+            ShopClick("Close page");yield return null;
+            var bin=hud.Safe.GetComponentsInChildren<PantryButton>().Single(b=>b.name=="Bin Flour");
+            var touch=new PointerEventData(EventSystem.current)
+                {pointerId=11,position=BoundsOf(bin).center,eligibleForClick=true};
+            ExecuteEvents.Execute(bin.gameObject,touch,ExecuteEvents.pointerDownHandler);
+            Need(bin.GetComponent<PaperSurface>().Pressed,"A jar press was invisible");
+            yield return null;
+            yield return "ui-shift-scoop-hand";
+            Need(s.SetTag(Bread.Croissant,160),"Cannot change the order");
+            TickBakery(0);
+            ExecuteEvents.Execute(bin.gameObject,touch,ExecuteEvents.pointerUpHandler);
+            ExecuteEvents.Execute(bin.gameObject,touch,ExecuteEvents.pointerClickHandler);
+            TickBakery(0); yield return null;
+            Need(!touch.eligibleForClick && owner.Pending==0 && s.Materials==5,"Held the previous order");
+            yield return "ui-shift-scoop-stop";
+            ShopClick("Bin Flour");yield return null;
+            Need(owner.Pending==1 && s.Pinned.Id==Bread.Croissant && s.Portions==1,"Wrong scoop");
+            yield return "ui-shift-scoop-first";
+            for(int i=0;i<160 && !owner.CanChangeOrder;i++) TickBakery(.05f);
+            Need(s.InBowl==1 && owner.Pending==0 && s.Cash==6,"Wrong bowl");
+            yield return null;
+            yield return "ui-shift-scoop-ready";
+            ShopClick("Bin Milk");
+            for(int i=0;i<160 && !owner.CanChangeOrder;i++) TickBakery(.05f);
+            Need(s.MixResult.Id==Bread.Cheese && s.Bill==5,"Wrong mixed bill");yield return null;
+            Need(GateSays("다른 빵 보기"),"Ignored the bowl");
+            yield return "ui-shift-scoop-cheese";
+            ShopClick("Shop door");yield return null;
+            yield return "ui-shift-scoop-confirm";
+            ShopClick("Close page");yield return null;
+            Need(s.InBowl==2 && s.Pinned.Id==Bread.Croissant && s.Cash==6,"Lost the bowl");
+            ShopClick("Bin Flour");
+            for(int i=0;i<160 && !owner.CanChangeOrder;i++) TickBakery(.05f);
+            Need(s.InBowl==3 && s.Problem==BakeProblem.Funds,"Bad overfill");yield return null;
+            Need(hud.Safe.Find("Storefront/Order").GetComponentsInChildren<Text>()
+                .Any(t=>t.text.Contains("잔액 부족")),"Unpaid bowl marked ready");
+            yield return "ui-shift-scoop-more";
+            ShopClick("Order");RevealOrder();yield return null;
+            Need(Says("다른 빵 보기") && !Says("반죽하기"),"Unpaid bowl offered for kneading");
+            yield return "ui-shift-scoop-guest";
+            ShopClick("Check other");yield return null;
+            yield return "ui-shift-scoop-other";
+            ShopClick("Close page");yield return null;
+            Need(hud.ActivePage=="Customer" && s.Cash==6 && s.InBowl==3,"Lost customer on return");
+            ShopClick("Close page");yield return null;
+            ShopClick("Shop door");yield return null;
+            Need(Says("반죽 후 잔액 1골드 · 밀가루 1개 돌려놓기"),"Hidden return");
+            yield return "ui-shift-scoop-return";
+            ShopClick("Gather other");yield return null;
+            Need(s.InBowl==2 && s.Cash==6 && owner.Current==WorkPlace.Board,"Restarted pickup");
+            yield return "ui-shift-scoop-board";
+            for(int i=0;i<160 && s.Step!=BakeStep.Dough;i++) TickBakery(.05f);
+            Need(s.Cash==1 && s.Materials==10 && s.Step==BakeStep.Dough,"Wrong cost");
+            yield return null;
+            yield return "ui-shift-scoop-dough";
+            s=After(40,160);yield return null;
+            ShopClick("Recipes");yield return null;
+            yield return "ui-shift-scoop-high";
+            ShopClick("Recipe Croissant");yield return null;
+            Need(owner.Pending==3 && s.Portions==1 && s.Price(Bread.Croissant)==29 && s.Cash==45 &&
+                !s.Automatic,"Manual order repriced a loaf");
+            yield return "ui-shift-scoop-order";
+        }
+
         IEnumerable<string> InspectSmallOffer(BakeryBusiness s)
         {
             Need(s.Cash==7 && owner.FirstOffer.Count==1 && Says("첫 판 -5"),"Wrong opening tray");
