@@ -98,6 +98,25 @@ namespace CheeseCat.Atelier
             if (arrive!=null) Need(arrive(), $"Shop stuck at {owner.Store.Step} heading for {owner.Current} on {owner.Store.Customer}");
         }
 
+        // The actionable price and the loaf must live on the same
+        // moving face, including the smaller, secondary offer.
+        void CheckSaleOption(string id,string title,string action)
+        {
+            var key=hud.Safe.GetComponentsInChildren<PaperButton>().Single(b=>b.name==id);
+            var face=key.GetComponent<PaperSurface>().Face;
+            var picture=face.GetComponentsInChildren<Image>().Single(v=>v.name=="Sale picture");
+            var lines=face.GetComponentsInChildren<Text>();
+            var first=lines.Single(t=>t.text==title);
+            var second=lines.Single(t=>t.text==action);
+            Canvas.ForceUpdateCanvases();
+            var icon=BoundsOf(picture);
+            var top=BoundsOf(first);
+            var bottom=BoundsOf(second);
+            Need(key.interactable && picture.sprite && icon.width>=BakeryTheme.KeyArtPoints*hud.PixelDensity &&
+                icon.xMax<top.xMin && Mathf.Abs(top.xMin-bottom.xMin)<1 && top.yMin>=bottom.yMax-1 &&
+                lines.Length==2,"Sale outside key "+id);
+        }
+
         void RevealOrder()
         {
             var talk=hud.Safe.GetComponentInChildren<CounterDialogue>();
@@ -571,6 +590,9 @@ namespace CheeseCat.Atelier
             Need(s.Completed==3 && s.Limit==14 && s.Stock(s.Wanted)>0,"Budget overrun");
             ShopClick("Shop door");
             foreach (var v in Shot("14-budget")) yield return v;
+            CheckSaleOption("Match budget","크루아상 14골드","가격표 바꿔 팔기");
+            CheckSaleOption("Offer","치즈빵 10골드","대신 팔기");
+            Need(Says("손님 · 4골드 초과"),"Missing price difference");
             ShopClick("Match budget");
             yield return null;
             RoundTrip();

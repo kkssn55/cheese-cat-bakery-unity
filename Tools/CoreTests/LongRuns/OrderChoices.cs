@@ -195,4 +195,83 @@ static class OrderChoices
         }
         Console.WriteLine($"orders={cases} sold={served} restored={cases}");
     }
+
+    // Use an unchanged shelf and play the rest of the queue. At each
+    // later ticket, sell at the then-posted price or let the guest leave.
+    // All initial loaves are already paid for. Do not count their cost twice.
+    public static void Shelves()
+    {
+        using var log=new StreamWriter("shelf_choices.tsv");
+        log.WriteLine("service\tday\torder\tstock\talternative\totherStock\totherTag\tbudget\totherPrice\totherDemand\tdecision\tfirst\totherSold\torderSold\tendTag\treceipts\tleft\tcash");
+        int groups=0, paths=0;
+        foreach (bool live in new[]{false,true})
+        foreach (int day in new[]{1,2,3,4,5,6,7,8,9,10})
+        foreach (var pair in new[]{(Bread.Croissant,Bread.Cheese),(Bread.Cake,Bread.Donut),
+            (Bread.Cake,Bread.Melon),(Bread.Donut,Bread.Croissant)})
+        foreach (int stock in new[]{1,2,3})
+        foreach (int spare in new[]{1,2,3})
+        foreach (int otherTag in new[]{80,100,120})
+        {
+            var (order,other)=pair;
+            if (!live && order!=Bread.Croissant) continue;
+            var start=new BakeryBusiness();
+            if (live) start.StartService();
+            var book=start.Snapshot();
+            book.day=day;
+            book.hours=ShopHours.Open;
+            book.featured=order;
+            if (live)
+            {
+                book.ticket=order;
+                book.floor=1;
+                book.unlocked=120;
+            }
+            book.visitTime=BakeryBusiness.Visit;
+            book.opening=book.cash=200;
+            var costs=Restore(book);
+            void Display(Bread id,int n)
+            {
+                book.made[(int)id]=book.stock[(int)id]=n;
+                book.materials+=costs.BatchCost(ShopMenu.Get(id),n);
+            }
+            Display(order,stock);
+            Display(other,spare);
+            book.cash-=book.materials;
+            var sample=Restore(book);
+            if (live) Check(sample.SetTag(order,160),"Premium order");
+            Check(sample.SetPrice(other,(otherTag-100)/20),"Alternative");
+            var q=sample.Choices;
+            if (q.Other!=other || q.Price<=q.Limit) continue;
+            Check(live ? q.Deal>0 : q.ChangeTag,"Invalid choice");
+            groups++;
+            int buyers=sample.Demand(other,true);
+            foreach (var how in new[]{"leave","shelf","once","tag"})
+            {
+                if (!live && how=="once") continue;
+                var s=Restore(sample.Snapshot());
+                bool acted;
+                if (how=="leave") acted=s.DeclineOrder(q);
+                else if (how=="shelf") acted=s.OfferInstead(q);
+                else if (live) acted=s.CompareDeal(out var deal) && s.AcceptDeal(deal,how=="tag");
+                else acted=s.AcceptOrder(q);
+                Check(acted && s.Completed==1 && s.Sales==(how=="leave" ? 0 :
+                    how=="shelf" ? q.OtherPrice : q.Sale),"Immediate receipt");
+                int first=s.Sales;
+                Check(!s.DeclineOrder(q) && !s.OfferInstead(q) && !s.AcceptOrder(q),"Repeated choice");
+                while (s.Completed<s.Guests)
+                {
+                    int count=s.Completed;
+                    s.Advance(BakeryBusiness.Exit+BakeryBusiness.Visit);
+                    if (s.Completed==count) Check(s.LetGo(),"Stalled customer");
+                    Check(s.Completed==count+1 && s.Day==day,"Queue order");
+                }
+                s=Restore(s.Snapshot());
+                Check(s.Sales==s.Cash-book.cash && s.UnitsSold+s.OnDisplay==stock+spare &&
+                    s.Sold(other)==Math.Min(spare,buyers+(how=="shelf" ? 1 : 0)),"Shelf balance");
+                log.WriteLine($"{(live ? "live" : "shift")}\t{day}\t{order}\t{stock}\t{other}\t{spare}\t{otherTag}\t{q.Limit}\t{q.OtherPrice}\t{buyers}\t{how}\t{first}\t{s.Sold(other)}\t{s.Sold(order)}\t{s.Price(order)}\t{s.Sales}\t{s.OnDisplay}\t{s.Cash}");
+                paths++;
+            }
+        }
+        Console.WriteLine($"shelf groups={groups} paths={paths} restored={paths}");
+    }
 }

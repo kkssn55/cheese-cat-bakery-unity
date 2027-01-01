@@ -1211,17 +1211,23 @@ namespace CheeseCat.Atelier
         Coat counterCoat;
         void Buyer()
         {
-            var id=Store.Wanted;
+            var choice=Store.Choices;
+            var id=choice.Order;
+            if (id==Bread.None) { ShowPage(Page.Floor); return; }
             float row=Mathf.Max(Touch,64);
             float w=Mathf.Min(.8f*width/scale,Safe.sizeDelta.x);
+            float size=Mathf.Min(w*.6f,U(BakeryTheme.LessonAction));
             float room=Safe.sizeDelta.y-3*(row+Gap);
             float h=Mathf.Min(U(Theme.dialogueHeight),room);
             Place(Leaf,.5f,0,0,h/2,w,h);
             Close(Leaf,"Close page",BackPage);
-            var tag=Sheet(Leaf,"Guest",PaperRole.Chip,U(152),U(48));
-            Place(tag.transform,0,1,U(132),U(8),U(152),U(48));
+            string state=choice.Stock==0 ? (Store.Reserved(id)>0 ? "준비 중" : "품절") :
+                choice.Price>choice.Limit ? Count(choice.Price-choice.Limit)+"골드 초과" : "계산";
+            float nameWidth=Mathf.Min(w-size-2*Gap,U(BakeryTheme.SoloAction));
+            var tag=Sheet(Leaf,"Guest",PaperRole.Chip,nameWidth,U(48));
+            Place(tag.transform,0,1,Theme.padding+nameWidth*.5f,U(8),nameWidth,U(48));
             Surface(tag).Paint(Pigment.Cheese400);
-            Caption(tag.transform,"손님",Theme.body,.05f,.08f,.95f,.92f);
+            Caption(tag.transform,"손님 · "+state,Theme.body,.05f,.08f,.95f,.92f);
             float d=Mathf.Min(U(Theme.portrait),h-2*Theme.padding);
             var frame=Sheet(Leaf,"Portrait",PaperRole.Chip,d,d);
             Position(frame.transform,-w/2+Theme.padding+d/2,0,d,d);
@@ -1236,8 +1242,8 @@ namespace CheeseCat.Atelier
             end-=picture+Gap;
             float textWidth=w/2+end-start;
             var speech=Label(Leaf,"",Theme.button,end-textWidth/2,0,textWidth,U(108),TextAnchor.MiddleLeft);
-            string budget="예산 "+Count(Store.Limit)+"골드";
-            string price="판매가 "+Count(Store.Price(id))+"골드";
+            string budget="예산 "+Count(choice.Limit)+"골드";
+            string price="판매가 "+Count(choice.Price)+"골드";
             string terms=budget+"   ·   "+price;
             if (!FitsLabel(speech,terms,Mathf.FloorToInt(textWidth*scale))) terms=budget+" · "+price;
             string line=Name(id)+" 주세요.\n"+terms;
@@ -1246,64 +1252,89 @@ namespace CheeseCat.Atelier
             talk.PressSound=ClickSound;
             talk.Begin(speech,line,Theme.charactersPerSecond,BackPage);
 
-            bool stocked=Store.Stock(id)>0;
-            int tier=BakeryBusiness.BudgetTier(id,Store.Limit);
-            var substitute=Store.Substitute;
             float y=h/2+Gap+row/2;
-            float size=Mathf.Min(w*.6f,U(400));
-            Button Answer(string key,string label,UnityAction act,bool main=false)
+            void Changed()
+            {
+                ShowPage(Page.Floor);
+                Notify("손님과 가격표를 다시 확인해요");
+            }
+            PaperButton Answer(string key,string label,UnityAction act,bool main=false)
             {
                 var option=Key(Leaf,key,act,(w-size)*.5f,y,size,row,label,main ? PaperRole.Primary : PaperRole.Secondary);
                 y+=row+Gap;
                 return option;
             }
-            Answer("Goodbye","손님 보내기",()=>
+            // Centre the drawing and both lines as a group, on the same
+            // left edge for both offers. Do not let a shorter action move
+            // the drawing or make the amount look like another price tag.
+            float icon=Mathf.Max(U(BakeryTheme.HeadingArt),BakeryTheme.LockPoints*pixelsPerPoint/scale);
+            float gap=U(BakeryTheme.Related);
+            float inset=U(BakeryTheme.ReadingInset);
+            float labelWidth=Mathf.Min(size-icon-gap-2*inset,U(BakeryTheme.CardMeasure));
+            void Loaf(Button option,Bread bread,int amount,string action)
             {
-                if (!Store.LetGo()) return;
+                var face=Face(option);
+                var title=Caption(face,Name(bread)+" "+Count(amount)+"골드",Theme.button,0,.50f,1,.90f,TextAnchor.MiddleLeft);
+                var detail=Caption(face,action,Theme.body,0,.10f,1,.50f,TextAnchor.MiddleLeft);
+                float x=(icon+gap)*.5f;
+                Position(title.transform,x,row*.2f,labelWidth,row*.4f);
+                Position(detail.transform,x,-row*.2f,labelWidth,row*.4f);
+                Draw(face,art.RecipePicture(bread),-(labelWidth+gap)*.5f,0,icon,icon,"Sale picture");
+            }
+            var leave=Answer("Goodbye","손님 보내기",()=>
+            {
+                if (!Store.DeclineOrder(choice)) { Changed(); return; }
                 Post(.84f);
                 ShowPage(Page.Floor);
             });
-            bool useStock=substitute!=Bread.None && batchQuote.MissingGold>0;
-            if (substitute!=Bread.None)
+            leave.ProtectConfirmation(2*FingerRadius,()=>Notify("손님을 보내려면 다시 눌러요"));
+            bool useStock=choice.Other!=Bread.None && batchQuote.MissingGold>0;
+            if (choice.Other!=Bread.None)
             {
                 var order=batchQuote;
                 var display=shelfOffer;
-                var offer=Answer("Offer",useStock ? null : Name(substitute)+" 권하기",()=>
+                var offer=Answer("Offer",null,()=>
                 {
-                    if (useStock ? display.Id!=substitute || !run.OfferFromShelf(order,display) : !Store.Offer(substitute))
+                    bool sold=useStock ? display.Id==choice.Other && Store.StillWaiting(choice) &&
+                        run.OfferFromShelf(order,display) : Store.OfferInstead(choice);
+                    if (!sold)
                     {
-                        ShowPage(Page.Floor);
-                        Notify("주문과 진열 가격을 다시 확인해요");
+                        Changed();
                         return;
                     }
                     gateRest=GateRest;
                     Post(Foley.Coins);
                     ShowPage(Page.Floor);
                 },useStock);
-                if (useStock)
-                {
-                    var face=Face(offer);
-                    Caption(face,Name(substitute),Theme.button,.06f,.50f,.94f,.90f);
-                    Caption(face,$"{Store.Price(substitute)}골드에 권하기",Theme.body,.06f,.10f,.94f,.50f);
-                }
+                Loaf(offer,choice.Other,choice.OtherPrice,"대신 팔기");
+                offer.ProtectConfirmation(2*FingerRadius,()=>Notify("대신 팔 빵과 가격을 확인해요"));
             }
             // Never promote an unaffordable batch above a sale from stock.
             if (useStock) return;
-            int amount=Store.Deal>0 ? Store.Deal : BakeryBusiness.Quote(id,tier);
-            if (stocked && !Store.CanTakePayment(amount))
+            if (choice.Stock>0 && !Store.CanTakePayment(choice.Sale))
             {
                 var full=Answer("Till full","금고 가득 참",()=>{});
                 Disabled(full,"금고가 가득 찼어요. 먼저 골드를 써요.");
             }
-            else if (stocked && Store.Deal>0)
-                Answer("Compare discount","이번 할인과 가격표 비교",()=>ShowPage(Page.Deal),true);
-            else if (stocked)
-                Answer("Match budget",amount+"골드로 가격 바꾸기",()=>
+            else if (choice.Deal>0)
+                Loaf(Answer("Compare discount",null,()=>
                 {
-                    if (!Store.SetPrice(id,tier) || !Store.Offer(id)) return;
+                    if (Store.StillWaiting(choice)) ShowPage(Page.Deal);
+                    else Changed();
+                },true),id,choice.Deal,"할인 방법 비교");
+            else if (choice.WaitForClerk)
+                Answer("Wait for cashier","알바에게 계산 맡기기",()=>ShowPage(Page.Floor),true);
+            else if (choice.Stock>0)
+            {
+                var sell=Answer("Match budget",null,()=>
+                {
+                    if (!Store.AcceptOrder(choice)) { Changed(); return; }
                     Post(Foley.Coins);
                     ShowPage(Page.Floor);
                 },true);
+                Loaf(sell,id,choice.Sale,choice.ChangeTag ? "가격표 바꿔 팔기" : "이대로 팔기");
+                sell.ProtectConfirmation(2*FingerRadius,()=>Notify(choice.ChangeTag ? "바뀔 가격표를 확인해요" : "판매가를 확인해요"));
+            }
             else if (run.Replacement!=Bread.None)
             {
                 var follow=Answer("View substitute",null,()=>ShowPage(Page.Floor),true);
@@ -1329,7 +1360,7 @@ namespace CheeseCat.Atelier
                 if (!run.CanPrepare) Disabled(make,"먼저 작업을 마쳐요");
                 // Keep the primary manual response and any available
                 // substitute. A dialogue never has more than three answers.
-                if (substitute==Bread.None && run.CanRefillTicket)
+                if (choice.Other==Bread.None && run.CanRefillTicket)
                     Answer("Refill order","보충 목표 정하기",TicketGoal);
             }
         }

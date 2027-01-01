@@ -1,0 +1,5 @@
+service	scarce	n	extra	wins	equal	losses	onceBetter	onceSame	onceWorse
+live	0	783	27693	0	0	783	0	313	470
+live	1	297	0	0	0	297	0	119	178
+shift	0	21	228	21	0	0	0	0	0
+shift	1	33	0	33	0	0	0	0	0

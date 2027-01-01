@@ -1,5 +1,38 @@
 namespace CheeseCat
 {
+    // A choice belongs to one conversation. Keep the receipt and the
+    // shelf alternative together, even when both labels round to the same coin.
+    public readonly struct CounterChoice
+    {
+        public readonly Bread Order,Other;
+        public readonly int Price,Limit,Stock,OtherPrice,Deal;
+        public readonly int Sale;
+        public readonly bool ChangeTag,WaitForClerk;
+        readonly int day,guest,tag,otherTag;
+        readonly bool continuous;
+
+        internal CounterChoice(BakeryBusiness store)
+        {
+            day=store.Day;
+            guest=store.Completed;
+            continuous=store.Continuous;
+            Order=store.Wanted;
+            tag=store.PricePercent(Order);
+            Limit=store.Limit;
+            Price=store.Price(Order);
+            Stock=store.Stock(Order);
+            Other=store.Substitute;
+            otherTag=Other==Bread.None ? 0 : store.PricePercent(Other);
+            OtherPrice=Other==Bread.None ? 0 : store.Price(Other);
+            Deal=store.Deal;
+            ChangeTag=!continuous && Stock>0 && Price>Limit;
+            WaitForClerk=continuous && Stock>0 && Price>Limit && Deal==0;
+            Sale=Stock==0 ? 0 : ChangeTag ?
+                BakeryBusiness.Quote(Order,BakeryBusiness.BudgetTier(Order,Limit)) :
+                System.Math.Min(Price,Limit);
+        }
+    }
+
     public sealed partial class BakeryBusiness
     {
         // First try to keep today's sale at an affordable posted price.
@@ -14,6 +47,29 @@ namespace CheeseCat
                         other=r.Id;
                 return other;
             }
+        }
+
+        public CounterChoice Choices => Customer==BuyerStep.Waiting ? new CounterChoice(this) : default;
+
+        public bool StillWaiting(CounterChoice shown) =>
+            shown.Order!=Bread.None && shown.Equals(Choices);
+
+        public bool OfferInstead(CounterChoice shown) =>
+            shown.Other!=Bread.None && StillWaiting(shown) && Offer(shown.Other);
+
+        public bool DeclineOrder(CounterChoice shown) => StillWaiting(shown) && LetGo();
+
+        // Continuous service keeps its one-off negotiation and any authorised
+        // cashier match. Only a manual shift may lower a printed price here.
+        public bool AcceptOrder(CounterChoice shown)
+        {
+            if (shown.Deal!=0 || shown.WaitForClerk || !StillWaiting(shown) ||
+                !CanTakePayment(shown.Sale) || shown.Sale>shown.Limit) return false;
+            if (!shown.ChangeTag) return Offer(shown.Order);
+            // The customer, tag, stock and till have all been checked. After
+            // SetPrice, finish with the same checkout as a normal transaction.
+            return SetPrice(shown.Order,BudgetTier(shown.Order,shown.Limit)) &&
+                AtRegister(shown.Order,shown.Sale);
         }
 
         // An explicit, one-guest window display. It cannot change the budget band,

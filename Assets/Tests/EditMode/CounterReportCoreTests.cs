@@ -22,6 +22,125 @@ namespace CheeseCat.Tests
             return copy;
         }
 
+        static BakeryBusiness Counter(bool service=false,int cash=90,int price=0,bool stocked=true,int day=5)
+        {
+            var b=new ShopBook { day=day,hours=ShopHours.Open,featured=Bread.Croissant,
+                visitTime=BakeryBusiness.Visit };
+            Assert.That(BakeryBusiness.TryRestore(b,out var costs));
+            void Add(Bread id)
+            {
+                b.made[(int)id]=b.stock[(int)id]=1;
+                b.materials+=costs.BatchCost(ShopMenu.Get(id),1);
+            }
+            if (stocked) Add(Bread.Croissant);
+            Add(Bread.Cheese);
+            b.cash=cash;
+            b.opening=b.cash+b.materials;
+            Assert.That(BakeryBusiness.TryRestore(b,out var store));
+            if (service) store.StartService();
+            Assert.That(store.SetPrice(Bread.Croissant,price));
+            Assert.That(store.Limit,Is.EqualTo(day%5==0 ? 14 : 18));
+            return store;
+        }
+
+        [Test]
+        public void PrintedMatchChangesAndSellsTogetherWithoutRaisingAnAffordableTag()
+        {
+            var s=Counter();
+            var q=s.Choices;
+            Assert.That(q.ChangeTag && q.Price==18 && q.Sale==14 && q.OtherPrice==10);
+            Assert.That(s.AcceptOrder(q));
+            Assert.That(s.Price(q.Order)==14 && s.Stock(q.Order)==0 && s.Stock(q.Other)==1);
+            Assert.That(s.Cash==104 && s.Served==1 && s.LastPrice==14);
+            Assert.That(!s.AcceptOrder(q) && !s.OfferInstead(q) && !s.DeclineOrder(q));
+            Assert.That(Reload(s).Cash,Is.EqualTo(104));
+
+            s=Counter(price:-1,day:2);
+            Assert.That(s.Limit>14 && !s.Choices.ChangeTag && s.AcceptOrder(s.Choices));
+            Assert.That(s.Price(Bread.Croissant)==14 && s.LastPrice==14);
+        }
+
+        [Test]
+        public void StaleAnswerCannotWriteATagOrGiveUpAnotherSale()
+        {
+            var s=Counter();
+            var q=s.Choices;
+            Assert.That(s.SetPrice(q.Order,1));
+            Assert.That(!s.AcceptOrder(q) && !s.OfferInstead(q) && !s.DeclineOrder(q));
+            Assert.That(s.Price(q.Order)==22 && s.Completed==0 && s.Cash==90);
+            Assert.That(s.SetPrice(q.Order,0) && s.DeclineOrder(q));
+            Assert.That(!s.DeclineOrder(q) && !s.OfferInstead(q) && !s.AcceptOrder(q));
+            Assert.That(s.Missed==1 && s.OnDisplay==2 && !s.DeclineOrder(default));
+            Assert.That(Reload(s).Cash,Is.EqualTo(90));
+        }
+
+        [Test]
+        public void FullTillCannotPartiallyRewriteTheNextPrice()
+        {
+            var s=Counter(cash:999999986);
+            var q=s.Choices;
+            Assert.That(q.Sale==14 && q.OtherPrice==10 && !s.AcceptOrder(q));
+            Assert.That(s.Price(q.Order)==18 && s.Cash==999999986 && s.Completed==0);
+            Assert.That(s.OfferInstead(q) && !s.OfferInstead(q));
+            Assert.That(s.Substituted==1 && s.Stock(q.Order)==1 && s.Stock(q.Other)==0);
+            Assert.That(Reload(s).Cash,Is.EqualTo(999999996));
+        }
+
+        [Test]
+        public void ShelfPriceAndTicketMustStillBelongToThisGuest()
+        {
+            var s=Counter(true,stocked:false);
+            var q=s.Choices;
+            Assert.That(q.Other==Bread.Cheese && q.Stock==0 && q.Sale==0 && !s.AcceptOrder(q));
+            Assert.That(s.SetTag(q.Other,90));
+            Assert.That(!s.OfferInstead(q) && s.Cash==90 && s.OnDisplay==1);
+            Assert.That(s.OfferInstead(s.Choices));
+            Assert.That(s.Cash==99 && s.LastPrice==9 && s.Price(q.Order)==18);
+            Assert.That(Reload(s).Substituted,Is.EqualTo(1));
+        }
+
+        [Test]
+        public void ContinuousDiscountCannotBypassTheTwoPriceComparison()
+        {
+            var s=Counter(true);
+            var q=s.Choices;
+            Assert.That(!q.ChangeTag && q.Deal==14 && !s.AcceptOrder(q));
+            Assert.That(s.CompareDeal(out var deal));
+            Assert.That(s.AcceptDeal(deal,false) && !s.OfferInstead(q));
+            Assert.That(s.Price(q.Order)==18 && s.LastPrice==14 && s.Cash==104);
+            Assert.That(Reload(s).Stock(q.Other),Is.EqualTo(1));
+        }
+
+        [Test]
+        public void ClerkHandlesTheBudgetWithoutChangingTheTagOrStartingADeal()
+        {
+            var s=Counter(true);
+            var before=s.Choices;
+            var b=s.Snapshot();
+            b.floor=b.staff=1;
+            b.team[0].duty=Duty.Register;
+            b.team[0].fatigue=80*BakeryBusiness.WorkPerPoint;
+            Assert.That(BakeryBusiness.TryRestore(b,out s));
+            var clerk=s.Choices;
+            Assert.That(clerk.WaitForClerk && clerk.Deal==0 && clerk.Sale==14);
+            Assert.That(!s.StillWaiting(before) && !s.AcceptOrder(clerk));
+            Assert.That(s.Completed==0 && s.Cash==90 && s.Price(clerk.Order)==18);
+            s.Advance(1200);
+            Assert.That(s.ClerkSales==1 && s.LastPrice==14 && !s.DeclineOrder(clerk));
+            Assert.That(Reload(s).Price(clerk.Order),Is.EqualTo(18));
+        }
+
+        [Test]
+        public void SameTicketNumbersOnAnotherDayDoNotAcceptAnOldAnswer()
+        {
+            var s=Counter();
+            var q=s.Choices;
+            var next=Counter(day:10);
+            Assert.That(next.Choices.Price==q.Price && next.Choices.OtherPrice==q.OtherPrice && next.Limit==q.Limit);
+            Assert.That(!next.DeclineOrder(q) && !next.OfferInstead(q) && !next.AcceptOrder(q));
+            Assert.That(next.AcceptOrder(next.Choices) && next.Served==1);
+        }
+
         static BakeryBusiness AfterMiss()
         {
             var s=Open();

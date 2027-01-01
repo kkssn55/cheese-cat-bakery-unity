@@ -577,7 +577,8 @@ namespace CheeseCat.Atelier
             yield return null;
             yield return "ui-shift-low-ready";
             ShopClick("Order");RevealOrder();yield return null;
-            Need(Says("치즈빵") && Says("10골드에 권하기"),"Hidden substitute price");
+            CheckSaleOption("Offer","치즈빵 10골드","대신 팔기");
+            Need(Says("손님 · 품절"),"Missing reason to substitute");
             yield return "ui-shift-low-confirm";
             ShopClick("Offer");yield return null;
             Need(s.Cash==11 && s.Served==2 && s.LastPrice==10 && s.Materials==10,"Sale failed");
@@ -785,6 +786,8 @@ namespace CheeseCat.Atelier
             Need(s.Substitute==Bread.Donut,"No replacement");
             yield return "ui-shift-cake-ready";
             ShopClick("Order");RevealOrder();yield return null;
+            CheckSaleOption("Offer","초코 도넛 113골드","대신 팔기");
+            Need(Says("손님 · 품절"),"Missing cake shortage");
             yield return "ui-shift-cake-confirm";
             ShopClick("Offer");yield return null;
             Need(s.LastPrice==113 && s.Served==1 && Says("+113골드"),"Donut price "+s.LastPrice);
