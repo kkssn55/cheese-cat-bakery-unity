@@ -481,6 +481,61 @@ namespace CheeseCat.Tests
             finally { Object.DestroyImmediate(parent); }
         }
 
+        [TestCase(568,320,59,21,1)]
+        [TestCase(1136,640,0,0,2)]
+        [TestCase(2622,1206,186,60,3)]
+        public void CalendarSeparatesTheLoafReserveFromThePurchaseAmountAtAllDates(
+            int w,int h,int inset,int below,int density)
+        {
+            var parent=new GameObject("Next loaf and next table");
+            try
+            {
+                var camera=parent.AddComponent<Camera>();
+                camera.enabled=false;
+                var art=WorkshopArt.Load();
+                using var room=new BakehouseView(art,parent.transform,camera);
+                var seed=new BakeryBusiness();
+                seed.StartService();
+                var full=new Rect(0,0,w,h);
+                var safe=new Rect(inset,below,w-2*inset,h-below);
+                foreach (int day in new[]{1,10,1905,9999,10000000})
+                {
+                    using var hud=new ShopHud(parent.transform,art,()=>{},()=>{});
+                    PaperContrast.Fit(hud,safe,w,h,density);
+                    var book=seed.Snapshot();
+                    book.day=day;
+                    book.cash=book.opening=32;
+                    Assert.That(BakeryBusiness.TryRestore(book,out var store));
+                    hud.ConnectBakery(new ShopRun(store),()=>{},v=>{},v=>{},()=>{},()=>{},()=>{},new VillageMix(),()=>{});
+                    hud.MainStore(false);
+                    foreach (var area in new[]{safe,full,safe})
+                    {
+                        PaperContrast.Fit(hud,area,w,h,density);
+                        hud.DrawBakery(room,0,0,false);
+                        Canvas.ForceUpdateCanvases();
+                        var card=hud.Safe.Find("Storefront/Calendar").GetComponent<PaperSurface>();
+                        var labels=card.GetComponentsInChildren<BakeryText>();
+                        string text=string.Join(" ",Array.ConvertAll(labels,t=>t.text)).Replace('\n',' ');
+                        int gap=store.BudgetFor(FitOut.Tables).Missing;
+                        Assert.That(gap,Is.GreaterThan(0));
+                        Assert.That(card.fill==Pigment.Cream100 && card.Hint.Contains($"원가 {gap}골드 부족"));
+                        Assert.That(text,Does.Contain(day.ToString("N0",System.Globalization.CultureInfo.InvariantCulture)+"일"));
+                        Assert.That(text,Does.Contain($"사면 원가 {gap} 부족"));
+                        Assert.That(text,Does.Contain("테이블 30골드"));
+                        foreach (var label in labels)
+                        {
+                            using var glyphs=new TextGenerator();
+                            glyphs.Populate(label.text,label.GetGenerationSettings(label.rectTransform.rect.size));
+                            Assert.That(glyphs.characterCountVisible,Is.EqualTo(label.text.Length),text);
+                            Assert.That(glyphs.lineCount,Is.EqualTo(label.text.Contains("\n") ? 2 : 1),text);
+                        }
+                        Assert.That(store.Cash==32 && store.Purchases==0 && store.Completed==0);
+                    }
+                }
+            }
+            finally { Object.DestroyImmediate(parent); }
+        }
+
         [TestCase(1136,640,0,0,2)]
         [TestCase(2622,1206,186,60,3)]
         public void SpendingAcrossAMillionRestoresBodySizeInsideTheSameChip(int w,int h,int inset,int below,int density)

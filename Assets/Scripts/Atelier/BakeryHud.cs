@@ -18,7 +18,7 @@ namespace CheeseCat.Atelier
         Action<float> chime;
         Action<Foley> foley;
         RectTransform service;
-        BakeryText calendar, tillGold, projectName, guidance;
+        BakeryText calendar, tillGold, projectName, projectNotice, guidance;
         Text recipeLabel, gateLabel, gateAmount, minutesLeft, ticketInfo, ticketExtra;
         BakeryText ticketDetail;
         PaperButton gate, ticket;
@@ -77,6 +77,8 @@ namespace CheeseCat.Atelier
             Surface(calendarTab).Hint="다음 투자와 손님 대기";
             goldCard=Sheet(service,"Balance",PaperRole.Chip,0,0,true);
             calendar=Caption(Face(calendarTab),"",Theme.smallButton,.05f,.48f,.95f,.95f);
+            projectNotice=Caption(Face(calendarTab),"",Theme.caption,.04f,.35f,.96f,.65f);
+            projectNotice.gameObject.SetActive(false);
             projectName=Caption(Face(calendarTab),"",Theme.caption,.06f,.05f,.94f,.52f);
             balanceCoin=Symbol(goldCard.transform,art.Tool("coin"),0,0,U(36),Pigment.Cheese400);
             tillGold=Caption(goldCard.transform,"",Theme.smallButton,.29f,.47f,.93f,.95f);
@@ -322,17 +324,18 @@ namespace CheeseCat.Atelier
         // the project name. Tabular digits keep an even advance within a row.
         void FitCalendar()
         {
+            FitProject();
             var size=dateCard.rectTransform.rect.size;
             bool longDate=calendar.text.Length>=9;
-            calendar.resizeTextMaxSize=Mathf.Max(calendar.resizeTextMinSize,
-                Type(longDate ? Theme.caption : Theme.smallButton));
-            calendar.rectTransform.anchorMin=new Vector2(.04f,.5f);
-            calendar.rectTransform.anchorMax=new Vector2(.96f,.86f);
-            projectName.rectTransform.anchorMin=new Vector2(.04f,.14f);
-            projectName.rectTransform.anchorMax=new Vector2(.96f,.5f);
+            bool threeRows=projectNotice.gameObject.activeSelf;
+            int caption=Type(Theme.caption);
+            calendar.resizeTextMaxSize=threeRows ? calendar.resizeTextMinSize :
+                Mathf.Max(calendar.resizeTextMinSize,longDate ? caption : Type(Theme.smallButton));
+            projectNotice.resizeTextMaxSize=projectNotice.resizeTextMinSize;
+            projectName.resizeTextMaxSize=threeRows ? projectName.resizeTextMinSize :
+                Mathf.Max(projectName.resizeTextMinSize,caption);
             calendar.Tracking=longDate ? BakeryTheme.CompactTracking : 0;
-            projectName.Tracking=size.x<U(188) ? BakeryTheme.CompactTracking : 0;
-            if (projectCaption!=null) ProjectCaption(projectCaption,projectAmount);
+            projectName.Tracking=projectNotice.Tracking=size.x<U(188) ? BakeryTheme.CompactTracking : 0;
         }
 
         // Leave the clock and calendar fixed as the total grows.
@@ -748,7 +751,13 @@ namespace CheeseCat.Atelier
                     // The tray always shows the name and count in the same
                     // two keys. Explain the suggested amount here, near its cost.
                     string label=first.Suggested ? $"예상 구매 {first.Buyers}명" : $"{Name(first.Id)} {first.Count}개";
-                    return TaskText(label,$"재료비 {first.Cost}골드"," · ");
+                    string cost=$"재료비 {first.Cost}골드";
+                    int room=Mathf.FloorToInt((guidance.rectTransform.rect.width-2*U(BakeryTheme.Grid))*scale);
+                    if (first.Suggested && !FitsLabel(guidance,label,room))
+                        label=$"수요 {first.Buyers}명";
+                    if (!FitsLabel(guidance,cost,room)) cost=$"한 판 {first.Cost}골드";
+                    string together=TaskText(label,cost," · ");
+                    return !narrowCue && !FitsLabel(guidance,together,room) ? label+"\n"+cost : together;
                 }
                 return TaskText($"{Name(first.Id)} {first.Count}개",$"개당 {first.UnitPrice}골드"," · ");
             }

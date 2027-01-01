@@ -398,6 +398,44 @@ namespace CheeseCat.Atelier
         }
 
         int calendarDay, shiftHint;
+        string dateLabel, datePrompt;
+
+        // Keep date, material reserve and purchase gap distinct. Measure again
+        // on rotation. At most three lines fit inside the stationary button.
+        void FitProject()
+        {
+            int room=Mathf.FloorToInt(dateCard.rectTransform.rect.width*scale*.92f*Theme.pressScale);
+            string date=dateLabel ?? "";
+            string prompt=datePrompt;
+            bool stacked=false;
+            if (!string.IsNullOrEmpty(prompt))
+            {
+                string caption=date+" · "+prompt;
+                if (!FitsLabel(calendar,caption,room)) caption=date+" "+prompt;
+                stacked=!FitsLabel(calendar,caption,room);
+                if (!stacked) date=caption;
+            }
+            calendar.text=date;
+            projectNotice.gameObject.SetActive(stacked);
+            if (stacked) projectNotice.text=prompt;
+            bool split=false;
+            if (projectCaption!=null)
+            {
+                string offer=projectCaption+" "+projectAmount;
+                if (stacked && !FitsLabel(projectName,offer,room))
+                    offer=projectCaption+" "+projectAmount.Replace("골드","");
+                split=!stacked && !FitsLabel(projectName,offer,room);
+                projectName.text=split ? projectCaption+"\n"+projectAmount : offer;
+            }
+            // Use the same three baselines at desktop and phone density.
+            // A multiline label can reserve more height for a line break.
+            float splitAt=stacked ? .64f : split ? .66f : .5f;
+            projectName.rectTransform.anchorMax=new Vector2(.96f,stacked ? .34f : splitAt);
+            projectName.rectTransform.anchorMin=new Vector2(.04f,stacked ? .04f : split ? .012f : .14f);
+            calendar.rectTransform.anchorMin=new Vector2(.04f,splitAt);
+            calendar.rectTransform.anchorMax=new Vector2(.96f,stacked ? .94f : split ? .965f : .86f);
+        }
+
         void RefreshHint(PaperSurface surface,string words)
         {
             if (surface.Hint==words) return;
@@ -413,16 +451,7 @@ namespace CheeseCat.Atelier
         {
             projectCaption=description;
             projectAmount=cost;
-            string text=description+" "+cost;
-            // Leave room for the pressed face. Never wrap the price or its
-            // unit in isolation. Recheck after a change of safe area.
-            int space=Mathf.FloorToInt(dateCard.rectTransform.rect.width*scale*.92f*Theme.pressScale);
-            bool split=!FitsLabel(projectName,text,space);
-            projectName.text=split ? description+"\n"+cost : text;
-            projectName.rectTransform.anchorMax=new Vector2(.96f,split ? .66f : .5f);
-            projectName.rectTransform.anchorMin=new Vector2(.04f,split ? .012f : .14f);
-            calendar.rectTransform.anchorMin=new Vector2(.04f,split ? .66f : .5f);
-            calendar.rectTransform.anchorMax=new Vector2(.96f,split ? .965f : .86f);
+            FitCalendar();
         }
 
         // Opening the date shows the store. Only a separate confirmation
@@ -443,11 +472,11 @@ namespace CheeseCat.Atelier
             string prompt=hint switch
             {
                 1 => "교대", 2 => "휴식", 3 => "복귀", 4 => "진열",
-                5 => "판매 먼저", 6 => "원가 주의", _ => "투자 보기"
+                5 => "판매 먼저", 6 => $"사면 원가 {reserve} 부족", _ => "투자 보기"
             };
-            bool showPrompt=hint!=0 ? Store.Day<10000 : plan && Store.Day<100;
-            calendar.text=showPrompt ? Gold(Store.Day)+"일 · "+prompt :
-                Store.Day<100 ? Store.Day+"일차" : Gold(Store.Day)+"일";
+            bool showPrompt=hint==6 || (hint!=0 ? Store.Day<10000 : plan && Store.Day<100);
+            dateLabel=!showPrompt && Store.Day<100 ? Store.Day+"일차" : Gold(Store.Day)+"일";
+            datePrompt=showPrompt ? prompt : null;
             FitCalendar();
             if (!Store.Continuous) return;
             string target=next.HasValue ? ShortProject(next.Value) : StyleName(style);

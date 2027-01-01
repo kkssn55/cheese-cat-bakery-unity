@@ -542,6 +542,70 @@ class HandheldReview(unittest.TestCase):
             for i in range(1, limit + 1):
                 self.assertEqual(present[case, f"Quantity {i}"], set(sizes))
 
+    def test_calendar_distinguishes_purchase_shortfall_and_the_next_loaf(self):
+        sizes = {row["screen"] for row in table("totals/sizes.tsv")}
+        frames = table("reserve/screens.tsv")
+        keys = table("reserve/keys.tsv")
+        self.assertEqual(len(frames), 12 * 29)
+        self.assertEqual(len(keys), 12 * 342)
+        by_frame = {(r["size"], r["case"]): r for r in frames}
+        self.assertEqual(len(by_frame), len(frames))
+        media = {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
+                 for p in (ROOT / "reserve").glob("*.webp")}
+        self.assertEqual(len(media), 62)
+        for r in table("reserve/before.tsv"):
+            self.assertIn("원가 주의", r["lines"])
+            self.assertEqual(media.pop(f"{r['size']}-old-{r['case']}.webp"), r["webpSha256"])
+        by_width = {}
+        for k in keys:
+            frame = by_frame[k["size"], k["case"]]
+            w, h = map(int, k["size"].split("x"))
+            x, y, width, height = (float(k[v]) for v in ("x", "y", "width", "height"))
+            self.assertGreaterEqual(min(width, height) / float(frame["density"]), 55.999)
+            self.assertGreaterEqual(min(x-float(frame["left"]), y-float(frame["bottom"]),
+                                        w-float(frame["right"])-x-width, h-float(frame["top"])-y-height), -.01)
+            if k["key"] == "Calendar":
+                self.assertEqual((k["role"], k["chosen"], k["fill"]), ("Secondary", "0", frame["fill"]))
+                self.assertEqual((k["state"], float(k["scale"]), float(k["down"])), ("on", .96, -3))
+                self.assertEqual(by_width.setdefault(k["size"], (x, y, width, height)), (x, y, width, height))
+        self.assertEqual(set(by_width), sizes)
+        for r in frames:
+            self.assertGreaterEqual(float(r["touch"]), 56)
+            self.assertGreaterEqual(float(r["contrast"]), 4.5)
+            if r["size"] in ("1136x640", "2622x1206"):
+                self.assertEqual(media.pop(f"{r['size']}-{r['case']}.webp"), r["webpSha256"])
+        self.assertFalse(media)
+        for size in sizes:
+            def scene(case):
+                return by_frame[size, "money-" + case]
+
+            for cash in (0, 20, 21, 27, 29, 30, 32, 34, 35, 36, 999999999):
+                r = scene(f"p{cash}")
+                self.assertEqual(r["cash"], f"{cash:,}")
+                self.assertEqual(r["fill"], "Mint500" if cash >= 35 else "Cream100")
+                self.assertEqual("사면 원가" in r["calendar"], 30 <= cash < 35)
+                if 30 <= cash < 35:
+                    self.assertIn(f"사면 원가 {35 - cash} 부족", r["calendar"])
+                price = f"{30 - cash}골드 더" if 21 <= cash < 30 else "30골드"
+                self.assertIn("테이블 " + price, r["calendar"])
+            for day in (9, 10, 99, 100, 1905, 9999, 10000, 10000000):
+                r = scene(f"day{day}")
+                self.assertIn(f"{day:,}일", r["calendar"])
+                self.assertIn("사면 원가", r["calendar"])
+                self.assertIn("부족 테이블 30골드", r["calendar"])
+            for i, item in enumerate(("보조 화덕 280", "꽃집 창가 650", "오후 다과실 850", "영업 현황")):
+                r = scene(f"max{i}")
+                self.assertIn("10,000,000일", r["calendar"])
+                self.assertIn(item, r["calendar"])
+                self.assertEqual("사면 원가 5 부족" in r["calendar"], i < 3)
+            self.assertIn("사면 원가 3 부족", scene("loaf")["calendar"])
+            self.assertIn("판매 먼저", scene("sell")["calendar"])
+            self.assertIn("구매 후 4골드 · 크루아상 1개에 7골드", scene("budget")["lines"])
+            self.assertIn("3골드 부족 · 지금 팔면 +10골드", scene("budget")["lines"])
+            self.assertEqual((scene("sell")["cash"], scene("sold")["cash"]), ("34", "44"))
+            self.assertEqual(scene("sold")["fill"], "Mint500")
+            self.assertNotIn("부족", scene("sold")["calendar"])
+
     def test_price_choices_read_as_previews_then_apply_once_at_every_width(self):
         sizes = {r["screen"] for r in table("totals/sizes.tsv")}
         names = "first higher fine prior return custom both restore demand result".split()
