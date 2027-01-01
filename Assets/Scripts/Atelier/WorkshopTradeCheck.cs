@@ -902,7 +902,7 @@ namespace CheeseCat.Atelier
             var earlierSample=s.RecentChange;
             int earlierCash=s.Cash;
             Need(Says("돌아가기") && Says("변경 없음") && !KeyNamed("Apply price").interactable &&
-                Says("12골드 보기") && s.CompareLostOrder(Bread.Cheese,out _),
+                Says("어제 예산") && Says("12골드 보기") && s.CompareLostOrder(Bread.Cheese,out _),
                 "Cannot try yesterday's budget");
             ShopClick("Try budget");
             yield return null;
@@ -915,14 +915,19 @@ namespace CheeseCat.Atelier
                 Says($"어제 예산 12골드도 0명 · 10골드면 {possible.Buyers}명 · {possible.Uncovered}개 부족"),
                 "Yesterday's quote failed to explain today's empty demand");
             yield return "ui-trade-try-budget";
-            Need(Says("10골드 보기"),"Missing preview of the first price with buyers");
+            Need(Says("10골드 보기") && Says($"수요 {possible.Buyers}명") && Says("13골드로"),
+                "Quick previews lost the reach, source or return price");
             ShopClick("Try demand");
             yield return null;
-            Need(Says("되돌리기") && Says("12골드 보기") && s.Price(Bread.Cheese)==13 &&
+            Need(Says("구매 의향") && Says("보충 시 이익") &&
+                Says("준비 1개 · 2개 더 필요 · 예산 초과 2명"),"A buyer was presented as prepared stock");
+            Need(Says("13골드로") && Says("되돌리기") && Says("어제 예산") && Says("12골드 보기") &&
+                s.Price(Bread.Cheese)==13 &&
                 s.Yesterday.Equals(receipt) && s.Cash==earlierCash,"Preview posted or rewrote a historical ticket");
             ShopClick("Try demand");
             yield return null;
-            Need(!KeyNamed("Apply price").interactable && Says("변경 없음") && Says("10골드 보기"),"No return to original price");
+            Need(!KeyNamed("Apply price").interactable && Says("변경 없음") && Says("10골드 보기") &&
+                Says("원가 뺀 이익") && !Says("보충 시 이익") && !Says("13골드로"),"No return to original price");
             ShopClick("Try demand");
             yield return null;
             Need(Says($"적정가 10골드   ·   100%   ·   13 → {lowerTag}골드") &&

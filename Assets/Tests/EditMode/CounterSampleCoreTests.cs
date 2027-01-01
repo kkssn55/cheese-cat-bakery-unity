@@ -240,6 +240,116 @@ namespace CheeseCat.Tests
             Read(s.Snapshot());
         }
 
+        [TestCase(0,40,0,3,0,false)]
+        [TestCase(2,40,0,3,0,false)]
+        [TestCase(0,6,0,1,0,false)]
+        [TestCase(0,4,0,1,0,true)]
+        [TestCase(0,0,0,1,0,true)]
+        [TestCase(0,3,1,0,2,false)]
+        [TestCase(0,40,5,1,0,false)]
+        [TestCase(0,40,6,0,0,false)]
+        public void PriceSupplyQuotesOnlyTheFirstTrayAndCannotSubmitAnOrder(
+            int paid,int cash,int other,int batch,int gold,bool sample)
+        {
+            var start=Begin(paid);
+            var b=start.Snapshot();
+            b.stock[2]=b.made[2]=other;
+            b.materials+=other*start.Cost(ShopMenu.Get(Bread.Croissant));
+            b.opening=(b.cash=cash)+b.materials;
+            var s=Read(b);
+            var quote=s.SupplyAtCounter(Bread.Cheese);
+            Assert.That(quote.Ready==paid && quote.FreeSpace==6-paid-other);
+            Assert.That(quote.Batch==batch && quote.MissingGold==gold && quote.FreeSample==sample);
+            Assert.That(quote.Short(0)==0 && quote.FirstTray(paid)==0 &&
+                quote.FirstTray(paid+1)==System.Math.Min(batch,1));
+            for (int tag=70;tag<=160;tag+=10)
+            {
+                var demand=s.Estimate(Bread.Cheese,tag);
+                Assert.That(quote.Short(demand.Buyers),Is.EqualTo(demand.Uncovered));
+                Assert.That(quote.FirstTray(demand.Buyers),Is.EqualTo(System.Math.Min(batch,demand.Uncovered)));
+            }
+            Assert.That(s.SupplyAtCounter(Bread.None),Is.EqualTo(default(PriceSupply)));
+            Assert.That(s.SupplyAtCounter(Bread.Cake),Is.EqualTo(default(PriceSupply)));
+            Assert.That(s.Cash==cash && s.Count==0 && s.Space==6-paid-other && s.Sample==sample);
+            Assert.That(s.Stock(Bread.Cheese)==paid && s.Stock(Bread.Croissant)==other);
+            Assert.That(Read(s.Snapshot()).SupplyAtCounter(Bread.Cheese),Is.EqualTo(quote));
+        }
+
+        [Test]
+        public void CheeseSampleCannotBeQuotedForAnyOtherRecipe()
+        {
+            var b=Begin(0).Snapshot();
+            b.cash=b.opening=0;
+            var shop=Read(b);
+            var roll=shop.SupplyAtCounter(Bread.Croissant);
+            Assert.That(shop.Sample && roll.Batch==0 && !roll.FreeSample);
+            Assert.That(roll.MissingGold,Is.EqualTo(shop.BatchCost(ShopMenu.Get(Bread.Croissant),1)));
+            var help=shop.SupplyAtCounter(Bread.Cheese);
+            Assert.That(help.FreeSample && help.Batch==1 && help.FirstTray(4)==1);
+            Assert.That(shop.Sample && shop.Cash==0);
+        }
+
+        [Test]
+        public void APositiveAutomaticGoalDoesNotCreatePreparedStockOrSpace()
+        {
+            var start=Begin(1);
+            var b=start.Snapshot();
+            b.stock[2]=b.made[2]=5;
+            b.materials+=5*start.Cost(ShopMenu.Get(Bread.Croissant));
+            b.opening=b.cash+b.materials;
+            var s=Read(b);
+            Assert.That(s.PostMenu(Cheese) && s.SetGoal(Bread.Cheese,3));
+            var run=new ShopRun(s);
+            run.Automate(true);
+            var plan=s.Estimate(Bread.Cheese,90);
+            var quote=s.SupplyAtCounter(Bread.Cheese);
+            Assert.That(plan.Covered==plan.Buyers && plan.Covered>1);
+            Assert.That(quote.Ready==1 && quote.Short(plan.Buyers)==plan.Buyers-1);
+            Assert.That(quote.Batch==0 && quote.FreeSpace==0);
+            run.Automate(false);
+            var manual=s.SupplyAtCounter(Bread.Cheese);
+            Assert.That(s.Estimate(Bread.Cheese,90).Covered==1 && !manual.Automatic);
+            Assert.That(quote.Automatic && quote.Target==3 && manual.Batch==0 && manual.Ready==quote.Ready);
+        }
+
+
+        [TestCase(0,0,0)]
+        [TestCase(0,1,1)]
+        [TestCase(1,1,0)]
+        [TestCase(2,1,0)]
+        [TestCase(1,3,2)]
+        [TestCase(0,6,3)]
+        public void PriceQuoteDoesNotPromiseARefillBeyondTheAutomaticGoal(int paid,int target,int first)
+        {
+            var s=Begin(paid);
+            var run=new ShopRun(s);
+            Assert.That(s.PostMenu(Cheese) && s.SetGoal(Bread.Cheese,target));
+            run.Automate(true);
+            var quote=s.SupplyAtCounter(Bread.Cheese);
+            Assert.That(quote.ToTarget==System.Math.Max(0,target-paid) && quote.Automatic);
+            Assert.That(quote.FirstTray(6),Is.EqualTo(first));
+            Assert.That(quote.FirstTray(paid),Is.Zero);
+            Assert.That(quote.FirstTray(6),Is.EqualTo(s.Refill().Count));
+            Assert.That(s.Count==0 && s.Reserved(Bread.Cheese)==paid && s.Goal(Bread.Cheese)==target);
+            run.Automate(false);
+            var manual=s.SupplyAtCounter(Bread.Cheese);
+            Assert.That(manual.FirstTray(6)==3 && manual.Batch==quote.Batch && !manual.Automatic);
+        }
+
+        [Test]
+        public void FreeFlourOnAPriceSlipStillNeedsAHandAtTheMill()
+        {
+            var start=Begin(0).Snapshot();
+            start.cash=start.opening=0;
+            var s=Read(start);
+            var run=new ShopRun(s);
+            Assert.That(s.PostMenu(Cheese) && s.SetGoal(Bread.Cheese,1));
+            run.Automate(true);
+            var quote=s.SupplyAtCounter(Bread.Cheese);
+            Assert.That(quote.FreeSample && quote.Batch==1 && quote.MissingGold==0);
+            Assert.That(s.Refill().Count==0 && run.CanAskMill && s.Sample && !s.UsingSample);
+        }
+
         [TestCase(0,0,0)]
         [TestCase(5,40,1)]
         [TestCase(6,40,0)]
@@ -336,6 +446,9 @@ namespace CheeseCat.Tests
             run.Automate(true);
             var current=s.EstimateBoard(Cheese);
             Assert.That(dough>0 && current.Buyers>dough && current.Covered==dough);
+            var quote=s.SupplyAtCounter(Bread.Cheese);
+            Assert.That(quote.Ready==dough && quote.Short(current.Buyers)==current.Uncovered &&
+                quote.FreeSpace==s.Capacity-dough && quote.FirstTray(dough)==0);
             Assert.That(current.CoveredMargin==dough*5 && current.UncoveredMargin==current.Margin-dough*5);
             var more=s.EstimateBoard(Cheese,refill:Cheese);
             Assert.That(more.Covered==current.Buyers && more.Margin==current.Margin && more.Uncovered==0);

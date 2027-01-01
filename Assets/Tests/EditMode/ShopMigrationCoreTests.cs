@@ -185,6 +185,19 @@ namespace CheeseCat.Tests
                         shop.Cash==5225 && !shop.ClaimTransfer());
         }
 
+        [TestCase("V5Posted")]
+        [TestCase("V5Closed")]
+        public void PriceSupplyPreviewLeavesTransferredMaterialsInThePantry(string source)
+        {
+            var s=Read(source).Store;
+            int cash=s.Cash, supplies=s.Transfer.supplies;
+            var tray=s.SupplyAtCounter(Bread.Cheese);
+            Assert.That(tray.Ready==s.Reserved(Bread.Cheese) && tray.FreeSpace==s.Space);
+            Assert.That(tray.MissingGold==0 && !tray.FreeSample);
+            Assert.That(tray.Batch==System.Math.Min(s.Space,s.BatchLimit));
+            Assert.That(s.Transfer.supplies==supplies && supplies==150 && s.Cash==cash);
+        }
+
         [TestCase("V5Posted", 5145, 80, 1)]
         [TestCase("V5Closed", 5085, 390, 2)]
         [TestCase("V5Collected", 5475, 0, 2)]

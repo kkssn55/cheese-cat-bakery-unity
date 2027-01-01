@@ -59,6 +59,39 @@ namespace CheeseCat
         }
     }
 
+    // A price preview includes paid dough, the oven and delivery in Ready.
+    // Limits are for this recipe alone, not a promise about the cook's queue.
+    public readonly struct PriceSupply
+    {
+        public readonly int Ready, FreeSpace, TrayLimit, Affordable, MissingGold, Target;
+        public readonly bool FreeSample, Automatic;
+        // A positive target limits the first refill, not the whole day.
+        // A free sample is a separate manual request, even in automatic mode.
+        public int Batch => Math.Min(FreeSpace,FreeSample ? 1 : Affordable);
+
+        internal PriceSupply(int ready,int space,int limit,int affordable,int missingGold,bool sample,
+            bool automatic,int target)
+        {
+            Ready=ready;
+            FreeSpace=space;
+            TrayLimit=limit;
+            Affordable=affordable;
+            MissingGold=missingGold;
+            FreeSample=sample;
+            Automatic=automatic;
+            Target=target;
+        }
+
+        public int Short(int buyers) => Math.Max(0,buyers-Ready);
+        public int ToTarget => Math.Max(0,Target-Ready);
+
+        public int FirstTray(int buyers)
+        {
+            int quantity=Math.Min(Short(buyers),Batch);
+            return Automatic && !FreeSample ? Math.Min(quantity,ToTarget) : quantity;
+        }
+    }
+
     public enum MenuChoice { Neither, Keep, Change }
 
     // A positive difference always favours the alternative. A yellow key may
@@ -451,6 +484,19 @@ namespace CheeseCat
             id==Special && id==Wanted && price<=Limit && Cash<MaxCash-price ? 1 : 0;
 
         bool HasTicket(int index) => index==Completed && (WindowPick!=Bread.None || Customer==BuyerStep.Looking || Customer==BuyerStep.Waiting);
+
+        // Use the same side of closing time as Estimate. Moving the price
+        // slider doesn't change these constraints, so quote only on entry.
+        public PriceSupply SupplyAtCounter(Bread id)
+        {
+            if (!Continuous || !Known(id)) return default;
+            if (PreviewTomorrow) return NextCounter().SupplyAtCounter(id);
+            var recipe=ShopMenu.Get(id);
+            bool sample=id==Bread.Cheese && Sample;
+            int shortage=sample ? 0 : Math.Max(0,BatchCost(recipe,1)-Cash);
+            return new PriceSupply(Reserved(id),Space,BatchLimit,Affordable(recipe),shortage,sample,
+                Automatic,Goal(id));
+        }
 
         public MenuEstimate Estimate(Bread id,int percent,bool recommend=false)
         {

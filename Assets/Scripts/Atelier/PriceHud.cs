@@ -255,6 +255,26 @@ namespace CheeseCat.Atelier
             return $"{revenue} · 재료비 {Signed(difference.Materials)} · 이익 {Signed(difference.Margin)}골드";
         }
 
+        static string SupplyNote(PriceSupply supply,int buyers,string over)
+        {
+            int missing=supply.Short(buyers);
+            string count=$"{missing}개 더 필요 · ";
+            if (supply.FreeSpace==0) return count+"진열 자리 없음"+over;
+            if (supply.MissingGold>0) return count+$"재료비 {supply.MissingGold}골드 부족"+over;
+            if (supply.FreeSample) return count+"무료 반죽 1개 직접 요청"+over;
+            if (supply.Automatic && supply.ToTarget==0)
+                return count+$"목표 {supply.Target}개 · 판매 후 보충"+over;
+            int first=supply.FirstTray(buyers);
+            if (first<missing)
+            {
+                if (supply.Automatic && first==supply.ToTarget) return count+$"목표까지 {first}개"+over;
+                if (first==supply.TrayLimit) return count+$"한 판 최대 {first}개"+over;
+                if (first==supply.FreeSpace) return count+$"빈자리 {first}개"+over;
+                return count+$"잔액으로 {first}개 가능"+over;
+            }
+            return $"준비 {supply.Ready}개 · {missing}개 더 필요"+over;
+        }
+
         string YesterdayComparison(Bread id,BudgetChoice offer)
         {
             var difference=new SalesComparison(offer.Keep,offer.Change,Store.Automatic);
@@ -312,12 +332,15 @@ namespace CheeseCat.Atelier
             float space=numbers;
             var quantities=new Text[2];
             var levels=new Image[2];
-            string sales=Store.Automatic && Store.Goal(id)==0 ? "판매 최대" : "구매 예상";
+            var supply=Store.SupplyAtCounter(id);
+            string sales=Store.Automatic ? "판매 최대" : "구매 의향";
+            Text earnings=null;
             for (int i=0;i<2;i++)
             {
                 float row=PreviewRow(i);
-                Label(Leaf,i==0 ? sales : "원가 뺀 이익",Theme.caption,edgeLeft+heading*.5f,row,heading,TextRow,
+                var caption=Label(Leaf,i==0 ? sales : "",Theme.caption,edgeLeft+heading*.5f,row,heading,TextRow,
                     TextAnchor.MiddleRight);
+                if (i==1) earnings=caption;
                 quantities[i]=Label(Leaf,"",Theme.body,column+numbers*.5f,row,numbers,TextRow,TextAnchor.MiddleLeft);
                 var rail=Gauge(Leaf,i==0 ? "Buyers" : "Yield",w*.5f-pad-space*.5f,row,space,
                     Theme.gaugeHeight,Pigment.Cream200);
@@ -327,25 +350,30 @@ namespace CheeseCat.Atelier
             var hint=Line("",PreviewNoteY,Theme.body);
             string comparison=compare ? YesterdayComparison(id,yesterday) : null;
             int percent=current;
-            System.Action<int> Trial(string name,int tick,int gold,string why)
+            System.Action<int> Trial(string name,int tick,int gold,string context,string why)
             {
                 string amount=$"{gold}골드 보기";
-                var button=HeaderKey(name,amount,()=>
+                var button=HeaderKey(name,null,()=>
                 {
                     int next=percent==tick ? current : tick;
                     bar.value=(next-BakeryBusiness.MinPercent)/10;
                 },LinkWidth+U(2*BakeryTheme.ReadingInset),PaperRole.Secondary);
-                var caption=Face(button).GetComponentInChildren<Text>();
+                var face=Face(button);
+                var source=Caption(face,context,Theme.caption,.06f,.5f,.94f,.84f);
+                source.color=Theme[Pigment.Cocoa600];
+                var caption=Caption(face,amount,Theme.smallButton,.06f,.16f,.94f,.5f);
                 var paper=Surface(button);
                 return value=>
                 {
+                    source.text=value==tick ? $"{posted}골드로" : context;
                     caption.text=value==tick ? "되돌리기" : amount;
                     paper.Hint=value==tick ? $"판매가 {posted}골드로 돌아가요" : why;
                 };
             }
-            var budget=compare ? Trial("Try budget",yesterday.Match,yesterday.Gold,"어제 놓친 주문의 예산으로 비교해요") : null;
+            var budget=compare ? Trial("Try budget",yesterday.Match,yesterday.Gold,"어제 예산",
+                "어제 놓친 주문의 예산으로 비교해요") : null;
             var demand=canTry ? Trial("Try demand",reachable,BakeryBusiness.TagPrice(id,reachable),
-                "손님이 살 수 있는 가격으로 비교해요") : null;
+                $"수요 {example.Buyers}명","손님이 살 수 있는 가격으로 비교해요") : null;
             var confirm=PreviewActions("Undo price","Apply price",()=>ChangeTag(id,percent),"지금 가격이에요");
             void Refresh(float value)
             {
@@ -359,6 +387,7 @@ namespace CheeseCat.Atelier
                 int buyers=ProjectedSales(plan), margin=ProjectedProfit(plan);
                 var difference=new SalesComparison(old,plan,Store.Automatic);
                 int delta=difference.Buyers, gain=difference.Margin;
+                earnings.text=supply.Short(buyers)>0 ? "보충 시 이익" : "원가 뺀 이익";
                 quantities[0].text=$"{buyers}/{plan.Requests}명"+(delta==0 || buyers==delta ? "" : $"  ({Signed(delta)})");
                 quantities[1].text=Count(margin)+"골드"+(gain==0 || margin==gain ? "" : $"  ({Signed(gain)})");
                 Level(levels[0],(float)buyers/Mathf.Max(1,plan.Requests),space,Theme.gaugeHeight);
@@ -376,9 +405,16 @@ namespace CheeseCat.Atelier
                 confirm(current==percent ? null : $"{price}골드로 바꾸기");
                 demand?.Invoke(percent);
                 budget?.Invoke(percent);
-                if (difference.MoreSalesForLessProfit && plan.Uncovered==0)
+                if (difference.MoreSalesForLessProfit)
                 {
                     hint.text=PriceBreakdown(difference);
+                    return;
+                }
+                int lost=plan.Requests-plan.Buyers;
+                string over=lost>0 ? $" · 예산 초과 {lost}명" : "";
+                if (supply.Short(buyers)>0)
+                {
+                    hint.text=SupplyNote(supply,buyers,over);
                     return;
                 }
                 if (compare && (percent==current || percent==yesterday.Match))
@@ -393,11 +429,8 @@ namespace CheeseCat.Atelier
                     hint.text=$"{plan.Requests}명 모두 예산 초과 · {nextPrice}골드면 {lower.Buyers}명"+more;
                     return;
                 }
-                int lost=plan.Requests-plan.Buyers;
-                string over=lost>0 ? $" · 예산 초과 {lost}명" : "";
                 hint.text=plan.Requests==0 ? (Store.PreviewTomorrow ? "내일은 이 빵을 찾는 손님이 없어요." : "오늘 이 빵을 찾는 손님이 더 없어요.") :
                     plan.Uncovered>0 && Store.Automatic ? $"수요 {plan.Buyers}명 · 목표 0개 · {plan.Uncovered}개 부족" :
-                    plan.Uncovered>0 ? $"전부 팔려면 {plan.Uncovered}개 더 구워요"+over :
                     Store.Cashier>=0 && percent>=130 ? "예산 120% 이상만 흥정"+over :
                     Store.Cashier>=0 ? "계산 담당이 손님 예산에 맞춰 팔아요." :
                     $"예상 매출 {Count(plan.Receipts)}골드"+over;

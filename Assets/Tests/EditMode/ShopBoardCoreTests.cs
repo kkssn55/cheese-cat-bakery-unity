@@ -192,6 +192,7 @@ namespace CheeseCat.Tests
             var before=s.Snapshot();
             var board=s.EstimateBoard(Cheese);
             var tag=s.Estimate(Bread.Cheese,130);
+            var supply=s.SupplyAtCounter(Bread.Cheese);
             var combo=s.EstimateBoard(Cheese,true);
             Assert.That(board.Requests,Is.EqualTo(7+s.NextRegulars+(moreTables ? 2 : 0)));
             var cheese=ShopMenu.Get(Bread.Cheese);
@@ -211,6 +212,7 @@ namespace CheeseCat.Tests
             Assert.That(s.Cost(cheese),Is.EqualTo(s.ForecastCost(cheese)));
             Assert.That(s.ForecastMilkCost,Is.EqualTo(s.MilkCost));
             Assert.That(s.Estimate(Bread.Cheese,130),Is.EqualTo(tag));
+            Assert.That(s.SupplyAtCounter(Bread.Cheese),Is.EqualTo(supply));
             Assert.That(s.EstimateBoard(Cheese),Is.EqualTo(board));
             Assert.That(s.EstimateBoard(Cheese,true),Is.EqualTo(combo));
             Assert.That(s.PostMenu(Cheese));
