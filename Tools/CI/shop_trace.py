@@ -632,6 +632,84 @@ def verify_supply(rows, fill):
           "Realized replacement margin disagrees with preview")
 
 
+def verify_stock_review(rows, change, till):
+    """The user's target must be the sole policy change on the third morning."""
+    check([r["event"] for r in rows] == ["day-three", "both-causes", "no-cost", "chosen",
+                                          "after-first", "day-four", "recorded"], "Missing review step")
+    first, opened, cancelled, chosen, sale, closed, receipt = rows
+    # The ledger pauses while the last guest is leaving. When it closes
+    # a final refill can still enter the oven at yesterday's expense.
+    check(till["event"] == "total" and till["day"] == 2 and till["completed"] == 8 and
+          till["opening"] == 45 and till["sales"] == 40 and till["cash"] == 45 + 40 - till["materials"],
+          "Different day-two ledger")
+    same(till, first, "targets", "stock", "price", "tags", "change")
+    check(first["previous"] == till["report"] and first["yesterdaySales"] == till["sales"],
+          "The final ticket changed after the ledger")
+    paid = first["yesterdayMaterials"] - till["materials"]
+    check(paid in (0, 4) and first["opening"] == till["cash"] - paid and
+          first["stock"][1:3] == [2, 0] and first["batch"] == first["count"] == 1 and
+          first["sales"] == first["materials"] == first["yesterdayPurchases"] ==
+          first["yesterdayAdjustment"] == first["yesterdayWages"] == 0,
+          "Lost or double-charged the overnight dough")
+    check(first["day"] == 3 and first["opening"] == 69 and first["previous"]["empty"] == 3 and
+          first["previous"]["tooDear"] == 1 and first["previous"]["stockMiss"] == 2 and
+          first["previous"]["priceMiss"] == 1 and first["yesterdaySales"] == 40 and
+          first["yesterdayMaterials"] == 16 and first["completed"] == 0, "Different first two days")
+    for r in rows:
+        check(r["automatic"] and r["menu"] == 0 and r["price"][1:3] == [0, -1] and
+              not any(r["tags"]) and not r["purchases"] and not r["missionGold"], "Another policy changed")
+        check(r["cash"] == r["opening"] + r["sales"] - r["materials"] >= 0 and
+              sum(r["stock"]) + r["count"] <= 6 and min(r["stock"]) >= 0 and r["count"] >= 0, "Inventory or cash drifted")
+        check(len(r["made"]) == len(r["sold"]) == len(r["stock"]) and
+              all(made - sold == left and sold >= 0 for made, sold, left in zip(r["made"], r["sold"], r["stock"])) and
+              sum(r["sold"]) == sum(r["sold"][1:3]) and sum(r["stock"]) == sum(r["stock"][1:3]) and
+              ((r["count"] == 0 and r["batch"] == 0) or (r["count"] > 0 and r["batch"] in (1, 2))),
+              "Unknown product or missing loaf")
+        check(r["sales"] == 10*r["sold"][1] + 14*r["sold"][2] and
+              sum(r["sold"]) + r["report"]["empty"] + r["report"]["tooDear"] == r["completed"],
+              "Missing or extra sale")
+    for r in (opened, cancelled, chosen):
+        same(opened, r, "day", "completed", "cash", "stock", "materials", "opening", "batch", "count",
+             "sales", "sold", "made", "report", "previous", "change")
+        same(first, r, "day", "opening", "previous", "yesterdaySales", "yesterdayMaterials",
+             "yesterdayPurchases", "yesterdayAdjustment", "yesterdayWages")
+    same(first, opened, "targets")
+    same(first, cancelled, "targets")
+    target = first["targets"].copy()
+    check(target[1:3] == [3, 0], "Wrong starting goal")
+    if change:
+        target[2] = 2
+    for r in (chosen, sale, closed, receipt):
+        check(r["targets"] == target, "Changed the wrong loaf or the target was lost")
+    check(sale["day"] == 3 and sale["completed"] > 0 and sale["previous"] == first["previous"],
+          "Sale rewrote day two")
+    same(closed, receipt, "previous", "yesterdaySales", "yesterdayMaterials", "opening", "yesterdayAdjustment",
+         "yesterdayWages", "yesterdayPurchases", "sales", "cash", "materials", "completed", "report")
+    check(not any(closed[k] for k in ("sales", "materials", "completed")) and
+          closed["cash"] == closed["opening"], "Sale before the first day-four order")
+    # Both runs have the same visitors and no negotiations. Only three
+    # croissants should change hands. Every paid ingredient must still be
+    # visible in a sale, the case or the batch in progress.
+    sold = (4, 3 if change else 0)
+    check(closed["previous"]["empty"] == (0 if change else 3) and
+          closed["previous"]["tooDear"] == 1 and
+          closed["yesterdaySales"] == 10*sold[0] + 14*sold[1], "Different sales after the decision")
+
+    def owned(row, bread):
+        return row["stock"][bread] + (row["count"] if row["batch"] == bread else 0)
+
+    used = [sold[b - 1] + owned(closed, b) - owned(first, b) for b in (1, 2)]
+    # On day two flour is on offer (4 and 5). On day three it is milk
+    # (4 and 6). The incoming dough was already paid for on day two.
+    check(min(used) >= 0 and closed["materials"] == 0 and
+          4*used[0] + 6*used[1] == closed["yesterdayMaterials"],
+          "Ingredients do not agree with the opening and closing trays")
+    check(closed["day"] == receipt["day"] == 4 and closed["completed"] == 0 and
+          closed["opening"] == first["opening"] + closed["yesterdaySales"] - closed["yesterdayMaterials"]
+          and not any(closed[k] for k in ("yesterdayAdjustment", "yesterdayPurchases", "yesterdayWages")),
+          "Posted the result more than once")
+
+
 def verify_invitation(rows, other):
     """Fresh 40-gold shop. Distinguish accepting mail from checkout.
 
@@ -691,6 +769,71 @@ LADDER = (
     ("pepper", 5, 200), ("park", 6, 440), ("florist", 0, 650),
     ("tea", 0, 850), ("return", 0, 0),
 )
+
+
+def verify_margin(rows, lower):
+    """Compare one price change. Separate sold-bread margin and money paid into inventory."""
+    events = "twenty baking first-day opening offer fewer-earnings unchanged chosen".split()
+    events += [f"guest-{i}" for i in range(1, 9)] + ["closed", "readback"]
+    check([r["event"] for r in rows] == events, "Missing customer or margin trial")
+    start, active, day_one, opening, offer, trial, undo, choice = rows[:8]
+    check(start["cash"] == 40 and not start["automatic"] and not start["materials"] and
+          not sum(start["stock"]) and start["regulars"] == 0, "Different opening")
+    check(active["automatic"] and day_one["day"] == 1 and day_one["completed"] == 5 and
+          opening["day"] == 2 and opening["previous"] == day_one["report"] and
+          opening["previous"]["priceMiss"] == 2 and opening["previous"]["refusedLimit"] == 14 and
+          opening["regulars"] == 1 and opening["yesterdaySales"] == 50 and opening["yesterdayMaterials"] == 46 and
+          opening["opening"] == opening["cash"] == 44 and opening["sales"] == opening["completed"] == 0,
+          "Wrong budget or missing regular")
+    for r in (trial, undo, choice):
+        same(offer, r, "day", "completed", "sales", "cash", "opening", "materials", "stock",
+             "made", "sold", "batch", "count", "previous", "report")
+    for r in (offer, trial, undo):
+        same(opening, r, "tags", "price", "change", "previous")
+    for i, r in enumerate(rows):
+        # 110% keeps a custom tag and a legacy high band. Exactly 80%
+        # uses only the low band. Never infer the exact tag from the band.
+        accepted = lower and i >= 7
+        check((r["tags"][2], r["price"][2]) == ((0, -1) if accepted else (110, 1)) and
+              r["automatic"] == (i > 0), "Wrong croissant posted")
+        check(r["menu"] == r["missionGold"] == r["purchases"] == r["visitGold"] == 0 and
+              r["targets"][1:3] == [3, 2] and not r["price"][1] and not r["tags"][1],
+              "Changed another policy")
+        check(r["cash"] == r["opening"] + r["sales"] - r["materials"] >= 0, "Money drift")
+        check(r["count"] >= 0 and ((r["count"] == 0 and r["batch"] == 0) or
+              (r["count"] > 0 and r["batch"] in (1, 2))) and
+              sum(r["stock"]) + r["count"] <= 6 and min(r["sold"] + r["stock"]) >= 0 and
+              all(m - s == left for m, s, left in zip(r["made"], r["sold"], r["stock"])),
+              "Missing stock or overfilled oven")
+    if lower:
+        c = choice["change"]
+        check((c["bread"], c["before"], c["after"], c["guests"]) == (2, 110, 80, 0), "Wrong sample")
+    else:
+        same(undo, choice, "change")
+    for i, r in enumerate(rows[8:16], 1):
+        cheese = sum(n <= i for n in (1, 4, 6, 8))
+        rolls = sum(n <= i for n in ((3, 5, 7) if lower else (3, 5)))
+        check(r["day"] == 2 and r["regulars"] == 1 and r["completed"] == i and
+              r["sold"][1:3] == [cheese, rolls] and r["report"]["empty"] == 0 and
+              cheese + rolls + r["report"]["tooDear"] == i and
+              r["report"]["premium"] == (0 if lower else 2*rolls) and
+              r["report"]["discounted"] == (4*rolls if lower else 0) and
+              r["sales"] == 10*cheese + (14 if lower else 20)*rolls, "Wrong receipt")
+    total, final, reopened = rows[-3:]
+    check(final["previous"] == total["report"] and final["yesterdaySales"] == total["sales"] and
+          final["day"] == 3 and final["completed"] == 0 and final["cash"] == final["opening"] ==
+          opening["opening"] + total["sales"] - final["yesterdayMaterials"] and
+          not any(final[k] for k in ("yesterdayPurchases", "yesterdayAdjustment", "yesterdayWages")),
+          "Different day-two trade")
+
+    def goods(r):
+        return [r["stock"][b] + (r["count"] if r["batch"] == b else 0) for b in (1, 2)]
+    paid = [s + end - begin for s, end, begin in zip(total["sold"][1:3], goods(final), goods(opening))]
+    check(goods(opening) == [2, 2] and goods(final) == ([0, 1] if lower else [2, 2]) and
+          goods(reopened) == goods(final) and min(paid) >= 0 and
+          4*paid[0] + 5*paid[1] == final["yesterdayMaterials"], "Cost differs from paid inventory")
+    same(final, reopened, "previous", "yesterdaySales", "yesterdayMaterials", "opening", "cash", "completed",
+         "yesterdayAdjustment", "yesterdayPurchases", "yesterdayWages")
 
 
 def verify_receipt_choice(rows, lower):

@@ -23,6 +23,208 @@ def capture(name):
 
 
 class HandheldReview(unittest.TestCase):
+    def test_yesterdays_receipt_shows_real_charges_and_the_last_missed_loaf(self):
+        cases = {r["case"]: r for r in table("review/read.tsv")}
+        sizes = {r["screen"]: r["safe"] for r in table("totals/sizes.tsv")}
+        views = table("review/screens.tsv")
+        self.assertEqual((len(cases), len(sizes), len(views)), (84, 12, 1008))
+        self.assertEqual({(r["size"], r["case"]) for r in views},
+                         {(s, c) for s in sizes for c in cases})
+        for r in views:
+            case, size = r["case"], r["size"]
+            with self.subTest(case=case, size=size):
+                self.assertEqual(r["page"], cases[case]["page"])
+                self.assertEqual(r["focus"], cases[case]["focus"])
+                self.assertEqual([float(r[k]) for k in ("left", "bottom", "right", "top")],
+                                 list(map(float, sizes[size].split("/"))))
+                self.assertGreaterEqual(float(r["touch"]), 56)
+                self.assertGreaterEqual(float(r["contrast"]), 4.5)
+                if size in ("1136x640", "2622x1206"):
+                    data = (ROOT / "review" / f"{size}-{case}.webp").read_bytes()
+                    self.assertEqual(hashlib.sha256(data).hexdigest(), r["webpSha256"])
+        self.assertEqual(sum(int(r["controls"]) for r in views), 401*12)
+        self.assertEqual(cases["misses"]["lines"], cases["cancel-price"]["lines"])
+        self.assertEqual(cases["repriced"]["lines"], cases["cancel-goal"]["lines"])
+        self.assertEqual(cases["profit"]["lines"], cases["close"]["lines"])
+        self.assertIn("빵값 13골드 · 예산 12골드", cases["restored"]["lines"])
+        self.assertIn("오늘 12골드 · 구매 의향 0/5명", cases["restored"]["lines"])
+        self.assertIn("원인별 마지막 주문", cases["misses"]["lines"])
+        self.assertIn("준비 1개 · 보충 목표 2개", cases["paid-dough"]["lines"])
+        self.assertIn("이전 장부에는 빵 이름이 없어요", cases["old"]["lines"])
+        self.assertIn("빵 이름이 남아 있지 않아요", cases["missing-price"]["lines"])
+        self.assertNotIn("가격 비교", cases["missing-price"]["lines"])
+        self.assertNotIn("보충 목표 보기", cases["missing-stock"]["lines"])
+        self.assertEqual(cases["automatic"]["focus"], "Review stock")
+        self.assertEqual(cases["unfunded"]["focus"], "Review price")
+        self.assertEqual(cases["off-menu"]["focus"], "Review price")
+        self.assertIn("오늘 메뉴에 없음", cases["off-menu"]["lines"])
+        for key in ("single-stock", "rivals", "cake"):
+            self.assertEqual(cases[key]["focus"], "-")
+        for key, amount in (("statement", "+43"), ("transfer", "+34"), ("loss-bill", "-2,148,483,847"),
+                            ("surplus-bill", "+2,148,483,647"), ("transferred-bill", "-1,000,200")):
+            self.assertIn(f"어제 이익  {amount}골드", cases[key]["lines"])
+        for item in ("82골드", "39골드", "재료비 32골드", "급여 7골드", "팁 1골드 포함",
+                     "우유 2잔 · 8골드 포함", "투자 30골드는 별도예요."):
+            self.assertIn(item, cases["statement"]["lines"])
+        self.assertIn("이관 조정 -9골드", cases["transfer"]["lines"])
+        self.assertIn("판매 없음", cases["negative"]["lines"])
+        self.assertIn("빵 재료비는 반죽을 시작한 날에 내요.", cases["negative"]["lines"])
+        self.assertIn("오늘로 넘긴 빵 없음", cases["empty"]["lines"])
+        self.assertIn("급여 7골드", cases["wages"]["lines"])
+        self.assertIn("급여는 영업일이 바뀔 때 정산해요.", cases["wages"]["lines"])
+        self.assertIn("어제 매출이 모두 이익으로 남았어요.", cases["sales"]["lines"])
+        self.assertIn("어제는 매출과 영업 비용이 없었어요.", cases["nothing"]["lines"])
+        self.assertIn("우유 1잔 · 4골드 포함", cases["tea"]["lines"])
+        self.assertIn("팁 1골드 포함", cases["bonus"]["lines"])
+        self.assertIn("직접 서빙 1명", cases["bonus"]["lines"])
+        bills = [row for row in cases.values() if row["lines"].startswith("어제 이익  ")]
+        self.assertEqual(len(bills), 18)
+        for row in bills:
+            self.assertIn("오늘로 넘긴 빵", row["lines"])
+            for zero in ("팁 0골드 포함", "우유 0잔 · 0골드 포함", "급여 0골드", "직접 서빙 0명"):
+                self.assertNotIn(zero, row["lines"].split(" | "))
+
+    def test_demand_preview_and_stock_share_the_same_touch_grid(self):
+        lines = {r["case"]: r["lines"].split(" | ") for r in table("review/read.tsv")}
+        self.assertEqual(lines["tags"], lines["reset"])
+        self.assertEqual(lines["tags"][-2:], ["돌아가기", "변경 없음"])
+        self.assertEqual(lines["trial"][-2:], ["취소", "12골드로 바꾸기"])
+        self.assertEqual(lines["afford"][5:8], ["3/5명", "원가 뺀 이익", "18골드"])
+        self.assertEqual(lines["afford"][-1], "10골드로 바꾸기")
+        self.assertIn("보유 30골드   ·   3개 구우면 15골드 필요", lines["trial-goal"])
+        self.assertEqual(lines["trial-goal"][-2:], ["취소", "목표 3개로 변경"])
+        self.assertEqual(lines["lower"][5:8], ["13/17명", "원가 뺀 이익", "1,532골드"])
+        self.assertEqual(lines["next-cake"][5], "3/16명")
+        for stop in range(10):
+            amount = 84 + 12*stop
+            self.assertIn("판매가 192골드" if stop == 9 else f"192 → {amount}골드", lines[f"cake-{stop}"][1])
+        self.assertEqual(lines["reduce"], lines["unreduced"])
+        self.assertIn("어제 예산 14골드면 1개 더 팔아도 이익은 3골드 줄어요", lines["reduce"])
+        self.assertIn("매출 +2 · 재료비 +5 · 이익 -3골드", lines["reduced"])
+        self.assertIn("되돌리기", lines["reduced"])
+        self.assertEqual(lines["reduced"][-1], "14골드로 바꾸기")
+        keys = {}
+        for r in table("review/actions.tsv"):
+            group = keys.setdefault((r["size"], r["case"]), {})
+            self.assertNotIn(r["key"], group)
+            group[r["key"]] = (r["state"], *(float(r[k]) for k in ("x", "y", "width", "height")))
+        prices = ("Cheaper", "Dearer", "Selling price", "Undo price", "Apply price", "Close page")
+        goals = ("Fewer loaves", "More loaves", "Target stock", "Keep target", "Set target", "Close page")
+        self.assertEqual(len(keys), 12*10)
+        for size in (r["screen"] for r in table("totals/sizes.tsv")):
+            with self.subTest(size=size):
+                self.assertEqual(keys[size, "tags"], keys[size, "reset"])
+                self.assertEqual(keys[size, "cake-0"]["Cheaper"][0], "off")
+                self.assertEqual(keys[size, "cake-9"]["Dearer"][0], "off")
+                self.assertEqual(keys[size, "afford"]["Apply price"][0], "on")
+                self.assertEqual(keys[size, "high"]["Apply price"][0], "off")
+                for price, goal, enabled in (("tags", "goal", "off"), ("trial", "trial-goal", "on")):
+                    for p, g in zip(prices, goals):
+                        self.assertEqual(keys[size, price][p], keys[size, goal][g])
+                    self.assertEqual(keys[size, price]["Apply price"][0], enabled)
+
+    def test_the_last_customer_budget_may_not_clear_todays_orders(self):
+        for mode, lower in (("historical", False), ("affordable", True)):
+            sale = capture(f"review/{mode}")
+            shop_trace.verify_receipt_choice(sale, lower)
+            with self.assertRaises(RuntimeError):
+                shop_trace.verify_receipt_choice(sale, not lower)
+            self.assertEqual(sale[-1]["opening"], 66 if lower else 48)
+            self.assertEqual(sale[3]["previous"]["refusedLimit"], 12)
+            self.assertEqual(sale[10]["sold"][1], 3 if lower else 0)
+            for event, patch in (("no-payment", {"sales": 10, "cash": 32}),
+                                 ("posted", {"previous": sale[-1]["previous"]}),
+                                 ("sold-today", {"completed": 6}),
+                                 ("next-receipt", {"yesterdayWages": 7}),
+                                 ("result", {"cash": 116, "opening": 116})):
+                altered = [dict(r, **patch) if r["event"] == event else r for r in sale]
+                with self.subTest(mode=mode, event=event), self.assertRaises(RuntimeError):
+                    shop_trace.verify_receipt_choice(altered, lower)
+
+    def test_full_session_markers_locate_preview_choice_and_next_receipt(self):
+        for pair, keys in (
+            (("historical", "affordable"), ("proposed", "posted", "first-outcome", "result")),
+            (("steady", "reduce"), ("read-volume", "fewer-earnings", "chosen", "statement")),
+            (("holdzero", "restock"), ("both-causes", "no-cost", "chosen", "third-profit")),
+        ):
+            for route in pair:
+                with self.subTest(route=route):
+                    timing = table(f"review/{route}-time.tsv")
+                    self.assertEqual(timing[0]["event"], "ready")
+                    start = float(timing[0]["videoSeconds"])
+                    events = []
+                    previous = -1
+                    for mark in timing:
+                        elapsed = float(mark["gameWallSeconds"])
+                        self.assertGreaterEqual(elapsed, previous)
+                        self.assertAlmostEqual(float(mark["videoSeconds"]), start+elapsed, delta=.002)
+                        previous = elapsed
+                        if mark["event"] in keys:
+                            events.append(mark["event"])
+                    self.assertEqual(tuple(events), keys)
+
+    def test_one_extra_sale_leaves_less_bread_even_with_more_cash(self):
+        lines = {r["case"]: r["lines"].split(" | ") for r in table("review/read.tsv")}
+        net = []
+        for mode, case, lower in (("steady", "kept", False), ("reduce", "cut", True)):
+            sale = capture(f"review/{mode}")
+            shop_trace.verify_margin(sale, lower)
+            with self.assertRaises(RuntimeError):
+                shop_trace.verify_margin(sale, not lower)
+            closed = sale[-1]
+            inventory = sum(closed["stock"]) + closed["count"]
+            paid = closed["yesterdayMaterials"]
+            earned = closed["yesterdaySales"] - paid
+            self.assertEqual(lines[case][0], f"어제 이익  +{earned}골드")
+            self.assertIn(f"재료비 {paid}골드", lines[case])
+            self.assertEqual(lines[case][-3:-1], [f"오늘로 넘긴 빵 {inventory}개", "작업 중인 빵 포함"])
+            self.assertEqual(closed["cash"], 108 if lower else 98)
+            # Price the remaining inventory at day two's rates, only for
+            # this pair. Both shops started with the same two of each loaf.
+            self.assertEqual(closed["batch"], 2)
+            saved = 4*closed["stock"][1] + 5*(closed["stock"][2]+closed["count"])
+            net.append(earned+saved)
+            for event, patch in (("opening", {"regulars": 0}),
+                                 ("fewer-earnings", {"sales": 14, "cash": 58}),
+                                 ("unchanged", {"price": [0]*len(closed["price"])}),
+                                 ("guest-4", {"report": sale[8]["report"]}),
+                                 ("guest-8", {"count": -1}),
+                                 ("closed", {"yesterdayMaterials": paid+1}),
+                                 ("readback", {"count": 0, "batch": 0})):
+                altered = [dict(r, **patch) if r["event"] == event else r for r in sale]
+                with self.subTest(mode=mode, event=event), self.assertRaises(RuntimeError):
+                    shop_trace.verify_margin(altered, lower)
+        self.assertEqual(net[1]-net[0], -3)
+
+    def test_stock_decision_changes_only_the_next_day_and_never_refunds_paid_dough(self):
+        for name, change in (("holdzero", False), ("restock", True)):
+            sales = capture(f"review/{name}-sales")
+            review = capture(f"review/{name}")
+            till = sales[-1]
+            shop_trace.verify_supply(sales, False)
+            shop_trace.verify_stock_review(review, change, till)
+            with self.assertRaises(RuntimeError):
+                shop_trace.verify_stock_review(review, not change, till)
+            self.assertEqual(review[0]["opening"], 69)
+            self.assertEqual(review[-1]["yesterdaySales"], 82 if change else 40)
+            self.assertEqual(review[-1]["previous"]["empty"], 0 if change else 3)
+            for event, patch in (
+                ("day-three", {"count": 0}),
+                ("day-three", {"yesterdayMaterials": 12, "opening": 73, "cash": 73}),
+                ("no-cost", {"sales": 10, "cash": 79}),
+                ("chosen", {"materials": 4, "cash": 65}),
+                ("chosen", {"targets": [0]*len(review[0]["targets"])}),
+                ("after-first", {"price": [0]*len(review[0]["price"])}),
+                ("after-first", {"sold": [0]*len(review[0]["sold"])}),
+                ("day-four", {"yesterdayMaterials": review[-1]["yesterdayMaterials"]+4}),
+                ("day-four", {"count": review[-2]["count"]+1}),
+                ("recorded", {"yesterdayWages": 7}),
+                ("recorded", {"missionGold": 8}),
+            ):
+                altered = [dict(r, **patch) if r["event"] == event else r for r in review]
+                with self.subTest(change=change, at=event, patch=patch), self.assertRaises(RuntimeError):
+                    shop_trace.verify_stock_review(altered, change, till)
+
     def test_each_ledger_card_matches_sales_while_turning_pages(self):
         rows = table("ledger/runs.tsv")
         by_size = {r["screen"] for r in table("totals/sizes.tsv")}

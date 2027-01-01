@@ -18,8 +18,12 @@ import time
 import numpy as np
 from PIL import Image
 from Xlib import X, display
-from shop_trace import (read_both, verify_break, verify_carry, verify_counter, verify_discount, verify_display, verify_invitation, verify_kitchen, verify_market,
-                        verify_mill, verify_opening, verify_payment, verify_receipt_choice, verify_recovery, verify_register, verify_staffing, verify_signs, verify_supply, verify_ticket, verify_waiting)
+from shop_trace import (
+    read_both, verify_break, verify_carry, verify_counter, verify_discount, verify_display, verify_invitation,
+    verify_kitchen, verify_margin, verify_market, verify_mill, verify_opening, verify_payment,
+    verify_receipt_choice, verify_recovery, verify_register, verify_signs, verify_staffing, verify_stock_review,
+    verify_supply, verify_ticket, verify_waiting,
+)
 import village_audio
 
 SIZE = (852, 393)
@@ -40,9 +44,11 @@ CHEESE = (244, 158)
 CROISSANT = (426, 158)
 GOAL = (244, 322)
 PROMOTE = (426, 322)
-RAISE_PRICE = (667, 150)
-CANCEL_VALUE = (290, 334)
-APPLY_VALUE = (562, 334)
+PREVIEW_Y = 163
+TRY_DEMAND = (463, 72)
+RAISE_PRICE = (667, PREVIEW_Y)
+CANCEL_VALUE = (290, 321)
+APPLY_VALUE = (562, 321)
 MISSION = (90, 115)
 TODAY = (491, 87)
 # The shop starts with six display slots. A price uses ten notches,
@@ -541,17 +547,17 @@ class Shop:
         record("forecast", lambda b: b["completed"] == 5 and b["day"] == 1)
         time.sleep(1.3)
         self.tap("try-fill", (426, 249), .28, 1.55,
-                 ready=lambda: self.colour(QUANTITIES[1], 150, YELLOW))
+                 ready=lambda: self.colour(QUANTITIES[1], PREVIEW_Y, YELLOW))
         check_body = self.pixels(250, 130, 351, 52).astype(np.int16)
-        self.tap("twice", RAISE_PRICE, .28, 2, ready=lambda: self.colour(QUANTITIES[2], 150, YELLOW))
+        self.tap("twice", RAISE_PRICE, .28, 2, ready=lambda: self.colour(QUANTITIES[2], PREVIEW_Y, YELLOW))
         if np.mean(np.abs(check_body - self.pixels(250, 130, 351, 52))) < 1:
             raise RuntimeError("The replenishment slider did not move")
         record("trial", lambda b: b["targets"][2] == 0)
         self.tap("cancel-trial", (290, 313), .28, 1.4)
         record("cancelled", lambda b: b["targets"][2] == 0)
         if fill:
-            self.tap("try-again", (426, 249), .28, ready=lambda: self.colour(QUANTITIES[1], 150, YELLOW))
-            self.tap("set-two", RAISE_PRICE, .28, ready=lambda: self.colour(QUANTITIES[2], 150, YELLOW))
+            self.tap("try-again", (426, 249), .28, ready=lambda: self.colour(QUANTITIES[1], PREVIEW_Y, YELLOW))
+            self.tap("set-two", RAISE_PRICE, .28, ready=lambda: self.colour(QUANTITIES[2], PREVIEW_Y, YELLOW))
             self.tap("goal-only", (562, 313), .28, 2.4)
             latest = record("applied", lambda b: b["targets"][2] == 2)
         self.tap("restore-menu", (562, 305))
@@ -577,6 +583,58 @@ class Shop:
         record("total", lambda b: b["day"] == 2 and b["completed"] == 8)
         time.sleep(2)
         verify_supply(samples, fill)
+        return samples[-1]
+
+    def review_stock(self, home, change):
+        # A fresh run all the way to day three. Compare two otherwise
+        # identical shops after cancelling a trial in the real target sheet.
+        till = self.replenishment(home, False)
+        samples = []
+
+        def record(label, predicate, timeout=14):
+            book = self.book_after(home, predicate, label, timeout)
+            keys = ("day", "completed", "opening", "cash", "sales", "materials", "purchases", "automatic",
+                    "sold", "made", "stock", "price", "tags", "targets", "report", "previous", "missionGold",
+                    "yesterdaySales", "yesterdayMaterials", "yesterdayWages", "yesterdayPurchases",
+                    "yesterdayAdjustment", "batch", "count", "change")
+            row = {"event": label, "menu": book["dining"]["menu"], **{k: book[k] for k in keys}}
+            samples.append(row)
+            (self.out / "review.json").write_text(json.dumps(samples, indent=2) + "\n")
+            self.save(label)
+            print(label, book["day"], book["completed"], book["cash"], book["targets"][2],
+                  book["yesterdaySales"], book["previous"]["empty"], flush=True)
+            return row
+
+        self.tap("from-ledger", SHEET_EXIT, .23, .64)
+        record("day-three", lambda b: b["day"] == 3)
+        self.tap("open-policy", POLICY)
+        self.tap("open-review", (426, 165))
+        record("both-causes", lambda b: b["day"] == 3 and not b["completed"])
+        self.tap("second-profit", HEADER_LINK, settle=1.5)
+        self.tap("back-to-orders", (426, 320))
+        self.tap("direct-goal", (562, 320))
+        self.slide("two-trial", QUANTITIES[0], QUANTITIES[2])
+        self.tap("no-change", CANCEL_VALUE)
+        record("no-cost", lambda b: b["day"] == 3 and b["targets"][2] == 0)
+        self.tap("retry", (562, 320))
+        self.slide("second-trial", QUANTITIES[0], QUANTITIES[2])
+        if change:
+            self.tap("change-target", APPLY_VALUE, .25, ready=self.recipe_visible)
+            self.tap("back-to-review", SHEET_EXIT)
+        else:
+            self.tap("keep-zero", CANCEL_VALUE)
+        record("chosen", lambda b: b["day"] == 3 and b["targets"][2] == (2 if change else 0))
+        self.tap("to-policy", SHEET_EXIT)
+        self.tap("back-to-bakery", (667, 97), ready=lambda: self.colour(678, 34, MINT))
+        record("after-first", lambda b: b["day"] == 3 and b["completed"] >= 1, 55)
+        record("day-four", lambda b: b["day"] == 4, 224)
+        self.tap("show-result", POLICY)
+        self.tap("third-receipt", (426, 165))
+        record("recorded", lambda b: b["day"] == 4 and b["completed"] == 0)
+        self.tap("third-profit", HEADER_LINK, settle=1.8)
+        self.tap("close-detail", SHEET_EXIT)
+        self.tap("third-profit-again", HEADER_LINK, settle=1.6)
+        verify_stock_review(samples, change, till)
 
     def case_record(self, home, mode, samples, event, condition, timeout=14):
         book = self.book_after(home, condition, event, timeout)
@@ -664,10 +722,10 @@ class Shop:
         # The review protects two pending orders. Unlike the full 0..6
         # stock slider, its four stops are the quantities 2, 3, 4 and 5.
         def minimum():
-            return self.colour(QUANTITIES[0], 150, YELLOW)
+            return self.colour(QUANTITIES[0], PREVIEW_Y, YELLOW)
 
         self.tap("review", (491, 81), .30, 1.75, ready=minimum)
-        self.tap("more", RAISE_PRICE, .23, ready=lambda: self.colour(QUANTITIES[2], 150, YELLOW))
+        self.tap("more", RAISE_PRICE, .23, ready=lambda: self.colour(QUANTITIES[2], PREVIEW_Y, YELLOW))
         # The slider also has cream paper behind the quote probe. Wait
         # for its yellow apply key to disappear before tapping Review again.
         self.tap("cancel", CANCEL_VALUE, .32,
@@ -717,12 +775,12 @@ class Shop:
         self.tap("request", (616, 112), .18, 1.9)
         self.tap("refill", (647, 79), .18, 1.7)
         self.tap("two", RAISE_PRICE, .18, 1.6)
-        wait_for(lambda: self.colour(QUANTITIES[2], 150, YELLOW), "preview two loaves")
+        wait_for(lambda: self.colour(QUANTITIES[2], PREVIEW_Y, YELLOW), "preview two loaves")
         remember("preview", lambda b: b["automatic"])
         self.tap("cancel", CANCEL_VALUE, .2, 1.6)
         remember("cancelled", lambda b: True)
         self.tap("again", (647, 79), .2, 1.7)
-        wait_for(lambda: self.colour(QUANTITIES[1], 150, YELLOW), "cancel restored one loaf")
+        wait_for(lambda: self.colour(QUANTITIES[1], PREVIEW_Y, YELLOW), "cancel restored one loaf")
         self.tap("set-one", APPLY_VALUE, .2, .08)
         remember("one", lambda b: b["targets"][1] == 1)
         remember("charged", lambda b: b["materials"] == 5)
@@ -905,9 +963,71 @@ class Shop:
         self.tap("forecast", HEADER_LINK)
         for i in range(3):
             self.tap(f"raise-{i+1}", RAISE_PRICE, .15, .38)
-        self.tap(apply, (562, 334))
+        self.tap(apply, (562, 321))
         self.tap("return-calendar", SHEET_EXIT)
         self.tap("continue", SHEET_EXIT)
+
+    def margin(self, home, lower):
+        # Identical, empty shops. Try yesterday's budget twice and change
+        # just one posted price. Count refills after the final sale too.
+        mode = "reduce" if lower else "steady"
+        samples = []
+
+        def record(event, condition, timeout=15):
+            b = self.book_after(home, condition, event, timeout)
+            fields = ("day", "regulars", "completed", "cash", "opening", "sales", "materials", "purchases", "automatic",
+                      "stock", "sold", "made", "batch", "count", "targets", "missionGold", "visitGold",
+                      "report", "previous", "tags", "price", "change", "yesterdaySales", "yesterdayMaterials",
+                      "yesterdayPurchases", "yesterdayWages", "yesterdayAdjustment")
+            row = {"event": event, "menu": b["dining"]["menu"], **{k: b[k] for k in fields}}
+            samples.append(row)
+            (self.out / (mode + ".json")).write_text(json.dumps(samples, indent=2) + "\n")
+            print(event, b["day"], b["completed"], b["cash"], b["sales"], b["materials"], b["stock"][1:3],
+                  b["previous"]["refusedLimit"], b["batch"], b["count"], flush=True)
+            self.save(event)
+
+        self.open_recipe("policy", "croissant")
+        self.tap("compare-roll", HEADER_LINK)
+        self.tap("one-step", RAISE_PRICE, .24)
+        wait_for(lambda: self.colour(PRICES[4], PREVIEW_Y, YELLOW), "20-gold trial")
+        self.tap("publish", APPLY_VALUE, .31)
+        record("twenty", lambda b: b["tags"][2] == 110)
+        self.tap("leave-roll", SHEET_EXIT, .31, ready=self.book_visible)
+        self.tap("leave-book", SHEET_EXIT, .31, ready=lambda: self.colour(225, 45, MINT))
+        self.tap("start-auto", (741, 343), .30)
+        record("baking", lambda b: b["automatic"])
+        record("first-day", lambda b: b["completed"] == 5 and b["day"] == 1, 150)
+        record("opening", lambda b: b["day"] == 2)
+        self.tap("read-policy", POLICY)
+        self.tap("yesterday", (426, 165))
+        record("offer", lambda b: b["previous"]["refusedLimit"] == 14)
+        self.tap("read-volume", (426, 309), .3, 1.4)
+        wait_for(lambda: self.colour(PRICES[4], PREVIEW_Y, YELLOW), "old roll price")
+        self.tap("try-14", HEADER_LINK, .3, 1.6)
+        wait_for(lambda: self.colour(PRICES[1], PREVIEW_Y, YELLOW), "third buyer")
+        record("fewer-earnings", lambda b: b["tags"][2] == 110)
+        self.tap("undo", HEADER_LINK, .3, 1.3)
+        wait_for(lambda: self.colour(PRICES[4], PREVIEW_Y, YELLOW), "original margin")
+        record("unchanged", lambda b: b["tags"][2] == 110)
+        self.tap("again", HEADER_LINK, .3)
+        wait_for(lambda: self.colour(PRICES[1], PREVIEW_Y, YELLOW), "second trial")
+        if lower:
+            self.tap("accept", APPLY_VALUE, .3, ready=self.recipe_visible)
+            self.tap("orders", SHEET_EXIT)
+        else:
+            self.tap("cancel", CANCEL_VALUE, .3)
+        record("chosen", lambda b: b["price"][2] == -1 if lower else b["tags"][2] == 110)
+        self.tap("return", SHEET_EXIT)
+        self.tap("trade", (667, 97))
+        wait_for(lambda: self.colour(678, 34, MINT), "counter")
+        for n in range(1, 9):
+            record(f"guest-{n}", lambda b: b["completed"] == n and b["day"] == 2, 45)
+        record("closed", lambda b: b["day"] == 3)
+        self.tap("summary", POLICY)
+        self.tap("final", (426, 165))
+        self.tap("statement", HEADER_LINK, settle=1.8)
+        record("readback", lambda b: b["day"] == 3)
+        verify_margin(samples, lower)
 
     def yesterday(self, home, lower):
         # Start with no stock. Let a real trading day finish without
@@ -936,28 +1056,39 @@ class Shop:
         record("new-day", lambda b: b["day"] == 2, 14)
         time.sleep(.66)
         self.tap("policy", POLICY)
-        self.tap("receipt", (425, 215))
+        self.tap("receipt", (426, 165))
         record("last-budget", lambda b: b["day"] == 2 and b["previous"]["refusedLimit"] == 12)
-        self.tap("compare", (423, 316))
-        wait_for(lambda: self.colour(473, 149, YELLOW), "13 gold")
-        self.tap("try-12", (250, 68), .19, 1.42)
-        wait_for(lambda: self.colour(442, 149, YELLOW), "12-gold preview")
+        # Use the centre of the single, 56-point comparison action.
+        # Test both cancellation and a fresh trial before changing a tag.
+        self.tap("compare-first", (426, 309))
+        wait_for(lambda: self.colour(PRICES[6], PREVIEW_Y, YELLOW), "13 gold")
+        self.tap("preview-first", HEADER_LINK)
+        wait_for(lambda: self.colour(PRICES[5], PREVIEW_Y, YELLOW), "first 12-gold preview")
+        self.tap("cancel-first", CANCEL_VALUE)
+        self.tap("compare", (426, 309))
+        wait_for(lambda: self.colour(PRICES[6], PREVIEW_Y, YELLOW), "unchanged after cancelling")
+        self.tap("try-12", HEADER_LINK, .19, 1.42)
+        wait_for(lambda: self.colour(PRICES[5], PREVIEW_Y, YELLOW), "12-gold preview")
         record("no-payment", lambda b: b["tags"][1] == 130)
-        self.tap("undo-12", (250, 68))
-        wait_for(lambda: self.colour(473, 149, YELLOW), "13 gold after undo")
+        self.tap("undo-12", HEADER_LINK)
+        wait_for(lambda: self.colour(PRICES[6], PREVIEW_Y, YELLOW), "13 gold after undo")
         record("restored", lambda b: b["tags"][1] == 130)
-        self.tap("repeat-12", (250, 68))
+        self.tap("repeat-12", HEADER_LINK)
         if lower:
-            self.tap("eleven", (239, 149))
-            self.tap("ten", (239, 149), .19, 1.6)
-        wait_for(lambda: self.colour(379 if lower else 442, 149, YELLOW), "chosen price")
+            # Use the forecast action to the left of yesterday's budget.
+            self.tap("test-demand", TRY_DEMAND)
+            wait_for(lambda: self.colour(PRICES[3], PREVIEW_Y, YELLOW), "10 gold with buyers")
+            self.tap("restore-13", TRY_DEMAND)
+            wait_for(lambda: self.colour(PRICES[6], PREVIEW_Y, YELLOW), "13 gold from the trial")
+            self.tap("ten", TRY_DEMAND, .19, 1.6)
+        wait_for(lambda: self.colour(PRICES[3 if lower else 5], PREVIEW_Y, YELLOW), "chosen price")
         record("proposed", lambda b: b["tags"][1] == 130)
-        self.tap("apply", (539, 314))
+        self.tap("apply", APPLY_VALUE)
         chosen = 100 if lower else 120
         record("posted", lambda b: b["change"]["after"] == chosen)
-        self.tap("return", (588, 65))
-        self.tap("close-receipt", (615, 72))
-        self.tap("resume", (589, 91))
+        self.tap("return", SHEET_EXIT)
+        self.tap("close-receipt", SHEET_EXIT)
+        self.tap("resume", (667, 97))
         wait_for(lambda: self.colour(678, 34, MINT), "return to counter")
         record("first-outcome", lambda b: b["day"] == 2 and b["completed"] == 1, 42)
         record("sold-today", lambda b: b["day"] == 2 and b["completed"] == 7, 145)
@@ -966,8 +1097,10 @@ class Shop:
         record("result", lambda b: b["day"] == 3)
         time.sleep(1.4)
         self.save("end")
+        self.tap("receipts", (426, 165))
+        self.tap("profit", HEADER_LINK, settle=1.8)
+        self.tap("back-to-receipts", (426, 320))
         verify_receipt_choice(samples, lower)
-
 
     def decisions(self, home):
         # Keep the initial customer. Raise the price, accept one new customer's
@@ -1021,20 +1154,20 @@ class Shop:
         self.save("day-two")
 
     def slide(self, name, start, end):
-        wait_for(lambda: self.colour(start, 150, YELLOW), name + " initial handle")
-        self.move((start, 150))
+        wait_for(lambda: self.colour(start, PREVIEW_Y, YELLOW), name + " initial handle")
+        self.move((start, PREVIEW_Y))
         time.sleep(.17)
         self.mark(name + "-down")
         self.press(True)
         time.sleep(.23)
         for i in range(1, 21):
-            self.move((round(start + (end - start) * i / 20), 150))
+            self.move((round(start + (end - start) * i / 20), PREVIEW_Y))
             time.sleep(.032)
-        wait_for(lambda: self.colour(end, 150, (255, 179, 64), .28), name + " handle")
+        wait_for(lambda: self.colour(end, PREVIEW_Y, (255, 179, 64), .28), name + " handle")
         self.save(name + "-held")
         self.mark(name + "-up")
         self.press(False)
-        wait_for(lambda: self.colour(end, 150, YELLOW), name + " released handle")
+        wait_for(lambda: self.colour(end, PREVIEW_Y, YELLOW), name + " released handle")
         self.move(NEUTRAL)
         time.sleep(.46)
         self.save(name)
@@ -1065,7 +1198,7 @@ class Shop:
         self.slide("preview-full", QUANTITIES[2], QUANTITIES[6])
         self.tap("cancel", CANCEL_VALUE, .31)
         self.tap("back-target", GOAL, .31)
-        wait_for(lambda: self.colour(QUANTITIES[2], 150, YELLOW), "cancel left the old target")
+        wait_for(lambda: self.colour(QUANTITIES[2], PREVIEW_Y, YELLOW), "cancel left the old target")
         self.slide("preview-one", QUANTITIES[2], QUANTITIES[1])
         self.tap("set-one", APPLY_VALUE, .31)
         unchanged("target-one", [3, 1])
@@ -1079,7 +1212,7 @@ class Shop:
         self.slide("preview-cheese", PRICES[3], PRICES[8])
         self.tap("keep-price", CANCEL_VALUE, .32, ready=self.recipe_visible)
         self.tap("again", HEADER_LINK, .33)
-        wait_for(lambda: self.colour(PRICES[3], 150, YELLOW), "cancel left the old price")
+        wait_for(lambda: self.colour(PRICES[3], PREVIEW_Y, YELLOW), "cancel left the old price")
         self.slide("high-cheese", PRICES[3], PRICES[6])
         self.tap("apply-cheese", APPLY_VALUE, .32)
         b = snapshot("price-cheese", lambda b: b["change"]["after"] == 130 and b["change"]["bread"] == 1)
@@ -1466,6 +1599,9 @@ class Shop:
         elif "only-sale" in times:
             steps = ("bread-ready", "one-order", "same-budget", "same-quote", "only-sale", "next-order",
                      "real-cost", "four-seats")
+        elif "fewer-earnings" in times:
+            steps = ("twenty", "baking", "first-day", "opening", "offer", "read-volume", "fewer-earnings",
+                     "unchanged", "chosen", "guest-1", "guest-8", "closed", "statement", "readback")
         elif "next-receipt" in times:
             steps = ("first-refusal", "new-day", "last-budget", "no-payment", "restored", "proposed",
                      "posted", "first-outcome", "sold-today", "next-receipt", "result")
@@ -1486,6 +1622,9 @@ class Shop:
             steps = ("nine", "on", "estimate", "review", "cancel", "kept", "six", "sale", "second")
         elif "zero-cheese" in times:
             steps = ("zero-cheese", "enable", "request", "two", "cancel", "set-one", "making", "oven", "paid")
+        elif "third-receipt" in times:
+            steps = ("day-ledger", "both-causes", "second-profit", "direct-goal", "no-cost", "chosen",
+                     "after-first", "third-receipt", "third-profit")
         elif "two-menus" in times:
             steps = ("start-auto", "first-5", "two-menus", "restore-menu", "morning", "next-8", "day-ledger")
         elif "expanded" in times:
@@ -1590,7 +1729,7 @@ def exercise(exe, out, mode):
         with subprocess.Popen(command, env=env, stdout=subprocess.DEVNULL) as player:
             shop = None
             try:
-                if mode in ("settings", "ladder", "historical", "affordable", "signs", "ticket", "payment", "counter", "opening", "reprice", "once", "market", "decisions", "manual", "staffing", "rotation", "carry", "register", "invitation", "alternative", "waiting", "mill", "shelf", "sparse", "stocked", "recovery"):
+                if mode in ("settings", "ladder", "historical", "affordable", "steady", "reduce", "signs", "ticket", "payment", "counter", "opening", "reprice", "once", "market", "decisions", "manual", "staffing", "rotation", "carry", "register", "invitation", "alternative", "waiting", "mill", "shelf", "sparse", "stocked", "holdzero", "restock", "recovery"):
                     with village_audio.capture(env, Path(work), out, long_session=mode == "ladder"):
                         shop = Shop(out)
                         shop.focus(exe)
@@ -1607,6 +1746,8 @@ def exercise(exe, out, mode):
                                     {"wall": shop.wall, "events": shop.events}, indent=2) + "\n")
                         elif mode in ("historical", "affordable"):
                             shop.yesterday(home, mode == "affordable")
+                        elif mode in ("steady", "reduce"):
+                            shop.margin(home, mode == "reduce")
                         elif mode == "signs":
                             shop.signs(home)
                         elif mode == "ticket":
@@ -1631,6 +1772,8 @@ def exercise(exe, out, mode):
                             shop.waiting(home)
                         elif mode in ("sparse", "stocked"):
                             shop.replenishment(home, mode == "stocked")
+                        elif mode in ("holdzero", "restock"):
+                            shop.review_stock(home, mode == "restock")
                         elif mode == "recovery":
                             shop.recovery(home)
                         elif mode == "manual":
@@ -1671,7 +1814,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("player", type=Path, help="Linux player executable")
     parser.add_argument("out", type=Path, help="A new output directory")
-    parser.add_argument("mode", choices=["settings", "ladder", "historical", "affordable", "signs", "ticket", "payment", "counter", "opening", "latency", "reprice", "once", "market", "decisions", "manual", "staffing", "rotation", "carry", "register", "invitation", "alternative", "waiting", "mill", "shelf", "sparse", "stocked", "recovery"])
+    parser.add_argument("mode", choices=["settings", "ladder", "historical", "affordable", "steady", "reduce", "signs", "ticket", "payment", "counter", "opening", "latency", "reprice", "once", "market", "decisions", "manual", "staffing", "rotation", "carry", "register", "invitation", "alternative", "waiting", "mill", "shelf", "sparse", "stocked", "holdzero", "restock", "recovery"])
     args = parser.parse_args()
     exe = args.player.resolve(strict=True)
     if exe.name != "CheeseCatBakery.x86_64" or not os.access(exe, os.X_OK):
