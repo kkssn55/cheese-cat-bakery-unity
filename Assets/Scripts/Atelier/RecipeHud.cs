@@ -18,29 +18,45 @@ namespace CheeseCat.Atelier
             bool shortWallet=shown.MissingGold>0;
             var swap=shortWallet ? run.Alternative(shown) : default;
             var manual=shortWallet ? run.Alternative(shown,true) : default;
-            Grid(count,quick ? "미리 만들 빵" : "메뉴와 가격",!quick ? "빵을 눌러 가격과 목표 재고를 정해요." :
+            bool quoting=quick && run.CanPrepare;
+            bool full=quoting && Store.Space==0;
+            var hint=!quick ? "빵을 눌러 가격과 목표 재고를 정해요." :
                 run.Commission!=Bread.None ? Name(run.Commission)+" 한 개 · 진열까지 맡겼어요." :
+                !quoting ? "작업 중에는 레시피를 확인할 수 있어요." :
+                full ? FullShelfHint() :
                 shortWallet ? $"보유 {Store.Cash}골드 · 한 개 재료비를 보고 골라요." :
-                run.CanPrepare && Store.Customer==BuyerStep.Waiting && run.Ticket==TicketPrep.Missing ?
-                    "손님 주문 · "+Name(Store.Wanted)+"   만들 빵을 골라요." :
-                run.CanReserve ? "지금 하는 일을 마치고 다음 재료를 담아요." :
-                run.CanPrepare ? "빵을 고르면 재료를 담아요. 수량은 위에서 정해요." : "작업 중에는 레시피를 확인할 수 있어요.");
+                Store.Sample ? "치즈빵 한 개는 밀가루 가게에서 지원해요." :
+                Store.Customer==BuyerStep.Waiting && run.Ticket==TicketPrep.Missing ?
+                    "손님 주문 · "+Name(Store.Wanted)+"   한 판 재료비와 시간을 확인해요." :
+                run.CanReserve ? "다음 판 재료비예요. 빵을 누르면 예약해요." :
+                "한 판 재료비와 굽는 시간이에요. 빵을 골라요.";
+            Grid(count,quick ? "미리 만들 빵" : "메뉴와 가격",hint);
             var selected=quick && run.Commission!=Bread.None ? run.Commission :
                 shortWallet ? Bread.None : shown.Id!=Bread.None ? shown.Id : Store.Target.Id;
             if (quick)
             {
                 bool assigned=run.Commission!=Bread.None;
-                SplitLink("Batch",assigned ? "맡긴 빵" : "수량",
-                    assigned ? "내역" : TrayCount(shown)+"개",()=>ShowPage(Page.Portions));
+                var bowl=shown.Id!=Bread.None ? ShopMenu.Get(shown.Id) : run.Guide;
+                SplitLink("Batch",assigned ? "맡긴 빵" : bowl!=null ? BowlName(bowl) : "재료",
+                    assigned ? "내역" : "수량",()=>ShowPage(Page.Portions));
             }
             TopLink("Recipe mode",quick ? "가격과 목표" : "미리 준비",
                 ()=>ShowPage(quick ? Page.Book : Page.Prepare));
             for (int i=0;i<count;i++)
             {
                 var r=ShopMenu.All[i];
-                bool ready=quick && run.CanPrepare && Store.Known(r.Id);
-                RecipeCard(r,i,count,r.Id==selected,()=>
+                bool ready=quoting && Store.Known(r.Id);
+                var offer=r.Id==swap.Id ? swap : r.Id==manual.Id ? manual : shown;
+                var tray=ready ? run.PreviewTray(r.Id,r.Id,offer) : default;
+                RecipeCard(r,i,count,r.Id==selected && tray.Problem==BakeProblem.None,()=>
                 {
+                    if (ready && (!run.CanPrepare || !shown.Matches(run.BatchOffer) ||
+                        !tray.Matches(run.PreviewTray(r.Id,r.Id,offer))))
+                    {
+                        ShowPage(Page.Prepare);
+                        Notify("재료비와 주문을 다시 확인해요");
+                        return;
+                    }
                     if (ready && (r.Id==swap.Id || r.Id==manual.Id))
                     {
                         if (!swap.Matches(run.Alternative(shown)) || !manual.Matches(run.Alternative(shown,true)))
@@ -63,7 +79,7 @@ namespace CheeseCat.Atelier
                     }
                     else if (ready) ChooseBread(r.Id);
                     else Select(r.Id);
-                },shortWallet);
+                },tray,shortWallet);
             }
         }
 
@@ -87,7 +103,7 @@ namespace CheeseCat.Atelier
         static string SecretHint(Bread id) => id==Bread.Pudding ? "우유 힌트" : "밀가루 힌트";
 
         void RecipeCard(Recipe r,int index,int count,bool current,UnityEngine.Events.UnityAction tap,
-            bool showCost=false)
+            TrayQuote tray=default,bool showCost=false)
         {
             bool costing=page==Page.PickBread;
             bool listing=page==Page.Menu;
@@ -100,10 +116,8 @@ namespace CheeseCat.Atelier
             bool hidden=Concealed(r), locked=!Store.Available(r.Id);
             var icon=hidden ? art.Tool("star") : art.RecipePicture(r.Id);
             string name=hidden ? "숨은 레시피" : r.Name;
-            string price=page==Page.Supply ? (current ? "목표 1개" : "목표 0개") : listing ? $"목표 {Store.Goal(r.Id)}개" : costing ? QuoteBatch(r) : hidden ? SecretHint(r.Id) : locked ?
-                Count(r.UnlockCost)+"골드" : page==Page.Book ? $"목표 {Store.Goal(r.Id)}개" :
-                page==Page.Prepare && Store.Customer==BuyerStep.Waiting && r.Id==Store.Wanted &&
-                run.Ticket==TicketPrep.Missing ? $"주문 · {Store.Seconds(r)}초" : $"{Store.Seconds(r)}초";
+            // A locked lesson, a known recipe, and a new tray have different
+            // amounts. The page that owns the action also owns the amount.
             // Give the art the first column and the loaf name the next.
             // On small phones, use a full-width price row under both.
             float pad=U(BakeryTheme.Related);
@@ -112,54 +126,66 @@ namespace CheeseCat.Atelier
             float left=-CardW*.5f+pad;
             bool narrow=CardW<U(BakeryTheme.PriceMeasure) || recipeHeight<U(BakeryTheme.Navigation) || SmallScreenScale<1 || height/pixelsPerPoint<=Acceptance.CompactHeight;
             float d=narrow ? Mathf.Min(U(BakeryTheme.Loaf),recipeHeight*.5f,CardW*.17f) :
-                Mathf.Min(U(BakeryTheme.FeatureArt),recipeHeight-2*pad,CardW*.35f);
+                Mathf.Min(U(page==Page.Prepare || page==Page.Book ? BakeryTheme.SectionArt : BakeryTheme.FeatureArt),
+                    recipeHeight-2*pad,CardW*.35f);
             float textX=left+d+U(BakeryTheme.Tight);
             float textW=CardW*.5f-pad-textX;
             float baseY=Mathf.Min(line*.6f,(recipeHeight-line)*.5f-pad*.5f);
             var picture=Draw(face,icon,left+d*.5f,narrow ? baseY : 0,d,d);
-            if (locked)
-            {
-                picture.material=stock.Print(2,Pigment.Cocoa300);
-                float lockY=(recipeHeight-symbol)*.5f-pad;
-                Symbol(face,Theme.padlock,(CardW-symbol)*.5f-pad,narrow ? -lockY : lockY,
-                    symbol,Pigment.Cocoa600);
-            }
-            // Reserve the actual badge and its gap. On a narrow card
-            // the lock moves next to the price, clear of the loaf name.
+            if (locked) picture.material=stock.Print(2,Pigment.Cocoa300);
+            // Only a selection badge can now share the loaf's name line.
             float mark=narrow ? (current ? U(Theme.body) : 0) :
-                current || locked ? U(BakeryTheme.KeyArt+BakeryTheme.Tight) : 0;
+                current ? U(BakeryTheme.KeyArt+BakeryTheme.Tight) : 0;
             if (baseY+line*.5f<recipeHeight*.5f-mark) mark=0;
             Label(face,name,Theme.body,textX+(textW-mark)*.5f,baseY,textW-mark,line,TextAnchor.MiddleLeft);
             if (narrow)
             {
                 textX=left;
-                textW=CardW-2*pad-(locked ? symbol : 0);
+                textW=CardW-2*pad;
             }
             float center=textX+textW*.5f;
-            if (showCost && !hidden && !locked)
+            if (page==Page.Prepare && tray.Id!=Bread.None)
             {
-                int cost=Store.BatchCost(r,1);
-                int shortfall=cost-Store.Cash;
-                string words=shortfall>0 ? $"{shortfall}골드 부족" : $"재료비 {cost}골드";
-                CoinLabel(face,words,center,-baseY,textW,symbol,Theme.caption,line,true);
-                if (shortfall>0) Disabled(tile,$"{Name(r.Id)} 재료비는 {cost}골드예요");
+                if (tray.Problem==BakeProblem.Full)
+                {
+                    int onShelf=Store.Stock(r.Id);
+                    Label(face,onShelf>0 ? $"진열 중 {onShelf}개" : "진열 없음",
+                        Theme.caption,center,-baseY,textW,line,TextAnchor.MiddleLeft);
+                    Disabled(tile,FullShelfHint());
+                }
+                else
+                {
+                    string words=tray.MissingGold>0 ? $"{tray.MissingGold}골드 부족" :
+                        tray.Sample ? $"무료 · 1개 · {tray.Seconds}초" :
+                        showCost && tray.Count==1 ? $"재료비 {tray.Cost}골드" :
+                        $"{tray.Cost}골드  {tray.Count}개  {tray.Seconds}초";
+                    CoinLabel(face,words,center,-baseY,textW,symbol,Theme.caption,line,true);
+                    if (tray.MissingGold>0) Disabled(tile,$"{Name(r.Id)} 재료비는 {tray.Cost}골드예요");
+                }
             }
             else if (hidden)
-                Label(face,price,Theme.caption,center,-baseY,textW,line,TextAnchor.MiddleLeft);
+                Label(face,SecretHint(r.Id),Theme.caption,center,-baseY,textW,line,TextAnchor.MiddleLeft);
+            else if (locked)
+            {
+                // Keep one icon against its price. A lesson cannot be mistaken
+                // for the next tray's ingredients, even on the smallest phone.
+                float seal=U(BakeryTheme.KeyArt);
+                float slot=seal+U(BakeryTheme.Tight);
+                Symbol(face,Theme.padlock,textX+seal*.5f,-baseY,seal,Pigment.Cocoa600);
+                Label(face,"수업 "+Count(r.UnlockCost)+"골드",Theme.caption,center+slot*.5f,-baseY,textW-slot,line,TextAnchor.MiddleLeft);
+            }
             else
             {
-                string words=locked || costing ? price : Count(Store.Price(r.Id))+" · "+price;
+                string detail=page==Page.Supply ? (current ? "목표 1개" : "목표 0개") :
+                    listing || page==Page.Book ? $"목표 {Store.Goal(r.Id)}개" : $"{Store.Seconds(r)}초";
+                string words=costing ? $"{tray.Count}개 {tray.Cost}골드" : Count(Store.Price(r.Id))+" · "+detail;
                 CoinLabel(face,words,center,-baseY,textW,symbol,Theme.caption,line,true);
             }
             Selected(tile,current,smallBadge:narrow);
         }
 
-        string QuoteBatch(Recipe recipe)
-        {
-            int pieces=requested==Bread.None ? Store.Portions : Store.SuggestedPortions(recipe.Id);
-            int cost=Store.Sample && recipe.Id==Bread.Cheese && pieces==1 ? 0 : Store.BatchCost(recipe,pieces);
-            return $"{pieces}개 {cost}골드";
-        }
+        string FullShelfHint() => Store.CanOpen ? "진열대가 꽉 찼어요. 문을 열고 빵을 팔아요." :
+            "진열대가 꽉 찼어요. 빵을 먼저 팔아요.";
 
         void ChooseBread(Bread request)
         {
@@ -180,7 +206,19 @@ namespace CheeseCat.Atelier
             {
                 if (!choices.Includes(r.Id)) continue;
                 bool selected=r.Id==(requested==Bread.None ? Store.Target.Id : requested);
-                RecipeCard(r,index++,choices.Count,selected,()=>StartRecipe(requested,r.Id));
+                var order=requested;
+                var tray=run.PreviewTray(order,r.Id);
+                RecipeCard(r,index++,choices.Count,selected,()=>
+                {
+                    if (!tray.Matches(run.PreviewTray(order,r.Id)))
+                    {
+                        // Return to the source if the mix no longer admits two loaves.
+                        ShowPage(run.Choices(order).Multiple ? Page.PickBread : choiceOrigin);
+                        Notify("수량과 재료비를 다시 확인해요");
+                        return;
+                    }
+                    StartRecipe(order,r.Id);
+                },tray);
             }
         }
 

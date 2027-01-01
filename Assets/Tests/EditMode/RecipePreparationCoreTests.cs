@@ -1331,6 +1331,95 @@ namespace CheeseCat.Tests
             Assert.That(s.Step==BakeStep.InOven && s.InBowl==0 && run.Pending==0 && s.Materials==15);
         }
 
+        [TestCase(Bread.Cheese,3,15,6)]
+        [TestCase(Bread.Croissant,2,14,9)]
+        public void EachRecipeShowsItsOwnTrayAndTheBoardChargesThatTrayOnce(Bread id,int count,int cost,int seconds)
+        {
+            var run=Start();
+            var s=run.Store;
+            var offer=run.BatchOffer;
+            var tray=run.PreviewTray(id,id,offer);
+            Assert.That(tray.Id==id && tray.Count==count && tray.Cost==cost && tray.Seconds==seconds);
+            Assert.That(tray.Problem==BakeProblem.None && !tray.Sample && tray.MissingGold==0);
+            Assert.That(tray.Matches(run.PreviewTray(id,id,offer)) && offer.Matches(run.BatchOffer));
+            Assert.That(run.Pending==0 && s.Pinned.Id==Bread.Cheese && s.Cash==40 && s.Materials==0);
+            Assert.That(id==offer.Id ? run.PickQuotedRecipe(offer) : run.Prepare(id));
+            Arrive(run);
+            Assert.That(s.Portions==count && s.Bill==cost && s.Materials==0 && s.Cash==40);
+            Assert.That(run.Queue(WorkPlace.Board));
+            Arrive(run);
+            Assert.That(s.Count==count && s.Materials==cost && s.Cash==40-cost);
+            Assert.That(!s.Knead() && s.Cash==40-cost && !s.Automatic);
+        }
+
+        [Test]
+        public void AnAutomaticHandSizeAppliesOnlyToTheChosenBread()
+        {
+            var run=Start();
+            var s=run.Store;
+            run.Automate(true);
+            run.Tick(.05f);
+            var start=run.PreviewTray(Bread.Cheese,Bread.Cheese);
+            Assert.That(run.SelectPortions(default,1));
+            var one=run.PreviewTray(Bread.Cheese,Bread.Cheese);
+            var other=run.PreviewTray(Bread.Croissant,Bread.Croissant);
+            Assert.That(!one.Matches(start) && one.Count==1 && one.Cost==5 && run.HeldPickup.Count==1);
+            Assert.That(other.Count==2 && other.Cost==14 && !one.Matches(other));
+            Assert.That(run.HoldingBowl && run.Pending==0 && s.Materials==0 && s.Automatic);
+            Assert.That(run.Prepare(Bread.Croissant) && s.Portions==other.Count && s.Goal(Bread.Cheese)==3);
+            Arrive(run);
+            Assert.That(s.Bill==other.Cost && s.Cash==40);
+        }
+
+        [Test]
+        public void TheBowlAndAChangedRecipeHaveDifferentQuantitiesAndQuotes()
+        {
+            var run=Start();
+            var s=run.Store;
+            Assert.That(s.SetPortions(1) && s.Add(Ingredient.Flour) && s.Add(Ingredient.Flour) && s.Add(Ingredient.Milk));
+            Assert.That(run.Choices().Multiple && run.Choices(Bread.Cheese).Multiple);
+            var atBoard=run.PreviewTray(Bread.None,Bread.Croissant);
+            var different=run.PreviewTray(Bread.Cheese,Bread.Croissant);
+            Assert.That(atBoard.Count==1 && atBoard.Cost==7 && different.Count==2 && different.Cost==14);
+            Assert.That(s.Portions==1 && s.InBowl==3 && s.Materials==0 && run.Pending==0);
+            Assert.That(run.Prepare(Bread.Cheese,Bread.Croissant) && s.Portions==2 && s.Bill==different.Cost);
+        }
+
+        [Test]
+        public void ACardDistinguishesALessonASampleAndARealShortfall()
+        {
+            var run=Start(0);
+            Assert.That(run.PreviewTray(Bread.Cake,Bread.Cake).Id==Bread.None);
+            Assert.That(run.PreviewTray(Bread.Pudding,Bread.Pudding).Id==Bread.None);
+            var gift=run.PreviewTray(Bread.Cheese,Bread.Cheese);
+            var poor=run.PreviewTray(Bread.Croissant,Bread.Croissant);
+            Assert.That(gift.Sample && gift.Cost==0 && gift.Count==1 && gift.Problem==BakeProblem.None);
+            Assert.That(!poor.Sample && poor.MissingGold==7 && poor.Problem==BakeProblem.Funds);
+            Assert.That(run.Store.Sample && run.CanAskMill && run.Store.Materials==0 && run.Pending==0);
+            run=ShortOrder();
+            var order=run.BatchOffer;
+            var swap=run.Alternative(order);
+            var blocked=run.PreviewTray(order.Id,order.Id,order);
+            var possible=run.PreviewTray(swap.Id,swap.Id,swap);
+            Assert.That(blocked.MissingGold==1 && blocked.Cost==7 && blocked.Problem==BakeProblem.Funds);
+            Assert.That(possible.Count==1 && possible.Cost==5 && possible.Problem==BakeProblem.None);
+            Assert.That(run.Store.Cash==6 && run.Store.Materials==5 && run.Pending==0);
+        }
+
+        [Test]
+        public void APriceOverBudgetIsNeverPresentedAsTheBakersCost()
+        {
+            var run=AfterFirstLoaf(40,1,true);
+            var s=run.Store;
+            Assert.That(s.SetTag(Bread.Croissant,160));
+            var order=run.BatchOffer;
+            var tray=run.PreviewTray(Bread.Croissant,Bread.Croissant,order);
+            Assert.That(order.Match>0 && order.Count==0 && tray.Count==1 && tray.Cost==7);
+            Assert.That(run.PickQuotedRecipe(order));
+            Arrive(run);
+            Assert.That(s.Portions==1 && s.Bill==tray.Cost && s.Price(Bread.Croissant)==29 && s.Cash==45);
+        }
+
         [Test]
         public void InsufficientFundsAndFullCaseDoNotConsumeIngredientsOrInterruptTheWalk()
         {
@@ -1353,6 +1442,8 @@ namespace CheeseCat.Tests
                 Assert.That(s.UseOven() && s.Display());
             }
             Assert.That(s.Space,Is.Zero);
+            var blocked=full.PreviewTray(Bread.Croissant,Bread.Croissant);
+            Assert.That(blocked.Problem==BakeProblem.Full && s.Space==0);
             Assert.That(!full.Prepare(Bread.Croissant) && full.Pending==0 && s.Materials==30);
         }
 

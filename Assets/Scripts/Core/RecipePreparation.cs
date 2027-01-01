@@ -18,6 +18,31 @@ namespace CheeseCat
         }
     }
 
+    // Price for one specific action. A disabled card keeps its reason,
+    // never the sale price of a loaf the player cannot bake.
+    public readonly struct TrayQuote
+    {
+        public readonly Bread Id;
+        public readonly int Count, Cost, MissingGold, Seconds;
+        public readonly BakeProblem Problem;
+        public readonly bool Sample;
+
+        internal TrayQuote(BakeryBusiness store, Recipe recipe, int count, BakeProblem problem)
+        {
+            Id=recipe.Id;
+            Count=count;
+            Sample=store.Sample && recipe.Id==Bread.Cheese && count==1;
+            Cost=Sample ? 0 : store.BatchCost(recipe,count);
+            MissingGold=System.Math.Max(0,Cost-store.Cash);
+            Seconds=store.Seconds(recipe);
+            Problem=problem;
+        }
+
+        public bool Matches(TrayQuote other) => Id==other.Id && Count==other.Count &&
+            Cost==other.Cost && MissingGold==other.MissingGold && Seconds==other.Seconds &&
+            Problem==other.Problem && Sample==other.Sample;
+    }
+
     // Status for one visitor. A paid job (including a runner or auxiliary
     // oven) covers a ticket once. A manual reservation is not paid stock.
     public enum TicketPrep { None, Missing, Shelf, Reserved, Picking, Bowl, Kneading, Dough, Baking, Ready, Tray, Delivery }
@@ -124,6 +149,26 @@ namespace CheeseCat
         {
             if (NextRecipe != Bread.None) HoldingBowl = false;
             NextRecipe = Bread.None;
+        }
+
+        // A board tap uses the bowl's portions. A new recipe starts
+        // from demand. Reopening a hand-sized refill keeps its count.
+        int PreparationCount(Bread request,Bread choice)
+        {
+            if (request==Bread.None || (HoldingBowl && Store.Automatic &&
+                choice==request && choice==Store.Pinned.Id && Store.Trial==null)) return Store.Portions;
+            return Store.SuggestedPortions(choice);
+        }
+
+        // Use the same rule for the two places that offer a choice.
+        // Only a primary card can represent a customer quote or a one-loaf swap.
+        public TrayQuote PreviewTray(Bread request,Bread choice,OpeningQuote offer=default)
+        {
+            if (!Store.Known(choice)) return default;
+            var recipe=ShopMenu.Get(choice);
+            int count=request==choice && offer.Id==choice ?
+                System.Math.Max(1,offer.Count) : PreparationCount(request,choice);
+            return new TrayQuote(Store,recipe,count,CheckBatch(recipe,count));
         }
 
         BakeProblem CheckBatch(Recipe recipe,int pieces)
@@ -259,17 +304,10 @@ namespace CheeseCat
             bool board = request == Bread.None;
             if (board && (Store.Step != BakeStep.Empty || Store.PreviousBatches != 0))
                 return Deny(Explain(BakeProblem.Busy));
-            // Reopening the same recipe must honour an explicit count.
-            // Changing the loaf still gets a fresh recommendation.
-            if (quotedCount==0 && !board && HoldingBowl && Store.Automatic &&
-                choice==request && choice==Store.Pinned.Id && Store.Trial==null) quotedCount=Store.Portions;
-            if (quotedCount>0)
-            {
-                var problem=CheckBatch(recipe,quotedCount);
-                if (problem!=BakeProblem.None) return Deny(Explain(problem));
-                if (quotedCount>Store.BatchLimit || !Store.Mark(choice) || !Store.SetPortions(quotedCount)) return false;
-            }
-            else if (board ? !Store.Mark(choice) : !Store.SetPlan(choice)) return false;
+            int count=quotedCount>0 ? quotedCount : PreparationCount(request,choice);
+            var check=CheckBatch(recipe,count);
+            if (check!=BakeProblem.None) return Deny(Explain(check));
+            if (count>Store.BatchLimit || !Store.Mark(choice) || !board && !Store.SetPortions(count)) return false;
             if (CanReserve)
             {
                 NextRecipe = choice;

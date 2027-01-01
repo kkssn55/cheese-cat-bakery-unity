@@ -433,18 +433,45 @@ namespace CheeseCat.Atelier
                         "Disclosed a hidden recipe on "+measure);
                     continue;
                 }
+                if (page=="Prepare" && owner.CanPrepare && store.Known(r.Id) && store.Space==0)
+                {
+                    int display=store.Stock(r.Id);
+                    Need(!coin && !card.Chosen && !card.GetComponent<Button>().interactable &&
+                        words==(display>0 ? $"진열 중 {display}개" : "진열 없음"),
+                        "Full case offered a tray on "+card.name);
+                    continue;
+                }
+                if (!store.Available(r.Id))
+                {
+                    var seal=artOnCard.SingleOrDefault(i=>i.sprite==art.theme.padlock);
+                    Need(!coin && seal && seal.isActiveAndEnabled && seal.color.a>0 &&
+                        words=="수업 "+ShopHud.Count(r.UnlockCost)+"골드" &&
+                        BoundsOf(seal).xMax<=BoundsOf(labels[1]).xMin+.1f &&
+                        Mathf.Abs(BoundsOf(seal).center.y-BoundsOf(labels[1]).center.y)<1,
+                        "Unlock price or lock separated from price on "+card.name);
+                    continue;
+                }
                 Need(coin && coin.isActiveAndEnabled && coin.color.a>0 &&
                     BoundsOf(coin).xMax<=BoundsOf(labels[1]).xMin+.1f,"Missing or covered coin on "+card.name);
-                if (!store.Available(r.Id))
-                    Need(words==ShopHud.Count(r.UnlockCost)+"골드" && artOnCard.Any(i=>i.sprite==art.theme.padlock),
-                        "Missing unlock price on "+card.name);
-                else if (page=="Prepare" && owner.BatchOffer.MissingGold>0)
+                if (page=="Prepare" && owner.CanPrepare)
                 {
-                    int cost=store.BatchCost(r,1);
+                    var offered=owner.BatchOffer;
+                    if (offered.MissingGold>0)
+                    {
+                        var counter=owner.Alternative(offered);
+                        var manual=owner.Alternative(offered,true);
+                        if (r.Id==counter.Id) offered=counter;
+                        else if (r.Id==manual.Id) offered=manual;
+                    }
+                    var tray=owner.PreviewTray(r.Id,r.Id,offered);
+                    int cost=tray.Sample ? 0 : store.BatchCost(r,tray.Count);
                     int gap=cost-store.Cash;
-                    Need(words==(gap>0 ? $"{gap}골드 부족" : $"재료비 {cost}골드") &&
-                        card.GetComponent<Button>().interactable==(gap<=0) && !card.Chosen,
-                        "Wrong cost or selection on "+card.name);
+                    string expected=gap>0 ? $"{gap}골드 부족" : tray.Sample ? $"무료 · 1개 · {store.Seconds(r)}초" :
+                        owner.BatchOffer.MissingGold>0 && tray.Count==1 ? $"재료비 {cost}골드" :
+                        $"{cost}골드  {tray.Count}개  {store.Seconds(r)}초";
+                    Need(words==expected && card.GetComponent<Button>().interactable==(gap<=0) &&
+                        (gap<=0 && owner.BatchOffer.MissingGold==0 || !card.Chosen),
+                        "Wrong tray on "+card.name+" / "+words+" vs "+expected);
                 }
                 else if (page=="PickBread")
                     Need(words.Contains("개 ") && words.EndsWith("골드"),"Missing batch price on "+card.name);

@@ -29,7 +29,9 @@ namespace CheeseCat.Atelier
             Click(key,hold:PantryButton.HoldSeconds-.001f);
             TickBakery(0);
             yield return null;
-            Need(hud.ActivePage=="Prepare" && Says("수량") && Says("3개"),"Tap lost the quantity shortcut");
+            Need(hud.ActivePage=="Prepare" && hud.Safe.GetComponentsInChildren<Button>()
+                .Single(b=>b.name=="Batch").GetComponentsInChildren<Text>()
+                .Select(t=>t.text).SequenceEqual(new[]{"치즈빵","수량"}),"Tap lost the quantity shortcut");
             CheckOrderInk();
             // tray-recipes
             ShopClick("Batch");
@@ -751,6 +753,8 @@ namespace CheeseCat.Atelier
             TickBakery(0);
             yield return null;
             ShopClick("Recipes");
+            Need(Says("15골드  3개  6초") && Says("14골드  2개  9초") && Says("수업 12,000골드"),
+                "Missing per-tray prices or lesson fee");
             foreach (var v in Shot("prep-book")) yield return v;
             ShopClick("Recipe mode");
             yield return null;
@@ -762,7 +766,8 @@ namespace CheeseCat.Atelier
             ShopClick("Recipe mode");
             yield return null;
             ShopClick("Recipe Croissant");
-            Need(!hud.Blocked && owner.Pending==3 && s.Materials==0 && s.InBowl==0,"Wrong pickup plan");
+            Need(!hud.Blocked && owner.Pending==3 && s.Portions==2 && s.Materials==0 && s.InBowl==0,
+                "Wrong pickup plan or displayed count");
             TickBakery(.05f);
             foreach (var v in Shot("prep-pickup")) yield return v;
             ShopClick("Recipes");

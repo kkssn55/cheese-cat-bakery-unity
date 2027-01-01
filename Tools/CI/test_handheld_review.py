@@ -289,6 +289,65 @@ class HandheldReview(unittest.TestCase):
         self.assertEqual({(size, case, key) for (size, case), r in frames.items()
                           for key in roles if key != "Order" or r["order"] != "–"}, seen)
 
+    def test_costs_choices_and_stock_on_the_recipe_sheet(self):
+        screens = table("batch/screens.tsv")
+        keys = table("batch/keys.tsv")
+        self.assertEqual((len(screens), len(keys)), (240, 2520))
+        self.assertEqual(len({(k["size"], k["case"], k["key"]) for k in keys}), len(keys))
+        groups, devices = {}, {}
+        for k in keys:
+            groups.setdefault((k["size"], k["case"]), {})[k["key"]] = k
+        self.assertEqual(len(groups), len(screens))
+        for r in screens:
+            size, step = r["size"], r["case"]
+            devices.setdefault(size, {})[step] = r
+            buttons = groups[size, step]
+            self.assertEqual(int(r["controls"]), len(buttons))
+            self.assertGreaterEqual(float(r["touch"]), 56)
+            self.assertGreaterEqual(float(r["contrast"]), 4.5)
+            if r["page"] == "Prepare":
+                for name in ("Batch", "Recipe mode", "Close page"):
+                    self.assertEqual(buttons[name]["state"], "on")
+                self.assertTrue(r["batch"].endswith(" / 수량"))
+            if size in ("1136x640", "2622x1206"):
+                data = (ROOT / "batch" / (size + "-" + step + ".webp")).read_bytes()
+                self.assertEqual(hashlib.sha256(data).hexdigest(), r["webpSha256"])
+            for k in buttons.values():
+                disabled = k["state"] == "off"
+                self.assertEqual(k["motion"], "disabled" if disabled else "button")
+                self.assertEqual(float(k["scale"]), 1 if disabled else 0.96)
+                self.assertEqual(float(k["down"]), 0 if disabled else -3)
+                for dim in ("width", "height"):
+                    self.assertGreaterEqual(float(k[dim]) / float(r["density"]), 55.999)
+        self.assertEqual(len(devices), 12)
+        for size, rows in devices.items():
+            self.assertEqual(len(rows), 20)
+            first = rows["batch-first"]
+            self.assertEqual(first["batch"], "치즈빵 / 수량")
+            self.assertEqual(first["cheese"], "치즈빵 / 15골드  3개  6초")
+            self.assertEqual(first["croissant"], "크루아상 / 14골드  2개  9초")
+            self.assertEqual(first["cake"], "딸기 케이크 / 수업 12,000골드")
+            self.assertIn("3개 15골드", rows["batch-excess"]["lines"])
+            self.assertEqual(rows["batch-board"]["action"], "반죽하기 / -15골드")
+            self.assertEqual([rows["batch-" + k]["cash"] for k in ("fetch", "swap", "board", "pay")],
+                             ["40", "40", "40", "25"])
+            self.assertEqual(rows["batch-hand"]["cheese"], "치즈빵 / 5골드  1개  6초")
+            self.assertEqual(rows["batch-hand"]["croissant"], first["croissant"])
+            self.assertEqual(rows["batch-price"]["croissant"], "크루아상 / 7골드  1개  9초")
+            self.assertIn("무료", rows["batch-free"]["cheese"])
+            self.assertEqual(rows["batch-nine"]["cake"], "딸기 케이크 / 29골드  1개  28초")
+            self.assertIn("1골드 부족", rows["batch-short"]["croissant"])
+            short = groups[size, "batch-short"]
+            self.assertEqual((short["Recipe Cheese"]["state"], short["Recipe Croissant"]["state"]), ("on", "off"))
+            self.assertEqual(sum(k["state"] == "off" for k in groups[size, "batch-full"].values()), 8)
+            self.assertEqual(rows["batch-full"]["lines"].count("진열 중 2개"), 2)
+            self.assertEqual(rows["batch-full"]["lines"].count("진열 중 1개"), 6)
+        before = table("batch/before.tsv")
+        self.assertEqual(len(before), 16)
+        for r in before:
+            image = ROOT / "batch" / (r["size"] + "-old-" + r["case"] + ".webp")
+            self.assertEqual(hashlib.sha256(image.read_bytes()).hexdigest(), r["webpSha256"])
+
     def test_recipe_and_count_captions_stay_inside_their_own_button(self):
         # The ink table also has the width of the rendered string. It is not x.
         for folder, count in (("baking", 480), ("tray", 264)):

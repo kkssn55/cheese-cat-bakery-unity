@@ -1415,7 +1415,18 @@ namespace CheeseCat.Tests
                 tray.onClick.Invoke();
                 Canvas.ForceUpdateCanvases();
                 Assert.That(Button("Recipe mode"),Is.Not.Null);
-                Assert.That(Button("Batch").GetComponentsInChildren<Text>()[0].text,Is.EqualTo("수량"));
+                var quantity=Button("Batch").GetComponentsInChildren<Text>();
+                Assert.That(Array.ConvertAll(quantity,t=>t.text),Is.EqualTo(new[]{"치즈빵","수량"}));
+                var cheese=Button("Recipe Cheese").GetComponentsInChildren<Text>();
+                var croissant=Button("Recipe Croissant").GetComponentsInChildren<Text>();
+                var lesson=Button("Recipe Cake").GetComponentsInChildren<Text>();
+                Assert.That(cheese[1].text,Is.EqualTo("15골드  3개  6초"));
+                Assert.That(croissant[1].text,Is.EqualTo("14골드  2개  9초"));
+                Assert.That(lesson[1].text,Is.EqualTo("수업 12,000골드"));
+                Assert.That(Array.Exists(Button("Recipe Cake").GetComponentsInChildren<Image>(),
+                    i=>i.sprite==art.theme.padlock),Is.True);
+                foreach (var line in new[]{cheese[1],croissant[1],lesson[1],quantity[0],quantity[1]})
+                    Fits(line,line.text);
                 Button("Batch").onClick.Invoke();
                 Canvas.ForceUpdateCanvases();
                 RectTransform Row(string name) => (RectTransform)Button(name).transform;

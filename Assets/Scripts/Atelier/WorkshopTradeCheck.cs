@@ -2347,7 +2347,7 @@ namespace CheeseCat.Atelier
             foreach (var v in Live(65)) yield return v;
             yield return null;
             ShopClick("Recipes");
-            Need(Says("손님 주문 · 치즈빵   만들 빵을 골라요."),"Missing order in recipe book");
+            Need(Says("손님 주문 · 치즈빵   한 판 재료비와 시간을 확인해요."),"Missing order in recipe book");
             yield return "ui-trade-ticket-menu";
             ShopClick("Close page");
             yield return null;

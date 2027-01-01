@@ -701,6 +701,8 @@ namespace CheeseCat.Atelier
             ShopClick("Close page");
             yield return null;
             ShopClick("Recipes");
+            Need(Says("진열대가 꽉 찼어요. 문을 열고 빵을 팔아요.") &&
+                Says("진열 중 2개") && Says("진열 중 1개"),"Full-shelf recovery is missing");
             foreach (var v in Shot("37-full-book")) yield return v;
             ShopClick("Close page");
             yield return null;
