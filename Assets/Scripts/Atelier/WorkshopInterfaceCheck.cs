@@ -224,7 +224,14 @@ namespace CheeseCat.Atelier
                 Need(paper.fill==(paper.Chosen ? Pigment.Cheese400 : Pigment.Cream200),"Selection colour on "+paper.name);
             bool trial=paper.name=="Try prior" || paper.name=="Try demand" ||
                 paper.name=="Try budget" || paper.name=="Try order" ||
-                paper.name=="Try menu price" || paper.name=="Compare bread";
+                paper.name=="Try menu price" || paper.name=="Compare bread" || paper.name=="Try dispatch goal";
+            if (paper.name=="Try dispatch goal")
+            {
+                var labels=paper.Face.GetComponentsInChildren<Text>();
+                Need(!paper.Chosen && labels.Length==1 &&
+                    (labels[0].text=="되돌리기" || labels[0].text.EndsWith("개 보기",StringComparison.Ordinal)),
+                    "A dispatch preview must remain an action on "+measure);
+            }
             if (trial) Need(paper.role==PaperRole.Secondary && paper.fill==Pigment.Cream100,
                 "Wrong preview key on "+measure+" "+paper.name);
             if (card || choice || trial)

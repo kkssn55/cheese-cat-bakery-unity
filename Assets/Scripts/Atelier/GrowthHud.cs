@@ -316,6 +316,17 @@ namespace CheeseCat.Atelier
             }
         }
 
+        string DispatchBlock(Bread id,GoalEstimate plan)
+        {
+            if (plan.Missing==0) return null;
+            if (plan.FreeSpace==0) return "진열대가 가득 찼어요. 먼저 빵을 팔아 자리를 비워요.";
+            if (plan.MissingGold>0 && plan.Batch>0)
+                return $"지금은 {plan.Batch}개만 가능 · {plan.Batch+1}개엔 {plan.MissingGold}골드 더 필요해요.";
+            if (plan.MissingGold>0) return $"{Name(id)} 한 개를 구우려면 {plan.MissingGold}골드 더 필요해요.";
+            if (plan.SpaceAtTargets<0) return $"전체 목표까지 진열 {-plan.SpaceAtTargets}칸 부족 · 팔리면 보충해요.";
+            return null;
+        }
+
         string OutletTip(Bread low)
         {
             if (Store.Branches==0)
@@ -324,22 +335,22 @@ namespace CheeseCat.Atelier
                     "문을 열면 본점에 진열한 빵을 나눠 팔 수 있어요.";
             if (Store.PreviewTomorrow)
                 return "내일 첫 손님이 고른 빵은 한 개 남겨 두고 보내요.";
-            bool any=false, auto=false;
+            bool any=false, auto=false, ready=false, wallet=false;
+            Bread waiting=Bread.None;
             for (int i=0;i<Store.Branches;i++)
             {
-                if (Store.Dispatches(i)>=Store.Contract(i).Pieces) continue;
+                var offer=Store.Contract(i);
+                if (Store.Dispatches(i)>=offer.Pieces) continue;
                 any=true;
-                auto|=Store.AutoShip(i);
+                var id=offer.Bread;
+                ready|=Store.CanShip(i);
+                wallet|=Store.Spare(id)>0 && !Store.CanTakePayment(offer.Price);
+                if (!Store.AutoShip(i)) continue;
+                auto=true;
+                if (Store.Reserved(id)==0 && (waiting==Bread.None || i==mapStop)) waiting=id;
             }
             if (!any) return "오늘 납품을 마쳤어요. 조건을 누르면 내일 보낼 빵을 골라요.";
-            if (auto && !Store.Automatic) return "자동 보충이 꺼져 있어요. 지금은 직접 보내 주세요.";
-            if (low!=Bread.None)
-            {
-                int goal=Store.DispatchGoal(low);
-                return goal>1 ? $"본점도 {Name(low)}만 팔아요 · 납품하려면 목표 {goal}개를 추천해요." :
-                    $"{Name(low)} 목표가 0개예요. 아래에서 한 개 이상 정해 주세요.";
-            }
-
+            if (!ready && wallet) return "지갑이 가득 찼어요. 먼저 골드를 써야 납품할 수 있어요.";
             var rail=Store.Contract(0);
             var park=Store.Contract(1);
             if (Store.Branches==2 && rail.Bread==park.Bread && Store.CanShip(0) && Store.CanShip(1))
@@ -348,6 +359,27 @@ namespace CheeseCat.Atelier
                 int gap=park.Price-rail.Price;
                 if (gap!=0 && free<rail.Pieces+park.Pieces-Store.Dispatches(0)-Store.Dispatches(1))
                     return $"{Name(rail.Bread)} 여유 {free}개 · {SiteName(gap>0 ? 1 : 0)}은 개당 {Mathf.Abs(gap)}골드 더 줘요.";
+            }
+            if (!Store.Automatic)
+            {
+                if (!ready) return "보낼 빵이 없어요. 직접 굽거나 가게에서 자동 보충을 켜세요.";
+                return "자동 보충이 꺼져 있어요. 지금은 직접 보내 주세요.";
+            }
+            if (!auto && !ready) return "보낼 빵이 없어요. 먼저 굽거나 오른쪽에서 자동 납품을 켜세요.";
+            if (low!=Bread.None)
+            {
+                int goal=Store.DispatchGoal(low);
+                string obstacle=DispatchBlock(low,Store.EstimateGoal(low,goal));
+                if (obstacle!=null) return obstacle;
+                if (goal==1) return $"{Name(low)} 목표가 0개예요. 아래에서 1개로 바꿔 보세요.";
+                return goal==2 ? $"{Name(low)} · 본점 손님 몫까지 2개를 추천해요." :
+                    $"{Name(low)}만 파는 날은 한 판 {goal}개를 추천해요.";
+            }
+
+            if (!ready && waiting!=Bread.None)
+            {
+                string obstacle=DispatchBlock(waiting,Store.EstimateGoal(waiting,Store.Goal(waiting)));
+                if (obstacle!=null) return obstacle;
             }
             return auto ? "본점에서 빵이 팔릴 때마다 여유분을 한 개씩 보내요." :
                 "직접 한 개씩 보내거나 오른쪽에서 자동 납품을 켜세요.";

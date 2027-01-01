@@ -22,12 +22,9 @@ namespace CheeseCat.Atelier
             string goal=$"목표 {target}개";
             if (supply.SpaceAtTargets<0) return $"{goal}로 올리면 진열 {-supply.SpaceAtTargets}칸 부족 · 팔리면 보충해요.";
             if (supply.Missing==0) return $"{goal} · 이미 준비한 빵이 있어요. 더 굽지 않아요.";
-            if (supply.Batch==0)
-            {
-                var id=BakeryBusiness.Terms(outlet,pick).Bread;
-                int shortfall=Store.BatchCost(ShopMenu.Get(id),1)-Store.Cash;
-                return $"{goal} · 한 개를 구우려면 {shortfall}골드 더 필요해요.";
-            }
+            if (supply.MissingGold>0)
+                return supply.Batch==0 ? $"{goal} · 한 개를 구우려면 {supply.MissingGold}골드 더 필요해요." :
+                    $"{goal} · {supply.Batch+1}개를 구우려면 {supply.MissingGold}골드 더 필요해요.";
             return $"{goal} · 지금 {supply.Batch}개 구우면 재료비 {supply.Bill}골드";
         }
 
@@ -41,7 +38,7 @@ namespace CheeseCat.Atelier
             int pick=proposedOrder;
             var choice=BakeryBusiness.Terms(outlet,pick);
             int goal=Store.Goal(choice.Bread), suggested=Store.DispatchGoal(choice.Bread);
-            bool topUp=!tomorrow && goal<suggested && (suggested>1 || Store.AutoShip(outlet));
+            bool topUp=!tomorrow && goal<suggested && (Store.AutoShip(outlet) || Store.MenuSelection==(1<<(int)choice.Bread));
             bool changeGoal=topUp && raiseTarget;
             Title(SiteName(outlet)+(topUp ? " · 납품" : outlet==0 ? "   ·   출근길 포장" : "   ·   소풍 간식"));
             if (topUp)

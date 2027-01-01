@@ -158,11 +158,12 @@ namespace CheeseCat.Tests
             var full=With(Bread.Cheese,Shop().Store.Capacity);
             Assert.That(full.SetAutoShip(0,true));
             var q=full.EstimateDispatchGoal(0,0);
-            Assert.That(q.Active && q.FreeSpace==0 && q.SpaceAtTargets<0 && q.Batch==0 && q.Bill==0);
+            Assert.That(q.Active && q.FreeSpace==0 && q.SpaceAtTargets<0 && q.Batch==0 && q.Bill==0 && q.MissingGold==0);
             var empty=Shop(cash:0).Store;
             Assert.That(empty.SetAutoShip(0,true));
             q=empty.EstimateDispatchGoal(0,0);
-            Assert.That(q.FreeSpace>0 && q.Missing==1 && q.Batch==0 && q.Bill==0);
+            Assert.That(q.FreeSpace>0 && q.Missing==1 && q.Batch==0 && q.Bill==0 &&
+                q.MissingGold==empty.BatchCost(ShopMenu.Loaf,1));
             var fixedInvoice=With(Bread.Loaf,1);
             Assert.That(fixedInvoice.Ship(0) && fixedInvoice.Order(0,2));
             Assert.That(fixedInvoice.EstimateDispatchGoal(0,2),Is.EqualTo(default(GoalEstimate)));
@@ -246,11 +247,74 @@ namespace CheeseCat.Tests
         }
 
         [Test]
+        public void ACounterBuyerAddsOneToAnUnfilledBranchTargetOnlyWhenTheyCanPay()
+        {
+            var b=Shop(day:13).Store.Snapshot();
+            b.unlocked=120;
+            Assert.That(BakeryBusiness.TryRestore(b,out var s));
+            const Bread id=Bread.Melon;
+            Assert.That(s.Order(1,2) && s.SetAutoShip(1,true) && s.SetGoal(id,1));
+            var run=new ShopRun(s);
+            Assert.That(!s.CanSuggestDispatch(id));
+            run.Automate(true);
+            Assert.That(s.Demand(id)==1 && s.Demand(id,true)==1 && s.DispatchGoal(id)==2);
+            Assert.That(s.CanSuggestDispatch(id) && s.DispatchShortage()==id);
+            var quote=s.EstimateDispatchGoal(1,2);
+            Assert.That(quote.Batch==2 && quote.Bill==s.BatchCost(ShopMenu.Get(id),2));
+            Assert.That(s.SetTag(id,130) && s.Demand(id)==1 && s.Demand(id,true)==0);
+            Assert.That(s.DispatchGoal(id)==1 && s.DispatchShortage(1)==Bread.None && !s.CanSuggestDispatch(id));
+            Assert.That(s.EstimateDispatchGoal(1,2).Batch==1);
+            s=Reload(s);
+            Assert.That(s.Goal(id)==1 && s.Shipped==0 && s.Cash==b.cash && s.Materials==0);
+            Assert.That(s.DispatchGoal(id)==1 && s.SetTag(id,120) && s.CanSuggestDispatch(id));
+            Assert.That(s.SetAutoShip(1,false) && !s.CanSuggestDispatch(id) && s.DispatchShortage()==Bread.None);
+        }
+
+        [Test]
+        public void TheNextLoafQuoteCountsTheFirstPaidPiecesOnlyOnce()
+        {
+            const Bread id=Bread.Croissant;
+            var s=Shop(cash:11).Store;
+            Assert.That(s.Order(0,2) && s.SetAutoShip(0,true) && s.SetGoal(id,0));
+            new ShopRun(s).Automate(true);
+            Assert.That(s.CanSuggestDispatch(id) && s.DispatchGoal(id)==2);
+            var q=s.EstimateDispatchGoal(0,2);
+            Assert.That(q.Batch==1 && q.Bill==6 && q.CashAfter==5 && q.MissingGold==1);
+            Assert.That(s.EstimateGoal(id,1).MissingGold==0 && s.EstimateGoal(id,0).MissingGold==0);
+            Assert.That(s.SetGoal(id,2) && !s.CanSuggestDispatch(id));
+            s=Reload(s);
+            Assert.That(s.Cash==11 && s.Materials==0 && s.EstimateGoal(id,2).MissingGold==1);
+            var stock=With(id,1);
+            var less=stock.EstimateGoal(id,2);
+            Assert.That(less.Paid==1 && less.Batch==1 && less.MissingGold==0 && less.Bill==6);
+            var paid=stock.EstimateGoal(id,1);
+            Assert.That(paid.Paid==1 && paid.Batch==0 && paid.Bill==0 && paid.MissingGold==0);
+        }
+
+        [Test]
+        public void PreviewIsAbsentOnManualClosedAndCompletedRoutesAndSurvivesReloadWhenActive()
+        {
+            var s=With(Bread.Croissant,3);
+            const Bread id=Bread.Croissant;
+            new ShopRun(s).Automate(true);
+            Assert.That(s.Order(0,2) && s.SetGoal(id,0) && !s.CanSuggestDispatch(id));
+            Assert.That(!s.CanSuggestDispatch(Bread.None) && !s.CanSuggestDispatch(Bread.Melon));
+            Assert.That(s.SetAutoShip(0,true) && Reload(s).CanSuggestDispatch(id));
+            Assert.That(s.Ship(0) && s.CanSuggestDispatch(id) && s.Ship(0));
+            s=Reload(s);
+            Assert.That(!s.CanSuggestDispatch(id) && s.DispatchShortage()==Bread.None && s.Goal(id)==0);
+            Assert.That(s.Dispatches(0)==2 && s.Stock(id)==1 && s.BranchIncome==38);
+            var closed=Shop(branches:0);
+            closed.Automate(true);
+            Assert.That(!closed.Store.CanSuggestDispatch(id));
+        }
+
+        [Test]
         public void ASharedSignCanReserveAMixerTrayWithoutAutoChangingTheGoal()
         {
             var s=Shop().Store;
             const Bread id=Bread.Croissant;
-            Assert.That(s.Goal(id)==2 && s.DispatchGoal(id)==1 && s.DispatchGoal(Bread.None)==0);
+            Assert.That(s.Goal(id)==2 && s.Demand(id,true)>0 && s.DispatchGoal(id)==2 && s.DispatchGoal(Bread.None)==0);
             Assert.That(s.PostMenu(1<<(int)id) && s.Order(0,2) && s.Order(1,1));
             Assert.That(s.SetAutoShip(0,true) && s.SetAutoShip(1,true));
             Assert.That(s.DispatchGoal(id)==5 && s.DispatchGoal(Bread.Loaf)==1);
@@ -264,7 +328,7 @@ namespace CheeseCat.Tests
             Assert.That(s.Served==2 && s.Dispatches(0)==1 && s.Dispatches(1)==1);
             Assert.That(s.Stock(id)>0 && s.BranchIncome==37 && s.Cash==cash+s.Sales-s.Materials);
             Assert.That(Reload(s).Goal(id)==5 && s.Missed==0);
-            Assert.That(s.PostMenu(0) && s.Goal(id)==5 && s.DispatchGoal(id)==1);
+            Assert.That(s.PostMenu(0) && s.Goal(id)==5 && s.Demand(id,true)>0 && s.DispatchGoal(id)==2);
         }
 
         [TestCase(12,0)]

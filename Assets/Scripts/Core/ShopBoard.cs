@@ -109,9 +109,12 @@ namespace CheeseCat
     {
         public readonly bool Active;
         public readonly int Stock, Making, Missing, FreeSpace, SpaceAtTargets, Batch, Bill, CashAfter;
+        // Extra cash needed to add one more loaf to this batch. Zero
+        // when the target, oven or available display space is the limit.
+        public readonly int MissingGold;
         public int Paid => Stock+Making;
 
-        internal GoalEstimate(bool active,int stock,int making,int missing,int free,int space,int batch,int bill,int cash)
+        internal GoalEstimate(bool active,int stock,int making,int missing,int free,int space,int batch,int bill,int cash,int missingGold)
         {
             Active=active;
             Stock=stock;
@@ -122,6 +125,7 @@ namespace CheeseCat
             Batch=batch;
             Bill=bill;
             CashAfter=cash-bill;
+            MissingGold=missingGold;
         }
     }
 
@@ -227,9 +231,11 @@ namespace CheeseCat
             bool active=Planned(MenuSelection,id);
             int missing=active ? Math.Max(0,target-paid) : 0;
             var recipe=ShopMenu.Get(id);
-            int batch=Math.Min(Math.Min(missing,Space),Affordable(recipe));
+            int room=Math.Min(Math.Min(missing,Space),BatchLimit);
+            int batch=Math.Min(room,Affordable(recipe));
+            int shortfall=batch<room ? BatchCost(recipe,batch+1)-Cash : 0;
             return new GoalEstimate(active,Stock(id),paid-Stock(id),missing,Space,
-                SpaceWith(MenuSelection,0,id,target),batch,batch==0 ? 0 : BatchCost(recipe,batch),Cash);
+                SpaceWith(MenuSelection,0,id,target),batch,batch==0 ? 0 : BatchCost(recipe,batch),Cash,shortfall);
         }
 
         // Evaluate the proposed sign, including the order already in a

@@ -42,6 +42,16 @@ namespace CheeseCat.Atelier
             ShowPage(Page.TicketGoal);
         }
 
+        // Count remaining tickets at the posted price, including cashier
+        // matches. They compete for the same bread as both branches.
+        static string DispatchDemand(MenuEstimate counter)
+        {
+            if (counter.Requests>counter.Buyers)
+                return $"본점 {counter.Requests}명 중 {counter.Buyers}명 예산에 맞아요. 남는 빵만 보내요.";
+            if (counter.Buyers==0) return "본점에 이 빵 주문이 없어요. 다른 빵이 팔리면 보내요.";
+            return $"본점 주문 {counter.Buyers}개 · 팔고 남는 빵을 한 개씩 보내요.";
+        }
+
         void TargetPage()
         {
             var id=chosenBread;
@@ -55,9 +65,21 @@ namespace CheeseCat.Atelier
             int current=Store.Goal(id), selected=shelf ? offer.Suggested : compare || ticket ? 1 : current;
             PreviewPanel();
             Title(Name(id)+(shelf ? " 목표 조정" : compare ? " 보충 비교" : " 보충 목표"));
+            bool dispatchGoal=page==Page.Target && editFrom==Page.Dispatch;
+            int advice=dispatchGoal && Store.CanSuggestDispatch(id) ? Store.DispatchGoal(id) : 0;
+            var counter=advice>0 ? Store.Estimate(id,Store.PricePercent(id)) : default;
             var quantity=BreadRow(id);
             var bar=PreviewTrack("Target stock",shelf ? offer.Minimum : 0,shelf ? current : Store.Capacity,
                 selected,"Fewer loaves","More loaves",out var less,out var more);
+            // Undo a preview to the last manual value, not necessarily
+            // the saved goal. The footer still cancels the entire edit.
+            int beforeTrial=current;
+            var trial=advice>0 ? TopLink("Try dispatch goal",$"{advice}개 보기",()=>
+            {
+                if (selected!=advice) beforeTrial=selected;
+                bar.value=selected==advice ? beforeTrial : advice;
+            }) : null;
+            var trialLabel=trial ? Face(trial).GetComponentInChildren<UnityEngine.UI.Text>() : null;
             var accounted=Line("",PreviewRow(0),Theme.caption);
             var bill=Line("",PreviewRow(1),Theme.caption);
             var notice=hintLine=Line("",PreviewNoteY,Theme.body);
@@ -99,6 +121,11 @@ namespace CheeseCat.Atelier
             {
                 selected=Mathf.RoundToInt(value);
                 quantity($"지금 목표 {current}개   ·   새 목표 {selected}개");
+                if (trial)
+                {
+                    trialLabel.text=selected==advice ? "되돌리기" : $"{advice}개 보기";
+                    Surface(trial).Hint=selected==advice ? $"바꾸기 전 {beforeTrial}개로 돌아가요" : "확정 전에는 목표가 바뀌지 않아요";
+                }
                 GoalEstimate plan;
                 if (shelf)
                 {
@@ -140,7 +167,12 @@ namespace CheeseCat.Atelier
                     $"{when} 한 판 {plan.Batch}개 · 재료비 {Count(plan.Bill)} · 예상 잔액 {Count(plan.CashAfter)}골드";
                 notice.text=selected<plan.Paid ? "이미 만든 빵과 굽는 중인 빵은 그대로 둬요." :
                     !Store.Automatic ? "자동 보충 꺼짐 · 목표만 저장해요." :
+                    dispatchGoal && selected>0 && DispatchBlock(id,plan) is string problem ? problem :
                     plan.SpaceAtTargets<0 ? $"전체 목표까지 진열 {-plan.SpaceAtTargets}칸 부족 · 팔리면 보충" :
+                    advice>0 && selected<advice ? advice==1 ? "지점에 보낼 빵은 1개부터 준비해요." :
+                        advice==2 ? "본점 손님 1개, 지점 1개를 함께 준비해요." :
+                        $"같은 빵만 팔 때는 한 판 {advice}개를 추천해요." :
+                    advice>0 && selected==advice ? DispatchDemand(counter) :
                     ticket && !Store.Listed(id) ? "지금 받은 주문은 메뉴가 바뀌어도 챙겨요." :
                     ticket && selected>0 ? "다음 주문에도 이 목표에 맞춰 구워요." :
                     previous ? "이전 메뉴로 돌아가야 이 빵을 보충해요." :
@@ -152,7 +184,8 @@ namespace CheeseCat.Atelier
                 Surface(less).Hint="0개면 이 빵은 자동으로 굽지 않아요";
                 Surface(more).Hint=$"진열대에 {Store.Capacity}개까지 들어가요";
                 confirm(current==selected ? null : ticket ? $"{selected}개로 보충 시작" :
-                    compare ? $"목표만 {selected}개로" : $"목표 {selected}개로 변경");
+                    compare || dispatchGoal && (!Store.Automatic ||
+                        plan.Missing>0 && plan.Batch==0) ? $"목표만 {selected}개로" : $"목표 {selected}개로 변경");
             }
             bar.onValueChanged.AddListener(Refresh);
             Refresh(selected);

@@ -81,12 +81,21 @@ namespace CheeseCat
             return result;
         }
 
-        // With a one-item sign, one piece is sold at the counter and the next
-        // visitor needs another. Only the third can travel on that sale.
-        // A mixer can cover two more visitors during the next bake. This is
-        // advice, never a reason to silently raise a player's target.
-        public int DispatchGoal(Bread id) =>
-            !Continuous || !Known(id) ? 0 : MenuSelection==Bit(id) ? BatchLimit : 1;
+        // When a single bread fills every order, the next guest needs it
+        // after each sale too. For mixed menus keep one counter piece only
+        // if a remaining ticket can buy that bread at its current price.
+        // The suggestion never spends or changes the player's target.
+        public int DispatchGoal(Bread id)
+        {
+            if (!Continuous || !Known(id)) return 0;
+            if (MenuSelection==Bit(id)) return BatchLimit;
+            return Demand(id,true)>0 ? 2 : 1;
+        }
+
+        // A preview belongs to a live, opted-in delivery. Never create a
+        // target for a closed shop, a finished contract or a manual shift.
+        public bool CanSuggestDispatch(Bread id) => Continuous && Automatic && !PreviewTomorrow &&
+            Known(id) && ForOutlet(id) && Goal(id)<DispatchGoal(id);
 
         // The queue already shows tomorrow's first guest during today's last
         // exit. Request(Completed) has no ticket at that index. Use the same
