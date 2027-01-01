@@ -459,15 +459,15 @@ size	case	key	x	y	width	height	role	chosen	fill	edge	state	motion	scale	down
 568x320	cake-low	Order	352.473	186.462	79.241	56.252	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
 568x320	cake-low	Arrange	436.748	98.285	56.252	56.252	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
 568x320	cake-both	Close page	429.642	246.33	56.252	56.252	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
-568x320	cake-both	Compare loaf	353.664	246.33	70.945	56.252	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+568x320	cake-both	Compare loaf	286.517	152.193	199.378	67.11	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
 568x320	cake-both	Gather other	82.106	38.418	199.378	56.252	Secondary	0	Cream100	Cocoa300	off	disabled	1.000	0.00
 568x320	cake-both	Bake once	286.517	38.418	199.378	56.252	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
 568x320	cake-fast	Close page	429.642	246.33	56.252	56.252	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
-568x320	cake-fast	Compare loaf	353.664	246.33	70.945	56.252	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+568x320	cake-fast	Compare loaf	82.106	152.193	199.378	67.11	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
 568x320	cake-fast	Gather other	82.106	38.418	199.378	56.252	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
 568x320	cake-fast	Bake once	286.517	38.418	199.378	56.252	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
 568x320	cake-return	Close page	429.642	246.33	56.252	56.252	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
-568x320	cake-return	Compare loaf	353.664	246.33	70.945	56.252	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+568x320	cake-return	Compare loaf	286.517	152.193	199.378	67.11	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
 568x320	cake-return	Gather other	82.106	38.418	199.378	56.252	Secondary	0	Cream100	Cocoa300	off	disabled	1.000	0.00
 568x320	cake-return	Bake once	286.517	38.418	199.378	56.252	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
 568x320	cake-missing	Close page	429.642	228.318	56.252	56.252	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
@@ -1022,15 +1022,15 @@ size	case	key	x	y	width	height	role	chosen	fill	edge	state	motion	scale	down
 640x360	cake-low	Order	400.459	224.667	109.341	56.333	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
 640x360	cake-low	Arrange	522.667	100.0	56.333	56.333	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
 640x360	cake-both	Close page	514.667	278.667	56.333	56.333	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
-640x360	cake-both	Compare loaf	420.2	278.667	88.8	56.333	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+640x360	cake-both	Compare loaf	322.833	162.067	248.167	84.0	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
 640x360	cake-both	Gather other	69.0	46.0	248.167	56.333	Secondary	0	Cream100	Cocoa300	off	disabled	1.000	0.00
 640x360	cake-both	Bake once	322.833	46.0	248.167	56.333	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
 640x360	cake-fast	Close page	514.667	278.667	56.333	56.333	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
-640x360	cake-fast	Compare loaf	420.2	278.667	88.8	56.333	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+640x360	cake-fast	Compare loaf	69.0	162.067	248.167	84.0	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
 640x360	cake-fast	Gather other	69.0	46.0	248.167	56.333	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
 640x360	cake-fast	Bake once	322.833	46.0	248.167	56.333	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
 640x360	cake-return	Close page	514.667	278.667	56.333	56.333	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
-640x360	cake-return	Compare loaf	420.2	278.667	88.8	56.333	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+640x360	cake-return	Compare loaf	322.833	162.067	248.167	84.0	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
 640x360	cake-return	Gather other	69.0	46.0	248.167	56.333	Secondary	0	Cream100	Cocoa300	off	disabled	1.000	0.00
 640x360	cake-return	Bake once	322.833	46.0	248.167	56.333	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
 640x360	cake-missing	Close page	514.667	254.267	56.333	56.333	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
@@ -1585,15 +1585,15 @@ size	case	key	x	y	width	height	role	chosen	fill	edge	state	motion	scale	down
 852x393	cake-low	Order	520.646	252.653	196.8	56.258	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
 852x393	cake-low	Arrange	735.742	84.089	56.258	56.258	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
 852x393	cake-both	Close page	638.587	291.93	56.258	56.258	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
-852x393	cake-both	Compare loaf	542.955	291.93	88.8	56.258	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+852x393	cake-both	Compare loaf	429.416	173.07	265.429	84.0	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
 852x393	cake-both	Gather other	157.156	44.812	265.429	56.258	Secondary	0	Cream100	Cocoa300	off	disabled	1.000	0.00
 852x393	cake-both	Bake once	429.416	44.812	265.429	56.258	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
 852x393	cake-fast	Close page	638.587	291.93	56.258	56.258	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
-852x393	cake-fast	Compare loaf	542.955	291.93	88.8	56.258	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+852x393	cake-fast	Compare loaf	157.156	173.07	265.429	84.0	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
 852x393	cake-fast	Gather other	157.156	44.812	265.429	56.258	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
 852x393	cake-fast	Bake once	429.416	44.812	265.429	56.258	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
 852x393	cake-return	Close page	638.587	291.93	56.258	56.258	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
-852x393	cake-return	Compare loaf	542.955	291.93	88.8	56.258	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+852x393	cake-return	Compare loaf	429.416	173.07	265.429	84.0	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
 852x393	cake-return	Gather other	157.156	44.812	265.429	56.258	Secondary	0	Cream100	Cocoa300	off	disabled	1.000	0.00
 852x393	cake-return	Bake once	429.416	44.812	265.429	56.258	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
 852x393	cake-missing	Close page	638.587	263.106	56.258	56.258	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
@@ -2148,15 +2148,15 @@ size	case	key	x	y	width	height	role	chosen	fill	edge	state	motion	scale	down
 1136x640	cake-low	Order	722.343	374.925	172.086	112.505	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
 1136x640	cake-low	Arrange	904.495	152.571	112.505	112.505	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
 1136x640	cake-both	Close page	884.459	471.861	112.505	112.505	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
-1136x640	cake-both	Compare loaf	732.302	471.861	142.091	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1136x640	cake-both	Compare loaf	573.033	283.348	423.93	134.411	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
 1136x640	cake-both	Gather other	139.036	55.634	423.931	112.505	Secondary	0	Cream100	Cocoa300	off	disabled	1.000	0.00
 1136x640	cake-both	Bake once	573.033	55.634	423.93	112.505	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
 1136x640	cake-fast	Close page	884.459	471.861	112.505	112.505	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
-1136x640	cake-fast	Compare loaf	732.302	471.861	142.091	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1136x640	cake-fast	Compare loaf	139.036	283.348	423.931	134.411	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
 1136x640	cake-fast	Gather other	139.036	55.634	423.931	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
 1136x640	cake-fast	Bake once	573.033	55.634	423.93	112.505	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
 1136x640	cake-return	Close page	884.459	471.861	112.505	112.505	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
-1136x640	cake-return	Compare loaf	732.302	471.861	142.091	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1136x640	cake-return	Compare loaf	573.033	283.348	423.93	134.411	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
 1136x640	cake-return	Gather other	139.036	55.634	423.931	112.505	Secondary	0	Cream100	Cocoa300	off	disabled	1.000	0.00
 1136x640	cake-return	Bake once	573.033	55.634	423.93	112.505	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
 1136x640	cake-missing	Close page	884.459	435.684	112.505	112.505	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
@@ -2711,15 +2711,15 @@ size	case	key	x	y	width	height	role	chosen	fill	edge	state	motion	scale	down
 1334x750	cake-low	Order	838.227	478.135	239.453	112.528	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
 1334x750	cake-low	Arrange	1102.472	159.337	112.528	112.528	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
 1334x750	cake-both	Close page	1038.567	546.597	112.528	112.528	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
-1334x750	cake-both	Compare loaf	866.623	546.597	160.136	112.528	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1334x750	cake-both	Compare loaf	672.904	333.243	478.191	151.48	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
 1334x750	cake-both	Gather other	182.905	90.875	478.191	112.528	Secondary	0	Cream100	Cocoa300	off	disabled	1.000	0.00
 1334x750	cake-both	Bake once	672.904	90.875	478.191	112.528	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
 1334x750	cake-fast	Close page	1038.567	546.597	112.528	112.528	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
-1334x750	cake-fast	Compare loaf	866.623	546.597	160.136	112.528	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1334x750	cake-fast	Compare loaf	182.905	333.243	478.191	151.48	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
 1334x750	cake-fast	Gather other	182.905	90.875	478.191	112.528	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
 1334x750	cake-fast	Bake once	672.904	90.875	478.191	112.528	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
 1334x750	cake-return	Close page	1038.567	546.597	112.528	112.528	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
-1334x750	cake-return	Compare loaf	866.623	546.597	160.136	112.528	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1334x750	cake-return	Compare loaf	672.904	333.243	478.191	151.48	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
 1334x750	cake-return	Gather other	182.905	90.875	478.191	112.528	Secondary	0	Cream100	Cocoa300	off	disabled	1.000	0.00
 1334x750	cake-return	Bake once	672.904	90.875	478.191	112.528	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
 1334x750	cake-missing	Close page	1038.567	499.39	112.528	112.528	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
@@ -3274,15 +3274,15 @@ size	case	key	x	y	width	height	role	chosen	fill	edge	state	motion	scale	down
 1792x828	cake-low	Order	1104.679	546.609	354.825	112.505	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
 1792x828	cake-low	Arrange	1549.495	210.886	112.505	112.505	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
 1792x828	cake-both	Close page	1271.126	609.061	112.505	112.505	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
-1792x828	cake-both	Compare loaf	1096.642	609.061	160.104	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1792x828	cake-both	Compare loaf	903.19	390.753	480.442	151.45	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
 1792x828	cake-both	Gather other	408.368	148.433	480.442	112.505	Secondary	0	Cream100	Cocoa300	off	disabled	1.000	0.00
 1792x828	cake-both	Bake once	903.19	148.433	480.442	112.505	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
 1792x828	cake-fast	Close page	1271.126	609.061	112.505	112.505	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
-1792x828	cake-fast	Compare loaf	1096.642	609.061	160.104	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1792x828	cake-fast	Compare loaf	408.368	390.753	480.442	151.45	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
 1792x828	cake-fast	Gather other	408.368	148.433	480.442	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
 1792x828	cake-fast	Bake once	903.19	148.433	480.442	112.505	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
 1792x828	cake-return	Close page	1271.126	609.061	112.505	112.505	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
-1792x828	cake-return	Compare loaf	1096.642	609.061	160.104	112.505	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1792x828	cake-return	Compare loaf	903.19	390.753	480.442	151.45	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
 1792x828	cake-return	Gather other	408.368	148.433	480.442	112.505	Secondary	0	Cream100	Cocoa300	off	disabled	1.000	0.00
 1792x828	cake-return	Bake once	903.19	148.433	480.442	112.505	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
 1792x828	cake-missing	Close page	1271.126	565.725	112.505	112.505	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
@@ -3837,15 +3837,15 @@ size	case	key	x	y	width	height	role	chosen	fill	edge	state	motion	scale	down
 1920x1080	cake-low	Order	1326.507	874.0	328.0	72.0	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
 1920x1080	cake-low	Arrange	1796.0	138.0	64.0	64.0	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
 1920x1080	cake-both	Close page	1378.0	712.5	56.0	56.0	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
-1920x1080	cake-both	Compare loaf	1213.0	712.5	148.0	56.0	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1920x1080	cake-both	Compare loaf	968.5	503.5	465.5	140.0	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
 1920x1080	cake-both	Gather other	486.0	311.5	465.5	72.0	Secondary	0	Cream100	Cocoa300	off	disabled	1.000	0.00
 1920x1080	cake-both	Bake once	968.5	311.5	465.5	72.0	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
 1920x1080	cake-fast	Close page	1378.0	712.5	56.0	56.0	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
-1920x1080	cake-fast	Compare loaf	1213.0	712.5	148.0	56.0	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1920x1080	cake-fast	Compare loaf	486.0	503.5	465.5	140.0	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
 1920x1080	cake-fast	Gather other	486.0	311.5	465.5	72.0	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
 1920x1080	cake-fast	Bake once	968.5	311.5	465.5	72.0	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
 1920x1080	cake-return	Close page	1378.0	712.5	56.0	56.0	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
-1920x1080	cake-return	Compare loaf	1213.0	712.5	148.0	56.0	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+1920x1080	cake-return	Compare loaf	968.5	503.5	465.5	140.0	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
 1920x1080	cake-return	Gather other	486.0	311.5	465.5	72.0	Secondary	0	Cream100	Cocoa300	off	disabled	1.000	0.00
 1920x1080	cake-return	Bake once	968.5	311.5	465.5	72.0	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
 1920x1080	cake-missing	Close page	1378.0	662.0	56.0	56.0	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
@@ -4400,15 +4400,15 @@ size	case	key	x	y	width	height	role	chosen	fill	edge	state	motion	scale	down
 2340x1080	cake-low	Order	1413.098	669.418	515.738	168.908	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
 2340x1080	cake-low	Arrange	1967.092	304.675	168.907	168.907	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
 2340x1080	cake-both	Close page	1729.203	830.084	168.908	168.908	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
-2340x1080	cake-both	Compare loaf	1470.068	830.084	240.368	168.908	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2340x1080	cake-both	Compare loaf	1179.384	507.809	718.727	227.375	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
 2340x1080	cake-both	Gather other	441.889	144.009	718.727	168.907	Secondary	0	Cream100	Cocoa300	off	disabled	1.000	0.00
 2340x1080	cake-both	Bake once	1179.384	144.009	718.727	168.907	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
 2340x1080	cake-fast	Close page	1729.203	830.084	168.908	168.908	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
-2340x1080	cake-fast	Compare loaf	1470.068	830.084	240.368	168.908	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2340x1080	cake-fast	Compare loaf	441.889	507.809	718.727	227.375	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
 2340x1080	cake-fast	Gather other	441.889	144.009	718.727	168.907	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
 2340x1080	cake-fast	Bake once	1179.384	144.009	718.727	168.907	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
 2340x1080	cake-return	Close page	1729.203	830.084	168.908	168.908	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
-2340x1080	cake-return	Compare loaf	1470.068	830.084	240.368	168.908	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2340x1080	cake-return	Compare loaf	1179.384	507.809	718.727	227.375	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
 2340x1080	cake-return	Gather other	441.889	144.009	718.727	168.907	Secondary	0	Cream100	Cocoa300	off	disabled	1.000	0.00
 2340x1080	cake-return	Bake once	1179.384	144.009	718.727	168.907	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
 2340x1080	cake-missing	Close page	1729.203	760.788	168.908	168.908	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
@@ -4963,15 +4963,15 @@ size	case	key	x	y	width	height	role	chosen	fill	edge	state	motion	scale	down
 2360x1640	cake-low	Order	1641.237	1305.717	448.115	112.029	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
 2360x1640	cake-low	Arrange	2128.971	242.254	112.029	112.029	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
 2360x1640	cake-both	Close page	1715.552	1054.74	112.029	112.029	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
-2360x1640	cake-both	Compare loaf	1490.128	1054.74	202.198	112.029	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2360x1640	cake-both	Compare loaf	1191.613	769.204	635.968	191.269	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
 2360x1640	cake-both	Gather other	532.419	493.231	635.968	112.029	Secondary	0	Cream100	Cocoa300	off	disabled	1.000	0.00
 2360x1640	cake-both	Bake once	1191.613	493.231	635.968	112.029	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
 2360x1640	cake-fast	Close page	1715.552	1054.74	112.029	112.029	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
-2360x1640	cake-fast	Compare loaf	1490.128	1054.74	202.198	112.029	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2360x1640	cake-fast	Compare loaf	532.419	769.204	635.968	191.269	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
 2360x1640	cake-fast	Gather other	532.419	493.231	635.968	112.029	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
 2360x1640	cake-fast	Bake once	1191.613	493.231	635.968	112.029	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
 2360x1640	cake-return	Close page	1715.552	1054.74	112.029	112.029	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
-2360x1640	cake-return	Compare loaf	1490.128	1054.74	202.198	112.029	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2360x1640	cake-return	Compare loaf	1191.613	769.204	635.968	191.269	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
 2360x1640	cake-return	Gather other	532.419	493.231	635.968	112.029	Secondary	0	Cream100	Cocoa300	off	disabled	1.000	0.00
 2360x1640	cake-return	Bake once	1191.613	493.231	635.968	112.029	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
 2360x1640	cake-missing	Close page	1715.552	992.578	112.029	112.029	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
@@ -5526,15 +5526,15 @@ size	case	key	x	y	width	height	role	chosen	fill	edge	state	motion	scale	down
 2436x1125	cake-low	Order	1473.175	710.47	532.979	168.993	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
 2436x1125	cake-low	Arrange	2078.007	308.537	168.993	168.993	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
 2436x1125	cake-both	Close page	1778.57	853.459	168.993	168.993	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
-2436x1125	cake-both	Compare loaf	1518.536	853.459	240.491	168.993	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2436x1125	cake-both	Compare loaf	1227.772	529.533	719.792	227.491	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
 2436x1125	cake-both	Gather other	488.437	165.547	719.792	168.993	Secondary	0	Cream100	Cocoa300	off	disabled	1.000	0.00
 2436x1125	cake-both	Bake once	1227.772	165.547	719.792	168.993	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
 2436x1125	cake-fast	Close page	1778.57	853.459	168.993	168.993	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
-2436x1125	cake-fast	Compare loaf	1518.536	853.459	240.491	168.993	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2436x1125	cake-fast	Compare loaf	488.437	529.533	719.792	227.491	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
 2436x1125	cake-fast	Gather other	488.437	165.547	719.792	168.993	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
 2436x1125	cake-fast	Bake once	1227.772	165.547	719.792	168.993	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
 2436x1125	cake-return	Close page	1778.57	853.459	168.993	168.993	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
-2436x1125	cake-return	Compare loaf	1518.536	853.459	240.491	168.993	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2436x1125	cake-return	Compare loaf	1227.772	529.533	719.792	227.491	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
 2436x1125	cake-return	Gather other	488.437	165.547	719.792	168.993	Secondary	0	Cream100	Cocoa300	off	disabled	1.000	0.00
 2436x1125	cake-return	Bake once	1227.772	165.547	719.792	168.993	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
 2436x1125	cake-missing	Close page	1778.57	785.278	168.993	168.993	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
@@ -6089,15 +6089,15 @@ size	case	key	x	y	width	height	role	chosen	fill	edge	state	motion	scale	down
 2556x1179	cake-low	Order	1560.048	761.96	532.284	168.773	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
 2556x1179	cake-low	Arrange	2151.227	311.267	168.773	168.773	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
 2556x1179	cake-both	Close page	1839.216	881.068	168.773	168.773	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
-2556x1179	cake-both	Compare loaf	1578.546	881.068	240.177	168.773	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2556x1179	cake-both	Compare loaf	1288.247	555.67	719.742	227.194	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
 2556x1179	cake-both	Gather other	548.011	192.159	719.742	168.773	Secondary	0	Cream100	Cocoa300	off	disabled	1.000	0.00
 2556x1179	cake-both	Bake once	1288.247	192.159	719.742	168.773	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
 2556x1179	cake-fast	Close page	1839.216	881.068	168.773	168.773	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
-2556x1179	cake-fast	Compare loaf	1578.546	881.068	240.177	168.773	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2556x1179	cake-fast	Compare loaf	548.011	555.67	719.742	227.194	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
 2556x1179	cake-fast	Gather other	548.011	192.159	719.742	168.773	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
 2556x1179	cake-fast	Bake once	1288.247	192.159	719.742	168.773	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
 2556x1179	cake-return	Close page	1839.216	881.068	168.773	168.773	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
-2556x1179	cake-return	Compare loaf	1578.546	881.068	240.177	168.773	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2556x1179	cake-return	Compare loaf	1288.247	555.67	719.742	227.194	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
 2556x1179	cake-return	Gather other	548.011	192.159	719.742	168.773	Secondary	0	Cream100	Cocoa300	off	disabled	1.000	0.00
 2556x1179	cake-return	Bake once	1288.247	192.159	719.742	168.773	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
 2556x1179	cake-missing	Close page	1839.216	814.44	168.773	168.773	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
@@ -6652,15 +6652,15 @@ size	case	key	x	y	width	height	role	chosen	fill	edge	state	motion	scale	down
 2622x1206	cake-low	Order	1607.143	785.648	533.567	169.18	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
 2622x1206	cake-low	Arrange	2205.82	311.173	169.18	169.18	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
 2622x1206	cake-both	Close page	1874.204	894.131	169.18	169.18	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
-2622x1206	cake-both	Compare loaf	1612.455	894.131	240.756	169.18	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2622x1206	cake-both	Compare loaf	1321.496	567.076	721.887	227.742	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
 2622x1206	cake-both	Gather other	578.617	202.689	721.887	169.18	Secondary	0	Cream100	Cocoa300	off	disabled	1.000	0.00
 2622x1206	cake-both	Bake once	1321.496	202.689	721.887	169.18	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
 2622x1206	cake-fast	Close page	1874.204	894.131	169.18	169.18	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
-2622x1206	cake-fast	Compare loaf	1612.455	894.131	240.756	169.18	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2622x1206	cake-fast	Compare loaf	578.617	567.076	721.887	227.742	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
 2622x1206	cake-fast	Gather other	578.617	202.689	721.887	169.18	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
 2622x1206	cake-fast	Bake once	1321.496	202.689	721.887	169.18	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
 2622x1206	cake-return	Close page	1874.204	894.131	169.18	169.18	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00
-2622x1206	cake-return	Compare loaf	1612.455	894.131	240.756	169.18	Secondary	0	Cream100	Cocoa300	on	button	0.960	-3.00
+2622x1206	cake-return	Compare loaf	1321.496	567.076	721.887	227.742	Card	0	Cream100	Cocoa300	on	button	0.960	-3.00
 2622x1206	cake-return	Gather other	578.617	202.689	721.887	169.18	Secondary	0	Cream100	Cocoa300	off	disabled	1.000	0.00
 2622x1206	cake-return	Bake once	1321.496	202.689	721.887	169.18	Primary	0	Cheese400	Cheese600	on	button	0.960	-3.00
 2622x1206	cake-missing	Close page	1874.204	828.017	169.18	169.18	Icon	0	Cream100	Cocoa300	on	button	0.960	-3.00

@@ -125,15 +125,21 @@ namespace CheeseCat.Atelier
 
         // Centre the picture plus the widest line, rather than centring
         // each line independently or leaving a wide empty right column.
-        void ReviewPicture(Transform card,Sprite artWork,float height,string title,string detail,string outcome)
+        void ReviewPicture(Transform card,Sprite artWork,float height,string title,string detail,string outcome,
+            bool compare=false)
         {
             float inset=U(BakeryTheme.ReadingInset),gap=U(BakeryTheme.Tight);
             float size=Mathf.Min(U(BakeryTheme.FeatureArt),height-2*gap);
             float max=((RectTransform)card).rect.width-3*inset-size;
             float step=TextRow+gap;
-            var heading=Label(card,title,Theme.body,0,step,max,TextRow,TextAnchor.MiddleLeft);
-            var history=Label(card,detail,Theme.caption,0,0,max,TextRow,TextAnchor.MiddleLeft);
-            var next=Label(card,outcome,Theme.body,0,-step,max,TextRow,TextAnchor.MiddleLeft);
+            // Either side of a side-by-side choice may become read-only.
+            // Use one type measure so the picture and text hold their positions.
+            Text RowLabel(string text,int type,float y) =>
+                Label(card,text,type,0,y,max,TextRow,TextAnchor.MiddleLeft,matchButton:compare);
+            var heading=RowLabel(title,Theme.body,step);
+            var history=RowLabel(detail,compare ? Theme.body : Theme.caption,0);
+            if (compare) history.color=Theme[Pigment.Cocoa600];
+            var next=RowLabel(outcome,Theme.body,-step);
             float w=Mathf.Min(max,Mathf.Max(heading.preferredWidth,
                 Mathf.Max(history.preferredWidth,next.preferredWidth))+gap);
             float x=(size+inset)*.5f;

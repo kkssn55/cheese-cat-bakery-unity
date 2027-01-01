@@ -48,35 +48,74 @@ namespace CheeseCat.Atelier
                     missing-=left;
                 }
             }
-            Title(Store.InBowl==0 ? "다른 빵 권하기" : "그릇에 담은 재료 쓰기");
-            if (manualChoice.Count>0 && manualChoice.Id!=best.Id)
-            {
-                var next=preferHand ? best : manualChoice;
-                SplitLink("Compare loaf",Name(next.Id),preferHand ? "+"+(next.UnitPrice-next.Cost)+"골드" :
-                    "직접 "+run.OfferSeconds(next.Id)+"초",()=>
-                {
-                    preferHand=!preferHand;
-                    ShowPage(Page.Alternative);
-                });
-            }
-            Line($"보유 {Store.Cash}골드   ·   손님 예산 {order.Limit}골드",FirstY-U(20),Theme.body);
-            float w=(Inner-Theme.cardGap)/2;
-            void Option(int side,OpeningQuote loaf,string detail)
-            {
-                float h=3*TextRow+4*U(BakeryTheme.Tight);
-                var card=Note(Name(loaf.Id),side*(w+Theme.cardGap)/2,FirstY-TextRow-Gap-h*.5f,w,h).transform;
-                ReviewPicture(card,art.RecipePicture(loaf.Id),h,Name(loaf.Id),$"재료비 {loaf.Cost}골드",detail);
-            }
-            Option(-1,order,$"{order.MissingGold}골드 부족");
-            Option(1,other,$"판매가 {other.UnitPrice}골드");
-            string handling=extra>0 && missing>0 ? $"{returns} {extra}개 빼고 {more} {missing}개 더" :
-                extra>0 ? $"{returns} {extra}개 돌려놓기" : missing==0 ? "담은 재료 그대로" :
-                Store.InBowl>0 ? $"{more} {missing}개만 더 담기" : $"빵 한 개 이익 {other.UnitPrice-other.Cost}골드";
-            Line($"반죽 후 잔액 {Store.Cash-other.Cost}골드 · {handling}",FirstY-U(224),Theme.body);
+            bool pair=manualChoice.Count>0 && manualChoice.Id!=best.Id;
+            float h=3*TextRow+4*U(BakeryTheme.Tight);
+            float row=FirstY-TextRow-Gap-h*.5f;
             int byHand=run.OfferSeconds(other.Id);
             int withCheese=run.OfferSeconds(other.Id,true);
             bool enough=byHand<=run.OrderTimeLeft;
-            Line($"{Name(other.Id)} 한 개 · 남은 {run.OrderTimeLeft}초 안에 손님에게 권해요",FirstY-U(268),Theme.body);
+            string handling=extra>0 && missing>0 ? $"{returns} {extra}개 빼고 {more} {missing}개 더" :
+                extra>0 ? $"{returns} {extra}개 돌려놓기" : missing==0 ? "담은 재료 그대로" :
+                Store.InBowl>0 ? $"{more} {missing}개만 더 담기" : $"빵 한 개 이익 {other.UnitPrice-other.Cost}골드";
+            if (pair)
+            {
+                Title("대신 권할 빵");
+                float end=Inner*.5f-headerReserve;
+                float side=U(BakeryTheme.Loaf), gap=U(BakeryTheme.Related);
+                var left=Label(Leaf,$"남은 {run.OrderTimeLeft}초",Theme.body,0,HeadingY,Inner,TextRow,
+                    TextAnchor.MiddleRight);
+                float span=left.preferredWidth+gap;
+                Position(left.transform,end-span*.5f,HeadingY,span,TextRow);
+                Symbol(Leaf,art.Tool("clock"),end-span-gap-side*.5f,HeadingY,side);
+                headerReserve+=span+gap+side+Gap;
+                Line($"{Name(order.Id)} 재료비 {order.MissingGold}골드 부족   ·   보유 {Store.Cash}골드",
+                    FirstY-U(20)).color=Theme[Pigment.Cocoa600];
+                // Keep both drawings in place when the owner changes their mind.
+                // The raised card changes the selection. Only a footer starts work.
+                void Compare(OpeningQuote loaf,bool faster)
+                {
+                    float w=(Inner-Gap)*.5f;
+                    float x=(faster ? 1 : -1)*(w+Gap)*.5f;
+                    Transform face;
+                    if (loaf.Id==other.Id)
+                    {
+                        var card=Note("Current offer",x,row,w,h);
+                        Selected(card,true,smallBadge:true);
+                        face=card.transform;
+                    }
+                    else
+                    {
+                        var pick=Key(Leaf,"Compare loaf",()=>
+                        {
+                            preferHand=faster;
+                            ShowPage(Page.Alternative);
+                        },x,row,w,h,null,PaperRole.Card);
+                        face=Face(pick);
+                    }
+                    ReviewPicture(face,art.RecipePicture(loaf.Id),h,Name(loaf.Id),
+                        $"직접 약 {run.OfferSeconds(loaf.Id)}초",$"이익 {loaf.UnitPrice-loaf.Cost}골드",compare:true);
+                }
+                Compare(best,false);
+                Compare(manualChoice,true);
+                Line($"{Name(other.Id)}   ·   재료비 {other.Cost}골드   ·   판매가 {other.UnitPrice}골드",FirstY-U(224));
+                string finish=Store.InBowl>0 ? handling : "진열 뒤 직접 권해요";
+                Line($"반죽 후 잔액 {Store.Cash-other.Cost}골드  ·  {finish}",FirstY-U(268)).color=Theme[Pigment.Cocoa600];
+            }
+            else
+            {
+                Title(Store.InBowl==0 ? "다른 빵 권하기" : "그릇에 담은 재료 쓰기");
+                Line($"보유 {Store.Cash}골드   ·   손님 예산 {order.Limit}골드",FirstY-U(20));
+                void Option(int side,OpeningQuote loaf,string detail)
+                {
+                    float w=(Inner-Theme.cardGap)/2;
+                    var card=Note(Name(loaf.Id),side*(w+Theme.cardGap)/2,row,w,h).transform;
+                    ReviewPicture(card,art.RecipePicture(loaf.Id),h,Name(loaf.Id),$"재료비 {loaf.Cost}골드",detail);
+                }
+                Option(-1,order,$"{order.MissingGold}골드 부족");
+                Option(1,other,$"판매가 {other.UnitPrice}골드");
+                Line($"반죽 후 잔액 {Store.Cash-other.Cost}골드 · {handling}",FirstY-U(224));
+                Line($"{Name(other.Id)} 한 개 · 남은 {run.OrderTimeLeft}초 안에 손님에게 권해요",FirstY-U(268));
+            }
             void Choose(bool once)
             {
                 if (!(once ? run.BakeAlternative(order,other) : run.PrepareAlternative(order,other)))

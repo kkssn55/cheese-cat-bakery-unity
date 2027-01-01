@@ -145,9 +145,14 @@ def skin_map(row):
                 or result[next(iter(labels))][:2] != ("Card", "0")):
             raise ValueError(f"Wrong wallet or work card on {row['file']}")
         expected.update({"Balance", *labels})
-    elif row["page"] in ("Compare", "Till", "Fair"):
-        # A read-only card carries the same border and badge as a chosen recipe.
-        # It sits above a footer action. It must never become another hit target.
+    elif row["page"] in ("Compare", "Till", "Fair") or (
+            row["page"] == "Alternative" and "Compare loaf" in expected):
+        # The chosen recipe is a read-only card. Only its neighbour
+        # can switch the selection. The footer starts the actual job.
+        if row["page"] == "Alternative" and (
+                result.get("Compare loaf") != ("Card", "0", "Cream100", "Cocoa300")
+                or not any(v.startswith("Compare loaf:on:") for v in row["contacts"].split("|"))):
+            raise ValueError(f"Wrong alternative choice on {row['file']}")
         if ("Current offer" in expected
                 or result.get("Current offer") != ("Card", "1", "Cream100", "Cream100")):
             raise ValueError(f"Wrong active comparison on {row['file']}")

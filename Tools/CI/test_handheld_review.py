@@ -62,7 +62,7 @@ class HandheldReview(unittest.TestCase):
         before = table("alternatives/before.tsv")
         sizes = {r["screen"] for r in table("totals/sizes.tsv")}
         self.assertEqual(len(cases), 58 * len(sizes))
-        self.assertEqual(len(before), 34)
+        self.assertEqual(len(before), 38)
         for size in sizes:
             frames = {r["case"]: r for r in cases if r["size"] == size}
             with self.subTest(size=size):
@@ -153,13 +153,43 @@ class HandheldReview(unittest.TestCase):
                 self.assertEqual(by["scoop-choose", "Recipe Croissant"]["state"], "off")
                 self.assertEqual(by["once-short", "Gather other"]["state"], "off")
                 self.assertEqual(by["scoop-guest", "Check other"]["state"], "on")
-                for k in ("Gather other", "Bake once", "Compare loaf"):
+                for k in ("Gather other", "Bake once", "Close page"):
                     self.assertEqual(rect(by["cake-both", k]), rect(by["cake-fast", k]))
                     self.assertEqual(rect(by["cake-both", k]), rect(by["cake-return", k]))
                 self.assertEqual(["off", "on", "off"], [by["cake-" + c, "Gather other"]["state"]
                                  for c in ("both", "fast", "return")])
-                self.assertIn("이익 21골드", cases[size, "cake-both"]["lines"])
-                self.assertIn("이익 6골드", cases[size, "cake-fast"]["lines"])
+                for c, under in (("both", "Bake once"), ("fast", "Gather other"), ("return", "Bake once")):
+                    scene = "cake-" + c
+                    link = by[scene, "Compare loaf"]
+                    footer = by[scene, under]
+                    self.assertEqual((link["role"], link["chosen"], link["state"]), ("Card", "0", "on"))
+                    self.assertNotIn((scene, "Current offer"), by)
+                    for axis in ("x", "width"):
+                        self.assertAlmostEqual(float(link[axis]), float(footer[axis]), delta=.02)
+                    lines = cases[size, scene]["lines"]
+                    for text in ("남은 29초", "직접 약 28초", "직접 약 36초", "이익 21골드", "이익 6골드"):
+                        self.assertIn(text, lines)
+                    self.assertIn("반죽 후 잔액 " + ("13" if c == "fast" else "8") + "골드", lines)
+
+    def test_offer_swaps_keep_the_same_type_and_geometry(self):
+        rows = table("alternatives/choices.tsv")
+        self.assertEqual(len(rows), 12 * 3 * 6)
+        for screen in table("totals/sizes.tsv"):
+            size, density = screen["screen"], float(screen["density"])
+            initial = None
+            for c in ("both", "fast", "return"):
+                with self.subTest(size=size, scene=c):
+                    labels = [r for r in rows if r["size"] == size and r["case"] == "cake-" + c]
+                    self.assertEqual([r["recipe"] for r in labels], ["Melon"] * 3 + ["Cheese"] * 3)
+                    self.assertEqual([r["text"] for r in labels if r["selected"] == "yes"],
+                                     ["치즈빵", "직접 약 28초", "이익 6골드"] if c == "fast" else
+                                     ["멜론빵", "직접 약 36초", "이익 21골드"])
+                    for label in labels:
+                        self.assertGreaterEqual(float(label["fontPx"]) / density, 16)
+                    layout = [tuple(r[k] for k in ("text", "fontPx", "x", "y", "width", "height")) for r in labels]
+                    if initial is None:
+                        initial = layout
+                    self.assertEqual(initial, layout)
 
     def test_timed_trays_reconcile_sales_and_unsold_costs(self):
         orders = table("../../../balance/order_choices.tsv")

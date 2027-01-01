@@ -314,6 +314,52 @@ namespace CheeseCat.Atelier
             }
         }
 
+        // Switching the offer swaps the action, never the positions of the loaves.
+        // Use the rasterized text and artwork, not just the outer button rectangles.
+        Rect[] InspectLoafChoice(bool faster,Rect[] first=null)
+        {
+            var cards=hud.Safe.GetComponentsInChildren<PaperSurface>().Where(p=>p.role==PaperRole.Card)
+                .OrderBy(p=>BoundsOf(p).center.x).ToArray();
+            Need(cards.Length==2 && Says("남은 29초") && Says("딸기 케이크 재료비 8골드 부족   ·   보유 17골드"),
+                "Lost the order during comparison");
+            var seen=new List<Rect>();
+            for (int i=0;i<2;i++)
+            {
+                var card=cards[i];
+                bool current=(i==1)==faster;
+                var id=i==0 ? Bread.Melon : Bread.Cheese;
+                var loaf=card.GetComponentsInChildren<Image>().Single(x=>x.name=="Review picture");
+                Need(loaf.sprite==art.RecipePicture(id) && !loaf.raycastTarget &&
+                    card.Chosen==current && card.name==(current ? "Current offer" : "Compare loaf"),
+                    "Wrong loaf in slot "+i);
+                var tap=card.GetComponent<Button>();
+                Need(current ? !tap && !card.GetComponent<Image>().raycastTarget && card.Drop==0 :
+                    tap && tap.interactable && card.GetComponent<Image>().raycastTarget && card.Drop>0,
+                    "Active choice must stay flat, only the other loaf switches");
+                var words=card.GetComponentsInChildren<Text>();
+                Need(words.Length==3 && words[0].text==ShopMenu.Get(id).Name &&
+                    words[1].text=="직접 약 "+owner.OfferSeconds(id)+"초" &&
+                    words[2].text==(i==0 ? "이익 21골드" : "이익 6골드"),"Wrong offer details "+id);
+                seen.Add(BoundsOf(card));
+                seen.Add(BoundsOf(loaf));
+                foreach (var label in words) seen.AddRange(PrintedQuads(label));
+            }
+            var manual=hud.Safe.GetComponentsInChildren<Button>().Single(k=>k.name=="Gather other");
+            var once=hud.Safe.GetComponentsInChildren<Button>().Single(k=>k.name=="Bake once");
+            Need(manual.interactable==faster && once.interactable &&
+                owner.Pending==0 && owner.Store.Cash==17,"Choosing a loaf spent money or started work");
+            seen.Add(BoundsOf(manual));
+            seen.Add(BoundsOf(once));
+            if (first!=null)
+            {
+                Need(first.Length==seen.Count,"Text changed when choosing bread");
+                for (int i=0;i<first.Length;i++)
+                    Need((seen[i].min-first[i].min).sqrMagnitude<.01f && (seen[i].max-first[i].max).sqrMagnitude<.01f,
+                        "Loaf comparison moved at "+i);
+            }
+            return seen.ToArray();
+        }
+
         // All breads unlocked, a three-digit tag and enough time to
         // choose between a profitable commission and a quick manual tray.
         IEnumerable<string> InspectCounterPrices(BakeryBusiness seed,System.Func<ShopBook,BakeryBusiness> Load)
@@ -360,17 +406,15 @@ namespace CheeseCat.Atelier
             yield return "ui-shift-cake-low";
             Need(GateSays("다른 빵 보기"),"No alternative "+s.Cash+" "+owner.BatchOffer.MissingGold);
             ShopClick("Shop door");yield return null;
-            Need(Says("멜론빵") && Says("판매가 30골드") &&
-                !hud.Safe.GetComponentsInChildren<Button>().Single(b=>b.name=="Gather other").interactable,
-                "Slow loaf offered by hand");
+            var positions=InspectLoafChoice(false);
+            Need(Says("멜론빵   ·   재료비 9골드   ·   판매가 30골드"),"Wrong margin preview");
             yield return "ui-shift-cake-both";
             ShopClick("Compare loaf");yield return null;
-            Need(Says("치즈빵") && Says("판매가 10골드") &&
-                hud.Safe.GetComponentsInChildren<Button>().Single(b=>b.name=="Gather other").interactable,
-                "Cannot choose a faster tray");
-            Need(s.Cash==17 && owner.Pending==0,"Spent while comparing recipes");
+            InspectLoafChoice(true,positions);
+            Need(Says("치즈빵   ·   재료비 4골드   ·   판매가 10골드"),"Wrong fast preview");
             yield return "ui-shift-cake-fast";
             ShopClick("Compare loaf");yield return null;
+            InspectLoafChoice(false,positions);
             yield return "ui-shift-cake-return";
             ShopClick("Close page");yield return null;
             ShopClick("Batch");yield return null;

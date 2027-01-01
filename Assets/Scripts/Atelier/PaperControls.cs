@@ -99,7 +99,7 @@ namespace CheeseCat.Atelier
         }
 
         BakeryText Caption(Transform parent,string words,int size,float x0,float y0,float x1,float y1,
-            TextAnchor align=TextAnchor.MiddleCenter,bool bold=false)
+            TextAnchor align=TextAnchor.MiddleCenter,bool bold=false,bool matchButton=false)
         {
             var text=Relative(parent,"Ink",x0,y0,x1,y1).gameObject.AddComponent<BakeryText>();
             text.font=Theme.typeface;
@@ -109,7 +109,7 @@ namespace CheeseCat.Atelier
             text.Tracking=bold && size>=Theme.title ? Theme.tracking : 0;
             // Size for the most compressed frame of a press. UIKit points are
             // converted once here, never by checking a particular phone model.
-            float smallest=parent.GetComponentInParent<PaperButton>(true) ? Theme.pressScale : 1;
+            float smallest=matchButton || parent.GetComponentInParent<PaperButton>(true) ? Theme.pressScale : 1;
             int points=size>=Theme.title ? BakeryTheme.TitlePoints :
                 size>=Theme.body ? BakeryTheme.BodyPoints : BakeryTheme.LabelPoints;
             text.MinimumPoints=points;
@@ -129,9 +129,9 @@ namespace CheeseCat.Atelier
         }
 
         Text Label(Transform parent,string words,int size,float x,float y,float w,float h,
-            TextAnchor align=TextAnchor.MiddleCenter,bool bold=false)
+            TextAnchor align=TextAnchor.MiddleCenter,bool bold=false,bool matchButton=false)
         {
-            var label=Caption(parent,words,size,0,0,1,1,align,bold);
+            var label=Caption(parent,words,size,0,0,1,1,align,bold,matchButton);
             Position(label.transform,x,y,w,h);
             return label;
         }

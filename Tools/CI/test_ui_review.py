@@ -212,6 +212,19 @@ class ScreenTests(unittest.TestCase):
                 with self.subTest(page=page, change=damage), self.assertRaises(ValueError):
                     ui_review.skin_map(dict(item, **damage))
 
+    def test_only_the_other_loaf_switches_a_two_recipe_offer(self):
+        marker = "Current offer:Card:1:Cream100:Cream100"
+        choose = "Compare loaf:Card:0:Cream100:Cocoa300"
+        item = dict(self.row, page="Alternative", contacts="Compare loaf:on:9:20:20:90:60",
+                    controls=1, primaries=0, cards=2, selected=1, skins=choose+"|"+marker)
+        self.assertEqual(ui_review.skin_map(item)["Compare loaf"][:2], ("Card", "0"))
+        for damage in (dict(skins=choose, selected=0), dict(skins=item["skins"].replace(":Card:", ":Secondary:", 1)),
+                       dict(skins=item["skins"].replace(":0:", ":1:"), selected=2),
+                       dict(contacts=item["contacts"].replace(":on:", ":off:")),
+                       dict(contacts=item["contacts"] + "|Current offer:on:9:130:20:90:60")):
+            with self.subTest(change=damage), self.assertRaises(ValueError):
+                ui_review.skin_map(dict(item, **damage))
+
     def test_button_identity_and_state_must_match_even_with_equal_counts(self):
         left, = compare_interface.measurements(self.source, (1920, 1080), self.expected)
         left["contacts"] = self.contacts
