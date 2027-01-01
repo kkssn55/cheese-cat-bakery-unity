@@ -192,6 +192,10 @@ namespace CheeseCat.Tests
             var s=Read(source).Store;
             int cash=s.Cash, supplies=s.Transfer.supplies;
             var tray=s.SupplyAtCounter(Bread.Cheese);
+            var recipe=Recipe.Get(Bread.Cake);
+            var study=s.EstimateLesson(recipe);
+            Assert.That(study.Tuition==12000 && study.Ingredients>0 && study.FirstBill==0);
+            Assert.That(supplies>0 && s.Transfer.supplies==supplies && s.Cash==cash && !s.Available(recipe.Id));
             Assert.That(tray.Ready==s.Reserved(Bread.Cheese) && tray.FreeSpace==s.Space);
             Assert.That(tray.MissingGold==0 && !tray.FreeSample);
             Assert.That(tray.Batch==System.Math.Min(s.Space,s.BatchLimit));

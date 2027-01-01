@@ -1213,6 +1213,70 @@ namespace CheeseCat.Tests
             finally { Object.DestroyImmediate(parent); }
         }
 
+        [TestCase(568,320,59,21,1)]
+        [TestCase(640,360,44,21,1)]
+        [TestCase(1136,640,0,0,2)]
+        [TestCase(2436,1125,132,63,3)]
+        [TestCase(2622,1206,186,60,3)]
+        [TestCase(2360,1640,0,40,2)]
+        public void MenuAndRefillReserveAFullLineForPricesAndSelectedTargets(
+            int w,int h,int sides,int bottom,int density)
+        {
+            var seed=new BakeryBusiness();
+            seed.StartService();
+            var book=seed.Snapshot();
+            book.floor=2;
+            book.equipment=7;
+            book.unlocked=120;
+            book.opening=book.cash=23456;
+            Assert.That(BakeryBusiness.TryRestore(book,out var store));
+            Assert.That(store.SetGoal(Bread.Cake,10) && store.SetTag(Bread.Cake,160));
+            var run=new ShopRun(store);
+            run.Automate(true);
+            var parent=new GameObject("Menu fit");
+            try
+            {
+                using var hud=new ShopHud(parent.transform,WorkshopArt.Load(),()=>{},()=>{});
+                PaperButton Key(string name) => Array.Find(hud.Safe.GetComponentsInChildren<PaperButton>(),b=>b.name==name);
+                void Click(string name) => Key(name).onClick.Invoke();
+                void Check(Bread id,string words,bool chosen)
+                {
+                    Canvas.ForceUpdateCanvases();
+                    var key=Key("Recipe "+id);
+                    Assert.That(key.GetComponent<PaperSurface>().Chosen,Is.EqualTo(chosen));
+                    var labels=key.GetComponentsInChildren<Text>();
+                    Assert.That(labels[1].text,Is.EqualTo(words));
+                    foreach (var label in labels)
+                    {
+                        using var letters=new TextGenerator();
+                        letters.Populate(label.text,label.GetGenerationSettings(label.rectTransform.rect.size));
+                        Assert.That(letters.lineCount,Is.EqualTo(1),label.text);
+                        Assert.That(letters.characterCountVisible,Is.EqualTo(label.text.Length),label.text);
+                    }
+                }
+                PaperContrast.Fit(hud,new Rect(sides,bottom,w-2*sides,h-bottom),w,h,density);
+                hud.ConnectBakery(run,()=>{},v=>{},v=>{},()=>{},()=>{},()=>{},new VillageMix(),()=>{});
+                hud.MainStore(false);
+                Click("Ledger");
+                Click("Growth");
+                Click("Grow Floor");
+                Click("Recipe Cake");
+                Check(Bread.Cake,"192 · 목표 10개",true);
+                Click("Recipe Cake");
+                Assert.That(store.SetGoal(Bread.Cheese,0));
+                Click("Recipe Cheese");
+                Click("Post menu");
+                Check(Bread.Cheese,"10 · 목표 0개",false);
+                Click("Recipe Cheese");
+                Check(Bread.Cheese,"10 · 목표 1개",true);
+                Assert.That(store.Goal(Bread.Cheese)==0 && store.MenuSelection==0);
+                Click("Post goals");
+                Assert.That(store.Goal(Bread.Cheese)==1 && store.MenuSelection==2 && Key("Grow Floor"));
+            }
+            finally { Object.DestroyImmediate(parent); }
+        }
+
+        [TestCase(640,360,44,21,1)]
         [TestCase(1136,640,0,0,2)]
         [TestCase(2622,1206,186,60,3)]
         public void TheSecondBranchRetiresTomorrowsConstructionHint(
@@ -1245,8 +1309,47 @@ namespace CheeseCat.Tests
                 Assert.That(Says("보유 0골드") && Says("두 지점 모두 영업 중"));
                 Assert.That(store.Cash==0 && store.Branches==2 && store.Expanded);
                 foreach (string name in new[]{"Grow Floor","Grow Staff","Grow Branch"})
-                    Assert.That(!Key(name).IsInteractable() && Key(name).GetComponent<PaperSurface>().Chosen);
+                    Assert.That(Key(name).IsInteractable() && Key(name).GetComponent<PaperSurface>().Chosen);
                 Assert.That(Key("Dispatch").IsInteractable() && Key("Team").IsInteractable());
+                Assert.That(Says("기본 메뉴 · 7칸") && Says("계산 · 진열") && Says("납품 0/8개"));
+                Assert.That(Says("급여와 피로") && Says("빵 보내기") && Says("역 앞점 계약"));
+                Click("Grow Floor");
+                Click("Recipe Cheese");
+                Fit();
+                Click("Close page");
+                Assert.That(Key("Grow Floor") && store.MenuSelection==0);
+                Click("Grow Floor");
+                Click("Recipe Cheese");
+                Click("Post menu");
+                Assert.That(Says("메뉴 1/7종") && store.MenuSelection==(1<<(int)Bread.Cheese));
+                Click("Grow Staff");
+                Click("Assign 1");
+                Click("Slot Pantry");
+                Fit();
+                Click("Close page");
+                Assert.That(Says("계산 · 재료") && store.Role(1)==Duty.Pantry);
+                Click("Grow Branch");
+                Click("Offer 2");
+                Fit();
+                Click("Back to outlets");
+                Assert.That(Key("Grow Branch") && store.Orders(0).current==0);
+                Click("Grow Branch");
+                Click("Offer 2");
+                Click("Sign order");
+                Assert.That(Says("납품 0/7개") && store.Orders(0).current==2);
+                Click("Dispatch");
+                Click("Orders 1");
+                Click("Back to outlets");
+                Assert.That(Key("Orders 1"),Is.Not.Null);
+                Click("Close page");
+                Click("Close page");
+                Click("Calendar");
+                Click("Edit menu");
+                Click("Close page");
+                Assert.That(Key("Edit menu"),Is.Not.Null);
+                Assert.That(store.Cash==0 && store.Purchases==440 && store.Branches==2 && store.Shipped==0);
+                Assert.That(BakeryBusiness.TryRestore(store.Snapshot(),out var after));
+                Assert.That(after.Role(1)==Duty.Pantry && after.Orders(0).current==2 && after.MenuSelection==store.MenuSelection);
             }
             finally { Object.DestroyImmediate(parent); }
         }

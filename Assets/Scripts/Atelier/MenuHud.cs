@@ -169,6 +169,8 @@ namespace CheeseCat.Atelier
             },1);
         }
 
+        Page menuFrom=Page.Advice;
+
         void PostBoard(int selections)
         {
             if (!Store.PostMenu(proposed,selections))
@@ -178,7 +180,7 @@ namespace CheeseCat.Atelier
                 return;
             }
             Post(1.28f);
-            ShowPage(Page.Advice);
+            ShowPage(menuFrom);
             Toast(selections!=0 ? $"{BakeryBusiness.MenuCount(selections)}종 · 목표 1개씩" :
                 proposed==0 ? "기본 메뉴를 걸었어요" :
                 $"다음 손님부터 {BakeryBusiness.MenuCount(proposed)}종");

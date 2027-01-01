@@ -39,10 +39,11 @@ namespace CheeseCat.Atelier
         public const int SmallCheck = 6*Grid, Check = 8*Grid;
         public const int Navigation = 36*Grid, ReadingInset = 4*Grid;
         public const int CardMeasure = 72*Grid, DialogMeasure = 152*Grid;
-        public const int PriceMeasure = 66*Grid, Loaf = 12*Grid;
+        public const int Loaf = 12*Grid;
         public const int StandaloneLabel = 24*Grid;
         public const int BodyPoints = 16, LabelPoints = 12, TitlePoints = 20;
-        public const int KeyArtPoints = 5*Grid;
+        public const int KeyArtPoints = 5*Grid, LockPoints = 7*Grid;
+        public const int SoloAction = 80*Grid, LessonAction = 104*Grid;
         public const float TurnSeconds = .20f;
         public const float CompactTracking = -.055f;
         public const int TurnDistance = 4*Grid;

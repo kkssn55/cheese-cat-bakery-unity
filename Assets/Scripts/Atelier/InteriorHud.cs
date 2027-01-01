@@ -126,7 +126,8 @@ namespace CheeseCat.Atelier
                 ShowPage(Page.Floor);
                 if (!same) Notify(StyleName(style)+(cost==0 ? " · 무료 교체" : " · "+Count(cost)+"골드 사용"));
             }
-            var confirm=cost>0 ? Payment("Apply style",apply,Apply,1,quote.Missing==0,after<0 ? amount : null) :
+            string blocked=after<0 ? "보유 "+Count(Store.Cash)+"골드 · 다른 창가와 비교해요." : null;
+            var confirm=cost>0 ? Payment("Apply style",apply,Apply,1,quote.Missing==0,blocked) :
                 Footer("Apply style",apply,Apply,1);
             if (after>=0 && quote.Missing>0)
                 Surface(confirm).Hint=$"구매 후 {Count(quote.Available)}골드가 남아요.";

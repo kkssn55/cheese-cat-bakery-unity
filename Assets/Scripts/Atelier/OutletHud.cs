@@ -6,6 +6,15 @@ namespace CheeseCat.Atelier
     {
         int outlet,proposedOrder;
         bool raiseTarget;
+        Page offersFrom=Page.Dispatch;
+
+        void OpenOrders(int site)
+        {
+            outlet=site;
+            proposedOrder=Store.Orders(site).next;
+            raiseTarget=false;
+            ShowPage(Page.Offers);
+        }
 
         string DispatchCost(int pick,int target)
         {
@@ -96,14 +105,14 @@ namespace CheeseCat.Atelier
                     "남은 한 개는 본점 손님 몫이에요." :
                 $"지금 {sending}개 납품 시 +{sending*choice.Price}골드   ·   본점에 {inStore-sending}개 남아요";
             Line(stock,top-U(56),Theme.body);
-            Footer("Back to outlets","납품표",BackPage,-1,false);
+            Footer("Back to outlets",offersFrom==Page.Growth ? "돌아가기" : "납품표",BackPage,-1,false);
             var apply=Footer("Sign order",changeGoal ? pick==current.next ? "목표만 적용" : "조건과 목표 적용" :
                 tomorrow ? "내일부터 변경" : "계약 바꾸기",()=>
             {
                 if (!Store.Order(outlet,pick)) return;
                 if (changeGoal) Store.SetGoal(choice.Bread,suggested);
                 Post(Foley.Page);
-                ShowPage(Page.Dispatch);
+                ShowPage(offersFrom);
                 Toast(changeGoal ? $"{Name(choice.Bread)} 목표 {suggested}개 · {SiteName(outlet)}" :
                     SiteName(outlet)+(tomorrow ? " · 내일부터 " : " · 오늘부터 ")+Name(choice.Bread));
             },1);

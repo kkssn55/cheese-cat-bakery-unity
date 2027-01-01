@@ -2,6 +2,29 @@ using System;
 
 namespace CheeseCat
 {
+    // Price and ingredients are held constant for this simple break-even
+    // comparison. It says nothing about how fast the counter can sell them.
+    public readonly struct LessonEstimate
+    {
+        public readonly int Price, Ingredients, Tuition, Remaining, Margin, Pieces;
+        public readonly int FirstBill, Available, Wages;
+        public int Shortfall => Math.Max(0,-Remaining);
+        public int FirstBatchGap => Remaining<0 ? 0 : Math.Max(0,FirstBill-Available);
+
+        internal LessonEstimate(Recipe recipe,int cash,BakeryBusiness counter,bool tomorrow)
+        {
+            Price=recipe.Price;
+            Tuition=recipe.UnlockCost;
+            Remaining=cash-Tuition;
+            Ingredients=counter.Cost(recipe);
+            FirstBill=counter.BatchCost(recipe,1);
+            Wages=tomorrow ? counter.YesterdayWages : 0;
+            Available=tomorrow ? counter.Cash : Math.Max(0,Remaining);
+            Margin=Price-Ingredients;
+            Pieces=Margin>0 ? Tuition/Margin+(Tuition%Margin==0 ? 0 : 1) : 0;
+        }
+    }
+
     // One footprint for today's paid pieces plus any still missing at
     // the owner's goals. A smaller target never discards prepaid dough.
     public readonly struct ShelfPlan
@@ -200,6 +223,20 @@ namespace CheeseCat
         int ForecastDay => PreviewTomorrow ? Math.Min(MaxDay,Day+1) : Day;
         public int ForecastCost(Recipe recipe) => CostOn(recipe,ForecastDay);
         public int ForecastMilkCost => UnitOn(Ingredient.Milk,ForecastDay);
+
+        // Recurring margin uses the base material price. For the first
+        // loaf the pantry worker and carried v5 supplies can lower cash due.
+        // During closing, pay for the lesson before settling wages, as the
+        // real player would. Do not change today's orders, money or credit.
+        public LessonEstimate EstimateLesson(Recipe recipe)
+        {
+            if (recipe==null || recipe.Hidden || Available(recipe.Id)) return default;
+            if (!PreviewTomorrow) return new LessonEstimate(recipe,Cash,this,false);
+            var next=new BakeryBusiness(Snapshot());
+            next.Learn(recipe.Id);
+            next.Advance(-VisitTime);
+            return new LessonEstimate(recipe,Cash,next,true);
+        }
 
         BakeryBusiness NextCounter()
         {

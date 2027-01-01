@@ -124,26 +124,29 @@ namespace CheeseCat.Atelier
             float line=TextRow;
             float symbol=U(Theme.body);
             float left=-CardW*.5f+pad;
-            bool narrow=CardW<U(BakeryTheme.PriceMeasure) || recipeHeight<U(BakeryTheme.Navigation) || SmallScreenScale<1 || height/pixelsPerPoint<=Acceptance.CompactHeight;
-            float d=narrow ? Mathf.Min(U(BakeryTheme.Loaf),recipeHeight*.5f,CardW*.17f) :
-                Mathf.Min(U(page==Page.Prepare || page==Page.Book ? BakeryTheme.SectionArt : BakeryTheme.FeatureArt),
-                    recipeHeight-2*pad,CardW*.35f);
-            float textX=left+d+U(BakeryTheme.Tight);
-            float textW=CardW*.5f-pad-textX;
-            float baseY=Mathf.Min(line*.6f,(recipeHeight-line)*.5f-pad*.5f);
-            var picture=Draw(face,icon,left+d*.5f,narrow ? baseY : 0,d,d);
+            // Keep the entire second line for the price and stock goal. With
+            // fewer rows we can put a larger illustration above the two lines.
+            // The badge stays in its corner when a loaf is selected.
+            float room=recipeHeight-2*(pad+line)-U(BakeryTheme.Tight);
+            bool stacked=room>=U(BakeryTheme.HeadingArt);
+            float d=stacked ? Mathf.Min(U(BakeryTheme.StandaloneLabel),room) :
+                Mathf.Min(U(BakeryTheme.Loaf),recipeHeight*.5f,CardW*.17f);
+            float baseY=stacked ? (d+U(BakeryTheme.Tight)+line)*.5f :
+                Mathf.Min(line*.6f,(recipeHeight-line)*.5f-pad*.5f);
+            var picture=Draw(face,icon,stacked ? 0 : left+d*.5f,stacked ? line+U(BakeryTheme.Grid) : baseY,d,d);
             if (locked) picture.material=stock.Print(2,Pigment.Cocoa300);
-            // Only a selection badge can now share the loaf's name line.
-            float mark=narrow ? (current ? U(Theme.body) : 0) :
-                current ? U(BakeryTheme.KeyArt+BakeryTheme.Tight) : 0;
-            if (baseY+line*.5f<recipeHeight*.5f-mark) mark=0;
-            Label(face,name,Theme.body,textX+(textW-mark)*.5f,baseY,textW-mark,line,TextAnchor.MiddleLeft);
-            if (narrow)
+            float textW=CardW-2*pad;
+            if (stacked)
+                Label(face,name,Theme.body,0,line-baseY,textW,line);
+            else
             {
-                textX=left;
-                textW=CardW-2*pad;
+                float start=left+d+U(BakeryTheme.Tight);
+                float mark=current && baseY+line*.5f>=recipeHeight*.5f-U(Theme.body) ? U(Theme.body) : 0;
+                float width=CardW*.5f-pad-start-mark;
+                Label(face,name,Theme.body,start+width*.5f,baseY,width,line,TextAnchor.MiddleLeft);
             }
-            float center=textX+textW*.5f;
+            const float center=0;
+            float textX=left;
             if (page==Page.Prepare && tray.Id!=Bread.None)
             {
                 if (tray.Problem==BakeProblem.Full)
@@ -179,9 +182,9 @@ namespace CheeseCat.Atelier
                 string detail=page==Page.Supply ? (current ? "목표 1개" : "목표 0개") :
                     listing || page==Page.Book ? $"목표 {Store.Goal(r.Id)}개" : $"{Store.Seconds(r)}초";
                 string words=costing ? $"{tray.Count}개 {tray.Cost}골드" : Count(Store.Price(r.Id))+" · "+detail;
-                CoinLabel(face,words,center,-baseY,textW,symbol,Theme.caption,line,true);
+                CoinLabel(face,words,center,-baseY,textW,symbol,Theme.caption,line,!stacked);
             }
-            Selected(tile,current,smallBadge:narrow);
+            Selected(tile,current,smallBadge:!stacked);
         }
 
         string FullShelfHint() => Store.CanOpen ? "진열대가 꽉 찼어요. 문을 열고 빵을 팔아요." :

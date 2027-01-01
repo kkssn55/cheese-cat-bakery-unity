@@ -58,7 +58,19 @@ namespace CheeseCat.Atelier
                     "Wrong opening wallet or expansion limit after "+item);
                 RoundTrip();
                 yield return uiReview ? "ui-bought-"+item : null;
-                if (item==FitOut.Branch) break;
+                if (item==FitOut.Branch)
+                {
+                    Need(Says("메뉴판 편집") && Says("업무 배치") && Says("역 앞점 계약") &&
+                        Says("급여와 피로") && Says("빵 보내기"),"Missing next steps after the second branch");
+                    var actions=hud.Safe.GetComponentsInChildren<PaperButton>();
+                    foreach (string key in new[]{"Grow Floor","Grow Staff","Grow Branch"})
+                    {
+                        var card=Array.Find(actions,b=>b.name==key);
+                        Need(card && card.IsInteractable() && card.GetComponent<PaperSurface>().Chosen,
+                            "Completed card lost its action or check mark: "+key);
+                    }
+                    break;
+                }
                 ShopClick("Close page");
                 int dayBefore=s.Day;
                 for(int t=0;t<600 && dayBefore==s.Day;t++) s.Advance(1000);

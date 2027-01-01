@@ -103,7 +103,10 @@ namespace CheeseCat.Atelier
 
         Button Footer(string id,string words,UnityAction action,int side=0,bool primary=true)
         {
-            float w=side==0 ? Mathf.Min(Inner,U(320)) : (Inner-Gap)*.5f;
+            // A lesson pairs up to five price digits and a lock with its verb.
+            // Keep that column fixed even when unlocking removes the lock.
+            float w=side==0 ? Mathf.Min(Inner,U(id=="Learn" ? BakeryTheme.LessonAction : BakeryTheme.SoloAction)) :
+                (Inner-Gap)*.5f;
             return Key(Leaf,id,action,side*(w+Gap)*.5f,FooterY,w,ActionHeight,words,
                 primary ? PaperRole.Primary : PaperRole.Secondary);
         }
@@ -309,11 +312,12 @@ namespace CheeseCat.Atelier
             else if (page==Page.Fitting) ShowPage(Page.Interiors);
             else if (page==Page.Supply) ShowPage(Page.Menu);
             else if (page==Page.Introduce || page==Page.Alternative) ShowPage(choiceOrigin);
-            else if (page==Page.Plan || page==Page.Investments || page==Page.Reaction || page==Page.Menu || page==Page.Post || page==Page.Window) ShowPage(Page.Advice);
+            else if (page==Page.Menu) ShowPage(menuFrom);
+            else if (page==Page.Plan || page==Page.Investments || page==Page.Reaction || page==Page.Post || page==Page.Window) ShowPage(Page.Advice);
             else if (page==Page.Camera || page==Page.Picture) ShowPage(Page.Friends);
             else if (page==Page.Daily) ShowPage(Page.Mission);
             else if (page==Page.Friends || page==Page.Fair) ShowPage(Page.Daily);
-            else if (page==Page.Offers) ShowPage(Page.Dispatch);
+            else if (page==Page.Offers) ShowPage(offersFrom);
             else if (page==Page.Schedule) ShowPage(scheduleFrom);
             else if (page==Page.Pins) ShowPage(pinFrom);
             else if (page==Page.Till) ShowPage(Page.Duties);
@@ -363,7 +367,13 @@ namespace CheeseCat.Atelier
                 requestedContract=null;
             }
             if (nextPage==Page.Schedule && page!=Page.Schedule && page!=Page.Pins && page!=Page.Contract)
-                scheduleFrom=page==Page.Advice ? Page.Advice : Page.Team;
+                scheduleFrom=page==Page.Growth || page==Page.Advice ? page : Page.Team;
+            // Redrawing, changing a proposed item or returning from supply
+            // must not change the destination of Cancel or Apply.
+            if (nextPage==Page.Menu && page!=Page.Menu && page!=Page.Supply)
+                menuFrom=page==Page.Growth ? Page.Growth : Page.Advice;
+            if (nextPage==Page.Offers && page!=Page.Offers)
+                offersFrom=page==Page.Growth ? Page.Growth : Page.Dispatch;
             RemoveSheet();
             page=nextPage;
             if (page!=Page.Options) previewMusic=false;
@@ -650,26 +660,34 @@ namespace CheeseCat.Atelier
                 x+=U(BakeryTheme.Navigation);
             }
             string when=Store.PreviewTomorrow ? "내일 " : "";
-            int cost=Store.ForecastCost(r);
+            var lesson=known ? default : Store.EstimateLesson(r);
+            int cost=known ? Store.ForecastCost(r) : lesson.Ingredients;
             string stats=known ?
                 $"{when}원가 {cost}   ·   개당 {Signed(Store.Price(r.Id)-cost)}   ·   굽기 {Store.Seconds(r)}초" :
-                $"한 개 원가 {Store.Cost(r)}골드   ·   굽기 {Store.Seconds(r)}초";
+                $"기본가 {lesson.Price} · {when}원가 {cost} · 개당 {Signed(lesson.Margin)} · {Store.Seconds(r)}초";
             float details=Inner*.5f-left;
             Label(Leaf,stats,Theme.caption,left+details*.5f,FirstY-depth*.76f,details,TextRow,TextAnchor.MiddleLeft);
             if (!known)
             {
-                Line($"판매가 {r.Price}골드    ·    보유 {Gold(Store.Cash)}골드",FirstY-U(144));
-                bool funds=Store.Cash>=r.UnlockCost;
-                string why=!Store.CanManage ? "영업 준비 중에 배워요" : Store.Step!=BakeStep.Empty ?
-                    "진열 후 배울 수 있어요" : !funds ? Count(r.UnlockCost-Store.Cash)+"골드 더 필요해요" : "";
-                if (why!="") blockedNote=hintLine=Line(why,FirstY-U(184),Theme.body);
-                Payment("Learn",Count(r.UnlockCost)+"골드로 배우기",()=>
+                bool idle=Store.CanManage && Store.Step==BakeStep.Empty;
+                string why=!Store.CanManage ? "영업 준비 중에 배워요" : !idle ? "진열 후 배울 수 있어요" :
+                    lesson.Shortfall>0 ? $"첫 빵 재료비로 {lesson.FirstBill}골드도 남겨 두세요." : null;
+                string money=lesson.Shortfall>0 ? Count(lesson.Shortfall)+"골드 부족" :
+                    lesson.Wages>0 ? "급여 후 "+Count(lesson.Available)+"골드" :
+                    "배운 뒤 "+Count(lesson.Remaining)+"골드";
+                Line($"보유 {Gold(Store.Cash)}골드 · {money}",FirstY-U(144));
+                bool low=lesson.FirstBatchGap>0;
+                string result=lesson.Pieces==0 ? "현재 원가로는 수업료를 회수하기 어려워요." :
+                    $"이 가격에 {Count(lesson.Pieces)}개 팔면 수업료만큼 남아요.";
+                string risk=$"첫 빵 재료비 {lesson.FirstBatchGap}골드 부족 · 수업료 회수 {Count(lesson.Pieces)}개";
+                blockedNote=hintLine=Line(!idle ? why : low ? risk : result,FirstY-U(184));
+                Payment("Learn",Count(lesson.Tuition)+"골드로 배우기",()=>
                 {
                     if (!Store.Learn(r.Id)) return;
                     Post(Foley.Upgrade);
                     ShowPage(Page.Price);
                     PurchaseNotice("새 메뉴 · "+r.Name,r.UnlockCost);
-                },blocked:why=="" ? null : why);
+                },primary:!low,blocked:why);
                 return;
             }
             float readingY=FirstY-U(132)+squeeze+lift;

@@ -83,7 +83,9 @@ namespace CheeseCat.Atelier
         Image Symbol(Transform parent,Sprite sprite,float x,float y,float size,Pigment accent=Cheese600)
         {
             var image=Draw(parent,sprite,x,y,size,size);
-            image.material=stock.Print(2,accent);
+            // The yellow lock in the paper pin otherwise disappears under
+            // the brown outline on small screens. Use the same die everywhere.
+            image.material=stock.Print(2,sprite==Theme.padlock ? Cheese400 : accent);
             return image;
         }
 
@@ -176,7 +178,7 @@ namespace CheeseCat.Atelier
             // blocked or ready. The ink matches the lock on a recipe card.
             if (icon==Theme.padlock)
             {
-                float seal=Mathf.Max(U(BakeryTheme.KeyArt),BakeryTheme.KeyArtPoints*pixelsPerPoint/scale);
+                float seal=Mathf.Max(U(BakeryTheme.Loaf),BakeryTheme.LockPoints*pixelsPerPoint/scale);
                 float spaceForInk=size.x-U(BakeryTheme.ReadingInset)-seal-U(BakeryTheme.Tight);
                 float words=Mathf.Min(spaceForInk,label.preferredWidth+U(BakeryTheme.Grid));
                 Symbol(face,icon,-(words+U(BakeryTheme.Tight))*.5f,0,seal,Pigment.Cocoa600);

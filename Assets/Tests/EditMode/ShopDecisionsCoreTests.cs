@@ -595,6 +595,73 @@ namespace CheeseCat.Tests
             Assert.That(BakeryBusiness.TryRestore(b,out var s) && s.TrackedProject==null);
         }
 
+        [TestCase(299,1,0)]
+        [TestCase(300,0,11)]
+        [TestCase(310,0,1)]
+        [TestCase(311,0,0)]
+        [TestCase(999999999,0,0)]
+        public void LessonRevenueIsNotCashAndBreakEvenRoundsUp(int gold,int missing,int first)
+        {
+            var s=Open(gold).Store;
+            var recipe=Recipe.Get(Bread.Melon);
+            var q=s.EstimateLesson(recipe);
+            Assert.That(q.Tuition==300 && q.Remaining==gold-300 && q.Price==30);
+            Assert.That(q.Shortfall==missing && q.FirstBill==11 && q.FirstBatchGap==first);
+            Assert.That(q.Ingredients==11 && q.Margin==19 && q.Pieces==16);
+            Assert.That((q.Pieces-1)*q.Margin<q.Tuition && q.Pieces*q.Margin>=q.Tuition);
+            Assert.That(s.EstimateLesson(recipe).Equals(q) && s.Cash==gold && s.Purchases==0);
+            Assert.That(s.Learn(Bread.Melon),Is.EqualTo(missing==0));
+            Assert.That(s.Cash==gold-s.Purchases && s.Cash==(missing==0 ? q.Remaining : gold));
+            var after=ExpansionCoreTests.Reload(s);
+            Assert.That(!after.Learn(Bread.Melon) && after.Cash==s.Cash);
+            Assert.That(after.EstimateLesson(recipe).Tuition,Is.EqualTo(missing==0 ? 0 : 300));
+        }
+
+        [TestCase(Bread.Melon,300,11,16)]
+        [TestCase(Bread.Baguette,1200,12,34)]
+        [TestCase(Bread.Donut,4000,20,73)]
+        [TestCase(Bread.Cake,12000,29,132)]
+        public void LessonEstimateUsesTheRecipeAndNeverUnlocksASecret(Bread bread,int tuition,int firstBill,int pieces)
+        {
+            var s=Open(tuition).Store;
+            var q=s.EstimateLesson(Recipe.Get(bread));
+            Assert.That(q.FirstBatchGap==firstBill && q.Tuition==tuition && q.Pieces==pieces);
+            Assert.That(s.EstimateLesson(Recipe.Get(Bread.Cheese)).Tuition,Is.Zero);
+            Assert.That(s.EstimateLesson(Recipe.Get(Bread.Pudding)).Tuition,Is.Zero);
+            Assert.That(s.EstimateLesson(null).Tuition,Is.Zero);
+            Assert.That(!s.Available(bread) && s.Cash==tuition && !s.Known(Bread.Pudding));
+        }
+
+        [Test]
+        public void AHelperCanMakeTheFirstLoafAffordableButCannotPayForTheLesson()
+        {
+            var s=ExpansionCoreTests.Shop(1,1,0,310,1).Store;
+            Assert.That(s.Assign(0,Duty.Pantry));
+            var r=Recipe.Get(Bread.Melon);
+            var q=s.EstimateLesson(r);
+            Assert.That(q.Ingredients==11 && q.FirstBill==10 && q.FirstBatchGap==0 && q.Pieces==16);
+            Assert.That(s.Learn(Bread.Melon) && s.Cash==s.BatchCost(r,1));
+            Assert.That(ExpansionCoreTests.Reload(s).Cash,Is.EqualTo(10));
+        }
+
+        [TestCase(300,false)]
+        [TestCase(309,true)]
+        [TestCase(350,true)]
+        public void LessonNearCloseChargesOnceBeforePayrollAndTomorrowsFlour(int gold,bool hire)
+        {
+            var s=LastExit(gold,hire);
+            var r=Recipe.Get(Bread.Melon);
+            var q=s.EstimateLesson(r);
+            Assert.That(q.Price==30 && q.Ingredients==9 && q.Margin==21 && q.Pieces==15);
+            Assert.That(s.Day==1 && s.Cash==gold && !s.Available(r.Id) && s.Purchases==0);
+            Assert.That(q.Equals(ExpansionCoreTests.Reload(s).EstimateLesson(r)));
+            Assert.That(s.Learn(r.Id) && s.Cash==gold-300);
+            s.Advance(-s.VisitTime);
+            Assert.That(s.Day==2 && q.Available==s.Cash && q.Wages==s.YesterdayWages);
+            Assert.That(q.FirstBatchGap,Is.EqualTo(Math.Max(0,s.BatchCost(r,1)-s.Cash)));
+            Assert.That(!s.Learn(r.Id) && s.Cash==q.Available);
+        }
+
         static BakeryBusiness LastExit(int gold=34,bool hire=false)
         {
             var b=Open(gold,0,false).Store.Snapshot();

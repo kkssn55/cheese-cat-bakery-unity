@@ -1416,7 +1416,7 @@ namespace CheeseCat.Atelier
                 Purchased(item);
                 ShowPage(Page.Floor);
                 InvestmentReceipt(item,p.Cost);
-            },1,!low,p.Ready ? null : why);
+            },1,!low,p.Ready ? null : p.Shortfall>0 && wait==null && !sellNow ? ExpansionIncome(item) : why);
         }
 
         // Only the live purchase notice may gain a second line item. Closing
