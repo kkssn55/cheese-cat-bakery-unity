@@ -36,6 +36,10 @@ namespace CheeseCat
         public long YesterdayProfit => YesterdaySales - YesterdayExpenses + YesterdayAdjustment;
         public int YesterdayPurchases => book.yesterdayPurchases;
 
+        // Daybreak stock includes paid work on the bench, in the ovens and
+        // in transit. A sale during the new day must not rewrite that count.
+        public int OpeningLoaves => Continuous && HasSettlement ? Sum(book.carried) : 0;
+
         public void StartService()
         {
             // Lock the goal when it is issued. An upgrade must not move the finish

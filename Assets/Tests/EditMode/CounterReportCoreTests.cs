@@ -59,7 +59,7 @@ namespace CheeseCat.Tests
                 s.Advance(BakeryBusiness.Visit-s.VisitTime);
                 Assert.That(s.LetGo());
             }
-            Assert.That(s.PreviewTomorrow && s.Cash==40);
+            Assert.That(s.PreviewTomorrow && s.Cash==40 && s.OpeningLoaves==0);
             Assert.That(s.Add(Ingredient.Flour) && s.Add(Ingredient.Milk) && s.SetPortions(1) && s.Knead());
             Assert.That(s.Cash==35 && s.Materials==5 && s.Reserved(Bread.Cheese)==1);
             s.Advance(-s.VisitTime);
@@ -69,6 +69,19 @@ namespace CheeseCat.Tests
             Assert.That(s.Day==2 && s.Cash==35 && s.Materials==0 && s.ReviewOrders(Bread.Cheese).Ready==1);
             s=Reload(s);
             Assert.That(s.Cash==s.Opening && s.Reserved(Bread.Cheese)==1 && s.Materials==0);
+            Assert.That(s.OpeningLoaves,Is.EqualTo(1));
+        }
+
+        [Test]
+        public void SellingAnOpeningLoafDoesNotRewriteTheHandoff()
+        {
+            var s=AfterMiss();
+            Assert.That(s.OpeningLoaves==2 && s.Stock(Bread.Cheese)==2 && s.SetTag(Bread.Cheese,100));
+            while (s.Day==2 && s.Stock(Bread.Cheese)==2) s.Advance(500);
+            Assert.That(s.Day==2 && s.Stock(Bread.Cheese)==1 && s.Materials==0);
+            Assert.That(Reload(s).OpeningLoaves,Is.EqualTo(2));
+            while (s.Day==2) s.Advance(500);
+            Assert.That(Reload(s).OpeningLoaves,Is.EqualTo(s.Stock(Bread.Cheese)));
         }
 
         [Test]

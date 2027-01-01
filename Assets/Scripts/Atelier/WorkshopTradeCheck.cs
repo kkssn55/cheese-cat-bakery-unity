@@ -3391,6 +3391,31 @@ namespace CheeseCat.Atelier
             ShopClick("Undo price");
             Need(s.Price(Bread.Croissant)==20 && s.Sales==0,"Checking another volume changed the price");
             RoundTrip();
+            // The cash comparison is reversed the next day. A higher cash
+            // balance alone doesn't tell us which shop has more goods left.
+            var sameMorning=s.Snapshot();
+            foreach (bool lowered in new[]{false,true})
+            {
+                s=Load(sameMorning.Copy());
+                if (lowered) Need(s.SetTag(Bread.Croissant,80),"Missing the quoted price");
+                for (int i=0;i<4400 && s.Day==2;i++) TickBakery(.05f);
+                int loavesAtOpen=lowered ? 1 : 4;
+                Need(s.Day==3 && s.Cash==(lowered ? 108 : 98) && s.OpeningLoaves==loavesAtOpen &&
+                    s.YesterdaySales==(lowered ? 82 : 80) && s.YesterdayMaterials==(lowered ? 18 : 26),
+                    "Closing balance lost the cost of tomorrow's bread");
+                yield return null;
+                var dayThree=JsonUtility.ToJson(s.Snapshot());
+                ShopClick("Ledger");
+                yield return null;
+                ShopClick("Last shift");
+                yield return null;
+                ShopClick("Review money");
+                yield return null;
+                Need(Says($"오늘로 넘긴 빵 {loavesAtOpen}개   ·   작업 중인 빵 포함") &&
+                    Says($"어제 이익  +{s.YesterdayProfit}골드") && JsonUtility.ToJson(s.Snapshot())==dayThree,
+                    "Reading the next receipt changed the count or balance");
+                RoundTrip();
+            }
             if (uiReview)
             {
                 var fullTill=seed.Snapshot();

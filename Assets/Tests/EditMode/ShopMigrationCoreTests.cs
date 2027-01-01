@@ -75,6 +75,7 @@ namespace CheeseCat.Tests
             Assert.That(s.Automatic && s.Continuous && s.ReturnSlip.Pending);
             Assert.That(s.Day == 2 && s.Cash == 61 && s.Sales == 28 && s.ReturnSlip.Net == 21);
             Assert.That(s.Goal(Bread.Cheese) == 3 && s.Goal(Bread.Croissant) == 2 && s.OnDisplay == 4);
+            Assert.That(s.OpeningLoaves, Is.EqualTo(5));
             Assert.That(s.YesterdaySales == 48 && s.YesterdayMaterials == 51 && s.YesterdayWages == 0 &&
                 s.YesterdayAdjustment == 0 && s.YesterdayProfit == -3);
             Assert.That(s.ReviewOrders(Bread.Cheese), Is.EqualTo(default(OrderReview)));
@@ -208,6 +209,7 @@ namespace CheeseCat.Tests
             run.Checkpoint(Posted + 86400);
             run = Reload(run);
             Assert.That(!run.Store.Transfer.notice && !run.Store.ClaimTransfer());
+            Assert.That(run.Store.OpeningLoaves, Is.Zero);
             Assert.That(run.ResumeShop(Posted + 90000) && !run.Store.ReturnSlip.Automatic);
             Assert.That(run.Store.Cash, Is.EqualTo(cash + purse));
             run.Automate(true);

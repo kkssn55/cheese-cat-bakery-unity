@@ -189,8 +189,11 @@ namespace CheeseCat.Atelier
             string extra=Store.YesterdayAdjustment!=0 ? "이관 조정 "+Signed(Store.YesterdayAdjustment)+"골드" :
                 $"직접 서빙 {r.assists}명";
             Line(price+"   ·   "+extra,lower-.5f*TextRow,Theme.caption);
-            Line(Store.YesterdayPurchases==0 ? "매출에서 재료비와 급여를 뺐어요." :
-                $"투자 {Count(Store.YesterdayPurchases)}골드는 별도예요.",lower-1.5f*TextRow,Theme.caption);
+            int carried=Store.OpeningLoaves;
+            string handoff=carried==0 ? "오늘로 넘긴 빵은 없어요." : $"오늘로 넘긴 빵 {carried}개   ·   작업 중인 빵 포함";
+            if (Store.YesterdayPurchases>0)
+                handoff=(carried>0 ? $"넘긴 빵 {carried}개   ·   " : "")+$"투자 {Count(Store.YesterdayPurchases)}골드는 별도예요.";
+            Line(handoff,lower-1.5f*TextRow,Theme.caption);
             Footer("Back to orders",r.tooDear+r.empty>0 ? "놓친 주문 보기" : "판매 내역 보기",BackPage);
         }
 
