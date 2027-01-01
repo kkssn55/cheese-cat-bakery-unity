@@ -289,6 +289,78 @@ class HandheldReview(unittest.TestCase):
         self.assertEqual({(size, case, key) for (size, case), r in frames.items()
                           for key in roles if key != "Order" or r["order"] != "–"}, seen)
 
+    def test_recipe_and_count_captions_stay_inside_their_own_button(self):
+        # The ink table also has the width of the rendered string. It is not x.
+        for folder, count in (("baking", 480), ("tray", 264)):
+            def key(row):
+                return row["size"], row["case"], row["key"]
+
+            targets = {key(r): r for r in table(folder + "/keys.tsv")}
+            captions = table(folder + "/direct.tsv")
+            self.assertEqual(len(captions), count)
+            for caption in captions:
+                button = targets[key(caption)]
+                for start, length in (("x", "width"), ("y", "height")):
+                    inset = float(caption[start]) - float(button[start])
+                    self.assertGreaterEqual(inset, 0, caption)
+                    self.assertGreater(float(caption[length]), 0, caption)
+                    self.assertLessEqual(inset + float(caption[length]), float(button[length]), caption)
+
+    def test_five_counter_buttons_and_two_paths_to_the_same_amount(self):
+        screens = table("tray/screens.tsv")
+        keys = table("tray/keys.tsv")
+        self.assertEqual((len(screens), len(keys)), (204, 2088))
+        cases = {}
+        for key in keys:
+            group = cases.setdefault((key["size"], key["case"]), {})
+            self.assertNotIn(key["key"], group)
+            group[key["key"]] = key
+        self.assertEqual(len(cases), len(screens))
+        layouts, journeys = {}, {}
+        bottom = ("Recipes", "Bin Flour", "Bin Milk", "Bin Egg", "Shop door")
+        for r in screens:
+            size, step = r["size"], r["case"][5:]
+            group = cases[size, r["case"]]
+            self.assertEqual(len(group), int(r["controls"]))
+            self.assertGreaterEqual(float(r["contrast"]), 4.5)
+            self.assertGreaterEqual(float(r["touch"]), 56)
+            width, height = map(int, size.split("x"))
+            for k in group.values():
+                x, y, w, h = (float(k[field]) for field in ("x", "y", "width", "height"))
+                self.assertGreaterEqual(min(w, h) / float(r["density"]), 55.999, k)
+                self.assertGreaterEqual(x, float(r["left"]) - 0.1, k)
+                self.assertGreaterEqual(y, float(r["bottom"]) - 0.1, k)
+                self.assertLessEqual(x + w, width - float(r["right"]) + 0.1, k)
+                self.assertLessEqual(y + h, height - float(r["top"]) + 0.1, k)
+                active = k["motion"] not in ("locked", "disabled")
+                self.assertEqual((float(k["scale"]), float(k["down"])), (0.96, -3) if active else (1, 0))
+            if r["page"] == "Floor":
+                self.assertNotIn("Batch", group)
+                self.assertEqual(r["wallet"], "Chip")
+                pos = [[group[k][v] for v in ("x", "y", "width", "height")] for k in bottom]
+                self.assertEqual(layouts.setdefault(size, pos), pos)
+            if size in ("1136x640", "2622x1206"):
+                data = (ROOT / "tray" / (size + "-" + r["case"] + ".webp")).read_bytes()
+                self.assertEqual(hashlib.sha256(data).hexdigest(), r["webpSha256"])
+            journeys.setdefault(size, {})[step] = r
+
+        self.assertEqual(len(layouts), 12)
+        for size, journey in journeys.items():
+            self.assertEqual(len(journey), 17)
+            self.assertEqual(cases[size, "tray-recipes"]["Batch"]["motion"], "button")
+            self.assertEqual(cases[size, "tray-amount"]["Quantity 3"]["chosen"], "1")
+            self.assertEqual(cases[size, "tray-long"]["Recipes"]["motion"], "held")
+            self.assertEqual(cases[size, "tray-size"]["Quantity 3"]["state"], "off")
+            self.assertEqual(cases[size, "tray-resume"]["Quantity 1"]["chosen"], "1")
+            self.assertEqual(journey["plan"]["recipe"], "직접 · 3개 / 치즈빵")
+            self.assertEqual(journey["plan"]["cue"], "크루아상 · 자동 2개")
+            self.assertEqual(journey["debit"]["recipe"], "직접 · 1개 / 치즈빵")
+            self.assertEqual([journey[k]["cash"] for k in ("plan", "mixing", "timer", "held", "bill", "debit")],
+                             ["35", "21", "21", "40", "40", "35"])
+        for r in table("tray/before.tsv"):
+            data = (ROOT / "baking" / (r["size"] + "-" + r["case"] + ".webp")).read_bytes()
+            self.assertEqual(hashlib.sha256(data).hexdigest(), r["webpSha256"])
+
     def test_hand_sized_tray_uses_the_same_counts_and_prices_as_the_till(self):
         slips = {r["case"]: r["lines"].split(" | ") for r in table("trays/read.tsv")}
         self.assertEqual(len(slips), 62)

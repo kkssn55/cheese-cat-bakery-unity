@@ -455,7 +455,7 @@ namespace CheeseCat.Atelier
             yield return null;
             // Clear the plan through the same controls as a player, then do the
             // original manual day from scratch, including the deliberate wrong egg.
-            ShopClick("Batch");
+            HoldTray();
             yield return null;
             ShopClick("Clear bowl");
             Need(owner.Pending==0 && s.InBowl==0 && s.Materials==0,"Cannot resume manual play");
@@ -469,7 +469,7 @@ namespace CheeseCat.Atelier
             Reach(WorkPlace.Egg);
             foreach (var v in ShopWait(140,()=>s.InBowl==3)) yield return v;
             foreach (var v in ShopWait(9)) yield return v;
-            ShopClick("Batch");
+            HoldTray();
             Need(s.MixResult==null && s.Materials==0 && Says("달걀 하나를 빼면 치즈빵 반죽이 돼요."),
                 "Wrong recipe, correction or early ingredient cost");
             foreach (var v in Shot("22-fix-bowl")) yield return v;
@@ -588,7 +588,7 @@ namespace CheeseCat.Atelier
             Need(s.Trial?.Id==Bread.Pudding && !s.Known(Bread.Pudding) &&
                 owner.Suggest()==WorkPlace.Milk && hud.ShowsPuddingClue(false),"Lost recipe hint on return");
             RoundTrip();
-            ShopClick("Batch");
+            HoldTray();
             foreach (var v in Shot("18-quantity")) yield return v;
             ShopClick("Quantity 1");
             yield return null;
@@ -695,7 +695,7 @@ namespace CheeseCat.Atelier
             yield return null;
             ShopClick("Close page");
             yield return null;
-            ShopClick("Batch");
+            HoldTray();
             Need(Says("문을 열고 빵을 팔면 자리가 생겨요."),"No route out of a full display");
             foreach (var v in Shot("36-capacity")) yield return v;
             ShopClick("Close page");

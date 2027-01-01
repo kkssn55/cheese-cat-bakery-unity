@@ -892,9 +892,9 @@ namespace CheeseCat.Tests
                 hud.MainStore(false);
                 Canvas.ForceUpdateCanvases();
                 var arrange=hud.Safe.Find("Storefront/Arrange");
-                var batch=hud.Safe.Find("Storefront/Batch");
+                var batch=hud.Safe.Find("Storefront/Recipes");
+                Assert.That(hud.Safe.Find("Storefront/Batch"),Is.Null);
                 Separate(arrange,batch);
-                Separate(arrange,hud.Safe.Find("Storefront/Recipes"));
                 Separate(arrange,hud.Safe.Find("Storefront/Shop door"));
                 Separate(arrange,hud.Safe.Find("Storefront/Day"));
                 Assert.That(Bounds(arrange).yMin,Is.GreaterThan(Bounds(batch).yMax));
@@ -1409,6 +1409,13 @@ namespace CheeseCat.Tests
                     Fits(oven,(w<=1136 ? "" : "보조 ")+bread.Name+" 48초");
                 }
 
+                var tray=Button("Recipes");
+                Assert.That(tray,Is.TypeOf<PantryButton>());
+                Assert.That(Button("Batch"),Is.Null);
+                tray.onClick.Invoke();
+                Canvas.ForceUpdateCanvases();
+                Assert.That(Button("Recipe mode"),Is.Not.Null);
+                Assert.That(Button("Batch").GetComponentsInChildren<Text>()[0].text,Is.EqualTo("수량"));
                 Button("Batch").onClick.Invoke();
                 Canvas.ForceUpdateCanvases();
                 RectTransform Row(string name) => (RectTransform)Button(name).transform;

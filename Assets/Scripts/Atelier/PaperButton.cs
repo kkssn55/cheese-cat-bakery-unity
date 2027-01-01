@@ -93,7 +93,11 @@ namespace CheeseCat.Atelier
         bool hinting;
         float start;
         int downFrame, flashed=-1;
-        protected float HeldSeconds => Time.unscaledTime-start;
+        float HeldSeconds => Time.unscaledTime-start;
+        internal bool Holding => held.HasValue && !cancelled && !hinting && IsInteractable() &&
+            HeldSeconds>=PantryButton.HoldSeconds;
+        // Unity may dispatch the click later than the release.
+        protected float ReleasedSeconds { get; private set; }
 
         protected override void DoStateTransition(SelectionState state,bool instant)
         {
@@ -179,7 +183,11 @@ namespace CheeseCat.Atelier
             bool firstFrame=HintDue(seconds);
             if (firstFrame) Explain();
             if (hinting || cancelled || steps.Repeated) e.eligibleForClick=false;
-            else released=e.pointerId;
+            else
+            {
+                released=e.pointerId;
+                ReleasedSeconds=seconds;
+            }
             Clear(firstFrame || !IsInteractable() && !cancelled);
             base.OnPointerUp(e);
         }

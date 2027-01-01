@@ -187,6 +187,43 @@ class ScreenTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Missing control prints"):
             compare_interface.compare([left], [right], pair)
 
+    def test_floor_uses_one_tray_and_three_scoops_with_a_separate_action(self):
+        def tray(items):
+            controls = "|".join(f"{k}:on:9:{100+72*i}.000:70.000:56.000:56.000" for i, k in enumerate(items))
+            tags = [k + ":Secondary:0:Cream100:Cocoa300" for k in items[:-1]]
+            tags.extend(["Shop door:Primary:0:Cheese400:Cheese600",
+                         "Balance:Chip:0:Cream100:Cream100", "Task:Card:0:Cream100:Cream100"])
+            return dict(self.row, controls=len(items), contacts=controls, page="Floor",
+                        selected=0, skins="|".join(tags))
+
+        names = ["Recipes", "Bin Flour", "Bin Milk", "Bin Egg", "Shop door"]
+        good = tray(names)
+        ui_review.check_tray(good)
+        for items in (["Batch"] + names, ["More"] + names, names[1:], names[:2] + names[3:],
+                      ["Recipes", "Bin Milk", "Bin Flour", "Bin Egg", "Shop door"]):
+            with self.subTest(items=items), self.assertRaises(ValueError):
+                ui_review.check_tray(tray(items))
+        for change in (dict(contacts=good["contacts"].replace("Recipes:on:", "Recipes:off:")),
+                       dict(skins=good["skins"].replace("Recipes:Secondary", "Recipes:Card")),
+                       dict(contacts=good["contacts"].replace("70.000", "71.000", 1))):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                ui_review.check_tray(dict(good, **change))
+
+    def test_recipe_sheet_keeps_a_visible_quantity_route_without_holding(self):
+        sheet = dict(self.row, page="Prepare", selected=0, primaries=0,
+                     contacts=("Recipe mode:on:9:200.000:120.000:56.000:56.000|"
+                               "Batch:on:9:272.000:120.000:56.000:56.000|"
+                               "Close page:on:9:344.000:120.000:56.000:56.000"),
+                     skins=("Recipe mode:Secondary:0:Cream100:Cocoa300|Batch:Secondary:0:Cream100:Cocoa300|"
+                            "Close page:Icon:0:Cream100:Cocoa300"))
+        ui_review.check_tray(sheet)
+        for key in ("Recipe mode", "Batch", "Close page"):
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                ui_review.check_tray(dict(sheet, contacts=sheet["contacts"].replace(key, "More"),
+                                          skins=sheet["skins"].replace(key, "More")))
+        with self.assertRaises(ValueError):
+            ui_review.check_tray(dict(sheet, contacts=sheet["contacts"].replace("Batch:on:", "Batch:off:")))
+
     def test_floor_wallet_and_station_readouts_are_not_interchangeable(self):
         for card in ("Task", "Baking"):
             tags = self.skins + f"|Balance:Chip:0:Cream100:Cream100|{card}:Card:0:Cream100:Cream100"

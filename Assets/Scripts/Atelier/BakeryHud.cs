@@ -19,10 +19,10 @@ namespace CheeseCat.Atelier
         Action<Foley> foley;
         RectTransform service;
         BakeryText calendar, tillGold, projectName, guidance;
-        Text recipeLabel, number, gateLabel, gateAmount, minutesLeft, ticketInfo, ticketExtra;
+        Text recipeLabel, gateLabel, gateAmount, minutesLeft, ticketInfo, ticketExtra;
         BakeryText ticketDetail;
         PaperButton gate, ticket;
-        Image orderPad, pantryPad;
+        Image pantryPad;
         Button manage;
         readonly PantryButton[] bins = new PantryButton[3];
         Image hotLoaf, nextMarker, timerPaper, timedFill, breadImage, timeIcon, timeTrack;
@@ -50,7 +50,8 @@ namespace CheeseCat.Atelier
         int offset;
         FitOut selection;
         Image tipPaper, goldCard, dateCard, balanceCoin;
-        Button recipeButton, batchButton, optionsButton, journalButton;
+        PantryButton recipeButton;
+        Button optionsButton, journalButton;
         Image journalIcon, policyIcon;
         int shownGold=-1, targetGold;
         float countTime;
@@ -97,17 +98,16 @@ namespace CheeseCat.Atelier
                 cardChecks[i]=Symbol(cards[i].transform,art.Tool("check"),U(20),U(12),U(24),Pigment.Mint500);
                 cards[i].gameObject.SetActive(false);
             }
-            // The recipe and quantity read as one order. The three ingredient
-            // keys share a tray. Each key keeps its own hit box and press state.
-            orderPad=Tray("Batch plan");
+            // One thumb target for one tray. The recipe sheet also has
+            // an explicit route to the same quantity / commission page.
             pantryPad=Tray("Ingredients");
-            recipeButton=Key(service,"Recipes",()=>ShowPage(Page.Prepare),0,0,0,0,null,PaperRole.Secondary,true);
-            TrayKey(recipeButton);
-            Surface(recipeButton).Hint="만들 빵과 재료를 함께 골라요";
-            breadImage=Draw(Face(recipeButton),art.RecipePicture(Bread.Cheese),-U(48),0,U(52),U(52));
-            recipeTab=Caption(Face(recipeButton),"레시피",Theme.caption,.32f,.50f,.94f,.86f);
+            recipeButton=ButtonOn<PantryButton>(service,"Recipes",PaperRole.Secondary,()=>ShowPage(Page.Prepare),true);
+            recipeButton.Measure=()=>ShowPage(Page.Portions);
+            var order=Face(recipeButton);
+            breadImage=Draw(order,art.RecipePicture(Bread.Cheese),0,0,1,1);
+            recipeTab=Caption(order,"",Theme.caption,.32f,.50f,.94f,.86f);
             recipeTab.color=Theme[Pigment.Cocoa600];
-            recipeLabel=Caption(Face(recipeButton),"",Theme.smallButton,.04f,.14f,.96f,.50f);
+            recipeLabel=Caption(order,"",Theme.smallButton,.32f,.14f,.94f,.50f);
             recipeLabel.name="Bread name";
             for(int k=0; k<3; k++)
             {
@@ -121,12 +121,6 @@ namespace CheeseCat.Atelier
                 ratios[k]=Label(target,"",Theme.smallButton,0,0,1,1);
                 checks[k]=Symbol(target,art.Tool("check"),0,0,U(24),Pigment.Mint500);
             }
-            batchButton=Key(service,"Batch",()=>ShowPage(Page.Portions),0,0,0,0,null,PaperRole.Secondary,true);
-            TrayKey(batchButton);
-            Surface(batchButton).Hint="한 판에 구울 개수를 바꿔요";
-            var numberLabel=Caption(Face(batchButton),"수량",Theme.caption,.05f,.50f,.95f,.86f);
-            numberLabel.color=Theme[Pigment.Cocoa600];
-            number=Caption(Face(batchButton),"",Theme.smallButton,.05f,.14f,.95f,.50f);
             gate=Key(service,"Shop door",DoorAction,0,0,0,0,null,PaperRole.Primary,true);
             gateLabel=Caption(Face(gate),"",Theme.button,.035f,.1f,.965f,.9f,TextAnchor.MiddleCenter,true);
             gateAmount=Caption(Face(gate),"",Theme.body,.05f,.055f,.95f,.50f);
@@ -273,19 +267,18 @@ namespace CheeseCat.Atelier
             Place(village.transform,0,0,top/2,h+Gap+top/2,top,top);
             FitMissionButton();
 
-            // Keep batch size with its loaf, clear of the layout tool above the bake key.
-            float bin=Mathf.Max(tile,U(92)), action=Mathf.Max(U(180),88*pixelsPerPoint/scale), recipe=Mathf.Max(U(188),96*pixelsPerPoint/scale);
-            float batch=Mathf.Max(tile,U(104));
-            float room=space-5*Gap-3*bin-batch;
+            // Keep the three scoops and the action key in their old lanes.
+            // Give the loaf the rest of the former two keys including their gap.
+            float bin=Mathf.Max(tile,U(92)), action=Mathf.Max(U(180),88*point);
+            float recipe=Mathf.Max(U(BakeryTheme.CardMeasure),BakeryTheme.Navigation*point);
+            float room=space-4*Gap-3*bin;
             if (room<action+recipe)
             {
-                action=Mathf.Min(room-tile,Mathf.Max(tile,room*.522f));
-                recipe=Mathf.Max(tile,room-action);
+                action=Mathf.Clamp(room-recipe,tile,action);
+                recipe=room-action;
             }
-            // Keep the name centred across the full button. The recipe
-            // picture belongs beside the short label, above the long name.
-            float loaf=Mathf.Min(h*.36f,recipe*.23f);
-            Position(breadImage.transform,-recipe*.25f,h*.18f,loaf,loaf);
+            float loaf=Mathf.Min(U(BakeryTheme.Loaf),recipe*.24f);
+            Position(breadImage.transform,-recipe*.33f,0,loaf,loaf);
             float tab=U(BakeryTheme.Grid);
             float groupGap=Mathf.Min(U(BakeryTheme.Related),Mathf.Max(0,(room-action-recipe)*.5f));
             float cursor=0;
@@ -309,9 +302,7 @@ namespace CheeseCat.Atelier
                 Position(checks[i].transform,bin*.318f,h*.26f,U(24),U(24));
             }
             cursor+=groupGap;
-            PlaceTray(orderPad,batch+Gap+recipe);
             PlaceKey(recipeButton,recipe);
-            PlaceKey(batchButton,batch);
             Place(editTables.transform,1,0,-top/2,h+Gap+top/2,top,top);
             FitOvenStatus();
             WriteOvenStatus();
@@ -404,9 +395,11 @@ namespace CheeseCat.Atelier
 
         void SetBalance(int amount)
         {
-            // A debit or a live material quote needs the spendable balance.
-            // Keep the income roll on the rest of the floor.
+            // A refill can immediately spend the proceeds of a sale.
+            // Show the spendable balance while choosing or pricing that tray.
+            // Elsewhere the coin still counts up as it flies.
             if (shownGold<0 || amount<targetGold || heldPickup.Count>0 || batchQuote.ByHand || batchQuote.Blocked ||
+                Store.Automatic && Store.Step==BakeStep.Empty ||
                 ReadingQuote(hintOwner) || ReadingQuote(releasedHint))
             {
                 targetGold=amount;
@@ -834,7 +827,7 @@ namespace CheeseCat.Atelier
                 return Store.InBowl>0 ? "다음 반죽 준비 중" :
                     Store.Trial!=null || Store.NextBake()!=null ? "다음은 "+BowlName(Store.Target) : "마지막 판을 구워요";
             if (Store.Customer==BuyerStep.Waiting && Store.Stock(Store.Wanted)>0) return TaskText("손님 예산은",Store.Limit+"골드");
-            if (Store.InBowl>0 && run.Guide==null) return TaskText("수량에서","재료를 빼요");
+            if (Store.InBowl>0 && run.Guide==null) return TaskText("빵을 꾹 눌러","재료를 빼요");
             if (Store.CanOpen && Store.InBowl==0 && run.Pending==0) return TaskText("진열 "+Store.OnDisplay+"개","문 열기","  ·  ");
             if (Store.Trial==null && Store.NextBake()==null && Store.InBowl==0 && run.Pending==0)
                 return TaskText($"손님 {Store.Completed}/{Store.Guests}",$"진열 {Store.OnDisplay}개","  ·  ");
@@ -864,6 +857,15 @@ namespace CheeseCat.Atelier
         // recipe. Name it separately from the loaf still in the oven.
         bool BakingReplacement => shownReplacement!=Bread.None && Store.Batch?.Id==shownReplacement;
 
+        bool CarryingTray => !Store.Automatic && run.NextRecipe==Bread.None &&
+            (Store.Step==BakeStep.Kneading || Store.Step==BakeStep.Dough);
+
+        // The book is also reachable from the ledger and the town. Never
+        // depend on the counter having rendered a previous frame.
+        int TrayCount(OpeningQuote offer) => offer.Count>0 ? offer.Count :
+            run.Commission!=Bread.None || run.CanAskMill || offer.Blocked ? 1 :
+            CarryingTray ? Store.Count : Store.Portions;
+
         void RefreshBar(OpeningQuote first,OpeningQuote alternative,OpeningQuote displayed,OpeningQuote heldOrder)
         {
             UpdateMissionButton();
@@ -888,9 +890,6 @@ namespace CheeseCat.Atelier
             if (!heldPickup.Matches(heldOrder)) gate.CancelPress();
             heldPickup=heldOrder;
             shelfOffer=displayed;
-            if (shownCommission!=run.Commission) ((PaperButton)batchButton).CancelPress();
-            RefreshHint(Surface(batchButton),assigned ? "한 개 맡긴 내역과 재료비" :
-                Store.Automatic ? "직접 구울 수량을 정해요" : "한 판에 구울 개수를 바꿔요");
             shownCommission=run.Commission;
             shownReplacement=run.Replacement;
             batchQuote=first;
@@ -910,19 +909,24 @@ namespace CheeseCat.Atelier
             if (narrowCue || first.Blocked || tipPaper.rectTransform.rect.height>Mathf.Max(Touch,U(56)))
                 tipPaper.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,
                     Mathf.Max(Touch,guidance.text.Contains("\n") ? U(80) : U(56)));
-            bool carrying=!Store.Automatic && run.NextRecipe==Bread.None &&
-                (Store.Step==BakeStep.Kneading || Store.Step==BakeStep.Dough);
+            bool carrying=CarryingTray;
             var recipe=assigned ? ShopMenu.Get(shownCommission) :
                 first.Id!=Bread.None ? ShopMenu.Get(first.Id) : carrying ? Store.Batch : run.Guide ?? Store.Target;
             var list=run.Plan;
             breadImage.sprite=Concealed(recipe) ? art.Tool("star") : art.RecipePicture(recipe.Id);
-            recipeTab.text=assigned ? "맡김" : first.Blocked ? "주문" : run.NextRecipe!=Bread.None ? "예약" :
+            string role=assigned ? "맡김" : first.Blocked ? "주문" : run.NextRecipe!=Bread.None ? "예약" :
                 BakingReplacement && !carrying ? "다음 빵" : millOffer ? "지원" : Store.Automatic ? "직접" : "레시피";
-            recipeLabel.text=BowlName(recipe);
+            string order=role+" · "+TrayCount(first)+"개";
+            string title=BowlName(recipe);
+            // During the opening quote the offered count can mask a
+            // change to the pinned portions. Both invalidate a held tray.
+            if (recipeTab.text!=order || recipeLabel.text!=title ||
+                shownPlan!=Store.Target.Id || shownPortions!=Store.Portions) recipeButton.CancelPress();
+            recipeTab.text=order;
+            recipeLabel.text=title;
             if (kneadCost>=0 && (shownPlan!=Store.Target.Id || shownPortions!=Store.Portions)) gate.CancelPress();
             shownPlan=Store.Target.Id;
             shownPortions=Store.Portions;
-            number.text=(batchOffer ? first.Count : assigned || millOffer || first.Blocked ? 1 : carrying ? Store.Count : shownPortions)+"개";
             for(int i=0; i<3; i++)
             {
                 int need=ShopRun.Measure(recipe.Ingredients,(Ingredient)i);
@@ -995,6 +999,21 @@ namespace CheeseCat.Atelier
             }
         }
 
+        // Keep the preview above the player's finger. It never consumes
+        // the release as an ordinary long-press explanation would.
+        void PreviewTrayHold()
+        {
+            bool preview=recipeButton.Holding;
+            if (!preview && !hintOwner) return;
+            var face=Surface(recipeButton);
+            if (preview)
+            {
+                if (hintOwner!=face) Toast(shownCommission==Bread.None ?
+                    "손을 떼면 수량을 정할 수 있어요" : "손을 떼면 맡긴 내역이 열려요",face);
+            }
+            else if (hintOwner==face) HideNotice();
+        }
+
         int priorCarried,priorSide;
         TicketPrep shownTicket;
         public void DrawBakery(BakehouseView room,float time,float dt,bool audible)
@@ -1016,7 +1035,6 @@ namespace CheeseCat.Atelier
             var now=Counter;
             bool changedOrder=!priorCounter.Matches(now);
             if (priorCounter.Deal>0 && now.Deal==0) gateRest=GateRest;
-            DrawCards(room);
             DrawTrade(room,dt);
             var nextStation=run.Suggest();
             var planned=run.Current;
@@ -1063,6 +1081,8 @@ namespace CheeseCat.Atelier
                 queueTip=planned;
                 RefreshBar(offer,alternative,displayed,held);
             }
+            PreviewTrayHold();
+            DrawCards(room);
             FitMissionButton(room);
             var stop=planned==WorkPlace.Floor ? direction : planned;
             bool mark=!Arranging && shownCommission==Bread.None && heldPickup.Count==0 && !batchOffer && !batchQuote.Blocked && !millOffer && !run.BetweenGuests && !AtTill &&

@@ -232,7 +232,7 @@ namespace CheeseCat.Atelier
         // Supply explicit tap intervals even on a very fast renderer.
         double pointerTime;
 
-        void Click(Button button,Vector2? at=null,double elapsedSeconds=.65)
+        void Click(Button button,Vector2? at=null,double elapsedSeconds=.65,float? hold=null)
         {
             pointerTime+=elapsedSeconds;
             hud.InputClock=()=>pointerTime;
@@ -252,9 +252,18 @@ namespace CheeseCat.Atelier
             presses.Add(elapsed);
             Need(paper && paper.Pressed && Mathf.Approximately(paper.Face.localScale.x,art.theme.pressScale) &&
                 BoundsOf(button)==hitBox,"Press changed hit area or no feedback on "+button.name);
-            ExecuteEvents.Execute(button.gameObject,click,ExecuteEvents.pointerUpHandler);
+            if (hold.HasValue) ((PaperButton)button).Release(click,hold.Value);
+            else ExecuteEvents.Execute(button.gameObject,click,ExecuteEvents.pointerUpHandler);
             Need(!paper.Pressed && paper.Face.localScale==Vector3.one,"Stuck button "+button.name);
             ExecuteEvents.Execute(button.gameObject, click, ExecuteEvents.pointerClickHandler);
+        }
+
+        void HoldTray()
+        {
+            var key=hud.Safe.Find("Storefront/Recipes").GetComponent<PantryButton>();
+            Click(key,hold:PantryButton.HoldSeconds);
+            if (managing) TickBakery(0);
+            Need(hud.ActivePage=="Portions","Holding the tray did not open the quantity page");
         }
 
         void ShopClick(string id)

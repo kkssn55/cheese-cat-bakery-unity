@@ -460,8 +460,7 @@ namespace CheeseCat.Atelier
 
         // Look at rendered glyphs, including tabular amounts and two-line sales.
         // A narrow order slip or a folded delivery places both lines
-        // under the bread. The recipe key puts its short label beside the
-        // loaf and reserves the whole lower line for the recipe name.
+        // under the bread. Both tray captions stay beside the loaf.
         void CheckLoafCaption(Selectable button,bool stacked)
         {
             var face=button.GetComponent<PaperSurface>().Face;
@@ -474,8 +473,7 @@ namespace CheeseCat.Atelier
                 if (!label.isActiveAndEnabled || string.IsNullOrEmpty(label.text)) continue;
                 foreach (var glyph in PrintedQuads(label))
                     if (glyph.width>0 && glyph.height>0)
-                        Need(label.name!="Order note" && (stacked || label.name=="Order detail" ||
-                                button.name=="Recipes" && label.name=="Bread name") ?
+                        Need(label.name!="Order note" && (stacked || label.name=="Order detail") ?
                                 glyph.yMax<=area.yMin : glyph.xMin>=area.xMax,
                             "Bread under "+label.text+" on "+measure);
             }

@@ -11,13 +11,72 @@ namespace CheeseCat.Atelier
     {
         int prepInk;
 
+        // Either entry to the quantity sheet is a preview. A short
+        // touch stays a tap, even if the click arrives on a later frame.
+        IEnumerable<string> InspectTrayKey(BakeryBusiness shop)
+        {
+            var key=hud.Safe.Find("Storefront/Recipes").GetComponent<PantryButton>();
+            int gold=shop.Cash, count=shop.Portions;
+            Need(!hud.Safe.Find("Storefront/Batch") && key && key.Measure!=null,"Extra tray touch target");
+            var point=BoundsOf(key).center;
+            var tap=new PointerEventData(EventSystem.current){pointerId=4,position=point,eligibleForClick=true};
+            key.OnPointerDown(tap);
+            key.OnPointerExit(tap);
+            key.Release(tap,PantryButton.HoldSeconds);
+            key.OnPointerClick(tap);
+            Need(!hud.Blocked,"Slide opened the wrong sheet");
+
+            Click(key,hold:PantryButton.HoldSeconds-.001f);
+            TickBakery(0);
+            yield return null;
+            Need(hud.ActivePage=="Prepare" && Says("수량") && Says("3개"),"Tap lost the quantity shortcut");
+            CheckOrderInk();
+            // tray-recipes
+            ShopClick("Batch");
+            yield return null;
+            Need(hud.ActivePage=="Portions" && Says("구울 수량과 재료비"),"Missing tap route");
+            CheckOrderInk();
+            // tray-amount
+            ShopClick("Close page");
+            yield return null;
+            Need(!hud.Blocked,"Did not return to the counter");
+            tap.eligibleForClick=true;
+            key.OnPointerDown(tap);
+            float start=Time.unscaledTime;
+            while (Time.unscaledTime-start<PantryButton.HoldSeconds+.04f) yield return null;
+            TickBakery(0);
+            Need(Says("손을 떼면 수량을 정할 수 있어요") && !hud.Blocked,"No feedback before releasing the tray");
+            CheckOrderInk();
+            // tray-long
+            key.OnPointerUp(tap);
+            key.OnPointerClick(tap);
+            TickBakery(0);
+            yield return null;
+            Need(hud.ActivePage=="Portions" && Says("구울 수량과 재료비"),"Hold did not reach the same sheet");
+            CheckOrderInk();
+            ShopClick("Close page");
+            yield return null;
+            Need(shop.Cash==gold && shop.Portions==count && !owner.ManualRoute &&
+                shop.Materials==0 && owner.Pending==0 && !hud.Blocked,"Preview committed the order");
+
+            // Invalidate the press even when only the quantity changes.
+            tap.eligibleForClick=true;
+            key.OnPointerDown(tap);
+            Need(shop.SetPortions(1),"Could not change the tray");
+            TickBakery(0);
+            key.Release(tap,PantryButton.HoldSeconds);
+            key.OnPointerClick(tap);
+            Need(!hud.Blocked && !tap.eligibleForClick && shop.Cash==gold && shop.Portions==1,
+                "Holding through a change opened a different order");
+        }
+
         IEnumerable<string> InspectHeldTray(BakeryBusiness shop)
         {
             ShopClick("Shop door");
             TickBakery(.05f);
             yield return null;
             Need(shop.Automatic && owner.Current==WorkPlace.Board,"No automatic trip to interrupt");
-            ShopClick("Batch");
+            HoldTray();
             yield return null;
             Need(Says("수량을 고르면 다음 자동 보충이 기다려요."),"No notice of hand priority");
             CheckOrderInk();
@@ -29,7 +88,7 @@ namespace CheeseCat.Atelier
                 shop.Portions==1 && shop.Goal(Bread.Cheese)==3,"No way to collect the selected amount");
             CheckOrderInk();
             // tray-held
-            ShopClick("Batch");
+            HoldTray();
             yield return null;
             Need(Says("자동 보충 계속") && shop.Materials==0,"Missing return to automatic pickup");
             CheckOrderInk();
@@ -41,7 +100,7 @@ namespace CheeseCat.Atelier
                 shop.Refill().Count==3,"Releasing the empty tray lost the target");
             CheckOrderInk();
             // tray-again
-            ShopClick("Batch");
+            HoldTray();
             yield return null;
             ShopClick("Quantity 2");
             yield return null;
@@ -88,8 +147,8 @@ namespace CheeseCat.Atelier
 
             void CheckTray(string task)
             {
-                Need(Words("Task",task) && Words("Recipes","직접") && Words("Recipes","치즈빵") &&
-                    Words("Batch","3개") && Words("Bin Flour","0/1") && Words("Bin Milk","0/1"),
+                Need(Words("Task",task) && Words("Recipes","직접 3개") && Words("Recipes","치즈빵") &&
+                    Words("Bin Flour","0/1") && Words("Bin Milk","0/1"),
                     "Paid work replaced the hand tray at "+task);
                 CheckOrderInk();
             }
@@ -98,6 +157,7 @@ namespace CheeseCat.Atelier
             Until(()=>shop.Served==1 && owner.Current==WorkPlace.Board);
             yield return null;
             CheckTray("크루아상 자동 2개");
+            Need(shop.Cash==35 && Words("Balance","35"),"Refill showed a partial sale");
             // tray-plan
             Need(GateSays("자동 설정"),"Automatic stop under the sale");
             ShopClick("Shop door");
@@ -117,7 +177,7 @@ namespace CheeseCat.Atelier
             yield return null;
             CheckTray("크루아상 2개 넣기");
             // tray-hearth
-            ShopClick("Batch");
+            HoldTray();
             yield return null;
             Need(Says("직접 구울 수량과 재료비") && Says("15골드") &&
                 Says("빈자리가 2칸이라 2개까지 구워요."),"Opened the oven quantity instead of the hand tray");
@@ -164,7 +224,7 @@ namespace CheeseCat.Atelier
             }
 
             Need(s.VisitDay(1798383600),"Missing first-visit album");
-            ShopClick("Batch");
+            HoldTray();
             yield return null;
             var one=hud.Safe.GetComponentsInChildren<PaperButton>().Single(b=>b.name=="Quantity 1");
             var cost=one.GetComponentsInChildren<Text>().Single(t=>t.text=="5골드");
@@ -222,7 +282,7 @@ namespace CheeseCat.Atelier
             Need(s.Cash==45 && s.Sales==10 && s.Served==1 && !s.Automatic &&
                 GateSays("재료 담기") && owner.BatchOffer.Id==Bread.Croissant,"Missing second order");
             yield return null;
-            ShopClick("Batch");
+            HoldTray();
             yield return null;
             Need(Says("추천 1개 · 판매가 18골드 · 예상 구매 1명"),"Missing live demand");
             ShopClick("Close page");
@@ -326,7 +386,7 @@ namespace CheeseCat.Atelier
             yield return "ui-shift-low-check";
             ShopClick("Close page");yield return null;
             Need(!hud.Blocked && s.Materials==5 && owner.Pending==0,"Wrong cancel");
-            ShopClick("Batch");yield return null;
+            HoldTray();yield return null;
             Need(Says("1개를 구우려면 1골드가 더 필요해요.") &&
                 !hud.Safe.GetComponentsInChildren<Button>().Single(b=>b.name=="Quantity 1").interactable,
                 "Unaffordable button");
@@ -370,7 +430,7 @@ namespace CheeseCat.Atelier
             ShopClick("Bake once");yield return null;
             Need(owner.Pending==3 && !s.Automatic && s.Cash==6 && owner.Commission==Bread.Cheese,"Not delegated");
             yield return "ui-shift-once-go";
-            ShopClick("Batch");yield return null;
+            HoldTray();yield return null;
             Need(Says("재료비 5골드 · 반죽할 때 결제") && Says("이어받기"),"Missing cost before payment");
             yield return "ui-shift-once-before";
             ShopClick("Keep baking");yield return null;
@@ -429,15 +489,17 @@ namespace CheeseCat.Atelier
             ReleaseKey(PantryButton.HoldSeconds-.001f,false,"Shop door");
             yield return null;
             var door=hud.Safe.Find("Storefront/Shop door").GetComponent<PaperSurface>();
+            bool ShowsNext() => hud.Safe.Find("Storefront/Recipes").GetComponentsInChildren<Text>()
+                .Select(t=>t.text).SequenceEqual(new[]{"다음 빵 · 1개","크루아상"});
             Need(owner.Commission==Bread.None && s.Cash==1 && s.Step==BakeStep.InOven && owner.Pending==0 &&
-                Says("다음 빵") && string.IsNullOrEmpty(door.Hint) &&
+                ShowsNext() && string.IsNullOrEmpty(door.Hint) &&
                 hud.Safe.Find("Storefront/Baking").GetComponentsInChildren<Image>().Any(x=>x.sprite==art.RecipePicture(Bread.Cheese)),
                 "Lost the current loaf or the next recipe on handoff");
             yield return "ui-shift-once-hand";
             Until(()=>s.Step==BakeStep.Ready);
             yield return null;
             Need(s.OnDisplay==0 && !s.Automatic && s.Materials==10 && GateSays("빵 꺼내기") &&
-                Says("다음 빵") && owner.Replacement==Bread.Cheese,"Lost paid loaf");
+                ShowsNext() && owner.Replacement==Bread.Cheese,"Lost paid loaf");
             yield return "ui-shift-once-take";
             foreach (var step in InspectManualOrder(After)) yield return step;
             foreach (var step in InspectCounterPrices(seed,Load)) yield return step;
@@ -541,7 +603,7 @@ namespace CheeseCat.Atelier
             ShopClick("Try order");yield return null;
             yield return "ui-shift-cake-match";
             ShopClick("Undo price");yield return null;
-            ShopClick("Batch");yield return null;
+            HoldTray();yield return null;
             yield return "ui-shift-cake-batch";
             s=Long(Bread.Cake,17,160);
             yield return null;
@@ -559,7 +621,7 @@ namespace CheeseCat.Atelier
             InspectLoafChoice(false,positions);
             yield return "ui-shift-cake-return";
             ShopClick("Close page");yield return null;
-            ShopClick("Batch");yield return null;
+            HoldTray();yield return null;
             yield return "ui-shift-cake-missing";
             s=Long(Bread.Cake,6,160,Bread.Donut);
             yield return null;
@@ -652,9 +714,9 @@ namespace CheeseCat.Atelier
         IEnumerable<string> InspectSmallOffer(BakeryBusiness s)
         {
             Need(s.Cash==7 && owner.FirstOffer.Count==1 && Says("첫 판 -5"),"Wrong opening tray");
-            var number=hud.Safe.Find("Storefront/Batch").GetComponentsInChildren<Text>();
-            Need(number.Any(t=>t.text=="1개"),"Tray count still shows the default");
-            ShopClick("Batch");
+            var number=hud.Safe.Find("Storefront/Recipes").GetComponentsInChildren<Text>();
+            Need(number.Any(t=>t.text.EndsWith(" · 1개")),"Tray count still shows the default");
+            HoldTray();
             yield return null;
             PaperButton Key(int n) => hud.Safe.GetComponentsInChildren<PaperButton>().Single(b=>b.name=="Quantity "+n);
             var three=Key(3);
@@ -743,7 +805,7 @@ namespace CheeseCat.Atelier
             Need(owner.NextRecipe==Bread.Cheese && owner.Pending==0 && s.Batch.Id==Bread.Croissant,
                 "A reservation displaced a paid batch");
             yield return null;
-            ShopClick("Batch");
+            HoldTray();
             foreach (var v in Shot("prep-reserved")) yield return v;
             ShopClick("Cancel reservation");
             Need(owner.NextRecipe==Bread.None && s.Materials==7*s.Count,"Reservation did not cancel");

@@ -24,9 +24,15 @@ namespace CheeseCat.Atelier
                 run.CanPrepare && Store.Customer==BuyerStep.Waiting && run.Ticket==TicketPrep.Missing ?
                     "손님 주문 · "+Name(Store.Wanted)+"   만들 빵을 골라요." :
                 run.CanReserve ? "지금 하는 일을 마치고 다음 재료를 담아요." :
-                run.CanPrepare ? "빵을 고르면 치즈가 재료를 담아요." : "작업 중에는 레시피를 확인할 수 있어요.");
+                run.CanPrepare ? "빵을 고르면 재료를 담아요. 수량은 위에서 정해요." : "작업 중에는 레시피를 확인할 수 있어요.");
             var selected=quick && run.Commission!=Bread.None ? run.Commission :
                 shortWallet ? Bread.None : shown.Id!=Bread.None ? shown.Id : Store.Target.Id;
+            if (quick)
+            {
+                bool assigned=run.Commission!=Bread.None;
+                SplitLink("Batch",assigned ? "맡긴 빵" : "수량",
+                    assigned ? "내역" : TrayCount(shown)+"개",()=>ShowPage(Page.Portions));
+            }
             TopLink("Recipe mode",quick ? "가격과 목표" : "미리 준비",
                 ()=>ShowPage(quick ? Page.Book : Page.Prepare));
             for (int i=0;i<count;i++)

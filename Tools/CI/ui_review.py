@@ -262,6 +262,34 @@ def tap_probes(path):
     return data[1:]
 
 
+def check_tray(row):
+    """Keep historical captures readable. Enforce the current tray on new exports."""
+    if row["page"] not in ("Floor", "Prepare"):
+        return
+    hits, skins = contact_map(row), skin_map(row)
+    if row["page"] == "Prepare":
+        names = ("Recipe mode", "Batch", "Close page")
+        if any(skins.get(k, ())[:2] != ("Secondary", "0") for k in names[:-1]):
+            raise ValueError(f"Missing quantity shortcut on {row['file']}")
+    else:
+        names = ("Recipes", "Bin Flour", "Bin Milk", "Bin Egg", "Shop door")
+        # Controls higher on screen (including a guest order) cannot
+        # masquerade as a fifth target. Check the bottom row itself.
+        if ("Batch" in hits or skins.get("Recipes", ())[:2] != ("Secondary", "0")
+                or any(skins.get(k, ("",))[0] != "Secondary" for k in names[1:4])
+                or skins.get("Shop door", ())[:2] != ("Primary", "0")):
+            raise ValueError(f"Split tray on {row['file']}")
+        floor = min(v[2] for v in hits.values())
+        if {k for k, v in hits.items() if abs(v[2] - floor) <= .01} != set(names):
+            raise ValueError(f"Unexpected bottom controls on {row['file']}")
+    if any(k not in hits or hits[k][0] != "on" for k in names):
+        raise ValueError(f"Missing or disabled tray control on {row['file']}")
+    for left, right in zip(names, names[1:]):
+        a, b = hits[left], hits[right]
+        if a[1] + a[3] > b[1] or abs(a[2] - b[2]) > .01 or abs(a[4] - b[4]) > .01:
+            raise ValueError(f"Misaligned tray controls on {row['file']}")
+
+
 def collect(source, target, expected=None):
     """Export only validated full frames. Never include user data or cropped test assets."""
     rows = validate(source, expected)
@@ -269,6 +297,8 @@ def collect(source, target, expected=None):
         raise ValueError("Missing touch map in the new gallery")
     if "skins" not in rows[0]:
         raise ValueError("Missing control print map in the new gallery")
+    for row in rows:
+        check_tray(row)
     samples = tap_probes(source / "response.tsv")
     touches = [record.split(":")[1] for row in rows for record in row["contacts"].split("|")]
     print("Unity touch map", *(f"{kind}={touches.count(kind)}" for kind in ("on", "off", "pass")),

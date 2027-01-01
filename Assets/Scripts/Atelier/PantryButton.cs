@@ -13,7 +13,7 @@ namespace CheeseCat.Atelier
         protected override void Activate(PointerEventData data)
         {
             if (!IsActive() || !IsInteractable()) return;
-            if (HeldSeconds>=HoldSeconds) Measure?.Invoke();
+            if (ReleasedSeconds>=HoldSeconds) Measure?.Invoke();
             else base.Activate(data);
         }
     }
