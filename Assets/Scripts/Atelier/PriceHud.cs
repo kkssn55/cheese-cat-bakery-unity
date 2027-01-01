@@ -170,31 +170,75 @@ namespace CheeseCat.Atelier
             float w=(Inner-Gap)*.5f;
             float h=AlbumSpace-2*TextRow-gap;
             float y=FirstY-h*.5f;
-            void Column(int side,string id,string heading,string amount,string cost,string other)
+            var muted=Theme[Pigment.Cocoa600];
+            void Column(int side,string id,Sprite icon,string heading,long total,string detail,string other)
             {
                 var card=Note(id,side*(w+Gap)*.5f,y,w,h).transform;
                 float inside=w-2*U(BakeryTheme.ReadingInset);
                 float step=(h-TextRow-2*gap)/3;
-                Label(card,heading,Theme.caption,0,1.5f*step,inside,TextRow);
-                Label(card,amount,Theme.body,0,.5f*step,inside,TextRow);
-                Label(card,cost,Theme.caption,0,-.5f*step,inside,TextRow);
-                Label(card,other,Theme.caption,0,-1.5f*step,inside,TextRow);
+                float top=1.5f*step;
+                float size=U(BakeryTheme.KeyArt);
+                var title=Label(card,heading,Theme.caption,0,top,inside-size-gap,TextRow);
+                float span=title.preferredWidth+gap;
+                Position(title.transform,(size+gap)*.5f,top,span,TextRow);
+                Draw(card,icon,-(span+gap)*.5f,top,size,size,"Statement heading");
+                Label(card,Count(total)+"골드",Theme.body,0,.5f*step,inside,TextRow);
+                Label(card,detail,Theme.caption,0,other==null ? -step : -.5f*step,inside,TextRow).color=muted;
+                if (other!=null) Label(card,other,Theme.caption,0,-1.5f*step,inside,TextRow).color=muted;
             }
-            Column(-1,"Day income","매출",Count(Store.YesterdaySales)+"골드",
-                $"팁 {r.AllTips}골드 포함",$"우유 {r.cups}잔 · {r.drinks}골드 포함");
-            Column(1,"Day expense","영업 비용",Count(Store.YesterdayExpenses)+"골드",
-                $"재료비 {Count(Store.YesterdayMaterials)}골드",$"급여 {Count(Store.YesterdayWages)}골드");
+            string milk=r.cups>0 ? $"우유 {r.cups}잔 · {r.drinks}골드 포함" : null;
+            string tips=r.AllTips>0 ? $"팁 {r.AllTips}골드 포함" : null;
+            string materials=Store.YesterdayMaterials>0 ? $"재료비 {Count(Store.YesterdayMaterials)}골드" : null;
+            string wages=Store.YesterdayWages>0 ? $"급여 {Count(Store.YesterdayWages)}골드" : null;
+            Column(-1,"Day income",art.Tool("coin"),"매출",Store.YesterdaySales,
+                tips ?? milk ?? (Store.YesterdaySales>0 ? "팁과 우유 내역 없음" : "판매 없음"),tips==null ? null : milk);
+            Column(1,"Day expense",art.IngredientPicture(Ingredient.Flour),"영업 비용",Store.YesterdayExpenses,
+                materials ?? wages ?? "재료비와 급여 없음",materials==null ? null : wages);
             float lower=FirstY-h-gap;
-            string price=$"정가와 차이 {Signed(r.premium-r.discounted)}골드";
-            string extra=Store.YesterdayAdjustment!=0 ? "이관 조정 "+Signed(Store.YesterdayAdjustment)+"골드" :
-                $"직접 서빙 {r.assists}명";
-            Line(price+"   ·   "+extra,lower-.5f*TextRow,Theme.caption);
+            Line(DayContext(r),lower-.5f*TextRow,Theme.caption).color=muted;
             int carried=Store.OpeningLoaves;
-            string handoff=carried==0 ? "오늘로 넘긴 빵은 없어요." : $"오늘로 넘긴 빵 {carried}개   ·   작업 중인 빵 포함";
-            if (Store.YesterdayPurchases>0)
-                handoff=(carried>0 ? $"넘긴 빵 {carried}개   ·   " : "")+$"투자 {Count(Store.YesterdayPurchases)}골드는 별도예요.";
-            Line(handoff,lower-1.5f*TextRow,Theme.caption);
+            string handoff=carried==0 ? "오늘로 넘긴 빵 없음" : $"오늘로 넘긴 빵 {carried}개";
+            string note=Store.YesterdayPurchases>0 ? $"투자 {Count(Store.YesterdayPurchases)}골드는 별도예요." :
+                carried>0 ? "작업 중인 빵 포함" : null;
+            StockHandoff(handoff,note,lower-1.5f*TextRow);
             Footer("Back to orders",r.tooDear+r.empty>0 ? "놓친 주문 보기" : "판매 내역 보기",BackPage);
+        }
+
+        string DayContext(CounterReport r)
+        {
+            string detail=Store.YesterdayAdjustment!=0 ? "이관 조정 "+Signed(Store.YesterdayAdjustment)+"골드" :
+                r.assists>0 ? $"직접 서빙 {r.assists}명" : null;
+            if (r.premium+r.discounted>0)
+                return $"정가와 차이 {Signed(r.premium-r.discounted)}골드"+(detail==null ? "" : "   ·   "+detail);
+            if (detail!=null) return detail;
+            if (Store.YesterdayMaterials>0) return "빵 재료비는 반죽을 시작한 날에 내요.";
+            if (Store.YesterdayWages>0) return "급여는 영업일이 바뀔 때 정산해요.";
+            return Store.YesterdaySales>0 ? "어제 매출이 모두 이익으로 남았어요." : "어제는 매출과 영업 비용이 없었어요.";
+        }
+
+        // Align the basket, quantity and optional note as one line. A long
+        // investment figure can use the remaining width after the count.
+        void StockHandoff(string handoff,string note,float y)
+        {
+            float side=U(BakeryTheme.KeyArt);
+            float gap=U(BakeryTheme.Tight);
+            float inset=side+gap;
+            float space=note==null ? 0 : U(BakeryTheme.ReadingInset);
+            var count=Label(Leaf,handoff,Theme.body,0,y,Inner-inset,TextRow);
+            float width=count.preferredWidth+gap;
+            Text remark=null;
+            float tail=0;
+            if (note!=null)
+            {
+                float room=Inner-inset-width-space;
+                remark=Label(Leaf,note,Theme.caption,0,y,room,TextRow);
+                remark.color=Theme[Pigment.Cocoa600];
+                tail=Mathf.Min(room,remark.preferredWidth+gap);
+            }
+            float left=-(inset+width+space+tail)*.5f;
+            Draw(Leaf,art.Tool("basket"),left+side*.5f,y,side,side,"Opening basket");
+            Position(count.transform,left+inset+width*.5f,y,width,TextRow);
+            if (remark) Position(remark.transform,-left-tail*.5f,y,tail,TextRow);
         }
 
         // Every price control compares the same visitors and supply. In

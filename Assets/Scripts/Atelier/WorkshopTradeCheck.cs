@@ -886,8 +886,11 @@ namespace CheeseCat.Atelier
             int openingCash=s.Cash;
             ShopClick("Review money");
             yield return null;
+            CheckOrderInk();
+            CheckReview(hud.Safe.GetComponentsInChildren<PaperSurface>());
             Need(Says("영업 비용") && Says($"재료비 {s.YesterdayMaterials}골드") &&
-                Says($"팁 {receipt.AllTips}골드 포함") && Says($"우유 {receipt.cups}잔 · {receipt.drinks}골드 포함") &&
+                Says("직접 서빙 1명") &&
+                !Says("팁 0골드 포함") && !Says("우유 0잔 · 0골드 포함") && !Says("급여 0골드") &&
                 s.Cash==openingCash && s.Sales==0 && s.Yesterday.Equals(receipt),
                 "Opening the statement posted another receipt");
             ShopClick("Close page");
@@ -3411,7 +3414,9 @@ namespace CheeseCat.Atelier
                 yield return null;
                 ShopClick("Review money");
                 yield return null;
-                Need(Says($"오늘로 넘긴 빵 {loavesAtOpen}개   ·   작업 중인 빵 포함") &&
+                CheckOrderInk();
+                CheckReview(hud.Safe.GetComponentsInChildren<PaperSurface>());
+                Need(Says($"오늘로 넘긴 빵 {loavesAtOpen}개") && Says("작업 중인 빵 포함") &&
                     Says($"어제 이익  +{s.YesterdayProfit}골드") && JsonUtility.ToJson(s.Snapshot())==dayThree,
                     "Reading the next receipt changed the count or balance");
                 RoundTrip();

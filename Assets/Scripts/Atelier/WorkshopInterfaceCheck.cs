@@ -315,6 +315,20 @@ namespace CheeseCat.Atelier
             {
                 Need(!price && !goal && cards.Length==2 && cards[0].name=="Day income" &&
                     cards[1].name=="Day expense","Mixed order controls into the statement on "+measure);
+                foreach (var entry in cards)
+                {
+                    var emblem=entry.GetComponentsInChildren<Image>().Single(i=>i.name=="Statement heading");
+                    var heading=entry.GetComponentsInChildren<Text>()[0];
+                    var icon=BoundsOf(emblem);
+                    Need(icon.xMax<BoundsOf(heading).xMin &&
+                        Mathf.Abs((icon.xMin+BoundsOf(heading).xMax)*.5f-BoundsOf(entry).center.x)<1,
+                        "Statement label drift on "+measure);
+                }
+                var basket=hud.Safe.GetComponentsInChildren<Image>().Single(i=>i.name=="Opening basket");
+                var count=hud.Safe.GetComponentsInChildren<Text>().Single(t=>t.text.StartsWith("오늘로 넘긴 빵"));
+                Need(BoundsOf(basket).xMax<BoundsOf(count).xMin &&
+                    BoundsOf(count).yMin>BoundsOf(surfaces.Single(p=>p.name=="Back to orders")).yMax &&
+                    count.color==(Color)art.theme[Pigment.Cocoa900],"Lost opening stock on "+measure);
                 return;
             }
             Need((price!=null)==(r.priceMiss!=Bread.None) && (goal!=null)==(r.stockMiss!=Bread.None),
