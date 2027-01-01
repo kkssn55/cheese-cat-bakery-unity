@@ -100,7 +100,7 @@ namespace CheeseCat.Atelier
                 shopTime<shownTime || shopTime-shownTime>.125f ||
                 multi || panning || CameraPlan.Focusing || floor.Pleased ||
                 s.Customer==BuyerStep.Leaving && s.VisitTime<320-BakeryBusiness.Exit;
-            bool reuse=cadence.Present(Time.unscaledDeltaTime,changed,contactFrame==Time.frameCount);
+            bool reuse=cadence.Present(Time.unscaledDeltaTime,changed,contactFrame==Time.frameCount,kitchenView);
             if (!cadence.Active)
             {
                 if (kitchenView) ReleaseShift();

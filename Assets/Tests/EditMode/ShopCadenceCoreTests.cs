@@ -40,6 +40,34 @@ namespace CheeseCat.Tests
         }
 
         [Test]
+        public void ASecondLongFrameCapturesTheRoomBeforeTheNextPress()
+        {
+            var p=new ShopCadence();
+            Assert.That(p.Present(.4f,true,false),Is.False);
+            Assert.That(p.Active,Is.False);
+            Assert.That(p.Present(.1f,true,true),Is.False);
+            Assert.That(p.Active);
+            Assert.That(p.Present(.2f,false,true));
+            Assert.That(p.Present(.02f,true,true),Is.False);
+        }
+
+        [TestCase(.099f)]
+        [TestCase(.015f)]
+        [TestCase(.51f)]
+        [TestCase(float.NaN)]
+        public void LongFramesMustBeConsecutiveAndFromTheSameSession(float between)
+        {
+            var p=new ShopCadence();
+            p.Present(.11f,true,false);
+            p.Present(between,true,false);
+            p.Present(.11f,true,false);
+            Assert.That(p.Active,Is.False);
+            p.Reset();
+            p.Present(.11f,true,false);
+            Assert.That(p.Active,Is.False);
+        }
+
+        [Test]
         public void StrongContactIsServedImmediatelyButCannotBlockTheRoom()
         {
             var p=Slow();
@@ -49,6 +77,31 @@ namespace CheeseCat.Tests
                 Assert.That(p.Present(.018f,false,true));
                 Assert.That(p.Present(.018f,false,true),Is.False);
             }
+        }
+
+        [Test]
+        public void OnlyAStillValidRoomCanAbsorbAnIsolatedStall()
+        {
+            var p=Slow();
+            Assert.That(p.Present(.96f,false,true,true));
+            Assert.That(p.Present(.04f,true,false,true),Is.False);
+            Assert.That(p.Present(.51f,true,true,true),Is.False);
+            Assert.That(p.Active);
+            Assert.That(p.Present(.51f,false,true,true),Is.False);
+            Assert.That(p.Active,Is.False);
+            Assert.That(p.Present(.6f,false,true,true),Is.False);
+            Assert.That(p.Active,Is.False);
+        }
+
+        [TestCase(.71f,false)]
+        [TestCase(1.01f,true)]
+        [TestCase(float.NaN,true)]
+        [TestCase(float.PositiveInfinity,true)]
+        public void AStallCannotBringBackAReleasedOrStaleView(float dt,bool valid)
+        {
+            var p=Slow();
+            Assert.That(p.Present(dt,false,true,valid),Is.False);
+            Assert.That(p.Active,Is.False);
         }
 
         [Test]

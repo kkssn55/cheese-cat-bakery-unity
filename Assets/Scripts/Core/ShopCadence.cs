@@ -5,6 +5,7 @@ namespace CheeseCat
     public sealed class ShopCadence
     {
         int slowFrames, goodFrames, repeats;
+        bool missedTapBudget,previousStall;
         float sinceDraw;
         public bool Active { get; private set; }
 
@@ -19,22 +20,37 @@ namespace CheeseCat
 
         public void Reset()
         {
-            Active=false;
+            Active=missedTapBudget=previousStall=false;
             slowFrames=goodFrames=repeats=0;
             sinceDraw=0;
         }
 
         // true means the current, already rendered shop is still usable. A
         // changed ticket, sale, camera, frame size or layout always takes priority.
-        public bool Present(float seconds,bool changed,bool pressed)
+        public bool Present(float seconds,bool changed,bool pressed,bool liveBuffer=false)
         {
-            if (!(seconds>0) || seconds>.5f) { Reset();return false; }
+            // A busy renderer may take half a second to finish a frame.
+            // Keep a known live allocation through one such stall. Pause,
+            // context loss and resizing explicitly release it in DrawShift.
+            // A change in the store or a long break still forces a redraw.
+            bool stall=seconds>.5f;
+            if (!(seconds>0) || stall && (!Active || !liveBuffer || previousStall || seconds>1f))
+            {
+                Reset();
+                return false;
+            }
+            previousStall=stall;
             if (!Active)
             {
                 // Don't allocate a screen texture on a smooth device or for
                 // a one-off loading/GC stall.
                 slowFrames=seconds>=.045f ? slowFrames+1 : 0;
-                if (slowFrames>=4) Active=true;
+                // Two consecutive frames over the press budget already
+                // cost a full page transition. Keep the longer observation
+                // window for modest slowdowns and isolated stalls.
+                bool late=seconds>=.100f;
+                if (slowFrames>=4 || late && missedTapBudget) Active=true;
+                missedTapBudget=late;
                 return false;
             }
             sinceDraw+=seconds;
