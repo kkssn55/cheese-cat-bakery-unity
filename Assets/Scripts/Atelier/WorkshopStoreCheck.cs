@@ -462,11 +462,15 @@ namespace CheeseCat.Atelier
             foreach (var v in ShopWait(140,()=>s.InBowl==3)) yield return v;
             foreach (var v in ShopWait(9)) yield return v;
             ShopClick("Batch");
-            Need(s.MixResult==null && s.Materials==0,"Wrong recipe or early ingredient cost");
+            Need(s.MixResult==null && s.Materials==0 && Says("달걀 하나를 빼면 치즈빵 반죽이 돼요."),
+                "Wrong recipe, correction or early ingredient cost");
             foreach (var v in Shot("22-fix-bowl")) yield return v;
+            var removeEgg=BoundsOf(hud.Safe.GetComponentsInChildren<Button>().Single(t=>t.name=="Remove Egg"));
             ShopClick("Remove Egg");
             Need(s.InBowl==2 && s.MixResult.Id==Bread.Cheese && s.Materials==0,"Remove single ingredient");
             foreach (var v in Shot("23-portions")) yield return v;
+            Need(removeEgg==BoundsOf(hud.Safe.GetComponentsInChildren<Button>().Single(t=>t.name=="Remove Egg")),
+                "Ingredient keys moved when a price appeared");
             ShopClick("Close page");
             yield return null;
             Reach(WorkPlace.Board);
@@ -684,6 +688,7 @@ namespace CheeseCat.Atelier
             ShopClick("Close page");
             yield return null;
             ShopClick("Batch");
+            Need(Says("문을 열고 빵을 팔면 자리가 생겨요."),"No route out of a full display");
             foreach (var v in Shot("36-capacity")) yield return v;
             ShopClick("Close page");
             yield return null;

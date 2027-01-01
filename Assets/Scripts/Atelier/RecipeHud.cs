@@ -19,15 +19,27 @@ namespace CheeseCat.Atelier
                     "손님 주문 · "+Name(Store.Wanted)+"   만들 빵을 골라요." :
                 run.CanReserve ? "지금 하는 일을 마치고 다음 재료를 담아요." :
                 run.CanPrepare ? "빵을 고르면 치즈가 재료를 담아요." : "작업 중에는 레시피를 확인할 수 있어요.");
+            var shown=quick ? run.BatchOffer : default;
+            var selected=shown.Count>0 ? shown.Id : Store.Target.Id;
             TopLink("Recipe mode",quick ? "가격과 목표" : "미리 준비",
                 ()=>ShowPage(quick ? Page.Book : Page.Prepare));
             for (int i=0;i<count;i++)
             {
                 var r=ShopMenu.All[i];
                 bool ready=quick && run.CanPrepare && Store.Known(r.Id);
-                RecipeCard(r,i,count,r.Id==Store.Target.Id,()=>
+                RecipeCard(r,i,count,r.Id==selected,()=>
                 {
-                    if (ready) ChooseBread(r.Id);
+                    if (ready && r.Id==shown.Id)
+                    {
+                        if (!run.PickQuotedRecipe(shown))
+                        {
+                            ShowPage(Page.Prepare);
+                            Notify("재료비와 주문을 다시 확인해요");
+                            return;
+                        }
+                        FinishRecipe(r.Id,r.Id);
+                    }
+                    else if (ready) ChooseBread(r.Id);
                     else Select(r.Id);
                 });
             }
@@ -150,6 +162,11 @@ namespace CheeseCat.Atelier
                 Notify(reason ?? "재료를 다시 확인해요");
                 return;
             }
+            FinishRecipe(request,choice);
+        }
+
+        void FinishRecipe(Bread request,Bread choice)
+        {
             Post();
             ShowPage(Page.Floor);
             if (request!=Bread.None)

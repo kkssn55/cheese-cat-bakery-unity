@@ -25,6 +25,20 @@ namespace CheeseCat.Atelier
             missionIcon.rectTransform.offsetMin=missionIcon.rectTransform.offsetMax=Vector2.zero;
         }
 
+        void PlaceAddition(BakehouseView room,float left,float below,float w,float h)
+        {
+            if (!preview || !preview.gameObject.activeSelf) return;
+            float side=U(60), half=side*.5f, edge=half+Gap;
+            var spot=room.WindowPoint(Store.FloorLevel==0 ? -4.85f : BakehouseView.WingX(0),.22f,1.16f);
+            float x=Mathf.Clamp((spot.x-last.xMin)/scale,IconSize+edge,Safe.sizeDelta.x-edge);
+            float y=Mathf.Clamp((last.yMax-spot.y)/scale,IconSize+edge,Safe.sizeDelta.y-ActionHeight-edge);
+            // Measure both centres in top-left safe-area units. The preview
+            // is decorative. Keep the goal and village tap targets fixed.
+            if (x+edge>left && x-edge<left+w && y+edge>below && y-edge<below+h)
+                y=below-edge>=IconSize+edge ? below-edge : below+h+edge;
+            Place(preview.transform,0,1,x,-y,side,side);
+        }
+
         void FitMissionButton(BakehouseView room=null)
         {
             missionButton.gameObject.SetActive(Store.Continuous);
@@ -61,6 +75,7 @@ namespace CheeseCat.Atelier
                     }
                 }
                 below=Mathf.Min(below,limit);
+                PlaceAddition(room,left,below,w,h);
             }
             Place(missionButton.transform,0,1,left+w/2,-below-h/2,w,h);
         }

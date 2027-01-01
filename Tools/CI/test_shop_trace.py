@@ -8,7 +8,7 @@ import unittest
 from shop_trace import (SAVE, read_both, verify_break, verify_carry, verify_discount, verify_display, verify_invitation, verify_kitchen,
                         verify_ladder, verify_market, verify_mill, verify_payment, verify_payout, verify_purchase,
                         verify_receipt_choice, verify_receipt_frames, verify_recovery, verify_register, verify_returns,
-                        verify_signs, verify_staffing, verify_supply, verify_ticket, verify_waiting)
+                        verify_signs, verify_staffing, verify_supply, verify_ticket, verify_tray, verify_waiting)
 
 
 class SnapshotTests(unittest.TestCase):
@@ -820,6 +820,34 @@ class PlayerJourneyTests(unittest.TestCase):
         directory = Path(__file__).resolve().parents[2] / "docs/renders/interface"
         self.tray = json.loads((directory / "kitchen.json").read_text(encoding="utf-8"))
         self.staff = json.loads((directory / "staffing.json").read_text(encoding="utf-8"))
+        self.hand = json.loads((directory / "handheld/trays/tray.json").read_text(encoding="utf-8"))
+
+    def test_hand_pickup_spends_nothing_until_the_board(self):
+        verify_tray(self.hand)
+
+    def test_manual_choice_cannot_change_automatic_refill(self):
+        self.hand[0]["targets"][1] = 1
+        with self.assertRaisesRegex(RuntimeError, "policy"):
+            verify_tray(self.hand)
+
+    def test_next_guest_cannot_reuse_the_first_ratio(self):
+        self.hand[7]["bowl"]["flour"] = 1
+        with self.assertRaisesRegex(RuntimeError, "ingredients"):
+            verify_tray(self.hand)
+
+    def test_do_not_charge_for_the_walk_or_a_second_time_at_the_oven(self):
+        for at in (1, 9):
+            with self.subTest(at=at):
+                original = self.hand[at]
+                self.hand[at] = dict(original, materials=original["materials"] + 5, cash=original["cash"] - 5)
+                with self.assertRaisesRegex(RuntimeError, "charge"):
+                    verify_tray(self.hand)
+                self.hand[at] = original
+
+    def test_sale_must_consume_exactly_the_selected_loaf(self):
+        self.hand[-1]["stock"][2] += 1
+        with self.assertRaisesRegex(RuntimeError, "stock"):
+            verify_tray(self.hand)
 
     def test_cancel_change_and_bake_once(self):
         verify_kitchen(self.tray)

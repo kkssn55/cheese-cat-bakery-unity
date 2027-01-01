@@ -4,14 +4,25 @@ using System.Collections.Generic;
 namespace CheeseCat
 {
     // This is a quote, not a reservation. The price is per loaf, while
-    // the material bill covers the whole first batch.
+    // the material bill covers one batch. Equal amounts do not make
+    // starting automation and collecting ingredients interchangeable.
     public readonly struct OpeningQuote
     {
         public readonly Bread Id;
         public readonly int Count, UnitPrice, Cost;
+        // A positive buyer count is an unconfirmed, demand-led suggestion.
+        // Zero and ByHand means the player already sized this tray.
+        public readonly int Buyers;
+        public readonly bool ByHand;
+        readonly int day, guest;
+        public bool Suggested => Buyers>0;
 
-        internal OpeningQuote(BakeryBusiness store,RefillPlan batch)
+        internal OpeningQuote(BakeryBusiness store,RefillPlan batch,bool byHand=false,int buyers=0)
         {
+            day=store.Day;
+            guest=store.Completed;
+            ByHand=byHand;
+            Buyers=buyers;
             Id=batch.Id;
             Count=batch.Count;
             UnitPrice=store.Price(Id);
@@ -19,6 +30,7 @@ namespace CheeseCat
         }
 
         public bool Matches(OpeningQuote other) => Id==other.Id && Count==other.Count &&
+            day==other.day && guest==other.guest && ByHand==other.ByHand && Buyers==other.Buyers &&
             UnitPrice==other.UnitPrice && Cost==other.Cost;
     }
 
@@ -50,7 +62,9 @@ namespace CheeseCat
         // Paid work can still reach the oven and display. Like a tap, this is local to this run.
         public void HoldBowl()
         {
-            if (!Store.Automatic || Store.InBowl > 0) return;
+            // A manual quantity replaces the suggested first refill. Do
+            // not take over a partly filled bowl, a route or mill support.
+            if (Store.InBowl>0 || (!Store.Automatic && !CanGather)) return;
             if (autoStop && Current == WorkPlace.Board) Cancel();
             HoldingBowl = true;
         }
@@ -80,9 +94,50 @@ namespace CheeseCat
             }
         }
 
+        public OpeningQuote BatchOffer
+        {
+            get
+            {
+                if (Store.Automatic) return default;
+                if (HoldingBowl)
+                {
+                    if (!CanGather || CheckBatch(Store.Pinned,Store.Portions)!=BakeProblem.None) return default;
+                    return new OpeningQuote(Store,new RefillPlan(Store.Pinned.Id,Store.Portions),true);
+                }
+                // Leave the first automatic invitation alone. After a visit,
+                // only propose an unpaid pickup for the guest at the door.
+                if (Store.Day==1 && Store.Completed==0) return FirstOffer;
+                if (!CanGather) return default;
+                var batch=Store.CounterBatch(out int buyers);
+                return batch.Count>0 ? new OpeningQuote(Store,batch,true,buyers) : default;
+            }
+        }
+
+        // A recommendation can be inspected without replacing the marked
+        // recipe. Commit only on an explicit quantity or pantry tap. Never
+        // apply a stale quote to the next guest or a newly occupied bowl.
+        public bool SelectPortions(OpeningQuote shown,int count)
+        {
+            if (count<1 || count>Store.BatchLimit || !shown.Matches(BatchOffer)) return false;
+            var recipe=shown.Count>0 ? ShopMenu.Get(shown.Id) : Guide;
+            if (recipe==null || count>Store.Space ||
+                (Store.BatchCost(recipe,count)>Store.Cash &&
+                    !(Store.Sample && recipe.Id==Bread.Cheese && count==1))) return false;
+            if (shown.Count>0 && !Store.Mark(shown.Id)) return false;
+            if (!Store.SetPortions(count)) return false;
+            HoldBowl();
+            return true;
+        }
+
+        // A bread card always means "prepare this tray by hand". Only
+        // the separate gold key may opt into automatic operation.
+        public bool PickQuotedRecipe(OpeningQuote shown) => shown.Count>0 &&
+            shown.Matches(BatchOffer) && Prepare(shown.Id,shown.Id,shown.Count);
+
         public bool StartFromOffer(OpeningQuote shown)
         {
-            if (shown.Count==0 || !shown.Matches(FirstOffer)) return false;
+            if (shown.ByHand) return PickQuotedRecipe(shown);
+            if (shown.Count==0 || !shown.Matches(BatchOffer)) return false;
             Automate(true);
             return true;
         }

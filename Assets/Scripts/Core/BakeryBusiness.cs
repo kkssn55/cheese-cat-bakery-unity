@@ -285,6 +285,19 @@ namespace CheeseCat
             return Allowance(id, band, book.dining.special == id);
         }
 
+        // Use the same budget and clerk rule as the real till. A manual
+        // discount remains a separate decision, never a production forecast.
+        internal RefillPlan CounterBatch(out int buyers)
+        {
+            buyers=0;
+            var id=Wanted;
+            if (!Continuous || Automatic || id==Bread.None || !Known(id) ||
+                Reserved(id)>0 || !WillPay(id,Limit) || WindowPick!=Bread.None) return default;
+            buyers=Demand(id,true);
+            int count=SupplyAtCounter(id).FirstTray(buyers);
+            return count>0 ? new RefillPlan(id,count) : default;
+        }
+
         public int Demand(Bread bread, bool affordable = false)
         {
             int result = 0;

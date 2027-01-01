@@ -23,6 +23,97 @@ def capture(name):
 
 
 class HandheldReview(unittest.TestCase):
+    def test_hand_sized_tray_uses_the_same_counts_and_prices_as_the_till(self):
+        slips = {r["case"]: r["lines"].split(" | ") for r in table("trays/read.tsv")}
+        self.assertEqual(len(slips), 62)
+        self.assertEqual(slips["enter"][4], "치즈빵 3개 · 개당 10골드")
+        self.assertIn("첫 판 -15", slips["enter"])
+        self.assertEqual(slips["one"][4], "치즈빵 1개 · 재료비 5골드")
+        self.assertIn("재료 담기", slips["one"])
+        self.assertNotIn("자동 켜기", slips["one"])
+        self.assertEqual(slips["earned"][4], "예상 구매 1명 · 재료비 7골드")
+        self.assertEqual(slips["next-qty"][-1], "추천 1개 · 판매가 18골드 · 예상 구매 1명")
+        self.assertEqual(slips["fresh"][-1], "추천 3개 · 판매가 10골드 · 예상 구매 3명")
+        self.assertEqual(slips["fresh-one"][4], "치즈빵 1개 · 재료비 4골드")
+        self.assertEqual(slips["funds-4"][3], "무료")
+        for gold in (4, 7, 10):
+            self.assertEqual(slips[f"short-{gold}"][:-1], slips[f"funds-{gold}"][:-1])
+            self.assertIn(f"{15 - gold}골드가 더 필요", slips[f"short-{gold}"][-1])
+        for loaf, cost, limit in (("Cheese", 5, 3), ("Croissant", 7, 3), ("Pudding", 7, 3), ("Cake", 29, 5)):
+            row = slips["howmany-" + loaf]
+            for count in range(1, limit + 1):
+                self.assertEqual(row[count * 2: count * 2 + 2], [f"{count}개", f"{count * cost}골드"])
+            self.assertIn(f"-{cost}골드", slips["bill-" + loaf])
+        self.assertIn("-145골드", slips["bill-five"])
+        self.assertIn("달걀 하나를 빼면", slips["conflict"][1])
+        self.assertEqual(slips["corrected"][2:8], slips["batch"][2:8])
+        trail = capture("trays/tray")
+        shop_trace.verify_tray(trail)
+        self.assertEqual([slips[s][2] for s in ("one", "full", "paid", "earned")],
+                         [str(trail[i]["cash"]) for i in (0, 1, 2, 5)])
+        self.assertEqual(trail[-1]["cash"], 56)
+        seconds = {r["event"]: float(r["gameWallSeconds"]) for r in table("trays/journey.tsv")}
+        stages = [seconds[r["event"]] for r in trail]
+        self.assertTrue(all(x < y for x, y in zip(stages, stages[1:])))
+
+    def test_tray_choice_and_locked_counts_have_equal_meaning_on_each_screen(self):
+        sizes = {r["screen"]: r for r in table("totals/sizes.tsv")}
+        screens = table("trays/screens.tsv")
+        cases = {r["case"] for r in table("trays/read.tsv")}
+        self.assertEqual({(r["size"], r["case"]) for r in screens},
+                         {(s, c) for s in sizes for c in cases})
+        self.assertEqual(len(screens), 12 * 62)
+        self.assertEqual(sum(int(r["controls"]) for r in screens), 12 * 661)
+        media = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in (ROOT / "trays").glob("*.webp")}
+        self.assertEqual(len(media), 2 * 24)
+        afford = {"funds-4": 1, "funds-7": 1, "funds-10": 2, "funds-15": 3,
+                  "funds-999999999": 3, "conflict": 0, "corrected": 3, "batch": 3,
+                  "max-0": 0, "max-1": 1, "max-5": 5}
+        states = {}
+        for r in screens:
+            size, case = r["size"], r["case"]
+            self.assertGreaterEqual(float(r["touch"]), 56)
+            self.assertGreaterEqual(float(r["contrast"]), 4.5)
+            self.assertEqual([float(r[k]) for k in ("left", "bottom", "right", "top")],
+                             list(map(float, sizes[size]["safe"].split("/"))))
+            state = int(r["enabled"]), int(r["selected"])
+            self.assertEqual(states.setdefault(case, state), state)
+            if case in afford:
+                self.assertEqual(state, (afford[case], afford[case]))
+            name = f"{size}-{case}.webp"
+            if name in media:
+                self.assertEqual(media.pop(name), r["webpSha256"])
+        self.assertEqual(media, {})
+        coords = {}
+        style = {}
+        present = {}
+        for r in table("trays/controls.tsv"):
+            size, case, key = r["size"], r["case"], r["key"]
+            group = ("bowl" if case in ("conflict", "corrected") else
+                     "cake" if case.startswith("max-") else "plain")
+            rect = tuple(float(r[k]) for k in ("x", "y", "width", "height"))
+            self.assertEqual(coords.setdefault((size, group, key), rect), rect, (size, case, key))
+            self.assertGreaterEqual(min(rect[2:]) / float(sizes[size]["density"]), 55.999)
+            paint = tuple(r[k] for k in ("state", "role", "chosen", "fill", "edge", "motion", "scale"))
+            self.assertEqual(style.setdefault((case, key), paint), paint, (size, case, key))
+            present.setdefault((case, key), set()).add(size)
+            if key.startswith("Quantity "):
+                index = int(key.split()[1])
+                enabled, marked = states[case]
+                self.assertEqual(r["role"], "Card")
+                self.assertEqual(r["state"], "on" if index <= enabled else "off")
+                self.assertEqual(r["chosen"], "1" if index == marked else "0")
+                if index > enabled:
+                    self.assertEqual(paint[-2:], ("disabled", "1.000"))
+                elif not case.startswith("short-"):
+                    self.assertEqual(paint[-2:], ("button", "0.960"))
+        self.assertEqual(style["conflict", "Remove Egg"][0], "on")
+        self.assertEqual(style["corrected", "Remove Egg"][0], "off")
+        for case, count in afford.items():
+            limit = 5 if case.startswith("max-") else 3
+            for i in range(1, limit + 1):
+                self.assertEqual(present[case, f"Quantity {i}"], set(sizes))
+
     def test_price_preview_explains_the_first_limiting_factor(self):
         slips = {r["case"]: r["lines"].split(" | ") for r in table("prices/read.tsv")}
         self.assertEqual(len(slips), 44)

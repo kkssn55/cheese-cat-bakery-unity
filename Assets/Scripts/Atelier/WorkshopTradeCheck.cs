@@ -496,6 +496,18 @@ namespace CheeseCat.Atelier
             yield return null;
             RoundTrip();
 
+            if (uiReview)
+            {
+                s=Load(seed.Snapshot());
+                yield return null;
+                foreach (var v in InspectSizedTray(s)) yield return v;
+                var small=seed.Snapshot();
+                small.cash=small.opening=7;
+                s=Load(small);
+                yield return null;
+                foreach (var v in InspectSmallOffer(s)) yield return v;
+            }
+
             // Taking flour by hand, even before the first sale, must retire
             // the automatic shortcut without spending the offered gold.
             s=Load(seed.Snapshot());

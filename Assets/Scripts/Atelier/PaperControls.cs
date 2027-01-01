@@ -258,7 +258,8 @@ namespace CheeseCat.Atelier
         }
 
         Image message;
-        Text messageText, titleLine, hintLine, hiddenLabel;
+        Text messageText, titleLine, hintLine, hiddenLabel, quantityNote;
+        string previousNote;
         Text panelGold;
         string budgetNote;
         int debit;
@@ -365,6 +366,16 @@ namespace CheeseCat.Atelier
 
         void Toast(string words,PaperSurface owner=null)
         {
+            HideNotice();
+            hintOwner=owner;
+            // A disabled count explains its shortfall in the same line as
+            // the payment rule. The title, price and controls stay visible.
+            if (owner && owner.Inactive && quantityNote)
+            {
+                previousNote=quantityNote.text;
+                quantityNote.text=words;
+                return;
+            }
             if (!message)
             {
                 message=Sheet(Safe,"Notice",PaperRole.Toast,0,0);
@@ -374,8 +385,6 @@ namespace CheeseCat.Atelier
                 ghost=message.gameObject.AddComponent<CanvasGroup>();
                 ghost.blocksRaycasts=false;
             }
-            HideNotice();
-            hintOwner=owner;
             message.gameObject.SetActive(true);
             message.transform.SetAsLastSibling();
             messageText.enabled=true;
@@ -454,6 +463,8 @@ namespace CheeseCat.Atelier
         void HideNotice()
         {
             investmentReceipt=null;
+            if (previousNote!=null && quantityNote) quantityNote.text=previousNote;
+            previousNote=null;
             if (message) message.gameObject.SetActive(false);
             if (raisedHeading)
             {
@@ -470,7 +481,13 @@ namespace CheeseCat.Atelier
         void UpdateNotice()
         {
             FinishDebit();
-            if (!message || !message.gameObject.activeSelf || hintOwner) return;
+            if (hintOwner) return;
+            if (previousNote!=null)
+            {
+                if (noticeTime()>=expires) HideNotice();
+                return;
+            }
+            if (!message || !message.gameObject.activeSelf) return;
             double elapsed=noticeTime()-expires;
             if (elapsed<0) return;
             if (elapsed>=SettleSeconds) { HideNotice(); return; }

@@ -507,6 +507,34 @@ def verify_display(rows):
           last["cash"] == 39, "Stock or cost after editing")
 
 
+def verify_tray(rows):
+    """Two manual orders, debited once each at the board, with unchanged refill policy."""
+    stages = ("selected", "picked", "dough", "ready", "carried", "sold")
+    expected = [name + "-" + stage for name in ("cheese", "croissant") for stage in stages]
+    check([r["event"] for r in rows] == expected, "Missing or repeated manual stage")
+    for i, r in enumerate(rows):
+        previous, stage = divmod(i, len(stages))
+        bread = previous + 1
+        paid = stage >= 2
+        delivered = stage == 5
+        check(r["day"] == 1 and not r["automatic"] and not r["menu"] and
+              not any(r["price"] + r["tags"]) and not r["substituted"] and
+              r["targets"][1:3] == [3, 2] and not any(r["targets"][3:]), "Changed automatic policy or menu")
+        check(r["step"] == (0, 0, 2, 4, 5, 0)[stage], "Wrong manual step")
+        check((r["batch"], r["count"]) == ((bread, 1) if paid and not delivered else (0, 0)) and
+              (stage > 2 or r["portions"] == 1), "Wrong bread or number of loaves")
+        check(r["bowl"] == {"flour": bread if stage == 1 else 0, "milk": int(stage == 1), "egg": 0},
+              "Wrong ingredients for manual tray")
+        spent = previous * 5 + int(paid) * (5, 7)[previous]
+        revenue = previous * 10 + int(delivered) * (10, 18)[previous]
+        check(r["materials"] == spent and r["sales"] == revenue and r["cash"] == 40 + revenue - spent and
+              not r["purchases"] and not r["missionGold"], "Unexpected manual charge, sale or reward")
+        guests = previous + int(delivered)
+        check(r["completed"] == guests and not any(r["stock"]) and r["made"] == r["sold"] and
+              r["sold"][1:3] == [int(guests >= 1), int(guests == 2)] and sum(r["sold"]) == guests,
+              "Wrong guest, sale or stock")
+
+
 def verify_mill(rows):
     """Buy a case with the last 45 gold. One free loaf at the mill, no free money."""
     order = ["small", "single", "ready-dough", "baked", "carrying", "first", "no-funds",

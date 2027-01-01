@@ -374,9 +374,9 @@ namespace CheeseCat.Atelier
             bool split=!FitsLabel(projectName,text,space);
             projectName.text=split ? description+"\n"+cost : text;
             projectName.rectTransform.anchorMax=new Vector2(.96f,split ? .66f : .5f);
-            projectName.rectTransform.anchorMin=new Vector2(.04f,split ? .012f : .02f);
+            projectName.rectTransform.anchorMin=new Vector2(.04f,split ? .012f : .14f);
             calendar.rectTransform.anchorMin=new Vector2(.04f,split ? .66f : .5f);
-            calendar.rectTransform.anchorMax=new Vector2(.96f,split ? .965f : .98f);
+            calendar.rectTransform.anchorMax=new Vector2(.96f,split ? .965f : .86f);
         }
 
         // Opening the date shows the store. Only a separate confirmation
@@ -522,15 +522,8 @@ namespace CheeseCat.Atelier
             bool show=!Arranging && (next.HasValue && next!=FitOut.Tables && project.Preview ||
                 showWindow);
             preview.gameObject.SetActive(show);
-            if (show)
-            {
-                // Over the new wing. No input target, so the pantry remains usable.
-                float size=U(60);
-                var spot=room.WindowPoint(Store.FloorLevel==0 ? -4.85f : BakehouseView.WingX(0),.22f,1.16f);
-                float x=Mathf.Clamp((spot.x-last.xMin)/scale,IconSize+Gap+size/2,Safe.sizeDelta.x-size/2);
-                Place(preview.transform,0,0,x,Mathf.Clamp((spot.y-last.yMin)/scale,ActionHeight+Gap+size/2,
-                    Safe.sizeDelta.y-IconSize-Gap-size/2),size,size);
-            }
+            // The mission can dock beside the village entrance on a short
+            // screen. Position the investment picture after that final fit.
             // Use the existing second line while a helper is due. An active
             // second oven always gets that line back, even on the same second.
             var bake=Store.SideBatch;

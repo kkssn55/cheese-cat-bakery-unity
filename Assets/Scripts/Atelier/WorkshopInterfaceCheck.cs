@@ -178,7 +178,6 @@ namespace CheeseCat.Atelier
             // when a narrow screen reserves more room for the finger.
             if (paper.role==PaperRole.Tab)
                 Need(paper.name=="Order target" ||
-                    paper.name.StartsWith("Quantity ",StringComparison.Ordinal) ||
                     paper.name.StartsWith("Duty ",StringComparison.Ordinal) ||
                     paper.name.StartsWith("Slot ",StringComparison.Ordinal) ||
                     paper.name.StartsWith("Auto ship ",StringComparison.Ordinal),
@@ -186,9 +185,21 @@ namespace CheeseCat.Atelier
             if (paper.name=="Post menu" || paper.name=="Post goals")
                 Need(paper.role==(paper.Inactive ? PaperRole.Secondary : PaperRole.Primary),
                     "Menu confirmation is missing its action style on "+measure);
-            bool choice=paper.role==PaperRole.Tab &&
-                (paper.name.StartsWith("Quantity ",StringComparison.Ordinal) ||
-                 paper.name.StartsWith("Duty ",StringComparison.Ordinal));
+            if (paper.name.StartsWith("Quantity ",StringComparison.Ordinal))
+            {
+                var labels=paper.Face.GetComponentsInChildren<Text>();
+                var cost=labels.SingleOrDefault(t=>t.text.EndsWith("골드",StringComparison.Ordinal) || t.text=="무료");
+                var padlock=paper.Face.GetComponentsInChildren<Image>().SingleOrDefault(i=>i.sprite==theme.padlock);
+                Need(card && paper.Inactive==(bool)padlock && (paper.Inactive || cost) &&
+                    labels.Any(t=>t.text==paper.name.Substring("Quantity ".Length)+"개"),
+                    "Size, total or lock missing on "+measure+" "+paper.name);
+                if (padlock)
+                    foreach (var label in labels)
+                        foreach (var glyph in PrintedQuads(label))
+                            if (glyph.width>0 && glyph.height>0)
+                                Need(!glyph.Overlaps(BoundsOf(padlock)),"Lock covers "+label.text+" on "+measure);
+            }
+            bool choice=paper.role==PaperRole.Tab && paper.name.StartsWith("Duty ",StringComparison.Ordinal);
             if (choice && !paper.Inactive)
                 Need(paper.fill==(paper.Chosen ? Pigment.Cheese400 : Pigment.Cream200),"Selection colour on "+paper.name);
             if (card || choice)
@@ -441,7 +452,8 @@ namespace CheeseCat.Atelier
 
         // Look at rendered glyphs, including tabular amounts and two-line sales.
         // A narrow order slip or a folded delivery places both lines
-        // under the bread. Wider slips put the first line to its right.
+        // under the bread. The recipe key puts its short label beside the
+        // loaf and reserves the whole lower line for the recipe name.
         void CheckLoafCaption(Selectable button,bool stacked)
         {
             var face=button.GetComponent<PaperSurface>().Face;
@@ -454,7 +466,8 @@ namespace CheeseCat.Atelier
                 if (!label.isActiveAndEnabled || string.IsNullOrEmpty(label.text)) continue;
                 foreach (var glyph in PrintedQuads(label))
                     if (glyph.width>0 && glyph.height>0)
-                        Need(label.name!="Order note" && (stacked || label.name=="Order detail") ?
+                        Need(label.name!="Order note" && (stacked || label.name=="Order detail" ||
+                                button.name=="Recipes" && label.name=="Bread name") ?
                                 glyph.yMax<=area.yMin : glyph.xMin>=area.xMax,
                             "Bread under "+label.text+" on "+measure);
             }
@@ -671,6 +684,18 @@ namespace CheeseCat.Atelier
             var buttons=hud.Safe.GetComponentsInChildren<Selectable>();
             var surfaces=hud.Safe.GetComponentsInChildren<PaperSurface>();
             var ink=hud.Safe.GetComponentsInChildren<Text>().Where(t=>t.isActiveAndEnabled && t.text.Length>0).ToArray();
+            if (managing && hud.ActivePage=="Floor")
+            {
+                var addition=hud.Safe.Find("Storefront/Next addition");
+                if (addition && addition.gameObject.activeInHierarchy)
+                {
+                    var picture=BoundsOf(addition);
+                    Need(picture.xMin>=Safe.xMin && picture.yMin>=Safe.yMin &&
+                        picture.xMax<=Safe.xMax && picture.yMax<=Safe.yMax,"Project picture outside the shop");
+                    foreach (var control in buttons)
+                        Need(!picture.Overlaps(BoundsOf(control)),"Project picture hides "+control.name+" on "+measure);
+                }
+            }
             int primary=surfaces.Count(s=>s.role==PaperRole.Primary);
             Need(primary<=1,"Multiple primary buttons on "+measure);
             // A selected value or a reservation must not look like a

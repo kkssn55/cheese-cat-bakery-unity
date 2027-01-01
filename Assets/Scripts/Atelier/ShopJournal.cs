@@ -251,10 +251,10 @@ namespace CheeseCat.Atelier
             CoinLabel(parent,words,x,y,width,U(24),Theme.caption,TextRow);
         }
 
-        void Ribbon(string text,float y)
+        Text Ribbon(string text,float y)
         {
             var bar=Note("Next",0,y,Inner,U(Theme.chipHeight));
-            Label(bar.transform,text,Theme.body,0,0,Inner-2*U(BakeryTheme.ReadingInset),TextRow);
+            return Label(bar.transform,text,Theme.body,0,0,Inner-2*U(BakeryTheme.ReadingInset),TextRow);
         }
 
         bool lookingAtProfit;
@@ -263,7 +263,7 @@ namespace CheeseCat.Atelier
         {
             HideNotice();
             ReleasePhoto();
-            titleLine=hintLine=panelGold=null;
+            titleLine=hintLine=panelGold=quantityNote=null;
             roster=null;
             if (sheet)
             {
@@ -773,45 +773,71 @@ namespace CheeseCat.Atelier
 
         void BatchSize()
         {
-            var r=run.Guide;
+            var shown=run.BatchOffer;
+            var r=shown.Count>0 ? ShopMenu.Get(shown.Id) : run.Guide;
+            int amount=shown.Count>0 ? shown.Count : Store.Sample && r?.Id==Bread.Cheese ? 1 : Store.Portions;
             int space=Store.Space;
             float counts=Store.BatchLimit*Touch+(Store.BatchLimit-1)*Gap;
             var planned=run.Plan;
             bool inBowl=planned.flour+planned.milk+planned.egg>0;
-            // Keep quotes at the quantity they buy. The invalid-recipe
-            // state has no quote, and an empty bowl needs no removal row.
-            float detail=(r!=null ? TextRow : 0)+(inBowl ? TextRow : 0);
-            Panel(Mathf.Max(GridW,counts+2*Theme.padding),Row+TextRow+detail+2*Gap);
-            Title("한 번에 구울 수량");
+            // Reserve the price line even for an invalid recipe. Fixing
+            // a mix must not slide the next removal or the exit under a finger.
+            float detail=inBowl ? 3*TextRow : 2*TextRow;
+            Panel(Mathf.Max(GridW,counts+2*Theme.padding),Row+detail+2*Gap);
+            Title("구울 수량과 재료비");
+            string correction=null;
             if (r==null)
-                Line(Store.Trial?.Hint ?? "아직 맞는 조합이 없어요. 재료를 바꿔 보세요.",FirstY-.5f*TextRow,Theme.body);
+            {
+                correction=run.TryBowlFix(out var extra,out var bread) ?
+                    $"{IngredientName(extra)} 하나를 빼면 {Name(bread)} 반죽이 돼요." :
+                    Store.Trial?.Hint ?? "아래에서 재료를 빼고 다시 골라요.";
+                Line(correction,FirstY-.5f*TextRow,Theme.body);
+            }
             else
-                BreadRow(r.Id,Theme.caption)($"{BowlName(r)}   ·   진열대 빈자리 {space}칸   ·   보유 {Gold(Store.Cash)}골드");
+                BreadRow(r.Id)($"{BowlName(r)}  ·  빈자리 {space}칸  ·  {Gold(Store.Cash)}골드 보유");
             float step=(Inner+Gap)/Store.BatchLimit;
-            float y=FirstY-TextRow-Gap-ActionHeight/2;
+            // Quantity and its total are one decision. Give the whole
+            // amount the same hit area, pressed state and check as the count.
+            float option=ActionHeight+TextRow;
+            float y=FirstY-TextRow-Gap-option/2;
             for(int i=1;i<=Store.BatchLimit;i++)
             {
                 int n=i;
                 float x=(n-(Store.BatchLimit+1)*.5f)*step;
                 var count=Key(Leaf,"Quantity "+n,()=>
                 {
-                    if (!Store.SetPortions(n)) return;
-                    run.HoldBowl();
+                    if (!run.SelectPortions(shown,n))
+                    {
+                        ShowPage(Page.Portions);
+                        Notify("수량과 재료비를 다시 확인해요");
+                        return;
+                    }
                     Post();
                     ShowPage(Page.Floor);
-                },x,y,step-Gap,ActionHeight,n+"개",PaperRole.Tab);
+                },x,y,step-Gap,option,null,PaperRole.Card);
+                var face=Face(count);
+                Caption(face,n+"개",Theme.button,.06f,r==null ? .1f : .50f,.94f,.90f);
                 bool free=Store.Sample && r?.Id==Bread.Cheese && n==1;
                 int cost=free || r==null ? 0 : Store.BatchCost(r,n);
                 if (r==null || n>space || cost>Store.Cash)
-                    Disabled(count,r==null ? "먼저 레시피를 골라요" : n>space ? "진열대에 자리가 없어요" : "재료비가 부족해요");
-                else Selected(count,n==Store.Portions,true);
-                if (r!=null) Label(Leaf,free ? "무료" : Count(cost)+"골드",Theme.caption,x,
-                    y-ActionHeight/2-TextRow*.66f,step-Gap,TextRow);
+                {
+                    int need=cost-Store.Cash;
+                    string reason=r==null ? correction : n>space ?
+                        $"빈자리 {n-space}칸이 더 필요해요" : $"재료비 {need}골드가 더 필요해요";
+                    Disabled(count,reason);
+                    float size=U(BakeryTheme.Check);
+                    float inset=size*.5f+U(BakeryTheme.Tight);
+                    var mark=Symbol(face,Theme.padlock,0,0,size,Pigment.Cocoa600);
+                    Place(mark.transform,1,1,-inset,-inset,size,size);
+                }
+                else Selected(count,n==amount);
+                if (r!=null)
+                    Caption(face,free ? "무료" : Count(cost)+"골드",Theme.body,.04f,.10f,.96f,.50f);
             }
             if (inBowl)
             {
                 float w=(Inner-CardW-3*Gap)/3;
-                Label(Leaf,"하나씩 빼기",Theme.caption,-StepX/2,FooterY+ActionHeight/2+TextRow*.82f,CardW,TextRow);
+                Label(Leaf,"하나씩 빼기",Theme.body,-StepX/2,FooterY+ActionHeight/2+TextRow*.82f,CardW,TextRow);
                 for (int i=0;i<3;i++)
                 {
                     var item=(Ingredient)i;
@@ -824,7 +850,7 @@ namespace CheeseCat.Atelier
                         ShowPage(Page.Portions);
                     },x,FooterY,w,ActionHeight);
                     Draw(Face(back),supplies[i].sprite,-w*.15f,0,U(40),U(40));
-                    Caption(Face(back),n.ToString(),Theme.smallButton,.48f,.1f,.88f,.9f);
+                    Caption(Face(back),n.ToString(),Theme.body,.48f,.1f,.88f,.9f);
                     if (n==0) Disabled(back,"이미 비었어요");
                 }
                 Key(Leaf,"Clear bowl",()=>
@@ -844,7 +870,23 @@ namespace CheeseCat.Atelier
                     ShowPage(Page.Floor);
                     Notify("다음 판 예약을 취소했어요");
                 },0,false);
-            else Ribbon("재료비는 반죽할 때 한 번만 나가요.",FooterY);
+            else
+            {
+                string note;
+                // Show a way back to play even if none of the cards can be picked.
+                if (space==0)
+                    note=Store.CanOpen ? "문을 열고 빵을 팔면 자리가 생겨요." :
+                        "빵을 팔면 진열대에 자리가 생겨요.";
+                else if (Store.Sample && r?.Id==Bread.Cheese)
+                    note="밀가루 가게가 치즈빵 1개를 지원해요.";
+                else if (r!=null && Store.BatchCost(r,1)>Store.Cash)
+                    note=$"1개를 구우려면 {Store.BatchCost(r,1)-Store.Cash}골드가 더 필요해요.";
+                else if (shown.Suggested)
+                    note=$"추천 {shown.Count}개 · 판매가 {shown.UnitPrice}골드 · 예상 구매 {shown.Buyers}명";
+                else
+                    note="재료비는 반죽할 때 한 번만 나가요.";
+                quantityNote=Ribbon(note,FooterY);
+            }
         }
 
         List<Bread> Menu()

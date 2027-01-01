@@ -59,9 +59,10 @@ namespace CheeseCat
         }
 
         // The mill already pays for one cheese loaf if the last coin
-        // is spent. Only take this path on a deliberate press. Never use
-        // the offer to replace a hand-picked bowl, route, or another job.
-        public bool CanAskMill => Store.Continuous && CanChangeOrder && !HoldingBowl &&
+        // is spent. A size chosen before a purchase can no longer be paid
+        // for. The size alone must not block the free loaf, but keep
+        // protecting a paused automatic route and every nonempty bowl.
+        public bool CanAskMill => Store.Continuous && CanChangeOrder && (!HoldingBowl || !Store.Automatic) &&
             Store.InBowl==0 && Store.Trial==null && NextRecipe==Bread.None &&
             Store.Sample && Store.FirstBatchQuote().Count==0;
 
@@ -134,6 +135,42 @@ namespace CheeseCat
             return BakeProblem.None;
         }
 
+        // A manually sized batch is offered only for an idle empty bowl.
+        // Checkout, the free mill loaf and deliberate recipe trials keep
+        // their own controls. Recheck funds and shelf space on release.
+        bool CanGather => Store.Continuous && CanChangeOrder && CanPickUp &&
+            Store.Step==BakeStep.Empty && Store.PreviousBatches==0 && Store.InBowl==0 &&
+            Store.Trial==null && NextRecipe==Bread.None && !Store.Sample &&
+            !Store.CanServe && Store.Deal==0;
+
+        // Name a single correction only when removing that scoop gives a
+        // complete, known recipe. Never identify an undiscovered ingredient
+        // ratio or silently choose between two equally valid corrections.
+        public bool TryBowlFix(out Ingredient extra,out Bread result)
+        {
+            extra=default;
+            result=Bread.None;
+            if (Store.Trial!=null || Guide!=null) return false;
+            var plan=Plan;
+            for (int i=0;i<3;i++)
+            {
+                var item=(Ingredient)i;
+                var reduced=plan;
+                if (!reduced.Change(item,-1)) continue;
+                var recipe=Store.Match(reduced);
+                if (recipe==null || !Store.Known(recipe.Id)) continue;
+                if (result!=Bread.None)
+                {
+                    extra=default;
+                    result=Bread.None;
+                    return false;
+                }
+                extra=item;
+                result=recipe.Id;
+            }
+            return result!=Bread.None;
+        }
+
         // None asks about the actual board tap. An explicit request includes the missing
         // pickups for that recipe once, not another full recipe on top of the bowl.
         public RecipeChoices Choices(Bread request = Bread.None)
@@ -176,7 +213,11 @@ namespace CheeseCat
         // Confirm against the live bowl. Only unpaid excess is put back. Reuse the
         // existing stops, including a pickup under way, and queue only the differences.
         // One bowl describes the ratio for the whole batch. Knead alone pays for it.
-        public bool Prepare(Bread request, Bread choice = Bread.None)
+        public bool Prepare(Bread request, Bread choice = Bread.None) => Prepare(request,choice,0);
+
+        // The offer has already sized the tray against the live bowl.
+        // Do not replace it with a second, independent recommendation.
+        bool Prepare(Bread request,Bread choice,int quotedCount)
         {
             Notice = null;
             if (request != Bread.None)
@@ -191,7 +232,12 @@ namespace CheeseCat
             bool board = request == Bread.None;
             if (board && (Store.Step != BakeStep.Empty || Store.PreviousBatches != 0))
                 return Deny(Explain(BakeProblem.Busy));
-            if (board ? !Store.Mark(choice) : !Store.SetPlan(choice)) return false;
+            if (quotedCount>0)
+            {
+                if (quotedCount>Store.BatchLimit || CheckBatch(recipe,quotedCount)!=BakeProblem.None ||
+                    !Store.Mark(choice) || !Store.SetPortions(quotedCount)) return false;
+            }
+            else if (board ? !Store.Mark(choice) : !Store.SetPlan(choice)) return false;
             if (CanReserve)
             {
                 NextRecipe = choice;
