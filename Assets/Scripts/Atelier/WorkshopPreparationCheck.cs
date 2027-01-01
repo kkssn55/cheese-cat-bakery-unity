@@ -428,7 +428,46 @@ namespace CheeseCat.Atelier
                 Need(Says(full ? "딸기 케이크 수요 7명 · 진열 공간 필요" : "딸기 케이크 수요 9명 · 재료비 26골드 부족"),
                     "A profit estimate hid a blocked first batch");
                 yield return full ? "ui-shift-menu-room" : "ui-shift-menu-cash";
+                ShopClick("Compare bread");yield return null;
+                Need(Says("되돌리기") && Says(full ? "치즈빵 메뉴 · 진열 10개 · 수요 7명" :
+                    "치즈빵 메뉴 · 무료 반죽 1개 시작") && s.MenuSelection==0 && owner.Pending==0 &&
+                    s.OnDisplay==state.stock[1] && s.Cash==state.cash,"Preview started a different loaf");
+                ShopClick("Compare bread");yield return null;
+                Need(Says(full ? "진열 10개" : "무료 반죽") && s.MenuSelection==0 && owner.Pending==0,
+                    "Undo lost the cake");
+                ShopClick("Compare bread");yield return null;
+                ShopClick("Post menu");yield return null;
+                Need(s.MenuSelection==1<<(int)Bread.Cheese && (owner.Pending>0)==!full &&
+                    s.Goal(cake)==1 && s.OnDisplay==state.stock[1] && s.Materials==state.materials &&
+                    s.Cash==state.cash && s.Served==0,"Menu applied stock or ingredients twice");
             }
+
+            // Opening the one-row supply sheet and confirming a zero
+            // target share a rectangle. Test the second down event, not
+            // just the action callback, and keep taps on the loaf live.
+            s=load(seed.Snapshot());
+            yield return null;
+            owner.Automate(true);
+            Need(s.SetGoal(Bread.Croissant,0),"No manual croissant");
+            TickBakery(0);
+            ShopClick("Calendar");yield return null;
+            ShopClick("Edit menu");yield return null;
+            ShopClick("Recipe Croissant");yield return null;
+            Button Find(string name) => hud.Safe.GetComponentsInChildren<Button>().Single(b=>b.name==name);
+            var center=BoundsOf(Find("Post menu")).center;
+            Click(Find("Post menu"),center);yield return null;
+            Need(Says("목표 유지") && BoundsOf(Find("Post goals")).Contains(center),"Expected a shared header key");
+            Click(Find("Post goals"),center,.14);yield return null;
+            Need(hud.ActivePage=="Supply" && Says("보충할 빵을 확인해요") && s.MenuSelection==0,
+                "Review committed a zero refill on the second tap");
+            Click(Find("Post goals"),center,.21);yield return null;
+            Need(hud.ActivePage=="Supply" && s.MenuSelection==0,"Third tap posted the board");
+            Click(Find("Recipe Croissant"),elapsedSeconds:.08);yield return null;
+            Need(Says("보충 적용") && s.Goal(Bread.Croissant)==0,"Ignored a deliberate refill");
+            ShopClick("Post goals");yield return null;
+            Need(s.MenuSelection==1<<(int)Bread.Croissant && s.Goal(Bread.Croissant)==1,
+                "Failed to post the deliberate refill");
+            RoundTrip();
         }
 
         // Run these on the real counter. Every named step is part of

@@ -19,8 +19,8 @@ namespace CheeseCat
         }
     }
 
-    // Same place, different page. A quote and an irreversible purchase
-    // can share screen space. Do not count the tail of a double tap twice.
+    // Same place, different page. A quote and a payment (or menu review
+    // and posting) can share a rectangle. The second tap is not consent.
     public readonly struct PurchaseTap
     {
         public const double Delay=.32;

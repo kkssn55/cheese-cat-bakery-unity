@@ -218,7 +218,8 @@ namespace CheeseCat.Atelier
             if (choice && !paper.Inactive)
                 Need(paper.fill==(paper.Chosen ? Pigment.Cheese400 : Pigment.Cream200),"Selection colour on "+paper.name);
             bool trial=paper.name=="Try prior" || paper.name=="Try demand" ||
-                paper.name=="Try budget" || paper.name=="Try order" || paper.name=="Try menu price";
+                paper.name=="Try budget" || paper.name=="Try order" ||
+                paper.name=="Try menu price" || paper.name=="Compare bread";
             if (trial) Need(paper.role==PaperRole.Secondary && paper.fill==Pigment.Cream100,
                 "Wrong preview key on "+measure+" "+paper.name);
             if (card || choice || trial)

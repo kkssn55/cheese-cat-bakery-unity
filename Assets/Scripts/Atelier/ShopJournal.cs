@@ -121,7 +121,7 @@ namespace CheeseCat.Atelier
                 Disabled(key,blocked);
                 return key;
             }
-            key.ProtectPayment(2*FingerRadius,()=>Notify("한 번 더 눌러 확인해요"));
+            key.ProtectConfirmation(2*FingerRadius,()=>Notify("한 번 더 눌러 확인해요"));
             return key;
         }
 
@@ -374,6 +374,7 @@ namespace CheeseCat.Atelier
             // must not change the destination of Cancel or Apply.
             if (nextPage==Page.Menu && page!=Page.Menu && page!=Page.Supply)
             {
+                differentBread=null;
                 plannedPrice=null;
                 menuFrom=page==Page.Growth ? Page.Growth : Page.Advice;
             }

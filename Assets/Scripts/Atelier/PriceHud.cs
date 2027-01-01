@@ -310,29 +310,33 @@ namespace CheeseCat.Atelier
             return $"{price} · 수요 {Signed(people)}명 · 이익 {Signed(profit)}골드";
         }
 
-        // The same preview and undo affordance belongs on the price
-        // slider, the proposed menu and the optional refill screen.
-        System.Action<int> PriceTrial(string name,int tick,int gold,int posted,string context,
-            string why,UnityEngine.Events.UnityAction tap)
+        // One pair of labels and one check position for price and bread
+        // comparisons. Only the primary key commits the owner's choice.
+        System.Action<bool> TrialKey(string name,string context,string label,string checkedTitle,
+            string why,string undo,UnityEngine.Events.UnityAction tap)
         {
-            string amount=$"{gold}골드 보기";
             var button=HeaderKey(name,null,tap,LinkWidth+U(2*BakeryTheme.ReadingInset),PaperRole.Secondary);
             var face=Face(button);
             var source=Caption(face,context,Theme.caption,.06f,.5f,.94f,.84f);
             source.color=Theme[Pigment.Cocoa600];
-            var caption=Caption(face,amount,Theme.smallButton,.06f,.16f,.94f,.5f);
+            var caption=Caption(face,label,Theme.smallButton,.06f,.16f,.94f,.5f);
             var paper=Surface(button);
-            return value=>
+            return on=>
             {
-                bool on=value==tick;
                 Selected(button,on,true);
-                // Put the actual previewed amount next to its check.
-                // The main quote shows the posted price it returns to.
                 source.rectTransform.offsetMax=on ? Vector2.left*U(BakeryTheme.SmallCheck) : Vector2.zero;
-                source.text=on ? $"{gold}골드" : context;
-                caption.text=on ? "되돌리기" : amount;
-                paper.Hint=on ? $"판매가 {posted}골드로 돌아가요" : why;
+                source.text=on ? checkedTitle : context;
+                caption.text=on ? "되돌리기" : label;
+                paper.Hint=on ? undo : why;
             };
+        }
+
+        System.Action<int> PriceTrial(string name,int tick,int gold,int posted,string context,
+            string why,UnityEngine.Events.UnityAction tap)
+        {
+            var paint=TrialKey(name,context,$"{gold}골드 보기",$"{gold}골드",why,
+                $"판매가 {posted}골드로 돌아가요",tap);
+            return value=>paint(value==tick);
         }
 
         void TagsPage()

@@ -62,6 +62,24 @@ namespace CheeseCat
         }
     }
 
+    // One possible replacement when the listed bread has buyers but no
+    // way to start the first batch. Never spend or consume the mill sample.
+    public readonly struct MenuAlternative
+    {
+        public readonly BoardPrice Original, Replacement;
+        public readonly int OnShelf, FirstBill;
+        public bool Mill => OnShelf==0 && Replacement.Supply.FreeSample;
+        public bool Paid => Replacement.Supply.Ready>0;
+
+        internal MenuAlternative(BoardPrice original,BoardPrice replacement,int stock,int cost)
+        {
+            Original=original;
+            Replacement=replacement;
+            OnShelf=stock;
+            FirstBill=cost;
+        }
+    }
+
     // One footprint for today's paid pieces plus any still missing at
     // the owner's goals. A smaller target never discards prepaid dough.
     public readonly struct ShelfPlan
@@ -216,8 +234,12 @@ namespace CheeseCat
 
         // Evaluate the proposed sign, including the order already in a
         // visitor's paws. Comparing on the live menu can miss a new listing.
-        public bool InspectMenuItem(int selection,out BoardPrice offer)
+        public bool InspectMenuItem(int selection,out BoardPrice offer) =>
+            InspectMenuItem(selection,out offer,out _);
+
+        bool InspectMenuItem(int selection,out BoardPrice offer,out int leastPayment)
         {
+            leastPayment=0;
             offer=default;
             if (Hours==ShopHours.Closed || MenuCount(selection)!=1 || !CanList(selection)) return false;
             var id=Headliner(selection);
@@ -225,11 +247,44 @@ namespace CheeseCat
             if (!draft.PostMenu(selection)) return false;
             var counter=draft.PreviewTomorrow ? draft.NextCounter() : draft;
             int tag=PricePercent(id);
-            var current=counter.Estimate(id,tag);
+            var current=counter.EstimateItem(id,tag,false,out leastPayment);
             counter.FirstBuyerStep(id,tag,out int match,out var plan);
             offer=new BoardPrice(this,selection,id,match,TagPrice(id,match),
                 counter.SupplyAtCounter(id),current,plan);
             return true;
+        }
+
+        // Paid stock takes precedence over another bill. Exclude pieces
+        // promised to an automatic delivery and budgets that reject the tag.
+        // The alternative is a different sign, never an edit to an old order.
+        internal bool CompareReplacement(BoardPrice shown,bool mill,out MenuAlternative choice)
+        {
+            choice=default;
+            if (!shown.Blocked(shown.CanCompare) || shown.Supply.FreeSample ||
+                !InspectMenuItem(shown.Selection,out var current) || !current.Equals(shown)) return false;
+            var shop=PreviewTomorrow ? NextCounter() : this;
+            int bestRank=0, bestNet=0;
+            foreach (var r in ShopMenu.All)
+            {
+                var id=r.Id;
+                if (id==shown.Id || !Known(id) || shop.ForOutlet(id)) continue;
+                int stock=shop.Stock(id);
+                int paid=shop.Reserved(id);
+                bool free=paid==0 && id==Bread.Cheese && shop.Sample;
+                int cost=paid>0 || free ? 0 : shop.BatchCost(r,1);
+                if (paid==0 && (shop.Space==0 || cost>shop.Cash || free && (!mill || PreviewTomorrow))) continue;
+                if (!InspectMenuItem(Bit(id),out var alternative,out int low) || alternative.Current.Buyers==0) continue;
+                // Do not promise to free space using a loaf with no net
+                // proceeds. A cashier may sell at less than the posted tag.
+                if (low<=cost || !shop.CanTakePayment(shop.Price(id))) continue;
+                int rank=stock>0 ? 4 : paid>0 ? 3 : free ? 2 : 1;
+                int net=low-cost;
+                if (rank<bestRank || rank==bestRank && net<=bestNet) continue;
+                bestRank=rank;
+                bestNet=net;
+                choice=new MenuAlternative(shown,alternative,stock,cost);
+            }
+            return bestRank>0;
         }
 
         public bool PostMenuPrice(BoardPrice shown,int refill=0)

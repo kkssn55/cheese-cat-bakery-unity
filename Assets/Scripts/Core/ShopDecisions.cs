@@ -498,9 +498,15 @@ namespace CheeseCat
                 Automatic,Goal(id));
         }
 
-        public MenuEstimate Estimate(Bread id,int percent,bool recommend=false)
+        public MenuEstimate Estimate(Bread id,int percent,bool recommend=false) =>
+            EstimateItem(id,percent,recommend,out _);
+
+        // The replacement sign and the price card must agree on guest
+        // budgets, protected tickets and the cashier's negotiated payment.
+        MenuEstimate EstimateItem(Bread id,int percent,bool recommend,out int leastPayment)
         {
-            if (PreviewTomorrow) return NextCounter().Estimate(id,percent,recommend);
+            leastPayment=0;
+            if (PreviewTomorrow) return NextCounter().EstimateItem(id,percent,recommend,out leastPayment);
             if (!Known(id) || TagPrice(id,percent)==0 || recommend && id!=SuggestSpecial) return default;
             int requested=0,buyers=0,total=0,cups=0,styleTips=0,tag=TagPrice(id,percent);
             bool special=recommend || Special==id;
@@ -516,6 +522,7 @@ namespace CheeseCat
                 if (!WillPay(id,percent,limit)) continue;
                 buyers++;
                 int paid=Math.Min(limit,tag);
+                if (buyers==1 || paid<leastPayment) leastPayment=paid;
                 int drink=MilkFor(i,id,paid,OfferMilk);
                 if (drink>0) cups++;
                 int tip=StyleTip(Decor,drink), income=paid+drink+(special ? 1 : 0);

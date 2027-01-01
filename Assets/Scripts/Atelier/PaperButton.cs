@@ -65,29 +65,29 @@ namespace CheeseCat.Atelier
         internal bool ShowingDisabledHint => hinting && !IsInteractable();
         internal System.Action PressSound;
         internal bool RepeatPreview;
-        float purchaseRadius;
+        float confirmationRadius;
         PurchaseTap openingTap;
-        System.Action showPriceAgain;
+        System.Action explainRepeat;
 
-        internal void ProtectPayment(float radius,System.Action explain)
+        internal void ProtectConfirmation(float radius,System.Action explain)
         {
-            // Bound only when a release creates a new paid confirmation.
+            // Only bind a new confirmation created on the opening release.
             // The other keys on the same sheet don't reset the timer.
-            purchaseRadius=radius;
+            confirmationRadius=radius;
             openingTap=Contact.OpeningTap;
-            showPriceAgain=explain;
+            explainRepeat=explain;
             if (Application.isPlaying) StartCoroutine(FirstPaint());
         }
 
         // Start() can run before Unity has drawn the quote. On a slow
-        // device, count the interval from the end of that first render.
+        // device, count from the end of that first render.
         System.Collections.IEnumerator FirstPaint()
         {
             yield return new WaitForEndOfFrame();
             openingTap=openingTap.ShownAt(Contact.Clock());
         }
 
-        bool repeatedPurchase;
+        bool repeatedConfirmation;
         StepRepeat steps;
         bool cancelled;
         bool hinting;
@@ -122,9 +122,9 @@ namespace CheeseCat.Atelier
             downFrame=Time.frameCount;
             start=Time.unscaledTime;
             // Decide on press, not release. Holding the second tap does
-            // not turn an accidental purchase into consent.
-            repeatedPurchase=purchaseRadius>0 && IsInteractable() &&
-                openingTap.Repeats(Contact.Clock(),e.position.x,e.position.y,purchaseRadius,Contact.PollInterval);
+            // not turn a stray press into confirmation.
+            repeatedConfirmation=confirmationRadius>0 && IsInteractable() &&
+                openingTap.Repeats(Contact.Clock(),e.position.x,e.position.y,confirmationRadius,Contact.PollInterval);
             base.OnPointerDown(e);
             PressSound?.Invoke();
             if (!IsInteractable())
@@ -231,10 +231,10 @@ namespace CheeseCat.Atelier
                 flashed=downFrame;
                 DoStateTransition(currentSelectionState,true);
             }
-            if (repeatedPurchase)
+            if (repeatedConfirmation)
             {
                 openingTap=openingTap.ShownAt(Contact.Clock());
-                showPriceAgain?.Invoke();
+                explainRepeat?.Invoke();
                 return;
             }
             if (Contact==null) { Activate(e); return; }

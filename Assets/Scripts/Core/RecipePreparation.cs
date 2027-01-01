@@ -83,6 +83,25 @@ namespace CheeseCat
             }
         }
 
+        // Reviewing an alternative never starts work. A mill order needs
+        // its own labelled confirmation. As with the counter's mill button,
+        // take no money until an eligible loaf reaches the worktop.
+        public bool TryAlternative(BoardPrice proposal,out MenuAlternative alternative) =>
+            Store.CompareReplacement(proposal,CanAskMill,out alternative);
+
+        public bool ApplyMenuChoice(MenuAlternative shown,int refill=0)
+        {
+            if (!TryAlternative(shown.Original,out var live) || !live.Equals(shown)) return false;
+            if (live.Mill)
+            {
+                // AskMill can fail if a hand-picked batch is in progress.
+                // The remaining edit is a single validated, known listing
+                // with no target changes, independent of the cook's route.
+                if (refill!=0 || !AskMill(live.Original.Day,live.Original.Guest)) return false;
+            }
+            return Store.PostMenu(live.Replacement.Selection,refill);
+        }
+
         // The mill already pays for one cheese loaf if the last coin
         // is spent. A size chosen before a purchase can no longer be paid
         // for. The size alone must not block the free loaf, but keep

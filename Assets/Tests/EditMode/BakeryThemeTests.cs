@@ -1282,6 +1282,84 @@ namespace CheeseCat.Tests
         [TestCase(2436,1125,132,63,3)]
         [TestCase(2622,1206,186,60,3)]
         [TestCase(2360,1640,0,40,2)]
+        public void CompareADifferentLoafAndUndoWithoutLosingTheQuotedPrice(
+            int w,int h,int sides,int bottom,int density)
+        {
+            var seed=new BakeryBusiness();
+            seed.StartService();
+            var book=seed.Snapshot();
+            book.day=12;
+            book.floor=2;
+            book.equipment=7;
+            book.unlocked=120;
+            book.opening=book.cash=0;
+            Assert.That(BakeryBusiness.TryRestore(book,out var s));
+            Assert.That(s.SetGoal(Bread.Cake,1) && s.SetTag(Bread.Cake,160));
+            var run=new ShopRun(s);
+            run.Automate(true);
+            var parent=new GameObject("Menu help");
+            try
+            {
+                using var hud=new ShopHud(parent.transform,WorkshopArt.Load(),()=>{},()=>{});
+                PaperButton Find(string name) =>
+                    Array.Find(hud.Safe.GetComponentsInChildren<PaperButton>(),b=>b.name==name);
+                void Click(string name) => Find(name).onClick.Invoke();
+                void Expect(string name,bool selected,params string[] values)
+                {
+                    Canvas.ForceUpdateCanvases();
+                    var key=Find(name);
+                    Assert.That(key && key.interactable && key.GetComponent<PaperSurface>().Chosen==selected,name);
+                    var labels=key.GetComponentsInChildren<Text>();
+                    Assert.That(labels.Length,Is.EqualTo(values.Length));
+                    for (int i=0;i<labels.Length;i++)
+                    {
+                        var t=labels[i];
+                        Assert.That(t.text,Is.EqualTo(values[i]));
+                        using var letters=new TextGenerator();
+                        letters.Populate(t.text,t.GetGenerationSettings(t.rectTransform.rect.size));
+                        Assert.That(letters.lineCount,Is.EqualTo(1),t.text);
+                        Assert.That(letters.characterCountVisible,Is.EqualTo(t.text.Length),t.text);
+                    }
+                }
+                PaperContrast.Fit(hud,new Rect(sides,bottom,w-2*sides,h-bottom),w,h,density);
+                hud.ConnectBakery(run,()=>{},v=>{},v=>{},()=>{},()=>{},()=>{},new VillageMix(),()=>{});
+                hud.MainStore(false);
+                Click("Calendar");
+                Click("Edit menu");
+                Click("Recipe Cake");
+                Assert.That(!Find("Compare bread"));
+                Click("Try menu price");
+                Expect("Try menu price",true,"144골드","되돌리기");
+                Expect("Compare bread",false,"무료 반죽","치즈빵");
+                Click("Compare bread");
+                Expect("Compare bread",true,"딸기 케이크","되돌리기");
+                Expect("Post menu",false,"반죽 시작");
+                Assert.That(!Find("Try menu price") && s.Price(Bread.Cake)==192 &&
+                    s.MenuSelection==0 && s.Sample && run.Pending==0);
+                Click("Compare bread");
+                Expect("Recipe Cake",true,"딸기 케이크","144 · 목표 1개");
+                Expect("Try menu price",true,"144골드","되돌리기");
+                Click("Compare bread");
+                Click("Close page");
+                Assert.That(s.MenuSelection==0 && s.Sample && run.Pending==0);
+                Click("Edit menu");
+                Assert.That(!Find("Try menu price") && !Find("Compare bread"));
+                Click("Recipe Cake");
+                Click("Try menu price");
+                Click("Compare bread");
+                Click("Post menu");
+                Assert.That(!hud.Blocked && s.MenuSelection==2 && s.Price(Bread.Cake)==192 &&
+                    s.Cash==0 && s.Materials==0 && run.Pending==3);
+            }
+            finally { Object.DestroyImmediate(parent); }
+        }
+
+        [TestCase(568,320,59,21,1)]
+        [TestCase(640,360,44,21,1)]
+        [TestCase(1136,640,0,0,2)]
+        [TestCase(2436,1125,132,63,3)]
+        [TestCase(2622,1206,186,60,3)]
+        [TestCase(2360,1640,0,40,2)]
         public void AComparedPriceSurvivesReviewButClosingTheMenuCancelsEverything(
             int w,int h,int sides,int bottom,int density)
         {
