@@ -1,6 +1,6 @@
 # 치즈냥 베이커리 화면 설계
 
-[놓친 주문과 가격·보충 목표](renders/interface/handheld/review/README.md) · [이동 버튼과 선택, 영수증 비교](renders/interface/handheld/totals/README.md) · [수정 전 진단](renders/interface/current/audit.md) · [수정 전후 전체 화면](renders/interface/handheld/gallery.md) · [크기별 측정과 남은 문제](renders/interface/handheld/README.md) · [실제 조작과 24일 영업](renders/interface/handheld/play.md)
+[가격과 첫 판 비교](renders/interface/handheld/prices/README.md) · [놓친 주문과 가격·보충 목표](renders/interface/handheld/review/README.md) · [이동 버튼과 선택, 영수증 비교](renders/interface/handheld/totals/README.md) · [수정 전 진단](renders/interface/current/audit.md) · [수정 전후 전체 화면](renders/interface/handheld/gallery.md) · [크기별 측정과 남은 문제](renders/interface/handheld/README.md) · [실제 조작과 24일 영업](renders/interface/handheld/play.md)
 
 ## 한 화면에서 하나를 먼저 읽는다
 

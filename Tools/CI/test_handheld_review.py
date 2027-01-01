@@ -23,6 +23,76 @@ def capture(name):
 
 
 class HandheldReview(unittest.TestCase):
+    def test_price_preview_explains_the_first_limiting_factor(self):
+        slips = {r["case"]: r["lines"].split(" | ") for r in table("prices/read.tsv")}
+        self.assertEqual(len(slips), 44)
+        self.assertEqual(slips["tags"], slips["reset"])
+        self.assertEqual(slips["reduce"], slips["unreduced"])
+        self.assertEqual(slips["tags"][9:13], ["어제 예산", "12골드 보기", "수요 3명", "10골드 보기"])
+        self.assertEqual(slips["trial"][9:11], ["13골드로", "되돌리기"])
+        self.assertEqual(slips["afford"][11:13], ["13골드로", "되돌리기"])
+        self.assertEqual(slips["afford"][4:8], ["구매 의향", "3/5명", "보충 시 이익", "18골드"])
+        self.assertEqual(slips["afford"][8], "준비 2개 · 1개 더 필요 · 예산 초과 2명")
+        self.assertEqual(slips["auto-paid"][4:8], ["판매 최대", "3/5명", "보충 시 이익", "18골드"])
+        self.assertEqual(slips["auto-zero"][4:8], ["판매 최대", "2/5명", "원가 뺀 이익", "12골드"])
+        self.assertEqual(slips["reserve"][6:8], ["원가 뺀 이익", "18골드"])
+        self.assertEqual(slips["reduced"][8], "매출 +2 · 재료비 +5 · 이익 -3골드")
+        for case, explanation in {
+            "last-coins": "재료비 4골드 부족", "auto-full": "진열 자리 없음",
+            "sample": "무료 반죽 1개 직접 요청", "auto-empty": "무료 반죽 1개 직접 요청",
+            "auto-met": "목표 2개 · 판매 후 보충", "auto-one": "목표까지 1개",
+            "lower": "잔액으로 1개 가능", "balance": "잔액으로 2개 가능",
+            "one-open": "빈자리 1개", "two-open": "빈자리 2개", "oven-cap": "한 판 최대 3개",
+            "cake-low": "재료비 24골드 부족", "empty-basket": "재료비 25골드 부족",
+            "next-cake": "잔액으로 1개 가능", "auto-cake": "목표까지 2개",
+        }.items():
+            with self.subTest(case=case):
+                self.assertEqual("보충 시 이익", slips[case][6])
+                self.assertIn(explanation, slips[case][8])
+
+    def test_price_controls_stay_put_between_a_trial_and_a_return(self):
+        sizes = {r["screen"]: r for r in table("totals/sizes.tsv")}
+        screens = table("prices/screens.tsv")
+        cases = {r["case"] for r in table("prices/read.tsv")}
+        self.assertEqual({(r["size"], r["case"]) for r in screens},
+                         {(s, c) for s in sizes for c in cases})
+        self.assertEqual(len(screens), 12 * 44)
+        self.assertEqual(sum(int(r["controls"]) for r in screens), 12 * 332)
+        media = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in (ROOT / "prices").glob("*.webp")}
+        self.assertEqual(len(media), 48)
+        for r in screens:
+            size = r["size"]
+            self.assertGreaterEqual(float(r["touch"]), 56)
+            self.assertGreaterEqual(float(r["contrast"]), 4.5)
+            self.assertEqual([float(r[k]) for k in ("left", "bottom", "right", "top")],
+                             list(map(float, sizes[size]["safe"].split("/"))))
+            name = f'{size}-{r["case"]}.webp'
+            if name in media:
+                self.assertEqual(media.pop(name), r["webpSha256"])
+        self.assertEqual(media, {})
+        coords = {}
+        printed = {}
+        for r in table("prices/controls.tsv"):
+            size, case, name = r["size"], r["case"], r["key"]
+            rect = tuple(float(r[k]) for k in ("x", "y", "width", "height"))
+            self.assertEqual(coords.setdefault((size, name), rect), rect, (size, name))
+            self.assertGreaterEqual(min(rect[2:]) / float(sizes[size]["density"]), 55.999)
+            style = tuple(r[k] for k in ("state", "role", "chosen", "fill", "edge", "motion", "scale"))
+            self.assertEqual(printed.setdefault((case, name), style), style)
+            if name.startswith("Try "):
+                self.assertEqual("Secondary", r["role"])
+                self.assertEqual("0.960", r["scale"])
+        # Reset is the first frame of the tap. The price is already back at
+        # its original value while the finger still has visual feedback.
+        for name in ("Try budget", "Try demand", "Apply price"):
+            rested = printed["tags", name]
+            motion = "held" if name == "Try demand" else rested[5]
+            self.assertEqual(printed["reset", name], (*rested[:5], motion, rested[6]))
+        self.assertEqual(printed["trial", "Try budget"][5], "held")
+        self.assertEqual(printed["afford", "Try demand"][5], "held")
+        self.assertEqual(printed["tags", "Apply price"][0], "off")
+        self.assertEqual(printed["afford", "Apply price"][0], "on")
+
     def test_yesterdays_receipt_shows_real_charges_and_the_last_missed_loaf(self):
         cases = {r["case"]: r for r in table("review/read.tsv")}
         sizes = {r["screen"]: r["safe"] for r in table("totals/sizes.tsv")}
