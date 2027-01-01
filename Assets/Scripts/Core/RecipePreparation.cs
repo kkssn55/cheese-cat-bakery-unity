@@ -143,6 +143,33 @@ namespace CheeseCat
             Store.Trial==null && NextRecipe==Bread.None && !Store.Sample &&
             !Store.CanServe && Store.Deal==0;
 
+        // A hand-sized tray pauses the next refill, never the paid loaf.
+        // Keep BatchOffer empty in automatic mode. The owner must ask
+        // for these pickups, even when the guide would suggest more.
+        public OpeningQuote HeldPickup
+        {
+            get
+            {
+                if (!HoldingBowl || !Store.Automatic || !CanChangeOrder || !CanPickUp ||
+                    Store.Step!=BakeStep.Empty && Store.Step!=BakeStep.InOven ||
+                    Store.PreviousBatches!=0 || Store.InBowl!=0 || Store.Trial!=null ||
+                    NextRecipe!=Bread.None || Store.Sample || Store.CanServe || Store.Deal!=0 ||
+                    CheckBatch(Store.Pinned,Store.Portions)!=BakeProblem.None) return default;
+                return new OpeningQuote(Store,new RefillPlan(Store.Pinned.Id,Store.Portions),true);
+            }
+        }
+
+        public bool PickHeld(OpeningQuote shown) =>
+            shown.Count>0 && shown.Matches(HeldPickup) && Prepare(shown.Id,shown.Id,shown.Count);
+
+        public bool ReleaseBowl()
+        {
+            if (!HoldingBowl || !Store.Automatic || Mixing || Store.InBowl!=0 ||
+                NextRecipe!=Bread.None || Commission!=Bread.None) return false;
+            HoldingBowl=false;
+            return true;
+        }
+
         // Name a single correction only when removing that scoop gives a
         // complete, known recipe. Never identify an undiscovered ingredient
         // ratio or silently choose between two equally valid corrections.
@@ -232,10 +259,15 @@ namespace CheeseCat
             bool board = request == Bread.None;
             if (board && (Store.Step != BakeStep.Empty || Store.PreviousBatches != 0))
                 return Deny(Explain(BakeProblem.Busy));
+            // Reopening the same recipe must honour an explicit count.
+            // Changing the loaf still gets a fresh recommendation.
+            if (quotedCount==0 && !board && HoldingBowl && Store.Automatic &&
+                choice==request && choice==Store.Pinned.Id && Store.Trial==null) quotedCount=Store.Portions;
             if (quotedCount>0)
             {
-                if (quotedCount>Store.BatchLimit || CheckBatch(recipe,quotedCount)!=BakeProblem.None ||
-                    !Store.Mark(choice) || !Store.SetPortions(quotedCount)) return false;
+                var problem=CheckBatch(recipe,quotedCount);
+                if (problem!=BakeProblem.None) return Deny(Explain(problem));
+                if (quotedCount>Store.BatchLimit || !Store.Mark(choice) || !Store.SetPortions(quotedCount)) return false;
             }
             else if (board ? !Store.Mark(choice) : !Store.SetPlan(choice)) return false;
             if (CanReserve)

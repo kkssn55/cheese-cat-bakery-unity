@@ -584,14 +584,21 @@ namespace CheeseCat.Atelier
         }
 
         bool twoGauges, stackOven;
-        int sideSeconds, statusRunner=-1;
-        Bread sideBread;
+        int sideSeconds, statusRunner=-1, ovenPieces;
+        Bread sideBread, ovenLoaf;
 
         void ShowOvenStatus(bool baking,Bread bread,int seconds,int runner)
         {
-            bool both=baking && (bread!=Bread.None || runner>=0);
-            if (seconds==sideSeconds && statusRunner==runner && sideBread==bread && twoGauges==both) return;
+            // With two ovens the silhouettes distinguish trays. Otherwise
+            // use the free line for the paid order, apart from the hand keys.
+            var loaf=baking && Store.Automatic && bread==Bread.None && runner<0 ? Store.Batch.Id : Bread.None;
+            int pieces=loaf==Bread.None ? 0 : Store.Count;
+            bool both=baking && (bread!=Bread.None || runner>=0 || loaf!=Bread.None);
+            if (seconds==sideSeconds && statusRunner==runner && sideBread==bread && twoGauges==both &&
+                ovenLoaf==loaf && ovenPieces==pieces) return;
             bool changeHeight=twoGauges!=both || stackOven && both && (sideBread==Bread.None)!=(bread==Bread.None);
+            ovenLoaf=loaf;
+            ovenPieces=pieces;
             sideSeconds=seconds;
             statusRunner=runner;
             sideBread=bread;
@@ -607,7 +614,8 @@ namespace CheeseCat.Atelier
         {
             kitchenStatus.text=sideBread!=Bread.None ? (narrowCue ? "" : "보조 ")+Name(sideBread)+
                 (stackOven ? "\n" : " ")+sideSeconds+"초" :
-                statusRunner>=0 ? StaffName(statusRunner)+" 진열" : "";
+                statusRunner>=0 ? StaffName(statusRunner)+" 진열" :
+                ovenLoaf!=Bread.None ? Name(ovenLoaf)+" "+ovenPieces+"개" : "";
         }
 
         void FitOvenStatus()

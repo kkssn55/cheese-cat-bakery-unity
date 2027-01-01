@@ -371,7 +371,15 @@ namespace CheeseCat.Atelier
             Need(!hud.Blocked && owner.Store.Automatic && owner.Store.Goal(Bread.Cheese)==4,"Policy controls failed");
             TickBakery(.05f);
             yield return "live-refill";
+            Need(GateSays("자동 설정"),"A service key could disable the shop");
             ShopClick("Shop door");
+            yield return null;
+            Need(hud.ActivePage=="Policy" && owner.Store.Automatic && owner.Current==WorkPlace.Board &&
+                owner.Store.Materials==0,"Opening the policy broke a live trip");
+            ShopClick("Automation");
+            yield return null;
+            ShopClick("Close page");
+            yield return null;
             for (int i=0;i<40;i++) TickBakery(.05f);
             Need(!owner.Store.Automatic && owner.Pending==0 && owner.Store.Materials==0,
                 "Stopping an automatic trip must keep the board idle");

@@ -428,6 +428,11 @@ namespace CheeseCat
                         job==WorkPlace.Oven ? "먼저 반죽을 만들어요" : "치즈가 한 개를 준비 중이에요");
                 TakeOver();
             }
+            // A scoop cannot interrupt a paid trip to the oven or the shelf.
+            // Check the bowl before touching either route, including on a hold.
+            if (Pantry(job) && !Store.CanMix)
+                return Deny(Store.Step==BakeStep.Kneading ? "반죽하는 중이에요" :
+                    Store.Step==BakeStep.Dough ? "반죽을 화덕에 넣어요" : "먼저 빵을 진열해요");
             if (autoStop)
             {
                 if (job == Current)
@@ -446,8 +451,6 @@ namespace CheeseCat
             {
                 if (waiting || Store.Step == BakeStep.InOven && pending.Contains(WorkPlace.Oven)
                     && !pending.Contains(WorkPlace.Display)) Cancel();
-                if (!Store.CanMix) return Deny(Store.Step==BakeStep.Kneading ? "반죽하는 중이에요" :
-                    Store.Step==BakeStep.Dough ? "반죽을 화덕에 넣어요" : "먼저 빵을 진열해요");
                 var mix = Plan;
                 if (!mix.Change(Type(job),1)) return Deny("이 재료는 충분해요");
                 if (pending.Contains(WorkPlace.Board)) return Deny("반죽부터 마칠게요");

@@ -1037,6 +1037,118 @@ namespace CheeseCat.Tests
             Assert.That(s.Batch.Id==Bread.Croissant && s.Materials==7+5*s.Reserved(Bread.Cheese));
         }
 
+        [TestCase(BakeStep.Dough,WorkPlace.Oven,false)]
+        [TestCase(BakeStep.Dough,WorkPlace.Oven,true)]
+        [TestCase(BakeStep.OnTray,WorkPlace.Display,false)]
+        [TestCase(BakeStep.OnTray,WorkPlace.Display,true)]
+        public void AnUnavailableScoopCannotDiscardAPaidTrip(BakeStep step,WorkPlace stop,bool hold)
+        {
+            var run=Start();
+            var s=run.Store;
+            run.Automate(true);
+            for (int i=0;i<600 && (s.Step!=step || run.Current!=stop);i++)
+            {
+                s.Advance(50);
+                run.Tick(.05f);
+            }
+            Assert.That(s.Step==step && run.Current==stop && !run.ManualRoute && run.Cook.Active);
+            int cost=s.Materials;
+            Assert.That(cost>0 && !run.PickIngredient(run.BatchOffer,WorkPlace.Flour,hold));
+            Assert.That(run.Notice!=null && run.Current==stop && run.Cook.Active && !run.ManualRoute);
+            Assert.That(s.Materials==cost && s.InBowl==0 && s.Automatic);
+            for (int i=0;i<100 && s.Step==step;i++) { s.Advance(50); run.Tick(.05f); }
+            Assert.That(s.Step!=step && s.Materials==cost && s.InBowl==0);
+        }
+
+        [Test]
+        public void ResizingAnUnpaidTrayWhileAutomaticDoughTravelsKeepsBothOrders()
+        {
+            var run=Start();
+            var s=run.Store;
+            Assert.That(s.SetPlan(Bread.Croissant));
+            run.Automate(true);
+            for (int i=0;i<300 && run.Current!=WorkPlace.Oven;i++) { s.Advance(50); run.Tick(.05f); }
+            Assert.That(s.Step==BakeStep.Dough && run.Current==WorkPlace.Oven && s.Batch.Id==Bread.Cheese);
+            Assert.That(run.Guide.Id==Bread.Croissant && run.SelectPortions(run.BatchOffer,1));
+            Assert.That(s.Count==3 && s.Portions==1 && s.Materials==15 && s.Cash==25 && run.HoldingBowl);
+            Assert.That(run.Current==WorkPlace.Oven && !run.ManualRoute && s.Automatic);
+            for(int i=0;i<450 && s.Step!=BakeStep.Empty;i++) { s.Advance(50); run.Tick(.05f); }
+            Assert.That(s.Step==BakeStep.Empty && s.Materials==15 && s.Portions==1 && run.HoldingBowl);
+            Assert.That(s.Pinned.Id==Bread.Croissant && run.PickIngredient(run.BatchOffer,WorkPlace.Flour,true));
+            Assert.That(run.ManualRoute && run.Pending==2 && s.Automatic);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void AHandSizeInAnAutomaticShopCanBeCollectedOnceWithoutChangingTheGoal(bool fromBook)
+        {
+            var run=Start();
+            var s=run.Store;
+            run.Automate(true);
+            run.Tick(.05f);
+            Assert.That(run.SelectPortions(default,1) && run.HoldingBowl && s.Goal(Bread.Cheese)==3);
+            var held=run.HeldPickup;
+            Assert.That(held.ByHand && held.Count==1 && held.Cost==5 && run.BatchOffer.Count==0);
+            Assert.That(!run.StartFromOffer(held) && run.Pending==0);
+            Assert.That(fromBook ? run.Prepare(Bread.Cheese) : run.PickHeld(held));
+            Assert.That(run.ManualRoute && run.Pending==2 && !run.HoldingBowl && !run.ReleaseBowl());
+            Assert.That(!run.PickHeld(held) && run.Pending==2 && s.Portions==1 && s.Materials==0);
+            Arrive(run);
+            Assert.That(s.InBowl==2 && run.Queue(WorkPlace.Board));
+            Arrive(run);
+            Assert.That(s.Count==1 && s.Materials==5 && s.Cash==35 && s.Automatic && s.Goal(Bread.Cheese)==3);
+        }
+
+        [Test]
+        public void ReleasingAHandSizeResumesRefillAndRejectsStaleTouches()
+        {
+            var run=Start();
+            var s=run.Store;
+            run.Automate(true);
+            Assert.That(run.SelectPortions(default,2));
+            var pair=run.HeldPickup;
+            Assert.That(pair.Count==2 && run.SelectPortions(default,1) && !run.PickHeld(pair));
+            var solo=run.HeldPickup;
+            Assert.That(s.SetTag(Bread.Cheese,90) && !run.PickHeld(solo));
+            var revised=run.HeldPickup;
+            Assert.That(revised.Count==1 && revised.UnitPrice==9 && run.ReleaseBowl());
+            Assert.That(!run.ReleaseBowl() && !run.PickHeld(revised) && !run.HoldingBowl);
+            Assert.That(run.Pending==0 && s.Automatic && s.InBowl==0 && s.Cash==40);
+            run.Tick(.05f);
+            Assert.That(!run.ManualRoute && run.Current==WorkPlace.Board);
+            Arrive(run);
+            Assert.That(s.Count==3 && s.Portions==1 && s.Cash==25 && s.Materials==15);
+        }
+
+        [Test]
+        public void AHandSizeBehindTheOvenNeverRepricesOrCancelsPaidWork()
+        {
+            var run=Start();
+            var s=run.Store;
+            run.Automate(true);
+            for (int i=0;i<600 && run.Current!=WorkPlace.Oven;i++) { s.Advance(50); run.Tick(.05f); }
+            Assert.That(s.Step==BakeStep.Dough && run.SelectPortions(default,1));
+            Assert.That(run.HeldPickup.Count==0 && !run.PickHeld(default) && run.Current==WorkPlace.Oven);
+            for (int i=0;i<100 && run.HeldPickup.Count==0;i++) { s.Advance(50); run.Tick(.05f); }
+            Assert.That(s.Step==BakeStep.InOven && run.HeldPickup.Count==1 && run.PickHeld(run.HeldPickup));
+            Assert.That(s.Step==BakeStep.InOven && s.Count==3 && s.Materials==15 && s.Portions==1);
+            Assert.That(run.ManualRoute && run.Pending==2 && !run.ReleaseBowl() && s.Automatic);
+        }
+
+        [Test]
+        public void AHandSizeCannotDisplaceAReservedRecipeOrResumeOverAStartedBowl()
+        {
+            var run=Start();
+            var s=run.Store;
+            run.Automate(true);
+            for (int i=0;i<150 && s.Step!=BakeStep.Kneading;i++) { s.Advance(50); run.Tick(.05f); }
+            Assert.That(s.Step==BakeStep.Kneading && run.Prepare(Bread.Croissant));
+            Assert.That(run.SelectPortions(default,1) && !run.ReleaseBowl() && !run.PickHeld(default));
+            Assert.That(run.NextRecipe==Bread.Croissant && s.Pinned.Id==Bread.Croissant);
+            for (int i=0;i<350 && s.InBowl<3;i++) { s.Advance(50); run.Tick(.05f); }
+            Assert.That(s.InBowl==3 && s.Portions==1 && s.Materials==15 && !run.ReleaseBowl());
+        }
+
         [Test]
         public void AutomaticPickupTracksTheLivePlanAndYieldsToAManualChoice()
         {

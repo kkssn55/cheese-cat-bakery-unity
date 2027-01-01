@@ -802,7 +802,7 @@ namespace CheeseCat.Atelier
             // a mix must not slide the next removal or the exit under a finger.
             float detail=inBowl ? 3*TextRow : 2*TextRow;
             Panel(Mathf.Max(GridW,counts+2*Theme.padding),Row+detail+2*Gap);
-            Title("구울 수량과 재료비");
+            Title(Store.Automatic ? "직접 구울 수량과 재료비" : "구울 수량과 재료비");
             if (shown.MissingGold>0 && otherLoaf.Count==1)
             {
                 SplitLink("Affordable loaf",Name(otherLoaf.Id),otherLoaf.Cost+"골드로",()=>OpenAlternative());
@@ -818,6 +818,7 @@ namespace CheeseCat.Atelier
             else
                 BreadRow(r.Id)($"{BowlName(r)}  ·  빈자리 {space}칸  ·  {Gold(Store.Cash)}골드 보유");
             float step=(Inner+Gap)/Store.BatchLimit;
+            int available=0;
             // Quantity and its total are one decision. Give the whole
             // amount the same hit area, pressed state and check as the count.
             float option=ActionHeight+TextRow;
@@ -836,6 +837,8 @@ namespace CheeseCat.Atelier
                     }
                     Post();
                     ShowPage(Page.Floor);
+                    if (Store.Automatic && run.HoldingBowl && run.NextRecipe==Bread.None)
+                        Notify(run.HeldPickup.Count>0 ? "직접 준비 · 재료 담기를 눌러요" : "직접 준비 · 다음 보충 대기");
                 },x,y,step-Gap,option,null,PaperRole.Card);
                 var face=Face(count);
                 Caption(face,n+"개",Theme.button,.06f,r==null ? .1f : .50f,.94f,.90f);
@@ -852,7 +855,11 @@ namespace CheeseCat.Atelier
                     var mark=Symbol(face,Theme.padlock,0,0,size,Pigment.Cocoa600);
                     Place(mark.transform,1,1,-inset,-inset,size,size);
                 }
-                else Selected(count,n==amount);
+                else
+                {
+                    available=n;
+                    Selected(count,n==amount);
+                }
                 if (r!=null)
                     Caption(face,free ? "무료" : Count(cost)+"골드",Theme.body,.04f,.10f,.96f,.50f);
             }
@@ -884,6 +891,14 @@ namespace CheeseCat.Atelier
                     Notify("재료를 돌려놨어요");
                 },StepX,FooterY,CardW,ActionHeight,"전부 빼기",PaperRole.Secondary);
             }
+            else if (Store.Automatic && run.HoldingBowl && run.NextRecipe==Bread.None)
+                Footer("Resume refill","자동 보충 계속",()=>
+                {
+                    if (!run.ReleaseBowl()) { ShowPage(Page.Portions); return; }
+                    Post();
+                    ShowPage(Page.Floor);
+                    Notify("직접 준비를 풀었어요");
+                },0,false);
             else if (run.NextRecipe!=Bread.None)
                 Footer("Cancel reservation",Name(run.NextRecipe)+" 예약 취소",()=>
                 {
@@ -903,6 +918,11 @@ namespace CheeseCat.Atelier
                     note="밀가루 가게가 치즈빵 1개를 지원해요.";
                 else if (r!=null && Store.BatchCost(r,1)>Store.Cash)
                     note=$"1개를 구우려면 {Store.BatchCost(r,1)-Store.Cash}골드가 더 필요해요.";
+                else if (Store.Automatic && available>0 && available<amount)
+                    note=available==space ? $"빈자리가 {space}칸이라 {available}개까지 구워요." :
+                        $"재료비로 {available}개까지 가능해요 · {amount}개는 {Store.BatchCost(r,amount)-Store.Cash}골드 부족";
+                else if (Store.Automatic && available>0)
+                    note="수량을 고르면 다음 자동 보충이 기다려요.";
                 else if (shown.Match>0)
                     note=$"예산 {shown.Limit}골드 · 판매가 {shown.UnitPrice}골드 · 직접 구울 수 있어요.";
                 else if (shown.Suggested)

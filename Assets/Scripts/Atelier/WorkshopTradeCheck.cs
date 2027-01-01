@@ -511,6 +511,12 @@ namespace CheeseCat.Atelier
                 yield return null;
                 foreach (var v in InspectNextPickup(s)) yield return v;
                 foreach (var v in InspectBudgetChoice(seed,Load)) yield return v;
+                s=Load(seed.Snapshot());
+                yield return null;
+                foreach (var v in InspectWorkingTray(s)) yield return v;
+                s=Load(seed.Snapshot());
+                yield return null;
+                foreach (var v in InspectHeldTray(s)) yield return v;
                 var small=seed.Snapshot();
                 small.cash=small.opening=7;
                 s=Load(small);

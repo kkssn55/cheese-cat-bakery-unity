@@ -11,6 +11,148 @@ namespace CheeseCat.Atelier
     {
         int prepInk;
 
+        IEnumerable<string> InspectHeldTray(BakeryBusiness shop)
+        {
+            ShopClick("Shop door");
+            TickBakery(.05f);
+            yield return null;
+            Need(shop.Automatic && owner.Current==WorkPlace.Board,"No automatic trip to interrupt");
+            ShopClick("Batch");
+            yield return null;
+            Need(Says("수량을 고르면 다음 자동 보충이 기다려요."),"No notice of hand priority");
+            CheckOrderInk();
+            // tray-choose
+            ShopClick("Quantity 1");
+            for (int i=0;i<15;i++) TickBakery(.05f);
+            yield return null;
+            Need(owner.HoldingBowl && GateSays("재료 담기") && shop.Automatic && shop.Materials==0 &&
+                shop.Portions==1 && shop.Goal(Bread.Cheese)==3,"No way to collect the selected amount");
+            CheckOrderInk();
+            // tray-held
+            ShopClick("Batch");
+            yield return null;
+            Need(Says("자동 보충 계속") && shop.Materials==0,"Missing return to automatic pickup");
+            CheckOrderInk();
+            // tray-resume
+            ShopClick("Resume refill");
+            TickBakery(.05f);
+            yield return null;
+            Need(!owner.HoldingBowl && owner.Current==WorkPlace.Board && shop.Automatic && shop.Materials==0 &&
+                shop.Refill().Count==3,"Releasing the empty tray lost the target");
+            CheckOrderInk();
+            // tray-again
+            ShopClick("Batch");
+            yield return null;
+            ShopClick("Quantity 2");
+            yield return null;
+            Need(owner.HeldPickup.Count==2 && owner.HeldPickup.Cost==10 && !owner.ManualRoute &&
+                shop.Cash==40 && shop.Automatic && GateSays("재료 담기"),"Selected quantity ignored");
+            RepriceDuringPress(()=>Need(shop.SetPortions(1),"Cannot change hand size"));
+            Need(shop.Materials==0 && GateSays("재료 담기") && owner.Pending==0,"Picked the revised amount");
+            ShopClick("Shop door");
+            yield return null;
+            ShopClick("Shop door");
+            yield return null;
+            Need(!hud.Blocked && !Says("직접 준비 · 재료 담기를 눌러요") && shop.Automatic &&
+                owner.ManualRoute && owner.Pending==2 &&
+                !owner.HoldingBowl && shop.Materials==0,"Lost or duplicated held pickup");
+            CheckOrderInk();
+            // tray-pick
+            for (int i=0;i<200 && (owner.Pending>0 || owner.IsWorking);i++) TickBakery(.05f);
+            yield return null;
+            Need(shop.InBowl==2 && shop.Portions==1 && shop.Materials==0 && GateSays("반죽하기",-5),
+                "Replaced the manual bill");
+            CheckOrderInk();
+            // tray-bill
+            ShopClick("Shop door");
+            for(int i=0;i<200 && shop.Step==BakeStep.Empty;i++) TickBakery(.05f);
+            yield return null;
+            Need(shop.Count==1 && shop.Cash==35 && shop.Materials==5 && shop.Automatic &&
+                shop.Goal(Bread.Cheese)==3,"Changed policy or charged multiple times");
+            CheckOrderInk();
+            // tray-debit
+        }
+
+        // Follow one real till receipt into the next refill. The automatic
+        // quantities must never leak into the player's editable order.
+        IEnumerable<string> InspectWorkingTray(BakeryBusiness shop)
+        {
+            void Until(System.Func<bool> ready)
+            {
+                for (int i=0;i<650 && !ready();i++) TickBakery(.05f);
+                Need(ready(),"Refill stalled at "+shop.Step+" / "+owner.Current);
+            }
+
+            bool Words(string key,string value) => hud.Safe.Find("Storefront/"+key)
+                .GetComponentsInChildren<Text>().Any(t=>t.text.Replace("\n"," ").Replace(" · "," ")==value);
+
+            void CheckTray(string task)
+            {
+                Need(Words("Task",task) && Words("Recipes","직접") && Words("Recipes","치즈빵") &&
+                    Words("Batch","3개") && Words("Bin Flour","0/1") && Words("Bin Milk","0/1"),
+                    "Paid work replaced the hand tray at "+task);
+                CheckOrderInk();
+            }
+
+            ShopClick("Shop door");
+            Until(()=>shop.Served==1 && owner.Current==WorkPlace.Board);
+            yield return null;
+            CheckTray("크루아상 자동 2개");
+            // tray-plan
+            Need(GateSays("자동 설정"),"Automatic stop under the sale");
+            ShopClick("Shop door");
+            yield return null;
+            Need(hud.ActivePage=="Policy" && Says("자동 끄기") && owner.Current==WorkPlace.Board &&
+                shop.Automatic && shop.Materials==15,"A late tap switched off the shop");
+            CheckOrderInk();
+            // tray-policy
+            ShopClick("Close page");
+            yield return null;
+            Need(!hud.Blocked && shop.Automatic && owner.Current==WorkPlace.Board,"Closed policy lost refill");
+            Until(()=>shop.Step==BakeStep.Kneading);
+            yield return null;
+            CheckTray("크루아상 2개 반죽 중");
+            // tray-mixing
+            Until(()=>shop.Step==BakeStep.Dough && owner.Current==WorkPlace.Oven);
+            yield return null;
+            CheckTray("크루아상 2개 넣기");
+            // tray-hearth
+            ShopClick("Batch");
+            yield return null;
+            Need(Says("직접 구울 수량과 재료비") && Says("15골드") &&
+                Says("빈자리가 2칸이라 2개까지 구워요."),"Opened the oven quantity instead of the hand tray");
+            CheckOrderInk();
+            // tray-size
+            ShopClick("Close page");
+            yield return null;
+            // Holding a key while the oven frees the bowl must not
+            // unexpectedly start a manual trip. A new press still wins.
+            var bin=hud.Safe.Find("Storefront/Bin Flour");
+            var tap=new PointerEventData(EventSystem.current)
+                {pointerId=4,position=BoundsOf(bin).center,eligibleForClick=true};
+            ExecuteEvents.Execute(bin.gameObject,tap,ExecuteEvents.pointerDownHandler);
+            Need(bin.GetComponent<PaperSurface>().Pressed,"No feedback on flour");
+            Until(()=>shop.Step==BakeStep.InOven);
+            ExecuteEvents.Execute(bin.gameObject,tap,ExecuteEvents.pointerUpHandler);
+            ExecuteEvents.Execute(bin.gameObject,tap,ExecuteEvents.pointerClickHandler);
+            yield return null;
+            Need(!tap.eligibleForClick && !owner.ManualRoute && owner.Pending==0 && shop.InBowl==0 &&
+                shop.Batch.Id==Bread.Croissant && shop.Count==2 && shop.Pinned.Id==Bread.Cheese &&
+                shop.Portions==3 && shop.Automatic && Words("Baking","크루아상 2개") &&
+                hud.Safe.Find("Storefront/Baking")
+                    .GetComponentsInChildren<Image>().Any(x=>x.sprite==art.RecipePicture(Bread.Croissant)),
+                "Wrong bake or old scoop released after payment");
+            CheckOrderInk();
+            // tray-timer
+            int paid=shop.Materials;
+            ShopClick("Bin Flour");
+            yield return null;
+            Need(owner.ManualRoute && owner.Current==WorkPlace.Flour && shop.Automatic &&
+                shop.Materials==paid && Words("Bin Flour","1/1"),"Fresh scoop lost priority or billed again");
+            CheckOrderInk();
+            // tray-scoop
+        }
+
         // This runs alongside the gallery without adding frame names.
         // Press the amount itself and vary the quote while a finger is down.
         IEnumerable<string> InspectSizedTray(BakeryBusiness s)
