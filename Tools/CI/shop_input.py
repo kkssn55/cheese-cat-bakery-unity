@@ -18,6 +18,7 @@ import time
 import numpy as np
 from PIL import Image
 from Xlib import X, display
+from Xlib.error import BadMatch, BadWindow
 from shop_trace import (
     read_both, verify_break, verify_carry, verify_counter, verify_discount, verify_display, verify_invitation,
     verify_kitchen, verify_margin, verify_market, verify_mill, verify_opening, verify_payment,
@@ -96,17 +97,23 @@ class Shop:
         # Xvfb has no window manager. Focus the mapped player before
         # waiting for the storefront, or Unity can suspend on the opening
         # illustration. Never click through the cover to acquire focus.
-        def game_windows():
-            return [child for child in self.root.query_tree().children
-                    if binary.name in (child.get_wm_class() or ())
-                    and child.get_attributes().map_state == X.IsViewable]
+        # Unity can replace its startup window between X queries. Use one
+        # snapshot, never pick arbitrarily between two mapped candidates, and
+        # retry a disappearing XID instead of injecting a click into the shop.
+        def focus_player():
+            try:
+                windows = [child for child in self.root.query_tree().children
+                           if binary.name in (child.get_wm_class() or ())
+                           and child.get_attributes().map_state == X.IsViewable]
+                if len(windows) != 1:
+                    return False
+                candidate = windows[0]
+                candidate.set_input_focus(X.RevertToParent, X.CurrentTime)
+                return self.connection.get_input_focus().focus == candidate
+            except (BadWindow, BadMatch):
+                return False
 
-        wait_for(game_windows, "visible player window", 45)
-        windows = game_windows()
-        if len(windows) != 1:
-            raise RuntimeError("Expected a single Linux game window")
-        windows[0].set_input_focus(X.RevertToParent, X.CurrentTime)
-        self.connection.sync()
+        wait_for(focus_player, "exactly one focused player window", 45)
         wait_for(state, label, timeout)
         self.mark("ready")
         time.sleep(1.4)
