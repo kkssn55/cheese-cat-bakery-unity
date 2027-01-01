@@ -185,6 +185,12 @@ namespace CheeseCat.Atelier
             ShopClick("Transfer claim");
             yield return null;
             ShopClick("Transfer done");
+            yield return null;
+            ShopClick("Day");
+            yield return null;
+            Need(Says("이전 매출 545 포함   ·   빵별 기록은 이관 후부터예요.") && Says("판매 0개"),
+                "Attributed the posted v5 receipt to today's loaves");
+            ShopClick("Close page");
             RoundTrip();
             owner=ReadShop(Serialize(owner),out _);
             Need(owner!=null && !owner.Store.ClaimTransfer() && !owner.ResumeShop(2200086400L) &&

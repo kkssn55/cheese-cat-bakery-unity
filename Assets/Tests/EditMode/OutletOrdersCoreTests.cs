@@ -162,6 +162,26 @@ namespace CheeseCat.Tests
         }
 
         [Test]
+        public void TodaysBreadLedgerUsesBothContractsWithoutCountingThemAsWalkIns()
+        {
+            var s=With(Bread.Cheese,4);
+            const Bread id=Bread.Cheese;
+            var initial=s.SalesFor(id);
+            Assert.That(s.Order(0,1) && s.Ship(0) && s.Ship(1) && s.Order(0,2));
+            s=Reload(s);
+            var sent=s.SalesFor(id);
+            Assert.That(sent.Shipped==2 && sent.Counter==0 && sent.Stock==2 && sent.Orders==initial.Orders);
+            Assert.That(sent.Receipts==23 && s.BranchIncome==23 && s.SalesFor(Bread.Croissant).Shipped==0);
+            s.Advance(BakeryBusiness.Visit+1000);
+            s=Reload(s);
+            var paid=s.SalesFor(id);
+            Assert.That(paid.Counter==1 && paid.Shipped==2 && paid.Receipts==s.Sales && paid.Stock==1);
+            Assert.That(paid.Orders==initial.Orders-1 && paid.Receipts==23+s.LastPrice);
+            var next=Close(s).SalesFor(id);
+            Assert.That(next.Shipped==0 && next.Counter==0 && next.Receipts==0);
+        }
+
+        [Test]
         public void OverlappingOrdersShareStockNotTheCounterReservationOrThePrice()
         {
             var s=With(Bread.Cheese,4);

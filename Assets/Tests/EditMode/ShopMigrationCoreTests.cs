@@ -166,6 +166,21 @@ namespace CheeseCat.Tests
         }
 #endif
 
+        [Test]
+        public void ArchivedSalesAreNotInferredFromTodaysBreadOrOutletPrices()
+        {
+            var shop=Read("V5Posted").Store;
+            Assert.That(shop.Transfer.active && shop.Sales==545 && shop.BranchIncome==210 &&
+                        shop.Dispatches(0)+shop.Dispatches(1)==2);
+            foreach (var recipe in ShopMenu.All)
+            {
+                var line=shop.SalesFor(recipe.Id);
+                Assert.That(line.Shipped==0 && line.Counter==0 && line.Receipts==0,recipe.Name);
+            }
+            Assert.That(shop.Cash==5145 && shop.Sales==545 && shop.ClaimTransfer() &&
+                        shop.Cash==5225 && !shop.ClaimTransfer());
+        }
+
         [TestCase("V5Posted", 5145, 80, 1)]
         [TestCase("V5Closed", 5085, 390, 2)]
         [TestCase("V5Collected", 5475, 0, 2)]

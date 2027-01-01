@@ -32,6 +32,54 @@ namespace CheeseCat.Tests
         }
 
         [Test]
+        public void LedgerSeparatesPostedPriceReceiptsAndRemainingOrders()
+        {
+            var s=Open();
+            const Bread id=Bread.Cheese;
+            var initial=s.SalesFor(id);
+            Assert.That(initial.Stock==2 && initial.Price==13 && initial.Counter==0 && initial.Shipped==0 &&
+                        initial.Receipts==0 && initial.Orders==3);
+            Assert.That(s.SalesFor(Bread.None),Is.EqualTo(default(BreadSales)));
+            Assert.That(s.SalesFor(Bread.Cake),Is.EqualTo(default(BreadSales)));
+            s.Advance(BakeryBusiness.Visit);
+            Assert.That(s.Limit==10 && s.SalesFor(id).Orders==3 && s.Haggle());
+            var after=Reload(s).SalesFor(id);
+            Assert.That(after.Price==13 && after.Receipts==10 && after.Stock==1 &&
+                        after.Counter==1 && after.Shipped==0 && after.Orders==2);
+            int cash=s.Cash;
+            Assert.That(s.SetTag(id,160));
+            var repriced=Reload(s).SalesFor(id);
+            Assert.That(repriced.Price==16 && repriced.Receipts==10 && repriced.Counter==1 && s.Cash==cash);
+            Assert.That(initial.Price==13 && initial.Stock==2 && initial.Receipts==0);
+        }
+
+        [Test]
+        public void LedgerReportsTheActualLoafAfterASubstitutionAndClearsAtRollover()
+        {
+            var s=Open();
+            s.Advance(BakeryBusiness.Visit);
+            Assert.That(s.LetGo());
+            s.Advance(BakeryBusiness.Exit+BakeryBusiness.Visit);
+            Assert.That(s.Wanted==Bread.Croissant && s.Offer(Bread.Cheese));
+            s=Reload(s);
+            Assert.That(s.Substituted==1 && s.SalesFor(Bread.Croissant).Counter==0 &&
+                        s.SalesFor(Bread.Croissant).Receipts==0 && s.SalesFor(Bread.Croissant).Orders==1);
+            Assert.That(s.SalesFor(Bread.Cheese).Counter==1 && s.SalesFor(Bread.Cheese).Receipts==13);
+            for (int i=s.Completed;i<s.Guests;i++)
+            {
+                s.Advance(BakeryBusiness.Visit-s.VisitTime);
+                if (s.Customer==BuyerStep.Waiting) Assert.That(s.LetGo());
+                Assert.That(s.Completed,Is.EqualTo(i+1));
+            }
+            s=Reload(s);
+            var closing=s.SalesFor(Bread.Cheese);
+            Assert.That(s.PreviewTomorrow && closing.Orders==0 && closing.Counter==1 && closing.Receipts==13);
+            s.Advance(BakeryBusiness.Exit);
+            var next=Reload(s).SalesFor(Bread.Cheese);
+            Assert.That(s.Day==2 && next.Stock==1 && next.Receipts==0 && next.Counter==0 && next.Orders>0);
+        }
+
+        [Test]
         public void YesterdayIsOnlyAnExampleUntilThePriceIsConfirmed()
         {
             var s=AfterMiss();

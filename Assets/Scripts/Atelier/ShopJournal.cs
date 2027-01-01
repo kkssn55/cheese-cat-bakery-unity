@@ -793,9 +793,44 @@ namespace CheeseCat.Atelier
             return menu;
         }
 
+        void LedgerCard(Bread id,float x,float y,float width,float height,bool wide,bool finished)
+        {
+            var pick=Key(Leaf,"Details "+id,()=>Select(id),x,y,width,height,null,PaperRole.Card);
+            var face=Face(pick);
+            var sale=Store.SalesFor(id);
+            // Centre the illustration and its two labels as a single group.
+            // Reserve two rows below it regardless of the number of recipes.
+            float pad=U(BakeryTheme.ReadingInset);
+            float gap=U(BakeryTheme.Tight);
+            float inner=width-2*pad;
+            float shelf=-height*.5f+pad+TextRow*.5f;
+            float volume=shelf+TextRow;
+            float banner=height-2*pad-2*TextRow-gap;
+            float middle=(height-banner)*.5f-pad;
+            float size=U(wide ? BakeryTheme.FeatureArt : BakeryTheme.SectionArt);
+            var name=Label(face,Name(id),Theme.body,0,0,inner,TextRow,TextAnchor.MiddleLeft);
+            float words=Mathf.Max(U(BakeryTheme.StandaloneLabel),name.preferredWidth);
+            float picture=Mathf.Min(size,banner,inner-gap-words);
+            float mid=(picture+gap)*.5f;
+            Draw(face,art.RecipePicture(id),-(words+gap)*.5f,middle,picture,picture);
+            Position(name.transform,mid,middle+TextRow*.5f,words,TextRow);
+            CoinLabel(face,Count(sale.Price),mid,middle-TextRow*.5f,words,U(Theme.body),
+                Theme.smallButton,TextRow,true);
+
+            string units=sale.Shipped==0 ? $"판매 {sale.Counter}개" :
+                $"매장 {sale.Counter}   납품 {sale.Shipped}";
+            Label(face,units,Theme.body,0,volume,inner,TextRow);
+            // After the last checkout every demand is zero. Use receipts
+            // instead, never today's tag multiplied by the number sold.
+            string status=finished ? $"매출 {Count(sale.Receipts)}" : $"남은 주문 {sale.Orders}";
+            Label(face,$"진열 {sale.Stock}   {status}",Theme.caption,0,shelf,inner,TextRow);
+            Selected(pick,id==Store.Featured.Id);
+        }
+
         void LedgerPage()
         {
-            Panel(GridW,TextRow+U(244));
+            float note=Store.Transfer.active ? TextRow : 0;
+            Panel(GridW,TextRow+U(244)+note);
             if (Store.HasLetter)
             {
                 // Keep the ledger shortcut stable. A letter never intercepts a
@@ -816,62 +851,46 @@ namespace CheeseCat.Atelier
             float result=CardW;
             float stats=Inner-result-gutter;
             float top=FirstY-TextRow*.5f;
+            int pending=Store.Guests-Store.Completed;
+            string service=pending>0 ? $"손님 {pending}명 남음" :
+                Store.Missed>0 ? $"놓친 손님 {Store.Missed}명" : "모두 구매";
             string cost=Store.Staff==0 ?
-                $"손님 {Store.Guests-Store.Completed}명 남음   매출 {Gold(Store.Sales)}   재료비 {Gold(Store.Materials)}" :
+                $"{service}   매출 {Gold(Store.Sales)}   재료비 {Gold(Store.Materials)}" :
                 $"매출 {Gold(Store.Sales)}   재료비 {Count(Store.Materials)}   급여 {Count(Store.Wages)}";
             Label(Leaf,(Store.Staff==0 ? "이익 " : "예상 이익 ")+Gold(Store.Profit)+"골드",
                 Theme.body,(result-Inner)*.5f,top,result,TextRow,TextAnchor.MiddleLeft);
             Label(Leaf,cost,Theme.caption,(Inner-stats)*.5f,top,stats,TextRow,TextAnchor.MiddleRight);
 
-            // Keep the grid full-width even on the first morning with two loaves.
-            int columns=Mathf.Clamp(list.Count,2,3);
+            if (Store.Transfer.active)
+                ReadingLine($"이전 매출 {Count(Store.Transfer.sales)} 포함   ·   빵별 기록은 이관 후부터예요.",
+                    top-TextRow,Theme.caption);
+
+            // Last pages can have just one or two loaves. Centre the
+            // same cards as the first morning, keeping footer targets fixed.
+            int columns=Mathf.Max(2,shown);
             float width=(Inner+gutter)/columns-gutter;
-            float h=FirstY-TextRow-FooterY-ActionHeight*.5f-2*Gap;
-            float y=FirstY-TextRow-Gap-h*.5f;
+            float h=FirstY-TextRow-note-FooterY-ActionHeight*.5f-2*Gap;
+            float y=FirstY-TextRow-note-Gap-h*.5f;
             for (int j=0;j<shown;j++)
             {
                 Bread id=list[offset+j];
-                float x=(j-(columns-1)*.5f)*(width+gutter);
-                var pick=Key(Leaf,"Details "+id,()=>Select(id),x,y,width,h,null,PaperRole.Card);
-                var face=Face(pick);
-                float pad=U(BakeryTheme.ReadingInset);
-                float artSize=Mathf.Min(h-2*pad,width*.35f,U(BakeryTheme.FeatureArt));
-                bool across=columns==2;
-                float pictureX=across ? (artSize-width)*.5f+pad : 0;
-                float labelWidth=width-2*pad;
-                float center=0, first, step=TextRow;
-                if (across)
-                {
-                    center=(artSize+pad)*.5f;
-                    labelWidth-=2*center;
-                    step+=U(BakeryTheme.Tight);
-                    first=step;
-                }
-                else
-                {
-                    first=-h*.5f+pad+2.5f*step;
-                    artSize=Mathf.Min(artSize,h*.5f-first-.5f*TextRow-pad-U(BakeryTheme.Tight));
-                }
-                float pictureY=across ? 0 : .5f*(h-artSize)-pad;
-                Draw(face,art.RecipePicture(id),pictureX,pictureY,artSize,artSize);
-                var align=across ? TextAnchor.MiddleLeft : TextAnchor.MiddleCenter;
-                Label(face,Name(id),Theme.body,center,first,labelWidth,TextRow,align);
-                CoinLabel(face,Count(Store.Price(id)),center,first-step,labelWidth,U(Theme.body),
-                    Theme.smallButton,TextRow,across);
-                Label(face,$"진열 {Store.Stock(id)}   주문 {Store.Demand(id)}",Theme.caption,
-                    center,first-2*step,labelWidth,TextRow,align);
-                Selected(pick,id==Store.Featured.Id);
+                float x=(j-(shown-1)*.5f)*(width+gutter);
+                LedgerCard(id,x,y,width,h,columns==2,pending==0);
             }
             if (shown==0) ReadingLine("레시피 노트에서 판매할 빵을 골라요.",y);
+            float action=list.Count>2 ? CardW : width;
             if (list.Count>3)
+            {
+                string turn=offset+3<list.Count ? "다음 빵" : "처음으로";
                 Key(Leaf,"More loaves",()=>
                 {
                     offset=offset+3<list.Count ? offset+3 : 0;
                     ShowPage(Page.Ledger);
-                },-StepX,FooterY,width,ActionHeight,offset+3<list.Count?"다음 빵":"처음으로");
-            float right=columns==3 && list.Count==3 ? (width+gutter)*.5f : (Inner-width)*.5f;
-            WithSymbol(Key(Leaf,"Ledger recipes",OpenBook,right-width-gutter,FooterY,width,ActionHeight,"레시피 노트"),art.Tool("book"));
-            WithSymbol(Key(Leaf,"Equipment",()=>ShowPage(Page.Equipment),right,FooterY,width,ActionHeight,
+                },-StepX,FooterY,action,ActionHeight,$"{turn}  {offset/3+1}/{(list.Count+2)/3}");
+            }
+            float right=list.Count==3 ? (action+gutter)*.5f : (Inner-action)*.5f;
+            WithSymbol(Key(Leaf,"Ledger recipes",OpenBook,right-action-gutter,FooterY,action,ActionHeight,"레시피 노트"),art.Tool("book"));
+            WithSymbol(Key(Leaf,"Equipment",()=>ShowPage(Page.Equipment),right,FooterY,action,ActionHeight,
                 "설비 바꾸기",PaperRole.Primary),art.Tool("oven"));
         }
 

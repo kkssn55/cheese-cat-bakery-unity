@@ -18,6 +18,24 @@ namespace CheeseCat
         public int refusedTag, refusedLimit;
     }
 
+    // A read of the current book. Keep tags separate from payments (discounts,
+    // sets, tips and delivery prices). Old v5 totals have no per-recipe sales
+    // in this book and stay on the shop-wide transfer receipt.
+    public readonly struct BreadSales
+    {
+        public readonly int Price, Counter, Shipped, Receipts, Stock, Orders;
+
+        internal BreadSales(BakeryBusiness shop,Bread id)
+        {
+            Price=shop.Price(id);
+            Shipped=shop.OutletCount(id);
+            Counter=shop.Sold(id)-Shipped;
+            Receipts=shop.Revenue(id);
+            Stock=shop.Stock(id);
+            Orders=shop.Demand(id);
+        }
+    }
+
     public enum MenuChoice { Neither, Keep, Change }
 
     // A positive difference always favours the alternative. A yellow key may
@@ -198,6 +216,7 @@ namespace CheeseCat
             if (!settlingOffline && amount!=0) (pulse ??= new MinuteLedger()).Record(amount);
         }
 
+        public BreadSales SalesFor(Bread id) => id!=Bread.None && Known(id) ? new BreadSales(this,id) : default;
         public CounterReport Report => book.report;
         public CounterReport Yesterday => book.previous;
         public const int MinPercent=70, MaxPercent=160;

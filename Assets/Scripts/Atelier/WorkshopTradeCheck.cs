@@ -1867,6 +1867,13 @@ namespace CheeseCat.Atelier
             ShopClick("Close page");
             yield return null;
             ShopClick("Close page");
+            yield return null;
+            ShopClick("Day");
+            yield return null;
+            Need(Says("매장 0   납품 2") && s.Sales==23 && s.Stock(Bread.Cheese)==1,
+                "Counted a shipment as a counter sale");
+            ShopClick("Close page");
+            yield return null;
             owner.Automate(true);
             for (int i=0;i<12000 && s.Day==12;i++) TickBakery(.05f);
             Need(s.Day==13 && s.Contract(0).Bread==Bread.Croissant && s.Dispatches(0)==0,"Tomorrow was not applied");
@@ -2375,6 +2382,12 @@ namespace CheeseCat.Atelier
                 if (i<4) s.Advance(BakeryBusiness.Exit);
             }
             TickBakery(0);
+            yield return null;
+            ShopClick("Day");
+            yield return null;
+            Need(Says("판매 5개") && Says($"진열 0   매출 {s.Sales}") && s.Sales!=5*s.Price(Bread.Cheese),
+                "Last checkout must show the discounted receipts");
+            ShopClick("Close page");
             yield return null;
             foreach (var v in CompareNow()) yield return v;
             Need(s.PreviewTomorrow && s.Day==1 && s.RecentChange.Complete &&

@@ -23,6 +23,61 @@ def capture(name):
 
 
 class HandheldReview(unittest.TestCase):
+    def test_each_ledger_card_matches_sales_while_turning_pages(self):
+        rows = table("ledger/runs.tsv")
+        by_size = {r["screen"] for r in table("totals/sizes.tsv")}
+        keys = {r["case"] for r in rows}
+        self.assertEqual(len(keys), 14)
+        self.assertEqual(len(rows), len(keys)*len(by_size))
+        self.assertEqual({(r["screen"], r["case"]) for r in rows}, {(s, k) for s in by_size for k in keys})
+        shown, loaves = table("ledger/cards.tsv"), table("ledger/sales.tsv")
+        self.assertEqual(len(shown), sum(int(row["cards"]) for row in rows))
+        for row in rows:
+            size, case = row["screen"], row["case"]
+            with self.subTest(size=size, case=case):
+                self.assertGreaterEqual(float(row["touch"]), 56)
+                self.assertGreaterEqual(float(row["contrast"]), 4.5)
+                self.assertLess(abs(float(row["centerPx"])), 1)
+                items = [r for r in loaves if r["case"] == case]
+                self.assertEqual(int(row["known"]), len(items))
+                self.assertEqual(sum(int(i["receipts"]) for i in items)+int(row["prior"]), int(row["sales"]))
+                self.assertEqual(int(row["prior"]), 545 if case == "import" else 0)
+                self.assertEqual(sum(int(i["sold"]) for i in items), int(row["sold"]))
+                self.assertEqual(sum(int(i["shipped"]) for i in items), int(row["shipped"]))
+                self.assertEqual(int(row["served"]) - int(row["missed"]) + int(row["shipped"]), int(row["sold"]))
+                for sale in items:
+                    self.assertEqual(int(sale["sold"]), int(sale["counter"])+int(sale["shipped"]))
+
+                cards = [r for r in shown if r["screen"] == size and r["case"] == case]
+                start = 3*(int(row["page"]) - 1)
+                self.assertEqual([c["bread"] for c in cards], [i["bread"] for i in items[start:start+3]])
+                for entry, card in zip(items[start:], cards):
+                    for field in ("price", "counter", "shipped", "stock", "orders", "receipts"):
+                        self.assertEqual(entry[field], card[field])
+                    self.assertGreaterEqual(float(card["mainPt"]), 16)
+                    expected = (f"판매 {entry['counter']}개" if entry["shipped"] == "0" else
+                                f"매장 {entry['counter']}   납품 {entry['shipped']}")
+                    status = (f"매출 {int(entry['receipts']):,}" if row["served"] == row["visitors"]
+                              else f"남은 주문 {entry['orders']}")
+                    self.assertEqual(card["amount"], expected)
+                    self.assertEqual(card["status"], f"진열 {entry['stock']}   {status}")
+                if size in ("1136x640", "2622x1206"):
+                    data = (ROOT / "ledger" / f"{size}-{case}.webp").read_bytes()
+                    self.assertEqual(hashlib.sha256(data).hexdigest(), row["webpSha256"])
+
+    def test_day_two_stock_changes_orders_without_changing_the_guest_count(self):
+        sales = table("ledger/play.tsv")
+        self.assertEqual([s["target"] for s in sales], ["0", "2"])
+        for sale, net, empty in zip(sales, (28, 50), (3, 0)):
+            a = {k: int(v) for k, v in sale.items()}
+            self.assertEqual((a["opening"], a["finished"], a["empty"], a["budget"]), (45, 8, empty, 1))
+            self.assertEqual(a["cash"] - a["opening"], net)
+            self.assertEqual(a["revenue"] - a["costs"], net)
+            self.assertEqual(10*a["cheese"] + 14*a["croissant"], a["revenue"])
+            self.assertEqual(a["cheese"] + a["croissant"] + a["empty"] + a["budget"], a["finished"])
+            self.assertEqual(a["bakedCheese"] - a["cheese"], a["leftCheese"])
+            self.assertEqual(a["bakedCroissant"] - a["croissant"], a["leftCroissant"])
+
     def test_sale_buttons_show_the_whole_bill_across_every_menu(self):
         sizes = {r["screen"]: r for r in table("totals/sizes.tsv")}
         self.assertEqual({r["screen"] for r in table("counter/matrix.tsv")}, set(sizes))

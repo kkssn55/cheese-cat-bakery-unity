@@ -232,6 +232,49 @@ namespace CheeseCat.Atelier
                     "Unexpected shadow on "+paper.name);
         }
 
+        // Check a shop with deliveries against both contracts, and a sale
+        // against the receipt rather than the tag currently on the shelf.
+        void CheckLedger(PaperSurface[] surfaces)
+        {
+            var store=owner.Store;
+            var menu=ShopMenu.All.Where(r=>store.Known(r.Id)).ToArray();
+            var cards=surfaces.Where(p=>p.role==PaperRole.Card).OrderBy(p=>BoundsOf(p).center.x).ToArray();
+            Need(cards.Length>0 && cards.Length<=3,"Missing ledger cards on "+measure);
+            int first=Array.FindIndex(menu,r=>"Details "+r.Id==cards[0].name);
+            Need(first>=0 && first%3==0 && cards.Length==Math.Min(3,menu.Length-first),
+                "Skipped loaf on "+measure);
+            var sheet=BoundsOf(cards[0].transform.parent);
+            Need(Mathf.Abs((BoundsOf(cards[0]).xMin+BoundsOf(cards[cards.Length-1]).xMax)*.5f-
+                sheet.center.x)<1,"Off-centre ledger on "+measure);
+            for (int n=0;n<cards.Length;n++)
+            {
+                var card=cards[n];
+                var recipe=menu[first+n];
+                var id=recipe.Id;
+                int shipped=store.OutletCount(id);
+                int sold=store.Sold(id)-shipped;
+                var labels=card.Face.GetComponentsInChildren<Text>();
+                string quantity=shipped==0 ? $"판매 {sold}개" : $"매장 {sold}   납품 {shipped}";
+                string detail=store.Completed==store.Guests ?
+                    $"매출 {ShopHud.Count(store.Revenue(id))}" : $"남은 주문 {store.Demand(id)}";
+                Need(card.name=="Details "+id && card.Chosen==(id==store.Featured.Id) &&
+                    labels.Length==4 && labels[0].text==recipe.Name &&
+                    labels[1].text==ShopHud.Count(store.Price(id)) && labels[2].text==quantity &&
+                    labels[3].text==$"진열 {store.Stock(id)}   {detail}","Ledger columns on "+measure+" / "+id);
+                var drawings=card.Face.GetComponentsInChildren<Image>();
+                var loaf=BoundsOf(drawings.Single(i=>i.sprite==art.RecipePicture(id)));
+                var coin=BoundsOf(drawings.Single(i=>i.sprite==art.Tool("coin")));
+                var name=BoundsOf(labels[0]);
+                Need(loaf.width>=BakeryTheme.KeyArtPoints*hud.PixelDensity && loaf.xMax<name.xMin &&
+                    coin.xMin>loaf.xMax && coin.xMax<BoundsOf(labels[1]).xMin &&
+                    Mathf.Abs((loaf.xMin+name.xMax)*.5f-BoundsOf(card).center.x)<1 &&
+                    BoundsOf(labels[2]).yMax<loaf.yMin,"Misaligned ledger head on "+measure+" / "+id);
+            }
+            if (store.Transfer.active)
+                Need(Says($"이전 매출 {ShopHud.Count(store.Transfer.sales)} 포함   ·   빵별 기록은 이관 후부터예요."),
+                    "Previous sales need a separate scope");
+        }
+
         void CheckVisitGoals(PaperSurface[] surfaces)
         {
             var goals=surfaces.Where(p=>p.role==PaperRole.Card && p.transform.Find("Goal"))
@@ -562,6 +605,7 @@ namespace CheeseCat.Atelier
             foreach (var paper in surfaces) CheckPaper(paper);
             if (managing && hud.ActivePage=="Options") CheckSoundControls(buttons);
             if (managing && hud.ActivePage=="Daily") CheckVisitGoals(surfaces);
+            if (managing && hud.ActivePage=="Ledger") CheckLedger(surfaces);
             if (managing) CheckRecipes(surfaces);
             int pictures=CheckArt();
             CheckPrintSpacing(ink);
