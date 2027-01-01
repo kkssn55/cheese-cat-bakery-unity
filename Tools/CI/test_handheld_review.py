@@ -23,6 +23,525 @@ def capture(name):
 
 
 class HandheldReview(unittest.TestCase):
+    def test_sale_buttons_show_the_whole_bill_across_every_menu(self):
+        sizes = {r["screen"]: r for r in table("totals/sizes.tsv")}
+        self.assertEqual({r["screen"] for r in table("counter/matrix.tsv")}, set(sizes))
+        original = {"-".join(r[k] for k in ("menu", "action", "floor")): r
+                    for r in table("counter/receipts.tsv")}
+        data = table("totals/bills.tsv")
+        self.assertEqual(12 * 52, len(data))
+        for size, row in sizes.items():
+            paid = {r["case"]: r for r in data if r["screen"] == size}
+            self.assertEqual(set(original), set(paid))
+            self.assertEqual(len(paid), int(row["payments"]))
+            for prefix in ("", "detail", "price"):
+                self.assertGreaterEqual(float(row[prefix + ("Touch" if prefix else "touch")]), 56)
+                self.assertGreaterEqual(float(row[prefix + ("Contrast" if prefix else "contrast")]), 4.5)
+            for name, ticket in paid.items():
+                with self.subTest(size=size, order=name):
+                    terms = original[name]
+                    self.assertEqual(terms["sales"], ticket["sale"])
+                    self.assertEqual(terms["sales"] + "골드", ticket["amount"])
+                    self.assertEqual(terms["tag"], ticket["nextPrice"])
+                    self.assertEqual(terms["delta"], ticket["cashIncrease"])
+                    self.assertEqual("할인해 팔기" if terms["action"] == "high" else "세트 건네기",
+                                     ticket["button"])
+                    self.assertGreaterEqual(float(ticket["toLedger"]), 5)
+
+    def test_receipt_readback_distinguishes_income_drink_cost_and_next_price(self):
+        details = table("totals/detail.tsv")
+        self.assertEqual(60, len(details))
+        for m in table("totals/sizes.tsv"):
+            seq = [r for r in details if r["screen"] == m["screen"]]
+            self.assertEqual(int(m["holds"]), len(seq))
+            cake, paid, tip, bread, paid2 = seq
+            self.assertIn("156골드", cake["button"])
+            self.assertEqual("딸기 케이크 120골드 · 우유 36골드", cake["pressed"])
+            self.assertIn("192", paid["receipt"])
+            self.assertEqual("매출 156 · 우유 원가 -3 · 잔액 +153", paid["pressed"])
+            self.assertIn("158골드", tip["button"])
+            self.assertIn("우유 36 · 팁 2", tip["pressed"])
+            self.assertEqual("세트 건네기 / 14골드", bread["button"])
+            self.assertEqual("치즈빵 10골드 · 우유 4골드", bread["pressed"])
+            self.assertEqual("매출 14 · 우유 원가 -3 · 잔액 +11", paid2["pressed"])
+
+    def test_specials_show_the_effect_on_both_menu_items_and_respect_stock(self):
+        data = table("totals/signs.tsv")
+        self.assertEqual(144, len(data))
+        for m in table("totals/sizes.tsv"):
+            scenarios = {r["case"]: r for r in data if r["screen"] == m["screen"]}
+            self.assertEqual(int(m["signs"]), len(scenarios))
+            for mode, expected in (("hand", [3, -9, 0, 1, 179, -11]), ("auto", [3, -9, 0, 0, -12, -22])):
+                for index, change in enumerate(expected):
+                    row = scenarios[f"{mode}-{index}"]
+                    self.assertEqual(change, int(row["change"]))
+                    self.assertEqual(change, int(row["after"]) - int(row["before"]))
+                    restricted = mode == "auto" and index >= 3
+                    self.assertEqual(str(restricted), row["limited"])
+                    self.assertIn("재고·보충 이익" if restricted else "전체 이익", row["forecast"])
+                    self.assertEqual(index in (1, 4, 5), "대신 추천" in row["forecast"])
+                    self.assertEqual(str(int(index in (0, 1, 4))), row["checked"])
+                    self.assertIn(f"({change:+d})" if change else "유지", row["forecast"])
+                    outcome = "유지" if not change else f"{abs(change)}골드 " + ("증가" if change > 0 else "감소")
+                    self.assertIn(outcome, row["result"])
+
+    def test_investment_uses_free_cash_and_does_not_spend_on_hold(self):
+        sizes = {m["screen"]: m for m in table("totals/calendar.tsv")}
+        self.assertEqual({m["screen"] for m in table("totals/sizes.tsv")}, set(sizes))
+        plans, holds = table("totals/plan.tsv"), table("totals/hold.tsv")
+        self.assertEqual((156, 60), (len(plans), len(holds)))
+        for size, actual in sizes.items():
+            self.assertEqual("42", actual["frames"])
+            self.assertGreaterEqual(float(actual["touch"]), 56)
+            self.assertGreaterEqual(float(actual["contrast"]), 4.5)
+            offers = {int(r["cash"]): r for r in plans if r["screen"] == size}
+            self.assertEqual({9, 19, 21, 28, 30, 31, 34, 35, 37, 40, 50, 5000, 999999999}, set(offers))
+            for cash, row in offers.items():
+                # The next loaf costs five. A warning is not a ban on buying the table.
+                self.assertEqual(str(cash >= 30), row["buy"])
+                self.assertEqual("Mint500" if cash >= 35 else "Cream100", row["colour"])
+                self.assertEqual(30 <= cash < 35, "원가 주의" in row["calendar"])
+                if cash < 30:
+                    self.assertIn(f"{30 - cash}골드 더 필요", row["explanation"])
+                elif cash < 35:
+                    self.assertIn(f"원가 {35 - cash}골드 부족", row["explanation"])
+                else:
+                    self.assertIn(f"구매 후 {cash - 30:,}골드", row["explanation"])
+            start, before, after, lift, maximum = [h for h in holds if h["screen"] == size]
+            self.assertEqual("40", start["wallet"])
+            self.assertEqual(("28", "테이블 30골드 · 2골드 더 필요"), (before["wallet"], before["hint"]))
+            self.assertEqual("테이블 30골드 · 구매 후 8골드", after["hint"])
+            for row in (after, lift):
+                self.assertEqual(("38", "+10골드", "분당 +10"), (row["wallet"], row["sale"], row["pace"]))
+                self.assertEqual("1일 · 투자 보기 / 테이블 30골드", row["calendar"])
+            self.assertEqual("–", lift["hint"])
+            self.assertEqual("999,999,999", maximum["wallet"])
+
+    def test_restore_and_clear_are_both_relative_to_keeping_the_sign(self):
+        changes = {(r["screen"], r["case"]): r for r in table("totals/signs.tsv")}
+        decisions = table("totals/choices.tsv")
+        self.assertEqual(72, len(decisions))
+        self.assertEqual({k for k in changes if k[1][-1] in "145"},
+                         {(d["screen"], d["case"]) for d in decisions})
+        for d in decisions:
+            trial = changes[d["screen"], d["case"]]
+            self.assertEqual((trial["after"], trial["before"]), (d["keep"], d["restore"]))
+            for side, name, buyers, served in (("left", "restore", "buyers", "served"),
+                                               ("right", "clear", "plain", "plainServed")):
+                target = int(d[name])
+                gain = target - int(d["keep"])
+                change = f"{gain:+,}" if gain else "유지"
+                self.assertIn(f"{target:,}골드 ({change})", d[side])
+                due, ready = int(d[buyers]), int(d[served])
+                self.assertTrue(0 <= ready <= due)
+                if d["case"].startswith("auto"):
+                    what = f"최대 {ready}명 판매"
+                else:
+                    what = f"{due - ready}개 더 굽기" if due > ready else "준비 완료" if due else "가격 확인"
+                self.assertEqual(f"수요 {due}명 · {what}", d[side + "Action"])
+            if d["case"] == "hand-1":
+                self.assertEqual(("29", "38", "26"), (d["keep"], d["restore"], d["clear"]))
+                self.assertEqual("크루아상 복원 · 예상 이익 +9골드", d["result"])
+
+    def test_the_title_and_picture_stay_a_pair_on_both_sides(self):
+        rows = table("totals/headings.tsv")
+        self.assertEqual(288, len(rows))
+        columns = {}
+        for row in rows:
+            gap, offset, width = (float(row[x]) for x in ("gapPx", "offsetPx", "picturePx"))
+            self.assertGreater(gap, 0)
+            self.assertLessEqual(gap, .8 * width)
+            self.assertLessEqual(abs(offset), .3 * width)
+            columns.setdefault(row["screen"], {}).setdefault(row["scene"], []).append(row["caption"])
+        self.assertEqual(set(columns), {r["screen"] for r in table("totals/sizes.tsv")})
+        for values in columns.values():
+            self.assertEqual(12, len(values))
+            self.assertEqual(values, columns["1136x640"])
+            for scene, titles in values.items():
+                self.assertEqual(2, len(titles))
+                current = [n for n, label in enumerate(titles) if label.startswith("지금 · ")]
+                expected = [0] if scene in ("clerk", "rest") else [1] if scene in ("digits", "default") else []
+                self.assertEqual(expected, current, scene)
+
+    def test_till_clock_excludes_prior_wages_but_keeps_the_fractional_interval(self):
+        data = table("totals/wages.tsv")
+        cases = {"displace", "return", "clock", "refill", "partial", "seconds",
+                 "tied", "reassign", "last", "fresh"}
+        self.assertEqual(120, len(data))
+        for panel in table("totals/sizes.tsv"):
+            parsed = {r["case"]: r for r in data if r["screen"] == panel["screen"]}
+            self.assertEqual(cases, set(parsed))
+            self.assertEqual("계산 이익 +7골드 · 2분 20초 급여와 같아요", parsed["clock"]["ribbon"])
+            self.assertEqual("계산 이익 +7골드 · 2분 3초 급여와 같아요", parsed["partial"]["ribbon"])
+            self.assertEqual("계산 이익 +7골드 · 2분 1초 급여와 같아요", parsed["seconds"]["ribbon"])
+            for r in parsed.values():
+                self.assertGreaterEqual(float(r["touch"]), 56)
+                self.assertGreaterEqual(float(r["contrast"]), 4.5)
+                working = r["next"] == "Rest"
+                self.assertEqual("쿠키 · 휴식" if working else "쿠키 · 계산", r["assigned"])
+                left, right = (int(r[k].split()[-1][:-2]) for k in ("left", "right"))
+                gain, due, pay, time = (int(r[k]) for k in ("change", "nextWageMs", "maxWages", "thresholdMs"))
+                self.assertEqual(gain, left - right if working else right - left)
+                self.assertTrue(1 <= due <= 20000)
+                if r["duty"] == "Pantry":
+                    self.assertEqual((0, -1), (pay, time))
+                    self.assertIn("급여 단가 동일", r["ribbon"])
+                elif gain > pay:
+                    self.assertEqual(-1, time)
+                    self.assertIn(f"추가 급여 최대 {pay}골드", r["ribbon"])
+                elif gain > 0:
+                    self.assertEqual(due + (gain - 1) * 20000, time)
+                elif gain == 0:
+                    self.assertIn("같아요", r["ribbon"])
+                else:
+                    self.assertIn("추가 급여 없음" if working else "급여도 나가요", r["ribbon"])
+
+    def test_fair_comparisons_leave_progress_and_profit_tradeoffs_unranked(self):
+        scenes = table("totals/fair.tsv")
+        stats = table("totals/fair_sizes.tsv")
+        self.assertEqual({r["screen"] for r in table("totals/sizes.tsv")}, {r["screen"] for r in stats})
+        self.assertEqual(12 * 13, len(scenes))
+        expected = {"choice": "Change", "dear": "Change", "low": "Change",
+                    "return": "Keep", "half": "Keep"}
+        neutral = {"gain": "바꾸면 1개 부족 · 이익 +5골드",
+                   "lose": "바꾸면 목표 가능 · 이익 -7골드",
+                   "more": "부족 2→3개 · 이익 +11골드", "less": "부족 3→2개 · 이익 -25골드"}
+        baseline = {}
+        for size in stats:
+            self.assertGreaterEqual(float(size["touch"]), 56)
+            self.assertGreaterEqual(float(size["contrast"]), 4.5)
+            self.assertEqual((27, 42, 13), tuple(int(size[k]) for k in ("states", "titles", "fair")))
+            batch = {r["example"]: r for r in scenes if r["screen"] == size["screen"]}
+            self.assertEqual(expected.keys() | neutral.keys() | {"manual", "cost", "full", "room"}, batch.keys())
+            for case, row in batch.items():
+                with self.subTest(screen=size["screen"], case=case):
+                    copy = tuple(row[k] for k in ("current", "keep", "alternative", "change", "advice"))
+                    self.assertEqual(baseline.setdefault(case, copy), copy)
+                    self.assertTrue(row["current"].startswith("지금 · "))
+                    self.assertTrue(row["alternative"].startswith("변경 · "))
+                    self.assertEqual(expected.get(case, "Neither"), row["focus"])
+                    self.assertEqual("Primary" if case in ("return", "half") else "Secondary", row["left"])
+                    self.assertEqual("Primary" if case in ("choice", "dear", "low") else "Secondary", row["right"])
+                    if case in neutral:
+                        self.assertEqual(neutral[case], row["advice"])
+                    if case == "return":
+                        self.assertEqual(("전체 예상 이익 +35골드", "전체 예상 이익 +33골드",
+                                          "둘 다 목표 가능 · 바꾸면 이익 -2골드"), (copy[1], copy[3], copy[4]))
+        headings = table("totals/fair_titles.tsv")
+        self.assertEqual(12 * 42, len(headings))
+        for r in headings:
+            self.assertGreater(float(r["gapPx"]), 0)
+            self.assertLessEqual(float(r["gapPx"]), .8 * float(r["picturePx"]))
+            self.assertLessEqual(abs(float(r["offsetPx"])), .3 * float(r["picturePx"]))
+
+    def test_price_and_menu_recommendations_agree_with_the_replayed_orders(self):
+        # Use actual sales and earnings from two runs of the same shop. The
+        # present customer's payment cancels out of the discount comparison.
+        for label, sales, count, distribution, conflicts in (
+                ("quote", "buyers", 960, (272, 418, 270), 80),
+                ("discount", "sold", 403, (83, 287, 33), 6)):
+            runs = table("../../../balance/" + label + "s.tsv")
+            decisions = table("../../../balance/" + label + "_choices.tsv")
+            self.assertEqual((count, 2 * count), (len(decisions), len(runs)))
+            highlighted = {"Keep": 0, "Change": 0, "Neither": 0}
+            tradeoffs = 0
+            for i, (hint, keep, change) in enumerate(zip(decisions, runs[::2], runs[1::2]), 1):
+                self.assertEqual({str(i)}, {r["pair"] for r in (hint, keep, change)})
+                buyers = int(change[sales]) - int(keep[sales])
+                margin = int(change["realMargin"]) - int(keep["realMargin"])
+                self.assertEqual((buyers, margin), (int(hint["volume"]), int(hint["margin"])))
+                if buyers * margin < 0 or (buyers == 0 and margin == 0):
+                    choice = "Neither"
+                    tradeoffs += buyers * margin < 0
+                else:
+                    choice = "Change" if max(buyers, margin) > 0 else "Keep"
+                self.assertEqual(choice, hint["highlight"], (label, i))
+                highlighted[choice] += 1
+            self.assertEqual(distribution, tuple(highlighted.values()))
+            self.assertEqual(conflicts, tradeoffs)
+
+    def test_opening_button_matches_the_batch_and_the_current_mode(self):
+        matrix = table("totals/opening_sizes.tsv")
+        rows = table("totals/opening.tsv")
+        self.assertEqual({s["screen"] for s in table("totals/sizes.tsv")}, {s["screen"] for s in matrix})
+        self.assertEqual((12, 108), (len(matrix), len(rows)))
+        cases = {"seats", "lower-5", "lower-11", "lower-41", "price-80", "price-90",
+                 "price-100", "started", "ready"}
+        for size in matrix:
+            self.assertEqual("12", size["states"])
+            self.assertGreaterEqual(float(size["touch"]), 56)
+            self.assertGreaterEqual(float(size["contrast"]), 4.5)
+            group = {r["example"]: r for r in rows if r["screen"] == size["screen"]}
+            self.assertEqual(cases, group.keys())
+            for key, row in group.items():
+                with self.subTest(screen=size["screen"], example=key):
+                    self.assertEqual("자동 운영" if key == "started" else "직접 운영", row["mode"])
+                    self.assertGreaterEqual(float(row["sizePt"]), 16)
+                    if key == "started":
+                        expected = ("영업 현황", "-", "-")
+                    elif key == "ready":
+                        expected = ("빵 건네기", "10골드", "-")
+                    else:
+                        count = {"lower-5": 1, "lower-11": 2}.get(key, 3)
+                        price = int(key[6:]) // 10 if key.startswith("price-") else 10
+                        # The trace stores a wrapped line as ' / '. On a wide
+                        # header the item and unit price share a single line.
+                        inline = size["screen"] in {"852x393", "1920x1080", "2360x1640"}
+                        space = " · " if inline else " / "
+                        expected = ("자동 켜기", f"첫 판 -{5 * count}", f"치즈빵 {count}개{space}개당 {price}골드")
+                    self.assertEqual(expected, (row["action"], row["amount"], row["preview"]))
+
+    def test_each_action_sits_under_its_own_option_even_when_neither_stands_out(self):
+        sizes = table("totals/compare_sizes.tsv")
+        rows = table("totals/comparison.tsv")
+        self.assertEqual({s["screen"] for s in table("totals/sizes.tsv")}, {s["screen"] for s in sizes})
+        self.assertEqual((12, 120), (len(sizes), len(rows)))
+        decisions = {"compare-price": "Change", "compare-tomorrow": "Change",
+                     "compare-none": "Neither", "compare-menu": "Change", "compare-short": "Keep",
+                     "compare-filled": "Change", "discount-only": "Neither", "discount-repeat": "Change",
+                     "discount-follow": "Neither", "discount-tomorrow": "Change"}
+        first = {}
+        for size in sizes:
+            screen = size["screen"]
+            self.assertEqual(("18", "10", "20"), tuple(size[k] for k in ("states", "decisions", "titles")))
+            self.assertGreaterEqual(float(size["touch"]), 56)
+            self.assertGreaterEqual(float(size["contrast"]), 4.5)
+            g = {r["example"]: r for r in rows if r["screen"] == screen}
+            self.assertEqual(decisions.keys(), g.keys())
+            for k, row in g.items():
+                with self.subTest(screen=screen, scene=k):
+                    focus = decisions[k]
+                    self.assertEqual(focus, row["focus"])
+                    self.assertEqual("1" if k.startswith("compare") else "0", row["checked"])
+                    self.assertGreater(float(row["gap"]), 0)
+                    self.assertEqual("Primary" if focus == "Keep" else "Secondary", row["left"])
+                    self.assertEqual("Primary" if focus == "Change" else "Secondary", row["right"])
+                    buttons = (row["labelA"], row["labelB"])
+                    self.assertEqual(first.setdefault(k, buttons), buttons)
+                    if row["page"] == "Deal":
+                        self.assertEqual(("이번만 깎기", "바꿔서 팔기"), buttons)
+                    else:
+                        self.assertIn("유지", buttons[0])
+                        if k == "compare-menu":
+                            self.assertEqual("치즈빵 다시 올리기", buttons[1])
+                        elif k in ("compare-short", "compare-filled"):
+                            self.assertEqual("기본 메뉴로 복구", buttons[1])
+                        else:
+                            self.assertIn("복구", buttons[1])
+        titles = table("totals/compare_titles.tsv")
+        self.assertEqual(240, len(titles))
+        for title in titles:
+            self.assertLessEqual(float(title["relativeOffset"]), .30)
+            self.assertTrue(0 < float(title["relativeGap"]) <= .80)
+
+    def test_each_daily_card_keeps_its_picture_amount_and_unit_at_every_size(self):
+        pages = table("totals/daily.tsv")
+        readings = table("totals/daily_type.tsv")
+        self.assertEqual((48, 144), (len(pages), len(readings)))
+        sizes = {s["screen"] for s in table("totals/sizes.tsv")}
+        stages = {"shortcut", "accepted", "prize", "paid"}
+        self.assertEqual({(s, p) for s in sizes for p in stages},
+                         {(r["screen"], r["example"]) for r in pages})
+        sample = {}
+        for page in pages:
+            key = page["example"]
+            columns = tuple(page[k] for k in ("shelf", "amount", "sold", "orders", "revenue", "total"))
+            self.assertEqual(sample.setdefault(key, columns), columns)
+            self.assertEqual(("진열한 빵", "판매한 빵", "매출"), columns[::2])
+            self.assertGreaterEqual(int(page["illustrations"]), 6)
+            self.assertGreaterEqual(float(page["touch"]), 56)
+            self.assertGreaterEqual(float(page["contrast"]), 4.5)
+            labels = [v for v in readings if (v["screen"], v["example"]) == (page["screen"], key)]
+            self.assertEqual(["1", "2", "3"], [r["position"] for r in labels])
+            for i, (name, value, end) in enumerate(zip(columns[::2], columns[1::2],
+                                                        (" / 12개", " / 10개", " / 210골드"))):
+                label = labels[i]
+                self.assertEqual((name, value), (label["name"], label["amount"]))
+                self.assertTrue(value.endswith(end))
+                self.assertGreaterEqual(min(float(label[k]) for k in ("labelPt", "valuePt")), 16)
+        self.assertEqual(sample["prize"], sample["paid"])
+
+    def test_navigation_is_never_mistaken_for_a_selected_pill(self):
+        rows = table("totals/links.tsv")
+        sizes = ("1136x640", "2622x1206")
+        self.assertEqual(set(sizes), {r["screen"] for r in rows})
+        common = {}
+        for screen in sizes:
+            entries = [r for r in rows if r["screen"] == screen]
+            self.assertEqual((182, 140, 25, 7, 3, 3),
+                             (len(entries), len({r["id"] for r in entries}), len({r["key"] for r in entries}),
+                              sum(r["role"] == "Primary" for r in entries),
+                              sum(r["state"] == "locked" for r in entries),
+                              sum(r["state"] == "disabled" for r in entries)))
+            controls = {}
+            for r in entries:
+                pair = r["id"], r["key"]
+                self.assertNotIn(pair, controls)
+                controls[pair] = {k: v for k, v in r.items() if k not in ("screen", "touch")}
+                self.assertGreaterEqual(float(r["touch"]), 56)
+                self.assertEqual("Tab", r["oldRole"])
+                self.assertIn(r["state"], ("button", "disabled", "locked"))
+                on = r["state"] == "button"
+                apply = on and r["key"] in ("Post menu", "Post goals")
+                self.assertEqual("Primary" if apply else "Secondary", r["role"])
+                # Ready receipts may keep a mint reminder, including their
+                # original selection rim. No choice is inferred from width.
+                mint = r["previous"] == "Mint500"
+                self.assertEqual("Mint500" if mint else "Cheese400" if apply else "Cream100", r["fill"])
+                if r["selected"] == "1":
+                    self.assertTrue(mint)
+                    self.assertIn(r["key"], ("Orders 0", "Orders 1", "Today"))
+                if on:
+                    self.assertEqual("0.960", r["scale"])
+                    self.assertNotEqual(r["colour"], r["down"])
+                else:
+                    self.assertEqual("1.000", r["scale"])
+                    self.assertEqual(r["colour"], r["down"])
+                    self.assertEqual("Training" if r["state"] == "locked" else "Post menu", r["key"])
+            if not common:
+                common = controls
+            self.assertEqual(common, controls)
+
+    def test_weekly_prize_stays_with_the_product_and_can_only_be_claimed_once(self):
+        weekly = table("totals/weekly.tsv")
+        stages = {"shortcut", "accepted", "prize", "paid"}
+        devices = {r["screen"] for r in table("totals/sizes.tsv")}
+        self.assertEqual(len(devices) * len(stages), len(weekly))
+        self.assertEqual({(s, p) for s in devices for p in stages},
+                         {(r["screen"], r["example"]) for r in weekly})
+        for r in weekly:
+            stage = r["example"]
+            self.assertIn("하루 목표 0/3", r["day"])
+            self.assertIn("7골드", r["day"])
+            self.assertIn("크루아상 " + ("4" if stage in ("prize", "paid") else "0") + "/4개", r["week"])
+            self.assertEqual({"prize": "장터 5골드 받기", "paid": "빵 준비"}.get(stage, "장터 메뉴 비교"), r["action"])
+            self.assertIn("보상 받음" if stage == "paid" else "5골드", r["prize"])
+            width = float(r["iconWidthPx"])
+            self.assertGreater(width, 0)
+            for key, offset in (("gapRatio", "gapPx"), ("offsetRatio", "offsetPx")):
+                self.assertAlmostEqual(abs(float(r[offset])) / width, float(r[key]), places=4)
+            self.assertGreater(float(r["gapPx"]), 0)
+            self.assertLess(float(r["gapRatio"]), .8)
+            self.assertLess(float(r["offsetRatio"]), .3)
+
+    def test_undo_names_the_single_changed_bread_even_on_a_pressed_button(self):
+        listing = table("totals/listing.tsv")
+        names = dict(Cheese="치즈빵", Croissant="크루아상", Melon="멜론빵", Loaf="식빵", Cookie="바삭 쿠키",
+                     Cake="딸기 케이크", Pudding="우유 푸딩", Baguette="바게트", Donut="초코 도넛")
+        screens = ("568x320", "1136x640", "2622x1206")
+        cases = {(s, p, k, v) for s in screens for p in ("Compare", "Reaction")
+                 for k in names for v in ("True", "False")}
+        self.assertEqual(len(cases), len(listing))
+        self.assertEqual(cases, {(r["screen"], r["page"], r["item"], r["restore"]) for r in listing})
+        for r in listing:
+            name = names[r["item"]]
+            self.assertEqual(name, r["bread"])
+            self.assertEqual(name + (" 다시 올리기" if r["restore"] == "True" else " 메뉴에서 빼기"), r["action"])
+            self.assertAlmostEqual(float(r["pressedPt"]), .96 * int(r["px"]) / float(r["density"]), places=3)
+            self.assertGreaterEqual(float(r["pressedPt"]), 16)
+            self.assertGreaterEqual(float(r["touch"]), 56)
+            self.assertGreaterEqual(float(r["contrast"]), 4.5)
+
+    def test_total_examples_have_full_frames_for_both_phones(self):
+        # Check the actual encoded frame, so a scaled contact sheet or a
+        # duplicate phone column cannot silently replace a full viewport.
+        root = ROOT / "totals"
+        pages = ("before after release start on two reserve milk net switch impact alternatives auto "
+                 "salary refill fair gain less price short filled discount prize daily paid menu").split()
+        live = ("sparse", "stocked", "current-role", "work-preview", "next-charge")
+        article = (root / "README.md").read_text(encoding="utf-8")
+        photos = set()
+        for screen, actions, size in (("1136x640", pages, (1136, 640)),
+                                      ("2622x1206", pages, (2622, 1206)),
+                                      ("x11", live, (852, 393))):
+            for action in actions:
+                name = f"{screen}-{action}.webp"
+                with self.subTest(file=name):
+                    encoded = (root / name).read_bytes()
+                    self.assertIn(f"]({name})", article)
+                    self.assertEqual(encoded[:4] + encoded[8:16], b"RIFFWEBPVP8 ")
+                    self.assertEqual(int.from_bytes(encoded[4:8], "little") + 8, len(encoded))
+                    self.assertEqual(encoded[23:26], b"\x9d\x01\x2a")
+                    self.assertEqual(tuple(int.from_bytes(encoded[p:p + 2], "little") & 0x3fff
+                                           for p in (26, 28)), size)
+                    photos.add(hashlib.sha256(encoded).digest())
+        self.assertEqual(len(photos), 2 * len(pages) + len(live))
+
+    def test_till_comparison_only_charges_after_the_next_customer(self):
+        rows = capture("totals/register")
+        shop_trace.verify_register(rows)
+        paused = {r["event"]: r for r in rows[11:-1]}
+        for event, patch in [
+                ("current-role", {"cash": 0}), ("no-change", {"savedUtc": rows[-1]["savedUtc"]}),
+                ("worker-rest", {"completed": 0}), ("work-preview", {"clerkSales": 0}),
+                ("till-back", {"team": paused["worker-rest"]["team"]})]:
+            with self.subTest(event=event), self.assertRaises(RuntimeError):
+                shop_trace.verify_register([dict(r, **patch) if r["event"] == event else r for r in rows])
+        for bad in [rows[:-1], rows[:-1] + [dict(rows[-2], event="next-charge")]]:
+            with self.assertRaises(RuntimeError):
+                shop_trace.verify_register(bad)
+
+    def test_two_new_shops_reach_the_same_orders_with_different_stock(self):
+        sparse, stocked = (capture("totals/" + slug) for slug in ("sparse", "stocked"))
+        for fill, history in ((False, sparse), (True, stocked)):
+            shop_trace.verify_supply(history, fill)
+            with self.assertRaises(RuntimeError):
+                shop_trace.verify_supply(history, not fill)
+            by_event = {r["event"]: r for r in history}
+            last = history[-1]
+            for event, patch in [
+                    ("cancelled", {"targets": [0] * 10}), ("restored", {"change": by_event["closing"]["change"]}),
+                    ("next-2", {"cash": 0}), ("next-5", {"stock": [-1] * 10}),
+                    ("total", {"change": dict(last["change"], receipts=last["sales"])})]:
+                with self.subTest(fill=fill, event=event), self.assertRaises(RuntimeError):
+                    shop_trace.verify_supply([dict(r, **patch) if r["event"] == event else r for r in history], fill)
+
+        # Compare actual receipts, not the estimate for tomorrow or the first four guests.
+        few, many = ({r["event"]: r for r in history} for history in (sparse, stocked))
+        for event in ("first-1", "first-2", "first-3", "first-4", "first-5", "closing", "cancelled"):
+            shop_trace.same(few[event], many[event], "day", "price", "targets", "completed", "sales",
+                            "sold", "stock", "report", "change")
+        shop_trace.same(few["second"], many["second"], "day", "opening", "price", "completed", "sales")
+        for j in range(1, 9):
+            left, right = few[f"next-{j}"], many[f"next-{j}"]
+            self.assertEqual(left["sold"][1], right["sold"][1])
+            self.assertEqual(left["report"]["empty"], right["sold"][2])
+            self.assertEqual(left["report"]["tooDear"], right["report"]["tooDear"])
+            self.assertEqual(right["sales"] - left["sales"], 14 * right["sold"][2])
+        self.assertEqual(42, stocked[-1]["sales"] - sparse[-1]["sales"])
+        self.assertEqual(14, stocked[-1]["change"]["receipts"] - sparse[-1]["change"]["receipts"])
+
+    def test_first_batch_and_table_purchase_only_commit_on_release(self):
+        history = capture("totals/opening")
+        shop_trace.verify_opening(history)
+        for index, patch in ((1, {"cash": 10, "purchases": 30}), (2, {"automatic": True}),
+                             (3, {"cash": 10, "materials": 30}), (4, {"sales": 20}),
+                             (5, {"completed": 3}), (6, {"tables": True}), (7, {"purchases": 60}),
+                             (7, {"stock": [-1]}), (7, {"missionGold": 5})):
+            altered = list(history)
+            altered[index] = dict(altered[index], **patch)
+            with self.subTest(index=index, patch=patch), self.assertRaises(RuntimeError):
+                shop_trace.verify_opening(altered)
+
+
+    def test_table_allows_either_checkout_order_but_never_an_extra_sale(self):
+        sold = capture("totals/opening")
+        before = sold[6]
+        # Use the pre-purchase ticket and stock. The next snapshot must then
+        # account for the one missing loaf as well as the ten gold.
+        pending = list(sold)
+        pending[7] = dict(before, event="expanded", purchases=30, tables=True, cash=before["cash"] - 30)
+        shop_trace.verify_opening(pending)
+        for idx, patch in ((7, {"sales": 38, "cash": before["cash"] - 20}),
+                           (8, {"cash": 4, "sales": 28, "completed": 2}),
+                           (8, {"completed": 4, "sales": 48, "cash": 24}),
+                           (8, {"stock": before["stock"]}), (8, {"made": [0] * 9}),
+                           (8, {"sold": before["sold"]}), (8, {"purchases": 60})):
+            altered = list(pending)
+            altered[idx] = dict(altered[idx], **patch)
+            with self.subTest(index=idx, patch=patch), self.assertRaises(RuntimeError):
+                shop_trace.verify_opening(altered)
+
     def test_counter_hold_drag_and_repeat_pay_once(self):
         rows = capture("counter/counter")
         shop_trace.verify_counter(rows)

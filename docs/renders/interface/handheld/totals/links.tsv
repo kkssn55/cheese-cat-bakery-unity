@@ -1,0 +1,365 @@
+screen	id	page	key	state	oldRole	role	selected	previous	fill	colour	down	scale	touch
+1136x640	4	Ledger	Growth	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	7	Policy	Trade	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	8	Policy	Trade	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	9	Book	Recipe mode	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	10	Price	Fine price	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	22	Price	Fine price	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	34	Team	Schedule	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	35	Duties	Skill pins	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	38	Price	Fine price	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	39	Dispatch	Orders 0	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	39	Dispatch	Orders 1	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	39	Dispatch	Street	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	47	Dispatch	Orders 0	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	47	Dispatch	Orders 1	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	47	Dispatch	Street	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	51	Prepare	Recipe mode	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	57	Prepare	Recipe mode	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	62	Advice	Edit menu	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	74	Advice	Edit menu	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	83	Advice	Edit menu	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	91	Advice	Edit menu	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	93	Price	Fine price	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	94	Price	Fine price	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	99	Advice	Edit menu	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	99	Advice	Read reaction	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	101	Advice	Edit menu	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	101	Advice	Read reaction	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	102	Reaction	Compare reaction	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	104	Advice	Edit menu	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	104	Advice	Read reaction	button	Tab	Secondary	0	Mint500	Mint500	6FBF9AFF	E8930CFF	0.960	56.252
+1136x640	105	Reaction	Compare reaction	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	106	Advice	Edit menu	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	106	Advice	Read reaction	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	107	Advice	Edit menu	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	108	Menu	Post menu	button	Tab	Primary	0	Cheese400	Cheese400	FFC93CFF	FFB340FF	0.960	56.252
+1136x640	109	Price	Fine price	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	114	Policy	Trade	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	116	Tags	Try budget	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	117	Tags	Try budget	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	118	Tags	Try budget	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	124	Price	Fine price	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	127	Menu	Post menu	disabled	Tab	Secondary	0	Cream200	Cream100	FFE3B3FF	FFE3B3FF	1.000	56.252
+1136x640	128	Menu	Post menu	button	Tab	Primary	0	Cheese400	Cheese400	FFC93CFF	FFB340FF	0.960	56.252
+1136x640	129	Menu	Post menu	button	Tab	Primary	0	Cheese400	Cheese400	FFC93CFF	FFB340FF	0.960	56.252
+1136x640	130	Advice	Edit menu	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	130	Advice	Read reaction	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	131	Menu	Post menu	disabled	Tab	Secondary	0	Cream200	Cream100	FFE3B3FF	FFE3B3FF	1.000	56.252
+1136x640	132	Menu	Post menu	disabled	Tab	Secondary	0	Cream200	Cream100	FFE3B3FF	FFE3B3FF	1.000	56.252
+1136x640	133	Advice	Edit menu	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	133	Advice	Read reaction	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	134	Reaction	Compare reaction	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	135	Reaction	Compare reaction	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	136	Advice	Edit menu	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	136	Advice	Read reaction	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	137	Menu	Post menu	button	Tab	Primary	0	Cheese400	Cheese400	FFC93CFF	FFB340FF	0.960	56.252
+1136x640	138	Supply	Post goals	button	Tab	Primary	0	Cheese400	Cheese400	FFC93CFF	FFB340FF	0.960	56.252
+1136x640	139	Supply	Post goals	button	Tab	Primary	0	Cheese400	Cheese400	FFC93CFF	FFB340FF	0.960	56.252
+1136x640	140	Supply	Post goals	button	Tab	Primary	0	Cheese400	Cheese400	FFC93CFF	FFB340FF	0.960	56.252
+1136x640	141	Advice	Edit menu	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	141	Advice	Read reaction	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	143	Advice	Edit menu	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	150	Ledger	Growth	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	151	Post	Open ledger	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	160	Schedule	Training	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	161	Schedule	Training	locked	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFF1D6FF	1.000	56.252
+1136x640	162	Schedule	Training	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	165	Schedule	Training	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	166	Schedule	Training	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	167	Schedule	Training	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	168	Schedule	Training	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	173	Team	Schedule	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	187	Mission	Today	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	188	Daily	Album	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	192	Mission	Today	button	Tab	Secondary	1	Mint500	Mint500	6FBF9AFF	E8930CFF	0.960	56.252
+1136x640	193	Daily	Album	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	194	Daily	Album	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	200	Daily	Album	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	201	Dispatch	Orders 0	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	201	Dispatch	Orders 1	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	201	Dispatch	Street	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	204	Dispatch	Orders 0	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	204	Dispatch	Orders 1	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	204	Dispatch	Street	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	206	Dispatch	Orders 0	button	Tab	Secondary	1	Mint500	Mint500	6FBF9AFF	E8930CFF	0.960	56.252
+1136x640	206	Dispatch	Orders 1	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	206	Dispatch	Street	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	208	Dispatch	Orders 0	button	Tab	Secondary	1	Mint500	Mint500	6FBF9AFF	E8930CFF	0.960	56.252
+1136x640	208	Dispatch	Orders 1	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	208	Dispatch	Street	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	209	Dispatch	Orders 0	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	209	Dispatch	Orders 1	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	209	Dispatch	Street	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	210	Dispatch	Orders 0	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	210	Dispatch	Orders 1	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	210	Dispatch	Street	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	213	Dispatch	Orders 0	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	213	Dispatch	Orders 1	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	213	Dispatch	Street	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	215	Advice	Edit menu	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	218	Window	Choose decor	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	219	Window	Choose decor	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	229	Advice	Edit menu	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	230	Price	Fine price	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	232	Advice	Edit menu	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	232	Advice	Read reaction	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	232	Advice	Review shift	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	233	Schedule	Training	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	234	Advice	Edit menu	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	234	Advice	Read reaction	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	234	Advice	Review shift	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	235	Advice	Edit menu	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	235	Advice	Read reaction	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	235	Advice	Review shift	button	Tab	Secondary	0	Mint500	Mint500	6FBF9AFF	E8930CFF	0.960	56.252
+1136x640	236	Schedule	Training	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	238	Advice	Edit menu	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	239	Advice	Edit menu	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	240	Advice	Edit menu	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	241	Schedule	Training	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	244	Advice	Edit menu	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	246	Prepare	Recipe mode	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	248	Advice	Edit menu	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	254	Compare	See reaction	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	255	Compare	See reaction	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	256	Compare	See reaction	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	257	Compare	See reaction	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	257	Compare	Test refill	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	259	Compare	See reaction	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	259	Compare	Test refill	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	262	Compare	See reaction	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	268	Advice	Edit menu	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	272	Plan	Review shelf	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	275	Advice	Edit menu	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	278	Upgrade	Review shelf	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	280	Plan	Review shelf	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	282	Plan	Review shelf	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	297	Reaction	Compare reaction	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	300	Daily	Album	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	301	Fair	Fair recipe	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	302	Price	Fine price	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	303	Fair	Fair recipe	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	304	Fair	Fair recipe	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	305	Daily	Album	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	306	Fair	Fair recipe	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	308	Fair	Fair recipe	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	309	Daily	Album	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	310	Daily	Album	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	311	Fair	Fair recipe	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	313	Fair	Fair recipe	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	314	Fair	Fair recipe	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	315	Fair	Fair recipe	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	316	Dispatch	Street	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	317	Dispatch	Orders 0	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	317	Dispatch	Street	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	318	Dispatch	Orders 0	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	318	Dispatch	Street	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	320	Dispatch	Orders 0	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	320	Dispatch	Street	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	321	Dispatch	Orders 0	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	321	Dispatch	Street	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	322	Dispatch	Orders 0	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	322	Dispatch	Orders 1	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	322	Dispatch	Street	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	326	Dispatch	Orders 0	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	326	Dispatch	Orders 1	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	326	Dispatch	Street	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	330	Advice	Edit menu	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	331	Advice	Edit menu	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	334	Tags	Try budget	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	341	Price	Fine price	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	343	Price	Fine price	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	344	Price	Fine price	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	345	Schedule	Training	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	346	Schedule	Training	locked	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFF1D6FF	1.000	56.252
+1136x640	347	Schedule	Training	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	348	Schedule	Training	locked	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFF1D6FF	1.000	56.252
+1136x640	349	Schedule	Training	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	350	Schedule	Training	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	351	Duties	Skill pins	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	353	Duties	Skill pins	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	358	Book	Recipe mode	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	388	Prepare	Recipe mode	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+1136x640	403	Prepare	Recipe mode	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.252
+2622x1206	4	Ledger	Growth	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	7	Policy	Trade	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	8	Policy	Trade	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	9	Book	Recipe mode	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	10	Price	Fine price	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	22	Price	Fine price	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	34	Team	Schedule	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	35	Duties	Skill pins	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	38	Price	Fine price	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	39	Dispatch	Orders 0	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	39	Dispatch	Orders 1	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	39	Dispatch	Street	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	47	Dispatch	Orders 0	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	47	Dispatch	Orders 1	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	47	Dispatch	Street	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	51	Prepare	Recipe mode	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	57	Prepare	Recipe mode	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	62	Advice	Edit menu	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	74	Advice	Edit menu	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	83	Advice	Edit menu	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	91	Advice	Edit menu	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	93	Price	Fine price	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	94	Price	Fine price	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	99	Advice	Edit menu	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	99	Advice	Read reaction	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	101	Advice	Edit menu	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	101	Advice	Read reaction	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	102	Reaction	Compare reaction	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	104	Advice	Edit menu	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	104	Advice	Read reaction	button	Tab	Secondary	0	Mint500	Mint500	6FBF9AFF	E8930CFF	0.960	56.393
+2622x1206	105	Reaction	Compare reaction	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	106	Advice	Edit menu	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	106	Advice	Read reaction	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	107	Advice	Edit menu	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	108	Menu	Post menu	button	Tab	Primary	0	Cheese400	Cheese400	FFC93CFF	FFB340FF	0.960	56.393
+2622x1206	109	Price	Fine price	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	114	Policy	Trade	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	116	Tags	Try budget	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	117	Tags	Try budget	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	118	Tags	Try budget	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	124	Price	Fine price	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	127	Menu	Post menu	disabled	Tab	Secondary	0	Cream200	Cream100	FFE3B3FF	FFE3B3FF	1.000	56.393
+2622x1206	128	Menu	Post menu	button	Tab	Primary	0	Cheese400	Cheese400	FFC93CFF	FFB340FF	0.960	56.393
+2622x1206	129	Menu	Post menu	button	Tab	Primary	0	Cheese400	Cheese400	FFC93CFF	FFB340FF	0.960	56.393
+2622x1206	130	Advice	Edit menu	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	130	Advice	Read reaction	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	131	Menu	Post menu	disabled	Tab	Secondary	0	Cream200	Cream100	FFE3B3FF	FFE3B3FF	1.000	56.393
+2622x1206	132	Menu	Post menu	disabled	Tab	Secondary	0	Cream200	Cream100	FFE3B3FF	FFE3B3FF	1.000	56.393
+2622x1206	133	Advice	Edit menu	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	133	Advice	Read reaction	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	134	Reaction	Compare reaction	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	135	Reaction	Compare reaction	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	136	Advice	Edit menu	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	136	Advice	Read reaction	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	137	Menu	Post menu	button	Tab	Primary	0	Cheese400	Cheese400	FFC93CFF	FFB340FF	0.960	56.393
+2622x1206	138	Supply	Post goals	button	Tab	Primary	0	Cheese400	Cheese400	FFC93CFF	FFB340FF	0.960	56.393
+2622x1206	139	Supply	Post goals	button	Tab	Primary	0	Cheese400	Cheese400	FFC93CFF	FFB340FF	0.960	56.393
+2622x1206	140	Supply	Post goals	button	Tab	Primary	0	Cheese400	Cheese400	FFC93CFF	FFB340FF	0.960	56.393
+2622x1206	141	Advice	Edit menu	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	141	Advice	Read reaction	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	143	Advice	Edit menu	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	150	Ledger	Growth	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	151	Post	Open ledger	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	160	Schedule	Training	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	161	Schedule	Training	locked	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFF1D6FF	1.000	56.393
+2622x1206	162	Schedule	Training	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	165	Schedule	Training	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	166	Schedule	Training	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	167	Schedule	Training	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	168	Schedule	Training	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	173	Team	Schedule	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	187	Mission	Today	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	188	Daily	Album	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	192	Mission	Today	button	Tab	Secondary	1	Mint500	Mint500	6FBF9AFF	E8930CFF	0.960	56.393
+2622x1206	193	Daily	Album	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	194	Daily	Album	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	200	Daily	Album	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	201	Dispatch	Orders 0	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	201	Dispatch	Orders 1	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	201	Dispatch	Street	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	204	Dispatch	Orders 0	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	204	Dispatch	Orders 1	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	204	Dispatch	Street	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	206	Dispatch	Orders 0	button	Tab	Secondary	1	Mint500	Mint500	6FBF9AFF	E8930CFF	0.960	56.393
+2622x1206	206	Dispatch	Orders 1	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	206	Dispatch	Street	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	208	Dispatch	Orders 0	button	Tab	Secondary	1	Mint500	Mint500	6FBF9AFF	E8930CFF	0.960	56.393
+2622x1206	208	Dispatch	Orders 1	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	208	Dispatch	Street	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	209	Dispatch	Orders 0	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	209	Dispatch	Orders 1	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	209	Dispatch	Street	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	210	Dispatch	Orders 0	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	210	Dispatch	Orders 1	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	210	Dispatch	Street	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	213	Dispatch	Orders 0	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	213	Dispatch	Orders 1	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	213	Dispatch	Street	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	215	Advice	Edit menu	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	218	Window	Choose decor	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	219	Window	Choose decor	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	229	Advice	Edit menu	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	230	Price	Fine price	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	232	Advice	Edit menu	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	232	Advice	Read reaction	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	232	Advice	Review shift	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	233	Schedule	Training	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	234	Advice	Edit menu	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	234	Advice	Read reaction	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	234	Advice	Review shift	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	235	Advice	Edit menu	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	235	Advice	Read reaction	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	235	Advice	Review shift	button	Tab	Secondary	0	Mint500	Mint500	6FBF9AFF	E8930CFF	0.960	56.393
+2622x1206	236	Schedule	Training	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	238	Advice	Edit menu	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	239	Advice	Edit menu	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	240	Advice	Edit menu	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	241	Schedule	Training	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	244	Advice	Edit menu	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	246	Prepare	Recipe mode	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	248	Advice	Edit menu	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	254	Compare	See reaction	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	255	Compare	See reaction	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	256	Compare	See reaction	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	257	Compare	See reaction	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	257	Compare	Test refill	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	259	Compare	See reaction	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	259	Compare	Test refill	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	262	Compare	See reaction	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	268	Advice	Edit menu	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	272	Plan	Review shelf	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	275	Advice	Edit menu	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	278	Upgrade	Review shelf	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	280	Plan	Review shelf	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	282	Plan	Review shelf	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	297	Reaction	Compare reaction	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	300	Daily	Album	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	301	Fair	Fair recipe	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	302	Price	Fine price	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	303	Fair	Fair recipe	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	304	Fair	Fair recipe	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	305	Daily	Album	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	306	Fair	Fair recipe	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	308	Fair	Fair recipe	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	309	Daily	Album	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	310	Daily	Album	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	311	Fair	Fair recipe	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	313	Fair	Fair recipe	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	314	Fair	Fair recipe	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	315	Fair	Fair recipe	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	316	Dispatch	Street	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	317	Dispatch	Orders 0	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	317	Dispatch	Street	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	318	Dispatch	Orders 0	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	318	Dispatch	Street	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	320	Dispatch	Orders 0	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	320	Dispatch	Street	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	321	Dispatch	Orders 0	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	321	Dispatch	Street	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	322	Dispatch	Orders 0	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	322	Dispatch	Orders 1	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	322	Dispatch	Street	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	326	Dispatch	Orders 0	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	326	Dispatch	Orders 1	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	326	Dispatch	Street	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	330	Advice	Edit menu	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	331	Advice	Edit menu	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	334	Tags	Try budget	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	341	Price	Fine price	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	343	Price	Fine price	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	344	Price	Fine price	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	345	Schedule	Training	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	346	Schedule	Training	locked	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFF1D6FF	1.000	56.393
+2622x1206	347	Schedule	Training	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	348	Schedule	Training	locked	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFF1D6FF	1.000	56.393
+2622x1206	349	Schedule	Training	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	350	Schedule	Training	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	351	Duties	Skill pins	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	353	Duties	Skill pins	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	358	Book	Recipe mode	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	388	Prepare	Recipe mode	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393
+2622x1206	403	Prepare	Recipe mode	button	Tab	Secondary	0	Cream200	Cream100	FFF1D6FF	FFE3B3FF	0.960	56.393

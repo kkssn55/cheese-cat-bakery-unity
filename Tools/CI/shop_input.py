@@ -19,7 +19,7 @@ import numpy as np
 from PIL import Image
 from Xlib import X, display
 from shop_trace import (read_both, verify_break, verify_carry, verify_counter, verify_discount, verify_display, verify_invitation, verify_kitchen, verify_market,
-                        verify_mill, verify_payment, verify_receipt_choice, verify_recovery, verify_register, verify_staffing, verify_signs, verify_supply, verify_ticket, verify_waiting)
+                        verify_mill, verify_opening, verify_payment, verify_receipt_choice, verify_recovery, verify_register, verify_staffing, verify_signs, verify_supply, verify_ticket, verify_waiting)
 import village_audio
 
 SIZE = (852, 393)
@@ -189,9 +189,9 @@ class Shop:
     def open_recipe(self, policy, bread):
         # Never retry a choice if a frame takes longer to draw. In particular
         # the old shelf coordinates would open today's ledger on the policy page.
-        self.tap(policy, POLICY, .36, ready=lambda: self.colour(175, 220, YELLOW))
-        self.tap("book", RECIPE_BOOK, .36, ready=self.book_visible)
-        self.tap(bread, CROISSANT, .36, ready=self.recipe_visible)
+        self.tap(policy, POLICY, .22, ready=lambda: self.colour(175, 220, YELLOW))
+        self.tap("book", RECIPE_BOOK, .22, ready=self.book_visible)
+        self.tap(bread, CROISSANT, .22, ready=self.recipe_visible)
 
     def signs(self, home):
         # Let the first guest order cheese. Put croissants up, then compare
@@ -218,8 +218,8 @@ class Shop:
         self.open_recipe("policy", "croissant")
         self.tap("headliner", PROMOTE)
         record("original", 2)
-        self.tap("back-roll", SHEET_EXIT, .35, ready=self.book_visible)
-        self.tap("cheese", CHEESE, .35, ready=self.recipe_visible)
+        self.tap("back-roll", SHEET_EXIT, .24, ready=self.book_visible)
+        self.tap("cheese", CHEESE, .24, ready=self.recipe_visible)
         self.tap("recommend", PROMOTE)
         record("signed", 1, 1, 2)
         self.tap("compare", PROMOTE, .2, 2.7)
@@ -229,8 +229,8 @@ class Shop:
         self.tap("compare-again", PROMOTE, .2, 1.9)
         self.tap("restore", (290, 315), .2, 2.7)
         record("restored-roll", 2)
-        self.tap("back-again", SHEET_EXIT, .35, ready=self.book_visible)
-        self.tap("cheese-again", CHEESE, .35, ready=self.recipe_visible)
+        self.tap("back-again", SHEET_EXIT, .24, ready=self.book_visible)
+        self.tap("cheese-again", CHEESE, .24, ready=self.recipe_visible)
         self.tap("put-up", PROMOTE)
         self.tap("alternatives", PROMOTE, .2, 2.3)
         record("second-look", 1, 1, 2)
@@ -351,35 +351,74 @@ class Shop:
         time.sleep(.74)
 
     def opening(self, home):
+        # Read the cost before committing to anything. A long press never
+        # opens the overview, buys a table or starts automatic production.
+        records = []
+
+        def record(event, condition):
+            b = self.book_after(home, condition, event)
+            keys = ("day", "opening", "cash", "automatic", "sales", "purchases", "materials", "completed",
+                    "missionGold", "visitGold", "stock", "made", "sold", "visitTime", "step", "ticket")
+            records.append({"event": event, "tables": b["dining"]["moreTables"],
+                            **{k: b[k] for k in keys}})
+            (self.out / "opening.json").write_text(json.dumps(records, indent=2) + "\n")
+
+        record("new-shop", lambda b: b["opening"] == b["cash"] == 40 and not b["automatic"])
+        self.move(CALENDAR)
+        time.sleep(.16)
+        self.mark("project-down")
+        self.press(True)
+        try:
+            wait_for(lambda: self.colour(225, 45, (232, 147, 12), .3), "pressed investment")
+            time.sleep(.78)
+            self.save("project-hold")
+            record("project-hold", lambda b: b["cash"] == 40 and b["purchases"] == 0)
+        finally:
+            self.mark("project-up")
+            self.press(False)
+        time.sleep(.35)
+        self.move(NEUTRAL)
+        wait_for(lambda: self.colour(225, 45, MINT) and self.colour(714, 332, YELLOW),
+                 "back on the shop floor")
+        self.save("project-release")
+        record("project-release", lambda b: b["cash"] == 40 and not b["automatic"])
         self.tap("pet", (405, 192), .98, .28)
         self.tap("auto", (742, 345), .21, .5)
         wait_for(lambda: self.colour(678, 34, MINT), "auto on")
         wait_for(lambda: not self.colour(225, 45, MINT), "first ingredients", 12)
+        record("first-batch", lambda b: b["automatic"] and b["materials"] == 15)
         wait_for(lambda: self.progress() >= 28, "first sale", 28)
         self.save("first-sale")
+        record("first-sale", lambda b: b["completed"] == 1)
         # One sale can light the button temporarily. Wait for the second sale
         # and give the worker enough time to pay for the next piece.
         wait_for(lambda: self.progress() >= 68 and self.colour(225, 45, MINT), "second sale", 28)
         self.save("two-sales")
+        record("two-sales", lambda b: b["completed"] == 2)
         time.sleep(2.9)
-        self.tap("overview", CALENDAR)
-        wait_for(lambda: self.colour(607, 314, YELLOW), "table quote button")
+        # The incoming guest can make "Serve" yellow while leaving the
+        # same table action in cream. Identify the sheet, not its suggestion.
+        self.tap("overview", CALENDAR, ready=self.advice_visible)
         time.sleep(1.25)
-        self.tap("quote", (527, 301))
-        # Sample both ends of the button, clear of the lettering. The
-        # preceding overview has a wider yellow key and must be gone.
-        wait_for(lambda: self.colour(455, 319, YELLOW) and self.colour(570, 315, YELLOW)
-                 and not self.colour(607, 314, YELLOW), "purchase button")
+
+        def purchase_visible():
+            return (self.quote_visible() and self.colour(455, 319, YELLOW)
+                    and self.colour(570, 315, YELLOW))
+
+        self.tap("quote", (527, 301), ready=purchase_visible)
         time.sleep(1.25)
-        self.tap("buy", (493, 301), .21, .28)
-        wait_for(lambda: self.colour(678, 34, MINT) and not self.colour(225, 45, MINT),
-                 "return to live service")
+        record("quote", lambda b: b["completed"] == 2 and not b["purchases"])
+        self.tap("buy", (493, 301), .21, .28,
+                 ready=lambda: self.colour(678, 34, MINT) and not self.colour(225, 45, MINT))
         time.sleep(.73)
         self.save("expanded")
-        self.book_after(home, lambda b: b["purchases"] == 30 and b["dining"]["moreTables"]
-                        and b["dining"]["layout"] == 0, "four original tables")
-        self.tap("deliver", (564, 214), .15, .22)
+        record("expanded", lambda b: b["purchases"] == 30 and b["dining"]["moreTables"]
+               and b["dining"]["layout"] == 0)
+        if records[-1]["completed"] == 2:
+            self.tap("deliver", (564, 214), .15, .22)
         wait_for(lambda: self.progress() >= 102, "third sale")
+        record("served", lambda b: b["completed"] == 3)
+        verify_opening(records)
         self.save("served")
         time.sleep(1.4)
         self.tap("arrange", ARRANGE)
@@ -469,51 +508,56 @@ class Shop:
 
         # Let the guest reach the counter first. Both runs see the same ticket.
         time.sleep(1.75)
-        self.tap("automatic", POLICY)
-        self.tap("book", (421, 152))
-        self.tap("croissant", (427, 154))
-        self.tap("target", (302, 312))
-        self.slide("preview-zero", 379, 287)
-        self.tap("choose-target", (546, 330))
-        self.tap("set-eighty", (299, 249))
+        self.open_recipe("automatic", "croissant")
+        self.tap("target", GOAL, .31)
+        self.slide("preview-zero", QUANTITIES[2], QUANTITIES[0])
+        self.tap("choose-target", APPLY_VALUE, .31, ready=self.recipe_visible)
+        self.tap("set-eighty", (244, 259), .31)
         record("terms", lambda b: b["targets"][1:3] == [3, 0] and b["price"][2] == -1)
-        self.tap("leave-roll", (588, 63))
-        self.tap("leave-book", (588, 63))
-        self.tap("advice", CALENDAR)
-        self.tap("menu", (253, 71))
-        self.tap("single", (360, 197))
-        self.tap("one-board", (278, 106))
+        self.tap("leave-roll", SHEET_EXIT, .31, ready=self.book_visible)
+        self.tap("leave-book", SHEET_EXIT, .31, ready=lambda: self.colour(225, 45, MINT))
+        self.tap("advice", CALENDAR, .31, ready=self.advice_visible)
+        self.tap("menu", EDIT_WITH_REACTION, .31)
+        self.tap("single", (360, 197), .31)
+        self.tap("one-board", (587, 112), .31)
         record("board", lambda b: b["dining"]["menu"] == 2)
-        self.tap("leave-menu", (612, 72))
-        self.tap("start-auto", (741, 343))
+        self.tap("leave-menu", SHEET_EXIT, .31)
+        self.tap("start-auto", (741, 343), .30, ready=lambda: self.colour(678, 34, MINT))
         record("first-batch", lambda b: b["automatic"] and b["materials"] > 0)
         for guests in range(1, 6):
             record(f"first-{guests}", lambda b: b["day"] == 1 and b["completed"] == guests, 55)
             self.save(f"first-{guests}")
-        self.tap("end-day", CALENDAR)
+        # Pause on the fixed policy key before the last guest walks out.
+        # The live calendar is also a hold-to-read investment shortcut.
+        # While automatic service is on, the highlighted choice is Menu
+        # and stock. The left key only starts service in a manual shop.
+        self.tap("end-day", POLICY, .22, ready=lambda: self.colour(485, 220, YELLOW))
+        self.tap("overview", (587, 86), .22, ready=self.advice_visible)
         self.tap("report", REACTION)
-        latest = record("closing", lambda b: b["change"]["guests"] == 4)
+        latest = record("closing", lambda b: b["day"] == 1 and b["completed"] == 5
+                        and b["change"]["guests"] == 4)
         time.sleep(1.7)
         self.compare(home, latest, "two-menus")
         record("forecast", lambda b: b["completed"] == 5 and b["day"] == 1)
         time.sleep(1.3)
-        self.tap("try-fill", (548, 249), .2, 1.55)
+        self.tap("try-fill", (426, 249), .28, 1.55,
+                 ready=lambda: self.colour(QUANTITIES[1], 150, YELLOW))
         check_body = self.pixels(250, 130, 351, 52).astype(np.int16)
-        self.tap("twice", (612, 150), .2, 2)
+        self.tap("twice", RAISE_PRICE, .28, 2, ready=lambda: self.colour(QUANTITIES[2], 150, YELLOW))
         if np.mean(np.abs(check_body - self.pixels(250, 130, 351, 52))) < 1:
             raise RuntimeError("The replenishment slider did not move")
         record("trial", lambda b: b["targets"][2] == 0)
-        self.tap("cancel-trial", (314, 333), .2, 1.4)
+        self.tap("cancel-trial", (290, 313), .28, 1.4)
         record("cancelled", lambda b: b["targets"][2] == 0)
         if fill:
-            self.tap("try-again", (548, 249))
-            self.tap("set-two", (612, 150))
-            self.tap("goal-only", (545, 332), .2, 2.4)
+            self.tap("try-again", (426, 249), .28, ready=lambda: self.colour(QUANTITIES[1], 150, YELLOW))
+            self.tap("set-two", RAISE_PRICE, .28, ready=lambda: self.colour(QUANTITIES[2], 150, YELLOW))
+            self.tap("goal-only", (562, 313), .28, 2.4)
             latest = record("applied", lambda b: b["targets"][2] == 2)
-        self.tap("restore-menu", (310, 315))
+        self.tap("restore-menu", (562, 305))
         self.check_reversal(home, latest, 0)
         record("restored", lambda b: b["dining"]["menu"] == 0)
-        self.tap("reopen", (614, 66))
+        self.tap("reopen", SHEET_EXIT)
         record("second", lambda b: b["day"] == 2)
         self.save("morning")
         for guests in range(1, 9):
@@ -525,11 +569,11 @@ class Shop:
                 self.save(f"roll-{guests}")
             record(f"next-{guests}", lambda b: b["day"] == 2 and b["completed"] == guests, 55)
             self.save(f"next-{guests}")
-        self.tap("pause", CALENDAR)
-        self.tap("result", (332, 68), .2, 2)
+        # The first four responses are only a sample. Open the actual
+        # ledger from the shop floor while day two still has eight guests.
+        self.tap("day-ledger", DAY_BOOK, .22, 1.2)
         record("closing-two", lambda b: b["day"] == 2 and b["completed"] == 8)
-        self.tap("finish-sample", (540, 314))
-        self.tap("day-ledger", (314, 314), .2, 2.5)
+        time.sleep(1.5)
         record("total", lambda b: b["day"] == 2 and b["completed"] == 8)
         time.sleep(2)
         verify_supply(samples, fill)
@@ -602,8 +646,8 @@ class Shop:
         self.slide("five", QUANTITIES[2], QUANTITIES[5])
         self.tap("five-rolls", APPLY_VALUE)
         record("rolls", lambda b: b["targets"][1:3] == [3, 5])
-        self.tap("back-roll", SHEET_EXIT, .35, ready=self.book_visible)
-        self.tap("cheese", CHEESE, .35, ready=self.recipe_visible)
+        self.tap("back-roll", SHEET_EXIT, .24, ready=self.book_visible)
+        self.tap("cheese", CHEESE, .24, ready=self.recipe_visible)
         self.tap("target-cheese", GOAL)
         self.slide("four", QUANTITIES[3], QUANTITIES[4])
         self.tap("four-cheese", APPLY_VALUE)
@@ -657,8 +701,8 @@ class Shop:
         self.tap("target-roll", GOAL)
         self.slide("down-roll", QUANTITIES[2], QUANTITIES[0])
         self.tap("zero-roll", APPLY_VALUE)
-        self.tap("back-roll", SHEET_EXIT, .35, ready=self.book_visible)
-        self.tap("cheese", CHEESE, .35, ready=self.recipe_visible)
+        self.tap("back-roll", SHEET_EXIT, .24, ready=self.book_visible)
+        self.tap("cheese", CHEESE, .24, ready=self.recipe_visible)
         self.tap("target-cheese", GOAL)
         self.slide("down-cheese", QUANTITIES[3], QUANTITIES[0])
         self.tap("zero-cheese", APPLY_VALUE)
@@ -768,7 +812,7 @@ class Shop:
         self.tap("back", (602, 70))
         record("same-guest", ready)
         self.tap("compare-again", (642, 145), .19, 1.7)
-        self.tap("decision", (316, 330) if change_tag else (554, 330), .20, .18)
+        self.tap("decision", (554, 330) if change_tag else (316, 330), .20, .18)
         record("paid", lambda b: b["completed"] == 1 and b["sales"] == 10)
         record("roll", lambda b: b["completed"] == 2, 34)
         record("third", lambda b: b["completed"] == 3, 38)
@@ -801,13 +845,13 @@ class Shop:
         self.tap("start-auto", (740, 344), .34, .7)
         wait_for(lambda: self.colour(678, 34, MINT), "auto on")
         wait_for(lambda: not self.colour(225, 45, MINT), "ingredients", 12)
-        # Each of these three sheets has a yellow primary in a different
-        # place. Do not take a tap on a slow frame for an accepted choice.
-        def daily():
-            return self.colour(632, 315, YELLOW) and not self.colour(450, 302, YELLOW)
-
+        # The current board is marked even when both buttons are neutral.
+        # Wait for that badge, not a permanent recommendation to switch.
         def comparing():
-            return self.colour(632, 315, YELLOW) and self.colour(450, 302, YELLOW)
+            return self.colour(409, 147, MINT, .16)
+
+        def daily():
+            return self.colour(632, 315, YELLOW) and not comparing()
 
         self.tap("goals", MISSION, .38)
         wait_for(lambda: self.colour(465, 292, YELLOW) and not self.colour(632, 315, YELLOW), "goals")
@@ -855,8 +899,7 @@ class Shop:
         verify_market(samples)
 
     def high_tag(self, apply="apply"):
-        self.tap("turn-on", (740, 344), .19, .6)
-        wait_for(lambda: self.colour(678, 34, MINT), "auto on")
+        self.tap("turn-on", (740, 344), .24, .6, ready=lambda: self.colour(678, 34, MINT))
         self.tap("read-counter", CALENDAR)
         self.tap("choose-cheese", (608, 259))
         self.tap("forecast", HEADER_LINK)
@@ -951,7 +994,7 @@ class Shop:
         self.check_sample(latest, "price", (4, 2, 1, 1, 10, 1, 0))
         time.sleep(2.5)
         self.compare(home, latest, "price-ahead")
-        self.tap("revert", (319, 313))
+        self.tap("revert", (533, 313))
         self.check_reversal(home, latest, 100)
         self.tap("menu", EDIT_WITH_REACTION)
         time.sleep(.7)
@@ -971,7 +1014,7 @@ class Shop:
         self.check_sample(latest, "menu", (4, 4, 3, 0, 30, 1, 0))
         time.sleep(2.5)
         self.compare(home, latest, "menu-ahead")
-        self.tap("undo-board", (306, 316))
+        self.tap("undo-board", (546, 316))
         self.check_reversal(home, latest, 0)
         self.tap("back-floor", SHEET_EXIT)
         time.sleep(2.5)
@@ -1058,7 +1101,7 @@ class Shop:
             raise RuntimeError("The unsold trays must remain paid and on display")
         time.sleep(1.65)
         self.compare(home, b, "quote-again")
-        self.tap("undo-cheese", (290, 315))
+        self.tap("undo-cheese", (562, 315))
         self.check_reversal(home, b, 100)
         c = snapshot("reverted", lambda b: b["change"]["after"] == 100)
         if c["tags"][2] != 130 or c["targets"][1:3] != [3, 1]:
@@ -1174,7 +1217,7 @@ class Shop:
             time.sleep(1.5)
             self.save(name + "-floor")
 
-        self.tap("start", (740, 344), .18, .52)
+        self.tap("start", (740, 344), .24, .52, ready=lambda: self.colour(678, 34, MINT))
         latest("two-sales", lambda b: b["cash"] >= 37 and b["sales"] >= 25 and b["automatic"], 65)
         buy("tables", 30, lambda b: b["dining"]["moreTables"])
         latest("waiting-for-floor", lambda b: b["cash"] >= 85, 240)
@@ -1190,35 +1233,35 @@ class Shop:
             return
         time.sleep(2)
         self.tap("policy", POLICY)
-        self.tap("wing", (562, 143))
-        self.tap("team", (347, 297))
+        self.tap("wing", (608, 223))
+        self.tap("team", (290, 301))
         if register:
             # Individual duty comparisons are paused. Compare a real employee
             # and the same customer both before and after a deliberate break.
-            self.tap("open-worker", (569, 168))
+            self.tap("open-worker", (602, 171))
             # Opening a read-only page does not save the final fraction of
             # live trading since the last transaction. Switch two actual jobs
             # on the paused card for a current, persisted baseline. The
             # comparison itself must not tick either clock or write a save.
-            self.tap("pantry-duty", (290, 239), .18, .76)
+            self.tap("pantry-duty", (244, 228), .18, .76)
             latest("paused-pantry", lambda b: b["team"][0]["duty"] == 4)
-            self.tap("resume-till", (295, 174), .18, .85)
+            self.tap("resume-till", (244, 165), .18, .85)
             latest("paused-till", lambda b: b["team"][0]["duty"] == 1)
-            self.tap("first-quote", (426, 294), .18, 2.3)
+            self.tap("first-quote", (426, 298), .18, 2.3)
             latest("current-role", lambda b: b["team"][0]["duty"] == 1)
-            self.tap("decline", (315, 303), .17, 1.1)
+            self.tap("decline", (290, 305), .17, 1.1)
             latest("no-change", lambda b: b["team"][0]["duty"] == 1)
-            self.tap("check-again", (426, 294), .18, 1.7)
-            self.tap("accept-rest", (541, 302), .18, 1.0)
+            self.tap("check-again", (426, 298), .18, 1.7)
+            self.tap("accept-rest", (562, 305), .18, 1.0)
             latest("worker-rest", lambda b: b["team"][0]["duty"] == 5)
-            self.tap("work-quote", (426, 294), .18, 2.4)
+            self.tap("work-quote", (426, 298), .18, 2.4)
             latest("work-preview", lambda b: b["team"][0]["duty"] == 5)
-            self.tap("accept-work", (541, 302), .18, 1.1)
+            self.tap("accept-work", (562, 305), .18, 1.1)
             at = latest("till-back", lambda b: b["team"][0]["duty"] == 1)
-            self.tap("back-team", (590, 67))
-            self.tap("to-live", (258, 67))
+            self.tap("back-team", (608, 228))
+            self.tap("to-live", (587, 70))
             self.save("work-difference")
-            self.tap("to-floor", (561, 282))
+            self.tap("to-floor", (608, 282))
             wait_for(lambda: self.colour(678, 34, MINT), "running the counter")
             latest("next-charge", lambda b: b["clerkSales"] > 0 and
                    (b["day"] > at["day"] or b["clerkSales"] > at["clerkSales"]), 75)
@@ -1226,7 +1269,7 @@ class Shop:
             self.save("work-end")
             verify_register(records)
             return
-        self.tap("roster", (258, 67))
+        self.tap("roster", (587, 70))
         origin, destination = (417, 163), (555, 214)
         self.move(origin)
         time.sleep(.32)
@@ -1444,7 +1487,7 @@ class Shop:
         elif "zero-cheese" in times:
             steps = ("zero-cheese", "enable", "request", "two", "cancel", "set-one", "making", "oven", "paid")
         elif "two-menus" in times:
-            steps = ("start-auto", "first-5", "two-menus", "restore-menu", "morning", "next-8", "result")
+            steps = ("start-auto", "first-5", "two-menus", "restore-menu", "morning", "next-8", "day-ledger")
         elif "expanded" in times:
             steps = ("first-sale", "buy-up", "expanded")
         elif "own-shelf" in times:

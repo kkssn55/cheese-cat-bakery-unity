@@ -746,6 +746,40 @@ def verify_receipt_choice(rows, lower):
     same(closed, result, "previous", "cash", "sales", "change")
 
 
+def verify_opening(rows):
+    """The third customer may pay automatically as the shop reopens after the purchase."""
+    names = ("new-shop", "project-hold", "project-release", "first-batch", "first-sale",
+             "two-sales", "quote", "expanded", "served")
+    check(tuple(r["event"] for r in rows) == names, "Different opening sequence")
+    visitors = ((0,), (0,), (0,), (0,), (1,), (2,), (2,), (2, 3), (3,))
+    for n, row in enumerate(rows):
+        check(row["day"] == 1 and row["opening"] == 40 and not row["missionGold"] and not row["visitGold"],
+              "Unexpected gift or save")
+        check(row["tables"] == (n >= 7) and row["purchases"] == (30 if n >= 7 else 0),
+              "Early or duplicate purchase")
+        check(row["automatic"] == (n >= 3), "Unexpected start")
+        done = row["completed"]
+        check(done in visitors[n], "Different guest count")
+        check(row["sales"] == (0, 10, 28, 38)[done], "Missing sale")
+        check(row["cash"] == 40 + row["sales"] - row["purchases"] - row["materials"] >= 0,
+              "Unexplained money")
+        made, sold, stock = row["made"], row["sold"], row["stock"]
+        check(len(made) == len(sold) == len(stock) == 10 and
+              all(m == s + v and v >= 0 for m, s, v in zip(made, sold, stock)), "Counter inventory")
+        check(sold == [0, int(done >= 1) + int(done == 3), int(done >= 2)] + [0] * 7,
+              "Unexpected order")
+        check(made[0] == 0 and not any(made[3:]) and 5 * made[1] + 7 * made[2] <= row["materials"],
+              "Unfunded baking")
+    for row in rows[1:3]:
+        same(rows[0], row, "cash", "purchases", "materials", "stock")
+    check(rows[3]["cash"] == 25 and rows[3]["materials"] == 15, "Missing first batch")
+    same(rows[5], rows[6], "purchases", "sales", "completed", "tables")
+    check(rows[6]["cash"] >= 30 and all(b["materials"] >= a["materials"] for a, b in zip(rows, rows[1:])),
+          "Investment was not funded")
+    for before, after in zip(rows, rows[1:]):
+        check(all(p <= q for p, q in zip(before["made"], after["made"])), "Baking total went backwards")
+
+
 def verify_signs(rows):
     """Editing a public sign must not change orders, the owner's recipe or cash."""
     steps = [("original", 2, 0, 0), ("signed", 1, 1, 2), ("both-exits", 1, 1, 2),
