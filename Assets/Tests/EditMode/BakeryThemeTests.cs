@@ -1281,11 +1281,19 @@ namespace CheeseCat.Tests
                 Click("Fine price");
                 Assert.That(Says("판매 최대"));
                 Assert.That(Says($"{ready}/3명"));
-                Assert.That(Says(ready==0 ? "0" : "+5"));
+                // The amount is in gold. Only the change in parentheses is signed.
+                Assert.That(Says("원가 뺀 이익"));
+                Assert.That(Says(ready==0 ? "0골드" : "5골드"));
+                Assert.That(!Says("15골드"));
                 Assert.That(Says($"수요 3명 · 목표 0개 · {3-ready}개 부족"));
                 Click("Dearer");
-                Assert.That(Says(ready==0 ? "0" : "+6  (+1)"));
-                Assert.That(!Says("+18  (+3)"));
+                Assert.That(Says($"{ready}/3명"));
+                Assert.That(Says(ready==0 ? "0골드" : "6골드  (+1)"));
+                Assert.That(!Says("18골드  (+3)"));
+                Assert.That(Says(ready==0 ? "수요 1명 · 목표 0개 · 1개 부족" :
+                    "예상 매출 11골드 · 예산 초과 2명"));
+                Assert.That(store.Price(Bread.Cheese),Is.EqualTo(10));
+                Assert.That(store.Sales,Is.Zero);
                 Click("Undo price");
                 Assert.That(store.Price(Bread.Cheese),Is.EqualTo(10));
                 Assert.That(store.Stock(Bread.Cheese),Is.EqualTo(ready));
