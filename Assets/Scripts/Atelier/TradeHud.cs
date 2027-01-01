@@ -172,6 +172,7 @@ namespace CheeseCat.Atelier
             seenTips=Store.Report.AllTips;
             seenCups=Store.Report.cups;
             ticketTip=nextTag=paidMilk=0;
+            firstVisit=null;
             coinTime=1;
             flyingCoin.gameObject.SetActive(false);
             shownProject=shownPin=focusAfterClose=null;
@@ -312,8 +313,19 @@ namespace CheeseCat.Atelier
                     hint=priorCounter.Deal>0 ? $"{Name(id)} · 이번만 {due.BreadPrice}골드 · {priorWait}초" :
                         hint+" · 짧게 눌러 건네기";
             }
-            RefreshHint(slip,hint);
             (string label,string detail,string note)=foldedTicket ? FoldedLine(id,waiting) : (full,null,null);
+            if (firstVisit.HasValue && Store.Customer==BuyerStep.Leaving)
+            {
+                string greeting="새 손님 · "+Friends[(int)firstVisit.Value];
+                // Tips, discounts, milk and branch proceeds have priority.
+                // Keep the original long-press breakdown intact on a busy receipt.
+                if (detail==null && note==null && !label.Contains("\n"))
+                {
+                    detail=FitsLabel(ticketDetail,greeting,ticketTimePixels) ? greeting : "새 손님";
+                    if (Store.Continuous) hint+=" · "+Friends[(int)firstVisit.Value]+"의 첫 방문";
+                }
+            }
+            RefreshHint(slip,hint);
             ticketInfo.text=label;
             ticketDetail.Tracking=ticketColumn && nextTag>0 ? BakeryTheme.CompactTracking : 0;
             ticketDetail.text=detail;
@@ -444,7 +456,11 @@ namespace CheeseCat.Atelier
                 // Keep the next tag on the paid order until this guest leaves.
                 nextTag=counterSale && priorCounter.Deal>0 ? Store.Price(Store.LastSale) : 0;
             }
-            if (Store.Customer!=BuyerStep.Leaving) nextTag=paidMilk=0;
+            if (Store.Customer!=BuyerStep.Leaving)
+            {
+                nextTag=paidMilk=0;
+                firstVisit=null;
+            }
             seenCups=Store.Report.cups;
             seenTips=Store.Report.AllTips;
             seenDay=Store.Day;

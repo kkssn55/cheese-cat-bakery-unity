@@ -501,6 +501,15 @@ namespace CheeseCat.Atelier
                 s=Load(seed.Snapshot());
                 yield return null;
                 foreach (var v in InspectSizedTray(s)) yield return v;
+                var assisted=seed.Snapshot();
+                assisted.stock[1]=assisted.made[1]=1;
+                assisted.cash=35;
+                assisted.materials=5;
+                assisted.visitTime=BakeryBusiness.Arrival+100;
+                assisted.missionProgress=seed.Mission.Target-1;
+                s=Load(assisted);
+                yield return null;
+                foreach (var v in InspectNextPickup(s)) yield return v;
                 var small=seed.Snapshot();
                 small.cash=small.opening=7;
                 s=Load(small);

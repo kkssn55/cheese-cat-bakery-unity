@@ -1,0 +1,481 @@
+size	case	key	x	y	width	height	role	chosen	fill	edge	motion	scale
+568x320	first-sale	Recipes	136.285	37.0	80.22	56.252	Secondary	0	Cream50	Cream200	button	0.960
+568x320	first-sale	Batch	75.0	37.0	56.252	56.252	Secondary	0	Cream50	Cream200	button	0.960
+568x320	first-sale	Shop door	405.395	37.0	87.605	56.252	Primary	0	Cheese400	Cheese600	button	0.960
+568x320	first-sale	Order	330.015	186.462	96.0	56.252	Card	0	Cream100	Cocoa300	button	0.960
+568x320	next-sale	Recipes	136.285	37.0	80.22	56.252	Secondary	0	Cream50	Cream200	button	0.960
+568x320	next-sale	Batch	75.0	37.0	56.252	56.252	Secondary	0	Cream50	Cream200	button	0.960
+568x320	next-sale	Shop door	405.395	37.0	87.605	56.252	Primary	0	Cheese400	Cheese600	button	0.960
+568x320	second-full	Recipes	136.285	37.0	80.22	56.252	Secondary	0	Cream50	Cream200	button	0.960
+568x320	second-full	Batch	75.0	37.0	56.252	56.252	Secondary	0	Cream50	Cream200	button	0.960
+568x320	second-full	Shop door	405.395	37.0	87.605	56.252	Primary	0	Cheese400	Cheese600	button	0.960
+568x320	second-full	Order	330.015	186.462	96.0	56.252	Card	0	Cream100	Cocoa300	button	0.960
+568x320	second-sale	Recipes	136.285	37.0	80.22	56.252	Secondary	0	Cream50	Cream200	button	0.960
+568x320	second-sale	Batch	75.0	37.0	56.252	56.252	Secondary	0	Cream50	Cream200	button	0.960
+568x320	second-sale	Shop door	405.395	37.0	87.605	56.252	Primary	0	Cheese400	Cheese600	button	0.960
+568x320	second-sale	Order	330.015	186.462	96.0	56.252	Card	0	Cream100	Cocoa300	button	0.960
+568x320	third-order	Recipes	136.285	37.0	80.22	56.252	Secondary	0	Cream50	Cream200	button	0.960
+568x320	third-order	Batch	75.0	37.0	56.252	56.252	Secondary	0	Cream50	Cream200	button	0.960
+568x320	third-order	Shop door	405.395	37.0	87.605	56.252	Primary	0	Cheese400	Cheese600	button	0.960
+568x320	auto-sale	Recipes	136.285	37.0	80.22	56.252	Secondary	0	Cream50	Cream200	button	0.960
+568x320	auto-sale	Batch	75.0	37.0	56.252	56.252	Secondary	0	Cream50	Cream200	button	0.960
+568x320	auto-sale	Shop door	405.395	37.0	87.605	56.252	Primary	0	Cheese400	Cheese600	button	0.960
+568x320	auto-sale	Order	330.015	186.462	96.0	56.252	Card	0	Cream100	Cocoa300	button	0.960
+568x320	auto-again	Recipes	136.285	37.0	80.22	56.252	Secondary	0	Cream50	Cream200	button	0.960
+568x320	auto-again	Batch	75.0	37.0	56.252	56.252	Secondary	0	Cream50	Cream200	button	0.960
+568x320	auto-again	Shop door	405.395	37.0	87.605	56.252	Primary	0	Cheese400	Cheese600	button	0.960
+568x320	auto-again	Order	330.015	186.462	96.0	56.252	Card	0	Cream100	Cocoa300	button	0.960
+568x320	auto-third	Recipes	136.285	37.0	80.22	56.252	Secondary	0	Cream50	Cream200	button	0.960
+568x320	auto-third	Batch	75.0	37.0	56.252	56.252	Secondary	0	Cream50	Cream200	button	0.960
+568x320	auto-third	Shop door	405.395	37.0	87.605	56.252	Primary	0	Cream100	Cocoa300	button	0.960
+568x320	auto-third	Order	330.015	186.462	96.0	56.252	Card	0	Cream100	Cocoa300	button	0.960
+568x320	new-goal	Recipes	136.285	37.0	80.22	56.252	Secondary	0	Cream50	Cream200	button	0.960
+568x320	new-goal	Batch	75.0	37.0	56.252	56.252	Secondary	0	Cream50	Cream200	button	0.960
+568x320	new-goal	Shop door	405.395	37.0	87.605	56.252	Primary	0	Cheese400	Cheese600	button	0.960
+568x320	new-goal	Order	330.015	186.462	96.0	56.252	Card	0	Cream100	Cocoa300	button	0.960
+568x320	press	Recipes	136.285	37.0	80.22	56.252	Secondary	0	Cream50	Cream200	locked	1.000
+568x320	press	Batch	75.0	37.0	56.252	56.252	Secondary	0	Cream50	Cream200	locked	1.000
+568x320	press	Shop door	405.395	37.0	87.605	56.252	Primary	0	Cheese400	Cheese600	held	0.960
+568x320	accepted	Recipes	136.285	37.0	80.22	56.252	Secondary	0	Cream50	Cream200	button	0.960
+568x320	accepted	Batch	75.0	37.0	56.252	56.252	Secondary	0	Cream50	Cream200	button	0.960
+568x320	accepted	Shop door	405.395	37.0	87.605	56.252	Primary	0	Cheese400	Cheese600	button	0.960
+640x360	first-sale	Recipes	152.133	38.0	112.8	56.333	Secondary	0	Cream50	Cream200	button	0.960
+640x360	first-sale	Batch	84.067	38.0	62.4	56.333	Secondary	0	Cream50	Cream200	button	0.960
+640x360	first-sale	Shop door	471.0	38.0	108.0	56.333	Primary	0	Cheese400	Cheese600	button	0.960
+640x360	first-sale	Order	363.649	224.667	146.151	56.333	Card	0	Cream100	Cocoa300	button	0.960
+640x360	next-sale	Recipes	152.133	38.0	112.8	56.333	Secondary	0	Cream50	Cream200	button	0.960
+640x360	next-sale	Batch	84.067	38.0	62.4	56.333	Secondary	0	Cream50	Cream200	button	0.960
+640x360	next-sale	Shop door	471.0	38.0	108.0	56.333	Primary	0	Cheese400	Cheese600	button	0.960
+640x360	second-full	Recipes	152.133	38.0	112.8	56.333	Secondary	0	Cream50	Cream200	button	0.960
+640x360	second-full	Batch	84.067	38.0	62.4	56.333	Secondary	0	Cream50	Cream200	button	0.960
+640x360	second-full	Shop door	471.0	38.0	108.0	56.333	Primary	0	Cheese400	Cheese600	button	0.960
+640x360	second-full	Order	363.649	224.667	146.151	56.333	Card	0	Cream100	Cocoa300	button	0.960
+640x360	second-sale	Recipes	152.133	38.0	112.8	56.333	Secondary	0	Cream50	Cream200	button	0.960
+640x360	second-sale	Batch	84.067	38.0	62.4	56.333	Secondary	0	Cream50	Cream200	button	0.960
+640x360	second-sale	Shop door	471.0	38.0	108.0	56.333	Primary	0	Cheese400	Cheese600	button	0.960
+640x360	second-sale	Order	363.649	224.667	146.151	56.333	Card	0	Cream100	Cocoa300	button	0.960
+640x360	third-order	Recipes	152.133	38.0	112.8	56.333	Secondary	0	Cream50	Cream200	button	0.960
+640x360	third-order	Batch	84.067	38.0	62.4	56.333	Secondary	0	Cream50	Cream200	button	0.960
+640x360	third-order	Shop door	471.0	38.0	108.0	56.333	Primary	0	Cheese400	Cheese600	button	0.960
+640x360	auto-sale	Recipes	152.133	38.0	112.8	56.333	Secondary	0	Cream50	Cream200	button	0.960
+640x360	auto-sale	Batch	84.067	38.0	62.4	56.333	Secondary	0	Cream50	Cream200	button	0.960
+640x360	auto-sale	Shop door	471.0	38.0	108.0	56.333	Primary	0	Cheese400	Cheese600	button	0.960
+640x360	auto-sale	Order	363.649	224.667	146.151	56.333	Card	0	Cream100	Cocoa300	button	0.960
+640x360	auto-again	Recipes	152.133	38.0	112.8	56.333	Secondary	0	Cream50	Cream200	button	0.960
+640x360	auto-again	Batch	84.067	38.0	62.4	56.333	Secondary	0	Cream50	Cream200	button	0.960
+640x360	auto-again	Shop door	471.0	38.0	108.0	56.333	Primary	0	Cheese400	Cheese600	button	0.960
+640x360	auto-again	Order	363.649	224.667	146.151	56.333	Card	0	Cream100	Cocoa300	button	0.960
+640x360	auto-third	Recipes	152.133	38.0	112.8	56.333	Secondary	0	Cream50	Cream200	button	0.960
+640x360	auto-third	Batch	84.067	38.0	62.4	56.333	Secondary	0	Cream50	Cream200	button	0.960
+640x360	auto-third	Shop door	471.0	38.0	108.0	56.333	Primary	0	Cream100	Cocoa300	button	0.960
+640x360	auto-third	Order	363.649	224.667	146.151	56.333	Card	0	Cream100	Cocoa300	button	0.960
+640x360	new-goal	Recipes	152.133	38.0	112.8	56.333	Secondary	0	Cream50	Cream200	button	0.960
+640x360	new-goal	Batch	84.067	38.0	62.4	56.333	Secondary	0	Cream50	Cream200	button	0.960
+640x360	new-goal	Shop door	471.0	38.0	108.0	56.333	Primary	0	Cheese400	Cheese600	button	0.960
+640x360	new-goal	Order	363.649	224.667	146.151	56.333	Card	0	Cream100	Cocoa300	button	0.960
+640x360	press	Recipes	152.133	38.0	112.8	56.333	Secondary	0	Cream50	Cream200	locked	1.000
+640x360	press	Batch	84.067	38.0	62.4	56.333	Secondary	0	Cream50	Cream200	locked	1.000
+640x360	press	Shop door	471.0	38.0	108.0	56.333	Primary	0	Cheese400	Cheese600	held	0.960
+640x360	accepted	Recipes	152.133	38.0	112.8	56.333	Secondary	0	Cream50	Cream200	button	0.960
+640x360	accepted	Batch	84.067	38.0	62.4	56.333	Secondary	0	Cream50	Cream200	button	0.960
+640x360	accepted	Shop door	471.0	38.0	108.0	56.333	Primary	0	Cheese400	Cheese600	button	0.960
+852x393	first-sale	Recipes	360.702	21.0	112.8	56.258	Secondary	0	Cream50	Cream200	button	0.960
+852x393	first-sale	Batch	291.471	21.0	62.4	56.258	Secondary	0	Cream50	Cream200	button	0.960
+852x393	first-sale	Shop door	684.0	21.0	108.0	56.258	Primary	0	Cheese400	Cheese600	button	0.960
+852x393	first-sale	Order	477.972	252.653	196.8	56.258	Card	0	Cream100	Cocoa300	button	0.960
+852x393	next-sale	Recipes	360.702	21.0	112.8	56.258	Secondary	0	Cream50	Cream200	button	0.960
+852x393	next-sale	Batch	291.471	21.0	62.4	56.258	Secondary	0	Cream50	Cream200	button	0.960
+852x393	next-sale	Shop door	684.0	21.0	108.0	56.258	Primary	0	Cheese400	Cheese600	button	0.960
+852x393	second-full	Recipes	360.702	21.0	112.8	56.258	Secondary	0	Cream50	Cream200	button	0.960
+852x393	second-full	Batch	291.471	21.0	62.4	56.258	Secondary	0	Cream50	Cream200	button	0.960
+852x393	second-full	Shop door	684.0	21.0	108.0	56.258	Primary	0	Cheese400	Cheese600	button	0.960
+852x393	second-full	Order	477.972	252.653	196.8	56.258	Card	0	Cream100	Cocoa300	button	0.960
+852x393	second-sale	Recipes	360.702	21.0	112.8	56.258	Secondary	0	Cream50	Cream200	button	0.960
+852x393	second-sale	Batch	291.471	21.0	62.4	56.258	Secondary	0	Cream50	Cream200	button	0.960
+852x393	second-sale	Shop door	684.0	21.0	108.0	56.258	Primary	0	Cheese400	Cheese600	button	0.960
+852x393	second-sale	Order	477.972	252.653	196.8	56.258	Card	0	Cream100	Cocoa300	button	0.960
+852x393	third-order	Recipes	360.702	21.0	112.8	56.258	Secondary	0	Cream50	Cream200	button	0.960
+852x393	third-order	Batch	291.471	21.0	62.4	56.258	Secondary	0	Cream50	Cream200	button	0.960
+852x393	third-order	Shop door	684.0	21.0	108.0	56.258	Primary	0	Cheese400	Cheese600	button	0.960
+852x393	auto-sale	Recipes	360.702	21.0	112.8	56.258	Secondary	0	Cream50	Cream200	button	0.960
+852x393	auto-sale	Batch	291.471	21.0	62.4	56.258	Secondary	0	Cream50	Cream200	button	0.960
+852x393	auto-sale	Shop door	684.0	21.0	108.0	56.258	Primary	0	Cheese400	Cheese600	button	0.960
+852x393	auto-sale	Order	477.972	252.653	196.8	56.258	Card	0	Cream100	Cocoa300	button	0.960
+852x393	auto-again	Recipes	360.702	21.0	112.8	56.258	Secondary	0	Cream50	Cream200	button	0.960
+852x393	auto-again	Batch	291.471	21.0	62.4	56.258	Secondary	0	Cream50	Cream200	button	0.960
+852x393	auto-again	Shop door	684.0	21.0	108.0	56.258	Primary	0	Cheese400	Cheese600	button	0.960
+852x393	auto-again	Order	477.972	252.653	196.8	56.258	Card	0	Cream100	Cocoa300	button	0.960
+852x393	auto-third	Recipes	360.702	21.0	112.8	56.258	Secondary	0	Cream50	Cream200	button	0.960
+852x393	auto-third	Batch	291.471	21.0	62.4	56.258	Secondary	0	Cream50	Cream200	button	0.960
+852x393	auto-third	Shop door	684.0	21.0	108.0	56.258	Primary	0	Cream100	Cocoa300	button	0.960
+852x393	auto-third	Order	477.972	252.653	196.8	56.258	Card	0	Cream100	Cocoa300	button	0.960
+852x393	new-goal	Recipes	360.702	21.0	112.8	56.258	Secondary	0	Cream50	Cream200	button	0.960
+852x393	new-goal	Batch	291.471	21.0	62.4	56.258	Secondary	0	Cream50	Cream200	button	0.960
+852x393	new-goal	Shop door	684.0	21.0	108.0	56.258	Primary	0	Cheese400	Cheese600	button	0.960
+852x393	new-goal	Order	477.972	252.653	196.8	56.258	Card	0	Cream100	Cocoa300	button	0.960
+852x393	press	Recipes	360.702	21.0	112.8	56.258	Secondary	0	Cream50	Cream200	locked	1.000
+852x393	press	Batch	291.471	21.0	62.4	56.258	Secondary	0	Cream50	Cream200	locked	1.000
+852x393	press	Shop door	684.0	21.0	108.0	56.258	Primary	0	Cheese400	Cheese600	held	0.960
+852x393	accepted	Recipes	360.702	21.0	112.8	56.258	Secondary	0	Cream50	Cream200	button	0.960
+852x393	accepted	Batch	291.471	21.0	62.4	56.258	Secondary	0	Cream50	Cream200	button	0.960
+852x393	accepted	Shop door	684.0	21.0	108.0	56.258	Primary	0	Cheese400	Cheese600	button	0.960
+1136x640	first-sale	Recipes	248.18	30.0	192.0	112.505	Secondary	0	Cream50	Cream200	button	0.960
+1136x640	first-sale	Batch	125.609	30.0	112.505	112.505	Secondary	0	Cream50	Cream200	button	0.960
+1136x640	first-sale	Shop door	841.0	30.0	176.0	112.505	Primary	0	Cheese400	Cheese600	button	0.960
+1136x640	first-sale	Order	695.262	374.925	192.0	112.505	Card	0	Cream100	Cocoa300	button	0.960
+1136x640	next-sale	Recipes	248.18	30.0	192.0	112.505	Secondary	0	Cream50	Cream200	button	0.960
+1136x640	next-sale	Batch	125.609	30.0	112.505	112.505	Secondary	0	Cream50	Cream200	button	0.960
+1136x640	next-sale	Shop door	841.0	30.0	176.0	112.505	Primary	0	Cheese400	Cheese600	button	0.960
+1136x640	second-full	Recipes	248.18	30.0	192.0	112.505	Secondary	0	Cream50	Cream200	button	0.960
+1136x640	second-full	Batch	125.609	30.0	112.505	112.505	Secondary	0	Cream50	Cream200	button	0.960
+1136x640	second-full	Shop door	841.0	30.0	176.0	112.505	Primary	0	Cheese400	Cheese600	button	0.960
+1136x640	second-full	Order	695.262	374.925	192.0	112.505	Card	0	Cream100	Cocoa300	button	0.960
+1136x640	second-sale	Recipes	248.18	30.0	192.0	112.505	Secondary	0	Cream50	Cream200	button	0.960
+1136x640	second-sale	Batch	125.609	30.0	112.505	112.505	Secondary	0	Cream50	Cream200	button	0.960
+1136x640	second-sale	Shop door	841.0	30.0	176.0	112.505	Primary	0	Cheese400	Cheese600	button	0.960
+1136x640	second-sale	Order	695.262	374.925	192.0	112.505	Card	0	Cream100	Cocoa300	button	0.960
+1136x640	third-order	Recipes	248.18	30.0	192.0	112.505	Secondary	0	Cream50	Cream200	button	0.960
+1136x640	third-order	Batch	125.609	30.0	112.505	112.505	Secondary	0	Cream50	Cream200	button	0.960
+1136x640	third-order	Shop door	841.0	30.0	176.0	112.505	Primary	0	Cheese400	Cheese600	button	0.960
+1136x640	auto-sale	Recipes	248.18	30.0	192.0	112.505	Secondary	0	Cream50	Cream200	button	0.960
+1136x640	auto-sale	Batch	125.609	30.0	112.505	112.505	Secondary	0	Cream50	Cream200	button	0.960
+1136x640	auto-sale	Shop door	841.0	30.0	176.0	112.505	Primary	0	Cheese400	Cheese600	button	0.960
+1136x640	auto-sale	Order	695.262	374.925	192.0	112.505	Card	0	Cream100	Cocoa300	button	0.960
+1136x640	auto-again	Recipes	248.18	30.0	192.0	112.505	Secondary	0	Cream50	Cream200	button	0.960
+1136x640	auto-again	Batch	125.609	30.0	112.505	112.505	Secondary	0	Cream50	Cream200	button	0.960
+1136x640	auto-again	Shop door	841.0	30.0	176.0	112.505	Primary	0	Cheese400	Cheese600	button	0.960
+1136x640	auto-again	Order	695.262	374.925	192.0	112.505	Card	0	Cream100	Cocoa300	button	0.960
+1136x640	auto-third	Recipes	248.18	30.0	192.0	112.505	Secondary	0	Cream50	Cream200	button	0.960
+1136x640	auto-third	Batch	125.609	30.0	112.505	112.505	Secondary	0	Cream50	Cream200	button	0.960
+1136x640	auto-third	Shop door	841.0	30.0	176.0	112.505	Primary	0	Cream100	Cocoa300	button	0.960
+1136x640	auto-third	Order	695.262	374.925	192.0	112.505	Card	0	Cream100	Cocoa300	button	0.960
+1136x640	new-goal	Recipes	248.18	30.0	192.0	112.505	Secondary	0	Cream50	Cream200	button	0.960
+1136x640	new-goal	Batch	125.609	30.0	112.505	112.505	Secondary	0	Cream50	Cream200	button	0.960
+1136x640	new-goal	Shop door	841.0	30.0	176.0	112.505	Primary	0	Cheese400	Cheese600	button	0.960
+1136x640	new-goal	Order	695.262	374.925	192.0	112.505	Card	0	Cream100	Cocoa300	button	0.960
+1136x640	press	Recipes	248.18	30.0	192.0	112.505	Secondary	0	Cream50	Cream200	locked	1.000
+1136x640	press	Batch	125.609	30.0	112.505	112.505	Secondary	0	Cream50	Cream200	locked	1.000
+1136x640	press	Shop door	841.0	30.0	176.0	112.505	Primary	0	Cheese400	Cheese600	held	0.960
+1136x640	accepted	Recipes	248.18	30.0	192.0	112.505	Secondary	0	Cream50	Cream200	button	0.960
+1136x640	accepted	Batch	125.609	30.0	112.505	112.505	Secondary	0	Cream50	Cream200	button	0.960
+1136x640	accepted	Shop door	841.0	30.0	176.0	112.505	Primary	0	Cheese400	Cheese600	button	0.960
+1334x750	first-sale	Recipes	406.037	35.0	203.416	112.528	Secondary	0	Cream50	Cream200	button	0.960
+1334x750	first-sale	Batch	281.701	35.0	112.528	112.528	Secondary	0	Cream50	Cream200	button	0.960
+1334x750	first-sale	Shop door	1020.24	35.0	194.76	112.528	Primary	0	Cheese400	Cheese600	button	0.960
+1334x750	first-sale	Order	756.789	478.135	320.89	112.528	Card	0	Cream100	Cocoa300	button	0.960
+1334x750	next-sale	Recipes	406.037	35.0	203.416	112.528	Secondary	0	Cream50	Cream200	button	0.960
+1334x750	next-sale	Batch	281.701	35.0	112.528	112.528	Secondary	0	Cream50	Cream200	button	0.960
+1334x750	next-sale	Shop door	1020.24	35.0	194.76	112.528	Primary	0	Cheese400	Cheese600	button	0.960
+1334x750	second-full	Recipes	406.037	35.0	203.416	112.528	Secondary	0	Cream50	Cream200	button	0.960
+1334x750	second-full	Batch	281.701	35.0	112.528	112.528	Secondary	0	Cream50	Cream200	button	0.960
+1334x750	second-full	Shop door	1020.24	35.0	194.76	112.528	Primary	0	Cheese400	Cheese600	button	0.960
+1334x750	second-full	Order	756.789	478.135	320.89	112.528	Card	0	Cream100	Cocoa300	button	0.960
+1334x750	second-sale	Recipes	406.037	35.0	203.416	112.528	Secondary	0	Cream50	Cream200	button	0.960
+1334x750	second-sale	Batch	281.701	35.0	112.528	112.528	Secondary	0	Cream50	Cream200	button	0.960
+1334x750	second-sale	Shop door	1020.24	35.0	194.76	112.528	Primary	0	Cheese400	Cheese600	button	0.960
+1334x750	second-sale	Order	756.789	478.135	320.89	112.528	Card	0	Cream100	Cocoa300	button	0.960
+1334x750	third-order	Recipes	406.037	35.0	203.416	112.528	Secondary	0	Cream50	Cream200	button	0.960
+1334x750	third-order	Batch	281.701	35.0	112.528	112.528	Secondary	0	Cream50	Cream200	button	0.960
+1334x750	third-order	Shop door	1020.24	35.0	194.76	112.528	Primary	0	Cheese400	Cheese600	button	0.960
+1334x750	auto-sale	Recipes	406.037	35.0	203.416	112.528	Secondary	0	Cream50	Cream200	button	0.960
+1334x750	auto-sale	Batch	281.701	35.0	112.528	112.528	Secondary	0	Cream50	Cream200	button	0.960
+1334x750	auto-sale	Shop door	1020.24	35.0	194.76	112.528	Primary	0	Cheese400	Cheese600	button	0.960
+1334x750	auto-sale	Order	756.789	478.135	320.89	112.528	Card	0	Cream100	Cocoa300	button	0.960
+1334x750	auto-again	Recipes	406.037	35.0	203.416	112.528	Secondary	0	Cream50	Cream200	button	0.960
+1334x750	auto-again	Batch	281.701	35.0	112.528	112.528	Secondary	0	Cream50	Cream200	button	0.960
+1334x750	auto-again	Shop door	1020.24	35.0	194.76	112.528	Primary	0	Cheese400	Cheese600	button	0.960
+1334x750	auto-again	Order	756.789	478.135	320.89	112.528	Card	0	Cream100	Cocoa300	button	0.960
+1334x750	auto-third	Recipes	406.037	35.0	203.416	112.528	Secondary	0	Cream50	Cream200	button	0.960
+1334x750	auto-third	Batch	281.701	35.0	112.528	112.528	Secondary	0	Cream50	Cream200	button	0.960
+1334x750	auto-third	Shop door	1020.24	35.0	194.76	112.528	Primary	0	Cream100	Cocoa300	button	0.960
+1334x750	auto-third	Order	756.789	478.135	320.89	112.528	Card	0	Cream100	Cocoa300	button	0.960
+1334x750	new-goal	Recipes	406.037	35.0	203.416	112.528	Secondary	0	Cream50	Cream200	button	0.960
+1334x750	new-goal	Batch	281.701	35.0	112.528	112.528	Secondary	0	Cream50	Cream200	button	0.960
+1334x750	new-goal	Shop door	1020.24	35.0	194.76	112.528	Primary	0	Cheese400	Cheese600	button	0.960
+1334x750	new-goal	Order	756.789	478.135	320.89	112.528	Card	0	Cream100	Cocoa300	button	0.960
+1334x750	press	Recipes	406.037	35.0	203.416	112.528	Secondary	0	Cream50	Cream200	locked	1.000
+1334x750	press	Batch	281.701	35.0	112.528	112.528	Secondary	0	Cream50	Cream200	locked	1.000
+1334x750	press	Shop door	1020.24	35.0	194.76	112.528	Primary	0	Cheese400	Cheese600	held	0.960
+1334x750	accepted	Recipes	406.037	35.0	203.416	112.528	Secondary	0	Cream50	Cream200	button	0.960
+1334x750	accepted	Batch	281.701	35.0	112.528	112.528	Secondary	0	Cream50	Cream200	button	0.960
+1334x750	accepted	Shop door	1020.24	35.0	194.76	112.528	Primary	0	Cheese400	Cheese600	button	0.960
+1792x828	first-sale	Recipes	842.904	84.0	203.375	112.505	Secondary	0	Cream50	Cream200	button	0.960
+1792x828	first-sale	Batch	716.018	84.0	112.505	112.505	Secondary	0	Cream50	Cream200	button	0.960
+1792x828	first-sale	Shop door	1467.279	84.0	194.721	112.505	Primary	0	Cheese400	Cheese600	button	0.960
+1792x828	first-sale	Order	1019.332	546.609	354.825	112.505	Card	0	Cream100	Cocoa300	button	0.960
+1792x828	next-sale	Recipes	842.904	84.0	203.375	112.505	Secondary	0	Cream50	Cream200	button	0.960
+1792x828	next-sale	Batch	716.018	84.0	112.505	112.505	Secondary	0	Cream50	Cream200	button	0.960
+1792x828	next-sale	Shop door	1467.279	84.0	194.721	112.505	Primary	0	Cheese400	Cheese600	button	0.960
+1792x828	second-full	Recipes	842.904	84.0	203.375	112.505	Secondary	0	Cream50	Cream200	button	0.960
+1792x828	second-full	Batch	716.018	84.0	112.505	112.505	Secondary	0	Cream50	Cream200	button	0.960
+1792x828	second-full	Shop door	1467.279	84.0	194.721	112.505	Primary	0	Cheese400	Cheese600	button	0.960
+1792x828	second-full	Order	1019.332	546.609	354.825	112.505	Card	0	Cream100	Cocoa300	button	0.960
+1792x828	second-sale	Recipes	842.904	84.0	203.375	112.505	Secondary	0	Cream50	Cream200	button	0.960
+1792x828	second-sale	Batch	716.018	84.0	112.505	112.505	Secondary	0	Cream50	Cream200	button	0.960
+1792x828	second-sale	Shop door	1467.279	84.0	194.721	112.505	Primary	0	Cheese400	Cheese600	button	0.960
+1792x828	second-sale	Order	1019.332	546.609	354.825	112.505	Card	0	Cream100	Cocoa300	button	0.960
+1792x828	third-order	Recipes	842.904	84.0	203.375	112.505	Secondary	0	Cream50	Cream200	button	0.960
+1792x828	third-order	Batch	716.018	84.0	112.505	112.505	Secondary	0	Cream50	Cream200	button	0.960
+1792x828	third-order	Shop door	1467.279	84.0	194.721	112.505	Primary	0	Cheese400	Cheese600	button	0.960
+1792x828	auto-sale	Recipes	842.904	84.0	203.375	112.505	Secondary	0	Cream50	Cream200	button	0.960
+1792x828	auto-sale	Batch	716.018	84.0	112.505	112.505	Secondary	0	Cream50	Cream200	button	0.960
+1792x828	auto-sale	Shop door	1467.279	84.0	194.721	112.505	Primary	0	Cheese400	Cheese600	button	0.960
+1792x828	auto-sale	Order	1019.332	546.609	354.825	112.505	Card	0	Cream100	Cocoa300	button	0.960
+1792x828	auto-again	Recipes	842.904	84.0	203.375	112.505	Secondary	0	Cream50	Cream200	button	0.960
+1792x828	auto-again	Batch	716.018	84.0	112.505	112.505	Secondary	0	Cream50	Cream200	button	0.960
+1792x828	auto-again	Shop door	1467.279	84.0	194.721	112.505	Primary	0	Cheese400	Cheese600	button	0.960
+1792x828	auto-again	Order	1019.332	546.609	354.825	112.505	Card	0	Cream100	Cocoa300	button	0.960
+1792x828	auto-third	Recipes	842.904	84.0	203.375	112.505	Secondary	0	Cream50	Cream200	button	0.960
+1792x828	auto-third	Batch	716.018	84.0	112.505	112.505	Secondary	0	Cream50	Cream200	button	0.960
+1792x828	auto-third	Shop door	1467.279	84.0	194.721	112.505	Primary	0	Cream100	Cocoa300	button	0.960
+1792x828	auto-third	Order	1019.332	546.609	354.825	112.505	Card	0	Cream100	Cocoa300	button	0.960
+1792x828	new-goal	Recipes	842.904	84.0	203.375	112.505	Secondary	0	Cream50	Cream200	button	0.960
+1792x828	new-goal	Batch	716.018	84.0	112.505	112.505	Secondary	0	Cream50	Cream200	button	0.960
+1792x828	new-goal	Shop door	1467.279	84.0	194.721	112.505	Primary	0	Cheese400	Cheese600	button	0.960
+1792x828	new-goal	Order	1019.332	546.609	354.825	112.505	Card	0	Cream100	Cocoa300	button	0.960
+1792x828	press	Recipes	842.904	84.0	203.375	112.505	Secondary	0	Cream50	Cream200	locked	1.000
+1792x828	press	Batch	716.018	84.0	112.505	112.505	Secondary	0	Cream50	Cream200	locked	1.000
+1792x828	press	Shop door	1467.279	84.0	194.721	112.505	Primary	0	Cheese400	Cheese600	held	0.960
+1792x828	accepted	Recipes	842.904	84.0	203.375	112.505	Secondary	0	Cream50	Cream200	button	0.960
+1792x828	accepted	Batch	716.018	84.0	112.505	112.505	Secondary	0	Cream50	Cream200	button	0.960
+1792x828	accepted	Shop door	1467.279	84.0	194.721	112.505	Primary	0	Cheese400	Cheese600	button	0.960
+1920x1080	first-sale	Recipes	1124.0	49.0	188.0	72.0	Secondary	0	Cream50	Cream200	button	0.960
+1920x1080	first-sale	Batch	1003.0	49.0	104.0	72.0	Secondary	0	Cream50	Cream200	button	0.960
+1920x1080	first-sale	Shop door	1680.0	49.0	180.0	72.0	Primary	0	Cheese400	Cheese600	button	0.960
+1920x1080	first-sale	Order	1209.237	874.0	328.0	72.0	Card	0	Cream100	Cocoa300	button	0.960
+1920x1080	next-sale	Recipes	1124.0	49.0	188.0	72.0	Secondary	0	Cream50	Cream200	button	0.960
+1920x1080	next-sale	Batch	1003.0	49.0	104.0	72.0	Secondary	0	Cream50	Cream200	button	0.960
+1920x1080	next-sale	Shop door	1680.0	49.0	180.0	72.0	Primary	0	Cheese400	Cheese600	button	0.960
+1920x1080	second-full	Recipes	1124.0	49.0	188.0	72.0	Secondary	0	Cream50	Cream200	button	0.960
+1920x1080	second-full	Batch	1003.0	49.0	104.0	72.0	Secondary	0	Cream50	Cream200	button	0.960
+1920x1080	second-full	Shop door	1680.0	49.0	180.0	72.0	Primary	0	Cheese400	Cheese600	button	0.960
+1920x1080	second-full	Order	1209.237	874.0	328.0	72.0	Card	0	Cream100	Cocoa300	button	0.960
+1920x1080	second-sale	Recipes	1124.0	49.0	188.0	72.0	Secondary	0	Cream50	Cream200	button	0.960
+1920x1080	second-sale	Batch	1003.0	49.0	104.0	72.0	Secondary	0	Cream50	Cream200	button	0.960
+1920x1080	second-sale	Shop door	1680.0	49.0	180.0	72.0	Primary	0	Cheese400	Cheese600	button	0.960
+1920x1080	second-sale	Order	1209.237	874.0	328.0	72.0	Card	0	Cream100	Cocoa300	button	0.960
+1920x1080	third-order	Recipes	1124.0	49.0	188.0	72.0	Secondary	0	Cream50	Cream200	button	0.960
+1920x1080	third-order	Batch	1003.0	49.0	104.0	72.0	Secondary	0	Cream50	Cream200	button	0.960
+1920x1080	third-order	Shop door	1680.0	49.0	180.0	72.0	Primary	0	Cheese400	Cheese600	button	0.960
+1920x1080	auto-sale	Recipes	1124.0	49.0	188.0	72.0	Secondary	0	Cream50	Cream200	button	0.960
+1920x1080	auto-sale	Batch	1003.0	49.0	104.0	72.0	Secondary	0	Cream50	Cream200	button	0.960
+1920x1080	auto-sale	Shop door	1680.0	49.0	180.0	72.0	Primary	0	Cheese400	Cheese600	button	0.960
+1920x1080	auto-sale	Order	1209.237	874.0	328.0	72.0	Card	0	Cream100	Cocoa300	button	0.960
+1920x1080	auto-again	Recipes	1124.0	49.0	188.0	72.0	Secondary	0	Cream50	Cream200	button	0.960
+1920x1080	auto-again	Batch	1003.0	49.0	104.0	72.0	Secondary	0	Cream50	Cream200	button	0.960
+1920x1080	auto-again	Shop door	1680.0	49.0	180.0	72.0	Primary	0	Cheese400	Cheese600	button	0.960
+1920x1080	auto-again	Order	1209.237	874.0	328.0	72.0	Card	0	Cream100	Cocoa300	button	0.960
+1920x1080	auto-third	Recipes	1124.0	49.0	188.0	72.0	Secondary	0	Cream50	Cream200	button	0.960
+1920x1080	auto-third	Batch	1003.0	49.0	104.0	72.0	Secondary	0	Cream50	Cream200	button	0.960
+1920x1080	auto-third	Shop door	1680.0	49.0	180.0	72.0	Primary	0	Cream100	Cocoa300	button	0.960
+1920x1080	auto-third	Order	1209.237	874.0	328.0	72.0	Card	0	Cream100	Cocoa300	button	0.960
+1920x1080	new-goal	Recipes	1124.0	49.0	188.0	72.0	Secondary	0	Cream50	Cream200	button	0.960
+1920x1080	new-goal	Batch	1003.0	49.0	104.0	72.0	Secondary	0	Cream50	Cream200	button	0.960
+1920x1080	new-goal	Shop door	1680.0	49.0	180.0	72.0	Primary	0	Cheese400	Cheese600	button	0.960
+1920x1080	new-goal	Order	1209.237	874.0	328.0	72.0	Card	0	Cream100	Cocoa300	button	0.960
+1920x1080	press	Recipes	1124.0	49.0	188.0	72.0	Secondary	0	Cream50	Cream200	locked	1.000
+1920x1080	press	Batch	1003.0	49.0	104.0	72.0	Secondary	0	Cream50	Cream200	locked	1.000
+1920x1080	press	Shop door	1680.0	49.0	180.0	72.0	Primary	0	Cheese400	Cheese600	held	0.960
+1920x1080	accepted	Recipes	1124.0	49.0	188.0	72.0	Secondary	0	Cream50	Cream200	button	0.960
+1920x1080	accepted	Batch	1003.0	49.0	104.0	72.0	Secondary	0	Cream50	Cream200	button	0.960
+1920x1080	accepted	Shop door	1680.0	49.0	180.0	72.0	Primary	0	Cheese400	Cheese600	button	0.960
+2340x1080	first-sale	Recipes	917.557	117.0	305.333	168.907	Secondary	0	Cream50	Cream200	button	0.960
+2340x1080	first-sale	Batch	729.882	117.0	168.908	168.907	Secondary	0	Cream50	Cream200	button	0.960
+2340x1080	first-sale	Shop door	1843.66	117.0	292.34	168.907	Primary	0	Cheese400	Cheese600	button	0.960
+2340x1080	first-sale	Order	1302.669	669.418	532.708	168.908	Card	0	Cream100	Cocoa300	button	0.960
+2340x1080	next-sale	Recipes	917.557	117.0	305.333	168.907	Secondary	0	Cream50	Cream200	button	0.960
+2340x1080	next-sale	Batch	729.882	117.0	168.908	168.907	Secondary	0	Cream50	Cream200	button	0.960
+2340x1080	next-sale	Shop door	1843.66	117.0	292.34	168.907	Primary	0	Cheese400	Cheese600	button	0.960
+2340x1080	second-full	Recipes	917.557	117.0	305.333	168.907	Secondary	0	Cream50	Cream200	button	0.960
+2340x1080	second-full	Batch	729.882	117.0	168.908	168.907	Secondary	0	Cream50	Cream200	button	0.960
+2340x1080	second-full	Shop door	1843.66	117.0	292.34	168.907	Primary	0	Cheese400	Cheese600	button	0.960
+2340x1080	second-full	Order	1302.669	669.418	532.708	168.908	Card	0	Cream100	Cocoa300	button	0.960
+2340x1080	second-sale	Recipes	917.557	117.0	305.333	168.907	Secondary	0	Cream50	Cream200	button	0.960
+2340x1080	second-sale	Batch	729.882	117.0	168.908	168.907	Secondary	0	Cream50	Cream200	button	0.960
+2340x1080	second-sale	Shop door	1843.66	117.0	292.34	168.907	Primary	0	Cheese400	Cheese600	button	0.960
+2340x1080	second-sale	Order	1302.669	669.418	532.708	168.908	Card	0	Cream100	Cocoa300	button	0.960
+2340x1080	third-order	Recipes	917.557	117.0	305.333	168.907	Secondary	0	Cream50	Cream200	button	0.960
+2340x1080	third-order	Batch	729.882	117.0	168.908	168.907	Secondary	0	Cream50	Cream200	button	0.960
+2340x1080	third-order	Shop door	1843.66	117.0	292.34	168.907	Primary	0	Cheese400	Cheese600	button	0.960
+2340x1080	auto-sale	Recipes	917.557	117.0	305.333	168.907	Secondary	0	Cream50	Cream200	button	0.960
+2340x1080	auto-sale	Batch	729.882	117.0	168.908	168.907	Secondary	0	Cream50	Cream200	button	0.960
+2340x1080	auto-sale	Shop door	1843.66	117.0	292.34	168.907	Primary	0	Cheese400	Cheese600	button	0.960
+2340x1080	auto-sale	Order	1302.669	669.418	532.708	168.908	Card	0	Cream100	Cocoa300	button	0.960
+2340x1080	auto-again	Recipes	917.557	117.0	305.333	168.907	Secondary	0	Cream50	Cream200	button	0.960
+2340x1080	auto-again	Batch	729.882	117.0	168.908	168.907	Secondary	0	Cream50	Cream200	button	0.960
+2340x1080	auto-again	Shop door	1843.66	117.0	292.34	168.907	Primary	0	Cheese400	Cheese600	button	0.960
+2340x1080	auto-again	Order	1302.669	669.418	532.708	168.908	Card	0	Cream100	Cocoa300	button	0.960
+2340x1080	auto-third	Recipes	917.557	117.0	305.333	168.907	Secondary	0	Cream50	Cream200	button	0.960
+2340x1080	auto-third	Batch	729.882	117.0	168.908	168.907	Secondary	0	Cream50	Cream200	button	0.960
+2340x1080	auto-third	Shop door	1843.66	117.0	292.34	168.907	Primary	0	Cream100	Cocoa300	button	0.960
+2340x1080	auto-third	Order	1302.669	669.418	532.708	168.908	Card	0	Cream100	Cocoa300	button	0.960
+2340x1080	new-goal	Recipes	917.557	117.0	305.333	168.907	Secondary	0	Cream50	Cream200	button	0.960
+2340x1080	new-goal	Batch	729.882	117.0	168.908	168.907	Secondary	0	Cream50	Cream200	button	0.960
+2340x1080	new-goal	Shop door	1843.66	117.0	292.34	168.907	Primary	0	Cheese400	Cheese600	button	0.960
+2340x1080	new-goal	Order	1302.669	669.418	532.708	168.908	Card	0	Cream100	Cocoa300	button	0.960
+2340x1080	press	Recipes	917.557	117.0	305.333	168.907	Secondary	0	Cream50	Cream200	locked	1.000
+2340x1080	press	Batch	729.882	117.0	168.908	168.907	Secondary	0	Cream50	Cream200	locked	1.000
+2340x1080	press	Shop door	1843.66	117.0	292.34	168.907	Primary	0	Cheese400	Cheese600	held	0.960
+2340x1080	accepted	Recipes	917.557	117.0	305.333	168.907	Secondary	0	Cream50	Cream200	button	0.960
+2340x1080	accepted	Batch	729.882	117.0	168.908	168.907	Secondary	0	Cream50	Cream200	button	0.960
+2340x1080	accepted	Shop door	1843.66	117.0	292.34	168.907	Primary	0	Cheese400	Cheese600	button	0.960
+2360x1640	first-sale	Recipes	1235.474	107.0	256.846	112.029	Secondary	0	Cream50	Cream200	button	0.960
+2360x1640	first-sale	Batch	1070.163	107.0	142.085	112.029	Secondary	0	Cream50	Cream200	button	0.960
+2360x1640	first-sale	Shop door	1995.083	107.0	245.917	112.029	Primary	0	Cheese400	Cheese600	button	0.960
+2360x1640	first-sale	Order	1560.493	1305.717	448.115	112.029	Card	0	Cream100	Cocoa300	button	0.960
+2360x1640	next-sale	Recipes	1235.474	107.0	256.846	112.029	Secondary	0	Cream50	Cream200	button	0.960
+2360x1640	next-sale	Batch	1070.163	107.0	142.085	112.029	Secondary	0	Cream50	Cream200	button	0.960
+2360x1640	next-sale	Shop door	1995.083	107.0	245.917	112.029	Primary	0	Cheese400	Cheese600	button	0.960
+2360x1640	second-full	Recipes	1235.474	107.0	256.846	112.029	Secondary	0	Cream50	Cream200	button	0.960
+2360x1640	second-full	Batch	1070.163	107.0	142.085	112.029	Secondary	0	Cream50	Cream200	button	0.960
+2360x1640	second-full	Shop door	1995.083	107.0	245.917	112.029	Primary	0	Cheese400	Cheese600	button	0.960
+2360x1640	second-full	Order	1560.493	1305.717	448.115	112.029	Card	0	Cream100	Cocoa300	button	0.960
+2360x1640	second-sale	Recipes	1235.474	107.0	256.846	112.029	Secondary	0	Cream50	Cream200	button	0.960
+2360x1640	second-sale	Batch	1070.163	107.0	142.085	112.029	Secondary	0	Cream50	Cream200	button	0.960
+2360x1640	second-sale	Shop door	1995.083	107.0	245.917	112.029	Primary	0	Cheese400	Cheese600	button	0.960
+2360x1640	second-sale	Order	1560.493	1305.717	448.115	112.029	Card	0	Cream100	Cocoa300	button	0.960
+2360x1640	third-order	Recipes	1235.474	107.0	256.846	112.029	Secondary	0	Cream50	Cream200	button	0.960
+2360x1640	third-order	Batch	1070.163	107.0	142.085	112.029	Secondary	0	Cream50	Cream200	button	0.960
+2360x1640	third-order	Shop door	1995.083	107.0	245.917	112.029	Primary	0	Cheese400	Cheese600	button	0.960
+2360x1640	auto-sale	Recipes	1235.474	107.0	256.846	112.029	Secondary	0	Cream50	Cream200	button	0.960
+2360x1640	auto-sale	Batch	1070.163	107.0	142.085	112.029	Secondary	0	Cream50	Cream200	button	0.960
+2360x1640	auto-sale	Shop door	1995.083	107.0	245.917	112.029	Primary	0	Cheese400	Cheese600	button	0.960
+2360x1640	auto-sale	Order	1560.493	1305.717	448.115	112.029	Card	0	Cream100	Cocoa300	button	0.960
+2360x1640	auto-again	Recipes	1235.474	107.0	256.846	112.029	Secondary	0	Cream50	Cream200	button	0.960
+2360x1640	auto-again	Batch	1070.163	107.0	142.085	112.029	Secondary	0	Cream50	Cream200	button	0.960
+2360x1640	auto-again	Shop door	1995.083	107.0	245.917	112.029	Primary	0	Cheese400	Cheese600	button	0.960
+2360x1640	auto-again	Order	1560.493	1305.717	448.115	112.029	Card	0	Cream100	Cocoa300	button	0.960
+2360x1640	auto-third	Recipes	1235.474	107.0	256.846	112.029	Secondary	0	Cream50	Cream200	button	0.960
+2360x1640	auto-third	Batch	1070.163	107.0	142.085	112.029	Secondary	0	Cream50	Cream200	button	0.960
+2360x1640	auto-third	Shop door	1995.083	107.0	245.917	112.029	Primary	0	Cream100	Cocoa300	button	0.960
+2360x1640	auto-third	Order	1560.493	1305.717	448.115	112.029	Card	0	Cream100	Cocoa300	button	0.960
+2360x1640	new-goal	Recipes	1235.474	107.0	256.846	112.029	Secondary	0	Cream50	Cream200	button	0.960
+2360x1640	new-goal	Batch	1070.163	107.0	142.085	112.029	Secondary	0	Cream50	Cream200	button	0.960
+2360x1640	new-goal	Shop door	1995.083	107.0	245.917	112.029	Primary	0	Cheese400	Cheese600	button	0.960
+2360x1640	new-goal	Order	1560.493	1305.717	448.115	112.029	Card	0	Cream100	Cocoa300	button	0.960
+2360x1640	press	Recipes	1235.474	107.0	256.846	112.029	Secondary	0	Cream50	Cream200	locked	1.000
+2360x1640	press	Batch	1070.163	107.0	142.085	112.029	Secondary	0	Cream50	Cream200	locked	1.000
+2360x1640	press	Shop door	1995.083	107.0	245.917	112.029	Primary	0	Cheese400	Cheese600	held	0.960
+2360x1640	accepted	Recipes	1235.474	107.0	256.846	112.029	Secondary	0	Cream50	Cream200	button	0.960
+2360x1640	accepted	Batch	1070.163	107.0	142.085	112.029	Secondary	0	Cream50	Cream200	button	0.960
+2360x1640	accepted	Shop door	1995.083	107.0	245.917	112.029	Primary	0	Cheese400	Cheese600	button	0.960
+2436x1125	first-sale	Recipes	1024.871	120.0	305.488	168.993	Secondary	0	Cream50	Cream200	button	0.960
+2436x1125	first-sale	Batch	836.334	120.0	168.993	168.993	Secondary	0	Cream50	Cream200	button	0.960
+2436x1125	first-sale	Shop door	1954.512	120.0	292.489	168.993	Primary	0	Cheese400	Cheese600	button	0.960
+2436x1125	first-sale	Order	1357.86	710.47	532.979	168.993	Card	0	Cream100	Cocoa300	button	0.960
+2436x1125	next-sale	Recipes	1024.871	120.0	305.488	168.993	Secondary	0	Cream50	Cream200	button	0.960
+2436x1125	next-sale	Batch	836.334	120.0	168.993	168.993	Secondary	0	Cream50	Cream200	button	0.960
+2436x1125	next-sale	Shop door	1954.512	120.0	292.489	168.993	Primary	0	Cheese400	Cheese600	button	0.960
+2436x1125	second-full	Recipes	1024.871	120.0	305.488	168.993	Secondary	0	Cream50	Cream200	button	0.960
+2436x1125	second-full	Batch	836.334	120.0	168.993	168.993	Secondary	0	Cream50	Cream200	button	0.960
+2436x1125	second-full	Shop door	1954.512	120.0	292.489	168.993	Primary	0	Cheese400	Cheese600	button	0.960
+2436x1125	second-full	Order	1357.86	710.47	532.979	168.993	Card	0	Cream100	Cocoa300	button	0.960
+2436x1125	second-sale	Recipes	1024.871	120.0	305.488	168.993	Secondary	0	Cream50	Cream200	button	0.960
+2436x1125	second-sale	Batch	836.334	120.0	168.993	168.993	Secondary	0	Cream50	Cream200	button	0.960
+2436x1125	second-sale	Shop door	1954.512	120.0	292.489	168.993	Primary	0	Cheese400	Cheese600	button	0.960
+2436x1125	second-sale	Order	1357.86	710.47	532.979	168.993	Card	0	Cream100	Cocoa300	button	0.960
+2436x1125	third-order	Recipes	1024.871	120.0	305.488	168.993	Secondary	0	Cream50	Cream200	button	0.960
+2436x1125	third-order	Batch	836.334	120.0	168.993	168.993	Secondary	0	Cream50	Cream200	button	0.960
+2436x1125	third-order	Shop door	1954.512	120.0	292.489	168.993	Primary	0	Cheese400	Cheese600	button	0.960
+2436x1125	auto-sale	Recipes	1024.871	120.0	305.488	168.993	Secondary	0	Cream50	Cream200	button	0.960
+2436x1125	auto-sale	Batch	836.334	120.0	168.993	168.993	Secondary	0	Cream50	Cream200	button	0.960
+2436x1125	auto-sale	Shop door	1954.512	120.0	292.489	168.993	Primary	0	Cheese400	Cheese600	button	0.960
+2436x1125	auto-sale	Order	1357.86	710.47	532.979	168.993	Card	0	Cream100	Cocoa300	button	0.960
+2436x1125	auto-again	Recipes	1024.871	120.0	305.488	168.993	Secondary	0	Cream50	Cream200	button	0.960
+2436x1125	auto-again	Batch	836.334	120.0	168.993	168.993	Secondary	0	Cream50	Cream200	button	0.960
+2436x1125	auto-again	Shop door	1954.512	120.0	292.489	168.993	Primary	0	Cheese400	Cheese600	button	0.960
+2436x1125	auto-again	Order	1357.86	710.47	532.979	168.993	Card	0	Cream100	Cocoa300	button	0.960
+2436x1125	auto-third	Recipes	1024.871	120.0	305.488	168.993	Secondary	0	Cream50	Cream200	button	0.960
+2436x1125	auto-third	Batch	836.334	120.0	168.993	168.993	Secondary	0	Cream50	Cream200	button	0.960
+2436x1125	auto-third	Shop door	1954.512	120.0	292.489	168.993	Primary	0	Cream100	Cocoa300	button	0.960
+2436x1125	auto-third	Order	1357.86	710.47	532.979	168.993	Card	0	Cream100	Cocoa300	button	0.960
+2436x1125	new-goal	Recipes	1024.871	120.0	305.488	168.993	Secondary	0	Cream50	Cream200	button	0.960
+2436x1125	new-goal	Batch	836.334	120.0	168.993	168.993	Secondary	0	Cream50	Cream200	button	0.960
+2436x1125	new-goal	Shop door	1954.512	120.0	292.489	168.993	Primary	0	Cheese400	Cheese600	button	0.960
+2436x1125	new-goal	Order	1357.86	710.47	532.979	168.993	Card	0	Cream100	Cocoa300	button	0.960
+2436x1125	press	Recipes	1024.871	120.0	305.488	168.993	Secondary	0	Cream50	Cream200	locked	1.000
+2436x1125	press	Batch	836.334	120.0	168.993	168.993	Secondary	0	Cream50	Cream200	locked	1.000
+2436x1125	press	Shop door	1954.512	120.0	292.489	168.993	Primary	0	Cheese400	Cheese600	held	0.960
+2436x1125	accepted	Recipes	1024.871	120.0	305.488	168.993	Secondary	0	Cream50	Cream200	button	0.960
+2436x1125	accepted	Batch	836.334	120.0	168.993	168.993	Secondary	0	Cream50	Cream200	button	0.960
+2436x1125	accepted	Shop door	1954.512	120.0	292.489	168.993	Primary	0	Cheese400	Cheese600	button	0.960
+2556x1179	first-sale	Recipes	1095.561	122.0	305.09	168.773	Secondary	0	Cream50	Cream200	button	0.960
+2556x1179	first-sale	Batch	906.294	122.0	168.773	168.773	Secondary	0	Cream50	Cream200	button	0.960
+2556x1179	first-sale	Shop door	2027.893	122.0	292.107	168.773	Primary	0	Cheese400	Cheese600	button	0.960
+2556x1179	first-sale	Order	1438.87	761.96	532.284	168.773	Card	0	Cream100	Cocoa300	button	0.960
+2556x1179	next-sale	Recipes	1095.561	122.0	305.09	168.773	Secondary	0	Cream50	Cream200	button	0.960
+2556x1179	next-sale	Batch	906.294	122.0	168.773	168.773	Secondary	0	Cream50	Cream200	button	0.960
+2556x1179	next-sale	Shop door	2027.893	122.0	292.107	168.773	Primary	0	Cheese400	Cheese600	button	0.960
+2556x1179	second-full	Recipes	1095.561	122.0	305.09	168.773	Secondary	0	Cream50	Cream200	button	0.960
+2556x1179	second-full	Batch	906.294	122.0	168.773	168.773	Secondary	0	Cream50	Cream200	button	0.960
+2556x1179	second-full	Shop door	2027.893	122.0	292.107	168.773	Primary	0	Cheese400	Cheese600	button	0.960
+2556x1179	second-full	Order	1438.87	761.96	532.284	168.773	Card	0	Cream100	Cocoa300	button	0.960
+2556x1179	second-sale	Recipes	1095.561	122.0	305.09	168.773	Secondary	0	Cream50	Cream200	button	0.960
+2556x1179	second-sale	Batch	906.294	122.0	168.773	168.773	Secondary	0	Cream50	Cream200	button	0.960
+2556x1179	second-sale	Shop door	2027.893	122.0	292.107	168.773	Primary	0	Cheese400	Cheese600	button	0.960
+2556x1179	second-sale	Order	1438.87	761.96	532.284	168.773	Card	0	Cream100	Cocoa300	button	0.960
+2556x1179	third-order	Recipes	1095.561	122.0	305.09	168.773	Secondary	0	Cream50	Cream200	button	0.960
+2556x1179	third-order	Batch	906.294	122.0	168.773	168.773	Secondary	0	Cream50	Cream200	button	0.960
+2556x1179	third-order	Shop door	2027.893	122.0	292.107	168.773	Primary	0	Cheese400	Cheese600	button	0.960
+2556x1179	auto-sale	Recipes	1095.561	122.0	305.09	168.773	Secondary	0	Cream50	Cream200	button	0.960
+2556x1179	auto-sale	Batch	906.294	122.0	168.773	168.773	Secondary	0	Cream50	Cream200	button	0.960
+2556x1179	auto-sale	Shop door	2027.893	122.0	292.107	168.773	Primary	0	Cheese400	Cheese600	button	0.960
+2556x1179	auto-sale	Order	1438.87	761.96	532.284	168.773	Card	0	Cream100	Cocoa300	button	0.960
+2556x1179	auto-again	Recipes	1095.561	122.0	305.09	168.773	Secondary	0	Cream50	Cream200	button	0.960
+2556x1179	auto-again	Batch	906.294	122.0	168.773	168.773	Secondary	0	Cream50	Cream200	button	0.960
+2556x1179	auto-again	Shop door	2027.893	122.0	292.107	168.773	Primary	0	Cheese400	Cheese600	button	0.960
+2556x1179	auto-again	Order	1438.87	761.96	532.284	168.773	Card	0	Cream100	Cocoa300	button	0.960
+2556x1179	auto-third	Recipes	1095.561	122.0	305.09	168.773	Secondary	0	Cream50	Cream200	button	0.960
+2556x1179	auto-third	Batch	906.294	122.0	168.773	168.773	Secondary	0	Cream50	Cream200	button	0.960
+2556x1179	auto-third	Shop door	2027.893	122.0	292.107	168.773	Primary	0	Cream100	Cocoa300	button	0.960
+2556x1179	auto-third	Order	1438.87	761.96	532.284	168.773	Card	0	Cream100	Cocoa300	button	0.960
+2556x1179	new-goal	Recipes	1095.561	122.0	305.09	168.773	Secondary	0	Cream50	Cream200	button	0.960
+2556x1179	new-goal	Batch	906.294	122.0	168.773	168.773	Secondary	0	Cream50	Cream200	button	0.960
+2556x1179	new-goal	Shop door	2027.893	122.0	292.107	168.773	Primary	0	Cheese400	Cheese600	button	0.960
+2556x1179	new-goal	Order	1438.87	761.96	532.284	168.773	Card	0	Cream100	Cocoa300	button	0.960
+2556x1179	press	Recipes	1095.561	122.0	305.09	168.773	Secondary	0	Cream50	Cream200	locked	1.000
+2556x1179	press	Batch	906.294	122.0	168.773	168.773	Secondary	0	Cream50	Cream200	locked	1.000
+2556x1179	press	Shop door	2027.893	122.0	292.107	168.773	Primary	0	Cheese400	Cheese600	held	0.960
+2556x1179	accepted	Recipes	1095.561	122.0	305.09	168.773	Secondary	0	Cream50	Cream200	button	0.960
+2556x1179	accepted	Batch	906.294	122.0	168.773	168.773	Secondary	0	Cream50	Cream200	button	0.960
+2556x1179	accepted	Shop door	2027.893	122.0	292.107	168.773	Primary	0	Cheese400	Cheese600	button	0.960
+2622x1206	first-sale	Recipes	1145.812	121.0	305.825	169.18	Secondary	0	Cream50	Cream200	button	0.960
+2622x1206	first-sale	Batch	955.639	121.0	169.18	169.18	Secondary	0	Cream50	Cream200	button	0.960
+2622x1206	first-sale	Shop door	2082.189	121.0	292.811	169.18	Primary	0	Cheese400	Cheese600	button	0.960
+2622x1206	first-sale	Order	1482.707	785.648	533.567	169.18	Card	0	Cream100	Cocoa300	button	0.960
+2622x1206	next-sale	Recipes	1145.812	121.0	305.825	169.18	Secondary	0	Cream50	Cream200	button	0.960
+2622x1206	next-sale	Batch	955.639	121.0	169.18	169.18	Secondary	0	Cream50	Cream200	button	0.960
+2622x1206	next-sale	Shop door	2082.189	121.0	292.811	169.18	Primary	0	Cheese400	Cheese600	button	0.960
+2622x1206	second-full	Recipes	1145.812	121.0	305.825	169.18	Secondary	0	Cream50	Cream200	button	0.960
+2622x1206	second-full	Batch	955.639	121.0	169.18	169.18	Secondary	0	Cream50	Cream200	button	0.960
+2622x1206	second-full	Shop door	2082.189	121.0	292.811	169.18	Primary	0	Cheese400	Cheese600	button	0.960
+2622x1206	second-full	Order	1482.707	785.648	533.567	169.18	Card	0	Cream100	Cocoa300	button	0.960
+2622x1206	second-sale	Recipes	1145.812	121.0	305.825	169.18	Secondary	0	Cream50	Cream200	button	0.960
+2622x1206	second-sale	Batch	955.639	121.0	169.18	169.18	Secondary	0	Cream50	Cream200	button	0.960
+2622x1206	second-sale	Shop door	2082.189	121.0	292.811	169.18	Primary	0	Cheese400	Cheese600	button	0.960
+2622x1206	second-sale	Order	1482.707	785.648	533.567	169.18	Card	0	Cream100	Cocoa300	button	0.960
+2622x1206	third-order	Recipes	1145.812	121.0	305.825	169.18	Secondary	0	Cream50	Cream200	button	0.960
+2622x1206	third-order	Batch	955.639	121.0	169.18	169.18	Secondary	0	Cream50	Cream200	button	0.960
+2622x1206	third-order	Shop door	2082.189	121.0	292.811	169.18	Primary	0	Cheese400	Cheese600	button	0.960
+2622x1206	auto-sale	Recipes	1145.812	121.0	305.825	169.18	Secondary	0	Cream50	Cream200	button	0.960
+2622x1206	auto-sale	Batch	955.639	121.0	169.18	169.18	Secondary	0	Cream50	Cream200	button	0.960
+2622x1206	auto-sale	Shop door	2082.189	121.0	292.811	169.18	Primary	0	Cheese400	Cheese600	button	0.960
+2622x1206	auto-sale	Order	1482.707	785.648	533.567	169.18	Card	0	Cream100	Cocoa300	button	0.960
+2622x1206	auto-again	Recipes	1145.812	121.0	305.825	169.18	Secondary	0	Cream50	Cream200	button	0.960
+2622x1206	auto-again	Batch	955.639	121.0	169.18	169.18	Secondary	0	Cream50	Cream200	button	0.960
+2622x1206	auto-again	Shop door	2082.189	121.0	292.811	169.18	Primary	0	Cheese400	Cheese600	button	0.960
+2622x1206	auto-again	Order	1482.707	785.648	533.567	169.18	Card	0	Cream100	Cocoa300	button	0.960
+2622x1206	auto-third	Recipes	1145.812	121.0	305.825	169.18	Secondary	0	Cream50	Cream200	button	0.960
+2622x1206	auto-third	Batch	955.639	121.0	169.18	169.18	Secondary	0	Cream50	Cream200	button	0.960
+2622x1206	auto-third	Shop door	2082.189	121.0	292.811	169.18	Primary	0	Cream100	Cocoa300	button	0.960
+2622x1206	auto-third	Order	1482.707	785.648	533.567	169.18	Card	0	Cream100	Cocoa300	button	0.960
+2622x1206	new-goal	Recipes	1145.812	121.0	305.825	169.18	Secondary	0	Cream50	Cream200	button	0.960
+2622x1206	new-goal	Batch	955.639	121.0	169.18	169.18	Secondary	0	Cream50	Cream200	button	0.960
+2622x1206	new-goal	Shop door	2082.189	121.0	292.811	169.18	Primary	0	Cheese400	Cheese600	button	0.960
+2622x1206	new-goal	Order	1482.707	785.648	533.567	169.18	Card	0	Cream100	Cocoa300	button	0.960
+2622x1206	press	Recipes	1145.812	121.0	305.825	169.18	Secondary	0	Cream50	Cream200	locked	1.000
+2622x1206	press	Batch	955.639	121.0	169.18	169.18	Secondary	0	Cream50	Cream200	locked	1.000
+2622x1206	press	Shop door	2082.189	121.0	292.811	169.18	Primary	0	Cheese400	Cheese600	held	0.960
+2622x1206	accepted	Recipes	1145.812	121.0	305.825	169.18	Secondary	0	Cream50	Cream200	button	0.960
+2622x1206	accepted	Batch	955.639	121.0	169.18	169.18	Secondary	0	Cream50	Cream200	button	0.960
+2622x1206	accepted	Shop door	2082.189	121.0	292.811	169.18	Primary	0	Cheese400	Cheese600	button	0.960

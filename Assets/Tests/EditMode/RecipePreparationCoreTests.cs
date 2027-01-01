@@ -29,7 +29,7 @@ namespace CheeseCat.Tests
             Assert.That(run.Pending,Is.Zero);
         }
 
-        static ShopRun AfterFirstLoaf(int cash=40,int count=1)
+        static ShopRun AfterFirstLoaf(int cash=40,int count=1,bool duringExit=false)
         {
             var run=Start(cash);
             var s=run.Store;
@@ -38,9 +38,89 @@ namespace CheeseCat.Tests
             Assert.That(s.Step==BakeStep.Dough && s.UseOven());
             s.Advance(s.Remaining);
             Assert.That(s.Step==BakeStep.Ready && s.UseOven() && s.Display());
-            for(int i=0;i<160 && (s.Completed==0 || s.Wanted==Bread.None);i++) s.Advance(50);
+            for(int i=0;i<160 && s.Completed==0;i++) s.Advance(50);
+            Assert.That(s.Served==1 && s.Customer==BuyerStep.Leaving && !s.Automatic);
+            if (duringExit) return run;
+            for(int i=0;i<80 && s.Wanted==Bread.None;i++) s.Advance(50);
             Assert.That(s.Served==1 && s.Wanted==Bread.Croissant && !s.Automatic);
             return run;
+        }
+
+        [Test]
+        public void LeavingCustomerKeepsTheReceiptAndPreviewsOnlyTheNextUnpaidTray()
+        {
+            var run=AfterFirstLoaf(40,1,true);
+            var s=run.Store;
+            Assert.That(s.Customer==BuyerStep.Leaving && s.Wanted==Bread.None && s.Limit==0);
+            var recipe=s.Pinned.Id;
+            var now=run.BatchOffer;
+            Assert.That(now.Suggested && now.ByHand && now.Id==Bread.Croissant && now.Count==1 &&
+                now.Buyers==1 && now.Cost==7 && now.UnitPrice==18);
+            Assert.That(s.Pinned.Id==recipe && s.Materials==5 && s.Cash==45 && s.Sales==10);
+            Assert.That(s.LastSale==Bread.Cheese && s.LastPrice==10 && !s.CanServe);
+            Assert.That(!s.Serve() && !s.Haggle() && !s.LetGo());
+            s.Advance(BakeryBusiness.Exit+1);
+            Assert.That(s.Wanted==Bread.Croissant && now.Matches(run.BatchOffer));
+            Assert.That(run.StartFromOffer(now) && run.Pending==3 && s.Cash==45 && !s.Automatic);
+            Assert.That(!run.StartFromOffer(now) && s.Materials==5 && s.Served==1);
+        }
+
+        [Test]
+        public void TapDuringDepartureStartsOnePickupWithoutReusingThePayment()
+        {
+            var run=AfterFirstLoaf(40,1,true);
+            var s=run.Store;
+            var suggestion=run.BatchOffer;
+            Assert.That(run.PickQuotedRecipe(suggestion) && s.Customer==BuyerStep.Leaving && run.Pending==3);
+            Assert.That(!run.PickQuotedRecipe(suggestion) && !run.SelectPortions(suggestion,1));
+            Assert.That(run.BatchOffer.Count==0 && !run.BetweenGuests);
+            Arrive(run);
+            Assert.That(s.Cash==45 && s.Materials==5 && s.Completed==1 && !s.Automatic);
+            Assert.That(s.Pinned.Id==Bread.Croissant && s.MixResult.Id==Bread.Croissant && s.Portions==1);
+        }
+
+        [Test]
+        public void PriceOrPolicyChangeWhileLeavingCannotChargeForTheOldForecast()
+        {
+            var run=AfterFirstLoaf(40,1,true);
+            var s=run.Store;
+            var before=run.BatchOffer;
+            Assert.That(before.Suggested && s.SetTag(before.Id,160));
+            Assert.That(run.BatchOffer.Count==0 && !run.PickQuotedRecipe(before));
+            Assert.That(s.SetTag(before.Id,100) && run.BatchOffer.Suggested);
+            run.Automate(true);
+            Assert.That(!run.BetweenGuests && !run.StartFromOffer(before));
+            Assert.That(s.Cash==45 && s.Materials==5 && s.Served==1);
+        }
+
+        [Test]
+        public void HoldingAnAmountOrHavingStockWinsOverTheNextGuest()
+        {
+            var run=AfterFirstLoaf(40,2,true);
+            var s=run.Store;
+            Assert.That(run.SelectPortions(run.BatchOffer,2));
+            Assert.That(!run.BetweenGuests && run.BatchOffer.ByHand && !run.BatchOffer.Suggested);
+            s.Advance(BakeryBusiness.Exit+BakeryBusiness.Visit);
+            Assert.That(s.LetGo() && s.Upcoming(1)==Bread.Cheese && s.InCase(1));
+            Assert.That(run.BatchOffer.Id==Bread.Croissant && run.BatchOffer.Count==2);
+            run.Walk(0,0);
+            Assert.That(run.BatchOffer.Count==0 && s.Cash==40 && s.Stock(Bread.Cheese)==1);
+        }
+
+        [Test]
+        public void LastReceiptNeverUsesTodaysTermsToOfferTomorrowsFirstBatch()
+        {
+            var run=AfterFirstLoaf(40,1,true);
+            var s=run.Store;
+            for (int i=1;i<s.Guests;i++)
+            {
+                s.Advance(BakeryBusiness.Exit+BakeryBusiness.Visit);
+                Assert.That(s.LetGo(), Is.True, "missed guest "+i);
+            }
+            Assert.That(s.Customer==BuyerStep.Leaving && s.Completed==s.Guests && run.BatchOffer.Count==0);
+            Assert.That(s.Upcoming(1)==Bread.Cheese && s.Day==1);
+            s.Advance(BakeryBusiness.Exit+1);
+            Assert.That(s.Day==2 && run.BatchOffer.Suggested && run.BatchOffer.Id==s.Wanted);
         }
 
         [TestCase(1)]

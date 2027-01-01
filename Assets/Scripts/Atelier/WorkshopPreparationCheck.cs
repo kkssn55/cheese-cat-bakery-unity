@@ -21,6 +21,7 @@ namespace CheeseCat.Atelier
                 Need(done(),"Hand tray stuck at "+s.Step+" / "+owner.Current);
             }
 
+            Need(s.VisitDay(1798383600),"Missing first-visit album");
             ShopClick("Batch");
             yield return null;
             var one=hud.Safe.GetComponentsInChildren<PaperButton>().Single(b=>b.name=="Quantity 1");
@@ -52,7 +53,30 @@ namespace CheeseCat.Atelier
             ShopClick("Shop door");
             Until(()=>s.Served==1 || s.CanServe);
             if (s.CanServe) ShopClick("Shop door");
-            Until(()=>owner.BatchOffer.Suggested);
+            Until(()=>s.Served==1);
+            Need(s.Wanted==Bread.None && s.LastSale==Bread.Cheese && s.LastPrice==10,
+                "The receipt changed while the customer was leaving");
+            // A shelf trip can still be finishing. Do not interrupt it.
+            for (int i=0;i<15;i++) TickBakery(.05f);
+            Need(owner.BatchOffer.Id==Bread.Croissant && GateSays("재료 담기"),
+                "Missing next pickup during "+s.Customer+" / "+owner.Pending+" / "+owner.BatchOffer.Id);
+            yield return null;
+            var slip=hud.Safe.Find("Storefront/Order").GetComponent<PaperSurface>();
+            // The first guest keeps the coat they wore at the back of the
+            // line. A longer walkthrough can start this check on any coat.
+            int coat=Enumerable.Range(0,3).Single(i=>bakery.Visitor==bakery.Shopper(i));
+            string name=new[]{"삼색이","우유","초코"}[coat];
+            Need(s.AlbumSize==1 && s.Recognise((Familiar)coat) && slip.Hint=="+10골드 · "+name+"의 첫 방문" &&
+                (Says("새 손님 · "+name) || Says("새 손님")) &&
+                !Says(name+" · 수첩에 첫 인사를 적었어요"),"First visit for "+name+" on "+slip.Hint);
+            foreach (var v in HoldOrder(slip.Hint)) yield return v;
+            Need(s.Customer==BuyerStep.Leaving && owner.Pending==0 && s.Materials==5,
+                "Reading a receipt picked the next guest's bread");
+            // The offer belongs to the same person on both sides of the doorway.
+            var forecast=owner.BatchOffer;
+            Until(()=>s.Wanted!=Bread.None);
+            Need(forecast.Matches(owner.BatchOffer) && !Says("새 손님 · "+name) &&
+                !Says("새 손님"),"Receipt leaked to the next order");
             Need(s.Cash==45 && s.Sales==10 && s.Served==1 && !s.Automatic &&
                 GateSays("재료 담기") && owner.BatchOffer.Id==Bread.Croissant,"Missing second order");
             yield return null;
@@ -65,6 +89,44 @@ namespace CheeseCat.Atelier
             ShopClick("Shop door");
             Need(owner.Pending==3 && s.Pinned.Id==Bread.Croissant && s.Portions==1 && s.Materials==5,
                 "Picked a different recipe or spent money before kneading");
+        }
+
+        // Settle an assisted first sale, then press the new pickup just
+        // before the old receipt disappears. Read the actual Unity controls.
+        IEnumerable<string> InspectNextPickup(BakeryBusiness s)
+        {
+            Need(s.VisitDay(1798383600) && s.CanServe && s.Mission.Kind==MissionKind.Sell,
+                "Missing first visit for receipt check");
+            ShopClick("Shop door");
+            Need(hud.Safe.Find("Storefront/Balance").GetComponentsInChildren<Text>().Any(t=>t.text=="45"),
+                "A new material quote still shows the wallet before the sale");
+            Need(s.Completed==1 && s.LastSale==Bread.Cheese && s.Sales==10 && s.Cash==45 &&
+                s.Mission.Ready && Says($"목표 달성 · {s.Mission.Reward}골드 받기"),
+                "First visit hid the simultaneous goal");
+            ShopClick("Shop door");
+            Need(owner.Pending==0 && !hud.Blocked && !s.Automatic && s.Materials==5,
+                "Repeated payment picked up a second tray");
+            for(int i=0;i<40;i++) TickBakery(.05f);
+            yield return null;
+            Need(GateSays("재료 담기") && s.Customer==BuyerStep.Leaving &&
+                owner.BatchOffer.Suggested && owner.BatchOffer.Id==Bread.Croissant,
+                "The next tray wasn't visible before the guest changed");
+            RepriceDuringPress(()=>Need(s.SetTag(Bread.Croissant,90),"No alternate tray price"));
+            Need(owner.Pending==0 && s.SetTag(Bread.Croissant,100),"Changed quote collected ingredients");
+            TickBakery(0);
+            var key=hud.Safe.Find("Storefront/Shop door");
+            var touch=new PointerEventData(EventSystem.current)
+                {pointerId=4,position=BoundsOf(key).center,eligibleForClick=true};
+            ExecuteEvents.Execute(key.gameObject,touch,ExecuteEvents.pointerDownHandler);
+            for(int i=0;i<4;i++) TickBakery(.05f);
+            Need(s.Customer==BuyerStep.Entering && key.GetComponent<PaperSurface>().Pressed,
+                "The outgoing receipt swallowed a press for the next guest");
+            ExecuteEvents.Execute(key.gameObject,touch,ExecuteEvents.pointerUpHandler);
+            ExecuteEvents.Execute(key.gameObject,touch,ExecuteEvents.pointerClickHandler);
+            TickBakery(0);
+            Need(owner.Pending==3 && !hud.Blocked && s.Pinned.Id==Bread.Croissant && s.Portions==1 &&
+                s.Cash==45 && s.Materials==5 && s.Served==1 && s.AlbumSize==1 && !s.Automatic,
+                "The same tray was lost, duplicated or paid too soon");
         }
 
         IEnumerable<string> InspectSmallOffer(BakeryBusiness s)

@@ -402,9 +402,10 @@ namespace CheeseCat.Atelier
 
         void SetBalance(int amount)
         {
-            // A debit changes what can be bought immediately, even if a
-            // previous sale is still counting up. Keep the roll for income.
-            if (shownGold<0 || amount<targetGold || ReadingQuote(hintOwner) || ReadingQuote(releasedHint))
+            // A debit or a live material quote needs the spendable balance.
+            // Keep the income roll on the rest of the floor.
+            if (shownGold<0 || amount<targetGold || batchQuote.ByHand ||
+                ReadingQuote(hintOwner) || ReadingQuote(releasedHint))
             {
                 targetGold=amount;
                 if (shownGold!=amount) ShowBalance(amount);
@@ -701,6 +702,16 @@ namespace CheeseCat.Atelier
                 }
                 return TaskText($"{Name(first.Id)} {first.Count}개",$"개당 {first.UnitPrice}골드"," · ");
             }
+            if (run.BetweenGuests)
+            {
+                if (Store.Completed==Store.Guests) return TaskText("오늘 판매",Store.Served+"개"," · ");
+                var bread=Store.Upcoming(1);
+                if (!Store.Known(bread)) return "다음 손님이 와요";
+                bool ready=Store.InCase(1);
+                if (!ready && Store.Reserved(bread)>0) return TaskText(Name(bread),"준비 중");
+                if (!ready && Store.Space==0) return TaskText("진열대가","가득 찼어요");
+                return TaskText(ready ? "진열 완료" : "다음 주문",Name(bread)," · ");
+            }
             if (AtTill)
             {
                 var due=priorCounter.Bill;
@@ -762,15 +773,14 @@ namespace CheeseCat.Atelier
             return TaskText($"진열 {Store.OnDisplay}/{Store.Capacity}",$"손님 {Store.Completed}/{Store.Guests}","  ·  ");
         }
 
-        void RefreshBar()
+        void RefreshBar(OpeningQuote first)
         {
             UpdateMissionButton();
             automationLabel.text=!Store.Continuous ? "설비" : Store.Automatic ? "자동 운영" : "직접 운영";
             Surface(manage).Paint(Store.Automatic ? Pigment.Mint500 : Pigment.Cream100);
-            SetBalance(Store.Cash);
-            var first=run.BatchOffer;
             if (!first.Matches(batchQuote)) gate.CancelPress();
             batchQuote=first;
+            SetBalance(Store.Cash);
             millOffer=run.CanAskMill;
             guidance.text=Cue(first);
             if (narrowCue)
@@ -879,7 +889,8 @@ namespace CheeseCat.Atelier
                 (BakeryBusiness.Visit+BakeryBusiness.Patience-Store.VisitTime+999)/1000 : 0;
             int carried=Store.Delivery.count+Store.PreviousBatches;
             var ticketState=wait>0 ? run.Ticket : TicketPrep.Missing;
-            if (!batchQuote.Matches(run.BatchOffer) ||
+            var offer=run.BatchOffer;
+            if (!batchQuote.Matches(offer) ||
                 millOffer!=run.CanAskMill || shownTicket!=ticketState || priorSide!=Store.SideBatch.count || priorCarried!=carried || priorWait!=wait || priorManual!=run.ManualRoute ||
                 priorQueue!=Store.WaitingBehind || priorReservation!=run.NextRecipe ||
                 shownPlan!=Store.Target.Id || shownPortions!=Store.Portions ||
@@ -896,7 +907,12 @@ namespace CheeseCat.Atelier
                 if (changedOrder)
                 {
                     ticket.CancelPress();
-                    if (!priorCounter.SamePayment(now))
+                    // The old slip disappears when the next guest enters.
+                    // That change alone must not swallow a press on the same
+                    // unpaid tray for that guest. A new price, count, order
+                    // or customer still cancels the press.
+                    bool sameTray=batchQuote.ByHand && batchQuote.Matches(offer);
+                    if (!sameTray && !priorCounter.SamePayment(now))
                         gate.CancelPress();
                     priorCounter=now;
                 }
@@ -905,11 +921,11 @@ namespace CheeseCat.Atelier
                 savedStep=(int)Store.Step;
                 wasWorking=run.IsWorking;
                 queueTip=planned;
-                RefreshBar();
+                RefreshBar(offer);
             }
             FitMissionButton(room);
             var stop=planned==WorkPlace.Floor ? direction : planned;
-            bool mark=!Arranging && !batchOffer && !millOffer && !AtTill &&
+            bool mark=!Arranging && !batchOffer && !millOffer && !run.BetweenGuests && !AtTill &&
                 stop!=WorkPlace.Floor && !run.IsWorking && !(stop==WorkPlace.Oven && Store.Step==BakeStep.InOven);
             nextMarker.gameObject.SetActive(mark);
             if (mark)
@@ -969,7 +985,10 @@ namespace CheeseCat.Atelier
                 // A narrow slip has room for one number alongside the bread.
                 // Split the queue and countdown instead of squeezing their digits.
                 bool column=folded && (Store.CheckoutBranch>=0 || w*scale<BakeryTheme.SectionArt*pixelsPerPoint);
-                float picture=U(slim ? BakeryTheme.KeyArt : BakeryTheme.Loaf);
+                // A first visit adds a full-width line even on a wide
+                // receipt. Size the top row before centring its icon and sum.
+                bool greeting=firstVisit.HasValue && Store.Customer==BuyerStep.Leaving;
+                float picture=U(slim || greeting ? BakeryTheme.KeyArt : BakeryTheme.Loaf);
                 float gutter=U(folded ? BakeryTheme.Grid : slim ? BakeryTheme.Tight : BakeryTheme.Related);
                 float left=(picture+2*gutter)/w;
                 float right=folded ? .94f : .97f;

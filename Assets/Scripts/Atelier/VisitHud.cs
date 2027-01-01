@@ -16,7 +16,19 @@ namespace CheeseCat.Atelier
             else if (page==Page.Daily || page==Page.Mission) ShowPage(page);
         }
 
-        internal void NewFriend(Familiar cat) => Toast(Friends[(int)cat]+" · 수첩에 첫 인사를 적었어요");
+        // A first visit belongs on its own receipt. A toast here would
+        // cover a simultaneously completed goal or a result of a price change.
+        Familiar? firstVisit;
+        internal void NewFriend(Familiar cat)
+        {
+            if (cat==Familiar.Spectacles)
+            {
+                Toast(Friends[(int)cat]+" · 수첩에 첫 인사를 적었어요");
+                return;
+            }
+            firstVisit=cat;
+            ticketNamePixels=-1;
+        }
 
         // Reserve the real finger-sized footer before distributing space. On
         // small phones its height grows independently of the type scale.

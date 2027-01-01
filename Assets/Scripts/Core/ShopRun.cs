@@ -94,6 +94,9 @@ namespace CheeseCat
             }
         }
 
+        public bool BetweenGuests => Store.Customer==BuyerStep.Leaving &&
+            !Store.Automatic && !HoldingBowl && CanGather;
+
         public OpeningQuote BatchOffer
         {
             get
@@ -105,7 +108,7 @@ namespace CheeseCat
                     return new OpeningQuote(Store,new RefillPlan(Store.Pinned.Id,Store.Portions),true);
                 }
                 // Leave the first automatic invitation alone. After a visit,
-                // only propose an unpaid pickup for the guest at the door.
+                // offer an unpaid pickup for the next guest in line.
                 if (Store.Day==1 && Store.Completed==0) return FirstOffer;
                 if (!CanGather) return default;
                 var batch=Store.CounterBatch(out int buyers);

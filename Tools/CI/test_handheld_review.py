@@ -23,6 +23,79 @@ def capture(name):
 
 
 class HandheldReview(unittest.TestCase):
+    def test_receipt_and_following_tray_keep_separate_amounts_across_the_door(self):
+        sizes = {r["screen"] for r in table("totals/sizes.tsv")}
+        trail = capture("guests/tray")
+        shop_trace.verify_tray(trail)
+        sales = {step["event"]: step for step in trail}
+        self.assertEqual((10, 28), tuple(sales[k + "-sold"]["sales"] for k in ("cheese", "croissant")))
+        frames = table("guests/screens.tsv")
+        self.assertEqual(len(frames), len(sizes) * 11)
+        before = table("guests/before.tsv")
+        self.assertEqual(len(before), 6)
+        self.assertEqual({r["size"] for r in before}, {"1136x640", "2622x1206"})
+        for size in sizes:
+            by = {r["case"]: r for r in frames if r["size"] == size}
+            with self.subTest(size=size):
+                self.assertEqual(len(by), 11)
+                self.assertEqual(sum(int(r["controls"]) for r in by.values()), 150)
+                for name, row in by.items():
+                    self.assertGreaterEqual(float(row["touch"]), 56)
+                    self.assertGreaterEqual(float(row["contrast"]), 4.5)
+                    self.assertEqual(row["wallet"], "Chip")
+                    if name.startswith("auto-"):
+                        self.assertNotIn("예상 구매", row["cue"])
+                        self.assertNotEqual("재료 담기", row["action"])
+                for kind, start, end, bread, count, receipt, cue in (
+                    ("cheese", "first-sale", "next-sale", "크루아상", 1,
+                     "+10골드 / 새 손님 · 삼색이", "예상 구매 1명 · 재료비 7골드"),
+                    ("croissant", "second-sale", "third-order", "치즈빵", 2,
+                     "+18골드 / 새 손님 · 우유", "예상 구매 2명 · 재료비 10골드")
+                ):
+                    self.assertEqual(receipt, by[start]["order"])
+                    self.assertEqual("–", by[end]["order"])
+                    cash = str(sales[kind + "-sold"]["cash"])
+                    for step in (start, end):
+                        self.assertEqual((cash, bread, f"{count}개", cue, "재료 담기"),
+                                         tuple(by[step][k] for k in ("cash", "bread", "count", "cue", "action")))
+                self.assertEqual("반죽하기 / -7골드", by["second-full"]["action"])
+                self.assertEqual("목표 달성 · 8골드 받기", by["new-goal"]["reward"])
+                self.assertEqual(by["first-sale"]["order"], by["new-goal"]["order"])
+                for step in ("new-goal", "press", "accepted"):
+                    self.assertEqual("45", by[step]["cash"])
+                self.assertEqual("재료 수정", by["accepted"]["action"])
+        for rows, prefix in ((before, "old-"), (frames, "")):
+            for r in rows:
+                if r["size"] in ("1136x640", "2622x1206"):
+                    name = f'{r["size"]}-{prefix}{r["case"]}.webp'
+                    content = (ROOT / "guests" / name).read_bytes()
+                    self.assertEqual(hashlib.sha256(content).hexdigest(), r["webpSha256"])
+
+    def test_guest_handoff_keeps_the_hit_target_and_only_one_held_button(self):
+        frames = {(r["size"], r["case"]): r for r in table("guests/screens.tsv")}
+        seen, positions = set(), {}
+        roles = {"Recipes": "Secondary", "Batch": "Secondary", "Shop door": "Primary", "Order": "Card"}
+        for r in table("guests/keys.tsv"):
+            size, case, key = r["size"], r["case"], r["key"]
+            scene = frames[size, case]
+            self.assertNotIn((size, case, key), seen)
+            seen.add((size, case, key))
+            self.assertEqual((roles[key], "0"), (r["role"], r["chosen"]))
+            motion = "button"
+            if case == "press":
+                motion = "held" if key == "Shop door" else "locked"
+            self.assertEqual((motion, 1 if motion == "locked" else .96), (r["motion"], float(r["scale"])))
+            area = tuple(float(r[k]) for k in ("x", "y", "width", "height"))
+            self.assertEqual(positions.setdefault((size, key), area), area)
+            x, y, w, h = area
+            screen_w, screen_h = map(float, size.split("x"))
+            self.assertGreaterEqual(min(w, h) / float(scene["density"]), 55.999)
+            self.assertGreaterEqual(min(x - float(scene["left"]), y - float(scene["bottom"]),
+                                        screen_w - x - w - float(scene["right"]),
+                                        screen_h - y - h - float(scene["top"])), -.1)
+        self.assertEqual({(size, case, key) for (size, case), r in frames.items()
+                          for key in roles if key != "Order" or r["order"] != "–"}, seen)
+
     def test_hand_sized_tray_uses_the_same_counts_and_prices_as_the_till(self):
         slips = {r["case"]: r["lines"].split(" | ") for r in table("trays/read.tsv")}
         self.assertEqual(len(slips), 62)

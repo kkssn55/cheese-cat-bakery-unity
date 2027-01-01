@@ -290,9 +290,14 @@ namespace CheeseCat
         internal RefillPlan CounterBatch(out int buyers)
         {
             buyers=0;
-            var id=Wanted;
-            if (!Continuous || Automatic || id==Bread.None || !Known(id) ||
-                Reserved(id)>0 || !WillPay(id,Limit) || WindowPick!=Bread.None) return default;
+            // Payment advances Completed before the guest walks away.
+            // Keep the outgoing receipt intact while the kitchen prepares
+            // for the first person still in line. Never quote tomorrow's
+            // recipe using today's prices, stock or supply costs.
+            if (!Continuous || Automatic || Completed>=Guests || WindowPick!=Bread.None) return default;
+            var id=Customer==BuyerStep.Leaving ? Upcoming(1) : Wanted;
+            if (id==Bread.None || !Known(id) || Reserved(id)>0 ||
+                !WillPay(id,Budget(Completed))) return default;
             buyers=Demand(id,true);
             int count=SupplyAtCounter(id).FirstTray(buyers);
             return count>0 ? new RefillPlan(id,count) : default;
