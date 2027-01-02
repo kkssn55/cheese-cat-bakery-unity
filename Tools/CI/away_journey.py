@@ -133,7 +133,7 @@ def away(exe, dest):
             s.wait_for_return(exe)
             s.check("off-return", lambda b: b["returnSlip"]["elapsed"] >= 30)
             time.sleep(2.6)
-            s.tap("continue", (514, 325), .34, ready=lambda: s.colour(225, 45, MINT))
+            s.tap("continue", (514, 325), .34, ready=s.shop_visible)
             s.tap("enable", (743, 344), .34, .7, ready=s.at_shop)
             s.check("cooking", lambda b: b["automatic"] and b["savedMode"] == 2 and
                     b["step"] == 3 and b["cash"] == 25 and b["returnSlip"]["elapsed"] == 0, 35)

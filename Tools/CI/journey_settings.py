@@ -30,6 +30,10 @@ def play(shop, profile):
         if not shop.colour(x, y, rgb, threshold):
             raise RuntimeError(f'Setting did not change at {x}, {y}')
 
+    def check_shop():
+        if not shop.shop_visible():
+            raise RuntimeError("Did not return to the shop floor")
+
     def switch(name, point):
         if name not in ('stroll', 'map-again', 'back-to-shop'):
             shop.tap(name, point, settle=2.3)
@@ -118,12 +122,16 @@ def play(shop, profile):
     settings_check(385, 319, mint)
     check_saved(profile, 30, False, True)
     switch('return', (667, 82))
-    settings_check(225, 45, mint)
+    check_shop()
     shop.tap('map', (88, 284), settle=6.5)
-    if not shop.colour(249, 244, (255, 241, 214), .8):
+    # Probe the blank end of each branch label, away from the moving residents.
+    def branches_visible():
+        return shop.colour(296, 274, cream, .8) and shop.colour(665, 265, cream, .8)
+
+    if not branches_visible():
         raise RuntimeError('Map did not open')
     switch('stroll', (682, 48))
-    if not shop.colour(651, 62, (255, 241, 214)) or shop.colour(249, 244, (255, 241, 214), .8):
+    if not shop.colour(651, 62, cream) or branches_visible():
         raise RuntimeError('Stroll did not open')
     wheel('close-up', (392, 213), 4, 6)
     swipe('bakery', (240, 251), (692, 263))
@@ -133,9 +141,10 @@ def play(shop, profile):
     swipe('bridge', (448, 275), (432, 63))
     wheel('wide', (490, 250), 5, 4)
     switch('map-again', (682, 49))
-    settings_check(249, 244, (255, 241, 214), .8)
+    if not branches_visible():
+        raise RuntimeError("Branch labels did not return after the stroll")
     switch('back-to-shop', (764, 49))
-    settings_check(225, 45, mint)
+    check_shop()
     check_saved(profile, 30, False, True)
     time.sleep(2.1)
     shop.save('home')
@@ -144,7 +153,7 @@ def play(shop, profile):
     settings_check(370, 208, mint)
     settings_check(641, 208, mint)
     switch('continue', (667, 82))
-    settings_check(225, 45, mint)
+    check_shop()
     check_saved(profile, 30, False, True)
 
 

@@ -268,6 +268,100 @@ static class PurchaseTiming
         Console.WriteLine($"tickets.tsv · {id} opening policies · {checks:N0} books checked");
     }
 
+    // Use both buttons from the same saved state. The bread key only
+    // reserves pickups. Both paths knead when ready and switch to the
+    // same automatic refill policy after the first batch is paid.
+    public static void OpeningTables()
+    {
+        CultureInfo.CurrentCulture=CultureInfo.InvariantCulture;
+        checks=0;
+        using var output=new StreamWriter("opening_tables.tsv");
+        output.WriteLine("cash\tgoal\ttag\tpinned\thelp\ttablesFirst\tbefore\tafter\tgap\tbatch\tbill\tbalance"+
+            "\tpaidAt\tfirstSale\tboughtAt\tsales60\tcash60\tsales180\tcash180\tmissed\tstarvedMs\ttables\tday");
+        int pairs=0;
+        foreach (int cash in new[]{35,39,40,44,45})
+        foreach (int goal in new[]{2,3})
+        foreach (int tag in new[]{90,100,110,120})
+        foreach (bool pinned in new[]{false,true})
+        foreach (bool help in new[]{false,true})
+        {
+            var book=new ShopBook{cash=cash,opening=cash};
+            int? expected=null;
+            for (int tables=0;tables<=1;tables++)
+            {
+                if (!BakeryBusiness.TryRestore(book.Copy(),out var s)) throw new Exception("Bad new shop");
+                s.StartService();
+                var run=new ShopRun(s);
+                if (!s.SetGoal(Bread.Cheese,goal) || !s.SetTag(Bread.Cheese,tag) ||
+                    !s.SetTag(Bread.Croissant,tag)) throw new Exception("Bad price or stock");
+                if (run.BatchOffer.Id!=Bread.Cheese) break;
+                if (pinned && !run.SelectPortions(run.BatchOffer,goal)) throw new Exception("No quantity");
+                var quote=run.FirstTrayAfterTables();
+                if (!quote.Reduced) break;
+                if (quote.Count!=goal || quote.Bread!=Bread.Cheese || quote.Manual!=pinned ||
+                    quote.Preparing || s.Materials!=0 || s.Purchases!=0 || s.Cash!=cash)
+                    throw new Exception("Wrong opening tray");
+                if (expected.HasValue && quote.Affordable!=expected) throw new Exception("Replay differed");
+                expected=quote.Affordable;
+                int batch=tables==1 ? quote.Affordable : quote.Count;
+                int invoice=s.BatchCost(Recipe.Get(quote.Bread),batch);
+                int price=s.Project(FitOut.Tables).Cost;
+                var log=new Ledger();
+                var before=run.BatchOffer;
+                int paidAt=-1,boughtAt=-1,firstBalance=-1,sales60=-1,cash60=-1;
+                if (tables==1)
+                {
+                    if (!s.Improve(FitOut.Tables) || s.Improve(FitOut.Tables) ||
+                        run.StartFromOffer(before) || s.Cash!=cash-price) throw new Exception("Paid twice");
+                    boughtAt=0;
+                    if (pinned && (run.TrayShortfall!=quote.Missing || s.Portions!=goal ||
+                        !run.SelectPortions(run.BatchOffer,batch))) throw new Exception("Manual order changed");
+                }
+                if (run.BatchOffer.Count!=batch || !run.PickQuotedRecipe(run.BatchOffer) ||
+                    s.Cash!=cash-price*tables || s.Materials!=0 || s.Automatic)
+                    throw new Exception("Wrong pickup");
+                Verify(s,0);
+                for (int ms=Step;ms<=180000;ms+=Step)
+                {
+                    log.Advance(run,ms,help);
+                    if (paidAt<0)
+                    {
+                        if (s.Materials>0)
+                        {
+                            firstBalance=s.Cash;
+                            if (s.Count!=batch || s.Materials!=invoice || firstBalance!=cash-price*tables-invoice)
+                                throw new Exception("Knead receipt differs from first tray");
+                            paidAt=ms;
+                            run.Automate(true);
+                        }
+                        else if (run.CanChangeOrder && !run.Queue(WorkPlace.Board))
+                            throw new Exception("Failed to knead");
+                    }
+                    // Check at the same cadence as the ordinary table walkthrough.
+                    if (boughtAt<0 && log.First>=0 && ms%5000==0)
+                    {
+                        var p=s.Project(FitOut.Tables);
+                        if (p.Ready && s.CounterReserveGap(p)==0)
+                        {
+                            if (!s.Improve(FitOut.Tables)) throw new Exception("Cannot add seats");
+                            boughtAt=ms;
+                        }
+                    }
+                    if (ms==60000) { sales60=log.Paid; cash60=s.Cash; }
+                    if (ms%10000==0) Verify(s,ms);
+                }
+                if (paidAt<=0 || s.Cash!=cash+log.CashFlow-(boughtAt<0 ? 0 : price))
+                    throw new Exception("Balance leaked");
+                if (tables==1) pairs++;
+                output.WriteLine(string.Join("\t",cash,goal,tag,pinned?1:0,help?1:0,tables,
+                    quote.Count,quote.Affordable,quote.Missing,batch,invoice,firstBalance,
+                    paidAt,log.First,boughtAt,sales60,cash60,log.Paid,s.Cash,log.Missed,log.FundsMs,s.Tables,s.Day));
+            }
+        }
+        if (pairs==0) throw new Exception("No comparable openings");
+        Console.WriteLine($"opening_tables.tsv · {pairs} pairs · {checks} snapshots restored");
+    }
+
     public static void Run()
     {
         CultureInfo.CurrentCulture=CultureInfo.InvariantCulture;

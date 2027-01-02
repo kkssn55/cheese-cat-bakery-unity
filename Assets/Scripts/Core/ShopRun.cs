@@ -55,6 +55,25 @@ namespace CheeseCat
             Match==other.Match && MissingGold==other.MissingGold;
     }
 
+    public readonly struct TableTray
+    {
+        public readonly Bread Bread;
+        public readonly int Count, Affordable, Missing;
+        public readonly bool Manual, Preparing;
+        public bool Reduced => Count>0;
+        internal TableTray(Bread bread,int count,int affordable,int missing,bool manual,bool preparing)
+        {
+            Bread=bread;
+            Count=count;
+            Affordable=affordable;
+            Missing=missing;
+            Manual=manual;
+            Preparing=preparing;
+        }
+        public bool Matches(TableTray other) => Bread==other.Bread && Count==other.Count &&
+            Affordable==other.Affordable && Missing==other.Missing && Manual==other.Manual && Preparing==other.Preparing;
+    }
+
     // Taps mark real stops. Only reaching the correct counter can change ingredients or bread.
     // A floor tap replaces unstarted stops. A queued pickup is a plan, not paid stock.
     public sealed partial class ShopRun
@@ -113,6 +132,51 @@ namespace CheeseCat
             {
                 var batch=OpeningBatch;
                 return batch.Count>0 ? new OpeningQuote(Store,batch) : default;
+            }
+        }
+
+        // Installing tables changes only today's cash. Compare that balance
+        // with the actual tray bill, including pantry help and carried supplies.
+        // A planned pickup remains unpaid until it reaches the board.
+        bool PreparingTray => !Store.Automatic && Store.Step==BakeStep.Empty && Store.Trial==null &&
+            Store.PreviousBatches==0 && Commission==Bread.None && NextRecipe==Bread.None &&
+            Store.Portions>1 && Store.Portions<=Store.Space && (Store.InBowl>0 || Mixing) &&
+            Plan.Matches(Store.Pinned.Ingredients);
+
+        public TableTray FirstTrayAfterTables() => FirstTrayAfterTables(Store.Project(FitOut.Tables));
+
+        public TableTray FirstTrayAfterTables(Investment tables)
+        {
+            if (!tables.Ready || tables.Item!=FitOut.Tables || !Store.CanManage || Store.Day!=1 || Store.Completed!=0 ||
+                Store.Automatic || Store.OnDisplay!=0 || Store.PreviewTomorrow || Store.Step!=BakeStep.Empty ||
+                Store.Transfer.day!=0 || Store.PreviousBatches!=0 || Store.Trial!=null ||
+                tables.Balance!=Store.Cash-tables.Cost || Store.Owns(FitOut.Tables)) return default;
+            bool preparing=PreparingTray;
+            var shown=preparing ? default : BatchOffer;
+            if (!preparing && (shown.Count<=1 || shown.Suggested || Store.InBowl!=0)) return default;
+            var recipe=preparing ? Store.Pinned : ShopMenu.Get(shown.Id);
+            int count=preparing ? Store.Portions : shown.Count;
+            int cost=preparing ? Store.BatchCost(recipe,count) : shown.Cost;
+            if (cost>Store.Cash || cost<=tables.Balance) return default;
+            for (int n=count-1;n>0;n--)
+                if (Store.BatchCost(recipe,n)<=tables.Balance)
+                    return new TableTray(recipe.Id,count,n,cost-tables.Balance,shown.ByHand || preparing,preparing);
+            // Preserve the single-piece warning and separate free sample path.
+            return default;
+        }
+
+        // Keep the hand-sized bowl. A tap may open the quantity page but it
+        // must never silently take a scoop out, buy flour, or shrink an order.
+        public int TrayShortfall
+        {
+            get
+            {
+                if (Store.Automatic || Store.Portions<2 || Store.Portions>Store.Space ||
+                    !(HoldingBowl && CanGather || Store.InBowl>0 && CanChangeOrder && PreparingTray &&
+                        !Store.CanServe && Store.Deal==0)) return 0;
+                var recipe=Store.Pinned;
+                return Store.BatchCost(recipe,1)<=Store.Cash ?
+                    Math.Max(0,Store.BatchCost(recipe,Store.Portions)-Store.Cash) : 0;
             }
         }
 

@@ -214,7 +214,8 @@ namespace CheeseCat.Atelier
         // An exact recipe can still cost more than the whole till.
         // Report the same obstacle on folded slips and wide tickets.
         string OrderProgress(TicketPrep state) =>
-            batchQuote.MissingGold>0 ? "잔액 부족" : batchQuote.Match>0 ? "예산 초과" : state switch
+            trayShortfall>0 && Store.Pinned.Id==Store.Wanted || batchQuote.MissingGold>0 ? "잔액 부족" :
+            batchQuote.Match>0 ? "예산 초과" : state switch
         {
             TicketPrep.Picking => "준비 중", TicketPrep.Reserved => "다음 판",
             TicketPrep.Bowl => "준비됨", TicketPrep.Kneading => "반죽 중",
@@ -225,7 +226,8 @@ namespace CheeseCat.Atelier
 
         string FollowTicket() => run.TicketStop switch
         {
-            WorkPlace.Board => Store.Problem==BakeProblem.None ? "반죽하기" : "수량 확인",
+            WorkPlace.Board => Store.Problem==BakeProblem.None ? "반죽하기" :
+                run.TrayShortfall>0 ? "수량 조절" : "수량 확인",
             WorkPlace.Oven => Store.Step==BakeStep.Dough ? "화덕에 넣기" : "직접 꺼내기",
             WorkPlace.Display => "진열하기",
             _ => run.Ticket switch
@@ -404,6 +406,7 @@ namespace CheeseCat.Atelier
         }
 
         int calendarDay, shiftHint;
+        TableTray tableTray;
         string dateLabel, datePrompt;
 
         // Keep date, material reserve and purchase gap distinct. Measure again
@@ -463,7 +466,8 @@ namespace CheeseCat.Atelier
         // Opening the date shows the store. Only a separate confirmation
         // buys anything. The hold quote updates while sales and batches
         // continue, without cloning the book or forecasting a new day.
-        void DrawCalendar(bool canDelegate,FitOut? next,Investment offer,WindowStyle style,int styleCost,int? reserve)
+        void DrawCalendar(bool canDelegate,FitOut? next,Investment offer,WindowStyle style,int styleCost,int? reserve,
+            TableTray tray)
         {
             int at=Store.Continuous ? Store.ShiftReview : -1;
             int hint=at<0 ? canDelegate ? 4 : 0 : Store.Role(at)!=Duty.Rest ? 1 : Store.RestMs(at)>0 ? 2 : 3;
@@ -472,7 +476,8 @@ namespace CheeseCat.Atelier
             int price=next.HasValue ? offer.Cost : styleCost;
             bool plan=Store.Continuous && price>0;
             if (calendarDay==Store.Day && hint==shiftHint && shownGap==reserve && lastCash==Store.Cash &&
-                shownProject==next && shownStyle==style && couldBuy==offer.Ready) return;
+                shownProject==next && shownStyle==style && couldBuy==offer.Ready && tray.Matches(tableTray)) return;
+            tableTray=tray;
             calendarDay=Store.Day;
             shiftHint=hint;
             string prompt=hint switch
@@ -480,6 +485,8 @@ namespace CheeseCat.Atelier
                 1 => "교대", 2 => "휴식", 3 => "복귀", 4 => "진열",
                 5 => "판매 먼저", 6 => $"사면 원가 {reserve} 부족", _ => "투자 보기"
             };
+            if (tray.Reduced && hint==0)
+                prompt=tray.Manual ? $"사면 {tray.Missing} 부족" : $"빵 {tray.Count}→{tray.Affordable}개";
             bool showPrompt=hint==6 || (hint!=0 ? Store.Day<10000 : plan && Store.Day<100);
             dateLabel=!showPrompt && Store.Day<100 ? Store.Day+"일차" : Gold(Store.Day)+"일";
             datePrompt=showPrompt ? prompt : null;
@@ -489,6 +496,9 @@ namespace CheeseCat.Atelier
             string words;
             if (low) words=$"{target} 구매 시 다음 빵 원가 {reserve}골드 부족";
             else if (hint!=0) words=hint==4 ? "진열 담당과 다음 투자" : "알바 "+prompt+"와 다음 투자";
+            else if (tray.Reduced) words=tray.Manual ?
+                $"구매 후 {offer.Balance}골드 · {tray.Count}개엔 {tray.Missing} 부족" :
+                $"구매 후 {offer.Balance}골드 · 첫 판 {tray.Count}개 → {tray.Affordable}개";
             else if (!plan) words="오늘 매출과 손님 대기";
             else if (Store.Cash<price) words=$"{target} {Count(price)}골드 · {Count(price-Store.Cash)}골드 더 필요";
             else if (next.HasValue && Store.WaitingForDay(next.Value)) words=target+" · 내일 한 번 더 확장할 수 있어요";
@@ -560,9 +570,11 @@ namespace CheeseCat.Atelier
             var project=next.HasValue ? Store.Project(next.Value) : default;
             int? reserve=next.HasValue ? Store.CounterReserveGap(project) : Store.StyleReserveGap(style);
             bool showWindow=styleCost>0 && Store.PreviewStyle(style);
-            DrawCalendar(advice.Action==Suggestion.Assign && advice.Problem!=Pressure.Price,next,project,style,styleCost,reserve);
+            var tray=next==FitOut.Tables && reserve==0 ? run.FirstTrayAfterTables(project) : default;
+            bool resize=!tray.Matches(tableTray);
+            DrawCalendar(advice.Action==Suggestion.Assign && advice.Problem!=Pressure.Price,next,project,style,styleCost,reserve,tray);
             if (lastCash!=Store.Cash || shownProject!=next || shownStyle!=style || shownPin!=Store.TrackedProject ||
-                couldBuy!=project.Ready || shownGap!=reserve)
+                couldBuy!=project.Ready || shownGap!=reserve || resize)
             {
                 lastCash=Store.Cash;
                 SetBalance(lastCash);
@@ -576,12 +588,12 @@ namespace CheeseCat.Atelier
                 {
                     var p=project;
                     bool countdown=p.Shortfall>0 && (shownPin.HasValue || p.Preview);
-                    string amount=countdown ? Count(p.Shortfall)+"골드 더" : !shownPin.HasValue ? Count(p.Cost)+"골드" :
+                    string amount=countdown ? Count(p.Shortfall)+"골드 더" : !shownPin.HasValue || tray.Reduced ? Count(p.Cost)+"골드" :
                         p.Ready ? reserve==0 ? "가능" : Count(p.Cost)+"골드" : p.Item<=FitOut.Oven ? "대기" : "내일";
                     ProjectCaption(ShortProject(p.Item),amount);
                     preview.sprite=PictureFor(p.Item);
                     preview.material=stock.Print(2,Pigment.Cocoa600);
-                    Surface(dateCard).Paint(reserve==0 ? Pigment.Mint500 : Pigment.Cream100);
+                    Surface(dateCard).Paint(reserve==0 && !tray.Reduced ? Pigment.Mint500 : Pigment.Cream100);
                 }
                 else if (styleCost>0)
                 {
@@ -783,6 +795,13 @@ namespace CheeseCat.Atelier
                     if (run.CanAskMill) { AskMill(); return; }
                     if (a.Bread==Store.Wanted && run.Ticket!=TicketPrep.Missing) { ContinueTicket(); return; }
                     if (!run.CanPrepare) { ShowPage(Page.Floor); return; }
+                    var shown=run.BatchOffer;
+                    if (shown.Count>0 && shown.Id==a.Bread && shown.ByHand && !shown.Suggested)
+                    {
+                        if (run.PickQuotedRecipe(shown)) FinishRecipe(a.Bread,a.Bread);
+                        else ShowPage(Page.Advice);
+                        return;
+                    }
                     ChooseBread(a.Bread); return;
                 case Suggestion.Collect:
                     ShowPage(Page.Floor);
@@ -908,6 +927,13 @@ namespace CheeseCat.Atelier
             }
             bool help=CanHelpNow(a);
             string why=PressureNote(a,out bool compare);
+            int shortfall=run.TrayShortfall;
+            bool resize=shortfall>0 && a.Action==Suggestion.Prepare;
+            if (resize)
+            {
+                why=$"{Name(Store.Pinned.Id)} {Store.Portions}개 · 재료비 {shortfall}골드 부족";
+                help=true;
+            }
             if (compare) help=true;
             float size=Mathf.Min(lead-U(BakeryTheme.Tight),U(BakeryTheme.HeadingArt));
             var note=Note("Counter advice",left+area*.5f,FirstY-lead*.5f,area,lead-U(BakeryTheme.Tight));
@@ -929,12 +955,16 @@ namespace CheeseCat.Atelier
                 result.text=CounterResult(sample,true);
             var p=a.Project;
             var budget=p.HasValue ? Store.BudgetFor(p.Value) : default;
-            bool low=budget.Missing>0;
+            var tray=p==FitOut.Tables && budget.Missing==0 ? run.FirstTrayAfterTables(budget.Offer) : default;
+            bool low=budget.Missing>0 || tray.Reduced;
             string windowNote=null;
             if (!p.HasValue && Store.CanDecorate) windowNote=WindowAdvice(out low);
             // Show the consequence where the player can already choose
             // between serving and opening the separate investment sheet.
-            Summary(Store.TrackedProject.HasValue ? "목표" : "투자",windowNote ?? (low ? "구매하면 "+AfterPurchase(budget) :
+            Summary(Store.TrackedProject.HasValue ? "목표" : "투자",windowNote ?? (tray.Reduced ?
+                (tray.Manual ? $"테이블을 사면 {tray.Count}개에 {tray.Missing}골드 부족" :
+                    $"테이블을 사면 첫 판 {tray.Count}개 → {tray.Affordable}개") :
+                low ? "구매하면 "+AfterPurchase(budget) :
                 p.HasValue && Store.SaleBeforeProject(p.Value,out var ticket) ? TicketBudget(ticket,0) :
                 p.HasValue ? Benefit(p.Value) : "모든 지점이 문을 열었어요."),2);
             var y=FooterY+Row;
@@ -949,7 +979,8 @@ namespace CheeseCat.Atelier
             var featured=Store.PreviewTomorrow ? Store.Featured.Id : Store.SuggestSpecial;
             WithSymbol(Key(Leaf,"Special",()=>Select(featured),StepX,y,CardW,ActionHeight,
                 (Store.PreviewTomorrow ? "내일 " : "추천 ")+Name(featured)),art.RecipePicture(featured));
-            if (compare)
+            if (resize) Footer("Resize tray","수량 조절",()=>ShowPage(Page.Portions),-1);
+            else if (compare)
                 Footer("Review decision",sample.kind==ChangeKind.Price ? "가격 비교" : "메뉴 비교",
                     ()=>ShowPage(Page.Compare),-1);
             else if (a.Action==Suggestion.Rest && review==Store.NeedsRest)
@@ -1378,11 +1409,81 @@ namespace CheeseCat.Atelier
             Notify($"판매 직후 {Count(Store.Cash)}골드 · "+left);
         }
 
+        // These two actions lead to different trays. Neither starts automation
+        // or pays for dough. The live bowl and the table quote must still match.
+        void TablesOrBread(Investment offer,TableTray tray)
+        {
+            var shown=run.BatchOffer;
+            Panel(MenuW,U(292));
+            Title(TitleFor(FitOut.Tables));
+            float wallet=U(304);
+            CoinLabel(Leaf,$"보유 {Count(Store.Cash)}골드",Inner*.5f-headerReserve-wallet*.5f,
+                HeadingY,wallet,U(Theme.body),Theme.body,TextRow);
+            headerReserve+=wallet+Gap;
+            hintLine=Line(Benefit(FitOut.Tables),FirstY-U(20),Theme.caption);
+            float width=(Inner-Gap)*.5f;
+            void Option(int side,Sprite image,string title,string amount,string bill,string result)
+            {
+                var paper=Note(title,side*(width+Gap)*.5f,FirstY-U(132),width,U(168)).transform;
+                ComparisonLabel(paper,image,title,width,height:56);
+                Label(paper,amount,Theme.body,0,U(16),width-U(20),TextRow);
+                Label(paper,bill,Theme.caption,0,-U(20),width-U(20),TextRow).color=Theme[Pigment.Cocoa600];
+                Label(paper,result,Theme.caption,0,-U(56),width-U(20),TextRow).color=Theme[Pigment.Cocoa600];
+            }
+            int cost=offer.Balance+tray.Missing;
+            int left=Store.Cash-cost;
+            Option(-1,art.RecipePicture(tray.Bread),"빵 먼저",$"{Name(tray.Bread)} {tray.Count}개",
+                $"반죽할 때 {cost}골드",$"반죽 후 {left}골드");
+            Option(1,PictureFor(FitOut.Tables),"테이블 먼저",$"{Name(tray.Bread)} {tray.Affordable}개 가능",
+                $"테이블 {offer.Cost}골드",$"구매 후 {offer.Balance}골드");
+            blockedNote=Ribbon(tray.Manual ? $"선택한 {tray.Count}개 유지 · 테이블을 사면 재료비 {tray.Missing}골드 부족" :
+                $"테이블과 빵 {tray.Count}개를 함께 준비하려면 {tray.Missing}골드가 더 필요해요.",FirstY-U(252));
+            bool Current()
+            {
+                var current=Store.Project(FitOut.Tables);
+                if (current.Ready && current.Cost==offer.Cost && current.Balance==offer.Balance &&
+                    tray.Matches(run.FirstTrayAfterTables(current)) &&
+                    shown.Matches(run.BatchOffer)) return true;
+                ShowPage(Page.Advice);
+                Notify("잔액과 수량을 다시 확인해요");
+                return false;
+            }
+            if (tray.Preparing)
+                Footer("Continue baking","빵 계속 만들기",()=>ShowPage(Page.Floor),-1);
+            else Payment("Prepare before tables",$"{tray.Count}개 재료 담기",()=>
+            {
+                if (!Current()) return;
+                if (run.PickQuotedRecipe(shown)) FinishRecipe(shown.Id,shown.Id);
+                else ShowPage(Page.Advice);
+            },-1);
+            Payment("Invest now",$"테이블 사기 · {offer.Cost}골드",()=>
+            {
+                if (Current()) BuyProject(FitOut.Tables,offer.Cost);
+            },1,false);
+        }
+
+        void BuyProject(FitOut item,int cost)
+        {
+            if (!Store.Improve(item)) return;
+            Purchased(item);
+            ShowPage(Page.Floor);
+            InvestmentReceipt(item,cost);
+        }
+
         void ProjectPage()
         {
             var item=selection;
             var budget=Store.BudgetFor(item);
             var p=budget.Offer;
+            if (item==FitOut.Tables && budget.Missing==0)
+            {
+                var tray=run.FirstTrayAfterTables(p);
+                if (tray.Reduced)
+                {
+                    TablesOrBread(p,tray);
+                    return;
+                }
+            }
             Panel(DialogW,U(268));
             Title(TitleFor(item));
             if (item==FitOut.Showcase) ShelfLink();
@@ -1453,13 +1554,8 @@ namespace CheeseCat.Atelier
                     ()=>SellForProject(sale),-1,low);
             }
             else Footer("Skip purchase","돌아가기",BackPage,-1,false);
-            Payment("Invest now",item==FitOut.Staff ? "채용하기" : "구매하기",()=>
-            {
-                if (!Store.Improve(item)) return;
-                Purchased(item);
-                ShowPage(Page.Floor);
-                InvestmentReceipt(item,p.Cost);
-            },1,!low,p.Ready ? null : p.Shortfall>0 && wait==null && !sellNow ? ExpansionIncome(item) : why);
+            Payment("Invest now",item==FitOut.Staff ? "채용하기" : "구매하기",()=>BuyProject(item,p.Cost),
+                1,!low,p.Ready ? null : p.Shortfall>0 && wait==null && !sellNow ? ExpansionIncome(item) : why);
         }
 
         // Only the live purchase notice may gain a second line item. Closing

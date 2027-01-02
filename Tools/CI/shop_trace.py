@@ -532,6 +532,27 @@ def verify_substitute(rows):
           "Did not finish the single loaf")
 
 
+def verify_first_table(rows):
+    """Inspect purchases, the bowl and the sale independently of the pressed labels."""
+    names = ("compare", "picked", "quoted-again", "bought", "locked", "smaller", "kneaded", "paid")
+    check(tuple(row["event"] for row in rows) == names, "Missing or repeated table action")
+    for i, r in enumerate(rows):
+        bought, baked, sold = i >= 3, i >= 6, i == 7
+        check(r["day"] == 1 and r["completed"] == int(sold) and not r["automatic"] and
+              r["targets"][1:3] == [3, 2] and not r["menu"] and not any(r["price"] + r["tags"]),
+              "An investment changed the automatic plan")
+        check(r["step"] == (2 if i == 6 else 0) and
+              (r["batch"], r["count"]) == ((1, 2) if i == 6 else (0, 0)), "Unexpected oven")
+        check(r["purchases"] == 30 * bought and r["materials"] == 10 * baked and
+              r["sales"] == 10 * sold and not r["missionGold"] and
+              r["cash"] == 40-r["purchases"]-r["materials"]+r["sales"], "Unexpected second payment")
+        scoop = int(1 <= i <= 5)
+        check(r["bowl"] == dict(flour=scoop, milk=scoop, egg=0), "Changed pickups")
+        check(i >= 6 or r["portions"] == (2 if i == 5 else 3), "Silently resized a tray")
+        for field, count in (("made", 2), ("sold", 1), ("stock", 1)):
+            check(r[field] == [0, count*int(sold)] + [0]*8, "Unexpected inventory on " + names[i])
+
+
 def verify_tray(rows):
     """Two manual orders, debited once each at the board, with unchanged refill policy."""
     stages = ("selected", "picked", "dough", "ready", "carried", "sold")

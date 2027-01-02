@@ -875,7 +875,9 @@ namespace CheeseCat.Atelier
             // a mix must not slide the next removal or the exit under a finger.
             float detail=inBowl ? 3*TextRow : 2*TextRow;
             Panel(Mathf.Max(GridW,counts+2*Theme.padding),Row+detail+2*Gap);
-            Title(Store.Automatic ? "직접 구울 수량과 재료비" : "구울 수량과 재료비");
+            int shortage=run.TrayShortfall;
+            bool resize=shortage>0;
+            Title(resize ? "구울 수량 줄이기" : Store.Automatic ? "직접 구울 수량과 재료비" : "구울 수량과 재료비");
             if (shown.MissingGold>0 && otherLoaf.Count==1)
             {
                 SplitLink("Affordable loaf",Name(otherLoaf.Id),otherLoaf.Cost+"골드로",()=>OpenAlternative());
@@ -888,6 +890,8 @@ namespace CheeseCat.Atelier
                     Store.Trial?.Hint ?? "아래에서 재료를 빼고 다시 골라요.";
                 Line(correction,FirstY-.5f*TextRow,Theme.body);
             }
+            else if (resize)
+                BreadRow(r.Id)($"{BowlName(r)} {amount}개 선택  ·  빈자리 {space}칸  ·  {Gold(Store.Cash)}골드 보유");
             else
                 BreadRow(r.Id)($"{BowlName(r)}  ·  빈자리 {space}칸  ·  {Gold(Store.Cash)}골드 보유");
             float step=(Inner+Gap)/Store.BatchLimit;
@@ -914,7 +918,7 @@ namespace CheeseCat.Atelier
                         Notify(run.HeldPickup.Count>0 ? "직접 준비 · 재료 담기를 눌러요" : "직접 준비 · 다음 보충 대기");
                 },x,y,step-Gap,option,null,PaperRole.Card);
                 var face=Face(count);
-                Caption(face,n+"개",Theme.button,.06f,r==null ? .1f : .50f,.94f,.90f);
+                Caption(face,n+"개",Theme.button,.06f,r==null ? .1f : resize ? .65f : .50f,.94f,resize ? .95f : .90f);
                 bool free=Store.Sample && r?.Id==Bread.Cheese && n==1;
                 int cost=free || r==null ? 0 : Store.BatchCost(r,n);
                 if (r==null || n>space || cost>Store.Cash)
@@ -933,13 +937,23 @@ namespace CheeseCat.Atelier
                     available=n;
                     Selected(count,n==amount);
                 }
-                if (r!=null)
+                if (resize)
+                {
+                    Caption(face,Count(cost)+"골드",Theme.body,.04f,.34f,.96f,.65f);
+                    int remainder=Store.Cash-cost;
+                    string outcome=remainder<0 ? Count(-remainder)+"골드 부족" : Count(remainder)+"골드 남음";
+                    Caption(face,outcome,Theme.caption,.04f,.04f,.96f,.34f);
+                }
+                else if (r!=null)
                     Caption(face,free ? "무료" : Count(cost)+"골드",Theme.body,.04f,.10f,.96f,.50f);
             }
             if (inBowl)
             {
                 float w=(Inner-CardW-3*Gap)/3;
-                Label(Leaf,"하나씩 빼기",Theme.body,-StepX/2,FooterY+ActionHeight/2+TextRow*.82f,CardW,TextRow);
+                if (resize)
+                    blockedNote=Line($"{available}개까지 가능해요 · 아래 재료를 누르면 하나씩 빼요",
+                        FooterY+ActionHeight/2+TextRow*.82f,Theme.caption);
+                else Label(Leaf,"하나씩 빼기",Theme.body,-StepX/2,FooterY+ActionHeight/2+TextRow*.82f,CardW,TextRow);
                 for (int i=0;i<3;i++)
                 {
                     var item=(Ingredient)i;
@@ -991,6 +1005,8 @@ namespace CheeseCat.Atelier
                     note="밀가루 가게가 치즈빵 1개를 지원해요.";
                 else if (r!=null && Store.BatchCost(r,1)>Store.Cash)
                     note=$"1개를 구우려면 {Store.BatchCost(r,1)-Store.Cash}골드가 더 필요해요.";
+                else if (resize)
+                    note=$"{available}개까지 구울 수 있어요 · 재료비는 반죽할 때 나가요.";
                 else if (Store.Automatic && available>0 && available<amount)
                     note=available==space ? $"빈자리가 {space}칸이라 {available}개까지 구워요." :
                         $"재료비로 {available}개까지 가능해요 · {amount}개는 {Store.BatchCost(r,amount)-Store.Cash}골드 부족";

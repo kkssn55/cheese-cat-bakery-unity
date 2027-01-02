@@ -21,6 +21,120 @@ namespace CheeseCat.Tests
             return restored;
         }
 
+        [TestCase(29,3,0)]
+        [TestCase(30,3,0)]
+        [TestCase(34,3,0)]
+        [TestCase(35,3,1)]
+        [TestCase(39,3,1)]
+        [TestCase(40,3,2)]
+        [TestCase(44,3,2)]
+        [TestCase(45,3,3)]
+        [TestCase(40,2,2)]
+        [TestCase(39,2,1)]
+        [TestCase(35,1,1)]
+        public void TableAdviceMatchesTheNextAutomaticTrayWithoutBuyingIt(int cash,int goal,int after)
+        {
+            var run=Start(cash);
+            run.Automate(false);
+            var s=run.Store;
+            Assert.That(s.SetGoal(Bread.Cheese,goal));
+            var before=run.BatchOffer;
+            var project=s.Project(FitOut.Tables);
+            var change=run.FirstTrayAfterTables(project);
+            Assert.That(change,Is.EqualTo(run.FirstTrayAfterTables()));
+            Assert.That(!run.FirstTrayAfterTables(s.Project(FitOut.Mixer)).Reduced);
+            if (after>0 && after<goal)
+                Assert.That(change.Bread==Bread.Cheese && change.Count==goal && change.Affordable==after &&
+                    change.Missing==goal*5-(cash-30) && !change.Manual && !change.Preparing);
+            else Assert.That(change.Count,Is.Zero);
+            Assert.That(new ShopRun(Reload(s)).FirstTrayAfterTables(),Is.EqualTo(change));
+            Assert.That(s.Cash==cash && s.Purchases==0 && !s.Automatic && s.Materials==0 && s.Tables==2);
+            Assert.That(s.Improve(FitOut.Tables),Is.EqualTo(cash>=30));
+            if (cash<30) return;
+            Assert.That(!run.FirstTrayAfterTables(project).Reduced && !run.FirstTrayAfterTables().Reduced &&
+                run.TrayShortfall==0);
+            var quote=run.FirstOffer;
+            Assert.That(quote.Count,Is.EqualTo(after));
+            Assert.That(new ShopRun(Reload(s)).FirstOffer.Matches(quote));
+            if (after<goal) Assert.That(!run.StartFromOffer(before));
+            if (after==0)
+            {
+                Assert.That(run.CanAskMill && s.Materials==0);
+                return;
+            }
+            Assert.That(run.StartFromOffer(quote));
+            for (int i=0;i<100 && s.Materials==0;i++) run.Tick(.05f);
+            Assert.That(s.Materials==after*5 && s.Purchases==30 && s.Cash==cash-30-after*5);
+        }
+
+        [Test]
+        public void PinningChangesTheWarningButNeverLetsAnInvestmentResizeTheRecipe()
+        {
+            var run=Start();
+            run.Automate(false);
+            var s=run.Store;
+            var offer=run.BatchOffer;
+            Assert.That(!run.FirstTrayAfterTables().Manual && run.FirstTrayAfterTables().Affordable==2);
+            Assert.That(run.SelectPortions(offer,3));
+            var hand=run.BatchOffer;
+            Assert.That(run.FirstTrayAfterTables().Manual && run.FirstTrayAfterTables().Affordable==2);
+            Assert.That(run.TrayShortfall==0 && s.Improve(FitOut.Tables));
+            Assert.That(!run.StartFromOffer(hand) && !run.StartFromOffer(offer));
+            Assert.That(run.TrayShortfall==5 && run.HoldingBowl && s.Portions==3);
+            Assert.That(!run.SelectPortions(run.BatchOffer,3));
+            Assert.That(run.TrayShortfall==5 && s.Portions==3 && s.Cash==10 && s.Materials==0);
+            Assert.That(run.SelectPortions(run.BatchOffer,2));
+            Assert.That(run.TrayShortfall==0 && s.Portions==2 && s.Cash==10 && !s.Automatic);
+            var smaller=run.BatchOffer;
+            Assert.That(smaller.ByHand && smaller.Cost==10 && run.StartFromOffer(smaller));
+            Assert.That(s.Cash==10 && run.TrayShortfall==0 && !s.Automatic && s.Purchases==30);
+        }
+
+        [Test]
+        public void ASingleLooseScoopIsNotACompleteTray()
+        {
+            var run=Start();
+            Assert.That(run.FirstTrayAfterTables().Count==0);
+            run.Automate(false);
+            Assert.That(run.FirstTrayAfterTables().Affordable==2);
+            Assert.That(run.Queue(WorkPlace.Flour));
+            Assert.That(run.FirstTrayAfterTables().Count==0);
+            for (int i=0;i<120 && run.Store.InBowl==0;i++) run.Tick(.05f);
+            Assert.That(run.Store.InBowl>0 && run.FirstTrayAfterTables().Count==0 && run.TrayShortfall==0);
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void ACompleteRecipeReservesTheBillUntilKneadingEvenWhenPickedFirst(bool buy)
+        {
+            var run=Start();
+            run.Automate(false);
+            var s=run.Store;
+            var shown=run.BatchOffer;
+            Assert.That(run.PickQuotedRecipe(shown));
+            for (int i=0;i<500;i++)
+            {
+                var route=run.FirstTrayAfterTables();
+                Assert.That(route.Preparing && route.Manual && route.Missing==5 && route.Count==3 &&
+                    route.Bread==Bread.Cheese && route.Affordable==2);
+                if (run.CanChangeOrder) break;
+                run.Tick(.05f);
+            }
+            Assert.That(run.Pending==0 && s.Cash==40 && s.Materials==0 && s.Bill==15);
+            if (buy)
+            {
+                Assert.That(s.Improve(FitOut.Tables) && s.Portions==3 && s.Cash==10 && s.Bill==15);
+                Assert.That(run.TrayShortfall==5 && !s.Knead() && !run.SelectPortions(run.BatchOffer,3));
+                var mix=s.Bowl;
+                Assert.That(run.SelectPortions(run.BatchOffer,2) && mix.Matches(s.Bowl) && s.Bill==10);
+            }
+            Assert.That(run.TrayShortfall==0 && run.Queue(WorkPlace.Board));
+            for (int i=0;i<200 && s.Materials==0;i++) run.Tick(.05f);
+            Assert.That(s.Materials==(buy ? 10 : 15) && s.Cash==(buy ? 0 : 25) && s.Purchases==(buy ? 30 : 0));
+            Assert.That(!run.FirstTrayAfterTables().Reduced && !s.Automatic);
+            Assert.That(Reload(s).Cash==s.Cash && s.Space>=0);
+        }
+
         [Test]
         public void RepricingOrResizingDuringAPressCannotStartAReplacementBatch()
         {

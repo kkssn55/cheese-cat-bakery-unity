@@ -331,10 +331,11 @@ namespace CheeseCat.Atelier
                 Need(task.xMin>calendarEnd && task.xMax<policyStart &&
                     Mathf.Abs((task.xMin-calendarEnd)-(policyStart-task.xMax))<1,"Opening task has uneven margins");
             }
-            Need(CalendarSays("1일 · 투자 보기") && CalendarSays("테이블 30골드"),
-                "A new shop cannot find the first investment");
+            Need(CalendarSays("1일 · 빵 3→2개") && CalendarSays("테이블 30골드") &&
+                hud.Safe.Find("Storefront/Calendar").GetComponent<PaperSurface>().fill==Pigment.Cream100,
+                "The first table would leave only two loaves");
             if (uiReview)
-                foreach (var v in HoldProject("테이블 30골드 · 구매 후 10골드")) yield return v;
+                foreach (var v in HoldProject("구매 후 10골드 · 첫 판 3개 → 2개")) yield return v;
             yield return "ui-trade-seats";
             Need(!s.Automatic && Says("직접 운영") && Says("자동 켜기") && Says("첫 판 -15") &&
                 (Says("치즈빵 3개 · 개당 10골드") || Says("치즈빵 3개\n개당 10골드")) &&
@@ -343,7 +344,9 @@ namespace CheeseCat.Atelier
             {
                 // The words on the key can stay the same when the amount changes.
                 RepriceDuringPress(()=>Need(s.SetGoal(Bread.Cheese,2),"Cannot reduce first batch"));
-                Need(!s.Automatic && Says("첫 판 -10") && s.Materials==0,"Ordered a different batch");
+                Need(!s.Automatic && Says("첫 판 -10") && s.Materials==0 && CalendarSays("1일 · 투자 보기") &&
+                    hud.Safe.Find("Storefront/Calendar").GetComponent<PaperSurface>().fill==Pigment.Mint500,
+                    "Resizing the tray did not restore the safe table quote");
                 RepriceDuringPress(()=>Need(s.SetTag(Bread.Cheese,90),"Cannot lower opening price"));
                 Need(!s.Automatic && (Says("치즈빵 2개 · 개당 9골드") || Says("치즈빵 2개\n개당 9골드")),
                     "Started on a new price");
@@ -3468,7 +3471,9 @@ namespace CheeseCat.Atelier
             float y1=Math.Max(area.yMin,payArea.yMin),y2=Math.Min(area.yMax,payArea.yMax);
             Need(x2>x1 && y2>y1,"Expected overlapping button positions across pages");
             var common=new Vector2((x1+x2)/2,(y1+y2)/2);
-            ShopClick("Skip purchase");
+            Need(Says("빵 먼저") && Says("치즈빵 2개 가능") && Says("반죽 후 25골드") &&
+                Says("구매 후 10골드") && KeyNamed("Prepare before tables").interactable,"No payment comparison");
+            ShopClick("Close page");
             yield return null;
             Click(KeyNamed("Next project"),common);
             yield return null;
@@ -3482,6 +3487,66 @@ namespace CheeseCat.Atelier
             Click(KeyNamed("Invest now"),common,.61);
             Need(s.Tables==4 && s.Purchases==30 && s.Cash==10 && !hud.Blocked,"Explicit purchase blocked");
             RoundTrip();
+
+            if (uiReview)
+            {
+                s=Load(seed.Snapshot());
+                yield return null;
+                ShopClick("Calendar");
+                yield return null;
+                ShopClick("Next project");
+                yield return null;
+                ShopClick("Prepare before tables");
+                yield return null;
+                Need(!s.Automatic && s.Portions==3 && owner.Pending>0 && s.Cash==40 && s.Purchases==0 &&
+                    owner.FirstTrayAfterTables().Preparing && CalendarSays("테이블 30골드"),
+                    "A pickup bought tables or lost the material bill");
+                for (int i=0;i<400 && !owner.CanChangeOrder;i++) TickBakery(.05f);
+                yield return null;
+                Need(s.Bill==15 && Says("반죽하기") && s.Cash==40,"The quoted tray changed");
+                ShopClick("Calendar");
+                yield return null;
+                ShopClick("Next project");
+                yield return null;
+                Need(KeyNamed("Continue baking").interactable,"Reordered a tray in progress");
+                ShopClick("Invest now");
+                yield return null;
+                int shortageSeconds=(BakeryBusiness.Visit+BakeryBusiness.Patience-s.VisitTime+999)/1000;
+                var lowTicket=hud.Safe.Find("Storefront/Order");
+                string shortageHint=$"치즈빵 잔액 부족 · {s.WaitingBehind}명 대기 · {shortageSeconds}초";
+                var printed=string.Join(" ",lowTicket.GetComponentsInChildren<Text>().Select(t=>t.text));
+                Need(s.Portions==3 && s.Cash==10 && s.Purchases==30 && s.Materials==0 &&
+                    owner.TrayShortfall==5 && Says("수량 조절") &&
+                    lowTicket.GetComponent<PaperSurface>().Hint==shortageHint && printed.Contains("잔액 부족") &&
+                    printed.Contains(s.WaitingBehind+"명") && printed.Contains(shortageSeconds+"초"),
+                    "Investment changed the bowl or the waiting customer's shortfall");
+                ShopClick("Shop door");
+                yield return null;
+                Need(Says("구울 수량 줄이기") && Says("5골드 남음") && Says("0골드 남음") && Says("5골드 부족") &&
+                    Says("2개까지 가능해요 · 아래 재료를 누르면 하나씩 빼요") && !KeyNamed("Quantity 3").interactable && KeyNamed("Quantity 2").interactable,
+                    "Offered a tray without enough gold");
+                var locked=KeyNamed("Quantity 3");
+                var contact=new PointerEventData(EventSystem.current)
+                    {pointerId=8,position=BoundsOf(locked).center,eligibleForClick=true};
+                ExecuteEvents.Execute(locked.gameObject,contact,ExecuteEvents.pointerDownHandler);
+                Need(locked.GetComponent<PaperSurface>().Pressed && Says("재료비 5골드가 더 필요해요"),
+                    "The blocked tray needs an immediate reason");
+                yield return null;
+                ExecuteEvents.Execute(locked.gameObject,contact,ExecuteEvents.pointerUpHandler);
+                ExecuteEvents.Execute(locked.gameObject,contact,ExecuteEvents.pointerClickHandler);
+                Need(s.Materials==0 && s.Cash==10 && s.Portions==3 && s.InBowl==2 &&
+                    hud.ActivePage=="Portions","A blocked press spent money or lost the bowl");
+                yield return null;
+                ShopClick("Quantity 2");
+                yield return null;
+                Need(Says("반죽하기") && s.Portions==2 && s.Bill==10 && s.Cash==10 && s.Materials==0,
+                    "Changing the quantity bought or discarded the dough");
+                ShopClick("Shop door");
+                for (int i=0;i<200 && s.Materials==0;i++) TickBakery(.05f);
+                Need(s.Cash==0 && s.Materials==10 && s.Purchases==30 && s.Tables==4 && !s.Automatic,
+                    "The table and the dough were not charged exactly once");
+                RoundTrip();
+            }
 
             // Same prices, different order of operations. Don't let the
             // purchase drown out the counter when it leaves no ingredient cash.

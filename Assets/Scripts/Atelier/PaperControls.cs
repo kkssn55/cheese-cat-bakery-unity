@@ -438,7 +438,7 @@ namespace CheeseCat.Atelier
                 // already excludes every header key, even before a canvas pass.
                 // Repeat-tap feedback belongs beside the open bill. Keep it in
                 // the hint row even when a tablet has room under the panel.
-                bool byBill=page==Page.Deal && hintLine;
+                bool byBill=(page==Page.Deal || page==Page.Plan) && hintLine;
                 if (!byBill && space<h+Gap && titleLine && titleLine.alignment==TextAnchor.MiddleLeft &&
                     titleLine.rectTransform.parent==Leaf &&
                     titleLine.preferredWidth+U(BakeryTheme.ReadingInset)+w<=titleLine.rectTransform.rect.width)

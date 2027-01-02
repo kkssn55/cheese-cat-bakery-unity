@@ -21,7 +21,7 @@ from Xlib import X, display
 from Xlib.error import BadMatch, BadWindow
 from shop_trace import (
     read_both, verify_break, verify_carry, verify_counter, verify_discount, verify_display, verify_invitation,
-    verify_kitchen, verify_margin, verify_market, verify_mill, verify_opening, verify_payment,
+    verify_first_table, verify_kitchen, verify_margin, verify_market, verify_mill, verify_opening, verify_payment,
     verify_receipt_choice, verify_recovery, verify_register, verify_signs, verify_staffing, verify_stock_review,
     verify_supply, verify_ticket, verify_tray, verify_waiting, verify_substitute,
 )
@@ -35,7 +35,7 @@ CALENDAR = (256, 49)
 # Centres on the full 852 × 393 player, with no simulated cutout.
 POLICY = (695, 49)
 DAY_BOOK = (764, 112)
-TRAY_SIZE = (322, 343)
+RECIPE_KEY = (386, 343)
 FIRST_COST = (248, 211)
 KITCHEN_ACTION = (741, 345)
 ARRANGE = (764, 281)
@@ -91,9 +91,18 @@ class Shop:
         sample = self.pixels(x - 8, y - 8, 16, 16).astype(np.int16)
         return np.mean((np.abs(sample - rgb) < 16).all(axis=2)) >= minimum
 
+    def shop_visible(self):
+        # Calendar colour depends on the unpaid tray and the guest. The settings
+        # and recipe keys stay on the shop floor when the size or price changes.
+        cream = (255, 241, 214)
+        return self.colour(750, 40, cream, .6) and self.colour(367, 352, cream, .6)
+
+    def opening_visible(self):
+        return (self.shop_visible() and self.colour(205, 45, (255, 241, 214), .7)
+                and self.colour(714, 332, YELLOW))
+
     def focus(self, binary):
-        self.focus_when(binary, lambda: self.colour(225, 45, MINT) and self.colour(714, 332, YELLOW),
-                        "new-shop")
+        self.focus_when(binary, self.opening_visible, "new-shop")
 
     def focus_when(self, binary, state, label="start", *, timeout=45):
         self.move(NEUTRAL)
@@ -385,7 +394,7 @@ class Shop:
         self.mark("project-down")
         self.press(True)
         try:
-            wait_for(lambda: self.colour(225, 45, (232, 147, 12), .3), "pressed investment")
+            wait_for(lambda: self.colour(205, 45, (255, 227, 179), .6), "pressed investment")
             time.sleep(.78)
             self.save("project-hold")
             record("project-hold", lambda b: b["cash"] == 40 and b["purchases"] == 0)
@@ -394,14 +403,12 @@ class Shop:
             self.press(False)
         time.sleep(.35)
         self.move(NEUTRAL)
-        wait_for(lambda: self.colour(225, 45, MINT) and self.colour(714, 332, YELLOW),
-                 "back on the shop floor")
+        wait_for(self.opening_visible, "back on the shop floor")
         self.save("project-release")
         record("project-release", lambda b: b["cash"] == 40 and not b["automatic"])
         self.tap("pet", (405, 192), .98, .28)
         self.tap("auto", (742, 345), .21, .5)
         wait_for(lambda: self.colour(678, 34, MINT), "auto on")
-        wait_for(lambda: not self.colour(225, 45, MINT), "first ingredients", 12)
         record("first-batch", lambda b: b["automatic"] and b["materials"] == 15)
         wait_for(lambda: self.progress() >= 28, "first sale", 28)
         self.save("first-sale")
@@ -531,7 +538,7 @@ class Shop:
         self.tap("set-eighty", (244, 259), .31)
         record("terms", lambda b: b["targets"][1:3] == [3, 0] and b["price"][2] == -1)
         self.tap("leave-roll", SHEET_EXIT, .31, ready=self.book_visible)
-        self.tap("leave-book", SHEET_EXIT, .31, ready=lambda: self.colour(225, 45, MINT))
+        self.tap("leave-book", SHEET_EXIT, .31, ready=self.shop_visible)
         self.tap("advice", CALENDAR, .31, ready=self.advice_visible)
         self.tap("menu", EDIT_WITH_REACTION, .31)
         self.tap("single", (360, 197), .31)
@@ -658,6 +665,10 @@ class Shop:
         self.save(event)
         return book
 
+    def open_portions(self, name, settle=.92):
+        # A tap opens the book. Hold the same key past the quantity shortcut.
+        self.tap(name, RECIPE_KEY, .78, settle)
+
     def mill(self, home):
         # Serve one loaf by hand. After paying for a larger shelf with
         # every last coin, explicitly ask for the sample on the HUD.
@@ -670,7 +681,7 @@ class Shop:
         self.tap("recipes", (432, 318))
         self.tap("cheese", (295, 152))
         record("small", lambda b: b["bowl"]["milk"] == 1 and b["pinned"] == 1)
-        self.tap("portions", TRAY_SIZE)
+        self.open_portions("portions")
         self.tap("one", FIRST_COST)
         record("single", lambda b: b["portions"] == 1)
         self.tap("make", action)
@@ -912,7 +923,7 @@ class Shop:
 
         self.tap("start-auto", (740, 344), .34, .7)
         wait_for(lambda: self.colour(678, 34, MINT), "auto on")
-        wait_for(lambda: not self.colour(225, 45, MINT), "ingredients", 12)
+        self.book_after(home, lambda b: b["automatic"] and b["materials"] == 15, "ingredients")
         # The current board is marked even when both buttons are neutral.
         # Wait for that badge, not a permanent recommendation to switch.
         def comparing():
@@ -1003,7 +1014,7 @@ class Shop:
         self.tap("publish", APPLY_VALUE, .31)
         record("twenty", lambda b: b["tags"][2] == 110)
         self.tap("leave-roll", SHEET_EXIT, .31, ready=self.book_visible)
-        self.tap("leave-book", SHEET_EXIT, .31, ready=lambda: self.colour(225, 45, MINT))
+        self.tap("leave-book", SHEET_EXIT, .31, ready=self.shop_visible)
         self.tap("start-auto", (741, 343), .30)
         record("baking", lambda b: b["automatic"])
         record("first-day", lambda b: b["completed"] == 5 and b["day"] == 1, 150)
@@ -1230,7 +1241,7 @@ class Shop:
             raise RuntimeError("Wrong tags after dragging")
         unchanged("before-baking", [3, 1])
         self.tap("leave-cheese", SHEET_EXIT, .31, ready=self.book_visible)
-        self.tap("leave-book", SHEET_EXIT, .31, ready=lambda: self.colour(225, 45, MINT))
+        self.tap("leave-book", SHEET_EXIT, .31, ready=self.shop_visible)
         self.tap("start-auto", (741, 343), .30)
         wait_for(lambda: self.colour(678, 34, MINT), "baking started")
         for guests in range(1, 5):
@@ -1284,7 +1295,7 @@ class Shop:
             if guest > 1:
                 self.book_after(home, lambda b: b["completed"] == guest - 1 and b["visitTime"] >= 0,
                                 label + "guest", timeout=14)
-            self.tap(label + "sizes", TRAY_SIZE)
+            self.open_portions(label + "sizes")
             self.tap(label + "one", FIRST_COST)
             record(label + "selected", lambda b: b["portions"] == 1 and b["pinned"] == bread)
             self.tap(label + "collect", action)
@@ -1309,7 +1320,7 @@ class Shop:
         self.tap("one-loaf", APPLY_VALUE, .25)
         record("only-one", lambda b: b["step"] in (1, 2, 3) and b["materials"] == 22)
         record("oven", lambda b: b["step"] == 3)
-        self.tap("check-payment", TRAY_SIZE, .23, 1.4)
+        self.open_portions("check-payment", 1.4)
         self.tap("keep-baking", (562, 263))
         record("displayed", lambda b: b["step"] == 0 and b["stock"][1] == 1)
         time.sleep(.82)
@@ -1335,7 +1346,7 @@ class Shop:
                                 "second guest", timeout=14)
                 time.sleep(.48)
                 self.save("next-guest")
-            self.tap(bread + "-sizes", TRAY_SIZE)
+            self.open_portions(bread + "-sizes")
             self.tap(bread + "-one", FIRST_COST)
             record(bread + "-selected", lambda b: b["portions"] == 1 and b["pinned"] == index)
             self.tap(bread + "-collect", action)
@@ -1351,6 +1362,44 @@ class Shop:
         time.sleep(.6)
         self.save("two-served")
         verify_tray(samples)
+
+    def first_table(self, home):
+        # Compare before gathering. Come back with a complete bowl. After
+        # buying the tables, hold the blocked count before selecting two.
+        samples = []
+
+        def record(event, condition):
+            return self.case_record(home, "firsttable", samples, event, condition, timeout=22)
+
+        def estimate(name):
+            self.tap(name + "-overview", CALENDAR, ready=self.advice_visible)
+            self.tap(name + "-offer", (562, 323))
+
+        estimate("initial")
+        record("compare", lambda b: b["cash"] == 40 and not b["purchases"])
+        self.tap("gather", (288, 317), ready=self.shop_visible)
+        has_bowl = lambda b: b["bowl"] == dict(flour=1, milk=1, egg=0)
+        record("picked", has_bowl)
+        estimate("reserved")
+        record("quoted-again", has_bowl)
+        self.tap("buy-window", (562, 317), ready=self.shop_visible)
+        record("bought", lambda b: b["dining"]["moreTables"] and b["cash"] == 10)
+        self.tap("sizes", KITCHEN_ACTION)
+        self.tap("locked-three", (607, 192), .31, .52)
+        record("locked", lambda b: b["portions"] == 3)
+        self.tap("accept-two", (426, 192), ready=self.shop_visible)
+        record("smaller", lambda b: b["portions"] == 2)
+        self.tap("knead", KITCHEN_ACTION)
+        record("kneaded", lambda b: b["step"] == 2)
+        self.tap("bake", KITCHEN_ACTION)
+        self.book_after(home, lambda b: b["step"] == 4, "ready", timeout=24)
+        self.tap("take", KITCHEN_ACTION)
+        self.book_after(home, lambda b: b["step"] == 5, "carried")
+        self.tap("put-on-shelf", KITCHEN_ACTION)
+        record("paid", lambda b: b["completed"] == 1 and b["sold"][1] == 1)
+        time.sleep(.6)
+        self.save("one-left")
+        verify_first_table(samples)
 
     def manual(self, home):
         # Pick a recipe, close a surplus proposal without changing the bowl,
@@ -1745,6 +1794,8 @@ class Shop:
         elif "substitute-sale" in times:
             steps = ("tag-cheese", "order-1-sold", "order-2-sold", "order-3-sold", "shortfall",
                      "compare", "one-loaf", "only-one", "oven", "check-payment", "displayed", "substitute-sale")
+        elif "one-left" in times:
+            steps = ("compare", "picked", "quoted-again", "bought", "locked", "smaller", "kneaded", "paid")
         elif "two-served" in times:
             steps = ("cheese-selected", "cheese-picked", "cheese-dough", "cheese-ready",
                      "cheese-sold", "next-guest", "croissant-dough", "croissant-sold")
@@ -1838,7 +1889,7 @@ def exercise(exe, out, mode):
         with subprocess.Popen(command, env=env, stdout=subprocess.DEVNULL) as player:
             shop = None
             try:
-                if mode in ("settings", "ladder", "historical", "affordable", "steady", "reduce", "signs", "ticket", "payment", "counter", "opening", "reprice", "once", "market", "decisions", "manual", "tray", "substitute", "staffing", "rotation", "carry", "register", "invitation", "alternative", "waiting", "mill", "shelf", "sparse", "stocked", "holdzero", "restock", "recovery"):
+                if mode in ("settings", "ladder", "historical", "affordable", "steady", "reduce", "signs", "ticket", "payment", "counter", "opening", "firsttable", "reprice", "once", "market", "decisions", "manual", "tray", "substitute", "staffing", "rotation", "carry", "register", "invitation", "alternative", "waiting", "mill", "shelf", "sparse", "stocked", "holdzero", "restock", "recovery"):
                     with village_audio.capture(env, Path(work), out, long_session=mode == "ladder"):
                         shop = Shop(out)
                         shop.focus(exe)
@@ -1865,6 +1916,8 @@ def exercise(exe, out, mode):
                             shop.counter(home)
                         elif mode == "payment":
                             shop.payment(home)
+                        elif mode == "firsttable":
+                            shop.first_table(home)
                         elif mode == "opening":
                             shop.opening(home)
                         elif mode in ("invitation", "alternative"):
@@ -1927,7 +1980,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("player", type=Path, help="Linux player executable")
     parser.add_argument("out", type=Path, help="A new output directory")
-    parser.add_argument("mode", choices=["settings", "ladder", "historical", "affordable", "steady", "reduce", "signs", "ticket", "payment", "counter", "opening", "latency", "reprice", "once", "market", "decisions", "manual", "tray", "substitute", "staffing", "rotation", "carry", "register", "invitation", "alternative", "waiting", "mill", "shelf", "sparse", "stocked", "holdzero", "restock", "recovery"])
+    parser.add_argument("mode", choices=["settings", "ladder", "historical", "affordable", "steady", "reduce", "signs", "ticket", "payment", "counter", "opening", "firsttable", "latency", "reprice", "once", "market", "decisions", "manual", "tray", "substitute", "staffing", "rotation", "carry", "register", "invitation", "alternative", "waiting", "mill", "shelf", "sparse", "stocked", "holdzero", "restock", "recovery"])
     args = parser.parse_args()
     exe = args.player.resolve(strict=True)
     if exe.name != "CheeseCatBakery.x86_64" or not os.access(exe, os.X_OK):

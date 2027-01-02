@@ -561,6 +561,7 @@ namespace CheeseCat.Atelier
         OpeningQuote batchQuote, otherLoaf, shelfOffer, heldPickup;
         bool batchOffer => batchQuote.Count>0;
         bool millOffer, narrowCue;
+        int trayShortfall;
 
         void AskMill()
         {
@@ -593,6 +594,12 @@ namespace CheeseCat.Atelier
             if (millOffer)
             {
                 AskMill();
+                return;
+            }
+            if (trayShortfall>0)
+            {
+                if (run.TrayShortfall!=trayShortfall) { savedStep=-1; return; }
+                ShowPage(Page.Portions);
                 return;
             }
             if (batchQuote.Blocked)
@@ -743,6 +750,7 @@ namespace CheeseCat.Atelier
                     Store.Step==BakeStep.InOven ? "굽는 중" : Store.Step==BakeStep.Ready ? "꺼내는 중" : "진열 중";
                 return TaskText(Name(shownCommission),step," · ");
             }
+            if (trayShortfall>0) return TaskText($"선택 {Store.Portions}개",$"{trayShortfall}골드 부족"," · ");
             if (millOffer) return TaskText("재료비 부족",narrowCue ? "치즈빵 지원" : "치즈빵 1개 지원"," · ");
             if (first.Count>0)
             {
@@ -905,6 +913,9 @@ namespace CheeseCat.Atelier
             otherLoaf=alternative;
             SetBalance(Store.Cash);
             millOffer=run.CanAskMill;
+            int shortage=run.TrayShortfall;
+            if (trayShortfall!=shortage) gate.CancelPress();
+            trayShortfall=shortage;
             guidance.Tracking=0;
             guidance.text=Cue(first);
             // The guest may want a different loaf from either of the
@@ -954,7 +965,8 @@ namespace CheeseCat.Atelier
             kneadCost=bill;
             var due=priorCounter.Bill;
             bool sell=displayed.Count>0;
-            string actionText=sell ? "대신 권하기" : assigned ? "이어받기" : millOffer ? "무료 반죽" : first.ByHand || heldOrder.Count>0 ? "재료 담기" :
+            string actionText=sell ? "대신 권하기" : assigned ? "이어받기" : millOffer ? "무료 반죽" :
+                trayShortfall>0 ? "수량 조절" : first.ByHand || heldOrder.Count>0 ? "재료 담기" :
                 batchOffer ? "자동 켜기" : first.Blocked && first.MissingGold==0 ? "가격 비교" :
                 otherLoaf.Count>0 ? "다른 빵 보기" : Store.CanServe ?
                 due.Drink>0 ? "세트 건네기" : "빵 건네기" :
@@ -1058,7 +1070,7 @@ namespace CheeseCat.Atelier
             if (shownCommission!=run.Commission || !batchQuote.Matches(offer) || !otherLoaf.Matches(alternative) ||
                 !shelfOffer.Matches(displayed) || shownReplacement!=run.Replacement ||
                 !heldPickup.Matches(held) || priorAuto!=Store.Automatic || priorHold!=run.HoldingBowl || priorMix!=Store.CanMix ||
-                millOffer!=run.CanAskMill || shownTicket!=ticketState || priorSide!=Store.SideBatch.count || priorCarried!=carried || priorWait!=wait || priorManual!=run.ManualRoute ||
+                millOffer!=run.CanAskMill || trayShortfall!=run.TrayShortfall || shownTicket!=ticketState || priorSide!=Store.SideBatch.count || priorCarried!=carried || priorWait!=wait || priorManual!=run.ManualRoute ||
                 priorQueue!=Store.WaitingBehind || priorReservation!=run.NextRecipe ||
                 shownPlan!=Store.Target.Id || shownPortions!=Store.Portions ||
                 kneadCost>=0 && kneadCost!=Store.Bill ||
@@ -1094,7 +1106,8 @@ namespace CheeseCat.Atelier
             DrawCards(room);
             FitMissionButton(room);
             var stop=planned==WorkPlace.Floor ? direction : planned;
-            bool mark=!Arranging && shownCommission==Bread.None && heldPickup.Count==0 && !batchOffer && !batchQuote.Blocked && !millOffer && !run.BetweenGuests && !AtTill &&
+            bool mark=!Arranging && shownCommission==Bread.None && heldPickup.Count==0 && !batchOffer && !batchQuote.Blocked && !millOffer && trayShortfall==0 &&
+                !run.BetweenGuests && !AtTill &&
                 stop!=WorkPlace.Floor && !run.IsWorking && !(stop==WorkPlace.Oven && Store.Step==BakeStep.InOven);
             nextMarker.gameObject.SetActive(mark);
             if (mark)

@@ -172,6 +172,7 @@ Metal에서는 영업 중과 설정·장부를 연 동안 모두 카메라가 �
 - `substitute`는 새 가게에서 치즈빵과 크루아상을 직접 굽고 진열대를 산 뒤, [남은 5골드로 손님을 맞는다](renders/interface/handheld/alternatives/README.md). 반죽할 때 실제로 지불한 금액, 진열 수, 권유 전후 판매 수와 영수증을 함께 확인한다.
 - [shop_input.py](../Tools/CI/shop_input.py)는 빈 저장 폴더, 가상 X11 화면과 전용 오디오 장치에 일반 플레이어를 띄운다. 테스트 모드나 시간 가속 없이 설정 버튼을 누르는 포인터 이벤트부터 40×40 영역이 어두워질 때까지 잰다. 밖으로 끌어서 취소한 뒤 마지막 한 번만 열거나 닫는다. 가상 화면 결과에는 소프트웨어 렌더링의 부하가 포함된다. 실기에서 엄지로 누르는 검사는 별도다.
 - [`settings`](../Tools/CI/journey_settings.py)는 설정에서 음량을 30%에서 80%로 끌어 올리고 음악과 전체 소리를 따로 끈다. 다시 30%로 복원하고 지도·산책·가게·설정으로 이동한다. 버튼과 손잡이의 출력 색, 다시 연 설정, 저장한 값, 전용 장치의 19개 구간을 확인한다. [완주 기록과 재현 조건](renders/interface/README.md#설정에서-마을까지-직접-누르기)에서 5ms 이상 음이 끊긴 경우도 볼 수 있다.
+- `firsttable`은 [실제 재료와 잔액](renders/interface/handheld/first-table/README.md)을 읽는다. 담기 → 테이블 구매 → 잠긴 3개 → 2개 → 반죽 → 첫 판매 순서로 진행한다. 초기 화면은 설정·레시피 버튼과 첫 행동의 상태로 확인한다. 첫 판에 영향이 있으면 날짜 버튼도 크림색이 된다.
 - `opening`은 새 가게에서 첫 판을 굽고 테이블 구매 전후로 미리보기와 배치, 진열 상태를 확인한다. `decisions`는 치즈빵 가격을 올렸다 되돌리고 메뉴를 한 종으로 줄인다. 두 번의 손님 반응과 되돌리기 전후를 화면 녹화와 임시 저장 폴더에서 확인한다. 게임에 장부나 시각을 주입하지 않는다. 녹화와 함께 `journey.tsv`에 HUD가 보인 뒤 지난 시간과 원본 영상 시각을 남긴다.
 
 - `manual`은 자동을 끈 새 가게에서 크루아상 재료를 모은 뒤 치즈빵을 고른다. 선택창을 닫았을 때 재료가 남는지, 다시 선택했을 때 남은 밀가루가 빠지는지, 반죽할 때 한 번만 비용을 내는지와 첫 결제를 [장부](renders/interface/kitchen.json)에서 확인한다.
@@ -259,7 +260,7 @@ bash Tools/CI/check_interface.sh "$build" "$reference"
 python3 Tools/CI/compare_interface.py "$reference" "$phone" comparison.tsv
 evidence="$(mktemp -d)"
 player="$build/CheeseCatBakery.x86_64"
-for part in latency settings opening decisions manual recovery invitation alternative sparse stocked waiting staffing rotation carry shelf mill once reprice market historical affordable payment ticket signs register ladder
+for part in latency settings opening firsttable decisions manual recovery invitation alternative sparse stocked waiting staffing rotation carry shelf mill once reprice market historical affordable payment ticket signs register ladder
 do
     python3 Tools/CI/shop_input.py "$player" "$evidence/$part" "$part" || exit 1
 done
