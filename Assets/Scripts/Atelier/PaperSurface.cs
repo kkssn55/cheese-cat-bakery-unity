@@ -134,8 +134,10 @@ namespace CheeseCat.Atelier
                 image.enabled=strength>0;
                 if (!image.enabled && image.sprite) return;
                 var r=image.rectTransform;
-                r.offsetMin=new Vector2(inset,inset-offset);
-                r.offsetMax=new Vector2(-inset,-inset-offset);
+                // Move the shadow once. Setting the two corners in sequence
+                // also resizes the tile twice before returning to this size.
+                r.sizeDelta=Vector2.one*(-2*inset);
+                r.anchoredPosition=new Vector2(0,-offset);
                 image.material=stock.Print(mode);
                 image.color=t.Tint(tint,strength);
                 stock.Slice(image,Mathf.Min(Radius,limit)-inset);

@@ -316,6 +316,45 @@ namespace CheeseCat.Tests
         }
 
         [Test]
+        public void PressMovesAnOpaqueKeyWithoutRebuildingItsBorderOrShadow()
+        {
+            var parent=new GameObject("Press layers");
+            try
+            {
+                var art=WorkshopArt.Load();
+                using var hud=new ShopHud(parent.transform,art,()=>{},()=>{});
+                PaperContrast.Fit(hud,new Rect(0,0,1920,1080),1920,1080,1);
+                var key=hud.Open;
+                var paper=key.GetComponent<PaperSurface>();
+                var tap=new PointerEventData(EventSystem.current) {pointerId=8,eligibleForClick=true};
+                int border=0,shadow=0,fill=0;
+                paper.Rim.RegisterDirtyVerticesCallback(()=>border++);
+                paper.Shadow.RegisterDirtyVerticesCallback(()=>shadow++);
+                paper.Ground.RegisterDirtyVerticesCallback(()=>fill++);
+                var rect=paper.Shadow.rectTransform;
+                var size=rect.sizeDelta;
+                var start=rect.anchoredPosition;
+                key.OnPointerDown(tap);
+                Assert.That(paper.Pressed && rect.sizeDelta==size && rect.anchoredPosition!=start);
+                Assert.That(fill,Is.GreaterThan(0));
+                Assert.That(border,Is.Zero);
+                Assert.That(shadow,Is.Zero);
+                key.OnPointerExit(tap);
+                key.OnPointerUp(tap);
+                Assert.That(!tap.eligibleForClick && rect.sizeDelta==size && rect.anchoredPosition==start);
+                Assert.That(border,Is.Zero);
+                Assert.That(shadow,Is.Zero);
+                // A genuine radius change must still reach the sliced sprite.
+                var normal=paper.Ground.pixelsPerUnitMultiplier;
+                paper.Paint(Pigment.Cream100,true);
+                Assert.That(paper.Ground.pixelsPerUnitMultiplier,Is.GreaterThan(normal));
+                paper.Paint(Pigment.Cream100);
+                Assert.That(paper.Ground.pixelsPerUnitMultiplier,Is.EqualTo(normal));
+            }
+            finally { Object.DestroyImmediate(parent); }
+        }
+
+        [Test]
         public void PressMovesThePrintAndKeepsTheOriginalTouchArea()
         {
             var parent=new GameObject("Press review");

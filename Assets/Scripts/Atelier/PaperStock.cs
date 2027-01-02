@@ -73,9 +73,12 @@ namespace CheeseCat.Atelier
 
         public void Slice(Image image,float radius)
         {
-            image.sprite=cap;
-            image.type=Image.Type.Sliced;
-            image.pixelsPerUnitMultiplier=cap.border.x/Mathf.Max(.5f,radius);
+            if (image.sprite!=cap) image.sprite=cap;
+            if (image.type!=Image.Type.Sliced) image.type=Image.Type.Sliced;
+            // Unity marks the mesh dirty even for an identical multiplier.
+            // A colour change or press does not change the painted radius.
+            float units=cap.border.x/Mathf.Max(.5f,radius);
+            if (image.pixelsPerUnitMultiplier!=units) image.pixelsPerUnitMultiplier=units;
         }
 
         public Image Make(Transform parent,string name,PaperRole role,bool hit)
