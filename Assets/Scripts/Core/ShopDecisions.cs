@@ -132,6 +132,7 @@ namespace CheeseCat
         public int Covered => Buyers-Uncovered;
         public int CoveredMargin => Margin-UncoveredMargin;
         public int CoveredReceipts => Receipts-UncoveredReceipts;
+        public int CoveredMaterials => CoveredReceipts-CoveredMargin;
         public int CoveredStyleTips => StyleTips-UncoveredStyleTips;
 
         public MenuEstimate(int requests,int buyers,int receipts,int materials,int cups=0,int styleTips=0,
@@ -193,7 +194,9 @@ namespace CheeseCat
 
     public readonly struct CounterDeal
     {
-        public readonly int Day,Guest,Original,Match,Payment;
+        public readonly int Day,Guest,Original,Match;
+        public readonly CounterBill Bill;
+        public int Payment => Bill.Payment;
         public readonly Bread Bread;
         public readonly bool Tomorrow;
         public readonly MenuEstimate Keep,Change;
@@ -202,7 +205,7 @@ namespace CheeseCat
         // orders only, with bread actually available under each price.
         public SalesComparison Following => new SalesComparison(Keep,Change,true);
 
-        internal CounterDeal(int day,int guest,Bread bread,int original,int match,int paid,
+        internal CounterDeal(int day,int guest,Bread bread,int original,int match,CounterBill bill,
             bool tomorrow,MenuEstimate keep,MenuEstimate change)
         {
             Day=day;
@@ -210,7 +213,7 @@ namespace CheeseCat
             Bread=bread;
             Original=original;
             Match=match;
-            Payment=paid;
+            Bill=bill;
             Tomorrow=tomorrow;
             Keep=keep;
             Change=change;
@@ -387,12 +390,12 @@ namespace CheeseCat
             // Use the real checkout, including extras, reservations and
             // dispatch, on a copy. Both alternatives pay the same amount
             // now. Count the *following* tickets only, on the same day.
+            var bill=PriceTicket(id,amount);
             var after=new BakeryBusiness(Snapshot());
-            if (!after.Haggle()) return false;
-            int paid=after.LastPrice;
+            if (!after.Haggle() || after.LastPrice!=bill.Payment) return false;
             bool tomorrow=after.PreviewTomorrow;
             if (tomorrow) after=after.NextCounter();
-            offer=new CounterDeal(Day,Completed,id,tag,match,paid,tomorrow,
+            offer=new CounterDeal(Day,Completed,id,tag,match,bill,tomorrow,
                 after.Estimate(id,tag),after.Estimate(id,match));
             return true;
         }

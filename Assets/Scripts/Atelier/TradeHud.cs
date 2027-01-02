@@ -1069,28 +1069,43 @@ namespace CheeseCat.Atelier
         void DealPage()
         {
             if (!Store.CompareDeal(out var offer)) { ShowPage(Page.Floor); return; }
-            Panel(MenuW,U(280));
+            Panel(MenuW,U(292));
+            // Both choices settle the bill above. Only compare later orders below.
+            var bill=offer.Bill;
             Title(Name(offer.Bread)+" 할인");
-            string when=offer.Tomorrow ? "내일" : "이후";
-            Line($"지금은 둘 다 {offer.Payment}골드 결제  ·  {when} 같은 빵 주문 {offer.Keep.Requests}건",
+            string parts=bill.Drink>0 ? $" · 우유 {bill.Drink}" : "";
+            if (bill.Tips>0) parts+=$" · 팁 {bill.Tips}";
+            float receipt=U(320), right=Inner*.5f-headerReserve-receipt*.5f;
+            float offset=parts.Length==0 ? 0 : .5f*TextRow;
+            CoinLabel(Leaf,$"결제 {Count(bill.Payment)}골드",right,HeadingY+offset,receipt,
+                U(Theme.body),Theme.body,TextRow);
+            if (parts.Length>0)
+                Label(Leaf,$"빵 {bill.BreadPrice}{parts}",Theme.caption,right,HeadingY-offset,receipt,TextRow)
+                    .color=Theme[Pigment.Cocoa600];
+            headerReserve+=receipt+Gap;
+            string when=offer.Tomorrow ? "내일" : "오늘 남은";
+            Line($"{when} 같은 빵 주문 {offer.Keep.Requests}건  ·  꾹 눌러 매출과 재료비 보기",
                 FirstY-U(20),Theme.caption);
-            float w=(Inner-Theme.cardGap)/2;
+            float w=(Inner-Gap)/2;
             void Option(int side,string label,int price,MenuEstimate next)
             {
-                var card=Note(label,side*(w+Theme.cardGap)/2,FirstY-U(112),w,U(140)).transform;
-                ComparisonLabel(card,side<0 ? art.RecipePicture(offer.Bread) : art.Tool("book"),label,w);
-                Label(card,$"다음부터 {price}골드",Theme.body,0,0,w-U(20),TextRow);
-                Label(card,$"수요 {next.Buyers}명 · 판매 가능 {next.Covered}명",Theme.caption,0,-U(40),w-U(20),TextRow);
+                var card=Note(label,side*(w+Gap)/2,FirstY-U(132),w,U(168)).transform;
+                ComparisonLabel(card,side<0 ? art.RecipePicture(offer.Bread) : art.Tool("book"),label,w,height:56);
+                Label(card,$"예상 이익 {Count(next.CoveredMargin)}골드",Theme.body,0,U(16),w-U(20),TextRow);
+                Label(card,$"가격표 {Count(price)}골드",Theme.caption,0,-U(20),w-U(20),TextRow).color=Theme[Pigment.Cocoa600];
+                Label(card,$"수요 {next.Buyers}명 · 최대 {next.Covered}개",Theme.caption,0,-U(56),w-U(20),TextRow).color=Theme[Pigment.Cocoa600];
             }
             Option(-1,"이번만 할인",Store.Price(offer.Bread),offer.Keep);
-            Option(1,"가격표 변경",Store.Deal,offer.Change);
+            Option(1,"가격표 변경",bill.BreadPrice,offer.Change);
             var comparison=offer.Following;
             int people=comparison.Buyers, gain=comparison.Margin;
-            string delta=offer.Keep.Requests==0 ? "오늘은 이 빵을 더 찾지 않아요. 가격표는 내일도 이어져요." :
+            string delta=offer.Keep.Requests==0 ? (offer.Tomorrow ? "내일은 이 빵 주문이 없어요." : "오늘은 이 빵 주문이 더 없어요.") :
                 offer.Change.Buyers>0 && offer.Change.Covered==0 ? "다음에 팔 빵이 없어요. 한 판 더 구워 주세요." :
-                people==0 && gain==0 ? "이후 예상 판매 수와 이익이 같아요." :
-                $"가격표를 바꾸면   판매 {Signed(people)}명 · 예상 이익 {Signed(gain)}골드";
-            Ribbon(delta,FirstY-U(228));
+                people==0 && gain==0 ? "판매 수와 이익이 같아요." :
+                people==0 ? $"가격을 내려도 판매량은 같아요 · 이익 {Signed(gain)}골드" :
+                comparison.MoreSalesForLessProfit ? $"{people}개 더 팔아도 이익은 {-gain}골드 줄어요." :
+                $"가격 변경  ·  판매 {Signed(people)}개 · 이익 {Signed(gain)}골드";
+            blockedNote=Ribbon(delta,FirstY-U(252));
 
             void Sell(bool change)
             {
@@ -1106,8 +1121,14 @@ namespace CheeseCat.Atelier
                 Notify(change ? $"가격표 변경 · 다음부터 {Store.Price(offer.Bread)}골드" :
                     $"이번만 할인 · 가격표 {Store.Price(offer.Bread)}골드 유지");
             }
-            Footer("Sell once","이번만 깎기",()=>Sell(false),-1,comparison.Advantage==MenuChoice.Keep);
-            Footer("Change tag and sell","바꿔서 팔기",()=>Sell(true),1,comparison.Advantage==MenuChoice.Change);
+            void Choice(string id,string words,bool change,MenuEstimate next,MenuChoice side)
+            {
+                var key=Payment(id,words,()=>Sell(change),change ? 1 : -1,comparison.Advantage==side);
+                string tag=change ? "변경" : "유지";
+                Surface(key).Hint=$"{tag}  ·  매출 {Count(next.CoveredReceipts)} · 재료비 {Count(next.CoveredMaterials)} · 이익 {Count(next.CoveredMargin)}골드";
+            }
+            Choice("Sell once","이번만 깎기",false,offer.Keep,MenuChoice.Keep);
+            Choice("Change tag and sell","바꿔서 팔기",true,offer.Change,MenuChoice.Change);
         }
 
         void CompareReaction()

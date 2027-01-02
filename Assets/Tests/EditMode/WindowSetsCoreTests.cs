@@ -113,6 +113,27 @@ namespace CheeseCat.Tests
             Assert.That(Load(s).Cash,Is.EqualTo(cash+bill.Net));
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void MilkAndTheLastLetterTipBelongToThisTicketOnly(bool edit)
+        {
+            var book=Cafe().Store.Snapshot();
+            book.dining.post=new NeighbourPost { left=1,issue=1,bread=Bread.Cheese,tip=2 };
+            Assert.That(BakeryBusiness.TryRestore(book,out var s));
+            Assert.That(s.SetTag(Bread.Cheese,130));
+            s.Advance(BakeryBusiness.Visit);
+            Assert.That(s.CompareDeal(out var offer));
+            Assert.That(offer.Bill,Is.EqualTo(s.CurrentBill()));
+            Assert.That(offer.Bill.BreadPrice==10 && offer.Bill.Drink==4 && offer.Bill.Tips==2);
+            Assert.That(offer.Payment==16 && s.Letter.left==1 && s.Report.cups==0 && s.Cash==40);
+            s=Load(s);
+            Assert.That(s.AcceptDeal(offer,edit) && !s.AcceptDeal(offer,!edit));
+            Assert.That(s.Sales==16 && s.Letter.left==0 && s.Report.cups==1 && s.Cash==40+offer.Bill.Net);
+            Assert.That(s.Price(Bread.Cheese),Is.EqualTo(edit ? 10 : 13));
+            Assert.That(Load(s).Estimate(Bread.Cheese,s.PricePercent(Bread.Cheese)),
+                Is.EqualTo(edit ? offer.Change : offer.Keep));
+        }
+
         [Test]
         public void TheQuoteTracksAnUnservedOrderAndNeverPromisesAFullTill()
         {

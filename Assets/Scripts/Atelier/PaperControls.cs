@@ -401,9 +401,9 @@ namespace CheeseCat.Atelier
                 expires=noticeTime()+NoticeSeconds;
                 return;
             }
-            // A blocked action explains its shortfall in the same line as
-            // the payment rule. The title, price and controls stay visible.
-            if (owner && owner.Inactive && blockedNote)
+            // Explain a blocked action or a held price choice in the existing
+            // decision row. Closing the hint restores the comparison.
+            if (owner && blockedNote && (owner.Inactive || page==Page.Deal && owner.role!=PaperRole.Icon))
             {
                 previousNote=blockedNote.text;
                 blockedNote.text=words;

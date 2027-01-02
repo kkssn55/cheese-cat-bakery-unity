@@ -385,6 +385,55 @@ namespace CheeseCat.Tests
             Check(s);
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void MoreCustomersCanEarnLessThanOneNegotiatedCroissant(bool edit)
+        {
+            // The clerk can sell one 23-gold croissant for 22, or two for 14 each.
+            var b=Open(180).Store.Snapshot();
+            b.staff=b.floor=1;
+            Assert.That(BakeryBusiness.TryRestore(b,out var s));
+            var run=new ShopRun(s);
+            run.Automate(true);
+            const Bread id=Bread.Croissant;
+            Assert.That(s.PostMenu(0) && s.SetTag(id,130) && s.SetGoal(id,1));
+            for (int i=0;i<4000 && !(s.Wanted==id && s.Deal>0);i++)
+            {
+                s.Advance(50);
+                run.Tick(.05f);
+            }
+
+            s=Check(s);
+            Assert.That(s.Price(id)==23 && s.CompareDeal(out _));
+            Assert.That(s.CompareDeal(out var q));
+            Assert.That(q.Bill,Is.EqualTo(s.CurrentBill()));
+            Assert.That(q.Bill.BreadPrice==14 && q.Payment==14);
+            Assert.That((q.Keep.Covered,q.Keep.CoveredReceipts,q.Keep.CoveredMaterials,q.Keep.CoveredMargin),
+                Is.EqualTo((1,22,7,15)));
+            Assert.That((q.Change.Covered,q.Change.CoveredReceipts,q.Change.CoveredMaterials,q.Change.CoveredMargin),
+                Is.EqualTo((2,28,14,14)));
+            Assert.That(q.Following.MoreSalesForLessProfit && q.Following.Advantage==MenuChoice.Neither);
+            int before=s.Sales;
+            Assert.That(s.AcceptDeal(q,edit) && !s.AcceptDeal(q,!edit));
+            Assert.That(s.Sales-before==14 && s.Price(id)==(edit ? 14 : 23));
+            Assert.That(Check(s).Estimate(id,s.PricePercent(id)),Is.EqualTo(edit ? q.Change : q.Keep));
+        }
+
+        [Test]
+        public void UnmetDemandDoesNotAddToTheDiscountsDisplayedSalesOrCosts()
+        {
+            var s=Open(40,3,false).Store;
+            Assert.That(s.PostMenu(2) && s.SetTag(Bread.Cheese,110));
+            s.Advance(BakeryBusiness.Visit+100);
+            Assert.That(s.CompareDeal(out var q));
+            Assert.That(q.Keep.Buyers==2 && q.Change.Buyers==3);
+            Assert.That(q.Change.Covered==2 && q.Change.CoveredReceipts==20 &&
+                q.Change.CoveredMaterials==10 && q.Change.CoveredMargin==10);
+            Assert.That(q.Following.Buyers==0 && q.Following.Margin==-2 &&
+                q.Following.Advantage==MenuChoice.Keep);
+            Assert.That(s.Stock(Bread.Cheese)==3 && s.Sales==0);
+        }
+
         [Test]
         public void AChangedRefillPolicyInvalidatesAQuoteWithDifferentCoverage()
         {

@@ -2938,6 +2938,27 @@ namespace CheeseCat.Atelier
                 return store.Snapshot();
             }
 
+            void ReadDeal(string id,string expected)
+            {
+                var key=hud.Safe.GetComponentsInChildren<PaperButton>().Single(b=>b.name==id);
+                var touch=new PointerEventData(EventSystem.current)
+                    { pointerId=92,position=BoundsOf(key).center,eligibleForClick=true };
+                string before=Serialize(owner);
+                key.OnPointerDown(touch);
+                OtherFinger(id=="Sell once" ? "Change tag and sell" : "Sell once");
+                key.Release(touch,PantryButton.HoldSeconds);
+                key.OnPointerClick(touch);
+                Need(!touch.eligibleForClick && hud.ActivePage=="Deal" && Says(expected) &&
+                    Serialize(owner)==before,"Reading altered the order or lost the cost for "+id);
+
+                touch.eligibleForClick=true;
+                key.OnPointerDown(touch);
+                key.OnPointerExit(touch);
+                key.OnPointerUp(touch);
+                key.OnPointerClick(touch);
+                Need(!touch.eligibleForClick && hud.ActivePage=="Deal" && Serialize(owner)==before,
+                    "Sliding away accepted a discount");
+            }
             var comparison=PriceTicket(1,false);
             s=Load(comparison);
             yield return null;
@@ -2956,10 +2977,12 @@ namespace CheeseCat.Atelier
                 "Another finger dismissed the customer");
             yield return "ui-trade-discount-order";
             ShopClick("Compare discount");
-            Need(Says("다음에 팔 빵이 없어요. 한 판 더 구워 주세요.") && Says("다음부터 16골드") &&
-                Says("다음부터 10골드"),"Missing explanation after last loaf");
+            Need(Says("다음에 팔 빵이 없어요. 한 판 더 구워 주세요.") && Says("가격표 16골드") &&
+                Says("가격표 10골드"),"Missing explanation after last loaf");
             ExpectChoice("Sell once","Change tag and sell",MenuChoice.Neither);
             yield return "ui-trade-discount-only";
+            ReadDeal("Sell once","유지  ·  매출 0 · 재료비 0 · 이익 0골드");
+            ReadDeal("Change tag and sell","변경  ·  매출 0 · 재료비 0 · 이익 0골드");
             ShopClick("Close page");
             yield return null;
             RevealOrder();
@@ -2985,7 +3008,10 @@ namespace CheeseCat.Atelier
                 preview.Change.Covered>preview.Keep.Covered && preview.Keep.Requests==s.Guests-1,
                 "Next order comparison includes this guest");
             ExpectChoice("Sell once","Change tag and sell",MenuChoice.Change);
+            Need(Says("결제 10골드") && Says("예상 이익 15골드") && Says("예상 이익 0골드") &&
+                Says("수요 3명 · 최대 3개"),"Missing stock or margin after the discount");
             yield return "ui-trade-discount-repeat";
+            ReadDeal("Change tag and sell","변경  ·  매출 30 · 재료비 15 · 이익 15골드");
             ShopClick("Change tag and sell");
             Need(s.Sales==10 && s.Stock(Bread.Cheese)==2 && s.Price(Bread.Cheese)==10 &&
                 s.RecentChange.before==160 && s.RecentChange.guests==0 && !s.RecentChange.skipTicket &&
@@ -3012,7 +3038,9 @@ namespace CheeseCat.Atelier
             Need(s.CompareDeal(out var endQuote) && endQuote.Tomorrow && s.Day==1 && s.Sales==0,
                 "Preview crossed the day boundary");
             ExpectChoice("Sell once","Change tag and sell",MenuChoice.Change);
+            Need(Says("예상 이익 8골드") && Says("결제 12골드"),"Closing sale mixed into tomorrow's margin");
             yield return "ui-trade-discount-tomorrow";
+            ReadDeal("Change tag and sell","변경  ·  매출 12 · 재료비 4 · 이익 8골드");
             ShopClick("Change tag and sell");
             Need(s.PreviewTomorrow && s.Sales==endQuote.Payment && s.PricePercent(Bread.Cheese)==endQuote.Match,
                 "Wrong closing payment");

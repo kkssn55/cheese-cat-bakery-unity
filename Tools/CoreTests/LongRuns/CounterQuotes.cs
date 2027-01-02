@@ -106,6 +106,7 @@ static class CounterQuotes
         var run=new ShopRun(s);
         var prior=s.RecentChange;
         if (!s.CompareDeal(out var offer) || !s.CompareDeal(out var twice) || !offer.Equals(twice) ||
+            !offer.Bill.Equals(s.CurrentBill()) ||
             !s.RecentChange.Equals(prior) || s.Cash!=saved.cash || s.Completed!=saved.completed ||
             s.VisitTime!=saved.visitTime || !s.AcceptDeal(offer,edit) || s.AcceptDeal(offer,!edit) || s.Haggle())
             throw new Exception("Non-atomic comparison");
@@ -144,7 +145,8 @@ static class CounterQuotes
         }
         int profit=receipts-materials;
         if (s.Cash!=cash+s.Sales-gross-(s.Materials-cost) || bought+lost+refused!=quote.Requests ||
-            bought>quote.Covered || bought==quote.Covered && profit!=quote.CoveredMargin)
+            bought>quote.Covered || bought==quote.Covered && (profit!=quote.CoveredMargin ||
+                receipts!=quote.CoveredReceipts || materials!=quote.CoveredMaterials))
             throw new Exception($"Mismatched follow-up {pair} {edit} {bought}/{quote.Covered} {profit}/{quote.CoveredMargin}");
         Restore(s.Snapshot());
         file.WriteLine(string.Join("\t",pair,id,saved.day,saved.completed,saved.dining.menu,saved.staff,
