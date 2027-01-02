@@ -1315,6 +1315,31 @@ namespace CheeseCat.Tests
             finally { Object.DestroyImmediate(parent); }
         }
 
+        // The trial previews a value or restores the posted one. Only the
+        // recipe or the quick price on the board can carry a selection mark.
+        static void CheckTrial(PaperButton key,string context,string action,string hint)
+        {
+            Canvas.ForceUpdateCanvases();
+            Assert.That(key && key.interactable);
+            var paper=key.GetComponent<PaperSurface>();
+            Assert.That(paper.role,Is.EqualTo(PaperRole.Secondary),key.name);
+            Assert.That(paper.Chosen,Is.False,key.name);
+            var badge=paper.Face.Find("Chosen");
+            Assert.That(!badge || !badge.gameObject.activeInHierarchy,key.name);
+            Assert.That(paper.Hint,Is.EqualTo(hint),key.name);
+            var labels=key.GetComponentsInChildren<Text>();
+            Assert.That(labels.Length,Is.EqualTo(2),key.name);
+            Assert.That(labels[0].text,Is.EqualTo(context),key.name);
+            Assert.That(labels[1].text,Is.EqualTo(action),key.name);
+            foreach (var t in labels)
+            {
+                using var letters=new TextGenerator();
+                letters.Populate(t.text,t.GetGenerationSettings(t.rectTransform.rect.size));
+                Assert.That(letters.lineCount,Is.EqualTo(1),t.text);
+                Assert.That(letters.characterCountVisible,Is.EqualTo(t.text.Length),t.text);
+            }
+        }
+
         [TestCase(568,320,59,21,1)]
         [TestCase(640,360,44,21,1)]
         [TestCase(1136,640,0,0,2)]
@@ -1368,16 +1393,16 @@ namespace CheeseCat.Tests
                 Click("Recipe Cake");
                 Assert.That(!Find("Compare bread"));
                 Click("Try menu price");
-                Expect("Try menu price",true,"144골드","되돌리기");
-                Expect("Compare bread",false,"무료 반죽","치즈빵");
+                CheckTrial(Find("Try menu price"),"192골드로","되돌리기","판매가 192골드로 돌아가요");
+                CheckTrial(Find("Compare bread"),"무료 반죽","치즈빵","치즈빵 메뉴를 비교해요");
                 Click("Compare bread");
-                Expect("Compare bread",true,"딸기 케이크","되돌리기");
+                CheckTrial(Find("Compare bread"),"딸기 케이크","되돌리기","딸기 케이크 메뉴로 돌아가요");
                 Expect("Post menu",false,"반죽 시작");
                 Assert.That(!Find("Try menu price") && s.Price(Bread.Cake)==192 &&
                     s.MenuSelection==0 && s.Sample && run.Pending==0);
                 Click("Compare bread");
                 Expect("Recipe Cake",true,"딸기 케이크","144 · 목표 1개");
-                Expect("Try menu price",true,"144골드","되돌리기");
+                CheckTrial(Find("Try menu price"),"192골드로","되돌리기","판매가 192골드로 돌아가요");
                 Click("Compare bread");
                 Click("Close page");
                 Assert.That(s.MenuSelection==0 && s.Sample && run.Pending==0);
@@ -1443,10 +1468,9 @@ namespace CheeseCat.Tests
                 Click("Grow Floor");
                 Click("Recipe Cake");
                 Check(Bread.Cake,"192 · 목표 0개",true);
-                var toggle=Key("Try menu price").GetComponent<PaperSurface>();
-                Assert.That(toggle.role==PaperRole.Secondary && !toggle.Chosen);
+                CheckTrial(Key("Try menu price"),"수요 4명","144골드 보기","손님 예산에 맞춘 가격을 비교해요");
                 Click("Try menu price");
-                Assert.That(Key("Try menu price").GetComponent<PaperSurface>().Chosen);
+                CheckTrial(Key("Try menu price"),"192골드로","되돌리기","판매가 192골드로 돌아가요");
                 Check(Bread.Cake,"144 · 목표 0개",true);
                 Click("Post menu");
                 Check(Bread.Cake,"144 · 목표 0개",false);
@@ -1955,18 +1979,25 @@ namespace CheeseCat.Tests
                 var sample=store.RecentChange;
                 Key("Fine price").onClick.Invoke();
                 var prior=Key("Try prior");
-                var paper=prior.GetComponent<PaperSurface>();
-                Assert.That(paper.role==PaperRole.Secondary && !paper.Chosen && Says("직전 가격") && Says("10골드 보기"));
+                void Prior(bool restoring)
+                {
+                    if (restoring)
+                        CheckTrial(prior,"12골드로","되돌리기","판매가 12골드로 돌아가요");
+                    else
+                        CheckTrial(prior,"직전 가격","10골드 보기","바꾸기 전 가격을 남은 주문과 재고로 다시 비교해요");
+                    Assert.That(store.Price(Bread.Cheese),Is.EqualTo(12));
+                }
+                Prior(false);
                 prior.onClick.Invoke();
-                Assert.That(paper.Chosen && Says("10골드") && Says("되돌리기") && Says("10골드로 바꾸기"));
-                var check=paper.Face.Find("Chosen");
-                Assert.That(check && check.gameObject.activeInHierarchy);
+                Prior(true);
+                Assert.That(Says("10골드로 바꾸기"));
                 Key("Dearer").onClick.Invoke();
-                Assert.That(!paper.Chosen && !check.gameObject.activeInHierarchy && Says("직전 가격"));
+                Prior(false);
                 Key("Cheaper").onClick.Invoke();
-                Assert.That(paper.Chosen && check.gameObject.activeInHierarchy);
+                Prior(true);
                 prior.onClick.Invoke();
-                Assert.That(!paper.Chosen && !Key("Apply price").interactable);
+                Prior(false);
+                Assert.That(!Key("Apply price").interactable);
                 prior.onClick.Invoke();
                 Key("Undo price").onClick.Invoke();
                 Assert.That(store.RecentChange,Is.EqualTo(sample));
