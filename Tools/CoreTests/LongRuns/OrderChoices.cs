@@ -203,7 +203,7 @@ static class OrderChoices
     {
         using var log=new StreamWriter("shelf_choices.tsv");
         log.WriteLine("service\tday\torder\tstock\talternative\totherStock\totherTag\tbudget\totherPrice\totherDemand\tdecision\tfirst\totherSold\torderSold\tendTag\treceipts\tleft\tcash");
-        int groups=0, paths=0;
+        int groups=0, paths=0, reads=0, empty=0, competing=0;
         foreach (bool live in new[]{false,true})
         foreach (int day in new[]{1,2,3,4,5,6,7,8,9,10})
         foreach (var pair in new[]{(Bread.Croissant,Bread.Cheese),(Bread.Cake,Bread.Donut),
@@ -249,6 +249,16 @@ static class OrderChoices
             {
                 if (!live && how=="once") continue;
                 var s=Restore(sample.Snapshot());
+                bool inspect=how=="shelf" || !live && how=="tag";
+                var preview=default(CounterRemainder);
+                if (inspect)
+                {
+                    Check(s.InspectSale(q,how=="shelf",out preview) && s.StillWaiting(q) &&
+                        s.Cash==book.cash && s.Completed==0 && s.OnDisplay==stock+spare,"Reading changed the shop");
+                    reads++;
+                    if (preview.Stock==0) empty++;
+                    if (preview.Buyers>preview.Stock) competing++;
+                }
                 bool acted;
                 if (how=="leave") acted=s.DeclineOrder(q);
                 else if (how=="shelf") acted=s.OfferInstead(q);
@@ -256,6 +266,10 @@ static class OrderChoices
                 else acted=s.AcceptOrder(q);
                 Check(acted && s.Completed==1 && s.Sales==(how=="leave" ? 0 :
                     how=="shelf" ? q.OtherPrice : q.Sale),"Immediate receipt");
+                if (inspect)
+                    Check(preview.Bread==s.LastSale && preview.Price==s.LastPrice &&
+                        preview.Stock==s.Stock(preview.Bread) && preview.Buyers==s.Demand(preview.Bread,true) &&
+                        !s.InspectSale(q,how=="shelf",out _),"Sale preview changed on tap");
                 int first=s.Sales;
                 Check(!s.DeclineOrder(q) && !s.OfferInstead(q) && !s.AcceptOrder(q),"Repeated choice");
                 while (s.Completed<s.Guests)
@@ -269,9 +283,12 @@ static class OrderChoices
                 Check(s.Sales==s.Cash-book.cash && s.UnitsSold+s.OnDisplay==stock+spare &&
                     s.Sold(other)==Math.Min(spare,buyers+(how=="shelf" ? 1 : 0)),"Shelf balance");
                 log.WriteLine($"{(live ? "live" : "shift")}\t{day}\t{order}\t{stock}\t{other}\t{spare}\t{otherTag}\t{q.Limit}\t{q.OtherPrice}\t{buyers}\t{how}\t{first}\t{s.Sold(other)}\t{s.Sold(order)}\t{s.Price(order)}\t{s.Sales}\t{s.OnDisplay}\t{s.Cash}");
+                if (inspect)
+                    Check(s.Stock(preview.Bread)==Math.Max(0,preview.Stock-preview.Buyers),
+                        "Later affordable orders differed at close");
                 paths++;
             }
         }
-        Console.WriteLine($"shelf groups={groups} paths={paths} restored={paths}");
+        Console.WriteLine($"shelf groups={groups} paths={paths} restored={paths} forecasts={reads} empty={empty} short={competing}");
     }
 }

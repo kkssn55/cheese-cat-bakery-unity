@@ -100,6 +100,29 @@ namespace CheeseCat.Atelier
 
         // The actionable price and the loaf must live on the same
         // moving face, including the smaller, secondary offer.
+        void CheckSaleRead(string id,string expected,bool different)
+        {
+            var key=hud.Safe.GetComponentsInChildren<PaperButton>().Single(b=>b.name==id);
+            var talk=hud.Safe.GetComponentInChildren<CounterDialogue>();
+            var art=talk.GetComponentsInChildren<Image>().Single(i=>i.name=="Order picture");
+            var before=art.sprite;
+            var ticket=owner.Store.Choices;
+            var e=new PointerEventData(EventSystem.current) {
+                position=BoundsOf(key).center,eligibleForClick=true,pointerId=92
+            };
+            key.OnPointerDown(e);
+            key.Release(e,PantryButton.HoldSeconds);
+            key.OnPointerClick(e);
+            Need(talk.Reading && !e.eligibleForClick &&
+                talk.GetComponentsInChildren<Text>().Any(t=>t.text.StartsWith(expected)) &&
+                (art.sprite!=before)==different && owner.Store.StillWaiting(ticket),
+                "Hold changed order or failed to show the selected loaf "+id);
+            CheckOrderInk();
+            RevealOrder();
+            Need(!talk.Reading && art.sprite==before && Says("꾹 누르면 판매 후 재고가 보여요") &&
+                owner.Store.StillWaiting(ticket),"Did not recover from reading "+id);
+        }
+
         void CheckSaleOption(string id,string title,string action)
         {
             var key=hud.Safe.GetComponentsInChildren<PaperButton>().Single(b=>b.name==id);
@@ -593,6 +616,8 @@ namespace CheeseCat.Atelier
             CheckSaleOption("Match budget","크루아상 14골드","가격표 바꿔 팔기");
             CheckSaleOption("Offer","치즈빵 10골드","대신 팔기");
             Need(Says("손님 · 4골드 초과"),"Missing price difference");
+            CheckSaleRead("Match budget","크루아상 판매 후",false);
+            CheckSaleRead("Offer","치즈빵 판매 후",true);
             ShopClick("Match budget");
             yield return null;
             RoundTrip();

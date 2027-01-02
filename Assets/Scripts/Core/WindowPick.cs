@@ -8,7 +8,7 @@ namespace CheeseCat
         public readonly int Price,Limit,Stock,OtherPrice,Deal;
         public readonly int Sale;
         public readonly bool ChangeTag,WaitForClerk;
-        readonly int day,guest,tag,otherTag;
+        readonly int day,guest,tag,otherTag,otherStock;
         readonly bool continuous;
 
         internal CounterChoice(BakeryBusiness store)
@@ -22,6 +22,7 @@ namespace CheeseCat
             Price=store.Price(Order);
             Stock=store.Stock(Order);
             Other=store.Substitute;
+            otherStock=Other==Bread.None ? 0 : store.Stock(Other);
             otherTag=Other==Bread.None ? 0 : store.PricePercent(Other);
             OtherPrice=Other==Bread.None ? 0 : store.Price(Other);
             Deal=store.Deal;
@@ -30,6 +31,22 @@ namespace CheeseCat
             Sale=Stock==0 ? 0 : ChangeTag ?
                 BakeryBusiness.Quote(Order,BakeryBusiness.BudgetTier(Order,Limit)) :
                 System.Math.Min(Price,Limit);
+        }
+    }
+
+    // Snapshot immediately after checkout, before another frame of
+    // baking. Buyers are later affordable orders, not guaranteed sales.
+    public readonly struct CounterRemainder
+    {
+        public readonly Bread Bread;
+        public readonly int Stock, Buyers, Price;
+
+        internal CounterRemainder(BakeryBusiness after,Bread id)
+        {
+            Bread=id;
+            Stock=after.Stock(id);
+            Buyers=after.Demand(id,true);
+            Price=after.Price(id);
         }
     }
 
@@ -56,6 +73,19 @@ namespace CheeseCat
 
         public bool OfferInstead(CounterChoice shown) =>
             shown.Other!=Bread.None && StillWaiting(shown) && Offer(shown.Other);
+
+        // Use the same payment, sign, price change and surplus dispatch as
+        // a tap, but leave the live queue and the save untouched. The last
+        // guest has no followers today, even in an always-open shop.
+        public bool InspectSale(CounterChoice shown,bool instead,out CounterRemainder result)
+        {
+            result=default;
+            if (!StillWaiting(shown)) return false;
+            var after=new BakeryBusiness(Snapshot());
+            if (!(instead ? after.OfferInstead(shown) : after.AcceptOrder(shown))) return false;
+            result=new CounterRemainder(after,after.LastSale);
+            return true;
+        }
 
         public bool DeclineOrder(CounterChoice shown) => StillWaiting(shown) && LetGo();
 

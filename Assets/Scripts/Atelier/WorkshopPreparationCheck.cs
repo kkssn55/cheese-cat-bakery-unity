@@ -789,6 +789,7 @@ namespace CheeseCat.Atelier
             CheckSaleOption("Offer","초코 도넛 113골드","대신 팔기");
             Need(Says("손님 · 품절"),"Missing cake shortage");
             yield return "ui-shift-cake-confirm";
+            CheckSaleRead("Offer","초코 도넛 판매 후",true);
             ShopClick("Offer");yield return null;
             Need(s.LastPrice==113 && s.Served==1 && Says("+113골드"),"Donut price "+s.LastPrice);
             yield return "ui-shift-cake-done";

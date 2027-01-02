@@ -141,6 +141,144 @@ namespace CheeseCat.Tests
             Assert.That(next.AcceptOrder(next.Choices) && next.Served==1);
         }
 
+        [Test]
+        public void ReadingBothAnswersDoesNotSellAnythingOrMoveTheQueue()
+        {
+            var s = Counter();
+            var q = s.Choices;
+            Assert.IsTrue(s.InspectSale(q, false, out var tag));
+            Assert.AreEqual(Bread.Croissant, tag.Bread);
+            Assert.AreEqual(14, tag.Price);
+            Assert.AreEqual(0, tag.Stock);
+            Assert.AreEqual(4, tag.Buyers);
+            Assert.IsTrue(s.InspectSale(q, true, out var other));
+            Assert.AreEqual(Bread.Cheese, other.Bread);
+            Assert.AreEqual(10, other.Price);
+            Assert.AreEqual(0, other.Stock);
+            Assert.AreEqual(2, other.Buyers);
+            Assert.AreEqual(q, s.Choices);
+            Assert.AreEqual(90, s.Cash);
+            Assert.AreEqual(1, s.Stock(Bread.Cheese));
+            Assert.AreEqual(1, s.Stock(Bread.Croissant));
+            Assert.AreEqual(18, s.Price(Bread.Croissant));
+            Assert.IsTrue(s.OfferInstead(q));
+            Assert.IsFalse(s.InspectSale(q, true, out _));
+            Assert.AreEqual(other.Stock, s.Stock(other.Bread));
+            Assert.AreEqual(other.Buyers, s.Demand(other.Bread, true));
+        }
+
+        [Test]
+        public void NoReadForAStaleOrderOrASaleThatCannotFitInTheTill()
+        {
+            var s = Counter(cash: 999999986);
+            var q = s.Choices;
+            Assert.IsFalse(s.InspectSale(q, false, out _));
+            Assert.IsTrue(s.InspectSale(q, true, out _));
+            s.SetPrice(q.Other, -1);
+            Assert.IsFalse(s.InspectSale(q, true, out _));
+            Assert.IsFalse(s.InspectSale(default, true, out _));
+            Assert.IsTrue(s.InspectSale(s.Choices, true, out var cheaper));
+            Assert.AreEqual(s.Price(q.Other), cheaper.Price);
+        }
+
+        [Test]
+        public void TheDealMustBeComparedBeforeItCanBeAccepted()
+        {
+            var s = Counter(true);
+            var q = s.Choices;
+            Assert.AreEqual(14, q.Deal);
+            Assert.IsFalse(s.InspectSale(q, false, out _));
+            Assert.IsTrue(s.InspectSale(q, true, out var alternate));
+            Assert.AreEqual(10, alternate.Price);
+            Assert.AreEqual(18, s.Price(q.Order));
+            Assert.IsTrue(s.CompareDeal(out var deal));
+            Assert.IsTrue(s.AcceptDeal(deal, false));
+            Assert.AreEqual(18, s.Price(q.Order));
+            Assert.IsFalse(s.InspectSale(q, true, out _));
+        }
+
+        [Test]
+        public void LastGuestPreviewNeverAddsTheNextDay()
+        {
+            var s = Counter(true, stocked: false);
+            var b = s.Snapshot();
+            b.completed = b.missed = s.Guests - 1;
+            b.ticket = Bread.Croissant;
+            b.visitTime = BakeryBusiness.Visit;
+            Assert.IsTrue(BakeryBusiness.TryRestore(b, out s));
+            Assert.IsTrue(s.InspectSale(s.Choices, true, out var plan));
+            Assert.AreEqual(0, plan.Buyers);
+            Assert.AreEqual(5, s.Day);
+            Assert.IsTrue(s.OfferInstead(s.Choices));
+            Assert.IsTrue(s.PreviewTomorrow);
+        }
+
+        [Test]
+        public void PreviewIncludesDispatchOfSurplusButDoesNotShip()
+        {
+            var shop = ExpansionCoreTests.Shop().Store;
+            var b = shop.Snapshot();
+            b.made[1] = b.stock[1] = 5;
+            b.materials = 5 * shop.Cost(ShopMenu.Get(Bread.Cheese));
+            b.cash = b.opening - b.materials;
+            b.ticket = Bread.Croissant;
+            b.visitTime = BakeryBusiness.Visit;
+            Assert.IsTrue(BakeryBusiness.TryRestore(b, out var s));
+            s.Order(0, 1);
+            s.SetAutoShip(0, true);
+            new ShopRun(s).Automate(true);
+            var q = s.Choices;
+            Assert.AreEqual(Bread.Cheese, q.Other);
+            Assert.IsTrue(s.InspectSale(q, true, out var plan));
+            Assert.AreEqual(0, s.Shipped);
+            Assert.AreEqual(5, s.Stock(q.Other));
+            Assert.IsTrue(s.OfferInstead(q));
+            Assert.AreEqual(1, s.Shipped);
+            Assert.AreEqual(3, plan.Stock);
+            Assert.AreEqual(plan.Stock, s.Stock(q.Other));
+            Assert.AreEqual(plan.Buyers, s.Demand(q.Other, true));
+        }
+
+        [Test]
+        public void ReadShowsTheBreadPriceSeparatelyFromMilkAndTips()
+        {
+            var store = new BakeryBusiness();
+            store.StartService();
+            var b = store.Snapshot();
+            b.dining.moreTables = true;
+            b.day = 2;
+            b.cash = 2000;
+            b.stock[1] = b.made[1] = 2;
+            b.materials = 8;
+            b.opening = b.cash + b.materials;
+            b.staff = b.floor = b.branches = 2;
+            Assert.IsTrue(BakeryBusiness.TryRestore(b, out var s));
+            Assert.IsTrue(s.Decorate(WindowStyle.TeaRoom, s.StyleCost(WindowStyle.TeaRoom)));
+            b = s.Snapshot();
+            b.ticket = Bread.Cheese;
+            b.visitTime = BakeryBusiness.Visit;
+            Assert.IsTrue(BakeryBusiness.TryRestore(b, out s));
+            var q = s.Choices;
+            Assert.IsTrue(s.InspectSale(q, false, out var plan));
+            Assert.AreEqual(10, plan.Price);
+            Assert.AreEqual(1, plan.Stock);
+            Assert.AreEqual(0, s.Sales);
+            Assert.AreEqual(0, s.Report.teas);
+            Assert.IsTrue(s.AcceptOrder(q));
+            Assert.AreEqual(17, s.LastPrice);
+            Assert.AreEqual(plan.Stock, s.Stock(q.Order));
+            Assert.AreEqual(plan.Buyers, s.Demand(q.Order, true));
+
+            b.ticket = Bread.Croissant;
+            Assert.IsTrue(BakeryBusiness.TryRestore(b, out s));
+            q = s.Choices;
+            Assert.IsTrue(s.InspectSale(q, true, out plan));
+            Assert.AreEqual(10, plan.Price);
+            Assert.IsTrue(s.OfferInstead(q));
+            Assert.AreEqual(10, s.LastPrice);
+            Assert.AreEqual(0, s.Report.teas);
+        }
+
         static BakeryBusiness AfterMiss()
         {
             var s=Open();

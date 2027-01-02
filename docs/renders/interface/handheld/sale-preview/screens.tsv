@@ -1,0 +1,205 @@
+size	scene	canvas	page	keys	primary	selected	touch	contrast	gap	state	speech	main	title	offer	order	art	example	source
+568x320	till-01	0.296	Customer	4	1	0	56.252	5.808	17.000	손님 · 4골드 초과	크루아상 주세요. / 예산 14골드   ·   판매가 18골드	Match budget	크루아상 14골드 / 가격표 바꿔 팔기	치즈빵 10골드 / 대신 팔기		5	-	interface/ui-shift-till-01.png
+568x320	till-02	0.296	Customer	4	1	0	56.252	7.542	17.000	대신 판매 · 10골드	치즈빵 판매 후 품절 / 오늘 더 살 손님 2명	Match budget	크루아상 14골드 / 가격표 바꿔 팔기	치즈빵 10골드 / 대신 팔기		5	-	interface/ui-shift-till-02.png
+568x320	till-03	0.296	Customer	4	1	0	56.252	6.494	17.000	판매 · 14골드	크루아상 판매 후 품절 / 오늘 더 살 손님 4명	Match budget	크루아상 14골드 / 가격표 바꿔 팔기	치즈빵 10골드 / 대신 팔기		5	-	interface/ui-shift-till-03.png
+568x320	till-04	0.296	Customer	4	1	0	56.252	7.542	17.000	손님 보내기	지금 손님은 떠나요 / 진열한 빵은 그대로예요	Match budget	크루아상 14골드 / 가격표 바꿔 팔기	치즈빵 10골드 / 대신 팔기		5	-	interface/ui-shift-till-04.png
+568x320	till-05	0.296	Customer	4	1	0	56.252	5.808	17.000	손님 · 4골드 초과	크루아상 주세요. / 예산 14골드   ·   판매가 18골드	Match budget	크루아상 14골드 / 가격표 바꿔 팔기	치즈빵 10골드 / 대신 팔기		5	-	interface/ui-shift-till-05.png
+568x320	till-06	0.296	Floor	10	1	0	56.252	5.220	17.000			Shop door	영업 현황		+10골드	11	-	interface/ui-shift-till-06.png
+568x320	till-07	0.296	Customer	3	1	0	56.252	5.808	17.000	손님 · 품절	딸기 케이크 주세요. / 예산 120골드   ·   판매가 192골드	Offer	초코 도넛 113골드 / 대신 팔기	초코 도넛 113골드 / 대신 팔기		4	-	interface/ui-shift-till-07.png
+568x320	till-08	0.296	Customer	3	1	0	56.252	6.494	17.000	대신 판매 · 113골드	초코 도넛 판매 후 품절 / 오늘 더 살 손님은 없어요	Offer	초코 도넛 113골드 / 대신 팔기	초코 도넛 113골드 / 대신 팔기		4	-	interface/ui-shift-till-08.png
+568x320	till-09	0.296	Floor	13	1	0	56.252	5.220	17.000			Shop door	가격 비교		+113골드	14	-	interface/ui-shift-till-09.png
+568x320	till-10	0.296	Customer	4	1	0	56.252	5.808	17.000	손님 · 72골드 초과	딸기 케이크 주세요. / 예산 120골드   ·   판매가 192골드	Compare discount	딸기 케이크 120골드 / 할인 방법 비교	초코 도넛 113골드 / 대신 팔기		5	-	interface/ui-shift-till-10.png
+568x320	till-11	0.296	Customer	4	1	0	56.252	6.494	17.000	할인 비교	할인 방법을 먼저 골라요 / 아직 결제하지 않아요	Compare discount	딸기 케이크 120골드 / 할인 방법 비교	초코 도넛 113골드 / 대신 팔기		5	-	interface/ui-shift-till-11.png
+568x320	till-12	0.296	Customer	4	1	0	56.252	7.542	17.000	대신 판매 · 113골드	초코 도넛 판매 후 품절 / 오늘 더 살 손님은 없어요	Compare discount	딸기 케이크 120골드 / 할인 방법 비교	초코 도넛 113골드 / 대신 팔기		5	-	interface/ui-shift-till-12.png
+568x320	till-13	0.296	Deal	3	0	0	56.252	10.372	17.000							3	-	interface/ui-shift-till-13.png
+568x320	till-14	0.296	Customer	3	1	0	56.252	7.542	17.000	손님 · 품절	딸기 케이크 주세요. / 예산 120골드   ·   판매가 192골드	Check budget	판매가와 예산 비교			3	-	interface/ui-shift-till-14.png
+568x320	till-15	0.296	Customer	3	1	0	56.252	7.542	17.000	손님 보내기	지금 손님은 떠나요 / 진열한 빵은 그대로예요	Check budget	판매가와 예산 비교			3	-	interface/ui-shift-till-15.png
+568x320	till-16	0.296	Customer	3	1	0	56.252	7.542	17.000	대화 닫기	주문은 그대로 두고 / 주방으로 돌아가요	Check budget	판매가와 예산 비교			3	-	interface/ui-shift-till-16.png
+568x320	till-17	0.296	Floor	13	1	0	56.252	5.220	17.000			Shop door	가격 비교		예산 초과 / 30초 / 2명	13	-	interface/ui-shift-till-17.png
+640x360	till-01	0.333	Customer	4	1	0	56.333	5.808	17.000	손님 · 4골드 초과	크루아상 주세요. / 예산 14골드   ·   판매가 18골드	Match budget	크루아상 14골드 / 가격표 바꿔 팔기	치즈빵 10골드 / 대신 팔기		5	-	interface/ui-shift-till-01.png
+640x360	till-02	0.333	Customer	4	1	0	56.333	7.542	17.000	대신 판매 · 10골드	치즈빵 판매 후 품절 / 오늘 더 살 손님 2명	Match budget	크루아상 14골드 / 가격표 바꿔 팔기	치즈빵 10골드 / 대신 팔기		5	-	interface/ui-shift-till-02.png
+640x360	till-03	0.333	Customer	4	1	0	56.333	6.494	17.000	판매 · 14골드	크루아상 판매 후 품절 / 오늘 더 살 손님 4명	Match budget	크루아상 14골드 / 가격표 바꿔 팔기	치즈빵 10골드 / 대신 팔기		5	-	interface/ui-shift-till-03.png
+640x360	till-04	0.333	Customer	4	1	0	56.333	7.542	17.000	손님 보내기	지금 손님은 떠나요 / 진열한 빵은 그대로예요	Match budget	크루아상 14골드 / 가격표 바꿔 팔기	치즈빵 10골드 / 대신 팔기		5	-	interface/ui-shift-till-04.png
+640x360	till-05	0.333	Customer	4	1	0	56.333	5.808	17.000	손님 · 4골드 초과	크루아상 주세요. / 예산 14골드   ·   판매가 18골드	Match budget	크루아상 14골드 / 가격표 바꿔 팔기	치즈빵 10골드 / 대신 팔기		5	-	interface/ui-shift-till-05.png
+640x360	till-06	0.333	Floor	10	1	0	56.333	5.220	17.000			Shop door	영업 현황		+10골드	11	-	interface/ui-shift-till-06.png
+640x360	till-07	0.333	Customer	3	1	0	56.333	5.808	17.000	손님 · 품절	딸기 케이크 주세요. / 예산 120골드   ·   판매가 192골드	Offer	초코 도넛 113골드 / 대신 팔기	초코 도넛 113골드 / 대신 팔기		4	-	interface/ui-shift-till-07.png
+640x360	till-08	0.333	Customer	3	1	0	56.333	6.494	17.000	대신 판매 · 113골드	초코 도넛 판매 후 품절 / 오늘 더 살 손님은 없어요	Offer	초코 도넛 113골드 / 대신 팔기	초코 도넛 113골드 / 대신 팔기		4	-	interface/ui-shift-till-08.png
+640x360	till-09	0.333	Floor	13	1	0	56.333	5.220	17.000			Shop door	가격 비교		+113골드	14	-	interface/ui-shift-till-09.png
+640x360	till-10	0.333	Customer	4	1	0	56.333	5.808	17.000	손님 · 72골드 초과	딸기 케이크 주세요. / 예산 120골드   ·   판매가 192골드	Compare discount	딸기 케이크 120골드 / 할인 방법 비교	초코 도넛 113골드 / 대신 팔기		5	-	interface/ui-shift-till-10.png
+640x360	till-11	0.333	Customer	4	1	0	56.333	6.494	17.000	할인 비교	할인 방법을 먼저 골라요 / 아직 결제하지 않아요	Compare discount	딸기 케이크 120골드 / 할인 방법 비교	초코 도넛 113골드 / 대신 팔기		5	-	interface/ui-shift-till-11.png
+640x360	till-12	0.333	Customer	4	1	0	56.333	7.542	17.000	대신 판매 · 113골드	초코 도넛 판매 후 품절 / 오늘 더 살 손님은 없어요	Compare discount	딸기 케이크 120골드 / 할인 방법 비교	초코 도넛 113골드 / 대신 팔기		5	-	interface/ui-shift-till-12.png
+640x360	till-13	0.333	Deal	3	0	0	56.333	10.372	17.000							3	-	interface/ui-shift-till-13.png
+640x360	till-14	0.333	Customer	3	1	0	56.333	7.542	17.000	손님 · 품절	딸기 케이크 주세요. / 예산 120골드   ·   판매가 192골드	Check budget	판매가와 예산 비교			3	-	interface/ui-shift-till-14.png
+640x360	till-15	0.333	Customer	3	1	0	56.333	7.542	17.000	손님 보내기	지금 손님은 떠나요 / 진열한 빵은 그대로예요	Check budget	판매가와 예산 비교			3	-	interface/ui-shift-till-15.png
+640x360	till-16	0.333	Customer	3	1	0	56.333	7.542	17.000	대화 닫기	주문은 그대로 두고 / 주방으로 돌아가요	Check budget	판매가와 예산 비교			3	-	interface/ui-shift-till-16.png
+640x360	till-17	0.333	Floor	13	1	0	56.333	5.220	17.000			Shop door	가격 비교		예산 초과 / 2명 대기 · 30초	13	-	interface/ui-shift-till-17.png
+852x393	till-01	0.402	Customer	4	1	0	56.258	5.808	17.000	손님 · 4골드 초과	크루아상 주세요. / 예산 14골드   ·   판매가 18골드	Match budget	크루아상 14골드 / 가격표 바꿔 팔기	치즈빵 10골드 / 대신 팔기		5	-	interface/ui-shift-till-01.png
+852x393	till-02	0.402	Customer	4	1	0	56.258	7.542	17.000	대신 판매 · 10골드	치즈빵 판매 후 품절 / 오늘 더 살 손님 2명	Match budget	크루아상 14골드 / 가격표 바꿔 팔기	치즈빵 10골드 / 대신 팔기		5	-	interface/ui-shift-till-02.png
+852x393	till-03	0.402	Customer	4	1	0	56.258	6.494	17.000	판매 · 14골드	크루아상 판매 후 품절 / 오늘 더 살 손님 4명	Match budget	크루아상 14골드 / 가격표 바꿔 팔기	치즈빵 10골드 / 대신 팔기		5	-	interface/ui-shift-till-03.png
+852x393	till-04	0.402	Customer	4	1	0	56.258	7.542	17.000	손님 보내기	지금 손님은 떠나요 / 진열한 빵은 그대로예요	Match budget	크루아상 14골드 / 가격표 바꿔 팔기	치즈빵 10골드 / 대신 팔기		5	-	interface/ui-shift-till-04.png
+852x393	till-05	0.402	Customer	4	1	0	56.258	5.808	17.000	손님 · 4골드 초과	크루아상 주세요. / 예산 14골드   ·   판매가 18골드	Match budget	크루아상 14골드 / 가격표 바꿔 팔기	치즈빵 10골드 / 대신 팔기		5	-	interface/ui-shift-till-05.png
+852x393	till-06	0.402	Floor	10	1	0	56.258	5.220	17.000			Shop door	영업 현황		+10골드	11	-	interface/ui-shift-till-06.png
+852x393	till-07	0.402	Customer	3	1	0	56.258	5.808	17.000	손님 · 품절	딸기 케이크 주세요. / 예산 120골드   ·   판매가 192골드	Offer	초코 도넛 113골드 / 대신 팔기	초코 도넛 113골드 / 대신 팔기		4	-	interface/ui-shift-till-07.png
+852x393	till-08	0.402	Customer	3	1	0	56.258	6.494	17.000	대신 판매 · 113골드	초코 도넛 판매 후 품절 / 오늘 더 살 손님은 없어요	Offer	초코 도넛 113골드 / 대신 팔기	초코 도넛 113골드 / 대신 팔기		4	-	interface/ui-shift-till-08.png
+852x393	till-09	0.402	Floor	13	1	0	56.258	5.220	17.000			Shop door	가격 비교		+113골드	14	-	interface/ui-shift-till-09.png
+852x393	till-10	0.402	Customer	4	1	0	56.258	5.808	17.000	손님 · 72골드 초과	딸기 케이크 주세요. / 예산 120골드   ·   판매가 192골드	Compare discount	딸기 케이크 120골드 / 할인 방법 비교	초코 도넛 113골드 / 대신 팔기		5	-	interface/ui-shift-till-10.png
+852x393	till-11	0.402	Customer	4	1	0	56.258	6.494	17.000	할인 비교	할인 방법을 먼저 골라요 / 아직 결제하지 않아요	Compare discount	딸기 케이크 120골드 / 할인 방법 비교	초코 도넛 113골드 / 대신 팔기		5	-	interface/ui-shift-till-11.png
+852x393	till-12	0.402	Customer	4	1	0	56.258	7.542	17.000	대신 판매 · 113골드	초코 도넛 판매 후 품절 / 오늘 더 살 손님은 없어요	Compare discount	딸기 케이크 120골드 / 할인 방법 비교	초코 도넛 113골드 / 대신 팔기		5	-	interface/ui-shift-till-12.png
+852x393	till-13	0.402	Deal	3	0	0	56.258	10.372	17.000							3	-	interface/ui-shift-till-13.png
+852x393	till-14	0.402	Customer	3	1	0	56.258	7.542	17.000	손님 · 품절	딸기 케이크 주세요. / 예산 120골드   ·   판매가 192골드	Check budget	판매가와 예산 비교			3	-	interface/ui-shift-till-14.png
+852x393	till-15	0.402	Customer	3	1	0	56.258	7.542	17.000	손님 보내기	지금 손님은 떠나요 / 진열한 빵은 그대로예요	Check budget	판매가와 예산 비교			3	-	interface/ui-shift-till-15.png
+852x393	till-16	0.402	Customer	3	1	0	56.258	7.542	17.000	대화 닫기	주문은 그대로 두고 / 주방으로 돌아가요	Check budget	판매가와 예산 비교			3	-	interface/ui-shift-till-16.png
+852x393	till-17	0.402	Floor	13	1	0	56.258	5.220	17.000			Shop door	가격 비교		딸기 케이크 예산 초과 · 2명 대기 · 30초	13	-	interface/ui-shift-till-17.png
+1136x640	till-01	0.592	Customer	4	1	0	56.252	5.808	17.000	손님 · 4골드 초과	크루아상 주세요. / 예산 14골드   ·   판매가 18골드	Match budget	크루아상 14골드 / 가격표 바꿔 팔기	치즈빵 10골드 / 대신 팔기		5	손님 · 4골드 초과 | 크루아상 주세요. · 예산 14골드   ·   판매가 18골드 | 꾹 누르면 판매 후 재고가 보여요 | 손님 보내기 | 치즈빵 10골드 | 대신 팔기 | 크루아상 14골드 | 가격표 바꿔 팔기	interface/ui-shift-till-01.png
+1136x640	till-02	0.592	Customer	4	1	0	56.252	7.542	17.000	대신 판매 · 10골드	치즈빵 판매 후 품절 / 오늘 더 살 손님 2명	Match budget	크루아상 14골드 / 가격표 바꿔 팔기	치즈빵 10골드 / 대신 팔기		5	대신 판매 · 10골드 | 치즈빵 판매 후 품절 · 오늘 더 살 손님 2명 | 손님 보내기 | 치즈빵 10골드 | 대신 팔기 | 크루아상 14골드 | 가격표 바꿔 팔기	interface/ui-shift-till-02.png
+1136x640	till-03	0.592	Customer	4	1	0	56.252	6.494	17.000	판매 · 14골드	크루아상 판매 후 품절 / 오늘 더 살 손님 4명	Match budget	크루아상 14골드 / 가격표 바꿔 팔기	치즈빵 10골드 / 대신 팔기		5	판매 · 14골드 | 크루아상 판매 후 품절 · 오늘 더 살 손님 4명 | 손님 보내기 | 치즈빵 10골드 | 대신 팔기 | 크루아상 14골드 | 가격표 바꿔 팔기	interface/ui-shift-till-03.png
+1136x640	till-04	0.592	Customer	4	1	0	56.252	7.542	17.000	손님 보내기	지금 손님은 떠나요 / 진열한 빵은 그대로예요	Match budget	크루아상 14골드 / 가격표 바꿔 팔기	치즈빵 10골드 / 대신 팔기		5	손님 보내기 | 지금 손님은 떠나요 · 진열한 빵은 그대로예요 | 손님 보내기 | 치즈빵 10골드 | 대신 팔기 | 크루아상 14골드 | 가격표 바꿔 팔기	interface/ui-shift-till-04.png
+1136x640	till-05	0.592	Customer	4	1	0	56.252	5.808	17.000	손님 · 4골드 초과	크루아상 주세요. / 예산 14골드   ·   판매가 18골드	Match budget	크루아상 14골드 / 가격표 바꿔 팔기	치즈빵 10골드 / 대신 팔기		5	손님 · 4골드 초과 | 크루아상 주세요. · 예산 14골드   ·   판매가 18골드 | 꾹 누르면 판매 후 재고가 보여요 | 손님 보내기 | 치즈빵 10골드 | 대신 팔기 | 크루아상 14골드 | 가격표 바꿔 팔기	interface/ui-shift-till-05.png
+1136x640	till-06	0.592	Floor	10	1	0	56.252	5.220	17.000			Shop door	영업 현황		+10골드	11	5일차 | 영업 중 | 90 | 분당 +10 | 밀가루를 · 눌러요 | 설비 | 장부 | 설정 | 레시피 · 3개 | 치즈빵 | 0/1 | 0/1 | 0 | 영업 현황 | +10골드	interface/ui-shift-till-06.png
+1136x640	till-07	0.592	Customer	3	1	0	56.252	5.808	17.000	손님 · 품절	딸기 케이크 주세요. / 예산 120골드   ·   판매가 192골드	Offer	초코 도넛 113골드 / 대신 팔기	초코 도넛 113골드 / 대신 팔기		4	손님 · 품절 | 딸기 케이크 주세요. · 예산 120골드   ·   판매가 192골드 | 꾹 누르면 판매 후 재고가 보여요 | 손님 보내기 | 초코 도넛 113골드 | 대신 팔기	interface/ui-shift-till-07.png
+1136x640	till-08	0.592	Customer	3	1	0	56.252	6.494	17.000	대신 판매 · 113골드	초코 도넛 판매 후 품절 / 오늘 더 살 손님은 없어요	Offer	초코 도넛 113골드 / 대신 팔기	초코 도넛 113골드 / 대신 팔기		4	대신 판매 · 113골드 | 초코 도넛 판매 후 품절 · 오늘 더 살 손님은 없어요 | 손님 보내기 | 초코 도넛 113골드 | 대신 팔기	interface/ui-shift-till-08.png
+1136x640	till-09	0.592	Floor	13	1	0	56.252	5.220	17.000			Shop door	가격 비교		+113골드	14	2일 · 투자 보기 | 테이블 30골드 | 119 | 분당 +113 | 예산 8골드 · 빵값 10골드 | 직접 운영 | 장부 | 설정 | 판매 | 1/9 | 마을 | 주문 · 1개 | 치즈빵 | 0/1 | 0/1 | 0 | 가격 비교 | +113골드 | 배치	interface/ui-shift-till-09.png
+1136x640	till-10	0.592	Customer	4	1	0	56.252	5.808	17.000	손님 · 72골드 초과	딸기 케이크 주세요. / 예산 120골드   ·   판매가 192골드	Compare discount	딸기 케이크 120골드 / 할인 방법 비교	초코 도넛 113골드 / 대신 팔기		5	손님 · 72골드 초과 | 딸기 케이크 주세요. · 예산 120골드   ·   판매가 192골드 | 꾹 누르면 판매 후 재고가 보여요 | 손님 보내기 | 초코 도넛 113골드 | 대신 팔기 | 딸기 케이크 120골드 | 할인 방법 비교	interface/ui-shift-till-10.png
+1136x640	till-11	0.592	Customer	4	1	0	56.252	6.494	17.000	할인 비교	할인 방법을 먼저 골라요 / 아직 결제하지 않아요	Compare discount	딸기 케이크 120골드 / 할인 방법 비교	초코 도넛 113골드 / 대신 팔기		5	할인 비교 | 할인 방법을 먼저 골라요 · 아직 결제하지 않아요 | 손님 보내기 | 초코 도넛 113골드 | 대신 팔기 | 딸기 케이크 120골드 | 할인 방법 비교	interface/ui-shift-till-11.png
+1136x640	till-12	0.592	Customer	4	1	0	56.252	7.542	17.000	대신 판매 · 113골드	초코 도넛 판매 후 품절 / 오늘 더 살 손님은 없어요	Compare discount	딸기 케이크 120골드 / 할인 방법 비교	초코 도넛 113골드 / 대신 팔기		5	대신 판매 · 113골드 | 초코 도넛 판매 후 품절 · 오늘 더 살 손님은 없어요 | 손님 보내기 | 초코 도넛 113골드 | 대신 팔기 | 딸기 케이크 120골드 | 할인 방법 비교	interface/ui-shift-till-12.png
+1136x640	till-13	0.592	Deal	3	0	0	56.252	10.372	17.000							3	딸기 케이크 할인 | 지금은 둘 다 120골드 결제  ·  이후 같은 빵 주문 2건 | 이번만 할인 | 다음부터 192골드 | 수요 0명 · 판매 가능 0명 | 가격표 변경 | 다음부터 120골드 | 수요 1명 · 판매 가능 0명 | 다음에 팔 빵이 없어요. 한 판 더 구워 주세요. | 이번만 깎기 | 바꿔서 팔기	interface/ui-shift-till-13.png
+1136x640	till-14	0.592	Customer	3	1	0	56.252	7.542	17.000	손님 · 품절	딸기 케이크 주세요. / 예산 120골드   ·   판매가 192골드	Check budget	판매가와 예산 비교			3	손님 · 품절 | 딸기 케이크 주세요. · 예산 120골드   ·   판매가 192골드 | 손님 보내기 | 판매가와 예산 비교	interface/ui-shift-till-14.png
+1136x640	till-15	0.592	Customer	3	1	0	56.252	7.542	17.000	손님 보내기	지금 손님은 떠나요 / 진열한 빵은 그대로예요	Check budget	판매가와 예산 비교			3	손님 보내기 | 지금 손님은 떠나요 · 진열한 빵은 그대로예요 | 손님 보내기 | 판매가와 예산 비교	interface/ui-shift-till-15.png
+1136x640	till-16	0.592	Customer	3	1	0	56.252	7.542	17.000	대화 닫기	주문은 그대로 두고 / 주방으로 돌아가요	Check budget	판매가와 예산 비교			3	대화 닫기 | 주문은 그대로 두고 · 주방으로 돌아가요 | 손님 보내기 | 판매가와 예산 비교	interface/ui-shift-till-16.png
+1136x640	till-17	0.592	Floor	13	1	0	56.252	5.220	17.000			Shop door	가격 비교		예산 초과 / 2명 대기 30초	13	2일 · 투자 보기 | 테이블 30골드 | 90 | 분당 0 | 예산 120골드 · 빵값 192골드 | 직접 운영 | 장부 | 설정 | 판매 | 0/9 | 마을 | 주문 · 1개 | 딸기 케이크 | 0/4 | 0/3 | 0/3 | 가격 비교 | 예산 초과 | 2명 대기 30초 | 배치	interface/ui-shift-till-17.png
+1334x750	till-01	0.695	Customer	4	1	0	56.264	5.808	17.000	손님 · 4골드 초과	크루아상 주세요. / 예산 14골드   ·   판매가 18골드	Match budget	크루아상 14골드 / 가격표 바꿔 팔기	치즈빵 10골드 / 대신 팔기		5	-	interface/ui-shift-till-01.png
+1334x750	till-02	0.695	Customer	4	1	0	56.264	7.542	17.000	대신 판매 · 10골드	치즈빵 판매 후 품절 / 오늘 더 살 손님 2명	Match budget	크루아상 14골드 / 가격표 바꿔 팔기	치즈빵 10골드 / 대신 팔기		5	-	interface/ui-shift-till-02.png
+1334x750	till-03	0.695	Customer	4	1	0	56.264	6.494	17.000	판매 · 14골드	크루아상 판매 후 품절 / 오늘 더 살 손님 4명	Match budget	크루아상 14골드 / 가격표 바꿔 팔기	치즈빵 10골드 / 대신 팔기		5	-	interface/ui-shift-till-03.png
+1334x750	till-04	0.695	Customer	4	1	0	56.264	7.542	17.000	손님 보내기	지금 손님은 떠나요 / 진열한 빵은 그대로예요	Match budget	크루아상 14골드 / 가격표 바꿔 팔기	치즈빵 10골드 / 대신 팔기		5	-	interface/ui-shift-till-04.png
+1334x750	till-05	0.695	Customer	4	1	0	56.264	5.808	17.000	손님 · 4골드 초과	크루아상 주세요. / 예산 14골드   ·   판매가 18골드	Match budget	크루아상 14골드 / 가격표 바꿔 팔기	치즈빵 10골드 / 대신 팔기		5	-	interface/ui-shift-till-05.png
+1334x750	till-06	0.695	Floor	10	1	0	56.264	5.220	17.000			Shop door	영업 현황		+10골드	11	-	interface/ui-shift-till-06.png
+1334x750	till-07	0.695	Customer	3	1	0	56.264	5.808	17.000	손님 · 품절	딸기 케이크 주세요. / 예산 120골드   ·   판매가 192골드	Offer	초코 도넛 113골드 / 대신 팔기	초코 도넛 113골드 / 대신 팔기		4	-	interface/ui-shift-till-07.png
+1334x750	till-08	0.695	Customer	3	1	0	56.264	6.494	17.000	대신 판매 · 113골드	초코 도넛 판매 후 품절 / 오늘 더 살 손님은 없어요	Offer	초코 도넛 113골드 / 대신 팔기	초코 도넛 113골드 / 대신 팔기		4	-	interface/ui-shift-till-08.png
+1334x750	till-09	0.695	Floor	13	1	0	56.264	5.220	17.000			Shop door	가격 비교		+113골드	14	-	interface/ui-shift-till-09.png
+1334x750	till-10	0.695	Customer	4	1	0	56.264	5.808	17.000	손님 · 72골드 초과	딸기 케이크 주세요. / 예산 120골드   ·   판매가 192골드	Compare discount	딸기 케이크 120골드 / 할인 방법 비교	초코 도넛 113골드 / 대신 팔기		5	-	interface/ui-shift-till-10.png
+1334x750	till-11	0.695	Customer	4	1	0	56.264	6.494	17.000	할인 비교	할인 방법을 먼저 골라요 / 아직 결제하지 않아요	Compare discount	딸기 케이크 120골드 / 할인 방법 비교	초코 도넛 113골드 / 대신 팔기		5	-	interface/ui-shift-till-11.png
+1334x750	till-12	0.695	Customer	4	1	0	56.264	7.542	17.000	대신 판매 · 113골드	초코 도넛 판매 후 품절 / 오늘 더 살 손님은 없어요	Compare discount	딸기 케이크 120골드 / 할인 방법 비교	초코 도넛 113골드 / 대신 팔기		5	-	interface/ui-shift-till-12.png
+1334x750	till-13	0.695	Deal	3	0	0	56.264	10.372	17.000							3	-	interface/ui-shift-till-13.png
+1334x750	till-14	0.695	Customer	3	1	0	56.264	7.542	17.000	손님 · 품절	딸기 케이크 주세요. / 예산 120골드   ·   판매가 192골드	Check budget	판매가와 예산 비교			3	-	interface/ui-shift-till-14.png
+1334x750	till-15	0.695	Customer	3	1	0	56.264	7.542	17.000	손님 보내기	지금 손님은 떠나요 / 진열한 빵은 그대로예요	Check budget	판매가와 예산 비교			3	-	interface/ui-shift-till-15.png
+1334x750	till-16	0.695	Customer	3	1	0	56.264	7.542	17.000	대화 닫기	주문은 그대로 두고 / 주방으로 돌아가요	Check budget	판매가와 예산 비교			3	-	interface/ui-shift-till-16.png
+1334x750	till-17	0.695	Floor	13	1	0	56.264	5.220	17.000			Shop door	가격 비교		예산 초과 / 2명 대기 · 30초	13	-	interface/ui-shift-till-17.png
+1792x828	till-01	0.846	Customer	4	1	0	56.253	5.808	17.000	손님 · 4골드 초과	크루아상 주세요. / 예산 14골드   ·   판매가 18골드	Match budget	크루아상 14골드 / 가격표 바꿔 팔기	치즈빵 10골드 / 대신 팔기		5	-	interface/ui-shift-till-01.png
+1792x828	till-02	0.846	Customer	4	1	0	56.253	7.542	17.000	대신 판매 · 10골드	치즈빵 판매 후 품절 / 오늘 더 살 손님 2명	Match budget	크루아상 14골드 / 가격표 바꿔 팔기	치즈빵 10골드 / 대신 팔기		5	-	interface/ui-shift-till-02.png
+1792x828	till-03	0.846	Customer	4	1	0	56.253	6.494	17.000	판매 · 14골드	크루아상 판매 후 품절 / 오늘 더 살 손님 4명	Match budget	크루아상 14골드 / 가격표 바꿔 팔기	치즈빵 10골드 / 대신 팔기		5	-	interface/ui-shift-till-03.png
+1792x828	till-04	0.846	Customer	4	1	0	56.253	7.542	17.000	손님 보내기	지금 손님은 떠나요 / 진열한 빵은 그대로예요	Match budget	크루아상 14골드 / 가격표 바꿔 팔기	치즈빵 10골드 / 대신 팔기		5	-	interface/ui-shift-till-04.png
+1792x828	till-05	0.846	Customer	4	1	0	56.253	5.808	17.000	손님 · 4골드 초과	크루아상 주세요. / 예산 14골드   ·   판매가 18골드	Match budget	크루아상 14골드 / 가격표 바꿔 팔기	치즈빵 10골드 / 대신 팔기		5	-	interface/ui-shift-till-05.png
+1792x828	till-06	0.846	Floor	10	1	0	56.253	5.220	17.000			Shop door	영업 현황		+10골드	11	-	interface/ui-shift-till-06.png
+1792x828	till-07	0.846	Customer	3	1	0	56.253	5.808	17.000	손님 · 품절	딸기 케이크 주세요. / 예산 120골드   ·   판매가 192골드	Offer	초코 도넛 113골드 / 대신 팔기	초코 도넛 113골드 / 대신 팔기		4	-	interface/ui-shift-till-07.png
+1792x828	till-08	0.846	Customer	3	1	0	56.253	6.494	17.000	대신 판매 · 113골드	초코 도넛 판매 후 품절 / 오늘 더 살 손님은 없어요	Offer	초코 도넛 113골드 / 대신 팔기	초코 도넛 113골드 / 대신 팔기		4	-	interface/ui-shift-till-08.png
+1792x828	till-09	0.846	Floor	13	1	0	56.253	5.220	17.000			Shop door	가격 비교		+113골드	14	-	interface/ui-shift-till-09.png
+1792x828	till-10	0.846	Customer	4	1	0	56.253	5.808	17.000	손님 · 72골드 초과	딸기 케이크 주세요. / 예산 120골드   ·   판매가 192골드	Compare discount	딸기 케이크 120골드 / 할인 방법 비교	초코 도넛 113골드 / 대신 팔기		5	-	interface/ui-shift-till-10.png
+1792x828	till-11	0.846	Customer	4	1	0	56.253	6.494	17.000	할인 비교	할인 방법을 먼저 골라요 / 아직 결제하지 않아요	Compare discount	딸기 케이크 120골드 / 할인 방법 비교	초코 도넛 113골드 / 대신 팔기		5	-	interface/ui-shift-till-11.png
+1792x828	till-12	0.846	Customer	4	1	0	56.253	7.542	17.000	대신 판매 · 113골드	초코 도넛 판매 후 품절 / 오늘 더 살 손님은 없어요	Compare discount	딸기 케이크 120골드 / 할인 방법 비교	초코 도넛 113골드 / 대신 팔기		5	-	interface/ui-shift-till-12.png
+1792x828	till-13	0.846	Deal	3	0	0	56.253	10.372	17.000							3	-	interface/ui-shift-till-13.png
+1792x828	till-14	0.846	Customer	3	1	0	56.253	7.542	17.000	손님 · 품절	딸기 케이크 주세요. / 예산 120골드   ·   판매가 192골드	Check budget	판매가와 예산 비교			3	-	interface/ui-shift-till-14.png
+1792x828	till-15	0.846	Customer	3	1	0	56.253	7.542	17.000	손님 보내기	지금 손님은 떠나요 / 진열한 빵은 그대로예요	Check budget	판매가와 예산 비교			3	-	interface/ui-shift-till-15.png
+1792x828	till-16	0.846	Customer	3	1	0	56.253	7.542	17.000	대화 닫기	주문은 그대로 두고 / 주방으로 돌아가요	Check budget	판매가와 예산 비교			3	-	interface/ui-shift-till-16.png
+1792x828	till-17	0.846	Floor	13	1	0	56.253	5.220	17.000			Shop door	가격 비교		딸기 케이크 예산 초과 · 2명 대기 · 30초	13	-	interface/ui-shift-till-17.png
+1920x1080	till-01	1.000	Customer	4	1	0	56.000	5.808	17.000	손님 · 4골드 초과	크루아상 주세요. / 예산 14골드   ·   판매가 18골드	Match budget	크루아상 14골드 / 가격표 바꿔 팔기	치즈빵 10골드 / 대신 팔기		5	-	interface/ui-shift-till-01.png
+1920x1080	till-02	1.000	Customer	4	1	0	56.000	7.542	17.000	대신 판매 · 10골드	치즈빵 판매 후 품절 / 오늘 더 살 손님 2명	Match budget	크루아상 14골드 / 가격표 바꿔 팔기	치즈빵 10골드 / 대신 팔기		5	-	interface/ui-shift-till-02.png
+1920x1080	till-03	1.000	Customer	4	1	0	56.000	6.494	17.000	판매 · 14골드	크루아상 판매 후 품절 / 오늘 더 살 손님 4명	Match budget	크루아상 14골드 / 가격표 바꿔 팔기	치즈빵 10골드 / 대신 팔기		5	-	interface/ui-shift-till-03.png
+1920x1080	till-04	1.000	Customer	4	1	0	56.000	7.542	17.000	손님 보내기	지금 손님은 떠나요 / 진열한 빵은 그대로예요	Match budget	크루아상 14골드 / 가격표 바꿔 팔기	치즈빵 10골드 / 대신 팔기		5	-	interface/ui-shift-till-04.png
+1920x1080	till-05	1.000	Customer	4	1	0	56.000	5.808	17.000	손님 · 4골드 초과	크루아상 주세요. / 예산 14골드   ·   판매가 18골드	Match budget	크루아상 14골드 / 가격표 바꿔 팔기	치즈빵 10골드 / 대신 팔기		5	-	interface/ui-shift-till-05.png
+1920x1080	till-06	1.000	Floor	10	1	0	64.000	5.220	17.000			Shop door	영업 현황		+10골드	11	-	interface/ui-shift-till-06.png
+1920x1080	till-07	1.000	Customer	3	1	0	56.000	5.808	17.000	손님 · 품절	딸기 케이크 주세요. / 예산 120골드   ·   판매가 192골드	Offer	초코 도넛 113골드 / 대신 팔기	초코 도넛 113골드 / 대신 팔기		4	-	interface/ui-shift-till-07.png
+1920x1080	till-08	1.000	Customer	3	1	0	56.000	6.494	17.000	대신 판매 · 113골드	초코 도넛 판매 후 품절 / 오늘 더 살 손님은 없어요	Offer	초코 도넛 113골드 / 대신 팔기	초코 도넛 113골드 / 대신 팔기		4	-	interface/ui-shift-till-08.png
+1920x1080	till-09	1.000	Floor	13	1	0	64.000	5.220	17.000			Shop door	가격 비교		+113골드	14	-	interface/ui-shift-till-09.png
+1920x1080	till-10	1.000	Customer	4	1	0	56.000	5.808	17.000	손님 · 72골드 초과	딸기 케이크 주세요. / 예산 120골드   ·   판매가 192골드	Compare discount	딸기 케이크 120골드 / 할인 방법 비교	초코 도넛 113골드 / 대신 팔기		5	-	interface/ui-shift-till-10.png
+1920x1080	till-11	1.000	Customer	4	1	0	56.000	6.494	17.000	할인 비교	할인 방법을 먼저 골라요 / 아직 결제하지 않아요	Compare discount	딸기 케이크 120골드 / 할인 방법 비교	초코 도넛 113골드 / 대신 팔기		5	-	interface/ui-shift-till-11.png
+1920x1080	till-12	1.000	Customer	4	1	0	56.000	7.542	17.000	대신 판매 · 113골드	초코 도넛 판매 후 품절 / 오늘 더 살 손님은 없어요	Compare discount	딸기 케이크 120골드 / 할인 방법 비교	초코 도넛 113골드 / 대신 팔기		5	-	interface/ui-shift-till-12.png
+1920x1080	till-13	1.000	Deal	3	0	0	56.000	10.372	17.000							3	-	interface/ui-shift-till-13.png
+1920x1080	till-14	1.000	Customer	3	1	0	56.000	7.542	17.000	손님 · 품절	딸기 케이크 주세요. / 예산 120골드   ·   판매가 192골드	Check budget	판매가와 예산 비교			3	-	interface/ui-shift-till-14.png
+1920x1080	till-15	1.000	Customer	3	1	0	56.000	7.542	17.000	손님 보내기	지금 손님은 떠나요 / 진열한 빵은 그대로예요	Check budget	판매가와 예산 비교			3	-	interface/ui-shift-till-15.png
+1920x1080	till-16	1.000	Customer	3	1	0	56.000	7.542	17.000	대화 닫기	주문은 그대로 두고 / 주방으로 돌아가요	Check budget	판매가와 예산 비교			3	-	interface/ui-shift-till-16.png
+1920x1080	till-17	1.000	Floor	13	1	0	64.000	5.220	17.000			Shop door	가격 비교		딸기 케이크 예산 초과 · 2명 대기 · 30초	13	-	interface/ui-shift-till-17.png
+2340x1080	till-01	1.104	Customer	4	1	0	56.302	5.808	17.000	손님 · 4골드 초과	크루아상 주세요. / 예산 14골드   ·   판매가 18골드	Match budget	크루아상 14골드 / 가격표 바꿔 팔기	치즈빵 10골드 / 대신 팔기		5	-	interface/ui-shift-till-01.png
+2340x1080	till-02	1.104	Customer	4	1	0	56.302	7.542	17.000	대신 판매 · 10골드	치즈빵 판매 후 품절 / 오늘 더 살 손님 2명	Match budget	크루아상 14골드 / 가격표 바꿔 팔기	치즈빵 10골드 / 대신 팔기		5	-	interface/ui-shift-till-02.png
+2340x1080	till-03	1.104	Customer	4	1	0	56.302	6.494	17.000	판매 · 14골드	크루아상 판매 후 품절 / 오늘 더 살 손님 4명	Match budget	크루아상 14골드 / 가격표 바꿔 팔기	치즈빵 10골드 / 대신 팔기		5	-	interface/ui-shift-till-03.png
+2340x1080	till-04	1.104	Customer	4	1	0	56.302	7.542	17.000	손님 보내기	지금 손님은 떠나요 / 진열한 빵은 그대로예요	Match budget	크루아상 14골드 / 가격표 바꿔 팔기	치즈빵 10골드 / 대신 팔기		5	-	interface/ui-shift-till-04.png
+2340x1080	till-05	1.104	Customer	4	1	0	56.302	5.808	17.000	손님 · 4골드 초과	크루아상 주세요. / 예산 14골드   ·   판매가 18골드	Match budget	크루아상 14골드 / 가격표 바꿔 팔기	치즈빵 10골드 / 대신 팔기		5	-	interface/ui-shift-till-05.png
+2340x1080	till-06	1.104	Floor	10	1	0	56.302	5.220	17.000			Shop door	영업 현황		+10골드	11	-	interface/ui-shift-till-06.png
+2340x1080	till-07	1.104	Customer	3	1	0	56.302	5.808	17.000	손님 · 품절	딸기 케이크 주세요. / 예산 120골드   ·   판매가 192골드	Offer	초코 도넛 113골드 / 대신 팔기	초코 도넛 113골드 / 대신 팔기		4	-	interface/ui-shift-till-07.png
+2340x1080	till-08	1.104	Customer	3	1	0	56.302	6.494	17.000	대신 판매 · 113골드	초코 도넛 판매 후 품절 / 오늘 더 살 손님은 없어요	Offer	초코 도넛 113골드 / 대신 팔기	초코 도넛 113골드 / 대신 팔기		4	-	interface/ui-shift-till-08.png
+2340x1080	till-09	1.104	Floor	13	1	0	56.302	5.220	17.000			Shop door	가격 비교		+113골드	14	-	interface/ui-shift-till-09.png
+2340x1080	till-10	1.104	Customer	4	1	0	56.302	5.808	17.000	손님 · 72골드 초과	딸기 케이크 주세요. / 예산 120골드   ·   판매가 192골드	Compare discount	딸기 케이크 120골드 / 할인 방법 비교	초코 도넛 113골드 / 대신 팔기		5	-	interface/ui-shift-till-10.png
+2340x1080	till-11	1.104	Customer	4	1	0	56.302	6.494	17.000	할인 비교	할인 방법을 먼저 골라요 / 아직 결제하지 않아요	Compare discount	딸기 케이크 120골드 / 할인 방법 비교	초코 도넛 113골드 / 대신 팔기		5	-	interface/ui-shift-till-11.png
+2340x1080	till-12	1.104	Customer	4	1	0	56.302	7.542	17.000	대신 판매 · 113골드	초코 도넛 판매 후 품절 / 오늘 더 살 손님은 없어요	Compare discount	딸기 케이크 120골드 / 할인 방법 비교	초코 도넛 113골드 / 대신 팔기		5	-	interface/ui-shift-till-12.png
+2340x1080	till-13	1.104	Deal	3	0	0	56.302	10.372	17.000							3	-	interface/ui-shift-till-13.png
+2340x1080	till-14	1.104	Customer	3	1	0	56.302	7.542	17.000	손님 · 품절	딸기 케이크 주세요. / 예산 120골드   ·   판매가 192골드	Check budget	판매가와 예산 비교			3	-	interface/ui-shift-till-14.png
+2340x1080	till-15	1.104	Customer	3	1	0	56.302	7.542	17.000	손님 보내기	지금 손님은 떠나요 / 진열한 빵은 그대로예요	Check budget	판매가와 예산 비교			3	-	interface/ui-shift-till-15.png
+2340x1080	till-16	1.104	Customer	3	1	0	56.302	7.542	17.000	대화 닫기	주문은 그대로 두고 / 주방으로 돌아가요	Check budget	판매가와 예산 비교			3	-	interface/ui-shift-till-16.png
+2340x1080	till-17	1.104	Floor	13	1	0	56.302	5.220	17.000			Shop door	가격 비교		딸기 케이크 예산 초과 · 2명 대기 · 30초	13	-	interface/ui-shift-till-17.png
+2360x1640	till-01	1.366	Customer	4	1	0	56.014	5.808	17.000	손님 · 4골드 초과	크루아상 주세요. / 예산 14골드   ·   판매가 18골드	Match budget	크루아상 14골드 / 가격표 바꿔 팔기	치즈빵 10골드 / 대신 팔기		5	-	interface/ui-shift-till-01.png
+2360x1640	till-02	1.366	Customer	4	1	0	56.014	7.542	17.000	대신 판매 · 10골드	치즈빵 판매 후 품절 / 오늘 더 살 손님 2명	Match budget	크루아상 14골드 / 가격표 바꿔 팔기	치즈빵 10골드 / 대신 팔기		5	-	interface/ui-shift-till-02.png
+2360x1640	till-03	1.366	Customer	4	1	0	56.014	6.494	17.000	판매 · 14골드	크루아상 판매 후 품절 / 오늘 더 살 손님 4명	Match budget	크루아상 14골드 / 가격표 바꿔 팔기	치즈빵 10골드 / 대신 팔기		5	-	interface/ui-shift-till-03.png
+2360x1640	till-04	1.366	Customer	4	1	0	56.014	7.542	17.000	손님 보내기	지금 손님은 떠나요 / 진열한 빵은 그대로예요	Match budget	크루아상 14골드 / 가격표 바꿔 팔기	치즈빵 10골드 / 대신 팔기		5	-	interface/ui-shift-till-04.png
+2360x1640	till-05	1.366	Customer	4	1	0	56.014	5.808	17.000	손님 · 4골드 초과	크루아상 주세요. / 예산 14골드   ·   판매가 18골드	Match budget	크루아상 14골드 / 가격표 바꿔 팔기	치즈빵 10골드 / 대신 팔기		5	-	interface/ui-shift-till-05.png
+2360x1640	till-06	1.366	Floor	10	1	0	56.014	5.220	17.000			Shop door	영업 현황		+10골드	11	-	interface/ui-shift-till-06.png
+2360x1640	till-07	1.366	Customer	3	1	0	56.014	5.808	17.000	손님 · 품절	딸기 케이크 주세요. / 예산 120골드   ·   판매가 192골드	Offer	초코 도넛 113골드 / 대신 팔기	초코 도넛 113골드 / 대신 팔기		4	-	interface/ui-shift-till-07.png
+2360x1640	till-08	1.366	Customer	3	1	0	56.014	6.494	17.000	대신 판매 · 113골드	초코 도넛 판매 후 품절 / 오늘 더 살 손님은 없어요	Offer	초코 도넛 113골드 / 대신 팔기	초코 도넛 113골드 / 대신 팔기		4	-	interface/ui-shift-till-08.png
+2360x1640	till-09	1.366	Floor	13	1	0	56.014	5.220	17.000			Shop door	가격 비교		+113골드	14	-	interface/ui-shift-till-09.png
+2360x1640	till-10	1.366	Customer	4	1	0	56.014	5.808	17.000	손님 · 72골드 초과	딸기 케이크 주세요. / 예산 120골드   ·   판매가 192골드	Compare discount	딸기 케이크 120골드 / 할인 방법 비교	초코 도넛 113골드 / 대신 팔기		5	-	interface/ui-shift-till-10.png
+2360x1640	till-11	1.366	Customer	4	1	0	56.014	6.494	17.000	할인 비교	할인 방법을 먼저 골라요 / 아직 결제하지 않아요	Compare discount	딸기 케이크 120골드 / 할인 방법 비교	초코 도넛 113골드 / 대신 팔기		5	-	interface/ui-shift-till-11.png
+2360x1640	till-12	1.366	Customer	4	1	0	56.014	7.542	17.000	대신 판매 · 113골드	초코 도넛 판매 후 품절 / 오늘 더 살 손님은 없어요	Compare discount	딸기 케이크 120골드 / 할인 방법 비교	초코 도넛 113골드 / 대신 팔기		5	-	interface/ui-shift-till-12.png
+2360x1640	till-13	1.366	Deal	3	0	0	56.014	10.372	17.000							3	-	interface/ui-shift-till-13.png
+2360x1640	till-14	1.366	Customer	3	1	0	56.014	7.542	17.000	손님 · 품절	딸기 케이크 주세요. / 예산 120골드   ·   판매가 192골드	Check budget	판매가와 예산 비교			3	-	interface/ui-shift-till-14.png
+2360x1640	till-15	1.366	Customer	3	1	0	56.014	7.542	17.000	손님 보내기	지금 손님은 떠나요 / 진열한 빵은 그대로예요	Check budget	판매가와 예산 비교			3	-	interface/ui-shift-till-15.png
+2360x1640	till-16	1.366	Customer	3	1	0	56.014	7.542	17.000	대화 닫기	주문은 그대로 두고 / 주방으로 돌아가요	Check budget	판매가와 예산 비교			3	-	interface/ui-shift-till-16.png
+2360x1640	till-17	1.366	Floor	13	1	0	56.014	5.220	17.000			Shop door	가격 비교		딸기 케이크 예산 초과 · 2명 대기 · 30초	13	-	interface/ui-shift-till-17.png
+2436x1125	till-01	1.150	Customer	4	1	0	56.331	5.808	17.000	손님 · 4골드 초과	크루아상 주세요. / 예산 14골드   ·   판매가 18골드	Match budget	크루아상 14골드 / 가격표 바꿔 팔기	치즈빵 10골드 / 대신 팔기		5	-	interface/ui-shift-till-01.png
+2436x1125	till-02	1.150	Customer	4	1	0	56.331	7.542	17.000	대신 판매 · 10골드	치즈빵 판매 후 품절 / 오늘 더 살 손님 2명	Match budget	크루아상 14골드 / 가격표 바꿔 팔기	치즈빵 10골드 / 대신 팔기		5	-	interface/ui-shift-till-02.png
+2436x1125	till-03	1.150	Customer	4	1	0	56.331	6.494	17.000	판매 · 14골드	크루아상 판매 후 품절 / 오늘 더 살 손님 4명	Match budget	크루아상 14골드 / 가격표 바꿔 팔기	치즈빵 10골드 / 대신 팔기		5	-	interface/ui-shift-till-03.png
+2436x1125	till-04	1.150	Customer	4	1	0	56.331	7.542	17.000	손님 보내기	지금 손님은 떠나요 / 진열한 빵은 그대로예요	Match budget	크루아상 14골드 / 가격표 바꿔 팔기	치즈빵 10골드 / 대신 팔기		5	-	interface/ui-shift-till-04.png
+2436x1125	till-05	1.150	Customer	4	1	0	56.331	5.808	17.000	손님 · 4골드 초과	크루아상 주세요. / 예산 14골드   ·   판매가 18골드	Match budget	크루아상 14골드 / 가격표 바꿔 팔기	치즈빵 10골드 / 대신 팔기		5	-	interface/ui-shift-till-05.png
+2436x1125	till-06	1.150	Floor	10	1	0	56.331	5.220	17.000			Shop door	영업 현황		+10골드	11	-	interface/ui-shift-till-06.png
+2436x1125	till-07	1.150	Customer	3	1	0	56.331	5.808	17.000	손님 · 품절	딸기 케이크 주세요. / 예산 120골드   ·   판매가 192골드	Offer	초코 도넛 113골드 / 대신 팔기	초코 도넛 113골드 / 대신 팔기		4	-	interface/ui-shift-till-07.png
+2436x1125	till-08	1.150	Customer	3	1	0	56.331	6.494	17.000	대신 판매 · 113골드	초코 도넛 판매 후 품절 / 오늘 더 살 손님은 없어요	Offer	초코 도넛 113골드 / 대신 팔기	초코 도넛 113골드 / 대신 팔기		4	-	interface/ui-shift-till-08.png
+2436x1125	till-09	1.150	Floor	13	1	0	56.331	5.220	17.000			Shop door	가격 비교		+113골드	14	-	interface/ui-shift-till-09.png
+2436x1125	till-10	1.150	Customer	4	1	0	56.331	5.808	17.000	손님 · 72골드 초과	딸기 케이크 주세요. / 예산 120골드   ·   판매가 192골드	Compare discount	딸기 케이크 120골드 / 할인 방법 비교	초코 도넛 113골드 / 대신 팔기		5	-	interface/ui-shift-till-10.png
+2436x1125	till-11	1.150	Customer	4	1	0	56.331	6.494	17.000	할인 비교	할인 방법을 먼저 골라요 / 아직 결제하지 않아요	Compare discount	딸기 케이크 120골드 / 할인 방법 비교	초코 도넛 113골드 / 대신 팔기		5	-	interface/ui-shift-till-11.png
+2436x1125	till-12	1.150	Customer	4	1	0	56.331	7.542	17.000	대신 판매 · 113골드	초코 도넛 판매 후 품절 / 오늘 더 살 손님은 없어요	Compare discount	딸기 케이크 120골드 / 할인 방법 비교	초코 도넛 113골드 / 대신 팔기		5	-	interface/ui-shift-till-12.png
+2436x1125	till-13	1.150	Deal	3	0	0	56.331	10.372	17.000							3	-	interface/ui-shift-till-13.png
+2436x1125	till-14	1.150	Customer	3	1	0	56.331	7.542	17.000	손님 · 품절	딸기 케이크 주세요. / 예산 120골드   ·   판매가 192골드	Check budget	판매가와 예산 비교			3	-	interface/ui-shift-till-14.png
+2436x1125	till-15	1.150	Customer	3	1	0	56.331	7.542	17.000	손님 보내기	지금 손님은 떠나요 / 진열한 빵은 그대로예요	Check budget	판매가와 예산 비교			3	-	interface/ui-shift-till-15.png
+2436x1125	till-16	1.150	Customer	3	1	0	56.331	7.542	17.000	대화 닫기	주문은 그대로 두고 / 주방으로 돌아가요	Check budget	판매가와 예산 비교			3	-	interface/ui-shift-till-16.png
+2436x1125	till-17	1.150	Floor	13	1	0	56.331	5.220	17.000			Shop door	가격 비교		딸기 케이크 예산 초과 · 2명 대기 · 30초	13	-	interface/ui-shift-till-17.png
+2556x1179	till-01	1.206	Customer	4	1	0	56.258	5.808	17.000	손님 · 4골드 초과	크루아상 주세요. / 예산 14골드   ·   판매가 18골드	Match budget	크루아상 14골드 / 가격표 바꿔 팔기	치즈빵 10골드 / 대신 팔기		5	-	interface/ui-shift-till-01.png
+2556x1179	till-02	1.206	Customer	4	1	0	56.258	7.542	17.000	대신 판매 · 10골드	치즈빵 판매 후 품절 / 오늘 더 살 손님 2명	Match budget	크루아상 14골드 / 가격표 바꿔 팔기	치즈빵 10골드 / 대신 팔기		5	-	interface/ui-shift-till-02.png
+2556x1179	till-03	1.206	Customer	4	1	0	56.258	6.494	17.000	판매 · 14골드	크루아상 판매 후 품절 / 오늘 더 살 손님 4명	Match budget	크루아상 14골드 / 가격표 바꿔 팔기	치즈빵 10골드 / 대신 팔기		5	-	interface/ui-shift-till-03.png
+2556x1179	till-04	1.206	Customer	4	1	0	56.258	7.542	17.000	손님 보내기	지금 손님은 떠나요 / 진열한 빵은 그대로예요	Match budget	크루아상 14골드 / 가격표 바꿔 팔기	치즈빵 10골드 / 대신 팔기		5	-	interface/ui-shift-till-04.png
+2556x1179	till-05	1.206	Customer	4	1	0	56.258	5.808	17.000	손님 · 4골드 초과	크루아상 주세요. / 예산 14골드   ·   판매가 18골드	Match budget	크루아상 14골드 / 가격표 바꿔 팔기	치즈빵 10골드 / 대신 팔기		5	-	interface/ui-shift-till-05.png
+2556x1179	till-06	1.206	Floor	10	1	0	56.258	5.220	17.000			Shop door	영업 현황		+10골드	11	-	interface/ui-shift-till-06.png
+2556x1179	till-07	1.206	Customer	3	1	0	56.258	5.808	17.000	손님 · 품절	딸기 케이크 주세요. / 예산 120골드   ·   판매가 192골드	Offer	초코 도넛 113골드 / 대신 팔기	초코 도넛 113골드 / 대신 팔기		4	-	interface/ui-shift-till-07.png
+2556x1179	till-08	1.206	Customer	3	1	0	56.258	6.494	17.000	대신 판매 · 113골드	초코 도넛 판매 후 품절 / 오늘 더 살 손님은 없어요	Offer	초코 도넛 113골드 / 대신 팔기	초코 도넛 113골드 / 대신 팔기		4	-	interface/ui-shift-till-08.png
+2556x1179	till-09	1.206	Floor	13	1	0	56.258	5.220	17.000			Shop door	가격 비교		+113골드	14	-	interface/ui-shift-till-09.png
+2556x1179	till-10	1.206	Customer	4	1	0	56.258	5.808	17.000	손님 · 72골드 초과	딸기 케이크 주세요. / 예산 120골드   ·   판매가 192골드	Compare discount	딸기 케이크 120골드 / 할인 방법 비교	초코 도넛 113골드 / 대신 팔기		5	-	interface/ui-shift-till-10.png
+2556x1179	till-11	1.206	Customer	4	1	0	56.258	6.494	17.000	할인 비교	할인 방법을 먼저 골라요 / 아직 결제하지 않아요	Compare discount	딸기 케이크 120골드 / 할인 방법 비교	초코 도넛 113골드 / 대신 팔기		5	-	interface/ui-shift-till-11.png
+2556x1179	till-12	1.206	Customer	4	1	0	56.258	7.542	17.000	대신 판매 · 113골드	초코 도넛 판매 후 품절 / 오늘 더 살 손님은 없어요	Compare discount	딸기 케이크 120골드 / 할인 방법 비교	초코 도넛 113골드 / 대신 팔기		5	-	interface/ui-shift-till-12.png
+2556x1179	till-13	1.206	Deal	3	0	0	56.258	10.372	17.000							3	-	interface/ui-shift-till-13.png
+2556x1179	till-14	1.206	Customer	3	1	0	56.258	7.542	17.000	손님 · 품절	딸기 케이크 주세요. / 예산 120골드   ·   판매가 192골드	Check budget	판매가와 예산 비교			3	-	interface/ui-shift-till-14.png
+2556x1179	till-15	1.206	Customer	3	1	0	56.258	7.542	17.000	손님 보내기	지금 손님은 떠나요 / 진열한 빵은 그대로예요	Check budget	판매가와 예산 비교			3	-	interface/ui-shift-till-15.png
+2556x1179	till-16	1.206	Customer	3	1	0	56.258	7.542	17.000	대화 닫기	주문은 그대로 두고 / 주방으로 돌아가요	Check budget	판매가와 예산 비교			3	-	interface/ui-shift-till-16.png
+2556x1179	till-17	1.206	Floor	13	1	0	56.258	5.220	17.000			Shop door	가격 비교		딸기 케이크 예산 초과 · 2명 대기 · 30초	13	-	interface/ui-shift-till-17.png
+2622x1206	till-01	1.235	Customer	4	1	0	56.393	5.808	17.000	손님 · 4골드 초과	크루아상 주세요. / 예산 14골드   ·   판매가 18골드	Match budget	크루아상 14골드 / 가격표 바꿔 팔기	치즈빵 10골드 / 대신 팔기		5	-	interface/ui-shift-till-01.png
+2622x1206	till-02	1.235	Customer	4	1	0	56.393	7.542	17.000	대신 판매 · 10골드	치즈빵 판매 후 품절 / 오늘 더 살 손님 2명	Match budget	크루아상 14골드 / 가격표 바꿔 팔기	치즈빵 10골드 / 대신 팔기		5	-	interface/ui-shift-till-02.png
+2622x1206	till-03	1.235	Customer	4	1	0	56.393	6.494	17.000	판매 · 14골드	크루아상 판매 후 품절 / 오늘 더 살 손님 4명	Match budget	크루아상 14골드 / 가격표 바꿔 팔기	치즈빵 10골드 / 대신 팔기		5	-	interface/ui-shift-till-03.png
+2622x1206	till-04	1.235	Customer	4	1	0	56.393	7.542	17.000	손님 보내기	지금 손님은 떠나요 / 진열한 빵은 그대로예요	Match budget	크루아상 14골드 / 가격표 바꿔 팔기	치즈빵 10골드 / 대신 팔기		5	-	interface/ui-shift-till-04.png
+2622x1206	till-05	1.235	Customer	4	1	0	56.393	5.808	17.000	손님 · 4골드 초과	크루아상 주세요. / 예산 14골드   ·   판매가 18골드	Match budget	크루아상 14골드 / 가격표 바꿔 팔기	치즈빵 10골드 / 대신 팔기		5	-	interface/ui-shift-till-05.png
+2622x1206	till-06	1.235	Floor	10	1	0	56.393	5.220	17.000			Shop door	영업 현황		+10골드	11	-	interface/ui-shift-till-06.png
+2622x1206	till-07	1.235	Customer	3	1	0	56.393	5.808	17.000	손님 · 품절	딸기 케이크 주세요. / 예산 120골드   ·   판매가 192골드	Offer	초코 도넛 113골드 / 대신 팔기	초코 도넛 113골드 / 대신 팔기		4	-	interface/ui-shift-till-07.png
+2622x1206	till-08	1.235	Customer	3	1	0	56.393	6.494	17.000	대신 판매 · 113골드	초코 도넛 판매 후 품절 / 오늘 더 살 손님은 없어요	Offer	초코 도넛 113골드 / 대신 팔기	초코 도넛 113골드 / 대신 팔기		4	-	interface/ui-shift-till-08.png
+2622x1206	till-09	1.235	Floor	13	1	0	56.393	5.220	17.000			Shop door	가격 비교		+113골드	14	-	interface/ui-shift-till-09.png
+2622x1206	till-10	1.235	Customer	4	1	0	56.393	5.808	17.000	손님 · 72골드 초과	딸기 케이크 주세요. / 예산 120골드   ·   판매가 192골드	Compare discount	딸기 케이크 120골드 / 할인 방법 비교	초코 도넛 113골드 / 대신 팔기		5	-	interface/ui-shift-till-10.png
+2622x1206	till-11	1.235	Customer	4	1	0	56.393	6.494	17.000	할인 비교	할인 방법을 먼저 골라요 / 아직 결제하지 않아요	Compare discount	딸기 케이크 120골드 / 할인 방법 비교	초코 도넛 113골드 / 대신 팔기		5	-	interface/ui-shift-till-11.png
+2622x1206	till-12	1.235	Customer	4	1	0	56.393	7.542	17.000	대신 판매 · 113골드	초코 도넛 판매 후 품절 / 오늘 더 살 손님은 없어요	Compare discount	딸기 케이크 120골드 / 할인 방법 비교	초코 도넛 113골드 / 대신 팔기		5	-	interface/ui-shift-till-12.png
+2622x1206	till-13	1.235	Deal	3	0	0	56.393	10.372	17.000							3	-	interface/ui-shift-till-13.png
+2622x1206	till-14	1.235	Customer	3	1	0	56.393	7.542	17.000	손님 · 품절	딸기 케이크 주세요. / 예산 120골드   ·   판매가 192골드	Check budget	판매가와 예산 비교			3	-	interface/ui-shift-till-14.png
+2622x1206	till-15	1.235	Customer	3	1	0	56.393	7.542	17.000	손님 보내기	지금 손님은 떠나요 / 진열한 빵은 그대로예요	Check budget	판매가와 예산 비교			3	-	interface/ui-shift-till-15.png
+2622x1206	till-16	1.235	Customer	3	1	0	56.393	7.542	17.000	대화 닫기	주문은 그대로 두고 / 주방으로 돌아가요	Check budget	판매가와 예산 비교			3	-	interface/ui-shift-till-16.png
+2622x1206	till-17	1.235	Floor	13	1	0	56.393	5.220	17.000			Shop door	가격 비교		딸기 케이크 예산 초과 · 2명 대기 · 30초	13	-	interface/ui-shift-till-17.png

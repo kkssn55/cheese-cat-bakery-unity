@@ -395,6 +395,12 @@ namespace CheeseCat.Atelier
         {
             HideNotice();
             hintOwner=owner;
+            if (guestLine)
+            {
+                guestLine.Explain(owner,words);
+                expires=noticeTime()+NoticeSeconds;
+                return;
+            }
             // A blocked action explains its shortfall in the same line as
             // the payment rule. The title, price and controls stay visible.
             if (owner && owner.Inactive && blockedNote)
@@ -490,6 +496,7 @@ namespace CheeseCat.Atelier
         void HideNotice()
         {
             investmentReceipt=null;
+            if (guestLine) guestLine.Restore();
             if (previousNote!=null && blockedNote) blockedNote.text=previousNote;
             previousNote=null;
             if (message) message.gameObject.SetActive(false);
@@ -509,7 +516,7 @@ namespace CheeseCat.Atelier
         {
             FinishDebit();
             if (hintOwner) return;
-            if (previousNote!=null)
+            if (previousNote!=null || guestLine && guestLine.Reading)
             {
                 if (noticeTime()>=expires) HideNotice();
                 return;

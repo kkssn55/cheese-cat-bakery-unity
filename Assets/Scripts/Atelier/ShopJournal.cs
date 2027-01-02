@@ -274,6 +274,7 @@ namespace CheeseCat.Atelier
         void RemoveSheet()
         {
             HideNotice();
+            guestLine=null;
             ReleasePhoto();
             titleLine=hintLine=blockedNote=null;
             headingIndent=0;
@@ -1208,6 +1209,15 @@ namespace CheeseCat.Atelier
             if (Store.Wanted==Bread.None || Store.Customer!=BuyerStep.Waiting) ShowPage(Page.Ledger);
             else ShowPage(Page.Customer);
         }
+        CounterDialogue guestLine;
+
+        static string SaleDetail(CounterRemainder sale)
+        {
+            string stock=sale.Stock==0 ? "품절" : Count(sale.Stock)+"개 남음";
+            string buyers=sale.Buyers==0 ? "오늘 더 살 손님은 없어요" : "오늘 더 살 손님 "+Count(sale.Buyers)+"명";
+            return Name(sale.Bread)+" 판매 후 "+stock+"\n"+buyers;
+        }
+
         Coat counterCoat;
         void Buyer()
         {
@@ -1220,14 +1230,14 @@ namespace CheeseCat.Atelier
             float room=Safe.sizeDelta.y-3*(row+Gap);
             float h=Mathf.Min(U(Theme.dialogueHeight),room);
             Place(Leaf,.5f,0,0,h/2,w,h);
-            Close(Leaf,"Close page",BackPage);
+            var exit=Close(Leaf,"Close page",BackPage);
             string state=choice.Stock==0 ? (Store.Reserved(id)>0 ? "준비 중" : "품절") :
                 choice.Price>choice.Limit ? Count(choice.Price-choice.Limit)+"골드 초과" : "계산";
             float nameWidth=Mathf.Min(w-size-2*Gap,U(BakeryTheme.SoloAction));
             var tag=Sheet(Leaf,"Guest",PaperRole.Chip,nameWidth,U(48));
             Place(tag.transform,0,1,Theme.padding+nameWidth*.5f,U(8),nameWidth,U(48));
             Surface(tag).Paint(Pigment.Cheese400);
-            Caption(tag.transform,"손님 · "+state,Theme.body,.05f,.08f,.95f,.92f);
+            var speaker=Caption(tag.transform,"손님 · "+state,Theme.body,.05f,.08f,.95f,.92f);
             float d=Mathf.Min(U(Theme.portrait),h-2*Theme.padding);
             var frame=Sheet(Leaf,"Portrait",PaperRole.Chip,d,d);
             Position(frame.transform,-w/2+Theme.padding+d/2,0,d,d);
@@ -1238,16 +1248,30 @@ namespace CheeseCat.Atelier
             // screen. Use the final price line to pick the spacing once,
             // so the picture never moves as the guest speaks.
             float picture=U(BakeryTheme.HeadingArt);
-            Draw(Leaf,art.RecipePicture(id),end-picture*.5f,0,picture,picture,"Order picture");
+            var loaf=Draw(Leaf,art.RecipePicture(id),end-picture*.5f,0,picture,picture,"Order picture");
             end-=picture+Gap;
             float textWidth=w/2+end-start;
-            var speech=Label(Leaf,"",Theme.button,end-textWidth/2,0,textWidth,U(108),TextAnchor.MiddleLeft);
+            bool inspect=choice.Other!=Bread.None || choice.Stock>0 && choice.Deal==0 && !choice.WaitForClerk &&
+                Store.CanTakePayment(choice.Sale);
+            float center=end-textWidth*.5f;
+            float foot=inspect ? U(BakeryTheme.Loaf) : 0;
+            var speech=Label(Leaf,"",Theme.button,center,foot*.5f,textWidth,U(108),TextAnchor.MiddleLeft);
+            Text guide=null;
+            if (inspect)
+            {
+                guide=Label(Leaf,"꾹 누르면 판매 후 재고가 보여요",Theme.body,
+                    center,-U(BakeryTheme.HeadingArt),textWidth,foot,TextAnchor.MiddleLeft);
+                guide.color=Theme[Pigment.Cocoa600];
+            }
             string budget="예산 "+Count(choice.Limit)+"골드";
             string price="판매가 "+Count(choice.Price)+"골드";
             string terms=budget+"   ·   "+price;
             if (!FitsLabel(speech,terms,Mathf.FloorToInt(textWidth*scale))) terms=budget+" · "+price;
             string line=Name(id)+" 주세요.\n"+terms;
             var talk=sheet.gameObject.AddComponent<CounterDialogue>();
+            guestLine=talk;
+            talk.Header(speaker,loaf,guide);
+            talk.Hint(exit,"대화 닫기","주문은 그대로 두고\n주방으로 돌아가요");
             talk.Contact=contact;
             talk.PressSound=ClickSound;
             talk.Begin(speech,line,Theme.charactersPerSecond,BackPage);
@@ -1281,12 +1305,19 @@ namespace CheeseCat.Atelier
                 Position(detail.transform,x,-row*.2f,labelWidth,row*.4f);
                 Draw(face,art.RecipePicture(bread),-(labelWidth+gap)*.5f,0,icon,icon,"Sale picture");
             }
+            void OnSale(Button key,bool instead)
+            {
+                if (!Store.InspectSale(choice,instead,out var sale)) return;
+                string title=(instead ? "대신 판매" : "판매")+" · "+Count(sale.Price)+"골드";
+                talk.Hint(key,title,SaleDetail(sale),art.RecipePicture(sale.Bread));
+            }
             var leave=Answer("Goodbye","손님 보내기",()=>
             {
                 if (!Store.DeclineOrder(choice)) { Changed(); return; }
                 Post(.84f);
                 ShowPage(Page.Floor);
             });
+            talk.Hint(leave,"손님 보내기","지금 손님은 떠나요\n진열한 빵은 그대로예요");
             leave.ProtectConfirmation(2*FingerRadius,()=>Notify("손님을 보내려면 다시 눌러요"));
             bool useStock=choice.Other!=Bread.None && batchQuote.MissingGold>0;
             if (choice.Other!=Bread.None)
@@ -1307,6 +1338,7 @@ namespace CheeseCat.Atelier
                     ShowPage(Page.Floor);
                 },useStock);
                 Loaf(offer,choice.Other,choice.OtherPrice,"대신 팔기");
+                OnSale(offer,true);
                 offer.ProtectConfirmation(2*FingerRadius,()=>Notify("대신 팔 빵과 가격을 확인해요"));
             }
             // Never promote an unaffordable batch above a sale from stock.
@@ -1317,11 +1349,15 @@ namespace CheeseCat.Atelier
                 Disabled(full,"금고가 가득 찼어요. 먼저 골드를 써요.");
             }
             else if (choice.Deal>0)
-                Loaf(Answer("Compare discount",null,()=>
+            {
+                var compare=Answer("Compare discount",null,()=>
                 {
                     if (Store.StillWaiting(choice)) ShowPage(Page.Deal);
                     else Changed();
-                },true),id,choice.Deal,"할인 방법 비교");
+                },true);
+                Loaf(compare,id,choice.Deal,"할인 방법 비교");
+                talk.Hint(compare,"할인 비교","할인 방법을 먼저 골라요\n아직 결제하지 않아요");
+            }
             else if (choice.WaitForClerk)
                 Answer("Wait for cashier","알바에게 계산 맡기기",()=>ShowPage(Page.Floor),true);
             else if (choice.Stock>0)
@@ -1333,6 +1369,7 @@ namespace CheeseCat.Atelier
                     ShowPage(Page.Floor);
                 },true);
                 Loaf(sell,id,choice.Sale,choice.ChangeTag ? "가격표 바꿔 팔기" : "이대로 팔기");
+                OnSale(sell,false);
                 sell.ProtectConfirmation(2*FingerRadius,()=>Notify(choice.ChangeTag ? "바뀔 가격표를 확인해요" : "판매가를 확인해요"));
             }
             else if (run.Replacement!=Bread.None)
