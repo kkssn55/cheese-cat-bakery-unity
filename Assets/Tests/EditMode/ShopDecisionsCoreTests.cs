@@ -445,6 +445,119 @@ namespace CheeseCat.Tests
             Assert.That(Check(s).Cash==50);
         }
 
+        static BakeryBusiness WaitingForRefill(int pieces=1,bool last=false)
+        {
+            var s=Open(40,pieces,true).Store;
+            Assert.That(s.PostMenu(2) && s.SetTag(Bread.Cheese,last ? 160 : 110) && s.SetGoal(Bread.Cheese,0));
+            while (last && s.Completed<s.Guests-1)
+            {
+                s.Advance(BakeryBusiness.Visit-s.VisitTime);
+                Assert.That(s.LetGo());
+            }
+            s.Advance(BakeryBusiness.Visit-s.VisitTime+100);
+            return Check(s);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ChangingOnlyTheRestockTargetCanReverseTheBetterPrice(bool changeTag)
+        {
+            var s=WaitingForRefill(3);
+            const Bread id=Bread.Cheese;
+            var prior=s.RecentChange;
+            int clock=s.VisitTime;
+            Assert.That(s.CompareDeal(out var offer));
+            Assert.That(offer.CanRefill && offer.Supply.Ready==2 && offer.Following.Advantage==MenuChoice.Keep);
+            Assert.That(s.CompareDealRefill(offer,1,out var next));
+            Assert.That(next.First.Paid==2 && next.First.Bill==0 && next.First.Batch==0);
+            Assert.That(next.After.Keep.CoveredMargin==12 && next.After.Change.CoveredMargin==15 &&
+                next.After.Following.Advantage==MenuChoice.Change);
+            Assert.That(s.CompareDealRefill(offer,0,out var same) && !s.ApplyDealRefill(same));
+            Assert.That(s.Cash==40 && s.Sales==0 && s.Completed==0 && s.Stock(id)==3 && s.Goal(id)==0);
+            Assert.That(s.ApplyDealRefill(next) && !s.ApplyDealRefill(next));
+            Assert.That(s.RecentChange.Equals(prior) && s.Price(id)==11 && s.Goal(id)==1);
+            Assert.That(s.VisitTime==clock && s.Cash==40 && s.Sales==0 && s.Stock(id)==3);
+            Assert.That(!s.AcceptDeal(offer,changeTag));
+            s=Check(s);
+            Assert.That(s.CompareDeal(out var fresh) && fresh.Equals(next.After) && fresh.CanRefill);
+            Assert.That(s.AcceptDeal(next.After,changeTag) && !s.AcceptDeal(next.After,!changeTag));
+            Assert.That(s.Completed==1 && s.Sales==10 && s.Cash==50 && s.Goal(id)==1);
+            Assert.That(s.Price(id)==(changeTag ? 10 : 11) && s.Stock(id)==2);
+            Assert.That(Check(s).Estimate(id,s.PricePercent(id)),Is.EqualTo(changeTag ? next.After.Change : next.After.Keep));
+        }
+
+        [Test]
+        public void TheFirstTrayUsesTheShelfAndCashAfterTheOrderNotTheLiveBook()
+        {
+            var s=WaitingForRefill();
+            Assert.That(s.CompareDeal(out var first));
+            Assert.That(s.CompareDealRefill(first,1,out var one));
+            Assert.That(one.First.Paid==0 && one.First.FreeSpace==6 && one.First.Batch==1);
+            Assert.That(one.First.Bill==5 && one.First.CashAfter==45);
+            Assert.That(s.Stock(Bread.Cheese)==1 && s.Cash==40 && s.Space==5);
+            Assert.That(s.ApplyDealRefill(one));
+            Assert.That(s.CompareDealRefill(one.After,0,out var stop));
+            Assert.That(stop.After.Equals(first) && stop.First.Batch==0);
+            Assert.That(s.ApplyDealRefill(stop) && !s.ApplyDealRefill(stop));
+            Assert.That(s.Goal(Bread.Cheese)==0 && s.Sales==0 && s.Cash==40 && s.Step==BakeStep.Empty);
+            Assert.That(Check(s).CompareDeal(out var again) && again.Equals(first));
+        }
+
+        [Test]
+        public void ARefillCannotReviveAnOldOrderOrTurnAutomationOn()
+        {
+            var s=WaitingForRefill();
+            Assert.That(s.CompareDeal(out var original));
+            Assert.That(!s.CompareDealRefill(original,-1,out _) && !s.CompareDealRefill(original,s.Capacity+1,out _));
+            Assert.That(!s.CompareDealRefill(default,1,out _) && !s.ApplyDealRefill(default));
+            Assert.That(s.CompareDealRefill(original,2,out var more));
+            new ShopRun(s).Automate(false);
+            Assert.That(s.CompareDeal(out var manual) && !manual.CanRefill && !s.CompareDealRefill(manual,1,out _));
+            Assert.That(!s.ApplyDealRefill(more) && !s.Automatic && s.Goal(Bread.Cheese)==0);
+            new ShopRun(s).Automate(true);
+            Assert.That(s.SetTag(Bread.Cheese,160) && !s.ApplyDealRefill(more));
+            Assert.That(s.CompareDeal(out var changed) && changed.CanRefill);
+            Assert.That(s.CompareDealRefill(changed,2,out var trial));
+            Assert.That(s.LetGo() && !s.ApplyDealRefill(trial));
+            Assert.That(Check(s).Goal(Bread.Cheese)==0 && s.Stock(Bread.Cheese)==1 && s.Sales==0);
+        }
+
+        [Test]
+        public void QuotingARefillAccountsForASharedTrayWithoutShippingAnything()
+        {
+            var b=Open(180,3).Store.Snapshot();
+            b.floor=b.staff=b.branches=1;
+            Assert.That(BakeryBusiness.TryRestore(b,out var s));
+            const Bread id=Bread.Cheese;
+            Assert.That(s.PostMenu(2) && s.SetTag(id,160) && s.SetGoal(id,0));
+            Assert.That(s.Order(0,1) && s.SetAutoShip(0,true));
+            s.Advance(BakeryBusiness.Visit+100);
+            Assert.That(s.CompareDeal(out var offer) && offer.CanRefill);
+            Assert.That(s.CompareDealRefill(offer,2,out var refill));
+            Assert.That(refill.First.Paid==1 && refill.First.Batch==1);
+            Assert.That(s.Stock(id)==3 && s.Dispatches(0)==0 && s.Cash==180);
+            Assert.That(s.ApplyDealRefill(refill) && s.Sales==0 && s.Cash==180 && s.Stock(id)==3);
+            Assert.That(s.AcceptDeal(refill.After,true));
+            Assert.That(s.Stock(id)==1 && s.Dispatches(0)==1 && s.Sales==offer.Payment+11);
+            Assert.That(Check(s).EstimateGoal(id,2),Is.EqualTo(refill.First));
+        }
+
+        [Test]
+        public void LastCustomerUsesTomorrowForBothThePriceAndTheFirstBake()
+        {
+            var s=WaitingForRefill(2,true);
+            Assert.That(s.CompareDeal(out var last));
+            Assert.That(last.Tomorrow && last.Payment==12);
+            Assert.That(s.CompareDealRefill(last,2,out var next));
+            Assert.That(next.After.Tomorrow && next.First.Paid==1 && next.First.Batch==1);
+            Assert.That(s.Day==1 && s.Sales==0 && s.ApplyDealRefill(next) && s.Sales==0);
+            Assert.That(s.AcceptDeal(next.After,true) && s.PreviewTomorrow);
+            s.Advance(-s.VisitTime);
+            Assert.That(s.Day==2 && s.YesterdaySales==last.Payment && s.Sales==0);
+            Assert.That(s.EstimateGoal(Bread.Cheese,2),Is.EqualTo(next.First));
+            Assert.That(Check(s).Estimate(Bread.Cheese,last.Match),Is.EqualTo(next.After.Change));
+        }
+
         [Test]
         public void TheHigherBudgetAtTheWindowIsNotRoundedDownToAnOldPriceBand()
         {

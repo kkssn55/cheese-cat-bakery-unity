@@ -353,7 +353,7 @@ namespace CheeseCat.Atelier
             if ((nextPage==Page.Tags || nextPage==Page.Target) && nextPage!=page)
                 editFrom=nextPage==Page.Tags && (page==Page.Floor || page==Page.Customer) ? page :
                     page==Page.Review ? Page.Review :
-                    nextPage==Page.Target && page==Page.Dispatch ? Page.Dispatch : Page.Price;
+                    nextPage==Page.Target && (page==Page.Dispatch || page==Page.Deal) ? page : Page.Price;
             // The price/menu preview has two entry points. A refill preview
             // below it must not overwrite the route back to its caller.
             if (nextPage==Page.Compare && (page==Page.Advice || page==Page.Reaction))

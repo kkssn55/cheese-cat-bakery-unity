@@ -192,11 +192,30 @@ namespace CheeseCat
         }
     }
 
+    // Both prices settle the same guest. A refill is a separate decision,
+    // quoted from the resulting till and shelf, including a change of day.
+    public readonly struct DealRefill
+    {
+        public readonly CounterDeal Before, After;
+        public readonly GoalEstimate First;
+        public int Target => After.Supply.Target;
+
+        internal DealRefill(CounterDeal before,CounterDeal after,GoalEstimate first)
+        {
+            Before=before;
+            After=after;
+            First=first;
+        }
+    }
+
     public readonly struct CounterDeal
     {
         public readonly int Day,Guest,Original,Match;
         public readonly CounterBill Bill;
+        public readonly PriceSupply Supply;
         public int Payment => Bill.Payment;
+        public bool CanRefill => Supply.Automatic &&
+            Math.Max(Keep.Buyers,Change.Buyers)>Supply.Ready;
         public readonly Bread Bread;
         public readonly bool Tomorrow;
         public readonly MenuEstimate Keep,Change;
@@ -206,8 +225,9 @@ namespace CheeseCat
         public SalesComparison Following => new SalesComparison(Keep,Change,true);
 
         internal CounterDeal(int day,int guest,Bread bread,int original,int match,CounterBill bill,
-            bool tomorrow,MenuEstimate keep,MenuEstimate change)
+            bool tomorrow,MenuEstimate keep,MenuEstimate change,PriceSupply supply)
         {
+            Supply=supply;
             Day=day;
             Guest=guest;
             Bread=bread;
@@ -377,8 +397,11 @@ namespace CheeseCat
         // A discount at the counter and a new price tag can settle the
         // same ticket, but only one of them changes the next orders.
         // All offered budgets come from the existing 10% price grid.
-        public bool CompareDeal(out CounterDeal offer)
+        public bool CompareDeal(out CounterDeal offer) => QuoteDeal(null,out offer,out _);
+
+        bool QuoteDeal(int? target,out CounterDeal offer,out GoalEstimate first)
         {
+            first=default;
             offer=default;
             int amount=Deal;
             if (!CanTakePayment(amount)) return false;
@@ -392,13 +415,31 @@ namespace CheeseCat
             // now. Count the *following* tickets only, on the same day.
             var bill=PriceTicket(id,amount);
             var after=new BakeryBusiness(Snapshot());
+            if (target.HasValue && !after.SetGoal(id,target.Value)) return false;
             if (!after.Haggle() || after.LastPrice!=bill.Payment) return false;
             bool tomorrow=after.PreviewTomorrow;
             if (tomorrow) after=after.NextCounter();
             offer=new CounterDeal(Day,Completed,id,tag,match,bill,tomorrow,
-                after.Estimate(id,tag),after.Estimate(id,match));
+                after.Estimate(id,tag),after.Estimate(id,match),after.SupplyAtCounter(id));
+            if (target.HasValue) first=after.EstimateGoal(id,target.Value);
             return true;
         }
+
+        public bool CompareDealRefill(CounterDeal shown,int target,out DealRefill preview)
+        {
+            preview=default;
+            if (!shown.CanRefill || !Listed(shown.Bread) || (uint)target>Capacity || !CompareDeal(out var current) ||
+                !shown.Equals(current) || !QuoteDeal(target,out var next,out var first) || !first.Active)
+                return false;
+            preview=new DealRefill(shown,next,first);
+            return true;
+        }
+
+        // The owner is still talking to the same customer. Do not bake, take
+        // payment, edit a tag or start a price sample when saving the target.
+        public bool ApplyDealRefill(DealRefill shown) => shown.Target!=shown.Before.Supply.Target &&
+            CompareDealRefill(shown.Before,shown.Target,out var current) && current.Equals(shown) &&
+            SetGoal(shown.Before.Bread,shown.Target);
 
         public bool AcceptDeal(CounterDeal shown,bool changeTag)
         {

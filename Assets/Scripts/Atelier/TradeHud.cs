@@ -1072,10 +1072,11 @@ namespace CheeseCat.Atelier
             Panel(MenuW,U(292));
             // Both choices settle the bill above. Only compare later orders below.
             var bill=offer.Bill;
-            Title(Name(offer.Bread)+" 할인");
+            Title(Name(offer.Bread));
             string parts=bill.Drink>0 ? $" · 우유 {bill.Drink}" : "";
             if (bill.Tips>0) parts+=$" · 팁 {bill.Tips}";
-            float receipt=U(320), right=Inner*.5f-headerReserve-receipt*.5f;
+            bool refill=offer.CanRefill && Store.Listed(offer.Bread);
+            float receipt=U(304), right=Inner*.5f-headerReserve-receipt*.5f;
             float offset=parts.Length==0 ? 0 : .5f*TextRow;
             CoinLabel(Leaf,$"결제 {Count(bill.Payment)}골드",right,HeadingY+offset,receipt,
                 U(Theme.body),Theme.body,TextRow);
@@ -1083,8 +1084,19 @@ namespace CheeseCat.Atelier
                 Label(Leaf,$"빵 {bill.BreadPrice}{parts}",Theme.caption,right,HeadingY-offset,receipt,TextRow)
                     .color=Theme[Pigment.Cocoa600];
             headerReserve+=receipt+Gap;
+            if (refill)
+            {
+                var link=TopLink("Compare deal refill","보충 비교",()=>
+                {
+                    pendingDeal=offer;
+                    chosenBread=offer.Bread;
+                    ShowPage(Page.Target);
+                });
+                Surface(link).Hint="보충 목표에 따라 달라질 이익을 봐요.";
+            }
             string when=offer.Tomorrow ? "내일" : "오늘 남은";
-            Line($"{when} 같은 빵 주문 {offer.Keep.Requests}건  ·  꾹 눌러 매출과 재료비 보기",
+            string basis=!offer.Supply.Automatic ? "직접 굽기" : $"보충 목표 {offer.Supply.Target}개";
+            hintLine=Line($"{when} 주문 {offer.Keep.Requests}건  ·  {basis}  ·  꾹 눌러 매출과 원가 보기",
                 FirstY-U(20),Theme.caption);
             float w=(Inner-Gap)/2;
             void Option(int side,string label,int price,MenuEstimate next)
@@ -1100,7 +1112,11 @@ namespace CheeseCat.Atelier
             var comparison=offer.Following;
             int people=comparison.Buyers, gain=comparison.Margin;
             string delta=offer.Keep.Requests==0 ? (offer.Tomorrow ? "내일은 이 빵 주문이 없어요." : "오늘은 이 빵 주문이 더 없어요.") :
-                offer.Change.Buyers>0 && offer.Change.Covered==0 ? "다음에 팔 빵이 없어요. 한 판 더 구워 주세요." :
+                offer.Change.Buyers>0 && offer.Change.Covered==0 ?
+                    refill ? "보충 목표를 올리면 더 팔 수 있어요." :
+                    "이번에 다 팔려요. 다음 빵은 직접 구워 주세요." :
+                !offer.Supply.Automatic && comparison.Limited && people>0 && gain>=0 ?
+                    $"준비한 {offer.Supply.Ready}개 기준 · 판매 {Signed(people)}개 · 이익 {Signed(gain)}골드" :
                 people==0 && gain==0 ? "판매 수와 이익이 같아요." :
                 people==0 ? $"가격을 내려도 판매량은 같아요 · 이익 {Signed(gain)}골드" :
                 comparison.MoreSalesForLessProfit ? $"{people}개 더 팔아도 이익은 {-gain}골드 줄어요." :

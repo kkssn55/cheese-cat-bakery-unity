@@ -2977,7 +2977,7 @@ namespace CheeseCat.Atelier
                 "Another finger dismissed the customer");
             yield return "ui-trade-discount-order";
             ShopClick("Compare discount");
-            Need(Says("다음에 팔 빵이 없어요. 한 판 더 구워 주세요.") && Says("가격표 16골드") &&
+            Need(Says("이번에 다 팔려요. 다음 빵은 직접 구워 주세요.") && Says("가격표 16골드") &&
                 Says("가격표 10골드"),"Missing explanation after last loaf");
             ExpectChoice("Sell once","Change tag and sell",MenuChoice.Neither);
             yield return "ui-trade-discount-only";
@@ -2997,6 +2997,52 @@ namespace CheeseCat.Atelier
             foreach (var v in Live(3)) yield return v;
             Need(SlipSays("+10골드\n다음 가격 16골드","+10\n다음 16"),"Receipt lost the original tag");
             yield return "ui-trade-discount-single";
+
+            // Do not let the affirmative footer carry a second tap through
+            // to a sale. Backing out and restoring zero both keep this guest.
+            var refillTicket=PriceTicket(1,true);
+            refillTicket.targets[(int)Bread.Cheese]=0;
+            s=Load(refillTicket);
+            yield return null;
+            ShopClick("Order");
+            yield return null;
+            ShopClick("Compare discount");
+            // Wait for the sheet layout before recording either footer position.
+            yield return null;
+            string pausedOrder=Serialize(owner);
+            var acceptArea=BoundsOf(KeyNamed("Change tag and sell"));
+            Need(s.CompareDeal(out var atZero) && atZero.CanRefill && atZero.Change.Covered==0,
+                "No reason for a refill");
+            ShopClick("Compare deal refill");
+            yield return null;
+            Need(hud.ActivePage=="Target" && Says("목표만 1개로") && Says("이후 이익  ·  이번만 0  /  변경 15골드"),
+                "Wrong after-sale forecast");
+            ShopClick("More loaves");
+            ShopClick("Keep target");
+            yield return null;
+            Need(hud.ActivePage=="Deal" && Serialize(owner)==pausedOrder,"Target cancel changed the bill");
+            ShopClick("Compare deal refill");
+            yield return null;
+            var saveGoal=KeyNamed("Set target");
+            var sameSpot=BoundsOf(saveGoal).center;
+            Need(acceptArea.Contains(sameSpot),"Non-overlapping deal controls");
+            Click(saveGoal,sameSpot);
+            TickBakery(0);
+            yield return null;
+            Click(KeyNamed("Change tag and sell"),sameSpot,.174);
+            TickBakery(0);
+            Need(Says("한 번 더 눌러 확인해요") && s.Sales==0 && s.Completed==0 &&
+                s.Price(Bread.Cheese)==16 && s.Goal(Bread.Cheese)==1,"Goal edit leaked through to the till");
+            ShopClick("Compare deal refill");
+            yield return null;
+            Need(!KeyNamed("Set target").interactable,"Offered an unchanged target");
+            ShopClick("Fewer loaves");
+            ShopClick("Set target");
+            yield return null;
+            Need(Serialize(owner)==pausedOrder && hud.ActivePage=="Deal","Reversing the goal lost this guest");
+            ShopClick("Close page");
+            yield return null;
+            Need(hud.ActivePage=="Customer" && s.Completed==0,"Closing a discount dismissed the customer");
 
             var recurring=PriceTicket(3,true);
             s=Load(recurring);

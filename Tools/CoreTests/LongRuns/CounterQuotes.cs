@@ -548,6 +548,38 @@ static class CounterQuotes
             available,q.Margin,sold,refused,empty,gross,gross-costs,opening,s.Cash,s.Reserved(bread),elapsed));
     }
 
+    // A zero goal can make a cheaper tag look unattractive. Compare both
+    // tags again after a target edit on the same paused ticket. Do not preload
+    // the newly promised bread. The live oven and the guests must play it out.
+    static void CompareTargets(TextWriter rows,int pair,ShopBook save,CounterDeal quote)
+    {
+        if (quote.Supply.Target!=0 || !quote.CanRefill) return;
+        int slot=(int)quote.Bread;
+        var sample=Restore(save);
+        foreach (int goal in new[]{0,1,3,sample.Capacity})
+        {
+            var test=Restore(save);
+            if (!test.CompareDealRefill(quote,goal,out var trial) ||
+                test.ApplyDealRefill(trial)!=(goal!=0) || test.ApplyDealRefill(trial) ||
+                test.Completed!=save.completed || test.Sales!=save.sales || test.Cash!=save.cash ||
+                test.Stock(quote.Bread)!=save.stock[slot] || test.VisitTime!=save.visitTime ||
+                test.PricePercent(quote.Bread)!=quote.Original || test.Goal(quote.Bread)!=goal ||
+                !test.CompareDeal(out var fresh) || !fresh.Equals(trial.After))
+                throw new Exception($"Changed sale before confirming price at {pair}, goal {goal}");
+            foreach (bool edit in new[]{false,true})
+            {
+                var plan=trial.First;
+                var branch=Restore(test.Snapshot());
+                if (!branch.AcceptDeal(trial.After,edit)) throw new Exception("Target invalidated a live deal");
+                if (branch.PreviewTomorrow) branch.Advance(-branch.VisitTime);
+                if (!branch.EstimateGoal(quote.Bread,goal).Equals(plan))
+                    throw new Exception($"Changed first bill at {pair}, goal {goal}");
+                rows.Write($"{trial.After.Following.Advantage}\t{plan.Stock}\t{plan.Making}\t{plan.Batch}\t{plan.Bill}\t{plan.CashAfter}\t");
+                CheckDeal(rows,pair,test.Snapshot(),edit);
+            }
+        }
+    }
+
     public static void Discounts()
     {
         CultureInfo.CurrentCulture=CultureInfo.InvariantCulture;
@@ -556,7 +588,10 @@ static class CounterQuotes
         using var table=File.CreateText("discounts.tsv");
         using var focus=File.CreateText("discount_choices.tsv");
         focus.WriteLine("pair\tvolume\tmargin\thighlight");
-        table.WriteLine("pair\tbread\tday\tdone\tmenu\tclerk\ttarget\tstock\told\tmatch\tpayment\tchange\ttag\tquotedDay\trequests\tbuyers\tcovered\tmargin\tsold\trefused\tempty\treceipts\trealMargin\topening\tcash\tleft\tdurationMs");
+        using var targets=File.CreateText("discount_targets.tsv");
+        const string columns="pair\tbread\tday\tdone\tmenu\tclerk\ttarget\tstock\told\tmatch\tpayment\tchange\ttag\tquotedDay\trequests\tbuyers\tcovered\tmargin\tsold\trefused\tempty\treceipts\trealMargin\topening\tcash\tleft\tdurationMs";
+        table.WriteLine(columns);
+        targets.WriteLine("highlight\tready\tmaking\tbatch\tbill\tafterBill\t"+columns);
         foreach (int day in new[]{1,4,12})
         foreach (var id in new[]{Bread.Cheese,Bread.Croissant})
         foreach (int tag in new[]{110,120,130,140,160})
@@ -594,6 +629,7 @@ static class CounterQuotes
                 focus.WriteLine(string.Join("\t",pairs,delta.Buyers,delta.Margin,delta.Advantage));
                 CheckDeal(table,pairs,save,false);
                 CheckDeal(table,pairs,save,true);
+                CompareTargets(targets,pairs,save,shown);
             }
             if (!s.PreviewTomorrow) throw new Exception("Incomplete price day");
         }

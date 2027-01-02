@@ -5,6 +5,29 @@ namespace CheeseCat.Atelier
     public sealed partial class ShopHud
     {
         Page shelfFrom;
+        CounterDeal pendingDeal;
+
+        static string DealBatch(string start,int target,GoalEstimate plan)
+        {
+            if (target==0) return $"{start} 남은 빵 {plan.Paid}개 · 새로 굽지 않아요.";
+            if (plan.Missing==0) return $"{start} 준비된 빵 {plan.Paid}개 · {target}개보다 적어지면 보충";
+            if (plan.FreeSpace==0) return "진열대에 빈자리가 생기면 구워요.";
+            if (plan.Batch==0) return $"{start} 첫 빵 재료비 {plan.MissingGold}골드 부족";
+            return $"{start} 한 판 {plan.Batch}개 · 재료비 {Count(plan.Bill)} · 예상 잔액 {Count(plan.CashAfter)}골드";
+        }
+
+        static string DealGoalHint(int current,int target,DealRefill trial)
+        {
+            var plan=trial.First;
+            if (current==target) return "현재 목표예요. 수량을 바꿔 비교해요.";
+            if (target==0) return "이 빵의 자동 보충만 멈춰요.";
+            if (plan.MissingGold>0 && plan.Batch>0) return $"한 개 더 구우려면 {plan.MissingGold}골드가 더 필요해요.";
+            if (plan.SpaceAtTargets<0) return $"목표를 다 채우려면 진열 {-plan.SpaceAtTargets}칸 더 필요해요.";
+            if (target>current && plan.Bill>0 &&
+                trial.Before.Keep.Covered==trial.After.Keep.Covered && trial.Before.Change.Covered==trial.After.Change.Covered)
+                return "예상 판매량은 같아요. 빵을 미리 준비해 둬요.";
+            return "목표만 저장해요. 가격과 결제는 돌아가서 골라요.";
+        }
 
         string ShelfSummary()
         {
@@ -62,9 +85,18 @@ namespace CheeseCat.Atelier
             if (shelf && (!offer.CanTrim || offer.Choice!=id)) { ShowPage(shelfFrom); return; }
             var c=Store.RecentChange;
             if (compare && !Store.CompareRefill(c,id,0,out _,out _,out _)) { ShowPage(Page.Compare); return; }
-            int current=Store.Goal(id), selected=shelf ? offer.Suggested : compare || ticket ? 1 : current;
+            bool discount=page==Page.Target && editFrom==Page.Deal;
+            if (discount && (pendingDeal.Bread!=id || !Store.CompareDeal(out var active) || !pendingDeal.Equals(active)))
+            {
+                ShowPage(Page.Deal);
+                return;
+            }
+            DealRefill preview=default;
+            int current=Store.Goal(id);
+            bool suggestOne=compare || ticket || discount && current==0;
+            int selected=shelf ? offer.Suggested : suggestOne ? 1 : current;
             PreviewPanel();
-            Title(Name(id)+(shelf ? " 목표 조정" : compare ? " 보충 비교" : " 보충 목표"));
+            Title(Name(id)+(shelf ? " 목표 조정" : compare || discount ? " 보충 비교" : " 보충 목표"));
             bool dispatchGoal=page==Page.Target && editFrom==Page.Dispatch;
             int advice=dispatchGoal && Store.CanSuggestDispatch(id) ? Store.DispatchGoal(id) : 0;
             var counter=advice>0 ? Store.Estimate(id,Store.PricePercent(id)) : default;
@@ -80,7 +112,7 @@ namespace CheeseCat.Atelier
                 bar.value=selected==advice ? beforeTrial : advice;
             }) : null;
             var trialLabel=trial ? Face(trial).GetComponentInChildren<UnityEngine.UI.Text>() : null;
-            var accounted=Line("",PreviewRow(0),Theme.caption);
+            var accounted=Line("",PreviewRow(0),discount ? Theme.body : Theme.caption);
             var bill=Line("",PreviewRow(1),Theme.caption);
             var notice=hintLine=Line("",PreviewNoteY,Theme.body);
             var confirm=PreviewActions("Keep target","Set target",()=>
@@ -92,6 +124,19 @@ namespace CheeseCat.Atelier
                     // A quick second tap must never buy the case.
                     ShowPage(shelfFrom==Page.Plan ? Page.Advice : Page.Equipment);
                     Toast(changed ? $"{Name(id)} 목표 {selected}개 · 지출 없음" : "진열 수량이 달라졌어요.");
+                    return;
+                }
+                if (discount)
+                {
+                    bool changed=Store.ApplyDealRefill(preview);
+                    if (changed) Post(Foley.Page);
+                    ShowPage(Page.Deal);
+                    if (changed && hintLine)
+                    {
+                        string period=preview.After.Tomorrow ? "내일" : "오늘 남은";
+                        hintLine.text=$"{period} {preview.After.Keep.Requests}건  ·  목표 {current}개 → {selected}개  ·  결제 전";
+                    }
+                    else Toast("주문이 달라졌어요. 다시 확인해요.");
                     return;
                 }
                 if (ticket)
@@ -142,6 +187,29 @@ namespace CheeseCat.Atelier
                     return;
                 }
                 bool previous=compare && c.kind==ChangeKind.Menu && !Store.EstimateGoal(id,0).Active;
+                if (discount)
+                {
+                    if (!Store.CompareDealRefill(pendingDeal,selected,out preview))
+                    {
+                        accounted.text=bill.text="";
+                        notice.text="주문이 달라졌어요. 다시 확인해요.";
+                        confirm(null);
+                        return;
+                    }
+                    var q=preview.After;
+                    plan=preview.First;
+                    string scope=q.Tomorrow ? "내일" : "이후";
+                    accounted.text=$"{scope} 이익  ·  이번만 {Count(q.Keep.CoveredMargin)}  /  변경 {Count(q.Change.CoveredMargin)}골드";
+                    string start=q.Tomorrow ? "내일" : "판매 후";
+                    bill.text=DealBatch(start,selected,plan);
+                    notice.text=DealGoalHint(current,selected,preview);
+                    less.interactable=selected>0;
+                    more.interactable=selected<Store.Capacity;
+                    Surface(less).Hint="0개면 이 빵은 자동으로 굽지 않아요";
+                    Surface(more).Hint=$"진열대에 {Store.Capacity}개까지 들어가요";
+                    confirm(current==selected ? null : $"목표만 {selected}개로");
+                    return;
+                }
                 if (compare)
                 {
                     if (!Store.CompareRefill(c,id,selected,out var keep,out var undo,out plan))

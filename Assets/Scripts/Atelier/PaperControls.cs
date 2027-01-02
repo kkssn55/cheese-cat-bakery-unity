@@ -436,7 +436,10 @@ namespace CheeseCat.Atelier
                 var slot=hintLine ? hintLine : titleLine;
                 // Prefer the unused end of a leading title. The title's rect
                 // already excludes every header key, even before a canvas pass.
-                if (space<h+Gap && titleLine && titleLine.alignment==TextAnchor.MiddleLeft &&
+                // Repeat-tap feedback belongs beside the open bill. Keep it in
+                // the hint row even when a tablet has room under the panel.
+                bool byBill=page==Page.Deal && hintLine;
+                if (!byBill && space<h+Gap && titleLine && titleLine.alignment==TextAnchor.MiddleLeft &&
                     titleLine.rectTransform.parent==Leaf &&
                     titleLine.preferredWidth+U(BakeryTheme.ReadingInset)+w<=titleLine.rectTransform.rect.width)
                 {
@@ -445,7 +448,7 @@ namespace CheeseCat.Atelier
                     y=Safe.sizeDelta.y*.5f+box.anchoredPosition.y;
                     h=Mathf.Min(U(BakeryTheme.Loaf),box.rect.height);
                 }
-                else if (slot && space<h+Gap && !SplitHeading(ref x,ref y,ref w,ref h))
+                else if (slot && (byBill || space<h+Gap && !SplitHeading(ref x,ref y,ref w,ref h)))
                 {
                     hiddenLabel=slot;
                     var box=slot.rectTransform;
