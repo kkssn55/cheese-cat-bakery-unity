@@ -1183,15 +1183,20 @@ namespace CheeseCat.Atelier
                 left+=ticketInset/w;
                 right-=ticketInset/w;
                 bool stacked=ticketDetail.gameObject.activeSelf;
+                // At the tightest width the state and both numbers have
+                // their own rows below the picture, in the same reading
+                // order as a wide ticket. Move all three off the corners.
+                bool queue=column && ShowQueueTime;
                 if (column) picture=Mathf.Min(picture,h*.28f);
                 float loafX=ticketExtra.gameObject.activeSelf ? -.23f*w : 0;
                 Position(hotLoaf.transform,column ? loafX : (picture-w)*.5f+gutter+ticketInset,
-                    column ? h*.29f : stacked ? h*.22f : 0,picture,picture);
-                ticketInfo.rectTransform.anchorMin=column ? new Vector2(.05f,stacked ? .32f : .06f) :
+                    column ? h*(queue ? .32f : .29f) : stacked ? h*.22f : 0,picture,picture);
+                float startY=queue ? .36f : .32f;
+                ticketInfo.rectTransform.anchorMin=column ? new Vector2(.05f,stacked ? startY : .06f) :
                     new Vector2(left,stacked ? .49f : .07f);
                 ticketInfo.rectTransform.anchorMax=column ? new Vector2(.95f,.66f) :
                     new Vector2(right,.93f);
-                ticketDetail.rectTransform.anchorMin=new Vector2(inset,.06f);
+                ticketDetail.rectTransform.anchorMin=new Vector2(inset,queue ? .12f : .06f);
                 ticketDetail.rectTransform.anchorMax=new Vector2(1-inset,column ? .36f : .5f);
                 Place(ticket.transform,0,1,cx,-TicketTop-h/2,w,h);
             }

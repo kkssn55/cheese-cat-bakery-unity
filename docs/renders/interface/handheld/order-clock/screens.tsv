@@ -1,0 +1,313 @@
+size	scene	canvas	page	keys	primary	selected	touch	contrast	gap	order	toast	art	example	source
+568x320	wait-01	0.296	Floor	13	1	0	56.252	5.220	17.000	예산 초과 / 2명 30초		13	-	interface/ui-shift-wait-01.png
+568x320	wait-02	0.296	Floor	13	1	0	56.252	5.220	17.000	예산 초과 / 2명 30초	딸기 케이크 예산 초과 · 2명 대기 · 30초	13	-	interface/ui-shift-wait-02.png
+568x320	wait-03	0.296	Floor	13	1	0	56.252	5.220	17.000	예산 초과 / 2명 29초	딸기 케이크 예산 초과 · 2명 대기 · 29초	13	-	interface/ui-shift-wait-03.png
+568x320	wait-04	0.296	Floor	13	1	0	56.252	5.220	17.000	예산 초과 / 2명 29초		13	-	interface/ui-shift-wait-04.png
+568x320	wait-05	0.296	Customer	3	1	0	56.252	7.542	17.000			3	-	interface/ui-shift-wait-05.png
+568x320	wait-06	0.296	Floor	13	1	0	56.252	5.220	17.000	예산 초과 / 2명 29초		13	-	interface/ui-shift-wait-06.png
+568x320	wait-07	0.296	Floor	13	1	0	56.252	5.220	17.000	치즈빵 품절 / 2명 대기 · 30초		13	-	interface/ui-shift-wait-07.png
+568x320	wait-08	0.296	Floor	13	1	0	56.252	5.220	17.000	잔액 부족 / 2명 대기 · 10초		13	-	interface/ui-shift-wait-08.png
+568x320	wait-09	0.296	Floor	13	1	0	56.252	5.220	17.000	예산 초과 / 2명 대기 · 30초		13	-	interface/ui-shift-wait-09.png
+568x320	wait-10	0.296	Floor	13	1	0	56.252	5.220	17.000	예산 120 / 30초		13	-	interface/ui-shift-wait-10.png
+568x320	wait-11	0.296	Floor	13	1	0	56.252	5.220	17.000	품절 / 2명 30초		13	-	interface/ui-shift-wait-11.png
+568x320	wait-12	0.296	Floor	13	1	0	56.252	5.220	17.000	잔액 부족 / 2명 10초		13	-	interface/ui-shift-wait-12.png
+568x320	wait-13	0.296	Floor	13	1	0	56.252	5.220	17.000	예산 초과 / 2명 30초		13	-	interface/ui-shift-wait-13.png
+568x320	wait-14	0.296	Floor	13	1	0	56.252	5.220	17.000	120 / 30초 / 예산		13	-	interface/ui-shift-wait-14.png
+568x320	wait-15	0.296	Floor	13	1	0	56.252	5.220	17.000	품절 / 2명 30초		13	-	interface/ui-shift-wait-15.png
+568x320	wait-16	0.296	Floor	13	1	0	56.252	5.220	17.000	품절 / 2명 30초	치즈빵 품절 · 2명 대기 · 30초	13	-	interface/ui-shift-wait-16.png
+568x320	wait-17	0.296	Floor	13	1	0	56.252	5.220	17.000	품절 / 2명 29초	치즈빵 품절 · 2명 대기 · 29초	13	-	interface/ui-shift-wait-17.png
+568x320	wait-18	0.296	Floor	13	1	0	56.252	5.220	17.000	품절 / 2명 29초		13	-	interface/ui-shift-wait-18.png
+568x320	wait-19	0.296	Floor	13	1	0	56.252	5.220	17.000	잔액 부족 / 2명 10초		13	-	interface/ui-shift-wait-19.png
+568x320	wait-20	0.296	Floor	13	1	0	56.252	5.220	17.000	잔액 부족 / 2명 10초	딸기 케이크 잔액 부족 · 2명 대기 · 10초	13	-	interface/ui-shift-wait-20.png
+568x320	wait-21	0.296	Floor	13	1	0	56.252	5.220	17.000	잔액 부족 / 2명 9초	딸기 케이크 잔액 부족 · 2명 대기 · 9초	13	-	interface/ui-shift-wait-21.png
+568x320	wait-22	0.296	Floor	13	1	0	56.252	5.220	17.000	잔액 부족 / 2명 9초		13	-	interface/ui-shift-wait-22.png
+568x320	wait-23	0.296	Floor	13	1	0	56.252	5.220	17.000	예산 초과 / 2명 30초		13	-	interface/ui-shift-wait-23.png
+568x320	wait-24	0.296	Floor	13	1	0	56.252	5.220	17.000	120 / 30초 / 예산		13	-	interface/ui-shift-wait-24.png
+568x320	wait-25	0.296	Floor	13	1	0	56.252	5.220	17.000	품절 / 2명 1초		13	-	interface/ui-shift-wait-25.png
+568x320	wait-26	0.296	Floor	13	1	0	56.252	5.220	17.000	예산 초과 / 2명 9초		13	-	interface/ui-shift-wait-26.png
+640x360	wait-01	0.333	Floor	13	1	0	56.333	5.220	17.000	예산 초과 / 2명 대기 · 30초		13	-	interface/ui-shift-wait-01.png
+640x360	wait-02	0.333	Floor	13	1	0	56.333	5.220	17.000	예산 초과 / 2명 대기 · 30초	딸기 케이크 예산 초과 · 2명 대기 · 30초	13	-	interface/ui-shift-wait-02.png
+640x360	wait-03	0.333	Floor	13	1	0	56.333	5.220	17.000	예산 초과 / 2명 대기 · 29초	딸기 케이크 예산 초과 · 2명 대기 · 29초	13	-	interface/ui-shift-wait-03.png
+640x360	wait-04	0.333	Floor	13	1	0	56.333	5.220	17.000	예산 초과 / 2명 대기 · 29초		13	-	interface/ui-shift-wait-04.png
+640x360	wait-05	0.333	Customer	3	1	0	56.333	7.542	17.000			3	-	interface/ui-shift-wait-05.png
+640x360	wait-06	0.333	Floor	13	1	0	56.333	5.220	17.000	예산 초과 / 2명 대기 · 29초		13	-	interface/ui-shift-wait-06.png
+640x360	wait-07	0.333	Floor	13	1	0	56.333	5.220	17.000	치즈빵 품절 · 2명 대기 · 30초		13	-	interface/ui-shift-wait-07.png
+640x360	wait-08	0.333	Floor	13	1	0	56.333	5.220	17.000	딸기 케이크 잔액 부족 · 2명 대기 · 10초		13	-	interface/ui-shift-wait-08.png
+640x360	wait-09	0.333	Floor	13	1	0	56.333	5.220	17.000	딸기 케이크 예산 초과 · 2명 대기 · 30초		13	-	interface/ui-shift-wait-09.png
+640x360	wait-10	0.333	Floor	13	1	0	56.333	5.220	17.000	예산 120골드 · 남은 시간 30초		13	-	interface/ui-shift-wait-10.png
+640x360	wait-11	0.333	Floor	13	1	0	56.333	5.220	17.000	치즈빵 품절 / 2명 대기 · 30초		13	-	interface/ui-shift-wait-11.png
+640x360	wait-12	0.333	Floor	13	1	0	56.333	5.220	17.000	잔액 부족 / 2명 대기 · 10초		13	-	interface/ui-shift-wait-12.png
+640x360	wait-13	0.333	Floor	13	1	0	56.333	5.220	17.000	예산 초과 / 2명 대기 · 30초		13	-	interface/ui-shift-wait-13.png
+640x360	wait-14	0.333	Floor	13	1	0	56.333	5.220	17.000	예산 120골드 / 30초		13	-	interface/ui-shift-wait-14.png
+640x360	wait-15	0.333	Floor	13	1	0	56.333	5.220	17.000	품절 / 2명 30초		13	-	interface/ui-shift-wait-15.png
+640x360	wait-16	0.333	Floor	13	1	0	56.333	5.220	17.000	품절 / 2명 30초	치즈빵 품절 · 2명 대기 · 30초	13	-	interface/ui-shift-wait-16.png
+640x360	wait-17	0.333	Floor	13	1	0	56.333	5.220	17.000	품절 / 2명 29초	치즈빵 품절 · 2명 대기 · 29초	13	-	interface/ui-shift-wait-17.png
+640x360	wait-18	0.333	Floor	13	1	0	56.333	5.220	17.000	품절 / 2명 29초		13	-	interface/ui-shift-wait-18.png
+640x360	wait-19	0.333	Floor	13	1	0	56.333	5.220	17.000	잔액 부족 / 2명 10초		13	-	interface/ui-shift-wait-19.png
+640x360	wait-20	0.333	Floor	13	1	0	56.333	5.220	17.000	잔액 부족 / 2명 10초	딸기 케이크 잔액 부족 · 2명 대기 · 10초	13	-	interface/ui-shift-wait-20.png
+640x360	wait-21	0.333	Floor	13	1	0	56.333	5.220	17.000	잔액 부족 / 2명 9초	딸기 케이크 잔액 부족 · 2명 대기 · 9초	13	-	interface/ui-shift-wait-21.png
+640x360	wait-22	0.333	Floor	13	1	0	56.333	5.220	17.000	잔액 부족 / 2명 9초		13	-	interface/ui-shift-wait-22.png
+640x360	wait-23	0.333	Floor	13	1	0	56.333	5.220	17.000	예산 초과 / 2명 30초		13	-	interface/ui-shift-wait-23.png
+640x360	wait-24	0.333	Floor	13	1	0	56.333	5.220	17.000	예산 120 / 30초		13	-	interface/ui-shift-wait-24.png
+640x360	wait-25	0.333	Floor	13	1	0	56.333	5.220	17.000	치즈빵 품절 / 2명 대기 · 1초		13	-	interface/ui-shift-wait-25.png
+640x360	wait-26	0.333	Floor	13	1	0	56.333	5.220	17.000	예산 초과 / 2명 9초		13	-	interface/ui-shift-wait-26.png
+852x393	wait-01	0.402	Floor	13	1	0	56.258	5.220	17.000	딸기 케이크 예산 초과 · 2명 대기 · 30초		13	-	interface/ui-shift-wait-01.png
+852x393	wait-02	0.402	Floor	13	1	0	56.258	5.220	17.000	딸기 케이크 예산 초과 · 2명 대기 · 30초	딸기 케이크 예산 초과 · 2명 대기 · 30초	13	-	interface/ui-shift-wait-02.png
+852x393	wait-03	0.402	Floor	13	1	0	56.258	5.220	17.000	딸기 케이크 예산 초과 · 2명 대기 · 29초	딸기 케이크 예산 초과 · 2명 대기 · 29초	13	-	interface/ui-shift-wait-03.png
+852x393	wait-04	0.402	Floor	13	1	0	56.258	5.220	17.000	딸기 케이크 예산 초과 · 2명 대기 · 29초		13	-	interface/ui-shift-wait-04.png
+852x393	wait-05	0.402	Customer	3	1	0	56.258	7.542	17.000			3	-	interface/ui-shift-wait-05.png
+852x393	wait-06	0.402	Floor	13	1	0	56.258	5.220	17.000	딸기 케이크 예산 초과 · 2명 대기 · 29초		13	-	interface/ui-shift-wait-06.png
+852x393	wait-07	0.402	Floor	13	1	0	56.258	5.220	17.000	치즈빵 품절 · 2명 대기 · 30초		13	-	interface/ui-shift-wait-07.png
+852x393	wait-08	0.402	Floor	13	1	0	56.258	5.220	17.000	딸기 케이크 잔액 부족 · 2명 대기 · 10초		13	-	interface/ui-shift-wait-08.png
+852x393	wait-09	0.402	Floor	13	1	0	56.258	5.220	17.000	딸기 케이크 예산 초과 · 2명 대기 · 30초		13	-	interface/ui-shift-wait-09.png
+852x393	wait-10	0.402	Floor	13	1	0	56.258	5.220	17.000	예산 120골드 · 남은 시간 30초		13	-	interface/ui-shift-wait-10.png
+852x393	wait-11	0.402	Floor	13	1	0	56.258	5.220	17.000	치즈빵 품절 · 2명 대기 · 30초		13	-	interface/ui-shift-wait-11.png
+852x393	wait-12	0.402	Floor	13	1	0	56.258	5.220	17.000	딸기 케이크 잔액 부족 · 2명 대기 · 10초		13	-	interface/ui-shift-wait-12.png
+852x393	wait-13	0.402	Floor	13	1	0	56.258	5.220	17.000	딸기 케이크 예산 초과 · 2명 대기 · 30초		13	-	interface/ui-shift-wait-13.png
+852x393	wait-14	0.402	Floor	13	1	0	56.258	5.220	17.000	예산 120골드 · 남은 시간 30초		13	-	interface/ui-shift-wait-14.png
+852x393	wait-15	0.402	Floor	13	1	0	56.258	5.220	17.000	치즈빵 품절 · 2명 대기 · 30초		13	-	interface/ui-shift-wait-15.png
+852x393	wait-16	0.402	Floor	13	1	0	56.258	5.220	17.000	치즈빵 품절 · 2명 대기 · 30초	치즈빵 품절 · 2명 대기 · 30초	13	-	interface/ui-shift-wait-16.png
+852x393	wait-17	0.402	Floor	13	1	0	56.258	5.220	17.000	치즈빵 품절 · 2명 대기 · 29초	치즈빵 품절 · 2명 대기 · 29초	13	-	interface/ui-shift-wait-17.png
+852x393	wait-18	0.402	Floor	13	1	0	56.258	5.220	17.000	치즈빵 품절 · 2명 대기 · 29초		13	-	interface/ui-shift-wait-18.png
+852x393	wait-19	0.402	Floor	13	1	0	56.258	5.220	17.000	딸기 케이크 잔액 부족 · 2명 대기 · 10초		13	-	interface/ui-shift-wait-19.png
+852x393	wait-20	0.402	Floor	13	1	0	56.258	5.220	17.000	딸기 케이크 잔액 부족 · 2명 대기 · 10초	딸기 케이크 잔액 부족 · 2명 대기 · 10초	13	-	interface/ui-shift-wait-20.png
+852x393	wait-21	0.402	Floor	13	1	0	56.258	5.220	17.000	딸기 케이크 잔액 부족 · 2명 대기 · 9초	딸기 케이크 잔액 부족 · 2명 대기 · 9초	13	-	interface/ui-shift-wait-21.png
+852x393	wait-22	0.402	Floor	13	1	0	56.258	5.220	17.000	딸기 케이크 잔액 부족 · 2명 대기 · 9초		13	-	interface/ui-shift-wait-22.png
+852x393	wait-23	0.402	Floor	13	1	0	56.258	5.220	17.000	딸기 케이크 예산 초과 · 2명 대기 · 30초		13	-	interface/ui-shift-wait-23.png
+852x393	wait-24	0.402	Floor	13	1	0	56.258	5.220	17.000	예산 120골드 · 남은 시간 30초		13	-	interface/ui-shift-wait-24.png
+852x393	wait-25	0.402	Floor	13	1	0	56.258	5.220	17.000	치즈빵 품절 · 2명 대기 · 1초		13	-	interface/ui-shift-wait-25.png
+852x393	wait-26	0.402	Floor	13	1	0	56.258	5.220	17.000	딸기 케이크 예산 초과 · 2명 대기 · 9초		13	-	interface/ui-shift-wait-26.png
+1136x640	wait-01	0.592	Floor	13	1	0	56.252	5.220	17.000	예산 초과 / 2명 대기 30초		13	2일 · 투자 보기 | 테이블 30골드 | 90 | 분당 0 | 예산 120골드 · 빵값 192골드 | 직접 운영 | 장부 | 설정 | 판매 | 0/9 | 마을 | 주문 · 1개 | 딸기 케이크 | 0/4 | 0/3 | 0/3 | 가격 비교 | 예산 초과 | 2명 대기 30초 | 배치	interface/ui-shift-wait-01.png
+1136x640	wait-02	0.592	Floor	13	1	0	56.252	5.220	17.000	예산 초과 / 2명 대기 30초	딸기 케이크 예산 초과 · 2명 대기 · 30초	13	2일 · 투자 보기 | 테이블 30골드 | 90 | 분당 0 | 예산 120골드 · 빵값 192골드 | 직접 운영 | 장부 | 설정 | 판매 | 0/9 | 마을 | 주문 · 1개 | 딸기 케이크 | 0/4 | 0/3 | 0/3 | 가격 비교 | 예산 초과 | 2명 대기 30초 | 배치 | 딸기 케이크 예산 초과 · 2명 대기 · 30초	interface/ui-shift-wait-02.png
+1136x640	wait-03	0.592	Floor	13	1	0	56.252	5.220	17.000	예산 초과 / 2명 대기 29초	딸기 케이크 예산 초과 · 2명 대기 · 29초	13	2일 · 투자 보기 | 테이블 30골드 | 90 | 분당 0 | 예산 120골드 · 빵값 192골드 | 직접 운영 | 장부 | 설정 | 판매 | 0/9 | 마을 | 주문 · 1개 | 딸기 케이크 | 0/4 | 0/3 | 0/3 | 가격 비교 | 예산 초과 | 2명 대기 29초 | 배치 | 딸기 케이크 예산 초과 · 2명 대기 · 29초	interface/ui-shift-wait-03.png
+1136x640	wait-04	0.592	Floor	13	1	0	56.252	5.220	17.000	예산 초과 / 2명 대기 29초		13	2일 · 투자 보기 | 테이블 30골드 | 90 | 분당 0 | 예산 120골드 · 빵값 192골드 | 직접 운영 | 장부 | 설정 | 판매 | 0/9 | 마을 | 주문 · 1개 | 딸기 케이크 | 0/4 | 0/3 | 0/3 | 가격 비교 | 예산 초과 | 2명 대기 29초 | 배치	interface/ui-shift-wait-04.png
+1136x640	wait-05	0.592	Customer	3	1	0	56.252	7.542	17.000			3	손님 · 품절 | 딸기 케이크 주세요. · 예산 120골드   ·   판매가 192골드 | 손님 보내기 | 판매가와 예산 비교	interface/ui-shift-wait-05.png
+1136x640	wait-06	0.592	Floor	13	1	0	56.252	5.220	17.000	예산 초과 / 2명 대기 29초		13	2일 · 투자 보기 | 테이블 30골드 | 90 | 분당 0 | 예산 120골드 · 빵값 192골드 | 직접 운영 | 장부 | 설정 | 판매 | 0/9 | 마을 | 주문 · 1개 | 딸기 케이크 | 0/4 | 0/3 | 0/3 | 가격 비교 | 예산 초과 | 2명 대기 29초 | 배치	interface/ui-shift-wait-06.png
+1136x640	wait-07	0.592	Floor	13	1	0	56.252	5.220	17.000	치즈빵 품절 / 2명 대기 · 30초		13	2일 · 투자 보기 | 테이블 30골드 | 90 | 분당 0 | 예상 구매 1명 · 재료비 4골드 | 직접 운영 | 장부 | 설정 | 판매 | 0/9 | 마을 | 레시피 · 1개 | 치즈빵 | 0/1 | 0/1 | 0 | 재료 담기 | 치즈빵 품절 | 2명 대기 · 30초 | 배치	interface/ui-shift-wait-07.png
+1136x640	wait-08	0.592	Floor	13	1	0	56.252	5.220	17.000	잔액 부족 / 2명 대기 · 10초		13	2일 · 투자 보기 | 테이블 30골드 | 6 | 분당 0 | 원가 25골드 · 19골드 부족 | 직접 운영 | 장부 | 설정 | 판매 | 0/9 | 마을 | 주문 · 1개 | 딸기 케이크 | 0/4 | 0/3 | 0/3 | 손님 응대 | 잔액 부족 | 2명 대기 · 10초 | 배치	interface/ui-shift-wait-08.png
+1136x640	wait-09	0.592	Floor	13	1	0	56.252	5.220	17.000	예산 초과 / 2명 대기 · 30초		13	2일 · 투자 보기 | 테이블 30골드 | 90 | 분당 0 | 예산 120골드 · 빵값 192골드 | 직접 운영 | 장부 | 설정 | 판매 | 0/9 | 마을 | 주문 · 1개 | 딸기 케이크 | 0/4 | 0/3 | 0/3 | 가격 비교 | 예산 초과 | 2명 대기 · 30초 | 배치	interface/ui-shift-wait-09.png
+1136x640	wait-10	0.592	Floor	13	1	0	56.252	5.220	17.000	예산 120골드 / 30초		13	2일 · 투자 보기 | 테이블 30골드 | 90 | 분당 0 | 가격표 192 · 이번만 120 | 직접 운영 | 장부 | 설정 | 판매 | 0/9 | 마을 | 레시피 · 3개 | 치즈빵 | 0/1 | 0/1 | 0 | 할인해 팔기 | 120골드 | 예산 120골드 | 30초 | 배치	interface/ui-shift-wait-10.png
+1136x640	wait-11	0.592	Floor	13	1	0	56.252	5.220	17.000	치즈빵 품절 / 2명 대기 30초		13	2일 · 투자 보기 | 테이블 30골드 | 90 | 분당 0 | 예상 구매 3명 · 재료비 12골드 | 직접 운영 | 장부 | 설정 | 판매 | 0/9 | 마을 | 레시피 · 3개 | 치즈빵 | 0/1 | 0/1 | 0 | 재료 담기 | 치즈빵 품절 | 2명 대기 30초 | 배치	interface/ui-shift-wait-11.png
+1136x640	wait-12	0.592	Floor	13	1	0	56.252	5.220	17.000	잔액 부족 / 2명 대기 10초		13	2일 · 투자 보기 | 테이블 30골드 | 6 | 분당 0 | 원가 25골드 · 19골드 부족 | 직접 운영 | 장부 | 설정 | 판매 | 0/9 | 마을 | 주문 · 1개 | 딸기 케이크 | 0/4 | 0/3 | 0/3 | 손님 응대 | 잔액 부족 | 2명 대기 10초 | 배치	interface/ui-shift-wait-12.png
+1136x640	wait-13	0.592	Floor	13	1	0	56.252	5.220	17.000	예산 초과 / 2명 대기 30초		13	2일 · 투자 보기 | 테이블 30골드 | 90 | 분당 0 | 예산 120골드 · 빵값 192골드 | 직접 운영 | 장부 | 설정 | 판매 | 0/9 | 마을 | 주문 · 1개 | 딸기 케이크 | 0/4 | 0/3 | 0/3 | 가격 비교 | 예산 초과 | 2명 대기 30초 | 배치	interface/ui-shift-wait-13.png
+1136x640	wait-14	0.592	Floor	13	1	0	56.252	5.220	17.000	예산 120 / 30초		13	2일 · 투자 보기 | 테이블 30골드 | 90 | 분당 0 | 가격표 192 · 이번만 120 | 직접 운영 | 장부 | 설정 | 판매 | 0/9 | 마을 | 레시피 · 3개 | 치즈빵 | 0/1 | 0/1 | 0 | 할인해 팔기 | 120골드 | 예산 120 | 30초 | 배치	interface/ui-shift-wait-14.png
+1136x640	wait-15	0.592	Floor	13	1	0	56.252	5.220	17.000	품절 / 2명 30초		13	2일 · 투자 보기 | 테이블 30골드 | 90 | 분당 0 | 예상 구매 3명 · 재료비 12골드 | 직접 운영 | 장부 | 설정 | 판매 | 0/9 | 마을 | 레시피 · 3개 | 치즈빵 | 0/1 | 0/1 | 0 | 재료 담기 | 품절 | 2명 30초 | 배치	interface/ui-shift-wait-15.png
+1136x640	wait-16	0.592	Floor	13	1	0	56.252	5.220	17.000	품절 / 2명 30초	치즈빵 품절 · 2명 대기 · 30초	13	2일 · 투자 보기 | 테이블 30골드 | 90 | 분당 0 | 예상 구매 3명 · 재료비 12골드 | 직접 운영 | 장부 | 설정 | 판매 | 0/9 | 마을 | 레시피 · 3개 | 치즈빵 | 0/1 | 0/1 | 0 | 재료 담기 | 품절 | 2명 30초 | 배치 | 치즈빵 품절 · 2명 대기 · 30초	interface/ui-shift-wait-16.png
+1136x640	wait-17	0.592	Floor	13	1	0	56.252	5.220	17.000	품절 / 2명 29초	치즈빵 품절 · 2명 대기 · 29초	13	2일 · 투자 보기 | 테이블 30골드 | 90 | 분당 0 | 예상 구매 3명 · 재료비 12골드 | 직접 운영 | 장부 | 설정 | 판매 | 0/9 | 마을 | 레시피 · 3개 | 치즈빵 | 0/1 | 0/1 | 0 | 재료 담기 | 품절 | 2명 29초 | 배치 | 치즈빵 품절 · 2명 대기 · 29초	interface/ui-shift-wait-17.png
+1136x640	wait-18	0.592	Floor	13	1	0	56.252	5.220	17.000	품절 / 2명 29초		13	2일 · 투자 보기 | 테이블 30골드 | 90 | 분당 0 | 예상 구매 3명 · 재료비 12골드 | 직접 운영 | 장부 | 설정 | 판매 | 0/9 | 마을 | 레시피 · 3개 | 치즈빵 | 0/1 | 0/1 | 0 | 재료 담기 | 품절 | 2명 29초 | 배치	interface/ui-shift-wait-18.png
+1136x640	wait-19	0.592	Floor	13	1	0	56.252	5.220	17.000	잔액 부족 / 2명 10초		13	2일 · 투자 보기 | 테이블 30골드 | 6 | 분당 0 | 원가 25골드 · 19골드 부족 | 직접 운영 | 장부 | 설정 | 판매 | 0/9 | 마을 | 주문 · 1개 | 딸기 케이크 | 0/4 | 0/3 | 0/3 | 손님 응대 | 잔액 부족 | 2명 10초 | 배치	interface/ui-shift-wait-19.png
+1136x640	wait-20	0.592	Floor	13	1	0	56.252	5.220	17.000	잔액 부족 / 2명 10초	딸기 케이크 잔액 부족 · 2명 대기 · 10초	13	2일 · 투자 보기 | 테이블 30골드 | 6 | 분당 0 | 원가 25골드 · 19골드 부족 | 직접 운영 | 장부 | 설정 | 판매 | 0/9 | 마을 | 주문 · 1개 | 딸기 케이크 | 0/4 | 0/3 | 0/3 | 손님 응대 | 잔액 부족 | 2명 10초 | 배치 | 딸기 케이크 잔액 부족 · 2명 대기 · 10초	interface/ui-shift-wait-20.png
+1136x640	wait-21	0.592	Floor	13	1	0	56.252	5.220	17.000	잔액 부족 / 2명 9초	딸기 케이크 잔액 부족 · 2명 대기 · 9초	13	2일 · 투자 보기 | 테이블 30골드 | 6 | 분당 0 | 원가 25골드 · 19골드 부족 | 직접 운영 | 장부 | 설정 | 판매 | 0/9 | 마을 | 주문 · 1개 | 딸기 케이크 | 0/4 | 0/3 | 0/3 | 손님 응대 | 잔액 부족 | 2명 9초 | 배치 | 딸기 케이크 잔액 부족 · 2명 대기 · 9초	interface/ui-shift-wait-21.png
+1136x640	wait-22	0.592	Floor	13	1	0	56.252	5.220	17.000	잔액 부족 / 2명 9초		13	2일 · 투자 보기 | 테이블 30골드 | 6 | 분당 0 | 원가 25골드 · 19골드 부족 | 직접 운영 | 장부 | 설정 | 판매 | 0/9 | 마을 | 주문 · 1개 | 딸기 케이크 | 0/4 | 0/3 | 0/3 | 손님 응대 | 잔액 부족 | 2명 9초 | 배치	interface/ui-shift-wait-22.png
+1136x640	wait-23	0.592	Floor	13	1	0	56.252	5.220	17.000	예산 초과 / 2명 30초		13	2일 · 투자 보기 | 테이블 30골드 | 90 | 분당 0 | 예산 120골드 · 빵값 192골드 | 직접 운영 | 장부 | 설정 | 판매 | 0/9 | 마을 | 주문 · 1개 | 딸기 케이크 | 0/4 | 0/3 | 0/3 | 가격 비교 | 예산 초과 | 2명 30초 | 배치	interface/ui-shift-wait-23.png
+1136x640	wait-24	0.592	Floor	13	1	0	56.252	5.220	17.000	120 / 30초 / 예산		13	2일 · 투자 보기 | 테이블 30골드 | 90 | 분당 0 | 가격표 192 · 이번만 120 | 직접 운영 | 장부 | 설정 | 판매 | 0/9 | 마을 | 레시피 · 3개 | 치즈빵 | 0/1 | 0/1 | 0 | 할인해 팔기 | 120골드 | 120 | 30초 | 예산 | 배치	interface/ui-shift-wait-24.png
+1136x640	wait-25	0.592	Floor	13	1	0	56.252	5.220	17.000	치즈빵 품절 / 2명 대기 1초		13	2일 · 투자 보기 | 테이블 30골드 | 90 | 분당 0 | 예상 구매 3명 · 재료비 12골드 | 직접 운영 | 장부 | 설정 | 판매 | 0/9 | 마을 | 레시피 · 3개 | 치즈빵 | 0/1 | 0/1 | 0 | 재료 담기 | 치즈빵 품절 | 2명 대기 1초 | 배치	interface/ui-shift-wait-25.png
+1136x640	wait-26	0.592	Floor	13	1	0	56.252	5.220	17.000	예산 초과 / 2명 9초		13	2일 · 투자 보기 | 테이블 30골드 | 90 | 분당 0 | 예산 120골드 · 빵값 192골드 | 직접 운영 | 장부 | 설정 | 판매 | 0/9 | 마을 | 주문 · 1개 | 딸기 케이크 | 0/4 | 0/3 | 0/3 | 가격 비교 | 예산 초과 | 2명 9초 | 배치	interface/ui-shift-wait-26.png
+1334x750	wait-01	0.695	Floor	13	1	0	56.264	5.220	17.000	예산 초과 / 2명 대기 · 30초		13	-	interface/ui-shift-wait-01.png
+1334x750	wait-02	0.695	Floor	13	1	0	56.264	5.220	17.000	예산 초과 / 2명 대기 · 30초	딸기 케이크 예산 초과 · 2명 대기 · 30초	13	-	interface/ui-shift-wait-02.png
+1334x750	wait-03	0.695	Floor	13	1	0	56.264	5.220	17.000	예산 초과 / 2명 대기 · 29초	딸기 케이크 예산 초과 · 2명 대기 · 29초	13	-	interface/ui-shift-wait-03.png
+1334x750	wait-04	0.695	Floor	13	1	0	56.264	5.220	17.000	예산 초과 / 2명 대기 · 29초		13	-	interface/ui-shift-wait-04.png
+1334x750	wait-05	0.695	Customer	3	1	0	56.264	7.542	17.000			3	-	interface/ui-shift-wait-05.png
+1334x750	wait-06	0.695	Floor	13	1	0	56.264	5.220	17.000	예산 초과 / 2명 대기 · 29초		13	-	interface/ui-shift-wait-06.png
+1334x750	wait-07	0.695	Floor	13	1	0	56.264	5.220	17.000	치즈빵 품절 · 2명 대기 · 30초		13	-	interface/ui-shift-wait-07.png
+1334x750	wait-08	0.695	Floor	13	1	0	56.264	5.220	17.000	딸기 케이크 잔액 부족 · 2명 대기 · 10초		13	-	interface/ui-shift-wait-08.png
+1334x750	wait-09	0.695	Floor	13	1	0	56.264	5.220	17.000	딸기 케이크 예산 초과 · 2명 대기 · 30초		13	-	interface/ui-shift-wait-09.png
+1334x750	wait-10	0.695	Floor	13	1	0	56.264	5.220	17.000	예산 120골드 · 남은 시간 30초		13	-	interface/ui-shift-wait-10.png
+1334x750	wait-11	0.695	Floor	13	1	0	56.264	5.220	17.000	치즈빵 품절 / 2명 대기 · 30초		13	-	interface/ui-shift-wait-11.png
+1334x750	wait-12	0.695	Floor	13	1	0	56.264	5.220	17.000	잔액 부족 / 2명 대기 · 10초		13	-	interface/ui-shift-wait-12.png
+1334x750	wait-13	0.695	Floor	13	1	0	56.264	5.220	17.000	예산 초과 / 2명 대기 · 30초		13	-	interface/ui-shift-wait-13.png
+1334x750	wait-14	0.695	Floor	13	1	0	56.264	5.220	17.000	예산 120골드 / 30초		13	-	interface/ui-shift-wait-14.png
+1334x750	wait-15	0.695	Floor	13	1	0	56.264	5.220	17.000	치즈빵 품절 / 2명 대기 30초		13	-	interface/ui-shift-wait-15.png
+1334x750	wait-16	0.695	Floor	13	1	0	56.264	5.220	17.000	치즈빵 품절 / 2명 대기 30초	치즈빵 품절 · 2명 대기 · 30초	13	-	interface/ui-shift-wait-16.png
+1334x750	wait-17	0.695	Floor	13	1	0	56.264	5.220	17.000	치즈빵 품절 / 2명 대기 29초	치즈빵 품절 · 2명 대기 · 29초	13	-	interface/ui-shift-wait-17.png
+1334x750	wait-18	0.695	Floor	13	1	0	56.264	5.220	17.000	치즈빵 품절 / 2명 대기 29초		13	-	interface/ui-shift-wait-18.png
+1334x750	wait-19	0.695	Floor	13	1	0	56.264	5.220	17.000	잔액 부족 / 2명 대기 10초		13	-	interface/ui-shift-wait-19.png
+1334x750	wait-20	0.695	Floor	13	1	0	56.264	5.220	17.000	잔액 부족 / 2명 대기 10초	딸기 케이크 잔액 부족 · 2명 대기 · 10초	13	-	interface/ui-shift-wait-20.png
+1334x750	wait-21	0.695	Floor	13	1	0	56.264	5.220	17.000	잔액 부족 / 2명 대기 9초	딸기 케이크 잔액 부족 · 2명 대기 · 9초	13	-	interface/ui-shift-wait-21.png
+1334x750	wait-22	0.695	Floor	13	1	0	56.264	5.220	17.000	잔액 부족 / 2명 대기 9초		13	-	interface/ui-shift-wait-22.png
+1334x750	wait-23	0.695	Floor	13	1	0	56.264	5.220	17.000	예산 초과 / 2명 대기 30초		13	-	interface/ui-shift-wait-23.png
+1334x750	wait-24	0.695	Floor	13	1	0	56.264	5.220	17.000	예산 120 / 30초		13	-	interface/ui-shift-wait-24.png
+1334x750	wait-25	0.695	Floor	13	1	0	56.264	5.220	17.000	치즈빵 품절 / 2명 대기 · 1초		13	-	interface/ui-shift-wait-25.png
+1334x750	wait-26	0.695	Floor	13	1	0	56.264	5.220	17.000	예산 초과 / 2명 대기 9초		13	-	interface/ui-shift-wait-26.png
+1792x828	wait-01	0.846	Floor	13	1	0	56.253	5.220	17.000	딸기 케이크 예산 초과 · 2명 대기 · 30초		13	-	interface/ui-shift-wait-01.png
+1792x828	wait-02	0.846	Floor	13	1	0	56.253	5.220	17.000	딸기 케이크 예산 초과 · 2명 대기 · 30초	딸기 케이크 예산 초과 · 2명 대기 · 30초	13	-	interface/ui-shift-wait-02.png
+1792x828	wait-03	0.846	Floor	13	1	0	56.253	5.220	17.000	딸기 케이크 예산 초과 · 2명 대기 · 29초	딸기 케이크 예산 초과 · 2명 대기 · 29초	13	-	interface/ui-shift-wait-03.png
+1792x828	wait-04	0.846	Floor	13	1	0	56.253	5.220	17.000	딸기 케이크 예산 초과 · 2명 대기 · 29초		13	-	interface/ui-shift-wait-04.png
+1792x828	wait-05	0.846	Customer	3	1	0	56.253	7.542	17.000			3	-	interface/ui-shift-wait-05.png
+1792x828	wait-06	0.846	Floor	13	1	0	56.253	5.220	17.000	딸기 케이크 예산 초과 · 2명 대기 · 29초		13	-	interface/ui-shift-wait-06.png
+1792x828	wait-07	0.846	Floor	13	1	0	56.253	5.220	17.000	치즈빵 품절 · 2명 대기 · 30초		13	-	interface/ui-shift-wait-07.png
+1792x828	wait-08	0.846	Floor	13	1	0	56.253	5.220	17.000	딸기 케이크 잔액 부족 · 2명 대기 · 10초		13	-	interface/ui-shift-wait-08.png
+1792x828	wait-09	0.846	Floor	13	1	0	56.253	5.220	17.000	딸기 케이크 예산 초과 · 2명 대기 · 30초		13	-	interface/ui-shift-wait-09.png
+1792x828	wait-10	0.846	Floor	13	1	0	56.253	5.220	17.000	예산 120골드 · 남은 시간 30초		13	-	interface/ui-shift-wait-10.png
+1792x828	wait-11	0.846	Floor	13	1	0	56.253	5.220	17.000	치즈빵 품절 · 2명 대기 · 30초		13	-	interface/ui-shift-wait-11.png
+1792x828	wait-12	0.846	Floor	13	1	0	56.253	5.220	17.000	딸기 케이크 잔액 부족 · 2명 대기 · 10초		13	-	interface/ui-shift-wait-12.png
+1792x828	wait-13	0.846	Floor	13	1	0	56.253	5.220	17.000	딸기 케이크 예산 초과 · 2명 대기 · 30초		13	-	interface/ui-shift-wait-13.png
+1792x828	wait-14	0.846	Floor	13	1	0	56.253	5.220	17.000	예산 120골드 · 남은 시간 30초		13	-	interface/ui-shift-wait-14.png
+1792x828	wait-15	0.846	Floor	13	1	0	56.253	5.220	17.000	치즈빵 품절 · 2명 대기 · 30초		13	-	interface/ui-shift-wait-15.png
+1792x828	wait-16	0.846	Floor	13	1	0	56.253	5.220	17.000	치즈빵 품절 · 2명 대기 · 30초	치즈빵 품절 · 2명 대기 · 30초	13	-	interface/ui-shift-wait-16.png
+1792x828	wait-17	0.846	Floor	13	1	0	56.253	5.220	17.000	치즈빵 품절 · 2명 대기 · 29초	치즈빵 품절 · 2명 대기 · 29초	13	-	interface/ui-shift-wait-17.png
+1792x828	wait-18	0.846	Floor	13	1	0	56.253	5.220	17.000	치즈빵 품절 · 2명 대기 · 29초		13	-	interface/ui-shift-wait-18.png
+1792x828	wait-19	0.846	Floor	13	1	0	56.253	5.220	17.000	딸기 케이크 잔액 부족 · 2명 대기 · 10초		13	-	interface/ui-shift-wait-19.png
+1792x828	wait-20	0.846	Floor	13	1	0	56.253	5.220	17.000	딸기 케이크 잔액 부족 · 2명 대기 · 10초	딸기 케이크 잔액 부족 · 2명 대기 · 10초	13	-	interface/ui-shift-wait-20.png
+1792x828	wait-21	0.846	Floor	13	1	0	56.253	5.220	17.000	딸기 케이크 잔액 부족 · 2명 대기 · 9초	딸기 케이크 잔액 부족 · 2명 대기 · 9초	13	-	interface/ui-shift-wait-21.png
+1792x828	wait-22	0.846	Floor	13	1	0	56.253	5.220	17.000	딸기 케이크 잔액 부족 · 2명 대기 · 9초		13	-	interface/ui-shift-wait-22.png
+1792x828	wait-23	0.846	Floor	13	1	0	56.253	5.220	17.000	딸기 케이크 예산 초과 · 2명 대기 · 30초		13	-	interface/ui-shift-wait-23.png
+1792x828	wait-24	0.846	Floor	13	1	0	56.253	5.220	17.000	예산 120골드 · 남은 시간 30초		13	-	interface/ui-shift-wait-24.png
+1792x828	wait-25	0.846	Floor	13	1	0	56.253	5.220	17.000	치즈빵 품절 · 2명 대기 · 1초		13	-	interface/ui-shift-wait-25.png
+1792x828	wait-26	0.846	Floor	13	1	0	56.253	5.220	17.000	딸기 케이크 예산 초과 · 2명 대기 · 9초		13	-	interface/ui-shift-wait-26.png
+1920x1080	wait-01	1.000	Floor	13	1	0	64.000	5.220	17.000	딸기 케이크 예산 초과 · 2명 대기 · 30초		13	-	interface/ui-shift-wait-01.png
+1920x1080	wait-02	1.000	Floor	13	1	0	64.000	5.220	17.000	딸기 케이크 예산 초과 · 2명 대기 · 30초	딸기 케이크 예산 초과 · 2명 대기 · 30초	13	-	interface/ui-shift-wait-02.png
+1920x1080	wait-03	1.000	Floor	13	1	0	64.000	5.220	17.000	딸기 케이크 예산 초과 · 2명 대기 · 29초	딸기 케이크 예산 초과 · 2명 대기 · 29초	13	-	interface/ui-shift-wait-03.png
+1920x1080	wait-04	1.000	Floor	13	1	0	64.000	5.220	17.000	딸기 케이크 예산 초과 · 2명 대기 · 29초		13	-	interface/ui-shift-wait-04.png
+1920x1080	wait-05	1.000	Customer	3	1	0	56.000	7.542	17.000			3	-	interface/ui-shift-wait-05.png
+1920x1080	wait-06	1.000	Floor	13	1	0	64.000	5.220	17.000	딸기 케이크 예산 초과 · 2명 대기 · 29초		13	-	interface/ui-shift-wait-06.png
+1920x1080	wait-07	1.000	Floor	13	1	0	64.000	5.220	17.000	치즈빵 품절 · 2명 대기 · 30초		13	-	interface/ui-shift-wait-07.png
+1920x1080	wait-08	1.000	Floor	13	1	0	64.000	5.220	17.000	딸기 케이크 잔액 부족 · 2명 대기 · 10초		13	-	interface/ui-shift-wait-08.png
+1920x1080	wait-09	1.000	Floor	13	1	0	64.000	5.220	17.000	딸기 케이크 예산 초과 · 2명 대기 · 30초		13	-	interface/ui-shift-wait-09.png
+1920x1080	wait-10	1.000	Floor	13	1	0	64.000	5.220	17.000	예산 120골드 · 남은 시간 30초		13	-	interface/ui-shift-wait-10.png
+1920x1080	wait-11	1.000	Floor	13	1	0	64.000	5.220	17.000	치즈빵 품절 · 2명 대기 · 30초		13	-	interface/ui-shift-wait-11.png
+1920x1080	wait-12	1.000	Floor	13	1	0	64.000	5.220	17.000	딸기 케이크 잔액 부족 · 2명 대기 · 10초		13	-	interface/ui-shift-wait-12.png
+1920x1080	wait-13	1.000	Floor	13	1	0	64.000	5.220	17.000	딸기 케이크 예산 초과 · 2명 대기 · 30초		13	-	interface/ui-shift-wait-13.png
+1920x1080	wait-14	1.000	Floor	13	1	0	64.000	5.220	17.000	예산 120골드 · 남은 시간 30초		13	-	interface/ui-shift-wait-14.png
+1920x1080	wait-15	1.000	Floor	13	1	0	64.000	5.220	17.000	치즈빵 품절 · 2명 대기 · 30초		13	-	interface/ui-shift-wait-15.png
+1920x1080	wait-16	1.000	Floor	13	1	0	64.000	5.220	17.000	치즈빵 품절 · 2명 대기 · 30초	치즈빵 품절 · 2명 대기 · 30초	13	-	interface/ui-shift-wait-16.png
+1920x1080	wait-17	1.000	Floor	13	1	0	64.000	5.220	17.000	치즈빵 품절 · 2명 대기 · 29초	치즈빵 품절 · 2명 대기 · 29초	13	-	interface/ui-shift-wait-17.png
+1920x1080	wait-18	1.000	Floor	13	1	0	64.000	5.220	17.000	치즈빵 품절 · 2명 대기 · 29초		13	-	interface/ui-shift-wait-18.png
+1920x1080	wait-19	1.000	Floor	13	1	0	64.000	5.220	17.000	딸기 케이크 잔액 부족 · 2명 대기 · 10초		13	-	interface/ui-shift-wait-19.png
+1920x1080	wait-20	1.000	Floor	13	1	0	64.000	5.220	17.000	딸기 케이크 잔액 부족 · 2명 대기 · 10초	딸기 케이크 잔액 부족 · 2명 대기 · 10초	13	-	interface/ui-shift-wait-20.png
+1920x1080	wait-21	1.000	Floor	13	1	0	64.000	5.220	17.000	딸기 케이크 잔액 부족 · 2명 대기 · 9초	딸기 케이크 잔액 부족 · 2명 대기 · 9초	13	-	interface/ui-shift-wait-21.png
+1920x1080	wait-22	1.000	Floor	13	1	0	64.000	5.220	17.000	딸기 케이크 잔액 부족 · 2명 대기 · 9초		13	-	interface/ui-shift-wait-22.png
+1920x1080	wait-23	1.000	Floor	13	1	0	64.000	5.220	17.000	딸기 케이크 예산 초과 · 2명 대기 · 30초		13	-	interface/ui-shift-wait-23.png
+1920x1080	wait-24	1.000	Floor	13	1	0	64.000	5.220	17.000	예산 120골드 · 남은 시간 30초		13	-	interface/ui-shift-wait-24.png
+1920x1080	wait-25	1.000	Floor	13	1	0	64.000	5.220	17.000	치즈빵 품절 · 2명 대기 · 1초		13	-	interface/ui-shift-wait-25.png
+1920x1080	wait-26	1.000	Floor	13	1	0	64.000	5.220	17.000	딸기 케이크 예산 초과 · 2명 대기 · 9초		13	-	interface/ui-shift-wait-26.png
+2340x1080	wait-01	1.104	Floor	13	1	0	56.302	5.220	17.000	딸기 케이크 예산 초과 · 2명 대기 · 30초		13	-	interface/ui-shift-wait-01.png
+2340x1080	wait-02	1.104	Floor	13	1	0	56.302	5.220	17.000	딸기 케이크 예산 초과 · 2명 대기 · 30초	딸기 케이크 예산 초과 · 2명 대기 · 30초	13	-	interface/ui-shift-wait-02.png
+2340x1080	wait-03	1.104	Floor	13	1	0	56.302	5.220	17.000	딸기 케이크 예산 초과 · 2명 대기 · 29초	딸기 케이크 예산 초과 · 2명 대기 · 29초	13	-	interface/ui-shift-wait-03.png
+2340x1080	wait-04	1.104	Floor	13	1	0	56.302	5.220	17.000	딸기 케이크 예산 초과 · 2명 대기 · 29초		13	-	interface/ui-shift-wait-04.png
+2340x1080	wait-05	1.104	Customer	3	1	0	56.302	7.542	17.000			3	-	interface/ui-shift-wait-05.png
+2340x1080	wait-06	1.104	Floor	13	1	0	56.302	5.220	17.000	딸기 케이크 예산 초과 · 2명 대기 · 29초		13	-	interface/ui-shift-wait-06.png
+2340x1080	wait-07	1.104	Floor	13	1	0	56.302	5.220	17.000	치즈빵 품절 · 2명 대기 · 30초		13	-	interface/ui-shift-wait-07.png
+2340x1080	wait-08	1.104	Floor	13	1	0	56.302	5.220	17.000	딸기 케이크 잔액 부족 · 2명 대기 · 10초		13	-	interface/ui-shift-wait-08.png
+2340x1080	wait-09	1.104	Floor	13	1	0	56.302	5.220	17.000	딸기 케이크 예산 초과 · 2명 대기 · 30초		13	-	interface/ui-shift-wait-09.png
+2340x1080	wait-10	1.104	Floor	13	1	0	56.302	5.220	17.000	예산 120골드 · 남은 시간 30초		13	-	interface/ui-shift-wait-10.png
+2340x1080	wait-11	1.104	Floor	13	1	0	56.302	5.220	17.000	치즈빵 품절 · 2명 대기 · 30초		13	-	interface/ui-shift-wait-11.png
+2340x1080	wait-12	1.104	Floor	13	1	0	56.302	5.220	17.000	딸기 케이크 잔액 부족 · 2명 대기 · 10초		13	-	interface/ui-shift-wait-12.png
+2340x1080	wait-13	1.104	Floor	13	1	0	56.302	5.220	17.000	딸기 케이크 예산 초과 · 2명 대기 · 30초		13	-	interface/ui-shift-wait-13.png
+2340x1080	wait-14	1.104	Floor	13	1	0	56.302	5.220	17.000	예산 120골드 · 남은 시간 30초		13	-	interface/ui-shift-wait-14.png
+2340x1080	wait-15	1.104	Floor	13	1	0	56.302	5.220	17.000	치즈빵 품절 / 2명 대기 · 30초		13	-	interface/ui-shift-wait-15.png
+2340x1080	wait-16	1.104	Floor	13	1	0	56.302	5.220	17.000	치즈빵 품절 / 2명 대기 · 30초	치즈빵 품절 · 2명 대기 · 30초	13	-	interface/ui-shift-wait-16.png
+2340x1080	wait-17	1.104	Floor	13	1	0	56.302	5.220	17.000	치즈빵 품절 / 2명 대기 · 29초	치즈빵 품절 · 2명 대기 · 29초	13	-	interface/ui-shift-wait-17.png
+2340x1080	wait-18	1.104	Floor	13	1	0	56.302	5.220	17.000	치즈빵 품절 / 2명 대기 · 29초		13	-	interface/ui-shift-wait-18.png
+2340x1080	wait-19	1.104	Floor	13	1	0	56.302	5.220	17.000	딸기 케이크 잔액 부족 / 2명 대기 · 10초		13	-	interface/ui-shift-wait-19.png
+2340x1080	wait-20	1.104	Floor	13	1	0	56.302	5.220	17.000	딸기 케이크 잔액 부족 / 2명 대기 · 10초	딸기 케이크 잔액 부족 · 2명 대기 · 10초	13	-	interface/ui-shift-wait-20.png
+2340x1080	wait-21	1.104	Floor	13	1	0	56.302	5.220	17.000	딸기 케이크 잔액 부족 / 2명 대기 · 9초	딸기 케이크 잔액 부족 · 2명 대기 · 9초	13	-	interface/ui-shift-wait-21.png
+2340x1080	wait-22	1.104	Floor	13	1	0	56.302	5.220	17.000	딸기 케이크 잔액 부족 / 2명 대기 · 9초		13	-	interface/ui-shift-wait-22.png
+2340x1080	wait-23	1.104	Floor	13	1	0	56.302	5.220	17.000	예산 초과 / 2명 대기 · 30초		13	-	interface/ui-shift-wait-23.png
+2340x1080	wait-24	1.104	Floor	13	1	0	56.302	5.220	17.000	예산 120골드 / 30초		13	-	interface/ui-shift-wait-24.png
+2340x1080	wait-25	1.104	Floor	13	1	0	56.302	5.220	17.000	치즈빵 품절 · 2명 대기 · 1초		13	-	interface/ui-shift-wait-25.png
+2340x1080	wait-26	1.104	Floor	13	1	0	56.302	5.220	17.000	예산 초과 / 2명 대기 · 9초		13	-	interface/ui-shift-wait-26.png
+2360x1640	wait-01	1.366	Floor	13	1	0	56.014	5.220	17.000	딸기 케이크 예산 초과 · 2명 대기 · 30초		13	-	interface/ui-shift-wait-01.png
+2360x1640	wait-02	1.366	Floor	13	1	0	56.014	5.220	17.000	딸기 케이크 예산 초과 · 2명 대기 · 30초	딸기 케이크 예산 초과 · 2명 대기 · 30초	13	-	interface/ui-shift-wait-02.png
+2360x1640	wait-03	1.366	Floor	13	1	0	56.014	5.220	17.000	딸기 케이크 예산 초과 · 2명 대기 · 29초	딸기 케이크 예산 초과 · 2명 대기 · 29초	13	-	interface/ui-shift-wait-03.png
+2360x1640	wait-04	1.366	Floor	13	1	0	56.014	5.220	17.000	딸기 케이크 예산 초과 · 2명 대기 · 29초		13	-	interface/ui-shift-wait-04.png
+2360x1640	wait-05	1.366	Customer	3	1	0	56.014	7.542	17.000			3	-	interface/ui-shift-wait-05.png
+2360x1640	wait-06	1.366	Floor	13	1	0	56.014	5.220	17.000	딸기 케이크 예산 초과 · 2명 대기 · 29초		13	-	interface/ui-shift-wait-06.png
+2360x1640	wait-07	1.366	Floor	13	1	0	56.014	5.220	17.000	치즈빵 품절 · 2명 대기 · 30초		13	-	interface/ui-shift-wait-07.png
+2360x1640	wait-08	1.366	Floor	13	1	0	56.014	5.220	17.000	딸기 케이크 잔액 부족 · 2명 대기 · 10초		13	-	interface/ui-shift-wait-08.png
+2360x1640	wait-09	1.366	Floor	13	1	0	56.014	5.220	17.000	딸기 케이크 예산 초과 · 2명 대기 · 30초		13	-	interface/ui-shift-wait-09.png
+2360x1640	wait-10	1.366	Floor	13	1	0	56.014	5.220	17.000	예산 120골드 · 남은 시간 30초		13	-	interface/ui-shift-wait-10.png
+2360x1640	wait-11	1.366	Floor	13	1	0	56.014	5.220	17.000	치즈빵 품절 · 2명 대기 · 30초		13	-	interface/ui-shift-wait-11.png
+2360x1640	wait-12	1.366	Floor	13	1	0	56.014	5.220	17.000	딸기 케이크 잔액 부족 · 2명 대기 · 10초		13	-	interface/ui-shift-wait-12.png
+2360x1640	wait-13	1.366	Floor	13	1	0	56.014	5.220	17.000	딸기 케이크 예산 초과 · 2명 대기 · 30초		13	-	interface/ui-shift-wait-13.png
+2360x1640	wait-14	1.366	Floor	13	1	0	56.014	5.220	17.000	예산 120골드 · 남은 시간 30초		13	-	interface/ui-shift-wait-14.png
+2360x1640	wait-15	1.366	Floor	13	1	0	56.014	5.220	17.000	치즈빵 품절 · 2명 대기 · 30초		13	-	interface/ui-shift-wait-15.png
+2360x1640	wait-16	1.366	Floor	13	1	0	56.014	5.220	17.000	치즈빵 품절 · 2명 대기 · 30초	치즈빵 품절 · 2명 대기 · 30초	13	-	interface/ui-shift-wait-16.png
+2360x1640	wait-17	1.366	Floor	13	1	0	56.014	5.220	17.000	치즈빵 품절 · 2명 대기 · 29초	치즈빵 품절 · 2명 대기 · 29초	13	-	interface/ui-shift-wait-17.png
+2360x1640	wait-18	1.366	Floor	13	1	0	56.014	5.220	17.000	치즈빵 품절 · 2명 대기 · 29초		13	-	interface/ui-shift-wait-18.png
+2360x1640	wait-19	1.366	Floor	13	1	0	56.014	5.220	17.000	딸기 케이크 잔액 부족 · 2명 대기 · 10초		13	-	interface/ui-shift-wait-19.png
+2360x1640	wait-20	1.366	Floor	13	1	0	56.014	5.220	17.000	딸기 케이크 잔액 부족 · 2명 대기 · 10초	딸기 케이크 잔액 부족 · 2명 대기 · 10초	13	-	interface/ui-shift-wait-20.png
+2360x1640	wait-21	1.366	Floor	13	1	0	56.014	5.220	17.000	딸기 케이크 잔액 부족 · 2명 대기 · 9초	딸기 케이크 잔액 부족 · 2명 대기 · 9초	13	-	interface/ui-shift-wait-21.png
+2360x1640	wait-22	1.366	Floor	13	1	0	56.014	5.220	17.000	딸기 케이크 잔액 부족 · 2명 대기 · 9초		13	-	interface/ui-shift-wait-22.png
+2360x1640	wait-23	1.366	Floor	13	1	0	56.014	5.220	17.000	딸기 케이크 예산 초과 · 2명 대기 · 30초		13	-	interface/ui-shift-wait-23.png
+2360x1640	wait-24	1.366	Floor	13	1	0	56.014	5.220	17.000	예산 120골드 · 남은 시간 30초		13	-	interface/ui-shift-wait-24.png
+2360x1640	wait-25	1.366	Floor	13	1	0	56.014	5.220	17.000	치즈빵 품절 · 2명 대기 · 1초		13	-	interface/ui-shift-wait-25.png
+2360x1640	wait-26	1.366	Floor	13	1	0	56.014	5.220	17.000	딸기 케이크 예산 초과 · 2명 대기 · 9초		13	-	interface/ui-shift-wait-26.png
+2436x1125	wait-01	1.150	Floor	13	1	0	56.331	5.220	17.000	딸기 케이크 예산 초과 · 2명 대기 · 30초		13	-	interface/ui-shift-wait-01.png
+2436x1125	wait-02	1.150	Floor	13	1	0	56.331	5.220	17.000	딸기 케이크 예산 초과 · 2명 대기 · 30초	딸기 케이크 예산 초과 · 2명 대기 · 30초	13	-	interface/ui-shift-wait-02.png
+2436x1125	wait-03	1.150	Floor	13	1	0	56.331	5.220	17.000	딸기 케이크 예산 초과 · 2명 대기 · 29초	딸기 케이크 예산 초과 · 2명 대기 · 29초	13	-	interface/ui-shift-wait-03.png
+2436x1125	wait-04	1.150	Floor	13	1	0	56.331	5.220	17.000	딸기 케이크 예산 초과 · 2명 대기 · 29초		13	-	interface/ui-shift-wait-04.png
+2436x1125	wait-05	1.150	Customer	3	1	0	56.331	7.542	17.000			3	-	interface/ui-shift-wait-05.png
+2436x1125	wait-06	1.150	Floor	13	1	0	56.331	5.220	17.000	딸기 케이크 예산 초과 · 2명 대기 · 29초		13	-	interface/ui-shift-wait-06.png
+2436x1125	wait-07	1.150	Floor	13	1	0	56.331	5.220	17.000	치즈빵 품절 · 2명 대기 · 30초		13	-	interface/ui-shift-wait-07.png
+2436x1125	wait-08	1.150	Floor	13	1	0	56.331	5.220	17.000	딸기 케이크 잔액 부족 · 2명 대기 · 10초		13	-	interface/ui-shift-wait-08.png
+2436x1125	wait-09	1.150	Floor	13	1	0	56.331	5.220	17.000	딸기 케이크 예산 초과 · 2명 대기 · 30초		13	-	interface/ui-shift-wait-09.png
+2436x1125	wait-10	1.150	Floor	13	1	0	56.331	5.220	17.000	예산 120골드 · 남은 시간 30초		13	-	interface/ui-shift-wait-10.png
+2436x1125	wait-11	1.150	Floor	13	1	0	56.331	5.220	17.000	치즈빵 품절 · 2명 대기 · 30초		13	-	interface/ui-shift-wait-11.png
+2436x1125	wait-12	1.150	Floor	13	1	0	56.331	5.220	17.000	딸기 케이크 잔액 부족 · 2명 대기 · 10초		13	-	interface/ui-shift-wait-12.png
+2436x1125	wait-13	1.150	Floor	13	1	0	56.331	5.220	17.000	딸기 케이크 예산 초과 · 2명 대기 · 30초		13	-	interface/ui-shift-wait-13.png
+2436x1125	wait-14	1.150	Floor	13	1	0	56.331	5.220	17.000	예산 120골드 · 남은 시간 30초		13	-	interface/ui-shift-wait-14.png
+2436x1125	wait-15	1.150	Floor	13	1	0	56.331	5.220	17.000	치즈빵 품절 · 2명 대기 · 30초		13	-	interface/ui-shift-wait-15.png
+2436x1125	wait-16	1.150	Floor	13	1	0	56.331	5.220	17.000	치즈빵 품절 · 2명 대기 · 30초	치즈빵 품절 · 2명 대기 · 30초	13	-	interface/ui-shift-wait-16.png
+2436x1125	wait-17	1.150	Floor	13	1	0	56.331	5.220	17.000	치즈빵 품절 · 2명 대기 · 29초	치즈빵 품절 · 2명 대기 · 29초	13	-	interface/ui-shift-wait-17.png
+2436x1125	wait-18	1.150	Floor	13	1	0	56.331	5.220	17.000	치즈빵 품절 · 2명 대기 · 29초		13	-	interface/ui-shift-wait-18.png
+2436x1125	wait-19	1.150	Floor	13	1	0	56.331	5.220	17.000	딸기 케이크 잔액 부족 · 2명 대기 · 10초		13	-	interface/ui-shift-wait-19.png
+2436x1125	wait-20	1.150	Floor	13	1	0	56.331	5.220	17.000	딸기 케이크 잔액 부족 · 2명 대기 · 10초	딸기 케이크 잔액 부족 · 2명 대기 · 10초	13	-	interface/ui-shift-wait-20.png
+2436x1125	wait-21	1.150	Floor	13	1	0	56.331	5.220	17.000	딸기 케이크 잔액 부족 · 2명 대기 · 9초	딸기 케이크 잔액 부족 · 2명 대기 · 9초	13	-	interface/ui-shift-wait-21.png
+2436x1125	wait-22	1.150	Floor	13	1	0	56.331	5.220	17.000	딸기 케이크 잔액 부족 · 2명 대기 · 9초		13	-	interface/ui-shift-wait-22.png
+2436x1125	wait-23	1.150	Floor	13	1	0	56.331	5.220	17.000	딸기 케이크 예산 초과 · 2명 대기 · 30초		13	-	interface/ui-shift-wait-23.png
+2436x1125	wait-24	1.150	Floor	13	1	0	56.331	5.220	17.000	예산 120골드 · 남은 시간 30초		13	-	interface/ui-shift-wait-24.png
+2436x1125	wait-25	1.150	Floor	13	1	0	56.331	5.220	17.000	치즈빵 품절 · 2명 대기 · 1초		13	-	interface/ui-shift-wait-25.png
+2436x1125	wait-26	1.150	Floor	13	1	0	56.331	5.220	17.000	딸기 케이크 예산 초과 · 2명 대기 · 9초		13	-	interface/ui-shift-wait-26.png
+2556x1179	wait-01	1.206	Floor	13	1	0	56.258	5.220	17.000	딸기 케이크 예산 초과 · 2명 대기 · 30초		13	-	interface/ui-shift-wait-01.png
+2556x1179	wait-02	1.206	Floor	13	1	0	56.258	5.220	17.000	딸기 케이크 예산 초과 · 2명 대기 · 30초	딸기 케이크 예산 초과 · 2명 대기 · 30초	13	-	interface/ui-shift-wait-02.png
+2556x1179	wait-03	1.206	Floor	13	1	0	56.258	5.220	17.000	딸기 케이크 예산 초과 · 2명 대기 · 29초	딸기 케이크 예산 초과 · 2명 대기 · 29초	13	-	interface/ui-shift-wait-03.png
+2556x1179	wait-04	1.206	Floor	13	1	0	56.258	5.220	17.000	딸기 케이크 예산 초과 · 2명 대기 · 29초		13	-	interface/ui-shift-wait-04.png
+2556x1179	wait-05	1.206	Customer	3	1	0	56.258	7.542	17.000			3	-	interface/ui-shift-wait-05.png
+2556x1179	wait-06	1.206	Floor	13	1	0	56.258	5.220	17.000	딸기 케이크 예산 초과 · 2명 대기 · 29초		13	-	interface/ui-shift-wait-06.png
+2556x1179	wait-07	1.206	Floor	13	1	0	56.258	5.220	17.000	치즈빵 품절 · 2명 대기 · 30초		13	-	interface/ui-shift-wait-07.png
+2556x1179	wait-08	1.206	Floor	13	1	0	56.258	5.220	17.000	딸기 케이크 잔액 부족 · 2명 대기 · 10초		13	-	interface/ui-shift-wait-08.png
+2556x1179	wait-09	1.206	Floor	13	1	0	56.258	5.220	17.000	딸기 케이크 예산 초과 · 2명 대기 · 30초		13	-	interface/ui-shift-wait-09.png
+2556x1179	wait-10	1.206	Floor	13	1	0	56.258	5.220	17.000	예산 120골드 · 남은 시간 30초		13	-	interface/ui-shift-wait-10.png
+2556x1179	wait-11	1.206	Floor	13	1	0	56.258	5.220	17.000	치즈빵 품절 · 2명 대기 · 30초		13	-	interface/ui-shift-wait-11.png
+2556x1179	wait-12	1.206	Floor	13	1	0	56.258	5.220	17.000	딸기 케이크 잔액 부족 · 2명 대기 · 10초		13	-	interface/ui-shift-wait-12.png
+2556x1179	wait-13	1.206	Floor	13	1	0	56.258	5.220	17.000	딸기 케이크 예산 초과 · 2명 대기 · 30초		13	-	interface/ui-shift-wait-13.png
+2556x1179	wait-14	1.206	Floor	13	1	0	56.258	5.220	17.000	예산 120골드 · 남은 시간 30초		13	-	interface/ui-shift-wait-14.png
+2556x1179	wait-15	1.206	Floor	13	1	0	56.258	5.220	17.000	치즈빵 품절 · 2명 대기 · 30초		13	-	interface/ui-shift-wait-15.png
+2556x1179	wait-16	1.206	Floor	13	1	0	56.258	5.220	17.000	치즈빵 품절 · 2명 대기 · 30초	치즈빵 품절 · 2명 대기 · 30초	13	-	interface/ui-shift-wait-16.png
+2556x1179	wait-17	1.206	Floor	13	1	0	56.258	5.220	17.000	치즈빵 품절 · 2명 대기 · 29초	치즈빵 품절 · 2명 대기 · 29초	13	-	interface/ui-shift-wait-17.png
+2556x1179	wait-18	1.206	Floor	13	1	0	56.258	5.220	17.000	치즈빵 품절 · 2명 대기 · 29초		13	-	interface/ui-shift-wait-18.png
+2556x1179	wait-19	1.206	Floor	13	1	0	56.258	5.220	17.000	딸기 케이크 잔액 부족 · 2명 대기 · 10초		13	-	interface/ui-shift-wait-19.png
+2556x1179	wait-20	1.206	Floor	13	1	0	56.258	5.220	17.000	딸기 케이크 잔액 부족 · 2명 대기 · 10초	딸기 케이크 잔액 부족 · 2명 대기 · 10초	13	-	interface/ui-shift-wait-20.png
+2556x1179	wait-21	1.206	Floor	13	1	0	56.258	5.220	17.000	딸기 케이크 잔액 부족 · 2명 대기 · 9초	딸기 케이크 잔액 부족 · 2명 대기 · 9초	13	-	interface/ui-shift-wait-21.png
+2556x1179	wait-22	1.206	Floor	13	1	0	56.258	5.220	17.000	딸기 케이크 잔액 부족 · 2명 대기 · 9초		13	-	interface/ui-shift-wait-22.png
+2556x1179	wait-23	1.206	Floor	13	1	0	56.258	5.220	17.000	딸기 케이크 예산 초과 · 2명 대기 · 30초		13	-	interface/ui-shift-wait-23.png
+2556x1179	wait-24	1.206	Floor	13	1	0	56.258	5.220	17.000	예산 120골드 · 남은 시간 30초		13	-	interface/ui-shift-wait-24.png
+2556x1179	wait-25	1.206	Floor	13	1	0	56.258	5.220	17.000	치즈빵 품절 · 2명 대기 · 1초		13	-	interface/ui-shift-wait-25.png
+2556x1179	wait-26	1.206	Floor	13	1	0	56.258	5.220	17.000	딸기 케이크 예산 초과 · 2명 대기 · 9초		13	-	interface/ui-shift-wait-26.png
+2622x1206	wait-01	1.235	Floor	13	1	0	56.393	5.220	17.000	딸기 케이크 예산 초과 · 2명 대기 · 30초		13	-	interface/ui-shift-wait-01.png
+2622x1206	wait-02	1.235	Floor	13	1	0	56.393	5.220	17.000	딸기 케이크 예산 초과 · 2명 대기 · 30초	딸기 케이크 예산 초과 · 2명 대기 · 30초	13	-	interface/ui-shift-wait-02.png
+2622x1206	wait-03	1.235	Floor	13	1	0	56.393	5.220	17.000	딸기 케이크 예산 초과 · 2명 대기 · 29초	딸기 케이크 예산 초과 · 2명 대기 · 29초	13	-	interface/ui-shift-wait-03.png
+2622x1206	wait-04	1.235	Floor	13	1	0	56.393	5.220	17.000	딸기 케이크 예산 초과 · 2명 대기 · 29초		13	-	interface/ui-shift-wait-04.png
+2622x1206	wait-05	1.235	Customer	3	1	0	56.393	7.542	17.000			3	-	interface/ui-shift-wait-05.png
+2622x1206	wait-06	1.235	Floor	13	1	0	56.393	5.220	17.000	딸기 케이크 예산 초과 · 2명 대기 · 29초		13	-	interface/ui-shift-wait-06.png
+2622x1206	wait-07	1.235	Floor	13	1	0	56.393	5.220	17.000	치즈빵 품절 · 2명 대기 · 30초		13	-	interface/ui-shift-wait-07.png
+2622x1206	wait-08	1.235	Floor	13	1	0	56.393	5.220	17.000	딸기 케이크 잔액 부족 · 2명 대기 · 10초		13	-	interface/ui-shift-wait-08.png
+2622x1206	wait-09	1.235	Floor	13	1	0	56.393	5.220	17.000	딸기 케이크 예산 초과 · 2명 대기 · 30초		13	-	interface/ui-shift-wait-09.png
+2622x1206	wait-10	1.235	Floor	13	1	0	56.393	5.220	17.000	예산 120골드 · 남은 시간 30초		13	-	interface/ui-shift-wait-10.png
+2622x1206	wait-11	1.235	Floor	13	1	0	56.393	5.220	17.000	치즈빵 품절 · 2명 대기 · 30초		13	-	interface/ui-shift-wait-11.png
+2622x1206	wait-12	1.235	Floor	13	1	0	56.393	5.220	17.000	딸기 케이크 잔액 부족 · 2명 대기 · 10초		13	-	interface/ui-shift-wait-12.png
+2622x1206	wait-13	1.235	Floor	13	1	0	56.393	5.220	17.000	딸기 케이크 예산 초과 · 2명 대기 · 30초		13	-	interface/ui-shift-wait-13.png
+2622x1206	wait-14	1.235	Floor	13	1	0	56.393	5.220	17.000	예산 120골드 · 남은 시간 30초		13	-	interface/ui-shift-wait-14.png
+2622x1206	wait-15	1.235	Floor	13	1	0	56.393	5.220	17.000	치즈빵 품절 · 2명 대기 · 30초		13	-	interface/ui-shift-wait-15.png
+2622x1206	wait-16	1.235	Floor	13	1	0	56.393	5.220	17.000	치즈빵 품절 · 2명 대기 · 30초	치즈빵 품절 · 2명 대기 · 30초	13	-	interface/ui-shift-wait-16.png
+2622x1206	wait-17	1.235	Floor	13	1	0	56.393	5.220	17.000	치즈빵 품절 · 2명 대기 · 29초	치즈빵 품절 · 2명 대기 · 29초	13	-	interface/ui-shift-wait-17.png
+2622x1206	wait-18	1.235	Floor	13	1	0	56.393	5.220	17.000	치즈빵 품절 · 2명 대기 · 29초		13	-	interface/ui-shift-wait-18.png
+2622x1206	wait-19	1.235	Floor	13	1	0	56.393	5.220	17.000	딸기 케이크 잔액 부족 · 2명 대기 · 10초		13	-	interface/ui-shift-wait-19.png
+2622x1206	wait-20	1.235	Floor	13	1	0	56.393	5.220	17.000	딸기 케이크 잔액 부족 · 2명 대기 · 10초	딸기 케이크 잔액 부족 · 2명 대기 · 10초	13	-	interface/ui-shift-wait-20.png
+2622x1206	wait-21	1.235	Floor	13	1	0	56.393	5.220	17.000	딸기 케이크 잔액 부족 · 2명 대기 · 9초	딸기 케이크 잔액 부족 · 2명 대기 · 9초	13	-	interface/ui-shift-wait-21.png
+2622x1206	wait-22	1.235	Floor	13	1	0	56.393	5.220	17.000	딸기 케이크 잔액 부족 · 2명 대기 · 9초		13	-	interface/ui-shift-wait-22.png
+2622x1206	wait-23	1.235	Floor	13	1	0	56.393	5.220	17.000	딸기 케이크 예산 초과 · 2명 대기 · 30초		13	-	interface/ui-shift-wait-23.png
+2622x1206	wait-24	1.235	Floor	13	1	0	56.393	5.220	17.000	예산 120골드 · 남은 시간 30초		13	-	interface/ui-shift-wait-24.png
+2622x1206	wait-25	1.235	Floor	13	1	0	56.393	5.220	17.000	치즈빵 품절 · 2명 대기 · 1초		13	-	interface/ui-shift-wait-25.png
+2622x1206	wait-26	1.235	Floor	13	1	0	56.393	5.220	17.000	딸기 케이크 예산 초과 · 2명 대기 · 9초		13	-	interface/ui-shift-wait-26.png

@@ -45,7 +45,7 @@ namespace CheeseCat.Atelier
                 return points<BakeryTheme.StandaloneLabel && label==folded;
             }
             if (points<BakeryTheme.SectionArt && column!=null) return label==column;
-            if (column==null || hint!=null) return label==folded;
+            if (hint!=null || (column==null && !full.Contains("명 대기 · "))) return label==folded;
             // Two rows can give the entire second line to the clock. The
             // shortest format still shows both numbers, never one or neither.
             var expected=full.Split('\n');
@@ -2423,8 +2423,7 @@ namespace CheeseCat.Atelier
             foreach (var v in WalkToJob()) yield return v;
             int waitSeconds=(BakeryBusiness.Visit+BakeryBusiness.Patience-s.VisitTime+999)/1000;
             Need(owner.Ticket==TicketPrep.Baking &&
-                SlipSays($"치즈빵 굽는 중\n{s.WaitingBehind}명 대기 · {waitSeconds}초",$"굽는 중\n{s.WaitingBehind}명 {waitSeconds}초",
-                    $"굽는 중\n{waitSeconds}초\n{s.WaitingBehind}명"),
+                SlipSays($"치즈빵 굽는 중\n{s.WaitingBehind}명 대기 · {waitSeconds}초",$"굽는 중\n{s.WaitingBehind}명 {waitSeconds}초"),
                 "The oven still says sold out");
             yield return "ui-trade-ticket-baking";
             ShopClick("Order");

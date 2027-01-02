@@ -90,11 +90,35 @@ namespace CheeseCat.Atelier
                 var shelf=(Vector2)lens.WorldToScreenPoint(BakehouseView.Centre(WorkPlace.Display));
                 var guest=(Vector2)lens.WorldToScreenPoint(bakery.Visitor.position+Vector3.up*.45f);
                 Need(!GuestAt(Vector2.Lerp(shelf,guest,.4f)) && GuestAt(guest),"Shelf and customer share the same action");
-                Need(SlipSays("치즈빵 품절\n2명 대기 · 30초","품절\n2명 30초","품절\n30초\n2명"),"Missing wait or status");
+                Need(SlipSays("치즈빵 품절\n2명 대기 · 30초","품절\n2명 30초"),"Missing wait or status");
                 if (uiReview)
                     foreach (var v in HoldOrder("치즈빵 품절 · 2명 대기 · 30초",true)) yield return v;
                 InspectJarEdges(level);
                 InspectTray(level,shelf,guest);
+                if (uiReview)
+                {
+                    Need(BakeryBusiness.TryRestore(book,out store),"Restore countdown shop");
+                    owner=new ShopRun(store);
+                    hud.InspectBusiness(owner);
+                    store.Advance(BakeryBusiness.Visit+100);
+                    TickBakery(0);
+                    yield return null;
+                    ticket=hud.Safe.Find("Storefront/Order");
+                    var origin=BoundsOf(ticket);
+                    var paper=ticket.GetComponent<PaperSurface>();
+                    for (int left=29;left>0;left--)
+                    {
+                        store.Advance(1000);
+                        TickBakery(0);
+                        Canvas.ForceUpdateCanvases();
+                        var words=ticket.GetComponentsInChildren<Text>();
+                        string line="2명 대기 · "+left+"초";
+                        Need(paper.Hint=="치즈빵 품절 · "+line &&
+                            SlipSays("치즈빵 품절\n"+line,"품절\n2명 "+left+"초") &&
+                            BoundsOf(ticket)==origin,"Unstable order or countdown at "+left);
+                        foreach (var word in words) CheckRoundedInk(paper,word,PrintedQuads(word));
+                    }
+                }
             }
         }
 

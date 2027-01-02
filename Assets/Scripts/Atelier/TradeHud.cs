@@ -308,16 +308,21 @@ namespace CheeseCat.Atelier
                         people+" · "+seconds,null);
                 }
                 string state=OrderProgress(run.Ticket);
-                if (ticketColumn) return (state,seconds,people);
+                // Keep the queue beside its clock on a narrow slip too.
+                // Reserve two digits so crossing 10s never changes rows.
                 string named=Name(id)+" "+state;
                 string queue=FitsLabel(ticketDetail,"2명 대기 · 00초",ticketTimePixels) ? " 대기 · " :
                     FitsLabel(ticketDetail,"2명 대기 00초",ticketTimePixels) ? " 대기 " : " ";
-                return (FitsLabel(ticketInfo,named,ticketNamePixels) ? named : state,people+queue+seconds,null);
+                return (!ticketColumn && FitsLabel(ticketInfo,named,ticketNamePixels) ? named : state,
+                    people+queue+seconds,null);
             }
             if (waiting && Store.Stock(id)>0) return ("예산",Store.Limit+"골드",null);
             return !ticketColumn && FitsLabel(ticketInfo,Name(id),ticketNamePixels) ?
                 (Name(id),"주세요",null) : ("주세요",null,null);
         }
+
+        bool ShowQueueTime => Store.Customer==BuyerStep.Waiting && priorWait>0 &&
+            Store.Stock(Store.Wanted)==0 && shownReplacement==Bread.None && shelfOffer.Count==0;
 
         void PrintOrder(Bread id,bool waiting)
         {
@@ -359,7 +364,8 @@ namespace CheeseCat.Atelier
             }
             RefreshHint(slip,hint);
             ticketInfo.text=label;
-            ticketDetail.Tracking=ticketColumn && nextTag>0 ? BakeryTheme.CompactTracking : 0;
+            ticketDetail.Tracking=ticketColumn && (nextTag>0 || ShowQueueTime) ?
+                BakeryTheme.CompactTracking : 0;
             ticketDetail.text=detail;
             ticketDetail.gameObject.SetActive(detail!=null);
             ticketExtra.gameObject.SetActive(note!=null);
