@@ -15,6 +15,44 @@ namespace CheeseCat.Tests
         // The props that are part of the room model. The six furniture models are separate files.
         static readonly string[] RoomProps = { "BackDresser", "KneadingTable", "MarketBasket", "Service", "Saffron" };
 
+        [TestCase(1334,750,0,0,0,326f/160)]
+        [TestCase(2360,1640,0,40,20,2)]
+        [TestCase(2340,1080,150,63,0,3)]
+        [TestCase(1920,1080,0,0,0,1)]
+        [TestCase(640,360,44,21,0,1)]
+        public void AllThreePlacesClearTheSameEdgeGuideAsTheirCards(int width,int height,
+            int cutout,int bottom,int top,float density)
+        {
+            var parent=new GameObject("Queue framing");
+            var eye=new GameObject("Queue camera");
+            var camera=eye.AddComponent<Camera>();
+            camera.enabled=false;
+            try
+            {
+                using (var view=new BakehouseView(WorkshopArt.Load(),parent.transform,camera))
+                {
+                    var safe=new Rect(cutout,bottom,width-2*cutout,height-top-bottom);
+                    view.Frame(1,safe,width,height,density);
+                    float pixels=height/(2*camera.orthographicSize);
+                    for (int place=0;place<WaitingLine.Places;place++)
+                    for (int side=-1;side<=1;side+=2)
+                    for (int end=-1;end<=1;end+=2)
+                    {
+                        var corner=BakehouseView.World(WaitingLine.PlaceX[place]+side*WaitingLine.Reach,
+                            WaitingLine.Top,WaitingLine.PlaceZ[place]+end*WaitingLine.Reach);
+                        float x=width*.5f+camera.transform.InverseTransformPoint(corner).x*pixels;
+                        Assert.That(Mathf.Min(x,width-x),Is.GreaterThanOrEqualTo(ShopHud.EdgeGuide(density)),
+                            $"Guest {place} at {width}x{height}");
+                    }
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(parent);
+                Object.DestroyImmediate(eye);
+            }
+        }
+
         [TestCase(Acceptance.CompactWidth, Acceptance.CompactHeight, Acceptance.CompactCutout)]
         [TestCase(Acceptance.WideWidth, Acceptance.WideHeight, Acceptance.WideCutout)]
         public void EveryPropIsWholeInsideTheSafeAreaFromWelcomeToOpen(int width, int height, int cutout)

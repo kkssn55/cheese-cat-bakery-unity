@@ -1,0 +1,877 @@
+size	scene	canvas	page	keys	primary	selected	touch	contrast	gap	wallet	day	account	toast	track	requires	payment	state	example	source
+568x320	menu-high	0.296	Menu	10	1	1	56.252	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 검토		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-menu-high.png
+568x320	menu-trial	0.296	Menu	10	1	1	56.252	5.448	17.000		192→144골드 · 수요 4명 · 목표 0개	보충 검토		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-menu-trial.png
+568x320	menu-reset	0.296	Menu	10	1	1	56.252	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 검토		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-menu-reset.png
+568x320	menu-manual	0.296	Supply	4	1	0	56.252	5.448	17.000		192→144골드 · 수요 4명 · 빵을 눌러 보충	가격 적용		144골드 / 되돌리기		Post goals	on	-	interface/ui-shift-menu-manual.png
+568x320	menu-together	0.296	Supply	4	1	1	56.252	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	함께 적용		144골드 / 되돌리기		Post goals	on	-	interface/ui-shift-menu-together.png
+568x320	menu-back	0.296	Menu	10	1	1	56.252	5.448	17.000		192→144골드 · 수요 4명 · 목표 0개	보충 검토		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-menu-back.png
+568x320	menu-reopened	0.296	Menu	10	1	1	56.252	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 검토		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-menu-reopened.png
+568x320	menu-applied	0.296	Growth	6	0	1	56.252	5.556	17.000				딸기 케이크 144골드 · 목표 1개					-	interface/ui-shift-menu-applied.png
+568x320	menu-cash	0.296	Menu	10	1	1	56.252	5.448	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기			무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-menu-cash.png
+568x320	menu-room	0.296	Menu	10	1	1	56.252	5.448	17.000		딸기 케이크 수요 7명 · 진열 공간 필요	적용하기			진열 10개 / 치즈빵	Post menu	on	-	interface/ui-shift-menu-room.png
+568x320	quick-view	0.296	Menu	4	1	1	56.252	5.808	17.000		판매 최대 3→0명 · 이익 0 (-15) · 1종 목표 0개	보충 검토				Post menu	on	-	interface/ui-shift-quick-view.png
+568x320	quick-open	0.296	Supply	3	1	0	56.252	5.808	17.000		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.	목표 유지				Post goals	on	-	interface/ui-shift-quick-open.png
+568x320	quick-twice	0.296	Supply	3	1	0	56.252	5.556	17.000		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.	목표 유지	보충할 빵을 확인해요			Post goals	on	-	interface/ui-shift-quick-twice.png
+568x320	quick-third	0.296	Supply	3	1	0	56.252	5.556	17.000		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.	목표 유지	보충할 빵을 확인해요			Post goals	on	-	interface/ui-shift-quick-third.png
+568x320	quick-target	0.296	Supply	3	1	1	56.252	5.808	17.000		목표 1개씩 1종 · 판매 최대 0→4명 · 진열 여유 5칸	보충 적용				Post goals	on	-	interface/ui-shift-quick-target.png
+568x320	quick-sent	0.296	Advice	8	1	0	56.252	5.556	17.000				1종 · 목표 1개씩					-	interface/ui-shift-quick-sent.png
+568x320	aid-normal	0.296	Menu	12	1	1	56.252	5.448	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기			무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-normal.png
+568x320	aid-normal-view	0.296	Menu	12	1	1	56.252	5.448	17.000		치즈빵 메뉴 · 무료 반죽 1개 시작	반죽 시작			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-normal-view.png
+568x320	aid-normal-undo	0.296	Menu	12	1	1	56.252	5.448	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기			무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-normal-undo.png
+568x320	aid-normal-sent	0.296	Floor	12	1	0	56.252	5.220	17.000				치즈빵 메뉴 · 무료 반죽 1개					-	interface/ui-shift-aid-normal-sent.png
+568x320	aid-full	0.296	Menu	12	1	1	56.252	5.448	17.000		딸기 케이크 수요 7명 · 진열 공간 필요	적용하기			진열 10개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-full.png
+568x320	aid-full-view	0.296	Menu	12	1	1	56.252	5.448	17.000		치즈빵 메뉴 · 진열 10개 · 수요 7명	적용하기			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-full-view.png
+568x320	aid-full-undo	0.296	Menu	12	1	1	56.252	5.448	17.000		딸기 케이크 수요 7명 · 진열 공간 필요	적용하기			진열 10개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-full-undo.png
+568x320	aid-full-sent	0.296	Advice	8	1	0	56.252	5.556	17.000				치즈빵 메뉴 · 목표 3개					-	interface/ui-shift-aid-full-sent.png
+568x320	aid-gap	0.296	Menu	13	1	1	56.252	5.448	17.000		192→144골드 · 수요 4명 · 재료비 26골드 부족	적용하기		144골드 / 되돌리기	무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-gap.png
+568x320	aid-gap-view	0.296	Menu	12	1	1	56.252	5.448	17.000		치즈빵 메뉴 · 무료 반죽 1개 시작	반죽 시작			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-gap-view.png
+568x320	aid-gap-undo	0.296	Menu	13	1	1	56.252	5.448	17.000		192→144골드 · 수요 4명 · 재료비 26골드 부족	적용하기		144골드 / 되돌리기	무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-gap-undo.png
+568x320	aid-gap-sent	0.296	Floor	12	1	0	56.252	5.220	17.000				치즈빵 메뉴 · 무료 반죽 1개					-	interface/ui-shift-aid-gap-sent.png
+568x320	aid-space	0.296	Menu	13	1	1	56.252	5.448	17.000		192→144골드 · 수요 3명 · 진열 공간 필요	적용하기		144골드 / 되돌리기	진열 10개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-space.png
+568x320	aid-space-view	0.296	Menu	12	1	1	56.252	5.448	17.000		치즈빵 메뉴 · 진열 10개 · 수요 7명	적용하기			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-space-view.png
+568x320	aid-space-undo	0.296	Menu	13	1	1	56.252	5.448	17.000		192→144골드 · 수요 3명 · 진열 공간 필요	적용하기		144골드 / 되돌리기	진열 10개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-space-undo.png
+568x320	aid-space-sent	0.296	Advice	8	1	0	56.252	5.556	17.000				치즈빵 메뉴 · 목표 3개					-	interface/ui-shift-aid-space-sent.png
+568x320	aid-pantry	0.296	Menu	12	1	1	56.252	5.448	17.000		딸기 케이크 수요 9명 · 재료비 1골드 부족	적용하기			원가 18 / 초코 도넛	Post menu	on	-	interface/ui-shift-aid-pantry.png
+568x320	aid-pantry-view	0.296	Menu	12	1	1	56.252	5.448	17.000		초코 도넛 메뉴 · 한 개 원가 18골드 · 수요 9명	보충 검토			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-pantry-view.png
+568x320	aid-pantry-offer	0.296	Supply	3	1	0	56.252	5.808	17.000		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.	목표 유지				Post goals	on	-	interface/ui-shift-aid-pantry-offer.png
+568x320	aid-pantry-offered	0.296	Supply	3	1	1	56.252	5.808	17.000		목표 1개씩 1종 · 판매 최대 0→9명 · 진열 여유 9칸	보충 적용				Post goals	on	-	interface/ui-shift-aid-pantry-offered.png
+568x320	aid-pantry-back	0.296	Menu	12	1	1	56.252	5.448	17.000		초코 도넛 메뉴 · 한 개 원가 18골드 · 수요 9명	보충 검토			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-pantry-back.png
+568x320	aid-pantry-refill	0.296	Supply	3	1	1	56.252	5.808	17.000		목표 1개씩 1종 · 판매 최대 0→9명 · 진열 여유 9칸	보충 적용				Post goals	on	-	interface/ui-shift-aid-pantry-refill.png
+568x320	aid-pantry-sent	0.296	Advice	8	1	0	56.252	5.556	17.000				초코 도넛 메뉴 · 목표 1개					-	interface/ui-shift-aid-pantry-sent.png
+568x320	aid-oven	0.296	Menu	12	1	1	56.252	5.448	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기			준비 중 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-oven.png
+568x320	aid-oven-view	0.296	Menu	12	1	1	56.252	5.448	17.000		치즈빵 메뉴 · 준비 중 1개 · 수요 9명	적용하기			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-oven-view.png
+568x320	aid-oven-sent	0.296	Advice	8	0	0	56.252	5.556	17.000				치즈빵 메뉴 · 목표 3개					-	interface/ui-shift-aid-oven-sent.png
+568x320	aid-keep	0.296	Menu	12	1	1	56.252	5.448	17.000		딸기 케이크 수요 7명 · 재료비 29골드 부족	적용하기			진열 1개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-keep.png
+568x320	aid-keep-view	0.296	Menu	12	1	1	56.252	5.448	17.000		현재 치즈빵 메뉴 · 진열 1개 · 수요 7명	메뉴 유지			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-keep-view.png
+568x320	aid-keep-undo	0.296	Menu	12	1	1	56.252	5.448	17.000		딸기 케이크 수요 7명 · 재료비 29골드 부족	적용하기			진열 1개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-keep-undo.png
+568x320	aid-keep-sent	0.296	Advice	8	0	0	56.252	5.808	17.000									-	interface/ui-shift-aid-keep-sent.png
+568x320	aid-manual	0.296	Menu	12	1	1	56.252	5.448	17.000		딸기 케이크 수요 9명 · 재료비 1골드 부족	적용하기			원가 18 / 초코 도넛	Post menu	on	-	interface/ui-shift-aid-manual.png
+568x320	aid-manual-view	0.296	Menu	12	1	1	56.252	5.448	17.000		초코 도넛 메뉴 · 한 개 원가 18골드 · 직접 굽기	적용하기			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-manual-view.png
+568x320	aid-manual-sent	0.296	Advice	8	1	0	56.252	5.556	17.000				초코 도넛 메뉴 · 목표 0개					-	interface/ui-shift-aid-manual-sent.png
+568x320	aid-live	0.296	Menu	12	1	1	56.252	5.448	17.000		딸기 케이크 수요 8명 · 재료비 1골드 부족	적용하기			원가 18 / 초코 도넛	Post menu	on	-	interface/ui-shift-aid-live.png
+568x320	aid-live-view	0.296	Menu	12	1	1	56.252	5.448	17.000		초코 도넛 메뉴 · 한 개 원가 18골드 · 수요 8명	보충 검토			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-live-view.png
+568x320	aid-live-offer	0.296	Supply	3	1	0	56.252	5.808	17.000		보충 없이 최대 1명 · 빵을 누르면 목표가 1개가 돼요.	목표 유지				Post goals	on	-	interface/ui-shift-aid-live-offer.png
+568x320	aid-live-refill	0.296	Supply	3	1	1	56.252	5.808	17.000		목표 1개씩 1종 · 판매 최대 1→9명 · 진열 여유 6칸	보충 적용				Post goals	on	-	interface/ui-shift-aid-live-refill.png
+568x320	aid-live-sent	0.296	Advice	8	1	0	56.252	5.556	17.000				초코 도넛 메뉴 · 목표 1개					-	interface/ui-shift-aid-live-sent.png
+568x320	aid-menu	0.296	Menu	13	1	1	56.252	5.448	17.000		192→144골드 · 수요 4명 · 재료비 1골드 부족	적용하기		144골드 / 되돌리기	원가 18 / 초코 도넛	Post menu	on	-	interface/ui-shift-aid-menu.png
+568x320	aid-menu-view	0.296	Menu	12	1	1	56.252	5.448	17.000		초코 도넛 메뉴 · 한 개 원가 18골드 · 수요 9명	보충 검토			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-menu-view.png
+568x320	aid-menu-undo	0.296	Menu	13	1	1	56.252	5.448	17.000		192→144골드 · 수요 4명 · 재료비 1골드 부족	적용하기		144골드 / 되돌리기	원가 18 / 초코 도넛	Post menu	on	-	interface/ui-shift-aid-menu-undo.png
+568x320	aid-another	0.296	Menu	11	1	2	56.252	5.808	17.000		판매 최대 5→0명 · 이익 0 (-42) · 2종 목표 0개	보충 검토				Post menu	on	-	interface/ui-shift-aid-another.png
+568x320	aid-late	0.296	Menu	12	1	1	56.252	5.448	17.000		내일 딸기 케이크 수요 9명 · 재료비 25골드 부족	적용하기			진열 1개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-late.png
+568x320	aid-late-view	0.296	Menu	12	1	1	56.252	5.448	17.000		내일 치즈빵 메뉴 · 진열 1개 · 수요 9명	적용하기			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-late-view.png
+568x320	aid-late-sent	0.296	Advice	8	0	0	56.252	5.556	17.000				치즈빵 메뉴 · 목표 3개					-	interface/ui-shift-aid-late-sent.png
+568x320	aid-late-cash	0.296	Menu	11	1	1	56.252	5.808	17.000		내일 딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기				Post menu	on	-	interface/ui-shift-aid-late-cash.png
+568x320	aid-under	0.296	Menu	11	1	1	56.252	5.808	17.000		딸기 케이크 수요 9명 · 재료비 22골드 부족	적용하기				Post menu	on	-	interface/ui-shift-aid-under.png
+568x320	aid-first	0.296	Menu	5	1	1	56.252	5.448	17.000		크루아상 수요 4명 · 재료비 3골드 부족	적용하기			무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-first.png
+568x320	aid-first-view	0.296	Menu	5	1	1	56.252	5.448	17.000		치즈빵 메뉴 · 무료 반죽 1개 시작	반죽 시작			크루아상 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-first-view.png
+568x320	aid-first-undo	0.296	Menu	5	1	1	56.252	5.448	17.000		크루아상 수요 4명 · 재료비 3골드 부족	적용하기			무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-first-undo.png
+568x320	aid-first-sent	0.296	Floor	12	1	0	56.252	5.220	17.000				치즈빵 메뉴 · 무료 반죽 1개					-	interface/ui-shift-aid-first-sent.png
+568x320	aid-busy	0.296	Menu	11	1	1	56.252	5.808	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기				Post menu	on	-	interface/ui-shift-aid-busy.png
+568x320	aid-cashier	0.296	Menu	12	1	1	56.252	5.448	17.000		딸기 케이크 수요 11명 · 재료비 1골드 부족	적용하기			원가 18 / 초코 도넛	Post menu	on	-	interface/ui-shift-aid-cashier.png
+568x320	aid-cashier-view	0.296	Menu	12	1	1	56.252	5.448	17.000		초코 도넛 메뉴 · 한 개 원가 18골드 · 수요 11명	보충 검토			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-cashier-view.png
+568x320	aid-cashier-offer	0.296	Supply	3	1	0	56.252	5.808	17.000		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.	목표 유지				Post goals	on	-	interface/ui-shift-aid-cashier-offer.png
+568x320	aid-cashier-refill	0.296	Supply	3	1	1	56.252	5.808	17.000		목표 1개씩 1종 · 판매 최대 0→11명 · 진열 여유 9칸	보충 적용				Post goals	on	-	interface/ui-shift-aid-cashier-refill.png
+568x320	aid-cashier-sent	0.296	Advice	8	1	0	56.252	5.556	17.000				초코 도넛 메뉴 · 목표 1개					-	interface/ui-shift-aid-cashier-sent.png
+640x360	menu-high	0.333	Menu	10	1	1	56.333	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 검토		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-menu-high.png
+640x360	menu-trial	0.333	Menu	10	1	1	56.333	5.448	17.000		192→144골드 · 수요 4명 · 목표 0개	보충 검토		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-menu-trial.png
+640x360	menu-reset	0.333	Menu	10	1	1	56.333	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 검토		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-menu-reset.png
+640x360	menu-manual	0.333	Supply	4	1	0	56.333	5.448	17.000		192→144골드 · 수요 4명 · 빵을 눌러 보충	가격 적용		144골드 / 되돌리기		Post goals	on	-	interface/ui-shift-menu-manual.png
+640x360	menu-together	0.333	Supply	4	1	1	56.333	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	함께 적용		144골드 / 되돌리기		Post goals	on	-	interface/ui-shift-menu-together.png
+640x360	menu-back	0.333	Menu	10	1	1	56.333	5.448	17.000		192→144골드 · 수요 4명 · 목표 0개	보충 검토		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-menu-back.png
+640x360	menu-reopened	0.333	Menu	10	1	1	56.333	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 검토		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-menu-reopened.png
+640x360	menu-applied	0.333	Growth	6	0	1	56.333	5.556	17.000				딸기 케이크 144골드 · 목표 1개					-	interface/ui-shift-menu-applied.png
+640x360	menu-cash	0.333	Menu	10	1	1	56.333	5.448	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기			무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-menu-cash.png
+640x360	menu-room	0.333	Menu	10	1	1	56.333	5.448	17.000		딸기 케이크 수요 7명 · 진열 공간 필요	적용하기			진열 10개 / 치즈빵	Post menu	on	-	interface/ui-shift-menu-room.png
+640x360	quick-view	0.333	Menu	4	1	1	56.333	5.808	17.000		판매 최대 3→0명 · 이익 0 (-15) · 1종 목표 0개	보충 검토				Post menu	on	-	interface/ui-shift-quick-view.png
+640x360	quick-open	0.333	Supply	3	1	0	56.333	5.808	17.000		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.	목표 유지				Post goals	on	-	interface/ui-shift-quick-open.png
+640x360	quick-twice	0.333	Supply	3	1	0	56.333	5.556	17.000		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.	목표 유지	보충할 빵을 확인해요			Post goals	on	-	interface/ui-shift-quick-twice.png
+640x360	quick-third	0.333	Supply	3	1	0	56.333	5.556	17.000		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.	목표 유지	보충할 빵을 확인해요			Post goals	on	-	interface/ui-shift-quick-third.png
+640x360	quick-target	0.333	Supply	3	1	1	56.333	5.808	17.000		목표 1개씩 1종 · 판매 최대 0→4명 · 진열 여유 5칸	보충 적용				Post goals	on	-	interface/ui-shift-quick-target.png
+640x360	quick-sent	0.333	Advice	8	1	0	56.333	5.556	17.000				1종 · 목표 1개씩					-	interface/ui-shift-quick-sent.png
+640x360	aid-normal	0.333	Menu	12	1	1	56.333	5.448	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기			무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-normal.png
+640x360	aid-normal-view	0.333	Menu	12	1	1	56.333	5.448	17.000		치즈빵 메뉴 · 무료 반죽 1개 시작	반죽 시작			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-normal-view.png
+640x360	aid-normal-undo	0.333	Menu	12	1	1	56.333	5.448	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기			무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-normal-undo.png
+640x360	aid-normal-sent	0.333	Floor	12	1	0	56.333	5.220	17.000				치즈빵 메뉴 · 무료 반죽 1개					-	interface/ui-shift-aid-normal-sent.png
+640x360	aid-full	0.333	Menu	12	1	1	56.333	5.448	17.000		딸기 케이크 수요 7명 · 진열 공간 필요	적용하기			진열 10개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-full.png
+640x360	aid-full-view	0.333	Menu	12	1	1	56.333	5.448	17.000		치즈빵 메뉴 · 진열 10개 · 수요 7명	적용하기			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-full-view.png
+640x360	aid-full-undo	0.333	Menu	12	1	1	56.333	5.448	17.000		딸기 케이크 수요 7명 · 진열 공간 필요	적용하기			진열 10개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-full-undo.png
+640x360	aid-full-sent	0.333	Advice	8	1	0	56.333	5.556	17.000				치즈빵 메뉴 · 목표 3개					-	interface/ui-shift-aid-full-sent.png
+640x360	aid-gap	0.333	Menu	13	1	1	56.333	5.448	17.000		192→144골드 · 수요 4명 · 재료비 26골드 부족	적용하기		144골드 / 되돌리기	무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-gap.png
+640x360	aid-gap-view	0.333	Menu	12	1	1	56.333	5.448	17.000		치즈빵 메뉴 · 무료 반죽 1개 시작	반죽 시작			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-gap-view.png
+640x360	aid-gap-undo	0.333	Menu	13	1	1	56.333	5.448	17.000		192→144골드 · 수요 4명 · 재료비 26골드 부족	적용하기		144골드 / 되돌리기	무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-gap-undo.png
+640x360	aid-gap-sent	0.333	Floor	12	1	0	56.333	5.220	17.000				치즈빵 메뉴 · 무료 반죽 1개					-	interface/ui-shift-aid-gap-sent.png
+640x360	aid-space	0.333	Menu	13	1	1	56.333	5.448	17.000		192→144골드 · 수요 3명 · 진열 공간 필요	적용하기		144골드 / 되돌리기	진열 10개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-space.png
+640x360	aid-space-view	0.333	Menu	12	1	1	56.333	5.448	17.000		치즈빵 메뉴 · 진열 10개 · 수요 7명	적용하기			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-space-view.png
+640x360	aid-space-undo	0.333	Menu	13	1	1	56.333	5.448	17.000		192→144골드 · 수요 3명 · 진열 공간 필요	적용하기		144골드 / 되돌리기	진열 10개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-space-undo.png
+640x360	aid-space-sent	0.333	Advice	8	1	0	56.333	5.556	17.000				치즈빵 메뉴 · 목표 3개					-	interface/ui-shift-aid-space-sent.png
+640x360	aid-pantry	0.333	Menu	12	1	1	56.333	5.448	17.000		딸기 케이크 수요 9명 · 재료비 1골드 부족	적용하기			원가 18 / 초코 도넛	Post menu	on	-	interface/ui-shift-aid-pantry.png
+640x360	aid-pantry-view	0.333	Menu	12	1	1	56.333	5.448	17.000		초코 도넛 메뉴 · 한 개 원가 18골드 · 수요 9명	보충 검토			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-pantry-view.png
+640x360	aid-pantry-offer	0.333	Supply	3	1	0	56.333	5.808	17.000		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.	목표 유지				Post goals	on	-	interface/ui-shift-aid-pantry-offer.png
+640x360	aid-pantry-offered	0.333	Supply	3	1	1	56.333	5.808	17.000		목표 1개씩 1종 · 판매 최대 0→9명 · 진열 여유 9칸	보충 적용				Post goals	on	-	interface/ui-shift-aid-pantry-offered.png
+640x360	aid-pantry-back	0.333	Menu	12	1	1	56.333	5.448	17.000		초코 도넛 메뉴 · 한 개 원가 18골드 · 수요 9명	보충 검토			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-pantry-back.png
+640x360	aid-pantry-refill	0.333	Supply	3	1	1	56.333	5.808	17.000		목표 1개씩 1종 · 판매 최대 0→9명 · 진열 여유 9칸	보충 적용				Post goals	on	-	interface/ui-shift-aid-pantry-refill.png
+640x360	aid-pantry-sent	0.333	Advice	8	1	0	56.333	5.556	17.000				초코 도넛 메뉴 · 목표 1개					-	interface/ui-shift-aid-pantry-sent.png
+640x360	aid-oven	0.333	Menu	12	1	1	56.333	5.448	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기			준비 중 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-oven.png
+640x360	aid-oven-view	0.333	Menu	12	1	1	56.333	5.448	17.000		치즈빵 메뉴 · 준비 중 1개 · 수요 9명	적용하기			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-oven-view.png
+640x360	aid-oven-sent	0.333	Advice	8	0	0	56.333	5.556	17.000				치즈빵 메뉴 · 목표 3개					-	interface/ui-shift-aid-oven-sent.png
+640x360	aid-keep	0.333	Menu	12	1	1	56.333	5.448	17.000		딸기 케이크 수요 7명 · 재료비 29골드 부족	적용하기			진열 1개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-keep.png
+640x360	aid-keep-view	0.333	Menu	12	1	1	56.333	5.448	17.000		현재 치즈빵 메뉴 · 진열 1개 · 수요 7명	메뉴 유지			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-keep-view.png
+640x360	aid-keep-undo	0.333	Menu	12	1	1	56.333	5.448	17.000		딸기 케이크 수요 7명 · 재료비 29골드 부족	적용하기			진열 1개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-keep-undo.png
+640x360	aid-keep-sent	0.333	Advice	8	0	0	56.333	5.808	17.000									-	interface/ui-shift-aid-keep-sent.png
+640x360	aid-manual	0.333	Menu	12	1	1	56.333	5.448	17.000		딸기 케이크 수요 9명 · 재료비 1골드 부족	적용하기			원가 18 / 초코 도넛	Post menu	on	-	interface/ui-shift-aid-manual.png
+640x360	aid-manual-view	0.333	Menu	12	1	1	56.333	5.448	17.000		초코 도넛 메뉴 · 한 개 원가 18골드 · 직접 굽기	적용하기			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-manual-view.png
+640x360	aid-manual-sent	0.333	Advice	8	1	0	56.333	5.556	17.000				초코 도넛 메뉴 · 목표 0개					-	interface/ui-shift-aid-manual-sent.png
+640x360	aid-live	0.333	Menu	12	1	1	56.333	5.448	17.000		딸기 케이크 수요 8명 · 재료비 1골드 부족	적용하기			원가 18 / 초코 도넛	Post menu	on	-	interface/ui-shift-aid-live.png
+640x360	aid-live-view	0.333	Menu	12	1	1	56.333	5.448	17.000		초코 도넛 메뉴 · 한 개 원가 18골드 · 수요 8명	보충 검토			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-live-view.png
+640x360	aid-live-offer	0.333	Supply	3	1	0	56.333	5.808	17.000		보충 없이 최대 1명 · 빵을 누르면 목표가 1개가 돼요.	목표 유지				Post goals	on	-	interface/ui-shift-aid-live-offer.png
+640x360	aid-live-refill	0.333	Supply	3	1	1	56.333	5.808	17.000		목표 1개씩 1종 · 판매 최대 1→9명 · 진열 여유 6칸	보충 적용				Post goals	on	-	interface/ui-shift-aid-live-refill.png
+640x360	aid-live-sent	0.333	Advice	8	1	0	56.333	5.556	17.000				초코 도넛 메뉴 · 목표 1개					-	interface/ui-shift-aid-live-sent.png
+640x360	aid-menu	0.333	Menu	13	1	1	56.333	5.448	17.000		192→144골드 · 수요 4명 · 재료비 1골드 부족	적용하기		144골드 / 되돌리기	원가 18 / 초코 도넛	Post menu	on	-	interface/ui-shift-aid-menu.png
+640x360	aid-menu-view	0.333	Menu	12	1	1	56.333	5.448	17.000		초코 도넛 메뉴 · 한 개 원가 18골드 · 수요 9명	보충 검토			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-menu-view.png
+640x360	aid-menu-undo	0.333	Menu	13	1	1	56.333	5.448	17.000		192→144골드 · 수요 4명 · 재료비 1골드 부족	적용하기		144골드 / 되돌리기	원가 18 / 초코 도넛	Post menu	on	-	interface/ui-shift-aid-menu-undo.png
+640x360	aid-another	0.333	Menu	11	1	2	56.333	5.808	17.000		판매 최대 5→0명 · 이익 0 (-42) · 2종 목표 0개	보충 검토				Post menu	on	-	interface/ui-shift-aid-another.png
+640x360	aid-late	0.333	Menu	12	1	1	56.333	5.448	17.000		내일 딸기 케이크 수요 9명 · 재료비 25골드 부족	적용하기			진열 1개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-late.png
+640x360	aid-late-view	0.333	Menu	12	1	1	56.333	5.448	17.000		내일 치즈빵 메뉴 · 진열 1개 · 수요 9명	적용하기			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-late-view.png
+640x360	aid-late-sent	0.333	Advice	8	0	0	56.333	5.556	17.000				치즈빵 메뉴 · 목표 3개					-	interface/ui-shift-aid-late-sent.png
+640x360	aid-late-cash	0.333	Menu	11	1	1	56.333	5.808	17.000		내일 딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기				Post menu	on	-	interface/ui-shift-aid-late-cash.png
+640x360	aid-under	0.333	Menu	11	1	1	56.333	5.808	17.000		딸기 케이크 수요 9명 · 재료비 22골드 부족	적용하기				Post menu	on	-	interface/ui-shift-aid-under.png
+640x360	aid-first	0.333	Menu	5	1	1	56.333	5.448	17.000		크루아상 수요 4명 · 재료비 3골드 부족	적용하기			무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-first.png
+640x360	aid-first-view	0.333	Menu	5	1	1	56.333	5.448	17.000		치즈빵 메뉴 · 무료 반죽 1개 시작	반죽 시작			크루아상 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-first-view.png
+640x360	aid-first-undo	0.333	Menu	5	1	1	56.333	5.448	17.000		크루아상 수요 4명 · 재료비 3골드 부족	적용하기			무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-first-undo.png
+640x360	aid-first-sent	0.333	Floor	12	1	0	56.333	5.220	17.000				치즈빵 메뉴 · 무료 반죽 1개					-	interface/ui-shift-aid-first-sent.png
+640x360	aid-busy	0.333	Menu	11	1	1	56.333	5.808	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기				Post menu	on	-	interface/ui-shift-aid-busy.png
+640x360	aid-cashier	0.333	Menu	12	1	1	56.333	5.448	17.000		딸기 케이크 수요 11명 · 재료비 1골드 부족	적용하기			원가 18 / 초코 도넛	Post menu	on	-	interface/ui-shift-aid-cashier.png
+640x360	aid-cashier-view	0.333	Menu	12	1	1	56.333	5.448	17.000		초코 도넛 메뉴 · 한 개 원가 18골드 · 수요 11명	보충 검토			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-cashier-view.png
+640x360	aid-cashier-offer	0.333	Supply	3	1	0	56.333	5.808	17.000		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.	목표 유지				Post goals	on	-	interface/ui-shift-aid-cashier-offer.png
+640x360	aid-cashier-refill	0.333	Supply	3	1	1	56.333	5.808	17.000		목표 1개씩 1종 · 판매 최대 0→11명 · 진열 여유 9칸	보충 적용				Post goals	on	-	interface/ui-shift-aid-cashier-refill.png
+640x360	aid-cashier-sent	0.333	Advice	8	1	0	56.333	5.556	17.000				초코 도넛 메뉴 · 목표 1개					-	interface/ui-shift-aid-cashier-sent.png
+852x393	menu-high	0.402	Menu	10	1	1	56.258	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 검토		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-menu-high.png
+852x393	menu-trial	0.402	Menu	10	1	1	56.258	5.448	17.000		192→144골드 · 수요 4명 · 목표 0개	보충 검토		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-menu-trial.png
+852x393	menu-reset	0.402	Menu	10	1	1	56.258	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 검토		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-menu-reset.png
+852x393	menu-manual	0.402	Supply	4	1	0	56.258	5.448	17.000		192→144골드 · 수요 4명 · 빵을 눌러 보충	가격 적용		144골드 / 되돌리기		Post goals	on	-	interface/ui-shift-menu-manual.png
+852x393	menu-together	0.402	Supply	4	1	1	56.258	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	함께 적용		144골드 / 되돌리기		Post goals	on	-	interface/ui-shift-menu-together.png
+852x393	menu-back	0.402	Menu	10	1	1	56.258	5.448	17.000		192→144골드 · 수요 4명 · 목표 0개	보충 검토		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-menu-back.png
+852x393	menu-reopened	0.402	Menu	10	1	1	56.258	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 검토		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-menu-reopened.png
+852x393	menu-applied	0.402	Growth	6	0	1	56.258	5.556	17.000				딸기 케이크 144골드 · 목표 1개					-	interface/ui-shift-menu-applied.png
+852x393	menu-cash	0.402	Menu	10	1	1	56.258	5.448	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기			무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-menu-cash.png
+852x393	menu-room	0.402	Menu	10	1	1	56.258	5.448	17.000		딸기 케이크 수요 7명 · 진열 공간 필요	적용하기			진열 10개 / 치즈빵	Post menu	on	-	interface/ui-shift-menu-room.png
+852x393	quick-view	0.402	Menu	4	1	1	56.258	5.808	17.000		판매 최대 3→0명 · 이익 0 (-15) · 1종 목표 0개	보충 검토				Post menu	on	-	interface/ui-shift-quick-view.png
+852x393	quick-open	0.402	Supply	3	1	0	56.258	5.808	17.000		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.	목표 유지				Post goals	on	-	interface/ui-shift-quick-open.png
+852x393	quick-twice	0.402	Supply	3	1	0	56.258	5.808	17.000		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.	목표 유지	보충할 빵을 확인해요			Post goals	on	-	interface/ui-shift-quick-twice.png
+852x393	quick-third	0.402	Supply	3	1	0	56.258	5.808	17.000		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.	목표 유지	보충할 빵을 확인해요			Post goals	on	-	interface/ui-shift-quick-third.png
+852x393	quick-target	0.402	Supply	3	1	1	56.258	5.808	17.000		목표 1개씩 1종 · 판매 최대 0→4명 · 진열 여유 5칸	보충 적용				Post goals	on	-	interface/ui-shift-quick-target.png
+852x393	quick-sent	0.402	Advice	8	1	0	56.258	5.556	17.000				1종 · 목표 1개씩					-	interface/ui-shift-quick-sent.png
+852x393	aid-normal	0.402	Menu	12	1	1	56.258	5.448	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기			무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-normal.png
+852x393	aid-normal-view	0.402	Menu	12	1	1	56.258	5.448	17.000		치즈빵 메뉴 · 무료 반죽 1개 시작	반죽 시작			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-normal-view.png
+852x393	aid-normal-undo	0.402	Menu	12	1	1	56.258	5.448	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기			무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-normal-undo.png
+852x393	aid-normal-sent	0.402	Floor	12	1	0	56.258	5.220	17.000				치즈빵 메뉴 · 무료 반죽 1개					-	interface/ui-shift-aid-normal-sent.png
+852x393	aid-full	0.402	Menu	12	1	1	56.258	5.448	17.000		딸기 케이크 수요 7명 · 진열 공간 필요	적용하기			진열 10개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-full.png
+852x393	aid-full-view	0.402	Menu	12	1	1	56.258	5.448	17.000		치즈빵 메뉴 · 진열 10개 · 수요 7명	적용하기			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-full-view.png
+852x393	aid-full-undo	0.402	Menu	12	1	1	56.258	5.448	17.000		딸기 케이크 수요 7명 · 진열 공간 필요	적용하기			진열 10개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-full-undo.png
+852x393	aid-full-sent	0.402	Advice	8	1	0	56.258	5.556	17.000				치즈빵 메뉴 · 목표 3개					-	interface/ui-shift-aid-full-sent.png
+852x393	aid-gap	0.402	Menu	13	1	1	56.258	5.448	17.000		192→144골드 · 수요 4명 · 재료비 26골드 부족	적용하기		144골드 / 되돌리기	무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-gap.png
+852x393	aid-gap-view	0.402	Menu	12	1	1	56.258	5.448	17.000		치즈빵 메뉴 · 무료 반죽 1개 시작	반죽 시작			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-gap-view.png
+852x393	aid-gap-undo	0.402	Menu	13	1	1	56.258	5.448	17.000		192→144골드 · 수요 4명 · 재료비 26골드 부족	적용하기		144골드 / 되돌리기	무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-gap-undo.png
+852x393	aid-gap-sent	0.402	Floor	12	1	0	56.258	5.220	17.000				치즈빵 메뉴 · 무료 반죽 1개					-	interface/ui-shift-aid-gap-sent.png
+852x393	aid-space	0.402	Menu	13	1	1	56.258	5.448	17.000		192→144골드 · 수요 3명 · 진열 공간 필요	적용하기		144골드 / 되돌리기	진열 10개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-space.png
+852x393	aid-space-view	0.402	Menu	12	1	1	56.258	5.448	17.000		치즈빵 메뉴 · 진열 10개 · 수요 7명	적용하기			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-space-view.png
+852x393	aid-space-undo	0.402	Menu	13	1	1	56.258	5.448	17.000		192→144골드 · 수요 3명 · 진열 공간 필요	적용하기		144골드 / 되돌리기	진열 10개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-space-undo.png
+852x393	aid-space-sent	0.402	Advice	8	1	0	56.258	5.556	17.000				치즈빵 메뉴 · 목표 3개					-	interface/ui-shift-aid-space-sent.png
+852x393	aid-pantry	0.402	Menu	12	1	1	56.258	5.448	17.000		딸기 케이크 수요 9명 · 재료비 1골드 부족	적용하기			원가 18 / 초코 도넛	Post menu	on	-	interface/ui-shift-aid-pantry.png
+852x393	aid-pantry-view	0.402	Menu	12	1	1	56.258	5.448	17.000		초코 도넛 메뉴 · 한 개 원가 18골드 · 수요 9명	보충 검토			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-pantry-view.png
+852x393	aid-pantry-offer	0.402	Supply	3	1	0	56.258	5.808	17.000		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.	목표 유지				Post goals	on	-	interface/ui-shift-aid-pantry-offer.png
+852x393	aid-pantry-offered	0.402	Supply	3	1	1	56.258	5.808	17.000		목표 1개씩 1종 · 판매 최대 0→9명 · 진열 여유 9칸	보충 적용				Post goals	on	-	interface/ui-shift-aid-pantry-offered.png
+852x393	aid-pantry-back	0.402	Menu	12	1	1	56.258	5.448	17.000		초코 도넛 메뉴 · 한 개 원가 18골드 · 수요 9명	보충 검토			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-pantry-back.png
+852x393	aid-pantry-refill	0.402	Supply	3	1	1	56.258	5.808	17.000		목표 1개씩 1종 · 판매 최대 0→9명 · 진열 여유 9칸	보충 적용				Post goals	on	-	interface/ui-shift-aid-pantry-refill.png
+852x393	aid-pantry-sent	0.402	Advice	8	1	0	56.258	5.556	17.000				초코 도넛 메뉴 · 목표 1개					-	interface/ui-shift-aid-pantry-sent.png
+852x393	aid-oven	0.402	Menu	12	1	1	56.258	5.448	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기			준비 중 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-oven.png
+852x393	aid-oven-view	0.402	Menu	12	1	1	56.258	5.448	17.000		치즈빵 메뉴 · 준비 중 1개 · 수요 9명	적용하기			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-oven-view.png
+852x393	aid-oven-sent	0.402	Advice	8	0	0	56.258	5.556	17.000				치즈빵 메뉴 · 목표 3개					-	interface/ui-shift-aid-oven-sent.png
+852x393	aid-keep	0.402	Menu	12	1	1	56.258	5.448	17.000		딸기 케이크 수요 7명 · 재료비 29골드 부족	적용하기			진열 1개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-keep.png
+852x393	aid-keep-view	0.402	Menu	12	1	1	56.258	5.448	17.000		현재 치즈빵 메뉴 · 진열 1개 · 수요 7명	메뉴 유지			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-keep-view.png
+852x393	aid-keep-undo	0.402	Menu	12	1	1	56.258	5.448	17.000		딸기 케이크 수요 7명 · 재료비 29골드 부족	적용하기			진열 1개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-keep-undo.png
+852x393	aid-keep-sent	0.402	Advice	8	0	0	56.258	5.808	17.000									-	interface/ui-shift-aid-keep-sent.png
+852x393	aid-manual	0.402	Menu	12	1	1	56.258	5.448	17.000		딸기 케이크 수요 9명 · 재료비 1골드 부족	적용하기			원가 18 / 초코 도넛	Post menu	on	-	interface/ui-shift-aid-manual.png
+852x393	aid-manual-view	0.402	Menu	12	1	1	56.258	5.448	17.000		초코 도넛 메뉴 · 한 개 원가 18골드 · 직접 굽기	적용하기			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-manual-view.png
+852x393	aid-manual-sent	0.402	Advice	8	1	0	56.258	5.556	17.000				초코 도넛 메뉴 · 목표 0개					-	interface/ui-shift-aid-manual-sent.png
+852x393	aid-live	0.402	Menu	12	1	1	56.258	5.448	17.000		딸기 케이크 수요 8명 · 재료비 1골드 부족	적용하기			원가 18 / 초코 도넛	Post menu	on	-	interface/ui-shift-aid-live.png
+852x393	aid-live-view	0.402	Menu	12	1	1	56.258	5.448	17.000		초코 도넛 메뉴 · 한 개 원가 18골드 · 수요 8명	보충 검토			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-live-view.png
+852x393	aid-live-offer	0.402	Supply	3	1	0	56.258	5.808	17.000		보충 없이 최대 1명 · 빵을 누르면 목표가 1개가 돼요.	목표 유지				Post goals	on	-	interface/ui-shift-aid-live-offer.png
+852x393	aid-live-refill	0.402	Supply	3	1	1	56.258	5.808	17.000		목표 1개씩 1종 · 판매 최대 1→9명 · 진열 여유 6칸	보충 적용				Post goals	on	-	interface/ui-shift-aid-live-refill.png
+852x393	aid-live-sent	0.402	Advice	8	1	0	56.258	5.556	17.000				초코 도넛 메뉴 · 목표 1개					-	interface/ui-shift-aid-live-sent.png
+852x393	aid-menu	0.402	Menu	13	1	1	56.258	5.448	17.000		192→144골드 · 수요 4명 · 재료비 1골드 부족	적용하기		144골드 / 되돌리기	원가 18 / 초코 도넛	Post menu	on	-	interface/ui-shift-aid-menu.png
+852x393	aid-menu-view	0.402	Menu	12	1	1	56.258	5.448	17.000		초코 도넛 메뉴 · 한 개 원가 18골드 · 수요 9명	보충 검토			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-menu-view.png
+852x393	aid-menu-undo	0.402	Menu	13	1	1	56.258	5.448	17.000		192→144골드 · 수요 4명 · 재료비 1골드 부족	적용하기		144골드 / 되돌리기	원가 18 / 초코 도넛	Post menu	on	-	interface/ui-shift-aid-menu-undo.png
+852x393	aid-another	0.402	Menu	11	1	2	56.258	5.808	17.000		판매 최대 5→0명 · 이익 0 (-42) · 2종 목표 0개	보충 검토				Post menu	on	-	interface/ui-shift-aid-another.png
+852x393	aid-late	0.402	Menu	12	1	1	56.258	5.448	17.000		내일 딸기 케이크 수요 9명 · 재료비 25골드 부족	적용하기			진열 1개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-late.png
+852x393	aid-late-view	0.402	Menu	12	1	1	56.258	5.448	17.000		내일 치즈빵 메뉴 · 진열 1개 · 수요 9명	적용하기			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-late-view.png
+852x393	aid-late-sent	0.402	Advice	8	0	0	56.258	5.556	17.000				치즈빵 메뉴 · 목표 3개					-	interface/ui-shift-aid-late-sent.png
+852x393	aid-late-cash	0.402	Menu	11	1	1	56.258	5.808	17.000		내일 딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기				Post menu	on	-	interface/ui-shift-aid-late-cash.png
+852x393	aid-under	0.402	Menu	11	1	1	56.258	5.808	17.000		딸기 케이크 수요 9명 · 재료비 22골드 부족	적용하기				Post menu	on	-	interface/ui-shift-aid-under.png
+852x393	aid-first	0.402	Menu	5	1	1	56.258	5.448	17.000		크루아상 수요 4명 · 재료비 3골드 부족	적용하기			무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-first.png
+852x393	aid-first-view	0.402	Menu	5	1	1	56.258	5.448	17.000		치즈빵 메뉴 · 무료 반죽 1개 시작	반죽 시작			크루아상 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-first-view.png
+852x393	aid-first-undo	0.402	Menu	5	1	1	56.258	5.448	17.000		크루아상 수요 4명 · 재료비 3골드 부족	적용하기			무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-first-undo.png
+852x393	aid-first-sent	0.402	Floor	12	1	0	56.258	5.220	17.000				치즈빵 메뉴 · 무료 반죽 1개					-	interface/ui-shift-aid-first-sent.png
+852x393	aid-busy	0.402	Menu	11	1	1	56.258	5.808	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기				Post menu	on	-	interface/ui-shift-aid-busy.png
+852x393	aid-cashier	0.402	Menu	12	1	1	56.258	5.448	17.000		딸기 케이크 수요 11명 · 재료비 1골드 부족	적용하기			원가 18 / 초코 도넛	Post menu	on	-	interface/ui-shift-aid-cashier.png
+852x393	aid-cashier-view	0.402	Menu	12	1	1	56.258	5.448	17.000		초코 도넛 메뉴 · 한 개 원가 18골드 · 수요 11명	보충 검토			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-cashier-view.png
+852x393	aid-cashier-offer	0.402	Supply	3	1	0	56.258	5.808	17.000		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.	목표 유지				Post goals	on	-	interface/ui-shift-aid-cashier-offer.png
+852x393	aid-cashier-refill	0.402	Supply	3	1	1	56.258	5.808	17.000		목표 1개씩 1종 · 판매 최대 0→11명 · 진열 여유 9칸	보충 적용				Post goals	on	-	interface/ui-shift-aid-cashier-refill.png
+852x393	aid-cashier-sent	0.402	Advice	8	1	0	56.258	5.556	17.000				초코 도넛 메뉴 · 목표 1개					-	interface/ui-shift-aid-cashier-sent.png
+1136x640	menu-high	0.592	Menu	10	1	1	56.252	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 검토		수요 4명 / 144골드 보기		Post menu	on	메뉴판 | 딸기 케이크 예산 초과 · 192골드 수요 0명 | 보충 검토 | 수요 4명 | 144골드 보기 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 192 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-menu-high.png
+1136x640	menu-trial	0.592	Menu	10	1	1	56.252	5.448	17.000		192→144골드 · 수요 4명 · 목표 0개	보충 검토		144골드 / 되돌리기		Post menu	on	메뉴판 | 192→144골드 · 수요 4명 · 목표 0개 | 보충 검토 | 144골드 | 되돌리기 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 144 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-menu-trial.png
+1136x640	menu-reset	0.592	Menu	10	1	1	56.252	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 검토		수요 4명 / 144골드 보기		Post menu	on	메뉴판 | 딸기 케이크 예산 초과 · 192골드 수요 0명 | 보충 검토 | 수요 4명 | 144골드 보기 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 192 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-menu-reset.png
+1136x640	menu-manual	0.592	Supply	4	1	0	56.252	5.448	17.000		192→144골드 · 수요 4명 · 빵을 눌러 보충	가격 적용		144골드 / 되돌리기		Post goals	on	보충할 빵 | 192→144골드 · 수요 4명 · 빵을 눌러 보충 | 가격 적용 | 144골드 | 되돌리기 | 딸기 케이크 | 144 · 목표 0개	interface/ui-shift-menu-manual.png
+1136x640	menu-together	0.592	Supply	4	1	1	56.252	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	함께 적용		144골드 / 되돌리기		Post goals	on	보충할 빵 | 192→144골드 · 수요 4명 · 판매 이익 +472 | 함께 적용 | 144골드 | 되돌리기 | 딸기 케이크 | 144 · 목표 1개	interface/ui-shift-menu-together.png
+1136x640	menu-back	0.592	Menu	10	1	1	56.252	5.448	17.000		192→144골드 · 수요 4명 · 목표 0개	보충 검토		144골드 / 되돌리기		Post menu	on	메뉴판 | 192→144골드 · 수요 4명 · 목표 0개 | 보충 검토 | 144골드 | 되돌리기 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 144 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-menu-back.png
+1136x640	menu-reopened	0.592	Menu	10	1	1	56.252	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 검토		수요 4명 / 144골드 보기		Post menu	on	메뉴판 | 딸기 케이크 예산 초과 · 192골드 수요 0명 | 보충 검토 | 수요 4명 | 144골드 보기 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 192 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-menu-reopened.png
+1136x640	menu-applied	0.592	Growth	6	0	1	56.252	5.556	17.000				딸기 케이크 144골드 · 목표 1개					우리 가게 키우기 | 보유 23,456골드 | 확장은 하루에 한 번이에요 | 증축  2/2 | 메뉴 1/7종 | 메뉴판 편집 | 알바  0/2 | 쿠키 · 계산 | 100 | 지점  0/2 | 역 앞점 · 식빵 | 채용 필요 | 알바 관리 | 지점 납품 | 딸기 케이크 144골드 · 목표 1개	interface/ui-shift-menu-applied.png
+1136x640	menu-cash	0.592	Menu	10	1	1	56.252	5.448	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기			무료 반죽 / 치즈빵	Post menu	on	메뉴판 | 딸기 케이크 수요 9명 · 재료비 26골드 부족 | 적용하기 | 무료 반죽 | 치즈빵 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 120 · 목표 1개 | 식빵 | 7 · 목표 0개	interface/ui-shift-menu-cash.png
+1136x640	menu-room	0.592	Menu	10	1	1	56.252	5.448	17.000		딸기 케이크 수요 7명 · 진열 공간 필요	적용하기			진열 10개 / 치즈빵	Post menu	on	메뉴판 | 딸기 케이크 수요 7명 · 진열 공간 필요 | 적용하기 | 진열 10개 | 치즈빵 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 120 · 목표 1개 | 식빵 | 7 · 목표 0개	interface/ui-shift-menu-room.png
+1136x640	quick-view	0.592	Menu	4	1	1	56.252	5.808	17.000		판매 최대 3→0명 · 이익 0 (-15) · 1종 목표 0개	보충 검토				Post menu	on	메뉴판 · 1/3종 | 판매 최대 3→0명 · 이익 0 (-15) · 1종 목표 0개 | 보충 검토 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 0개	interface/ui-shift-quick-view.png
+1136x640	quick-open	0.592	Supply	3	1	0	56.252	5.808	17.000		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.	목표 유지				Post goals	on	보충할 빵 | 보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요. | 목표 유지 | 크루아상 | 18 · 목표 0개	interface/ui-shift-quick-open.png
+1136x640	quick-twice	0.592	Supply	3	1	0	56.252	5.808	17.000		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.	목표 유지	보충할 빵을 확인해요			Post goals	on	보충할 빵 | 보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요. | 목표 유지 | 크루아상 | 18 · 목표 0개 | 보충할 빵을 확인해요	interface/ui-shift-quick-twice.png
+1136x640	quick-third	0.592	Supply	3	1	0	56.252	5.808	17.000		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.	목표 유지	보충할 빵을 확인해요			Post goals	on	보충할 빵 | 보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요. | 목표 유지 | 크루아상 | 18 · 목표 0개 | 보충할 빵을 확인해요	interface/ui-shift-quick-third.png
+1136x640	quick-target	0.592	Supply	3	1	1	56.252	5.808	17.000		목표 1개씩 1종 · 판매 최대 0→4명 · 진열 여유 5칸	보충 적용				Post goals	on	보충할 빵 | 목표 1개씩 1종 · 판매 최대 0→4명 · 진열 여유 5칸 | 보충 적용 | 크루아상 | 18 · 목표 1개	interface/ui-shift-quick-target.png
+1136x640	quick-sent	0.592	Advice	8	1	0	56.252	5.556	17.000				1종 · 목표 1개씩					가게 한눈에 | 손님 반응 | 0/4명 | 메뉴판 | 크루아상 품절 · 지금 한 판 구워요. | 지금 | 주문 2건 중 2건 부족 · 분당 0골드 | 오늘 | 매출 0골드 · 이익 0골드 | 투자 | 다음 영업일부터 손님 2명 추가 · 우유 세트 | 단골 편지 | 투자 비교 | 추천 크루아상 | 재료 담기 | 테이블 30골드 | 1종 · 목표 1개씩	interface/ui-shift-quick-sent.png
+1136x640	aid-normal	0.592	Menu	12	1	1	56.252	5.448	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기			무료 반죽 / 치즈빵	Post menu	on	메뉴판 | 딸기 케이크 수요 9명 · 재료비 26골드 부족 | 적용하기 | 무료 반죽 | 치즈빵 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 120 · 목표 1개 | 우유 푸딩 | 10 · 목표 0개 | 바삭 쿠키 | 18 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-aid-normal.png
+1136x640	aid-normal-view	0.592	Menu	12	1	1	56.252	5.448	17.000		치즈빵 메뉴 · 무료 반죽 1개 시작	반죽 시작			딸기 케이크 / 되돌리기	Post menu	on	메뉴판 | 치즈빵 메뉴 · 무료 반죽 1개 시작 | 반죽 시작 | 딸기 케이크 | 되돌리기 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 120 · 목표 1개 | 우유 푸딩 | 10 · 목표 0개 | 바삭 쿠키 | 18 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-aid-normal-view.png
+1136x640	aid-normal-undo	0.592	Menu	12	1	1	56.252	5.448	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기			무료 반죽 / 치즈빵	Post menu	on	메뉴판 | 딸기 케이크 수요 9명 · 재료비 26골드 부족 | 적용하기 | 무료 반죽 | 치즈빵 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 120 · 목표 1개 | 우유 푸딩 | 10 · 목표 0개 | 바삭 쿠키 | 18 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-aid-normal-undo.png
+1136x640	aid-normal-sent	0.592	Floor	12	1	0	56.252	5.220	17.000				치즈빵 메뉴 · 무료 반죽 1개					12일 · 투자 보기 | 테이블 30골드 | 0 | 분당 0 | 밀가루 · 담으러 가요 | 자동 운영 | 장부 | 설정 | 판매 | 0/9 | 마을 | 직접 · 1개 | 치즈빵 | 1/1 | 1/1 | 0 | 재료 수정 | 배치 | 치즈빵 메뉴 · 무료 반죽 1개	interface/ui-shift-aid-normal-sent.png
+1136x640	aid-full	0.592	Menu	12	1	1	56.252	5.448	17.000		딸기 케이크 수요 7명 · 진열 공간 필요	적용하기			진열 10개 / 치즈빵	Post menu	on	메뉴판 | 딸기 케이크 수요 7명 · 진열 공간 필요 | 적용하기 | 진열 10개 | 치즈빵 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 120 · 목표 1개 | 우유 푸딩 | 10 · 목표 0개 | 바삭 쿠키 | 18 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-aid-full.png
+1136x640	aid-full-view	0.592	Menu	12	1	1	56.252	5.448	17.000		치즈빵 메뉴 · 진열 10개 · 수요 7명	적용하기			딸기 케이크 / 되돌리기	Post menu	on	메뉴판 | 치즈빵 메뉴 · 진열 10개 · 수요 7명 | 적용하기 | 딸기 케이크 | 되돌리기 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 120 · 목표 1개 | 우유 푸딩 | 10 · 목표 0개 | 바삭 쿠키 | 18 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-aid-full-view.png
+1136x640	aid-full-undo	0.592	Menu	12	1	1	56.252	5.448	17.000		딸기 케이크 수요 7명 · 진열 공간 필요	적용하기			진열 10개 / 치즈빵	Post menu	on	메뉴판 | 딸기 케이크 수요 7명 · 진열 공간 필요 | 적용하기 | 진열 10개 | 치즈빵 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 120 · 목표 1개 | 우유 푸딩 | 10 · 목표 0개 | 바삭 쿠키 | 18 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-aid-full-undo.png
+1136x640	aid-full-sent	0.592	Advice	8	1	0	56.252	5.556	17.000				치즈빵 메뉴 · 목표 3개					가게 한눈에 | 손님 반응 | 0/4명 | 메뉴판 | 치즈빵 추천 시 전체 이익 35→54 (+19) | 지금 | 주문 2건 모두 준비됨 · 분당 0골드 | 오늘 | 매출 0골드 · 이익 -50골드 | 투자 | 다음 영업일부터 손님 2명 추가 · 우유 세트 | 단골 편지 | 투자 비교 | 추천 치즈빵 | 가게 장부 | 테이블 30골드 | 치즈빵 메뉴 · 목표 3개	interface/ui-shift-aid-full-sent.png
+1136x640	aid-gap	0.592	Menu	13	1	1	56.252	5.448	17.000		192→144골드 · 수요 4명 · 재료비 26골드 부족	적용하기		144골드 / 되돌리기	무료 반죽 / 치즈빵	Post menu	on	메뉴판 | 192→144골드 · 수요 4명 · 재료비 26골드 부족 | 적용하기 | 144골드 | 되돌리기 | 무료 반죽 | 치즈빵 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 144 · 목표 1개 | 우유 푸딩 | 10 · 목표 0개 | 바삭 쿠키 | 18 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-aid-gap.png
+1136x640	aid-gap-view	0.592	Menu	12	1	1	56.252	5.448	17.000		치즈빵 메뉴 · 무료 반죽 1개 시작	반죽 시작			딸기 케이크 / 되돌리기	Post menu	on	메뉴판 | 치즈빵 메뉴 · 무료 반죽 1개 시작 | 반죽 시작 | 딸기 케이크 | 되돌리기 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 192 · 목표 1개 | 우유 푸딩 | 10 · 목표 0개 | 바삭 쿠키 | 18 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-aid-gap-view.png
+1136x640	aid-gap-undo	0.592	Menu	13	1	1	56.252	5.448	17.000		192→144골드 · 수요 4명 · 재료비 26골드 부족	적용하기		144골드 / 되돌리기	무료 반죽 / 치즈빵	Post menu	on	메뉴판 | 192→144골드 · 수요 4명 · 재료비 26골드 부족 | 적용하기 | 144골드 | 되돌리기 | 무료 반죽 | 치즈빵 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 144 · 목표 1개 | 우유 푸딩 | 10 · 목표 0개 | 바삭 쿠키 | 18 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-aid-gap-undo.png
+1136x640	aid-gap-sent	0.592	Floor	12	1	0	56.252	5.220	17.000				치즈빵 메뉴 · 무료 반죽 1개					12일 · 투자 보기 | 테이블 30골드 | 0 | 분당 0 | 밀가루 · 담으러 가요 | 자동 운영 | 장부 | 설정 | 판매 | 0/9 | 마을 | 직접 · 1개 | 치즈빵 | 1/1 | 1/1 | 0 | 재료 수정 | 배치 | 치즈빵 메뉴 · 무료 반죽 1개	interface/ui-shift-aid-gap-sent.png
+1136x640	aid-space	0.592	Menu	13	1	1	56.252	5.448	17.000		192→144골드 · 수요 3명 · 진열 공간 필요	적용하기		144골드 / 되돌리기	진열 10개 / 치즈빵	Post menu	on	메뉴판 | 192→144골드 · 수요 3명 · 진열 공간 필요 | 적용하기 | 144골드 | 되돌리기 | 진열 10개 | 치즈빵 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 144 · 목표 1개 | 우유 푸딩 | 10 · 목표 0개 | 바삭 쿠키 | 18 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-aid-space.png
+1136x640	aid-space-view	0.592	Menu	12	1	1	56.252	5.448	17.000		치즈빵 메뉴 · 진열 10개 · 수요 7명	적용하기			딸기 케이크 / 되돌리기	Post menu	on	메뉴판 | 치즈빵 메뉴 · 진열 10개 · 수요 7명 | 적용하기 | 딸기 케이크 | 되돌리기 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 192 · 목표 1개 | 우유 푸딩 | 10 · 목표 0개 | 바삭 쿠키 | 18 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-aid-space-view.png
+1136x640	aid-space-undo	0.592	Menu	13	1	1	56.252	5.448	17.000		192→144골드 · 수요 3명 · 진열 공간 필요	적용하기		144골드 / 되돌리기	진열 10개 / 치즈빵	Post menu	on	메뉴판 | 192→144골드 · 수요 3명 · 진열 공간 필요 | 적용하기 | 144골드 | 되돌리기 | 진열 10개 | 치즈빵 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 144 · 목표 1개 | 우유 푸딩 | 10 · 목표 0개 | 바삭 쿠키 | 18 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-aid-space-undo.png
+1136x640	aid-space-sent	0.592	Advice	8	1	0	56.252	5.556	17.000				치즈빵 메뉴 · 목표 3개					가게 한눈에 | 손님 반응 | 0/4명 | 메뉴판 | 치즈빵 추천 시 전체 이익 35→54 (+19) | 지금 | 주문 2건 모두 준비됨 · 분당 0골드 | 오늘 | 매출 0골드 · 이익 -50골드 | 투자 | 다음 영업일부터 손님 2명 추가 · 우유 세트 | 단골 편지 | 투자 비교 | 추천 치즈빵 | 가게 장부 | 테이블 30골드 | 치즈빵 메뉴 · 목표 3개	interface/ui-shift-aid-space-sent.png
+1136x640	aid-pantry	0.592	Menu	12	1	1	56.252	5.448	17.000		딸기 케이크 수요 9명 · 재료비 1골드 부족	적용하기			원가 18 / 초코 도넛	Post menu	on	메뉴판 | 딸기 케이크 수요 9명 · 재료비 1골드 부족 | 적용하기 | 원가 18 | 초코 도넛 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 120 · 목표 1개 | 우유 푸딩 | 10 · 목표 0개 | 바삭 쿠키 | 18 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-aid-pantry.png
+1136x640	aid-pantry-view	0.592	Menu	12	1	1	56.252	5.448	17.000		초코 도넛 메뉴 · 한 개 원가 18골드 · 수요 9명	보충 검토			딸기 케이크 / 되돌리기	Post menu	on	메뉴판 | 초코 도넛 메뉴 · 한 개 원가 18골드 · 수요 9명 | 보충 검토 | 딸기 케이크 | 되돌리기 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 120 · 목표 1개 | 우유 푸딩 | 10 · 목표 0개 | 바삭 쿠키 | 18 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-aid-pantry-view.png
+1136x640	aid-pantry-offer	0.592	Supply	3	1	0	56.252	5.808	17.000		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.	목표 유지				Post goals	on	보충할 빵 | 보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요. | 목표 유지 | 초코 도넛 | 75 · 목표 0개	interface/ui-shift-aid-pantry-offer.png
+1136x640	aid-pantry-offered	0.592	Supply	3	1	1	56.252	5.808	17.000		목표 1개씩 1종 · 판매 최대 0→9명 · 진열 여유 9칸	보충 적용				Post goals	on	보충할 빵 | 목표 1개씩 1종 · 판매 최대 0→9명 · 진열 여유 9칸 | 보충 적용 | 초코 도넛 | 75 · 목표 1개	interface/ui-shift-aid-pantry-offered.png
+1136x640	aid-pantry-back	0.592	Menu	12	1	1	56.252	5.448	17.000		초코 도넛 메뉴 · 한 개 원가 18골드 · 수요 9명	보충 검토			딸기 케이크 / 되돌리기	Post menu	on	메뉴판 | 초코 도넛 메뉴 · 한 개 원가 18골드 · 수요 9명 | 보충 검토 | 딸기 케이크 | 되돌리기 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 120 · 목표 1개 | 우유 푸딩 | 10 · 목표 0개 | 바삭 쿠키 | 18 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-aid-pantry-back.png
+1136x640	aid-pantry-refill	0.592	Supply	3	1	1	56.252	5.808	17.000		목표 1개씩 1종 · 판매 최대 0→9명 · 진열 여유 9칸	보충 적용				Post goals	on	보충할 빵 | 목표 1개씩 1종 · 판매 최대 0→9명 · 진열 여유 9칸 | 보충 적용 | 초코 도넛 | 75 · 목표 1개	interface/ui-shift-aid-pantry-refill.png
+1136x640	aid-pantry-sent	0.592	Advice	8	1	0	56.252	5.556	17.000				초코 도넛 메뉴 · 목표 1개					가게 한눈에 | 손님 반응 | 0/4명 | 메뉴판 | 초코 도넛 품절 · 지금 한 판 구워요. | 지금 | 주문 2건 중 2건 부족 · 분당 0골드 | 오늘 | 매출 0골드 · 이익 0골드 | 투자 | 다음 영업일부터 손님 2명 추가 · 우유 세트 | 단골 편지 | 투자 비교 | 추천 초코 도넛 | 재료 담기 | 테이블 5골드 더 | 초코 도넛 메뉴 · 목표 1개	interface/ui-shift-aid-pantry-sent.png
+1136x640	aid-oven	0.592	Menu	12	1	1	56.252	5.448	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기			준비 중 / 치즈빵	Post menu	on	메뉴판 | 딸기 케이크 수요 9명 · 재료비 26골드 부족 | 적용하기 | 준비 중 | 치즈빵 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 120 · 목표 1개 | 우유 푸딩 | 10 · 목표 0개 | 바삭 쿠키 | 18 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-aid-oven.png
+1136x640	aid-oven-view	0.592	Menu	12	1	1	56.252	5.448	17.000		치즈빵 메뉴 · 준비 중 1개 · 수요 9명	적용하기			딸기 케이크 / 되돌리기	Post menu	on	메뉴판 | 치즈빵 메뉴 · 준비 중 1개 · 수요 9명 | 적용하기 | 딸기 케이크 | 되돌리기 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 120 · 목표 1개 | 우유 푸딩 | 10 · 목표 0개 | 바삭 쿠키 | 18 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-aid-oven-view.png
+1136x640	aid-oven-sent	0.592	Advice	8	0	0	56.252	5.556	17.000				치즈빵 메뉴 · 목표 3개					가게 한눈에 | 손님 반응 | 0/4명 | 메뉴판 | 굽는 동안 손님이 기다리고 있어요. | 지금 | 주문 3건 중 3건 부족 · 분당 -4골드 | 오늘 | 매출 0골드 · 이익 -4골드 | 투자 | 다음 영업일부터 손님 2명 추가 · 우유 세트 | 단골 편지 | 투자 비교 | 추천 치즈빵 | 가게 장부 | 테이블 30골드 더 | 치즈빵 메뉴 · 목표 3개	interface/ui-shift-aid-oven-sent.png
+1136x640	aid-keep	0.592	Menu	12	1	1	56.252	5.448	17.000		딸기 케이크 수요 7명 · 재료비 29골드 부족	적용하기			진열 1개 / 치즈빵	Post menu	on	메뉴판 | 딸기 케이크 수요 7명 · 재료비 29골드 부족 | 적용하기 | 진열 1개 | 치즈빵 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 120 · 목표 1개 | 우유 푸딩 | 10 · 목표 0개 | 바삭 쿠키 | 18 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-aid-keep.png
+1136x640	aid-keep-view	0.592	Menu	12	1	1	56.252	5.448	17.000		현재 치즈빵 메뉴 · 진열 1개 · 수요 7명	메뉴 유지			딸기 케이크 / 되돌리기	Post menu	on	메뉴판 | 현재 치즈빵 메뉴 · 진열 1개 · 수요 7명 | 메뉴 유지 | 딸기 케이크 | 되돌리기 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 120 · 목표 1개 | 우유 푸딩 | 10 · 목표 0개 | 바삭 쿠키 | 18 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-aid-keep-view.png
+1136x640	aid-keep-undo	0.592	Menu	12	1	1	56.252	5.448	17.000		딸기 케이크 수요 7명 · 재료비 29골드 부족	적용하기			진열 1개 / 치즈빵	Post menu	on	메뉴판 | 딸기 케이크 수요 7명 · 재료비 29골드 부족 | 적용하기 | 진열 1개 | 치즈빵 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 120 · 목표 1개 | 우유 푸딩 | 10 · 목표 0개 | 바삭 쿠키 | 18 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-aid-keep-undo.png
+1136x640	aid-keep-sent	0.592	Advice	8	0	0	56.252	5.808	17.000									가게 한눈에 | 손님 반응 | 0/4명 | 메뉴판 | 치즈빵 추천 시 전체 이익 35→54 (+19) | 지금 | 주문 2건 중 1건 부족 · 분당 0골드 | 오늘 | 매출 0골드 · 이익 -5골드 | 투자 | 다음 영업일부터 손님 2명 추가 · 우유 세트 | 단골 편지 | 투자 비교 | 추천 치즈빵 | 가게 장부 | 테이블 30골드 더	interface/ui-shift-aid-keep-sent.png
+1136x640	aid-manual	0.592	Menu	12	1	1	56.252	5.448	17.000		딸기 케이크 수요 9명 · 재료비 1골드 부족	적용하기			원가 18 / 초코 도넛	Post menu	on	메뉴판 | 딸기 케이크 수요 9명 · 재료비 1골드 부족 | 적용하기 | 원가 18 | 초코 도넛 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 120 · 목표 1개 | 우유 푸딩 | 10 · 목표 0개 | 바삭 쿠키 | 18 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-aid-manual.png
+1136x640	aid-manual-view	0.592	Menu	12	1	1	56.252	5.448	17.000		초코 도넛 메뉴 · 한 개 원가 18골드 · 직접 굽기	적용하기			딸기 케이크 / 되돌리기	Post menu	on	메뉴판 | 초코 도넛 메뉴 · 한 개 원가 18골드 · 직접 굽기 | 적용하기 | 딸기 케이크 | 되돌리기 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 120 · 목표 1개 | 우유 푸딩 | 10 · 목표 0개 | 바삭 쿠키 | 18 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-aid-manual-view.png
+1136x640	aid-manual-sent	0.592	Advice	8	1	0	56.252	5.556	17.000				초코 도넛 메뉴 · 목표 0개					가게 한눈에 | 손님 반응 | 0/4명 | 메뉴판 | 초코 도넛 품절 · 지금 한 판 구워요. | 지금 | 주문 2건 중 2건 부족 · 분당 0골드 | 오늘 | 매출 0골드 · 이익 0골드 | 투자 | 다음 영업일부터 손님 2명 추가 · 우유 세트 | 단골 편지 | 투자 비교 | 추천 초코 도넛 | 재료 담기 | 테이블 5골드 더 | 초코 도넛 메뉴 · 목표 0개	interface/ui-shift-aid-manual-sent.png
+1136x640	aid-live	0.592	Menu	12	1	1	56.252	5.448	17.000		딸기 케이크 수요 8명 · 재료비 1골드 부족	적용하기			원가 18 / 초코 도넛	Post menu	on	메뉴판 | 딸기 케이크 수요 8명 · 재료비 1골드 부족 | 적용하기 | 원가 18 | 초코 도넛 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 120 · 목표 1개 | 우유 푸딩 | 10 · 목표 0개 | 바삭 쿠키 | 18 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-aid-live.png
+1136x640	aid-live-view	0.592	Menu	12	1	1	56.252	5.448	17.000		초코 도넛 메뉴 · 한 개 원가 18골드 · 수요 8명	보충 검토			딸기 케이크 / 되돌리기	Post menu	on	메뉴판 | 초코 도넛 메뉴 · 한 개 원가 18골드 · 수요 8명 | 보충 검토 | 딸기 케이크 | 되돌리기 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 120 · 목표 1개 | 우유 푸딩 | 10 · 목표 0개 | 바삭 쿠키 | 18 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-aid-live-view.png
+1136x640	aid-live-offer	0.592	Supply	3	1	0	56.252	5.808	17.000		보충 없이 최대 1명 · 빵을 누르면 목표가 1개가 돼요.	목표 유지				Post goals	on	보충할 빵 | 보충 없이 최대 1명 · 빵을 누르면 목표가 1개가 돼요. | 목표 유지 | 초코 도넛 | 75 · 목표 0개	interface/ui-shift-aid-live-offer.png
+1136x640	aid-live-refill	0.592	Supply	3	1	1	56.252	5.808	17.000		목표 1개씩 1종 · 판매 최대 1→9명 · 진열 여유 6칸	보충 적용				Post goals	on	보충할 빵 | 목표 1개씩 1종 · 판매 최대 1→9명 · 진열 여유 6칸 | 보충 적용 | 초코 도넛 | 75 · 목표 1개	interface/ui-shift-aid-live-refill.png
+1136x640	aid-live-sent	0.592	Advice	8	1	0	56.252	5.556	17.000				초코 도넛 메뉴 · 목표 1개					가게 한눈에 | 손님 반응 | 0/4명 | 메뉴판 | 치즈빵 품절 · 지금 한 판 구워요. | 지금 | 주문 3건 중 3건 부족 · 분당 0골드 | 오늘 | 매출 0골드 · 이익 0골드 | 투자 | 다음 영업일부터 손님 2명 추가 · 우유 세트 | 단골 편지 | 투자 비교 | 추천 초코 도넛 | 재료 담기 | 테이블 5골드 더 | 초코 도넛 메뉴 · 목표 1개	interface/ui-shift-aid-live-sent.png
+1136x640	aid-menu	0.592	Menu	13	1	1	56.252	5.448	17.000		192→144골드 · 수요 4명 · 재료비 1골드 부족	적용하기		144골드 / 되돌리기	원가 18 / 초코 도넛	Post menu	on	메뉴판 | 192→144골드 · 수요 4명 · 재료비 1골드 부족 | 적용하기 | 144골드 | 되돌리기 | 원가 18 | 초코 도넛 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 144 · 목표 1개 | 우유 푸딩 | 10 · 목표 0개 | 바삭 쿠키 | 18 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-aid-menu.png
+1136x640	aid-menu-view	0.592	Menu	12	1	1	56.252	5.448	17.000		초코 도넛 메뉴 · 한 개 원가 18골드 · 수요 9명	보충 검토			딸기 케이크 / 되돌리기	Post menu	on	메뉴판 | 초코 도넛 메뉴 · 한 개 원가 18골드 · 수요 9명 | 보충 검토 | 딸기 케이크 | 되돌리기 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 192 · 목표 1개 | 우유 푸딩 | 10 · 목표 0개 | 바삭 쿠키 | 18 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-aid-menu-view.png
+1136x640	aid-menu-undo	0.592	Menu	13	1	1	56.252	5.448	17.000		192→144골드 · 수요 4명 · 재료비 1골드 부족	적용하기		144골드 / 되돌리기	원가 18 / 초코 도넛	Post menu	on	메뉴판 | 192→144골드 · 수요 4명 · 재료비 1골드 부족 | 적용하기 | 144골드 | 되돌리기 | 원가 18 | 초코 도넛 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 144 · 목표 1개 | 우유 푸딩 | 10 · 목표 0개 | 바삭 쿠키 | 18 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-aid-menu-undo.png
+1136x640	aid-another	0.592	Menu	11	1	2	56.252	5.808	17.000		판매 최대 5→0명 · 이익 0 (-42) · 2종 목표 0개	보충 검토				Post menu	on	메뉴판 · 2/7종 | 판매 최대 5→0명 · 이익 0 (-42) · 2종 목표 0개 | 보충 검토 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 192 · 목표 1개 | 우유 푸딩 | 10 · 목표 0개 | 바삭 쿠키 | 18 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-aid-another.png
+1136x640	aid-late	0.592	Menu	12	1	1	56.252	5.448	17.000		내일 딸기 케이크 수요 9명 · 재료비 25골드 부족	적용하기			진열 1개 / 치즈빵	Post menu	on	메뉴판 | 내일 딸기 케이크 수요 9명 · 재료비 25골드 부족 | 적용하기 | 진열 1개 | 치즈빵 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 120 · 목표 1개 | 우유 푸딩 | 10 · 목표 0개 | 바삭 쿠키 | 18 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-aid-late.png
+1136x640	aid-late-view	0.592	Menu	12	1	1	56.252	5.448	17.000		내일 치즈빵 메뉴 · 진열 1개 · 수요 9명	적용하기			딸기 케이크 / 되돌리기	Post menu	on	메뉴판 | 내일 치즈빵 메뉴 · 진열 1개 · 수요 9명 | 적용하기 | 딸기 케이크 | 되돌리기 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 120 · 목표 1개 | 우유 푸딩 | 10 · 목표 0개 | 바삭 쿠키 | 18 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-aid-late-view.png
+1136x640	aid-late-sent	0.592	Advice	8	0	0	56.252	5.556	17.000				치즈빵 메뉴 · 목표 3개					가게 한눈에 | 손님 반응 | 0/4명 | 메뉴판 | 내일 첫 주문 · 치즈빵 | 지금 | 주문 2건 중 1건 부족 · 분당 0골드 | 오늘 | 매출 0골드 · 이익 -5골드 | 투자 | 다음 영업일부터 손님 2명 추가 · 우유 세트 | 새 편지 | 투자 비교 | 내일 치즈빵 | 가게 장부 | 테이블 30골드 더 | 치즈빵 메뉴 · 목표 3개	interface/ui-shift-aid-late-sent.png
+1136x640	aid-late-cash	0.592	Menu	11	1	1	56.252	5.808	17.000		내일 딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기				Post menu	on	메뉴판 · 1/7종 | 내일 딸기 케이크 수요 9명 · 재료비 26골드 부족 | 적용하기 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 120 · 목표 1개 | 우유 푸딩 | 10 · 목표 0개 | 바삭 쿠키 | 18 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-aid-late-cash.png
+1136x640	aid-under	0.592	Menu	11	1	1	56.252	5.808	17.000		딸기 케이크 수요 9명 · 재료비 22골드 부족	적용하기				Post menu	on	메뉴판 · 1/7종 | 딸기 케이크 수요 9명 · 재료비 22골드 부족 | 적용하기 | 치즈빵 | 16 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 120 · 목표 1개 | 우유 푸딩 | 10 · 목표 0개 | 바삭 쿠키 | 18 · 목표 0개 | 식빵 | 11 · 목표 0개	interface/ui-shift-aid-under.png
+1136x640	aid-first	0.592	Menu	5	1	1	56.252	5.448	17.000		크루아상 수요 4명 · 재료비 3골드 부족	적용하기			무료 반죽 / 치즈빵	Post menu	on	메뉴판 | 크루아상 수요 4명 · 재료비 3골드 부족 | 적용하기 | 무료 반죽 | 치즈빵 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 1개	interface/ui-shift-aid-first.png
+1136x640	aid-first-view	0.592	Menu	5	1	1	56.252	5.448	17.000		치즈빵 메뉴 · 무료 반죽 1개 시작	반죽 시작			크루아상 / 되돌리기	Post menu	on	메뉴판 | 치즈빵 메뉴 · 무료 반죽 1개 시작 | 반죽 시작 | 크루아상 | 되돌리기 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 1개	interface/ui-shift-aid-first-view.png
+1136x640	aid-first-undo	0.592	Menu	5	1	1	56.252	5.448	17.000		크루아상 수요 4명 · 재료비 3골드 부족	적용하기			무료 반죽 / 치즈빵	Post menu	on	메뉴판 | 크루아상 수요 4명 · 재료비 3골드 부족 | 적용하기 | 무료 반죽 | 치즈빵 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 1개	interface/ui-shift-aid-first-undo.png
+1136x640	aid-first-sent	0.592	Floor	12	1	0	56.252	5.220	17.000				치즈빵 메뉴 · 무료 반죽 1개					1일 · 투자 보기 | 테이블 30골드 | 4 | 분당 0 | 밀가루 · 담으러 가요 | 자동 운영 | 장부 | 설정 | 판매 | 0/9 | 마을 | 직접 · 1개 | 치즈빵 | 1/1 | 1/1 | 0 | 재료 수정 | 배치 | 치즈빵 메뉴 · 무료 반죽 1개	interface/ui-shift-aid-first-sent.png
+1136x640	aid-busy	0.592	Menu	11	1	1	56.252	5.808	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기				Post menu	on	메뉴판 · 1/7종 | 딸기 케이크 수요 9명 · 재료비 26골드 부족 | 적용하기 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 120 · 목표 1개 | 우유 푸딩 | 10 · 목표 0개 | 바삭 쿠키 | 18 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-aid-busy.png
+1136x640	aid-cashier	0.592	Menu	12	1	1	56.252	5.448	17.000		딸기 케이크 수요 11명 · 재료비 1골드 부족	적용하기			원가 18 / 초코 도넛	Post menu	on	메뉴판 | 딸기 케이크 수요 11명 · 재료비 1골드 부족 | 적용하기 | 원가 18 | 초코 도넛 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 120 · 목표 1개 | 우유 푸딩 | 10 · 목표 0개 | 바삭 쿠키 | 18 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-aid-cashier.png
+1136x640	aid-cashier-view	0.592	Menu	12	1	1	56.252	5.448	17.000		초코 도넛 메뉴 · 한 개 원가 18골드 · 수요 11명	보충 검토			딸기 케이크 / 되돌리기	Post menu	on	메뉴판 | 초코 도넛 메뉴 · 한 개 원가 18골드 · 수요 11명 | 보충 검토 | 딸기 케이크 | 되돌리기 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 120 · 목표 1개 | 우유 푸딩 | 10 · 목표 0개 | 바삭 쿠키 | 18 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-aid-cashier-view.png
+1136x640	aid-cashier-offer	0.592	Supply	3	1	0	56.252	5.808	17.000		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.	목표 유지				Post goals	on	보충할 빵 | 보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요. | 목표 유지 | 초코 도넛 | 75 · 목표 0개	interface/ui-shift-aid-cashier-offer.png
+1136x640	aid-cashier-refill	0.592	Supply	3	1	1	56.252	5.808	17.000		목표 1개씩 1종 · 판매 최대 0→11명 · 진열 여유 9칸	보충 적용				Post goals	on	보충할 빵 | 목표 1개씩 1종 · 판매 최대 0→11명 · 진열 여유 9칸 | 보충 적용 | 초코 도넛 | 75 · 목표 1개	interface/ui-shift-aid-cashier-refill.png
+1136x640	aid-cashier-sent	0.592	Advice	8	1	0	56.252	5.556	17.000				초코 도넛 메뉴 · 목표 1개					가게 한눈에 | 손님 반응 | 0/4명 | 메뉴판 | 초코 도넛 품절 · 지금 한 판 구워요. | 지금 | 주문 2건 중 2건 부족 · 분당 0골드 | 오늘 | 매출 0골드 · 이익 0골드 | 투자 | 다음 영업일부터 손님 2명 추가 · 우유 세트 | 단골 편지 | 투자 비교 | 추천 초코 도넛 | 재료 담기 | 테이블 5골드 더 | 초코 도넛 메뉴 · 목표 1개	interface/ui-shift-aid-cashier-sent.png
+1334x750	menu-high	0.695	Menu	10	1	1	56.264	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 검토		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-menu-high.png
+1334x750	menu-trial	0.695	Menu	10	1	1	56.264	5.448	17.000		192→144골드 · 수요 4명 · 목표 0개	보충 검토		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-menu-trial.png
+1334x750	menu-reset	0.695	Menu	10	1	1	56.264	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 검토		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-menu-reset.png
+1334x750	menu-manual	0.695	Supply	4	1	0	56.264	5.448	17.000		192→144골드 · 수요 4명 · 빵을 눌러 보충	가격 적용		144골드 / 되돌리기		Post goals	on	-	interface/ui-shift-menu-manual.png
+1334x750	menu-together	0.695	Supply	4	1	1	56.264	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	함께 적용		144골드 / 되돌리기		Post goals	on	-	interface/ui-shift-menu-together.png
+1334x750	menu-back	0.695	Menu	10	1	1	56.264	5.448	17.000		192→144골드 · 수요 4명 · 목표 0개	보충 검토		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-menu-back.png
+1334x750	menu-reopened	0.695	Menu	10	1	1	56.264	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 검토		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-menu-reopened.png
+1334x750	menu-applied	0.695	Growth	6	0	1	56.264	5.556	17.000				딸기 케이크 144골드 · 목표 1개					-	interface/ui-shift-menu-applied.png
+1334x750	menu-cash	0.695	Menu	10	1	1	56.264	5.448	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기			무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-menu-cash.png
+1334x750	menu-room	0.695	Menu	10	1	1	56.264	5.448	17.000		딸기 케이크 수요 7명 · 진열 공간 필요	적용하기			진열 10개 / 치즈빵	Post menu	on	-	interface/ui-shift-menu-room.png
+1334x750	quick-view	0.695	Menu	4	1	1	56.264	5.808	17.000		판매 최대 3→0명 · 이익 0 (-15) · 1종 목표 0개	보충 검토				Post menu	on	-	interface/ui-shift-quick-view.png
+1334x750	quick-open	0.695	Supply	3	1	0	56.264	5.808	17.000		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.	목표 유지				Post goals	on	-	interface/ui-shift-quick-open.png
+1334x750	quick-twice	0.695	Supply	3	1	0	56.264	5.808	17.000		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.	목표 유지	보충할 빵을 확인해요			Post goals	on	-	interface/ui-shift-quick-twice.png
+1334x750	quick-third	0.695	Supply	3	1	0	56.264	5.808	17.000		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.	목표 유지	보충할 빵을 확인해요			Post goals	on	-	interface/ui-shift-quick-third.png
+1334x750	quick-target	0.695	Supply	3	1	1	56.264	5.808	17.000		목표 1개씩 1종 · 판매 최대 0→4명 · 진열 여유 5칸	보충 적용				Post goals	on	-	interface/ui-shift-quick-target.png
+1334x750	quick-sent	0.695	Advice	8	1	0	56.264	5.556	17.000				1종 · 목표 1개씩					-	interface/ui-shift-quick-sent.png
+1334x750	aid-normal	0.695	Menu	12	1	1	56.264	5.448	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기			무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-normal.png
+1334x750	aid-normal-view	0.695	Menu	12	1	1	56.264	5.448	17.000		치즈빵 메뉴 · 무료 반죽 1개 시작	반죽 시작			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-normal-view.png
+1334x750	aid-normal-undo	0.695	Menu	12	1	1	56.264	5.448	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기			무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-normal-undo.png
+1334x750	aid-normal-sent	0.695	Floor	12	1	0	56.264	5.220	17.000				치즈빵 메뉴 · 무료 반죽 1개					-	interface/ui-shift-aid-normal-sent.png
+1334x750	aid-full	0.695	Menu	12	1	1	56.264	5.448	17.000		딸기 케이크 수요 7명 · 진열 공간 필요	적용하기			진열 10개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-full.png
+1334x750	aid-full-view	0.695	Menu	12	1	1	56.264	5.448	17.000		치즈빵 메뉴 · 진열 10개 · 수요 7명	적용하기			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-full-view.png
+1334x750	aid-full-undo	0.695	Menu	12	1	1	56.264	5.448	17.000		딸기 케이크 수요 7명 · 진열 공간 필요	적용하기			진열 10개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-full-undo.png
+1334x750	aid-full-sent	0.695	Advice	8	1	0	56.264	5.556	17.000				치즈빵 메뉴 · 목표 3개					-	interface/ui-shift-aid-full-sent.png
+1334x750	aid-gap	0.695	Menu	13	1	1	56.264	5.448	17.000		192→144골드 · 수요 4명 · 재료비 26골드 부족	적용하기		144골드 / 되돌리기	무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-gap.png
+1334x750	aid-gap-view	0.695	Menu	12	1	1	56.264	5.448	17.000		치즈빵 메뉴 · 무료 반죽 1개 시작	반죽 시작			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-gap-view.png
+1334x750	aid-gap-undo	0.695	Menu	13	1	1	56.264	5.448	17.000		192→144골드 · 수요 4명 · 재료비 26골드 부족	적용하기		144골드 / 되돌리기	무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-gap-undo.png
+1334x750	aid-gap-sent	0.695	Floor	12	1	0	56.264	5.220	17.000				치즈빵 메뉴 · 무료 반죽 1개					-	interface/ui-shift-aid-gap-sent.png
+1334x750	aid-space	0.695	Menu	13	1	1	56.264	5.448	17.000		192→144골드 · 수요 3명 · 진열 공간 필요	적용하기		144골드 / 되돌리기	진열 10개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-space.png
+1334x750	aid-space-view	0.695	Menu	12	1	1	56.264	5.448	17.000		치즈빵 메뉴 · 진열 10개 · 수요 7명	적용하기			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-space-view.png
+1334x750	aid-space-undo	0.695	Menu	13	1	1	56.264	5.448	17.000		192→144골드 · 수요 3명 · 진열 공간 필요	적용하기		144골드 / 되돌리기	진열 10개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-space-undo.png
+1334x750	aid-space-sent	0.695	Advice	8	1	0	56.264	5.556	17.000				치즈빵 메뉴 · 목표 3개					-	interface/ui-shift-aid-space-sent.png
+1334x750	aid-pantry	0.695	Menu	12	1	1	56.264	5.448	17.000		딸기 케이크 수요 9명 · 재료비 1골드 부족	적용하기			원가 18 / 초코 도넛	Post menu	on	-	interface/ui-shift-aid-pantry.png
+1334x750	aid-pantry-view	0.695	Menu	12	1	1	56.264	5.448	17.000		초코 도넛 메뉴 · 한 개 원가 18골드 · 수요 9명	보충 검토			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-pantry-view.png
+1334x750	aid-pantry-offer	0.695	Supply	3	1	0	56.264	5.808	17.000		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.	목표 유지				Post goals	on	-	interface/ui-shift-aid-pantry-offer.png
+1334x750	aid-pantry-offered	0.695	Supply	3	1	1	56.264	5.808	17.000		목표 1개씩 1종 · 판매 최대 0→9명 · 진열 여유 9칸	보충 적용				Post goals	on	-	interface/ui-shift-aid-pantry-offered.png
+1334x750	aid-pantry-back	0.695	Menu	12	1	1	56.264	5.448	17.000		초코 도넛 메뉴 · 한 개 원가 18골드 · 수요 9명	보충 검토			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-pantry-back.png
+1334x750	aid-pantry-refill	0.695	Supply	3	1	1	56.264	5.808	17.000		목표 1개씩 1종 · 판매 최대 0→9명 · 진열 여유 9칸	보충 적용				Post goals	on	-	interface/ui-shift-aid-pantry-refill.png
+1334x750	aid-pantry-sent	0.695	Advice	8	1	0	56.264	5.556	17.000				초코 도넛 메뉴 · 목표 1개					-	interface/ui-shift-aid-pantry-sent.png
+1334x750	aid-oven	0.695	Menu	12	1	1	56.264	5.448	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기			준비 중 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-oven.png
+1334x750	aid-oven-view	0.695	Menu	12	1	1	56.264	5.448	17.000		치즈빵 메뉴 · 준비 중 1개 · 수요 9명	적용하기			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-oven-view.png
+1334x750	aid-oven-sent	0.695	Advice	8	0	0	56.264	5.556	17.000				치즈빵 메뉴 · 목표 3개					-	interface/ui-shift-aid-oven-sent.png
+1334x750	aid-keep	0.695	Menu	12	1	1	56.264	5.448	17.000		딸기 케이크 수요 7명 · 재료비 29골드 부족	적용하기			진열 1개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-keep.png
+1334x750	aid-keep-view	0.695	Menu	12	1	1	56.264	5.448	17.000		현재 치즈빵 메뉴 · 진열 1개 · 수요 7명	메뉴 유지			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-keep-view.png
+1334x750	aid-keep-undo	0.695	Menu	12	1	1	56.264	5.448	17.000		딸기 케이크 수요 7명 · 재료비 29골드 부족	적용하기			진열 1개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-keep-undo.png
+1334x750	aid-keep-sent	0.695	Advice	8	0	0	56.264	5.808	17.000									-	interface/ui-shift-aid-keep-sent.png
+1334x750	aid-manual	0.695	Menu	12	1	1	56.264	5.448	17.000		딸기 케이크 수요 9명 · 재료비 1골드 부족	적용하기			원가 18 / 초코 도넛	Post menu	on	-	interface/ui-shift-aid-manual.png
+1334x750	aid-manual-view	0.695	Menu	12	1	1	56.264	5.448	17.000		초코 도넛 메뉴 · 한 개 원가 18골드 · 직접 굽기	적용하기			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-manual-view.png
+1334x750	aid-manual-sent	0.695	Advice	8	1	0	56.264	5.556	17.000				초코 도넛 메뉴 · 목표 0개					-	interface/ui-shift-aid-manual-sent.png
+1334x750	aid-live	0.695	Menu	12	1	1	56.264	5.448	17.000		딸기 케이크 수요 8명 · 재료비 1골드 부족	적용하기			원가 18 / 초코 도넛	Post menu	on	-	interface/ui-shift-aid-live.png
+1334x750	aid-live-view	0.695	Menu	12	1	1	56.264	5.448	17.000		초코 도넛 메뉴 · 한 개 원가 18골드 · 수요 8명	보충 검토			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-live-view.png
+1334x750	aid-live-offer	0.695	Supply	3	1	0	56.264	5.808	17.000		보충 없이 최대 1명 · 빵을 누르면 목표가 1개가 돼요.	목표 유지				Post goals	on	-	interface/ui-shift-aid-live-offer.png
+1334x750	aid-live-refill	0.695	Supply	3	1	1	56.264	5.808	17.000		목표 1개씩 1종 · 판매 최대 1→9명 · 진열 여유 6칸	보충 적용				Post goals	on	-	interface/ui-shift-aid-live-refill.png
+1334x750	aid-live-sent	0.695	Advice	8	1	0	56.264	5.556	17.000				초코 도넛 메뉴 · 목표 1개					-	interface/ui-shift-aid-live-sent.png
+1334x750	aid-menu	0.695	Menu	13	1	1	56.264	5.448	17.000		192→144골드 · 수요 4명 · 재료비 1골드 부족	적용하기		144골드 / 되돌리기	원가 18 / 초코 도넛	Post menu	on	-	interface/ui-shift-aid-menu.png
+1334x750	aid-menu-view	0.695	Menu	12	1	1	56.264	5.448	17.000		초코 도넛 메뉴 · 한 개 원가 18골드 · 수요 9명	보충 검토			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-menu-view.png
+1334x750	aid-menu-undo	0.695	Menu	13	1	1	56.264	5.448	17.000		192→144골드 · 수요 4명 · 재료비 1골드 부족	적용하기		144골드 / 되돌리기	원가 18 / 초코 도넛	Post menu	on	-	interface/ui-shift-aid-menu-undo.png
+1334x750	aid-another	0.695	Menu	11	1	2	56.264	5.808	17.000		판매 최대 5→0명 · 이익 0 (-42) · 2종 목표 0개	보충 검토				Post menu	on	-	interface/ui-shift-aid-another.png
+1334x750	aid-late	0.695	Menu	12	1	1	56.264	5.448	17.000		내일 딸기 케이크 수요 9명 · 재료비 25골드 부족	적용하기			진열 1개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-late.png
+1334x750	aid-late-view	0.695	Menu	12	1	1	56.264	5.448	17.000		내일 치즈빵 메뉴 · 진열 1개 · 수요 9명	적용하기			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-late-view.png
+1334x750	aid-late-sent	0.695	Advice	8	0	0	56.264	5.556	17.000				치즈빵 메뉴 · 목표 3개					-	interface/ui-shift-aid-late-sent.png
+1334x750	aid-late-cash	0.695	Menu	11	1	1	56.264	5.808	17.000		내일 딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기				Post menu	on	-	interface/ui-shift-aid-late-cash.png
+1334x750	aid-under	0.695	Menu	11	1	1	56.264	5.808	17.000		딸기 케이크 수요 9명 · 재료비 22골드 부족	적용하기				Post menu	on	-	interface/ui-shift-aid-under.png
+1334x750	aid-first	0.695	Menu	5	1	1	56.264	5.448	17.000		크루아상 수요 4명 · 재료비 3골드 부족	적용하기			무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-first.png
+1334x750	aid-first-view	0.695	Menu	5	1	1	56.264	5.448	17.000		치즈빵 메뉴 · 무료 반죽 1개 시작	반죽 시작			크루아상 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-first-view.png
+1334x750	aid-first-undo	0.695	Menu	5	1	1	56.264	5.448	17.000		크루아상 수요 4명 · 재료비 3골드 부족	적용하기			무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-first-undo.png
+1334x750	aid-first-sent	0.695	Floor	12	1	0	56.264	5.220	17.000				치즈빵 메뉴 · 무료 반죽 1개					-	interface/ui-shift-aid-first-sent.png
+1334x750	aid-busy	0.695	Menu	11	1	1	56.264	5.808	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기				Post menu	on	-	interface/ui-shift-aid-busy.png
+1334x750	aid-cashier	0.695	Menu	12	1	1	56.264	5.448	17.000		딸기 케이크 수요 11명 · 재료비 1골드 부족	적용하기			원가 18 / 초코 도넛	Post menu	on	-	interface/ui-shift-aid-cashier.png
+1334x750	aid-cashier-view	0.695	Menu	12	1	1	56.264	5.448	17.000		초코 도넛 메뉴 · 한 개 원가 18골드 · 수요 11명	보충 검토			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-cashier-view.png
+1334x750	aid-cashier-offer	0.695	Supply	3	1	0	56.264	5.808	17.000		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.	목표 유지				Post goals	on	-	interface/ui-shift-aid-cashier-offer.png
+1334x750	aid-cashier-refill	0.695	Supply	3	1	1	56.264	5.808	17.000		목표 1개씩 1종 · 판매 최대 0→11명 · 진열 여유 9칸	보충 적용				Post goals	on	-	interface/ui-shift-aid-cashier-refill.png
+1334x750	aid-cashier-sent	0.695	Advice	8	1	0	56.264	5.556	17.000				초코 도넛 메뉴 · 목표 1개					-	interface/ui-shift-aid-cashier-sent.png
+1792x828	menu-high	0.846	Menu	10	1	1	56.253	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 검토		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-menu-high.png
+1792x828	menu-trial	0.846	Menu	10	1	1	56.253	5.448	17.000		192→144골드 · 수요 4명 · 목표 0개	보충 검토		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-menu-trial.png
+1792x828	menu-reset	0.846	Menu	10	1	1	56.253	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 검토		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-menu-reset.png
+1792x828	menu-manual	0.846	Supply	4	1	0	56.253	5.448	17.000		192→144골드 · 수요 4명 · 빵을 눌러 보충	가격 적용		144골드 / 되돌리기		Post goals	on	-	interface/ui-shift-menu-manual.png
+1792x828	menu-together	0.846	Supply	4	1	1	56.253	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	함께 적용		144골드 / 되돌리기		Post goals	on	-	interface/ui-shift-menu-together.png
+1792x828	menu-back	0.846	Menu	10	1	1	56.253	5.448	17.000		192→144골드 · 수요 4명 · 목표 0개	보충 검토		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-menu-back.png
+1792x828	menu-reopened	0.846	Menu	10	1	1	56.253	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 검토		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-menu-reopened.png
+1792x828	menu-applied	0.846	Growth	6	0	1	56.253	5.556	17.000				딸기 케이크 144골드 · 목표 1개					-	interface/ui-shift-menu-applied.png
+1792x828	menu-cash	0.846	Menu	10	1	1	56.253	5.448	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기			무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-menu-cash.png
+1792x828	menu-room	0.846	Menu	10	1	1	56.253	5.448	17.000		딸기 케이크 수요 7명 · 진열 공간 필요	적용하기			진열 10개 / 치즈빵	Post menu	on	-	interface/ui-shift-menu-room.png
+1792x828	quick-view	0.846	Menu	4	1	1	56.253	5.808	17.000		판매 최대 3→0명 · 이익 0 (-15) · 1종 목표 0개	보충 검토				Post menu	on	-	interface/ui-shift-quick-view.png
+1792x828	quick-open	0.846	Supply	3	1	0	56.253	5.808	17.000		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.	목표 유지				Post goals	on	-	interface/ui-shift-quick-open.png
+1792x828	quick-twice	0.846	Supply	3	1	0	56.253	5.808	17.000		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.	목표 유지	보충할 빵을 확인해요			Post goals	on	-	interface/ui-shift-quick-twice.png
+1792x828	quick-third	0.846	Supply	3	1	0	56.253	5.808	17.000		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.	목표 유지	보충할 빵을 확인해요			Post goals	on	-	interface/ui-shift-quick-third.png
+1792x828	quick-target	0.846	Supply	3	1	1	56.253	5.808	17.000		목표 1개씩 1종 · 판매 최대 0→4명 · 진열 여유 5칸	보충 적용				Post goals	on	-	interface/ui-shift-quick-target.png
+1792x828	quick-sent	0.846	Advice	8	1	0	56.253	5.556	17.000				1종 · 목표 1개씩					-	interface/ui-shift-quick-sent.png
+1792x828	aid-normal	0.846	Menu	12	1	1	56.253	5.448	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기			무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-normal.png
+1792x828	aid-normal-view	0.846	Menu	12	1	1	56.253	5.448	17.000		치즈빵 메뉴 · 무료 반죽 1개 시작	반죽 시작			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-normal-view.png
+1792x828	aid-normal-undo	0.846	Menu	12	1	1	56.253	5.448	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기			무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-normal-undo.png
+1792x828	aid-normal-sent	0.846	Floor	12	1	0	56.253	5.220	17.000				치즈빵 메뉴 · 무료 반죽 1개					-	interface/ui-shift-aid-normal-sent.png
+1792x828	aid-full	0.846	Menu	12	1	1	56.253	5.448	17.000		딸기 케이크 수요 7명 · 진열 공간 필요	적용하기			진열 10개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-full.png
+1792x828	aid-full-view	0.846	Menu	12	1	1	56.253	5.448	17.000		치즈빵 메뉴 · 진열 10개 · 수요 7명	적용하기			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-full-view.png
+1792x828	aid-full-undo	0.846	Menu	12	1	1	56.253	5.448	17.000		딸기 케이크 수요 7명 · 진열 공간 필요	적용하기			진열 10개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-full-undo.png
+1792x828	aid-full-sent	0.846	Advice	8	1	0	56.253	5.556	17.000				치즈빵 메뉴 · 목표 3개					-	interface/ui-shift-aid-full-sent.png
+1792x828	aid-gap	0.846	Menu	13	1	1	56.253	5.448	17.000		192→144골드 · 수요 4명 · 재료비 26골드 부족	적용하기		144골드 / 되돌리기	무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-gap.png
+1792x828	aid-gap-view	0.846	Menu	12	1	1	56.253	5.448	17.000		치즈빵 메뉴 · 무료 반죽 1개 시작	반죽 시작			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-gap-view.png
+1792x828	aid-gap-undo	0.846	Menu	13	1	1	56.253	5.448	17.000		192→144골드 · 수요 4명 · 재료비 26골드 부족	적용하기		144골드 / 되돌리기	무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-gap-undo.png
+1792x828	aid-gap-sent	0.846	Floor	12	1	0	56.253	5.220	17.000				치즈빵 메뉴 · 무료 반죽 1개					-	interface/ui-shift-aid-gap-sent.png
+1792x828	aid-space	0.846	Menu	13	1	1	56.253	5.448	17.000		192→144골드 · 수요 3명 · 진열 공간 필요	적용하기		144골드 / 되돌리기	진열 10개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-space.png
+1792x828	aid-space-view	0.846	Menu	12	1	1	56.253	5.448	17.000		치즈빵 메뉴 · 진열 10개 · 수요 7명	적용하기			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-space-view.png
+1792x828	aid-space-undo	0.846	Menu	13	1	1	56.253	5.448	17.000		192→144골드 · 수요 3명 · 진열 공간 필요	적용하기		144골드 / 되돌리기	진열 10개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-space-undo.png
+1792x828	aid-space-sent	0.846	Advice	8	1	0	56.253	5.556	17.000				치즈빵 메뉴 · 목표 3개					-	interface/ui-shift-aid-space-sent.png
+1792x828	aid-pantry	0.846	Menu	12	1	1	56.253	5.448	17.000		딸기 케이크 수요 9명 · 재료비 1골드 부족	적용하기			원가 18 / 초코 도넛	Post menu	on	-	interface/ui-shift-aid-pantry.png
+1792x828	aid-pantry-view	0.846	Menu	12	1	1	56.253	5.448	17.000		초코 도넛 메뉴 · 한 개 원가 18골드 · 수요 9명	보충 검토			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-pantry-view.png
+1792x828	aid-pantry-offer	0.846	Supply	3	1	0	56.253	5.808	17.000		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.	목표 유지				Post goals	on	-	interface/ui-shift-aid-pantry-offer.png
+1792x828	aid-pantry-offered	0.846	Supply	3	1	1	56.253	5.808	17.000		목표 1개씩 1종 · 판매 최대 0→9명 · 진열 여유 9칸	보충 적용				Post goals	on	-	interface/ui-shift-aid-pantry-offered.png
+1792x828	aid-pantry-back	0.846	Menu	12	1	1	56.253	5.448	17.000		초코 도넛 메뉴 · 한 개 원가 18골드 · 수요 9명	보충 검토			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-pantry-back.png
+1792x828	aid-pantry-refill	0.846	Supply	3	1	1	56.253	5.808	17.000		목표 1개씩 1종 · 판매 최대 0→9명 · 진열 여유 9칸	보충 적용				Post goals	on	-	interface/ui-shift-aid-pantry-refill.png
+1792x828	aid-pantry-sent	0.846	Advice	8	1	0	56.253	5.556	17.000				초코 도넛 메뉴 · 목표 1개					-	interface/ui-shift-aid-pantry-sent.png
+1792x828	aid-oven	0.846	Menu	12	1	1	56.253	5.448	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기			준비 중 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-oven.png
+1792x828	aid-oven-view	0.846	Menu	12	1	1	56.253	5.448	17.000		치즈빵 메뉴 · 준비 중 1개 · 수요 9명	적용하기			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-oven-view.png
+1792x828	aid-oven-sent	0.846	Advice	8	0	0	56.253	5.556	17.000				치즈빵 메뉴 · 목표 3개					-	interface/ui-shift-aid-oven-sent.png
+1792x828	aid-keep	0.846	Menu	12	1	1	56.253	5.448	17.000		딸기 케이크 수요 7명 · 재료비 29골드 부족	적용하기			진열 1개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-keep.png
+1792x828	aid-keep-view	0.846	Menu	12	1	1	56.253	5.448	17.000		현재 치즈빵 메뉴 · 진열 1개 · 수요 7명	메뉴 유지			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-keep-view.png
+1792x828	aid-keep-undo	0.846	Menu	12	1	1	56.253	5.448	17.000		딸기 케이크 수요 7명 · 재료비 29골드 부족	적용하기			진열 1개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-keep-undo.png
+1792x828	aid-keep-sent	0.846	Advice	8	0	0	56.253	5.808	17.000									-	interface/ui-shift-aid-keep-sent.png
+1792x828	aid-manual	0.846	Menu	12	1	1	56.253	5.448	17.000		딸기 케이크 수요 9명 · 재료비 1골드 부족	적용하기			원가 18 / 초코 도넛	Post menu	on	-	interface/ui-shift-aid-manual.png
+1792x828	aid-manual-view	0.846	Menu	12	1	1	56.253	5.448	17.000		초코 도넛 메뉴 · 한 개 원가 18골드 · 직접 굽기	적용하기			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-manual-view.png
+1792x828	aid-manual-sent	0.846	Advice	8	1	0	56.253	5.556	17.000				초코 도넛 메뉴 · 목표 0개					-	interface/ui-shift-aid-manual-sent.png
+1792x828	aid-live	0.846	Menu	12	1	1	56.253	5.448	17.000		딸기 케이크 수요 8명 · 재료비 1골드 부족	적용하기			원가 18 / 초코 도넛	Post menu	on	-	interface/ui-shift-aid-live.png
+1792x828	aid-live-view	0.846	Menu	12	1	1	56.253	5.448	17.000		초코 도넛 메뉴 · 한 개 원가 18골드 · 수요 8명	보충 검토			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-live-view.png
+1792x828	aid-live-offer	0.846	Supply	3	1	0	56.253	5.808	17.000		보충 없이 최대 1명 · 빵을 누르면 목표가 1개가 돼요.	목표 유지				Post goals	on	-	interface/ui-shift-aid-live-offer.png
+1792x828	aid-live-refill	0.846	Supply	3	1	1	56.253	5.808	17.000		목표 1개씩 1종 · 판매 최대 1→9명 · 진열 여유 6칸	보충 적용				Post goals	on	-	interface/ui-shift-aid-live-refill.png
+1792x828	aid-live-sent	0.846	Advice	8	1	0	56.253	5.556	17.000				초코 도넛 메뉴 · 목표 1개					-	interface/ui-shift-aid-live-sent.png
+1792x828	aid-menu	0.846	Menu	13	1	1	56.253	5.448	17.000		192→144골드 · 수요 4명 · 재료비 1골드 부족	적용하기		144골드 / 되돌리기	원가 18 / 초코 도넛	Post menu	on	-	interface/ui-shift-aid-menu.png
+1792x828	aid-menu-view	0.846	Menu	12	1	1	56.253	5.448	17.000		초코 도넛 메뉴 · 한 개 원가 18골드 · 수요 9명	보충 검토			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-menu-view.png
+1792x828	aid-menu-undo	0.846	Menu	13	1	1	56.253	5.448	17.000		192→144골드 · 수요 4명 · 재료비 1골드 부족	적용하기		144골드 / 되돌리기	원가 18 / 초코 도넛	Post menu	on	-	interface/ui-shift-aid-menu-undo.png
+1792x828	aid-another	0.846	Menu	11	1	2	56.253	5.808	17.000		판매 최대 5→0명 · 이익 0 (-42) · 2종 목표 0개	보충 검토				Post menu	on	-	interface/ui-shift-aid-another.png
+1792x828	aid-late	0.846	Menu	12	1	1	56.253	5.448	17.000		내일 딸기 케이크 수요 9명 · 재료비 25골드 부족	적용하기			진열 1개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-late.png
+1792x828	aid-late-view	0.846	Menu	12	1	1	56.253	5.448	17.000		내일 치즈빵 메뉴 · 진열 1개 · 수요 9명	적용하기			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-late-view.png
+1792x828	aid-late-sent	0.846	Advice	8	0	0	56.253	5.556	17.000				치즈빵 메뉴 · 목표 3개					-	interface/ui-shift-aid-late-sent.png
+1792x828	aid-late-cash	0.846	Menu	11	1	1	56.253	5.808	17.000		내일 딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기				Post menu	on	-	interface/ui-shift-aid-late-cash.png
+1792x828	aid-under	0.846	Menu	11	1	1	56.253	5.808	17.000		딸기 케이크 수요 9명 · 재료비 22골드 부족	적용하기				Post menu	on	-	interface/ui-shift-aid-under.png
+1792x828	aid-first	0.846	Menu	5	1	1	56.253	5.448	17.000		크루아상 수요 4명 · 재료비 3골드 부족	적용하기			무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-first.png
+1792x828	aid-first-view	0.846	Menu	5	1	1	56.253	5.448	17.000		치즈빵 메뉴 · 무료 반죽 1개 시작	반죽 시작			크루아상 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-first-view.png
+1792x828	aid-first-undo	0.846	Menu	5	1	1	56.253	5.448	17.000		크루아상 수요 4명 · 재료비 3골드 부족	적용하기			무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-first-undo.png
+1792x828	aid-first-sent	0.846	Floor	12	1	0	56.253	5.220	17.000				치즈빵 메뉴 · 무료 반죽 1개					-	interface/ui-shift-aid-first-sent.png
+1792x828	aid-busy	0.846	Menu	11	1	1	56.253	5.808	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기				Post menu	on	-	interface/ui-shift-aid-busy.png
+1792x828	aid-cashier	0.846	Menu	12	1	1	56.253	5.448	17.000		딸기 케이크 수요 11명 · 재료비 1골드 부족	적용하기			원가 18 / 초코 도넛	Post menu	on	-	interface/ui-shift-aid-cashier.png
+1792x828	aid-cashier-view	0.846	Menu	12	1	1	56.253	5.448	17.000		초코 도넛 메뉴 · 한 개 원가 18골드 · 수요 11명	보충 검토			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-cashier-view.png
+1792x828	aid-cashier-offer	0.846	Supply	3	1	0	56.253	5.808	17.000		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.	목표 유지				Post goals	on	-	interface/ui-shift-aid-cashier-offer.png
+1792x828	aid-cashier-refill	0.846	Supply	3	1	1	56.253	5.808	17.000		목표 1개씩 1종 · 판매 최대 0→11명 · 진열 여유 9칸	보충 적용				Post goals	on	-	interface/ui-shift-aid-cashier-refill.png
+1792x828	aid-cashier-sent	0.846	Advice	8	1	0	56.253	5.556	17.000				초코 도넛 메뉴 · 목표 1개					-	interface/ui-shift-aid-cashier-sent.png
+1920x1080	menu-high	1.000	Menu	10	1	1	56.000	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 검토		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-menu-high.png
+1920x1080	menu-trial	1.000	Menu	10	1	1	56.000	5.448	17.000		192→144골드 · 수요 4명 · 목표 0개	보충 검토		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-menu-trial.png
+1920x1080	menu-reset	1.000	Menu	10	1	1	56.000	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 검토		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-menu-reset.png
+1920x1080	menu-manual	1.000	Supply	4	1	0	56.000	5.448	17.000		192→144골드 · 수요 4명 · 빵을 눌러 보충	가격 적용		144골드 / 되돌리기		Post goals	on	-	interface/ui-shift-menu-manual.png
+1920x1080	menu-together	1.000	Supply	4	1	1	56.000	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	함께 적용		144골드 / 되돌리기		Post goals	on	-	interface/ui-shift-menu-together.png
+1920x1080	menu-back	1.000	Menu	10	1	1	56.000	5.448	17.000		192→144골드 · 수요 4명 · 목표 0개	보충 검토		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-menu-back.png
+1920x1080	menu-reopened	1.000	Menu	10	1	1	56.000	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 검토		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-menu-reopened.png
+1920x1080	menu-applied	1.000	Growth	6	0	1	56.000	7.725	17.000				딸기 케이크 144골드 · 목표 1개					-	interface/ui-shift-menu-applied.png
+1920x1080	menu-cash	1.000	Menu	10	1	1	56.000	5.448	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기			무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-menu-cash.png
+1920x1080	menu-room	1.000	Menu	10	1	1	56.000	5.448	17.000		딸기 케이크 수요 7명 · 진열 공간 필요	적용하기			진열 10개 / 치즈빵	Post menu	on	-	interface/ui-shift-menu-room.png
+1920x1080	quick-view	1.000	Menu	4	1	1	56.000	5.808	17.000		판매 최대 3→0명 · 이익 0 (-15) · 1종 목표 0개	보충 검토				Post menu	on	-	interface/ui-shift-quick-view.png
+1920x1080	quick-open	1.000	Supply	3	1	0	56.000	5.808	17.000		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.	목표 유지				Post goals	on	-	interface/ui-shift-quick-open.png
+1920x1080	quick-twice	1.000	Supply	3	1	0	56.000	5.808	17.000		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.	목표 유지	보충할 빵을 확인해요			Post goals	on	-	interface/ui-shift-quick-twice.png
+1920x1080	quick-third	1.000	Supply	3	1	0	56.000	5.808	17.000		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.	목표 유지	보충할 빵을 확인해요			Post goals	on	-	interface/ui-shift-quick-third.png
+1920x1080	quick-target	1.000	Supply	3	1	1	56.000	5.808	17.000		목표 1개씩 1종 · 판매 최대 0→4명 · 진열 여유 5칸	보충 적용				Post goals	on	-	interface/ui-shift-quick-target.png
+1920x1080	quick-sent	1.000	Advice	8	1	0	56.000	5.808	17.000				1종 · 목표 1개씩					-	interface/ui-shift-quick-sent.png
+1920x1080	aid-normal	1.000	Menu	12	1	1	56.000	5.448	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기			무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-normal.png
+1920x1080	aid-normal-view	1.000	Menu	12	1	1	56.000	5.448	17.000		치즈빵 메뉴 · 무료 반죽 1개 시작	반죽 시작			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-normal-view.png
+1920x1080	aid-normal-undo	1.000	Menu	12	1	1	56.000	5.448	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기			무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-normal-undo.png
+1920x1080	aid-normal-sent	1.000	Floor	12	1	0	64.000	5.220	17.000				치즈빵 메뉴 · 무료 반죽 1개					-	interface/ui-shift-aid-normal-sent.png
+1920x1080	aid-full	1.000	Menu	12	1	1	56.000	5.448	17.000		딸기 케이크 수요 7명 · 진열 공간 필요	적용하기			진열 10개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-full.png
+1920x1080	aid-full-view	1.000	Menu	12	1	1	56.000	5.448	17.000		치즈빵 메뉴 · 진열 10개 · 수요 7명	적용하기			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-full-view.png
+1920x1080	aid-full-undo	1.000	Menu	12	1	1	56.000	5.448	17.000		딸기 케이크 수요 7명 · 진열 공간 필요	적용하기			진열 10개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-full-undo.png
+1920x1080	aid-full-sent	1.000	Advice	8	1	0	56.000	5.808	17.000				치즈빵 메뉴 · 목표 3개					-	interface/ui-shift-aid-full-sent.png
+1920x1080	aid-gap	1.000	Menu	13	1	1	56.000	5.448	17.000		192→144골드 · 수요 4명 · 재료비 26골드 부족	적용하기		144골드 / 되돌리기	무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-gap.png
+1920x1080	aid-gap-view	1.000	Menu	12	1	1	56.000	5.448	17.000		치즈빵 메뉴 · 무료 반죽 1개 시작	반죽 시작			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-gap-view.png
+1920x1080	aid-gap-undo	1.000	Menu	13	1	1	56.000	5.448	17.000		192→144골드 · 수요 4명 · 재료비 26골드 부족	적용하기		144골드 / 되돌리기	무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-gap-undo.png
+1920x1080	aid-gap-sent	1.000	Floor	12	1	0	64.000	5.220	17.000				치즈빵 메뉴 · 무료 반죽 1개					-	interface/ui-shift-aid-gap-sent.png
+1920x1080	aid-space	1.000	Menu	13	1	1	56.000	5.448	17.000		192→144골드 · 수요 3명 · 진열 공간 필요	적용하기		144골드 / 되돌리기	진열 10개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-space.png
+1920x1080	aid-space-view	1.000	Menu	12	1	1	56.000	5.448	17.000		치즈빵 메뉴 · 진열 10개 · 수요 7명	적용하기			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-space-view.png
+1920x1080	aid-space-undo	1.000	Menu	13	1	1	56.000	5.448	17.000		192→144골드 · 수요 3명 · 진열 공간 필요	적용하기		144골드 / 되돌리기	진열 10개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-space-undo.png
+1920x1080	aid-space-sent	1.000	Advice	8	1	0	56.000	5.808	17.000				치즈빵 메뉴 · 목표 3개					-	interface/ui-shift-aid-space-sent.png
+1920x1080	aid-pantry	1.000	Menu	12	1	1	56.000	5.448	17.000		딸기 케이크 수요 9명 · 재료비 1골드 부족	적용하기			원가 18 / 초코 도넛	Post menu	on	-	interface/ui-shift-aid-pantry.png
+1920x1080	aid-pantry-view	1.000	Menu	12	1	1	56.000	5.448	17.000		초코 도넛 메뉴 · 한 개 원가 18골드 · 수요 9명	보충 검토			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-pantry-view.png
+1920x1080	aid-pantry-offer	1.000	Supply	3	1	0	56.000	5.808	17.000		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.	목표 유지				Post goals	on	-	interface/ui-shift-aid-pantry-offer.png
+1920x1080	aid-pantry-offered	1.000	Supply	3	1	1	56.000	5.808	17.000		목표 1개씩 1종 · 판매 최대 0→9명 · 진열 여유 9칸	보충 적용				Post goals	on	-	interface/ui-shift-aid-pantry-offered.png
+1920x1080	aid-pantry-back	1.000	Menu	12	1	1	56.000	5.448	17.000		초코 도넛 메뉴 · 한 개 원가 18골드 · 수요 9명	보충 검토			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-pantry-back.png
+1920x1080	aid-pantry-refill	1.000	Supply	3	1	1	56.000	5.808	17.000		목표 1개씩 1종 · 판매 최대 0→9명 · 진열 여유 9칸	보충 적용				Post goals	on	-	interface/ui-shift-aid-pantry-refill.png
+1920x1080	aid-pantry-sent	1.000	Advice	8	1	0	56.000	5.808	17.000				초코 도넛 메뉴 · 목표 1개					-	interface/ui-shift-aid-pantry-sent.png
+1920x1080	aid-oven	1.000	Menu	12	1	1	56.000	5.448	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기			준비 중 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-oven.png
+1920x1080	aid-oven-view	1.000	Menu	12	1	1	56.000	5.448	17.000		치즈빵 메뉴 · 준비 중 1개 · 수요 9명	적용하기			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-oven-view.png
+1920x1080	aid-oven-sent	1.000	Advice	8	0	0	56.000	5.808	17.000				치즈빵 메뉴 · 목표 3개					-	interface/ui-shift-aid-oven-sent.png
+1920x1080	aid-keep	1.000	Menu	12	1	1	56.000	5.448	17.000		딸기 케이크 수요 7명 · 재료비 29골드 부족	적용하기			진열 1개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-keep.png
+1920x1080	aid-keep-view	1.000	Menu	12	1	1	56.000	5.448	17.000		현재 치즈빵 메뉴 · 진열 1개 · 수요 7명	메뉴 유지			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-keep-view.png
+1920x1080	aid-keep-undo	1.000	Menu	12	1	1	56.000	5.448	17.000		딸기 케이크 수요 7명 · 재료비 29골드 부족	적용하기			진열 1개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-keep-undo.png
+1920x1080	aid-keep-sent	1.000	Advice	8	0	0	56.000	5.808	17.000									-	interface/ui-shift-aid-keep-sent.png
+1920x1080	aid-manual	1.000	Menu	12	1	1	56.000	5.448	17.000		딸기 케이크 수요 9명 · 재료비 1골드 부족	적용하기			원가 18 / 초코 도넛	Post menu	on	-	interface/ui-shift-aid-manual.png
+1920x1080	aid-manual-view	1.000	Menu	12	1	1	56.000	5.448	17.000		초코 도넛 메뉴 · 한 개 원가 18골드 · 직접 굽기	적용하기			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-manual-view.png
+1920x1080	aid-manual-sent	1.000	Advice	8	1	0	56.000	5.808	17.000				초코 도넛 메뉴 · 목표 0개					-	interface/ui-shift-aid-manual-sent.png
+1920x1080	aid-live	1.000	Menu	12	1	1	56.000	5.448	17.000		딸기 케이크 수요 8명 · 재료비 1골드 부족	적용하기			원가 18 / 초코 도넛	Post menu	on	-	interface/ui-shift-aid-live.png
+1920x1080	aid-live-view	1.000	Menu	12	1	1	56.000	5.448	17.000		초코 도넛 메뉴 · 한 개 원가 18골드 · 수요 8명	보충 검토			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-live-view.png
+1920x1080	aid-live-offer	1.000	Supply	3	1	0	56.000	5.808	17.000		보충 없이 최대 1명 · 빵을 누르면 목표가 1개가 돼요.	목표 유지				Post goals	on	-	interface/ui-shift-aid-live-offer.png
+1920x1080	aid-live-refill	1.000	Supply	3	1	1	56.000	5.808	17.000		목표 1개씩 1종 · 판매 최대 1→9명 · 진열 여유 6칸	보충 적용				Post goals	on	-	interface/ui-shift-aid-live-refill.png
+1920x1080	aid-live-sent	1.000	Advice	8	1	0	56.000	5.808	17.000				초코 도넛 메뉴 · 목표 1개					-	interface/ui-shift-aid-live-sent.png
+1920x1080	aid-menu	1.000	Menu	13	1	1	56.000	5.448	17.000		192→144골드 · 수요 4명 · 재료비 1골드 부족	적용하기		144골드 / 되돌리기	원가 18 / 초코 도넛	Post menu	on	-	interface/ui-shift-aid-menu.png
+1920x1080	aid-menu-view	1.000	Menu	12	1	1	56.000	5.448	17.000		초코 도넛 메뉴 · 한 개 원가 18골드 · 수요 9명	보충 검토			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-menu-view.png
+1920x1080	aid-menu-undo	1.000	Menu	13	1	1	56.000	5.448	17.000		192→144골드 · 수요 4명 · 재료비 1골드 부족	적용하기		144골드 / 되돌리기	원가 18 / 초코 도넛	Post menu	on	-	interface/ui-shift-aid-menu-undo.png
+1920x1080	aid-another	1.000	Menu	11	1	2	56.000	5.808	17.000		판매 최대 5→0명 · 이익 0 (-42) · 2종 목표 0개	보충 검토				Post menu	on	-	interface/ui-shift-aid-another.png
+1920x1080	aid-late	1.000	Menu	12	1	1	56.000	5.448	17.000		내일 딸기 케이크 수요 9명 · 재료비 25골드 부족	적용하기			진열 1개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-late.png
+1920x1080	aid-late-view	1.000	Menu	12	1	1	56.000	5.448	17.000		내일 치즈빵 메뉴 · 진열 1개 · 수요 9명	적용하기			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-late-view.png
+1920x1080	aid-late-sent	1.000	Advice	8	0	0	56.000	5.808	17.000				치즈빵 메뉴 · 목표 3개					-	interface/ui-shift-aid-late-sent.png
+1920x1080	aid-late-cash	1.000	Menu	11	1	1	56.000	5.808	17.000		내일 딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기				Post menu	on	-	interface/ui-shift-aid-late-cash.png
+1920x1080	aid-under	1.000	Menu	11	1	1	56.000	5.808	17.000		딸기 케이크 수요 9명 · 재료비 22골드 부족	적용하기				Post menu	on	-	interface/ui-shift-aid-under.png
+1920x1080	aid-first	1.000	Menu	5	1	1	56.000	5.448	17.000		크루아상 수요 4명 · 재료비 3골드 부족	적용하기			무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-first.png
+1920x1080	aid-first-view	1.000	Menu	5	1	1	56.000	5.448	17.000		치즈빵 메뉴 · 무료 반죽 1개 시작	반죽 시작			크루아상 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-first-view.png
+1920x1080	aid-first-undo	1.000	Menu	5	1	1	56.000	5.448	17.000		크루아상 수요 4명 · 재료비 3골드 부족	적용하기			무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-first-undo.png
+1920x1080	aid-first-sent	1.000	Floor	12	1	0	64.000	5.220	17.000				치즈빵 메뉴 · 무료 반죽 1개					-	interface/ui-shift-aid-first-sent.png
+1920x1080	aid-busy	1.000	Menu	11	1	1	56.000	5.808	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기				Post menu	on	-	interface/ui-shift-aid-busy.png
+1920x1080	aid-cashier	1.000	Menu	12	1	1	56.000	5.448	17.000		딸기 케이크 수요 11명 · 재료비 1골드 부족	적용하기			원가 18 / 초코 도넛	Post menu	on	-	interface/ui-shift-aid-cashier.png
+1920x1080	aid-cashier-view	1.000	Menu	12	1	1	56.000	5.448	17.000		초코 도넛 메뉴 · 한 개 원가 18골드 · 수요 11명	보충 검토			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-cashier-view.png
+1920x1080	aid-cashier-offer	1.000	Supply	3	1	0	56.000	5.808	17.000		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.	목표 유지				Post goals	on	-	interface/ui-shift-aid-cashier-offer.png
+1920x1080	aid-cashier-refill	1.000	Supply	3	1	1	56.000	5.808	17.000		목표 1개씩 1종 · 판매 최대 0→11명 · 진열 여유 9칸	보충 적용				Post goals	on	-	interface/ui-shift-aid-cashier-refill.png
+1920x1080	aid-cashier-sent	1.000	Advice	8	1	0	56.000	5.808	17.000				초코 도넛 메뉴 · 목표 1개					-	interface/ui-shift-aid-cashier-sent.png
+2340x1080	menu-high	1.104	Menu	10	1	1	56.302	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 검토		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-menu-high.png
+2340x1080	menu-trial	1.104	Menu	10	1	1	56.302	5.448	17.000		192→144골드 · 수요 4명 · 목표 0개	보충 검토		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-menu-trial.png
+2340x1080	menu-reset	1.104	Menu	10	1	1	56.302	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 검토		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-menu-reset.png
+2340x1080	menu-manual	1.104	Supply	4	1	0	56.302	5.448	17.000		192→144골드 · 수요 4명 · 빵을 눌러 보충	가격 적용		144골드 / 되돌리기		Post goals	on	-	interface/ui-shift-menu-manual.png
+2340x1080	menu-together	1.104	Supply	4	1	1	56.302	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	함께 적용		144골드 / 되돌리기		Post goals	on	-	interface/ui-shift-menu-together.png
+2340x1080	menu-back	1.104	Menu	10	1	1	56.302	5.448	17.000		192→144골드 · 수요 4명 · 목표 0개	보충 검토		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-menu-back.png
+2340x1080	menu-reopened	1.104	Menu	10	1	1	56.302	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 검토		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-menu-reopened.png
+2340x1080	menu-applied	1.104	Growth	6	0	1	56.302	5.556	17.000				딸기 케이크 144골드 · 목표 1개					-	interface/ui-shift-menu-applied.png
+2340x1080	menu-cash	1.104	Menu	10	1	1	56.302	5.448	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기			무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-menu-cash.png
+2340x1080	menu-room	1.104	Menu	10	1	1	56.302	5.448	17.000		딸기 케이크 수요 7명 · 진열 공간 필요	적용하기			진열 10개 / 치즈빵	Post menu	on	-	interface/ui-shift-menu-room.png
+2340x1080	quick-view	1.104	Menu	4	1	1	56.302	5.808	17.000		판매 최대 3→0명 · 이익 0 (-15) · 1종 목표 0개	보충 검토				Post menu	on	-	interface/ui-shift-quick-view.png
+2340x1080	quick-open	1.104	Supply	3	1	0	56.302	5.808	17.000		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.	목표 유지				Post goals	on	-	interface/ui-shift-quick-open.png
+2340x1080	quick-twice	1.104	Supply	3	1	0	56.302	5.808	17.000		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.	목표 유지	보충할 빵을 확인해요			Post goals	on	-	interface/ui-shift-quick-twice.png
+2340x1080	quick-third	1.104	Supply	3	1	0	56.302	5.808	17.000		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.	목표 유지	보충할 빵을 확인해요			Post goals	on	-	interface/ui-shift-quick-third.png
+2340x1080	quick-target	1.104	Supply	3	1	1	56.302	5.808	17.000		목표 1개씩 1종 · 판매 최대 0→4명 · 진열 여유 5칸	보충 적용				Post goals	on	-	interface/ui-shift-quick-target.png
+2340x1080	quick-sent	1.104	Advice	8	1	0	56.302	5.556	17.000				1종 · 목표 1개씩					-	interface/ui-shift-quick-sent.png
+2340x1080	aid-normal	1.104	Menu	12	1	1	56.302	5.448	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기			무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-normal.png
+2340x1080	aid-normal-view	1.104	Menu	12	1	1	56.302	5.448	17.000		치즈빵 메뉴 · 무료 반죽 1개 시작	반죽 시작			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-normal-view.png
+2340x1080	aid-normal-undo	1.104	Menu	12	1	1	56.302	5.448	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기			무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-normal-undo.png
+2340x1080	aid-normal-sent	1.104	Floor	12	1	0	56.302	5.220	17.000				치즈빵 메뉴 · 무료 반죽 1개					-	interface/ui-shift-aid-normal-sent.png
+2340x1080	aid-full	1.104	Menu	12	1	1	56.302	5.448	17.000		딸기 케이크 수요 7명 · 진열 공간 필요	적용하기			진열 10개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-full.png
+2340x1080	aid-full-view	1.104	Menu	12	1	1	56.302	5.448	17.000		치즈빵 메뉴 · 진열 10개 · 수요 7명	적용하기			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-full-view.png
+2340x1080	aid-full-undo	1.104	Menu	12	1	1	56.302	5.448	17.000		딸기 케이크 수요 7명 · 진열 공간 필요	적용하기			진열 10개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-full-undo.png
+2340x1080	aid-full-sent	1.104	Advice	8	1	0	56.302	5.556	17.000				치즈빵 메뉴 · 목표 3개					-	interface/ui-shift-aid-full-sent.png
+2340x1080	aid-gap	1.104	Menu	13	1	1	56.302	5.448	17.000		192→144골드 · 수요 4명 · 재료비 26골드 부족	적용하기		144골드 / 되돌리기	무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-gap.png
+2340x1080	aid-gap-view	1.104	Menu	12	1	1	56.302	5.448	17.000		치즈빵 메뉴 · 무료 반죽 1개 시작	반죽 시작			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-gap-view.png
+2340x1080	aid-gap-undo	1.104	Menu	13	1	1	56.302	5.448	17.000		192→144골드 · 수요 4명 · 재료비 26골드 부족	적용하기		144골드 / 되돌리기	무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-gap-undo.png
+2340x1080	aid-gap-sent	1.104	Floor	12	1	0	56.302	5.220	17.000				치즈빵 메뉴 · 무료 반죽 1개					-	interface/ui-shift-aid-gap-sent.png
+2340x1080	aid-space	1.104	Menu	13	1	1	56.302	5.448	17.000		192→144골드 · 수요 3명 · 진열 공간 필요	적용하기		144골드 / 되돌리기	진열 10개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-space.png
+2340x1080	aid-space-view	1.104	Menu	12	1	1	56.302	5.448	17.000		치즈빵 메뉴 · 진열 10개 · 수요 7명	적용하기			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-space-view.png
+2340x1080	aid-space-undo	1.104	Menu	13	1	1	56.302	5.448	17.000		192→144골드 · 수요 3명 · 진열 공간 필요	적용하기		144골드 / 되돌리기	진열 10개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-space-undo.png
+2340x1080	aid-space-sent	1.104	Advice	8	1	0	56.302	5.556	17.000				치즈빵 메뉴 · 목표 3개					-	interface/ui-shift-aid-space-sent.png
+2340x1080	aid-pantry	1.104	Menu	12	1	1	56.302	5.448	17.000		딸기 케이크 수요 9명 · 재료비 1골드 부족	적용하기			원가 18 / 초코 도넛	Post menu	on	-	interface/ui-shift-aid-pantry.png
+2340x1080	aid-pantry-view	1.104	Menu	12	1	1	56.302	5.448	17.000		초코 도넛 메뉴 · 한 개 원가 18골드 · 수요 9명	보충 검토			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-pantry-view.png
+2340x1080	aid-pantry-offer	1.104	Supply	3	1	0	56.302	5.808	17.000		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.	목표 유지				Post goals	on	-	interface/ui-shift-aid-pantry-offer.png
+2340x1080	aid-pantry-offered	1.104	Supply	3	1	1	56.302	5.808	17.000		목표 1개씩 1종 · 판매 최대 0→9명 · 진열 여유 9칸	보충 적용				Post goals	on	-	interface/ui-shift-aid-pantry-offered.png
+2340x1080	aid-pantry-back	1.104	Menu	12	1	1	56.302	5.448	17.000		초코 도넛 메뉴 · 한 개 원가 18골드 · 수요 9명	보충 검토			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-pantry-back.png
+2340x1080	aid-pantry-refill	1.104	Supply	3	1	1	56.302	5.808	17.000		목표 1개씩 1종 · 판매 최대 0→9명 · 진열 여유 9칸	보충 적용				Post goals	on	-	interface/ui-shift-aid-pantry-refill.png
+2340x1080	aid-pantry-sent	1.104	Advice	8	1	0	56.302	5.556	17.000				초코 도넛 메뉴 · 목표 1개					-	interface/ui-shift-aid-pantry-sent.png
+2340x1080	aid-oven	1.104	Menu	12	1	1	56.302	5.448	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기			준비 중 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-oven.png
+2340x1080	aid-oven-view	1.104	Menu	12	1	1	56.302	5.448	17.000		치즈빵 메뉴 · 준비 중 1개 · 수요 9명	적용하기			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-oven-view.png
+2340x1080	aid-oven-sent	1.104	Advice	8	0	0	56.302	5.556	17.000				치즈빵 메뉴 · 목표 3개					-	interface/ui-shift-aid-oven-sent.png
+2340x1080	aid-keep	1.104	Menu	12	1	1	56.302	5.448	17.000		딸기 케이크 수요 7명 · 재료비 29골드 부족	적용하기			진열 1개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-keep.png
+2340x1080	aid-keep-view	1.104	Menu	12	1	1	56.302	5.448	17.000		현재 치즈빵 메뉴 · 진열 1개 · 수요 7명	메뉴 유지			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-keep-view.png
+2340x1080	aid-keep-undo	1.104	Menu	12	1	1	56.302	5.448	17.000		딸기 케이크 수요 7명 · 재료비 29골드 부족	적용하기			진열 1개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-keep-undo.png
+2340x1080	aid-keep-sent	1.104	Advice	8	0	0	56.302	5.808	17.000									-	interface/ui-shift-aid-keep-sent.png
+2340x1080	aid-manual	1.104	Menu	12	1	1	56.302	5.448	17.000		딸기 케이크 수요 9명 · 재료비 1골드 부족	적용하기			원가 18 / 초코 도넛	Post menu	on	-	interface/ui-shift-aid-manual.png
+2340x1080	aid-manual-view	1.104	Menu	12	1	1	56.302	5.448	17.000		초코 도넛 메뉴 · 한 개 원가 18골드 · 직접 굽기	적용하기			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-manual-view.png
+2340x1080	aid-manual-sent	1.104	Advice	8	1	0	56.302	5.556	17.000				초코 도넛 메뉴 · 목표 0개					-	interface/ui-shift-aid-manual-sent.png
+2340x1080	aid-live	1.104	Menu	12	1	1	56.302	5.448	17.000		딸기 케이크 수요 8명 · 재료비 1골드 부족	적용하기			원가 18 / 초코 도넛	Post menu	on	-	interface/ui-shift-aid-live.png
+2340x1080	aid-live-view	1.104	Menu	12	1	1	56.302	5.448	17.000		초코 도넛 메뉴 · 한 개 원가 18골드 · 수요 8명	보충 검토			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-live-view.png
+2340x1080	aid-live-offer	1.104	Supply	3	1	0	56.302	5.808	17.000		보충 없이 최대 1명 · 빵을 누르면 목표가 1개가 돼요.	목표 유지				Post goals	on	-	interface/ui-shift-aid-live-offer.png
+2340x1080	aid-live-refill	1.104	Supply	3	1	1	56.302	5.808	17.000		목표 1개씩 1종 · 판매 최대 1→9명 · 진열 여유 6칸	보충 적용				Post goals	on	-	interface/ui-shift-aid-live-refill.png
+2340x1080	aid-live-sent	1.104	Advice	8	1	0	56.302	5.556	17.000				초코 도넛 메뉴 · 목표 1개					-	interface/ui-shift-aid-live-sent.png
+2340x1080	aid-menu	1.104	Menu	13	1	1	56.302	5.448	17.000		192→144골드 · 수요 4명 · 재료비 1골드 부족	적용하기		144골드 / 되돌리기	원가 18 / 초코 도넛	Post menu	on	-	interface/ui-shift-aid-menu.png
+2340x1080	aid-menu-view	1.104	Menu	12	1	1	56.302	5.448	17.000		초코 도넛 메뉴 · 한 개 원가 18골드 · 수요 9명	보충 검토			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-menu-view.png
+2340x1080	aid-menu-undo	1.104	Menu	13	1	1	56.302	5.448	17.000		192→144골드 · 수요 4명 · 재료비 1골드 부족	적용하기		144골드 / 되돌리기	원가 18 / 초코 도넛	Post menu	on	-	interface/ui-shift-aid-menu-undo.png
+2340x1080	aid-another	1.104	Menu	11	1	2	56.302	5.808	17.000		판매 최대 5→0명 · 이익 0 (-42) · 2종 목표 0개	보충 검토				Post menu	on	-	interface/ui-shift-aid-another.png
+2340x1080	aid-late	1.104	Menu	12	1	1	56.302	5.448	17.000		내일 딸기 케이크 수요 9명 · 재료비 25골드 부족	적용하기			진열 1개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-late.png
+2340x1080	aid-late-view	1.104	Menu	12	1	1	56.302	5.448	17.000		내일 치즈빵 메뉴 · 진열 1개 · 수요 9명	적용하기			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-late-view.png
+2340x1080	aid-late-sent	1.104	Advice	8	0	0	56.302	5.556	17.000				치즈빵 메뉴 · 목표 3개					-	interface/ui-shift-aid-late-sent.png
+2340x1080	aid-late-cash	1.104	Menu	11	1	1	56.302	5.808	17.000		내일 딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기				Post menu	on	-	interface/ui-shift-aid-late-cash.png
+2340x1080	aid-under	1.104	Menu	11	1	1	56.302	5.808	17.000		딸기 케이크 수요 9명 · 재료비 22골드 부족	적용하기				Post menu	on	-	interface/ui-shift-aid-under.png
+2340x1080	aid-first	1.104	Menu	5	1	1	56.302	5.448	17.000		크루아상 수요 4명 · 재료비 3골드 부족	적용하기			무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-first.png
+2340x1080	aid-first-view	1.104	Menu	5	1	1	56.302	5.448	17.000		치즈빵 메뉴 · 무료 반죽 1개 시작	반죽 시작			크루아상 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-first-view.png
+2340x1080	aid-first-undo	1.104	Menu	5	1	1	56.302	5.448	17.000		크루아상 수요 4명 · 재료비 3골드 부족	적용하기			무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-first-undo.png
+2340x1080	aid-first-sent	1.104	Floor	12	1	0	56.302	5.220	17.000				치즈빵 메뉴 · 무료 반죽 1개					-	interface/ui-shift-aid-first-sent.png
+2340x1080	aid-busy	1.104	Menu	11	1	1	56.302	5.808	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기				Post menu	on	-	interface/ui-shift-aid-busy.png
+2340x1080	aid-cashier	1.104	Menu	12	1	1	56.302	5.448	17.000		딸기 케이크 수요 11명 · 재료비 1골드 부족	적용하기			원가 18 / 초코 도넛	Post menu	on	-	interface/ui-shift-aid-cashier.png
+2340x1080	aid-cashier-view	1.104	Menu	12	1	1	56.302	5.448	17.000		초코 도넛 메뉴 · 한 개 원가 18골드 · 수요 11명	보충 검토			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-cashier-view.png
+2340x1080	aid-cashier-offer	1.104	Supply	3	1	0	56.302	5.808	17.000		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.	목표 유지				Post goals	on	-	interface/ui-shift-aid-cashier-offer.png
+2340x1080	aid-cashier-refill	1.104	Supply	3	1	1	56.302	5.808	17.000		목표 1개씩 1종 · 판매 최대 0→11명 · 진열 여유 9칸	보충 적용				Post goals	on	-	interface/ui-shift-aid-cashier-refill.png
+2340x1080	aid-cashier-sent	1.104	Advice	8	1	0	56.302	5.556	17.000				초코 도넛 메뉴 · 목표 1개					-	interface/ui-shift-aid-cashier-sent.png
+2360x1640	menu-high	1.366	Menu	10	1	1	56.014	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 검토		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-menu-high.png
+2360x1640	menu-trial	1.366	Menu	10	1	1	56.014	5.448	17.000		192→144골드 · 수요 4명 · 목표 0개	보충 검토		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-menu-trial.png
+2360x1640	menu-reset	1.366	Menu	10	1	1	56.014	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 검토		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-menu-reset.png
+2360x1640	menu-manual	1.366	Supply	4	1	0	56.014	5.448	17.000		192→144골드 · 수요 4명 · 빵을 눌러 보충	가격 적용		144골드 / 되돌리기		Post goals	on	-	interface/ui-shift-menu-manual.png
+2360x1640	menu-together	1.366	Supply	4	1	1	56.014	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	함께 적용		144골드 / 되돌리기		Post goals	on	-	interface/ui-shift-menu-together.png
+2360x1640	menu-back	1.366	Menu	10	1	1	56.014	5.448	17.000		192→144골드 · 수요 4명 · 목표 0개	보충 검토		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-menu-back.png
+2360x1640	menu-reopened	1.366	Menu	10	1	1	56.014	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 검토		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-menu-reopened.png
+2360x1640	menu-applied	1.366	Growth	6	0	1	56.014	7.782	17.000				딸기 케이크 144골드 · 목표 1개					-	interface/ui-shift-menu-applied.png
+2360x1640	menu-cash	1.366	Menu	10	1	1	56.014	5.448	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기			무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-menu-cash.png
+2360x1640	menu-room	1.366	Menu	10	1	1	56.014	5.448	17.000		딸기 케이크 수요 7명 · 진열 공간 필요	적용하기			진열 10개 / 치즈빵	Post menu	on	-	interface/ui-shift-menu-room.png
+2360x1640	quick-view	1.366	Menu	4	1	1	56.014	5.808	17.000		판매 최대 3→0명 · 이익 0 (-15) · 1종 목표 0개	보충 검토				Post menu	on	-	interface/ui-shift-quick-view.png
+2360x1640	quick-open	1.366	Supply	3	1	0	56.014	5.808	17.000		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.	목표 유지				Post goals	on	-	interface/ui-shift-quick-open.png
+2360x1640	quick-twice	1.366	Supply	3	1	0	56.014	5.808	17.000		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.	목표 유지	보충할 빵을 확인해요			Post goals	on	-	interface/ui-shift-quick-twice.png
+2360x1640	quick-third	1.366	Supply	3	1	0	56.014	5.808	17.000		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.	목표 유지	보충할 빵을 확인해요			Post goals	on	-	interface/ui-shift-quick-third.png
+2360x1640	quick-target	1.366	Supply	3	1	1	56.014	5.808	17.000		목표 1개씩 1종 · 판매 최대 0→4명 · 진열 여유 5칸	보충 적용				Post goals	on	-	interface/ui-shift-quick-target.png
+2360x1640	quick-sent	1.366	Advice	8	1	0	56.014	5.808	17.000				1종 · 목표 1개씩					-	interface/ui-shift-quick-sent.png
+2360x1640	aid-normal	1.366	Menu	12	1	1	56.014	5.448	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기			무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-normal.png
+2360x1640	aid-normal-view	1.366	Menu	12	1	1	56.014	5.448	17.000		치즈빵 메뉴 · 무료 반죽 1개 시작	반죽 시작			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-normal-view.png
+2360x1640	aid-normal-undo	1.366	Menu	12	1	1	56.014	5.448	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기			무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-normal-undo.png
+2360x1640	aid-normal-sent	1.366	Floor	12	1	0	56.014	5.220	17.000				치즈빵 메뉴 · 무료 반죽 1개					-	interface/ui-shift-aid-normal-sent.png
+2360x1640	aid-full	1.366	Menu	12	1	1	56.014	5.448	17.000		딸기 케이크 수요 7명 · 진열 공간 필요	적용하기			진열 10개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-full.png
+2360x1640	aid-full-view	1.366	Menu	12	1	1	56.014	5.448	17.000		치즈빵 메뉴 · 진열 10개 · 수요 7명	적용하기			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-full-view.png
+2360x1640	aid-full-undo	1.366	Menu	12	1	1	56.014	5.448	17.000		딸기 케이크 수요 7명 · 진열 공간 필요	적용하기			진열 10개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-full-undo.png
+2360x1640	aid-full-sent	1.366	Advice	8	1	0	56.014	5.808	17.000				치즈빵 메뉴 · 목표 3개					-	interface/ui-shift-aid-full-sent.png
+2360x1640	aid-gap	1.366	Menu	13	1	1	56.014	5.448	17.000		192→144골드 · 수요 4명 · 재료비 26골드 부족	적용하기		144골드 / 되돌리기	무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-gap.png
+2360x1640	aid-gap-view	1.366	Menu	12	1	1	56.014	5.448	17.000		치즈빵 메뉴 · 무료 반죽 1개 시작	반죽 시작			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-gap-view.png
+2360x1640	aid-gap-undo	1.366	Menu	13	1	1	56.014	5.448	17.000		192→144골드 · 수요 4명 · 재료비 26골드 부족	적용하기		144골드 / 되돌리기	무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-gap-undo.png
+2360x1640	aid-gap-sent	1.366	Floor	12	1	0	56.014	5.220	17.000				치즈빵 메뉴 · 무료 반죽 1개					-	interface/ui-shift-aid-gap-sent.png
+2360x1640	aid-space	1.366	Menu	13	1	1	56.014	5.448	17.000		192→144골드 · 수요 3명 · 진열 공간 필요	적용하기		144골드 / 되돌리기	진열 10개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-space.png
+2360x1640	aid-space-view	1.366	Menu	12	1	1	56.014	5.448	17.000		치즈빵 메뉴 · 진열 10개 · 수요 7명	적용하기			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-space-view.png
+2360x1640	aid-space-undo	1.366	Menu	13	1	1	56.014	5.448	17.000		192→144골드 · 수요 3명 · 진열 공간 필요	적용하기		144골드 / 되돌리기	진열 10개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-space-undo.png
+2360x1640	aid-space-sent	1.366	Advice	8	1	0	56.014	5.808	17.000				치즈빵 메뉴 · 목표 3개					-	interface/ui-shift-aid-space-sent.png
+2360x1640	aid-pantry	1.366	Menu	12	1	1	56.014	5.448	17.000		딸기 케이크 수요 9명 · 재료비 1골드 부족	적용하기			원가 18 / 초코 도넛	Post menu	on	-	interface/ui-shift-aid-pantry.png
+2360x1640	aid-pantry-view	1.366	Menu	12	1	1	56.014	5.448	17.000		초코 도넛 메뉴 · 한 개 원가 18골드 · 수요 9명	보충 검토			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-pantry-view.png
+2360x1640	aid-pantry-offer	1.366	Supply	3	1	0	56.014	5.808	17.000		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.	목표 유지				Post goals	on	-	interface/ui-shift-aid-pantry-offer.png
+2360x1640	aid-pantry-offered	1.366	Supply	3	1	1	56.014	5.808	17.000		목표 1개씩 1종 · 판매 최대 0→9명 · 진열 여유 9칸	보충 적용				Post goals	on	-	interface/ui-shift-aid-pantry-offered.png
+2360x1640	aid-pantry-back	1.366	Menu	12	1	1	56.014	5.448	17.000		초코 도넛 메뉴 · 한 개 원가 18골드 · 수요 9명	보충 검토			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-pantry-back.png
+2360x1640	aid-pantry-refill	1.366	Supply	3	1	1	56.014	5.808	17.000		목표 1개씩 1종 · 판매 최대 0→9명 · 진열 여유 9칸	보충 적용				Post goals	on	-	interface/ui-shift-aid-pantry-refill.png
+2360x1640	aid-pantry-sent	1.366	Advice	8	1	0	56.014	5.808	17.000				초코 도넛 메뉴 · 목표 1개					-	interface/ui-shift-aid-pantry-sent.png
+2360x1640	aid-oven	1.366	Menu	12	1	1	56.014	5.448	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기			준비 중 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-oven.png
+2360x1640	aid-oven-view	1.366	Menu	12	1	1	56.014	5.448	17.000		치즈빵 메뉴 · 준비 중 1개 · 수요 9명	적용하기			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-oven-view.png
+2360x1640	aid-oven-sent	1.366	Advice	8	0	0	56.014	5.808	17.000				치즈빵 메뉴 · 목표 3개					-	interface/ui-shift-aid-oven-sent.png
+2360x1640	aid-keep	1.366	Menu	12	1	1	56.014	5.448	17.000		딸기 케이크 수요 7명 · 재료비 29골드 부족	적용하기			진열 1개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-keep.png
+2360x1640	aid-keep-view	1.366	Menu	12	1	1	56.014	5.448	17.000		현재 치즈빵 메뉴 · 진열 1개 · 수요 7명	메뉴 유지			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-keep-view.png
+2360x1640	aid-keep-undo	1.366	Menu	12	1	1	56.014	5.448	17.000		딸기 케이크 수요 7명 · 재료비 29골드 부족	적용하기			진열 1개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-keep-undo.png
+2360x1640	aid-keep-sent	1.366	Advice	8	0	0	56.014	5.808	17.000									-	interface/ui-shift-aid-keep-sent.png
+2360x1640	aid-manual	1.366	Menu	12	1	1	56.014	5.448	17.000		딸기 케이크 수요 9명 · 재료비 1골드 부족	적용하기			원가 18 / 초코 도넛	Post menu	on	-	interface/ui-shift-aid-manual.png
+2360x1640	aid-manual-view	1.366	Menu	12	1	1	56.014	5.448	17.000		초코 도넛 메뉴 · 한 개 원가 18골드 · 직접 굽기	적용하기			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-manual-view.png
+2360x1640	aid-manual-sent	1.366	Advice	8	1	0	56.014	5.808	17.000				초코 도넛 메뉴 · 목표 0개					-	interface/ui-shift-aid-manual-sent.png
+2360x1640	aid-live	1.366	Menu	12	1	1	56.014	5.448	17.000		딸기 케이크 수요 8명 · 재료비 1골드 부족	적용하기			원가 18 / 초코 도넛	Post menu	on	-	interface/ui-shift-aid-live.png
+2360x1640	aid-live-view	1.366	Menu	12	1	1	56.014	5.448	17.000		초코 도넛 메뉴 · 한 개 원가 18골드 · 수요 8명	보충 검토			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-live-view.png
+2360x1640	aid-live-offer	1.366	Supply	3	1	0	56.014	5.808	17.000		보충 없이 최대 1명 · 빵을 누르면 목표가 1개가 돼요.	목표 유지				Post goals	on	-	interface/ui-shift-aid-live-offer.png
+2360x1640	aid-live-refill	1.366	Supply	3	1	1	56.014	5.808	17.000		목표 1개씩 1종 · 판매 최대 1→9명 · 진열 여유 6칸	보충 적용				Post goals	on	-	interface/ui-shift-aid-live-refill.png
+2360x1640	aid-live-sent	1.366	Advice	8	1	0	56.014	5.808	17.000				초코 도넛 메뉴 · 목표 1개					-	interface/ui-shift-aid-live-sent.png
+2360x1640	aid-menu	1.366	Menu	13	1	1	56.014	5.448	17.000		192→144골드 · 수요 4명 · 재료비 1골드 부족	적용하기		144골드 / 되돌리기	원가 18 / 초코 도넛	Post menu	on	-	interface/ui-shift-aid-menu.png
+2360x1640	aid-menu-view	1.366	Menu	12	1	1	56.014	5.448	17.000		초코 도넛 메뉴 · 한 개 원가 18골드 · 수요 9명	보충 검토			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-menu-view.png
+2360x1640	aid-menu-undo	1.366	Menu	13	1	1	56.014	5.448	17.000		192→144골드 · 수요 4명 · 재료비 1골드 부족	적용하기		144골드 / 되돌리기	원가 18 / 초코 도넛	Post menu	on	-	interface/ui-shift-aid-menu-undo.png
+2360x1640	aid-another	1.366	Menu	11	1	2	56.014	5.808	17.000		판매 최대 5→0명 · 이익 0 (-42) · 2종 목표 0개	보충 검토				Post menu	on	-	interface/ui-shift-aid-another.png
+2360x1640	aid-late	1.366	Menu	12	1	1	56.014	5.448	17.000		내일 딸기 케이크 수요 9명 · 재료비 25골드 부족	적용하기			진열 1개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-late.png
+2360x1640	aid-late-view	1.366	Menu	12	1	1	56.014	5.448	17.000		내일 치즈빵 메뉴 · 진열 1개 · 수요 9명	적용하기			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-late-view.png
+2360x1640	aid-late-sent	1.366	Advice	8	0	0	56.014	5.808	17.000				치즈빵 메뉴 · 목표 3개					-	interface/ui-shift-aid-late-sent.png
+2360x1640	aid-late-cash	1.366	Menu	11	1	1	56.014	5.808	17.000		내일 딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기				Post menu	on	-	interface/ui-shift-aid-late-cash.png
+2360x1640	aid-under	1.366	Menu	11	1	1	56.014	5.808	17.000		딸기 케이크 수요 9명 · 재료비 22골드 부족	적용하기				Post menu	on	-	interface/ui-shift-aid-under.png
+2360x1640	aid-first	1.366	Menu	5	1	1	56.014	5.448	17.000		크루아상 수요 4명 · 재료비 3골드 부족	적용하기			무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-first.png
+2360x1640	aid-first-view	1.366	Menu	5	1	1	56.014	5.448	17.000		치즈빵 메뉴 · 무료 반죽 1개 시작	반죽 시작			크루아상 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-first-view.png
+2360x1640	aid-first-undo	1.366	Menu	5	1	1	56.014	5.448	17.000		크루아상 수요 4명 · 재료비 3골드 부족	적용하기			무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-first-undo.png
+2360x1640	aid-first-sent	1.366	Floor	12	1	0	56.014	5.220	17.000				치즈빵 메뉴 · 무료 반죽 1개					-	interface/ui-shift-aid-first-sent.png
+2360x1640	aid-busy	1.366	Menu	11	1	1	56.014	5.808	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기				Post menu	on	-	interface/ui-shift-aid-busy.png
+2360x1640	aid-cashier	1.366	Menu	12	1	1	56.014	5.448	17.000		딸기 케이크 수요 11명 · 재료비 1골드 부족	적용하기			원가 18 / 초코 도넛	Post menu	on	-	interface/ui-shift-aid-cashier.png
+2360x1640	aid-cashier-view	1.366	Menu	12	1	1	56.014	5.448	17.000		초코 도넛 메뉴 · 한 개 원가 18골드 · 수요 11명	보충 검토			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-cashier-view.png
+2360x1640	aid-cashier-offer	1.366	Supply	3	1	0	56.014	5.808	17.000		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.	목표 유지				Post goals	on	-	interface/ui-shift-aid-cashier-offer.png
+2360x1640	aid-cashier-refill	1.366	Supply	3	1	1	56.014	5.808	17.000		목표 1개씩 1종 · 판매 최대 0→11명 · 진열 여유 9칸	보충 적용				Post goals	on	-	interface/ui-shift-aid-cashier-refill.png
+2360x1640	aid-cashier-sent	1.366	Advice	8	1	0	56.014	5.808	17.000				초코 도넛 메뉴 · 목표 1개					-	interface/ui-shift-aid-cashier-sent.png
+2436x1125	menu-high	1.150	Menu	10	1	1	56.331	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 검토		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-menu-high.png
+2436x1125	menu-trial	1.150	Menu	10	1	1	56.331	5.448	17.000		192→144골드 · 수요 4명 · 목표 0개	보충 검토		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-menu-trial.png
+2436x1125	menu-reset	1.150	Menu	10	1	1	56.331	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 검토		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-menu-reset.png
+2436x1125	menu-manual	1.150	Supply	4	1	0	56.331	5.448	17.000		192→144골드 · 수요 4명 · 빵을 눌러 보충	가격 적용		144골드 / 되돌리기		Post goals	on	-	interface/ui-shift-menu-manual.png
+2436x1125	menu-together	1.150	Supply	4	1	1	56.331	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	함께 적용		144골드 / 되돌리기		Post goals	on	-	interface/ui-shift-menu-together.png
+2436x1125	menu-back	1.150	Menu	10	1	1	56.331	5.448	17.000		192→144골드 · 수요 4명 · 목표 0개	보충 검토		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-menu-back.png
+2436x1125	menu-reopened	1.150	Menu	10	1	1	56.331	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 검토		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-menu-reopened.png
+2436x1125	menu-applied	1.150	Growth	6	0	1	56.331	5.556	17.000				딸기 케이크 144골드 · 목표 1개					-	interface/ui-shift-menu-applied.png
+2436x1125	menu-cash	1.150	Menu	10	1	1	56.331	5.448	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기			무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-menu-cash.png
+2436x1125	menu-room	1.150	Menu	10	1	1	56.331	5.448	17.000		딸기 케이크 수요 7명 · 진열 공간 필요	적용하기			진열 10개 / 치즈빵	Post menu	on	-	interface/ui-shift-menu-room.png
+2436x1125	quick-view	1.150	Menu	4	1	1	56.331	5.808	17.000		판매 최대 3→0명 · 이익 0 (-15) · 1종 목표 0개	보충 검토				Post menu	on	-	interface/ui-shift-quick-view.png
+2436x1125	quick-open	1.150	Supply	3	1	0	56.331	5.808	17.000		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.	목표 유지				Post goals	on	-	interface/ui-shift-quick-open.png
+2436x1125	quick-twice	1.150	Supply	3	1	0	56.331	5.808	17.000		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.	목표 유지	보충할 빵을 확인해요			Post goals	on	-	interface/ui-shift-quick-twice.png
+2436x1125	quick-third	1.150	Supply	3	1	0	56.331	5.808	17.000		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.	목표 유지	보충할 빵을 확인해요			Post goals	on	-	interface/ui-shift-quick-third.png
+2436x1125	quick-target	1.150	Supply	3	1	1	56.331	5.808	17.000		목표 1개씩 1종 · 판매 최대 0→4명 · 진열 여유 5칸	보충 적용				Post goals	on	-	interface/ui-shift-quick-target.png
+2436x1125	quick-sent	1.150	Advice	8	1	0	56.331	5.556	17.000				1종 · 목표 1개씩					-	interface/ui-shift-quick-sent.png
+2436x1125	aid-normal	1.150	Menu	12	1	1	56.331	5.448	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기			무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-normal.png
+2436x1125	aid-normal-view	1.150	Menu	12	1	1	56.331	5.448	17.000		치즈빵 메뉴 · 무료 반죽 1개 시작	반죽 시작			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-normal-view.png
+2436x1125	aid-normal-undo	1.150	Menu	12	1	1	56.331	5.448	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기			무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-normal-undo.png
+2436x1125	aid-normal-sent	1.150	Floor	12	1	0	56.331	5.220	17.000				치즈빵 메뉴 · 무료 반죽 1개					-	interface/ui-shift-aid-normal-sent.png
+2436x1125	aid-full	1.150	Menu	12	1	1	56.331	5.448	17.000		딸기 케이크 수요 7명 · 진열 공간 필요	적용하기			진열 10개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-full.png
+2436x1125	aid-full-view	1.150	Menu	12	1	1	56.331	5.448	17.000		치즈빵 메뉴 · 진열 10개 · 수요 7명	적용하기			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-full-view.png
+2436x1125	aid-full-undo	1.150	Menu	12	1	1	56.331	5.448	17.000		딸기 케이크 수요 7명 · 진열 공간 필요	적용하기			진열 10개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-full-undo.png
+2436x1125	aid-full-sent	1.150	Advice	8	1	0	56.331	5.556	17.000				치즈빵 메뉴 · 목표 3개					-	interface/ui-shift-aid-full-sent.png
+2436x1125	aid-gap	1.150	Menu	13	1	1	56.331	5.448	17.000		192→144골드 · 수요 4명 · 재료비 26골드 부족	적용하기		144골드 / 되돌리기	무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-gap.png
+2436x1125	aid-gap-view	1.150	Menu	12	1	1	56.331	5.448	17.000		치즈빵 메뉴 · 무료 반죽 1개 시작	반죽 시작			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-gap-view.png
+2436x1125	aid-gap-undo	1.150	Menu	13	1	1	56.331	5.448	17.000		192→144골드 · 수요 4명 · 재료비 26골드 부족	적용하기		144골드 / 되돌리기	무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-gap-undo.png
+2436x1125	aid-gap-sent	1.150	Floor	12	1	0	56.331	5.220	17.000				치즈빵 메뉴 · 무료 반죽 1개					-	interface/ui-shift-aid-gap-sent.png
+2436x1125	aid-space	1.150	Menu	13	1	1	56.331	5.448	17.000		192→144골드 · 수요 3명 · 진열 공간 필요	적용하기		144골드 / 되돌리기	진열 10개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-space.png
+2436x1125	aid-space-view	1.150	Menu	12	1	1	56.331	5.448	17.000		치즈빵 메뉴 · 진열 10개 · 수요 7명	적용하기			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-space-view.png
+2436x1125	aid-space-undo	1.150	Menu	13	1	1	56.331	5.448	17.000		192→144골드 · 수요 3명 · 진열 공간 필요	적용하기		144골드 / 되돌리기	진열 10개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-space-undo.png
+2436x1125	aid-space-sent	1.150	Advice	8	1	0	56.331	5.556	17.000				치즈빵 메뉴 · 목표 3개					-	interface/ui-shift-aid-space-sent.png
+2436x1125	aid-pantry	1.150	Menu	12	1	1	56.331	5.448	17.000		딸기 케이크 수요 9명 · 재료비 1골드 부족	적용하기			원가 18 / 초코 도넛	Post menu	on	-	interface/ui-shift-aid-pantry.png
+2436x1125	aid-pantry-view	1.150	Menu	12	1	1	56.331	5.448	17.000		초코 도넛 메뉴 · 한 개 원가 18골드 · 수요 9명	보충 검토			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-pantry-view.png
+2436x1125	aid-pantry-offer	1.150	Supply	3	1	0	56.331	5.808	17.000		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.	목표 유지				Post goals	on	-	interface/ui-shift-aid-pantry-offer.png
+2436x1125	aid-pantry-offered	1.150	Supply	3	1	1	56.331	5.808	17.000		목표 1개씩 1종 · 판매 최대 0→9명 · 진열 여유 9칸	보충 적용				Post goals	on	-	interface/ui-shift-aid-pantry-offered.png
+2436x1125	aid-pantry-back	1.150	Menu	12	1	1	56.331	5.448	17.000		초코 도넛 메뉴 · 한 개 원가 18골드 · 수요 9명	보충 검토			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-pantry-back.png
+2436x1125	aid-pantry-refill	1.150	Supply	3	1	1	56.331	5.808	17.000		목표 1개씩 1종 · 판매 최대 0→9명 · 진열 여유 9칸	보충 적용				Post goals	on	-	interface/ui-shift-aid-pantry-refill.png
+2436x1125	aid-pantry-sent	1.150	Advice	8	1	0	56.331	5.556	17.000				초코 도넛 메뉴 · 목표 1개					-	interface/ui-shift-aid-pantry-sent.png
+2436x1125	aid-oven	1.150	Menu	12	1	1	56.331	5.448	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기			준비 중 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-oven.png
+2436x1125	aid-oven-view	1.150	Menu	12	1	1	56.331	5.448	17.000		치즈빵 메뉴 · 준비 중 1개 · 수요 9명	적용하기			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-oven-view.png
+2436x1125	aid-oven-sent	1.150	Advice	8	0	0	56.331	5.556	17.000				치즈빵 메뉴 · 목표 3개					-	interface/ui-shift-aid-oven-sent.png
+2436x1125	aid-keep	1.150	Menu	12	1	1	56.331	5.448	17.000		딸기 케이크 수요 7명 · 재료비 29골드 부족	적용하기			진열 1개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-keep.png
+2436x1125	aid-keep-view	1.150	Menu	12	1	1	56.331	5.448	17.000		현재 치즈빵 메뉴 · 진열 1개 · 수요 7명	메뉴 유지			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-keep-view.png
+2436x1125	aid-keep-undo	1.150	Menu	12	1	1	56.331	5.448	17.000		딸기 케이크 수요 7명 · 재료비 29골드 부족	적용하기			진열 1개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-keep-undo.png
+2436x1125	aid-keep-sent	1.150	Advice	8	0	0	56.331	5.808	17.000									-	interface/ui-shift-aid-keep-sent.png
+2436x1125	aid-manual	1.150	Menu	12	1	1	56.331	5.448	17.000		딸기 케이크 수요 9명 · 재료비 1골드 부족	적용하기			원가 18 / 초코 도넛	Post menu	on	-	interface/ui-shift-aid-manual.png
+2436x1125	aid-manual-view	1.150	Menu	12	1	1	56.331	5.448	17.000		초코 도넛 메뉴 · 한 개 원가 18골드 · 직접 굽기	적용하기			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-manual-view.png
+2436x1125	aid-manual-sent	1.150	Advice	8	1	0	56.331	5.556	17.000				초코 도넛 메뉴 · 목표 0개					-	interface/ui-shift-aid-manual-sent.png
+2436x1125	aid-live	1.150	Menu	12	1	1	56.331	5.448	17.000		딸기 케이크 수요 8명 · 재료비 1골드 부족	적용하기			원가 18 / 초코 도넛	Post menu	on	-	interface/ui-shift-aid-live.png
+2436x1125	aid-live-view	1.150	Menu	12	1	1	56.331	5.448	17.000		초코 도넛 메뉴 · 한 개 원가 18골드 · 수요 8명	보충 검토			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-live-view.png
+2436x1125	aid-live-offer	1.150	Supply	3	1	0	56.331	5.808	17.000		보충 없이 최대 1명 · 빵을 누르면 목표가 1개가 돼요.	목표 유지				Post goals	on	-	interface/ui-shift-aid-live-offer.png
+2436x1125	aid-live-refill	1.150	Supply	3	1	1	56.331	5.808	17.000		목표 1개씩 1종 · 판매 최대 1→9명 · 진열 여유 6칸	보충 적용				Post goals	on	-	interface/ui-shift-aid-live-refill.png
+2436x1125	aid-live-sent	1.150	Advice	8	1	0	56.331	5.556	17.000				초코 도넛 메뉴 · 목표 1개					-	interface/ui-shift-aid-live-sent.png
+2436x1125	aid-menu	1.150	Menu	13	1	1	56.331	5.448	17.000		192→144골드 · 수요 4명 · 재료비 1골드 부족	적용하기		144골드 / 되돌리기	원가 18 / 초코 도넛	Post menu	on	-	interface/ui-shift-aid-menu.png
+2436x1125	aid-menu-view	1.150	Menu	12	1	1	56.331	5.448	17.000		초코 도넛 메뉴 · 한 개 원가 18골드 · 수요 9명	보충 검토			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-menu-view.png
+2436x1125	aid-menu-undo	1.150	Menu	13	1	1	56.331	5.448	17.000		192→144골드 · 수요 4명 · 재료비 1골드 부족	적용하기		144골드 / 되돌리기	원가 18 / 초코 도넛	Post menu	on	-	interface/ui-shift-aid-menu-undo.png
+2436x1125	aid-another	1.150	Menu	11	1	2	56.331	5.808	17.000		판매 최대 5→0명 · 이익 0 (-42) · 2종 목표 0개	보충 검토				Post menu	on	-	interface/ui-shift-aid-another.png
+2436x1125	aid-late	1.150	Menu	12	1	1	56.331	5.448	17.000		내일 딸기 케이크 수요 9명 · 재료비 25골드 부족	적용하기			진열 1개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-late.png
+2436x1125	aid-late-view	1.150	Menu	12	1	1	56.331	5.448	17.000		내일 치즈빵 메뉴 · 진열 1개 · 수요 9명	적용하기			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-late-view.png
+2436x1125	aid-late-sent	1.150	Advice	8	0	0	56.331	5.556	17.000				치즈빵 메뉴 · 목표 3개					-	interface/ui-shift-aid-late-sent.png
+2436x1125	aid-late-cash	1.150	Menu	11	1	1	56.331	5.808	17.000		내일 딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기				Post menu	on	-	interface/ui-shift-aid-late-cash.png
+2436x1125	aid-under	1.150	Menu	11	1	1	56.331	5.808	17.000		딸기 케이크 수요 9명 · 재료비 22골드 부족	적용하기				Post menu	on	-	interface/ui-shift-aid-under.png
+2436x1125	aid-first	1.150	Menu	5	1	1	56.331	5.448	17.000		크루아상 수요 4명 · 재료비 3골드 부족	적용하기			무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-first.png
+2436x1125	aid-first-view	1.150	Menu	5	1	1	56.331	5.448	17.000		치즈빵 메뉴 · 무료 반죽 1개 시작	반죽 시작			크루아상 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-first-view.png
+2436x1125	aid-first-undo	1.150	Menu	5	1	1	56.331	5.448	17.000		크루아상 수요 4명 · 재료비 3골드 부족	적용하기			무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-first-undo.png
+2436x1125	aid-first-sent	1.150	Floor	12	1	0	56.331	5.220	17.000				치즈빵 메뉴 · 무료 반죽 1개					-	interface/ui-shift-aid-first-sent.png
+2436x1125	aid-busy	1.150	Menu	11	1	1	56.331	5.808	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기				Post menu	on	-	interface/ui-shift-aid-busy.png
+2436x1125	aid-cashier	1.150	Menu	12	1	1	56.331	5.448	17.000		딸기 케이크 수요 11명 · 재료비 1골드 부족	적용하기			원가 18 / 초코 도넛	Post menu	on	-	interface/ui-shift-aid-cashier.png
+2436x1125	aid-cashier-view	1.150	Menu	12	1	1	56.331	5.448	17.000		초코 도넛 메뉴 · 한 개 원가 18골드 · 수요 11명	보충 검토			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-cashier-view.png
+2436x1125	aid-cashier-offer	1.150	Supply	3	1	0	56.331	5.808	17.000		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.	목표 유지				Post goals	on	-	interface/ui-shift-aid-cashier-offer.png
+2436x1125	aid-cashier-refill	1.150	Supply	3	1	1	56.331	5.808	17.000		목표 1개씩 1종 · 판매 최대 0→11명 · 진열 여유 9칸	보충 적용				Post goals	on	-	interface/ui-shift-aid-cashier-refill.png
+2436x1125	aid-cashier-sent	1.150	Advice	8	1	0	56.331	5.556	17.000				초코 도넛 메뉴 · 목표 1개					-	interface/ui-shift-aid-cashier-sent.png
+2556x1179	menu-high	1.206	Menu	10	1	1	56.258	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 검토		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-menu-high.png
+2556x1179	menu-trial	1.206	Menu	10	1	1	56.258	5.448	17.000		192→144골드 · 수요 4명 · 목표 0개	보충 검토		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-menu-trial.png
+2556x1179	menu-reset	1.206	Menu	10	1	1	56.258	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 검토		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-menu-reset.png
+2556x1179	menu-manual	1.206	Supply	4	1	0	56.258	5.448	17.000		192→144골드 · 수요 4명 · 빵을 눌러 보충	가격 적용		144골드 / 되돌리기		Post goals	on	-	interface/ui-shift-menu-manual.png
+2556x1179	menu-together	1.206	Supply	4	1	1	56.258	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	함께 적용		144골드 / 되돌리기		Post goals	on	-	interface/ui-shift-menu-together.png
+2556x1179	menu-back	1.206	Menu	10	1	1	56.258	5.448	17.000		192→144골드 · 수요 4명 · 목표 0개	보충 검토		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-menu-back.png
+2556x1179	menu-reopened	1.206	Menu	10	1	1	56.258	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 검토		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-menu-reopened.png
+2556x1179	menu-applied	1.206	Growth	6	0	1	56.258	5.556	17.000				딸기 케이크 144골드 · 목표 1개					-	interface/ui-shift-menu-applied.png
+2556x1179	menu-cash	1.206	Menu	10	1	1	56.258	5.448	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기			무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-menu-cash.png
+2556x1179	menu-room	1.206	Menu	10	1	1	56.258	5.448	17.000		딸기 케이크 수요 7명 · 진열 공간 필요	적용하기			진열 10개 / 치즈빵	Post menu	on	-	interface/ui-shift-menu-room.png
+2556x1179	quick-view	1.206	Menu	4	1	1	56.258	5.808	17.000		판매 최대 3→0명 · 이익 0 (-15) · 1종 목표 0개	보충 검토				Post menu	on	-	interface/ui-shift-quick-view.png
+2556x1179	quick-open	1.206	Supply	3	1	0	56.258	5.808	17.000		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.	목표 유지				Post goals	on	-	interface/ui-shift-quick-open.png
+2556x1179	quick-twice	1.206	Supply	3	1	0	56.258	5.808	17.000		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.	목표 유지	보충할 빵을 확인해요			Post goals	on	-	interface/ui-shift-quick-twice.png
+2556x1179	quick-third	1.206	Supply	3	1	0	56.258	5.808	17.000		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.	목표 유지	보충할 빵을 확인해요			Post goals	on	-	interface/ui-shift-quick-third.png
+2556x1179	quick-target	1.206	Supply	3	1	1	56.258	5.808	17.000		목표 1개씩 1종 · 판매 최대 0→4명 · 진열 여유 5칸	보충 적용				Post goals	on	-	interface/ui-shift-quick-target.png
+2556x1179	quick-sent	1.206	Advice	8	1	0	56.258	5.556	17.000				1종 · 목표 1개씩					-	interface/ui-shift-quick-sent.png
+2556x1179	aid-normal	1.206	Menu	12	1	1	56.258	5.448	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기			무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-normal.png
+2556x1179	aid-normal-view	1.206	Menu	12	1	1	56.258	5.448	17.000		치즈빵 메뉴 · 무료 반죽 1개 시작	반죽 시작			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-normal-view.png
+2556x1179	aid-normal-undo	1.206	Menu	12	1	1	56.258	5.448	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기			무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-normal-undo.png
+2556x1179	aid-normal-sent	1.206	Floor	12	1	0	56.258	5.220	17.000				치즈빵 메뉴 · 무료 반죽 1개					-	interface/ui-shift-aid-normal-sent.png
+2556x1179	aid-full	1.206	Menu	12	1	1	56.258	5.448	17.000		딸기 케이크 수요 7명 · 진열 공간 필요	적용하기			진열 10개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-full.png
+2556x1179	aid-full-view	1.206	Menu	12	1	1	56.258	5.448	17.000		치즈빵 메뉴 · 진열 10개 · 수요 7명	적용하기			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-full-view.png
+2556x1179	aid-full-undo	1.206	Menu	12	1	1	56.258	5.448	17.000		딸기 케이크 수요 7명 · 진열 공간 필요	적용하기			진열 10개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-full-undo.png
+2556x1179	aid-full-sent	1.206	Advice	8	1	0	56.258	5.556	17.000				치즈빵 메뉴 · 목표 3개					-	interface/ui-shift-aid-full-sent.png
+2556x1179	aid-gap	1.206	Menu	13	1	1	56.258	5.448	17.000		192→144골드 · 수요 4명 · 재료비 26골드 부족	적용하기		144골드 / 되돌리기	무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-gap.png
+2556x1179	aid-gap-view	1.206	Menu	12	1	1	56.258	5.448	17.000		치즈빵 메뉴 · 무료 반죽 1개 시작	반죽 시작			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-gap-view.png
+2556x1179	aid-gap-undo	1.206	Menu	13	1	1	56.258	5.448	17.000		192→144골드 · 수요 4명 · 재료비 26골드 부족	적용하기		144골드 / 되돌리기	무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-gap-undo.png
+2556x1179	aid-gap-sent	1.206	Floor	12	1	0	56.258	5.220	17.000				치즈빵 메뉴 · 무료 반죽 1개					-	interface/ui-shift-aid-gap-sent.png
+2556x1179	aid-space	1.206	Menu	13	1	1	56.258	5.448	17.000		192→144골드 · 수요 3명 · 진열 공간 필요	적용하기		144골드 / 되돌리기	진열 10개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-space.png
+2556x1179	aid-space-view	1.206	Menu	12	1	1	56.258	5.448	17.000		치즈빵 메뉴 · 진열 10개 · 수요 7명	적용하기			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-space-view.png
+2556x1179	aid-space-undo	1.206	Menu	13	1	1	56.258	5.448	17.000		192→144골드 · 수요 3명 · 진열 공간 필요	적용하기		144골드 / 되돌리기	진열 10개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-space-undo.png
+2556x1179	aid-space-sent	1.206	Advice	8	1	0	56.258	5.556	17.000				치즈빵 메뉴 · 목표 3개					-	interface/ui-shift-aid-space-sent.png
+2556x1179	aid-pantry	1.206	Menu	12	1	1	56.258	5.448	17.000		딸기 케이크 수요 9명 · 재료비 1골드 부족	적용하기			원가 18 / 초코 도넛	Post menu	on	-	interface/ui-shift-aid-pantry.png
+2556x1179	aid-pantry-view	1.206	Menu	12	1	1	56.258	5.448	17.000		초코 도넛 메뉴 · 한 개 원가 18골드 · 수요 9명	보충 검토			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-pantry-view.png
+2556x1179	aid-pantry-offer	1.206	Supply	3	1	0	56.258	5.808	17.000		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.	목표 유지				Post goals	on	-	interface/ui-shift-aid-pantry-offer.png
+2556x1179	aid-pantry-offered	1.206	Supply	3	1	1	56.258	5.808	17.000		목표 1개씩 1종 · 판매 최대 0→9명 · 진열 여유 9칸	보충 적용				Post goals	on	-	interface/ui-shift-aid-pantry-offered.png
+2556x1179	aid-pantry-back	1.206	Menu	12	1	1	56.258	5.448	17.000		초코 도넛 메뉴 · 한 개 원가 18골드 · 수요 9명	보충 검토			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-pantry-back.png
+2556x1179	aid-pantry-refill	1.206	Supply	3	1	1	56.258	5.808	17.000		목표 1개씩 1종 · 판매 최대 0→9명 · 진열 여유 9칸	보충 적용				Post goals	on	-	interface/ui-shift-aid-pantry-refill.png
+2556x1179	aid-pantry-sent	1.206	Advice	8	1	0	56.258	5.556	17.000				초코 도넛 메뉴 · 목표 1개					-	interface/ui-shift-aid-pantry-sent.png
+2556x1179	aid-oven	1.206	Menu	12	1	1	56.258	5.448	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기			준비 중 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-oven.png
+2556x1179	aid-oven-view	1.206	Menu	12	1	1	56.258	5.448	17.000		치즈빵 메뉴 · 준비 중 1개 · 수요 9명	적용하기			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-oven-view.png
+2556x1179	aid-oven-sent	1.206	Advice	8	0	0	56.258	5.556	17.000				치즈빵 메뉴 · 목표 3개					-	interface/ui-shift-aid-oven-sent.png
+2556x1179	aid-keep	1.206	Menu	12	1	1	56.258	5.448	17.000		딸기 케이크 수요 7명 · 재료비 29골드 부족	적용하기			진열 1개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-keep.png
+2556x1179	aid-keep-view	1.206	Menu	12	1	1	56.258	5.448	17.000		현재 치즈빵 메뉴 · 진열 1개 · 수요 7명	메뉴 유지			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-keep-view.png
+2556x1179	aid-keep-undo	1.206	Menu	12	1	1	56.258	5.448	17.000		딸기 케이크 수요 7명 · 재료비 29골드 부족	적용하기			진열 1개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-keep-undo.png
+2556x1179	aid-keep-sent	1.206	Advice	8	0	0	56.258	5.808	17.000									-	interface/ui-shift-aid-keep-sent.png
+2556x1179	aid-manual	1.206	Menu	12	1	1	56.258	5.448	17.000		딸기 케이크 수요 9명 · 재료비 1골드 부족	적용하기			원가 18 / 초코 도넛	Post menu	on	-	interface/ui-shift-aid-manual.png
+2556x1179	aid-manual-view	1.206	Menu	12	1	1	56.258	5.448	17.000		초코 도넛 메뉴 · 한 개 원가 18골드 · 직접 굽기	적용하기			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-manual-view.png
+2556x1179	aid-manual-sent	1.206	Advice	8	1	0	56.258	5.556	17.000				초코 도넛 메뉴 · 목표 0개					-	interface/ui-shift-aid-manual-sent.png
+2556x1179	aid-live	1.206	Menu	12	1	1	56.258	5.448	17.000		딸기 케이크 수요 8명 · 재료비 1골드 부족	적용하기			원가 18 / 초코 도넛	Post menu	on	-	interface/ui-shift-aid-live.png
+2556x1179	aid-live-view	1.206	Menu	12	1	1	56.258	5.448	17.000		초코 도넛 메뉴 · 한 개 원가 18골드 · 수요 8명	보충 검토			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-live-view.png
+2556x1179	aid-live-offer	1.206	Supply	3	1	0	56.258	5.808	17.000		보충 없이 최대 1명 · 빵을 누르면 목표가 1개가 돼요.	목표 유지				Post goals	on	-	interface/ui-shift-aid-live-offer.png
+2556x1179	aid-live-refill	1.206	Supply	3	1	1	56.258	5.808	17.000		목표 1개씩 1종 · 판매 최대 1→9명 · 진열 여유 6칸	보충 적용				Post goals	on	-	interface/ui-shift-aid-live-refill.png
+2556x1179	aid-live-sent	1.206	Advice	8	1	0	56.258	5.556	17.000				초코 도넛 메뉴 · 목표 1개					-	interface/ui-shift-aid-live-sent.png
+2556x1179	aid-menu	1.206	Menu	13	1	1	56.258	5.448	17.000		192→144골드 · 수요 4명 · 재료비 1골드 부족	적용하기		144골드 / 되돌리기	원가 18 / 초코 도넛	Post menu	on	-	interface/ui-shift-aid-menu.png
+2556x1179	aid-menu-view	1.206	Menu	12	1	1	56.258	5.448	17.000		초코 도넛 메뉴 · 한 개 원가 18골드 · 수요 9명	보충 검토			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-menu-view.png
+2556x1179	aid-menu-undo	1.206	Menu	13	1	1	56.258	5.448	17.000		192→144골드 · 수요 4명 · 재료비 1골드 부족	적용하기		144골드 / 되돌리기	원가 18 / 초코 도넛	Post menu	on	-	interface/ui-shift-aid-menu-undo.png
+2556x1179	aid-another	1.206	Menu	11	1	2	56.258	5.808	17.000		판매 최대 5→0명 · 이익 0 (-42) · 2종 목표 0개	보충 검토				Post menu	on	-	interface/ui-shift-aid-another.png
+2556x1179	aid-late	1.206	Menu	12	1	1	56.258	5.448	17.000		내일 딸기 케이크 수요 9명 · 재료비 25골드 부족	적용하기			진열 1개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-late.png
+2556x1179	aid-late-view	1.206	Menu	12	1	1	56.258	5.448	17.000		내일 치즈빵 메뉴 · 진열 1개 · 수요 9명	적용하기			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-late-view.png
+2556x1179	aid-late-sent	1.206	Advice	8	0	0	56.258	5.556	17.000				치즈빵 메뉴 · 목표 3개					-	interface/ui-shift-aid-late-sent.png
+2556x1179	aid-late-cash	1.206	Menu	11	1	1	56.258	5.808	17.000		내일 딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기				Post menu	on	-	interface/ui-shift-aid-late-cash.png
+2556x1179	aid-under	1.206	Menu	11	1	1	56.258	5.808	17.000		딸기 케이크 수요 9명 · 재료비 22골드 부족	적용하기				Post menu	on	-	interface/ui-shift-aid-under.png
+2556x1179	aid-first	1.206	Menu	5	1	1	56.258	5.448	17.000		크루아상 수요 4명 · 재료비 3골드 부족	적용하기			무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-first.png
+2556x1179	aid-first-view	1.206	Menu	5	1	1	56.258	5.448	17.000		치즈빵 메뉴 · 무료 반죽 1개 시작	반죽 시작			크루아상 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-first-view.png
+2556x1179	aid-first-undo	1.206	Menu	5	1	1	56.258	5.448	17.000		크루아상 수요 4명 · 재료비 3골드 부족	적용하기			무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-first-undo.png
+2556x1179	aid-first-sent	1.206	Floor	12	1	0	56.258	5.220	17.000				치즈빵 메뉴 · 무료 반죽 1개					-	interface/ui-shift-aid-first-sent.png
+2556x1179	aid-busy	1.206	Menu	11	1	1	56.258	5.808	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기				Post menu	on	-	interface/ui-shift-aid-busy.png
+2556x1179	aid-cashier	1.206	Menu	12	1	1	56.258	5.448	17.000		딸기 케이크 수요 11명 · 재료비 1골드 부족	적용하기			원가 18 / 초코 도넛	Post menu	on	-	interface/ui-shift-aid-cashier.png
+2556x1179	aid-cashier-view	1.206	Menu	12	1	1	56.258	5.448	17.000		초코 도넛 메뉴 · 한 개 원가 18골드 · 수요 11명	보충 검토			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-cashier-view.png
+2556x1179	aid-cashier-offer	1.206	Supply	3	1	0	56.258	5.808	17.000		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.	목표 유지				Post goals	on	-	interface/ui-shift-aid-cashier-offer.png
+2556x1179	aid-cashier-refill	1.206	Supply	3	1	1	56.258	5.808	17.000		목표 1개씩 1종 · 판매 최대 0→11명 · 진열 여유 9칸	보충 적용				Post goals	on	-	interface/ui-shift-aid-cashier-refill.png
+2556x1179	aid-cashier-sent	1.206	Advice	8	1	0	56.258	5.556	17.000				초코 도넛 메뉴 · 목표 1개					-	interface/ui-shift-aid-cashier-sent.png
+2622x1206	menu-high	1.235	Menu	10	1	1	56.393	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 검토		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-menu-high.png
+2622x1206	menu-trial	1.235	Menu	10	1	1	56.393	5.448	17.000		192→144골드 · 수요 4명 · 목표 0개	보충 검토		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-menu-trial.png
+2622x1206	menu-reset	1.235	Menu	10	1	1	56.393	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 검토		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-menu-reset.png
+2622x1206	menu-manual	1.235	Supply	4	1	0	56.393	5.448	17.000		192→144골드 · 수요 4명 · 빵을 눌러 보충	가격 적용		144골드 / 되돌리기		Post goals	on	-	interface/ui-shift-menu-manual.png
+2622x1206	menu-together	1.235	Supply	4	1	1	56.393	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	함께 적용		144골드 / 되돌리기		Post goals	on	-	interface/ui-shift-menu-together.png
+2622x1206	menu-back	1.235	Menu	10	1	1	56.393	5.448	17.000		192→144골드 · 수요 4명 · 목표 0개	보충 검토		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-menu-back.png
+2622x1206	menu-reopened	1.235	Menu	10	1	1	56.393	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 검토		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-menu-reopened.png
+2622x1206	menu-applied	1.235	Growth	6	0	1	56.393	5.556	17.000				딸기 케이크 144골드 · 목표 1개					-	interface/ui-shift-menu-applied.png
+2622x1206	menu-cash	1.235	Menu	10	1	1	56.393	5.448	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기			무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-menu-cash.png
+2622x1206	menu-room	1.235	Menu	10	1	1	56.393	5.448	17.000		딸기 케이크 수요 7명 · 진열 공간 필요	적용하기			진열 10개 / 치즈빵	Post menu	on	-	interface/ui-shift-menu-room.png
+2622x1206	quick-view	1.235	Menu	4	1	1	56.393	5.808	17.000		판매 최대 3→0명 · 이익 0 (-15) · 1종 목표 0개	보충 검토				Post menu	on	-	interface/ui-shift-quick-view.png
+2622x1206	quick-open	1.235	Supply	3	1	0	56.393	5.808	17.000		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.	목표 유지				Post goals	on	-	interface/ui-shift-quick-open.png
+2622x1206	quick-twice	1.235	Supply	3	1	0	56.393	5.808	17.000		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.	목표 유지	보충할 빵을 확인해요			Post goals	on	-	interface/ui-shift-quick-twice.png
+2622x1206	quick-third	1.235	Supply	3	1	0	56.393	5.808	17.000		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.	목표 유지	보충할 빵을 확인해요			Post goals	on	-	interface/ui-shift-quick-third.png
+2622x1206	quick-target	1.235	Supply	3	1	1	56.393	5.808	17.000		목표 1개씩 1종 · 판매 최대 0→4명 · 진열 여유 5칸	보충 적용				Post goals	on	-	interface/ui-shift-quick-target.png
+2622x1206	quick-sent	1.235	Advice	8	1	0	56.393	5.556	17.000				1종 · 목표 1개씩					-	interface/ui-shift-quick-sent.png
+2622x1206	aid-normal	1.235	Menu	12	1	1	56.393	5.448	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기			무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-normal.png
+2622x1206	aid-normal-view	1.235	Menu	12	1	1	56.393	5.448	17.000		치즈빵 메뉴 · 무료 반죽 1개 시작	반죽 시작			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-normal-view.png
+2622x1206	aid-normal-undo	1.235	Menu	12	1	1	56.393	5.448	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기			무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-normal-undo.png
+2622x1206	aid-normal-sent	1.235	Floor	12	1	0	56.393	5.220	17.000				치즈빵 메뉴 · 무료 반죽 1개					-	interface/ui-shift-aid-normal-sent.png
+2622x1206	aid-full	1.235	Menu	12	1	1	56.393	5.448	17.000		딸기 케이크 수요 7명 · 진열 공간 필요	적용하기			진열 10개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-full.png
+2622x1206	aid-full-view	1.235	Menu	12	1	1	56.393	5.448	17.000		치즈빵 메뉴 · 진열 10개 · 수요 7명	적용하기			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-full-view.png
+2622x1206	aid-full-undo	1.235	Menu	12	1	1	56.393	5.448	17.000		딸기 케이크 수요 7명 · 진열 공간 필요	적용하기			진열 10개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-full-undo.png
+2622x1206	aid-full-sent	1.235	Advice	8	1	0	56.393	5.556	17.000				치즈빵 메뉴 · 목표 3개					-	interface/ui-shift-aid-full-sent.png
+2622x1206	aid-gap	1.235	Menu	13	1	1	56.393	5.448	17.000		192→144골드 · 수요 4명 · 재료비 26골드 부족	적용하기		144골드 / 되돌리기	무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-gap.png
+2622x1206	aid-gap-view	1.235	Menu	12	1	1	56.393	5.448	17.000		치즈빵 메뉴 · 무료 반죽 1개 시작	반죽 시작			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-gap-view.png
+2622x1206	aid-gap-undo	1.235	Menu	13	1	1	56.393	5.448	17.000		192→144골드 · 수요 4명 · 재료비 26골드 부족	적용하기		144골드 / 되돌리기	무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-gap-undo.png
+2622x1206	aid-gap-sent	1.235	Floor	12	1	0	56.393	5.220	17.000				치즈빵 메뉴 · 무료 반죽 1개					-	interface/ui-shift-aid-gap-sent.png
+2622x1206	aid-space	1.235	Menu	13	1	1	56.393	5.448	17.000		192→144골드 · 수요 3명 · 진열 공간 필요	적용하기		144골드 / 되돌리기	진열 10개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-space.png
+2622x1206	aid-space-view	1.235	Menu	12	1	1	56.393	5.448	17.000		치즈빵 메뉴 · 진열 10개 · 수요 7명	적용하기			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-space-view.png
+2622x1206	aid-space-undo	1.235	Menu	13	1	1	56.393	5.448	17.000		192→144골드 · 수요 3명 · 진열 공간 필요	적용하기		144골드 / 되돌리기	진열 10개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-space-undo.png
+2622x1206	aid-space-sent	1.235	Advice	8	1	0	56.393	5.556	17.000				치즈빵 메뉴 · 목표 3개					-	interface/ui-shift-aid-space-sent.png
+2622x1206	aid-pantry	1.235	Menu	12	1	1	56.393	5.448	17.000		딸기 케이크 수요 9명 · 재료비 1골드 부족	적용하기			원가 18 / 초코 도넛	Post menu	on	-	interface/ui-shift-aid-pantry.png
+2622x1206	aid-pantry-view	1.235	Menu	12	1	1	56.393	5.448	17.000		초코 도넛 메뉴 · 한 개 원가 18골드 · 수요 9명	보충 검토			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-pantry-view.png
+2622x1206	aid-pantry-offer	1.235	Supply	3	1	0	56.393	5.808	17.000		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.	목표 유지				Post goals	on	-	interface/ui-shift-aid-pantry-offer.png
+2622x1206	aid-pantry-offered	1.235	Supply	3	1	1	56.393	5.808	17.000		목표 1개씩 1종 · 판매 최대 0→9명 · 진열 여유 9칸	보충 적용				Post goals	on	-	interface/ui-shift-aid-pantry-offered.png
+2622x1206	aid-pantry-back	1.235	Menu	12	1	1	56.393	5.448	17.000		초코 도넛 메뉴 · 한 개 원가 18골드 · 수요 9명	보충 검토			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-pantry-back.png
+2622x1206	aid-pantry-refill	1.235	Supply	3	1	1	56.393	5.808	17.000		목표 1개씩 1종 · 판매 최대 0→9명 · 진열 여유 9칸	보충 적용				Post goals	on	-	interface/ui-shift-aid-pantry-refill.png
+2622x1206	aid-pantry-sent	1.235	Advice	8	1	0	56.393	5.556	17.000				초코 도넛 메뉴 · 목표 1개					-	interface/ui-shift-aid-pantry-sent.png
+2622x1206	aid-oven	1.235	Menu	12	1	1	56.393	5.448	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기			준비 중 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-oven.png
+2622x1206	aid-oven-view	1.235	Menu	12	1	1	56.393	5.448	17.000		치즈빵 메뉴 · 준비 중 1개 · 수요 9명	적용하기			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-oven-view.png
+2622x1206	aid-oven-sent	1.235	Advice	8	0	0	56.393	5.556	17.000				치즈빵 메뉴 · 목표 3개					-	interface/ui-shift-aid-oven-sent.png
+2622x1206	aid-keep	1.235	Menu	12	1	1	56.393	5.448	17.000		딸기 케이크 수요 7명 · 재료비 29골드 부족	적용하기			진열 1개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-keep.png
+2622x1206	aid-keep-view	1.235	Menu	12	1	1	56.393	5.448	17.000		현재 치즈빵 메뉴 · 진열 1개 · 수요 7명	메뉴 유지			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-keep-view.png
+2622x1206	aid-keep-undo	1.235	Menu	12	1	1	56.393	5.448	17.000		딸기 케이크 수요 7명 · 재료비 29골드 부족	적용하기			진열 1개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-keep-undo.png
+2622x1206	aid-keep-sent	1.235	Advice	8	0	0	56.393	5.808	17.000									-	interface/ui-shift-aid-keep-sent.png
+2622x1206	aid-manual	1.235	Menu	12	1	1	56.393	5.448	17.000		딸기 케이크 수요 9명 · 재료비 1골드 부족	적용하기			원가 18 / 초코 도넛	Post menu	on	-	interface/ui-shift-aid-manual.png
+2622x1206	aid-manual-view	1.235	Menu	12	1	1	56.393	5.448	17.000		초코 도넛 메뉴 · 한 개 원가 18골드 · 직접 굽기	적용하기			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-manual-view.png
+2622x1206	aid-manual-sent	1.235	Advice	8	1	0	56.393	5.556	17.000				초코 도넛 메뉴 · 목표 0개					-	interface/ui-shift-aid-manual-sent.png
+2622x1206	aid-live	1.235	Menu	12	1	1	56.393	5.448	17.000		딸기 케이크 수요 8명 · 재료비 1골드 부족	적용하기			원가 18 / 초코 도넛	Post menu	on	-	interface/ui-shift-aid-live.png
+2622x1206	aid-live-view	1.235	Menu	12	1	1	56.393	5.448	17.000		초코 도넛 메뉴 · 한 개 원가 18골드 · 수요 8명	보충 검토			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-live-view.png
+2622x1206	aid-live-offer	1.235	Supply	3	1	0	56.393	5.808	17.000		보충 없이 최대 1명 · 빵을 누르면 목표가 1개가 돼요.	목표 유지				Post goals	on	-	interface/ui-shift-aid-live-offer.png
+2622x1206	aid-live-refill	1.235	Supply	3	1	1	56.393	5.808	17.000		목표 1개씩 1종 · 판매 최대 1→9명 · 진열 여유 6칸	보충 적용				Post goals	on	-	interface/ui-shift-aid-live-refill.png
+2622x1206	aid-live-sent	1.235	Advice	8	1	0	56.393	5.556	17.000				초코 도넛 메뉴 · 목표 1개					-	interface/ui-shift-aid-live-sent.png
+2622x1206	aid-menu	1.235	Menu	13	1	1	56.393	5.448	17.000		192→144골드 · 수요 4명 · 재료비 1골드 부족	적용하기		144골드 / 되돌리기	원가 18 / 초코 도넛	Post menu	on	-	interface/ui-shift-aid-menu.png
+2622x1206	aid-menu-view	1.235	Menu	12	1	1	56.393	5.448	17.000		초코 도넛 메뉴 · 한 개 원가 18골드 · 수요 9명	보충 검토			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-menu-view.png
+2622x1206	aid-menu-undo	1.235	Menu	13	1	1	56.393	5.448	17.000		192→144골드 · 수요 4명 · 재료비 1골드 부족	적용하기		144골드 / 되돌리기	원가 18 / 초코 도넛	Post menu	on	-	interface/ui-shift-aid-menu-undo.png
+2622x1206	aid-another	1.235	Menu	11	1	2	56.393	5.808	17.000		판매 최대 5→0명 · 이익 0 (-42) · 2종 목표 0개	보충 검토				Post menu	on	-	interface/ui-shift-aid-another.png
+2622x1206	aid-late	1.235	Menu	12	1	1	56.393	5.448	17.000		내일 딸기 케이크 수요 9명 · 재료비 25골드 부족	적용하기			진열 1개 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-late.png
+2622x1206	aid-late-view	1.235	Menu	12	1	1	56.393	5.448	17.000		내일 치즈빵 메뉴 · 진열 1개 · 수요 9명	적용하기			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-late-view.png
+2622x1206	aid-late-sent	1.235	Advice	8	0	0	56.393	5.556	17.000				치즈빵 메뉴 · 목표 3개					-	interface/ui-shift-aid-late-sent.png
+2622x1206	aid-late-cash	1.235	Menu	11	1	1	56.393	5.808	17.000		내일 딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기				Post menu	on	-	interface/ui-shift-aid-late-cash.png
+2622x1206	aid-under	1.235	Menu	11	1	1	56.393	5.808	17.000		딸기 케이크 수요 9명 · 재료비 22골드 부족	적용하기				Post menu	on	-	interface/ui-shift-aid-under.png
+2622x1206	aid-first	1.235	Menu	5	1	1	56.393	5.448	17.000		크루아상 수요 4명 · 재료비 3골드 부족	적용하기			무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-first.png
+2622x1206	aid-first-view	1.235	Menu	5	1	1	56.393	5.448	17.000		치즈빵 메뉴 · 무료 반죽 1개 시작	반죽 시작			크루아상 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-first-view.png
+2622x1206	aid-first-undo	1.235	Menu	5	1	1	56.393	5.448	17.000		크루아상 수요 4명 · 재료비 3골드 부족	적용하기			무료 반죽 / 치즈빵	Post menu	on	-	interface/ui-shift-aid-first-undo.png
+2622x1206	aid-first-sent	1.235	Floor	12	1	0	56.393	5.220	17.000				치즈빵 메뉴 · 무료 반죽 1개					-	interface/ui-shift-aid-first-sent.png
+2622x1206	aid-busy	1.235	Menu	11	1	1	56.393	5.808	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기				Post menu	on	-	interface/ui-shift-aid-busy.png
+2622x1206	aid-cashier	1.235	Menu	12	1	1	56.393	5.448	17.000		딸기 케이크 수요 11명 · 재료비 1골드 부족	적용하기			원가 18 / 초코 도넛	Post menu	on	-	interface/ui-shift-aid-cashier.png
+2622x1206	aid-cashier-view	1.235	Menu	12	1	1	56.393	5.448	17.000		초코 도넛 메뉴 · 한 개 원가 18골드 · 수요 11명	보충 검토			딸기 케이크 / 되돌리기	Post menu	on	-	interface/ui-shift-aid-cashier-view.png
+2622x1206	aid-cashier-offer	1.235	Supply	3	1	0	56.393	5.808	17.000		보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요.	목표 유지				Post goals	on	-	interface/ui-shift-aid-cashier-offer.png
+2622x1206	aid-cashier-refill	1.235	Supply	3	1	1	56.393	5.808	17.000		목표 1개씩 1종 · 판매 최대 0→11명 · 진열 여유 9칸	보충 적용				Post goals	on	-	interface/ui-shift-aid-cashier-refill.png
+2622x1206	aid-cashier-sent	1.235	Advice	8	1	0	56.393	5.556	17.000				초코 도넛 메뉴 · 목표 1개					-	interface/ui-shift-aid-cashier-sent.png

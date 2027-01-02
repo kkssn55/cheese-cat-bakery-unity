@@ -8,10 +8,8 @@ namespace CheeseCat.Atelier
     // (panel, pills, coat portraits, the tick) with Jua lettering; nothing is drawn in code.
     public sealed partial class ShopHud
     {
+        static readonly string[] CoatNames={"치즈","삼색","초코","회색","우유"};
         public const string SkipWords = "건너뛰기", PaydayWords = "첫 선물 받기";
-        // Bottom row in points: the sound button ends at 116+97/2, the action button starts 99+174/2
-        // from the right edge, and the baking action is 154 wide at the centre.
-        const float ActionHalf = 77, CoachWidth = 190;
         public Button SkipWelcome { get; private set; }
         public Button SkipShift { get; private set; }
         public Button Go { get; private set; }
@@ -21,24 +19,29 @@ namespace CheeseCat.Atelier
         public Coat Chosen { get; private set; }
         public bool Typing => NameField != null && NameField.isFocused;
         Image profile, coach, lesson, portrait;
-        Image[] ticks;
         Text coachLine, lessonTitle, lessonBody, goLabel, laterLabel;
         string cachedCoach, cachedLesson;
         Lesson shownLesson = (Lesson)(-1);
 
         public void ConnectLessons(UnityAction skip, UnityAction go, UnityAction later)
         {
-            // Welcome: the guest's cat. Name and coat only; the 3D baker stays the cheese cat.
-            profile = Picture(welcome,"Profile card",art.paper);
-            Place(profile.transform,0,0,158,180,300,190);
-            Caption(profile.transform,"내 고양이",20,.1f,.72f,.9f,.85f);
-            var field = Picture(profile.transform,"Name",art.ribbon);
-            field.raycastTarget = true;
-            Place(field.transform,.5f,0,0,109,210,50);
-            var typed = Caption(field.transform,Onboarding.DefaultName,17,.15f,.23f,.92f,.74f);
-            typed.resizeTextForBestFit = false;
-            typed.horizontalOverflow = HorizontalWrapMode.Overflow;
-            typed.verticalOverflow = VerticalWrapMode.Overflow;
+            float tile=Mathf.Max(Touch,U(100)),g=Gap;
+            float w=art.coats.Length*tile+(art.coats.Length-1)*g+2*Theme.padding;
+            float h=U(88)+tile+Touch+Theme.padding+g;
+            profile=Sheet(welcome,"Profile card",PaperRole.Panel,w,h);
+            Place(profile.transform,0,.5f,w/2,0,w,h);
+            FitLettering();
+            var profileTitle=Label(profile.transform,"내 고양이",Theme.title,0,h/2-U(48),
+                w-2*Theme.padding,U(64),TextAnchor.MiddleCenter,true);
+            BakerySign(profileTitle,U(48),true);
+            var field=Sheet(profile.transform,"Name",PaperRole.Chip,w-2*Theme.padding,Touch);
+            field.raycastTarget=true;
+            Place(field.transform,.5f,0,0,Theme.padding+tile+g+Touch/2,w-2*Theme.padding,Touch);
+            var typed=Caption(field.transform,Onboarding.DefaultName,Theme.body,.08f,.12f,.92f,.88f);
+            typed.resizeTextForBestFit=false;
+            ((BakeryText)typed).Tabular=false;
+            typed.horizontalOverflow=HorizontalWrapMode.Overflow;
+            typed.verticalOverflow=VerticalWrapMode.Overflow;
             NameField = field.gameObject.AddComponent<InputField>();
             NameField.targetGraphic = field;
             NameField.textComponent = typed;
@@ -48,50 +51,49 @@ namespace CheeseCat.Atelier
             NameField.characterLimit = Onboarding.MaxName;
             NameField.caretColor = Ink;
             NameField.customCaretColor = true;
-            NameField.selectionColor = new Color(1,.84f,.25f,.6f);
+            NameField.selectionColor=Theme.Tint(Pigment.Cheese400,.6f);
             NameField.onValidateInput = (text,index,c) => Allowed(c) ? c : '\0';
             NameField.onEndEdit.AddListener(words => NameField.text = Onboarding.Clean(words));
             NameField.text = Onboarding.DefaultName;
 
             Coats = new Button[art.coats.Length];
-            ticks = new Image[art.coats.Length];
-            for (int i = 0; i < Coats.Length; i++)
+            for (int i=0;i<Coats.Length;i++)
             {
-                var coat = (Coat)i;
-                Coats[i] = Press(profile.transform,"Coat " + coat,art.coats[i],() => Choose(coat));
-                Coats[i].image.preserveAspect = true;
-                Place(Coats[i].transform,.5f,0,(i-2)*54,50,50,50);
-                ticks[i] = Picture(Coats[i].transform,"Chosen",art.tick);
-                Place(ticks[i].transform,1,0,-6,6,20,20);
+                var coat=(Coat)i;
+                var key=Key(profile.transform,"Coat "+coat,()=>Choose(coat),0,0,tile,tile,null,PaperRole.Card);
+                Place(key.transform,.5f,0,(i-2)*(tile+g),Theme.padding+tile/2,tile,tile);
+                // Keep a full margin around the coat and the 24-unit check,
+                // even on the 100-unit cards where the touch floor is lower.
+                float margin=U(BakeryTheme.Tight);
+                float portraitSize=Mathf.Min(tile*.61f,tile-3*margin-U(BakeryTheme.SmallCheck));
+                float x=Mathf.Min(-tile*.095f,tile/2-U(BakeryTheme.SmallCheck)-2*margin-portraitSize/2);
+                Draw(Face(key),art.coats[i],x,tile*.135f,portraitSize,portraitSize,"Portrait");
+                Caption(Face(key),CoatNames[i],Theme.caption,.04f,.035f,.96f,.30f);
+                Selected(key,true,smallBadge:true);
+                Coats[i]=key;
             }
             Choose(Coat.Cheese);
-            SkipWelcome = Press(welcome,"Skip lessons",art.mint,skip);
-            Place(SkipWelcome.transform,1,1,-56.5f,-35,97,50);
-            Caption(SkipWelcome.transform,SkipWords,15,.24f,.23f,.89f,.74f);
+            SkipWelcome=Key(welcome,"Skip lessons",skip,0,0,U(152),Touch,SkipWords);
+            Place(SkipWelcome.transform,1,1,-U(152)*.5f,-Touch/2,U(152),Touch);
 
-            // Shift: one short line at the bottom, and the same skip at the top right.
-            coach = Picture(shop,"Coach",art.ribbon);
-            coachLine = Caption(coach.transform,"",15,.15f,.23f,.92f,.74f);
-            SkipShift = Press(shop,"Skip",art.mint,skip);
-            Place(SkipShift.transform,1,1,-52,-35,88,50);
-            Caption(SkipShift.transform,SkipWords,15,.24f,.23f,.89f,.74f);
+            coach=Sheet(shop,"Coach",PaperRole.Chip,U(252),U(60),true);
+            coachLine=Caption(coach.transform,"",Theme.caption,.06f,.07f,.94f,.93f);
+            SkipShift=Key(shop,"Skip",skip,0,0,U(152),Touch,SkipWords,PaperRole.Secondary,true);
+            Place(SkipShift.transform,1,1,-U(152)*.5f,-Touch/2,U(152),Touch);
 
-            // First settlement: gift, pot, decoration and card, one card at a time.
-            lesson = Picture(shop,"Lesson card",art.paper);
-            Place(lesson.transform,0,.5f,158,0,300,200);
-            lessonTitle = Caption(lesson.transform,"",20,.1f,.70f,.9f,.84f);
-            lessonBody = Caption(lesson.transform,"",16,.1f,.36f,.9f,.68f);
-            portrait = Picture(lesson.transform,"Portrait",art.coats[0]);
-            portrait.preserveAspect = true;
-            portrait.rectTransform.anchorMin = new Vector2(.62f,.36f);
-            portrait.rectTransform.anchorMax = new Vector2(.9f,.70f);
-            portrait.rectTransform.offsetMin = portrait.rectTransform.offsetMax = Vector2.zero;
-            Go = Press(lesson.transform,"Go",art.honey,go);
-            Place(Go.transform,.5f,0,-54,38,170,52);
-            goLabel = Caption(Go.transform,"",18,.24f,.23f,.89f,.74f);
-            Later = Press(lesson.transform,"Later",art.mint,later);
-            Place(Later.transform,.5f,0,89,38,100,50);
-            laterLabel = Caption(Later.transform,"",15,.24f,.23f,.89f,.74f);
+            float lw=Mathf.Min(Safe.sizeDelta.x*.61f,U(560)),lh=U(284)+ActionHeight;
+            lesson=Sheet(shop,"Lesson card",PaperRole.Panel,lw,lh);
+            Place(lesson.transform,0,.5f,lw/2,0,lw,lh);
+            lessonTitle=Label(lesson.transform,"",Theme.title,0,lh/2-U(48),lw-2*Theme.padding,U(64),TextAnchor.MiddleCenter,true);
+            BakerySign(lessonTitle,U(48),true);
+            lessonBody=Caption(lesson.transform,"",Theme.body,.06f,.33f,.94f,.74f);
+            portrait=Draw(lesson.transform,art.coats[0],lw*.259f,(ActionHeight-U(60))*.5f,U(116),U(116),"Portrait");
+            float size=(lw-2*Theme.padding-g)/2;
+            float y=-lh/2+Theme.padding+ActionHeight/2;
+            Go=Key(lesson.transform,"Go",go,(size+g)/2,y,size,ActionHeight,null,PaperRole.Primary);
+            goLabel=Caption(Face(Go),"",Theme.button,.04f,.07f,.96f,.93f,TextAnchor.MiddleCenter,true);
+            Later=Key(lesson.transform,"Later",later,-(size+g)/2,y,size,ActionHeight);
+            laterLabel=Caption(Face(Later),"",Theme.button,.04f,.07f,.96f,.93f);
             profile.gameObject.SetActive(false);
             SkipWelcome.gameObject.SetActive(false);
             coach.gameObject.SetActive(false);
@@ -107,7 +109,7 @@ namespace CheeseCat.Atelier
         public void Choose(Coat coat)
         {
             Chosen = coat;
-            for (int i = 0; i < ticks.Length; i++) ticks[i].gameObject.SetActive(i == (int)coat);
+            for (int i=0;i<Coats.Length;i++) Selected(Coats[i],i==(int)coat);
         }
 
         // Words for the coach: at most seven syllables, so they fit the narrowest gap (494pt layer).
@@ -156,11 +158,11 @@ namespace CheeseCat.Atelier
         {
             switch (lessons.Step)
             {
-                case Lesson.Pot: return $"화분을 놓아 가게를 꾸며요\n화분 {Onboarding.PotCost}골드\n지갑 {day.Gold}골드";
-                case Lesson.Decor: return $"첫 꾸미기 보상이에요\n보상 {Onboarding.DecorReward}골드\n지갑 {day.Gold}골드";
+                case Lesson.Pot: return $"화분을 놓아 가게를 꾸며요\n화분 {Onboarding.PotCost}골드\n지갑 {Count(day.Gold)}골드";
+                case Lesson.Decor: return $"첫 꾸미기 보상이에요\n보상 {Onboarding.DecorReward}골드\n지갑 {Count(day.Gold)}골드";
                 case Lesson.Share:
                     var t = day.Round == 1 ? day.RoundTally : day.DayTally;
-                    return $"{lessons.Name}\n{day.Day}일째 첫 영업\n완벽 {t.perfect}, 골드 {t.gold}";
+                    return $"{lessons.Name}\n{Count(day.Day)}일째 첫 영업\n완벽 {Count(t.perfect)}, 골드 {Count(t.gold)}";
                 default: return string.Empty;
             }
         }
@@ -179,12 +181,8 @@ namespace CheeseCat.Atelier
             if (line.Length > 0)
             {
                 if (line != cachedCoach) coachLine.text = cachedCoach = line;
-                // In the free gap of the bottom row, right of the centred action button (always centred
-                // since issue #14 put the waiting line right of the counter). The width follows the layer.
-                float width = Safe.sizeDelta.x, gap = 7;
-                float left = width*.5f + ActionHalf + gap, right = width - 8;
-                float w = Mathf.Min(CoachWidth,right - left);
-                Place(coach.transform,0,0,left + w*.5f,35,w,36);
+                float w=Mathf.Min(U(284),(Safe.sizeDelta.x-WorkWidth)/2-2*Gap);
+                Place(coach.transform,1,0,-w/2,ActionHeight/2,w,U(56));
             }
             // Hidden while the oven gauge shares the top edge, and over the settlement cards.
             SkipShift.gameObject.SetActive(inside && active && !settling && day.Phase != Service.Baking);
@@ -194,7 +192,7 @@ namespace CheeseCat.Atelier
             {
                 report.gameObject.SetActive(false);
                 // Leave the room clear so the new pot can be seen.
-                shade.gameObject.SetActive(false);
+                SetShade(false);
                 string body = LessonBody(lessons,day);
                 if (body != cachedLesson || lessons.Step != shownLesson)
                 {
@@ -205,11 +203,12 @@ namespace CheeseCat.Atelier
                     bool share = lessons.Step == Lesson.Share;
                     portrait.gameObject.SetActive(share);
                     portrait.sprite = art.coats[(int)lessons.Coat];
-                    lessonBody.rectTransform.anchorMax = new Vector2(share ? .6f : .9f,.68f);
+                    lessonBody.rectTransform.anchorMax = new Vector2(share ? .60f : .94f,.74f);
                     goLabel.text = lessons.Step == Lesson.Pot ? "화분 놓기" : lessons.Step == Lesson.Decor ? "보상 받기" : "공유하기";
                     laterLabel.text = share ? "다음에" : SkipWords;
                 }
                 Go.interactable = lessons.Step != Lesson.Pot || lessons.CanPlacePot(day);
+                Surface(Go).Hint=Go.interactable ? null : "화분을 살 골드가 부족해요";
             }
             // The first settlement card's button opens the gift instead of the next round.
             bool payday = inside && active && settling && lessons.Step == Lesson.Payday;

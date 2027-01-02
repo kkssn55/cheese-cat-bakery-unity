@@ -1,0 +1,119 @@
+id	screen	file	former	current	removed	added	controls	touch	contrast	original
+013	1136x640	continuous/live-sale.png	+10	+10			14	56.252	5.273	8288733130abf3dff8dec04c436070757f8cef0936f3ec0030ee30138d0eed11
+014	1136x640	continuous/return-line.png	품절 / 2명 30초	치즈빵 품절 / 2명 대기 · 30초	품절 • 2명 30초	치즈빵 품절 • 2명 대기 · 30초	14	56.252	5.273	dd54a0638199b12ea7120e0a473647cc7c19424ac2ab64f7f7bd982d0b576155
+015	1136x640	continuous/return-haggle.png	예산 8 / 14초	예산 8골드 / 14초	12골드 대신 · 이번만 8 • 깎아 팔기 • 예산 8	가격표 12 · 이번만 8 • 할인해 팔기 • 예산 8골드	14	56.252	5.273	70edde9edc81bd7ed2e344635e451a0656a5023439eb50b9d29cd41b3ac02fa4
+036	1136x640	continuous/growth-delivery.png	품절 / 23초 / 2명	품절 / 23초 / 2명			14	56.252	5.273	710477755ec7cfe4c1bf4b4f732522b4f3f3a3fbc36931deb749a28842b506d4
+037	1136x640	continuous/growth-floor.png	품절 / 22초 / 2명	품절 / 22초 / 2명			14	56.252	5.273	7b65fab5c877ea3ec5ec0837abb4f42b6e098e499ddc01e817771403d050208c
+054	1136x640	continuous/prep-ready.png	준비됨 / 2명 26초	치즈빵 준비됨 / 2명 대기 · 26초	준비됨 • 2명 26초	치즈빵 준비됨 • 2명 대기 · 26초	14	56.252	5.273	4702eb5a9d5636e22509b1bb7622c097aec157ee341da980778b6523ca16c805
+060	1136x640	interface/ui-trade-first.png	+10	+10			14	56.252	5.273	67181e387db13971f0a5c447fe26be9288a6a2abd525b722aa6b6160215c9a76
+061	1136x640	interface/ui-trade-first-savings.png	+18	+18			14	56.252	5.273	5bd1af015d626806f12c311f8152e923f07cb0e489a8afa2eb4465d432116a71
+064	1136x640	interface/ui-trade-first-growth.png	+18	+18			14	56.252	5.273	c5753a1fa8ac5f76bee329f84c539b2d9efcacfabde7af65e80e4955a89a38dc
+069	1136x640	interface/ui-trade-sold-first.png	+10	+10			14	56.252	5.273	35be6bd297312a4e722195d44142e30f292e8e05c5dc8dff126ff53ec7d3eecc
+072	1136x640	interface/ui-trade-fund-paid.png	+10	+10 / 정가 13		정가 13	14	56.252	5.273	d371a9f2fc17dd60ef6c7c6581cf5353c0eb62aecec8d6958f97b464f35b3e92
+076	1136x640	interface/ui-trade-milk-next.png	품절 / 2명 30초	치즈빵 품절 / 2명 대기 · 30초	품절 • 2명 30초	치즈빵 품절 • 2명 대기 · 30초	14	56.252	5.273	9ee9242fcd6a21549f8e5bc9a9f07f9761d99d4c74fa34e3037797a74b15b6c4
+082	1136x640	interface/ui-trade-short.png	품절 / 2명 30초	치즈빵 품절 / 2명 대기 · 30초	품절 • 2명 30초	치즈빵 품절 • 2명 대기 · 30초	14	56.252	5.273	6a8ad31fe3e2406c14695bb202161190f0c6ee30ea7b4109ca60b8a6fa9365b2
+085	1136x640	interface/ui-trade-focus.png	품절 / 2명 30초	치즈빵 품절 / 2명 대기 · 30초	품절 • 2명 30초	치즈빵 품절 • 2명 대기 · 30초	14	56.252	5.759	ec37480925aaa1a3695eaea858256e7a5eb74040d323fa844e0086445d02deea
+086	1136x640	interface/ui-trade-four.png	품절 / 2명 29초	치즈빵 품절 / 2명 대기 · 29초	품절 • 2명 29초	치즈빵 품절 • 2명 대기 · 29초	14	56.252	5.759	32df8fb9723fdb87a594cf0b39cbd10f331d8db547a1e92539c4a56fc79c75c2
+090	1136x640	interface/ui-trade-calendar.png	품절 / 2명 29초	치즈빵 품절 / 2명 대기 · 29초	품절 • 2명 29초	치즈빵 품절 • 2명 대기 · 29초	14	56.252	5.759	ce3e916856fce7dbaab66652987033e9021f7624306ddbcccb33cb29afc7430d
+098	1136x640	interface/ui-trade-expensive.png	예산 10 / 14초	예산 10골드 / 14초	13골드 대신 · 이번만 10 • 깎아 팔기 • 예산 10	가격표 13 · 이번만 10 • 할인해 팔기 • 예산 10골드	14	56.252	5.759	bfbc47e3fee491150119f25812421a74994c4880c0573f81e0c4ff1dabf5358d
+100	1136x640	interface/ui-trade-paid.png	+10	+10 / 정가 13		정가 13	14	56.252	5.273	6eb4797cf4395073b384950d963a0b01ff87f2210d146ebb67ac0968ccbb37df
+112	1136x640	interface/ui-trade-serve.png	빵 / 건네기	치즈빵 / 건네기	빵	치즈빵	14	56.252	5.759	24bf4600a94addda652d934cbc42a5772c6f132d1b27cca46a8dcdd2b5d15a0f
+113	1136x640	interface/ui-trade-arc.png	+10	+10			14	56.252	5.273	310f8b5b0a3455353144c22376c6d2bc0b56072241f4d4c4c968155382a49eff
+147	1136x640	interface/ui-trade-open-slot.png	+30	+30			14	56.252	5.273	c96a6190ac612f9f90b73c4b9346400b1a30414763d76728db538253ed3348d8
+152	1136x640	interface/ui-trade-loyal.png	+12 / 팁 2 포함	+12 / 팁 2 포함			14	56.252	5.273	61babba0ca5711003eecf2369acea951a72a279495f9d0a80e36958bd39c0448
+156	1136x640	interface/ui-trade-serving.png	세트 / 건네기	치즈빵 / 세트 건네기	치즈빵 · 빵값 10골드 • 세트 • 건네기	치즈빵 · 10골드 • 치즈빵 • 세트 건네기	14	56.252	5.759	7799923679586d7dae64af1a931d23d4618995714be3b5ab3b1fadfaf88d17c3
+163	1136x640	interface/ui-trade-clerk.png	+17	+17			14	56.252	5.273	be17a810917cffb598d243e9dbcedc2fa7817f5298f82fc85bde189882c00c88
+164	1136x640	interface/ui-trade-register.png	쿠키 / 계산 중	쿠키 / 계산 중			14	56.252	5.759	648c0a11fa20daf8739ad84189abf09383c36626d37cc70b25e8b9f94c451b3a
+169	1136x640	interface/ui-trade-pin-earned.png	+10	+10			14	56.252	5.273	a32e25f6a3e75fc32b7e3bf08ba3fc2149edecbafe94336e981c86c431ec1ec0
+175	1136x640	interface/ui-trade-pins-floor.png	+10	+10			14	56.252	5.273	85e6eb7d815ac9b13ffc4c91caf4ad14f382e8066021d0838707c6b9751690fb
+182	1136x640	interface/ui-trade-pair.png	굽는 중 / 2명 28초	굽는 중 / 2명 대기 28초	2명 28초	2명 대기 28초	14	56.252	5.273	e9a3e6f6fd1bdf1524c1fcff93af06468a277c740bfc861099d4b52e02557dbd
+183	1136x640	interface/ui-trade-pan.png	굽는 중 / 28초 / 2명	굽는 중 / 28초 / 2명			14	56.252	5.273	e18e8df41cfa96c662c892c90c2c67688bbc211523822cb3d7bf5ccf57f86095
+184	1136x640	interface/ui-trade-near.png	굽는 중 / 28초 / 2명	굽는 중 / 28초 / 2명			14	56.252	5.273	12688d9f1ef3e984a7c373152d009e2246254eb7f4548a15a7124782c36565b2
+185	1136x640	interface/ui-trade-far.png	굽는 중 / 27초 / 2명	굽는 중 / 27초 / 2명			14	56.252	5.273	29bc1283e391d73e39232ebf6db09ff9032adf6cfc20b33a8f8e4ff6278d22e2
+186	1136x640	interface/ui-trade-greeting.png	+10	+10	삼색이 · 수첩에 첫 인사를 적었어요	초코 · 수첩에 첫 인사를 적었어요	14	56.252	5.273	4aa23e6747cccd129103fd4373c40af7d1fcfce14b78c64da913b6d6589a9264
+191	1136x640	interface/ui-trade-two-prizes.png	+23	+23			14	56.252	5.265	caa0e8ca5dfe03d4be71d9142ef7159920fcdec8af4ddb3c65f6a7a00c46c0cf
+224	1136x640	interface/ui-trade-tearoom-sale.png	+17	+17			14	56.252	5.759	050d1a723a32a8cd4ff97b6df9e53298d43f37fdac008c8b35e7b40c6b1e8072
+237	1136x640	interface/ui-trade-preassign.png	주세요	치즈빵 / 주세요		치즈빵	14	56.252	5.273	6a50dadb9bd26ea29fe850366068e602b14f27498b125b018a2d6138a15281a2
+242	1136x640	interface/ui-trade-carry-clock.png	굽는 중 / 2명 30초	굽는 중 / 2명 대기 30초	2명 30초	2명 대기 30초	14	56.252	5.759	2ffc3f27b0ed1003f91b63ef9027a5bcfdb8b3f96d1a77ea0450ea3a9f95fe48
+243	1136x640	interface/ui-trade-carry-choice.png	완성 / 2명 26초	치즈빵 완성 / 2명 대기 26초	완성 • 2명 26초	치즈빵 완성 • 2명 대기 26초	14	56.252	5.759	cc38c9f8300b47ba6bef444f3c689af99d22976b0650ec7f21c7a241e40ebd81
+249	1136x640	interface/ui-trade-ticket-baking.png	굽는 중 / 2명 20초	치즈빵 굽는 중 / 2명 대기 · 20초	굽는 중 • 2명 20초	치즈빵 굽는 중 • 2명 대기 · 20초	14	56.252	5.759	4aaad5c823db97e15a691b40a56fd4b3804aeb07eca37194aafd2cfc7f58c2c7
+253	1136x640	interface/ui-trade-ticket-sale.png	+10	+10			14	56.252	5.759	8749382300e66b27e2215f69e3a939afd79e3ba383ba9c4eb756704b3b4d4ec0
+264	1136x640	interface/ui-trade-wait-short.png	품절 / 2명 30초	치즈빵 품절 / 2명 대기 · 30초	품절 • 2명 30초	치즈빵 품절 • 2명 대기 · 30초	14	56.252	5.273	8203823b31e8d815cc19e8398c803cef9484ed7ee01a1f0896c3637ad9647671
+269	1136x640	interface/ui-trade-wait-on.png	품절 / 2명 30초	치즈빵 품절 / 2명 대기 · 30초	품절 • 2명 30초	치즈빵 품절 • 2명 대기 · 30초	14	56.252	5.273	dca27c8b3c4ea4e70f4804c8e6120617bd15202c77f8fb936517b7128b76c7af
+270	1136x640	interface/ui-trade-wait-sale.png	+10	+10			14	56.252	5.273	75066d60e18394b5116285734a09f39a5f92b6ed5e4f9922277f0dcebd193615
+287	1136x640	interface/ui-trade-mill-door.png	품절 / 2명 30초	치즈빵 품절 / 2명 대기 · 30초	품절 • 2명 30초	치즈빵 품절 • 2명 대기 · 30초	14	56.252	5.273	d82c8f722124c5709315f22d39dc377c348476269182f3858b4df21da18c1649
+289	1136x640	interface/ui-trade-mill-flour.png	준비 중 / 2명 30초	치즈빵 준비 중 / 2명 대기 · 30초	준비 중 • 2명 30초	치즈빵 준비 중 • 2명 대기 · 30초	14	56.252	5.273	b57adbc5d892cecb8f37939f7bd2876ca3790ed67d39c6b25bd1f4858b73f5cf
+290	1136x640	interface/ui-trade-mill-mix.png	반죽 중 / 2명 24초	치즈빵 반죽 중 / 2명 대기 · 24초	반죽 중 • 2명 24초	치즈빵 반죽 중 • 2명 대기 · 24초	14	56.252	5.273	e21b6fcad8f713f889528a578c2685c2c4c73341798690a70151dc2725aad9bd
+291	1136x640	interface/ui-trade-mill-first-sale.png	+10	+10			14	56.252	5.273	b6857367a4a3e1e4bbf015b630834a2294384753101d205d55eacc6b1ee7e036
+294	1136x640	interface/ui-trade-discount-single.png	+10	+10 / 정가 16		정가 16	14	56.252	5.273	c1add29c9dee0a326923ece34cb2055092e1e1bd69a1178ca9a375acec5dad95
+296	1136x640	interface/ui-trade-discount-tag.png	+10	+10 / 정가 10		정가 10	14	56.252	5.273	c94f64c2bf65aeb8567ec7ef5e2a36b026ebd3918ab8be25cacf187b3d8b9109
+307	1136x640	interface/ui-trade-fair-selling.png	+14	+14	우유 · 수첩에 첫 인사를 적었어요	삼색이 · 수첩에 첫 인사를 적었어요	14	56.252	5.273	0104763aac5646cc56755a730ee5bc754ba130bb2ffd66483d4bc79b970c1362
+312	1136x640	interface/ui-trade-fair-hold.png	품절 / 2명 30초	크루아상 품절 / 2명 대기 · 30초	품절 • 2명 30초	크루아상 품절 • 2명 대기 · 30초	14	56.252	5.273	a1d1e47b46761628d43e3ca98e4a54bf6b68382b462c5ad7f0f49c8a80cd0da8
+327	1136x640	interface/ui-trade-route-sale.png	본점 10 / 역 앞 11	본점 10 / 역 앞 11			14	56.252	5.273	81150dfbcc6a595ce87d7dc0299271b0a03bed9f2b0f4012006f25de62a5f67e
+328	1136x640	interface/ui-trade-route-tip.png	본점 12 / 공원 12 / 팁 2	본점 12 / 공원 12 / 팁 2			14	56.252	5.273	8562dddb811f6870f8da74816f617d6cda1ce109abff9a04b18763015b75ee5c
+338	1136x640	interface/ui-trade-table-covered.png	+10	+10			14	56.252	5.273	4d0d481658b1997bd3c27ead33f6cc09df774517b3de14a69a74deb1386cb199
+372	1136x640	bakery/11-buyer.png	치즈빵 주세요	치즈빵 주세요			11	56.252	5.759	26b36ac848255cf3c12c1b4458a9d7ce530ea2ac4b4a2425afb10237c7959791
+373	1136x640	bakery/12-sale.png	+10 골드	+10 골드			11	56.252	5.759	fef6ada60d2a8f9c5f8c2c8cb8695fb201f3e7c46e3386b612d33d49bdce3bec
+374	1136x640	bakery/24-ready-to-mix.png	크루아상 주세요	크루아상 주세요			11	56.252	5.605	da11b85aec8722b91b22e7c2003a5861e648af5d31eef62ed720e9c16a9d89c2
+376	1136x640	bakery/13-restock.png	+18 골드	+18 골드			11	56.252	5.759	3329aa63acf829f5c071967673b4ad92f7507d6b4bcf90086af103f2bbee3ccf
+404	1136x640	bakery/39-measure.png	+120 골드	+120 골드			11	56.252	5.759	4fb65b4eaf5f62196e09adead97dd6cbf7045ce3024f145d9458dac303827e37
+405	1136x640	bakery/40-measured.png	38골드까지요	38골드까지요			11	56.252	5.605	f67e90b184f1cb5bd33efb1195fd3ac980b05154fa62cbb248e56e800124f18a
+013	2622x1206	continuous/live-sale.png	+10 골드	+10 골드			14	56.393	5.273	dda62830e1c9f4e0a69069f62f0263b6f64c708b5dd529071d58ebbb33e47e78
+014	2622x1206	continuous/return-line.png	치즈빵 품절 · 2명 대기 · 30초	치즈빵 품절 · 2명 대기 · 30초			14	56.393	5.273	d194f126cdbc9698d733d6be5903b36ee28ad00683e0fb9b4d5343f64cef9495
+015	2622x1206	continuous/return-haggle.png	비싸요 · 8골드 · 남은 시간 14초	예산 8골드 · 남은 시간 14초	12골드 대신 · 이번만 8 • 깎아 팔기 • 비싸요 · 8골드 · 남은 시간 14초	가격표 12 · 이번만 8 • 할인해 팔기 • 예산 8골드 · 남은 시간 14초	14	56.393	5.273	4cc32c03fe66b6495a0fb6ece39360fad2c6e3256a37ba9309d16068721cb491
+036	2622x1206	continuous/growth-delivery.png	치즈빵 품절 · 2명 대기 · 23초	치즈빵 품절 · 2명 대기 · 23초			14	56.393	5.273	0078bbde1bab3bf3268ade85a32712bfdb1a0f957e7c8df7eda54ee68502cbc8
+037	2622x1206	continuous/growth-floor.png	치즈빵 품절 · 2명 대기 · 22초	치즈빵 품절 · 2명 대기 · 22초			14	56.393	5.273	71dd9ef7886e29dfe74f35b5e215800467ad58bd205f92d2d40ec4ad47189411
+054	2622x1206	continuous/prep-ready.png	치즈빵 준비됨 · 2명 대기 · 26초	치즈빵 준비됨 · 2명 대기 · 26초			14	56.393	5.273	c48644d54f2791d4adb23fe1d07131817befcd0f14d168903e1fbbf861a411c9
+060	2622x1206	interface/ui-trade-first.png	+10 골드	+10 골드			14	56.393	5.273	5676e01f821fc2cdb8e10429a0dd40e07ff1e2c0028fa3662f0892500eab8631
+061	2622x1206	interface/ui-trade-first-savings.png	+18 골드	+18 골드			14	56.393	5.273	9118050e2331cb6eed3f79ee2717cae67c8fd549d41b67b459d0af6e6701dd39
+064	2622x1206	interface/ui-trade-first-growth.png	+18 골드	+18 골드			14	56.393	5.273	6cf8b82d7c6d9ab055fa2eff4fe1963fa262846db307f2f44add637e893a69e6
+069	2622x1206	interface/ui-trade-sold-first.png	+10 골드	+10 골드			14	56.393	5.273	c512c823605267c49b1aad87452973a382cc39e25cf37c157e6066c24d6c71c8
+072	2622x1206	interface/ui-trade-fund-paid.png	+10 골드	+10골드 · 가격표 13골드	+10 골드	+10골드 · 가격표 13골드	14	56.393	5.273	9e0c7a9209ce940abdacef3931371a88daf44ea4556225d1cb0579603c0398a4
+076	2622x1206	interface/ui-trade-milk-next.png	치즈빵 품절 · 2명 대기 · 30초	치즈빵 품절 · 2명 대기 · 30초			14	56.393	5.273	cdc8fa417f60d6ce0c236c9639197d7bb2a804d75a8302a36db886affcc779d2
+082	2622x1206	interface/ui-trade-short.png	치즈빵 품절 · 2명 대기 · 30초	치즈빵 품절 · 2명 대기 · 30초			14	56.393	5.273	8b29f2e250d031cc158ba00528ee95ed8a058a8f665d4f8ef376121effa354ac
+085	2622x1206	interface/ui-trade-focus.png	치즈빵 품절 · 2명 대기 · 30초	치즈빵 품절 · 2명 대기 · 30초			14	56.393	5.759	27526c05a7ea8fd10b5c2984de265930a78df574b70b0f7284686c42365bc936
+086	2622x1206	interface/ui-trade-four.png	치즈빵 품절 · 2명 대기 · 29초	치즈빵 품절 · 2명 대기 · 29초			14	56.393	5.759	51d13e11dc63ebff35674e3e6722df38c5c517c9b1d38167349898078ee24a31
+090	2622x1206	interface/ui-trade-calendar.png	치즈빵 품절 · 2명 대기 · 29초	치즈빵 품절 · 2명 대기 · 29초			14	56.393	5.759	81f2f9a2ddc5d73cf4051b9fe868def1a9ef4d4d7bd0b6c0647228818cf58e25
+098	2622x1206	interface/ui-trade-expensive.png	비싸요 · 10골드 · 남은 시간 14초	예산 10골드 · 남은 시간 14초	13골드 대신 · 이번만 10 • 깎아 팔기 • 비싸요 · 10골드 · 남은 시간 14초	가격표 13 · 이번만 10 • 할인해 팔기 • 예산 10골드 · 남은 시간 14초	14	56.393	5.759	efac7fb1ba47c0aeaa56785742b14af17c150da66198c9b7a61f3d6001c0e378
+100	2622x1206	interface/ui-trade-paid.png	+10 골드	+10골드 · 가격표 13골드	+10 골드	+10골드 · 가격표 13골드	14	56.393	5.273	7fd18262a6f0738c75da18f1ba89e211aee0a441b6ffc0d12ffd91ea3a3ed70c
+112	2622x1206	interface/ui-trade-serve.png	눌러서 건네기	치즈빵 · 눌러서 건네기	눌러서 건네기	치즈빵 · 눌러서 건네기	14	56.393	5.759	d58c08ccefecbe10e23cff3eb1388ad5e3e01ebca2fcab4cab166af23d572cfa
+113	2622x1206	interface/ui-trade-arc.png	+10 골드	+10 골드			14	56.393	5.273	e42c05e64daf5d63dfc4d5dab889752086c4c0b5c798b08e5b4aa4da1a0e44cb
+147	2622x1206	interface/ui-trade-open-slot.png	+30 골드	+30 골드			14	56.393	5.273	50608da3f3f020867bdf19e4ecc75db81af771c747f445761e78753bdcf1e977
+152	2622x1206	interface/ui-trade-loyal.png	+12 골드 · 팁 2골드 포함	+12 골드 · 팁 2골드 포함			14	56.393	5.273	553a617b16e2bb3f62d994b807a991a25fcd035e2872fb99c496024810d30d5b
+156	2622x1206	interface/ui-trade-serving.png	우유 세트 건네기	치즈빵 · 우유 세트 건네기	치즈빵 · 빵값 10골드 • 우유 세트 건네기	치즈빵 · 10골드 • 치즈빵 · 우유 세트 건네기	14	56.393	5.759	88adf6260f19e2ced1ea89ccea9a76f39af897c4c1f35c8c38dc073615f9d2a5
+163	2622x1206	interface/ui-trade-clerk.png	+17 골드	+17 골드			14	56.393	5.273	73a8ddc955e98d7a5ebf578cbc505202a3307a2cb40c4e65b8ef48a27bc60df3
+164	2622x1206	interface/ui-trade-register.png	쿠키가 계산 중이에요	쿠키가 계산 중이에요			14	56.393	5.759	daab4d622dbc97c0bb359c41e56981327abdde9d3c654f20111f21140e0d0158
+169	2622x1206	interface/ui-trade-pin-earned.png	+10 골드	+10 골드			14	56.393	5.273	ea74153b48e6f6f1f93bc31af2ede89755cebba13f356d4ebb367e0aa7598e2d
+175	2622x1206	interface/ui-trade-pins-floor.png	+10 골드	+10 골드			14	56.393	5.273	9a26680e227d2d09ba13fee861c68107fdbdc6631fe288bf3de82e6fdbb58e96
+182	2622x1206	interface/ui-trade-pair.png	치즈빵 굽는 중 · 2명 대기 · 28초	치즈빵 굽는 중 · 2명 대기 · 28초			14	56.393	5.273	cc4e127ddc3a48dcedb9de03a7844875c3a04e8972d72f5d6d78b80dbf65e64b
+183	2622x1206	interface/ui-trade-pan.png	치즈빵 굽는 중 · 2명 대기 · 28초	치즈빵 굽는 중 · 2명 대기 · 28초			14	56.393	5.273	58e028bfa03a7134640043fd4b14ee49f5b40824d3ed5f702ecb2d727d12844b
+184	2622x1206	interface/ui-trade-near.png	굽는 중 / 2명 28초	치즈빵 굽는 중 / 2명 대기 · 28초	굽는 중 • 2명 28초	치즈빵 굽는 중 • 2명 대기 · 28초	14	56.393	5.273	80fc5ea30ca7c45996a4c045bd48801ed3a273a3ce7eae5b76aef6642f9e510e
+185	2622x1206	interface/ui-trade-far.png	치즈빵 굽는 중 · 2명 대기 · 27초	치즈빵 굽는 중 · 2명 대기 · 27초			14	56.393	5.273	78b2b1c4f86662fffb7914591415f809c722ed912f61a811fe4cbbeef8a91337
+186	2622x1206	interface/ui-trade-greeting.png	+10 골드	+10 골드	삼색이 · 수첩에 첫 인사를 적었어요	초코 · 수첩에 첫 인사를 적었어요	14	56.393	5.273	e389af949f044b14080a6f1e4f08bf997ae906345cfc4b329633875d42fe667c
+191	2622x1206	interface/ui-trade-two-prizes.png	+23 골드	+23 골드			14	56.393	5.265	de93cbb813442c1bc856acb2daecba46c64a88854046e6a5417dc3f994ad7a8b
+224	2622x1206	interface/ui-trade-tearoom-sale.png	+17 골드	+17 골드			14	56.393	5.759	c8ea9c630c3226c176d67cad6f2e36fd3b35549eb6a0195024d5734e3081c446
+237	2622x1206	interface/ui-trade-preassign.png	치즈빵 주세요	치즈빵 주세요			14	56.393	5.273	188f384b048610023a65fa54b45c6006462ccd0b8c3e83cc106e3ca48dbc4111
+242	2622x1206	interface/ui-trade-carry-clock.png	치즈빵 굽는 중 · 2명 대기 · 30초	치즈빵 굽는 중 · 2명 대기 · 30초			14	56.393	5.759	237b95e979bf2250ee15f921ddb7779041da512f10432a7cae939bbbaebb2c98
+243	2622x1206	interface/ui-trade-carry-choice.png	치즈빵 완성 · 2명 대기 · 26초	치즈빵 완성 · 2명 대기 · 26초			14	56.393	5.759	65be0ec484950f351e3af81fc8ee400ff030aa382433dd561eb1bc296b850e37
+249	2622x1206	interface/ui-trade-ticket-baking.png	치즈빵 굽는 중 · 2명 대기 · 20초	치즈빵 굽는 중 · 2명 대기 · 20초			14	56.393	5.759	863f9982389e363630b5539334684b8185a4e89b47010f8b24f81c194d822525
+253	2622x1206	interface/ui-trade-ticket-sale.png	+10 골드	+10 골드			14	56.393	5.759	f43044fd1164fefd9f8b441a928666a1a04fd7387e23e4528967a8f7a86b066d
+264	2622x1206	interface/ui-trade-wait-short.png	치즈빵 품절 · 2명 대기 · 30초	치즈빵 품절 · 2명 대기 · 30초			14	56.393	5.273	827a23046a5fb45bcc528efc4dd4d9f78e12256d62b50d0c992768789613657a
+269	2622x1206	interface/ui-trade-wait-on.png	치즈빵 품절 · 2명 대기 · 30초	치즈빵 품절 · 2명 대기 · 30초			14	56.393	5.273	df4201b26719bd466ee2d5a207ee2c26db6e996793429a0775b9611e3a059878
+270	2622x1206	interface/ui-trade-wait-sale.png	+10 골드	+10 골드			14	56.393	5.273	830e4cb5fb3af30fa989cf53fbab5192c4811eb10207f4543b339ee58a45173b
+287	2622x1206	interface/ui-trade-mill-door.png	치즈빵 품절 · 2명 대기 · 30초	치즈빵 품절 · 2명 대기 · 30초			14	56.393	5.273	93cbc73610c2ac519afba6ed139da0a2f45ebff6d06d21cdd39ba5439fb13dce
+289	2622x1206	interface/ui-trade-mill-flour.png	치즈빵 준비 중 · 2명 대기 · 30초	치즈빵 준비 중 · 2명 대기 · 30초			14	56.393	5.273	c691a71cb34f6fb79e5627ad21b9f9b9a687be0a6037ba082045884852c9cb31
+290	2622x1206	interface/ui-trade-mill-mix.png	치즈빵 반죽 중 · 2명 대기 · 24초	치즈빵 반죽 중 · 2명 대기 · 24초			14	56.393	5.273	fcf4074bf3d59e10e1263867ef07720d4a52b1f4935da3974d0c5fcafd942d9e
+291	2622x1206	interface/ui-trade-mill-first-sale.png	+10 골드	+10 골드			14	56.393	5.273	5c215fb5cf5e75dbdb53433d9b1e84f0aa811eef65ff8849d0a8edc2a45ed1f8
+294	2622x1206	interface/ui-trade-discount-single.png	+10 골드	+10골드 · 가격표 16골드	+10 골드	+10골드 · 가격표 16골드	14	56.393	5.273	addf29986818d58d56d688744cc677c27cb57df29ebaa77b5fa1807a25286fde
+296	2622x1206	interface/ui-trade-discount-tag.png	+10 골드	+10골드 · 가격표 10골드	+10 골드	+10골드 · 가격표 10골드	14	56.393	5.273	bd54f51bd83bf6c3c6baea888c8585bd87f09e7d176a21c2eb3401f6ff81d1de
+307	2622x1206	interface/ui-trade-fair-selling.png	+14 골드	+14 골드	우유 · 수첩에 첫 인사를 적었어요	삼색이 · 수첩에 첫 인사를 적었어요	14	56.393	5.273	426914608d8b677d42f4928056b6172c9261c191ea073b3bf13e29c9e8631200
+312	2622x1206	interface/ui-trade-fair-hold.png	크루아상 품절 · 2명 대기 · 30초	크루아상 품절 · 2명 대기 · 30초			14	56.393	5.273	b71faf141cab1c82df89c922d6ccf21e42d068738593f9de48e4bdf1754601ec
+327	2622x1206	interface/ui-trade-route-sale.png	본점 +10골드 · 역 앞점 +11골드	본점 +10골드 · 역 앞점 +11골드			14	56.393	5.273	490e1c3dc65108c14b89963f19a073baaffa7383f94e144508787040351324b9
+328	2622x1206	interface/ui-trade-route-tip.png	본점 +12 (팁 2 포함) · 공원점 +12골드	본점 +12 (팁 2 포함) · 공원점 +12골드			14	56.393	5.273	37447c251acc27716787892a58add4716399c2fecf6654ac63ca7bc85d9120d4
+338	2622x1206	interface/ui-trade-table-covered.png	+10 골드	+10 골드			14	56.393	5.273	0cfc859de6dee25140d07510d545ea87f7da601d2d4458d62c357e252611a636
+372	2622x1206	bakery/11-buyer.png	치즈빵 주세요	치즈빵 주세요			11	56.393	5.759	c5f88e98cb46d81eef9509cb70e1b523a25560b4a7a4de9b884a458c79c7d8b7
+373	2622x1206	bakery/12-sale.png	+10 골드	+10 골드			11	56.393	5.759	e381086695c6cd324704d35ec0e4e06032793a8ed1419642086d7720f70509c2
+374	2622x1206	bakery/24-ready-to-mix.png	크루아상 주세요	크루아상 주세요			11	56.393	5.605	cfd259c8b299544fe0cbe8f2da11daf45964eb34d00ef564dbfeba21f3ce7082
+376	2622x1206	bakery/13-restock.png	+18 골드	+18 골드			11	56.393	5.759	505d8588abe63721c415c4a86afadf22005961fda9a12642f3b5b3d7efbdaaf7
+404	2622x1206	bakery/39-measure.png	+120 골드	+120 골드			11	56.393	5.759	c85927916538396f49badb5808df1806d7cae34f9600c0a1dad9730576c15466
+405	2622x1206	bakery/40-measured.png	38골드까지요	38골드까지요			11	56.393	5.605	14bf79bf25bb82b9c2180a673ac50b20cd1542c5fd83ca93a19995f6da3ff86e

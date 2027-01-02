@@ -28,6 +28,26 @@ def add_icon(export, **kwargs):
     (folder / "Icon-1024.png").write_bytes(png(**kwargs))
 
 
+SCENE = {"UIApplicationSceneManifest": {
+    "UIApplicationSupportsMultipleScenes": False,
+    "UISceneConfigurations": {"UIWindowSceneSessionRoleApplication": [
+        {"UISceneConfigurationName": "Default Configuration",
+         "UISceneDelegateClassName": "CheeseCatSceneDelegate"}]}}}
+SCENE_SOURCE = """isa = PBXSourcesBuildPhase;
+files = (
+    9D25ABE3213FB76500354C27 /* UnityAppController.mm in Sources */,
+    2834496DCAC32E83881964EB /* CheeseCatScene.mm in Sources */,
+);
+"""
+
+
+def add_scene_delegate(export):
+    source = export / "Libraries/Plugins/iOS/CheeseCatScene.mm"
+    source.parent.mkdir(parents=True, exist_ok=True)
+    source.write_text("@implementation CheeseCatSceneDelegate\n@end\n")
+    return source
+
+
 class IosUploadTests(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
@@ -37,10 +57,11 @@ class IosUploadTests(unittest.TestCase):
         pbx = self.export / "Unity-iPhone.xcodeproj/project.pbxproj"
         pbx.parent.mkdir(parents=True)
         pbx.write_text('buildSettings = {\n INFOPLIST_FILE = Info.plist;\n'
-                       f' PRODUCT_BUNDLE_IDENTIFIER = "{APP_ID}";\n}};\nname = Release;\n')
+                       f' PRODUCT_BUNDLE_IDENTIFIER = "{APP_ID}";\n}};\nname = Release;\n' + SCENE_SOURCE)
+        self.delegate = add_scene_delegate(self.export)
         (self.export / "Info.plist").write_bytes(plistlib.dumps({
             "CFBundleIdentifier": "$(PRODUCT_BUNDLE_IDENTIFIER)",
-            "CFBundleShortVersionString": "0.0.1", "CFBundleVersion": "1"}))
+            "CFBundleShortVersionString": "0.0.1", "CFBundleVersion": "1", **SCENE}))
         self.script = self.export / "MapFileParser.sh"
         self.script.write_text("#!/bin/sh\nexit 0\n")
         self.tool = self.export / "Il2CppOutputProject/IL2CPP/build/deploy/il2cpp"
@@ -76,6 +97,64 @@ class IosUploadTests(unittest.TestCase):
     def test_default_version_comes_from_project_settings(self):
         self.assertRegex(project_version(), r"^\d+\.\d+\.\d+$")
         self.assertEqual(prepare(self.root, "7")["version"], project_version())
+
+    def test_app_that_ios_27_would_close_at_launch_is_not_uploaded(self):
+        # The builds of 2026-12-25 and 26 had no manifest: uploaded, accepted by Apple, dead at launch.
+        info = self.export / "Info.plist"
+        data = plistlib.loads(info.read_bytes())
+        del data["UIApplicationSceneManifest"]
+        info.write_bytes(plistlib.dumps(data))
+        with self.assertRaisesRegex(ValueError, "no UIScene manifest"):
+            prepare(self.root, "7")
+
+    def test_scene_manifest_must_name_a_compiled_delegate(self):
+        project = self.export / "Unity-iPhone.xcodeproj/project.pbxproj"
+        original = project.read_text()
+        project.write_text(original.replace(SCENE_SOURCE, ""))
+        with self.assertRaisesRegex(ValueError, "does not compile the scene delegate"):
+            prepare(self.root, "7")
+        project.write_text(original)
+        self.delegate.write_text("@implementation AnotherDelegate\n@end\n")
+        with self.assertRaisesRegex(ValueError, "does not compile the scene delegate"):
+            prepare(self.root, "7")
+
+    def test_scene_name_must_match_the_whole_class(self):
+        self.delegate.write_text("@implementation CheeseCatSceneDelegateOld\n@end\n")
+        with self.assertRaisesRegex(ValueError, "does not compile the scene delegate"):
+            prepare(self.root, "7")
+
+    def test_build_file_or_test_target_is_not_framework_membership(self):
+        pbx = self.export / "Unity-iPhone.xcodeproj/project.pbxproj"
+        # Leaving the plugin in the project or in the test bundle does not link it into Unity.
+        pbx.write_text(pbx.read_text().replace(SCENE_SOURCE,
+            "/* CheeseCatScene.mm in Sources */ = {isa = PBXBuildFile;};\n" +
+            SCENE_SOURCE.replace("UnityAppController.mm", "Unity_iPhone_Tests.m")))
+        with self.assertRaisesRegex(ValueError, "does not compile the scene delegate"):
+            prepare(self.root, "7")
+
+    def test_rejects_invalid_scene_configurations_before_stamping(self):
+        path = self.export / "Info.plist"
+        original = path.read_bytes()
+        for change in ("multiwindow", "duplicate", "empty", "not-a-list", "not-a-dict"):
+            with self.subTest(change=change):
+                data = plistlib.loads(original)
+                manifest = data["UIApplicationSceneManifest"]
+                configs = manifest["UISceneConfigurations"]
+                scenes = configs["UIWindowSceneSessionRoleApplication"]
+                if change == "multiwindow":
+                    manifest["UIApplicationSupportsMultipleScenes"] = True
+                elif change == "duplicate":
+                    scenes.append(scenes[0].copy())
+                elif change == "empty":
+                    scenes.clear()
+                elif change == "not-a-list":
+                    configs["UIWindowSceneSessionRoleApplication"] = scenes[0]
+                else:
+                    scenes[0] = "Default Configuration"
+                path.write_bytes(plistlib.dumps(data))
+                with self.assertRaisesRegex(ValueError, "UIScene"):
+                    prepare(self.root, "7")
+                self.assertEqual(plistlib.loads(path.read_bytes())["CFBundleVersion"], "1")
 
     def test_upload_requires_the_store_icon(self):
         with self.assertRaises(ValueError):

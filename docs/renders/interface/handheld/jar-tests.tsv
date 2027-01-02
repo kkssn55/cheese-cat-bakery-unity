@@ -1,0 +1,145 @@
+﻿빌드	해상도	증축_횟수	동작	누른_재료	떼기까지_거리px	기대량	접수량	접수한_재료	판정
+수정 전 입력 규칙	1136x640	0	탭	Flour	4	1	1	Milk	다름
+수정 전 입력 규칙	1136x640	0	길게	Flour	4	1	1	Milk	다름
+수정 전 입력 규칙	1136x640	0	탭	Milk	4	1	1	Flour	다름
+수정 전 입력 규칙	1136x640	0	길게	Milk	4	1	1	Flour	다름
+수정 전 입력 규칙	1136x640	0	탭	Milk	4	1	1	Egg	다름
+수정 전 입력 규칙	1136x640	0	길게	Milk	4	1	0	Floor	다름
+수정 전 입력 규칙	1136x640	0	탭	Egg	4	1	1	Milk	다름
+수정 전 입력 규칙	1136x640	0	길게	Egg	4	0	1	Milk	다름
+수정 전 입력 규칙	1136x640	1	탭	Flour	4	1	1	Milk	다름
+수정 전 입력 규칙	1136x640	1	길게	Flour	4	1	1	Milk	다름
+수정 전 입력 규칙	1136x640	1	탭	Milk	4	1	1	Flour	다름
+수정 전 입력 규칙	1136x640	1	길게	Milk	4	1	1	Flour	다름
+수정 전 입력 규칙	1136x640	1	탭	Milk	4	1	1	Egg	다름
+수정 전 입력 규칙	1136x640	1	길게	Milk	4	1	0	Floor	다름
+수정 전 입력 규칙	1136x640	1	탭	Egg	4	1	1	Milk	다름
+수정 전 입력 규칙	1136x640	1	길게	Egg	4	0	1	Milk	다름
+수정 전 입력 규칙	1136x640	2	탭	Flour	4	1	1	Milk	다름
+수정 전 입력 규칙	1136x640	2	길게	Flour	4	1	1	Milk	다름
+수정 전 입력 규칙	1136x640	2	탭	Milk	4	1	1	Flour	다름
+수정 전 입력 규칙	1136x640	2	길게	Milk	4	1	1	Flour	다름
+수정 전 입력 규칙	1136x640	2	탭	Milk	4	1	1	Egg	다름
+수정 전 입력 규칙	1136x640	2	길게	Milk	4	1	0	Floor	다름
+수정 전 입력 규칙	1136x640	2	탭	Egg	4	1	1	Milk	다름
+수정 전 입력 규칙	1136x640	2	길게	Egg	4	0	1	Milk	다름
+수정 전 입력 규칙	568x320	0	탭	Flour	4	1	1	Milk	다름
+수정 전 입력 규칙	568x320	0	길게	Flour	4	1	1	Milk	다름
+수정 전 입력 규칙	568x320	0	탭	Milk	4	1	1	Flour	다름
+수정 전 입력 규칙	568x320	0	길게	Milk	4	1	1	Flour	다름
+수정 전 입력 규칙	568x320	0	탭	Milk	4	1	1	Egg	다름
+수정 전 입력 규칙	568x320	0	길게	Milk	4	1	0	Floor	다름
+수정 전 입력 규칙	568x320	0	탭	Egg	4	1	1	Milk	다름
+수정 전 입력 규칙	568x320	0	길게	Egg	4	0	1	Milk	다름
+수정 전 입력 규칙	568x320	1	탭	Flour	4	1	1	Milk	다름
+수정 전 입력 규칙	568x320	1	길게	Flour	4	1	1	Milk	다름
+수정 전 입력 규칙	568x320	1	탭	Milk	4	1	1	Flour	다름
+수정 전 입력 규칙	568x320	1	길게	Milk	4	1	1	Flour	다름
+수정 전 입력 규칙	568x320	1	탭	Milk	4	1	1	Egg	다름
+수정 전 입력 규칙	568x320	1	길게	Milk	4	1	0	Floor	다름
+수정 전 입력 규칙	568x320	1	탭	Egg	4	1	1	Milk	다름
+수정 전 입력 규칙	568x320	1	길게	Egg	4	0	1	Milk	다름
+수정 전 입력 규칙	568x320	2	탭	Flour	4	1	1	Milk	다름
+수정 전 입력 규칙	568x320	2	길게	Flour	4	1	1	Milk	다름
+수정 전 입력 규칙	568x320	2	탭	Milk	4	1	1	Flour	다름
+수정 전 입력 규칙	568x320	2	길게	Milk	4	1	1	Flour	다름
+수정 전 입력 규칙	568x320	2	탭	Milk	4	1	1	Egg	다름
+수정 전 입력 규칙	568x320	2	길게	Milk	4	1	0	Floor	다름
+수정 전 입력 규칙	568x320	2	탭	Egg	4	1	1	Milk	다름
+수정 전 입력 규칙	568x320	2	길게	Egg	4	0	1	Milk	다름
+수정 전 입력 규칙	852x393	0	탭	Flour	4	1	1	Milk	다름
+수정 전 입력 규칙	852x393	0	길게	Flour	4	1	1	Milk	다름
+수정 전 입력 규칙	852x393	0	탭	Milk	4	1	1	Flour	다름
+수정 전 입력 규칙	852x393	0	길게	Milk	4	1	1	Flour	다름
+수정 전 입력 규칙	852x393	0	탭	Milk	4	1	1	Egg	다름
+수정 전 입력 규칙	852x393	0	길게	Milk	4	1	0	Floor	다름
+수정 전 입력 규칙	852x393	0	탭	Egg	4	1	1	Milk	다름
+수정 전 입력 규칙	852x393	0	길게	Egg	4	0	1	Milk	다름
+수정 전 입력 규칙	852x393	1	탭	Flour	4	1	1	Milk	다름
+수정 전 입력 규칙	852x393	1	길게	Flour	4	1	1	Milk	다름
+수정 전 입력 규칙	852x393	1	탭	Milk	4	1	1	Flour	다름
+수정 전 입력 규칙	852x393	1	길게	Milk	4	1	1	Flour	다름
+수정 전 입력 규칙	852x393	1	탭	Milk	4	1	1	Egg	다름
+수정 전 입력 규칙	852x393	1	길게	Milk	4	1	0	Floor	다름
+수정 전 입력 규칙	852x393	1	탭	Egg	4	1	1	Milk	다름
+수정 전 입력 규칙	852x393	1	길게	Egg	4	0	1	Milk	다름
+수정 전 입력 규칙	852x393	2	탭	Flour	4	1	1	Milk	다름
+수정 전 입력 규칙	852x393	2	길게	Flour	4	1	1	Milk	다름
+수정 전 입력 규칙	852x393	2	탭	Milk	4	1	1	Flour	다름
+수정 전 입력 규칙	852x393	2	길게	Milk	4	1	1	Flour	다름
+수정 전 입력 규칙	852x393	2	탭	Milk	4	1	1	Egg	다름
+수정 전 입력 규칙	852x393	2	길게	Milk	4	1	0	Floor	다름
+수정 전 입력 규칙	852x393	2	탭	Egg	4	1	1	Milk	다름
+수정 전 입력 규칙	852x393	2	길게	Egg	4	0	1	Milk	다름
+수정 후	1136x640	0	탭	Flour	4	1	1	Flour	일치
+수정 후	1136x640	0	길게	Flour	4	1	1	Flour	일치
+수정 후	1136x640	0	탭	Milk	4	1	1	Milk	일치
+수정 후	1136x640	0	길게	Milk	4	1	1	Milk	일치
+수정 후	1136x640	0	탭	Milk	4	1	1	Milk	일치
+수정 후	1136x640	0	길게	Milk	4	1	1	Milk	일치
+수정 후	1136x640	0	탭	Egg	4	1	1	Egg	일치
+수정 후	1136x640	0	길게	Egg	4	0	0	Floor	일치
+수정 후	1136x640	1	탭	Flour	4	1	1	Flour	일치
+수정 후	1136x640	1	길게	Flour	4	1	1	Flour	일치
+수정 후	1136x640	1	탭	Milk	4	1	1	Milk	일치
+수정 후	1136x640	1	길게	Milk	4	1	1	Milk	일치
+수정 후	1136x640	1	탭	Milk	4	1	1	Milk	일치
+수정 후	1136x640	1	길게	Milk	4	1	1	Milk	일치
+수정 후	1136x640	1	탭	Egg	4	1	1	Egg	일치
+수정 후	1136x640	1	길게	Egg	4	0	0	Floor	일치
+수정 후	1136x640	2	탭	Flour	4	1	1	Flour	일치
+수정 후	1136x640	2	길게	Flour	4	1	1	Flour	일치
+수정 후	1136x640	2	탭	Milk	4	1	1	Milk	일치
+수정 후	1136x640	2	길게	Milk	4	1	1	Milk	일치
+수정 후	1136x640	2	탭	Milk	4	1	1	Milk	일치
+수정 후	1136x640	2	길게	Milk	4	1	1	Milk	일치
+수정 후	1136x640	2	탭	Egg	4	1	1	Egg	일치
+수정 후	1136x640	2	길게	Egg	4	0	0	Floor	일치
+수정 후	568x320	0	탭	Flour	4	1	1	Flour	일치
+수정 후	568x320	0	길게	Flour	4	1	1	Flour	일치
+수정 후	568x320	0	탭	Milk	4	1	1	Milk	일치
+수정 후	568x320	0	길게	Milk	4	1	1	Milk	일치
+수정 후	568x320	0	탭	Milk	4	1	1	Milk	일치
+수정 후	568x320	0	길게	Milk	4	1	1	Milk	일치
+수정 후	568x320	0	탭	Egg	4	1	1	Egg	일치
+수정 후	568x320	0	길게	Egg	4	0	0	Floor	일치
+수정 후	568x320	1	탭	Flour	4	1	1	Flour	일치
+수정 후	568x320	1	길게	Flour	4	1	1	Flour	일치
+수정 후	568x320	1	탭	Milk	4	1	1	Milk	일치
+수정 후	568x320	1	길게	Milk	4	1	1	Milk	일치
+수정 후	568x320	1	탭	Milk	4	1	1	Milk	일치
+수정 후	568x320	1	길게	Milk	4	1	1	Milk	일치
+수정 후	568x320	1	탭	Egg	4	1	1	Egg	일치
+수정 후	568x320	1	길게	Egg	4	0	0	Floor	일치
+수정 후	568x320	2	탭	Flour	4	1	1	Flour	일치
+수정 후	568x320	2	길게	Flour	4	1	1	Flour	일치
+수정 후	568x320	2	탭	Milk	4	1	1	Milk	일치
+수정 후	568x320	2	길게	Milk	4	1	1	Milk	일치
+수정 후	568x320	2	탭	Milk	4	1	1	Milk	일치
+수정 후	568x320	2	길게	Milk	4	1	1	Milk	일치
+수정 후	568x320	2	탭	Egg	4	1	1	Egg	일치
+수정 후	568x320	2	길게	Egg	4	0	0	Floor	일치
+수정 후	852x393	0	탭	Flour	4	1	1	Flour	일치
+수정 후	852x393	0	길게	Flour	4	1	1	Flour	일치
+수정 후	852x393	0	탭	Milk	4	1	1	Milk	일치
+수정 후	852x393	0	길게	Milk	4	1	1	Milk	일치
+수정 후	852x393	0	탭	Milk	4	1	1	Milk	일치
+수정 후	852x393	0	길게	Milk	4	1	1	Milk	일치
+수정 후	852x393	0	탭	Egg	4	1	1	Egg	일치
+수정 후	852x393	0	길게	Egg	4	0	0	Floor	일치
+수정 후	852x393	1	탭	Flour	4	1	1	Flour	일치
+수정 후	852x393	1	길게	Flour	4	1	1	Flour	일치
+수정 후	852x393	1	탭	Milk	4	1	1	Milk	일치
+수정 후	852x393	1	길게	Milk	4	1	1	Milk	일치
+수정 후	852x393	1	탭	Milk	4	1	1	Milk	일치
+수정 후	852x393	1	길게	Milk	4	1	1	Milk	일치
+수정 후	852x393	1	탭	Egg	4	1	1	Egg	일치
+수정 후	852x393	1	길게	Egg	4	0	0	Floor	일치
+수정 후	852x393	2	탭	Flour	4	1	1	Flour	일치
+수정 후	852x393	2	길게	Flour	4	1	1	Flour	일치
+수정 후	852x393	2	탭	Milk	4	1	1	Milk	일치
+수정 후	852x393	2	길게	Milk	4	1	1	Milk	일치
+수정 후	852x393	2	탭	Milk	4	1	1	Milk	일치
+수정 후	852x393	2	길게	Milk	4	1	1	Milk	일치
+수정 후	852x393	2	탭	Egg	4	1	1	Egg	일치
+수정 후	852x393	2	길게	Egg	4	0	0	Floor	일치

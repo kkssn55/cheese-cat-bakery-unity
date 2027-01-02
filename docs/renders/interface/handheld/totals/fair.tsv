@@ -1,0 +1,157 @@
+screen	example	current	keep	alternative	change	advice	focus	left	right
+568x320	more	지금 · 크루아상만	전체 예상 이익 +37골드	변경 · 기본 메뉴	전체 예상 이익 +48골드	부족 2→3개 · 이익 +11골드	Neither	Secondary	Secondary
+568x320	less	지금 · 기본 메뉴	전체 예상 이익 +62골드	변경 · 크루아상만	전체 예상 이익 +37골드	부족 3→2개 · 이익 -25골드	Neither	Secondary	Secondary
+568x320	gain	지금 · 치즈빵만	전체 예상 이익 +15골드	변경 · 기본 메뉴	전체 예상 이익 +20골드	바꾸면 1개 부족 · 이익 +5골드	Neither	Secondary	Secondary
+568x320	lose	지금 · 기본 메뉴	전체 예상 이익 +80골드	변경 · 크루아상만	전체 예상 이익 +73골드	바꾸면 목표 가능 · 이익 -7골드	Neither	Secondary	Secondary
+568x320	choice	지금 · 기본 메뉴	전체 예상 이익 +26골드	변경 · 크루아상만	전체 예상 이익 +44골드	바꾸면 목표 가능 · 이익 +18골드	Change	Secondary	Primary
+568x320	dear	지금 · 기본 메뉴	전체 예상 이익 +30골드	변경 · 크루아상만	전체 예상 이익 +30골드	예산을 넘는 손님이 있어요. 빵값을 살펴봐요.	Change	Secondary	Primary
+568x320	low	지금 · 기본 메뉴	전체 예상 이익 +29골드	변경 · 크루아상만	전체 예상 이익 +35골드	바꾸면 목표 가능 · 이익 +6골드	Change	Secondary	Primary
+568x320	return	지금 · 크루아상만	전체 예상 이익 +35골드	변경 · 기본 메뉴	전체 예상 이익 +33골드	둘 다 목표 가능 · 바꾸면 이익 -2골드	Keep	Primary	Secondary
+568x320	half	지금 · 크루아상만	전체 예상 이익 +21골드	변경 · 기본 메뉴	전체 예상 이익 +19골드	둘 다 목표 가능 · 바꾸면 이익 -2골드	Keep	Primary	Secondary
+568x320	manual	지금 · 크루아상만	전체 예상 이익 0골드	변경 · 치즈빵만	전체 예상 이익 0골드	진열 0개 · 준비 0개 · 더 팔려면 직접 구워요	Neither	Secondary	Secondary
+568x320	cost	지금 · 기본 메뉴	전체 예상 이익 +26골드	변경 · 크루아상만	전체 예상 이익 +44골드	한 개 더 구우려면 재료비 2골드가 더 필요해요.	Neither	Secondary	Secondary
+568x320	full	지금 · 기본 메뉴	전체 예상 이익 +26골드	변경 · 크루아상만	전체 예상 이익 +44골드	진열대가 꽉 찼어요. 먼저 남은 빵을 팔아요.	Neither	Secondary	Secondary
+568x320	room	지금 · 기본 메뉴	전체 예상 이익 +26골드	변경 · 크루아상만	전체 예상 이익 +38골드	바꾸면 진열대가 3칸 모자라요. 수량을 조절해요.	Neither	Secondary	Secondary
+640x360	more	지금 · 크루아상만	전체 예상 이익 +37골드	변경 · 기본 메뉴	전체 예상 이익 +48골드	부족 2→3개 · 이익 +11골드	Neither	Secondary	Secondary
+640x360	less	지금 · 기본 메뉴	전체 예상 이익 +62골드	변경 · 크루아상만	전체 예상 이익 +37골드	부족 3→2개 · 이익 -25골드	Neither	Secondary	Secondary
+640x360	gain	지금 · 치즈빵만	전체 예상 이익 +15골드	변경 · 기본 메뉴	전체 예상 이익 +20골드	바꾸면 1개 부족 · 이익 +5골드	Neither	Secondary	Secondary
+640x360	lose	지금 · 기본 메뉴	전체 예상 이익 +80골드	변경 · 크루아상만	전체 예상 이익 +73골드	바꾸면 목표 가능 · 이익 -7골드	Neither	Secondary	Secondary
+640x360	choice	지금 · 기본 메뉴	전체 예상 이익 +26골드	변경 · 크루아상만	전체 예상 이익 +44골드	바꾸면 목표 가능 · 이익 +18골드	Change	Secondary	Primary
+640x360	dear	지금 · 기본 메뉴	전체 예상 이익 +30골드	변경 · 크루아상만	전체 예상 이익 +30골드	예산을 넘는 손님이 있어요. 빵값을 살펴봐요.	Change	Secondary	Primary
+640x360	low	지금 · 기본 메뉴	전체 예상 이익 +29골드	변경 · 크루아상만	전체 예상 이익 +35골드	바꾸면 목표 가능 · 이익 +6골드	Change	Secondary	Primary
+640x360	return	지금 · 크루아상만	전체 예상 이익 +35골드	변경 · 기본 메뉴	전체 예상 이익 +33골드	둘 다 목표 가능 · 바꾸면 이익 -2골드	Keep	Primary	Secondary
+640x360	half	지금 · 크루아상만	전체 예상 이익 +21골드	변경 · 기본 메뉴	전체 예상 이익 +19골드	둘 다 목표 가능 · 바꾸면 이익 -2골드	Keep	Primary	Secondary
+640x360	manual	지금 · 크루아상만	전체 예상 이익 0골드	변경 · 치즈빵만	전체 예상 이익 0골드	진열 0개 · 준비 0개 · 더 팔려면 직접 구워요	Neither	Secondary	Secondary
+640x360	cost	지금 · 기본 메뉴	전체 예상 이익 +26골드	변경 · 크루아상만	전체 예상 이익 +44골드	한 개 더 구우려면 재료비 2골드가 더 필요해요.	Neither	Secondary	Secondary
+640x360	full	지금 · 기본 메뉴	전체 예상 이익 +26골드	변경 · 크루아상만	전체 예상 이익 +44골드	진열대가 꽉 찼어요. 먼저 남은 빵을 팔아요.	Neither	Secondary	Secondary
+640x360	room	지금 · 기본 메뉴	전체 예상 이익 +26골드	변경 · 크루아상만	전체 예상 이익 +38골드	바꾸면 진열대가 3칸 모자라요. 수량을 조절해요.	Neither	Secondary	Secondary
+852x393	more	지금 · 크루아상만	전체 예상 이익 +37골드	변경 · 기본 메뉴	전체 예상 이익 +48골드	부족 2→3개 · 이익 +11골드	Neither	Secondary	Secondary
+852x393	less	지금 · 기본 메뉴	전체 예상 이익 +62골드	변경 · 크루아상만	전체 예상 이익 +37골드	부족 3→2개 · 이익 -25골드	Neither	Secondary	Secondary
+852x393	gain	지금 · 치즈빵만	전체 예상 이익 +15골드	변경 · 기본 메뉴	전체 예상 이익 +20골드	바꾸면 1개 부족 · 이익 +5골드	Neither	Secondary	Secondary
+852x393	lose	지금 · 기본 메뉴	전체 예상 이익 +80골드	변경 · 크루아상만	전체 예상 이익 +73골드	바꾸면 목표 가능 · 이익 -7골드	Neither	Secondary	Secondary
+852x393	choice	지금 · 기본 메뉴	전체 예상 이익 +26골드	변경 · 크루아상만	전체 예상 이익 +44골드	바꾸면 목표 가능 · 이익 +18골드	Change	Secondary	Primary
+852x393	dear	지금 · 기본 메뉴	전체 예상 이익 +30골드	변경 · 크루아상만	전체 예상 이익 +30골드	예산을 넘는 손님이 있어요. 빵값을 살펴봐요.	Change	Secondary	Primary
+852x393	low	지금 · 기본 메뉴	전체 예상 이익 +29골드	변경 · 크루아상만	전체 예상 이익 +35골드	바꾸면 목표 가능 · 이익 +6골드	Change	Secondary	Primary
+852x393	return	지금 · 크루아상만	전체 예상 이익 +35골드	변경 · 기본 메뉴	전체 예상 이익 +33골드	둘 다 목표 가능 · 바꾸면 이익 -2골드	Keep	Primary	Secondary
+852x393	half	지금 · 크루아상만	전체 예상 이익 +21골드	변경 · 기본 메뉴	전체 예상 이익 +19골드	둘 다 목표 가능 · 바꾸면 이익 -2골드	Keep	Primary	Secondary
+852x393	manual	지금 · 크루아상만	전체 예상 이익 0골드	변경 · 치즈빵만	전체 예상 이익 0골드	진열 0개 · 준비 0개 · 더 팔려면 직접 구워요	Neither	Secondary	Secondary
+852x393	cost	지금 · 기본 메뉴	전체 예상 이익 +26골드	변경 · 크루아상만	전체 예상 이익 +44골드	한 개 더 구우려면 재료비 2골드가 더 필요해요.	Neither	Secondary	Secondary
+852x393	full	지금 · 기본 메뉴	전체 예상 이익 +26골드	변경 · 크루아상만	전체 예상 이익 +44골드	진열대가 꽉 찼어요. 먼저 남은 빵을 팔아요.	Neither	Secondary	Secondary
+852x393	room	지금 · 기본 메뉴	전체 예상 이익 +26골드	변경 · 크루아상만	전체 예상 이익 +38골드	바꾸면 진열대가 3칸 모자라요. 수량을 조절해요.	Neither	Secondary	Secondary
+1136x640	more	지금 · 크루아상만	전체 예상 이익 +37골드	변경 · 기본 메뉴	전체 예상 이익 +48골드	부족 2→3개 · 이익 +11골드	Neither	Secondary	Secondary
+1136x640	less	지금 · 기본 메뉴	전체 예상 이익 +62골드	변경 · 크루아상만	전체 예상 이익 +37골드	부족 3→2개 · 이익 -25골드	Neither	Secondary	Secondary
+1136x640	gain	지금 · 치즈빵만	전체 예상 이익 +15골드	변경 · 기본 메뉴	전체 예상 이익 +20골드	바꾸면 1개 부족 · 이익 +5골드	Neither	Secondary	Secondary
+1136x640	lose	지금 · 기본 메뉴	전체 예상 이익 +80골드	변경 · 크루아상만	전체 예상 이익 +73골드	바꾸면 목표 가능 · 이익 -7골드	Neither	Secondary	Secondary
+1136x640	choice	지금 · 기본 메뉴	전체 예상 이익 +26골드	변경 · 크루아상만	전체 예상 이익 +44골드	바꾸면 목표 가능 · 이익 +18골드	Change	Secondary	Primary
+1136x640	dear	지금 · 기본 메뉴	전체 예상 이익 +30골드	변경 · 크루아상만	전체 예상 이익 +30골드	예산을 넘는 손님이 있어요. 빵값을 살펴봐요.	Change	Secondary	Primary
+1136x640	low	지금 · 기본 메뉴	전체 예상 이익 +29골드	변경 · 크루아상만	전체 예상 이익 +35골드	바꾸면 목표 가능 · 이익 +6골드	Change	Secondary	Primary
+1136x640	return	지금 · 크루아상만	전체 예상 이익 +35골드	변경 · 기본 메뉴	전체 예상 이익 +33골드	둘 다 목표 가능 · 바꾸면 이익 -2골드	Keep	Primary	Secondary
+1136x640	half	지금 · 크루아상만	전체 예상 이익 +21골드	변경 · 기본 메뉴	전체 예상 이익 +19골드	둘 다 목표 가능 · 바꾸면 이익 -2골드	Keep	Primary	Secondary
+1136x640	manual	지금 · 크루아상만	전체 예상 이익 0골드	변경 · 치즈빵만	전체 예상 이익 0골드	진열 0개 · 준비 0개 · 더 팔려면 직접 구워요	Neither	Secondary	Secondary
+1136x640	cost	지금 · 기본 메뉴	전체 예상 이익 +26골드	변경 · 크루아상만	전체 예상 이익 +44골드	한 개 더 구우려면 재료비 2골드가 더 필요해요.	Neither	Secondary	Secondary
+1136x640	full	지금 · 기본 메뉴	전체 예상 이익 +26골드	변경 · 크루아상만	전체 예상 이익 +44골드	진열대가 꽉 찼어요. 먼저 남은 빵을 팔아요.	Neither	Secondary	Secondary
+1136x640	room	지금 · 기본 메뉴	전체 예상 이익 +26골드	변경 · 크루아상만	전체 예상 이익 +38골드	바꾸면 진열대가 3칸 모자라요. 수량을 조절해요.	Neither	Secondary	Secondary
+1334x750	more	지금 · 크루아상만	전체 예상 이익 +37골드	변경 · 기본 메뉴	전체 예상 이익 +48골드	부족 2→3개 · 이익 +11골드	Neither	Secondary	Secondary
+1334x750	less	지금 · 기본 메뉴	전체 예상 이익 +62골드	변경 · 크루아상만	전체 예상 이익 +37골드	부족 3→2개 · 이익 -25골드	Neither	Secondary	Secondary
+1334x750	gain	지금 · 치즈빵만	전체 예상 이익 +15골드	변경 · 기본 메뉴	전체 예상 이익 +20골드	바꾸면 1개 부족 · 이익 +5골드	Neither	Secondary	Secondary
+1334x750	lose	지금 · 기본 메뉴	전체 예상 이익 +80골드	변경 · 크루아상만	전체 예상 이익 +73골드	바꾸면 목표 가능 · 이익 -7골드	Neither	Secondary	Secondary
+1334x750	choice	지금 · 기본 메뉴	전체 예상 이익 +26골드	변경 · 크루아상만	전체 예상 이익 +44골드	바꾸면 목표 가능 · 이익 +18골드	Change	Secondary	Primary
+1334x750	dear	지금 · 기본 메뉴	전체 예상 이익 +30골드	변경 · 크루아상만	전체 예상 이익 +30골드	예산을 넘는 손님이 있어요. 빵값을 살펴봐요.	Change	Secondary	Primary
+1334x750	low	지금 · 기본 메뉴	전체 예상 이익 +29골드	변경 · 크루아상만	전체 예상 이익 +35골드	바꾸면 목표 가능 · 이익 +6골드	Change	Secondary	Primary
+1334x750	return	지금 · 크루아상만	전체 예상 이익 +35골드	변경 · 기본 메뉴	전체 예상 이익 +33골드	둘 다 목표 가능 · 바꾸면 이익 -2골드	Keep	Primary	Secondary
+1334x750	half	지금 · 크루아상만	전체 예상 이익 +21골드	변경 · 기본 메뉴	전체 예상 이익 +19골드	둘 다 목표 가능 · 바꾸면 이익 -2골드	Keep	Primary	Secondary
+1334x750	manual	지금 · 크루아상만	전체 예상 이익 0골드	변경 · 치즈빵만	전체 예상 이익 0골드	진열 0개 · 준비 0개 · 더 팔려면 직접 구워요	Neither	Secondary	Secondary
+1334x750	cost	지금 · 기본 메뉴	전체 예상 이익 +26골드	변경 · 크루아상만	전체 예상 이익 +44골드	한 개 더 구우려면 재료비 2골드가 더 필요해요.	Neither	Secondary	Secondary
+1334x750	full	지금 · 기본 메뉴	전체 예상 이익 +26골드	변경 · 크루아상만	전체 예상 이익 +44골드	진열대가 꽉 찼어요. 먼저 남은 빵을 팔아요.	Neither	Secondary	Secondary
+1334x750	room	지금 · 기본 메뉴	전체 예상 이익 +26골드	변경 · 크루아상만	전체 예상 이익 +38골드	바꾸면 진열대가 3칸 모자라요. 수량을 조절해요.	Neither	Secondary	Secondary
+1792x828	more	지금 · 크루아상만	전체 예상 이익 +37골드	변경 · 기본 메뉴	전체 예상 이익 +48골드	부족 2→3개 · 이익 +11골드	Neither	Secondary	Secondary
+1792x828	less	지금 · 기본 메뉴	전체 예상 이익 +62골드	변경 · 크루아상만	전체 예상 이익 +37골드	부족 3→2개 · 이익 -25골드	Neither	Secondary	Secondary
+1792x828	gain	지금 · 치즈빵만	전체 예상 이익 +15골드	변경 · 기본 메뉴	전체 예상 이익 +20골드	바꾸면 1개 부족 · 이익 +5골드	Neither	Secondary	Secondary
+1792x828	lose	지금 · 기본 메뉴	전체 예상 이익 +80골드	변경 · 크루아상만	전체 예상 이익 +73골드	바꾸면 목표 가능 · 이익 -7골드	Neither	Secondary	Secondary
+1792x828	choice	지금 · 기본 메뉴	전체 예상 이익 +26골드	변경 · 크루아상만	전체 예상 이익 +44골드	바꾸면 목표 가능 · 이익 +18골드	Change	Secondary	Primary
+1792x828	dear	지금 · 기본 메뉴	전체 예상 이익 +30골드	변경 · 크루아상만	전체 예상 이익 +30골드	예산을 넘는 손님이 있어요. 빵값을 살펴봐요.	Change	Secondary	Primary
+1792x828	low	지금 · 기본 메뉴	전체 예상 이익 +29골드	변경 · 크루아상만	전체 예상 이익 +35골드	바꾸면 목표 가능 · 이익 +6골드	Change	Secondary	Primary
+1792x828	return	지금 · 크루아상만	전체 예상 이익 +35골드	변경 · 기본 메뉴	전체 예상 이익 +33골드	둘 다 목표 가능 · 바꾸면 이익 -2골드	Keep	Primary	Secondary
+1792x828	half	지금 · 크루아상만	전체 예상 이익 +21골드	변경 · 기본 메뉴	전체 예상 이익 +19골드	둘 다 목표 가능 · 바꾸면 이익 -2골드	Keep	Primary	Secondary
+1792x828	manual	지금 · 크루아상만	전체 예상 이익 0골드	변경 · 치즈빵만	전체 예상 이익 0골드	진열 0개 · 준비 0개 · 더 팔려면 직접 구워요	Neither	Secondary	Secondary
+1792x828	cost	지금 · 기본 메뉴	전체 예상 이익 +26골드	변경 · 크루아상만	전체 예상 이익 +44골드	한 개 더 구우려면 재료비 2골드가 더 필요해요.	Neither	Secondary	Secondary
+1792x828	full	지금 · 기본 메뉴	전체 예상 이익 +26골드	변경 · 크루아상만	전체 예상 이익 +44골드	진열대가 꽉 찼어요. 먼저 남은 빵을 팔아요.	Neither	Secondary	Secondary
+1792x828	room	지금 · 기본 메뉴	전체 예상 이익 +26골드	변경 · 크루아상만	전체 예상 이익 +38골드	바꾸면 진열대가 3칸 모자라요. 수량을 조절해요.	Neither	Secondary	Secondary
+1920x1080	more	지금 · 크루아상만	전체 예상 이익 +37골드	변경 · 기본 메뉴	전체 예상 이익 +48골드	부족 2→3개 · 이익 +11골드	Neither	Secondary	Secondary
+1920x1080	less	지금 · 기본 메뉴	전체 예상 이익 +62골드	변경 · 크루아상만	전체 예상 이익 +37골드	부족 3→2개 · 이익 -25골드	Neither	Secondary	Secondary
+1920x1080	gain	지금 · 치즈빵만	전체 예상 이익 +15골드	변경 · 기본 메뉴	전체 예상 이익 +20골드	바꾸면 1개 부족 · 이익 +5골드	Neither	Secondary	Secondary
+1920x1080	lose	지금 · 기본 메뉴	전체 예상 이익 +80골드	변경 · 크루아상만	전체 예상 이익 +73골드	바꾸면 목표 가능 · 이익 -7골드	Neither	Secondary	Secondary
+1920x1080	choice	지금 · 기본 메뉴	전체 예상 이익 +26골드	변경 · 크루아상만	전체 예상 이익 +44골드	바꾸면 목표 가능 · 이익 +18골드	Change	Secondary	Primary
+1920x1080	dear	지금 · 기본 메뉴	전체 예상 이익 +30골드	변경 · 크루아상만	전체 예상 이익 +30골드	예산을 넘는 손님이 있어요. 빵값을 살펴봐요.	Change	Secondary	Primary
+1920x1080	low	지금 · 기본 메뉴	전체 예상 이익 +29골드	변경 · 크루아상만	전체 예상 이익 +35골드	바꾸면 목표 가능 · 이익 +6골드	Change	Secondary	Primary
+1920x1080	return	지금 · 크루아상만	전체 예상 이익 +35골드	변경 · 기본 메뉴	전체 예상 이익 +33골드	둘 다 목표 가능 · 바꾸면 이익 -2골드	Keep	Primary	Secondary
+1920x1080	half	지금 · 크루아상만	전체 예상 이익 +21골드	변경 · 기본 메뉴	전체 예상 이익 +19골드	둘 다 목표 가능 · 바꾸면 이익 -2골드	Keep	Primary	Secondary
+1920x1080	manual	지금 · 크루아상만	전체 예상 이익 0골드	변경 · 치즈빵만	전체 예상 이익 0골드	진열 0개 · 준비 0개 · 더 팔려면 직접 구워요	Neither	Secondary	Secondary
+1920x1080	cost	지금 · 기본 메뉴	전체 예상 이익 +26골드	변경 · 크루아상만	전체 예상 이익 +44골드	한 개 더 구우려면 재료비 2골드가 더 필요해요.	Neither	Secondary	Secondary
+1920x1080	full	지금 · 기본 메뉴	전체 예상 이익 +26골드	변경 · 크루아상만	전체 예상 이익 +44골드	진열대가 꽉 찼어요. 먼저 남은 빵을 팔아요.	Neither	Secondary	Secondary
+1920x1080	room	지금 · 기본 메뉴	전체 예상 이익 +26골드	변경 · 크루아상만	전체 예상 이익 +38골드	바꾸면 진열대가 3칸 모자라요. 수량을 조절해요.	Neither	Secondary	Secondary
+2340x1080	more	지금 · 크루아상만	전체 예상 이익 +37골드	변경 · 기본 메뉴	전체 예상 이익 +48골드	부족 2→3개 · 이익 +11골드	Neither	Secondary	Secondary
+2340x1080	less	지금 · 기본 메뉴	전체 예상 이익 +62골드	변경 · 크루아상만	전체 예상 이익 +37골드	부족 3→2개 · 이익 -25골드	Neither	Secondary	Secondary
+2340x1080	gain	지금 · 치즈빵만	전체 예상 이익 +15골드	변경 · 기본 메뉴	전체 예상 이익 +20골드	바꾸면 1개 부족 · 이익 +5골드	Neither	Secondary	Secondary
+2340x1080	lose	지금 · 기본 메뉴	전체 예상 이익 +80골드	변경 · 크루아상만	전체 예상 이익 +73골드	바꾸면 목표 가능 · 이익 -7골드	Neither	Secondary	Secondary
+2340x1080	choice	지금 · 기본 메뉴	전체 예상 이익 +26골드	변경 · 크루아상만	전체 예상 이익 +44골드	바꾸면 목표 가능 · 이익 +18골드	Change	Secondary	Primary
+2340x1080	dear	지금 · 기본 메뉴	전체 예상 이익 +30골드	변경 · 크루아상만	전체 예상 이익 +30골드	예산을 넘는 손님이 있어요. 빵값을 살펴봐요.	Change	Secondary	Primary
+2340x1080	low	지금 · 기본 메뉴	전체 예상 이익 +29골드	변경 · 크루아상만	전체 예상 이익 +35골드	바꾸면 목표 가능 · 이익 +6골드	Change	Secondary	Primary
+2340x1080	return	지금 · 크루아상만	전체 예상 이익 +35골드	변경 · 기본 메뉴	전체 예상 이익 +33골드	둘 다 목표 가능 · 바꾸면 이익 -2골드	Keep	Primary	Secondary
+2340x1080	half	지금 · 크루아상만	전체 예상 이익 +21골드	변경 · 기본 메뉴	전체 예상 이익 +19골드	둘 다 목표 가능 · 바꾸면 이익 -2골드	Keep	Primary	Secondary
+2340x1080	manual	지금 · 크루아상만	전체 예상 이익 0골드	변경 · 치즈빵만	전체 예상 이익 0골드	진열 0개 · 준비 0개 · 더 팔려면 직접 구워요	Neither	Secondary	Secondary
+2340x1080	cost	지금 · 기본 메뉴	전체 예상 이익 +26골드	변경 · 크루아상만	전체 예상 이익 +44골드	한 개 더 구우려면 재료비 2골드가 더 필요해요.	Neither	Secondary	Secondary
+2340x1080	full	지금 · 기본 메뉴	전체 예상 이익 +26골드	변경 · 크루아상만	전체 예상 이익 +44골드	진열대가 꽉 찼어요. 먼저 남은 빵을 팔아요.	Neither	Secondary	Secondary
+2340x1080	room	지금 · 기본 메뉴	전체 예상 이익 +26골드	변경 · 크루아상만	전체 예상 이익 +38골드	바꾸면 진열대가 3칸 모자라요. 수량을 조절해요.	Neither	Secondary	Secondary
+2360x1640	more	지금 · 크루아상만	전체 예상 이익 +37골드	변경 · 기본 메뉴	전체 예상 이익 +48골드	부족 2→3개 · 이익 +11골드	Neither	Secondary	Secondary
+2360x1640	less	지금 · 기본 메뉴	전체 예상 이익 +62골드	변경 · 크루아상만	전체 예상 이익 +37골드	부족 3→2개 · 이익 -25골드	Neither	Secondary	Secondary
+2360x1640	gain	지금 · 치즈빵만	전체 예상 이익 +15골드	변경 · 기본 메뉴	전체 예상 이익 +20골드	바꾸면 1개 부족 · 이익 +5골드	Neither	Secondary	Secondary
+2360x1640	lose	지금 · 기본 메뉴	전체 예상 이익 +80골드	변경 · 크루아상만	전체 예상 이익 +73골드	바꾸면 목표 가능 · 이익 -7골드	Neither	Secondary	Secondary
+2360x1640	choice	지금 · 기본 메뉴	전체 예상 이익 +26골드	변경 · 크루아상만	전체 예상 이익 +44골드	바꾸면 목표 가능 · 이익 +18골드	Change	Secondary	Primary
+2360x1640	dear	지금 · 기본 메뉴	전체 예상 이익 +30골드	변경 · 크루아상만	전체 예상 이익 +30골드	예산을 넘는 손님이 있어요. 빵값을 살펴봐요.	Change	Secondary	Primary
+2360x1640	low	지금 · 기본 메뉴	전체 예상 이익 +29골드	변경 · 크루아상만	전체 예상 이익 +35골드	바꾸면 목표 가능 · 이익 +6골드	Change	Secondary	Primary
+2360x1640	return	지금 · 크루아상만	전체 예상 이익 +35골드	변경 · 기본 메뉴	전체 예상 이익 +33골드	둘 다 목표 가능 · 바꾸면 이익 -2골드	Keep	Primary	Secondary
+2360x1640	half	지금 · 크루아상만	전체 예상 이익 +21골드	변경 · 기본 메뉴	전체 예상 이익 +19골드	둘 다 목표 가능 · 바꾸면 이익 -2골드	Keep	Primary	Secondary
+2360x1640	manual	지금 · 크루아상만	전체 예상 이익 0골드	변경 · 치즈빵만	전체 예상 이익 0골드	진열 0개 · 준비 0개 · 더 팔려면 직접 구워요	Neither	Secondary	Secondary
+2360x1640	cost	지금 · 기본 메뉴	전체 예상 이익 +26골드	변경 · 크루아상만	전체 예상 이익 +44골드	한 개 더 구우려면 재료비 2골드가 더 필요해요.	Neither	Secondary	Secondary
+2360x1640	full	지금 · 기본 메뉴	전체 예상 이익 +26골드	변경 · 크루아상만	전체 예상 이익 +44골드	진열대가 꽉 찼어요. 먼저 남은 빵을 팔아요.	Neither	Secondary	Secondary
+2360x1640	room	지금 · 기본 메뉴	전체 예상 이익 +26골드	변경 · 크루아상만	전체 예상 이익 +38골드	바꾸면 진열대가 3칸 모자라요. 수량을 조절해요.	Neither	Secondary	Secondary
+2436x1125	more	지금 · 크루아상만	전체 예상 이익 +37골드	변경 · 기본 메뉴	전체 예상 이익 +48골드	부족 2→3개 · 이익 +11골드	Neither	Secondary	Secondary
+2436x1125	less	지금 · 기본 메뉴	전체 예상 이익 +62골드	변경 · 크루아상만	전체 예상 이익 +37골드	부족 3→2개 · 이익 -25골드	Neither	Secondary	Secondary
+2436x1125	gain	지금 · 치즈빵만	전체 예상 이익 +15골드	변경 · 기본 메뉴	전체 예상 이익 +20골드	바꾸면 1개 부족 · 이익 +5골드	Neither	Secondary	Secondary
+2436x1125	lose	지금 · 기본 메뉴	전체 예상 이익 +80골드	변경 · 크루아상만	전체 예상 이익 +73골드	바꾸면 목표 가능 · 이익 -7골드	Neither	Secondary	Secondary
+2436x1125	choice	지금 · 기본 메뉴	전체 예상 이익 +26골드	변경 · 크루아상만	전체 예상 이익 +44골드	바꾸면 목표 가능 · 이익 +18골드	Change	Secondary	Primary
+2436x1125	dear	지금 · 기본 메뉴	전체 예상 이익 +30골드	변경 · 크루아상만	전체 예상 이익 +30골드	예산을 넘는 손님이 있어요. 빵값을 살펴봐요.	Change	Secondary	Primary
+2436x1125	low	지금 · 기본 메뉴	전체 예상 이익 +29골드	변경 · 크루아상만	전체 예상 이익 +35골드	바꾸면 목표 가능 · 이익 +6골드	Change	Secondary	Primary
+2436x1125	return	지금 · 크루아상만	전체 예상 이익 +35골드	변경 · 기본 메뉴	전체 예상 이익 +33골드	둘 다 목표 가능 · 바꾸면 이익 -2골드	Keep	Primary	Secondary
+2436x1125	half	지금 · 크루아상만	전체 예상 이익 +21골드	변경 · 기본 메뉴	전체 예상 이익 +19골드	둘 다 목표 가능 · 바꾸면 이익 -2골드	Keep	Primary	Secondary
+2436x1125	manual	지금 · 크루아상만	전체 예상 이익 0골드	변경 · 치즈빵만	전체 예상 이익 0골드	진열 0개 · 준비 0개 · 더 팔려면 직접 구워요	Neither	Secondary	Secondary
+2436x1125	cost	지금 · 기본 메뉴	전체 예상 이익 +26골드	변경 · 크루아상만	전체 예상 이익 +44골드	한 개 더 구우려면 재료비 2골드가 더 필요해요.	Neither	Secondary	Secondary
+2436x1125	full	지금 · 기본 메뉴	전체 예상 이익 +26골드	변경 · 크루아상만	전체 예상 이익 +44골드	진열대가 꽉 찼어요. 먼저 남은 빵을 팔아요.	Neither	Secondary	Secondary
+2436x1125	room	지금 · 기본 메뉴	전체 예상 이익 +26골드	변경 · 크루아상만	전체 예상 이익 +38골드	바꾸면 진열대가 3칸 모자라요. 수량을 조절해요.	Neither	Secondary	Secondary
+2556x1179	more	지금 · 크루아상만	전체 예상 이익 +37골드	변경 · 기본 메뉴	전체 예상 이익 +48골드	부족 2→3개 · 이익 +11골드	Neither	Secondary	Secondary
+2556x1179	less	지금 · 기본 메뉴	전체 예상 이익 +62골드	변경 · 크루아상만	전체 예상 이익 +37골드	부족 3→2개 · 이익 -25골드	Neither	Secondary	Secondary
+2556x1179	gain	지금 · 치즈빵만	전체 예상 이익 +15골드	변경 · 기본 메뉴	전체 예상 이익 +20골드	바꾸면 1개 부족 · 이익 +5골드	Neither	Secondary	Secondary
+2556x1179	lose	지금 · 기본 메뉴	전체 예상 이익 +80골드	변경 · 크루아상만	전체 예상 이익 +73골드	바꾸면 목표 가능 · 이익 -7골드	Neither	Secondary	Secondary
+2556x1179	choice	지금 · 기본 메뉴	전체 예상 이익 +26골드	변경 · 크루아상만	전체 예상 이익 +44골드	바꾸면 목표 가능 · 이익 +18골드	Change	Secondary	Primary
+2556x1179	dear	지금 · 기본 메뉴	전체 예상 이익 +30골드	변경 · 크루아상만	전체 예상 이익 +30골드	예산을 넘는 손님이 있어요. 빵값을 살펴봐요.	Change	Secondary	Primary
+2556x1179	low	지금 · 기본 메뉴	전체 예상 이익 +29골드	변경 · 크루아상만	전체 예상 이익 +35골드	바꾸면 목표 가능 · 이익 +6골드	Change	Secondary	Primary
+2556x1179	return	지금 · 크루아상만	전체 예상 이익 +35골드	변경 · 기본 메뉴	전체 예상 이익 +33골드	둘 다 목표 가능 · 바꾸면 이익 -2골드	Keep	Primary	Secondary
+2556x1179	half	지금 · 크루아상만	전체 예상 이익 +21골드	변경 · 기본 메뉴	전체 예상 이익 +19골드	둘 다 목표 가능 · 바꾸면 이익 -2골드	Keep	Primary	Secondary
+2556x1179	manual	지금 · 크루아상만	전체 예상 이익 0골드	변경 · 치즈빵만	전체 예상 이익 0골드	진열 0개 · 준비 0개 · 더 팔려면 직접 구워요	Neither	Secondary	Secondary
+2556x1179	cost	지금 · 기본 메뉴	전체 예상 이익 +26골드	변경 · 크루아상만	전체 예상 이익 +44골드	한 개 더 구우려면 재료비 2골드가 더 필요해요.	Neither	Secondary	Secondary
+2556x1179	full	지금 · 기본 메뉴	전체 예상 이익 +26골드	변경 · 크루아상만	전체 예상 이익 +44골드	진열대가 꽉 찼어요. 먼저 남은 빵을 팔아요.	Neither	Secondary	Secondary
+2556x1179	room	지금 · 기본 메뉴	전체 예상 이익 +26골드	변경 · 크루아상만	전체 예상 이익 +38골드	바꾸면 진열대가 3칸 모자라요. 수량을 조절해요.	Neither	Secondary	Secondary
+2622x1206	more	지금 · 크루아상만	전체 예상 이익 +37골드	변경 · 기본 메뉴	전체 예상 이익 +48골드	부족 2→3개 · 이익 +11골드	Neither	Secondary	Secondary
+2622x1206	less	지금 · 기본 메뉴	전체 예상 이익 +62골드	변경 · 크루아상만	전체 예상 이익 +37골드	부족 3→2개 · 이익 -25골드	Neither	Secondary	Secondary
+2622x1206	gain	지금 · 치즈빵만	전체 예상 이익 +15골드	변경 · 기본 메뉴	전체 예상 이익 +20골드	바꾸면 1개 부족 · 이익 +5골드	Neither	Secondary	Secondary
+2622x1206	lose	지금 · 기본 메뉴	전체 예상 이익 +80골드	변경 · 크루아상만	전체 예상 이익 +73골드	바꾸면 목표 가능 · 이익 -7골드	Neither	Secondary	Secondary
+2622x1206	choice	지금 · 기본 메뉴	전체 예상 이익 +26골드	변경 · 크루아상만	전체 예상 이익 +44골드	바꾸면 목표 가능 · 이익 +18골드	Change	Secondary	Primary
+2622x1206	dear	지금 · 기본 메뉴	전체 예상 이익 +30골드	변경 · 크루아상만	전체 예상 이익 +30골드	예산을 넘는 손님이 있어요. 빵값을 살펴봐요.	Change	Secondary	Primary
+2622x1206	low	지금 · 기본 메뉴	전체 예상 이익 +29골드	변경 · 크루아상만	전체 예상 이익 +35골드	바꾸면 목표 가능 · 이익 +6골드	Change	Secondary	Primary
+2622x1206	return	지금 · 크루아상만	전체 예상 이익 +35골드	변경 · 기본 메뉴	전체 예상 이익 +33골드	둘 다 목표 가능 · 바꾸면 이익 -2골드	Keep	Primary	Secondary
+2622x1206	half	지금 · 크루아상만	전체 예상 이익 +21골드	변경 · 기본 메뉴	전체 예상 이익 +19골드	둘 다 목표 가능 · 바꾸면 이익 -2골드	Keep	Primary	Secondary
+2622x1206	manual	지금 · 크루아상만	전체 예상 이익 0골드	변경 · 치즈빵만	전체 예상 이익 0골드	진열 0개 · 준비 0개 · 더 팔려면 직접 구워요	Neither	Secondary	Secondary
+2622x1206	cost	지금 · 기본 메뉴	전체 예상 이익 +26골드	변경 · 크루아상만	전체 예상 이익 +44골드	한 개 더 구우려면 재료비 2골드가 더 필요해요.	Neither	Secondary	Secondary
+2622x1206	full	지금 · 기본 메뉴	전체 예상 이익 +26골드	변경 · 크루아상만	전체 예상 이익 +44골드	진열대가 꽉 찼어요. 먼저 남은 빵을 팔아요.	Neither	Secondary	Secondary
+2622x1206	room	지금 · 기본 메뉴	전체 예상 이익 +26골드	변경 · 크루아상만	전체 예상 이익 +38골드	바꾸면 진열대가 3칸 모자라요. 수량을 조절해요.	Neither	Secondary	Secondary

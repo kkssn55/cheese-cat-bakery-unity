@@ -1,0 +1,1693 @@
+[
+  {
+    "event": "two-sales",
+    "day": 1,
+    "cash": 39,
+    "opening": 40,
+    "sales": 28,
+    "materials": 29,
+    "purchases": 0,
+    "completed": 2,
+    "automatic": true,
+    "floor": 0,
+    "staff": 0,
+    "expanded": false,
+    "clerkSales": 0,
+    "missionId": 0,
+    "dining": {
+      "moreTables": false,
+      "openedToday": false,
+      "sideOven": false,
+      "breadOnly": false,
+      "flowers": false,
+      "tea": false,
+      "style": 0,
+      "layout": 0,
+      "handoff": 0,
+      "menu": 0,
+      "batch": {
+        "bread": 0,
+        "count": 0,
+        "left": 0,
+        "duration": 0,
+        "age": 0
+      },
+      "special": 0,
+      "windowPick": 0,
+      "previousFeature": 0,
+      "post": {
+        "elapsed": 30647,
+        "issue": 0,
+        "left": 0,
+        "tip": 0,
+        "bread": 0
+      }
+    },
+    "team": [
+      {
+        "duty": 0,
+        "fatigue": 0,
+        "worked": 0,
+        "breaks": 0,
+        "tasks": 0,
+        "practice": {
+          "register": 0,
+          "shelf": 0,
+          "dough": 0,
+          "pantry": 0,
+          "favourite": 0
+        }
+      },
+      {
+        "duty": 0,
+        "fatigue": 0,
+        "worked": 0,
+        "breaks": 0,
+        "tasks": 0,
+        "practice": {
+          "register": 0,
+          "shelf": 0,
+          "dough": 0,
+          "pantry": 0,
+          "favourite": 0
+        }
+      }
+    ],
+    "stock": [
+      0,
+      2,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missionGold": 0,
+    "savedUtc": 1798520214
+  },
+  {
+    "event": "tables-estimate",
+    "day": 1,
+    "cash": 39,
+    "opening": 40,
+    "sales": 28,
+    "materials": 29,
+    "purchases": 0,
+    "completed": 2,
+    "automatic": true,
+    "floor": 0,
+    "staff": 0,
+    "expanded": false,
+    "clerkSales": 0,
+    "missionId": 0,
+    "dining": {
+      "moreTables": false,
+      "openedToday": false,
+      "sideOven": false,
+      "breadOnly": false,
+      "flowers": false,
+      "tea": false,
+      "style": 0,
+      "layout": 0,
+      "handoff": 0,
+      "menu": 0,
+      "batch": {
+        "bread": 0,
+        "count": 0,
+        "left": 0,
+        "duration": 0,
+        "age": 0
+      },
+      "special": 0,
+      "windowPick": 0,
+      "previousFeature": 0,
+      "post": {
+        "elapsed": 30647,
+        "issue": 0,
+        "left": 0,
+        "tip": 0,
+        "bread": 0
+      }
+    },
+    "team": [
+      {
+        "duty": 0,
+        "fatigue": 0,
+        "worked": 0,
+        "breaks": 0,
+        "tasks": 0,
+        "practice": {
+          "register": 0,
+          "shelf": 0,
+          "dough": 0,
+          "pantry": 0,
+          "favourite": 0
+        }
+      },
+      {
+        "duty": 0,
+        "fatigue": 0,
+        "worked": 0,
+        "breaks": 0,
+        "tasks": 0,
+        "practice": {
+          "register": 0,
+          "shelf": 0,
+          "dough": 0,
+          "pantry": 0,
+          "favourite": 0
+        }
+      }
+    ],
+    "stock": [
+      0,
+      2,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missionGold": 0,
+    "savedUtc": 1798520214
+  },
+  {
+    "event": "tables-built",
+    "day": 1,
+    "cash": 9,
+    "opening": 40,
+    "sales": 28,
+    "materials": 29,
+    "purchases": 30,
+    "completed": 2,
+    "automatic": true,
+    "floor": 0,
+    "staff": 0,
+    "expanded": false,
+    "clerkSales": 0,
+    "missionId": 0,
+    "dining": {
+      "moreTables": true,
+      "openedToday": true,
+      "sideOven": false,
+      "breadOnly": false,
+      "flowers": false,
+      "tea": false,
+      "style": 0,
+      "layout": 0,
+      "handoff": 0,
+      "menu": 0,
+      "batch": {
+        "bread": 0,
+        "count": 0,
+        "left": 0,
+        "duration": 0,
+        "age": 0
+      },
+      "special": 0,
+      "windowPick": 0,
+      "previousFeature": 0,
+      "post": {
+        "elapsed": 31240,
+        "issue": 0,
+        "left": 0,
+        "tip": 0,
+        "bread": 0
+      }
+    },
+    "team": [
+      {
+        "duty": 0,
+        "fatigue": 0,
+        "worked": 0,
+        "breaks": 0,
+        "tasks": 0,
+        "practice": {
+          "register": 0,
+          "shelf": 0,
+          "dough": 0,
+          "pantry": 0,
+          "favourite": 0
+        }
+      },
+      {
+        "duty": 0,
+        "fatigue": 0,
+        "worked": 0,
+        "breaks": 0,
+        "tasks": 0,
+        "practice": {
+          "register": 0,
+          "shelf": 0,
+          "dough": 0,
+          "pantry": 0,
+          "favourite": 0
+        }
+      }
+    ],
+    "stock": [
+      0,
+      2,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missionGold": 0,
+    "savedUtc": 1798520219
+  },
+  {
+    "event": "waiting-for-floor",
+    "day": 2,
+    "cash": 87,
+    "opening": 12,
+    "sales": 116,
+    "materials": 41,
+    "purchases": 0,
+    "completed": 9,
+    "automatic": true,
+    "floor": 0,
+    "staff": 0,
+    "expanded": false,
+    "clerkSales": 0,
+    "missionId": 0,
+    "dining": {
+      "moreTables": true,
+      "openedToday": false,
+      "sideOven": false,
+      "breadOnly": false,
+      "flowers": false,
+      "tea": false,
+      "style": 0,
+      "layout": 0,
+      "handoff": 0,
+      "menu": 0,
+      "batch": {
+        "bread": 0,
+        "count": 0,
+        "left": 0,
+        "duration": 0,
+        "age": 0
+      },
+      "special": 0,
+      "windowPick": 0,
+      "previousFeature": 0,
+      "post": {
+        "elapsed": 90000,
+        "issue": 0,
+        "left": 0,
+        "tip": 0,
+        "bread": 0
+      }
+    },
+    "team": [
+      {
+        "duty": 0,
+        "fatigue": 0,
+        "worked": 0,
+        "breaks": 0,
+        "tasks": 0,
+        "practice": {
+          "register": 0,
+          "shelf": 0,
+          "dough": 0,
+          "pantry": 0,
+          "favourite": 0
+        }
+      },
+      {
+        "duty": 0,
+        "fatigue": 0,
+        "worked": 0,
+        "breaks": 0,
+        "tasks": 0,
+        "practice": {
+          "register": 0,
+          "shelf": 0,
+          "dough": 0,
+          "pantry": 0,
+          "favourite": 0
+        }
+      }
+    ],
+    "stock": [
+      0,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missionGold": 0,
+    "savedUtc": 1798520322
+  },
+  {
+    "event": "can-expand",
+    "day": 3,
+    "cash": 146,
+    "opening": 94,
+    "sales": 88,
+    "materials": 36,
+    "purchases": 0,
+    "completed": 6,
+    "automatic": true,
+    "floor": 0,
+    "staff": 0,
+    "expanded": false,
+    "clerkSales": 0,
+    "missionId": 0,
+    "dining": {
+      "moreTables": true,
+      "openedToday": false,
+      "sideOven": false,
+      "breadOnly": false,
+      "flowers": false,
+      "tea": false,
+      "style": 0,
+      "layout": 0,
+      "handoff": 0,
+      "menu": 0,
+      "batch": {
+        "bread": 0,
+        "count": 0,
+        "left": 0,
+        "duration": 0,
+        "age": 0
+      },
+      "special": 0,
+      "windowPick": 0,
+      "previousFeature": 0,
+      "post": {
+        "elapsed": 90000,
+        "issue": 0,
+        "left": 0,
+        "tip": 0,
+        "bread": 0
+      }
+    },
+    "team": [
+      {
+        "duty": 0,
+        "fatigue": 0,
+        "worked": 0,
+        "breaks": 0,
+        "tasks": 0,
+        "practice": {
+          "register": 0,
+          "shelf": 0,
+          "dough": 0,
+          "pantry": 0,
+          "favourite": 0
+        }
+      },
+      {
+        "duty": 0,
+        "fatigue": 0,
+        "worked": 0,
+        "breaks": 0,
+        "tasks": 0,
+        "practice": {
+          "register": 0,
+          "shelf": 0,
+          "dough": 0,
+          "pantry": 0,
+          "favourite": 0
+        }
+      }
+    ],
+    "stock": [
+      0,
+      2,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missionGold": 0,
+    "savedUtc": 1798520393
+  },
+  {
+    "event": "floor-estimate",
+    "day": 3,
+    "cash": 146,
+    "opening": 94,
+    "sales": 88,
+    "materials": 36,
+    "purchases": 0,
+    "completed": 6,
+    "automatic": true,
+    "floor": 0,
+    "staff": 0,
+    "expanded": false,
+    "clerkSales": 0,
+    "missionId": 0,
+    "dining": {
+      "moreTables": true,
+      "openedToday": false,
+      "sideOven": false,
+      "breadOnly": false,
+      "flowers": false,
+      "tea": false,
+      "style": 0,
+      "layout": 0,
+      "handoff": 0,
+      "menu": 0,
+      "batch": {
+        "bread": 0,
+        "count": 0,
+        "left": 0,
+        "duration": 0,
+        "age": 0
+      },
+      "special": 0,
+      "windowPick": 0,
+      "previousFeature": 0,
+      "post": {
+        "elapsed": 90000,
+        "issue": 0,
+        "left": 0,
+        "tip": 0,
+        "bread": 0
+      }
+    },
+    "team": [
+      {
+        "duty": 0,
+        "fatigue": 0,
+        "worked": 0,
+        "breaks": 0,
+        "tasks": 0,
+        "practice": {
+          "register": 0,
+          "shelf": 0,
+          "dough": 0,
+          "pantry": 0,
+          "favourite": 0
+        }
+      },
+      {
+        "duty": 0,
+        "fatigue": 0,
+        "worked": 0,
+        "breaks": 0,
+        "tasks": 0,
+        "practice": {
+          "register": 0,
+          "shelf": 0,
+          "dough": 0,
+          "pantry": 0,
+          "favourite": 0
+        }
+      }
+    ],
+    "stock": [
+      0,
+      2,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missionGold": 0,
+    "savedUtc": 1798520393
+  },
+  {
+    "event": "floor-built",
+    "day": 3,
+    "cash": 26,
+    "opening": 94,
+    "sales": 88,
+    "materials": 36,
+    "purchases": 120,
+    "completed": 6,
+    "automatic": true,
+    "floor": 1,
+    "staff": 0,
+    "expanded": true,
+    "clerkSales": 0,
+    "missionId": 0,
+    "dining": {
+      "moreTables": true,
+      "openedToday": false,
+      "sideOven": false,
+      "breadOnly": false,
+      "flowers": false,
+      "tea": false,
+      "style": 0,
+      "layout": 0,
+      "handoff": 0,
+      "menu": 0,
+      "batch": {
+        "bread": 0,
+        "count": 0,
+        "left": 0,
+        "duration": 0,
+        "age": 0
+      },
+      "special": 0,
+      "windowPick": 0,
+      "previousFeature": 0,
+      "post": {
+        "elapsed": 90000,
+        "issue": 0,
+        "left": 0,
+        "tip": 0,
+        "bread": 0
+      }
+    },
+    "team": [
+      {
+        "duty": 0,
+        "fatigue": 0,
+        "worked": 0,
+        "breaks": 0,
+        "tasks": 0,
+        "practice": {
+          "register": 0,
+          "shelf": 0,
+          "dough": 0,
+          "pantry": 0,
+          "favourite": 0
+        }
+      },
+      {
+        "duty": 0,
+        "fatigue": 0,
+        "worked": 0,
+        "breaks": 0,
+        "tasks": 0,
+        "practice": {
+          "register": 0,
+          "shelf": 0,
+          "dough": 0,
+          "pantry": 0,
+          "favourite": 0
+        }
+      }
+    ],
+    "stock": [
+      0,
+      2,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missionGold": 0,
+    "savedUtc": 1798520398
+  },
+  {
+    "event": "can-hire",
+    "day": 4,
+    "cash": 117,
+    "opening": 61,
+    "sales": 98,
+    "materials": 42,
+    "purchases": 0,
+    "completed": 7,
+    "automatic": true,
+    "floor": 1,
+    "staff": 0,
+    "expanded": false,
+    "clerkSales": 0,
+    "missionId": 0,
+    "dining": {
+      "moreTables": true,
+      "openedToday": false,
+      "sideOven": false,
+      "breadOnly": false,
+      "flowers": false,
+      "tea": false,
+      "style": 0,
+      "layout": 0,
+      "handoff": 0,
+      "menu": 0,
+      "batch": {
+        "bread": 0,
+        "count": 0,
+        "left": 0,
+        "duration": 0,
+        "age": 0
+      },
+      "special": 0,
+      "windowPick": 0,
+      "previousFeature": 0,
+      "post": {
+        "elapsed": 90000,
+        "issue": 0,
+        "left": 0,
+        "tip": 0,
+        "bread": 0
+      }
+    },
+    "team": [
+      {
+        "duty": 0,
+        "fatigue": 0,
+        "worked": 0,
+        "breaks": 0,
+        "tasks": 0,
+        "practice": {
+          "register": 0,
+          "shelf": 0,
+          "dough": 0,
+          "pantry": 0,
+          "favourite": 0
+        }
+      },
+      {
+        "duty": 0,
+        "fatigue": 0,
+        "worked": 0,
+        "breaks": 0,
+        "tasks": 0,
+        "practice": {
+          "register": 0,
+          "shelf": 0,
+          "dough": 0,
+          "pantry": 0,
+          "favourite": 0
+        }
+      }
+    ],
+    "stock": [
+      0,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missionGold": 0,
+    "savedUtc": 1798520489
+  },
+  {
+    "event": "hire-estimate",
+    "day": 4,
+    "cash": 117,
+    "opening": 61,
+    "sales": 98,
+    "materials": 42,
+    "purchases": 0,
+    "completed": 7,
+    "automatic": true,
+    "floor": 1,
+    "staff": 0,
+    "expanded": false,
+    "clerkSales": 0,
+    "missionId": 0,
+    "dining": {
+      "moreTables": true,
+      "openedToday": false,
+      "sideOven": false,
+      "breadOnly": false,
+      "flowers": false,
+      "tea": false,
+      "style": 0,
+      "layout": 0,
+      "handoff": 0,
+      "menu": 0,
+      "batch": {
+        "bread": 0,
+        "count": 0,
+        "left": 0,
+        "duration": 0,
+        "age": 0
+      },
+      "special": 0,
+      "windowPick": 0,
+      "previousFeature": 0,
+      "post": {
+        "elapsed": 90000,
+        "issue": 0,
+        "left": 0,
+        "tip": 0,
+        "bread": 0
+      }
+    },
+    "team": [
+      {
+        "duty": 0,
+        "fatigue": 0,
+        "worked": 0,
+        "breaks": 0,
+        "tasks": 0,
+        "practice": {
+          "register": 0,
+          "shelf": 0,
+          "dough": 0,
+          "pantry": 0,
+          "favourite": 0
+        }
+      },
+      {
+        "duty": 0,
+        "fatigue": 0,
+        "worked": 0,
+        "breaks": 0,
+        "tasks": 0,
+        "practice": {
+          "register": 0,
+          "shelf": 0,
+          "dough": 0,
+          "pantry": 0,
+          "favourite": 0
+        }
+      }
+    ],
+    "stock": [
+      0,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missionGold": 0,
+    "savedUtc": 1798520489
+  },
+  {
+    "event": "hire-built",
+    "day": 4,
+    "cash": 17,
+    "opening": 61,
+    "sales": 98,
+    "materials": 42,
+    "purchases": 100,
+    "completed": 7,
+    "automatic": true,
+    "floor": 1,
+    "staff": 1,
+    "expanded": true,
+    "clerkSales": 0,
+    "missionId": 0,
+    "dining": {
+      "moreTables": true,
+      "openedToday": false,
+      "sideOven": false,
+      "breadOnly": false,
+      "flowers": false,
+      "tea": false,
+      "style": 0,
+      "layout": 0,
+      "handoff": 0,
+      "menu": 0,
+      "batch": {
+        "bread": 0,
+        "count": 0,
+        "left": 0,
+        "duration": 0,
+        "age": 0
+      },
+      "special": 0,
+      "windowPick": 0,
+      "previousFeature": 0,
+      "post": {
+        "elapsed": 90000,
+        "issue": 0,
+        "left": 0,
+        "tip": 0,
+        "bread": 0
+      }
+    },
+    "team": [
+      {
+        "duty": 1,
+        "fatigue": 0,
+        "worked": 0,
+        "breaks": 0,
+        "tasks": 0,
+        "practice": {
+          "register": 0,
+          "shelf": 0,
+          "dough": 0,
+          "pantry": 0,
+          "favourite": 0
+        }
+      },
+      {
+        "duty": 0,
+        "fatigue": 0,
+        "worked": 0,
+        "breaks": 0,
+        "tasks": 0,
+        "practice": {
+          "register": 0,
+          "shelf": 0,
+          "dough": 0,
+          "pantry": 0,
+          "favourite": 0
+        }
+      }
+    ],
+    "stock": [
+      0,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missionGold": 0,
+    "savedUtc": 1798520494
+  },
+  {
+    "event": "clerk-sale",
+    "day": 4,
+    "cash": 25,
+    "opening": 61,
+    "sales": 106,
+    "materials": 42,
+    "purchases": 100,
+    "completed": 8,
+    "automatic": true,
+    "floor": 1,
+    "staff": 1,
+    "expanded": true,
+    "clerkSales": 1,
+    "missionId": 0,
+    "dining": {
+      "moreTables": true,
+      "openedToday": false,
+      "sideOven": false,
+      "breadOnly": false,
+      "flowers": false,
+      "tea": false,
+      "style": 0,
+      "layout": 0,
+      "handoff": 0,
+      "menu": 0,
+      "batch": {
+        "bread": 0,
+        "count": 0,
+        "left": 0,
+        "duration": 0,
+        "age": 0
+      },
+      "special": 0,
+      "windowPick": 0,
+      "previousFeature": 0,
+      "post": {
+        "elapsed": 90000,
+        "issue": 0,
+        "left": 0,
+        "tip": 0,
+        "bread": 0
+      }
+    },
+    "team": [
+      {
+        "duty": 1,
+        "fatigue": 20677,
+        "worked": 4677,
+        "breaks": 0,
+        "tasks": 1,
+        "practice": {
+          "register": 2,
+          "shelf": 0,
+          "dough": 0,
+          "pantry": 0,
+          "favourite": 0
+        }
+      },
+      {
+        "duty": 0,
+        "fatigue": 0,
+        "worked": 0,
+        "breaks": 0,
+        "tasks": 0,
+        "practice": {
+          "register": 0,
+          "shelf": 0,
+          "dough": 0,
+          "pantry": 0,
+          "favourite": 0
+        }
+      }
+    ],
+    "stock": [
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missionGold": 0,
+    "savedUtc": 1798520499
+  },
+  {
+    "event": "baker",
+    "day": 4,
+    "cash": 25,
+    "opening": 61,
+    "sales": 106,
+    "materials": 42,
+    "purchases": 100,
+    "completed": 8,
+    "automatic": true,
+    "floor": 1,
+    "staff": 1,
+    "expanded": true,
+    "clerkSales": 1,
+    "missionId": 0,
+    "dining": {
+      "moreTables": true,
+      "openedToday": false,
+      "sideOven": false,
+      "breadOnly": false,
+      "flowers": false,
+      "tea": false,
+      "style": 0,
+      "layout": 0,
+      "handoff": 0,
+      "menu": 0,
+      "batch": {
+        "bread": 0,
+        "count": 0,
+        "left": 0,
+        "duration": 0,
+        "age": 0
+      },
+      "special": 0,
+      "windowPick": 0,
+      "previousFeature": 0,
+      "post": {
+        "elapsed": 90000,
+        "issue": 0,
+        "left": 0,
+        "tip": 0,
+        "bread": 0
+      }
+    },
+    "team": [
+      {
+        "duty": 3,
+        "fatigue": 26683,
+        "worked": 10683,
+        "breaks": 0,
+        "tasks": 1,
+        "practice": {
+          "register": 2,
+          "shelf": 0,
+          "dough": 0,
+          "pantry": 0,
+          "favourite": 0
+        }
+      },
+      {
+        "duty": 0,
+        "fatigue": 0,
+        "worked": 0,
+        "breaks": 0,
+        "tasks": 0,
+        "practice": {
+          "register": 0,
+          "shelf": 0,
+          "dough": 0,
+          "pantry": 0,
+          "favourite": 0
+        }
+      }
+    ],
+    "stock": [
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missionGold": 0,
+    "savedUtc": 1798520509
+  },
+  {
+    "event": "register",
+    "day": 4,
+    "cash": 43,
+    "opening": 61,
+    "sales": 124,
+    "materials": 42,
+    "purchases": 100,
+    "completed": 9,
+    "automatic": true,
+    "floor": 1,
+    "staff": 1,
+    "expanded": true,
+    "clerkSales": 2,
+    "missionId": 0,
+    "dining": {
+      "moreTables": true,
+      "openedToday": false,
+      "sideOven": false,
+      "breadOnly": false,
+      "flowers": false,
+      "tea": false,
+      "style": 0,
+      "layout": 0,
+      "handoff": 0,
+      "menu": 0,
+      "batch": {
+        "bread": 0,
+        "count": 0,
+        "left": 0,
+        "duration": 0,
+        "age": 0
+      },
+      "special": 0,
+      "windowPick": 0,
+      "previousFeature": 0,
+      "post": {
+        "elapsed": 90000,
+        "issue": 0,
+        "left": 0,
+        "tip": 0,
+        "bread": 0
+      }
+    },
+    "team": [
+      {
+        "duty": 1,
+        "fatigue": 45983,
+        "worked": 13983,
+        "breaks": 0,
+        "tasks": 2,
+        "practice": {
+          "register": 4,
+          "shelf": 0,
+          "dough": 0,
+          "pantry": 0,
+          "favourite": 0
+        }
+      },
+      {
+        "duty": 0,
+        "fatigue": 0,
+        "worked": 0,
+        "breaks": 0,
+        "tasks": 0,
+        "practice": {
+          "register": 0,
+          "shelf": 0,
+          "dough": 0,
+          "pantry": 0,
+          "favourite": 0
+        }
+      }
+    ],
+    "stock": [
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missionGold": 0,
+    "savedUtc": 1798520513
+  },
+  {
+    "event": "tired",
+    "day": 5,
+    "cash": 143,
+    "opening": 72,
+    "sales": 133,
+    "materials": 62,
+    "purchases": 0,
+    "completed": 9,
+    "automatic": true,
+    "floor": 1,
+    "staff": 1,
+    "expanded": false,
+    "clerkSales": 9,
+    "missionId": 0,
+    "dining": {
+      "moreTables": true,
+      "openedToday": false,
+      "sideOven": false,
+      "breadOnly": false,
+      "flowers": false,
+      "tea": false,
+      "style": 0,
+      "layout": 0,
+      "handoff": 0,
+      "menu": 0,
+      "batch": {
+        "bread": 0,
+        "count": 0,
+        "left": 0,
+        "duration": 0,
+        "age": 0
+      },
+      "special": 0,
+      "windowPick": 0,
+      "previousFeature": 0,
+      "post": {
+        "elapsed": 90000,
+        "issue": 0,
+        "left": 0,
+        "tip": 0,
+        "bread": 0
+      }
+    },
+    "team": [
+      {
+        "duty": 1,
+        "fatigue": 322036,
+        "worked": 84634,
+        "breaks": 0,
+        "tasks": 9,
+        "practice": {
+          "register": 32,
+          "shelf": 0,
+          "dough": 0,
+          "pantry": 0,
+          "favourite": 0
+        }
+      },
+      {
+        "duty": 0,
+        "fatigue": 0,
+        "worked": 0,
+        "breaks": 0,
+        "tasks": 0,
+        "practice": {
+          "register": 0,
+          "shelf": 0,
+          "dough": 0,
+          "pantry": 0,
+          "favourite": 0
+        }
+      }
+    ],
+    "stock": [
+      0,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missionGold": 0,
+    "savedUtc": 1798520649
+  },
+  {
+    "event": "till-open",
+    "day": 5,
+    "cash": 143,
+    "opening": 72,
+    "sales": 133,
+    "materials": 62,
+    "purchases": 0,
+    "completed": 9,
+    "automatic": true,
+    "floor": 1,
+    "staff": 1,
+    "expanded": false,
+    "clerkSales": 9,
+    "missionId": 0,
+    "dining": {
+      "moreTables": true,
+      "openedToday": false,
+      "sideOven": false,
+      "breadOnly": false,
+      "flowers": false,
+      "tea": false,
+      "style": 0,
+      "layout": 0,
+      "handoff": 0,
+      "menu": 0,
+      "batch": {
+        "bread": 0,
+        "count": 0,
+        "left": 0,
+        "duration": 0,
+        "age": 0
+      },
+      "special": 0,
+      "windowPick": 0,
+      "previousFeature": 0,
+      "post": {
+        "elapsed": 90000,
+        "issue": 0,
+        "left": 0,
+        "tip": 0,
+        "bread": 0
+      }
+    },
+    "team": [
+      {
+        "duty": 1,
+        "fatigue": 323552,
+        "worked": 86150,
+        "breaks": 0,
+        "tasks": 9,
+        "practice": {
+          "register": 32,
+          "shelf": 0,
+          "dough": 0,
+          "pantry": 0,
+          "favourite": 0
+        }
+      },
+      {
+        "duty": 0,
+        "fatigue": 0,
+        "worked": 0,
+        "breaks": 0,
+        "tasks": 0,
+        "practice": {
+          "register": 0,
+          "shelf": 0,
+          "dough": 0,
+          "pantry": 0,
+          "favourite": 0
+        }
+      }
+    ],
+    "stock": [
+      0,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missionGold": 0,
+    "savedUtc": 1798520652
+  },
+  {
+    "event": "rest",
+    "day": 5,
+    "cash": 143,
+    "opening": 72,
+    "sales": 133,
+    "materials": 62,
+    "purchases": 0,
+    "completed": 9,
+    "automatic": true,
+    "floor": 1,
+    "staff": 1,
+    "expanded": false,
+    "clerkSales": 9,
+    "missionId": 0,
+    "dining": {
+      "moreTables": true,
+      "openedToday": false,
+      "sideOven": false,
+      "breadOnly": false,
+      "flowers": false,
+      "tea": false,
+      "style": 0,
+      "layout": 0,
+      "handoff": 0,
+      "menu": 0,
+      "batch": {
+        "bread": 0,
+        "count": 0,
+        "left": 0,
+        "duration": 0,
+        "age": 0
+      },
+      "special": 0,
+      "windowPick": 0,
+      "previousFeature": 0,
+      "post": {
+        "elapsed": 90000,
+        "issue": 0,
+        "left": 0,
+        "tip": 0,
+        "bread": 0
+      }
+    },
+    "team": [
+      {
+        "duty": 5,
+        "fatigue": 316305,
+        "worked": 86959,
+        "breaks": 1007,
+        "tasks": 9,
+        "practice": {
+          "register": 32,
+          "shelf": 0,
+          "dough": 0,
+          "pantry": 0,
+          "favourite": 0
+        }
+      },
+      {
+        "duty": 0,
+        "fatigue": 0,
+        "worked": 0,
+        "breaks": 0,
+        "tasks": 0,
+        "practice": {
+          "register": 0,
+          "shelf": 0,
+          "dough": 0,
+          "pantry": 0,
+          "favourite": 0
+        }
+      }
+    ],
+    "stock": [
+      0,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missionGold": 0,
+    "savedUtc": 1798520654
+  },
+  {
+    "event": "rest-done",
+    "day": 5,
+    "cash": 185,
+    "opening": 72,
+    "sales": 193,
+    "materials": 80,
+    "purchases": 0,
+    "completed": 13,
+    "automatic": true,
+    "floor": 1,
+    "staff": 1,
+    "expanded": false,
+    "clerkSales": 9,
+    "missionId": 0,
+    "dining": {
+      "moreTables": true,
+      "openedToday": false,
+      "sideOven": false,
+      "breadOnly": false,
+      "flowers": false,
+      "tea": false,
+      "style": 0,
+      "layout": 0,
+      "handoff": 0,
+      "menu": 0,
+      "batch": {
+        "bread": 0,
+        "count": 0,
+        "left": 0,
+        "duration": 0,
+        "age": 0
+      },
+      "special": 0,
+      "windowPick": 0,
+      "previousFeature": 0,
+      "post": {
+        "elapsed": 90000,
+        "issue": 0,
+        "left": 0,
+        "tip": 0,
+        "bread": 0
+      }
+    },
+    "team": [
+      {
+        "duty": 5,
+        "fatigue": 0,
+        "worked": 86959,
+        "breaks": 41571,
+        "tasks": 9,
+        "practice": {
+          "register": 32,
+          "shelf": 0,
+          "dough": 0,
+          "pantry": 0,
+          "favourite": 0
+        }
+      },
+      {
+        "duty": 0,
+        "fatigue": 0,
+        "worked": 0,
+        "breaks": 0,
+        "tasks": 0,
+        "practice": {
+          "register": 0,
+          "shelf": 0,
+          "dough": 0,
+          "pantry": 0,
+          "favourite": 0
+        }
+      }
+    ],
+    "stock": [
+      0,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missionGold": 0,
+    "savedUtc": 1798520697
+  },
+  {
+    "event": "duty-back",
+    "day": 5,
+    "cash": 180,
+    "opening": 72,
+    "sales": 193,
+    "materials": 85,
+    "purchases": 0,
+    "completed": 13,
+    "automatic": true,
+    "floor": 1,
+    "staff": 1,
+    "expanded": false,
+    "clerkSales": 9,
+    "missionId": 0,
+    "dining": {
+      "moreTables": true,
+      "openedToday": false,
+      "sideOven": false,
+      "breadOnly": false,
+      "flowers": false,
+      "tea": false,
+      "style": 0,
+      "layout": 0,
+      "handoff": 0,
+      "menu": 0,
+      "batch": {
+        "bread": 0,
+        "count": 0,
+        "left": 0,
+        "duration": 0,
+        "age": 0
+      },
+      "special": 0,
+      "windowPick": 0,
+      "previousFeature": 0,
+      "post": {
+        "elapsed": 90000,
+        "issue": 0,
+        "left": 0,
+        "tip": 0,
+        "bread": 0
+      }
+    },
+    "team": [
+      {
+        "duty": 1,
+        "fatigue": 0,
+        "worked": 86959,
+        "breaks": 44065,
+        "tasks": 9,
+        "practice": {
+          "register": 32,
+          "shelf": 0,
+          "dough": 0,
+          "pantry": 0,
+          "favourite": 0
+        }
+      },
+      {
+        "duty": 0,
+        "fatigue": 0,
+        "worked": 0,
+        "breaks": 0,
+        "tasks": 0,
+        "practice": {
+          "register": 0,
+          "shelf": 0,
+          "dough": 0,
+          "pantry": 0,
+          "favourite": 0
+        }
+      }
+    ],
+    "stock": [
+      0,
+      2,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missionGold": 0,
+    "savedUtc": 1798520701
+  },
+  {
+    "event": "new-charge",
+    "day": 5,
+    "cash": 198,
+    "opening": 72,
+    "sales": 211,
+    "materials": 85,
+    "purchases": 0,
+    "completed": 14,
+    "automatic": true,
+    "floor": 1,
+    "staff": 1,
+    "expanded": false,
+    "clerkSales": 10,
+    "missionId": 0,
+    "dining": {
+      "moreTables": true,
+      "openedToday": false,
+      "sideOven": false,
+      "breadOnly": false,
+      "flowers": false,
+      "tea": false,
+      "style": 0,
+      "layout": 0,
+      "handoff": 0,
+      "menu": 0,
+      "batch": {
+        "bread": 0,
+        "count": 0,
+        "left": 0,
+        "duration": 0,
+        "age": 0
+      },
+      "special": 0,
+      "windowPick": 0,
+      "previousFeature": 0,
+      "post": {
+        "elapsed": 90000,
+        "issue": 0,
+        "left": 0,
+        "tip": 0,
+        "bread": 0
+      }
+    },
+    "team": [
+      {
+        "duty": 1,
+        "fatigue": 18619,
+        "worked": 89578,
+        "breaks": 44065,
+        "tasks": 10,
+        "practice": {
+          "register": 34,
+          "shelf": 0,
+          "dough": 0,
+          "pantry": 0,
+          "favourite": 0
+        }
+      },
+      {
+        "duty": 0,
+        "fatigue": 0,
+        "worked": 0,
+        "breaks": 0,
+        "tasks": 0,
+        "practice": {
+          "register": 0,
+          "shelf": 0,
+          "dough": 0,
+          "pantry": 0,
+          "favourite": 0
+        }
+      }
+    ],
+    "stock": [
+      0,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missionGold": 0,
+    "savedUtc": 1798520703
+  }
+]

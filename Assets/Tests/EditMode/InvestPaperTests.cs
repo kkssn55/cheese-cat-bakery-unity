@@ -9,7 +9,7 @@ using Object = UnityEngine.Object;
 namespace CheeseCat.Tests
 {
     // Issue #14: the investment card and the settlement card's investment button keep the shop's paper
-    // rules (contrast 4.5 on opaque paper, 44 px targets, nothing overlapping or leaving its card) at
+    // rules (contrast 4.5 on opaque paper, 56 pt targets, nothing overlapping or leaving its card) at
     // both check sizes, and show only the reviewed bread pictures.
     public sealed class InvestPaperTests
     {
@@ -45,11 +45,10 @@ namespace CheeseCat.Tests
                 {
                     using var hud = new ShopHud(parent.transform, art, () => { }, () => { });
                     int opened = 0, bought = 0, closed = 0;
+                    PaperContrast.Fit(hud,new Rect(cutout,Acceptance.BottomInset,width-2*cutout,height-Acceptance.BottomInset),width,height,1);
                     hud.Connect(() => { }, () => { }, () => { }, () => { });
                     hud.ConnectLessons(() => { }, () => { }, () => { });
                     hud.ConnectInvest(() => opened++, index => hud.Pick(index), () => bought++, () => closed++);
-                    // The player check's safe area: a cutout on both sides and the home bar below.
-                    hud.Fit(new Rect(cutout,Acceptance.BottomInset,width-2*cutout,height-Acceptance.BottomInset),width,height,1);
                     hud.SoundLabel(true);
                     hud.HapticsLabel(true);
                     hud.Show(true);
@@ -57,10 +56,10 @@ namespace CheeseCat.Tests
                     var day = Settled(1500);
                     var receipt = hud.Safe.Find("Shift/Till receipt");
                     var ledger = hud.Safe.Find("Shift/Invest card");
-                    Assert.That(ledger.GetComponent<Image>().sprite, Is.SameAs(art.paper));
-                    Assert.That(hud.Invest.image.sprite, Is.SameAs(art.mint));
-                    Assert.That(hud.Buy.image.sprite, Is.SameAs(art.honey));
-                    Assert.That(hud.Back.image.sprite, Is.SameAs(art.mint));
+                    Assert.That(ledger.GetComponent<PaperSurface>().role,Is.EqualTo(PaperRole.Panel));
+                    Assert.That(hud.Invest.GetComponent<PaperSurface>().role,Is.EqualTo(PaperRole.Secondary));
+                    Assert.That(hud.Buy.GetComponent<PaperSurface>().role,Is.EqualTo(PaperRole.Primary));
+                    Assert.That(hud.Back.GetComponent<PaperSurface>().role,Is.EqualTo(PaperRole.Secondary));
 
                     void Check(Transform card)
                     {
@@ -71,16 +70,14 @@ namespace CheeseCat.Tests
                         foreach (var t in hud.Safe.GetComponentsInChildren<Text>())
                         {
                             Assert.That(t.text, Is.Not.Empty, t.transform.parent.name);
-                            var under = t.transform.parent.GetComponent<Image>();
-                            Assert.That(under, Is.Not.Null, t.transform.parent.name);
-                            paper.Check(t,under);
+                            paper.Check(t,art.theme);
                         }
                         var buttons = hud.Safe.GetComponentsInChildren<Button>();
                         var boxes = new List<Rect>();
                         foreach (var b in buttons)
                         {
                             var r = Bounds(b);
-                            Assert.That(Acceptance.FitsTouch(Mathf.Min(r.width,r.height),1), Is.True, b.name);
+                            Assert.That(Mathf.Min(r.width,r.height),Is.GreaterThanOrEqualTo(art.theme.touch-.01f), b.name);
                             foreach (var other in boxes) Assert.That(PaperBox.Overlap(r,other), Is.False, b.name);
                             boxes.Add(r);
                         }
@@ -89,7 +86,7 @@ namespace CheeseCat.Tests
                         var sheet = Bounds(card);
                         foreach (var g in card.GetComponentsInChildren<Graphic>())
                         {
-                            if (g.transform == card) continue;
+                            if (g.transform==card || g==card.GetComponent<PaperSurface>().Shadow) continue;
                             var r = Bounds(g);
                             Assert.That(r.xMin >= sheet.xMin && r.xMax <= sheet.xMax && r.yMin >= sheet.yMin && r.yMax <= sheet.yMax,
                                 Is.True, g.name + " of " + g.transform.parent.name);
@@ -149,38 +146,40 @@ namespace CheeseCat.Tests
                     string[] pictures = { "Atelier/MelonPanDeep", "Interface/breads/baguette", "Interface/breads/choco_donut" };
                     for (int i = 0; i < hud.Shelf.Length; i++)
                     {
-                        Assert.That(hud.Shelf[i].image.sprite, Is.SameAs(art.loaves[i]));
-                        Assert.That(hud.Shelf[i].image.preserveAspect);
-                        Assert.That(hud.Shelf[i].image.color, Is.EqualTo(Color.white));
+                        var bread=hud.Shelf[i].transform.Find("Paper/Bread").GetComponent<Image>();
+                        Assert.That(bread.sprite,Is.SameAs(art.loaves[i]));
+                        Assert.That(bread.preserveAspect);
+                        Assert.That(bread.material.shader,Is.SameAs(art.theme.print));
                         Assert.That(UnityEditor.AssetDatabase.GetAssetPath(art.loaves[i]),
                             Is.EqualTo("Assets/Art/" + pictures[i] + ".png"));
-                        Assert.That(hud.Shelf[i].transform.Find("Chosen").GetComponent<Image>().sprite, Is.SameAs(art.tick));
+                        Assert.That(hud.Shelf[i].transform.Find("Paper/Chosen").GetComponent<PaperSurface>().fill, Is.EqualTo(Pigment.Mint500));
                     }
-                    bool[] Ticks() => hud.Shelf.Select(s => s.transform.Find("Chosen").gameObject.activeSelf).ToArray();
+                    bool[] Ticks() => hud.Shelf.Select(s => s.transform.Find("Paper/Chosen").gameObject.activeSelf).ToArray();
                     Assert.That(hud.Picked, Is.Zero);
                     Assert.That(Ticks(), Is.EqualTo(new[] { true, false, false }));
-                    Assert.That(Words(ledger), Does.Contain("가게 투자 · 지갑 1500골드"));
+                    Assert.That(Words(ledger), Does.Contain("가게 투자 · 지갑 1,500골드"));
                     Assert.That(Words(ledger), Does.Contain("300골드"));
-                    Assert.That(Words(ledger), Does.Contain("1200골드"));
-                    Assert.That(Words(ledger), Does.Contain("4000골드"));
+                    Assert.That(Words(ledger), Does.Contain("1,200골드"));
+                    Assert.That(Words(ledger), Does.Contain("4,000골드"));
                     Assert.That(Words(ledger), Does.Contain("멜론빵 · 1개 30골드 · 굽기 12초\n다음 판부터 주문 · 모든 빵 판매가 +15%"));
                     Assert.That(Label(hud.Buy), Is.EqualTo("300골드로 투자"));
                     Assert.That(hud.Buy.interactable);
                     Assert.That(Label(hud.Back), Is.EqualTo(ShopHud.BackWords));
                     Assert.That(hud.Safe.GetComponentsInChildren<Button>(),
-                        Is.EquivalentTo(new[] { hud.Shelf[0], hud.Shelf[1], hud.Shelf[2], hud.Buy, hud.Back }));
+                        Is.EquivalentTo(new[] { hud.Shelf[0], hud.Shelf[1], hud.Shelf[2], hud.Buy, hud.Back,
+                            ledger.Find("Close invest").GetComponent<Button>() }));
 
                     // A bread out of reach is shown with what is missing, on a disabled button.
                     hud.Shelf[2].onClick.Invoke();
                     Check(ledger);
                     Assert.That(hud.Picked, Is.EqualTo(2));
                     Assert.That(Ticks(), Is.EqualTo(new[] { false, false, true }));
-                    Assert.That(Label(hud.Buy), Is.EqualTo("2500골드 더 모으기"));
+                    Assert.That(Label(hud.Buy), Is.EqualTo("2,500골드 더 모으기"));
                     Assert.That(hud.Buy.interactable, Is.False);
                     Assert.That(Words(ledger), Does.Contain("초코 도넛 · 1개 75골드 · 굽기 20초\n다음 판부터 주문 · 모든 빵 판매가 +15%"));
                     hud.Shelf[1].onClick.Invoke();
                     Check(ledger);
-                    Assert.That(Label(hud.Buy), Is.EqualTo("1200골드로 투자"));
+                    Assert.That(Label(hud.Buy), Is.EqualTo("1,200골드로 투자"));
                     Assert.That(hud.Buy.interactable);
                     hud.Invest.onClick.Invoke();
                     hud.Buy.onClick.Invoke();
@@ -191,7 +190,7 @@ namespace CheeseCat.Tests
                     hud.Pick(0);
                     Assert.That(day.Invest(Bread.Melon));
                     Check(ledger);
-                    Assert.That(Words(ledger), Does.Contain("가게 투자 · 지갑 1200골드"));
+                    Assert.That(Words(ledger), Does.Contain("가게 투자 · 지갑 1,200골드"));
                     Assert.That(Words(ledger), Does.Contain(ShopHud.OwnedWords));
                     Assert.That(Words(ledger), Does.Contain("멜론빵 · 1개 30골드 · 굽기 12초\n다음 판부터 손님이 주문해요"));
                     Assert.That(Label(hud.Buy), Is.EqualTo(ShopHud.OwnedWords));
@@ -200,7 +199,7 @@ namespace CheeseCat.Tests
                     // Back on the settlement card: the new menu line, and the button while more is left.
                     hud.CloseInvest();
                     Check(receipt);
-                    Assert.That(ShopHud.Receipt(day,out _,out _), Does.Contain("지갑 1200\n새 메뉴: 멜론빵 · 판매가 +15%"));
+                    Assert.That(ShopHud.Receipt(day,out _,out _), Does.Contain("지갑 1,200\n새 메뉴: 멜론빵 · 판매가 +15%"));
                     Assert.That(hud.Invest.gameObject.activeInHierarchy);
                     // Reopened, it starts on the next bread the wallet can pay for.
                     hud.OpenInvest(day);

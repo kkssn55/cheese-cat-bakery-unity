@@ -149,7 +149,18 @@ jobs:
           targetPlatform: StandaloneLinux64
           buildName: CheeseCatBakery
           versioning: None
-      - name: Walk through a complete day at two landscape widths
+      # Let QA replay the exact Linux player at native screen sizes, without an Editor seat or a new build.
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: linux-review-player
+          path: |
+            build/StandaloneLinux64/
+            !build/StandaloneLinux64/**/*_BackUpThisFolder_ButDontShipItWithYourGame/**
+            !build/StandaloneLinux64/**/*_BurstDebugInformation_DoNotShip/**
+          if-no-files-found: error
+          retention-days: 3
+      - name: Walk through a complete day at two phone widths, and the open shop on a tablet and a small phone
+        id: walk
         shell: bash
         run: bash Tools/CI/check_player.sh
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -161,6 +172,47 @@ jobs:
             player-check/**/*.jpg
           if-no-files-found: error
           retention-days: 3
+      - name: Listen through one natural village loop in the running player
+        if: ${{ !cancelled() && (steps.walk.outcome == 'success' || steps.walk.outcome == 'failure') }}
+        shell: bash
+        run: |
+          if ! (command -v pulseaudio && command -v pactl && command -v pacat && command -v ffmpeg); then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg pulseaudio pulseaudio-utils libasound2-plugins
+          fi
+          timeout 405s python3 Tools/CI/village_audio.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: village-playback
+          path: player-music/
+          if-no-files-found: warn
+          retention-days: 7
+
+  interface:
+    name: 1920x1080 player UI
+    needs: check-player
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Check every screen in the same player
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -n linux-review-player -D "$RUNNER_TEMP/player"
+          bash Tools/CI/check_interface.sh "$RUNNER_TEMP/player" "$RUNNER_TEMP/reference"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: reference-interface
+          path: ${{ runner.temp }}/reference/
+          if-no-files-found: error
+          retention-days: 7
 
   build-apk:
     name: Android APK

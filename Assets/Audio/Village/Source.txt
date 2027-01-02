@@ -1,0 +1,15 @@
+마을 배경음악 · AcousticWalk.ogg
+
+원본     bgm-village-acoustic.mp3 (사용자 제공, 2분 어쿠스틱 기타 연주곡)
+생성     ElevenLabs Music
+선정     냥펭이 후보 세 곡 중 마을용으로 확정
+사용     마을 지도, 둘러보기, 가게 설정의 미리 듣기
+가공     원곡 잔향과 첫 구절을 4.268초 겹쳐 루프로 연결, 2 dB 여유 확보
+형식     Ogg Vorbis, 44.1 kHz, 스테레오, 채널당 5,105,224 샘플
+재현     Tools/Audio/prepare_village.py 및 docs/audio-sources.md 참고
+
+원본 SHA-256
+f43781a34bdc5c01e938e55f3c7b893bf237d89b85a4dc1d80e6741fc95b4134
+
+이 한 곡에 대한 출처 기록이다. Kitchen 폴더의 Kenney CC0 표기는 이 곡에 적용되지 않는다.
+상업 배포 범위는 생성 계정의 당시 상품과 약관에 따라 별도로 확인한다.

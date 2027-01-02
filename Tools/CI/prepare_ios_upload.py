@@ -2,7 +2,7 @@
 
 CI uploads the export as a zip artifact, which drops executable bits. Unity's build phases run
 shell scripts and IL2CPP tools from inside the export, so restore the bit on scripts and Mach-O
-files. Then check the bundle identifier and the App Store icon, and stamp the version.
+files. Then check the bundle identifier, the UIScene manifest and the App Store icon, and stamp the version.
 
     python3 Tools/CI/prepare_ios_upload.py <download folder> --build 202612181240 [--version 0.1.0]
         [--require-icon]
@@ -86,6 +86,36 @@ def has_store_icon(export):
     return (width, height) == (1024, 1024) and not alpha
 
 
+def scene_class(info):
+    """Unity owns one window. The iOS 27 SDK requires scene lifecycle adoption (TN3187)."""
+    manifest = info.get("UIApplicationSceneManifest")
+    if not isinstance(manifest, dict):
+        raise ValueError("The export has no UIScene manifest. See Assets/Editor/IosScene.cs")
+    configs = manifest.get("UISceneConfigurations")
+    scenes = configs.get("UIWindowSceneSessionRoleApplication") if isinstance(configs, dict) else None
+    if (manifest.get("UIApplicationSupportsMultipleScenes", False) is not False
+            or not isinstance(scenes, list) or len(scenes) != 1 or not isinstance(scenes[0], dict)):
+        raise ValueError("Expected a single window UIScene configuration for Unity")
+    name = scenes[0].get("UISceneDelegateClassName")
+    if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z_]\w*", name):
+        raise ValueError("Missing or invalid UIScene delegate class")
+    return name
+
+
+def scene_delegate(export):
+    """Check target membership, not just the presence of a PBXBuildFile or a test target."""
+    name = scene_class(plistlib.loads((export / "Info.plist").read_bytes()))
+    project = (export / "Unity-iPhone.xcodeproj/project.pbxproj").read_text(errors="replace")
+    phases = re.findall(r"isa\s*=\s*PBXSourcesBuildPhase;[^{}]*?\bfiles\s*=\s*\((.*?)\);", project, re.S)
+    framework = [phase for phase in phases if "/* UnityAppController.mm in Sources */" in phase]
+    implementation = re.compile(rf"^\s*@implementation\s+{re.escape(name)}\b", re.M)
+    if not any(implementation.search(path.read_text(errors="replace"))
+               and any(f"/* {path.name} in Sources */" in phase for phase in framework)
+               for path in export.glob("Libraries/Plugins/iOS/*.mm")):
+        raise ValueError(f"The export does not compile the scene delegate {name} of its UIScene manifest")
+    return name
+
+
 def stamp(export, version, build):
     if not re.fullmatch(r"\d+(\.\d+){0,2}", version):
         raise ValueError(f"Invalid marketing version {version!r}")
@@ -104,6 +134,7 @@ def prepare(folder, build, version=None, require_icon=False):
     project = find_project(folder)
     export = project.parent
     verify_identity.xcode(project / "project.pbxproj")
+    scene_delegate(export)
     executables = restore_executables(export)
     icon = has_store_icon(export)
     if require_icon and not icon:

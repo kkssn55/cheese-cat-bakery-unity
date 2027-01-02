@@ -5,6 +5,18 @@ namespace CheeseCat.Tests
 {
     public sealed class ShopFloorCoreTests
     {
+        [TestCase(30)]
+        [TestCase(60)]
+        [TestCase(120)]
+        public void ArrivalAtTheBoardHasTheExactSamePoseAsResumingADoughSave(int fps)
+        {
+            var cook=new ShopFloor();
+            cook.Place(ShopFloor.East,ShopFloor.BoardZ,-89.997f);
+            cook.Approach(WorkPlace.Board);
+            Assert.That(cook.Advance(1f/fps),Is.EqualTo(WorkPlace.Board));
+            Assert.That(cook.Yaw,Is.EqualTo(-90f));
+        }
+
         [Test]
         public void EveryStationAndRerouteStaysInTheAisle()
         {
@@ -48,7 +60,7 @@ namespace CheeseCat.Tests
                 Assert.That(cook.X,Is.EqualTo(endX));
                 Assert.That(cook.Z,Is.EqualTo(endZ));
                 float finalAngle=place==WorkPlace.Board?-90:place==WorkPlace.Display?90:180;
-                Assert.That(Math.Abs(BakerPath.Delta(cook.Yaw,finalAngle)),Is.LessThan(Acceptance.MaxArrivalErrorExclusive));
+                Assert.That(cook.Yaw,Is.EqualTo(BakerPath.Delta(0,finalAngle)));
             }
             TestContext.Progress.WriteLine($"Shop floor seed={seed} routes={rounds} steps={steps} maxDeg={maxError:F3} maxSeconds={longest:F3}");
         }

@@ -4,8 +4,8 @@ import unittest
 from pathlib import Path
 
 from verify_identity import APP_ID, check, project
-from verify_result import ios
-from test_ios_upload import add_icon, png
+from verify_result import ios, ios_app
+from test_ios_upload import SCENE, SCENE_SOURCE, add_icon, add_scene_delegate, png
 
 
 class IdentityTests(unittest.TestCase):
@@ -15,10 +15,10 @@ class IdentityTests(unittest.TestCase):
         self.root = Path(tmp.name) / "build/iOS"
 
     def export(self, debug_id=APP_ID, release_id=APP_ID, plist_id="$(PRODUCT_BUNDLE_IDENTIFIER)",
-               icon=True):
+               icon=True, scene=SCENE):
         path = self.root / "CheeseCatBakery/Unity-iPhone.xcodeproj/project.pbxproj"
         path.parent.mkdir(parents=True)
-        (path.parent.parent / "Info.plist").write_bytes(plistlib.dumps({"CFBundleIdentifier": plist_id}))
+        (path.parent.parent / "Info.plist").write_bytes(plistlib.dumps({"CFBundleIdentifier": plist_id, **scene}))
 
         def config(plist, value, name):
             return (f'buildSettings = {{\n INFOPLIST_FILE = "{plist}";\n'
@@ -27,10 +27,12 @@ class IdentityTests(unittest.TestCase):
         path.write_text(config("Info.plist", debug_id, "Debug") +
                         config("$(SRCROOT)/Info.plist", release_id, "Release") +
                         config("UnityFramework/Info.plist", "com.unity3d.framework", "Release") +
-                        "/* CheeseCatMotion.mm in Sources */\n")
+                        "/* CheeseCatMotion.mm in Sources */\n" + SCENE_SOURCE)
+        add_scene_delegate(path.parent.parent)
         bridge = path.parent.parent / "Libraries/Plugins/iOS/CheeseCatMotion.mm"
-        bridge.parent.mkdir(parents=True)
-        bridge.write_text("int CheeseCatReduceMotion(void) { return UIAccessibilityIsReduceMotionEnabled(); }\n")
+        bridge.parent.mkdir(parents=True, exist_ok=True)
+        bridge.write_text("int CheeseCatReduceMotion(void) { return UIAccessibilityIsReduceMotionEnabled(); }\n"
+                          "float CheeseCatViewScale(void) { return GetAppController().rootView.contentScaleFactor; }\n")
 
         if icon:
             add_icon(path.parent.parent)
@@ -47,6 +49,27 @@ class IdentityTests(unittest.TestCase):
                 icon.write_bytes(png(**options))
                 with self.assertRaisesRegex(ValueError, "must be opaque"):
                     ios(self.root)
+
+    def test_export_without_a_scene_manifest_fails(self):
+        self.export(scene={})
+        with self.assertRaisesRegex(ValueError, "no UIScene manifest"):
+            ios(self.root)
+
+    def test_final_app_needs_scene_declaration_and_linked_classes(self):
+        app = self.root / "Game.app"
+        framework = app / "Frameworks/UnityFramework.framework/UnityFramework"
+        framework.parent.mkdir(parents=True)
+        info = app / "Info.plist"
+        info.write_bytes(plistlib.dumps({"CFBundleIdentifier": APP_ID}))
+        framework.write_bytes(b"\0CheeseCatAppController\0CheeseCatSceneDelegate\0")
+        with self.assertRaisesRegex(ValueError, "no UIScene manifest"):
+            ios_app(app)
+        info.write_bytes(plistlib.dumps({"CFBundleIdentifier": APP_ID, **SCENE}, fmt=plistlib.FMT_BINARY))
+        self.assertEqual(ios_app(app), "CheeseCatSceneDelegate")
+        for binary in (b"CheeseCatSceneDelegate\0", b"\0CheeseCatAppController\0CheeseCatSceneDelegateOld\0"):
+            framework.write_bytes(binary)
+            with self.assertRaisesRegex(ValueError, "UnityFramework"):
+                ios_app(app)
 
     def test_correct_project_settings(self):
         project(Path(__file__).resolve().parents[2])
@@ -116,6 +139,9 @@ class IdentityTests(unittest.TestCase):
             ios(self.root)
         bridge.write_text("// empty\n")
         with self.assertRaisesRegex(ValueError, "Reduce Motion bridge missing"):
+            ios(self.root)
+        bridge.write_text(text.splitlines()[0])
+        with self.assertRaisesRegex(ValueError, "View scale bridge missing"):
             ios(self.root)
         bridge.write_text(text)
         self.assertGreater(ios(self.root), 0)

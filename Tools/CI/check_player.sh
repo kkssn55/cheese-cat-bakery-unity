@@ -9,34 +9,49 @@ if [[ ! -x "$player" ]]; then
 fi
 test -x "$player"
 # Verify the exported files independently of the in-game acceptance checks.
-readonly compact=640x360 wide=852x393 views=12
+readonly compact=640x360 wide=852x393 tablet=1024x768 small=667x375 views=12
+
+# Screens of the open shop in the log as base64, to look at and to commit under docs/renders/bakery.
+# Also after a failed check, when they are needed most.
+show_shop() {
+    local shot size
+    for shot in player-check/{"$compact","$wide","$tablet","$small"}/continuous/*.jpg player-check/{"$wide","$tablet"}/bakery/*.jpg; do
+        [[ -f "$shot" ]] || continue
+        size="${shot#player-check/}"
+        base64 -w 6000 "$shot" | sed "s|^|SHOPJPG ${size%%/*} $(basename "$shot") |"
+    done
+}
+trap show_shop EXIT
+export BAKERY_BOOKS="$PWD/Tools/CoreTests/Fixtures"
 for size in "$compact" "$wide"; do
     export BAKERY_FRAMES="$PWD/player-check/$size"
     mkdir -p "$BAKERY_FRAMES"
     log="$BAKERY_FRAMES/player.log"
     status=0
-    LIBGL_ALWAYS_SOFTWARE=1 timeout 360s xvfb-run -a -s "-screen 0 1440x900x24" \
+    # The wide software render also encodes every frame of the 24 s walk.
+    limit=360s
+    if [[ "$size" == "$wide" ]]; then limit=540s; fi
+    LIBGL_ALWAYS_SOFTWARE=1 timeout "$limit" xvfb-run -a -s "-screen 0 1440x900x24" \
         "$player" -force-glcore -screen-fullscreen 0 -screen-width "${size%x*}" -screen-height "${size#*x}" \
         -logFile "$log" -bakery-check || status=$?
     # Only show test lines and runtime diagnostics. The raw log is not uploaded.
-    grep -E '^(Bakery (traffic|feet|store|view|opening|gauge|rail|cell|texture|sequence|day|measurements|lesson|lessons|queue|invest|bubble|framing|motion|complete|check failed)|[A-Za-z]+Exception:|Shader error|Error:)' "$log" || true
+    grep -E '^(Bakery (traffic|feet|store|village|line|view|opening|gauge|rail|cell|texture|sequence|day|measurements|lesson|lessons|queue|invest|bubble|framing|motion|complete|check failed)|[A-Za-z]+Exception:|Shader error|Error:)' "$log" || true
     test "$status" -eq 0
     grep -q "^Bakery traffic ${size%x*} arrival=[1-9].* departure=[1-9]" "$log"
+    test "$(grep -c "^Bakery village ${size%x*} cat=" "$log")" -eq 6
     grep -q "^Bakery feet ${size%x*} routes=146 paws=292 maxSlip=" "$log"
     grep -q "^Bakery store ${size%x*} complete shots=42 visits=5 sales=62 profit=33 " "$log"
+    grep -q "^Bakery store ${size%x*} growth shots=13 v1=61 v5=5225 shipped=[1-9]" "$log"
     grep -q "^Bakery opening ${size%x*} guest=0 " "$log"
     for sample in 06-oven fan-ready heat-warning; do
         grep -q "^Bakery gauge ${size%x*} $sample " "$log"
-        # Issue #4: the fill is yellow until the tray is over-baked; 5,500 ms is 0.917T.
-        for cell in yellow grey green; do
+        # Check the theme pigments inside each independently projected region.
+        for cell in Cheese400 Cream200 Mint500; do
             grep -q "^Bakery cell ${size%x*} $sample $cell " "$log"
         done
-        for cell in grey green; do
-            grep -q "^Bakery texture ${size%x*} $sample $cell " "$log"
-        done
     done
-    # Red appears only on a burnt tray, sampled separately without the cell split.
     grep -q "^Bakery gauge ${size%x*} oven-burnt " "$log"
+    grep -q "^Bakery cell ${size%x*} oven-burnt Cocoa600 " "$log"
     grep -q "^Bakery day ${size%x*} " "$log"
     grep -q "^Bakery measurements ${size%x*} " "$log"
     # Issue #14: the onboarding pass after the regular day.
@@ -76,6 +91,7 @@ import os
 from pathlib import Path
 import struct
 import sys
+from Tools.CI.ui_review import check_bubble_crop
 
 folder = Path(os.environ['BAKERY_FRAMES'])
 expected = tuple(map(int, sys.argv[1].split('x')))
@@ -83,10 +99,34 @@ views = int(sys.argv[3])
 service = sorted((folder/'bakery').glob('*.png'))
 if [path.name[:2] for path in service] != [f'{index:02}' for index in range(1, 43)]:
     raise ValueError('Missing bakery screen')
-for screen in service:
+returns = sorted((folder/'continuous').glob('return-*.png'))
+if [path.stem for path in returns] != ['return-capped', 'return-equipped', 'return-floor',
+                                      'return-funds', 'return-haggle', 'return-line', 'return-mission', 'return-next',
+                                      'return-off', 'return-ready', 'return-summary']:
+    raise ValueError('Missing return or mission screen')
+growth = sorted((folder/'continuous').glob('growth-*.png'))
+if [path.stem for path in growth] != ['growth-confirm', 'growth-delivery', 'growth-dispatch',
+                                    'growth-duty', 'growth-floor', 'growth-goal', 'growth-loaf', 'growth-plan',
+                                    'growth-return', 'growth-street', 'growth-team', 'growth-transfer', 'growth-wait']:
+    raise ValueError('Missing expansion, staff, branch or save migration screen')
+preparation = sorted((folder/'continuous').glob('prep-*.png'))
+if [path.stem for path in preparation] != ['prep-all', 'prep-board', 'prep-book', 'prep-choice',
+                                            'prep-expanded', 'prep-pickup', 'prep-ready', 'prep-reserved']:
+    raise ValueError('Missing recipe preparation screen')
+village = sorted((folder/'continuous').glob('village-*.png'))
+if [path.stem for path in village] != ['village-bridge', 'village-entry', 'village-first', 'village-fountain',
+                                       'village-hello', 'village-pair', 'village-park', 'village-walk']:
+    raise ValueError('Missing village, station or park screen')
+for screen in service + returns + growth + preparation + village:
     data = screen.read_bytes()
     if not data.startswith(b'\x89PNG\r\n\x1a\n') or struct.unpack_from('>II', data, 16) != expected:
         raise ValueError(f'Invalid bakery frame {screen.name}')
+if expected == (852, 393):
+    walk = sorted((folder/'village').glob('walk-*.jpg'))
+    if [p.stem for p in walk] != [f'walk-{i:03}' for i in range(576)]:
+        raise ValueError('Missing village camera frames')
+    if walk[62].read_bytes() == walk[348].read_bytes():
+        raise ValueError('Station and park camera views are identical')
 shots = sorted(folder.glob('*.png'))
 if [s.name[:2] for s in shots] != [f'{n:02}' for n in range(1, views + 1)]:
     raise ValueError('Missing game screen')
@@ -184,8 +224,8 @@ for name in bubble:
         raise ValueError(f'Invalid order bubble JPEG: {name}')
     close = (folder/'docs'/'renders'/'bubble'/f'{name}-close.png').read_bytes()
     size = struct.unpack_from('>II', close, 16)
-    # The bubble is 182 by 64 units of the canvas, with four pixels of the room on every side.
-    if not close.startswith(b'\x89PNG\r\n\x1a\n') or not (150 <= size[0] <= 210 and 55 <= size[1] <= 80):
+    check_bubble_crop(size, expected)
+    if not close.startswith(b'\x89PNG\r\n\x1a\n'):
         raise ValueError(f'Invalid order bubble close-up: {name} {size}')
 print(f'Bakery bubble files {sys.argv[1]} shots={len(bubble)}')
 
@@ -219,6 +259,32 @@ if sys.argv[1] == sys.argv[2]:
         raise ValueError('Missing motion review frames')
 PY
 done
+# The open shop on an iPad and on the smallest iPhone: every control, page and word again.
+# A failure at one size still lets the other run, so one job shows everything there is to fix.
+failed=0
+for size in "$tablet" "$small"; do
+    export BAKERY_FRAMES="$PWD/player-check/$size"
+    mkdir -p "$BAKERY_FRAMES"
+    log="$BAKERY_FRAMES/player.log"
+    status=0
+    LIBGL_ALWAYS_SOFTWARE=1 timeout 360s xvfb-run -a -s "-screen 0 1440x900x24" \
+        "$player" -force-glcore -screen-fullscreen 0 -screen-width "${size%x*}" -screen-height "${size#*x}" \
+        -logFile "$log" -bakery-check || status=$?
+    grep -E '^(Bakery (traffic|store|village|line|complete|check failed)|[A-Za-z]+Exception:|Shader error|Error:)' "$log" || true
+    if [[ "$status" -ne 0 ]]; then failed=1; continue; fi
+    grep -q "^Bakery store ${size%x*} complete shots=42 visits=5 sales=62 profit=33 " "$log"
+    grep -q "^Bakery store ${size%x*} growth shots=13 v1=61 v5=5225 shipped=[1-9]" "$log"
+    test "$(find "$BAKERY_FRAMES/bakery" -name '*.png' | wc -l)" -eq 42
+    test "$(find "$BAKERY_FRAMES/continuous" -name 'return-*.png' -o -name 'growth-*.png' | wc -l)" -eq 24
+    test "$(find "$BAKERY_FRAMES/continuous" -name 'prep-*.png' | wc -l)" -eq 8
+    test "$(find "$BAKERY_FRAMES/continuous" -name 'village-*.png' | wc -l)" -eq 8
+    test "$(grep -c "^Bakery village ${size%x*} cat=" "$log")" -eq 6
+    if [[ "$size" == "$tablet" ]]; then
+        test "$(find "$BAKERY_FRAMES/village" -name 'walk-*.jpg' | wc -l)" -eq 120
+    fi
+done
+test "$failed" -eq 0
+
 # The review JPEGs of the waiting line, in the log as base64, so they can be committed to
 # docs/renders/queue without downloading the artifact.
 for size in "$compact" "$wide"; do

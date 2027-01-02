@@ -1,0 +1,61 @@
+size	stage	run	key	pressBytes	cancelBytes	border	fill	shadow
+1136x640	before	1	Options	0	0	24	24	48
+1136x640	before	1	Close page	0	0	12	24	36
+1136x640	before	1	Recipes	0	0	24	24	48
+1136x640	before	1	Batch	0	0	12	24	36
+1136x640	before	1	Recipe Croissant	0	0	12	24	36
+1136x640	before	1	Quantity 1	0	0	12	24	36
+1136x640	before	2	Options	0	0	24	24	48
+1136x640	before	2	Close page	0	0	12	24	36
+1136x640	before	2	Recipes	0	0	24	24	48
+1136x640	before	2	Batch	0	0	12	24	36
+1136x640	before	2	Recipe Croissant	0	0	12	24	36
+1136x640	before	2	Quantity 1	0	0	12	24	36
+1136x640	after	1	Options	0	0	12	12	12
+1136x640	after	1	Close page	0	0	0	12	0
+1136x640	after	1	Recipes	0	0	12	12	12
+1136x640	after	1	Batch	0	0	0	12	0
+1136x640	after	1	Recipe Croissant	0	0	0	12	0
+1136x640	after	1	Quantity 1	0	0	0	12	0
+1136x640	after	2	Options	0	0	12	12	12
+1136x640	after	2	Close page	0	0	0	12	0
+1136x640	after	2	Recipes	0	0	12	12	12
+1136x640	after	2	Batch	0	0	0	12	0
+1136x640	after	2	Recipe Croissant	0	0	0	12	0
+1136x640	after	2	Quantity 1	0	0	0	12	0
+1136x640	after	3	Options	0	0	12	12	12
+1136x640	after	3	Close page	0	0	0	12	0
+1136x640	after	3	Recipes	0	0	12	12	12
+1136x640	after	3	Batch	0	0	0	12	0
+1136x640	after	3	Recipe Croissant	0	0	0	12	0
+1136x640	after	3	Quantity 1	0	0	0	12	0
+2622x1206	before	1	Options	0	0	24	24	48
+2622x1206	before	1	Close page	0	0	12	24	36
+2622x1206	before	1	Recipes	0	0	24	24	48
+2622x1206	before	1	Batch	0	0	12	24	36
+2622x1206	before	1	Recipe Croissant	0	0	12	24	36
+2622x1206	before	1	Quantity 1	0	0	12	24	36
+2622x1206	before	2	Options	0	0	24	24	48
+2622x1206	before	2	Close page	0	0	12	24	36
+2622x1206	before	2	Recipes	0	0	24	24	48
+2622x1206	before	2	Batch	0	0	12	24	36
+2622x1206	before	2	Recipe Croissant	0	0	12	24	36
+2622x1206	before	2	Quantity 1	0	0	12	24	36
+2622x1206	after	1	Options	0	0	12	12	12
+2622x1206	after	1	Close page	0	0	0	12	0
+2622x1206	after	1	Recipes	0	0	12	12	12
+2622x1206	after	1	Batch	0	0	0	12	0
+2622x1206	after	1	Recipe Croissant	0	0	0	12	0
+2622x1206	after	1	Quantity 1	0	0	0	12	0
+2622x1206	after	2	Options	0	0	12	12	12
+2622x1206	after	2	Close page	0	0	0	12	0
+2622x1206	after	2	Recipes	0	0	12	12	12
+2622x1206	after	2	Batch	0	0	0	12	0
+2622x1206	after	2	Recipe Croissant	0	0	0	12	0
+2622x1206	after	2	Quantity 1	0	0	0	12	0
+2622x1206	after	3	Options	0	0	12	12	12
+2622x1206	after	3	Close page	0	0	0	12	0
+2622x1206	after	3	Recipes	0	0	12	12	12
+2622x1206	after	3	Batch	0	0	0	12	0
+2622x1206	after	3	Recipe Croissant	0	0	0	12	0
+2622x1206	after	3	Quantity 1	0	0	0	12	0

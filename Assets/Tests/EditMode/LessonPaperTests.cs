@@ -8,7 +8,7 @@ using Object = UnityEngine.Object;
 
 namespace CheeseCat.Tests
 {
-    // Issue #14: the onboarding keeps the shop's paper rules (contrast 4.5 on opaque paper, 44 px
+    // Issue #14: the onboarding keeps the shop's paper rules (contrast 4.5 on opaque paper, 56 pt
     // targets, no overlaps) at the compact 640×360 size, in every lesson state.
     public sealed class LessonPaperTests
     {
@@ -32,10 +32,10 @@ namespace CheeseCat.Tests
                 using (var view = new BakehouseView(art, parent.transform, camera))
                 {
                     using var hud = new ShopHud(parent.transform, art, () => { }, () => { });
+                    PaperContrast.Fit(hud,new Rect(0,0,Acceptance.CompactWidth,Acceptance.CompactHeight),
+                        Acceptance.CompactWidth,Acceptance.CompactHeight,1);
                     hud.Connect(() => { }, () => { }, () => { }, () => { });
                     hud.ConnectLessons(() => { }, () => { }, () => { });
-                    hud.Fit(new Rect(0,0,Acceptance.CompactWidth,Acceptance.CompactHeight),
-                        Acceptance.CompactWidth,Acceptance.CompactHeight,1);
                     hud.SoundLabel(true);
                     hud.HapticsLabel(true);
                     var lessons = new Onboarding();
@@ -51,14 +51,12 @@ namespace CheeseCat.Tests
                         foreach (var t in hud.Safe.GetComponentsInChildren<Text>())
                         {
                             Assert.That(t.text, Is.Not.Empty, t.transform.parent.name);
-                            var under = t.transform.parent.GetComponent<Image>();
-                            Assert.That(under, Is.Not.Null, t.transform.parent.name);
-                            paper.Check(t,under);
+                            paper.Check(t,art.theme);
                         }
                         foreach (var b in hud.Safe.GetComponentsInChildren<Button>())
                         {
                             var r = Bounds(b);
-                            Assert.That(Acceptance.FitsTouch(Mathf.Min(r.width,r.height),1), Is.True, b.name);
+                            Assert.That(Mathf.Min(r.width,r.height),Is.GreaterThanOrEqualTo(art.theme.touch-.01f), b.name);
                         }
                         // No lesson element touches another visible control or label. The floating
                         // guides and the oven gauge follow the 3D camera, so the player check covers them.
@@ -80,22 +78,29 @@ namespace CheeseCat.Tests
                     Assert.That(hud.Coats.Length, Is.EqualTo(5));
                     for (int i = 0; i < hud.Coats.Length; i++)
                     {
-                        Assert.That(hud.Coats[i].image.sprite, Is.SameAs(art.coats[i]));
-                        Assert.That(hud.Coats[i].image.preserveAspect);
+                        var image=hud.Coats[i].transform.Find("Paper/Portrait").GetComponent<Image>();
+                        Assert.That(image.sprite,Is.SameAs(art.coats[i]));
+                        var caption=hud.Coats[i].GetComponentInChildren<Text>();
+                        Assert.That(caption.text,Is.EqualTo(new[]{"치즈","삼색","초코","회색","우유"}[i]));
+                        Assert.That(Bounds(caption).yMax,Is.LessThan(Bounds(image).yMin),caption.text);
+                        var badge=hud.Coats[i].transform.Find("Paper/Chosen");
+                        Assert.That(Bounds(image).xMax,Is.LessThan(Bounds(badge).xMin),image.sprite.name);
+                        Assert.That(image.preserveAspect);
                     }
                     hud.Choose(Coat.Calico);
-                    var ticks = hud.Coats.Select(c => c.transform.Find("Chosen").gameObject.activeSelf).ToArray();
+                    var ticks = hud.Coats.Select(c => c.transform.Find("Paper/Chosen").gameObject.activeSelf).ToArray();
                     Assert.That(ticks, Is.EqualTo(new[] { false, true, false, false, false }));
-                    Assert.That(hud.Coats[1].transform.Find("Chosen").GetComponent<Image>().sprite, Is.SameAs(art.tick));
+                    Assert.That(hud.Coats[1].transform.Find("Paper/Chosen").GetComponent<PaperSurface>().fill, Is.EqualTo(Pigment.Mint500));
                     Assert.That(hud.NameField.characterLimit, Is.EqualTo(Onboarding.MaxName));
                     Assert.That(hud.NameField.text, Is.EqualTo(Onboarding.DefaultName));
                     Assert.That(hud.NameField.onValidateInput("",0,'\uD83D'), Is.EqualTo('\0'));
                     Assert.That(hud.NameField.onValidateInput("",0,'\n'), Is.EqualTo('\0'));
                     Assert.That(hud.NameField.onValidateInput("",0,'보'), Is.EqualTo('보'));
                     var field = Bounds(hud.NameField);
-                    Assert.That(Acceptance.FitsTouch(Mathf.Min(field.width,field.height),1), Is.True, "Name field");
-                    Assert.That(art.ribbon, Is.SameAs(hud.NameField.targetGraphic.GetComponent<Image>().sprite));
-                    paper.Check(art.honey,Rect.MinMaxRect(.24f,.23f,.89f,.74f),ShopHud.Ink,new Color(.89f,.89f,.89f,1));
+                    Assert.That(Mathf.Min(field.width,field.height),Is.GreaterThanOrEqualTo(art.theme.touch-.01f), "Name field");
+                    Assert.That(hud.NameField.GetComponent<PaperSurface>().role,Is.EqualTo(PaperRole.Chip));
+                    Assert.That(hud.NameField.caretColor,Is.EqualTo((Color)hud.Ink));
+                    paper.Check(hud.NameField.textComponent,art.theme);
 
                     // Shift: one coach line per step of the first order.
                     Assert.That(lessons.Begin("보리",hud.Chosen));
@@ -123,7 +128,7 @@ namespace CheeseCat.Tests
                     Step("조금 더 구워요");
                     day.Advance(4900 - day.Elapsed);
                     Step("지금 꺼내요!");
-                    Assert.That(hud.Action.image.sprite, Is.SameAs(art.mint));
+                    Assert.That(hud.Action.GetComponent<PaperSurface>().fill,Is.EqualTo(Pigment.Mint500));
                     Assert.That(day.Use(Station.Hearth));
                     Step("손님께 건네요");
                     Assert.That(day.Use(Station.Counter));

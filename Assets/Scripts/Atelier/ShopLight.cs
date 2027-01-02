@@ -42,6 +42,18 @@ namespace CheeseCat.Atelier
                 paint[i].a=1;
             }
             wood.colors = paint;
+            // Finish every staggered board flush against the cutaway. Leaving the
+            // imported offcuts outside the walls shows long strips over the lawn
+            // when the player zooms out. Keep the artist's bevels inside the room.
+            for (int i=0;i<vertices.Length;i++)
+            {
+                var v=vertices[i];
+                v.x=Mathf.Clamp(v.x,-5.57f,5.92f);
+                v.z=Mathf.Clamp(v.z,-1.73f,2.429f);
+                vertices[i]=v;
+            }
+            wood.vertices=vertices;
+            wood.RecalculateBounds();
         }
 
         void WidenAisle(MeshFilter part)
@@ -54,6 +66,8 @@ namespace CheeseCat.Atelier
                 vertices[i].x+=.75f*Mathf.InverseLerp(4.45f,5.13f,vertices[i].x);
             panelling.vertices=vertices;
             panelling.RecalculateBounds();
+            wall=panelling;
+            originalWalls=vertices;
         }
 
         void PantryShelf(MeshFilter shelf)
@@ -117,30 +131,55 @@ namespace CheeseCat.Atelier
         {
             // Lift the crate off its outdoor plinth. The grass and daisies in the
             // source mesh belong in the garden, not on the counter.
-            var crate = Prop(source,ShopFloor.Milk,PantryTop-.247f,ShopFloor.Bins,1.72f,-5);
+            var crate=Prop(source,ShopFloor.Milk,PantryTop-.247f,ShopFloor.Bins,1.72f,-5);
+            LiftMilkCrate(crate);
+            FixedBackdrop(crate);
+        }
+
+        void LiftMilkCrate(Transform crate)
+        {
             var milk = Furnishing(crate.GetComponentInChildren<MeshFilter>());
             bool Bottle(Vector3 p) => Mathf.Max(Mathf.Abs(p.x),Mathf.Abs(p.z)) < .297f && p.y>.132f;
             Keep(milk, (a,b,c) => Bottle(a) && Bottle(b) && Bottle(c));
         }
 
-        void Garden(WorkshopArt art)
+        const int GardenLayer=28;
+        internal const int GardenMask=1<<GardenLayer;
+
+        // Only stationary, opaque pieces well outside the hearth light can
+        // share the colour and depth of the planted border. Tag renderers
+        // after making any movable copies, never the shared prefab.
+        static void FixedBackdrop(Transform piece)
         {
+            foreach (var r in piece.GetComponentsInChildren<MeshRenderer>()) r.gameObject.layer=GardenLayer;
+        }
+
+        void Garden(WorkshopArt art,Transform lawn)
+        {
+            var garden=Anchor("Outside the kitchen",Root);
+            lawn.SetParent(garden,true);
+            westGarden=Anchor("Orchard",garden);
+            void East(GameObject source,float x,float y,float z,float size,float angle) =>
+                Prop(source,x,y,z,size,angle).SetParent(garden,true);
+            void West(GameObject source,float x,float y,float z,float size,float angle) =>
+                Prop(source,x,y,z,size,angle).SetParent(westGarden,true);
             // The sides of the cutaway are two small gardens, not more walkable aisles.
-            Prop(art.cobble,-9.53f,-.61f,.43f,5.85f,8);
-            Prop(art.cobble,8.52f,-.61f,-.6f,5.37f,-15);
-            Prop(art.whiteFence,-6.66f,0,.38f,3.3f,90);
-            Prop(art.whiteFence,6.07f,0,.80f,3.45f,-90);
-            Prop(art.cherryTree,-7.81f,-.12f,-1.5f,4.96f,34);
-            Prop(art.appleTree,7.86f,-.15f,-1.35f,4.8f,-24);
-            Prop(art.flowerHedge,-7.24f,-.08f,-.34f,1.92f,32);
-            Prop(art.roseBush,6.53f,-.04f,-.73f,1.93f,-30);
-            Prop(art.vegetables,-7.25f,-.05f,1.62f,2.32f,23);
-            Prop(art.bakeryPost,6.57f,.05f,1.82f,1.64f,-6);
-            Prop(art.gardenLight,7.69f,.10f,1.12f,2.12f,-45);
-            Prop(art.flowerBed,-7.63f,-.01f,3.39f,3.74f,12);
-            Prop(art.topiary,-7.29f,0,3.68f,2.01f,-7);
-            Prop(art.flowerHedge,6.84f,-.04f,3.13f,2.78f,36);
-            Prop(art.cherryTree,8.68f,-.01f,4.24f,4.87f,9);
+            West(art.cobble,-9.53f,-.61f,.43f,5.85f,8);
+            East(art.cobble,8.52f,-.61f,-.6f,5.37f,-15);
+            West(art.whiteFence,-6.66f,0,.38f,3.3f,90);
+            East(art.whiteFence,6.07f,0,.80f,3.45f,-90);
+            West(art.cherryTree,-7.81f,-.12f,-1.5f,4.96f,34);
+            East(art.appleTree,7.86f,-.15f,-1.35f,4.8f,-24);
+            West(art.flowerHedge,-7.24f,-.08f,-.34f,1.92f,32);
+            East(art.roseBush,6.53f,-.04f,-.73f,1.93f,-30);
+            West(art.vegetables,-7.25f,-.05f,1.62f,2.32f,23);
+            East(art.bakeryPost,6.57f,.05f,1.82f,1.64f,-6);
+            East(art.gardenLight,7.69f,.10f,1.12f,2.12f,-45);
+            West(art.flowerBed,-7.63f,-.01f,3.39f,3.74f,12);
+            West(art.topiary,-7.29f,0,3.68f,2.01f,-7);
+            East(art.flowerHedge,6.84f,-.04f,3.13f,2.78f,36);
+            East(art.cherryTree,8.68f,-.01f,4.24f,4.87f,9);
+            FixedBackdrop(garden);
         }
 
         void CatchSunlight()
@@ -157,7 +196,7 @@ namespace CheeseCat.Atelier
             }
             if (!sunlight.IsCreated() && !sunlight.Create()) return;
             var stamp = new Material(shader);
-            stamp.SetFloat("_ShadowPass",1);
+            stamp.EnableKeyword("BAKE_SHADOW");
             using (var draw = new CommandBuffer { name="Window light on shop floor" })
             {
                 draw.SetRenderTarget(sunlight);

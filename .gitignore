@@ -61,4 +61,6 @@ __pycache__/
 # Small .NET runner for the same engine-independent EditMode cases
 !Tools/CoreTests/CoreTests.csproj
 Tools/CoreTests/bin/
+!Tools/CoreTests/LongRuns/LongRuns.csproj
+Tools/CoreTests/LongRuns/bin/
 TestResult.xml

@@ -1,0 +1,310 @@
+name: iOS launch
+
+# 실제 iOS 앱을 시뮬레이터에서 켠다. ci.yml은 Xcode 프로젝트를 내보내기만 하므로 앱이 켜지는지는 알 수 없다.
+# 씬 선언을 뺀 앱은 튕겨야 하고(검사가 살아 있다는 증거), 만든 앱은 켜지고 뒤로 갔다 돌아오고 다시 켜져야 한다.
+# 검사 내용: Tools/CI/ios_launch.py
+on:
+  # Unity Personal 좌석을 사용하는 일반 CI와 별개로, iOS 배포 전에 수동으로 실행한다.
+  workflow_dispatch:
+    inputs:
+      export_run:
+        description: '게임 소스가 같은 앞선 실행의 번호. 넣으면 그 실행이 내보낸 Xcode 프로젝트를 다시 쓴다'
+        type: string
+        default: ''
+      compare_runs:
+        description: '재촬영 없이 두 원본을 비교할 때만 CI 실행 번호와 iOS 실행 번호를 쉼표로 구분해 입력'
+        type: string
+        default: ''
+      compare_tablet:
+        description: '원본 대조 시 iPhone 대신 iPad A16을 사용'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  export:
+    name: iOS simulator export
+    if: inputs.export_run == '' && inputs.compare_runs == ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    # ci.yml과 같은 Unity 좌석을 쓴다.
+    concurrency:
+      group: unity-personal-${{ github.repository }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Restore LFS model objects
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: .git/lfs/objects
+          key: models-${{ hashFiles('manifest/migration.tsv') }}-${{ hashFiles('Assets/Models/Atelier/*.glb', 'docs/renders/*.mp4') }}
+          restore-keys: models-${{ hashFiles('manifest/migration.tsv') }}
+      - name: Resolve and check model bytes
+        run: |
+          git lfs install --local
+          git lfs pull --include="Assets/Models/**,docs/renders/*.mp4"
+          git lfs fsck --objects HEAD
+          python3 Tools/CI/verify_project.py
+      - name: Cache Unity Library
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: Library
+          key: Library-iossim-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-${{ hashFiles('Assets/Plugins/iOS/**', 'Assets/Scripts/**', 'Assets/Scenes/**', 'Assets/Models/Atelier/**', 'Assets/Art/Atelier/**', 'Assets/Editor/**', 'ProjectSettings/*.asset', 'manifest/migration.tsv') }}
+          restore-keys: |
+            Library-iossim-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-
+            Library-ios-${{ hashFiles('Packages/manifest.json', 'Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-
+      - name: Drop the earlier build's player data
+        shell: bash
+        run: rm -rf Library/PlayerDataCache
+      - uses: game-ci/unity-builder@0f5bb589bc44895b88a5ce023182e4271420cf54 # v6.0.1
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          unityVersion: auto
+          cliVersion: v0.1.82
+          targetPlatform: iOS
+          buildName: CheeseCatBakery
+          buildMethod: IosSimulatorExport.Build
+          versioning: None
+      - run: python3 Tools/CI/verify_result.py ios
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ios-simulator-xcode
+          path: build/iOS
+          if-no-files-found: error
+          retention-days: 3
+
+  launch:
+    name: Open ${{ matrix.device }} on iOS 27
+    # Start the tablet on a clean host. A long phone recording can leave
+    # CoreSimulator unresponsive even after the first device is deleted.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - device: iPhone 17
+            tag: iphone-17
+            gallery: ios-interface
+          - device: iPad (A16)
+            tag: ipad-a16
+            gallery: ios-tablet-interface
+    needs: export
+    if: ${{ !cancelled() && inputs.compare_runs == '' && (needs.export.result == 'success' || inputs.export_run != '') }}
+    # TestFlight 업로드와 같은 Xcode 27 러너(GitHub 표준 러너).
+    runs-on: ${{ vars.IOS_RUNNER || 'xcode-27' }}
+    timeout-minutes: 145
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Get the export of this run, or of an earlier run with the same game sources
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPORT_RUN: ${{ inputs.export_run || github.run_id }}
+        run: |
+          set -euo pipefail
+          if [ "$EXPORT_RUN" != "$GITHUB_RUN_ID" ]; then
+            [[ "$EXPORT_RUN" =~ ^[0-9]+$ ]]
+            SHA=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$EXPORT_RUN" --jq .head_sha)
+            # git 인증을 저장하지 않으므로 파일 해시 목록을 API로 비교한다. .meta는 앱에 들어가지 않는다.
+            sources() {
+              gh api "repos/$GITHUB_REPOSITORY/git/trees/$1?recursive=1" \
+                --jq 'if .truncated then error("truncated") else .tree[] end | select(.type == "blob")
+                      | select(.path | test("^(Assets|Packages|ProjectSettings)/")) | select(.path | endswith(".meta") | not) | .path + " " + .sha'
+            }
+            sources "$SHA" > "$RUNNER_TEMP/then.txt"
+            sources "$GITHUB_SHA" > "$RUNNER_TEMP/now.txt"
+            test -s "$RUNNER_TEMP/now.txt"
+            diff "$RUNNER_TEMP/then.txt" "$RUNNER_TEMP/now.txt"
+          fi
+          gh run download "$EXPORT_RUN" -R "$GITHUB_REPOSITORY" -n ios-simulator-xcode -D "$RUNNER_TEMP/unity"
+      - name: Select the latest stable Xcode
+        run: |
+          XCODE=$(ls -d /Applications/Xcode*.app | grep -vi beta | sort -V | tail -1)
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+          xcrun simctl list devices available
+      - name: Build for the simulator
+        run: |
+          python3 Tools/CI/prepare_ios_upload.py "$RUNNER_TEMP/unity" --build 1
+          PROJECT=$(find "$RUNNER_TEMP/unity" -name Unity-iPhone.xcodeproj)
+          xcodebuild build \
+            -project "$PROJECT" -scheme Unity-iPhone -configuration Release \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/derived" \
+            ARCHS=arm64 IPHONEOS_DEPLOYMENT_TARGET=15.0 CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO \
+            > "$RUNNER_TEMP/build.log" 2>&1 || { grep -E "error:|\*\* BUILD" "$RUNNER_TEMP/build.log" | tail -40; exit 1; }
+          grep -E "\*\* BUILD" "$RUNNER_TEMP/build.log"
+      - name: Open, leave, come back, force quit and open again
+        # Preserve the build and successful captures when the simulator stalls.
+        timeout-minutes: 110
+        env:
+          MODEL: ${{ matrix.device }}
+        run: |
+          APP=$(find "$RUNNER_TEMP/derived/Build/Products" -maxdepth 2 -name '*.app' | head -1)
+          python3 Tools/CI/verify_result.py ios-app "$APP"
+          python3 -u Tools/CI/ios_launch.py "$APP" "$RUNNER_TEMP/launch" \
+            --device "$MODEL" --temporary --village --interface
+      # 결과를 받지 않고도 화면을 볼 수 있게 기록에 남긴다. 실패한 화면도 남는다.
+      - name: Show the screens
+        if: always()
+        run: |
+          for shot in "$RUNNER_TEMP"/launch/*.png; do
+            [ -f "$shot" ] || continue
+            sips -s format jpeg -s formatOptions 70 -Z 1200 "$shot" --out "$RUNNER_TEMP/small.jpg" > /dev/null
+            base64 -b 6000 -i "$RUNNER_TEMP/small.jpg" | sed "s|^|IOSJPG $(basename "$shot") |"
+          done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: ios-launch-${{ matrix.tag }}
+          path: |
+            ${{ runner.temp }}/launch
+            ${{ runner.temp }}/build.log
+            !${{ runner.temp }}/launch/interface/**
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: ${{ matrix.gallery }}
+          path: ${{ runner.temp }}/launch/interface/
+          if-no-files-found: warn
+          retention-days: 7
+      # Keep the native tablet records with the walk, independently of the large PNG archive.
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: success() && matrix.tag == 'ipad-a16'
+        with:
+          name: ios-tablet-records
+          path: |
+            ${{ runner.temp }}/launch/interface/screens.tsv
+            ${{ runner.temp }}/launch/interface/response.tsv
+            ${{ runner.temp }}/launch/interface/complete.txt
+            ${{ runner.temp }}/launch/interface/interface/ui-start.png
+            ${{ runner.temp }}/launch/interface/interface/ui-live-menu.png
+            ${{ runner.temp }}/launch/interface/interface/ui-trade-roles.png
+            ${{ runner.temp }}/launch/interface/continuous/return-summary.png
+            ${{ runner.temp }}/launch/interface/bakery/20-options.png
+            ${{ runner.temp }}/launch/interface/bakery/25-recommend.png
+            ${{ runner.temp }}/launch/interface/lessons/lesson-01-profile.png
+          if-no-files-found: error
+          retention-days: 7
+
+  review:
+    # Keep the full simctl originals. The tablet and phone recordings together
+    # can exceed a gigabyte, so also offer the exact PNGs with shorter previews.
+    name: Full iOS screens and lightweight walk previews
+    needs: launch
+    if: ${{ !cancelled() && needs.launch.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Collect the phone and tablet recordings from this run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/take/launch"
+          for tag in iphone-17 ipad-a16; do
+            dst="$RUNNER_TEMP/take/$tag"
+            gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -n "ios-launch-$tag" -D "$dst"
+            cp "$dst/launch/$tag"-review-*.png "$dst/launch/$tag-review-walk.mp4" "$RUNNER_TEMP/take/launch/"
+          done
+      - name: Keep whole frames and record the preview timing
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          mkdir -p review/launch
+          cp "$RUNNER_TEMP"/take/launch/*-review-*.png review/launch/
+          for src in "$RUNNER_TEMP"/take/launch/*-review-walk.mp4; do
+            seconds=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$src")
+            [[ "$seconds" =~ ^[0-9]+([.][0-9]+)?$ ]]
+            rate=$(awk -v s="$seconds" 'BEGIN { print (s>48 ? 48/s : 1) }')
+            echo "$(basename "$src") sourceSeconds=$seconds durationMultiplier=$rate" | tee -a review/timing.txt
+            # A16 simctl can store the landscape game in a clockwise portrait
+            # buffer. Respect movie metadata, then turn only remaining tall frames.
+            dst="review/launch/$(basename "$src")"
+            ffmpeg -nostdin -v error -i "$src" -an \
+              -vf "setpts=(PTS-STARTPTS)*$rate,fps=24,transpose=dir=cclock:passthrough=landscape,scale=1280:1280:force_original_aspect_ratio=decrease:force_divisible_by=2" \
+              -c:v libx264 -pix_fmt yuv420p -preset veryfast -crf 18 -movflags +faststart "$dst"
+            size=$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0:s=x "$dst")
+            [[ "$size" =~ ^([0-9]+)x([0-9]+)$ ]]
+            (( BASH_REMATCH[1] > BASH_REMATCH[2] ))
+            echo "$(basename "$dst") preview=$size" | tee -a review/timing.txt
+          done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ios-review
+          path: review/
+          if-no-files-found: error
+          retention-days: 7
+
+  compare:
+    name: Compare the original desktop and iOS galleries
+    if: inputs.compare_runs != ''
+    env:
+      GALLERY: ${{ inputs.compare_tablet && 'ios-tablet-interface' || 'ios-interface' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Verify both original digests and every full frame
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUNS: ${{ inputs.compare_runs }}
+        run: bash Tools/CI/compare_runs.sh "$RUNS" "$RUNNER_TEMP/pair" "$GALLERY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ui-comparison
+          path: ${{ runner.temp }}/pair/report/
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 1
+      # Keep exact bytes for reviewers on connections with a per-file limit.
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: reference-interface.zip.1
+          path: ${{ runner.temp }}/pair/reference-interface.zip.1
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 1
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: reference-interface.zip.2
+          path: ${{ runner.temp }}/pair/reference-interface.zip.2
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 1
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ${{ env.GALLERY }}.zip.1
+          path: ${{ runner.temp }}/pair/${{ env.GALLERY }}.zip.1
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 1
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ${{ env.GALLERY }}.zip.2
+          path: ${{ runner.temp }}/pair/${{ env.GALLERY }}.zip.2
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 1
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ${{ env.GALLERY }}.zip.3
+          path: ${{ runner.temp }}/pair/${{ env.GALLERY }}.zip.3
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 1

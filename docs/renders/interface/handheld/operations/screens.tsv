@@ -1,0 +1,973 @@
+size	scene	canvas	page	keys	primary	selected	touch	contrast	gap	wallet	day	account	toast	track	requires	payment	state	example	source
+568x320	extra-supply	0.296	Supply	3	1	0	56.252	5.808	17.000									-	interface/ui-shift-desk-extra-supply.png
+568x320	extra-target	0.296	Supply	3	1	1	56.252	5.808	17.000									-	interface/ui-shift-desk-extra-target.png
+568x320	extra-cancel	0.296	Growth	6	1	3	56.252	7.542	17.000	보유 1,345골드	두 지점 모두 영업 중							-	interface/ui-shift-desk-extra-cancel.png
+568x320	extra-confirmed	0.296	Growth	6	1	3	56.252	5.556	17.000	보유 1,345골드	두 지점 모두 영업 중		1종 · 목표 1개씩					-	interface/ui-shift-desk-extra-confirmed.png
+568x320	extra-sent	0.296	Growth	6	1	3	56.252	7.542	17.000	보유 1,378골드	두 지점 모두 영업 중							-	interface/ui-shift-desk-extra-sent.png
+568x320	extra-park	0.296	Offers	6	1	1	56.252	9.316	17.000									-	interface/ui-shift-desk-extra-park.png
+568x320	extra-park-changed	0.296	Growth	6	1	3	56.252	5.556	17.000	보유 1,378골드	두 지점 모두 영업 중		공원점 · 오늘부터 크루아상					-	interface/ui-shift-desk-extra-park-changed.png
+568x320	extra-closing-0	0.296	Price	2	1	0	56.252	7.542	376.248			보유 309골드 · 배운 뒤 9골드				Learn	on	-	interface/ui-shift-desk-extra-closing-0.png
+568x320	extra-closing-1	0.296	Price	2	0	0	56.252	10.372	376.248			보유 309골드 · 급여 후 0골드				Learn	on	-	interface/ui-shift-desk-extra-closing-1.png
+568x320	price-Cake-blocked	0.296	Price	2	0	0	56.252	9.316	376.248			보유 99골드 · 11,901골드 부족				Learn	off	-	interface/ui-shift-desk-price-Cake-blocked.png
+568x320	price-Cake-blocked-hold	0.296	Price	2	0	0	56.252	5.129	376.248			보유 99골드 · 11,901골드 부족				Learn	off	-	interface/ui-shift-desk-price-Cake-blocked-hold.png
+568x320	price-Cake-funded	0.296	Price	2	0	0	56.252	10.372	376.248			보유 12,001골드 · 배운 뒤 1골드				Learn	on	-	interface/ui-shift-desk-price-Cake-funded.png
+568x320	price-Cake-funded-hold	0.296	Price	2	0	0	56.252	9.316	376.248			보유 12,001골드 · 배운 뒤 1골드				Learn	on	-	interface/ui-shift-desk-price-Cake-funded-hold.png
+568x320	price-Donut-blocked	0.296	Price	2	0	0	56.252	9.316	376.248			보유 99골드 · 3,901골드 부족				Learn	off	-	interface/ui-shift-desk-price-Donut-blocked.png
+568x320	price-Donut-blocked-hold	0.296	Price	2	0	0	56.252	5.129	376.248			보유 99골드 · 3,901골드 부족				Learn	off	-	interface/ui-shift-desk-price-Donut-blocked-hold.png
+568x320	price-Donut-funded	0.296	Price	2	0	0	56.252	10.372	376.248			보유 4,001골드 · 배운 뒤 1골드				Learn	on	-	interface/ui-shift-desk-price-Donut-funded.png
+568x320	price-Donut-funded-hold	0.296	Price	2	0	0	56.252	9.316	376.248			보유 4,001골드 · 배운 뒤 1골드				Learn	on	-	interface/ui-shift-desk-price-Donut-funded-hold.png
+568x320	price-Baguette-blocked	0.296	Price	2	0	0	56.252	9.316	376.248			보유 99골드 · 1,101골드 부족				Learn	off	-	interface/ui-shift-desk-price-Baguette-blocked.png
+568x320	price-Baguette-blocked-hold	0.296	Price	2	0	0	56.252	5.129	376.248			보유 99골드 · 1,101골드 부족				Learn	off	-	interface/ui-shift-desk-price-Baguette-blocked-hold.png
+568x320	price-Baguette-funded	0.296	Price	2	0	0	56.252	10.372	376.248			보유 1,201골드 · 배운 뒤 1골드				Learn	on	-	interface/ui-shift-desk-price-Baguette-funded.png
+568x320	price-Baguette-funded-hold	0.296	Price	2	0	0	56.252	9.316	376.248			보유 1,201골드 · 배운 뒤 1골드				Learn	on	-	interface/ui-shift-desk-price-Baguette-funded-hold.png
+568x320	melon-20	0.296	Price	2	0	0	56.252	9.316	376.248			보유 20골드 · 280골드 부족				Learn	off	-	interface/ui-shift-desk-melon-20.png
+568x320	melon-20-hold	0.296	Price	2	0	0	56.252	5.129	376.248			보유 20골드 · 280골드 부족				Learn	off	-	interface/ui-shift-desk-melon-20-hold.png
+568x320	melon-299	0.296	Price	2	0	0	56.252	9.316	376.248			보유 299골드 · 1골드 부족				Learn	off	-	interface/ui-shift-desk-melon-299.png
+568x320	melon-299-hold	0.296	Price	2	0	0	56.252	5.129	376.248			보유 299골드 · 1골드 부족				Learn	off	-	interface/ui-shift-desk-melon-299-hold.png
+568x320	melon-300	0.296	Price	2	0	0	56.252	10.372	376.248			보유 300골드 · 배운 뒤 0골드				Learn	on	-	interface/ui-shift-desk-melon-300.png
+568x320	melon-300-hold	0.296	Price	2	0	0	56.252	9.316	376.248			보유 300골드 · 배운 뒤 0골드				Learn	on	-	interface/ui-shift-desk-melon-300-hold.png
+568x320	melon-300-paid	0.296	Price	8	1	1	56.252	5.448	17.000				새 메뉴 · 멜론빵  -300골드					-	interface/ui-shift-desk-melon-300-paid.png
+568x320	melon-310	0.296	Price	2	0	0	56.252	10.372	376.248			보유 310골드 · 배운 뒤 10골드				Learn	on	-	interface/ui-shift-desk-melon-310.png
+568x320	melon-310-hold	0.296	Price	2	0	0	56.252	9.316	376.248			보유 310골드 · 배운 뒤 10골드				Learn	on	-	interface/ui-shift-desk-melon-310-hold.png
+568x320	melon-311	0.296	Price	2	1	0	56.252	7.542	376.248			보유 311골드 · 배운 뒤 11골드				Learn	on	-	interface/ui-shift-desk-melon-311.png
+568x320	melon-311-hold	0.296	Price	2	1	0	56.252	6.494	376.248			보유 311골드 · 배운 뒤 11골드				Learn	on	-	interface/ui-shift-desk-melon-311-hold.png
+568x320	melon-311-paid	0.296	Price	8	1	1	56.252	5.448	17.000				새 메뉴 · 멜론빵  -300골드					-	interface/ui-shift-desk-melon-311-paid.png
+568x320	melon-498	0.296	Price	2	1	0	56.252	7.542	376.248			보유 498골드 · 배운 뒤 198골드				Learn	on	-	interface/ui-shift-desk-melon-498.png
+568x320	melon-498-hold	0.296	Price	2	1	0	56.252	6.494	376.248			보유 498골드 · 배운 뒤 198골드				Learn	on	-	interface/ui-shift-desk-melon-498-hold.png
+568x320	melon-12000	0.296	Price	2	1	0	56.252	7.542	376.248			보유 12,000골드 · 배운 뒤 11,700골드				Learn	on	-	interface/ui-shift-desk-melon-12000.png
+568x320	melon-12000-hold	0.296	Price	2	1	0	56.252	6.494	376.248			보유 12,000골드 · 배운 뒤 11,700골드				Learn	on	-	interface/ui-shift-desk-melon-12000-hold.png
+568x320	melon-999999999	0.296	Price	2	1	0	56.252	7.542	376.248			보유 999,999,999골드 · 배운 뒤 999,999,699골드				Learn	on	-	interface/ui-shift-desk-melon-999999999.png
+568x320	melon-999999999-hold	0.296	Price	2	1	0	56.252	6.494	376.248			보유 999,999,999골드 · 배운 뒤 999,999,699골드				Learn	on	-	interface/ui-shift-desk-melon-999999999-hold.png
+568x320	all	0.296	Growth	6	1	3	56.252	7.542	17.000	보유 1,345골드	두 지점 모두 영업 중							-	interface/ui-shift-desk-all.png
+568x320	board	0.296	Menu	5	0	0	56.252	5.808	17.000									-	interface/ui-shift-desk-board.png
+568x320	pick	0.296	Menu	5	1	1	56.252	5.808	17.000									-	interface/ui-shift-desk-pick.png
+568x320	cancel	0.296	Growth	6	1	3	56.252	7.542	17.000	보유 1,345골드	두 지점 모두 영업 중							-	interface/ui-shift-desk-cancel.png
+568x320	post	0.296	Growth	6	1	3	56.252	5.556	17.000	보유 1,345골드	두 지점 모두 영업 중		다음 손님부터 1종					-	interface/ui-shift-desk-post.png
+568x320	roster	0.296	Schedule	10	1	1	56.252	7.542	17.000									-	interface/ui-shift-desk-roster.png
+568x320	placed	0.296	Schedule	10	1	1	56.252	5.556	17.000				후추 · 재료					-	interface/ui-shift-desk-placed.png
+568x320	team	0.296	Growth	6	1	3	56.252	7.542	17.000	보유 1,345골드	두 지점 모두 영업 중							-	interface/ui-shift-desk-team.png
+568x320	choices	0.296	Offers	6	1	1	56.252	9.316	17.000									-	interface/ui-shift-desk-choices.png
+568x320	offer	0.296	Offers	6	1	1	56.252	7.542	17.000									-	interface/ui-shift-desk-offer.png
+568x320	unchanged	0.296	Growth	6	1	3	56.252	7.542	17.000	보유 1,345골드	두 지점 모두 영업 중							-	interface/ui-shift-desk-unchanged.png
+568x320	contract	0.296	Growth	6	1	3	56.252	5.556	17.000	보유 1,345골드	두 지점 모두 영업 중		역 앞점 · 오늘부터 크루아상					-	interface/ui-shift-desk-contract.png
+568x320	team-direct	0.296	Team	4	0	0	56.252	10.372	17.000									-	interface/ui-shift-desk-team-direct.png
+568x320	shipping	0.296	Dispatch	10	1	0	56.252	7.542	16.000									-	interface/ui-shift-desk-shipping.png
+568x320	original	0.296	Advice	8	1	0	56.252	5.808	17.000									-	interface/ui-shift-desk-original.png
+568x320	check-20-equipment	0.296	Upgrade	3	0	0	56.252	9.316	17.000			보유 20   ·   25골드 부족				Buy equipment	off	-	interface/ui-shift-desk-check-20-equipment.png
+568x320	check-20-hold	0.296	Upgrade	3	0	0	56.252	5.129	17.000			보유 20   ·   25골드 부족				Buy equipment	off	-	interface/ui-shift-desk-check-20-hold.png
+568x320	check-20-study	0.296	Price	2	0	0	56.252	9.316	376.248			보유 20골드 · 280골드 부족				Learn	off	-	interface/ui-shift-desk-check-20-study.png
+568x320	check-20-lesson	0.296	Price	2	0	0	56.252	5.129	376.248			보유 20골드 · 280골드 부족				Learn	off	-	interface/ui-shift-desk-check-20-lesson.png
+568x320	check-20-project	0.296	Plan	3	0	0	56.252	9.316	17.000							Invest now	off	-	interface/ui-shift-desk-check-20-project.png
+568x320	check-20-invest	0.296	Plan	3	0	0	56.252	5.129	17.000							Invest now	off	-	interface/ui-shift-desk-check-20-invest.png
+568x320	check-20-swap	0.296	Contract	4	0	0	56.252	9.316	17.000			보유 20   ·   100골드 부족		목표 변경		Confirm growth	off	-	interface/ui-shift-desk-check-20-swap.png
+568x320	check-20-swapped	0.296	Contract	4	0	0	56.252	9.316	17.000			보유 20   ·   100골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-desk-check-20-swapped.png
+568x320	check-20-lock	0.296	Contract	4	0	0	56.252	5.129	17.000			보유 20   ·   100골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-desk-check-20-lock.png
+568x320	check-455-room	0.296	Fitting	3	0	0	56.252	9.316	16.000							Apply style	off	-	interface/ui-shift-desk-check-455-room.png
+568x320	check-455-block	0.296	Fitting	3	0	0	56.252	5.129	16.000			보유 455골드 · 다른 창가와 비교해요.	보유 455골드 · 다른 창가와 비교해요.			Apply style	off	-	interface/ui-shift-desk-check-455-block.png
+568x320	000-40	0.296	Growth	6	0	0	56.252	10.372	17.000	보유 40골드	확장은 하루에 한 번이에요							-	interface/ui-shift-desk-000-40.png
+640x360	extra-supply	0.333	Supply	3	1	0	56.333	5.808	17.000									-	interface/ui-shift-desk-extra-supply.png
+640x360	extra-target	0.333	Supply	3	1	1	56.333	5.808	17.000									-	interface/ui-shift-desk-extra-target.png
+640x360	extra-cancel	0.333	Growth	6	1	3	56.333	7.542	17.000	보유 1,345골드	두 지점 모두 영업 중							-	interface/ui-shift-desk-extra-cancel.png
+640x360	extra-confirmed	0.333	Growth	6	1	3	56.333	5.556	17.000	보유 1,345골드	두 지점 모두 영업 중		1종 · 목표 1개씩					-	interface/ui-shift-desk-extra-confirmed.png
+640x360	extra-sent	0.333	Growth	6	1	3	56.333	7.542	17.000	보유 1,378골드	두 지점 모두 영업 중							-	interface/ui-shift-desk-extra-sent.png
+640x360	extra-park	0.333	Offers	6	1	1	56.333	9.316	17.000									-	interface/ui-shift-desk-extra-park.png
+640x360	extra-park-changed	0.333	Growth	6	1	3	56.333	5.556	17.000	보유 1,378골드	두 지점 모두 영업 중		공원점 · 오늘부터 크루아상					-	interface/ui-shift-desk-extra-park-changed.png
+640x360	extra-closing-0	0.333	Price	2	1	0	56.333	7.542	414.600			보유 309골드 · 배운 뒤 9골드				Learn	on	-	interface/ui-shift-desk-extra-closing-0.png
+640x360	extra-closing-1	0.333	Price	2	0	0	56.333	10.372	414.600			보유 309골드 · 급여 후 0골드				Learn	on	-	interface/ui-shift-desk-extra-closing-1.png
+640x360	price-Cake-blocked	0.333	Price	2	0	0	56.333	9.316	414.600			보유 99골드 · 11,901골드 부족				Learn	off	-	interface/ui-shift-desk-price-Cake-blocked.png
+640x360	price-Cake-blocked-hold	0.333	Price	2	0	0	56.333	5.129	414.600			보유 99골드 · 11,901골드 부족				Learn	off	-	interface/ui-shift-desk-price-Cake-blocked-hold.png
+640x360	price-Cake-funded	0.333	Price	2	0	0	56.333	10.372	414.600			보유 12,001골드 · 배운 뒤 1골드				Learn	on	-	interface/ui-shift-desk-price-Cake-funded.png
+640x360	price-Cake-funded-hold	0.333	Price	2	0	0	56.333	9.316	414.600			보유 12,001골드 · 배운 뒤 1골드				Learn	on	-	interface/ui-shift-desk-price-Cake-funded-hold.png
+640x360	price-Donut-blocked	0.333	Price	2	0	0	56.333	9.316	414.600			보유 99골드 · 3,901골드 부족				Learn	off	-	interface/ui-shift-desk-price-Donut-blocked.png
+640x360	price-Donut-blocked-hold	0.333	Price	2	0	0	56.333	5.129	414.600			보유 99골드 · 3,901골드 부족				Learn	off	-	interface/ui-shift-desk-price-Donut-blocked-hold.png
+640x360	price-Donut-funded	0.333	Price	2	0	0	56.333	10.372	414.600			보유 4,001골드 · 배운 뒤 1골드				Learn	on	-	interface/ui-shift-desk-price-Donut-funded.png
+640x360	price-Donut-funded-hold	0.333	Price	2	0	0	56.333	9.316	414.600			보유 4,001골드 · 배운 뒤 1골드				Learn	on	-	interface/ui-shift-desk-price-Donut-funded-hold.png
+640x360	price-Baguette-blocked	0.333	Price	2	0	0	56.333	9.316	414.600			보유 99골드 · 1,101골드 부족				Learn	off	-	interface/ui-shift-desk-price-Baguette-blocked.png
+640x360	price-Baguette-blocked-hold	0.333	Price	2	0	0	56.333	5.129	414.600			보유 99골드 · 1,101골드 부족				Learn	off	-	interface/ui-shift-desk-price-Baguette-blocked-hold.png
+640x360	price-Baguette-funded	0.333	Price	2	0	0	56.333	10.372	414.600			보유 1,201골드 · 배운 뒤 1골드				Learn	on	-	interface/ui-shift-desk-price-Baguette-funded.png
+640x360	price-Baguette-funded-hold	0.333	Price	2	0	0	56.333	9.316	414.600			보유 1,201골드 · 배운 뒤 1골드				Learn	on	-	interface/ui-shift-desk-price-Baguette-funded-hold.png
+640x360	melon-20	0.333	Price	2	0	0	56.333	9.316	414.600			보유 20골드 · 280골드 부족				Learn	off	-	interface/ui-shift-desk-melon-20.png
+640x360	melon-20-hold	0.333	Price	2	0	0	56.333	5.129	414.600			보유 20골드 · 280골드 부족				Learn	off	-	interface/ui-shift-desk-melon-20-hold.png
+640x360	melon-299	0.333	Price	2	0	0	56.333	9.316	414.600			보유 299골드 · 1골드 부족				Learn	off	-	interface/ui-shift-desk-melon-299.png
+640x360	melon-299-hold	0.333	Price	2	0	0	56.333	5.129	414.600			보유 299골드 · 1골드 부족				Learn	off	-	interface/ui-shift-desk-melon-299-hold.png
+640x360	melon-300	0.333	Price	2	0	0	56.333	10.372	414.600			보유 300골드 · 배운 뒤 0골드				Learn	on	-	interface/ui-shift-desk-melon-300.png
+640x360	melon-300-hold	0.333	Price	2	0	0	56.333	9.316	414.600			보유 300골드 · 배운 뒤 0골드				Learn	on	-	interface/ui-shift-desk-melon-300-hold.png
+640x360	melon-300-paid	0.333	Price	8	1	1	56.333	5.448	17.000				새 메뉴 · 멜론빵  -300골드					-	interface/ui-shift-desk-melon-300-paid.png
+640x360	melon-310	0.333	Price	2	0	0	56.333	10.372	414.600			보유 310골드 · 배운 뒤 10골드				Learn	on	-	interface/ui-shift-desk-melon-310.png
+640x360	melon-310-hold	0.333	Price	2	0	0	56.333	9.316	414.600			보유 310골드 · 배운 뒤 10골드				Learn	on	-	interface/ui-shift-desk-melon-310-hold.png
+640x360	melon-311	0.333	Price	2	1	0	56.333	7.542	414.600			보유 311골드 · 배운 뒤 11골드				Learn	on	-	interface/ui-shift-desk-melon-311.png
+640x360	melon-311-hold	0.333	Price	2	1	0	56.333	6.494	414.600			보유 311골드 · 배운 뒤 11골드				Learn	on	-	interface/ui-shift-desk-melon-311-hold.png
+640x360	melon-311-paid	0.333	Price	8	1	1	56.333	5.448	17.000				새 메뉴 · 멜론빵  -300골드					-	interface/ui-shift-desk-melon-311-paid.png
+640x360	melon-498	0.333	Price	2	1	0	56.333	7.542	414.600			보유 498골드 · 배운 뒤 198골드				Learn	on	-	interface/ui-shift-desk-melon-498.png
+640x360	melon-498-hold	0.333	Price	2	1	0	56.333	6.494	414.600			보유 498골드 · 배운 뒤 198골드				Learn	on	-	interface/ui-shift-desk-melon-498-hold.png
+640x360	melon-12000	0.333	Price	2	1	0	56.333	7.542	414.600			보유 12,000골드 · 배운 뒤 11,700골드				Learn	on	-	interface/ui-shift-desk-melon-12000.png
+640x360	melon-12000-hold	0.333	Price	2	1	0	56.333	6.494	414.600			보유 12,000골드 · 배운 뒤 11,700골드				Learn	on	-	interface/ui-shift-desk-melon-12000-hold.png
+640x360	melon-999999999	0.333	Price	2	1	0	56.333	7.542	414.600			보유 999,999,999골드 · 배운 뒤 999,999,699골드				Learn	on	-	interface/ui-shift-desk-melon-999999999.png
+640x360	melon-999999999-hold	0.333	Price	2	1	0	56.333	6.494	414.600			보유 999,999,999골드 · 배운 뒤 999,999,699골드				Learn	on	-	interface/ui-shift-desk-melon-999999999-hold.png
+640x360	all	0.333	Growth	6	1	3	56.333	7.542	17.000	보유 1,345골드	두 지점 모두 영업 중							-	interface/ui-shift-desk-all.png
+640x360	board	0.333	Menu	5	0	0	56.333	5.808	17.000									-	interface/ui-shift-desk-board.png
+640x360	pick	0.333	Menu	5	1	1	56.333	5.808	17.000									-	interface/ui-shift-desk-pick.png
+640x360	cancel	0.333	Growth	6	1	3	56.333	7.542	17.000	보유 1,345골드	두 지점 모두 영업 중							-	interface/ui-shift-desk-cancel.png
+640x360	post	0.333	Growth	6	1	3	56.333	5.556	17.000	보유 1,345골드	두 지점 모두 영업 중		다음 손님부터 1종					-	interface/ui-shift-desk-post.png
+640x360	roster	0.333	Schedule	10	1	1	56.333	7.542	17.000									-	interface/ui-shift-desk-roster.png
+640x360	placed	0.333	Schedule	10	1	1	56.333	5.556	17.000				후추 · 재료					-	interface/ui-shift-desk-placed.png
+640x360	team	0.333	Growth	6	1	3	56.333	7.542	17.000	보유 1,345골드	두 지점 모두 영업 중							-	interface/ui-shift-desk-team.png
+640x360	choices	0.333	Offers	6	1	1	56.333	9.316	17.000									-	interface/ui-shift-desk-choices.png
+640x360	offer	0.333	Offers	6	1	1	56.333	7.542	17.000									-	interface/ui-shift-desk-offer.png
+640x360	unchanged	0.333	Growth	6	1	3	56.333	7.542	17.000	보유 1,345골드	두 지점 모두 영업 중							-	interface/ui-shift-desk-unchanged.png
+640x360	contract	0.333	Growth	6	1	3	56.333	5.556	17.000	보유 1,345골드	두 지점 모두 영업 중		역 앞점 · 오늘부터 크루아상					-	interface/ui-shift-desk-contract.png
+640x360	team-direct	0.333	Team	4	0	0	56.333	10.372	17.000									-	interface/ui-shift-desk-team-direct.png
+640x360	shipping	0.333	Dispatch	10	1	0	56.333	7.542	17.000									-	interface/ui-shift-desk-shipping.png
+640x360	original	0.333	Advice	8	1	0	56.333	5.808	17.000									-	interface/ui-shift-desk-original.png
+640x360	check-20-equipment	0.333	Upgrade	3	0	0	56.333	9.316	17.000			보유 20   ·   25골드 부족				Buy equipment	off	-	interface/ui-shift-desk-check-20-equipment.png
+640x360	check-20-hold	0.333	Upgrade	3	0	0	56.333	5.129	17.000			보유 20   ·   25골드 부족				Buy equipment	off	-	interface/ui-shift-desk-check-20-hold.png
+640x360	check-20-study	0.333	Price	2	0	0	56.333	9.316	414.600			보유 20골드 · 280골드 부족				Learn	off	-	interface/ui-shift-desk-check-20-study.png
+640x360	check-20-lesson	0.333	Price	2	0	0	56.333	5.129	414.600			보유 20골드 · 280골드 부족				Learn	off	-	interface/ui-shift-desk-check-20-lesson.png
+640x360	check-20-project	0.333	Plan	3	0	0	56.333	9.316	17.000							Invest now	off	-	interface/ui-shift-desk-check-20-project.png
+640x360	check-20-invest	0.333	Plan	3	0	0	56.333	5.129	17.000							Invest now	off	-	interface/ui-shift-desk-check-20-invest.png
+640x360	check-20-swap	0.333	Contract	4	0	0	56.333	9.316	17.000			보유 20   ·   100골드 부족		목표 변경		Confirm growth	off	-	interface/ui-shift-desk-check-20-swap.png
+640x360	check-20-swapped	0.333	Contract	4	0	0	56.333	9.316	17.000			보유 20   ·   100골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-desk-check-20-swapped.png
+640x360	check-20-lock	0.333	Contract	4	0	0	56.333	5.129	17.000			보유 20   ·   100골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-desk-check-20-lock.png
+640x360	check-455-room	0.333	Fitting	3	0	0	56.333	9.316	16.000							Apply style	off	-	interface/ui-shift-desk-check-455-room.png
+640x360	check-455-block	0.333	Fitting	3	0	0	56.333	5.129	16.000			보유 455골드 · 다른 창가와 비교해요.	보유 455골드 · 다른 창가와 비교해요.			Apply style	off	-	interface/ui-shift-desk-check-455-block.png
+640x360	000-40	0.333	Growth	6	0	0	56.333	10.372	17.000	보유 40골드	확장은 하루에 한 번이에요							-	interface/ui-shift-desk-000-40.png
+852x393	extra-supply	0.402	Supply	3	1	0	56.258	5.808	17.000									-	interface/ui-shift-desk-extra-supply.png
+852x393	extra-target	0.402	Supply	3	1	1	56.258	5.808	17.000									-	interface/ui-shift-desk-extra-target.png
+852x393	extra-cancel	0.402	Growth	6	1	3	56.258	7.542	17.000	보유 1,345골드	두 지점 모두 영업 중							-	interface/ui-shift-desk-extra-cancel.png
+852x393	extra-confirmed	0.402	Growth	6	1	3	56.258	5.556	17.000	보유 1,345골드	두 지점 모두 영업 중		1종 · 목표 1개씩					-	interface/ui-shift-desk-extra-confirmed.png
+852x393	extra-sent	0.402	Growth	6	1	3	56.258	7.542	17.000	보유 1,378골드	두 지점 모두 영업 중							-	interface/ui-shift-desk-extra-sent.png
+852x393	extra-park	0.402	Offers	6	1	1	56.258	9.316	17.000									-	interface/ui-shift-desk-extra-park.png
+852x393	extra-park-changed	0.402	Growth	6	1	3	56.258	5.556	17.000	보유 1,378골드	두 지점 모두 영업 중		공원점 · 오늘부터 크루아상					-	interface/ui-shift-desk-extra-park-changed.png
+852x393	extra-closing-0	0.402	Price	2	1	0	56.258	7.542	349.544			보유 309골드 · 배운 뒤 9골드				Learn	on	-	interface/ui-shift-desk-extra-closing-0.png
+852x393	extra-closing-1	0.402	Price	2	0	0	56.258	10.372	349.544			보유 309골드 · 급여 후 0골드				Learn	on	-	interface/ui-shift-desk-extra-closing-1.png
+852x393	price-Cake-blocked	0.402	Price	2	0	0	56.258	9.316	349.544			보유 99골드 · 11,901골드 부족				Learn	off	-	interface/ui-shift-desk-price-Cake-blocked.png
+852x393	price-Cake-blocked-hold	0.402	Price	2	0	0	56.258	5.129	349.544			보유 99골드 · 11,901골드 부족				Learn	off	-	interface/ui-shift-desk-price-Cake-blocked-hold.png
+852x393	price-Cake-funded	0.402	Price	2	0	0	56.258	10.372	349.544			보유 12,001골드 · 배운 뒤 1골드				Learn	on	-	interface/ui-shift-desk-price-Cake-funded.png
+852x393	price-Cake-funded-hold	0.402	Price	2	0	0	56.258	9.316	349.544			보유 12,001골드 · 배운 뒤 1골드				Learn	on	-	interface/ui-shift-desk-price-Cake-funded-hold.png
+852x393	price-Donut-blocked	0.402	Price	2	0	0	56.258	9.316	349.544			보유 99골드 · 3,901골드 부족				Learn	off	-	interface/ui-shift-desk-price-Donut-blocked.png
+852x393	price-Donut-blocked-hold	0.402	Price	2	0	0	56.258	5.129	349.544			보유 99골드 · 3,901골드 부족				Learn	off	-	interface/ui-shift-desk-price-Donut-blocked-hold.png
+852x393	price-Donut-funded	0.402	Price	2	0	0	56.258	10.372	349.544			보유 4,001골드 · 배운 뒤 1골드				Learn	on	-	interface/ui-shift-desk-price-Donut-funded.png
+852x393	price-Donut-funded-hold	0.402	Price	2	0	0	56.258	9.316	349.544			보유 4,001골드 · 배운 뒤 1골드				Learn	on	-	interface/ui-shift-desk-price-Donut-funded-hold.png
+852x393	price-Baguette-blocked	0.402	Price	2	0	0	56.258	9.316	349.544			보유 99골드 · 1,101골드 부족				Learn	off	-	interface/ui-shift-desk-price-Baguette-blocked.png
+852x393	price-Baguette-blocked-hold	0.402	Price	2	0	0	56.258	5.129	349.544			보유 99골드 · 1,101골드 부족				Learn	off	-	interface/ui-shift-desk-price-Baguette-blocked-hold.png
+852x393	price-Baguette-funded	0.402	Price	2	0	0	56.258	10.372	349.544			보유 1,201골드 · 배운 뒤 1골드				Learn	on	-	interface/ui-shift-desk-price-Baguette-funded.png
+852x393	price-Baguette-funded-hold	0.402	Price	2	0	0	56.258	9.316	349.544			보유 1,201골드 · 배운 뒤 1골드				Learn	on	-	interface/ui-shift-desk-price-Baguette-funded-hold.png
+852x393	melon-20	0.402	Price	2	0	0	56.258	9.316	349.544			보유 20골드 · 280골드 부족				Learn	off	-	interface/ui-shift-desk-melon-20.png
+852x393	melon-20-hold	0.402	Price	2	0	0	56.258	5.129	349.544			보유 20골드 · 280골드 부족				Learn	off	-	interface/ui-shift-desk-melon-20-hold.png
+852x393	melon-299	0.402	Price	2	0	0	56.258	9.316	349.544			보유 299골드 · 1골드 부족				Learn	off	-	interface/ui-shift-desk-melon-299.png
+852x393	melon-299-hold	0.402	Price	2	0	0	56.258	5.129	349.544			보유 299골드 · 1골드 부족				Learn	off	-	interface/ui-shift-desk-melon-299-hold.png
+852x393	melon-300	0.402	Price	2	0	0	56.258	10.372	349.544			보유 300골드 · 배운 뒤 0골드				Learn	on	-	interface/ui-shift-desk-melon-300.png
+852x393	melon-300-hold	0.402	Price	2	0	0	56.258	9.316	349.544			보유 300골드 · 배운 뒤 0골드				Learn	on	-	interface/ui-shift-desk-melon-300-hold.png
+852x393	melon-300-paid	0.402	Price	8	1	1	56.258	5.448	17.000				새 메뉴 · 멜론빵  -300골드					-	interface/ui-shift-desk-melon-300-paid.png
+852x393	melon-310	0.402	Price	2	0	0	56.258	10.372	349.544			보유 310골드 · 배운 뒤 10골드				Learn	on	-	interface/ui-shift-desk-melon-310.png
+852x393	melon-310-hold	0.402	Price	2	0	0	56.258	9.316	349.544			보유 310골드 · 배운 뒤 10골드				Learn	on	-	interface/ui-shift-desk-melon-310-hold.png
+852x393	melon-311	0.402	Price	2	1	0	56.258	7.542	349.544			보유 311골드 · 배운 뒤 11골드				Learn	on	-	interface/ui-shift-desk-melon-311.png
+852x393	melon-311-hold	0.402	Price	2	1	0	56.258	6.494	349.544			보유 311골드 · 배운 뒤 11골드				Learn	on	-	interface/ui-shift-desk-melon-311-hold.png
+852x393	melon-311-paid	0.402	Price	8	1	1	56.258	5.448	17.000				새 메뉴 · 멜론빵  -300골드					-	interface/ui-shift-desk-melon-311-paid.png
+852x393	melon-498	0.402	Price	2	1	0	56.258	7.542	349.544			보유 498골드 · 배운 뒤 198골드				Learn	on	-	interface/ui-shift-desk-melon-498.png
+852x393	melon-498-hold	0.402	Price	2	1	0	56.258	6.494	349.544			보유 498골드 · 배운 뒤 198골드				Learn	on	-	interface/ui-shift-desk-melon-498-hold.png
+852x393	melon-12000	0.402	Price	2	1	0	56.258	7.542	349.544			보유 12,000골드 · 배운 뒤 11,700골드				Learn	on	-	interface/ui-shift-desk-melon-12000.png
+852x393	melon-12000-hold	0.402	Price	2	1	0	56.258	6.494	349.544			보유 12,000골드 · 배운 뒤 11,700골드				Learn	on	-	interface/ui-shift-desk-melon-12000-hold.png
+852x393	melon-999999999	0.402	Price	2	1	0	56.258	7.542	349.544			보유 999,999,999골드 · 배운 뒤 999,999,699골드				Learn	on	-	interface/ui-shift-desk-melon-999999999.png
+852x393	melon-999999999-hold	0.402	Price	2	1	0	56.258	6.494	349.544			보유 999,999,999골드 · 배운 뒤 999,999,699골드				Learn	on	-	interface/ui-shift-desk-melon-999999999-hold.png
+852x393	all	0.402	Growth	6	1	3	56.258	7.542	17.000	보유 1,345골드	두 지점 모두 영업 중							-	interface/ui-shift-desk-all.png
+852x393	board	0.402	Menu	5	0	0	56.258	5.808	17.000									-	interface/ui-shift-desk-board.png
+852x393	pick	0.402	Menu	5	1	1	56.258	5.808	17.000									-	interface/ui-shift-desk-pick.png
+852x393	cancel	0.402	Growth	6	1	3	56.258	7.542	17.000	보유 1,345골드	두 지점 모두 영업 중							-	interface/ui-shift-desk-cancel.png
+852x393	post	0.402	Growth	6	1	3	56.258	5.556	17.000	보유 1,345골드	두 지점 모두 영업 중		다음 손님부터 1종					-	interface/ui-shift-desk-post.png
+852x393	roster	0.402	Schedule	10	1	1	56.258	7.542	17.000									-	interface/ui-shift-desk-roster.png
+852x393	placed	0.402	Schedule	10	1	1	56.258	5.556	17.000				후추 · 재료					-	interface/ui-shift-desk-placed.png
+852x393	team	0.402	Growth	6	1	3	56.258	7.542	17.000	보유 1,345골드	두 지점 모두 영업 중							-	interface/ui-shift-desk-team.png
+852x393	choices	0.402	Offers	6	1	1	56.258	9.316	17.000									-	interface/ui-shift-desk-choices.png
+852x393	offer	0.402	Offers	6	1	1	56.258	7.542	17.000									-	interface/ui-shift-desk-offer.png
+852x393	unchanged	0.402	Growth	6	1	3	56.258	7.542	17.000	보유 1,345골드	두 지점 모두 영업 중							-	interface/ui-shift-desk-unchanged.png
+852x393	contract	0.402	Growth	6	1	3	56.258	5.556	17.000	보유 1,345골드	두 지점 모두 영업 중		역 앞점 · 오늘부터 크루아상					-	interface/ui-shift-desk-contract.png
+852x393	team-direct	0.402	Team	4	0	0	56.258	10.372	17.000									-	interface/ui-shift-desk-team-direct.png
+852x393	shipping	0.402	Dispatch	10	1	0	56.258	7.542	17.000									-	interface/ui-shift-desk-shipping.png
+852x393	original	0.402	Advice	8	1	0	56.258	5.808	17.000									-	interface/ui-shift-desk-original.png
+852x393	check-20-equipment	0.402	Upgrade	3	0	0	56.258	9.316	17.000			보유 20   ·   25골드 부족				Buy equipment	off	-	interface/ui-shift-desk-check-20-equipment.png
+852x393	check-20-hold	0.402	Upgrade	3	0	0	56.258	5.129	17.000			보유 20   ·   25골드 부족				Buy equipment	off	-	interface/ui-shift-desk-check-20-hold.png
+852x393	check-20-study	0.402	Price	2	0	0	56.258	9.316	349.544			보유 20골드 · 280골드 부족				Learn	off	-	interface/ui-shift-desk-check-20-study.png
+852x393	check-20-lesson	0.402	Price	2	0	0	56.258	5.129	349.544			보유 20골드 · 280골드 부족				Learn	off	-	interface/ui-shift-desk-check-20-lesson.png
+852x393	check-20-project	0.402	Plan	3	0	0	56.258	9.316	17.000							Invest now	off	-	interface/ui-shift-desk-check-20-project.png
+852x393	check-20-invest	0.402	Plan	3	0	0	56.258	5.129	17.000							Invest now	off	-	interface/ui-shift-desk-check-20-invest.png
+852x393	check-20-swap	0.402	Contract	4	0	0	56.258	9.316	17.000			보유 20   ·   100골드 부족		목표 변경		Confirm growth	off	-	interface/ui-shift-desk-check-20-swap.png
+852x393	check-20-swapped	0.402	Contract	4	0	0	56.258	9.316	17.000			보유 20   ·   100골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-desk-check-20-swapped.png
+852x393	check-20-lock	0.402	Contract	4	0	0	56.258	5.129	17.000			보유 20   ·   100골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-desk-check-20-lock.png
+852x393	check-455-room	0.402	Fitting	3	0	0	56.258	9.316	16.000							Apply style	off	-	interface/ui-shift-desk-check-455-room.png
+852x393	check-455-block	0.402	Fitting	3	0	0	56.258	5.129	16.000			보유 455골드 · 다른 창가와 비교해요.	보유 455골드 · 다른 창가와 비교해요.			Apply style	off	-	interface/ui-shift-desk-check-455-block.png
+852x393	000-40	0.402	Growth	6	0	0	56.258	10.372	17.000	보유 40골드	확장은 하루에 한 번이에요							-	interface/ui-shift-desk-000-40.png
+1136x640	extra-supply	0.592	Supply	3	1	0	56.252	5.808	17.000									보충할 빵 | 보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요. | 그대로 적용 | 치즈빵 | 10 · 목표 0개	interface/ui-shift-desk-extra-supply.png
+1136x640	extra-target	0.592	Supply	3	1	1	56.252	5.808	17.000									보충할 빵 | 목표 1개씩 1종 · 판매 최대 0→11명 · 진열 여유 5칸 | 보충 적용 | 치즈빵 | 10 · 목표 1개	interface/ui-shift-desk-extra-target.png
+1136x640	extra-cancel	0.592	Growth	6	1	3	56.252	7.542	17.000	보유 1,345골드	두 지점 모두 영업 중							우리 가게 키우기 | 보유 1,345골드 | 두 지점 모두 영업 중 | 증축  2/2 | 기본 메뉴 · 7칸 | 메뉴판 편집 | 알바  2/2 | 계산 · 진열 | 업무 배치 | 지점  2/2 | 납품 0/8개 | 역 앞점 계약 | 급여와 피로 | 빵 보내기	interface/ui-shift-desk-extra-cancel.png
+1136x640	extra-confirmed	0.592	Growth	6	1	3	56.252	5.556	17.000	보유 1,345골드	두 지점 모두 영업 중		1종 · 목표 1개씩					우리 가게 키우기 | 보유 1,345골드 | 두 지점 모두 영업 중 | 증축  2/2 | 메뉴 1/7종 | 메뉴판 편집 | 알바  2/2 | 계산 · 진열 | 업무 배치 | 지점  2/2 | 납품 0/8개 | 역 앞점 계약 | 급여와 피로 | 빵 보내기 | 1종 · 목표 1개씩	interface/ui-shift-desk-extra-confirmed.png
+1136x640	extra-sent	0.592	Growth	6	1	3	56.252	7.542	17.000	보유 1,378골드	두 지점 모두 영업 중							우리 가게 키우기 | 보유 1,378골드 | 두 지점 모두 영업 중 | 증축  2/2 | 기본 메뉴 · 7칸 | 메뉴판 편집 | 알바  2/2 | 계산 · 진열 | 업무 배치 | 지점  2/2 | 납품 3/8개 | 공원점 계약 | 급여와 피로 | 빵 보내기	interface/ui-shift-desk-extra-sent.png
+1136x640	extra-park	0.592	Offers	6	1	1	56.252	9.316	17.000									공원점   ·   소풍 간식 | 첫 납품 전이라 지금 바꿀 수 있어요. | 치즈빵 | 12골드 × 5개 | 오늘 계약 | 크루아상 | 18골드 × 4개 | 최대 매출 72 | 멜론빵 | 30골드 × 2개 | 레시피 필요 | 오늘 원가로 모두 팔면   ·   매출 60   ·   이익 +40골드 | 남은 한 개는 본점 손님 몫이에요. | 돌아가기 | 계약 바꾸기	interface/ui-shift-desk-extra-park.png
+1136x640	extra-park-changed	0.592	Growth	6	1	3	56.252	5.556	17.000	보유 1,378골드	두 지점 모두 영업 중		공원점 · 오늘부터 크루아상					우리 가게 키우기 | 보유 1,378골드 | 두 지점 모두 영업 중 | 증축  2/2 | 기본 메뉴 · 7칸 | 메뉴판 편집 | 알바  2/2 | 계산 · 진열 | 업무 배치 | 지점  2/2 | 납품 3/7개 | 공원점 계약 | 급여와 피로 | 빵 보내기 | 공원점 · 오늘부터 크루아상	interface/ui-shift-desk-extra-park-changed.png
+1136x640	extra-closing-0	0.592	Price	2	1	0	56.252	7.542	376.736			보유 309골드 · 배운 뒤 9골드				Learn	on	멜론빵 | 2개 | 1개 | 1개 | 기본가 30 · 내일 원가 9 · 개당 +21 · 12초 | 보유 309골드 · 배운 뒤 9골드 | 이 가격에 15개 팔면 수업료만큼 남아요. | 300골드로 배우기	interface/ui-shift-desk-extra-closing-0.png
+1136x640	extra-closing-1	0.592	Price	2	0	0	56.252	10.372	376.736			보유 309골드 · 급여 후 0골드				Learn	on	멜론빵 | 2개 | 1개 | 1개 | 기본가 30 · 내일 원가 9 · 개당 +21 · 12초 | 보유 309골드 · 급여 후 0골드 | 첫 빵 재료비 9골드 부족 · 수업료 회수 15개 | 300골드로 배우기	interface/ui-shift-desk-extra-closing-1.png
+1136x640	price-Cake-blocked	0.592	Price	2	0	0	56.252	9.316	376.736			보유 99골드 · 11,901골드 부족				Learn	off	딸기 케이크 | 4개 | 3개 | 3개 | 기본가 120 · 원가 29 · 개당 +91 · 28초 | 보유 99골드 · 11,901골드 부족 | 이 가격에 132개 팔면 수업료만큼 남아요. | 12,000골드로 배우기	interface/ui-shift-desk-price-Cake-blocked.png
+1136x640	price-Cake-blocked-hold	0.592	Price	2	0	0	56.252	5.129	376.736			보유 99골드 · 11,901골드 부족				Learn	off	딸기 케이크 | 4개 | 3개 | 3개 | 기본가 120 · 원가 29 · 개당 +91 · 28초 | 보유 99골드 · 11,901골드 부족 | 첫 빵 재료비로 29골드도 남겨 두세요. | 12,000골드로 배우기	interface/ui-shift-desk-price-Cake-blocked-hold.png
+1136x640	price-Cake-funded	0.592	Price	2	0	0	56.252	10.372	376.736			보유 12,001골드 · 배운 뒤 1골드				Learn	on	딸기 케이크 | 4개 | 3개 | 3개 | 기본가 120 · 원가 29 · 개당 +91 · 28초 | 보유 12,001골드 · 배운 뒤 1골드 | 첫 빵 재료비 28골드 부족 · 수업료 회수 132개 | 12,000골드로 배우기	interface/ui-shift-desk-price-Cake-funded.png
+1136x640	price-Cake-funded-hold	0.592	Price	2	0	0	56.252	9.316	376.736			보유 12,001골드 · 배운 뒤 1골드				Learn	on	딸기 케이크 | 4개 | 3개 | 3개 | 기본가 120 · 원가 29 · 개당 +91 · 28초 | 보유 12,001골드 · 배운 뒤 1골드 | 첫 빵 재료비 28골드 부족 · 수업료 회수 132개 | 12,000골드로 배우기	interface/ui-shift-desk-price-Cake-funded-hold.png
+1136x640	price-Donut-blocked	0.592	Price	2	0	0	56.252	9.316	376.736			보유 99골드 · 3,901골드 부족				Learn	off	초코 도넛 | 3개 | 2개 | 2개 | 기본가 75 · 원가 20 · 개당 +55 · 20초 | 보유 99골드 · 3,901골드 부족 | 이 가격에 73개 팔면 수업료만큼 남아요. | 4,000골드로 배우기	interface/ui-shift-desk-price-Donut-blocked.png
+1136x640	price-Donut-blocked-hold	0.592	Price	2	0	0	56.252	5.129	376.736			보유 99골드 · 3,901골드 부족				Learn	off	초코 도넛 | 3개 | 2개 | 2개 | 기본가 75 · 원가 20 · 개당 +55 · 20초 | 보유 99골드 · 3,901골드 부족 | 첫 빵 재료비로 20골드도 남겨 두세요. | 4,000골드로 배우기	interface/ui-shift-desk-price-Donut-blocked-hold.png
+1136x640	price-Donut-funded	0.592	Price	2	0	0	56.252	10.372	376.736			보유 4,001골드 · 배운 뒤 1골드				Learn	on	초코 도넛 | 3개 | 2개 | 2개 | 기본가 75 · 원가 20 · 개당 +55 · 20초 | 보유 4,001골드 · 배운 뒤 1골드 | 첫 빵 재료비 19골드 부족 · 수업료 회수 73개 | 4,000골드로 배우기	interface/ui-shift-desk-price-Donut-funded.png
+1136x640	price-Donut-funded-hold	0.592	Price	2	0	0	56.252	9.316	376.736			보유 4,001골드 · 배운 뒤 1골드				Learn	on	초코 도넛 | 3개 | 2개 | 2개 | 기본가 75 · 원가 20 · 개당 +55 · 20초 | 보유 4,001골드 · 배운 뒤 1골드 | 첫 빵 재료비 19골드 부족 · 수업료 회수 73개 | 4,000골드로 배우기	interface/ui-shift-desk-price-Donut-funded-hold.png
+1136x640	price-Baguette-blocked	0.592	Price	2	0	0	56.252	9.316	376.736			보유 99골드 · 1,101골드 부족				Learn	off	바게트 | 4개 | 1개 | 기본가 48 · 원가 12 · 개당 +36 · 16초 | 보유 99골드 · 1,101골드 부족 | 이 가격에 34개 팔면 수업료만큼 남아요. | 1,200골드로 배우기	interface/ui-shift-desk-price-Baguette-blocked.png
+1136x640	price-Baguette-blocked-hold	0.592	Price	2	0	0	56.252	5.129	376.736			보유 99골드 · 1,101골드 부족				Learn	off	바게트 | 4개 | 1개 | 기본가 48 · 원가 12 · 개당 +36 · 16초 | 보유 99골드 · 1,101골드 부족 | 첫 빵 재료비로 12골드도 남겨 두세요. | 1,200골드로 배우기	interface/ui-shift-desk-price-Baguette-blocked-hold.png
+1136x640	price-Baguette-funded	0.592	Price	2	0	0	56.252	10.372	376.736			보유 1,201골드 · 배운 뒤 1골드				Learn	on	바게트 | 4개 | 1개 | 기본가 48 · 원가 12 · 개당 +36 · 16초 | 보유 1,201골드 · 배운 뒤 1골드 | 첫 빵 재료비 11골드 부족 · 수업료 회수 34개 | 1,200골드로 배우기	interface/ui-shift-desk-price-Baguette-funded.png
+1136x640	price-Baguette-funded-hold	0.592	Price	2	0	0	56.252	9.316	376.736			보유 1,201골드 · 배운 뒤 1골드				Learn	on	바게트 | 4개 | 1개 | 기본가 48 · 원가 12 · 개당 +36 · 16초 | 보유 1,201골드 · 배운 뒤 1골드 | 첫 빵 재료비 11골드 부족 · 수업료 회수 34개 | 1,200골드로 배우기	interface/ui-shift-desk-price-Baguette-funded-hold.png
+1136x640	melon-20	0.592	Price	2	0	0	56.252	9.316	376.736			보유 20골드 · 280골드 부족				Learn	off	멜론빵 | 2개 | 1개 | 1개 | 기본가 30 · 원가 11 · 개당 +19 · 12초 | 보유 20골드 · 280골드 부족 | 이 가격에 16개 팔면 수업료만큼 남아요. | 300골드로 배우기	interface/ui-shift-desk-melon-20.png
+1136x640	melon-20-hold	0.592	Price	2	0	0	56.252	5.129	376.736			보유 20골드 · 280골드 부족				Learn	off	멜론빵 | 2개 | 1개 | 1개 | 기본가 30 · 원가 11 · 개당 +19 · 12초 | 보유 20골드 · 280골드 부족 | 첫 빵 재료비로 11골드도 남겨 두세요. | 300골드로 배우기	interface/ui-shift-desk-melon-20-hold.png
+1136x640	melon-299	0.592	Price	2	0	0	56.252	9.316	376.736			보유 299골드 · 1골드 부족				Learn	off	멜론빵 | 2개 | 1개 | 1개 | 기본가 30 · 원가 11 · 개당 +19 · 12초 | 보유 299골드 · 1골드 부족 | 이 가격에 16개 팔면 수업료만큼 남아요. | 300골드로 배우기	interface/ui-shift-desk-melon-299.png
+1136x640	melon-299-hold	0.592	Price	2	0	0	56.252	5.129	376.736			보유 299골드 · 1골드 부족				Learn	off	멜론빵 | 2개 | 1개 | 1개 | 기본가 30 · 원가 11 · 개당 +19 · 12초 | 보유 299골드 · 1골드 부족 | 첫 빵 재료비로 11골드도 남겨 두세요. | 300골드로 배우기	interface/ui-shift-desk-melon-299-hold.png
+1136x640	melon-300	0.592	Price	2	0	0	56.252	10.372	376.736			보유 300골드 · 배운 뒤 0골드				Learn	on	멜론빵 | 2개 | 1개 | 1개 | 기본가 30 · 원가 11 · 개당 +19 · 12초 | 보유 300골드 · 배운 뒤 0골드 | 첫 빵 재료비 11골드 부족 · 수업료 회수 16개 | 300골드로 배우기	interface/ui-shift-desk-melon-300.png
+1136x640	melon-300-hold	0.592	Price	2	0	0	56.252	9.316	376.736			보유 300골드 · 배운 뒤 0골드				Learn	on	멜론빵 | 2개 | 1개 | 1개 | 기본가 30 · 원가 11 · 개당 +19 · 12초 | 보유 300골드 · 배운 뒤 0골드 | 첫 빵 재료비 11골드 부족 · 수업료 회수 16개 | 300골드로 배우기	interface/ui-shift-desk-melon-300-hold.png
+1136x640	melon-300-paid	0.592	Price	8	1	1	56.252	5.448	17.000				새 메뉴 · 멜론빵  -300골드					멜론빵 | 2개 | 1개 | 1개 | 원가 11   ·   개당 +19   ·   굽기 12초 | 이 빵 | 이 빵을 찾는 손님이 없어요 | 가게 | 치즈빵 대신 올리면 · 이익 26→54 (+28) | 가격 비교 | 24골드 | 주문 없음 | 30골드 | 주문 없음 | 36골드 | 주문 없음 | 보충 목표 0개 | 오늘의 빵으로 | 재료 자동 담기 | 새 메뉴 · 멜론빵  -300골드	interface/ui-shift-desk-melon-300-paid.png
+1136x640	melon-310	0.592	Price	2	0	0	56.252	10.372	376.736			보유 310골드 · 배운 뒤 10골드				Learn	on	멜론빵 | 2개 | 1개 | 1개 | 기본가 30 · 원가 11 · 개당 +19 · 12초 | 보유 310골드 · 배운 뒤 10골드 | 첫 빵 재료비 1골드 부족 · 수업료 회수 16개 | 300골드로 배우기	interface/ui-shift-desk-melon-310.png
+1136x640	melon-310-hold	0.592	Price	2	0	0	56.252	9.316	376.736			보유 310골드 · 배운 뒤 10골드				Learn	on	멜론빵 | 2개 | 1개 | 1개 | 기본가 30 · 원가 11 · 개당 +19 · 12초 | 보유 310골드 · 배운 뒤 10골드 | 첫 빵 재료비 1골드 부족 · 수업료 회수 16개 | 300골드로 배우기	interface/ui-shift-desk-melon-310-hold.png
+1136x640	melon-311	0.592	Price	2	1	0	56.252	7.542	376.736			보유 311골드 · 배운 뒤 11골드				Learn	on	멜론빵 | 2개 | 1개 | 1개 | 기본가 30 · 원가 11 · 개당 +19 · 12초 | 보유 311골드 · 배운 뒤 11골드 | 이 가격에 16개 팔면 수업료만큼 남아요. | 300골드로 배우기	interface/ui-shift-desk-melon-311.png
+1136x640	melon-311-hold	0.592	Price	2	1	0	56.252	6.494	376.736			보유 311골드 · 배운 뒤 11골드				Learn	on	멜론빵 | 2개 | 1개 | 1개 | 기본가 30 · 원가 11 · 개당 +19 · 12초 | 보유 311골드 · 배운 뒤 11골드 | 이 가격에 16개 팔면 수업료만큼 남아요. | 300골드로 배우기	interface/ui-shift-desk-melon-311-hold.png
+1136x640	melon-311-paid	0.592	Price	8	1	1	56.252	5.448	17.000				새 메뉴 · 멜론빵  -300골드					멜론빵 | 2개 | 1개 | 1개 | 원가 11   ·   개당 +19   ·   굽기 12초 | 이 빵 | 이 빵을 찾는 손님이 없어요 | 가게 | 치즈빵 대신 올리면 · 이익 26→54 (+28) | 가격 비교 | 24골드 | 주문 없음 | 30골드 | 주문 없음 | 36골드 | 주문 없음 | 보충 목표 0개 | 오늘의 빵으로 | 재료 자동 담기 | 새 메뉴 · 멜론빵  -300골드	interface/ui-shift-desk-melon-311-paid.png
+1136x640	melon-498	0.592	Price	2	1	0	56.252	7.542	376.736			보유 498골드 · 배운 뒤 198골드				Learn	on	멜론빵 | 2개 | 1개 | 1개 | 기본가 30 · 원가 11 · 개당 +19 · 12초 | 보유 498골드 · 배운 뒤 198골드 | 이 가격에 16개 팔면 수업료만큼 남아요. | 300골드로 배우기	interface/ui-shift-desk-melon-498.png
+1136x640	melon-498-hold	0.592	Price	2	1	0	56.252	6.494	376.736			보유 498골드 · 배운 뒤 198골드				Learn	on	멜론빵 | 2개 | 1개 | 1개 | 기본가 30 · 원가 11 · 개당 +19 · 12초 | 보유 498골드 · 배운 뒤 198골드 | 이 가격에 16개 팔면 수업료만큼 남아요. | 300골드로 배우기	interface/ui-shift-desk-melon-498-hold.png
+1136x640	melon-12000	0.592	Price	2	1	0	56.252	7.542	376.736			보유 12,000골드 · 배운 뒤 11,700골드				Learn	on	멜론빵 | 2개 | 1개 | 1개 | 기본가 30 · 원가 11 · 개당 +19 · 12초 | 보유 12,000골드 · 배운 뒤 11,700골드 | 이 가격에 16개 팔면 수업료만큼 남아요. | 300골드로 배우기	interface/ui-shift-desk-melon-12000.png
+1136x640	melon-12000-hold	0.592	Price	2	1	0	56.252	6.494	376.736			보유 12,000골드 · 배운 뒤 11,700골드				Learn	on	멜론빵 | 2개 | 1개 | 1개 | 기본가 30 · 원가 11 · 개당 +19 · 12초 | 보유 12,000골드 · 배운 뒤 11,700골드 | 이 가격에 16개 팔면 수업료만큼 남아요. | 300골드로 배우기	interface/ui-shift-desk-melon-12000-hold.png
+1136x640	melon-999999999	0.592	Price	2	1	0	56.252	7.542	376.736			보유 999,999,999골드 · 배운 뒤 999,999,699골드				Learn	on	멜론빵 | 2개 | 1개 | 1개 | 기본가 30 · 원가 11 · 개당 +19 · 12초 | 보유 999,999,999골드 · 배운 뒤 999,999,699골드 | 이 가격에 16개 팔면 수업료만큼 남아요. | 300골드로 배우기	interface/ui-shift-desk-melon-999999999.png
+1136x640	melon-999999999-hold	0.592	Price	2	1	0	56.252	6.494	376.736			보유 999,999,999골드 · 배운 뒤 999,999,699골드				Learn	on	멜론빵 | 2개 | 1개 | 1개 | 기본가 30 · 원가 11 · 개당 +19 · 12초 | 보유 999,999,999골드 · 배운 뒤 999,999,699골드 | 이 가격에 16개 팔면 수업료만큼 남아요. | 300골드로 배우기	interface/ui-shift-desk-melon-999999999-hold.png
+1136x640	all	0.592	Growth	6	1	3	56.252	7.542	17.000	보유 1,345골드	두 지점 모두 영업 중							우리 가게 키우기 | 보유 1,345골드 | 두 지점 모두 영업 중 | 증축  2/2 | 기본 메뉴 · 7칸 | 메뉴판 편집 | 알바  2/2 | 계산 · 진열 | 업무 배치 | 지점  2/2 | 납품 0/8개 | 역 앞점 계약 | 급여와 피로 | 빵 보내기	interface/ui-shift-desk-all.png
+1136x640	board	0.592	Menu	5	0	0	56.252	5.808	17.000									메뉴판 · 기본 | 최대 7종 · 빵을 골라 이익을 비교해요. | 적용하기 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 식빵 | 7 · 목표 0개	interface/ui-shift-desk-board.png
+1136x640	pick	0.592	Menu	5	1	1	56.252	5.808	17.000									메뉴판 · 1/7종 | 모두 구우면 11명 유지 · 이익 62 (-22) | 적용하기 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 식빵 | 7 · 목표 0개	interface/ui-shift-desk-pick.png
+1136x640	cancel	0.592	Growth	6	1	3	56.252	7.542	17.000	보유 1,345골드	두 지점 모두 영업 중							우리 가게 키우기 | 보유 1,345골드 | 두 지점 모두 영업 중 | 증축  2/2 | 기본 메뉴 · 7칸 | 메뉴판 편집 | 알바  2/2 | 계산 · 진열 | 업무 배치 | 지점  2/2 | 납품 0/8개 | 역 앞점 계약 | 급여와 피로 | 빵 보내기	interface/ui-shift-desk-cancel.png
+1136x640	post	0.592	Growth	6	1	3	56.252	5.556	17.000	보유 1,345골드	두 지점 모두 영업 중		다음 손님부터 1종					우리 가게 키우기 | 보유 1,345골드 | 두 지점 모두 영업 중 | 증축  2/2 | 메뉴 1/7종 | 메뉴판 편집 | 알바  2/2 | 계산 · 진열 | 업무 배치 | 지점  2/2 | 납품 0/8개 | 역 앞점 계약 | 급여와 피로 | 빵 보내기 | 다음 손님부터 1종	interface/ui-shift-desk-post.png
+1136x640	roster	0.592	Schedule	10	1	1	56.252	7.542	17.000									업무 배치 | 일솜씨 | 끌어서 비교 · 지금은 할인해도 판매 이익이 같아요. | 쿠키 · 계산 | 효율 100% | 후추 · 진열 | 효율 100% | 계산 · 쿠키 | 진열 · 후추 | 반죽 | 재료 | 휴식 | 영업 계속 | 쿠키 · 계산   할인 가능 2건 · 예산에 맞춰요.	interface/ui-shift-desk-roster.png
+1136x640	placed	0.592	Schedule	10	1	1	56.252	5.556	17.000				후추 · 재료					업무 배치 | 일솜씨 | 끌거나 차례로 눌러요. 담당이 있으면 서로 교대해요. | 쿠키 · 계산 | 효율 100% | 후추 · 재료 | 효율 100% | 계산 · 쿠키 | 진열 | 반죽 | 재료 · 후추 | 휴식 | 영업 계속 | 후추 · 재료   다음 판 재료비 최대 3골드 절약 | 후추 · 재료	interface/ui-shift-desk-placed.png
+1136x640	team	0.592	Growth	6	1	3	56.252	7.542	17.000	보유 1,345골드	두 지점 모두 영업 중							우리 가게 키우기 | 보유 1,345골드 | 두 지점 모두 영업 중 | 증축  2/2 | 메뉴 1/7종 | 메뉴판 편집 | 알바  2/2 | 계산 · 재료 | 업무 배치 | 지점  2/2 | 납품 0/8개 | 역 앞점 계약 | 급여와 피로 | 빵 보내기	interface/ui-shift-desk-team.png
+1136x640	choices	0.592	Offers	6	1	1	56.252	9.316	17.000									역 앞점   ·   출근길 포장 | 첫 납품 전이라 지금 바꿀 수 있어요. | 식빵 | 8골드 × 3개 | 오늘 계약 | 치즈빵 | 11골드 × 3개 | 최대 매출 33 | 크루아상 | 19골드 × 2개 | 최대 매출 38 | 오늘 원가로 모두 팔면   ·   매출 24   ·   이익 +18골드 | 식빵 진열 전 · 현재 자동 목표 0개 | 돌아가기 | 계약 바꾸기	interface/ui-shift-desk-choices.png
+1136x640	offer	0.592	Offers	6	1	1	56.252	7.542	17.000									역 앞점   ·   출근길 포장 | 첫 납품 전이라 지금 바꿀 수 있어요. | 식빵 | 8골드 × 3개 | 오늘 계약 | 치즈빵 | 11골드 × 3개 | 최대 매출 33 | 크루아상 | 19골드 × 2개 | 최대 매출 38 | 오늘 원가로 모두 팔면   ·   매출 38   ·   이익 +26골드 | 크루아상 진열 전 · 현재 자동 목표 2개 | 돌아가기 | 계약 바꾸기	interface/ui-shift-desk-offer.png
+1136x640	unchanged	0.592	Growth	6	1	3	56.252	7.542	17.000	보유 1,345골드	두 지점 모두 영업 중							우리 가게 키우기 | 보유 1,345골드 | 두 지점 모두 영업 중 | 증축  2/2 | 메뉴 1/7종 | 메뉴판 편집 | 알바  2/2 | 계산 · 재료 | 업무 배치 | 지점  2/2 | 납품 0/8개 | 역 앞점 계약 | 급여와 피로 | 빵 보내기	interface/ui-shift-desk-unchanged.png
+1136x640	contract	0.592	Growth	6	1	3	56.252	5.556	17.000	보유 1,345골드	두 지점 모두 영업 중		역 앞점 · 오늘부터 크루아상					우리 가게 키우기 | 보유 1,345골드 | 두 지점 모두 영업 중 | 증축  2/2 | 메뉴 1/7종 | 메뉴판 편집 | 알바  2/2 | 계산 · 재료 | 업무 배치 | 지점  2/2 | 납품 0/7개 | 역 앞점 계약 | 급여와 피로 | 빵 보내기 | 역 앞점 · 오늘부터 크루아상	interface/ui-shift-desk-contract.png
+1136x640	team-direct	0.592	Team	4	0	0	56.252	10.372	17.000									알바 관리 | 업무 배치 | 오늘 예상 급여 0골드   ·   어제 지급 0골드 | 쿠키   ·   계산 | 피로 0   효율 100%   오늘 0번 | 업무 선택 | 후추   ·   재료 | 피로 0   효율 100%   오늘 0번 | 업무 선택 | 자동 보충을 꺼도 일해요. 쉴 때는 급여가 나가지 않아요.	interface/ui-shift-desk-team-direct.png
+1136x640	shipping	0.592	Dispatch	10	1	0	56.252	7.542	17.000									지점 매출 0골드 | 마을 보기 | 조건 | 역 앞점   ·   0/2 | 크루아상 0개   ·   19골드 | 재고 없음 | 자동 꺼짐 | 조건 | 공원점   ·   0/5 | 치즈빵 0개   ·   12골드 | 재고 없음 | 자동 꺼짐 | 직접 한 개씩 보내거나 오른쪽에서 자동 납품을 켜세요. | 크루아상 목표 2개 | 치즈빵 목표 3개	interface/ui-shift-desk-shipping.png
+1136x640	original	0.592	Advice	8	1	0	56.252	5.808	17.000									가게 한눈에 | 손님 반응 | 0/4명 | 메뉴판 | 치즈빵 품절 · 지금 한 판 구워요. | 지금 | 주문 2건 중 2건 부족 · 분당 0골드 | 오늘 | 매출 0골드 · 이익 0골드 | 투자 | 다음 영업일부터 손님 2명 추가 · 우유 세트 | 단골 편지 | 투자 비교 | 추천 치즈빵 | 재료 담기 | 테이블 30골드	interface/ui-shift-desk-original.png
+1136x640	check-20-equipment	0.592	Upgrade	3	0	0	56.252	9.316	17.000			보유 20   ·   25골드 부족				Buy equipment	off	진열대 바꾸기 | 비용 45골드 | 보유 20   ·   25골드 부족 | 지금 0/6칸 사용 · 설치하면 10칸 | 돌아가기 | 설치하기	interface/ui-shift-desk-check-20-equipment.png
+1136x640	check-20-hold	0.592	Upgrade	3	0	0	56.252	5.129	17.000			보유 20   ·   25골드 부족				Buy equipment	off	진열대 바꾸기 | 비용 45골드 | 보유 20   ·   25골드 부족 | 25골드 더 모아 주세요. | 돌아가기 | 설치하기	interface/ui-shift-desk-check-20-hold.png
+1136x640	check-20-study	0.592	Price	2	0	0	56.252	9.316	376.736			보유 20골드 · 280골드 부족				Learn	off	멜론빵 | 2개 | 1개 | 1개 | 기본가 30 · 원가 11 · 개당 +19 · 12초 | 보유 20골드 · 280골드 부족 | 이 가격에 16개 팔면 수업료만큼 남아요. | 300골드로 배우기	interface/ui-shift-desk-check-20-study.png
+1136x640	check-20-lesson	0.592	Price	2	0	0	56.252	5.129	376.736			보유 20골드 · 280골드 부족				Learn	off	멜론빵 | 2개 | 1개 | 1개 | 기본가 30 · 원가 11 · 개당 +19 · 12초 | 보유 20골드 · 280골드 부족 | 첫 빵 재료비로 11골드도 남겨 두세요. | 300골드로 배우기	interface/ui-shift-desk-check-20-lesson.png
+1136x640	check-20-project	0.592	Plan	3	0	0	56.252	9.316	17.000							Invest now	off	매장 증축 | 내 목표   ·   비용 120골드 | 보유 20골드 | 손님 2명 · 알바 한 자리 · 메뉴 2종 추가 | 100골드 더 모아요 | 돌아가기 | 구매하기	interface/ui-shift-desk-check-20-project.png
+1136x640	check-20-invest	0.592	Plan	3	0	0	56.252	5.129	17.000							Invest now	off	매장 증축 | 내 목표   ·   비용 120골드 | 보유 20골드 | 손님 2명 · 알바 한 자리 · 메뉴 2종 추가 | 오늘 4개 팔면 예상 이익 +26골드 | 돌아가기 | 구매하기	interface/ui-shift-desk-check-20-invest.png
+1136x640	check-20-swap	0.592	Contract	4	0	0	56.252	9.316	17.000			보유 20   ·   100골드 부족		목표 변경		Confirm growth	off	매장 증축 | 목표 변경 | 비용 120골드 | 보유 20   ·   100골드 부족 | 다음 날부터 손님이 2명 더 와요. | 메뉴 3→5칸 · 알바 한 자리 추가 | 돌아가기 | 오늘 4개 팔면 예상 이익 +26골드 | 매장 증축	interface/ui-shift-desk-check-20-swap.png
+1136x640	check-20-swapped	0.592	Contract	4	0	0	56.252	9.316	17.000			보유 20   ·   100골드 부족		목표 해제		Confirm growth	off	매장 증축 | 목표 해제 | 비용 120골드 | 보유 20   ·   100골드 부족 | 다음 날부터 손님이 2명 더 와요. | 메뉴 3→5칸 · 알바 한 자리 추가 | 돌아가기 | 오늘 4개 팔면 예상 이익 +26골드 | 매장 증축	interface/ui-shift-desk-check-20-swapped.png
+1136x640	check-20-lock	0.592	Contract	4	0	0	56.252	5.129	17.000			보유 20   ·   100골드 부족		목표 해제		Confirm growth	off	매장 증축 | 목표 해제 | 비용 120골드 | 보유 20   ·   100골드 부족 | 다음 날부터 손님이 2명 더 와요. | 메뉴 3→5칸 · 알바 한 자리 추가 | 돌아가기 | 100골드 더 모아 주세요. | 매장 증축	interface/ui-shift-desk-check-20-lock.png
+1136x640	check-455-room	0.592	Fitting	3	0	0	56.252	9.316	16.000							Apply style	off	꽃집 창가   ·   195골드 부족 | 다시 고르기 | 650골드로 꾸미기	interface/ui-shift-desk-check-455-room.png
+1136x640	check-455-block	0.592	Fitting	3	0	0	56.252	5.129	16.000			보유 455골드 · 다른 창가와 비교해요.	보유 455골드 · 다른 창가와 비교해요.			Apply style	off	꽃집 창가   ·   195골드 부족 | 다시 고르기 | 650골드로 꾸미기 | 보유 455골드 · 다른 창가와 비교해요.	interface/ui-shift-desk-check-455-block.png
+1136x640	000-40	0.592	Growth	6	0	0	56.252	10.372	17.000	보유 40골드	확장은 하루에 한 번이에요							우리 가게 키우기 | 보유 40골드 | 확장은 하루에 한 번이에요 | 증축  0/2 | 메뉴 3→5칸 | 120 · 80 부족 | 알바  0/2 | 쿠키 · 계산 | 증축 필요 | 지점  0/2 | 역 앞점 · 식빵 | 채용 필요 | 알바 관리 | 지점 납품	interface/ui-shift-desk-000-40.png
+1334x750	extra-supply	0.695	Supply	3	1	0	56.264	5.808	17.000									-	interface/ui-shift-desk-extra-supply.png
+1334x750	extra-target	0.695	Supply	3	1	1	56.264	5.808	17.000									-	interface/ui-shift-desk-extra-target.png
+1334x750	extra-cancel	0.695	Growth	6	1	3	56.264	7.542	17.000	보유 1,345골드	두 지점 모두 영업 중							-	interface/ui-shift-desk-extra-cancel.png
+1334x750	extra-confirmed	0.695	Growth	6	1	3	56.264	5.556	17.000	보유 1,345골드	두 지점 모두 영업 중		1종 · 목표 1개씩					-	interface/ui-shift-desk-extra-confirmed.png
+1334x750	extra-sent	0.695	Growth	6	1	3	56.264	7.542	17.000	보유 1,378골드	두 지점 모두 영업 중							-	interface/ui-shift-desk-extra-sent.png
+1334x750	extra-park	0.695	Offers	6	1	1	56.264	9.316	17.000									-	interface/ui-shift-desk-extra-park.png
+1334x750	extra-park-changed	0.695	Growth	6	1	3	56.264	5.556	17.000	보유 1,378골드	두 지점 모두 영업 중		공원점 · 오늘부터 크루아상					-	interface/ui-shift-desk-extra-park-changed.png
+1334x750	extra-closing-0	0.695	Price	2	1	0	56.264	7.542	363.231			보유 309골드 · 배운 뒤 9골드				Learn	on	-	interface/ui-shift-desk-extra-closing-0.png
+1334x750	extra-closing-1	0.695	Price	2	0	0	56.264	10.372	363.231			보유 309골드 · 급여 후 0골드				Learn	on	-	interface/ui-shift-desk-extra-closing-1.png
+1334x750	price-Cake-blocked	0.695	Price	2	0	0	56.264	9.316	363.231			보유 99골드 · 11,901골드 부족				Learn	off	-	interface/ui-shift-desk-price-Cake-blocked.png
+1334x750	price-Cake-blocked-hold	0.695	Price	2	0	0	56.264	5.129	363.231			보유 99골드 · 11,901골드 부족				Learn	off	-	interface/ui-shift-desk-price-Cake-blocked-hold.png
+1334x750	price-Cake-funded	0.695	Price	2	0	0	56.264	10.372	363.231			보유 12,001골드 · 배운 뒤 1골드				Learn	on	-	interface/ui-shift-desk-price-Cake-funded.png
+1334x750	price-Cake-funded-hold	0.695	Price	2	0	0	56.264	9.316	363.231			보유 12,001골드 · 배운 뒤 1골드				Learn	on	-	interface/ui-shift-desk-price-Cake-funded-hold.png
+1334x750	price-Donut-blocked	0.695	Price	2	0	0	56.264	9.316	363.231			보유 99골드 · 3,901골드 부족				Learn	off	-	interface/ui-shift-desk-price-Donut-blocked.png
+1334x750	price-Donut-blocked-hold	0.695	Price	2	0	0	56.264	5.129	363.231			보유 99골드 · 3,901골드 부족				Learn	off	-	interface/ui-shift-desk-price-Donut-blocked-hold.png
+1334x750	price-Donut-funded	0.695	Price	2	0	0	56.264	10.372	363.231			보유 4,001골드 · 배운 뒤 1골드				Learn	on	-	interface/ui-shift-desk-price-Donut-funded.png
+1334x750	price-Donut-funded-hold	0.695	Price	2	0	0	56.264	9.316	363.231			보유 4,001골드 · 배운 뒤 1골드				Learn	on	-	interface/ui-shift-desk-price-Donut-funded-hold.png
+1334x750	price-Baguette-blocked	0.695	Price	2	0	0	56.264	9.316	363.231			보유 99골드 · 1,101골드 부족				Learn	off	-	interface/ui-shift-desk-price-Baguette-blocked.png
+1334x750	price-Baguette-blocked-hold	0.695	Price	2	0	0	56.264	5.129	363.231			보유 99골드 · 1,101골드 부족				Learn	off	-	interface/ui-shift-desk-price-Baguette-blocked-hold.png
+1334x750	price-Baguette-funded	0.695	Price	2	0	0	56.264	10.372	363.231			보유 1,201골드 · 배운 뒤 1골드				Learn	on	-	interface/ui-shift-desk-price-Baguette-funded.png
+1334x750	price-Baguette-funded-hold	0.695	Price	2	0	0	56.264	9.316	363.231			보유 1,201골드 · 배운 뒤 1골드				Learn	on	-	interface/ui-shift-desk-price-Baguette-funded-hold.png
+1334x750	melon-20	0.695	Price	2	0	0	56.264	9.316	363.231			보유 20골드 · 280골드 부족				Learn	off	-	interface/ui-shift-desk-melon-20.png
+1334x750	melon-20-hold	0.695	Price	2	0	0	56.264	5.129	363.231			보유 20골드 · 280골드 부족				Learn	off	-	interface/ui-shift-desk-melon-20-hold.png
+1334x750	melon-299	0.695	Price	2	0	0	56.264	9.316	363.231			보유 299골드 · 1골드 부족				Learn	off	-	interface/ui-shift-desk-melon-299.png
+1334x750	melon-299-hold	0.695	Price	2	0	0	56.264	5.129	363.231			보유 299골드 · 1골드 부족				Learn	off	-	interface/ui-shift-desk-melon-299-hold.png
+1334x750	melon-300	0.695	Price	2	0	0	56.264	10.372	363.231			보유 300골드 · 배운 뒤 0골드				Learn	on	-	interface/ui-shift-desk-melon-300.png
+1334x750	melon-300-hold	0.695	Price	2	0	0	56.264	9.316	363.231			보유 300골드 · 배운 뒤 0골드				Learn	on	-	interface/ui-shift-desk-melon-300-hold.png
+1334x750	melon-300-paid	0.695	Price	8	1	1	56.264	5.448	17.000				새 메뉴 · 멜론빵  -300골드					-	interface/ui-shift-desk-melon-300-paid.png
+1334x750	melon-310	0.695	Price	2	0	0	56.264	10.372	363.231			보유 310골드 · 배운 뒤 10골드				Learn	on	-	interface/ui-shift-desk-melon-310.png
+1334x750	melon-310-hold	0.695	Price	2	0	0	56.264	9.316	363.231			보유 310골드 · 배운 뒤 10골드				Learn	on	-	interface/ui-shift-desk-melon-310-hold.png
+1334x750	melon-311	0.695	Price	2	1	0	56.264	7.542	363.231			보유 311골드 · 배운 뒤 11골드				Learn	on	-	interface/ui-shift-desk-melon-311.png
+1334x750	melon-311-hold	0.695	Price	2	1	0	56.264	6.494	363.231			보유 311골드 · 배운 뒤 11골드				Learn	on	-	interface/ui-shift-desk-melon-311-hold.png
+1334x750	melon-311-paid	0.695	Price	8	1	1	56.264	5.448	17.000				새 메뉴 · 멜론빵  -300골드					-	interface/ui-shift-desk-melon-311-paid.png
+1334x750	melon-498	0.695	Price	2	1	0	56.264	7.542	363.231			보유 498골드 · 배운 뒤 198골드				Learn	on	-	interface/ui-shift-desk-melon-498.png
+1334x750	melon-498-hold	0.695	Price	2	1	0	56.264	6.494	363.231			보유 498골드 · 배운 뒤 198골드				Learn	on	-	interface/ui-shift-desk-melon-498-hold.png
+1334x750	melon-12000	0.695	Price	2	1	0	56.264	7.542	363.231			보유 12,000골드 · 배운 뒤 11,700골드				Learn	on	-	interface/ui-shift-desk-melon-12000.png
+1334x750	melon-12000-hold	0.695	Price	2	1	0	56.264	6.494	363.231			보유 12,000골드 · 배운 뒤 11,700골드				Learn	on	-	interface/ui-shift-desk-melon-12000-hold.png
+1334x750	melon-999999999	0.695	Price	2	1	0	56.264	7.542	363.231			보유 999,999,999골드 · 배운 뒤 999,999,699골드				Learn	on	-	interface/ui-shift-desk-melon-999999999.png
+1334x750	melon-999999999-hold	0.695	Price	2	1	0	56.264	6.494	363.231			보유 999,999,999골드 · 배운 뒤 999,999,699골드				Learn	on	-	interface/ui-shift-desk-melon-999999999-hold.png
+1334x750	all	0.695	Growth	6	1	3	56.264	7.542	17.000	보유 1,345골드	두 지점 모두 영업 중							-	interface/ui-shift-desk-all.png
+1334x750	board	0.695	Menu	5	0	0	56.264	5.808	17.000									-	interface/ui-shift-desk-board.png
+1334x750	pick	0.695	Menu	5	1	1	56.264	5.808	17.000									-	interface/ui-shift-desk-pick.png
+1334x750	cancel	0.695	Growth	6	1	3	56.264	7.542	17.000	보유 1,345골드	두 지점 모두 영업 중							-	interface/ui-shift-desk-cancel.png
+1334x750	post	0.695	Growth	6	1	3	56.264	5.556	17.000	보유 1,345골드	두 지점 모두 영업 중		다음 손님부터 1종					-	interface/ui-shift-desk-post.png
+1334x750	roster	0.695	Schedule	10	1	1	56.264	7.542	17.000									-	interface/ui-shift-desk-roster.png
+1334x750	placed	0.695	Schedule	10	1	1	56.264	5.556	17.000				후추 · 재료					-	interface/ui-shift-desk-placed.png
+1334x750	team	0.695	Growth	6	1	3	56.264	7.542	17.000	보유 1,345골드	두 지점 모두 영업 중							-	interface/ui-shift-desk-team.png
+1334x750	choices	0.695	Offers	6	1	1	56.264	9.316	17.000									-	interface/ui-shift-desk-choices.png
+1334x750	offer	0.695	Offers	6	1	1	56.264	7.542	17.000									-	interface/ui-shift-desk-offer.png
+1334x750	unchanged	0.695	Growth	6	1	3	56.264	7.542	17.000	보유 1,345골드	두 지점 모두 영업 중							-	interface/ui-shift-desk-unchanged.png
+1334x750	contract	0.695	Growth	6	1	3	56.264	5.556	17.000	보유 1,345골드	두 지점 모두 영업 중		역 앞점 · 오늘부터 크루아상					-	interface/ui-shift-desk-contract.png
+1334x750	team-direct	0.695	Team	4	0	0	56.264	10.372	17.000									-	interface/ui-shift-desk-team-direct.png
+1334x750	shipping	0.695	Dispatch	10	1	0	56.264	7.542	17.000									-	interface/ui-shift-desk-shipping.png
+1334x750	original	0.695	Advice	8	1	0	56.264	5.808	17.000									-	interface/ui-shift-desk-original.png
+1334x750	check-20-equipment	0.695	Upgrade	3	0	0	56.264	9.316	17.000			보유 20   ·   25골드 부족				Buy equipment	off	-	interface/ui-shift-desk-check-20-equipment.png
+1334x750	check-20-hold	0.695	Upgrade	3	0	0	56.264	5.129	17.000			보유 20   ·   25골드 부족				Buy equipment	off	-	interface/ui-shift-desk-check-20-hold.png
+1334x750	check-20-study	0.695	Price	2	0	0	56.264	9.316	363.231			보유 20골드 · 280골드 부족				Learn	off	-	interface/ui-shift-desk-check-20-study.png
+1334x750	check-20-lesson	0.695	Price	2	0	0	56.264	5.129	363.231			보유 20골드 · 280골드 부족				Learn	off	-	interface/ui-shift-desk-check-20-lesson.png
+1334x750	check-20-project	0.695	Plan	3	0	0	56.264	9.316	17.000							Invest now	off	-	interface/ui-shift-desk-check-20-project.png
+1334x750	check-20-invest	0.695	Plan	3	0	0	56.264	5.129	17.000							Invest now	off	-	interface/ui-shift-desk-check-20-invest.png
+1334x750	check-20-swap	0.695	Contract	4	0	0	56.264	9.316	17.000			보유 20   ·   100골드 부족		목표 변경		Confirm growth	off	-	interface/ui-shift-desk-check-20-swap.png
+1334x750	check-20-swapped	0.695	Contract	4	0	0	56.264	9.316	17.000			보유 20   ·   100골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-desk-check-20-swapped.png
+1334x750	check-20-lock	0.695	Contract	4	0	0	56.264	5.129	17.000			보유 20   ·   100골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-desk-check-20-lock.png
+1334x750	check-455-room	0.695	Fitting	3	0	0	56.264	9.316	16.000							Apply style	off	-	interface/ui-shift-desk-check-455-room.png
+1334x750	check-455-block	0.695	Fitting	3	0	0	56.264	5.129	16.000			보유 455골드 · 다른 창가와 비교해요.	보유 455골드 · 다른 창가와 비교해요.			Apply style	off	-	interface/ui-shift-desk-check-455-block.png
+1334x750	000-40	0.695	Growth	6	0	0	56.264	10.372	17.000	보유 40골드	확장은 하루에 한 번이에요							-	interface/ui-shift-desk-000-40.png
+1792x828	extra-supply	0.846	Supply	3	1	0	56.253	5.808	17.000									-	interface/ui-shift-desk-extra-supply.png
+1792x828	extra-target	0.846	Supply	3	1	1	56.253	5.808	17.000									-	interface/ui-shift-desk-extra-target.png
+1792x828	extra-cancel	0.846	Growth	6	1	3	56.253	7.542	17.000	보유 1,345골드	두 지점 모두 영업 중							-	interface/ui-shift-desk-extra-cancel.png
+1792x828	extra-confirmed	0.846	Growth	6	1	3	56.253	5.556	17.000	보유 1,345골드	두 지점 모두 영업 중		1종 · 목표 1개씩					-	interface/ui-shift-desk-extra-confirmed.png
+1792x828	extra-sent	0.846	Growth	6	1	3	56.253	7.542	17.000	보유 1,378골드	두 지점 모두 영업 중							-	interface/ui-shift-desk-extra-sent.png
+1792x828	extra-park	0.846	Offers	6	1	1	56.253	9.316	17.000									-	interface/ui-shift-desk-extra-park.png
+1792x828	extra-park-changed	0.846	Growth	6	1	3	56.253	5.556	17.000	보유 1,378골드	두 지점 모두 영업 중		공원점 · 오늘부터 크루아상					-	interface/ui-shift-desk-extra-park-changed.png
+1792x828	extra-closing-0	0.846	Price	2	1	0	56.253	7.542	304.115			보유 309골드 · 배운 뒤 9골드				Learn	on	-	interface/ui-shift-desk-extra-closing-0.png
+1792x828	extra-closing-1	0.846	Price	2	0	0	56.253	10.372	304.115			보유 309골드 · 급여 후 0골드				Learn	on	-	interface/ui-shift-desk-extra-closing-1.png
+1792x828	price-Cake-blocked	0.846	Price	2	0	0	56.253	9.316	304.115			보유 99골드 · 11,901골드 부족				Learn	off	-	interface/ui-shift-desk-price-Cake-blocked.png
+1792x828	price-Cake-blocked-hold	0.846	Price	2	0	0	56.253	5.129	304.115			보유 99골드 · 11,901골드 부족				Learn	off	-	interface/ui-shift-desk-price-Cake-blocked-hold.png
+1792x828	price-Cake-funded	0.846	Price	2	0	0	56.253	10.372	304.115			보유 12,001골드 · 배운 뒤 1골드				Learn	on	-	interface/ui-shift-desk-price-Cake-funded.png
+1792x828	price-Cake-funded-hold	0.846	Price	2	0	0	56.253	9.316	304.115			보유 12,001골드 · 배운 뒤 1골드				Learn	on	-	interface/ui-shift-desk-price-Cake-funded-hold.png
+1792x828	price-Donut-blocked	0.846	Price	2	0	0	56.253	9.316	304.115			보유 99골드 · 3,901골드 부족				Learn	off	-	interface/ui-shift-desk-price-Donut-blocked.png
+1792x828	price-Donut-blocked-hold	0.846	Price	2	0	0	56.253	5.129	304.115			보유 99골드 · 3,901골드 부족				Learn	off	-	interface/ui-shift-desk-price-Donut-blocked-hold.png
+1792x828	price-Donut-funded	0.846	Price	2	0	0	56.253	10.372	304.115			보유 4,001골드 · 배운 뒤 1골드				Learn	on	-	interface/ui-shift-desk-price-Donut-funded.png
+1792x828	price-Donut-funded-hold	0.846	Price	2	0	0	56.253	9.316	304.115			보유 4,001골드 · 배운 뒤 1골드				Learn	on	-	interface/ui-shift-desk-price-Donut-funded-hold.png
+1792x828	price-Baguette-blocked	0.846	Price	2	0	0	56.253	9.316	304.115			보유 99골드 · 1,101골드 부족				Learn	off	-	interface/ui-shift-desk-price-Baguette-blocked.png
+1792x828	price-Baguette-blocked-hold	0.846	Price	2	0	0	56.253	5.129	304.115			보유 99골드 · 1,101골드 부족				Learn	off	-	interface/ui-shift-desk-price-Baguette-blocked-hold.png
+1792x828	price-Baguette-funded	0.846	Price	2	0	0	56.253	10.372	304.115			보유 1,201골드 · 배운 뒤 1골드				Learn	on	-	interface/ui-shift-desk-price-Baguette-funded.png
+1792x828	price-Baguette-funded-hold	0.846	Price	2	0	0	56.253	9.316	304.115			보유 1,201골드 · 배운 뒤 1골드				Learn	on	-	interface/ui-shift-desk-price-Baguette-funded-hold.png
+1792x828	melon-20	0.846	Price	2	0	0	56.253	9.316	304.115			보유 20골드 · 280골드 부족				Learn	off	-	interface/ui-shift-desk-melon-20.png
+1792x828	melon-20-hold	0.846	Price	2	0	0	56.253	5.129	304.115			보유 20골드 · 280골드 부족				Learn	off	-	interface/ui-shift-desk-melon-20-hold.png
+1792x828	melon-299	0.846	Price	2	0	0	56.253	9.316	304.115			보유 299골드 · 1골드 부족				Learn	off	-	interface/ui-shift-desk-melon-299.png
+1792x828	melon-299-hold	0.846	Price	2	0	0	56.253	5.129	304.115			보유 299골드 · 1골드 부족				Learn	off	-	interface/ui-shift-desk-melon-299-hold.png
+1792x828	melon-300	0.846	Price	2	0	0	56.253	10.372	304.115			보유 300골드 · 배운 뒤 0골드				Learn	on	-	interface/ui-shift-desk-melon-300.png
+1792x828	melon-300-hold	0.846	Price	2	0	0	56.253	9.316	304.115			보유 300골드 · 배운 뒤 0골드				Learn	on	-	interface/ui-shift-desk-melon-300-hold.png
+1792x828	melon-300-paid	0.846	Price	8	1	1	56.253	5.448	17.000				새 메뉴 · 멜론빵  -300골드					-	interface/ui-shift-desk-melon-300-paid.png
+1792x828	melon-310	0.846	Price	2	0	0	56.253	10.372	304.115			보유 310골드 · 배운 뒤 10골드				Learn	on	-	interface/ui-shift-desk-melon-310.png
+1792x828	melon-310-hold	0.846	Price	2	0	0	56.253	9.316	304.115			보유 310골드 · 배운 뒤 10골드				Learn	on	-	interface/ui-shift-desk-melon-310-hold.png
+1792x828	melon-311	0.846	Price	2	1	0	56.253	7.542	304.115			보유 311골드 · 배운 뒤 11골드				Learn	on	-	interface/ui-shift-desk-melon-311.png
+1792x828	melon-311-hold	0.846	Price	2	1	0	56.253	6.494	304.115			보유 311골드 · 배운 뒤 11골드				Learn	on	-	interface/ui-shift-desk-melon-311-hold.png
+1792x828	melon-311-paid	0.846	Price	8	1	1	56.253	5.448	17.000				새 메뉴 · 멜론빵  -300골드					-	interface/ui-shift-desk-melon-311-paid.png
+1792x828	melon-498	0.846	Price	2	1	0	56.253	7.542	304.115			보유 498골드 · 배운 뒤 198골드				Learn	on	-	interface/ui-shift-desk-melon-498.png
+1792x828	melon-498-hold	0.846	Price	2	1	0	56.253	6.494	304.115			보유 498골드 · 배운 뒤 198골드				Learn	on	-	interface/ui-shift-desk-melon-498-hold.png
+1792x828	melon-12000	0.846	Price	2	1	0	56.253	7.542	304.115			보유 12,000골드 · 배운 뒤 11,700골드				Learn	on	-	interface/ui-shift-desk-melon-12000.png
+1792x828	melon-12000-hold	0.846	Price	2	1	0	56.253	6.494	304.115			보유 12,000골드 · 배운 뒤 11,700골드				Learn	on	-	interface/ui-shift-desk-melon-12000-hold.png
+1792x828	melon-999999999	0.846	Price	2	1	0	56.253	7.542	304.115			보유 999,999,999골드 · 배운 뒤 999,999,699골드				Learn	on	-	interface/ui-shift-desk-melon-999999999.png
+1792x828	melon-999999999-hold	0.846	Price	2	1	0	56.253	6.494	304.115			보유 999,999,999골드 · 배운 뒤 999,999,699골드				Learn	on	-	interface/ui-shift-desk-melon-999999999-hold.png
+1792x828	all	0.846	Growth	6	1	3	56.253	7.542	17.000	보유 1,345골드	두 지점 모두 영업 중							-	interface/ui-shift-desk-all.png
+1792x828	board	0.846	Menu	5	0	0	56.253	5.808	17.000									-	interface/ui-shift-desk-board.png
+1792x828	pick	0.846	Menu	5	1	1	56.253	5.808	17.000									-	interface/ui-shift-desk-pick.png
+1792x828	cancel	0.846	Growth	6	1	3	56.253	7.542	17.000	보유 1,345골드	두 지점 모두 영업 중							-	interface/ui-shift-desk-cancel.png
+1792x828	post	0.846	Growth	6	1	3	56.253	5.556	17.000	보유 1,345골드	두 지점 모두 영업 중		다음 손님부터 1종					-	interface/ui-shift-desk-post.png
+1792x828	roster	0.846	Schedule	10	1	1	56.253	7.542	17.000									-	interface/ui-shift-desk-roster.png
+1792x828	placed	0.846	Schedule	10	1	1	56.253	5.556	17.000				후추 · 재료					-	interface/ui-shift-desk-placed.png
+1792x828	team	0.846	Growth	6	1	3	56.253	7.542	17.000	보유 1,345골드	두 지점 모두 영업 중							-	interface/ui-shift-desk-team.png
+1792x828	choices	0.846	Offers	6	1	1	56.253	9.316	17.000									-	interface/ui-shift-desk-choices.png
+1792x828	offer	0.846	Offers	6	1	1	56.253	7.542	17.000									-	interface/ui-shift-desk-offer.png
+1792x828	unchanged	0.846	Growth	6	1	3	56.253	7.542	17.000	보유 1,345골드	두 지점 모두 영업 중							-	interface/ui-shift-desk-unchanged.png
+1792x828	contract	0.846	Growth	6	1	3	56.253	5.556	17.000	보유 1,345골드	두 지점 모두 영업 중		역 앞점 · 오늘부터 크루아상					-	interface/ui-shift-desk-contract.png
+1792x828	team-direct	0.846	Team	4	0	0	56.253	10.372	17.000									-	interface/ui-shift-desk-team-direct.png
+1792x828	shipping	0.846	Dispatch	10	1	0	56.253	7.542	17.000									-	interface/ui-shift-desk-shipping.png
+1792x828	original	0.846	Advice	8	1	0	56.253	5.808	17.000									-	interface/ui-shift-desk-original.png
+1792x828	check-20-equipment	0.846	Upgrade	3	0	0	56.253	9.316	17.000			보유 20   ·   25골드 부족				Buy equipment	off	-	interface/ui-shift-desk-check-20-equipment.png
+1792x828	check-20-hold	0.846	Upgrade	3	0	0	56.253	5.129	17.000			보유 20   ·   25골드 부족				Buy equipment	off	-	interface/ui-shift-desk-check-20-hold.png
+1792x828	check-20-study	0.846	Price	2	0	0	56.253	9.316	304.115			보유 20골드 · 280골드 부족				Learn	off	-	interface/ui-shift-desk-check-20-study.png
+1792x828	check-20-lesson	0.846	Price	2	0	0	56.253	5.129	304.115			보유 20골드 · 280골드 부족				Learn	off	-	interface/ui-shift-desk-check-20-lesson.png
+1792x828	check-20-project	0.846	Plan	3	0	0	56.253	9.316	17.000							Invest now	off	-	interface/ui-shift-desk-check-20-project.png
+1792x828	check-20-invest	0.846	Plan	3	0	0	56.253	5.129	17.000							Invest now	off	-	interface/ui-shift-desk-check-20-invest.png
+1792x828	check-20-swap	0.846	Contract	4	0	0	56.253	9.316	17.000			보유 20   ·   100골드 부족		목표 변경		Confirm growth	off	-	interface/ui-shift-desk-check-20-swap.png
+1792x828	check-20-swapped	0.846	Contract	4	0	0	56.253	9.316	17.000			보유 20   ·   100골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-desk-check-20-swapped.png
+1792x828	check-20-lock	0.846	Contract	4	0	0	56.253	5.129	17.000			보유 20   ·   100골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-desk-check-20-lock.png
+1792x828	check-455-room	0.846	Fitting	3	0	0	56.253	9.316	16.000							Apply style	off	-	interface/ui-shift-desk-check-455-room.png
+1792x828	check-455-block	0.846	Fitting	3	0	0	56.253	5.129	16.000			보유 455골드 · 다른 창가와 비교해요.	보유 455골드 · 다른 창가와 비교해요.			Apply style	off	-	interface/ui-shift-desk-check-455-block.png
+1792x828	000-40	0.846	Growth	6	0	0	56.253	10.372	17.000	보유 40골드	확장은 하루에 한 번이에요							-	interface/ui-shift-desk-000-40.png
+1920x1080	extra-supply	1.000	Supply	3	1	0	56.000	5.808	17.000									-	interface/ui-shift-desk-extra-supply.png
+1920x1080	extra-target	1.000	Supply	3	1	1	56.000	5.808	17.000									-	interface/ui-shift-desk-extra-target.png
+1920x1080	extra-cancel	1.000	Growth	6	1	3	56.000	7.542	17.000	보유 1,345골드	두 지점 모두 영업 중							-	interface/ui-shift-desk-extra-cancel.png
+1920x1080	extra-confirmed	1.000	Growth	6	1	3	56.000	7.542	17.000	보유 1,345골드	두 지점 모두 영업 중		1종 · 목표 1개씩					-	interface/ui-shift-desk-extra-confirmed.png
+1920x1080	extra-sent	1.000	Growth	6	1	3	56.000	7.542	17.000	보유 1,378골드	두 지점 모두 영업 중							-	interface/ui-shift-desk-extra-sent.png
+1920x1080	extra-park	1.000	Offers	6	1	1	56.000	9.316	17.000									-	interface/ui-shift-desk-extra-park.png
+1920x1080	extra-park-changed	1.000	Growth	6	1	3	56.000	7.542	17.000	보유 1,378골드	두 지점 모두 영업 중		공원점 · 오늘부터 크루아상					-	interface/ui-shift-desk-extra-park-changed.png
+1920x1080	extra-closing-0	1.000	Price	2	1	0	56.000	7.542	245.000			보유 309골드 · 배운 뒤 9골드				Learn	on	-	interface/ui-shift-desk-extra-closing-0.png
+1920x1080	extra-closing-1	1.000	Price	2	0	0	56.000	10.372	245.000			보유 309골드 · 급여 후 0골드				Learn	on	-	interface/ui-shift-desk-extra-closing-1.png
+1920x1080	price-Cake-blocked	1.000	Price	2	0	0	56.000	9.316	245.000			보유 99골드 · 11,901골드 부족				Learn	off	-	interface/ui-shift-desk-price-Cake-blocked.png
+1920x1080	price-Cake-blocked-hold	1.000	Price	2	0	0	56.000	5.129	245.000			보유 99골드 · 11,901골드 부족				Learn	off	-	interface/ui-shift-desk-price-Cake-blocked-hold.png
+1920x1080	price-Cake-funded	1.000	Price	2	0	0	56.000	10.372	245.000			보유 12,001골드 · 배운 뒤 1골드				Learn	on	-	interface/ui-shift-desk-price-Cake-funded.png
+1920x1080	price-Cake-funded-hold	1.000	Price	2	0	0	56.000	9.316	245.000			보유 12,001골드 · 배운 뒤 1골드				Learn	on	-	interface/ui-shift-desk-price-Cake-funded-hold.png
+1920x1080	price-Donut-blocked	1.000	Price	2	0	0	56.000	9.316	245.000			보유 99골드 · 3,901골드 부족				Learn	off	-	interface/ui-shift-desk-price-Donut-blocked.png
+1920x1080	price-Donut-blocked-hold	1.000	Price	2	0	0	56.000	5.129	245.000			보유 99골드 · 3,901골드 부족				Learn	off	-	interface/ui-shift-desk-price-Donut-blocked-hold.png
+1920x1080	price-Donut-funded	1.000	Price	2	0	0	56.000	10.372	245.000			보유 4,001골드 · 배운 뒤 1골드				Learn	on	-	interface/ui-shift-desk-price-Donut-funded.png
+1920x1080	price-Donut-funded-hold	1.000	Price	2	0	0	56.000	9.316	245.000			보유 4,001골드 · 배운 뒤 1골드				Learn	on	-	interface/ui-shift-desk-price-Donut-funded-hold.png
+1920x1080	price-Baguette-blocked	1.000	Price	2	0	0	56.000	9.316	245.000			보유 99골드 · 1,101골드 부족				Learn	off	-	interface/ui-shift-desk-price-Baguette-blocked.png
+1920x1080	price-Baguette-blocked-hold	1.000	Price	2	0	0	56.000	5.129	245.000			보유 99골드 · 1,101골드 부족				Learn	off	-	interface/ui-shift-desk-price-Baguette-blocked-hold.png
+1920x1080	price-Baguette-funded	1.000	Price	2	0	0	56.000	10.372	245.000			보유 1,201골드 · 배운 뒤 1골드				Learn	on	-	interface/ui-shift-desk-price-Baguette-funded.png
+1920x1080	price-Baguette-funded-hold	1.000	Price	2	0	0	56.000	9.316	245.000			보유 1,201골드 · 배운 뒤 1골드				Learn	on	-	interface/ui-shift-desk-price-Baguette-funded-hold.png
+1920x1080	melon-20	1.000	Price	2	0	0	56.000	9.316	245.000			보유 20골드 · 280골드 부족				Learn	off	-	interface/ui-shift-desk-melon-20.png
+1920x1080	melon-20-hold	1.000	Price	2	0	0	56.000	5.129	245.000			보유 20골드 · 280골드 부족				Learn	off	-	interface/ui-shift-desk-melon-20-hold.png
+1920x1080	melon-299	1.000	Price	2	0	0	56.000	9.316	245.000			보유 299골드 · 1골드 부족				Learn	off	-	interface/ui-shift-desk-melon-299.png
+1920x1080	melon-299-hold	1.000	Price	2	0	0	56.000	5.129	245.000			보유 299골드 · 1골드 부족				Learn	off	-	interface/ui-shift-desk-melon-299-hold.png
+1920x1080	melon-300	1.000	Price	2	0	0	56.000	10.372	245.000			보유 300골드 · 배운 뒤 0골드				Learn	on	-	interface/ui-shift-desk-melon-300.png
+1920x1080	melon-300-hold	1.000	Price	2	0	0	56.000	9.316	245.000			보유 300골드 · 배운 뒤 0골드				Learn	on	-	interface/ui-shift-desk-melon-300-hold.png
+1920x1080	melon-300-paid	1.000	Price	8	1	1	56.000	5.448	17.000				새 메뉴 · 멜론빵  -300골드					-	interface/ui-shift-desk-melon-300-paid.png
+1920x1080	melon-310	1.000	Price	2	0	0	56.000	10.372	245.000			보유 310골드 · 배운 뒤 10골드				Learn	on	-	interface/ui-shift-desk-melon-310.png
+1920x1080	melon-310-hold	1.000	Price	2	0	0	56.000	9.316	245.000			보유 310골드 · 배운 뒤 10골드				Learn	on	-	interface/ui-shift-desk-melon-310-hold.png
+1920x1080	melon-311	1.000	Price	2	1	0	56.000	7.542	245.000			보유 311골드 · 배운 뒤 11골드				Learn	on	-	interface/ui-shift-desk-melon-311.png
+1920x1080	melon-311-hold	1.000	Price	2	1	0	56.000	6.494	245.000			보유 311골드 · 배운 뒤 11골드				Learn	on	-	interface/ui-shift-desk-melon-311-hold.png
+1920x1080	melon-311-paid	1.000	Price	8	1	1	56.000	5.448	17.000				새 메뉴 · 멜론빵  -300골드					-	interface/ui-shift-desk-melon-311-paid.png
+1920x1080	melon-498	1.000	Price	2	1	0	56.000	7.542	245.000			보유 498골드 · 배운 뒤 198골드				Learn	on	-	interface/ui-shift-desk-melon-498.png
+1920x1080	melon-498-hold	1.000	Price	2	1	0	56.000	6.494	245.000			보유 498골드 · 배운 뒤 198골드				Learn	on	-	interface/ui-shift-desk-melon-498-hold.png
+1920x1080	melon-12000	1.000	Price	2	1	0	56.000	7.542	245.000			보유 12,000골드 · 배운 뒤 11,700골드				Learn	on	-	interface/ui-shift-desk-melon-12000.png
+1920x1080	melon-12000-hold	1.000	Price	2	1	0	56.000	6.494	245.000			보유 12,000골드 · 배운 뒤 11,700골드				Learn	on	-	interface/ui-shift-desk-melon-12000-hold.png
+1920x1080	melon-999999999	1.000	Price	2	1	0	56.000	7.542	245.000			보유 999,999,999골드 · 배운 뒤 999,999,699골드				Learn	on	-	interface/ui-shift-desk-melon-999999999.png
+1920x1080	melon-999999999-hold	1.000	Price	2	1	0	56.000	6.494	245.000			보유 999,999,999골드 · 배운 뒤 999,999,699골드				Learn	on	-	interface/ui-shift-desk-melon-999999999-hold.png
+1920x1080	all	1.000	Growth	6	1	3	56.000	7.542	17.000	보유 1,345골드	두 지점 모두 영업 중							-	interface/ui-shift-desk-all.png
+1920x1080	board	1.000	Menu	5	0	0	56.000	5.808	17.000									-	interface/ui-shift-desk-board.png
+1920x1080	pick	1.000	Menu	5	1	1	56.000	5.808	17.000									-	interface/ui-shift-desk-pick.png
+1920x1080	cancel	1.000	Growth	6	1	3	56.000	7.542	17.000	보유 1,345골드	두 지점 모두 영업 중							-	interface/ui-shift-desk-cancel.png
+1920x1080	post	1.000	Growth	6	1	3	56.000	7.542	17.000	보유 1,345골드	두 지점 모두 영업 중		다음 손님부터 1종					-	interface/ui-shift-desk-post.png
+1920x1080	roster	1.000	Schedule	10	1	1	56.000	7.542	17.000									-	interface/ui-shift-desk-roster.png
+1920x1080	placed	1.000	Schedule	10	1	1	56.000	7.542	17.000				후추 · 재료					-	interface/ui-shift-desk-placed.png
+1920x1080	team	1.000	Growth	6	1	3	56.000	7.542	17.000	보유 1,345골드	두 지점 모두 영업 중							-	interface/ui-shift-desk-team.png
+1920x1080	choices	1.000	Offers	6	1	1	56.000	9.316	17.000									-	interface/ui-shift-desk-choices.png
+1920x1080	offer	1.000	Offers	6	1	1	56.000	7.542	17.000									-	interface/ui-shift-desk-offer.png
+1920x1080	unchanged	1.000	Growth	6	1	3	56.000	7.542	17.000	보유 1,345골드	두 지점 모두 영업 중							-	interface/ui-shift-desk-unchanged.png
+1920x1080	contract	1.000	Growth	6	1	3	56.000	7.542	17.000	보유 1,345골드	두 지점 모두 영업 중		역 앞점 · 오늘부터 크루아상					-	interface/ui-shift-desk-contract.png
+1920x1080	team-direct	1.000	Team	4	0	0	56.000	10.372	17.000									-	interface/ui-shift-desk-team-direct.png
+1920x1080	shipping	1.000	Dispatch	10	1	0	56.000	7.542	17.000									-	interface/ui-shift-desk-shipping.png
+1920x1080	original	1.000	Advice	8	1	0	56.000	5.808	17.000									-	interface/ui-shift-desk-original.png
+1920x1080	check-20-equipment	1.000	Upgrade	3	0	0	56.000	9.316	17.000			보유 20   ·   25골드 부족				Buy equipment	off	-	interface/ui-shift-desk-check-20-equipment.png
+1920x1080	check-20-hold	1.000	Upgrade	3	0	0	56.000	5.129	17.000			보유 20   ·   25골드 부족				Buy equipment	off	-	interface/ui-shift-desk-check-20-hold.png
+1920x1080	check-20-study	1.000	Price	2	0	0	56.000	9.316	245.000			보유 20골드 · 280골드 부족				Learn	off	-	interface/ui-shift-desk-check-20-study.png
+1920x1080	check-20-lesson	1.000	Price	2	0	0	56.000	5.129	245.000			보유 20골드 · 280골드 부족				Learn	off	-	interface/ui-shift-desk-check-20-lesson.png
+1920x1080	check-20-project	1.000	Plan	3	0	0	56.000	9.316	17.000							Invest now	off	-	interface/ui-shift-desk-check-20-project.png
+1920x1080	check-20-invest	1.000	Plan	3	0	0	56.000	5.129	17.000							Invest now	off	-	interface/ui-shift-desk-check-20-invest.png
+1920x1080	check-20-swap	1.000	Contract	4	0	0	56.000	9.316	17.000			보유 20   ·   100골드 부족		목표 변경		Confirm growth	off	-	interface/ui-shift-desk-check-20-swap.png
+1920x1080	check-20-swapped	1.000	Contract	4	0	0	56.000	9.316	17.000			보유 20   ·   100골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-desk-check-20-swapped.png
+1920x1080	check-20-lock	1.000	Contract	4	0	0	56.000	5.129	17.000			보유 20   ·   100골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-desk-check-20-lock.png
+1920x1080	check-455-room	1.000	Fitting	3	0	0	56.000	9.316	16.000							Apply style	off	-	interface/ui-shift-desk-check-455-room.png
+1920x1080	check-455-block	1.000	Fitting	3	0	0	56.000	5.129	16.000			보유 455골드 · 다른 창가와 비교해요.	보유 455골드 · 다른 창가와 비교해요.			Apply style	off	-	interface/ui-shift-desk-check-455-block.png
+1920x1080	000-40	1.000	Growth	6	0	0	56.000	10.372	17.000	보유 40골드	확장은 하루에 한 번이에요							-	interface/ui-shift-desk-000-40.png
+2340x1080	extra-supply	1.104	Supply	3	1	0	56.302	5.808	17.000									-	interface/ui-shift-desk-extra-supply.png
+2340x1080	extra-target	1.104	Supply	3	1	1	56.302	5.808	17.000									-	interface/ui-shift-desk-extra-target.png
+2340x1080	extra-cancel	1.104	Growth	6	1	3	56.302	7.542	17.000	보유 1,345골드	두 지점 모두 영업 중							-	interface/ui-shift-desk-extra-cancel.png
+2340x1080	extra-confirmed	1.104	Growth	6	1	3	56.302	5.556	17.000	보유 1,345골드	두 지점 모두 영업 중		1종 · 목표 1개씩					-	interface/ui-shift-desk-extra-confirmed.png
+2340x1080	extra-sent	1.104	Growth	6	1	3	56.302	7.542	17.000	보유 1,378골드	두 지점 모두 영업 중							-	interface/ui-shift-desk-extra-sent.png
+2340x1080	extra-park	1.104	Offers	6	1	1	56.302	9.316	17.000									-	interface/ui-shift-desk-extra-park.png
+2340x1080	extra-park-changed	1.104	Growth	6	1	3	56.302	5.556	17.000	보유 1,378골드	두 지점 모두 영업 중		공원점 · 오늘부터 크루아상					-	interface/ui-shift-desk-extra-park-changed.png
+2340x1080	extra-closing-0	1.104	Price	2	1	0	56.302	7.542	344.885			보유 309골드 · 배운 뒤 9골드				Learn	on	-	interface/ui-shift-desk-extra-closing-0.png
+2340x1080	extra-closing-1	1.104	Price	2	0	0	56.302	10.372	344.885			보유 309골드 · 급여 후 0골드				Learn	on	-	interface/ui-shift-desk-extra-closing-1.png
+2340x1080	price-Cake-blocked	1.104	Price	2	0	0	56.302	9.316	344.885			보유 99골드 · 11,901골드 부족				Learn	off	-	interface/ui-shift-desk-price-Cake-blocked.png
+2340x1080	price-Cake-blocked-hold	1.104	Price	2	0	0	56.302	5.129	344.885			보유 99골드 · 11,901골드 부족				Learn	off	-	interface/ui-shift-desk-price-Cake-blocked-hold.png
+2340x1080	price-Cake-funded	1.104	Price	2	0	0	56.302	10.372	344.885			보유 12,001골드 · 배운 뒤 1골드				Learn	on	-	interface/ui-shift-desk-price-Cake-funded.png
+2340x1080	price-Cake-funded-hold	1.104	Price	2	0	0	56.302	9.316	344.885			보유 12,001골드 · 배운 뒤 1골드				Learn	on	-	interface/ui-shift-desk-price-Cake-funded-hold.png
+2340x1080	price-Donut-blocked	1.104	Price	2	0	0	56.302	9.316	344.885			보유 99골드 · 3,901골드 부족				Learn	off	-	interface/ui-shift-desk-price-Donut-blocked.png
+2340x1080	price-Donut-blocked-hold	1.104	Price	2	0	0	56.302	5.129	344.885			보유 99골드 · 3,901골드 부족				Learn	off	-	interface/ui-shift-desk-price-Donut-blocked-hold.png
+2340x1080	price-Donut-funded	1.104	Price	2	0	0	56.302	10.372	344.885			보유 4,001골드 · 배운 뒤 1골드				Learn	on	-	interface/ui-shift-desk-price-Donut-funded.png
+2340x1080	price-Donut-funded-hold	1.104	Price	2	0	0	56.302	9.316	344.885			보유 4,001골드 · 배운 뒤 1골드				Learn	on	-	interface/ui-shift-desk-price-Donut-funded-hold.png
+2340x1080	price-Baguette-blocked	1.104	Price	2	0	0	56.302	9.316	344.885			보유 99골드 · 1,101골드 부족				Learn	off	-	interface/ui-shift-desk-price-Baguette-blocked.png
+2340x1080	price-Baguette-blocked-hold	1.104	Price	2	0	0	56.302	5.129	344.885			보유 99골드 · 1,101골드 부족				Learn	off	-	interface/ui-shift-desk-price-Baguette-blocked-hold.png
+2340x1080	price-Baguette-funded	1.104	Price	2	0	0	56.302	10.372	344.885			보유 1,201골드 · 배운 뒤 1골드				Learn	on	-	interface/ui-shift-desk-price-Baguette-funded.png
+2340x1080	price-Baguette-funded-hold	1.104	Price	2	0	0	56.302	9.316	344.885			보유 1,201골드 · 배운 뒤 1골드				Learn	on	-	interface/ui-shift-desk-price-Baguette-funded-hold.png
+2340x1080	melon-20	1.104	Price	2	0	0	56.302	9.316	344.885			보유 20골드 · 280골드 부족				Learn	off	-	interface/ui-shift-desk-melon-20.png
+2340x1080	melon-20-hold	1.104	Price	2	0	0	56.302	5.129	344.885			보유 20골드 · 280골드 부족				Learn	off	-	interface/ui-shift-desk-melon-20-hold.png
+2340x1080	melon-299	1.104	Price	2	0	0	56.302	9.316	344.885			보유 299골드 · 1골드 부족				Learn	off	-	interface/ui-shift-desk-melon-299.png
+2340x1080	melon-299-hold	1.104	Price	2	0	0	56.302	5.129	344.885			보유 299골드 · 1골드 부족				Learn	off	-	interface/ui-shift-desk-melon-299-hold.png
+2340x1080	melon-300	1.104	Price	2	0	0	56.302	10.372	344.885			보유 300골드 · 배운 뒤 0골드				Learn	on	-	interface/ui-shift-desk-melon-300.png
+2340x1080	melon-300-hold	1.104	Price	2	0	0	56.302	9.316	344.885			보유 300골드 · 배운 뒤 0골드				Learn	on	-	interface/ui-shift-desk-melon-300-hold.png
+2340x1080	melon-300-paid	1.104	Price	8	1	1	56.302	5.448	17.000				새 메뉴 · 멜론빵  -300골드					-	interface/ui-shift-desk-melon-300-paid.png
+2340x1080	melon-310	1.104	Price	2	0	0	56.302	10.372	344.885			보유 310골드 · 배운 뒤 10골드				Learn	on	-	interface/ui-shift-desk-melon-310.png
+2340x1080	melon-310-hold	1.104	Price	2	0	0	56.302	9.316	344.885			보유 310골드 · 배운 뒤 10골드				Learn	on	-	interface/ui-shift-desk-melon-310-hold.png
+2340x1080	melon-311	1.104	Price	2	1	0	56.302	7.542	344.885			보유 311골드 · 배운 뒤 11골드				Learn	on	-	interface/ui-shift-desk-melon-311.png
+2340x1080	melon-311-hold	1.104	Price	2	1	0	56.302	6.494	344.885			보유 311골드 · 배운 뒤 11골드				Learn	on	-	interface/ui-shift-desk-melon-311-hold.png
+2340x1080	melon-311-paid	1.104	Price	8	1	1	56.302	5.448	17.000				새 메뉴 · 멜론빵  -300골드					-	interface/ui-shift-desk-melon-311-paid.png
+2340x1080	melon-498	1.104	Price	2	1	0	56.302	7.542	344.885			보유 498골드 · 배운 뒤 198골드				Learn	on	-	interface/ui-shift-desk-melon-498.png
+2340x1080	melon-498-hold	1.104	Price	2	1	0	56.302	6.494	344.885			보유 498골드 · 배운 뒤 198골드				Learn	on	-	interface/ui-shift-desk-melon-498-hold.png
+2340x1080	melon-12000	1.104	Price	2	1	0	56.302	7.542	344.885			보유 12,000골드 · 배운 뒤 11,700골드				Learn	on	-	interface/ui-shift-desk-melon-12000.png
+2340x1080	melon-12000-hold	1.104	Price	2	1	0	56.302	6.494	344.885			보유 12,000골드 · 배운 뒤 11,700골드				Learn	on	-	interface/ui-shift-desk-melon-12000-hold.png
+2340x1080	melon-999999999	1.104	Price	2	1	0	56.302	7.542	344.885			보유 999,999,999골드 · 배운 뒤 999,999,699골드				Learn	on	-	interface/ui-shift-desk-melon-999999999.png
+2340x1080	melon-999999999-hold	1.104	Price	2	1	0	56.302	6.494	344.885			보유 999,999,999골드 · 배운 뒤 999,999,699골드				Learn	on	-	interface/ui-shift-desk-melon-999999999-hold.png
+2340x1080	all	1.104	Growth	6	1	3	56.302	7.542	17.000	보유 1,345골드	두 지점 모두 영업 중							-	interface/ui-shift-desk-all.png
+2340x1080	board	1.104	Menu	5	0	0	56.302	5.808	17.000									-	interface/ui-shift-desk-board.png
+2340x1080	pick	1.104	Menu	5	1	1	56.302	5.808	17.000									-	interface/ui-shift-desk-pick.png
+2340x1080	cancel	1.104	Growth	6	1	3	56.302	7.542	17.000	보유 1,345골드	두 지점 모두 영업 중							-	interface/ui-shift-desk-cancel.png
+2340x1080	post	1.104	Growth	6	1	3	56.302	5.556	17.000	보유 1,345골드	두 지점 모두 영업 중		다음 손님부터 1종					-	interface/ui-shift-desk-post.png
+2340x1080	roster	1.104	Schedule	10	1	1	56.302	7.542	17.000									-	interface/ui-shift-desk-roster.png
+2340x1080	placed	1.104	Schedule	10	1	1	56.302	5.556	17.000				후추 · 재료					-	interface/ui-shift-desk-placed.png
+2340x1080	team	1.104	Growth	6	1	3	56.302	7.542	17.000	보유 1,345골드	두 지점 모두 영업 중							-	interface/ui-shift-desk-team.png
+2340x1080	choices	1.104	Offers	6	1	1	56.302	9.316	17.000									-	interface/ui-shift-desk-choices.png
+2340x1080	offer	1.104	Offers	6	1	1	56.302	7.542	17.000									-	interface/ui-shift-desk-offer.png
+2340x1080	unchanged	1.104	Growth	6	1	3	56.302	7.542	17.000	보유 1,345골드	두 지점 모두 영업 중							-	interface/ui-shift-desk-unchanged.png
+2340x1080	contract	1.104	Growth	6	1	3	56.302	5.556	17.000	보유 1,345골드	두 지점 모두 영업 중		역 앞점 · 오늘부터 크루아상					-	interface/ui-shift-desk-contract.png
+2340x1080	team-direct	1.104	Team	4	0	0	56.302	10.372	17.000									-	interface/ui-shift-desk-team-direct.png
+2340x1080	shipping	1.104	Dispatch	10	1	0	56.302	7.542	17.000									-	interface/ui-shift-desk-shipping.png
+2340x1080	original	1.104	Advice	8	1	0	56.302	5.808	17.000									-	interface/ui-shift-desk-original.png
+2340x1080	check-20-equipment	1.104	Upgrade	3	0	0	56.302	9.316	17.000			보유 20   ·   25골드 부족				Buy equipment	off	-	interface/ui-shift-desk-check-20-equipment.png
+2340x1080	check-20-hold	1.104	Upgrade	3	0	0	56.302	5.129	17.000			보유 20   ·   25골드 부족				Buy equipment	off	-	interface/ui-shift-desk-check-20-hold.png
+2340x1080	check-20-study	1.104	Price	2	0	0	56.302	9.316	344.885			보유 20골드 · 280골드 부족				Learn	off	-	interface/ui-shift-desk-check-20-study.png
+2340x1080	check-20-lesson	1.104	Price	2	0	0	56.302	5.129	344.885			보유 20골드 · 280골드 부족				Learn	off	-	interface/ui-shift-desk-check-20-lesson.png
+2340x1080	check-20-project	1.104	Plan	3	0	0	56.302	9.316	17.000							Invest now	off	-	interface/ui-shift-desk-check-20-project.png
+2340x1080	check-20-invest	1.104	Plan	3	0	0	56.302	5.129	17.000							Invest now	off	-	interface/ui-shift-desk-check-20-invest.png
+2340x1080	check-20-swap	1.104	Contract	4	0	0	56.302	9.316	17.000			보유 20   ·   100골드 부족		목표 변경		Confirm growth	off	-	interface/ui-shift-desk-check-20-swap.png
+2340x1080	check-20-swapped	1.104	Contract	4	0	0	56.302	9.316	17.000			보유 20   ·   100골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-desk-check-20-swapped.png
+2340x1080	check-20-lock	1.104	Contract	4	0	0	56.302	5.129	17.000			보유 20   ·   100골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-desk-check-20-lock.png
+2340x1080	check-455-room	1.104	Fitting	3	0	0	56.302	9.316	16.000							Apply style	off	-	interface/ui-shift-desk-check-455-room.png
+2340x1080	check-455-block	1.104	Fitting	3	0	0	56.302	5.129	16.000			보유 455골드 · 다른 창가와 비교해요.	보유 455골드 · 다른 창가와 비교해요.			Apply style	off	-	interface/ui-shift-desk-check-455-block.png
+2340x1080	000-40	1.104	Growth	6	0	0	56.302	10.372	17.000	보유 40골드	확장은 하루에 한 번이에요							-	interface/ui-shift-desk-000-40.png
+2360x1640	extra-supply	1.366	Supply	3	1	0	56.014	5.808	17.000									-	interface/ui-shift-desk-extra-supply.png
+2360x1640	extra-target	1.366	Supply	3	1	1	56.014	5.808	17.000									-	interface/ui-shift-desk-extra-target.png
+2360x1640	extra-cancel	1.366	Growth	6	1	3	56.014	7.542	17.000	보유 1,345골드	두 지점 모두 영업 중							-	interface/ui-shift-desk-extra-cancel.png
+2360x1640	extra-confirmed	1.366	Growth	6	1	3	56.014	7.542	17.000	보유 1,345골드	두 지점 모두 영업 중		1종 · 목표 1개씩					-	interface/ui-shift-desk-extra-confirmed.png
+2360x1640	extra-sent	1.366	Growth	6	1	3	56.014	7.542	17.000	보유 1,378골드	두 지점 모두 영업 중							-	interface/ui-shift-desk-extra-sent.png
+2360x1640	extra-park	1.366	Offers	6	1	1	56.014	9.316	17.000									-	interface/ui-shift-desk-extra-park.png
+2360x1640	extra-park-changed	1.366	Growth	6	1	3	56.014	7.542	17.000	보유 1,378골드	두 지점 모두 영업 중		공원점 · 오늘부터 크루아상					-	interface/ui-shift-desk-extra-park-changed.png
+2360x1640	extra-closing-0	1.366	Price	2	1	0	56.014	7.542	245.000			보유 309골드 · 배운 뒤 9골드				Learn	on	-	interface/ui-shift-desk-extra-closing-0.png
+2360x1640	extra-closing-1	1.366	Price	2	0	0	56.014	10.372	245.000			보유 309골드 · 급여 후 0골드				Learn	on	-	interface/ui-shift-desk-extra-closing-1.png
+2360x1640	price-Cake-blocked	1.366	Price	2	0	0	56.014	9.316	245.000			보유 99골드 · 11,901골드 부족				Learn	off	-	interface/ui-shift-desk-price-Cake-blocked.png
+2360x1640	price-Cake-blocked-hold	1.366	Price	2	0	0	56.014	5.129	245.000			보유 99골드 · 11,901골드 부족				Learn	off	-	interface/ui-shift-desk-price-Cake-blocked-hold.png
+2360x1640	price-Cake-funded	1.366	Price	2	0	0	56.014	10.372	245.000			보유 12,001골드 · 배운 뒤 1골드				Learn	on	-	interface/ui-shift-desk-price-Cake-funded.png
+2360x1640	price-Cake-funded-hold	1.366	Price	2	0	0	56.014	9.316	245.000			보유 12,001골드 · 배운 뒤 1골드				Learn	on	-	interface/ui-shift-desk-price-Cake-funded-hold.png
+2360x1640	price-Donut-blocked	1.366	Price	2	0	0	56.014	9.316	245.000			보유 99골드 · 3,901골드 부족				Learn	off	-	interface/ui-shift-desk-price-Donut-blocked.png
+2360x1640	price-Donut-blocked-hold	1.366	Price	2	0	0	56.014	5.129	245.000			보유 99골드 · 3,901골드 부족				Learn	off	-	interface/ui-shift-desk-price-Donut-blocked-hold.png
+2360x1640	price-Donut-funded	1.366	Price	2	0	0	56.014	10.372	245.000			보유 4,001골드 · 배운 뒤 1골드				Learn	on	-	interface/ui-shift-desk-price-Donut-funded.png
+2360x1640	price-Donut-funded-hold	1.366	Price	2	0	0	56.014	9.316	245.000			보유 4,001골드 · 배운 뒤 1골드				Learn	on	-	interface/ui-shift-desk-price-Donut-funded-hold.png
+2360x1640	price-Baguette-blocked	1.366	Price	2	0	0	56.014	9.316	245.000			보유 99골드 · 1,101골드 부족				Learn	off	-	interface/ui-shift-desk-price-Baguette-blocked.png
+2360x1640	price-Baguette-blocked-hold	1.366	Price	2	0	0	56.014	5.129	245.000			보유 99골드 · 1,101골드 부족				Learn	off	-	interface/ui-shift-desk-price-Baguette-blocked-hold.png
+2360x1640	price-Baguette-funded	1.366	Price	2	0	0	56.014	10.372	245.000			보유 1,201골드 · 배운 뒤 1골드				Learn	on	-	interface/ui-shift-desk-price-Baguette-funded.png
+2360x1640	price-Baguette-funded-hold	1.366	Price	2	0	0	56.014	9.316	245.000			보유 1,201골드 · 배운 뒤 1골드				Learn	on	-	interface/ui-shift-desk-price-Baguette-funded-hold.png
+2360x1640	melon-20	1.366	Price	2	0	0	56.014	9.316	245.000			보유 20골드 · 280골드 부족				Learn	off	-	interface/ui-shift-desk-melon-20.png
+2360x1640	melon-20-hold	1.366	Price	2	0	0	56.014	5.129	245.000			보유 20골드 · 280골드 부족				Learn	off	-	interface/ui-shift-desk-melon-20-hold.png
+2360x1640	melon-299	1.366	Price	2	0	0	56.014	9.316	245.000			보유 299골드 · 1골드 부족				Learn	off	-	interface/ui-shift-desk-melon-299.png
+2360x1640	melon-299-hold	1.366	Price	2	0	0	56.014	5.129	245.000			보유 299골드 · 1골드 부족				Learn	off	-	interface/ui-shift-desk-melon-299-hold.png
+2360x1640	melon-300	1.366	Price	2	0	0	56.014	10.372	245.000			보유 300골드 · 배운 뒤 0골드				Learn	on	-	interface/ui-shift-desk-melon-300.png
+2360x1640	melon-300-hold	1.366	Price	2	0	0	56.014	9.316	245.000			보유 300골드 · 배운 뒤 0골드				Learn	on	-	interface/ui-shift-desk-melon-300-hold.png
+2360x1640	melon-300-paid	1.366	Price	8	1	1	56.014	5.448	17.000				새 메뉴 · 멜론빵  -300골드					-	interface/ui-shift-desk-melon-300-paid.png
+2360x1640	melon-310	1.366	Price	2	0	0	56.014	10.372	245.000			보유 310골드 · 배운 뒤 10골드				Learn	on	-	interface/ui-shift-desk-melon-310.png
+2360x1640	melon-310-hold	1.366	Price	2	0	0	56.014	9.316	245.000			보유 310골드 · 배운 뒤 10골드				Learn	on	-	interface/ui-shift-desk-melon-310-hold.png
+2360x1640	melon-311	1.366	Price	2	1	0	56.014	7.542	245.000			보유 311골드 · 배운 뒤 11골드				Learn	on	-	interface/ui-shift-desk-melon-311.png
+2360x1640	melon-311-hold	1.366	Price	2	1	0	56.014	6.494	245.000			보유 311골드 · 배운 뒤 11골드				Learn	on	-	interface/ui-shift-desk-melon-311-hold.png
+2360x1640	melon-311-paid	1.366	Price	8	1	1	56.014	5.448	17.000				새 메뉴 · 멜론빵  -300골드					-	interface/ui-shift-desk-melon-311-paid.png
+2360x1640	melon-498	1.366	Price	2	1	0	56.014	7.542	245.000			보유 498골드 · 배운 뒤 198골드				Learn	on	-	interface/ui-shift-desk-melon-498.png
+2360x1640	melon-498-hold	1.366	Price	2	1	0	56.014	6.494	245.000			보유 498골드 · 배운 뒤 198골드				Learn	on	-	interface/ui-shift-desk-melon-498-hold.png
+2360x1640	melon-12000	1.366	Price	2	1	0	56.014	7.542	245.000			보유 12,000골드 · 배운 뒤 11,700골드				Learn	on	-	interface/ui-shift-desk-melon-12000.png
+2360x1640	melon-12000-hold	1.366	Price	2	1	0	56.014	6.494	245.000			보유 12,000골드 · 배운 뒤 11,700골드				Learn	on	-	interface/ui-shift-desk-melon-12000-hold.png
+2360x1640	melon-999999999	1.366	Price	2	1	0	56.014	7.542	245.000			보유 999,999,999골드 · 배운 뒤 999,999,699골드				Learn	on	-	interface/ui-shift-desk-melon-999999999.png
+2360x1640	melon-999999999-hold	1.366	Price	2	1	0	56.014	6.494	245.000			보유 999,999,999골드 · 배운 뒤 999,999,699골드				Learn	on	-	interface/ui-shift-desk-melon-999999999-hold.png
+2360x1640	all	1.366	Growth	6	1	3	56.014	7.542	17.000	보유 1,345골드	두 지점 모두 영업 중							-	interface/ui-shift-desk-all.png
+2360x1640	board	1.366	Menu	5	0	0	56.014	5.808	17.000									-	interface/ui-shift-desk-board.png
+2360x1640	pick	1.366	Menu	5	1	1	56.014	5.808	17.000									-	interface/ui-shift-desk-pick.png
+2360x1640	cancel	1.366	Growth	6	1	3	56.014	7.542	17.000	보유 1,345골드	두 지점 모두 영업 중							-	interface/ui-shift-desk-cancel.png
+2360x1640	post	1.366	Growth	6	1	3	56.014	7.542	17.000	보유 1,345골드	두 지점 모두 영업 중		다음 손님부터 1종					-	interface/ui-shift-desk-post.png
+2360x1640	roster	1.366	Schedule	10	1	1	56.014	7.542	17.000									-	interface/ui-shift-desk-roster.png
+2360x1640	placed	1.366	Schedule	10	1	1	56.014	7.542	17.000				후추 · 재료					-	interface/ui-shift-desk-placed.png
+2360x1640	team	1.366	Growth	6	1	3	56.014	7.542	17.000	보유 1,345골드	두 지점 모두 영업 중							-	interface/ui-shift-desk-team.png
+2360x1640	choices	1.366	Offers	6	1	1	56.014	9.316	17.000									-	interface/ui-shift-desk-choices.png
+2360x1640	offer	1.366	Offers	6	1	1	56.014	7.542	17.000									-	interface/ui-shift-desk-offer.png
+2360x1640	unchanged	1.366	Growth	6	1	3	56.014	7.542	17.000	보유 1,345골드	두 지점 모두 영업 중							-	interface/ui-shift-desk-unchanged.png
+2360x1640	contract	1.366	Growth	6	1	3	56.014	7.542	17.000	보유 1,345골드	두 지점 모두 영업 중		역 앞점 · 오늘부터 크루아상					-	interface/ui-shift-desk-contract.png
+2360x1640	team-direct	1.366	Team	4	0	0	56.014	10.372	17.000									-	interface/ui-shift-desk-team-direct.png
+2360x1640	shipping	1.366	Dispatch	10	1	0	56.014	7.542	17.000									-	interface/ui-shift-desk-shipping.png
+2360x1640	original	1.366	Advice	8	1	0	56.014	5.808	17.000									-	interface/ui-shift-desk-original.png
+2360x1640	check-20-equipment	1.366	Upgrade	3	0	0	56.014	9.316	17.000			보유 20   ·   25골드 부족				Buy equipment	off	-	interface/ui-shift-desk-check-20-equipment.png
+2360x1640	check-20-hold	1.366	Upgrade	3	0	0	56.014	5.129	17.000			보유 20   ·   25골드 부족				Buy equipment	off	-	interface/ui-shift-desk-check-20-hold.png
+2360x1640	check-20-study	1.366	Price	2	0	0	56.014	9.316	245.000			보유 20골드 · 280골드 부족				Learn	off	-	interface/ui-shift-desk-check-20-study.png
+2360x1640	check-20-lesson	1.366	Price	2	0	0	56.014	5.129	245.000			보유 20골드 · 280골드 부족				Learn	off	-	interface/ui-shift-desk-check-20-lesson.png
+2360x1640	check-20-project	1.366	Plan	3	0	0	56.014	9.316	17.000							Invest now	off	-	interface/ui-shift-desk-check-20-project.png
+2360x1640	check-20-invest	1.366	Plan	3	0	0	56.014	5.129	17.000							Invest now	off	-	interface/ui-shift-desk-check-20-invest.png
+2360x1640	check-20-swap	1.366	Contract	4	0	0	56.014	9.316	17.000			보유 20   ·   100골드 부족		목표 변경		Confirm growth	off	-	interface/ui-shift-desk-check-20-swap.png
+2360x1640	check-20-swapped	1.366	Contract	4	0	0	56.014	9.316	17.000			보유 20   ·   100골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-desk-check-20-swapped.png
+2360x1640	check-20-lock	1.366	Contract	4	0	0	56.014	5.129	17.000			보유 20   ·   100골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-desk-check-20-lock.png
+2360x1640	check-455-room	1.366	Fitting	3	0	0	56.014	9.316	16.000							Apply style	off	-	interface/ui-shift-desk-check-455-room.png
+2360x1640	check-455-block	1.366	Fitting	3	0	0	56.014	5.129	16.000			보유 455골드 · 다른 창가와 비교해요.	보유 455골드 · 다른 창가와 비교해요.			Apply style	off	-	interface/ui-shift-desk-check-455-block.png
+2360x1640	000-40	1.366	Growth	6	0	0	56.014	10.372	17.000	보유 40골드	확장은 하루에 한 번이에요							-	interface/ui-shift-desk-000-40.png
+2436x1125	extra-supply	1.150	Supply	3	1	0	56.331	5.808	17.000									-	interface/ui-shift-desk-extra-supply.png
+2436x1125	extra-target	1.150	Supply	3	1	1	56.331	5.808	17.000									-	interface/ui-shift-desk-extra-target.png
+2436x1125	extra-cancel	1.150	Growth	6	1	3	56.331	7.542	17.000	보유 1,345골드	두 지점 모두 영업 중							-	interface/ui-shift-desk-extra-cancel.png
+2436x1125	extra-confirmed	1.150	Growth	6	1	3	56.331	5.556	17.000	보유 1,345골드	두 지점 모두 영업 중		1종 · 목표 1개씩					-	interface/ui-shift-desk-extra-confirmed.png
+2436x1125	extra-sent	1.150	Growth	6	1	3	56.331	7.542	17.000	보유 1,378골드	두 지점 모두 영업 중							-	interface/ui-shift-desk-extra-sent.png
+2436x1125	extra-park	1.150	Offers	6	1	1	56.331	9.316	17.000									-	interface/ui-shift-desk-extra-park.png
+2436x1125	extra-park-changed	1.150	Growth	6	1	3	56.331	5.556	17.000	보유 1,378골드	두 지점 모두 영업 중		공원점 · 오늘부터 크루아상					-	interface/ui-shift-desk-extra-park-changed.png
+2436x1125	extra-closing-0	1.150	Price	2	1	0	56.331	7.542	332.654			보유 309골드 · 배운 뒤 9골드				Learn	on	-	interface/ui-shift-desk-extra-closing-0.png
+2436x1125	extra-closing-1	1.150	Price	2	0	0	56.331	10.372	332.654			보유 309골드 · 급여 후 0골드				Learn	on	-	interface/ui-shift-desk-extra-closing-1.png
+2436x1125	price-Cake-blocked	1.150	Price	2	0	0	56.331	9.316	332.654			보유 99골드 · 11,901골드 부족				Learn	off	-	interface/ui-shift-desk-price-Cake-blocked.png
+2436x1125	price-Cake-blocked-hold	1.150	Price	2	0	0	56.331	5.129	332.654			보유 99골드 · 11,901골드 부족				Learn	off	-	interface/ui-shift-desk-price-Cake-blocked-hold.png
+2436x1125	price-Cake-funded	1.150	Price	2	0	0	56.331	10.372	332.654			보유 12,001골드 · 배운 뒤 1골드				Learn	on	-	interface/ui-shift-desk-price-Cake-funded.png
+2436x1125	price-Cake-funded-hold	1.150	Price	2	0	0	56.331	9.316	332.654			보유 12,001골드 · 배운 뒤 1골드				Learn	on	-	interface/ui-shift-desk-price-Cake-funded-hold.png
+2436x1125	price-Donut-blocked	1.150	Price	2	0	0	56.331	9.316	332.654			보유 99골드 · 3,901골드 부족				Learn	off	-	interface/ui-shift-desk-price-Donut-blocked.png
+2436x1125	price-Donut-blocked-hold	1.150	Price	2	0	0	56.331	5.129	332.654			보유 99골드 · 3,901골드 부족				Learn	off	-	interface/ui-shift-desk-price-Donut-blocked-hold.png
+2436x1125	price-Donut-funded	1.150	Price	2	0	0	56.331	10.372	332.654			보유 4,001골드 · 배운 뒤 1골드				Learn	on	-	interface/ui-shift-desk-price-Donut-funded.png
+2436x1125	price-Donut-funded-hold	1.150	Price	2	0	0	56.331	9.316	332.654			보유 4,001골드 · 배운 뒤 1골드				Learn	on	-	interface/ui-shift-desk-price-Donut-funded-hold.png
+2436x1125	price-Baguette-blocked	1.150	Price	2	0	0	56.331	9.316	332.654			보유 99골드 · 1,101골드 부족				Learn	off	-	interface/ui-shift-desk-price-Baguette-blocked.png
+2436x1125	price-Baguette-blocked-hold	1.150	Price	2	0	0	56.331	5.129	332.654			보유 99골드 · 1,101골드 부족				Learn	off	-	interface/ui-shift-desk-price-Baguette-blocked-hold.png
+2436x1125	price-Baguette-funded	1.150	Price	2	0	0	56.331	10.372	332.654			보유 1,201골드 · 배운 뒤 1골드				Learn	on	-	interface/ui-shift-desk-price-Baguette-funded.png
+2436x1125	price-Baguette-funded-hold	1.150	Price	2	0	0	56.331	9.316	332.654			보유 1,201골드 · 배운 뒤 1골드				Learn	on	-	interface/ui-shift-desk-price-Baguette-funded-hold.png
+2436x1125	melon-20	1.150	Price	2	0	0	56.331	9.316	332.654			보유 20골드 · 280골드 부족				Learn	off	-	interface/ui-shift-desk-melon-20.png
+2436x1125	melon-20-hold	1.150	Price	2	0	0	56.331	5.129	332.654			보유 20골드 · 280골드 부족				Learn	off	-	interface/ui-shift-desk-melon-20-hold.png
+2436x1125	melon-299	1.150	Price	2	0	0	56.331	9.316	332.654			보유 299골드 · 1골드 부족				Learn	off	-	interface/ui-shift-desk-melon-299.png
+2436x1125	melon-299-hold	1.150	Price	2	0	0	56.331	5.129	332.654			보유 299골드 · 1골드 부족				Learn	off	-	interface/ui-shift-desk-melon-299-hold.png
+2436x1125	melon-300	1.150	Price	2	0	0	56.331	10.372	332.654			보유 300골드 · 배운 뒤 0골드				Learn	on	-	interface/ui-shift-desk-melon-300.png
+2436x1125	melon-300-hold	1.150	Price	2	0	0	56.331	9.316	332.654			보유 300골드 · 배운 뒤 0골드				Learn	on	-	interface/ui-shift-desk-melon-300-hold.png
+2436x1125	melon-300-paid	1.150	Price	8	1	1	56.331	5.448	17.000				새 메뉴 · 멜론빵  -300골드					-	interface/ui-shift-desk-melon-300-paid.png
+2436x1125	melon-310	1.150	Price	2	0	0	56.331	10.372	332.654			보유 310골드 · 배운 뒤 10골드				Learn	on	-	interface/ui-shift-desk-melon-310.png
+2436x1125	melon-310-hold	1.150	Price	2	0	0	56.331	9.316	332.654			보유 310골드 · 배운 뒤 10골드				Learn	on	-	interface/ui-shift-desk-melon-310-hold.png
+2436x1125	melon-311	1.150	Price	2	1	0	56.331	7.542	332.654			보유 311골드 · 배운 뒤 11골드				Learn	on	-	interface/ui-shift-desk-melon-311.png
+2436x1125	melon-311-hold	1.150	Price	2	1	0	56.331	6.494	332.654			보유 311골드 · 배운 뒤 11골드				Learn	on	-	interface/ui-shift-desk-melon-311-hold.png
+2436x1125	melon-311-paid	1.150	Price	8	1	1	56.331	5.448	17.000				새 메뉴 · 멜론빵  -300골드					-	interface/ui-shift-desk-melon-311-paid.png
+2436x1125	melon-498	1.150	Price	2	1	0	56.331	7.542	332.654			보유 498골드 · 배운 뒤 198골드				Learn	on	-	interface/ui-shift-desk-melon-498.png
+2436x1125	melon-498-hold	1.150	Price	2	1	0	56.331	6.494	332.654			보유 498골드 · 배운 뒤 198골드				Learn	on	-	interface/ui-shift-desk-melon-498-hold.png
+2436x1125	melon-12000	1.150	Price	2	1	0	56.331	7.542	332.654			보유 12,000골드 · 배운 뒤 11,700골드				Learn	on	-	interface/ui-shift-desk-melon-12000.png
+2436x1125	melon-12000-hold	1.150	Price	2	1	0	56.331	6.494	332.654			보유 12,000골드 · 배운 뒤 11,700골드				Learn	on	-	interface/ui-shift-desk-melon-12000-hold.png
+2436x1125	melon-999999999	1.150	Price	2	1	0	56.331	7.542	332.654			보유 999,999,999골드 · 배운 뒤 999,999,699골드				Learn	on	-	interface/ui-shift-desk-melon-999999999.png
+2436x1125	melon-999999999-hold	1.150	Price	2	1	0	56.331	6.494	332.654			보유 999,999,999골드 · 배운 뒤 999,999,699골드				Learn	on	-	interface/ui-shift-desk-melon-999999999-hold.png
+2436x1125	all	1.150	Growth	6	1	3	56.331	7.542	17.000	보유 1,345골드	두 지점 모두 영업 중							-	interface/ui-shift-desk-all.png
+2436x1125	board	1.150	Menu	5	0	0	56.331	5.808	17.000									-	interface/ui-shift-desk-board.png
+2436x1125	pick	1.150	Menu	5	1	1	56.331	5.808	17.000									-	interface/ui-shift-desk-pick.png
+2436x1125	cancel	1.150	Growth	6	1	3	56.331	7.542	17.000	보유 1,345골드	두 지점 모두 영업 중							-	interface/ui-shift-desk-cancel.png
+2436x1125	post	1.150	Growth	6	1	3	56.331	5.556	17.000	보유 1,345골드	두 지점 모두 영업 중		다음 손님부터 1종					-	interface/ui-shift-desk-post.png
+2436x1125	roster	1.150	Schedule	10	1	1	56.331	7.542	17.000									-	interface/ui-shift-desk-roster.png
+2436x1125	placed	1.150	Schedule	10	1	1	56.331	5.556	17.000				후추 · 재료					-	interface/ui-shift-desk-placed.png
+2436x1125	team	1.150	Growth	6	1	3	56.331	7.542	17.000	보유 1,345골드	두 지점 모두 영업 중							-	interface/ui-shift-desk-team.png
+2436x1125	choices	1.150	Offers	6	1	1	56.331	9.316	17.000									-	interface/ui-shift-desk-choices.png
+2436x1125	offer	1.150	Offers	6	1	1	56.331	7.542	17.000									-	interface/ui-shift-desk-offer.png
+2436x1125	unchanged	1.150	Growth	6	1	3	56.331	7.542	17.000	보유 1,345골드	두 지점 모두 영업 중							-	interface/ui-shift-desk-unchanged.png
+2436x1125	contract	1.150	Growth	6	1	3	56.331	5.556	17.000	보유 1,345골드	두 지점 모두 영업 중		역 앞점 · 오늘부터 크루아상					-	interface/ui-shift-desk-contract.png
+2436x1125	team-direct	1.150	Team	4	0	0	56.331	10.372	17.000									-	interface/ui-shift-desk-team-direct.png
+2436x1125	shipping	1.150	Dispatch	10	1	0	56.331	7.542	17.000									-	interface/ui-shift-desk-shipping.png
+2436x1125	original	1.150	Advice	8	1	0	56.331	5.808	17.000									-	interface/ui-shift-desk-original.png
+2436x1125	check-20-equipment	1.150	Upgrade	3	0	0	56.331	9.316	17.000			보유 20   ·   25골드 부족				Buy equipment	off	-	interface/ui-shift-desk-check-20-equipment.png
+2436x1125	check-20-hold	1.150	Upgrade	3	0	0	56.331	5.129	17.000			보유 20   ·   25골드 부족				Buy equipment	off	-	interface/ui-shift-desk-check-20-hold.png
+2436x1125	check-20-study	1.150	Price	2	0	0	56.331	9.316	332.654			보유 20골드 · 280골드 부족				Learn	off	-	interface/ui-shift-desk-check-20-study.png
+2436x1125	check-20-lesson	1.150	Price	2	0	0	56.331	5.129	332.654			보유 20골드 · 280골드 부족				Learn	off	-	interface/ui-shift-desk-check-20-lesson.png
+2436x1125	check-20-project	1.150	Plan	3	0	0	56.331	9.316	17.000							Invest now	off	-	interface/ui-shift-desk-check-20-project.png
+2436x1125	check-20-invest	1.150	Plan	3	0	0	56.331	5.129	17.000							Invest now	off	-	interface/ui-shift-desk-check-20-invest.png
+2436x1125	check-20-swap	1.150	Contract	4	0	0	56.331	9.316	17.000			보유 20   ·   100골드 부족		목표 변경		Confirm growth	off	-	interface/ui-shift-desk-check-20-swap.png
+2436x1125	check-20-swapped	1.150	Contract	4	0	0	56.331	9.316	17.000			보유 20   ·   100골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-desk-check-20-swapped.png
+2436x1125	check-20-lock	1.150	Contract	4	0	0	56.331	5.129	17.000			보유 20   ·   100골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-desk-check-20-lock.png
+2436x1125	check-455-room	1.150	Fitting	3	0	0	56.331	9.316	16.000							Apply style	off	-	interface/ui-shift-desk-check-455-room.png
+2436x1125	check-455-block	1.150	Fitting	3	0	0	56.331	5.129	16.000			보유 455골드 · 다른 창가와 비교해요.	보유 455골드 · 다른 창가와 비교해요.			Apply style	off	-	interface/ui-shift-desk-check-455-block.png
+2436x1125	000-40	1.150	Growth	6	0	0	56.331	10.372	17.000	보유 40골드	확장은 하루에 한 번이에요							-	interface/ui-shift-desk-000-40.png
+2556x1179	extra-supply	1.206	Supply	3	1	0	56.258	5.808	17.000									-	interface/ui-shift-desk-extra-supply.png
+2556x1179	extra-target	1.206	Supply	3	1	1	56.258	5.808	17.000									-	interface/ui-shift-desk-extra-target.png
+2556x1179	extra-cancel	1.206	Growth	6	1	3	56.258	7.542	17.000	보유 1,345골드	두 지점 모두 영업 중							-	interface/ui-shift-desk-extra-cancel.png
+2556x1179	extra-confirmed	1.206	Growth	6	1	3	56.258	5.556	17.000	보유 1,345골드	두 지점 모두 영업 중		1종 · 목표 1개씩					-	interface/ui-shift-desk-extra-confirmed.png
+2556x1179	extra-sent	1.206	Growth	6	1	3	56.258	7.542	17.000	보유 1,378골드	두 지점 모두 영업 중							-	interface/ui-shift-desk-extra-sent.png
+2556x1179	extra-park	1.206	Offers	6	1	1	56.258	9.316	17.000									-	interface/ui-shift-desk-extra-park.png
+2556x1179	extra-park-changed	1.206	Growth	6	1	3	56.258	5.556	17.000	보유 1,378골드	두 지점 모두 영업 중		공원점 · 오늘부터 크루아상					-	interface/ui-shift-desk-extra-park-changed.png
+2556x1179	extra-closing-0	1.206	Price	2	1	0	56.258	7.542	318.385			보유 309골드 · 배운 뒤 9골드				Learn	on	-	interface/ui-shift-desk-extra-closing-0.png
+2556x1179	extra-closing-1	1.206	Price	2	0	0	56.258	10.372	318.385			보유 309골드 · 급여 후 0골드				Learn	on	-	interface/ui-shift-desk-extra-closing-1.png
+2556x1179	price-Cake-blocked	1.206	Price	2	0	0	56.258	9.316	318.385			보유 99골드 · 11,901골드 부족				Learn	off	-	interface/ui-shift-desk-price-Cake-blocked.png
+2556x1179	price-Cake-blocked-hold	1.206	Price	2	0	0	56.258	5.129	318.385			보유 99골드 · 11,901골드 부족				Learn	off	-	interface/ui-shift-desk-price-Cake-blocked-hold.png
+2556x1179	price-Cake-funded	1.206	Price	2	0	0	56.258	10.372	318.385			보유 12,001골드 · 배운 뒤 1골드				Learn	on	-	interface/ui-shift-desk-price-Cake-funded.png
+2556x1179	price-Cake-funded-hold	1.206	Price	2	0	0	56.258	9.316	318.385			보유 12,001골드 · 배운 뒤 1골드				Learn	on	-	interface/ui-shift-desk-price-Cake-funded-hold.png
+2556x1179	price-Donut-blocked	1.206	Price	2	0	0	56.258	9.316	318.385			보유 99골드 · 3,901골드 부족				Learn	off	-	interface/ui-shift-desk-price-Donut-blocked.png
+2556x1179	price-Donut-blocked-hold	1.206	Price	2	0	0	56.258	5.129	318.385			보유 99골드 · 3,901골드 부족				Learn	off	-	interface/ui-shift-desk-price-Donut-blocked-hold.png
+2556x1179	price-Donut-funded	1.206	Price	2	0	0	56.258	10.372	318.385			보유 4,001골드 · 배운 뒤 1골드				Learn	on	-	interface/ui-shift-desk-price-Donut-funded.png
+2556x1179	price-Donut-funded-hold	1.206	Price	2	0	0	56.258	9.316	318.385			보유 4,001골드 · 배운 뒤 1골드				Learn	on	-	interface/ui-shift-desk-price-Donut-funded-hold.png
+2556x1179	price-Baguette-blocked	1.206	Price	2	0	0	56.258	9.316	318.385			보유 99골드 · 1,101골드 부족				Learn	off	-	interface/ui-shift-desk-price-Baguette-blocked.png
+2556x1179	price-Baguette-blocked-hold	1.206	Price	2	0	0	56.258	5.129	318.385			보유 99골드 · 1,101골드 부족				Learn	off	-	interface/ui-shift-desk-price-Baguette-blocked-hold.png
+2556x1179	price-Baguette-funded	1.206	Price	2	0	0	56.258	10.372	318.385			보유 1,201골드 · 배운 뒤 1골드				Learn	on	-	interface/ui-shift-desk-price-Baguette-funded.png
+2556x1179	price-Baguette-funded-hold	1.206	Price	2	0	0	56.258	9.316	318.385			보유 1,201골드 · 배운 뒤 1골드				Learn	on	-	interface/ui-shift-desk-price-Baguette-funded-hold.png
+2556x1179	melon-20	1.206	Price	2	0	0	56.258	9.316	318.385			보유 20골드 · 280골드 부족				Learn	off	-	interface/ui-shift-desk-melon-20.png
+2556x1179	melon-20-hold	1.206	Price	2	0	0	56.258	5.129	318.385			보유 20골드 · 280골드 부족				Learn	off	-	interface/ui-shift-desk-melon-20-hold.png
+2556x1179	melon-299	1.206	Price	2	0	0	56.258	9.316	318.385			보유 299골드 · 1골드 부족				Learn	off	-	interface/ui-shift-desk-melon-299.png
+2556x1179	melon-299-hold	1.206	Price	2	0	0	56.258	5.129	318.385			보유 299골드 · 1골드 부족				Learn	off	-	interface/ui-shift-desk-melon-299-hold.png
+2556x1179	melon-300	1.206	Price	2	0	0	56.258	10.372	318.385			보유 300골드 · 배운 뒤 0골드				Learn	on	-	interface/ui-shift-desk-melon-300.png
+2556x1179	melon-300-hold	1.206	Price	2	0	0	56.258	9.316	318.385			보유 300골드 · 배운 뒤 0골드				Learn	on	-	interface/ui-shift-desk-melon-300-hold.png
+2556x1179	melon-300-paid	1.206	Price	8	1	1	56.258	5.448	17.000				새 메뉴 · 멜론빵  -300골드					-	interface/ui-shift-desk-melon-300-paid.png
+2556x1179	melon-310	1.206	Price	2	0	0	56.258	10.372	318.385			보유 310골드 · 배운 뒤 10골드				Learn	on	-	interface/ui-shift-desk-melon-310.png
+2556x1179	melon-310-hold	1.206	Price	2	0	0	56.258	9.316	318.385			보유 310골드 · 배운 뒤 10골드				Learn	on	-	interface/ui-shift-desk-melon-310-hold.png
+2556x1179	melon-311	1.206	Price	2	1	0	56.258	7.542	318.385			보유 311골드 · 배운 뒤 11골드				Learn	on	-	interface/ui-shift-desk-melon-311.png
+2556x1179	melon-311-hold	1.206	Price	2	1	0	56.258	6.494	318.385			보유 311골드 · 배운 뒤 11골드				Learn	on	-	interface/ui-shift-desk-melon-311-hold.png
+2556x1179	melon-311-paid	1.206	Price	8	1	1	56.258	5.448	17.000				새 메뉴 · 멜론빵  -300골드					-	interface/ui-shift-desk-melon-311-paid.png
+2556x1179	melon-498	1.206	Price	2	1	0	56.258	7.542	318.385			보유 498골드 · 배운 뒤 198골드				Learn	on	-	interface/ui-shift-desk-melon-498.png
+2556x1179	melon-498-hold	1.206	Price	2	1	0	56.258	6.494	318.385			보유 498골드 · 배운 뒤 198골드				Learn	on	-	interface/ui-shift-desk-melon-498-hold.png
+2556x1179	melon-12000	1.206	Price	2	1	0	56.258	7.542	318.385			보유 12,000골드 · 배운 뒤 11,700골드				Learn	on	-	interface/ui-shift-desk-melon-12000.png
+2556x1179	melon-12000-hold	1.206	Price	2	1	0	56.258	6.494	318.385			보유 12,000골드 · 배운 뒤 11,700골드				Learn	on	-	interface/ui-shift-desk-melon-12000-hold.png
+2556x1179	melon-999999999	1.206	Price	2	1	0	56.258	7.542	318.385			보유 999,999,999골드 · 배운 뒤 999,999,699골드				Learn	on	-	interface/ui-shift-desk-melon-999999999.png
+2556x1179	melon-999999999-hold	1.206	Price	2	1	0	56.258	6.494	318.385			보유 999,999,999골드 · 배운 뒤 999,999,699골드				Learn	on	-	interface/ui-shift-desk-melon-999999999-hold.png
+2556x1179	all	1.206	Growth	6	1	3	56.258	7.542	17.000	보유 1,345골드	두 지점 모두 영업 중							-	interface/ui-shift-desk-all.png
+2556x1179	board	1.206	Menu	5	0	0	56.258	5.808	17.000									-	interface/ui-shift-desk-board.png
+2556x1179	pick	1.206	Menu	5	1	1	56.258	5.808	17.000									-	interface/ui-shift-desk-pick.png
+2556x1179	cancel	1.206	Growth	6	1	3	56.258	7.542	17.000	보유 1,345골드	두 지점 모두 영업 중							-	interface/ui-shift-desk-cancel.png
+2556x1179	post	1.206	Growth	6	1	3	56.258	5.556	17.000	보유 1,345골드	두 지점 모두 영업 중		다음 손님부터 1종					-	interface/ui-shift-desk-post.png
+2556x1179	roster	1.206	Schedule	10	1	1	56.258	7.542	17.000									-	interface/ui-shift-desk-roster.png
+2556x1179	placed	1.206	Schedule	10	1	1	56.258	5.556	17.000				후추 · 재료					-	interface/ui-shift-desk-placed.png
+2556x1179	team	1.206	Growth	6	1	3	56.258	7.542	17.000	보유 1,345골드	두 지점 모두 영업 중							-	interface/ui-shift-desk-team.png
+2556x1179	choices	1.206	Offers	6	1	1	56.258	9.316	17.000									-	interface/ui-shift-desk-choices.png
+2556x1179	offer	1.206	Offers	6	1	1	56.258	7.542	17.000									-	interface/ui-shift-desk-offer.png
+2556x1179	unchanged	1.206	Growth	6	1	3	56.258	7.542	17.000	보유 1,345골드	두 지점 모두 영업 중							-	interface/ui-shift-desk-unchanged.png
+2556x1179	contract	1.206	Growth	6	1	3	56.258	5.556	17.000	보유 1,345골드	두 지점 모두 영업 중		역 앞점 · 오늘부터 크루아상					-	interface/ui-shift-desk-contract.png
+2556x1179	team-direct	1.206	Team	4	0	0	56.258	10.372	17.000									-	interface/ui-shift-desk-team-direct.png
+2556x1179	shipping	1.206	Dispatch	10	1	0	56.258	7.542	17.000									-	interface/ui-shift-desk-shipping.png
+2556x1179	original	1.206	Advice	8	1	0	56.258	5.808	17.000									-	interface/ui-shift-desk-original.png
+2556x1179	check-20-equipment	1.206	Upgrade	3	0	0	56.258	9.316	17.000			보유 20   ·   25골드 부족				Buy equipment	off	-	interface/ui-shift-desk-check-20-equipment.png
+2556x1179	check-20-hold	1.206	Upgrade	3	0	0	56.258	5.129	17.000			보유 20   ·   25골드 부족				Buy equipment	off	-	interface/ui-shift-desk-check-20-hold.png
+2556x1179	check-20-study	1.206	Price	2	0	0	56.258	9.316	318.385			보유 20골드 · 280골드 부족				Learn	off	-	interface/ui-shift-desk-check-20-study.png
+2556x1179	check-20-lesson	1.206	Price	2	0	0	56.258	5.129	318.385			보유 20골드 · 280골드 부족				Learn	off	-	interface/ui-shift-desk-check-20-lesson.png
+2556x1179	check-20-project	1.206	Plan	3	0	0	56.258	9.316	17.000							Invest now	off	-	interface/ui-shift-desk-check-20-project.png
+2556x1179	check-20-invest	1.206	Plan	3	0	0	56.258	5.129	17.000							Invest now	off	-	interface/ui-shift-desk-check-20-invest.png
+2556x1179	check-20-swap	1.206	Contract	4	0	0	56.258	9.316	17.000			보유 20   ·   100골드 부족		목표 변경		Confirm growth	off	-	interface/ui-shift-desk-check-20-swap.png
+2556x1179	check-20-swapped	1.206	Contract	4	0	0	56.258	9.316	17.000			보유 20   ·   100골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-desk-check-20-swapped.png
+2556x1179	check-20-lock	1.206	Contract	4	0	0	56.258	5.129	17.000			보유 20   ·   100골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-desk-check-20-lock.png
+2556x1179	check-455-room	1.206	Fitting	3	0	0	56.258	9.316	16.000							Apply style	off	-	interface/ui-shift-desk-check-455-room.png
+2556x1179	check-455-block	1.206	Fitting	3	0	0	56.258	5.129	16.000			보유 455골드 · 다른 창가와 비교해요.	보유 455골드 · 다른 창가와 비교해요.			Apply style	off	-	interface/ui-shift-desk-check-455-block.png
+2556x1179	000-40	1.206	Growth	6	0	0	56.258	10.372	17.000	보유 40골드	확장은 하루에 한 번이에요							-	interface/ui-shift-desk-000-40.png
+2622x1206	extra-supply	1.235	Supply	3	1	0	56.393	5.808	17.000									-	interface/ui-shift-desk-extra-supply.png
+2622x1206	extra-target	1.235	Supply	3	1	1	56.393	5.808	17.000									-	interface/ui-shift-desk-extra-target.png
+2622x1206	extra-cancel	1.235	Growth	6	1	3	56.393	7.542	17.000	보유 1,345골드	두 지점 모두 영업 중							-	interface/ui-shift-desk-extra-cancel.png
+2622x1206	extra-confirmed	1.235	Growth	6	1	3	56.393	5.556	17.000	보유 1,345골드	두 지점 모두 영업 중		1종 · 목표 1개씩					-	interface/ui-shift-desk-extra-confirmed.png
+2622x1206	extra-sent	1.235	Growth	6	1	3	56.393	7.542	17.000	보유 1,378골드	두 지점 모두 영업 중							-	interface/ui-shift-desk-extra-sent.png
+2622x1206	extra-park	1.235	Offers	6	1	1	56.393	9.316	17.000									-	interface/ui-shift-desk-extra-park.png
+2622x1206	extra-park-changed	1.235	Growth	6	1	3	56.393	5.556	17.000	보유 1,378골드	두 지점 모두 영업 중		공원점 · 오늘부터 크루아상					-	interface/ui-shift-desk-extra-park-changed.png
+2622x1206	extra-closing-0	1.235	Price	2	1	0	56.393	7.542	312.269			보유 309골드 · 배운 뒤 9골드				Learn	on	-	interface/ui-shift-desk-extra-closing-0.png
+2622x1206	extra-closing-1	1.235	Price	2	0	0	56.393	10.372	312.269			보유 309골드 · 급여 후 0골드				Learn	on	-	interface/ui-shift-desk-extra-closing-1.png
+2622x1206	price-Cake-blocked	1.235	Price	2	0	0	56.393	9.316	312.269			보유 99골드 · 11,901골드 부족				Learn	off	-	interface/ui-shift-desk-price-Cake-blocked.png
+2622x1206	price-Cake-blocked-hold	1.235	Price	2	0	0	56.393	5.129	312.269			보유 99골드 · 11,901골드 부족				Learn	off	-	interface/ui-shift-desk-price-Cake-blocked-hold.png
+2622x1206	price-Cake-funded	1.235	Price	2	0	0	56.393	10.372	312.269			보유 12,001골드 · 배운 뒤 1골드				Learn	on	-	interface/ui-shift-desk-price-Cake-funded.png
+2622x1206	price-Cake-funded-hold	1.235	Price	2	0	0	56.393	9.316	312.269			보유 12,001골드 · 배운 뒤 1골드				Learn	on	-	interface/ui-shift-desk-price-Cake-funded-hold.png
+2622x1206	price-Donut-blocked	1.235	Price	2	0	0	56.393	9.316	312.269			보유 99골드 · 3,901골드 부족				Learn	off	-	interface/ui-shift-desk-price-Donut-blocked.png
+2622x1206	price-Donut-blocked-hold	1.235	Price	2	0	0	56.393	5.129	312.269			보유 99골드 · 3,901골드 부족				Learn	off	-	interface/ui-shift-desk-price-Donut-blocked-hold.png
+2622x1206	price-Donut-funded	1.235	Price	2	0	0	56.393	10.372	312.269			보유 4,001골드 · 배운 뒤 1골드				Learn	on	-	interface/ui-shift-desk-price-Donut-funded.png
+2622x1206	price-Donut-funded-hold	1.235	Price	2	0	0	56.393	9.316	312.269			보유 4,001골드 · 배운 뒤 1골드				Learn	on	-	interface/ui-shift-desk-price-Donut-funded-hold.png
+2622x1206	price-Baguette-blocked	1.235	Price	2	0	0	56.393	9.316	312.269			보유 99골드 · 1,101골드 부족				Learn	off	-	interface/ui-shift-desk-price-Baguette-blocked.png
+2622x1206	price-Baguette-blocked-hold	1.235	Price	2	0	0	56.393	5.129	312.269			보유 99골드 · 1,101골드 부족				Learn	off	-	interface/ui-shift-desk-price-Baguette-blocked-hold.png
+2622x1206	price-Baguette-funded	1.235	Price	2	0	0	56.393	10.372	312.269			보유 1,201골드 · 배운 뒤 1골드				Learn	on	-	interface/ui-shift-desk-price-Baguette-funded.png
+2622x1206	price-Baguette-funded-hold	1.235	Price	2	0	0	56.393	9.316	312.269			보유 1,201골드 · 배운 뒤 1골드				Learn	on	-	interface/ui-shift-desk-price-Baguette-funded-hold.png
+2622x1206	melon-20	1.235	Price	2	0	0	56.393	9.316	312.269			보유 20골드 · 280골드 부족				Learn	off	-	interface/ui-shift-desk-melon-20.png
+2622x1206	melon-20-hold	1.235	Price	2	0	0	56.393	5.129	312.269			보유 20골드 · 280골드 부족				Learn	off	-	interface/ui-shift-desk-melon-20-hold.png
+2622x1206	melon-299	1.235	Price	2	0	0	56.393	9.316	312.269			보유 299골드 · 1골드 부족				Learn	off	-	interface/ui-shift-desk-melon-299.png
+2622x1206	melon-299-hold	1.235	Price	2	0	0	56.393	5.129	312.269			보유 299골드 · 1골드 부족				Learn	off	-	interface/ui-shift-desk-melon-299-hold.png
+2622x1206	melon-300	1.235	Price	2	0	0	56.393	10.372	312.269			보유 300골드 · 배운 뒤 0골드				Learn	on	-	interface/ui-shift-desk-melon-300.png
+2622x1206	melon-300-hold	1.235	Price	2	0	0	56.393	9.316	312.269			보유 300골드 · 배운 뒤 0골드				Learn	on	-	interface/ui-shift-desk-melon-300-hold.png
+2622x1206	melon-300-paid	1.235	Price	8	1	1	56.393	5.448	17.000				새 메뉴 · 멜론빵  -300골드					-	interface/ui-shift-desk-melon-300-paid.png
+2622x1206	melon-310	1.235	Price	2	0	0	56.393	10.372	312.269			보유 310골드 · 배운 뒤 10골드				Learn	on	-	interface/ui-shift-desk-melon-310.png
+2622x1206	melon-310-hold	1.235	Price	2	0	0	56.393	9.316	312.269			보유 310골드 · 배운 뒤 10골드				Learn	on	-	interface/ui-shift-desk-melon-310-hold.png
+2622x1206	melon-311	1.235	Price	2	1	0	56.393	7.542	312.269			보유 311골드 · 배운 뒤 11골드				Learn	on	-	interface/ui-shift-desk-melon-311.png
+2622x1206	melon-311-hold	1.235	Price	2	1	0	56.393	6.494	312.269			보유 311골드 · 배운 뒤 11골드				Learn	on	-	interface/ui-shift-desk-melon-311-hold.png
+2622x1206	melon-311-paid	1.235	Price	8	1	1	56.393	5.448	17.000				새 메뉴 · 멜론빵  -300골드					-	interface/ui-shift-desk-melon-311-paid.png
+2622x1206	melon-498	1.235	Price	2	1	0	56.393	7.542	312.269			보유 498골드 · 배운 뒤 198골드				Learn	on	-	interface/ui-shift-desk-melon-498.png
+2622x1206	melon-498-hold	1.235	Price	2	1	0	56.393	6.494	312.269			보유 498골드 · 배운 뒤 198골드				Learn	on	-	interface/ui-shift-desk-melon-498-hold.png
+2622x1206	melon-12000	1.235	Price	2	1	0	56.393	7.542	312.269			보유 12,000골드 · 배운 뒤 11,700골드				Learn	on	-	interface/ui-shift-desk-melon-12000.png
+2622x1206	melon-12000-hold	1.235	Price	2	1	0	56.393	6.494	312.269			보유 12,000골드 · 배운 뒤 11,700골드				Learn	on	-	interface/ui-shift-desk-melon-12000-hold.png
+2622x1206	melon-999999999	1.235	Price	2	1	0	56.393	7.542	312.269			보유 999,999,999골드 · 배운 뒤 999,999,699골드				Learn	on	-	interface/ui-shift-desk-melon-999999999.png
+2622x1206	melon-999999999-hold	1.235	Price	2	1	0	56.393	6.494	312.269			보유 999,999,999골드 · 배운 뒤 999,999,699골드				Learn	on	-	interface/ui-shift-desk-melon-999999999-hold.png
+2622x1206	all	1.235	Growth	6	1	3	56.393	7.542	17.000	보유 1,345골드	두 지점 모두 영업 중							-	interface/ui-shift-desk-all.png
+2622x1206	board	1.235	Menu	5	0	0	56.393	5.808	17.000									-	interface/ui-shift-desk-board.png
+2622x1206	pick	1.235	Menu	5	1	1	56.393	5.808	17.000									-	interface/ui-shift-desk-pick.png
+2622x1206	cancel	1.235	Growth	6	1	3	56.393	7.542	17.000	보유 1,345골드	두 지점 모두 영업 중							-	interface/ui-shift-desk-cancel.png
+2622x1206	post	1.235	Growth	6	1	3	56.393	5.556	17.000	보유 1,345골드	두 지점 모두 영업 중		다음 손님부터 1종					-	interface/ui-shift-desk-post.png
+2622x1206	roster	1.235	Schedule	10	1	1	56.393	7.542	17.000									-	interface/ui-shift-desk-roster.png
+2622x1206	placed	1.235	Schedule	10	1	1	56.393	5.556	17.000				후추 · 재료					-	interface/ui-shift-desk-placed.png
+2622x1206	team	1.235	Growth	6	1	3	56.393	7.542	17.000	보유 1,345골드	두 지점 모두 영업 중							-	interface/ui-shift-desk-team.png
+2622x1206	choices	1.235	Offers	6	1	1	56.393	9.316	17.000									-	interface/ui-shift-desk-choices.png
+2622x1206	offer	1.235	Offers	6	1	1	56.393	7.542	17.000									-	interface/ui-shift-desk-offer.png
+2622x1206	unchanged	1.235	Growth	6	1	3	56.393	7.542	17.000	보유 1,345골드	두 지점 모두 영업 중							-	interface/ui-shift-desk-unchanged.png
+2622x1206	contract	1.235	Growth	6	1	3	56.393	5.556	17.000	보유 1,345골드	두 지점 모두 영업 중		역 앞점 · 오늘부터 크루아상					-	interface/ui-shift-desk-contract.png
+2622x1206	team-direct	1.235	Team	4	0	0	56.393	10.372	17.000									-	interface/ui-shift-desk-team-direct.png
+2622x1206	shipping	1.235	Dispatch	10	1	0	56.393	7.542	17.000									-	interface/ui-shift-desk-shipping.png
+2622x1206	original	1.235	Advice	8	1	0	56.393	5.808	17.000									-	interface/ui-shift-desk-original.png
+2622x1206	check-20-equipment	1.235	Upgrade	3	0	0	56.393	9.316	17.000			보유 20   ·   25골드 부족				Buy equipment	off	-	interface/ui-shift-desk-check-20-equipment.png
+2622x1206	check-20-hold	1.235	Upgrade	3	0	0	56.393	5.129	17.000			보유 20   ·   25골드 부족				Buy equipment	off	-	interface/ui-shift-desk-check-20-hold.png
+2622x1206	check-20-study	1.235	Price	2	0	0	56.393	9.316	312.269			보유 20골드 · 280골드 부족				Learn	off	-	interface/ui-shift-desk-check-20-study.png
+2622x1206	check-20-lesson	1.235	Price	2	0	0	56.393	5.129	312.269			보유 20골드 · 280골드 부족				Learn	off	-	interface/ui-shift-desk-check-20-lesson.png
+2622x1206	check-20-project	1.235	Plan	3	0	0	56.393	9.316	17.000							Invest now	off	-	interface/ui-shift-desk-check-20-project.png
+2622x1206	check-20-invest	1.235	Plan	3	0	0	56.393	5.129	17.000							Invest now	off	-	interface/ui-shift-desk-check-20-invest.png
+2622x1206	check-20-swap	1.235	Contract	4	0	0	56.393	9.316	17.000			보유 20   ·   100골드 부족		목표 변경		Confirm growth	off	-	interface/ui-shift-desk-check-20-swap.png
+2622x1206	check-20-swapped	1.235	Contract	4	0	0	56.393	9.316	17.000			보유 20   ·   100골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-desk-check-20-swapped.png
+2622x1206	check-20-lock	1.235	Contract	4	0	0	56.393	5.129	17.000			보유 20   ·   100골드 부족		목표 해제		Confirm growth	off	-	interface/ui-shift-desk-check-20-lock.png
+2622x1206	check-455-room	1.235	Fitting	3	0	0	56.393	9.316	16.000							Apply style	off	-	interface/ui-shift-desk-check-455-room.png
+2622x1206	check-455-block	1.235	Fitting	3	0	0	56.393	5.129	16.000			보유 455골드 · 다른 창가와 비교해요.	보유 455골드 · 다른 창가와 비교해요.			Apply style	off	-	interface/ui-shift-desk-check-455-block.png
+2622x1206	000-40	1.235	Growth	6	0	0	56.393	10.372	17.000	보유 40골드	확장은 하루에 한 번이에요							-	interface/ui-shift-desk-000-40.png
+568x320	rows-book	0.296	Book	11	0	1	56.252	5.808	17.000									-	interface/ui-shift-desk-rows-book.png
+568x320	rows-menu	0.296	Menu	9	0	0	56.252	5.808	17.000									-	interface/ui-shift-desk-rows-menu.png
+568x320	rows-pick	0.296	Menu	9	1	1	56.252	5.808	17.000									-	interface/ui-shift-desk-rows-pick.png
+568x320	rows-1-open	0.296	Supply	3	1	0	56.252	5.808	17.000									-	interface/ui-shift-desk-rows-1-open.png
+568x320	rows-1-marked	0.296	Supply	3	1	1	56.252	5.808	17.000									-	interface/ui-shift-desk-rows-1-marked.png
+568x320	rows-2-open	0.296	Supply	4	1	0	56.252	5.808	17.000									-	interface/ui-shift-desk-rows-2-open.png
+568x320	rows-2-marked	0.296	Supply	4	1	1	56.252	5.808	17.000									-	interface/ui-shift-desk-rows-2-marked.png
+568x320	rows-3-open	0.296	Supply	5	1	0	56.252	5.808	17.000									-	interface/ui-shift-desk-rows-3-open.png
+568x320	rows-3-marked	0.296	Supply	5	1	1	56.252	5.808	17.000									-	interface/ui-shift-desk-rows-3-marked.png
+568x320	rows-4-open	0.296	Supply	6	1	0	56.252	5.808	17.000									-	interface/ui-shift-desk-rows-4-open.png
+568x320	rows-4-marked	0.296	Supply	6	1	1	56.252	5.808	17.000									-	interface/ui-shift-desk-rows-4-marked.png
+568x320	rows-6-open	0.296	Supply	8	1	0	56.252	5.808	17.000									-	interface/ui-shift-desk-rows-6-open.png
+568x320	rows-6-marked	0.296	Supply	8	1	1	56.252	5.808	17.000									-	interface/ui-shift-desk-rows-6-marked.png
+568x320	rows-7-open	0.296	Supply	9	1	0	56.252	5.808	17.000									-	interface/ui-shift-desk-rows-7-open.png
+568x320	rows-7-marked	0.296	Supply	9	1	1	56.252	5.808	17.000									-	interface/ui-shift-desk-rows-7-marked.png
+640x360	rows-book	0.333	Book	11	0	1	56.333	5.808	17.000									-	interface/ui-shift-desk-rows-book.png
+640x360	rows-menu	0.333	Menu	9	0	0	56.333	5.808	17.000									-	interface/ui-shift-desk-rows-menu.png
+640x360	rows-pick	0.333	Menu	9	1	1	56.333	5.808	17.000									-	interface/ui-shift-desk-rows-pick.png
+640x360	rows-1-open	0.333	Supply	3	1	0	56.333	5.808	17.000									-	interface/ui-shift-desk-rows-1-open.png
+640x360	rows-1-marked	0.333	Supply	3	1	1	56.333	5.808	17.000									-	interface/ui-shift-desk-rows-1-marked.png
+640x360	rows-2-open	0.333	Supply	4	1	0	56.333	5.808	17.000									-	interface/ui-shift-desk-rows-2-open.png
+640x360	rows-2-marked	0.333	Supply	4	1	1	56.333	5.808	17.000									-	interface/ui-shift-desk-rows-2-marked.png
+640x360	rows-3-open	0.333	Supply	5	1	0	56.333	5.808	17.000									-	interface/ui-shift-desk-rows-3-open.png
+640x360	rows-3-marked	0.333	Supply	5	1	1	56.333	5.808	17.000									-	interface/ui-shift-desk-rows-3-marked.png
+640x360	rows-4-open	0.333	Supply	6	1	0	56.333	5.808	17.000									-	interface/ui-shift-desk-rows-4-open.png
+640x360	rows-4-marked	0.333	Supply	6	1	1	56.333	5.808	17.000									-	interface/ui-shift-desk-rows-4-marked.png
+640x360	rows-6-open	0.333	Supply	8	1	0	56.333	5.808	17.000									-	interface/ui-shift-desk-rows-6-open.png
+640x360	rows-6-marked	0.333	Supply	8	1	1	56.333	5.808	17.000									-	interface/ui-shift-desk-rows-6-marked.png
+640x360	rows-7-open	0.333	Supply	9	1	0	56.333	5.808	17.000									-	interface/ui-shift-desk-rows-7-open.png
+640x360	rows-7-marked	0.333	Supply	9	1	1	56.333	5.808	17.000									-	interface/ui-shift-desk-rows-7-marked.png
+852x393	rows-book	0.402	Book	11	0	1	56.258	5.808	17.000									-	interface/ui-shift-desk-rows-book.png
+852x393	rows-menu	0.402	Menu	9	0	0	56.258	5.808	17.000									-	interface/ui-shift-desk-rows-menu.png
+852x393	rows-pick	0.402	Menu	9	1	1	56.258	5.808	17.000									-	interface/ui-shift-desk-rows-pick.png
+852x393	rows-1-open	0.402	Supply	3	1	0	56.258	5.808	17.000									-	interface/ui-shift-desk-rows-1-open.png
+852x393	rows-1-marked	0.402	Supply	3	1	1	56.258	5.808	17.000									-	interface/ui-shift-desk-rows-1-marked.png
+852x393	rows-2-open	0.402	Supply	4	1	0	56.258	5.808	17.000									-	interface/ui-shift-desk-rows-2-open.png
+852x393	rows-2-marked	0.402	Supply	4	1	1	56.258	5.808	17.000									-	interface/ui-shift-desk-rows-2-marked.png
+852x393	rows-3-open	0.402	Supply	5	1	0	56.258	5.808	17.000									-	interface/ui-shift-desk-rows-3-open.png
+852x393	rows-3-marked	0.402	Supply	5	1	1	56.258	5.808	17.000									-	interface/ui-shift-desk-rows-3-marked.png
+852x393	rows-4-open	0.402	Supply	6	1	0	56.258	5.808	17.000									-	interface/ui-shift-desk-rows-4-open.png
+852x393	rows-4-marked	0.402	Supply	6	1	1	56.258	5.808	17.000									-	interface/ui-shift-desk-rows-4-marked.png
+852x393	rows-6-open	0.402	Supply	8	1	0	56.258	5.808	17.000									-	interface/ui-shift-desk-rows-6-open.png
+852x393	rows-6-marked	0.402	Supply	8	1	1	56.258	5.808	17.000									-	interface/ui-shift-desk-rows-6-marked.png
+852x393	rows-7-open	0.402	Supply	9	1	0	56.258	5.808	17.000									-	interface/ui-shift-desk-rows-7-open.png
+852x393	rows-7-marked	0.402	Supply	9	1	1	56.258	5.808	17.000									-	interface/ui-shift-desk-rows-7-marked.png
+1136x640	rows-book	0.592	Book	11	0	1	56.252	5.808	17.000									메뉴와 가격 | 빵을 눌러 가격과 목표 재고를 정해요. | 미리 준비 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 192 · 목표 10개 | 숨은 레시피 | 우유 힌트 | 숨은 레시피 | 밀가루 힌트 | 식빵 | 7 · 목표 0개	interface/ui-shift-desk-rows-book.png
+1136x640	rows-menu	0.592	Menu	9	0	0	56.252	5.808	17.000									메뉴판 · 기본 | 최대 7종 · 빵을 골라 이익을 비교해요. | 적용하기 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 192 · 목표 10개 | 식빵 | 7 · 목표 0개	interface/ui-shift-desk-rows-menu.png
+1136x640	rows-pick	0.592	Menu	9	1	1	56.252	5.808	17.000									메뉴판 · 1/7종 | 모두 구우면 9→0명 · 이익 0 (-175) | 적용하기 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 192 · 목표 10개 | 식빵 | 7 · 목표 0개	interface/ui-shift-desk-rows-pick.png
+1136x640	rows-1-open	0.592	Supply	3	1	0	56.252	5.808	17.000									보충할 빵 | 보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요. | 그대로 적용 | 딸기 케이크 | 192 · 목표 0개	interface/ui-shift-desk-rows-1-open.png
+1136x640	rows-1-marked	0.592	Supply	3	1	1	56.252	5.808	17.000									보충할 빵 | 목표 1개씩 1종 · 판매 최대 0→0명 · 진열 여유 9칸 | 보충 적용 | 딸기 케이크 | 192 · 목표 1개	interface/ui-shift-desk-rows-1-marked.png
+1136x640	rows-2-open	0.592	Supply	4	1	0	56.252	5.808	17.000									보충할 빵 | 보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요. | 그대로 적용 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 192 · 목표 0개	interface/ui-shift-desk-rows-2-open.png
+1136x640	rows-2-marked	0.592	Supply	4	1	1	56.252	5.808	17.000									보충할 빵 | 목표 1개씩 1종 · 판매 최대 0→0명 · 진열 여유 9칸 | 보충 적용 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 192 · 목표 1개	interface/ui-shift-desk-rows-2-marked.png
+1136x640	rows-3-open	0.592	Supply	5	1	0	56.252	5.808	17.000									보충할 빵 | 보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요. | 그대로 적용 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 192 · 목표 0개	interface/ui-shift-desk-rows-3-open.png
+1136x640	rows-3-marked	0.592	Supply	5	1	1	56.252	5.808	17.000									보충할 빵 | 목표 1개씩 1종 · 판매 최대 0→0명 · 진열 여유 9칸 | 보충 적용 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 192 · 목표 1개	interface/ui-shift-desk-rows-3-marked.png
+1136x640	rows-4-open	0.592	Supply	6	1	0	56.252	5.808	17.000									보충할 빵 | 보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요. | 그대로 적용 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 192 · 목표 0개	interface/ui-shift-desk-rows-4-open.png
+1136x640	rows-4-marked	0.592	Supply	6	1	1	56.252	5.808	17.000									보충할 빵 | 목표 1개씩 1종 · 판매 최대 0→0명 · 진열 여유 9칸 | 보충 적용 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 192 · 목표 1개	interface/ui-shift-desk-rows-4-marked.png
+1136x640	rows-6-open	0.592	Supply	8	1	0	56.252	5.808	17.000									보충할 빵 | 보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요. | 그대로 적용 | 치즈빵 | 10 · 목표 0개 | 크루아상 | 18 · 목표 0개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 192 · 목표 0개	interface/ui-shift-desk-rows-6-open.png
+1136x640	rows-6-marked	0.592	Supply	8	1	1	56.252	5.808	17.000									보충할 빵 | 목표 1개씩 1종 · 판매 최대 0→0명 · 진열 여유 9칸 | 보충 적용 | 치즈빵 | 10 · 목표 0개 | 크루아상 | 18 · 목표 0개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 192 · 목표 1개	interface/ui-shift-desk-rows-6-marked.png
+1136x640	rows-7-open	0.592	Supply	9	1	0	56.252	5.808	17.000									보충할 빵 | 보충 없이 최대 0명 · 빵을 누르면 목표가 1개가 돼요. | 그대로 적용 | 치즈빵 | 10 · 목표 0개 | 크루아상 | 18 · 목표 0개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 192 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-desk-rows-7-open.png
+1136x640	rows-7-marked	0.592	Supply	9	1	1	56.252	5.808	17.000									보충할 빵 | 목표 1개씩 1종 · 판매 최대 0→0명 · 진열 여유 9칸 | 보충 적용 | 치즈빵 | 10 · 목표 0개 | 크루아상 | 18 · 목표 0개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 192 · 목표 1개 | 식빵 | 7 · 목표 0개	interface/ui-shift-desk-rows-7-marked.png
+1334x750	rows-book	0.695	Book	11	0	1	56.264	5.808	17.000									-	interface/ui-shift-desk-rows-book.png
+1334x750	rows-menu	0.695	Menu	9	0	0	56.264	5.808	17.000									-	interface/ui-shift-desk-rows-menu.png
+1334x750	rows-pick	0.695	Menu	9	1	1	56.264	5.808	17.000									-	interface/ui-shift-desk-rows-pick.png
+1334x750	rows-1-open	0.695	Supply	3	1	0	56.264	5.808	17.000									-	interface/ui-shift-desk-rows-1-open.png
+1334x750	rows-1-marked	0.695	Supply	3	1	1	56.264	5.808	17.000									-	interface/ui-shift-desk-rows-1-marked.png
+1334x750	rows-2-open	0.695	Supply	4	1	0	56.264	5.808	17.000									-	interface/ui-shift-desk-rows-2-open.png
+1334x750	rows-2-marked	0.695	Supply	4	1	1	56.264	5.808	17.000									-	interface/ui-shift-desk-rows-2-marked.png
+1334x750	rows-3-open	0.695	Supply	5	1	0	56.264	5.808	17.000									-	interface/ui-shift-desk-rows-3-open.png
+1334x750	rows-3-marked	0.695	Supply	5	1	1	56.264	5.808	17.000									-	interface/ui-shift-desk-rows-3-marked.png
+1334x750	rows-4-open	0.695	Supply	6	1	0	56.264	5.808	17.000									-	interface/ui-shift-desk-rows-4-open.png
+1334x750	rows-4-marked	0.695	Supply	6	1	1	56.264	5.808	17.000									-	interface/ui-shift-desk-rows-4-marked.png
+1334x750	rows-6-open	0.695	Supply	8	1	0	56.264	5.808	17.000									-	interface/ui-shift-desk-rows-6-open.png
+1334x750	rows-6-marked	0.695	Supply	8	1	1	56.264	5.808	17.000									-	interface/ui-shift-desk-rows-6-marked.png
+1334x750	rows-7-open	0.695	Supply	9	1	0	56.264	5.808	17.000									-	interface/ui-shift-desk-rows-7-open.png
+1334x750	rows-7-marked	0.695	Supply	9	1	1	56.264	5.808	17.000									-	interface/ui-shift-desk-rows-7-marked.png
+1792x828	rows-book	0.846	Book	11	0	1	56.253	5.808	17.000									-	interface/ui-shift-desk-rows-book.png
+1792x828	rows-menu	0.846	Menu	9	0	0	56.253	5.808	17.000									-	interface/ui-shift-desk-rows-menu.png
+1792x828	rows-pick	0.846	Menu	9	1	1	56.253	5.808	17.000									-	interface/ui-shift-desk-rows-pick.png
+1792x828	rows-1-open	0.846	Supply	3	1	0	56.253	5.808	17.000									-	interface/ui-shift-desk-rows-1-open.png
+1792x828	rows-1-marked	0.846	Supply	3	1	1	56.253	5.808	17.000									-	interface/ui-shift-desk-rows-1-marked.png
+1792x828	rows-2-open	0.846	Supply	4	1	0	56.253	5.808	17.000									-	interface/ui-shift-desk-rows-2-open.png
+1792x828	rows-2-marked	0.846	Supply	4	1	1	56.253	5.808	17.000									-	interface/ui-shift-desk-rows-2-marked.png
+1792x828	rows-3-open	0.846	Supply	5	1	0	56.253	5.808	17.000									-	interface/ui-shift-desk-rows-3-open.png
+1792x828	rows-3-marked	0.846	Supply	5	1	1	56.253	5.808	17.000									-	interface/ui-shift-desk-rows-3-marked.png
+1792x828	rows-4-open	0.846	Supply	6	1	0	56.253	5.808	17.000									-	interface/ui-shift-desk-rows-4-open.png
+1792x828	rows-4-marked	0.846	Supply	6	1	1	56.253	5.808	17.000									-	interface/ui-shift-desk-rows-4-marked.png
+1792x828	rows-6-open	0.846	Supply	8	1	0	56.253	5.808	17.000									-	interface/ui-shift-desk-rows-6-open.png
+1792x828	rows-6-marked	0.846	Supply	8	1	1	56.253	5.808	17.000									-	interface/ui-shift-desk-rows-6-marked.png
+1792x828	rows-7-open	0.846	Supply	9	1	0	56.253	5.808	17.000									-	interface/ui-shift-desk-rows-7-open.png
+1792x828	rows-7-marked	0.846	Supply	9	1	1	56.253	5.808	17.000									-	interface/ui-shift-desk-rows-7-marked.png
+1920x1080	rows-book	1.000	Book	11	0	1	56.000	5.808	17.000									-	interface/ui-shift-desk-rows-book.png
+1920x1080	rows-menu	1.000	Menu	9	0	0	56.000	5.808	17.000									-	interface/ui-shift-desk-rows-menu.png
+1920x1080	rows-pick	1.000	Menu	9	1	1	56.000	5.808	17.000									-	interface/ui-shift-desk-rows-pick.png
+1920x1080	rows-1-open	1.000	Supply	3	1	0	56.000	5.808	17.000									-	interface/ui-shift-desk-rows-1-open.png
+1920x1080	rows-1-marked	1.000	Supply	3	1	1	56.000	5.808	17.000									-	interface/ui-shift-desk-rows-1-marked.png
+1920x1080	rows-2-open	1.000	Supply	4	1	0	56.000	5.808	17.000									-	interface/ui-shift-desk-rows-2-open.png
+1920x1080	rows-2-marked	1.000	Supply	4	1	1	56.000	5.808	17.000									-	interface/ui-shift-desk-rows-2-marked.png
+1920x1080	rows-3-open	1.000	Supply	5	1	0	56.000	5.808	17.000									-	interface/ui-shift-desk-rows-3-open.png
+1920x1080	rows-3-marked	1.000	Supply	5	1	1	56.000	5.808	17.000									-	interface/ui-shift-desk-rows-3-marked.png
+1920x1080	rows-4-open	1.000	Supply	6	1	0	56.000	5.808	17.000									-	interface/ui-shift-desk-rows-4-open.png
+1920x1080	rows-4-marked	1.000	Supply	6	1	1	56.000	5.808	17.000									-	interface/ui-shift-desk-rows-4-marked.png
+1920x1080	rows-6-open	1.000	Supply	8	1	0	56.000	5.808	17.000									-	interface/ui-shift-desk-rows-6-open.png
+1920x1080	rows-6-marked	1.000	Supply	8	1	1	56.000	5.808	17.000									-	interface/ui-shift-desk-rows-6-marked.png
+1920x1080	rows-7-open	1.000	Supply	9	1	0	56.000	5.808	17.000									-	interface/ui-shift-desk-rows-7-open.png
+1920x1080	rows-7-marked	1.000	Supply	9	1	1	56.000	5.808	17.000									-	interface/ui-shift-desk-rows-7-marked.png
+2340x1080	rows-book	1.104	Book	11	0	1	56.302	5.808	17.000									-	interface/ui-shift-desk-rows-book.png
+2340x1080	rows-menu	1.104	Menu	9	0	0	56.302	5.808	17.000									-	interface/ui-shift-desk-rows-menu.png
+2340x1080	rows-pick	1.104	Menu	9	1	1	56.302	5.808	17.000									-	interface/ui-shift-desk-rows-pick.png
+2340x1080	rows-1-open	1.104	Supply	3	1	0	56.302	5.808	17.000									-	interface/ui-shift-desk-rows-1-open.png
+2340x1080	rows-1-marked	1.104	Supply	3	1	1	56.302	5.808	17.000									-	interface/ui-shift-desk-rows-1-marked.png
+2340x1080	rows-2-open	1.104	Supply	4	1	0	56.302	5.808	17.000									-	interface/ui-shift-desk-rows-2-open.png
+2340x1080	rows-2-marked	1.104	Supply	4	1	1	56.302	5.808	17.000									-	interface/ui-shift-desk-rows-2-marked.png
+2340x1080	rows-3-open	1.104	Supply	5	1	0	56.302	5.808	17.000									-	interface/ui-shift-desk-rows-3-open.png
+2340x1080	rows-3-marked	1.104	Supply	5	1	1	56.302	5.808	17.000									-	interface/ui-shift-desk-rows-3-marked.png
+2340x1080	rows-4-open	1.104	Supply	6	1	0	56.302	5.808	17.000									-	interface/ui-shift-desk-rows-4-open.png
+2340x1080	rows-4-marked	1.104	Supply	6	1	1	56.302	5.808	17.000									-	interface/ui-shift-desk-rows-4-marked.png
+2340x1080	rows-6-open	1.104	Supply	8	1	0	56.302	5.808	17.000									-	interface/ui-shift-desk-rows-6-open.png
+2340x1080	rows-6-marked	1.104	Supply	8	1	1	56.302	5.808	17.000									-	interface/ui-shift-desk-rows-6-marked.png
+2340x1080	rows-7-open	1.104	Supply	9	1	0	56.302	5.808	17.000									-	interface/ui-shift-desk-rows-7-open.png
+2340x1080	rows-7-marked	1.104	Supply	9	1	1	56.302	5.808	17.000									-	interface/ui-shift-desk-rows-7-marked.png
+2360x1640	rows-book	1.366	Book	11	0	1	56.014	5.808	17.000									-	interface/ui-shift-desk-rows-book.png
+2360x1640	rows-menu	1.366	Menu	9	0	0	56.014	5.808	17.000									-	interface/ui-shift-desk-rows-menu.png
+2360x1640	rows-pick	1.366	Menu	9	1	1	56.014	5.808	17.000									-	interface/ui-shift-desk-rows-pick.png
+2360x1640	rows-1-open	1.366	Supply	3	1	0	56.014	5.808	17.000									-	interface/ui-shift-desk-rows-1-open.png
+2360x1640	rows-1-marked	1.366	Supply	3	1	1	56.014	5.808	17.000									-	interface/ui-shift-desk-rows-1-marked.png
+2360x1640	rows-2-open	1.366	Supply	4	1	0	56.014	5.808	17.000									-	interface/ui-shift-desk-rows-2-open.png
+2360x1640	rows-2-marked	1.366	Supply	4	1	1	56.014	5.808	17.000									-	interface/ui-shift-desk-rows-2-marked.png
+2360x1640	rows-3-open	1.366	Supply	5	1	0	56.014	5.808	17.000									-	interface/ui-shift-desk-rows-3-open.png
+2360x1640	rows-3-marked	1.366	Supply	5	1	1	56.014	5.808	17.000									-	interface/ui-shift-desk-rows-3-marked.png
+2360x1640	rows-4-open	1.366	Supply	6	1	0	56.014	5.808	17.000									-	interface/ui-shift-desk-rows-4-open.png
+2360x1640	rows-4-marked	1.366	Supply	6	1	1	56.014	5.808	17.000									-	interface/ui-shift-desk-rows-4-marked.png
+2360x1640	rows-6-open	1.366	Supply	8	1	0	56.014	5.808	17.000									-	interface/ui-shift-desk-rows-6-open.png
+2360x1640	rows-6-marked	1.366	Supply	8	1	1	56.014	5.808	17.000									-	interface/ui-shift-desk-rows-6-marked.png
+2360x1640	rows-7-open	1.366	Supply	9	1	0	56.014	5.808	17.000									-	interface/ui-shift-desk-rows-7-open.png
+2360x1640	rows-7-marked	1.366	Supply	9	1	1	56.014	5.808	17.000									-	interface/ui-shift-desk-rows-7-marked.png
+2436x1125	rows-book	1.150	Book	11	0	1	56.331	5.808	17.000									-	interface/ui-shift-desk-rows-book.png
+2436x1125	rows-menu	1.150	Menu	9	0	0	56.331	5.808	17.000									-	interface/ui-shift-desk-rows-menu.png
+2436x1125	rows-pick	1.150	Menu	9	1	1	56.331	5.808	17.000									-	interface/ui-shift-desk-rows-pick.png
+2436x1125	rows-1-open	1.150	Supply	3	1	0	56.331	5.808	17.000									-	interface/ui-shift-desk-rows-1-open.png
+2436x1125	rows-1-marked	1.150	Supply	3	1	1	56.331	5.808	17.000									-	interface/ui-shift-desk-rows-1-marked.png
+2436x1125	rows-2-open	1.150	Supply	4	1	0	56.331	5.808	17.000									-	interface/ui-shift-desk-rows-2-open.png
+2436x1125	rows-2-marked	1.150	Supply	4	1	1	56.331	5.808	17.000									-	interface/ui-shift-desk-rows-2-marked.png
+2436x1125	rows-3-open	1.150	Supply	5	1	0	56.331	5.808	17.000									-	interface/ui-shift-desk-rows-3-open.png
+2436x1125	rows-3-marked	1.150	Supply	5	1	1	56.331	5.808	17.000									-	interface/ui-shift-desk-rows-3-marked.png
+2436x1125	rows-4-open	1.150	Supply	6	1	0	56.331	5.808	17.000									-	interface/ui-shift-desk-rows-4-open.png
+2436x1125	rows-4-marked	1.150	Supply	6	1	1	56.331	5.808	17.000									-	interface/ui-shift-desk-rows-4-marked.png
+2436x1125	rows-6-open	1.150	Supply	8	1	0	56.331	5.808	17.000									-	interface/ui-shift-desk-rows-6-open.png
+2436x1125	rows-6-marked	1.150	Supply	8	1	1	56.331	5.808	17.000									-	interface/ui-shift-desk-rows-6-marked.png
+2436x1125	rows-7-open	1.150	Supply	9	1	0	56.331	5.808	17.000									-	interface/ui-shift-desk-rows-7-open.png
+2436x1125	rows-7-marked	1.150	Supply	9	1	1	56.331	5.808	17.000									-	interface/ui-shift-desk-rows-7-marked.png
+2556x1179	rows-book	1.206	Book	11	0	1	56.258	5.808	17.000									-	interface/ui-shift-desk-rows-book.png
+2556x1179	rows-menu	1.206	Menu	9	0	0	56.258	5.808	17.000									-	interface/ui-shift-desk-rows-menu.png
+2556x1179	rows-pick	1.206	Menu	9	1	1	56.258	5.808	17.000									-	interface/ui-shift-desk-rows-pick.png
+2556x1179	rows-1-open	1.206	Supply	3	1	0	56.258	5.808	17.000									-	interface/ui-shift-desk-rows-1-open.png
+2556x1179	rows-1-marked	1.206	Supply	3	1	1	56.258	5.808	17.000									-	interface/ui-shift-desk-rows-1-marked.png
+2556x1179	rows-2-open	1.206	Supply	4	1	0	56.258	5.808	17.000									-	interface/ui-shift-desk-rows-2-open.png
+2556x1179	rows-2-marked	1.206	Supply	4	1	1	56.258	5.808	17.000									-	interface/ui-shift-desk-rows-2-marked.png
+2556x1179	rows-3-open	1.206	Supply	5	1	0	56.258	5.808	17.000									-	interface/ui-shift-desk-rows-3-open.png
+2556x1179	rows-3-marked	1.206	Supply	5	1	1	56.258	5.808	17.000									-	interface/ui-shift-desk-rows-3-marked.png
+2556x1179	rows-4-open	1.206	Supply	6	1	0	56.258	5.808	17.000									-	interface/ui-shift-desk-rows-4-open.png
+2556x1179	rows-4-marked	1.206	Supply	6	1	1	56.258	5.808	17.000									-	interface/ui-shift-desk-rows-4-marked.png
+2556x1179	rows-6-open	1.206	Supply	8	1	0	56.258	5.808	17.000									-	interface/ui-shift-desk-rows-6-open.png
+2556x1179	rows-6-marked	1.206	Supply	8	1	1	56.258	5.808	17.000									-	interface/ui-shift-desk-rows-6-marked.png
+2556x1179	rows-7-open	1.206	Supply	9	1	0	56.258	5.808	17.000									-	interface/ui-shift-desk-rows-7-open.png
+2556x1179	rows-7-marked	1.206	Supply	9	1	1	56.258	5.808	17.000									-	interface/ui-shift-desk-rows-7-marked.png
+2622x1206	rows-book	1.235	Book	11	0	1	56.393	5.808	17.000									-	interface/ui-shift-desk-rows-book.png
+2622x1206	rows-menu	1.235	Menu	9	0	0	56.393	5.808	17.000									-	interface/ui-shift-desk-rows-menu.png
+2622x1206	rows-pick	1.235	Menu	9	1	1	56.393	5.808	17.000									-	interface/ui-shift-desk-rows-pick.png
+2622x1206	rows-1-open	1.235	Supply	3	1	0	56.393	5.808	17.000									-	interface/ui-shift-desk-rows-1-open.png
+2622x1206	rows-1-marked	1.235	Supply	3	1	1	56.393	5.808	17.000									-	interface/ui-shift-desk-rows-1-marked.png
+2622x1206	rows-2-open	1.235	Supply	4	1	0	56.393	5.808	17.000									-	interface/ui-shift-desk-rows-2-open.png
+2622x1206	rows-2-marked	1.235	Supply	4	1	1	56.393	5.808	17.000									-	interface/ui-shift-desk-rows-2-marked.png
+2622x1206	rows-3-open	1.235	Supply	5	1	0	56.393	5.808	17.000									-	interface/ui-shift-desk-rows-3-open.png
+2622x1206	rows-3-marked	1.235	Supply	5	1	1	56.393	5.808	17.000									-	interface/ui-shift-desk-rows-3-marked.png
+2622x1206	rows-4-open	1.235	Supply	6	1	0	56.393	5.808	17.000									-	interface/ui-shift-desk-rows-4-open.png
+2622x1206	rows-4-marked	1.235	Supply	6	1	1	56.393	5.808	17.000									-	interface/ui-shift-desk-rows-4-marked.png
+2622x1206	rows-6-open	1.235	Supply	8	1	0	56.393	5.808	17.000									-	interface/ui-shift-desk-rows-6-open.png
+2622x1206	rows-6-marked	1.235	Supply	8	1	1	56.393	5.808	17.000									-	interface/ui-shift-desk-rows-6-marked.png
+2622x1206	rows-7-open	1.235	Supply	9	1	0	56.393	5.808	17.000									-	interface/ui-shift-desk-rows-7-open.png
+2622x1206	rows-7-marked	1.235	Supply	9	1	1	56.393	5.808	17.000									-	interface/ui-shift-desk-rows-7-marked.png

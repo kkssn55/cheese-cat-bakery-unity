@@ -1,0 +1,91 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cac00c018b0846768de9a3584545de55, type: 3}
+  m_Name: BakeryTheme
+  m_EditorClassIdentifier:
+  palette:
+  - {r: 1, g: 0.976470588, b: 0.937254902, a: 1}
+  - {r: 1, g: 0.945098039, b: 0.839215686, a: 1}
+  - {r: 1, g: 0.890196078, b: 0.701960784, a: 1}
+  - {r: 1, g: 0.788235294, b: 0.235294118, a: 1}
+  - {r: 1, g: 0.701960784, b: 0.250980392, a: 1}
+  - {r: 0.909803922, g: 0.576470588, b: 0.047058824, a: 1}
+  - {r: 0.290196078, g: 0.203921569, b: 0.156862745, a: 1}
+  - {r: 0.478431373, g: 0.360784314, b: 0.282352941, a: 1}
+  - {r: 0.788235294, g: 0.650980392, b: 0.537254902, a: 1}
+  - {r: 0.898039216, g: 0.419607843, b: 0.549019608, a: 1}
+  - {r: 0.435294118, g: 0.749019608, b: 0.603921569, a: 1}
+  - {r: 0.494117647, g: 0.764705882, b: 0.909803922, a: 1}
+  - {r: 0.850980392, g: 0.325490196, b: 0.309803922, a: 1}
+  typeface: {fileID: 12800000, guid: 2add1937081e4890bb7eeac94cee06c9, type: 3}
+  print: {fileID: 4800000, guid: b2fca11f8fc4406f8504884de03842b8, type: 3}
+  fibre: {fileID: 2800000, guid: 01a7ccb8cb74dc7c9d262a9e25ee6c44, type: 3}
+  capsule: {fileID: 21300000, guid: 794c8345c5fae139e5b9ecfa819c8e04, type: 3}
+  calendar: {fileID: 21300000, guid: 77a5e79346e75a928414e6f4a95f0b3d, type: 3}
+  letter: {fileID: 21300000, guid: c179e1127aa013c86ea0ff9629d216f3, type: 3}
+  padlock: {fileID: 21300000, guid: 3efecb4a6aab94419462669fd02e2bd9, type: 3}
+  gift: {fileID: 21300000, guid: 6a7e4d6d91d279b7076771f077daf44f, type: 3}
+  templates:
+  - {fileID: 100000, guid: b52e5b104b164595bc1a33b0ed69dca7, type: 3}
+  - {fileID: 100000, guid: 21ad0278ca78413aa4dfd3e76f11d6dd, type: 3}
+  - {fileID: 100000, guid: f909f72ad1ca451c910f84f4b1abae8a, type: 3}
+  - {fileID: 100000, guid: d62e66864fc2430a88869b20cc9db30a, type: 3}
+  - {fileID: 100000, guid: 73eea2be022d4b8c89009ec529a81261, type: 3}
+  - {fileID: 100000, guid: a7dbf97016ff48a3aaf83eb545f87d39, type: 3}
+  - {fileID: 100000, guid: 2f1088cfbdbc4f8bb920c2155cdcfade, type: 3}
+  - {fileID: 100000, guid: 139bbf4dce1c44528616835352270431, type: 3}
+  - {fileID: 100000, guid: aeb94cd0d0fe4412aa4afa32e1e1f624, type: 3}
+  - {fileID: 100000, guid: a1be9ab7af2a450d9be053c1cb5172ba, type: 3}
+  reference: {x: 1920, y: 1080}
+  match: 0.5
+  inset: 48
+  gap: 16
+  touch: 56
+  minContrast: 4.5
+  heading: 40
+  title: 32
+  body: 24
+  button: 26
+  caption: 20
+  smallButton: 22
+  minimum: 18
+  leading: 1.35
+  tracking: -0.01
+  panelRadius: 24
+  cardRadius: 20
+  buttonRadius: 16
+  panelEdge: 3
+  cardEdge: 2
+  chosenEdge: 4
+  panelShadow: {x: 8, y: 24, z: 0.18}
+  cardShadow: {x: 4, y: 12, z: 0.12}
+  keyDrop: 4
+  pressedDrop: 1
+  pressScale: 0.96
+  hudOpacity: 0.92
+  dimOpacity: 0.45
+  actionHeight: 72
+  iconSize: 64
+  cardWidth: 300
+  cardGap: 24
+  padding: 24
+  popupWidth: 720
+  rowHeight: 72
+  tabHeight: 60
+  chipHeight: 48
+  gaugeHeight: 24
+  thumb: 44
+  toggleWidth: 96
+  toggleHeight: 52
+  dialogueHeight: 220
+  portrait: 160
+  charactersPerSecond: 30

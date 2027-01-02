@@ -1,5 +1,6 @@
 """Check real GameCI outputs. Never publish a build on an empty glob."""
 from pathlib import Path
+import plistlib
 from xml.etree import ElementTree
 from zipfile import ZipFile
 import sys
@@ -55,14 +56,31 @@ def ios(folder):
     bridge = list(project.parent.parent.rglob(MOTION_BRIDGE))
     require(len(bridge) == 1 and "UIAccessibilityIsReduceMotionEnabled" in bridge[0].read_text(errors="replace"),
             "Reduce Motion bridge missing from the iOS export")
+    source = bridge[0].read_text(errors="replace")
+    require("CheeseCatViewScale" in source and "contentScaleFactor" in source,
+            "View scale bridge missing from the iOS export")
     require(MOTION_BRIDGE + " in Sources" in project.read_text(errors="replace"),
             "Reduce Motion bridge is not compiled")
+    print("UIScene delegate", prepare_ios_upload.scene_delegate(project.parent.parent))
     icon = prepare_ios_upload.store_icon(project.parent.parent)
     require(icon is not None, "Missing 1024x1024 App Store icon in AppIcon.appiconset")
     width, height, alpha = prepare_ios_upload.png_shape(icon)
     print("App Store icon", icon.name, f"{width}x{height}", "alpha" if alpha else "opaque")
     require((width, height) == (1024, 1024) and not alpha, "App Store icon must be opaque 1024x1024")
     return project.stat().st_size
+
+
+def ios_app(app):
+    """Check the processed plist and Objective-C class names in the built app before launch/signing."""
+    info = plistlib.loads((app / "Info.plist").read_bytes())
+    verify_identity.check("iOS app", info.get("CFBundleIdentifier"))
+    delegate = prepare_ios_upload.scene_class(info)
+    framework = app / "Frameworks/UnityFramework.framework/UnityFramework"
+    require(framework.is_file(), "Missing UnityFramework binary")
+    binary = framework.read_bytes()
+    for name in (delegate, "CheeseCatAppController"):
+        require(name.encode() + b"\0" in binary, f"UnityFramework is missing {name}")
+    return delegate
 
 
 if __name__ == "__main__":
@@ -73,5 +91,7 @@ if __name__ == "__main__":
         print(target, "bytes", android(Path("build/Android"), target))
     elif target == "ios":
         print("Xcode project file bytes", ios(Path("build/iOS")))
+    elif target == "ios-app" and len(sys.argv) == 3:
+        print("Built app UIScene delegate", ios_app(Path(sys.argv[2])))
     else:
-        sys.exit("Expected tests, apk, aab or ios")
+        sys.exit("Expected tests, apk, aab, ios or ios-app <path/to/Game.app>")

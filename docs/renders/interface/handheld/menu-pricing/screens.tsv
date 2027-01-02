@@ -1,0 +1,469 @@
+size	scene	canvas	page	keys	primary	selected	touch	contrast	gap	wallet	day	account	toast	track	requires	payment	state	example	source
+568x320	menu-high	0.296	Menu	10	1	1	56.252	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 검토		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-menu-high.png
+568x320	menu-trial	0.296	Menu	10	1	1	56.252	5.448	17.000		192→144골드 · 수요 4명 · 목표 0개	보충 검토		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-menu-trial.png
+568x320	menu-reset	0.296	Menu	10	1	1	56.252	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 검토		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-menu-reset.png
+568x320	menu-manual	0.296	Supply	4	1	0	56.252	5.448	17.000		192→144골드 · 수요 4명 · 빵을 눌러 보충	가격 적용		144골드 / 되돌리기	가격 적용	Post goals	on	-	interface/ui-shift-menu-manual.png
+568x320	menu-together	0.296	Supply	4	1	1	56.252	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	함께 적용		144골드 / 되돌리기	함께 적용	Post goals	on	-	interface/ui-shift-menu-together.png
+568x320	menu-back	0.296	Menu	10	1	1	56.252	5.448	17.000		192→144골드 · 수요 4명 · 목표 0개	보충 검토		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-menu-back.png
+568x320	menu-reopened	0.296	Menu	10	1	1	56.252	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 검토		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-menu-reopened.png
+568x320	menu-applied	0.296	Growth	6	0	1	56.252	5.556	17.000	보유 23,456골드			딸기 케이크 144골드 · 목표 1개					-	interface/ui-shift-menu-applied.png
+568x320	menu-cash	0.296	Menu	9	1	1	56.252	5.808	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기				Post menu	on	-	interface/ui-shift-menu-cash.png
+568x320	menu-room	0.296	Menu	9	1	1	56.252	5.808	17.000		딸기 케이크 수요 7명 · 진열 공간 필요	적용하기				Post menu	on	-	interface/ui-shift-menu-room.png
+568x320	bid-edge-gap	0.296	Menu	12	1	1	56.252	5.448	17.000		192→144골드 · 수요 4명 · 재료비 26골드 부족	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-gap.png
+568x320	bid-edge-space	0.296	Menu	12	1	1	56.252	5.448	17.000		192→144골드 · 수요 3명 · 진열 공간 필요	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-space.png
+568x320	bid-edge-sample	0.296	Menu	12	1	1	56.252	5.448	17.000		16→12골드 · 수요 4명 · 무료 반죽으로 시작	적용하기		12골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-sample.png
+568x320	bid-edge-manual	0.296	Menu	12	1	1	56.252	5.448	17.000		192→144골드 · 수요 4명 · 직접 4개 굽기	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-manual.png
+568x320	bid-edge-stock	0.296	Menu	12	1	1	56.252	5.448	17.000		16→12골드 · 수요 3명 · 목표 0개	보충 검토		12골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-stock.png
+568x320	bid-edge-closing	0.296	Menu	12	1	1	56.252	5.448	17.000		내일 192→144골드 · 수요 5명 · 재료비 26골드 부족	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-closing.png
+568x320	bid-edge-multi	0.296	Menu	12	1	1	56.252	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-multi.png
+568x320	bid-edge-added	0.296	Menu	11	1	2	56.252	5.808	17.000			보충 검토				Post menu	on	-	interface/ui-shift-bid-edge-added.png
+568x320	bid-edge-cleared	0.296	Menu	12	1	1	56.252	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	적용하기		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-bid-edge-cleared.png
+568x320	bid-edge-live	0.296	Menu	12	1	1	56.252	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-live.png
+568x320	bid-edge-live-paid	0.296	Advice	8	1	0	56.252	5.556	17.000				딸기 케이크 144골드 · 목표 1개					-	interface/ui-shift-bid-edge-live-paid.png
+568x320	bid-edge-already	0.296	Menu	12	1	1	56.252	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-already.png
+568x320	bid-edge-already-paid	0.296	Advice	8	1	0	56.252	5.556	17.000				딸기 케이크 144골드 · 목표 1개					-	interface/ui-shift-bid-edge-already-paid.png
+568x320	bid-edge-normal	0.296	Menu	11	1	1	56.252	5.808	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기				Post menu	on	-	interface/ui-shift-bid-edge-normal.png
+568x320	bid-edge-normal-full	0.296	Menu	11	1	1	56.252	5.808	17.000		딸기 케이크 수요 7명 · 진열 공간 필요	적용하기				Post menu	on	-	interface/ui-shift-bid-edge-normal-full.png
+568x320	bid-rows-book	0.296	Book	11	0	1	56.252	5.808	17.000									-	interface/ui-shift-bid-rows-book.png
+568x320	bid-rows-menu	0.296	Menu	9	0	0	56.252	5.808	17.000			적용하기				Post menu	off	-	interface/ui-shift-bid-rows-menu.png
+568x320	bid-rows-pick	0.296	Menu	10	1	1	56.252	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	적용하기		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-bid-rows-pick.png
+568x320	bid-rows-quote	0.296	Menu	10	1	1	56.252	5.448	17.000		192→144골드 · 수요 4명 · 직접 4개 굽기	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-rows-quote.png
+568x320	bid-rows-revert	0.296	Menu	10	1	1	56.252	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	적용하기		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-bid-rows-revert.png
+568x320	bid-rows-cancel	0.296	Menu	10	1	1	56.252	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	적용하기		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-bid-rows-cancel.png
+568x320	bid-rows-priced	0.296	Growth	6	0	1	56.252	5.556	17.000	보유 23,456골드			딸기 케이크 144골드 · 목표 10개					-	interface/ui-shift-bid-rows-priced.png
+568x320	bid-rows-1-open	0.296	Supply	4	1	0	56.252	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	그대로 적용		수요 4명 / 144골드 보기	그대로 적용	Post goals	on	-	interface/ui-shift-bid-rows-1-open.png
+568x320	bid-rows-1-marked	0.296	Supply	4	1	1	56.252	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 적용		수요 4명 / 144골드 보기	보충 적용	Post goals	on	-	interface/ui-shift-bid-rows-1-marked.png
+568x320	bid-rows-both	0.296	Supply	4	1	1	56.252	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	함께 적용		144골드 / 되돌리기	함께 적용	Post goals	on	-	interface/ui-shift-bid-rows-both.png
+568x320	bid-rows-only	0.296	Supply	4	1	0	56.252	5.448	17.000		192→144골드 · 수요 4명 · 빵을 눌러 보충	가격 적용		144골드 / 되돌리기	가격 적용	Post goals	on	-	interface/ui-shift-bid-rows-only.png
+568x320	bid-rows-back	0.296	Menu	10	1	1	56.252	5.448	17.000		192→144골드 · 수요 4명 · 목표 0개	보충 검토		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-rows-back.png
+568x320	bid-rows-review	0.296	Supply	4	1	1	56.252	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	함께 적용		144골드 / 되돌리기	함께 적용	Post goals	on	-	interface/ui-shift-bid-rows-review.png
+568x320	bid-rows-confirmed	0.296	Growth	6	0	1	56.252	5.556	17.000	보유 23,456골드			딸기 케이크 144골드 · 목표 1개					-	interface/ui-shift-bid-rows-confirmed.png
+640x360	menu-high	0.333	Menu	10	1	1	56.333	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 검토		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-menu-high.png
+640x360	menu-trial	0.333	Menu	10	1	1	56.333	5.448	17.000		192→144골드 · 수요 4명 · 목표 0개	보충 검토		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-menu-trial.png
+640x360	menu-reset	0.333	Menu	10	1	1	56.333	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 검토		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-menu-reset.png
+640x360	menu-manual	0.333	Supply	4	1	0	56.333	5.448	17.000		192→144골드 · 수요 4명 · 빵을 눌러 보충	가격 적용		144골드 / 되돌리기	가격 적용	Post goals	on	-	interface/ui-shift-menu-manual.png
+640x360	menu-together	0.333	Supply	4	1	1	56.333	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	함께 적용		144골드 / 되돌리기	함께 적용	Post goals	on	-	interface/ui-shift-menu-together.png
+640x360	menu-back	0.333	Menu	10	1	1	56.333	5.448	17.000		192→144골드 · 수요 4명 · 목표 0개	보충 검토		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-menu-back.png
+640x360	menu-reopened	0.333	Menu	10	1	1	56.333	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 검토		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-menu-reopened.png
+640x360	menu-applied	0.333	Growth	6	0	1	56.333	5.556	17.000	보유 23,456골드			딸기 케이크 144골드 · 목표 1개					-	interface/ui-shift-menu-applied.png
+640x360	menu-cash	0.333	Menu	9	1	1	56.333	5.808	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기				Post menu	on	-	interface/ui-shift-menu-cash.png
+640x360	menu-room	0.333	Menu	9	1	1	56.333	5.808	17.000		딸기 케이크 수요 7명 · 진열 공간 필요	적용하기				Post menu	on	-	interface/ui-shift-menu-room.png
+640x360	bid-edge-gap	0.333	Menu	12	1	1	56.333	5.448	17.000		192→144골드 · 수요 4명 · 재료비 26골드 부족	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-gap.png
+640x360	bid-edge-space	0.333	Menu	12	1	1	56.333	5.448	17.000		192→144골드 · 수요 3명 · 진열 공간 필요	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-space.png
+640x360	bid-edge-sample	0.333	Menu	12	1	1	56.333	5.448	17.000		16→12골드 · 수요 4명 · 무료 반죽으로 시작	적용하기		12골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-sample.png
+640x360	bid-edge-manual	0.333	Menu	12	1	1	56.333	5.448	17.000		192→144골드 · 수요 4명 · 직접 4개 굽기	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-manual.png
+640x360	bid-edge-stock	0.333	Menu	12	1	1	56.333	5.448	17.000		16→12골드 · 수요 3명 · 목표 0개	보충 검토		12골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-stock.png
+640x360	bid-edge-closing	0.333	Menu	12	1	1	56.333	5.448	17.000		내일 192→144골드 · 수요 5명 · 재료비 26골드 부족	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-closing.png
+640x360	bid-edge-multi	0.333	Menu	12	1	1	56.333	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-multi.png
+640x360	bid-edge-added	0.333	Menu	11	1	2	56.333	5.808	17.000			보충 검토				Post menu	on	-	interface/ui-shift-bid-edge-added.png
+640x360	bid-edge-cleared	0.333	Menu	12	1	1	56.333	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	적용하기		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-bid-edge-cleared.png
+640x360	bid-edge-live	0.333	Menu	12	1	1	56.333	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-live.png
+640x360	bid-edge-live-paid	0.333	Advice	8	1	0	56.333	5.556	17.000				딸기 케이크 144골드 · 목표 1개					-	interface/ui-shift-bid-edge-live-paid.png
+640x360	bid-edge-already	0.333	Menu	12	1	1	56.333	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-already.png
+640x360	bid-edge-already-paid	0.333	Advice	8	1	0	56.333	5.556	17.000				딸기 케이크 144골드 · 목표 1개					-	interface/ui-shift-bid-edge-already-paid.png
+640x360	bid-edge-normal	0.333	Menu	11	1	1	56.333	5.808	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기				Post menu	on	-	interface/ui-shift-bid-edge-normal.png
+640x360	bid-edge-normal-full	0.333	Menu	11	1	1	56.333	5.808	17.000		딸기 케이크 수요 7명 · 진열 공간 필요	적용하기				Post menu	on	-	interface/ui-shift-bid-edge-normal-full.png
+640x360	bid-rows-book	0.333	Book	11	0	1	56.333	5.808	17.000									-	interface/ui-shift-bid-rows-book.png
+640x360	bid-rows-menu	0.333	Menu	9	0	0	56.333	5.808	17.000			적용하기				Post menu	off	-	interface/ui-shift-bid-rows-menu.png
+640x360	bid-rows-pick	0.333	Menu	10	1	1	56.333	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	적용하기		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-bid-rows-pick.png
+640x360	bid-rows-quote	0.333	Menu	10	1	1	56.333	5.448	17.000		192→144골드 · 수요 4명 · 직접 4개 굽기	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-rows-quote.png
+640x360	bid-rows-revert	0.333	Menu	10	1	1	56.333	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	적용하기		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-bid-rows-revert.png
+640x360	bid-rows-cancel	0.333	Menu	10	1	1	56.333	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	적용하기		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-bid-rows-cancel.png
+640x360	bid-rows-priced	0.333	Growth	6	0	1	56.333	5.556	17.000	보유 23,456골드			딸기 케이크 144골드 · 목표 10개					-	interface/ui-shift-bid-rows-priced.png
+640x360	bid-rows-1-open	0.333	Supply	4	1	0	56.333	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	그대로 적용		수요 4명 / 144골드 보기	그대로 적용	Post goals	on	-	interface/ui-shift-bid-rows-1-open.png
+640x360	bid-rows-1-marked	0.333	Supply	4	1	1	56.333	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 적용		수요 4명 / 144골드 보기	보충 적용	Post goals	on	-	interface/ui-shift-bid-rows-1-marked.png
+640x360	bid-rows-both	0.333	Supply	4	1	1	56.333	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	함께 적용		144골드 / 되돌리기	함께 적용	Post goals	on	-	interface/ui-shift-bid-rows-both.png
+640x360	bid-rows-only	0.333	Supply	4	1	0	56.333	5.448	17.000		192→144골드 · 수요 4명 · 빵을 눌러 보충	가격 적용		144골드 / 되돌리기	가격 적용	Post goals	on	-	interface/ui-shift-bid-rows-only.png
+640x360	bid-rows-back	0.333	Menu	10	1	1	56.333	5.448	17.000		192→144골드 · 수요 4명 · 목표 0개	보충 검토		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-rows-back.png
+640x360	bid-rows-review	0.333	Supply	4	1	1	56.333	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	함께 적용		144골드 / 되돌리기	함께 적용	Post goals	on	-	interface/ui-shift-bid-rows-review.png
+640x360	bid-rows-confirmed	0.333	Growth	6	0	1	56.333	5.556	17.000	보유 23,456골드			딸기 케이크 144골드 · 목표 1개					-	interface/ui-shift-bid-rows-confirmed.png
+852x393	menu-high	0.402	Menu	10	1	1	56.258	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 검토		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-menu-high.png
+852x393	menu-trial	0.402	Menu	10	1	1	56.258	5.448	17.000		192→144골드 · 수요 4명 · 목표 0개	보충 검토		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-menu-trial.png
+852x393	menu-reset	0.402	Menu	10	1	1	56.258	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 검토		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-menu-reset.png
+852x393	menu-manual	0.402	Supply	4	1	0	56.258	5.448	17.000		192→144골드 · 수요 4명 · 빵을 눌러 보충	가격 적용		144골드 / 되돌리기	가격 적용	Post goals	on	-	interface/ui-shift-menu-manual.png
+852x393	menu-together	0.402	Supply	4	1	1	56.258	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	함께 적용		144골드 / 되돌리기	함께 적용	Post goals	on	-	interface/ui-shift-menu-together.png
+852x393	menu-back	0.402	Menu	10	1	1	56.258	5.448	17.000		192→144골드 · 수요 4명 · 목표 0개	보충 검토		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-menu-back.png
+852x393	menu-reopened	0.402	Menu	10	1	1	56.258	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 검토		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-menu-reopened.png
+852x393	menu-applied	0.402	Growth	6	0	1	56.258	5.556	17.000	보유 23,456골드			딸기 케이크 144골드 · 목표 1개					-	interface/ui-shift-menu-applied.png
+852x393	menu-cash	0.402	Menu	9	1	1	56.258	5.808	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기				Post menu	on	-	interface/ui-shift-menu-cash.png
+852x393	menu-room	0.402	Menu	9	1	1	56.258	5.808	17.000		딸기 케이크 수요 7명 · 진열 공간 필요	적용하기				Post menu	on	-	interface/ui-shift-menu-room.png
+852x393	bid-edge-gap	0.402	Menu	12	1	1	56.258	5.448	17.000		192→144골드 · 수요 4명 · 재료비 26골드 부족	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-gap.png
+852x393	bid-edge-space	0.402	Menu	12	1	1	56.258	5.448	17.000		192→144골드 · 수요 3명 · 진열 공간 필요	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-space.png
+852x393	bid-edge-sample	0.402	Menu	12	1	1	56.258	5.448	17.000		16→12골드 · 수요 4명 · 무료 반죽으로 시작	적용하기		12골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-sample.png
+852x393	bid-edge-manual	0.402	Menu	12	1	1	56.258	5.448	17.000		192→144골드 · 수요 4명 · 직접 4개 굽기	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-manual.png
+852x393	bid-edge-stock	0.402	Menu	12	1	1	56.258	5.448	17.000		16→12골드 · 수요 3명 · 목표 0개	보충 검토		12골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-stock.png
+852x393	bid-edge-closing	0.402	Menu	12	1	1	56.258	5.448	17.000		내일 192→144골드 · 수요 5명 · 재료비 26골드 부족	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-closing.png
+852x393	bid-edge-multi	0.402	Menu	12	1	1	56.258	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-multi.png
+852x393	bid-edge-added	0.402	Menu	11	1	2	56.258	5.808	17.000			보충 검토				Post menu	on	-	interface/ui-shift-bid-edge-added.png
+852x393	bid-edge-cleared	0.402	Menu	12	1	1	56.258	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	적용하기		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-bid-edge-cleared.png
+852x393	bid-edge-live	0.402	Menu	12	1	1	56.258	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-live.png
+852x393	bid-edge-live-paid	0.402	Advice	8	1	0	56.258	5.556	17.000				딸기 케이크 144골드 · 목표 1개					-	interface/ui-shift-bid-edge-live-paid.png
+852x393	bid-edge-already	0.402	Menu	12	1	1	56.258	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-already.png
+852x393	bid-edge-already-paid	0.402	Advice	8	1	0	56.258	5.556	17.000				딸기 케이크 144골드 · 목표 1개					-	interface/ui-shift-bid-edge-already-paid.png
+852x393	bid-edge-normal	0.402	Menu	11	1	1	56.258	5.808	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기				Post menu	on	-	interface/ui-shift-bid-edge-normal.png
+852x393	bid-edge-normal-full	0.402	Menu	11	1	1	56.258	5.808	17.000		딸기 케이크 수요 7명 · 진열 공간 필요	적용하기				Post menu	on	-	interface/ui-shift-bid-edge-normal-full.png
+852x393	bid-rows-book	0.402	Book	11	0	1	56.258	5.808	17.000									-	interface/ui-shift-bid-rows-book.png
+852x393	bid-rows-menu	0.402	Menu	9	0	0	56.258	5.808	17.000			적용하기				Post menu	off	-	interface/ui-shift-bid-rows-menu.png
+852x393	bid-rows-pick	0.402	Menu	10	1	1	56.258	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	적용하기		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-bid-rows-pick.png
+852x393	bid-rows-quote	0.402	Menu	10	1	1	56.258	5.448	17.000		192→144골드 · 수요 4명 · 직접 4개 굽기	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-rows-quote.png
+852x393	bid-rows-revert	0.402	Menu	10	1	1	56.258	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	적용하기		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-bid-rows-revert.png
+852x393	bid-rows-cancel	0.402	Menu	10	1	1	56.258	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	적용하기		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-bid-rows-cancel.png
+852x393	bid-rows-priced	0.402	Growth	6	0	1	56.258	5.556	17.000	보유 23,456골드			딸기 케이크 144골드 · 목표 10개					-	interface/ui-shift-bid-rows-priced.png
+852x393	bid-rows-1-open	0.402	Supply	4	1	0	56.258	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	그대로 적용		수요 4명 / 144골드 보기	그대로 적용	Post goals	on	-	interface/ui-shift-bid-rows-1-open.png
+852x393	bid-rows-1-marked	0.402	Supply	4	1	1	56.258	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 적용		수요 4명 / 144골드 보기	보충 적용	Post goals	on	-	interface/ui-shift-bid-rows-1-marked.png
+852x393	bid-rows-both	0.402	Supply	4	1	1	56.258	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	함께 적용		144골드 / 되돌리기	함께 적용	Post goals	on	-	interface/ui-shift-bid-rows-both.png
+852x393	bid-rows-only	0.402	Supply	4	1	0	56.258	5.448	17.000		192→144골드 · 수요 4명 · 빵을 눌러 보충	가격 적용		144골드 / 되돌리기	가격 적용	Post goals	on	-	interface/ui-shift-bid-rows-only.png
+852x393	bid-rows-back	0.402	Menu	10	1	1	56.258	5.448	17.000		192→144골드 · 수요 4명 · 목표 0개	보충 검토		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-rows-back.png
+852x393	bid-rows-review	0.402	Supply	4	1	1	56.258	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	함께 적용		144골드 / 되돌리기	함께 적용	Post goals	on	-	interface/ui-shift-bid-rows-review.png
+852x393	bid-rows-confirmed	0.402	Growth	6	0	1	56.258	5.556	17.000	보유 23,456골드			딸기 케이크 144골드 · 목표 1개					-	interface/ui-shift-bid-rows-confirmed.png
+1136x640	menu-high	0.592	Menu	10	1	1	56.252	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 검토		수요 4명 / 144골드 보기		Post menu	on	메뉴판 | 딸기 케이크 예산 초과 · 192골드 수요 0명 | 보충 검토 | 수요 4명 | 144골드 보기 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 192 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-menu-high.png
+1136x640	menu-trial	0.592	Menu	10	1	1	56.252	5.448	17.000		192→144골드 · 수요 4명 · 목표 0개	보충 검토		144골드 / 되돌리기		Post menu	on	메뉴판 | 192→144골드 · 수요 4명 · 목표 0개 | 보충 검토 | 144골드 | 되돌리기 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 144 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-menu-trial.png
+1136x640	menu-reset	0.592	Menu	10	1	1	56.252	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 검토		수요 4명 / 144골드 보기		Post menu	on	메뉴판 | 딸기 케이크 예산 초과 · 192골드 수요 0명 | 보충 검토 | 수요 4명 | 144골드 보기 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 192 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-menu-reset.png
+1136x640	menu-manual	0.592	Supply	4	1	0	56.252	5.448	17.000		192→144골드 · 수요 4명 · 빵을 눌러 보충	가격 적용		144골드 / 되돌리기	가격 적용	Post goals	on	보충할 빵 | 192→144골드 · 수요 4명 · 빵을 눌러 보충 | 가격 적용 | 144골드 | 되돌리기 | 딸기 케이크 | 144 · 목표 0개	interface/ui-shift-menu-manual.png
+1136x640	menu-together	0.592	Supply	4	1	1	56.252	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	함께 적용		144골드 / 되돌리기	함께 적용	Post goals	on	보충할 빵 | 192→144골드 · 수요 4명 · 판매 이익 +472 | 함께 적용 | 144골드 | 되돌리기 | 딸기 케이크 | 144 · 목표 1개	interface/ui-shift-menu-together.png
+1136x640	menu-back	0.592	Menu	10	1	1	56.252	5.448	17.000		192→144골드 · 수요 4명 · 목표 0개	보충 검토		144골드 / 되돌리기		Post menu	on	메뉴판 | 192→144골드 · 수요 4명 · 목표 0개 | 보충 검토 | 144골드 | 되돌리기 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 144 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-menu-back.png
+1136x640	menu-reopened	0.592	Menu	10	1	1	56.252	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 검토		수요 4명 / 144골드 보기		Post menu	on	메뉴판 | 딸기 케이크 예산 초과 · 192골드 수요 0명 | 보충 검토 | 수요 4명 | 144골드 보기 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 192 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-menu-reopened.png
+1136x640	menu-applied	0.592	Growth	6	0	1	56.252	5.556	17.000	보유 23,456골드			딸기 케이크 144골드 · 목표 1개					우리 가게 키우기 | 보유 23,456골드 | 확장은 하루에 한 번이에요 | 증축  2/2 | 메뉴 1/7종 | 메뉴판 편집 | 알바  0/2 | 쿠키 · 계산 | 100 | 지점  0/2 | 역 앞점 · 식빵 | 채용 필요 | 알바 관리 | 지점 납품 | 딸기 케이크 144골드 · 목표 1개	interface/ui-shift-menu-applied.png
+1136x640	menu-cash	0.592	Menu	9	1	1	56.252	5.808	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기				Post menu	on	메뉴판 · 1/7종 | 딸기 케이크 수요 9명 · 재료비 26골드 부족 | 적용하기 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 120 · 목표 1개 | 식빵 | 7 · 목표 0개	interface/ui-shift-menu-cash.png
+1136x640	menu-room	0.592	Menu	9	1	1	56.252	5.808	17.000		딸기 케이크 수요 7명 · 진열 공간 필요	적용하기				Post menu	on	메뉴판 · 1/7종 | 딸기 케이크 수요 7명 · 진열 공간 필요 | 적용하기 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 120 · 목표 1개 | 식빵 | 7 · 목표 0개	interface/ui-shift-menu-room.png
+1136x640	bid-edge-gap	0.592	Menu	12	1	1	56.252	5.448	17.000		192→144골드 · 수요 4명 · 재료비 26골드 부족	적용하기		144골드 / 되돌리기		Post menu	on	메뉴판 | 192→144골드 · 수요 4명 · 재료비 26골드 부족 | 적용하기 | 144골드 | 되돌리기 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 144 · 목표 1개 | 우유 푸딩 | 10 · 목표 0개 | 바삭 쿠키 | 18 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-bid-edge-gap.png
+1136x640	bid-edge-space	0.592	Menu	12	1	1	56.252	5.448	17.000		192→144골드 · 수요 3명 · 진열 공간 필요	적용하기		144골드 / 되돌리기		Post menu	on	메뉴판 | 192→144골드 · 수요 3명 · 진열 공간 필요 | 적용하기 | 144골드 | 되돌리기 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 144 · 목표 1개 | 우유 푸딩 | 10 · 목표 0개 | 바삭 쿠키 | 18 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-bid-edge-space.png
+1136x640	bid-edge-sample	0.592	Menu	12	1	1	56.252	5.448	17.000		16→12골드 · 수요 4명 · 무료 반죽으로 시작	적용하기		12골드 / 되돌리기		Post menu	on	메뉴판 | 16→12골드 · 수요 4명 · 무료 반죽으로 시작 | 적용하기 | 12골드 | 되돌리기 | 치즈빵 | 12 · 목표 1개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 120 · 목표 0개 | 우유 푸딩 | 10 · 목표 0개 | 바삭 쿠키 | 18 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-bid-edge-sample.png
+1136x640	bid-edge-manual	0.592	Menu	12	1	1	56.252	5.448	17.000		192→144골드 · 수요 4명 · 직접 4개 굽기	적용하기		144골드 / 되돌리기		Post menu	on	메뉴판 | 192→144골드 · 수요 4명 · 직접 4개 굽기 | 적용하기 | 144골드 | 되돌리기 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 144 · 목표 1개 | 우유 푸딩 | 10 · 목표 0개 | 바삭 쿠키 | 18 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-bid-edge-manual.png
+1136x640	bid-edge-stock	0.592	Menu	12	1	1	56.252	5.448	17.000		16→12골드 · 수요 3명 · 목표 0개	보충 검토		12골드 / 되돌리기		Post menu	on	메뉴판 | 16→12골드 · 수요 3명 · 목표 0개 | 보충 검토 | 12골드 | 되돌리기 | 치즈빵 | 12 · 목표 0개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 120 · 목표 0개 | 우유 푸딩 | 10 · 목표 0개 | 바삭 쿠키 | 18 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-bid-edge-stock.png
+1136x640	bid-edge-closing	0.592	Menu	12	1	1	56.252	5.448	17.000		내일 192→144골드 · 수요 5명 · 재료비 26골드 부족	적용하기		144골드 / 되돌리기		Post menu	on	메뉴판 | 내일 192→144골드 · 수요 5명 · 재료비 26골드 부족 | 적용하기 | 144골드 | 되돌리기 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 144 · 목표 1개 | 우유 푸딩 | 10 · 목표 0개 | 바삭 쿠키 | 18 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-bid-edge-closing.png
+1136x640	bid-edge-multi	0.592	Menu	12	1	1	56.252	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	적용하기		144골드 / 되돌리기		Post menu	on	메뉴판 | 192→144골드 · 수요 4명 · 판매 이익 +472 | 적용하기 | 144골드 | 되돌리기 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 144 · 목표 1개 | 우유 푸딩 | 10 · 목표 0개 | 바삭 쿠키 | 18 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-bid-edge-multi.png
+1136x640	bid-edge-added	0.592	Menu	11	1	2	56.252	5.808	17.000			보충 검토				Post menu	on	메뉴판 · 2/7종 | 판매 최대 5→0명 · 이익 0 (-42) · 1종 목표 0개 | 보충 검토 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 192 · 목표 1개 | 우유 푸딩 | 10 · 목표 0개 | 바삭 쿠키 | 18 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-bid-edge-added.png
+1136x640	bid-edge-cleared	0.592	Menu	12	1	1	56.252	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	적용하기		수요 4명 / 144골드 보기		Post menu	on	메뉴판 | 딸기 케이크 예산 초과 · 192골드 수요 0명 | 적용하기 | 수요 4명 | 144골드 보기 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 192 · 목표 1개 | 우유 푸딩 | 10 · 목표 0개 | 바삭 쿠키 | 18 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-bid-edge-cleared.png
+1136x640	bid-edge-live	0.592	Menu	12	1	1	56.252	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	적용하기		144골드 / 되돌리기		Post menu	on	메뉴판 | 192→144골드 · 수요 4명 · 판매 이익 +472 | 적용하기 | 144골드 | 되돌리기 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 144 · 목표 1개 | 우유 푸딩 | 10 · 목표 0개 | 바삭 쿠키 | 18 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-bid-edge-live.png
+1136x640	bid-edge-live-paid	0.592	Advice	8	1	0	56.252	5.556	17.000				딸기 케이크 144골드 · 목표 1개					가게 한눈에 | 손님 반응 | 0/4명 | 메뉴판 | 치즈빵 품절 · 지금 한 판 구워요. | 지금 | 주문 3건 중 3건 부족 · 분당 0골드 | 오늘 | 매출 0골드 · 이익 0골드 | 투자 | 다음 영업일부터 손님 2명 추가 · 우유 세트 | 단골 편지 | 투자 비교 | 추천 딸기 케이크 | 재료 담기 | 테이블 30골드 | 딸기 케이크 144골드 · 목표 1개	interface/ui-shift-bid-edge-live-paid.png
+1136x640	bid-edge-already	0.592	Menu	12	1	1	56.252	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	적용하기		144골드 / 되돌리기		Post menu	on	메뉴판 | 192→144골드 · 수요 4명 · 판매 이익 +472 | 적용하기 | 144골드 | 되돌리기 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 144 · 목표 1개 | 우유 푸딩 | 10 · 목표 0개 | 바삭 쿠키 | 18 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-bid-edge-already.png
+1136x640	bid-edge-already-paid	0.592	Advice	8	1	0	56.252	5.556	17.000				딸기 케이크 144골드 · 목표 1개					가게 한눈에 | 손님 반응 | 0/4명 | 메뉴판 | 딸기 케이크 값이 예산을 넘어요. | 지금 | 주문 2건 중 2건 부족 · 분당 0골드 | 오늘 | 매출 0골드 · 이익 0골드 | 투자 | 다음 영업일부터 손님 2명 추가 · 우유 세트 | 단골 편지 | 투자 비교 | 추천 딸기 케이크 | 가격 비교 | 테이블 30골드 | 딸기 케이크 144골드 · 목표 1개	interface/ui-shift-bid-edge-already-paid.png
+1136x640	bid-edge-normal	0.592	Menu	11	1	1	56.252	5.808	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기				Post menu	on	메뉴판 · 1/7종 | 딸기 케이크 수요 9명 · 재료비 26골드 부족 | 적용하기 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 120 · 목표 1개 | 우유 푸딩 | 10 · 목표 0개 | 바삭 쿠키 | 18 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-bid-edge-normal.png
+1136x640	bid-edge-normal-full	0.592	Menu	11	1	1	56.252	5.808	17.000		딸기 케이크 수요 7명 · 진열 공간 필요	적용하기				Post menu	on	메뉴판 · 1/7종 | 딸기 케이크 수요 7명 · 진열 공간 필요 | 적용하기 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 120 · 목표 1개 | 우유 푸딩 | 10 · 목표 0개 | 바삭 쿠키 | 18 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-bid-edge-normal-full.png
+1136x640	bid-rows-book	0.592	Book	11	0	1	56.252	5.808	17.000									메뉴와 가격 | 빵을 눌러 가격과 목표 재고를 정해요. | 미리 준비 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 192 · 목표 10개 | 숨은 레시피 | 우유 힌트 | 숨은 레시피 | 밀가루 힌트 | 식빵 | 7 · 목표 0개	interface/ui-shift-bid-rows-book.png
+1136x640	bid-rows-menu	0.592	Menu	9	0	0	56.252	5.808	17.000			적용하기				Post menu	off	메뉴판 · 기본 | 최대 7종 · 빵을 골라 이익을 비교해요. | 적용하기 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 192 · 목표 10개 | 식빵 | 7 · 목표 0개	interface/ui-shift-bid-rows-menu.png
+1136x640	bid-rows-pick	0.592	Menu	10	1	1	56.252	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	적용하기		수요 4명 / 144골드 보기		Post menu	on	메뉴판 | 딸기 케이크 예산 초과 · 192골드 수요 0명 | 적용하기 | 수요 4명 | 144골드 보기 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 192 · 목표 10개 | 식빵 | 7 · 목표 0개	interface/ui-shift-bid-rows-pick.png
+1136x640	bid-rows-quote	0.592	Menu	10	1	1	56.252	5.448	17.000		192→144골드 · 수요 4명 · 직접 4개 굽기	적용하기		144골드 / 되돌리기		Post menu	on	메뉴판 | 192→144골드 · 수요 4명 · 직접 4개 굽기 | 적용하기 | 144골드 | 되돌리기 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 144 · 목표 10개 | 식빵 | 7 · 목표 0개	interface/ui-shift-bid-rows-quote.png
+1136x640	bid-rows-revert	0.592	Menu	10	1	1	56.252	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	적용하기		수요 4명 / 144골드 보기		Post menu	on	메뉴판 | 딸기 케이크 예산 초과 · 192골드 수요 0명 | 적용하기 | 수요 4명 | 144골드 보기 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 192 · 목표 10개 | 식빵 | 7 · 목표 0개	interface/ui-shift-bid-rows-revert.png
+1136x640	bid-rows-cancel	0.592	Menu	10	1	1	56.252	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	적용하기		수요 4명 / 144골드 보기		Post menu	on	메뉴판 | 딸기 케이크 예산 초과 · 192골드 수요 0명 | 적용하기 | 수요 4명 | 144골드 보기 | 치즈빵 | 10 · 목표 3개 | 크루아상 | 18 · 목표 2개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 192 · 목표 10개 | 식빵 | 7 · 목표 0개	interface/ui-shift-bid-rows-cancel.png
+1136x640	bid-rows-priced	0.592	Growth	6	0	1	56.252	5.556	17.000	보유 23,456골드			딸기 케이크 144골드 · 목표 10개					우리 가게 키우기 | 보유 23,456골드 | 확장은 하루에 한 번이에요 | 증축  2/2 | 메뉴 1/7종 | 메뉴판 편집 | 알바  0/2 | 쿠키 · 계산 | 100 | 지점  0/2 | 역 앞점 · 식빵 | 채용 필요 | 알바 관리 | 지점 납품 | 딸기 케이크 144골드 · 목표 10개	interface/ui-shift-bid-rows-priced.png
+1136x640	bid-rows-1-open	0.592	Supply	4	1	0	56.252	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	그대로 적용		수요 4명 / 144골드 보기	그대로 적용	Post goals	on	보충할 빵 | 딸기 케이크 예산 초과 · 192골드 수요 0명 | 그대로 적용 | 수요 4명 | 144골드 보기 | 딸기 케이크 | 192 · 목표 0개	interface/ui-shift-bid-rows-1-open.png
+1136x640	bid-rows-1-marked	0.592	Supply	4	1	1	56.252	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 적용		수요 4명 / 144골드 보기	보충 적용	Post goals	on	보충할 빵 | 딸기 케이크 예산 초과 · 192골드 수요 0명 | 보충 적용 | 수요 4명 | 144골드 보기 | 딸기 케이크 | 192 · 목표 1개	interface/ui-shift-bid-rows-1-marked.png
+1136x640	bid-rows-both	0.592	Supply	4	1	1	56.252	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	함께 적용		144골드 / 되돌리기	함께 적용	Post goals	on	보충할 빵 | 192→144골드 · 수요 4명 · 판매 이익 +472 | 함께 적용 | 144골드 | 되돌리기 | 딸기 케이크 | 144 · 목표 1개	interface/ui-shift-bid-rows-both.png
+1136x640	bid-rows-only	0.592	Supply	4	1	0	56.252	5.448	17.000		192→144골드 · 수요 4명 · 빵을 눌러 보충	가격 적용		144골드 / 되돌리기	가격 적용	Post goals	on	보충할 빵 | 192→144골드 · 수요 4명 · 빵을 눌러 보충 | 가격 적용 | 144골드 | 되돌리기 | 딸기 케이크 | 144 · 목표 0개	interface/ui-shift-bid-rows-only.png
+1136x640	bid-rows-back	0.592	Menu	10	1	1	56.252	5.448	17.000		192→144골드 · 수요 4명 · 목표 0개	보충 검토		144골드 / 되돌리기		Post menu	on	메뉴판 | 192→144골드 · 수요 4명 · 목표 0개 | 보충 검토 | 144골드 | 되돌리기 | 치즈빵 | 10 · 목표 0개 | 크루아상 | 18 · 목표 0개 | 멜론빵 | 30 · 목표 0개 | 바게트 | 48 · 목표 0개 | 초코 도넛 | 75 · 목표 0개 | 딸기 케이크 | 144 · 목표 0개 | 식빵 | 7 · 목표 0개	interface/ui-shift-bid-rows-back.png
+1136x640	bid-rows-review	0.592	Supply	4	1	1	56.252	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	함께 적용		144골드 / 되돌리기	함께 적용	Post goals	on	보충할 빵 | 192→144골드 · 수요 4명 · 판매 이익 +472 | 함께 적용 | 144골드 | 되돌리기 | 딸기 케이크 | 144 · 목표 1개	interface/ui-shift-bid-rows-review.png
+1136x640	bid-rows-confirmed	0.592	Growth	6	0	1	56.252	5.556	17.000	보유 23,456골드			딸기 케이크 144골드 · 목표 1개					우리 가게 키우기 | 보유 23,456골드 | 확장은 하루에 한 번이에요 | 증축  2/2 | 메뉴 1/7종 | 메뉴판 편집 | 알바  0/2 | 쿠키 · 계산 | 100 | 지점  0/2 | 역 앞점 · 식빵 | 채용 필요 | 알바 관리 | 지점 납품 | 딸기 케이크 144골드 · 목표 1개	interface/ui-shift-bid-rows-confirmed.png
+1334x750	menu-high	0.695	Menu	10	1	1	56.264	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 검토		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-menu-high.png
+1334x750	menu-trial	0.695	Menu	10	1	1	56.264	5.448	17.000		192→144골드 · 수요 4명 · 목표 0개	보충 검토		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-menu-trial.png
+1334x750	menu-reset	0.695	Menu	10	1	1	56.264	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 검토		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-menu-reset.png
+1334x750	menu-manual	0.695	Supply	4	1	0	56.264	5.448	17.000		192→144골드 · 수요 4명 · 빵을 눌러 보충	가격 적용		144골드 / 되돌리기	가격 적용	Post goals	on	-	interface/ui-shift-menu-manual.png
+1334x750	menu-together	0.695	Supply	4	1	1	56.264	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	함께 적용		144골드 / 되돌리기	함께 적용	Post goals	on	-	interface/ui-shift-menu-together.png
+1334x750	menu-back	0.695	Menu	10	1	1	56.264	5.448	17.000		192→144골드 · 수요 4명 · 목표 0개	보충 검토		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-menu-back.png
+1334x750	menu-reopened	0.695	Menu	10	1	1	56.264	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 검토		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-menu-reopened.png
+1334x750	menu-applied	0.695	Growth	6	0	1	56.264	5.556	17.000	보유 23,456골드			딸기 케이크 144골드 · 목표 1개					-	interface/ui-shift-menu-applied.png
+1334x750	menu-cash	0.695	Menu	9	1	1	56.264	5.808	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기				Post menu	on	-	interface/ui-shift-menu-cash.png
+1334x750	menu-room	0.695	Menu	9	1	1	56.264	5.808	17.000		딸기 케이크 수요 7명 · 진열 공간 필요	적용하기				Post menu	on	-	interface/ui-shift-menu-room.png
+1334x750	bid-edge-gap	0.695	Menu	12	1	1	56.264	5.448	17.000		192→144골드 · 수요 4명 · 재료비 26골드 부족	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-gap.png
+1334x750	bid-edge-space	0.695	Menu	12	1	1	56.264	5.448	17.000		192→144골드 · 수요 3명 · 진열 공간 필요	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-space.png
+1334x750	bid-edge-sample	0.695	Menu	12	1	1	56.264	5.448	17.000		16→12골드 · 수요 4명 · 무료 반죽으로 시작	적용하기		12골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-sample.png
+1334x750	bid-edge-manual	0.695	Menu	12	1	1	56.264	5.448	17.000		192→144골드 · 수요 4명 · 직접 4개 굽기	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-manual.png
+1334x750	bid-edge-stock	0.695	Menu	12	1	1	56.264	5.448	17.000		16→12골드 · 수요 3명 · 목표 0개	보충 검토		12골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-stock.png
+1334x750	bid-edge-closing	0.695	Menu	12	1	1	56.264	5.448	17.000		내일 192→144골드 · 수요 5명 · 재료비 26골드 부족	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-closing.png
+1334x750	bid-edge-multi	0.695	Menu	12	1	1	56.264	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-multi.png
+1334x750	bid-edge-added	0.695	Menu	11	1	2	56.264	5.808	17.000			보충 검토				Post menu	on	-	interface/ui-shift-bid-edge-added.png
+1334x750	bid-edge-cleared	0.695	Menu	12	1	1	56.264	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	적용하기		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-bid-edge-cleared.png
+1334x750	bid-edge-live	0.695	Menu	12	1	1	56.264	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-live.png
+1334x750	bid-edge-live-paid	0.695	Advice	8	1	0	56.264	5.556	17.000				딸기 케이크 144골드 · 목표 1개					-	interface/ui-shift-bid-edge-live-paid.png
+1334x750	bid-edge-already	0.695	Menu	12	1	1	56.264	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-already.png
+1334x750	bid-edge-already-paid	0.695	Advice	8	1	0	56.264	5.556	17.000				딸기 케이크 144골드 · 목표 1개					-	interface/ui-shift-bid-edge-already-paid.png
+1334x750	bid-edge-normal	0.695	Menu	11	1	1	56.264	5.808	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기				Post menu	on	-	interface/ui-shift-bid-edge-normal.png
+1334x750	bid-edge-normal-full	0.695	Menu	11	1	1	56.264	5.808	17.000		딸기 케이크 수요 7명 · 진열 공간 필요	적용하기				Post menu	on	-	interface/ui-shift-bid-edge-normal-full.png
+1334x750	bid-rows-book	0.695	Book	11	0	1	56.264	5.808	17.000									-	interface/ui-shift-bid-rows-book.png
+1334x750	bid-rows-menu	0.695	Menu	9	0	0	56.264	5.808	17.000			적용하기				Post menu	off	-	interface/ui-shift-bid-rows-menu.png
+1334x750	bid-rows-pick	0.695	Menu	10	1	1	56.264	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	적용하기		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-bid-rows-pick.png
+1334x750	bid-rows-quote	0.695	Menu	10	1	1	56.264	5.448	17.000		192→144골드 · 수요 4명 · 직접 4개 굽기	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-rows-quote.png
+1334x750	bid-rows-revert	0.695	Menu	10	1	1	56.264	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	적용하기		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-bid-rows-revert.png
+1334x750	bid-rows-cancel	0.695	Menu	10	1	1	56.264	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	적용하기		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-bid-rows-cancel.png
+1334x750	bid-rows-priced	0.695	Growth	6	0	1	56.264	5.556	17.000	보유 23,456골드			딸기 케이크 144골드 · 목표 10개					-	interface/ui-shift-bid-rows-priced.png
+1334x750	bid-rows-1-open	0.695	Supply	4	1	0	56.264	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	그대로 적용		수요 4명 / 144골드 보기	그대로 적용	Post goals	on	-	interface/ui-shift-bid-rows-1-open.png
+1334x750	bid-rows-1-marked	0.695	Supply	4	1	1	56.264	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 적용		수요 4명 / 144골드 보기	보충 적용	Post goals	on	-	interface/ui-shift-bid-rows-1-marked.png
+1334x750	bid-rows-both	0.695	Supply	4	1	1	56.264	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	함께 적용		144골드 / 되돌리기	함께 적용	Post goals	on	-	interface/ui-shift-bid-rows-both.png
+1334x750	bid-rows-only	0.695	Supply	4	1	0	56.264	5.448	17.000		192→144골드 · 수요 4명 · 빵을 눌러 보충	가격 적용		144골드 / 되돌리기	가격 적용	Post goals	on	-	interface/ui-shift-bid-rows-only.png
+1334x750	bid-rows-back	0.695	Menu	10	1	1	56.264	5.448	17.000		192→144골드 · 수요 4명 · 목표 0개	보충 검토		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-rows-back.png
+1334x750	bid-rows-review	0.695	Supply	4	1	1	56.264	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	함께 적용		144골드 / 되돌리기	함께 적용	Post goals	on	-	interface/ui-shift-bid-rows-review.png
+1334x750	bid-rows-confirmed	0.695	Growth	6	0	1	56.264	5.556	17.000	보유 23,456골드			딸기 케이크 144골드 · 목표 1개					-	interface/ui-shift-bid-rows-confirmed.png
+1792x828	menu-high	0.846	Menu	10	1	1	56.253	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 검토		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-menu-high.png
+1792x828	menu-trial	0.846	Menu	10	1	1	56.253	5.448	17.000		192→144골드 · 수요 4명 · 목표 0개	보충 검토		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-menu-trial.png
+1792x828	menu-reset	0.846	Menu	10	1	1	56.253	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 검토		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-menu-reset.png
+1792x828	menu-manual	0.846	Supply	4	1	0	56.253	5.448	17.000		192→144골드 · 수요 4명 · 빵을 눌러 보충	가격 적용		144골드 / 되돌리기	가격 적용	Post goals	on	-	interface/ui-shift-menu-manual.png
+1792x828	menu-together	0.846	Supply	4	1	1	56.253	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	함께 적용		144골드 / 되돌리기	함께 적용	Post goals	on	-	interface/ui-shift-menu-together.png
+1792x828	menu-back	0.846	Menu	10	1	1	56.253	5.448	17.000		192→144골드 · 수요 4명 · 목표 0개	보충 검토		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-menu-back.png
+1792x828	menu-reopened	0.846	Menu	10	1	1	56.253	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 검토		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-menu-reopened.png
+1792x828	menu-applied	0.846	Growth	6	0	1	56.253	5.556	17.000	보유 23,456골드			딸기 케이크 144골드 · 목표 1개					-	interface/ui-shift-menu-applied.png
+1792x828	menu-cash	0.846	Menu	9	1	1	56.253	5.808	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기				Post menu	on	-	interface/ui-shift-menu-cash.png
+1792x828	menu-room	0.846	Menu	9	1	1	56.253	5.808	17.000		딸기 케이크 수요 7명 · 진열 공간 필요	적용하기				Post menu	on	-	interface/ui-shift-menu-room.png
+1792x828	bid-edge-gap	0.846	Menu	12	1	1	56.253	5.448	17.000		192→144골드 · 수요 4명 · 재료비 26골드 부족	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-gap.png
+1792x828	bid-edge-space	0.846	Menu	12	1	1	56.253	5.448	17.000		192→144골드 · 수요 3명 · 진열 공간 필요	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-space.png
+1792x828	bid-edge-sample	0.846	Menu	12	1	1	56.253	5.448	17.000		16→12골드 · 수요 4명 · 무료 반죽으로 시작	적용하기		12골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-sample.png
+1792x828	bid-edge-manual	0.846	Menu	12	1	1	56.253	5.448	17.000		192→144골드 · 수요 4명 · 직접 4개 굽기	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-manual.png
+1792x828	bid-edge-stock	0.846	Menu	12	1	1	56.253	5.448	17.000		16→12골드 · 수요 3명 · 목표 0개	보충 검토		12골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-stock.png
+1792x828	bid-edge-closing	0.846	Menu	12	1	1	56.253	5.448	17.000		내일 192→144골드 · 수요 5명 · 재료비 26골드 부족	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-closing.png
+1792x828	bid-edge-multi	0.846	Menu	12	1	1	56.253	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-multi.png
+1792x828	bid-edge-added	0.846	Menu	11	1	2	56.253	5.808	17.000			보충 검토				Post menu	on	-	interface/ui-shift-bid-edge-added.png
+1792x828	bid-edge-cleared	0.846	Menu	12	1	1	56.253	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	적용하기		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-bid-edge-cleared.png
+1792x828	bid-edge-live	0.846	Menu	12	1	1	56.253	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-live.png
+1792x828	bid-edge-live-paid	0.846	Advice	8	1	0	56.253	5.556	17.000				딸기 케이크 144골드 · 목표 1개					-	interface/ui-shift-bid-edge-live-paid.png
+1792x828	bid-edge-already	0.846	Menu	12	1	1	56.253	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-already.png
+1792x828	bid-edge-already-paid	0.846	Advice	8	1	0	56.253	5.556	17.000				딸기 케이크 144골드 · 목표 1개					-	interface/ui-shift-bid-edge-already-paid.png
+1792x828	bid-edge-normal	0.846	Menu	11	1	1	56.253	5.808	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기				Post menu	on	-	interface/ui-shift-bid-edge-normal.png
+1792x828	bid-edge-normal-full	0.846	Menu	11	1	1	56.253	5.808	17.000		딸기 케이크 수요 7명 · 진열 공간 필요	적용하기				Post menu	on	-	interface/ui-shift-bid-edge-normal-full.png
+1792x828	bid-rows-book	0.846	Book	11	0	1	56.253	5.808	17.000									-	interface/ui-shift-bid-rows-book.png
+1792x828	bid-rows-menu	0.846	Menu	9	0	0	56.253	5.808	17.000			적용하기				Post menu	off	-	interface/ui-shift-bid-rows-menu.png
+1792x828	bid-rows-pick	0.846	Menu	10	1	1	56.253	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	적용하기		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-bid-rows-pick.png
+1792x828	bid-rows-quote	0.846	Menu	10	1	1	56.253	5.448	17.000		192→144골드 · 수요 4명 · 직접 4개 굽기	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-rows-quote.png
+1792x828	bid-rows-revert	0.846	Menu	10	1	1	56.253	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	적용하기		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-bid-rows-revert.png
+1792x828	bid-rows-cancel	0.846	Menu	10	1	1	56.253	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	적용하기		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-bid-rows-cancel.png
+1792x828	bid-rows-priced	0.846	Growth	6	0	1	56.253	5.556	17.000	보유 23,456골드			딸기 케이크 144골드 · 목표 10개					-	interface/ui-shift-bid-rows-priced.png
+1792x828	bid-rows-1-open	0.846	Supply	4	1	0	56.253	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	그대로 적용		수요 4명 / 144골드 보기	그대로 적용	Post goals	on	-	interface/ui-shift-bid-rows-1-open.png
+1792x828	bid-rows-1-marked	0.846	Supply	4	1	1	56.253	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 적용		수요 4명 / 144골드 보기	보충 적용	Post goals	on	-	interface/ui-shift-bid-rows-1-marked.png
+1792x828	bid-rows-both	0.846	Supply	4	1	1	56.253	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	함께 적용		144골드 / 되돌리기	함께 적용	Post goals	on	-	interface/ui-shift-bid-rows-both.png
+1792x828	bid-rows-only	0.846	Supply	4	1	0	56.253	5.448	17.000		192→144골드 · 수요 4명 · 빵을 눌러 보충	가격 적용		144골드 / 되돌리기	가격 적용	Post goals	on	-	interface/ui-shift-bid-rows-only.png
+1792x828	bid-rows-back	0.846	Menu	10	1	1	56.253	5.448	17.000		192→144골드 · 수요 4명 · 목표 0개	보충 검토		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-rows-back.png
+1792x828	bid-rows-review	0.846	Supply	4	1	1	56.253	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	함께 적용		144골드 / 되돌리기	함께 적용	Post goals	on	-	interface/ui-shift-bid-rows-review.png
+1792x828	bid-rows-confirmed	0.846	Growth	6	0	1	56.253	5.556	17.000	보유 23,456골드			딸기 케이크 144골드 · 목표 1개					-	interface/ui-shift-bid-rows-confirmed.png
+1920x1080	menu-high	1.000	Menu	10	1	1	56.000	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 검토		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-menu-high.png
+1920x1080	menu-trial	1.000	Menu	10	1	1	56.000	5.448	17.000		192→144골드 · 수요 4명 · 목표 0개	보충 검토		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-menu-trial.png
+1920x1080	menu-reset	1.000	Menu	10	1	1	56.000	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 검토		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-menu-reset.png
+1920x1080	menu-manual	1.000	Supply	4	1	0	56.000	5.448	17.000		192→144골드 · 수요 4명 · 빵을 눌러 보충	가격 적용		144골드 / 되돌리기	가격 적용	Post goals	on	-	interface/ui-shift-menu-manual.png
+1920x1080	menu-together	1.000	Supply	4	1	1	56.000	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	함께 적용		144골드 / 되돌리기	함께 적용	Post goals	on	-	interface/ui-shift-menu-together.png
+1920x1080	menu-back	1.000	Menu	10	1	1	56.000	5.448	17.000		192→144골드 · 수요 4명 · 목표 0개	보충 검토		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-menu-back.png
+1920x1080	menu-reopened	1.000	Menu	10	1	1	56.000	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 검토		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-menu-reopened.png
+1920x1080	menu-applied	1.000	Growth	6	0	1	56.000	7.725	17.000	보유 23,456골드			딸기 케이크 144골드 · 목표 1개					-	interface/ui-shift-menu-applied.png
+1920x1080	menu-cash	1.000	Menu	9	1	1	56.000	5.808	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기				Post menu	on	-	interface/ui-shift-menu-cash.png
+1920x1080	menu-room	1.000	Menu	9	1	1	56.000	5.808	17.000		딸기 케이크 수요 7명 · 진열 공간 필요	적용하기				Post menu	on	-	interface/ui-shift-menu-room.png
+1920x1080	bid-edge-gap	1.000	Menu	12	1	1	56.000	5.448	17.000		192→144골드 · 수요 4명 · 재료비 26골드 부족	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-gap.png
+1920x1080	bid-edge-space	1.000	Menu	12	1	1	56.000	5.448	17.000		192→144골드 · 수요 3명 · 진열 공간 필요	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-space.png
+1920x1080	bid-edge-sample	1.000	Menu	12	1	1	56.000	5.448	17.000		16→12골드 · 수요 4명 · 무료 반죽으로 시작	적용하기		12골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-sample.png
+1920x1080	bid-edge-manual	1.000	Menu	12	1	1	56.000	5.448	17.000		192→144골드 · 수요 4명 · 직접 4개 굽기	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-manual.png
+1920x1080	bid-edge-stock	1.000	Menu	12	1	1	56.000	5.448	17.000		16→12골드 · 수요 3명 · 목표 0개	보충 검토		12골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-stock.png
+1920x1080	bid-edge-closing	1.000	Menu	12	1	1	56.000	5.448	17.000		내일 192→144골드 · 수요 5명 · 재료비 26골드 부족	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-closing.png
+1920x1080	bid-edge-multi	1.000	Menu	12	1	1	56.000	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-multi.png
+1920x1080	bid-edge-added	1.000	Menu	11	1	2	56.000	5.808	17.000			보충 검토				Post menu	on	-	interface/ui-shift-bid-edge-added.png
+1920x1080	bid-edge-cleared	1.000	Menu	12	1	1	56.000	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	적용하기		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-bid-edge-cleared.png
+1920x1080	bid-edge-live	1.000	Menu	12	1	1	56.000	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-live.png
+1920x1080	bid-edge-live-paid	1.000	Advice	8	1	0	56.000	5.808	17.000				딸기 케이크 144골드 · 목표 1개					-	interface/ui-shift-bid-edge-live-paid.png
+1920x1080	bid-edge-already	1.000	Menu	12	1	1	56.000	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-already.png
+1920x1080	bid-edge-already-paid	1.000	Advice	8	1	0	56.000	5.808	17.000				딸기 케이크 144골드 · 목표 1개					-	interface/ui-shift-bid-edge-already-paid.png
+1920x1080	bid-edge-normal	1.000	Menu	11	1	1	56.000	5.808	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기				Post menu	on	-	interface/ui-shift-bid-edge-normal.png
+1920x1080	bid-edge-normal-full	1.000	Menu	11	1	1	56.000	5.808	17.000		딸기 케이크 수요 7명 · 진열 공간 필요	적용하기				Post menu	on	-	interface/ui-shift-bid-edge-normal-full.png
+1920x1080	bid-rows-book	1.000	Book	11	0	1	56.000	5.808	17.000									-	interface/ui-shift-bid-rows-book.png
+1920x1080	bid-rows-menu	1.000	Menu	9	0	0	56.000	5.808	17.000			적용하기				Post menu	off	-	interface/ui-shift-bid-rows-menu.png
+1920x1080	bid-rows-pick	1.000	Menu	10	1	1	56.000	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	적용하기		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-bid-rows-pick.png
+1920x1080	bid-rows-quote	1.000	Menu	10	1	1	56.000	5.448	17.000		192→144골드 · 수요 4명 · 직접 4개 굽기	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-rows-quote.png
+1920x1080	bid-rows-revert	1.000	Menu	10	1	1	56.000	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	적용하기		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-bid-rows-revert.png
+1920x1080	bid-rows-cancel	1.000	Menu	10	1	1	56.000	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	적용하기		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-bid-rows-cancel.png
+1920x1080	bid-rows-priced	1.000	Growth	6	0	1	56.000	7.807	17.000	보유 23,456골드			딸기 케이크 144골드 · 목표 10개					-	interface/ui-shift-bid-rows-priced.png
+1920x1080	bid-rows-1-open	1.000	Supply	4	1	0	56.000	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	그대로 적용		수요 4명 / 144골드 보기	그대로 적용	Post goals	on	-	interface/ui-shift-bid-rows-1-open.png
+1920x1080	bid-rows-1-marked	1.000	Supply	4	1	1	56.000	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 적용		수요 4명 / 144골드 보기	보충 적용	Post goals	on	-	interface/ui-shift-bid-rows-1-marked.png
+1920x1080	bid-rows-both	1.000	Supply	4	1	1	56.000	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	함께 적용		144골드 / 되돌리기	함께 적용	Post goals	on	-	interface/ui-shift-bid-rows-both.png
+1920x1080	bid-rows-only	1.000	Supply	4	1	0	56.000	5.448	17.000		192→144골드 · 수요 4명 · 빵을 눌러 보충	가격 적용		144골드 / 되돌리기	가격 적용	Post goals	on	-	interface/ui-shift-bid-rows-only.png
+1920x1080	bid-rows-back	1.000	Menu	10	1	1	56.000	5.448	17.000		192→144골드 · 수요 4명 · 목표 0개	보충 검토		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-rows-back.png
+1920x1080	bid-rows-review	1.000	Supply	4	1	1	56.000	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	함께 적용		144골드 / 되돌리기	함께 적용	Post goals	on	-	interface/ui-shift-bid-rows-review.png
+1920x1080	bid-rows-confirmed	1.000	Growth	6	0	1	56.000	7.725	17.000	보유 23,456골드			딸기 케이크 144골드 · 목표 1개					-	interface/ui-shift-bid-rows-confirmed.png
+2340x1080	menu-high	1.104	Menu	10	1	1	56.302	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 검토		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-menu-high.png
+2340x1080	menu-trial	1.104	Menu	10	1	1	56.302	5.448	17.000		192→144골드 · 수요 4명 · 목표 0개	보충 검토		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-menu-trial.png
+2340x1080	menu-reset	1.104	Menu	10	1	1	56.302	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 검토		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-menu-reset.png
+2340x1080	menu-manual	1.104	Supply	4	1	0	56.302	5.448	17.000		192→144골드 · 수요 4명 · 빵을 눌러 보충	가격 적용		144골드 / 되돌리기	가격 적용	Post goals	on	-	interface/ui-shift-menu-manual.png
+2340x1080	menu-together	1.104	Supply	4	1	1	56.302	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	함께 적용		144골드 / 되돌리기	함께 적용	Post goals	on	-	interface/ui-shift-menu-together.png
+2340x1080	menu-back	1.104	Menu	10	1	1	56.302	5.448	17.000		192→144골드 · 수요 4명 · 목표 0개	보충 검토		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-menu-back.png
+2340x1080	menu-reopened	1.104	Menu	10	1	1	56.302	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 검토		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-menu-reopened.png
+2340x1080	menu-applied	1.104	Growth	6	0	1	56.302	5.556	17.000	보유 23,456골드			딸기 케이크 144골드 · 목표 1개					-	interface/ui-shift-menu-applied.png
+2340x1080	menu-cash	1.104	Menu	9	1	1	56.302	5.808	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기				Post menu	on	-	interface/ui-shift-menu-cash.png
+2340x1080	menu-room	1.104	Menu	9	1	1	56.302	5.808	17.000		딸기 케이크 수요 7명 · 진열 공간 필요	적용하기				Post menu	on	-	interface/ui-shift-menu-room.png
+2340x1080	bid-edge-gap	1.104	Menu	12	1	1	56.302	5.448	17.000		192→144골드 · 수요 4명 · 재료비 26골드 부족	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-gap.png
+2340x1080	bid-edge-space	1.104	Menu	12	1	1	56.302	5.448	17.000		192→144골드 · 수요 3명 · 진열 공간 필요	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-space.png
+2340x1080	bid-edge-sample	1.104	Menu	12	1	1	56.302	5.448	17.000		16→12골드 · 수요 4명 · 무료 반죽으로 시작	적용하기		12골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-sample.png
+2340x1080	bid-edge-manual	1.104	Menu	12	1	1	56.302	5.448	17.000		192→144골드 · 수요 4명 · 직접 4개 굽기	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-manual.png
+2340x1080	bid-edge-stock	1.104	Menu	12	1	1	56.302	5.448	17.000		16→12골드 · 수요 3명 · 목표 0개	보충 검토		12골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-stock.png
+2340x1080	bid-edge-closing	1.104	Menu	12	1	1	56.302	5.448	17.000		내일 192→144골드 · 수요 5명 · 재료비 26골드 부족	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-closing.png
+2340x1080	bid-edge-multi	1.104	Menu	12	1	1	56.302	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-multi.png
+2340x1080	bid-edge-added	1.104	Menu	11	1	2	56.302	5.808	17.000			보충 검토				Post menu	on	-	interface/ui-shift-bid-edge-added.png
+2340x1080	bid-edge-cleared	1.104	Menu	12	1	1	56.302	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	적용하기		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-bid-edge-cleared.png
+2340x1080	bid-edge-live	1.104	Menu	12	1	1	56.302	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-live.png
+2340x1080	bid-edge-live-paid	1.104	Advice	8	1	0	56.302	5.556	17.000				딸기 케이크 144골드 · 목표 1개					-	interface/ui-shift-bid-edge-live-paid.png
+2340x1080	bid-edge-already	1.104	Menu	12	1	1	56.302	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-already.png
+2340x1080	bid-edge-already-paid	1.104	Advice	8	1	0	56.302	5.556	17.000				딸기 케이크 144골드 · 목표 1개					-	interface/ui-shift-bid-edge-already-paid.png
+2340x1080	bid-edge-normal	1.104	Menu	11	1	1	56.302	5.808	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기				Post menu	on	-	interface/ui-shift-bid-edge-normal.png
+2340x1080	bid-edge-normal-full	1.104	Menu	11	1	1	56.302	5.808	17.000		딸기 케이크 수요 7명 · 진열 공간 필요	적용하기				Post menu	on	-	interface/ui-shift-bid-edge-normal-full.png
+2340x1080	bid-rows-book	1.104	Book	11	0	1	56.302	5.808	17.000									-	interface/ui-shift-bid-rows-book.png
+2340x1080	bid-rows-menu	1.104	Menu	9	0	0	56.302	5.808	17.000			적용하기				Post menu	off	-	interface/ui-shift-bid-rows-menu.png
+2340x1080	bid-rows-pick	1.104	Menu	10	1	1	56.302	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	적용하기		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-bid-rows-pick.png
+2340x1080	bid-rows-quote	1.104	Menu	10	1	1	56.302	5.448	17.000		192→144골드 · 수요 4명 · 직접 4개 굽기	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-rows-quote.png
+2340x1080	bid-rows-revert	1.104	Menu	10	1	1	56.302	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	적용하기		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-bid-rows-revert.png
+2340x1080	bid-rows-cancel	1.104	Menu	10	1	1	56.302	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	적용하기		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-bid-rows-cancel.png
+2340x1080	bid-rows-priced	1.104	Growth	6	0	1	56.302	5.556	17.000	보유 23,456골드			딸기 케이크 144골드 · 목표 10개					-	interface/ui-shift-bid-rows-priced.png
+2340x1080	bid-rows-1-open	1.104	Supply	4	1	0	56.302	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	그대로 적용		수요 4명 / 144골드 보기	그대로 적용	Post goals	on	-	interface/ui-shift-bid-rows-1-open.png
+2340x1080	bid-rows-1-marked	1.104	Supply	4	1	1	56.302	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 적용		수요 4명 / 144골드 보기	보충 적용	Post goals	on	-	interface/ui-shift-bid-rows-1-marked.png
+2340x1080	bid-rows-both	1.104	Supply	4	1	1	56.302	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	함께 적용		144골드 / 되돌리기	함께 적용	Post goals	on	-	interface/ui-shift-bid-rows-both.png
+2340x1080	bid-rows-only	1.104	Supply	4	1	0	56.302	5.448	17.000		192→144골드 · 수요 4명 · 빵을 눌러 보충	가격 적용		144골드 / 되돌리기	가격 적용	Post goals	on	-	interface/ui-shift-bid-rows-only.png
+2340x1080	bid-rows-back	1.104	Menu	10	1	1	56.302	5.448	17.000		192→144골드 · 수요 4명 · 목표 0개	보충 검토		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-rows-back.png
+2340x1080	bid-rows-review	1.104	Supply	4	1	1	56.302	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	함께 적용		144골드 / 되돌리기	함께 적용	Post goals	on	-	interface/ui-shift-bid-rows-review.png
+2340x1080	bid-rows-confirmed	1.104	Growth	6	0	1	56.302	5.556	17.000	보유 23,456골드			딸기 케이크 144골드 · 목표 1개					-	interface/ui-shift-bid-rows-confirmed.png
+2360x1640	menu-high	1.366	Menu	10	1	1	56.014	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 검토		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-menu-high.png
+2360x1640	menu-trial	1.366	Menu	10	1	1	56.014	5.448	17.000		192→144골드 · 수요 4명 · 목표 0개	보충 검토		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-menu-trial.png
+2360x1640	menu-reset	1.366	Menu	10	1	1	56.014	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 검토		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-menu-reset.png
+2360x1640	menu-manual	1.366	Supply	4	1	0	56.014	5.448	17.000		192→144골드 · 수요 4명 · 빵을 눌러 보충	가격 적용		144골드 / 되돌리기	가격 적용	Post goals	on	-	interface/ui-shift-menu-manual.png
+2360x1640	menu-together	1.366	Supply	4	1	1	56.014	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	함께 적용		144골드 / 되돌리기	함께 적용	Post goals	on	-	interface/ui-shift-menu-together.png
+2360x1640	menu-back	1.366	Menu	10	1	1	56.014	5.448	17.000		192→144골드 · 수요 4명 · 목표 0개	보충 검토		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-menu-back.png
+2360x1640	menu-reopened	1.366	Menu	10	1	1	56.014	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 검토		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-menu-reopened.png
+2360x1640	menu-applied	1.366	Growth	6	0	1	56.014	7.782	17.000	보유 23,456골드			딸기 케이크 144골드 · 목표 1개					-	interface/ui-shift-menu-applied.png
+2360x1640	menu-cash	1.366	Menu	9	1	1	56.014	5.808	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기				Post menu	on	-	interface/ui-shift-menu-cash.png
+2360x1640	menu-room	1.366	Menu	9	1	1	56.014	5.808	17.000		딸기 케이크 수요 7명 · 진열 공간 필요	적용하기				Post menu	on	-	interface/ui-shift-menu-room.png
+2360x1640	bid-edge-gap	1.366	Menu	12	1	1	56.014	5.448	17.000		192→144골드 · 수요 4명 · 재료비 26골드 부족	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-gap.png
+2360x1640	bid-edge-space	1.366	Menu	12	1	1	56.014	5.448	17.000		192→144골드 · 수요 3명 · 진열 공간 필요	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-space.png
+2360x1640	bid-edge-sample	1.366	Menu	12	1	1	56.014	5.448	17.000		16→12골드 · 수요 4명 · 무료 반죽으로 시작	적용하기		12골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-sample.png
+2360x1640	bid-edge-manual	1.366	Menu	12	1	1	56.014	5.448	17.000		192→144골드 · 수요 4명 · 직접 4개 굽기	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-manual.png
+2360x1640	bid-edge-stock	1.366	Menu	12	1	1	56.014	5.448	17.000		16→12골드 · 수요 3명 · 목표 0개	보충 검토		12골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-stock.png
+2360x1640	bid-edge-closing	1.366	Menu	12	1	1	56.014	5.448	17.000		내일 192→144골드 · 수요 5명 · 재료비 26골드 부족	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-closing.png
+2360x1640	bid-edge-multi	1.366	Menu	12	1	1	56.014	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-multi.png
+2360x1640	bid-edge-added	1.366	Menu	11	1	2	56.014	5.808	17.000			보충 검토				Post menu	on	-	interface/ui-shift-bid-edge-added.png
+2360x1640	bid-edge-cleared	1.366	Menu	12	1	1	56.014	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	적용하기		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-bid-edge-cleared.png
+2360x1640	bid-edge-live	1.366	Menu	12	1	1	56.014	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-live.png
+2360x1640	bid-edge-live-paid	1.366	Advice	8	1	0	56.014	5.808	17.000				딸기 케이크 144골드 · 목표 1개					-	interface/ui-shift-bid-edge-live-paid.png
+2360x1640	bid-edge-already	1.366	Menu	12	1	1	56.014	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-already.png
+2360x1640	bid-edge-already-paid	1.366	Advice	8	1	0	56.014	5.808	17.000				딸기 케이크 144골드 · 목표 1개					-	interface/ui-shift-bid-edge-already-paid.png
+2360x1640	bid-edge-normal	1.366	Menu	11	1	1	56.014	5.808	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기				Post menu	on	-	interface/ui-shift-bid-edge-normal.png
+2360x1640	bid-edge-normal-full	1.366	Menu	11	1	1	56.014	5.808	17.000		딸기 케이크 수요 7명 · 진열 공간 필요	적용하기				Post menu	on	-	interface/ui-shift-bid-edge-normal-full.png
+2360x1640	bid-rows-book	1.366	Book	11	0	1	56.014	5.808	17.000									-	interface/ui-shift-bid-rows-book.png
+2360x1640	bid-rows-menu	1.366	Menu	9	0	0	56.014	5.808	17.000			적용하기				Post menu	off	-	interface/ui-shift-bid-rows-menu.png
+2360x1640	bid-rows-pick	1.366	Menu	10	1	1	56.014	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	적용하기		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-bid-rows-pick.png
+2360x1640	bid-rows-quote	1.366	Menu	10	1	1	56.014	5.448	17.000		192→144골드 · 수요 4명 · 직접 4개 굽기	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-rows-quote.png
+2360x1640	bid-rows-revert	1.366	Menu	10	1	1	56.014	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	적용하기		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-bid-rows-revert.png
+2360x1640	bid-rows-cancel	1.366	Menu	10	1	1	56.014	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	적용하기		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-bid-rows-cancel.png
+2360x1640	bid-rows-priced	1.366	Growth	6	0	1	56.014	7.782	17.000	보유 23,456골드			딸기 케이크 144골드 · 목표 10개					-	interface/ui-shift-bid-rows-priced.png
+2360x1640	bid-rows-1-open	1.366	Supply	4	1	0	56.014	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	그대로 적용		수요 4명 / 144골드 보기	그대로 적용	Post goals	on	-	interface/ui-shift-bid-rows-1-open.png
+2360x1640	bid-rows-1-marked	1.366	Supply	4	1	1	56.014	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 적용		수요 4명 / 144골드 보기	보충 적용	Post goals	on	-	interface/ui-shift-bid-rows-1-marked.png
+2360x1640	bid-rows-both	1.366	Supply	4	1	1	56.014	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	함께 적용		144골드 / 되돌리기	함께 적용	Post goals	on	-	interface/ui-shift-bid-rows-both.png
+2360x1640	bid-rows-only	1.366	Supply	4	1	0	56.014	5.448	17.000		192→144골드 · 수요 4명 · 빵을 눌러 보충	가격 적용		144골드 / 되돌리기	가격 적용	Post goals	on	-	interface/ui-shift-bid-rows-only.png
+2360x1640	bid-rows-back	1.366	Menu	10	1	1	56.014	5.448	17.000		192→144골드 · 수요 4명 · 목표 0개	보충 검토		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-rows-back.png
+2360x1640	bid-rows-review	1.366	Supply	4	1	1	56.014	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	함께 적용		144골드 / 되돌리기	함께 적용	Post goals	on	-	interface/ui-shift-bid-rows-review.png
+2360x1640	bid-rows-confirmed	1.366	Growth	6	0	1	56.014	7.782	17.000	보유 23,456골드			딸기 케이크 144골드 · 목표 1개					-	interface/ui-shift-bid-rows-confirmed.png
+2436x1125	menu-high	1.150	Menu	10	1	1	56.331	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 검토		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-menu-high.png
+2436x1125	menu-trial	1.150	Menu	10	1	1	56.331	5.448	17.000		192→144골드 · 수요 4명 · 목표 0개	보충 검토		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-menu-trial.png
+2436x1125	menu-reset	1.150	Menu	10	1	1	56.331	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 검토		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-menu-reset.png
+2436x1125	menu-manual	1.150	Supply	4	1	0	56.331	5.448	17.000		192→144골드 · 수요 4명 · 빵을 눌러 보충	가격 적용		144골드 / 되돌리기	가격 적용	Post goals	on	-	interface/ui-shift-menu-manual.png
+2436x1125	menu-together	1.150	Supply	4	1	1	56.331	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	함께 적용		144골드 / 되돌리기	함께 적용	Post goals	on	-	interface/ui-shift-menu-together.png
+2436x1125	menu-back	1.150	Menu	10	1	1	56.331	5.448	17.000		192→144골드 · 수요 4명 · 목표 0개	보충 검토		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-menu-back.png
+2436x1125	menu-reopened	1.150	Menu	10	1	1	56.331	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 검토		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-menu-reopened.png
+2436x1125	menu-applied	1.150	Growth	6	0	1	56.331	5.556	17.000	보유 23,456골드			딸기 케이크 144골드 · 목표 1개					-	interface/ui-shift-menu-applied.png
+2436x1125	menu-cash	1.150	Menu	9	1	1	56.331	5.808	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기				Post menu	on	-	interface/ui-shift-menu-cash.png
+2436x1125	menu-room	1.150	Menu	9	1	1	56.331	5.808	17.000		딸기 케이크 수요 7명 · 진열 공간 필요	적용하기				Post menu	on	-	interface/ui-shift-menu-room.png
+2436x1125	bid-edge-gap	1.150	Menu	12	1	1	56.331	5.448	17.000		192→144골드 · 수요 4명 · 재료비 26골드 부족	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-gap.png
+2436x1125	bid-edge-space	1.150	Menu	12	1	1	56.331	5.448	17.000		192→144골드 · 수요 3명 · 진열 공간 필요	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-space.png
+2436x1125	bid-edge-sample	1.150	Menu	12	1	1	56.331	5.448	17.000		16→12골드 · 수요 4명 · 무료 반죽으로 시작	적용하기		12골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-sample.png
+2436x1125	bid-edge-manual	1.150	Menu	12	1	1	56.331	5.448	17.000		192→144골드 · 수요 4명 · 직접 4개 굽기	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-manual.png
+2436x1125	bid-edge-stock	1.150	Menu	12	1	1	56.331	5.448	17.000		16→12골드 · 수요 3명 · 목표 0개	보충 검토		12골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-stock.png
+2436x1125	bid-edge-closing	1.150	Menu	12	1	1	56.331	5.448	17.000		내일 192→144골드 · 수요 5명 · 재료비 26골드 부족	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-closing.png
+2436x1125	bid-edge-multi	1.150	Menu	12	1	1	56.331	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-multi.png
+2436x1125	bid-edge-added	1.150	Menu	11	1	2	56.331	5.808	17.000			보충 검토				Post menu	on	-	interface/ui-shift-bid-edge-added.png
+2436x1125	bid-edge-cleared	1.150	Menu	12	1	1	56.331	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	적용하기		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-bid-edge-cleared.png
+2436x1125	bid-edge-live	1.150	Menu	12	1	1	56.331	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-live.png
+2436x1125	bid-edge-live-paid	1.150	Advice	8	1	0	56.331	5.556	17.000				딸기 케이크 144골드 · 목표 1개					-	interface/ui-shift-bid-edge-live-paid.png
+2436x1125	bid-edge-already	1.150	Menu	12	1	1	56.331	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-already.png
+2436x1125	bid-edge-already-paid	1.150	Advice	8	1	0	56.331	5.556	17.000				딸기 케이크 144골드 · 목표 1개					-	interface/ui-shift-bid-edge-already-paid.png
+2436x1125	bid-edge-normal	1.150	Menu	11	1	1	56.331	5.808	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기				Post menu	on	-	interface/ui-shift-bid-edge-normal.png
+2436x1125	bid-edge-normal-full	1.150	Menu	11	1	1	56.331	5.808	17.000		딸기 케이크 수요 7명 · 진열 공간 필요	적용하기				Post menu	on	-	interface/ui-shift-bid-edge-normal-full.png
+2436x1125	bid-rows-book	1.150	Book	11	0	1	56.331	5.808	17.000									-	interface/ui-shift-bid-rows-book.png
+2436x1125	bid-rows-menu	1.150	Menu	9	0	0	56.331	5.808	17.000			적용하기				Post menu	off	-	interface/ui-shift-bid-rows-menu.png
+2436x1125	bid-rows-pick	1.150	Menu	10	1	1	56.331	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	적용하기		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-bid-rows-pick.png
+2436x1125	bid-rows-quote	1.150	Menu	10	1	1	56.331	5.448	17.000		192→144골드 · 수요 4명 · 직접 4개 굽기	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-rows-quote.png
+2436x1125	bid-rows-revert	1.150	Menu	10	1	1	56.331	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	적용하기		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-bid-rows-revert.png
+2436x1125	bid-rows-cancel	1.150	Menu	10	1	1	56.331	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	적용하기		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-bid-rows-cancel.png
+2436x1125	bid-rows-priced	1.150	Growth	6	0	1	56.331	5.556	17.000	보유 23,456골드			딸기 케이크 144골드 · 목표 10개					-	interface/ui-shift-bid-rows-priced.png
+2436x1125	bid-rows-1-open	1.150	Supply	4	1	0	56.331	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	그대로 적용		수요 4명 / 144골드 보기	그대로 적용	Post goals	on	-	interface/ui-shift-bid-rows-1-open.png
+2436x1125	bid-rows-1-marked	1.150	Supply	4	1	1	56.331	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 적용		수요 4명 / 144골드 보기	보충 적용	Post goals	on	-	interface/ui-shift-bid-rows-1-marked.png
+2436x1125	bid-rows-both	1.150	Supply	4	1	1	56.331	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	함께 적용		144골드 / 되돌리기	함께 적용	Post goals	on	-	interface/ui-shift-bid-rows-both.png
+2436x1125	bid-rows-only	1.150	Supply	4	1	0	56.331	5.448	17.000		192→144골드 · 수요 4명 · 빵을 눌러 보충	가격 적용		144골드 / 되돌리기	가격 적용	Post goals	on	-	interface/ui-shift-bid-rows-only.png
+2436x1125	bid-rows-back	1.150	Menu	10	1	1	56.331	5.448	17.000		192→144골드 · 수요 4명 · 목표 0개	보충 검토		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-rows-back.png
+2436x1125	bid-rows-review	1.150	Supply	4	1	1	56.331	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	함께 적용		144골드 / 되돌리기	함께 적용	Post goals	on	-	interface/ui-shift-bid-rows-review.png
+2436x1125	bid-rows-confirmed	1.150	Growth	6	0	1	56.331	5.556	17.000	보유 23,456골드			딸기 케이크 144골드 · 목표 1개					-	interface/ui-shift-bid-rows-confirmed.png
+2556x1179	menu-high	1.206	Menu	10	1	1	56.258	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 검토		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-menu-high.png
+2556x1179	menu-trial	1.206	Menu	10	1	1	56.258	5.448	17.000		192→144골드 · 수요 4명 · 목표 0개	보충 검토		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-menu-trial.png
+2556x1179	menu-reset	1.206	Menu	10	1	1	56.258	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 검토		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-menu-reset.png
+2556x1179	menu-manual	1.206	Supply	4	1	0	56.258	5.448	17.000		192→144골드 · 수요 4명 · 빵을 눌러 보충	가격 적용		144골드 / 되돌리기	가격 적용	Post goals	on	-	interface/ui-shift-menu-manual.png
+2556x1179	menu-together	1.206	Supply	4	1	1	56.258	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	함께 적용		144골드 / 되돌리기	함께 적용	Post goals	on	-	interface/ui-shift-menu-together.png
+2556x1179	menu-back	1.206	Menu	10	1	1	56.258	5.448	17.000		192→144골드 · 수요 4명 · 목표 0개	보충 검토		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-menu-back.png
+2556x1179	menu-reopened	1.206	Menu	10	1	1	56.258	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 검토		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-menu-reopened.png
+2556x1179	menu-applied	1.206	Growth	6	0	1	56.258	5.556	17.000	보유 23,456골드			딸기 케이크 144골드 · 목표 1개					-	interface/ui-shift-menu-applied.png
+2556x1179	menu-cash	1.206	Menu	9	1	1	56.258	5.808	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기				Post menu	on	-	interface/ui-shift-menu-cash.png
+2556x1179	menu-room	1.206	Menu	9	1	1	56.258	5.808	17.000		딸기 케이크 수요 7명 · 진열 공간 필요	적용하기				Post menu	on	-	interface/ui-shift-menu-room.png
+2556x1179	bid-edge-gap	1.206	Menu	12	1	1	56.258	5.448	17.000		192→144골드 · 수요 4명 · 재료비 26골드 부족	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-gap.png
+2556x1179	bid-edge-space	1.206	Menu	12	1	1	56.258	5.448	17.000		192→144골드 · 수요 3명 · 진열 공간 필요	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-space.png
+2556x1179	bid-edge-sample	1.206	Menu	12	1	1	56.258	5.448	17.000		16→12골드 · 수요 4명 · 무료 반죽으로 시작	적용하기		12골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-sample.png
+2556x1179	bid-edge-manual	1.206	Menu	12	1	1	56.258	5.448	17.000		192→144골드 · 수요 4명 · 직접 4개 굽기	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-manual.png
+2556x1179	bid-edge-stock	1.206	Menu	12	1	1	56.258	5.448	17.000		16→12골드 · 수요 3명 · 목표 0개	보충 검토		12골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-stock.png
+2556x1179	bid-edge-closing	1.206	Menu	12	1	1	56.258	5.448	17.000		내일 192→144골드 · 수요 5명 · 재료비 26골드 부족	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-closing.png
+2556x1179	bid-edge-multi	1.206	Menu	12	1	1	56.258	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-multi.png
+2556x1179	bid-edge-added	1.206	Menu	11	1	2	56.258	5.808	17.000			보충 검토				Post menu	on	-	interface/ui-shift-bid-edge-added.png
+2556x1179	bid-edge-cleared	1.206	Menu	12	1	1	56.258	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	적용하기		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-bid-edge-cleared.png
+2556x1179	bid-edge-live	1.206	Menu	12	1	1	56.258	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-live.png
+2556x1179	bid-edge-live-paid	1.206	Advice	8	1	0	56.258	5.556	17.000				딸기 케이크 144골드 · 목표 1개					-	interface/ui-shift-bid-edge-live-paid.png
+2556x1179	bid-edge-already	1.206	Menu	12	1	1	56.258	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-already.png
+2556x1179	bid-edge-already-paid	1.206	Advice	8	1	0	56.258	5.556	17.000				딸기 케이크 144골드 · 목표 1개					-	interface/ui-shift-bid-edge-already-paid.png
+2556x1179	bid-edge-normal	1.206	Menu	11	1	1	56.258	5.808	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기				Post menu	on	-	interface/ui-shift-bid-edge-normal.png
+2556x1179	bid-edge-normal-full	1.206	Menu	11	1	1	56.258	5.808	17.000		딸기 케이크 수요 7명 · 진열 공간 필요	적용하기				Post menu	on	-	interface/ui-shift-bid-edge-normal-full.png
+2556x1179	bid-rows-book	1.206	Book	11	0	1	56.258	5.808	17.000									-	interface/ui-shift-bid-rows-book.png
+2556x1179	bid-rows-menu	1.206	Menu	9	0	0	56.258	5.808	17.000			적용하기				Post menu	off	-	interface/ui-shift-bid-rows-menu.png
+2556x1179	bid-rows-pick	1.206	Menu	10	1	1	56.258	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	적용하기		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-bid-rows-pick.png
+2556x1179	bid-rows-quote	1.206	Menu	10	1	1	56.258	5.448	17.000		192→144골드 · 수요 4명 · 직접 4개 굽기	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-rows-quote.png
+2556x1179	bid-rows-revert	1.206	Menu	10	1	1	56.258	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	적용하기		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-bid-rows-revert.png
+2556x1179	bid-rows-cancel	1.206	Menu	10	1	1	56.258	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	적용하기		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-bid-rows-cancel.png
+2556x1179	bid-rows-priced	1.206	Growth	6	0	1	56.258	5.556	17.000	보유 23,456골드			딸기 케이크 144골드 · 목표 10개					-	interface/ui-shift-bid-rows-priced.png
+2556x1179	bid-rows-1-open	1.206	Supply	4	1	0	56.258	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	그대로 적용		수요 4명 / 144골드 보기	그대로 적용	Post goals	on	-	interface/ui-shift-bid-rows-1-open.png
+2556x1179	bid-rows-1-marked	1.206	Supply	4	1	1	56.258	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 적용		수요 4명 / 144골드 보기	보충 적용	Post goals	on	-	interface/ui-shift-bid-rows-1-marked.png
+2556x1179	bid-rows-both	1.206	Supply	4	1	1	56.258	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	함께 적용		144골드 / 되돌리기	함께 적용	Post goals	on	-	interface/ui-shift-bid-rows-both.png
+2556x1179	bid-rows-only	1.206	Supply	4	1	0	56.258	5.448	17.000		192→144골드 · 수요 4명 · 빵을 눌러 보충	가격 적용		144골드 / 되돌리기	가격 적용	Post goals	on	-	interface/ui-shift-bid-rows-only.png
+2556x1179	bid-rows-back	1.206	Menu	10	1	1	56.258	5.448	17.000		192→144골드 · 수요 4명 · 목표 0개	보충 검토		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-rows-back.png
+2556x1179	bid-rows-review	1.206	Supply	4	1	1	56.258	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	함께 적용		144골드 / 되돌리기	함께 적용	Post goals	on	-	interface/ui-shift-bid-rows-review.png
+2556x1179	bid-rows-confirmed	1.206	Growth	6	0	1	56.258	5.556	17.000	보유 23,456골드			딸기 케이크 144골드 · 목표 1개					-	interface/ui-shift-bid-rows-confirmed.png
+2622x1206	menu-high	1.235	Menu	10	1	1	56.393	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 검토		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-menu-high.png
+2622x1206	menu-trial	1.235	Menu	10	1	1	56.393	5.448	17.000		192→144골드 · 수요 4명 · 목표 0개	보충 검토		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-menu-trial.png
+2622x1206	menu-reset	1.235	Menu	10	1	1	56.393	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 검토		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-menu-reset.png
+2622x1206	menu-manual	1.235	Supply	4	1	0	56.393	5.448	17.000		192→144골드 · 수요 4명 · 빵을 눌러 보충	가격 적용		144골드 / 되돌리기	가격 적용	Post goals	on	-	interface/ui-shift-menu-manual.png
+2622x1206	menu-together	1.235	Supply	4	1	1	56.393	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	함께 적용		144골드 / 되돌리기	함께 적용	Post goals	on	-	interface/ui-shift-menu-together.png
+2622x1206	menu-back	1.235	Menu	10	1	1	56.393	5.448	17.000		192→144골드 · 수요 4명 · 목표 0개	보충 검토		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-menu-back.png
+2622x1206	menu-reopened	1.235	Menu	10	1	1	56.393	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 검토		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-menu-reopened.png
+2622x1206	menu-applied	1.235	Growth	6	0	1	56.393	5.556	17.000	보유 23,456골드			딸기 케이크 144골드 · 목표 1개					-	interface/ui-shift-menu-applied.png
+2622x1206	menu-cash	1.235	Menu	9	1	1	56.393	5.808	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기				Post menu	on	-	interface/ui-shift-menu-cash.png
+2622x1206	menu-room	1.235	Menu	9	1	1	56.393	5.808	17.000		딸기 케이크 수요 7명 · 진열 공간 필요	적용하기				Post menu	on	-	interface/ui-shift-menu-room.png
+2622x1206	bid-edge-gap	1.235	Menu	12	1	1	56.393	5.448	17.000		192→144골드 · 수요 4명 · 재료비 26골드 부족	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-gap.png
+2622x1206	bid-edge-space	1.235	Menu	12	1	1	56.393	5.448	17.000		192→144골드 · 수요 3명 · 진열 공간 필요	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-space.png
+2622x1206	bid-edge-sample	1.235	Menu	12	1	1	56.393	5.448	17.000		16→12골드 · 수요 4명 · 무료 반죽으로 시작	적용하기		12골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-sample.png
+2622x1206	bid-edge-manual	1.235	Menu	12	1	1	56.393	5.448	17.000		192→144골드 · 수요 4명 · 직접 4개 굽기	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-manual.png
+2622x1206	bid-edge-stock	1.235	Menu	12	1	1	56.393	5.448	17.000		16→12골드 · 수요 3명 · 목표 0개	보충 검토		12골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-stock.png
+2622x1206	bid-edge-closing	1.235	Menu	12	1	1	56.393	5.448	17.000		내일 192→144골드 · 수요 5명 · 재료비 26골드 부족	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-closing.png
+2622x1206	bid-edge-multi	1.235	Menu	12	1	1	56.393	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-multi.png
+2622x1206	bid-edge-added	1.235	Menu	11	1	2	56.393	5.808	17.000			보충 검토				Post menu	on	-	interface/ui-shift-bid-edge-added.png
+2622x1206	bid-edge-cleared	1.235	Menu	12	1	1	56.393	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	적용하기		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-bid-edge-cleared.png
+2622x1206	bid-edge-live	1.235	Menu	12	1	1	56.393	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-live.png
+2622x1206	bid-edge-live-paid	1.235	Advice	8	1	0	56.393	5.556	17.000				딸기 케이크 144골드 · 목표 1개					-	interface/ui-shift-bid-edge-live-paid.png
+2622x1206	bid-edge-already	1.235	Menu	12	1	1	56.393	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-edge-already.png
+2622x1206	bid-edge-already-paid	1.235	Advice	8	1	0	56.393	5.556	17.000				딸기 케이크 144골드 · 목표 1개					-	interface/ui-shift-bid-edge-already-paid.png
+2622x1206	bid-edge-normal	1.235	Menu	11	1	1	56.393	5.808	17.000		딸기 케이크 수요 9명 · 재료비 26골드 부족	적용하기				Post menu	on	-	interface/ui-shift-bid-edge-normal.png
+2622x1206	bid-edge-normal-full	1.235	Menu	11	1	1	56.393	5.808	17.000		딸기 케이크 수요 7명 · 진열 공간 필요	적용하기				Post menu	on	-	interface/ui-shift-bid-edge-normal-full.png
+2622x1206	bid-rows-book	1.235	Book	11	0	1	56.393	5.808	17.000									-	interface/ui-shift-bid-rows-book.png
+2622x1206	bid-rows-menu	1.235	Menu	9	0	0	56.393	5.808	17.000			적용하기				Post menu	off	-	interface/ui-shift-bid-rows-menu.png
+2622x1206	bid-rows-pick	1.235	Menu	10	1	1	56.393	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	적용하기		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-bid-rows-pick.png
+2622x1206	bid-rows-quote	1.235	Menu	10	1	1	56.393	5.448	17.000		192→144골드 · 수요 4명 · 직접 4개 굽기	적용하기		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-rows-quote.png
+2622x1206	bid-rows-revert	1.235	Menu	10	1	1	56.393	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	적용하기		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-bid-rows-revert.png
+2622x1206	bid-rows-cancel	1.235	Menu	10	1	1	56.393	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	적용하기		수요 4명 / 144골드 보기		Post menu	on	-	interface/ui-shift-bid-rows-cancel.png
+2622x1206	bid-rows-priced	1.235	Growth	6	0	1	56.393	5.556	17.000	보유 23,456골드			딸기 케이크 144골드 · 목표 10개					-	interface/ui-shift-bid-rows-priced.png
+2622x1206	bid-rows-1-open	1.235	Supply	4	1	0	56.393	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	그대로 적용		수요 4명 / 144골드 보기	그대로 적용	Post goals	on	-	interface/ui-shift-bid-rows-1-open.png
+2622x1206	bid-rows-1-marked	1.235	Supply	4	1	1	56.393	5.448	17.000		딸기 케이크 예산 초과 · 192골드 수요 0명	보충 적용		수요 4명 / 144골드 보기	보충 적용	Post goals	on	-	interface/ui-shift-bid-rows-1-marked.png
+2622x1206	bid-rows-both	1.235	Supply	4	1	1	56.393	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	함께 적용		144골드 / 되돌리기	함께 적용	Post goals	on	-	interface/ui-shift-bid-rows-both.png
+2622x1206	bid-rows-only	1.235	Supply	4	1	0	56.393	5.448	17.000		192→144골드 · 수요 4명 · 빵을 눌러 보충	가격 적용		144골드 / 되돌리기	가격 적용	Post goals	on	-	interface/ui-shift-bid-rows-only.png
+2622x1206	bid-rows-back	1.235	Menu	10	1	1	56.393	5.448	17.000		192→144골드 · 수요 4명 · 목표 0개	보충 검토		144골드 / 되돌리기		Post menu	on	-	interface/ui-shift-bid-rows-back.png
+2622x1206	bid-rows-review	1.235	Supply	4	1	1	56.393	5.448	17.000		192→144골드 · 수요 4명 · 판매 이익 +472	함께 적용		144골드 / 되돌리기	함께 적용	Post goals	on	-	interface/ui-shift-bid-rows-review.png
+2622x1206	bid-rows-confirmed	1.235	Growth	6	0	1	56.393	5.556	17.000	보유 23,456골드			딸기 케이크 144골드 · 목표 1개					-	interface/ui-shift-bid-rows-confirmed.png

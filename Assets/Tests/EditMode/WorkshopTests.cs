@@ -11,6 +11,68 @@ namespace CheeseCat.Tests
 {
     public sealed class WorkshopTests
     {
+        [Test]
+        public void ShopSpritesMatchTheMenuAndGlazedControlsHaveSliceBorders()
+        {
+            var art = WorkshopArt.Load();
+            Assert.That(art.menu.Length, Is.EqualTo(ShopMenu.All.Count));
+            foreach (var recipe in ShopMenu.All)
+            {
+                var sprite = art.MenuPicture(recipe.Id);
+                Assert.That(sprite.name, Is.EqualTo(recipe.Id.ToString()));
+                Assert.That(AssetDatabase.GetAssetPath(sprite), Is.EqualTo("Assets/Art/Atelier/BakeryBreads.png"));
+            }
+            var keys = new[] { "ivory", "honey", "mint", "rose", "sky", "maple" };
+            var icons = new[] { "flour", "milk", "egg", "book", "coin", "close", "star", "gear", "check",
+                "clock", "basket", "oven", "paw", "shop", "outlet", "crew_cookie", "crew_pepper", "calico",
+                "round_table", "dessert_counter", "brick_oven", "pose_kneading", "frame_cream", "tray",
+                "pose_idle", "pose_wave", "pose_sleepy", "pose_surprise", "pose_serve" };
+            CollectionAssert.AreEquivalent(keys.Concat(icons), art.tools.Select(sprite => sprite.name));
+            foreach (var key in keys)
+            {
+                var sprite = art.Tool(key);
+                Assert.That(sprite.border.x > 0 && sprite.border.y > 0 &&
+                    sprite.border.z > 0 && sprite.border.w > 0, Is.True, key);
+            }
+            foreach (var group in art.tools.Concat(art.menu).GroupBy(sprite => sprite.texture))
+            {
+                Assert.That(group.Key.isReadable, Is.False, "Keep the atlases off the CPU");
+                var used = new List<Rect>();
+                foreach (var sprite in group)
+                {
+                    Assert.That(used.Any(rect => rect.Overlaps(sprite.rect)), Is.False, sprite.name);
+                    used.Add(sprite.rect);
+                }
+            }
+            Assert.That(art.shopBoard, Is.Not.EqualTo(art.paper));
+            Assert.That(art.shopBubble, Is.Not.EqualTo(art.speech));
+        }
+
+        [Test]
+        public void TheNotebookPantryAndOpeningUseTheReviewedIllustrations()
+        {
+            var art=WorkshopArt.Load();
+            const string root="Assets/Art/Interface/";
+            Assert.That(AssetDatabase.GetAssetPath(art.openingArt),Is.EqualTo(root+"ui/loading.png"));
+            Assert.That(art.notebook.Length,Is.EqualTo(ShopMenu.All.Count));
+            Assert.That(art.RecipePicture(Bread.None),Is.Null);
+            var extras=new Dictionary<Bread,string>
+            {
+                {Bread.Pudding,"pudding"}, {Bread.Cookie,"cookie"}, {Bread.Loaf,"bread_loaf"}
+            };
+            foreach (var recipe in ShopMenu.All)
+            {
+                var picture=art.RecipePicture(recipe.Id);
+                var path=extras.TryGetValue(recipe.Id,out string name)
+                    ? root+"desserts/"+name+".png" : "Assets/Art/"+WorkshopArt.OrderFile(recipe.Id)+".png";
+                Assert.That(AssetDatabase.GetAssetPath(picture),Is.EqualTo(path),recipe.Id.ToString());
+                Assert.That(art.MenuPicture(recipe.Id),Is.Not.EqualTo(picture));
+            }
+            foreach (Ingredient item in System.Enum.GetValues(typeof(Ingredient)))
+                Assert.That(AssetDatabase.GetAssetPath(art.IngredientPicture(item)),
+                    Is.EqualTo(root+"ingredients/"+item.ToString().ToLowerInvariant()+".png"));
+        }
+
         [TestCase("KneadingTable")]
         [TestCase("Service")]
         public void FabricHasNoCoincidentTrianglesOnEitherSide(string part)
@@ -85,10 +147,35 @@ namespace CheeseCat.Tests
             var root = new GameObject("Build copy");
             try
             {
-                var originals = Props(WorkshopArt.Load());
+                var sourceArt = WorkshopArt.Load();
                 var build = WorkshopArt.Load(root.transform);
-                var templates = Props(build);
-                Assert.That(templates.Length, Is.EqualTo(24));
+                Assert.That(Props(build).Length, Is.EqualTo(24));
+                Assert.That(build.team.Length, Is.EqualTo(2));
+                Assert.That(build.shops.Length, Is.EqualTo(3));
+                Assert.That(build.shopPaints.Length, Is.EqualTo(build.shops.Length));
+                Assert.That(build.shops.Distinct().Count(), Is.EqualTo(3));
+                Assert.That(build.shopPaints.Distinct().Count(), Is.EqualTo(3));
+                var scenery=VillageSquare.Surroundings.Concat(VillageSquare.BeforeOpening)
+                    .Select(piece=>"town_"+piece.Model).Append("town_"+VillageSquare.Ground).Distinct().ToArray();
+                Assert.That(build.villagePaints.Select(p=>p.name),Is.EquivalentTo(scenery));
+                Assert.That(build.village.Distinct().Count(),Is.EqualTo(scenery.Length));
+                Assert.That(build.village[0].bounds.size.z,Is.EqualTo(TownPlan.GroundDeep).Within(.002f));
+                var squareSource=(TextureImporter)AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(build.square));
+                squareSource.GetSourceTextureWidthAndHeight(out int pixelWidth,out int pixelHeight);
+                Assert.That(pixelWidth,Is.EqualTo(1448));
+                Assert.That(pixelHeight,Is.EqualTo(1086));
+                Assert.That(build.villageButton.texture.width,Is.LessThanOrEqualTo(256));
+                Assert.That(build.villageGround.name,Is.EqualTo("CheeseCat/VillageGround"));
+                Assert.That(build.visitors.Concat(build.team).Select(t =>
+                    t.GetComponentInChildren<MeshFilter>(true).sharedMesh).Distinct().Count(), Is.EqualTo(5));
+                // The village adds four residents and three fixtures. Two neighbours
+                // and the lantern already have source models in the shop.
+                GameObject[] Packed(WorkshopArt art) => Props(art).Concat(art.team).Concat(art.residents)
+                    .Append(art.marketStall).Append(art.gardenFountain).Append(art.stationClock).Distinct().ToArray();
+                var originals = Packed(sourceArt);
+                var templates = Packed(build);
+                Assert.That(templates.Length, Is.EqualTo(33));
+                Assert.That(originals.Length, Is.EqualTo(templates.Length));
                 Assert.That(root.GetComponentsInChildren<Renderer>(), Is.Empty);
                 Assert.That(root.GetComponentsInChildren<MeshRenderer>(true).Length, Is.EqualTo(templates.Length));
                 for (int i = 0; i < templates.Length; i++)
@@ -122,6 +209,54 @@ namespace CheeseCat.Tests
                         Object.DestroyImmediate(part.sharedMaterial);
                 Object.DestroyImmediate(root);
             }
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void OnlyTheFireAndFloorUseTheirOwnLightingPasses(bool overhead)
+        {
+            var art=WorkshopArt.Load();
+            Assert.That(art.biscuit.isSupported);
+            Assert.That(ShaderUtil.ShaderHasError(art.biscuit),Is.False);
+            var parent=new GameObject("Warm shop");
+            var camera=parent.AddComponent<Camera>();
+            camera.enabled=false;
+            try
+            {
+                using (var view=new BakehouseView(art,parent.transform,camera,overhead))
+                {
+                    var items=view.Root.GetComponentsInChildren<Renderer>();
+                    var fire=items.Where(r=>r.name=="Fire").Select(r=>r.sharedMaterial).Distinct().Single();
+                    var floor=items.Single(r=>r.name=="Floorboards").sharedMaterial;
+                    var oven=items.Where(r=>r.name=="Hearth").Select(r=>r.sharedMaterial).Distinct().Single();
+                    Assert.That(fire.IsKeywordEnabled("BAKE_FIRE"));
+                    Assert.That(floor.IsKeywordEnabled("BAKE_FLOOR"));
+                    Assert.That(items.Single(r=>r.name=="Saffron").sharedMaterial.IsKeywordEnabled("BAKE_FLOOR"));
+                    Assert.That(!fire.IsKeywordEnabled("BAKE_FLOOR") && !floor.IsKeywordEnabled("BAKE_FIRE"));
+                    Assert.That(!oven.IsKeywordEnabled("BAKE_FLOOR") && !oven.IsKeywordEnabled("BAKE_FIRE"));
+                    Assert.That(!items.Any(r=>r.sharedMaterial.IsKeywordEnabled("BAKE_SHADOW")));
+                    foreach (var material in items.Select(r=>r.sharedMaterial).Distinct())
+                    {
+                        if (material.shader!=art.biscuit) continue;
+                        if (material.mainTexture && !string.IsNullOrEmpty(AssetDatabase.GetAssetPath(material.mainTexture)))
+                            Assert.That(!material.IsKeywordEnabled("BAKE_PLAIN"));
+                    }
+                    if (overhead)
+                    {
+                        var grass=items.Single(r=>r.name=="Kitchen garden").sharedMaterial;
+                        Assert.That(grass.IsKeywordEnabled("BAKE_GARDEN"));
+                    }
+                    view.Illuminate(0,false);
+                    Assert.That(oven.GetVector("_Work").x,Is.EqualTo(.83f).Within(.0001f));
+                    view.Illuminate(2.8f,true);
+                    var work=fire.GetVector("_Work");
+                    Assert.That(work.x,Is.EqualTo(1.09f+.064f*Mathf.Sin(16.8f)+.037f*Mathf.Sin(26.32f)).Within(.0001f));
+                    Assert.That(work.y,Is.EqualTo(overhead ? 1f : 0f));
+                    Assert.That(work.z,Is.EqualTo(2.8f));
+                    Assert.That(floor.GetVector("_Work"),Is.EqualTo(work));
+                }
+            }
+            finally { Object.DestroyImmediate(parent); }
         }
 
         [Test]

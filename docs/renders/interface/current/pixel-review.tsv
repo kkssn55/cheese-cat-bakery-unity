@@ -1,0 +1,466 @@
+﻿size	index	file	title	page	over5	over12	maximum	inTouch	inTextBoxEstimate	topLeftPixelX	topLeftPixelY	rightInclusive	bottomInclusive	keys	nearLabels	linuxTextCount	originalTextCount
+1920x1080	25	continuous/village-first.png	첫 마을 지도	Street	1	1	20	0	0	1666	193	1666	193			5	5
+1920x1080	44	continuous/village-fountain.png	분수 앞	Stroll	1	1	69	0	0	1841	293	1841	293			1	1
+1920x1080	54	continuous/prep-ready.png	재료 준비 완료	Floor	2	0	7	2	2	1442	183	1447	183	Order	치즈빵 준비됨 / 2명 대기 · 26초	20	20
+1920x1080	56	continuous/prep-reserved.png	예약한 반죽 수량	Portions	1	0	12	0	1	959	346	959	346		한 번에 구울 수량	9	9
+1920x1080	57	continuous/prep-expanded.png	발견한 빵까지 보기	Prepare	147	87	45	143	146	513	193	1463	671	Recipe Croissant, Recipe mode	미리 만들 빵 / 가격과 목표 / 크루아상	21	21
+1920x1080	58	continuous/prep-all.png	고를 수 있는 빵 9종	PickBread	185	119	47	42	184	860	189	1463	671	Choose Croissant	어떤 빵을 만들까요? / 치즈빵 재료가 더 있어요. 남는 건 돌려놓을게요. / 크루아상	20	20
+1920x1080	59	interface/ui-trade-seats.png	창가 테이블 미리보기	Floor	874	404	38	677	874	90	58	1677	985	Batch, Calendar, Ledger, Mission	1일차 / 테이블 30 / 분당 0 / 치즈빵 3개 · 원가 15골드 / 자동 꺼짐 / 판매 / 0/9 / 수량	18	18
+1920x1080	65	interface/ui-trade-first-floor.png	네 자리에서 계속 영업	Floor	1	0	7	0	0	1416	671	1416	671			19	19
+1920x1080	67	interface/ui-trade-first-plan.png	남은 증축비	Floor	1	0	7	0	0	1416	671	1416	671			18	18
+1920x1080	74	interface/ui-trade-mill.png	밀가루 가게의 도움	Advice	770	690	178	770	415	1317	334	1347	381	Milk sets	세트	12	12
+1920x1080	76	interface/ui-trade-milk-next.png	직접 준비할 다음 재료	Floor	1	1	58	0	0	1370	495	1370	495			19	19
+1920x1080	77	interface/ui-trade-layout.png	창가 자리 선택	Floor	1	1	17	0	0	1350	632	1350	632			18	18
+1920x1080	91	interface/ui-trade-tracked.png	목표와 지금 할 일	Advice	770	690	178	770	415	1317	334	1347	381	Milk sets	세트	12	12
+1920x1080	133	interface/ui-trade-board-change.png	다음 손님부터 여섯 종	Advice	770	690	178	770	415	1317	334	1347	381	Milk sets	세트	14	14
+1920x1080	136	interface/ui-trade-menu-back.png	이전 메뉴로	Advice	770	690	178	770	415	1317	334	1347	381	Milk sets	세트	14	14
+1920x1080	165	interface/ui-trade-in-transit.png	후추가 진열 중일 때	Schedule	1	1	96	0	0	1631	653	1631	653			14	14
+1920x1080	215	interface/ui-trade-interior-link.png	창가 꾸미기 입구	Advice	770	690	178	770	415	1317	334	1347	381	Milk sets	세트	12	12
+1920x1080	232	interface/ui-trade-shift-check.png	계산 효율과 교대 보기	Advice	770	690	178	770	415	1317	334	1347	381	Milk sets	세트	15	15
+1920x1080	234	interface/ui-trade-break-time.png	휴식 중 남은 시간	Advice	770	690	178	770	415	1317	334	1347	381	Milk sets	세트	15	15
+1920x1080	235	interface/ui-trade-back-ready.png	다시 일할 준비	Advice	770	690	178	770	415	1317	334	1347	381	Milk sets	세트	15	15
+1920x1080	239	interface/ui-trade-covered.png	첫 빵 운반과 중복 방지	Advice	45	17	35	0	45	807	414	1117	550		대기 2명   ·   재고 없는 주문 3건   ·   분당 -5골드 / 진열 담당이 빵을 옮기고 있어요. / 직접 건넴 0개 · 알바 계산 0개 · 팁 0골드 / 구매하면 크루아상 원가 2골드 부족	11	11
+1920x1080	240	interface/ui-trade-carry-offer.png	수동으로 굽는 동안의 할인과 진열 선택	Advice	27	11	35	0	27	807	414	1117	550		대기 2명   ·   재고 없는 주문 3건   ·   분당 -5골드 / 직접 건넴 0개 · 알바 계산 0개 · 팁 0골드 / 구매하면 크루아상 원가 2골드 부족	11	11
+1920x1080	241	interface/ui-trade-carry-time.png	직접 꺼낼 시간과 운반 시간	Schedule	89	20	42	74	89	663	412	1021	675	Slot Pantry, Slot Register	끌어서 비교 · 지금은 할인해도 판매 이익이 같아요. / 계산 / 재료	13	13
+1920x1080	242	interface/ui-trade-carry-clock.png	화덕 시계 아래 진열 담당자	Floor	932	444	41	854	932	90	56	1677	1017	Batch, Calendar, Ledger, Mission, Order	1일차 / 테이블 30 / 자동 꺼짐 / 판매 / 0/9 / 수량 / 2개 / 4초 / 쿠키 진열 / 치즈빵 굽는 중 / 2명 대기 · 30초	20	20
+1920x1080	243	interface/ui-trade-carry-choice.png	직접 수거를 취소한 뒤 선택	Floor	1173	555	41	1082	1170	90	58	1677	1017	Batch, Calendar, Ledger, Mission, Order	1일차 / 테이블 30 / 곧 쿠키가 진열 / 자동 꺼짐 / 판매 / 0/9 / 수량 / 2개 / 치즈빵 완성 / 2명 대기 · 26초	19	19
+1920x1080	244	interface/ui-trade-carry-done.png	실제로 진열을 마친 한 판	Advice	30	14	35	0	30	806	414	1117	550		대기 2명   ·   재고 없는 주문 2건   ·   분당 -5골드 / 구매하면 크루아상 원가 2골드 부족	11	11
+1920x1080	245	interface/ui-trade-ticket-delivery.png	진열 담당이 가져오는 빵	Customer	528	278	47	67	528	304	670	1650	953	Continue order, Goodbye	손님 / 치즈빵 주세요. / 예산 10골드   ·   판매가 10골드 / 손님 보내기 / 옮기는 중 · 주방 보기	4	4
+1920x1080	246	interface/ui-trade-ticket-menu.png	주문받은 빵과 다른 빵 중 고르기	Prepare	50	27	41	21	50	888	202	1243	613	Recipe Cake, Recipe Donut	미리 만들 빵 / 손님 주문 · 치즈빵   만들 빵을 골라요. / 초코 도넛 / 딸기 케이크	19	19
+1920x1080	247	interface/ui-trade-ticket-bowl.png	담아 둔 재료로 반죽	Customer	232	106	47	26	232	304	688	1608	953	Continue order, Goodbye	손님 / 치즈빵 주세요. / 예산 10골드   ·   판매가 10골드 / 손님 보내기 / 반죽하기	4	4
+1920x1080	248	interface/ui-trade-ticket-dough.png	주문에 맞춰 반죽을 화덕으로	Advice	127	56	43	9	127	801	344	1333	619	Special	가게 한눈에 / 대기 2명   ·   재고 없는 주문 3건   ·   분당 -15골드 / 반죽이 끝났어요. 화덕에 넣어 주세요. / 직접 건넴 0개 · 알바 계산 0개 · 팁 0골드 / 다음 영업일부터 손님 2명 추가 · 우유 세트 / 추천 치즈빵	11	11
+1920x1080	249	interface/ui-trade-ticket-baking.png	주문 카드에서 굽는 중 확인	Floor	1057	477	41	1004	1057	90	58	1793	1004	Batch, Calendar, Ledger, Mission, Order, Shop door	1일차 / 테이블 5 더 / 분당 -15 / 자동 꺼짐 / 판매 / 0/9 / 수량 / 손님 응대 / 치즈빵 굽는 중 / 2명 대기 · 20초	19	19
+1920x1080	250	interface/ui-trade-ticket-progress.png	같은 빵을 다시 담지 않고 주방 보기	Customer	312	163	47	35	312	323	672	1641	953	Continue order	손님 / 치즈빵 주세요. / 예산 10골드   ·   판매가 10골드 / 굽는 중 · 주방 보기	4	4
+1920x1080	251	interface/ui-trade-ticket-pickup.png	완성한 주문을 직접 수거	Customer	411	195	47	56	411	332	670	1609	952	Continue order, Goodbye	손님 / 치즈빵 주세요. / 예산 10골드   ·   판매가 10골드 / 손님 보내기 / 직접 꺼내기	4	4
+1920x1080	252	interface/ui-trade-ticket-display.png	손에 든 빵을 진열대로	Customer	408	196	47	53	408	332	676	1608	952	Continue order, Goodbye	손님 / 치즈빵 주세요. / 예산 10골드   ·   판매가 10골드 / 손님 보내기 / 진열하기	4	4
+1920x1080	253	interface/ui-trade-ticket-sale.png	손님 한 명 계산 뒤 남은 빵	Floor	914	439	45	773	914	93	70	1659	1017	Batch, Calendar, Ledger, Mission, Order	1일차 / 테이블 30 / 밀가루 꾹 누르면 2개 / 자동 꺼짐 / 판매 / 1/9 / 수량 / 2개 / +10 골드	19	19
+1920x1080	254	interface/ui-trade-compare-price.png	같은 다섯 주문과 두 가격	Compare	38	21	42	0	38	730	487	1222	504		예상 구매 4명 / 예상 구매 0명	13	13
+1920x1080	299	interface/ui-trade-discount-next.png	가격표가 이어진 이튿날	Floor	519	310	48	161	519	95	71	1082	1017	Arrange, Batch, Calendar, Mission	테이블 30 / 분당 +12 / 밀가루 자루를 눌러요 / 판매 / 수량 / 배치	19	19
+1920x1080	328	interface/ui-trade-route-tip.png	본점 손님이 남긴 팁	Floor	1	0	6	0	0	1631	665	1631	665			19	19
+568x320	2	interface/ui-guest.png	둘러보기 시작	Floor	670	585	144	670	664	177	29	217	60	Calendar	1일차 / 테이블 30	18	18
+568x320	3	interface/ui-start.png	첫날 주방	Floor	670	585	144	670	664	177	29	217	60	Calendar	1일차 / 테이블 30	18	18
+568x320	11	continuous/live-refill.png	자동 보충 시작	Floor	670	585	144	670	664	177	29	217	60	Calendar	1일차 / 테이블 30	18	18
+568x320	12	continuous/return-off.png	자동 꺼짐 · 5분 뒤	Return	2025	1857	190	0	1641	192	114	374	144		판매 / 0개 / 매출 / 0 / 재료비 / 0	14	14
+568x320	13	continuous/live-sale.png	첫 자동 판매	Floor	670	585	144	670	664	177	29	217	60	Calendar	1일차 / 테이블 30	19	19
+568x320	14	continuous/return-line.png	계산대 대기 줄	Floor	696	610	144	696	690	177	29	217	60	Calendar	3일차 / 테이블 30	19	19
+568x320	15	continuous/return-haggle.png	가격 흥정	Floor	696	610	144	696	690	177	29	217	60	Calendar	3일차 / 테이블 30	19	19
+568x320	16	continuous/return-summary.png	30분 뒤 정산	Return	2126	1958	190	0	1742	192	114	374	144		판매 / 7개 / 매출 / 94 / 재료비 / 45	14	14
+568x320	17	continuous/return-floor.png	복귀 직후 주방	Floor	707	616	144	707	701	177	29	217	60	Calendar	2일차 / 테이블 30	18	18
+568x320	21	continuous/return-capped.png	오랜만에 돌아온 가게	Return	2379	2171	190	0	1995	191	114	375	144		판매 / 137개 / 매출 / 1,802 / 재료비 / 694	14	14
+568x320	23	continuous/return-funds.png	재료비 부족	Return	2025	1857	190	0	1641	192	114	374	144		판매 / 0개 / 매출 / 0 / 재료비 / 0	14	14
+568x320	26	continuous/village-entry.png	빵집으로 입장	Floor	723	622	144	723	717	175	29	220	60	Calendar	1일차 / 테이블 5 더	18	18
+568x320	36	continuous/growth-delivery.png	납품 준비	Floor	809	714	140	809	803	175	29	221	60	Calendar	14일 · 교대 / 테이블 30	19	19
+568x320	37	continuous/growth-floor.png	확장한 매장	Floor	809	714	140	809	803	175	29	221	60	Calendar	14일 · 교대 / 테이블 30	19	19
+568x320	48	continuous/growth-return.png	지점 복귀 정산	Return	2244	2074	190	0	1860	192	110	375	140		판매 / 41개 / 매출 / 480 / 재료비 / 176	15	15
+568x320	52	continuous/prep-pickup.png	치즈가 재료를 가지러 가요	Floor	670	585	144	670	664	177	29	217	60	Calendar	1일차 / 테이블 30	19	19
+568x320	54	continuous/prep-ready.png	재료 준비 완료	Floor	670	585	144	670	664	177	29	217	60	Calendar	1일차 / 테이블 30	20	20
+568x320	59	interface/ui-trade-seats.png	창가 테이블 미리보기	Floor	670	585	144	670	664	177	29	217	60	Calendar	1일차 / 테이블 30	18	18
+568x320	60	interface/ui-trade-first.png	첫 자동 판매와 동전	Floor	1590	1332	217	675	664	177	29	400	217	Calendar, Order	1일차 / 테이블 30	20	20
+568x320	61	interface/ui-trade-first-savings.png	새 가게의 첫 구매 자금	Floor	1329	1113	189	670	664	177	29	397	215	Calendar	1일차 / 테이블 30	20	20
+568x320	64	interface/ui-trade-first-growth.png	첫 판매를 이은 확장	Floor	619	535	160	619	617	178	29	217	60	Calendar	1일차 / 증축 120	19	19
+568x320	65	interface/ui-trade-first-floor.png	네 자리에서 계속 영업	Floor	619	535	160	619	617	178	29	217	60	Calendar	1일차 / 증축 120	19	19
+568x320	66	interface/ui-trade-first-estimate.png	테이블 다음은 증축	Plan	13	6	22	0	13	208	133	343	140		손님 2명 · 알바 한 자리 · 메뉴 2종 추가	7	7
+568x320	67	interface/ui-trade-first-plan.png	남은 증축비	Floor	798	653	160	757	796	99	29	463	269	Batch, Calendar, Mission, Shop door	1일차 / 증축 116 더 / 치즈빵 / 반죽 중 / 2/9 / 1개 / 영업 현황	18	18
+568x320	68	interface/ui-trade-reserve.png	지금 팔면 매출 10골드	Plan	46	17	40	39	46	203	176	215	250	Sell first	구매 후 4골드 · 크루아상 1개에 7골드 / 빵 먼저 팔기	9	9
+568x320	69	interface/ui-trade-sold-first.png	먼저 판 치즈빵	Floor	700	597	144	680	694	102	29	282	211	Calendar, Mission	1일차 / 테이블 30 / 밀가루 자루를 / 눌러요 / 1/9 / 판매 직후 44골드 · 테이블 비용 확보	20	20
+568x320	70	interface/ui-trade-funded.png	빵을 판 뒤 다시 본 견적	Plan	21	10	84	0	21	318	195	331	203		적정가 이상에 팔아야 우유도 나가요.	7	7
+568x320	71	interface/ui-trade-fund-deal.png	이번 손님을 위한 할인	Plan	54	21	40	39	54	203	109	344	250	Sell first	가격표 13골드 유지 / 구매 후 4골드 · 크루아상 1개에 7골드 / 빵 할인 판매	9	9
+568x320	72	interface/ui-trade-fund-paid.png	할인한 금액만 결제	Floor	700	597	144	680	694	102	29	282	211	Calendar, Mission	1일차 / 테이블 30 / 밀가루 자루를 / 눌러요 / 1/9 / 판매 직후 44골드 · 테이블 비용 확보	20	20
+568x320	73	interface/ui-trade-last-coin.png	마지막 30골드	Plan	30	15	33	0	30	294	175	317	202		구매 후 0골드 · 치즈빵 1개에 5골드 / 5골드 부족 · 빵부터 구워 둘까요?	7	7
+568x320	74	interface/ui-trade-mill.png	밀가루 가게의 도움	Advice	149	65	83	1	149	196	82	387	250	Next project	대기 2명   ·   재고 없는 주문 3건   ·   분당 0골드 / 밀가루 가게에서 치즈빵 한 개를 지원해요. / 직접 건넴 0개 · 알바 계산 0개 · 팁 0골드 / 손님 2명 · 알바 한 자리 · 메뉴 2종 추가 / 증축 120골드 더	12	12
+568x320	75	interface/ui-trade-hand-pick.png	손으로 밀가루 담기	Floor	719	608	144	691	713	102	29	288	269	Bin Flour, Calendar, Mission	1일차 / 테이블 30 / 밀가루 / 담으러 가요 / 0/9 / 1/1	18	18
+568x320	76	interface/ui-trade-milk-next.png	직접 준비할 다음 재료	Floor	680	591	144	680	674	102	29	217	134	Calendar, Mission	1일차 / 테이블 30 / 0/9	19	19
+568x320	77	interface/ui-trade-layout.png	창가 자리 선택	Floor	692	596	144	692	686	102	29	473	258	Arrange, Calendar, Mission, Shop door	1일차 / 테이블 30 / 0/9 / 첫 판 자동 / 완료	18	18
+568x320	78	interface/ui-trade-moving.png	이동할 자리 표시	Floor	690	596	144	690	684	102	29	473	258	Calendar, Mission, Shop door	1일차 / 테이블 30 / 0/9 / 첫 판 자동	18	18
+568x320	79	interface/ui-trade-reject.png	주방에는 배치 불가	Floor	690	596	144	690	684	102	29	473	258	Calendar, Mission, Shop door	1일차 / 테이블 30 / 0/9 / 첫 판 자동	18	18
+568x320	80	interface/ui-trade-moved.png	위치 변경	Floor	690	596	144	690	684	102	29	473	258	Calendar, Mission, Shop door	1일차 / 테이블 30 / 0/9 / 첫 판 자동	18	18
+568x320	81	interface/ui-trade-nuzzle.png	치즈 쓰다듬기	Floor	734	608	144	690	728	102	29	473	258	Calendar, Mission, Shop door	1일차 / 테이블 30 / 치즈빵 3개 / 원가 15골드 / 0/9 / 첫 판 자동	18	18
+568x320	82	interface/ui-trade-short.png	치즈빵 품절	Floor	734	608	144	690	728	102	29	473	258	Calendar, Mission, Shop door	1일차 / 테이블 30 / 치즈빵 3개 / 원가 15골드 / 0/9 / 첫 판 자동	19	19
+568x320	83	interface/ui-trade-advice.png	병목과 다음 구매	Advice	113	45	83	4	113	196	82	382	254	Next project	대기 2명   ·   재고 없는 주문 3건   ·   분당 0골드 / 치즈빵 품절 · 지금 한 판 구워요. / 직접 건넴 0개 · 알바 계산 0개 · 팁 0골드 / 다음 영업일부터 손님 2명 추가 · 우유 세트 / 테이블 30골드	11	11
+568x320	84	interface/ui-trade-plan.png	창가 테이블 견적	Plan	37	13	84	0	37	214	175	331	203		구매 후 10골드 · 치즈빵 1개에 5골드 / 적정가 이상에 팔아야 우유도 나가요.	7	7
+568x320	85	interface/ui-trade-focus.png	구매 직후 카메라	Floor	681	557	160	637	679	102	29	473	258	Calendar, Mission, Shop door	1일차 / 증축 120 / 치즈빵 2개 / 원가 10골드 / 0/9 / 첫 판 자동	20	20
+568x320	86	interface/ui-trade-four.png	테이블 네 개	Floor	683	557	160	639	681	102	29	473	258	Calendar, Mission, Shop door	1일차 / 증축 120 / 치즈빵 2개 / 원가 10골드 / 0/9 / 첫 판 자동	20	20
+568x320	87	interface/ui-trade-save.png	증축까지 남은 금액	Plan	6	4	19	0	6	208	134	209	140		손님 2명 · 알바 한 자리 · 메뉴 2종 추가	6	6
+568x320	88	interface/ui-trade-compare.png	다음 투자 고르기	Investments	265	104	64	80	265	146	80	477	249	Follow advice, Track Branch, Track Showcase, Track SideOven, Track Tables	달력에만 표시해요. 구매 전에는 돈이 나가지 않아요. / 자동 추천 / 테이블 / 45 / 진열대 / 지점 / 보조 화덕	24	24
+568x320	89	interface/ui-trade-saving.png	진열대까지 35골드	Plan	37	26	75	0	37	268	133	359	202		지금 0/6칸 사용 · 설치하면 10칸 / 진열 0개 · 만드는 중 0개 · 설치 후 10칸	7	7
+568x320	90	interface/ui-trade-calendar.png	달력에 진열대 표시	Floor	862	695	144	818	852	102	29	473	258	Calendar, Mission, Shop door	1일차 / 진열대 35 더 / 치즈빵 2개 / 원가 10골드 / 0/9 / 첫 판 자동	19	19
+568x320	91	interface/ui-trade-tracked.png	목표와 지금 할 일	Advice	124	48	83	7	124	196	82	387	256	Next project	대기 2명   ·   재고 없는 주문 3건   ·   분당 0골드 / 치즈빵 품절 · 지금 한 판 구워요. / 직접 건넴 0개 · 알바 계산 0개 · 팁 0골드 / 내 목표 · 지금 0/6칸 사용 · 설치하면 10칸 / 진열대 35골드 더	12	12
+568x320	92	interface/ui-trade-change.png	투자 목표 바꾸기	Investments	319	130	64	134	319	171	80	463	249	Follow advice, Track Branch, Track Showcase, Track SideOven, Track Tables	달력에만 표시해요. 구매 전에는 돈이 나가지 않아요. / 자동 추천 / 테이블 / 45 / 진열대 / 지점 / 보조 화덕	24	24
+568x320	93	interface/ui-trade-suggested.png	오늘의 추천	Price	32	15	83	0	32	193	118	327	160		원가 5   ·   이익 +5   ·   굽기 6초 / 적정가 10 · 판매가 10 · 추천 시 전체 마진 +26→+29	13	13
+568x320	94	interface/ui-trade-special.png	추천 메뉴 지정	Price	32	15	83	0	32	193	118	327	160		원가 5   ·   이익 +5   ·   굽기 6초 / 적정가 10 · 판매가 10 · 해제 시 전체 마진 +29→+26	13	13
+568x320	95	interface/ui-trade-price.png	적정가 비교	Tags	22	0	12	5	22	131	165	387	257	Apply price	구매 예상 / 원가 뺀 이익 / 전부 팔려면 3개 더 구워요. 예산 초과 0명 / 가격 바꾸기	11	11
+568x320	96	interface/ui-trade-higher.png	인상 후 예상 주문	Tags	28	0	12	4	28	131	165	387	257	Apply price	구매 예상 / 원가 뺀 이익 / 3명 모두 예산 초과 · 12골드면 1명 · 빵 1개 부족 / 가격 바꾸기	11	11
+568x320	97	interface/ui-trade-cheap.png	할인 후 예상 수익	Tags	21	0	12	4	21	131	165	387	257	Apply price	구매 예상 / 원가 뺀 이익 / 전부 팔려면 3개 더 구워요. 예산 초과 0명 / 가격 바꾸기	11	11
+568x320	98	interface/ui-trade-expensive.png	예산 초과 말풍선	Floor	681	591	144	680	675	102	29	273	134	Calendar, Mission	1일차 / 테이블 30 / 13골드는 / 비싸대요 / 0/9	19	19
+568x320	99	interface/ui-trade-deal.png	기다리는 손님 돕기	Advice	73	36	75	4	73	276	86	382	254	Next project	대기 2명   ·   재고 없는 주문 1건   ·   분당 0골드 / 예산 10골드 · 이번만 깎아 줄까요? / 직접 건넴 0개 · 알바 계산 0개 · 팁 0골드 / 테이블 30골드	12	12
+568x320	100	interface/ui-trade-paid.png	할인 판매와 동전	Floor	697	596	144	680	691	102	29	270	134	Calendar, Mission	1일차 / 테이블 30 / 밀가루 자루를 / 눌러요 / 1/9	19	19
+568x320	101	interface/ui-trade-reaction.png	반응 한 명	Advice	72	26	35	3	72	216	86	382	254	Next project	대기 2명   ·   재고 없는 주문 1건   ·   분당 +10골드 / 치즈빵 추천 시 전체 마진 +11→+11 / 직접 건넴 0개 · 알바 계산 0개 · 팁 0골드 / 다음 영업일부터 손님 2명 추가 · 우유 세트 / 테이블 30골드	12	12
+568x320	102	interface/ui-trade-sample-price.png	첫 할인 판매	Reaction	86	32	83	5	86	183	86	405	251	Keep change	10골드에서 13골드로   ·   새 손님 1/4명 / 놓친 주문 0건 / 바꾼 빵을 찾은 주문만 세요. 다른 빵 매출은 장부에 있어요. / 가격만 되돌려요. 받은 주문과 매출은 그대로예요. / 그대로 두기	13	13
+568x320	103	interface/ui-trade-sample-done.png	네 명 집계 완료	Floor	733	609	144	680	727	102	29	359	211	Calendar, Mission	1일차 / 테이블 30 / 손님 4/5 / 진열 1개 / 1/9 / 치즈빵 2건 중 1건 판매 · 달력에서 보기	19	19
+568x320	104	interface/ui-trade-sample-ready.png	네 명의 반응	Advice	53	18	35	3	53	225	86	382	254	Next project	대기 2명   ·   재고 없는 주문 1건   ·   분당 0골드 / 치즈빵 추천 시 전체 마진 0→0 / 직접 건넴 0개 · 알바 계산 0개 · 팁 0골드 / 다음 영업일부터 손님 2명 추가 · 우유 세트 / 테이블 30골드	12	12
+568x320	105	interface/ui-trade-result-price.png	치즈빵을 찾은 두 명	Reaction	84	30	83	5	84	183	112	376	251	Keep change	놓친 주문 1건 / 바꾼 빵을 찾은 주문만 세요. 다른 빵 매출은 장부에 있어요. / 가격만 되돌려요. 받은 주문과 매출은 그대로예요. / 그대로 두기	13	13
+568x320	106	interface/ui-trade-reverted.png	이전 빵값으로	Advice	64	25	35	3	64	220	86	382	254	Next project	대기 2명   ·   재고 없는 주문 1건   ·   분당 0골드 / 치즈빵 추천 시 전체 마진 +5→+6 / 직접 건넴 0개 · 알바 계산 0개 · 팁 0골드 / 다음 영업일부터 손님 2명 추가 · 우유 세트 / 테이블 30골드	12	12
+568x320	107	interface/ui-trade-closing.png	마지막 주문 뒤 내일 보기	Advice	90	36	83	3	90	196	82	382	254	Next project	대기 2명   ·   재고 없는 주문 2건   ·   분당 0골드 / 내일 첫 주문 · 치즈빵 / 직접 건넴 0개 · 알바 계산 0개 · 팁 0골드 / 다음 영업일부터 손님 2명 추가 · 우유 세트 / 테이블 30골드	11	11
+568x320	108	interface/ui-trade-evening-menu.png	내일의 판매 예상	Menu	93	45	53	0	93	214	119	362	127		내일 모두 구우면 5→5명 · 이익 +44→+30	7	7
+568x320	109	interface/ui-trade-evening-bread.png	내일의 빵	Price	54	19	37	0	54	198	115	336	140		내일 원가 4   ·   이익 +6   ·   굽기 6초 / 내일 예상 5/7명   ·   매출 50   ·   마진 +30	13	13
+568x320	110	interface/ui-trade-evening-price.png	내일 주문과 가격	Tags	22	0	12	5	22	131	165	387	257	Apply price	구매 예상 / 원가 뺀 이익 / 전부 팔려면 5개 더 구워요. 예산 초과 2명 / 가격 바꾸기	11	11
+568x320	111	interface/ui-trade-fresh-day.png	둘째 날 첫 손님	Floor	734	627	144	717	728	102	29	270	134	Calendar, Mission	2일차 / 테이블 30 / 밀가루 자루를 / 눌러요 / 0/9	19	19
+568x320	112	interface/ui-trade-serve.png	빵 건네기	Floor	697	596	144	680	691	102	29	270	134	Calendar, Mission	1일차 / 테이블 30 / 밀가루 자루를 / 눌러요 / 0/9	19	19
+568x320	113	interface/ui-trade-arc.png	빵 전달과 하트	Floor	697	596	144	680	691	102	29	270	134	Calendar, Mission	1일차 / 테이블 30 / 밀가루 자루를 / 눌러요 / 1/9	19	19
+568x320	115	interface/ui-trade-misses.png	어제 놓친 주문	Review	5	2	24	0	5	178	84	179	87		팔린 빵은 정가 대비 0골드   ·   팁 0골드   ·   우유 0골드	11	11
+568x320	116	interface/ui-trade-reprice.png	어제 가격과 오늘 수요	Tags	60	19	50	20	60	133	42	391	257	Apply price	치즈빵 가격 비교 / 구매 예상 / 원가 뺀 이익 / 어제 예산 12골드도 0명 · 10골드면 3명 · 2개 더 구워요 / 가격 바꾸기	12	12
+568x320	117	interface/ui-trade-try-budget.png	어제 손님이 낼 수 있었던 12골드	Tags	59	19	50	19	59	133	42	391	257	Apply price	치즈빵 가격 비교 / 구매 예상 / 원가 뺀 이익 / 어제 예산 12골드도 0명 · 10골드면 3명 · 2개 더 구워요 / 가격 바꾸기	12	12
+568x320	118	interface/ui-trade-next-buyer.png	10골드에 살 세 사람	Tags	44	4	16	19	44	133	42	387	257	Apply price	치즈빵 가격 비교 / 구매 예상 / 원가 뺀 이익 / 전부 팔려면 2개 더 구워요. 예산 초과 2명 / 가격 바꾸기	12	12
+568x320	119	interface/ui-trade-target.png	목표 재고와 한 판 원가	Target	96	37	39	12	96	214	37	385	258	Set target	크루아상 보충 목표 / 진열 0개   ·   만드는 중 0개   ·   부족 2개 / 지금 한 판 2개 · 재료비 10 · 잔액 30골드 / 자동 보충이 꺼져 있어요. 목표만 바뀌어요. / 목표 바꾸기	9	9
+568x320	120	interface/ui-trade-target-full.png	끝까지 민 목표 손잡이	Target	96	37	39	12	96	214	37	385	258	Set target	크루아상 보충 목표 / 진열 0개   ·   만드는 중 0개   ·   부족 6개 / 지금 한 판 3개 · 재료비 15 · 잔액 25골드 / 자동 보충이 꺼져 있어요. 목표만 바뀌어요. / 목표 바꾸기	9	9
+568x320	121	interface/ui-trade-target-zero.png	직접 만들 빵은 0개	Target	105	40	39	12	105	214	37	385	258	Set target	크루아상 보충 목표 / 진열 0개   ·   만드는 중 0개   ·   부족 0개 / 이 빵은 직접 구울 때만 만들어요. / 자동 보충이 꺼져 있어요. 목표만 바뀌어요. / 목표 바꾸기	9	9
+568x320	122	interface/ui-trade-target-less.png	한 개 덜 굽기	Target	90	45	35	12	90	232	37	385	258	Set target	크루아상 보충 목표 / 진열 0개   ·   만드는 중 0개   ·   부족 1개 / 지금 한 판 1개 · 재료비 5 · 잔액 35골드 / 자동 보충이 꺼져 있어요. 목표만 바뀌어요. / 목표 바꾸기	9	9
+568x320	123	interface/ui-trade-target-more.png	한 개 더 굽기	Target	96	37	39	12	96	214	37	385	258	Set target	크루아상 보충 목표 / 진열 0개   ·   만드는 중 0개   ·   부족 3개 / 지금 한 판 3개 · 재료비 15 · 잔액 25골드 / 자동 보충이 꺼져 있어요. 목표만 바뀌어요. / 목표 바꾸기	9	9
+568x320	124	interface/ui-trade-restock.png	품절된 빵만 더 굽기	Price	111	60	86	1	111	193	42	342	207	Price 0	원가 5   ·   이익 +13   ·   굽기 9초 / 적정가 18 · 판매가 18 · 추천 시 전체 마진 +26→+56 / 18골드 / 크루아상 · 보충 목표 3개	13	13
+568x320	125	interface/ui-trade-revised.png	현재 목표와 이전 가격	Review	5	2	24	0	5	178	84	179	87		팔린 빵은 정가 대비 0골드   ·   팁 0골드   ·   우유 0골드	11	11
+568x320	126	interface/ui-trade-totals.png	이전 장부의 합계	Review	5	2	24	0	5	178	84	179	87		팔린 빵은 정가 대비 0골드   ·   팁 0골드   ·   우유 0골드	8	8
+568x320	127	interface/ui-trade-board.png	메뉴판과 기본 순환	Menu	13	8	22	13	13	190	141	395	245	Recipe Baguette, Recipe Melon, Recipe Pudding	30 · 목표 0개 / 바게트 / 우유 푸딩	19	19
+568x320	128	interface/ui-trade-sample.png	단일 메뉴 수익 비교	Menu	24	8	22	13	24	190	38	395	245	Recipe Baguette, Recipe Melon, Recipe Pudding	메뉴판 · 1/3종 / 30 · 목표 0개 / 바게트 / 우유 푸딩	19	19
+568x320	129	interface/ui-trade-three.png	시작 매장의 세 칸	Menu	13	8	22	13	13	190	141	395	245	Recipe Baguette, Recipe Melon, Recipe Pudding	30 · 목표 0개 / 바게트 / 우유 푸딩	19	19
+568x320	130	interface/ui-trade-posted.png	새 메뉴로 주문 변경	Advice	113	41	73	0	113	194	40	365	149		대기 1명   ·   재고 없는 주문 2건   ·   분당 0골드 / 크루아상 품절 · 지금 한 판 구워요. / 직접 건넴 0개 · 알바 계산 0개 · 팁 0골드 / 다음 영업일부터 손님 2명 추가 · 우유 세트 / 다음 손님부터 3종	12	12
+568x320	131	interface/ui-trade-current.png	메뉴 저장과 다시 열기	Menu	13	8	22	13	13	190	141	395	245	Recipe Baguette, Recipe Melon, Recipe Pudding	30 · 목표 0개 / 바게트 / 우유 푸딩	19	19
+568x320	132	interface/ui-trade-seven.png	증축한 매장의 일곱 칸	Menu	10	5	17	10	10	168	141	395	248	Recipe Melon, Recipe Pudding	30 · 목표 0개 / 우유 푸딩	21	21
+568x320	133	interface/ui-trade-board-change.png	다음 손님부터 여섯 종	Advice	58	23	73	0	58	194	82	365	147		대기 2명   ·   재고 없는 주문 3건   ·   분당 0골드 / 치즈빵 품절 · 지금 한 판 구워요. / 직접 건넴 0개 · 알바 계산 0개 · 팁 0골드 / 쿠키가 손님 예산에 맞춰 계산해요	13	13
+568x320	134	interface/ui-trade-sample-board.png	이전 주문은 그대로	Reaction	204	110	87	0	204	142	85	407	200		지금 크루아상 · 멜론빵 · 바게트 · 초코 도넛 · 우유 푸딩 · 바삭 쿠키 / 이미 받은 주문은 빼고 다음 손님부터 세요. / 이전 치즈빵 · 크루아상 · 멜론빵 · 바게트 · 초코 도넛 · 우유 푸딩 · 바삭 쿠키	13	13
+568x320	135	interface/ui-trade-result-menu.png	첫 손님이 놓친 빵	Reaction	189	91	87	0	189	142	85	407	200		지금 크루아상 · 멜론빵 · 바게트 · 초코 도넛 · 우유 푸딩 · 바삭 쿠키 / 놓친 주문 1건 / 새 손님 1/4명 · 자리를 비운 동안의 판매는 따로 세요. / 이전 치즈빵 · 크루아상 · 멜론빵 · 바게트 · 초코 도넛 · 우유 푸딩 · 바삭 쿠키	13	13
+568x320	136	interface/ui-trade-menu-back.png	이전 메뉴로	Advice	79	33	73	0	79	194	82	365	147		대기 2명   ·   재고 없는 주문 2건   ·   분당 0골드 / 치즈빵 추천 시 전체 마진 +198→+193 / 직접 건넴 0개 · 알바 계산 0개 · 팁 0골드 / 쿠키가 손님 예산에 맞춰 계산해요	13	13
+568x320	137	interface/ui-trade-review-goals.png	목표 0개인 메뉴 고르기	Menu	34	17	35	10	34	168	81	395	248	Recipe Melon, Recipe Pudding	판매 최대 0→0명 · 이익 0→0   ·   7종 목표 0개 / 30 · 목표 0개 / 우유 푸딩	21	21
+568x320	138	interface/ui-trade-supply.png	목표를 바꾸지 않고 게시	Supply	6	3	14	6	6	190	141	395	205	Recipe Baguette, Recipe Melon, Recipe Pudding	30 · 목표 0개 / 바게트 / 10 · 목표 0개	17	17
+568x320	140	interface/ui-trade-assort.png	치즈빵과 멜론빵만 보충	Supply	5	3	14	5	5	190	177	395	205	Recipe Baguette, Recipe Pudding	바게트 / 10 · 목표 0개	17	17
+568x320	141	interface/ui-trade-new-goals.png	선택한 두 종만 자동으로	Advice	93	42	73	0	93	194	82	365	149		대기 1명   ·   재고 없는 주문 2건   ·   분당 0골드 / 치즈빵 품절 · 지금 한 판 구워요. / 직접 건넴 0개 · 알바 계산 0개 · 팁 0골드 / 다음 영업일부터 손님 2명 추가 · 우유 세트	12	12
+568x320	142	interface/ui-trade-return-stock.png	복귀 후 팔리지 않은 재고	Return	2074	1869	190	9	1690	192	85	374	258	Return action	30초 경과   ·   자동 영업 / 판매 / 0개 / 매출 / 0 / 재료비 / 0 / 치즈빵 3개 부족 / 멜론빵 재고를 다음 손님에게 소개해요. / 영업 현황	14	14
+568x320	143	interface/ui-trade-stranded.png	메뉴에서 내린 멜론빵 여섯 개	Advice	60	26	73	0	60	194	82	365	149		대기 2명   ·   재고 없는 주문 3건   ·   분당 0골드 / 빈칸 없음 · 멜론빵 6개 남았어요. / 직접 건넴 0개 · 알바 계산 0개 · 팁 0골드 / 목표까지 3칸 부족 · 설치하면 1칸 여유	11	11
+568x320	144	interface/ui-trade-introduce.png	다음 손님에게 한 번 소개	Introduce	59	23	50	9	59	179	48	374	251	Keep guest, Send and introduce	다음 손님에게 소개 / 다음 손님 예산 36골드 · 결제할 때 매출로 잡혀요. / 한 분에게만 소개해요. 메뉴판과 가격표는 그대로예요. / 기다리기 / 보내고 소개하기	7	7
+568x320	146	interface/ui-trade-pick.png	진열대 한 개를 다음 손님 몫으로	Floor	725	602	144	711	719	94	29	459	258	Calendar, Mission, Shop door	1일차 / 테이블 30 / 진열 공간 대기 / 0/9 / 영업 현황	19	19
+568x320	147	interface/ui-trade-open-slot.png	멜론빵을 팔고 한 칸 확보	Floor	715	599	144	687	709	107	29	473	203	Arrange, Calendar, Mission	1일차 / 테이블 30 / 치즈빵 / 1개 반죽 / 1/9 / 배치	20	20
+568x320	148	interface/ui-trade-risk.png	빵값이 예산을 넘을 때	Introduce	58	18	68	7	58	197	48	388	250	Send and introduce	다음 손님에게 소개 / 다음 손님 예산 36골드 · 비싸면 그냥 가실 수 있어요. / 한 분에게만 소개해요. 메뉴판과 가격표는 그대로예요. / 보내고 소개하기	7	7
+568x320	149	interface/ui-trade-inbox.png	영업 중에 도착한 단골 편지	Floor	709	602	144	693	703	107	29	473	254	Arrange, Calendar, Mission, Shop door	1일차 / 테이블 30 / 0/9 / 영업 현황 / 배치 / 단골의 편지 · 위쪽 봉투를 열어 봐요	19	19
+568x320	150	interface/ui-trade-unread.png	장부와 새 편지 열기	Ledger	14	1	13	14	14	223	156	229	157	Details Cheese	치즈빵	11	11
+568x320	151	interface/ui-trade-invite.png	주문 수와 팁 비교	Post	74	30	63	9	74	195	50	380	246	Second choice	단골의 편지 / 다음 손님 4명의 주문과 예산을 살펴봐요. / 진열 1개 · 준비 중 0개 / 진열 0개 · 준비 중 0개 / 한 개에 +3골드 / 매장 판매 4번 동안 주문대로 건네면 팁을 받아요.	12	12
+568x320	152	interface/ui-trade-loyal.png	단골 팁 지급	Floor	693	591	144	693	687	107	29	473	254	Arrange, Calendar, Mission, Shop door	1일차 / 테이블 30 / 1/9 / 영업 현황 / 배치	20	20
+568x320	153	interface/ui-trade-replied.png	남은 판매 수와 다음 편지	Post	11	6	46	0	11	310	60	311	70		단골의 편지	5	5
+568x320	154	interface/ui-trade-milk.png	창가 우유 세트 견적	Window	26	14	47	0	26	210	143	269	189		창가 손님이 정가 이상으로 살 때 함께 팔아요. / 오늘 우유 0잔   ·   매출 0   ·   이익 0골드	8	8
+568x320	155	interface/ui-trade-plain.png	빵만 판매하기	Window	26	14	47	0	26	210	143	269	189		창가 손님이 정가 이상으로 살 때 함께 팔아요. / 오늘 우유 0잔   ·   매출 0   ·   이익 0골드	8	8
+568x320	156	interface/ui-trade-serving.png	빵과 우유 건네기	Floor	676	572	160	676	674	107	29	473	253	Arrange, Calendar, Mission, Shop door	2일차 / 증축 120 / 0/9 / 세트 건네기 / 배치	19	19
+568x320	157	interface/ui-trade-cups.png	세트 매출과 우유 원가	Window	40	23	76	0	40	238	143	347	192		창가 손님이 정가 이상으로 살 때 함께 팔아요. / 오늘 우유 1잔   ·   매출 4   ·   이익 1골드	8	8
+568x320	159	interface/ui-trade-welcome.png	쿠키 첫 출근	Floor	721	600	144	713	711	107	29	473	254	Arrange, Calendar, Mission, Shop door	4일차 / 진열대 45 / 0/9 / 영업 현황 / 배치 / 쿠키 출근 · 계산	19	19
+568x320	160	interface/ui-trade-roles.png	업무 배치표	Schedule	14	4	71	0	14	234	80	375	276		끌어서 비교 · 지금은 할인해도 판매 이익이 같아요. / 쿠키 · 계산   할인 가능 2건 · 예산에 맞춰요.	12	12
+568x320	161	interface/ui-trade-drag.png	역할 옮기기	Schedule	46	22	40	46	46	268	103	309	134	Assign 0	쿠키 · 계산 / 효율 100%	12	12
+568x320	162	interface/ui-trade-baker.png	반죽 담당	Schedule	29	14	71	7	29	294	39	375	107	Assign 0	끌어서 비교 · 지금은 할인해도 판매 이익이 같아요. / 쿠키 · 반죽 / 쿠키 · 반죽	12	12
+568x320	163	interface/ui-trade-clerk.png	계산 담당의 첫 판매	Floor	713	596	144	713	703	107	29	473	254	Arrange, Calendar, Mission, Shop door	4일차 / 진열대 45 / 1/9 / 영업 현황 / 배치	19	19
+568x320	164	interface/ui-trade-register.png	계산과 이탈 구별	Floor	796	683	140	779	790	107	29	473	203	Arrange, Calendar, Mission	1일 · 교대 / 테이블 30 / 손님 예산은 / 10골드 / 0/9 / 배치	19	19
+568x320	165	interface/ui-trade-in-transit.png	후추가 진열 중일 때	Schedule	27	11	71	13	27	234	80	375	276	Assign 0	끌어서 비교 · 지금은 할인해도 판매 이익이 같아요. / 쿠키 · 계산 / 쿠키 · 계산   할인 가능 3건 · 예산에 맞춰요.	14	14
+568x320	166	interface/ui-trade-on-duty.png	복귀 뒤 교대 가능	Schedule	32	13	76	13	32	204	80	343	279	Assign 0	끌거나 차례로 눌러요. 담당이 있으면 서로 교대해요. / 쿠키 · 계산 / 후추 · 진열   직접 꺼낼 시간 2초 · 운반 3.0초	14	14
+568x320	167	interface/ui-trade-at-rest.png	휴식 시간과 급여	Schedule	18	7	42	13	18	248	80	341	278	Assign 0	끌거나 차례로 눌러요. 담당이 있으면 서로 교대해요. / 쿠키 · 계산 / 후추 · 휴식   급여 없이 휴식 · 피로가 풀리기까지 48초	14	14
+568x320	168	interface/ui-trade-rotate.png	계산 담당 교대	Schedule	20	7	71	0	20	237	43	375	275		끌어서 비교 · 지금은 할인해도 판매 이익이 같아요. / 후추 · 계산   할인 가능 3건 · 회복에 47초 / 후추 · 계산	14	14
+568x320	169	interface/ui-trade-pin-earned.png	쿠키의 첫 계산 배지	Floor	692	591	144	692	686	107	29	473	254	Arrange, Calendar, Mission, Shop door	1일차 / 테이블 30 / 1/9 / 영업 현황 / 배치	20	20
+568x320	170	interface/ui-trade-stamps.png	업무별 도장 수첩	Pins	48	24	83	6	48	176	80	394	253	Leave pins, Wear pin	계산과 재료 도장 두 배   ·   배지 없음 / 돌아가기 / 계산 배지 달기	9	9
+568x320	171	interface/ui-trade-apprentice.png	잠긴 진열 배지	Pins	73	43	84	4	73	176	80	380	253	Leave pins, Wear pin	계산과 재료 도장 두 배   ·   배지 없음 / 진열 12번 더 하면 첫 배지가 생겨요. / 돌아가기 / 진열 배지 달기	9	9
+568x320	172	interface/ui-trade-worn.png	계산 피로 절약	Pins	51	20	33	1	51	176	80	324	251	Leave pins	계산과 재료 도장 두 배   ·   계산 배지 착용 / 돌아가기	9	9
+568x320	173	interface/ui-trade-pins-team.png	두 고양이의 오늘 일	Team	57	23	64	0	57	211	84	357	270		오늘 예상 급여 0골드   ·   어제 지급 0골드 / 쿠키   ·   계산   ·   계산 배지 / 피로 4   효율 100%   오늘 1번 / 피로 0   효율 100%   오늘 0번 / 자동 보충을 꺼도 일해요. 쉴 때는 급여가 나가지 않아요.	10	10
+568x320	174	interface/ui-trade-gold-pin.png	후추의 진열 금배지	Pins	65	26	83	15	65	176	80	370	257	Leave pins, Wear pin	진열과 반죽 도장 두 배   ·   배지 없음 / 진열 한 번에 피로 -2 · 최저 효율 100% / 돌아가기 / 진열 배지 달기	9	9
+568x320	175	interface/ui-trade-pins-floor.png	앞치마에 달린 배지	Floor	710	598	144	688	704	177	29	463	258	Calendar, Shop door	1일차 / 테이블 30 / 밀가루 자루를 / 눌러요 / 영업 현황	19	19
+568x320	176	interface/ui-trade-pin-switch.png	배지만 교체하기	Pins	63	21	33	5	63	176	80	394	253	Leave pins, Wear pin	계산과 재료 도장 두 배   ·   계산 배지 착용 / 재료 한 번에 피로 -1 · 최저 효율 80% / 돌아가기 / 재료 배지 달기	9	9
+568x320	177	interface/ui-trade-long-goal.png	보조 화덕 저축	Floor	1040	894	145	1018	1033	94	29	463	258	Calendar, Mission, Shop door	7일차 / 보조 화덕 263 더 / 밀가루 자루를 / 눌러요 / 0/9 / 영업 현황	18	18
+568x320	178	interface/ui-trade-oven-cost.png	두 번째 화덕 선택 표시	Investments	183	97	75	66	183	133	82	437	250	Follow advice, Track Branch, Track Mixer, Track Oven, Track Showcase, Track SideOven, Track Tables	달력에만 표시해요. 구매 전에는 돈이 나가지 않아요. / 자동 추천 / 테이블 / 진열대 / 지점 / 반죽기 / 화덕 / 보조 화덕	24	24
+568x320	179	interface/ui-trade-second.png	보조 화덕 견적	Plan	12	3	34	0	12	232	153	333	181		보유 400   ·   비용 280골드 / 구매 후 120골드 · 치즈빵 1개에 5골드	7	7
+568x320	180	interface/ui-trade-tier.png	증축과 지점 비교	Investments	182	94	75	65	182	133	82	437	250	Follow advice, Track Branch, Track Mixer, Track Oven, Track Showcase, Track SideOven, Track Tables	달력에만 표시해요. 구매 전에는 돈이 나가지 않아요. / 자동 추천 / 테이블 / 진열대 / 지점 / 반죽기 / 화덕 / 보조 화덕	24	24
+568x320	181	interface/ui-trade-chosen-oven.png	보조 화덕 구입 직전	Plan	14	10	39	0	14	203	153	233	181		내 목표   ·   보유 400   ·   비용 280골드 / 구매 후 120골드 · 치즈빵 1개에 5골드	7	7
+568x320	182	interface/ui-trade-pair.png	두 판 동시 작업	Floor	2876	2560	213	803	2323	94	16	308	134	Calendar, Mission	7일 · 진열 / 반죽기 90 / 0/9 / 5초 / 크루아상 / 11초	21	21
+568x320	183	interface/ui-trade-pan.png	확장 구역 둘러보기	Floor	2880	2557	214	803	2329	94	16	308	134	Calendar, Mission	7일 · 진열 / 반죽기 90 / 0/9 / 5초 / 크루아상 / 11초	20	20
+568x320	184	interface/ui-trade-near.png	매장 확대	Floor	2894	2585	192	802	2344	94	16	308	108	Calendar, Mission	7일 · 진열 / 반죽기 90 / 0/9 / 4초 / 크루아상 / 10초	20	20
+568x320	185	interface/ui-trade-far.png	매장 축소	Floor	2840	2563	212	803	2302	94	16	441	108	Calendar, Mission, Order	7일 · 진열 / 반죽기 90 / 0/9 / 3초 / 크루아상 / 9초 / 치즈빵 굽는 중 / 2명 대기 · 27초	20	20
+568x320	186	interface/ui-trade-greeting.png	첫 손님 기록	Floor	716	601	144	688	710	177	29	463	258	Calendar, Shop door	1일차 / 테이블 30 / 밀가루 자루를 / 눌러요 / 영업 현황 / 초코 · 수첩에 첫 인사를 적었어요	20	20
+568x320	187	interface/ui-trade-goals.png	짧은 목표와 하루 기록	Mission	59	20	68	0	59	214	45	339	198		작은 목표 / 빵 9개 판매하기 / 1 / 9   ·   보상 8골드 / 왼쪽 위 ‘하루’에서 도장과 수첩을 봐요.	9	9
+568x320	188	interface/ui-trade-today.png	첫 판매와 첫 도장	Daily	191	80	46	0	191	150	80	362	150		첫 판매 도장 1/7개   ·   쉬어도 이어져요 / 진열한 빵 / 0 / 12 / 판매한 빵	14	14
+568x320	191	interface/ui-trade-two-prizes.png	매장에 도착한 보상 신호	Floor	915	797	145	915	914	168	29	463	258	Calendar, Shop door	8일차 / 보조 화덕 280 / 영업 현황	20	20
+568x320	192	interface/ui-trade-today-link.png	하루 보상 수령 안내	Mission	74	25	70	21	74	220	45	339	251	Back to shop	작은 목표 / 빵 9개 판매하기 / 9 / 9   ·   보상 8골드 / 영업 계속	9	9
+568x320	193	interface/ui-trade-week.png	일곱 번째 판매일과 주간 장터	Daily	181	69	30	0	181	163	80	371	178		첫 판매 도장 7/7개   ·   쉬어도 이어져요 / 진열한 빵 / 판매한 빵 / 세 가지를 마치면 14골드   ·   한국 자정에 새로 시작해요	14	14
+568x320	194	interface/ui-trade-collected.png	목표·장터 보상 받기	Daily	136	58	30	0	136	163	80	362	131		첫 판매 도장 7/7개   ·   쉬어도 이어져요 / 진열한 빵 / 판매한 빵	14	14
+568x320	196	interface/ui-trade-camera.png	가게 사진 구도	Camera	25	22	53	0	25	178	31	183	38		치즈냥   ·   매장 2단계   ·   친구 5/6	3	3
+568x320	197	interface/ui-trade-picture.png	앱 안에 보관한 사진	Picture	7	1	15	0	0	241	97	243	99			3	3
+568x320	198	interface/ui-trade-replace.png	사진 바꾸기 전 확인	Camera	25	22	53	0	25	178	31	183	38		치즈냥   ·   매장 2단계   ·   친구 5/6	3	3
+568x320	199	interface/ui-trade-photo-space.png	저장 공간이 없을 때	Camera	25	22	53	0	25	178	31	183	38		치즈냥   ·   매장 2단계   ·   친구 5/6	4	4
+568x320	200	interface/ui-trade-market.png	다음 월요일 장터	Daily	62	22	25	19	62	179	81	401	258	Plan fair	오늘 첫 판매에 도장 한 개   ·   지금 7/7개 / 진열한 빵 / 판매한 빵 / 매출 / 장터 메뉴 비교	14	14
+568x320	201	interface/ui-trade-ship.png	두 지점 납품표	Dispatch	4	0	7	4	4	351	250	371	252	Cheese goal	치즈빵 목표 3개	15	15
+568x320	202	interface/ui-trade-rail.png	역 앞점 출근길 포장	Offers	63	23	34	44	63	154	80	382	258	Offer 0, Offer 1, Sign order	첫 납품 전이라 지금 바꿀 수 있어요. / 8골드 × 3개 / 최대 매출 33 / 계약 바꾸기	15	15
+568x320	203	interface/ui-trade-alternate.png	다른 메뉴와 본점 여유분	Offers	75	27	55	44	75	154	80	382	258	Offer 0, Offer 1, Sign order	첫 납품 전이라 지금 바꿀 수 있어요. / 8골드 × 3개 / 최대 매출 33 / 지금 2개 납품 시 +22골드   ·   본점에 1개 남아요 / 계약 바꾸기	15	15
+568x320	204	interface/ui-trade-joined.png	본점과 같은 빵을 받는 두 지점	Dispatch	21	17	44	0	21	196	206	343	214		치즈빵 여유 2개 · 공원점은 개당 1골드 더 줘요.	14	14
+568x320	205	interface/ui-trade-orders.png	납품 뒤 내일 메뉴 변경	Offers	114	23	37	18	114	154	80	351	177	Offer 0, Offer 1	오늘 납품한 빵은 그대로 두고 내일부터 바꿔요. / 8골드 × 3개 / 내일 계약	15	15
+568x320	206	interface/ui-trade-pending.png	다음 날 변경 예약	Dispatch	21	17	44	0	21	196	206	343	214		치즈빵 여유 1개 · 공원점은 개당 1골드 더 줘요.	14	14
+568x320	207	interface/ui-trade-park.png	공원점 소풍 간식	Offers	70	26	55	34	70	198	80	382	258	Offer 1, Sign order	첫 납품 전이라 지금 바꿀 수 있어요. / 최대 매출 72 / 지금 1개 납품 시 +12골드   ·   본점에 1개 남아요 / 계약 바꾸기	15	15
+568x320	208	interface/ui-trade-protected.png	본점 손님 몫 보호	Dispatch	6	1	15	0	6	294	40	295	47		공원점 · 치즈빵 한 개 +12골드	14	14
+568x320	209	interface/ui-trade-next-day.png	다음 영업일 납품표	Dispatch	4	0	7	4	4	351	250	371	252	Cheese goal	치즈빵 목표 3개	15	15
+568x320	211	interface/ui-trade-replenish.png	목표가 낮을 때의 제안	Offers	106	40	34	44	106	154	80	382	258	Offer 0, Offer 1, Sign order	본점 손님 몫까지 목표 5개 추천 · 왼쪽 위에서 선택해요. / 8골드 × 3개 / 최대 매출 33 / 계약 바꾸기	16	16
+568x320	212	interface/ui-trade-more.png	재고 목표 변경 확인	Offers	139	53	34	26	139	154	80	355	177	Offer 0, Offer 1	목표 5개 · 지금 5개 구우면 재료비 30골드 / 8골드 × 3개 / 최대 매출 33	16	16
+568x320	213	interface/ui-trade-balanced.png	첫 두 납품을 나란히 확인	Dispatch	10	1	29	0	10	214	208	215	214		본점에서 빵이 팔릴 때마다 여유분을 한 개씩 보내요.	14	14
+568x320	214	interface/ui-trade-after-park.png	두 지점 다음의 목표	Floor	949	803	160	932	939	96	29	270	210	Calendar, Village	2일차 / 꽃집 창가 650 / 밀가루 자루를 / 눌러요 / 마을	18	18
+568x320	215	interface/ui-trade-interior-link.png	창가 꾸미기 입구	Advice	73	12	23	15	73	190	83	397	256	Window styles	대기 1명   ·   재고 없는 주문 2건   ·   분당 0골드 / 치즈빵 품절 · 지금 한 판 구워요. / 직접 건넴 0개 · 알바 계산 0개 · 팁 0골드 / 원래 창가 · 단품과 세트에 맞춰 창가를 꾸며요. / 창가 꾸미기	12	12
+568x320	222	interface/ui-trade-florist.png	꽃집 창가 구매	Floor	1009	868	144	1009	1003	164	29	230	60	Calendar	2일차 / 오후 다과실 850	19	19
+568x320	224	interface/ui-trade-tearoom-sale.png	세트 손님의 팁	Floor	693	591	148	693	680	180	29	216	60	Calendar	2일차 / 영업 현황	20	20
+568x320	228	interface/ui-trade-decor-return.png	자리 비운 동안 받은 창가 팁	Return	2433	2230	190	0	2032	190	110	380	140		판매 / 239개 / 매출 / 4,036 / 재료비 / 1,540	15	15
+568x320	231	interface/ui-trade-shift-alert.png	지친 알바와 달력	Floor	768	659	133	768	758	177	29	218	60	Calendar	1일 · 교대 / 진열대 45	18	18
+568x320	237	interface/ui-trade-preassign.png	굽는 중 진열 담당 미리 고르기	Floor	777	686	140	777	771	177	29	218	60	Calendar	1일 · 진열 / 테이블 30	19	19
+568x320	242	interface/ui-trade-carry-clock.png	화덕 시계 아래 진열 담당자	Floor	904	774	144	670	898	177	29	292	60	Calendar	1일차 / 테이블 30 / 4초 / 쿠키 진열	20	20
+568x320	243	interface/ui-trade-carry-choice.png	직접 수거를 취소한 뒤 선택	Floor	670	585	144	670	664	177	29	217	60	Calendar	1일차 / 테이블 30	19	19
+568x320	249	interface/ui-trade-ticket-baking.png	주문 카드에서 굽는 중 확인	Floor	723	622	144	723	717	175	29	220	60	Calendar	1일차 / 테이블 5 더	19	19
+568x320	253	interface/ui-trade-ticket-sale.png	손님 한 명 계산 뒤 남은 빵	Floor	670	585	144	670	664	177	29	217	60	Calendar	1일차 / 테이블 30	19	19
+568x320	264	interface/ui-trade-wait-short.png	지금 필요한 빵과 멈춘 목표	Floor	670	585	144	670	664	177	29	217	60	Calendar	1일차 / 테이블 30	19	19
+568x320	269	interface/ui-trade-wait-on.png	다시 맡긴 보충 목표	Floor	670	585	144	670	664	177	29	217	60	Calendar	1일차 / 테이블 30	20	20
+568x320	270	interface/ui-trade-wait-sale.png	같은 손님에게 팔린 빵	Floor	670	585	144	670	664	177	29	217	60	Calendar	1일차 / 테이블 30	20	20
+568x320	287	interface/ui-trade-mill-door.png	빈 계산대의 무료 반죽	Floor	670	586	144	670	664	177	29	217	60	Calendar	1일차 / 테이블 30	19	19
+568x320	289	interface/ui-trade-mill-flour.png	한 번만 재료를 받기	Floor	670	586	144	670	664	177	29	217	60	Calendar	1일차 / 테이블 30	20	20
+568x320	290	interface/ui-trade-mill-mix.png	치즈빵 한 개를 무료로 반죽	Floor	670	586	144	670	664	177	29	217	60	Calendar	1일차 / 테이블 30	20	20
+568x320	291	interface/ui-trade-mill-first-sale.png	다시 번 첫 10골드	Floor	670	586	144	670	664	177	29	217	60	Calendar	1일차 / 테이블 30	20	20
+568x320	294	interface/ui-trade-discount-single.png	이번만 10골드	Floor	670	585	144	670	664	177	29	217	60	Calendar	1일차 / 테이블 30	20	20
+568x320	296	interface/ui-trade-discount-tag.png	다음부터 10골드	Floor	670	585	144	670	664	177	29	217	60	Calendar	1일차 / 테이블 30	20	20
+568x320	299	interface/ui-trade-discount-next.png	가격표가 이어진 이튿날	Floor	710	616	144	707	704	177	29	277	60	Calendar	2일차 / 테이블 30 / 밀가루 자루를 / 눌러요	19	19
+568x320	300	interface/ui-trade-fair-shortcut.png	일요일까지 남은 장터	Daily	106	44	40	9	106	163	80	380	253	Plan fair	오늘 첫 판매에 도장 한 개   ·   지금 0/7개 / 진열한 빵 / 0 / 12 / 판매한 빵 / 장터 메뉴 비교	14	14
+568x320	301	interface/ui-trade-fair-choice.png	같은 주문 수, 다른 이익	Fair	1	0	6	1	1	377	253	377	253	Accept fair board	크루아상만 팔기	12	12
+568x320	302	interface/ui-trade-fair-price.png	장터 빵의 가격표	Price	13	8	33	0	13	320	153	321	160		적정가 18 · 판매가 18 · 교체 시 전체 마진 +26→+38	13	13
+568x320	303	interface/ui-trade-fair-dear.png	비싸게 팔면 살 손님은	Fair	12	5	19	1	12	344	185	377	253	Accept fair board	예산을 넘는 손님이 있어요. 빵값을 살펴봐요. / 크루아상만 팔기	12	12
+568x320	304	interface/ui-trade-fair-low.png	다섯 손님이 살 수 있는 값	Fair	7	2	24	1	7	302	186	377	253	Accept fair board	바꾸면 예상 이익 +6골드 · 보상은 따로 받아요 / 크루아상만 팔기	12	12
+568x320	305	interface/ui-trade-fair-accepted.png	단일 메뉴로 결정	Daily	106	44	40	9	106	163	80	380	253	Plan fair	오늘 첫 판매에 도장 한 개   ·   지금 0/7개 / 진열한 빵 / 0 / 12 / 판매한 빵 / 장터 메뉴 비교	14	14
+568x320	306	interface/ui-trade-fair-return.png	두 종류로 돌아가기	Fair	59	22	23	6	59	352	109	391	254	Accept fair board	변경 · 기본 메뉴 / 기본 메뉴로	12	12
+568x320	307	interface/ui-trade-fair-selling.png	두 개가 실제로 팔린 뒤	Floor	670	585	144	670	664	177	29	217	60	Calendar	1일차 / 테이블 30	20	20
+568x320	308	interface/ui-trade-fair-half.png	두 개만 더 팔면	Fair	59	22	23	6	59	352	109	391	254	Accept fair board	변경 · 기본 메뉴 / 기본 메뉴로	12	12
+568x320	309	interface/ui-trade-fair-prize.png	네 개를 팔고 난 뒤	Daily	67	29	40	0	67	163	80	327	135		첫 판매 도장 1/7개   ·   쉬어도 이어져요 / 진열한 빵 / 판매한 빵	14	14
+568x320	310	interface/ui-trade-fair-paid.png	장터 보상 한 번	Daily	67	29	40	0	67	163	80	327	135		첫 판매 도장 1/7개   ·   쉬어도 이어져요 / 진열한 빵 / 판매한 빵	14	14
+568x320	311	interface/ui-trade-fair-manual.png	이번 주는 치즈빵	Fair	24	9	20	0	24	390	109	414	116		변경 · 치즈빵만	12	12
+568x320	312	interface/ui-trade-fair-hold.png	먼저 온 손님은 그대로	Floor	670	585	144	670	664	177	29	217	60	Calendar	1일차 / 테이블 30	19	19
+568x320	313	interface/ui-trade-fair-cost.png	재료비가 부족하다면	Fair	1	0	6	1	1	377	253	377	253	Accept fair board	크루아상만 팔기	12	12
+568x320	314	interface/ui-trade-fair-full.png	진열대가 모두 찼다면	Fair	29	10	38	1	29	211	185	377	253	Accept fair board	진열대가 꽉 찼어요. 먼저 남은 빵을 팔아요. / 크루아상만 팔기	12	12
+568x320	315	interface/ui-trade-fair-room.png	손님에게 약속한 빵까지	Fair	1	0	6	1	1	377	253	377	253	Accept fair board	크루아상만 팔기	12	12
+568x320	316	interface/ui-trade-first-site.png	첫 지점을 열려면	Dispatch	1	0	6	0	1	349	211	349	211		매장 증축 · 쿠키 채용 · 역 앞점 열기 순으로 준비해요.	10	10
+568x320	317	interface/ui-trade-one-site.png	역 앞점만 연 날	Dispatch	15	4	56	0	15	194	207	237	213		직접 한 개씩 보내거나 오른쪽에서 자동 납품을 켜세요.	12	12
+568x320	327	interface/ui-trade-route-sale.png	치즈빵 한 개씩 두 곳에서	Floor	670	585	144	670	664	177	29	217	60	Calendar	1일차 / 테이블 30	19	19
+568x320	328	interface/ui-trade-route-tip.png	본점 손님이 남긴 팁	Floor	670	585	144	670	664	177	29	217	60	Calendar	1일차 / 테이블 30	19	19
+568x320	338	interface/ui-trade-table-covered.png	판매만 마친 가게	Floor	719	634	144	719	710	176	29	219	60	Calendar	1일차 / 테이블 가능	20	20
+568x320	356	bakery/01-kitchen.png	수동 주방	Floor	627	551	144	627	619	180	29	216	60	Calendar	1일차 / 오늘 장부	14	14
+568x320	363	bakery/05-pantry.png	식재료 담기	Floor	627	551	144	627	619	180	29	216	60	Calendar	1일차 / 오늘 장부	15	15
+568x320	366	bakery/06-knead.png	반죽하기	Floor	627	551	144	627	619	180	29	216	60	Calendar	1일차 / 오늘 장부	14	14
+568x320	367	bakery/07-carry.png	오븐으로 옮기기	Floor	627	551	144	627	619	180	29	216	60	Calendar	1일차 / 오늘 장부	14	14
+568x320	368	bakery/08-oven.png	오븐에서 굽기	Floor	627	551	144	627	619	180	29	216	60	Calendar	1일차 / 오늘 장부	14	14
+568x320	369	bakery/38-next-bowl.png	다음 반죽 준비	Floor	627	551	144	627	619	180	29	216	60	Calendar	1일차 / 오늘 장부	14	14
+568x320	370	bakery/09-ready.png	꺼낼 시간	Floor	627	551	144	627	619	180	29	216	60	Calendar	1일차 / 오늘 장부	14	14
+568x320	371	bakery/10-display.png	진열하기	Floor	627	551	144	627	619	180	29	216	60	Calendar	1일차 / 오늘 장부	14	14
+568x320	372	bakery/11-buyer.png	첫 손님	Floor	627	551	144	627	619	180	29	216	60	Calendar	1일차 / 오늘 장부	15	15
+568x320	373	bakery/12-sale.png	계산 마치기	Floor	627	551	144	627	619	180	29	216	60	Calendar	1일차 / 오늘 장부	15	15
+568x320	374	bakery/24-ready-to-mix.png	반죽 준비 완료	Floor	627	551	144	627	619	180	29	216	60	Calendar	1일차 / 오늘 장부	15	15
+568x320	376	bakery/13-restock.png	진열대 채우기	Floor	627	551	144	627	619	180	29	216	60	Calendar	1일차 / 오늘 장부	15	15
+568x320	383	bakery/26-expanded.png	넓어진 진열대	Floor	664	582	144	664	656	180	29	216	60	Calendar	2일차 / 오늘 장부	14	14
+568x320	385	bakery/41-clue.png	새 재료 찾기	Floor	664	582	144	664	656	180	29	216	60	Calendar	2일차 / 오늘 장부	14	14
+568x320	387	bakery/42-clue-bowl.png	조합 단서	Floor	664	582	144	664	656	180	29	216	60	Calendar	2일차 / 오늘 장부	14	14
+568x320	396	bakery/29-back.png	주방으로 돌아오기	Floor	664	582	144	664	656	180	29	216	60	Calendar	2일차 / 오늘 장부	14	14
+568x320	397	bakery/30-multitask.png	여러 작업 이어 하기	Floor	664	582	144	664	656	180	29	216	60	Calendar	2일차 / 오늘 장부	14	14
+568x320	398	bakery/32-full-case.png	진열대가 찼을 때	Floor	655	582	135	655	647	180	29	216	60	Calendar	107일 / 오늘 장부	14	14
+568x320	404	bakery/39-measure.png	계량 시작	Floor	655	582	135	655	647	180	29	216	60	Calendar	107일 / 오늘 장부	15	15
+568x320	405	bakery/40-measured.png	계량 마치기	Floor	655	582	135	655	647	180	29	216	60	Calendar	107일 / 오늘 장부	15	15
+640x360	12	continuous/return-off.png	자동 꺼짐 · 5분 뒤	Return	2858	2655	198	0	2263	215	127	422	165		판매 / 0개 / 매출 / 0 / 재료비 / 0	14	14
+640x360	16	continuous/return-summary.png	30분 뒤 정산	Return	2992	2751	196	0	2397	215	127	422	165		판매 / 7개 / 매출 / 94 / 재료비 / 45	14	14
+640x360	21	continuous/return-capped.png	오랜만에 돌아온 가게	Return	3329	3045	196	0	2734	213	127	424	165		판매 / 137개 / 매출 / 1,802 / 재료비 / 694	14	14
+640x360	23	continuous/return-funds.png	재료비 부족	Return	2861	2655	198	0	2266	215	127	422	165		판매 / 0개 / 매출 / 0 / 재료비 / 0	14	14
+640x360	48	continuous/growth-return.png	지점 복귀 정산	Return	3278	3029	212	0	2671	215	123	425	161		판매 / 41개 / 매출 / 480 / 재료비 / 176	15	15
+640x360	50	continuous/growth-transfer.png	이전 가게 장부	Transfer	19	4	29	0	19	273	74	289	87		이전 가게 장부	7	7
+640x360	51	continuous/prep-book.png	빵 골라 두기	Prepare	52	9	20	34	52	207	54	472	136	Recipe Cheese, Recipe Croissant, Recipe Melon	미리 만들 빵 / 치즈빵 / 크루아상 / 멜론빵	19	19
+640x360	52	continuous/prep-pickup.png	치즈가 재료를 가지러 가요	Floor	60	17	18	60	60	80	39	509	310	Batch, Bin Milk, Ledger, Shop door, Village	자동 꺼짐 / 마을 / 1/1 / 수량 / 재료 수정	19	19
+640x360	53	continuous/prep-choice.png	만들 빵 바꾸기	PickBread	2	0	11	0	2	336	81	336	82		어떤 빵을 만들까요?	6	6
+640x360	54	continuous/prep-ready.png	재료 준비 완료	Floor	64	15	18	63	64	80	33	442	309	Batch, Ledger, Order, Village	치즈빵 / 반죽하기 / 자동 꺼짐 / 마을 / 수량 / 3개 / 치즈빵 준비됨 / 2명 대기 · 26초	20	20
+640x360	55	continuous/prep-board.png	남는 재료로 고르기	PickBread	2	0	11	0	2	336	81	336	82		어떤 빵을 만들까요?	6	6
+640x360	57	continuous/prep-expanded.png	발견한 빵까지 보기	Prepare	119	11	15	109	119	197	45	478	275	Recipe Cheese, Recipe Croissant, Recipe Melon, Recipe Pudding	미리 만들 빵 / 치즈빵 / 크루아상 / 멜론빵 / 우유 푸딩	21	21
+640x360	58	continuous/prep-all.png	고를 수 있는 빵 9종	PickBread	158	42	58	109	158	197	44	478	275	Choose Cheese, Choose Croissant, Choose Melon, Choose Pudding	어떤 빵을 만들까요? / 치즈빵 / 크루아상 / 멜론빵 / 우유 푸딩	20	20
+640x360	59	interface/ui-trade-seats.png	창가 테이블 미리보기	Floor	178	32	65	138	178	83	31	559	298	Ledger, Mission, Shop door, Village	치즈빵 3개 / 원가 15골드 / 자동 꺼짐 / 0/9 / 마을 / 첫 판 자동	18	18
+640x360	60	interface/ui-trade-first.png	첫 자동 판매와 동전	Floor	115	19	65	115	115	83	40	527	298	Ledger, Mission, Shop door, Village	자동 켜짐 / 1/9 / 마을 / 자동 끄기	20	20
+640x360	61	interface/ui-trade-first-savings.png	새 가게의 첫 구매 자금	Floor	126	19	65	115	126	83	36	527	298	Ledger, Mission, Shop door, Village	치즈빵 / 1개 반죽 / 자동 켜짐 / 2/9 / 마을 / 자동 끄기	20	20
+640x360	62	interface/ui-trade-open-books.png	지금 살 수 있는 테이블	Advice	80	27	57	61	80	341	122	467	238	Compare projects, Special	치즈빵 추천 시 전체 마진 +10→+12 / 투자 비교 / 추천 치즈빵	11	11
+640x360	64	interface/ui-trade-first-growth.png	첫 판매를 이은 확장	Floor	126	19	65	115	126	83	36	527	298	Ledger, Mission, Shop door, Village	치즈빵 / 1개 반죽 / 자동 켜짐 / 2/9 / 마을 / 자동 끄기	19	19
+640x360	65	interface/ui-trade-first-floor.png	네 자리에서 계속 영업	Floor	184	56	65	142	184	80	36	526	301	Batch, Bin Milk, Ledger, Mission, Shop door, Village	치즈빵 / 반죽 중 / 자동 켜짐 / 2/9 / 마을 / 1/1 / 수량 / 영업 현황 / 테이블 완성 · 30골드 사용	19	19
+640x360	66	interface/ui-trade-first-estimate.png	테이블 다음은 증축	Plan	112	53	46	0	112	284	227	401	237		진열된 빵 3개 · 가격표 합계 38골드	7	7
+640x360	67	interface/ui-trade-first-plan.png	남은 증축비	Floor	56	0	12	45	56	90	36	513	309	Batch, Ledger, Shop door, Village	치즈빵 / 반죽 중 / 자동 켜짐 / 마을 / 수량 / 1개 / 영업 현황	18	18
+640x360	68	interface/ui-trade-reserve.png	지금 팔면 매출 10골드	Plan	156	78	46	0	156	248	227	390	237		3골드 부족 · 지금 팔면 +10골드	9	9
+640x360	69	interface/ui-trade-sold-first.png	먼저 판 치즈빵	Floor	57	10	16	47	57	90	44	513	309	Batch, Ledger, Shop door, Village	밀가루 자루를 / 눌러요 / 자동 꺼짐 / 마을 / 수량 / 3개 / 영업 현황	20	20
+640x360	70	interface/ui-trade-funded.png	빵을 판 뒤 다시 본 견적	Plan	33	19	34	0	33	356	227	364	235		적정가 이상에 팔아야 우유도 나가요.	7	7
+640x360	71	interface/ui-trade-fund-deal.png	이번 손님을 위한 할인	Plan	159	80	46	0	159	248	102	390	237		치즈빵 · 이번만 10골드 / 3골드 부족 · 지금 팔면 +10골드	9	9
+640x360	72	interface/ui-trade-fund-paid.png	할인한 금액만 결제	Floor	57	10	16	47	57	90	44	513	309	Batch, Ledger, Shop door, Village	밀가루 자루를 / 눌러요 / 자동 꺼짐 / 마을 / 수량 / 3개 / 영업 현황	20	20
+640x360	73	interface/ui-trade-last-coin.png	마지막 30골드	Plan	69	34	27	0	69	260	228	268	237		5골드 부족 · 빵부터 구워 둘까요?	7	7
+640x360	74	interface/ui-trade-mill.png	밀가루 가게의 도움	Advice	114	72	84	60	114	203	93	454	238	Special	대기 2명   ·   재고 없는 주문 3건   ·   분당 0골드 / 추천 치즈빵	12	12
+640x360	75	interface/ui-trade-hand-pick.png	손으로 밀가루 담기	Floor	58	13	16	48	58	90	44	509	309	Batch, Ledger, Shop door, Village	밀가루 / 담으러 가요 / 자동 꺼짐 / 마을 / 수량 / 3개 / 재료 수정	18	18
+640x360	76	interface/ui-trade-milk-next.png	직접 준비할 다음 재료	Floor	190	57	18	162	190	87	39	550	309	Batch, Ledger, Shop door, Village	우유를 더해요 / 자동 꺼짐 / 마을 / 수량 / 3개 / 손님 응대	19	19
+640x360	77	interface/ui-trade-layout.png	창가 자리 선택	Floor	202	53	37	169	202	87	39	559	311	Arrange, Batch, Ledger, Shop door, Village	탁자를 끌어요 / 자동 꺼짐 / 마을 / 수량 / 3개 / 첫 판 자동 / 완료	18	18
+640x360	78	interface/ui-trade-moving.png	이동할 자리 표시	Floor	157	35	18	124	157	87	39	559	309	Batch, Ledger, Shop door, Village	탁자를 끌어요 / 자동 꺼짐 / 마을 / 수량 / 3개 / 첫 판 자동	18	18
+640x360	79	interface/ui-trade-reject.png	주방에는 배치 불가	Floor	157	35	18	124	157	87	39	559	309	Batch, Ledger, Shop door, Village	탁자를 끌어요 / 자동 꺼짐 / 마을 / 수량 / 3개 / 첫 판 자동	18	18
+640x360	80	interface/ui-trade-moved.png	위치 변경	Floor	157	35	18	124	157	87	39	559	309	Batch, Ledger, Shop door, Village	탁자를 끌어요 / 자동 꺼짐 / 마을 / 수량 / 3개 / 첫 판 자동	18	18
+640x360	81	interface/ui-trade-nuzzle.png	치즈 쓰다듬기	Floor	177	32	18	124	177	87	32	559	309	Batch, Ledger, Shop door, Village	치즈빵 3개 / 원가 15골드 / 자동 꺼짐 / 마을 / 수량 / 3개 / 첫 판 자동	18	18
+640x360	82	interface/ui-trade-short.png	치즈빵 품절	Floor	177	32	18	124	177	87	32	559	309	Batch, Ledger, Shop door, Village	치즈빵 3개 / 원가 15골드 / 자동 꺼짐 / 마을 / 수량 / 3개 / 첫 판 자동	19	19
+640x360	83	interface/ui-trade-advice.png	병목과 다음 구매	Advice	40	21	84	14	40	206	93	467	238	Special	대기 2명   ·   재고 없는 주문 3건   ·   분당 0골드 / 추천 치즈빵	11	11
+640x360	84	interface/ui-trade-plan.png	창가 테이블 견적	Plan	55	23	34	0	55	315	202	364	237		구매 후 10골드 · 치즈빵 1개에 5골드 / 적정가 이상에 팔아야 우유도 나가요.	7	7
+640x360	85	interface/ui-trade-focus.png	구매 직후 카메라	Floor	195	40	18	124	195	87	31	559	309	Batch, Ledger, Shop door, Village	치즈빵 2개 / 원가 10골드 / 자동 꺼짐 / 마을 / 수량 / 3개 / 첫 판 자동 / 테이블 완성 · 30골드 사용	20	20
+640x360	86	interface/ui-trade-four.png	테이블 네 개	Floor	195	40	18	124	195	87	31	559	309	Batch, Ledger, Shop door, Village	치즈빵 2개 / 원가 10골드 / 자동 꺼짐 / 마을 / 수량 / 3개 / 첫 판 자동 / 테이블 완성 · 30골드 사용	20	20
+640x360	88	interface/ui-trade-compare.png	다음 투자 고르기	Investments	12	4	18	2	12	144	58	376	223	Track Floor	다음 투자 고르기 / 달력에만 표시해요. 구매 전에는 돈이 나가지 않아요. / 메뉴 2종 추가	24	24
+640x360	90	interface/ui-trade-calendar.png	달력에 진열대 표시	Floor	162	42	65	144	162	84	31	559	298	Batch, Ledger, Mission, Shop door, Village	치즈빵 2개 / 원가 10골드 / 자동 꺼짐 / 0/9 / 마을 / 수량 / 첫 판 자동	19	19
+640x360	91	interface/ui-trade-tracked.png	목표와 지금 할 일	Advice	32	20	27	32	32	416	226	449	235	Special	추천 치즈빵	12	12
+640x360	93	interface/ui-trade-suggested.png	오늘의 추천	Price	194	93	59	188	194	309	186	446	302	Pin recipe, Price 0	적정가 10 · 판매가 10 · 추천 시 전체 마진 +26→+29 / 10골드 / 재료 자동 담기	13	13
+640x360	94	interface/ui-trade-special.png	추천 메뉴 지정	Price	194	93	59	188	194	309	186	446	302	Pin recipe, Price 0	적정가 10 · 판매가 10 · 해제 시 전체 마진 +29→+26 / 10골드 / 재료 자동 담기	13	13
+640x360	95	interface/ui-trade-price.png	적정가 비교	Tags	19	5	18	19	19	198	280	420	290	Apply price, Undo price	유지하기 / 가격 바꾸기	11	11
+640x360	96	interface/ui-trade-higher.png	인상 후 예상 주문	Tags	20	5	17	20	20	198	144	510	290	Apply price, Dearer, Undo price	'+ / 유지하기 / 가격 바꾸기	11	11
+640x360	97	interface/ui-trade-cheap.png	할인 후 예상 수익	Tags	19	5	17	19	19	198	280	420	290	Apply price, Undo price	유지하기 / 가격 바꾸기	11	11
+640x360	98	interface/ui-trade-expensive.png	예산 초과 말풍선	Floor	138	41	65	126	138	80	31	551	297	Batch, Ledger, Mission, Shop door, Village	13골드는 / 비싸대요 / 자동 꺼짐 / 0/9 / 마을 / 수량 / 깎아 팔기	19	19
+640x360	99	interface/ui-trade-deal.png	기다리는 손님 돕기	Advice	62	25	74	29	62	215	50	449	235	Read reaction, Special	반응 0/4 / 대기 2명   ·   재고 없는 주문 1건   ·   분당 0골드 / 추천 치즈빵	12	12
+640x360	100	interface/ui-trade-paid.png	할인 판매와 동전	Floor	137	33	65	125	137	80	38	525	298	Batch, Ledger, Mission, Shop door, Village	밀가루 자루를 / 눌러요 / 자동 꺼짐 / 1/9 / 마을 / 수량 / 영업 현황	19	19
+640x360	101	interface/ui-trade-reaction.png	반응 한 명	Advice	48	21	84	20	48	202	93	467	238	Special	대기 2명   ·   재고 없는 주문 1건   ·   분당 +10골드 / 추천 치즈빵	12	12
+640x360	102	interface/ui-trade-sample-price.png	첫 할인 판매	Reaction	183	86	70	15	183	171	44	452	289	Undo change	치즈빵 가격을 바꾼 뒤 / 판매 1건 · 10골드 / 이 중 할인 1건 · 세트와 팁 포함 / 놓친 주문 0건 / 예산 초과 0 · 품절 0 / 기타 0 · 다른 빵으로 변경 0 / 이전 가격으로	13	13
+640x360	103	interface/ui-trade-sample-done.png	네 명 집계 완료	Floor	110	22	18	106	110	80	36	525	309	Batch, Ledger, Shop door, Village	손님 4/5 / 진열 1개 / 자동 꺼짐 / 마을 / 수량 / 3개 / 영업 현황	19	19
+640x360	104	interface/ui-trade-sample-ready.png	네 명의 반응	Advice	46	13	77	20	46	216	93	467	238	Special	대기 2명   ·   재고 없는 주문 1건   ·   분당 0골드 / 추천 치즈빵	12	12
+640x360	105	interface/ui-trade-result-price.png	치즈빵을 찾은 두 명	Reaction	173	80	70	15	173	171	44	452	289	Undo change	치즈빵 가격을 바꾼 뒤 / 판매 1건 · 10골드 / 이 중 할인 1건 · 세트와 팁 포함 / 놓친 주문 1건 / 예산 초과 1 · 품절 0 / 기타 0 · 다른 빵으로 변경 0 / 이전 가격으로	13	13
+640x360	106	interface/ui-trade-reverted.png	이전 빵값으로	Advice	46	13	77	20	46	216	93	467	238	Special	대기 2명   ·   재고 없는 주문 1건   ·   분당 0골드 / 추천 치즈빵	12	12
+640x360	107	interface/ui-trade-closing.png	마지막 주문 뒤 내일 보기	Advice	66	40	84	20	66	206	93	467	238	Special	대기 2명   ·   재고 없는 주문 2건   ·   분당 0골드 / 내일 치즈빵	11	11
+640x360	109	interface/ui-trade-evening-bread.png	내일의 빵	Price	161	79	56	91	161	298	44	446	302	Pin recipe	치즈빵 / 재료 자동 담기	13	13
+640x360	110	interface/ui-trade-evening-price.png	내일 주문과 가격	Tags	158	72	56	89	158	125	44	450	290	Apply price, Cheaper, Undo price	내일 치즈빵 가격 비교 / 적정가 10골드   ·   100%   ·   판매가 10골드 / - / 유지하기 / 가격 바꾸기	11	11
+640x360	111	interface/ui-trade-fresh-day.png	둘째 날 첫 손님	Floor	116	31	54	116	116	80	39	513	309	Batch, Ledger, Mission, Shop door, Village	자동 꺼짐 / 0/9 / 마을 / 3개 / 영업 현황	19	19
+640x360	112	interface/ui-trade-serve.png	빵 건네기	Floor	147	40	54	147	147	80	39	516	309	Batch, Ledger, Mission, Shop door, Village	자동 꺼짐 / 0/9 / 마을 / 3개 / 빵 건네기	19	19
+640x360	113	interface/ui-trade-arc.png	빵 전달과 하트	Floor	116	31	54	116	116	80	39	513	309	Batch, Ledger, Mission, Shop door, Village	자동 꺼짐 / 1/9 / 마을 / 3개 / 영업 현황	19	19
+640x360	115	interface/ui-trade-misses.png	어제 놓친 주문	Review	58	20	22	45	58	182	94	465	288	Review price, Review stock	팔린 빵은 정가 대비 0골드   ·   팁 0골드   ·   우유 0골드 / 가격 비교 / 보충 목표 보기	11	11
+640x360	116	interface/ui-trade-reprice.png	어제 가격과 오늘 수요	Tags	120	53	53	89	120	125	44	450	290	Apply price, Cheaper, Undo price	치즈빵 가격 비교 / 적정가 10골드   ·   130%   ·   판매가 13골드 / - / 유지하기 / 가격 바꾸기	12	12
+640x360	117	interface/ui-trade-try-budget.png	어제 손님이 낼 수 있었던 12골드	Tags	119	52	53	88	119	125	44	450	290	Apply price, Cheaper, Undo price	치즈빵 가격 비교 / 적정가 10골드   ·   120%   ·   판매가 12골드 / - / 유지하기 / 가격 바꾸기	12	12
+640x360	118	interface/ui-trade-next-buyer.png	10골드에 살 세 사람	Tags	120	52	53	88	120	125	44	450	290	Apply price, Cheaper, Undo price	치즈빵 가격 비교 / 적정가 10골드   ·   100%   ·   판매가 10골드 / - / 유지하기 / 가격 바꾸기	12	12
+640x360	119	interface/ui-trade-target.png	목표 재고와 한 판 원가	Target	91	37	22	81	91	203	45	513	290	Keep target, More loaves, Set target	크루아상 보충 목표 / + / 유지하기 / 목표 바꾸기	9	9
+640x360	120	interface/ui-trade-target-full.png	끝까지 민 목표 손잡이	Target	91	36	22	81	91	203	45	513	290	Keep target, More loaves, Set target	크루아상 보충 목표 / + / 유지하기 / 목표 바꾸기	9	9
+640x360	121	interface/ui-trade-target-zero.png	직접 만들 빵은 0개	Target	91	36	22	81	91	203	45	513	290	Keep target, More loaves, Set target	크루아상 보충 목표 / + / 유지하기 / 목표 바꾸기	9	9
+640x360	122	interface/ui-trade-target-less.png	한 개 덜 굽기	Target	91	36	22	81	91	203	45	513	290	Keep target, More loaves, Set target	크루아상 보충 목표 / + / 유지하기 / 목표 바꾸기	9	9
+640x360	123	interface/ui-trade-target-more.png	한 개 더 굽기	Target	87	36	22	77	87	203	45	450	290	Keep target, Set target	크루아상 보충 목표 / 유지하기 / 목표 바꾸기	9	9
+640x360	124	interface/ui-trade-restock.png	품절된 빵만 더 굽기	Price	204	102	63	199	204	182	50	446	302	Pin recipe, Price -1, Price 0, Price 1	14골드 / 18골드 / 22골드 / 재료 자동 담기 / 크루아상 · 보충 목표 3개	13	13
+640x360	125	interface/ui-trade-revised.png	현재 목표와 이전 가격	Review	219	87	62	20	219	181	94	465	287	Review stock	팔린 빵은 정가 대비 0골드   ·   팁 0골드   ·   우유 0골드 / 예산 초과   2명 / 품절   2명 / 보충 목표 보기	11	11
+640x360	126	interface/ui-trade-totals.png	이전 장부의 합계	Review	271	108	62	34	271	181	94	458	291	Back to policy	팔린 빵은 정가 대비 0골드   ·   팁 0골드   ·   우유 0골드 / 예산 초과   2명 / 이전 장부에는 빵 이름이 없어요 / 품절   2명 / 이전 장부에는 빵 이름이 없어요 / 돌아가기	8	8
+640x360	127	interface/ui-trade-board.png	메뉴판과 기본 순환	Menu	112	10	13	112	112	315	126	468	136	Recipe Croissant, Recipe Melon	크루아상 / 멜론빵	19	19
+640x360	128	interface/ui-trade-sample.png	단일 메뉴 수익 비교	Menu	132	13	36	113	132	296	45	468	136	Recipe Croissant, Recipe Melon	메뉴판 · 1/3종 / 크루아상 / 멜론빵	19	19
+640x360	129	interface/ui-trade-three.png	시작 매장의 세 칸	Menu	132	13	36	113	132	296	45	459	136	Recipe Croissant, Recipe Melon	메뉴판 · 3/3종 / 크루아상 / 멜론빵	19	19
+640x360	130	interface/ui-trade-posted.png	새 메뉴로 주문 변경	Advice	59	30	54	59	59	232	51	427	238	Read reaction, Special	반응 0/4 / 추천 크루아상	12	12
+640x360	131	interface/ui-trade-current.png	메뉴 저장과 다시 열기	Menu	132	13	36	113	132	296	45	459	136	Recipe Croissant, Recipe Melon	메뉴판 · 3/3종 / 크루아상 / 멜론빵	19	19
+640x360	132	interface/ui-trade-seven.png	증축한 매장의 일곱 칸	Menu	137	20	63	118	137	207	46	459	201	Recipe Baguette, Recipe Croissant, Recipe Melon	메뉴판 · 7/7종 / 크루아상 / 멜론빵 / 바게트	21	21
+640x360	133	interface/ui-trade-board-change.png	다음 손님부터 여섯 종	Advice	59	30	54	59	59	232	51	427	238	Read reaction, Special	반응 0/4 / 추천 크루아상	13	13
+640x360	134	interface/ui-trade-sample-board.png	이전 주문은 그대로	Reaction	116	63	82	1	116	145	45	432	290	Undo change	메뉴판을 바꾼 뒤 / 지금 크루아상 · 멜론빵 · 바게트 · 초코 도넛 · 우유 푸딩 · 바삭 쿠키 / 놓친 주문 0건 / 이전 치즈빵 · 크루아상 · 멜론빵 · 바게트 · 초코 도넛 · 우유 푸딩 · 바삭 쿠키 / 이전 메뉴로	13	13
+640x360	135	interface/ui-trade-result-menu.png	첫 손님이 놓친 빵	Reaction	119	63	82	1	119	145	45	434	290	Undo change	메뉴판을 바꾼 뒤 / 지금 크루아상 · 멜론빵 · 바게트 · 초코 도넛 · 우유 푸딩 · 바삭 쿠키 / 놓친 주문 1건 / 새 손님 1/4명 · 자리를 비운 동안의 판매는 따로 세요. / 이전 치즈빵 · 크루아상 · 멜론빵 · 바게트 · 초코 도넛 · 우유 푸딩 · 바삭 쿠키 / 이전 메뉴로	13	13
+640x360	136	interface/ui-trade-menu-back.png	이전 메뉴로	Advice	48	20	27	48	48	232	51	467	238	Read reaction, Special	반응 0/4 / 추천 치즈빵	13	13
+640x360	137	interface/ui-trade-review-goals.png	목표 0개인 메뉴 고르기	Menu	80	23	79	48	80	204	92	458	205	Recipe Baguette, Recipe Croissant, Recipe Melon	판매 최대 0→0명 · 이익 0→0   ·   7종 목표 0개 / 크루아상 / 멜론빵 / 바게트	21	21
+640x360	138	interface/ui-trade-supply.png	목표를 바꾸지 않고 게시	Supply	94	24	53	46	94	192	43	467	204	Recipe Baguette, Recipe Croissant, Recipe Melon	보충할 빵 / 크루아상 / 멜론빵 / 바게트	17	17
+640x360	139	interface/ui-trade-overfull.png	일곱 종류를 여섯 칸에	Supply	96	24	53	48	96	204	43	458	205	Recipe Baguette, Recipe Croissant, Recipe Melon	보충할 빵 / 크루아상 / 멜론빵 / 바게트	17	17
+640x360	140	interface/ui-trade-assort.png	치즈빵과 멜론빵만 보충	Supply	104	25	53	46	104	192	43	458	204	Recipe Baguette, Recipe Croissant, Recipe Melon	보충할 빵 / 목표 1개씩 2종 · 판매 최대 0→3명 · 진열 여유 4칸 / 크루아상 / 멜론빵 / 바게트	17	17
+640x360	141	interface/ui-trade-new-goals.png	선택한 두 종만 자동으로	Advice	102	48	44	102	102	415	226	467	238	Special	추천 치즈빵	12	12
+640x360	142	interface/ui-trade-return-stock.png	복귀 후 팔리지 않은 재고	Return	2858	2655	198	0	2263	215	127	422	165		판매 / 0개 / 매출 / 0 / 재료비 / 0	14	14
+640x360	143	interface/ui-trade-stranded.png	메뉴에서 내린 멜론빵 여섯 개	Advice	109	52	44	102	109	206	94	467	238	Special	대기 2명   ·   재고 없는 주문 3건   ·   분당 0골드 / 추천 치즈빵	11	11
+640x360	144	interface/ui-trade-introduce.png	다음 손님에게 한 번 소개	Introduce	19	8	21	18	19	198	56	449	285	Keep guest, Send and introduce	다음 손님에게 소개 / 기다리기 / 보내고 소개하기	7	7
+640x360	145	interface/ui-trade-last-option.png	기다리거나 소개하기	Customer	1	0	12	0	1	255	254	255	254		치즈빵 주세요. / 예산 10골드   ·   판매가 10골드	4	4
+640x360	146	interface/ui-trade-pick.png	진열대 한 개를 다음 손님 몫으로	Floor	116	24	18	70	116	80	40	535	294	Ledger, Recipes, Shop door, Village	진열 공간 대기 / 자동 켜짐 / 마을 / 레시피 / 영업 현황	19	19
+640x360	147	interface/ui-trade-open-slot.png	멜론빵을 팔고 한 칸 확보	Floor	71	17	18	71	71	80	40	551	289	Ledger, Recipes, Shop door, Village	자동 켜짐 / 마을 / 레시피 / 자동 끄기	20	20
+640x360	148	interface/ui-trade-risk.png	빵값이 예산을 넘을 때	Introduce	19	8	21	18	19	198	56	449	285	Keep guest, Send and introduce	다음 손님에게 소개 / 기다리기 / 보내고 소개하기	7	7
+640x360	149	interface/ui-trade-inbox.png	영업 중에 도착한 단골 편지	Floor	81	28	18	81	81	80	40	535	294	Ledger, Recipes, Shop door, Village	자동 꺼짐 / 마을 / 레시피 / 영업 현황	19	19
+640x360	152	interface/ui-trade-loyal.png	단골 팁 지급	Floor	90	34	19	81	90	80	40	535	294	Ledger, Recipes, Shop door, Village	자동 꺼짐 / 마을 / 레시피 / 영업 현황 / 치즈빵 판매 시 단골 팁 2골드	20	20
+640x360	154	interface/ui-trade-milk.png	창가 우유 세트 견적	Window	76	21	30	62	76	236	45	374	290	Change sets, Leave sets	창가 우유 세트 / 치즈빵에 +4골드 · 우유 원가 3 / 돌아가기 / 빵만 팔기	8	8
+640x360	155	interface/ui-trade-plain.png	빵만 판매하기	Window	24	7	30	10	24	236	45	334	285	Leave sets	창가 우유 세트 / 치즈빵에 +4골드 · 우유 원가 3 / 돌아가기	8	8
+640x360	156	interface/ui-trade-serving.png	빵과 우유 건네기	Floor	122	34	18	122	122	86	39	506	304	Batch, Ledger, Order, Shop door, Village	자동 꺼짐 / 마을 / 수량 / 3개 / 세트 건네기 / 우유 세트 건네기	19	19
+640x360	157	interface/ui-trade-cups.png	세트 매출과 우유 원가	Window	76	21	30	62	76	236	45	374	290	Change sets, Leave sets	창가 우유 세트 / 치즈빵에 +4골드 · 우유 원가 3 / 돌아가기 / 빵만 팔기	8	8
+640x360	158	interface/ui-trade-hire.png	쿠키 채용 조건	Plan	111	46	31	0	111	288	227	373	237		근무 20초당 급여 1골드	7	7
+640x360	159	interface/ui-trade-welcome.png	쿠키 첫 출근	Floor	182	60	25	182	182	79	39	526	304	Batch, Ledger, Mission, Shop door, Village	자동 꺼짐 / 0/9 / 마을 / 수량 / 3개 / 영업 현황	19	19
+640x360	160	interface/ui-trade-roles.png	업무 배치표	Schedule	84	38	69	0	84	203	56	348	298		업무 배치 / 끌어서 비교 · 지금은 할인해도 판매 이익이 같아요. / 쿠키 · 계산   할인 가능 2건 · 예산에 맞춰요.	12	12
+640x360	161	interface/ui-trade-drag.png	역할 옮기기	Schedule	127	52	38	92	127	233	56	348	298	Assign 0	업무 배치 / 지금은 할인해도 판매 이익이 같아요. / 쿠키 · 계산 / 효율 100% / 쿠키 · 반죽   다음 판 반죽 1.5초 → 1.0초	12	12
+640x360	162	interface/ui-trade-baker.png	반죽 담당	Schedule	83	34	69	0	83	203	50	340	298		끌어서 비교 · 지금은 할인해도 판매 이익이 같아요. / 쿠키 · 반죽   다음 판 반죽 1.5초 → 1.0초 / 쿠키 · 반죽	12	12
+640x360	163	interface/ui-trade-clerk.png	계산 담당의 첫 판매	Floor	138	41	18	138	138	80	39	526	304	Batch, Ledger, Shop door, Village	자동 꺼짐 / 마을 / 3개 / 영업 현황	19	19
+640x360	164	interface/ui-trade-register.png	계산과 이탈 구별	Floor	169	38	25	136	169	79	30	544	309	Batch, Calendar, Ledger, Mission, Shop door, Village	1일 · 교대 / 손님 예산은 / 10골드 / 자동 꺼짐 / 0/9 / 마을 / 수량 / 3개 / 손님 응대	19	19
+640x360	165	interface/ui-trade-in-transit.png	후추가 진열 중일 때	Schedule	129	56	69	42	129	203	44	431	298	Go to work	업무 배치 / 끌어서 비교 · 지금은 할인해도 판매 이익이 같아요. / 영업 계속 / 쿠키 · 계산   할인 가능 3건 · 예산에 맞춰요.	14	14
+640x360	166	interface/ui-trade-on-duty.png	복귀 뒤 교대 가능	Schedule	136	68	59	42	136	257	44	431	268	Go to work	업무 배치 / 끌거나 차례로 눌러요. 담당이 있으면 서로 교대해요. / 영업 계속	14	14
+640x360	167	interface/ui-trade-at-rest.png	휴식 시간과 급여	Schedule	141	68	74	42	141	204	92	431	307	Go to work	끌거나 차례로 눌러요. 담당이 있으면 서로 교대해요. / 영업 계속 / 후추 · 휴식   급여 없이 휴식 · 피로가 풀리기까지 48초	14	14
+640x360	168	interface/ui-trade-rotate.png	계산 담당 교대	Schedule	107	46	69	45	107	203	90	431	268	Assign 0, Go to work	끌어서 비교 · 지금은 할인해도 판매 이익이 같아요. / 쿠키 · 휴식 / 영업 계속	14	14
+640x360	169	interface/ui-trade-pin-earned.png	쿠키의 첫 계산 배지	Floor	118	23	18	116	118	80	30	514	309	Batch, Calendar, Ledger, Order, Shop door, Village	1일차 / 밀가루 자루를 / 눌러요 / 자동 꺼짐 / 마을 / 수량 / 3개 / 영업 현황 / +10 골드	20	20
+640x360	170	interface/ui-trade-stamps.png	업무별 도장 수첩	Pins	16	6	22	16	16	209	280	423	289	Leave pins, Wear pin	돌아가기 / 계산 배지 달기	9	9
+640x360	171	interface/ui-trade-apprentice.png	잠긴 진열 배지	Pins	59	14	22	59	59	209	280	423	289	Leave pins, Wear pin	돌아가기 / 진열 배지 달기	9	9
+640x360	172	interface/ui-trade-worn.png	계산 피로 절약	Pins	12	4	22	12	12	209	280	414	285	Leave pins, Wear pin	돌아가기 / 배지 빼기	9	9
+640x360	173	interface/ui-trade-pins-team.png	두 고양이의 오늘 일	Team	118	39	34	35	118	122	50	337	292	Schedule	알바 관리 / 업무 배치 / 피로 4   효율 100%   오늘 1번 / 피로 0   효율 100%   오늘 0번 / 자동 보충을 꺼도 일해요. 쉴 때는 급여가 나가지 않아요.	10	10
+640x360	174	interface/ui-trade-gold-pin.png	후추의 진열 금배지	Pins	59	13	22	59	59	209	280	423	289	Leave pins, Wear pin	돌아가기 / 진열 배지 달기	9	9
+640x360	175	interface/ui-trade-pins-floor.png	앞치마에 달린 배지	Floor	118	23	18	116	118	80	30	514	309	Batch, Calendar, Ledger, Order, Shop door, Village	1일차 / 밀가루 자루를 / 눌러요 / 자동 꺼짐 / 마을 / 수량 / 3개 / 영업 현황 / +10 골드	19	19
+640x360	176	interface/ui-trade-pin-switch.png	배지만 교체하기	Pins	16	6	22	16	16	209	280	423	289	Leave pins, Wear pin	돌아가기 / 재료 배지 달기	9	9
+640x360	177	interface/ui-trade-long-goal.png	보조 화덕 저축	Floor	121	24	25	119	121	79	32	514	309	Batch, Ledger, Mission, Shop door, Village	밀가루 자루를 / 눌러요 / 자동 꺼짐 / 0/9 / 마을 / 수량 / 3개 / 영업 현황	18	18
+640x360	178	interface/ui-trade-oven-cost.png	두 번째 화덕 선택 표시	Investments	87	36	68	31	87	202	45	491	207	Track Branch	다음 투자 고르기 / 달력에만 표시해요. 구매 전에는 돈이 나가지 않아요. / 지점	24	24
+640x360	179	interface/ui-trade-second.png	보조 화덕 견적	Plan	37	21	39	0	37	263	227	271	235		수동으로 고른 다음 판을 먼저 챙겨요.	7	7
+640x360	180	interface/ui-trade-tier.png	증축과 지점 비교	Investments	87	36	68	31	87	202	45	491	207	Track Branch	다음 투자 고르기 / 달력에만 표시해요. 구매 전에는 돈이 나가지 않아요. / 지점	24	24
+640x360	181	interface/ui-trade-chosen-oven.png	보조 화덕 구입 직전	Plan	37	21	39	0	37	263	227	271	235		수동으로 고른 다음 판을 먼저 챙겨요.	7	7
+640x360	182	interface/ui-trade-pair.png	두 판 동시 작업	Floor	537	421	149	32	537	87	39	554	293	Batch, Ledger, Order, Shop door	자동 켜짐 / 수량 / 손님 응대 / 크루아상 11초 / 치즈빵 굽는 중 / 2명 대기 · 28초 / 보조 화덕 완성 · 280골드 사용	21	21
+640x360	183	interface/ui-trade-pan.png	확장 구역 둘러보기	Floor	531	419	149	38	531	87	39	554	293	Batch, Ledger, Order, Shop door	자동 켜짐 / 수량 / 손님 응대 / 크루아상 11초 / 치즈빵 굽는 중 / 2명 대기 · 28초	20	20
+640x360	184	interface/ui-trade-near.png	매장 확대	Floor	574	446	149	38	574	87	39	554	293	Batch, Ledger, Order, Shop door	자동 켜짐 / 수량 / 손님 응대 / 크루아상 10초 / 치즈빵 굽는 중 / 2명 대기 · 28초	20	20
+640x360	185	interface/ui-trade-far.png	매장 축소	Floor	544	428	149	32	544	87	39	554	293	Batch, Ledger, Order, Shop door	자동 켜짐 / 수량 / 손님 응대 / 크루아상 9초 / 치즈빵 굽는 중 / 2명 대기 · 27초	20	20
+640x360	186	interface/ui-trade-greeting.png	첫 손님 기록	Floor	101	37	18	73	101	87	34	521	298	Batch, Ledger, Order, Shop door	밀가루 자루를 / 눌러요 / 자동 꺼짐 / 수량 / 영업 현황 / +10 골드	20	20
+640x360	188	interface/ui-trade-today.png	첫 판매와 첫 도장	Daily	100	31	20	97	100	183	51	440	290	Continue sales, Plan fair	하루 기록 / 영업 계속 / 장터 메뉴 비교	14	14
+640x360	189	interface/ui-trade-notes.png	처음 만난 고양이	Friends	216	96	47	96	216	211	46	453	290	Back to dates, Camera	고양이 수첩   ·   1/6 / 두 번째 채용 / 하루 기록 / 가게 사진 찍기	15	15
+640x360	190	interface/ui-trade-neighbour.png	마을에서 안경이와 인사	Street	1	0	9	1	1	243	43	243	43	Head office	본점	6	6
+640x360	191	interface/ui-trade-two-prizes.png	매장에 도착한 보상 신호	Floor	84	21	18	82	84	80	40	526	309	Batch, Ledger, Order, Shop door, Village	자동 켜짐 / 마을 / 3개 / 영업 현황 / 1초 / +23 골드	20	20
+640x360	193	interface/ui-trade-week.png	일곱 번째 판매일과 주간 장터	Daily	45	10	20	42	45	183	51	411	290	Claim today, Continue sales	하루 기록 / 영업 계속 / 19골드 받기	14	14
+640x360	194	interface/ui-trade-collected.png	목표·장터 보상 받기	Daily	49	20	30	34	49	183	48	321	290	Continue sales	영업 계속 / +19골드	14	14
+640x360	195	interface/ui-trade-album.png	고용한 직원과 마을 친구	Friends	216	96	47	96	216	211	46	453	290	Back to dates, Camera	고양이 수첩   ·   5/6 / 두 번째 채용 / 하루 기록 / 가게 사진 찍기	15	15
+640x360	196	interface/ui-trade-camera.png	가게 사진 구도	Camera	121	30	20	109	121	136	37	456	289	Leave photo, Take photo	치즈냥   ·   매장 2단계   ·   친구 5/6 / 영업 계속 / 앱에 한 장 저장	3	3
+640x360	197	interface/ui-trade-picture.png	앱 안에 보관한 사진	Picture	63	20	20	63	63	202	280	240	289	Leave photo	영업 계속	3	3
+640x360	198	interface/ui-trade-replace.png	사진 바꾸기 전 확인	Camera	93	26	20	81	93	136	37	405	290	Leave photo, Take photo	치즈냥   ·   매장 2단계   ·   친구 5/6 / 영업 계속 / 이 사진으로 교체	3	3
+640x360	199	interface/ui-trade-photo-space.png	저장 공간이 없을 때	Camera	121	30	20	109	121	136	37	456	289	Leave photo, Take photo	치즈냥   ·   매장 2단계   ·   친구 5/6 / 영업 계속 / 앱에 한 장 저장	4	4
+640x360	200	interface/ui-trade-market.png	다음 월요일 장터	Daily	100	31	20	97	100	183	51	440	290	Continue sales, Plan fair	하루 기록 / 영업 계속 / 장터 메뉴 비교	14	14
+640x360	228	interface/ui-trade-decor-return.png	자리 비운 동안 받은 창가 팁	Return	3556	3277	212	9	2885	212	123	431	290	Continue service	판매 / 239개 / 매출 / 4,036 / 재료비 / 1,540 / 영업 계속	15	15
+640x360	229	interface/ui-trade-sign-cost.png	대표 빵과 추천 팁	Advice	89	40	44	79	89	359	122	467	238	Special	치즈빵 추천 시 전체 마진 +38→+29 / 추천 치즈빵	11	11
+640x360	230	interface/ui-trade-sign-compare.png	교체 전후 예상 마진	Price	125	83	55	100	125	303	44	445	302	Pin recipe	치즈빵 / 재료 자동 담기	13	13
+640x360	231	interface/ui-trade-shift-alert.png	지친 알바와 달력	Floor	117	35	60	117	117	80	39	442	285	Batch, Ledger, Mission, Village	자동 꺼짐 / 0/9 / 마을 / 수량	18	18
+640x360	232	interface/ui-trade-shift-check.png	계산 효율과 교대 보기	Advice	79	36	44	79	79	416	226	467	238	Special	추천 치즈빵	15	15
+640x360	233	interface/ui-trade-clerk-cover.png	계산 담당의 남은 할인과 회복 시간	Schedule	62	27	44	6	62	345	53	462	268	Go to work	업무 배치 / 끌어서 비교 · 자동 할인 · 예상 매출 +24 · 판매 이익 +11골드 / 영업 계속	12	12
+640x360	234	interface/ui-trade-break-time.png	휴식 중 남은 시간	Advice	79	36	44	79	79	416	226	467	238	Special	추천 치즈빵	15	15
+640x360	235	interface/ui-trade-back-ready.png	다시 일할 준비	Advice	79	36	44	79	79	416	226	467	238	Special	추천 치즈빵	15	15
+640x360	236	interface/ui-trade-recovered.png	회복 후 직접 업무 고르기	Schedule	54	27	77	6	54	178	53	471	268	Go to work	업무 배치 / 끌어서 비교 · 계산을 맡기면 · 예상 매출 +18 · 판매 이익 +8골드 / 영업 계속	12	12
+640x360	237	interface/ui-trade-preassign.png	굽는 중 진열 담당 미리 고르기	Floor	97	19	60	97	97	80	39	439	285	Batch, Ledger, Mission, Village	자동 켜짐 / 0/9 / 마을 / 수량	19	19
+640x360	238	interface/ui-trade-cover-cost.png	남은 할인과 업무 전환	Advice	79	36	44	79	79	416	226	467	238	Special	추천 치즈빵	11	11
+640x360	239	interface/ui-trade-covered.png	첫 빵 운반과 중복 방지	Advice	55	18	27	51	55	230	95	467	238	Special	대기 2명   ·   재고 없는 주문 3건   ·   분당 -5골드 / 추천 치즈빵	11	11
+640x360	240	interface/ui-trade-carry-offer.png	수동으로 굽는 동안의 할인과 진열 선택	Advice	55	18	27	51	55	230	95	467	238	Special	대기 2명   ·   재고 없는 주문 3건   ·   분당 -5골드 / 추천 치즈빵	11	11
+640x360	241	interface/ui-trade-carry-time.png	직접 꺼낼 시간과 운반 시간	Schedule	82	24	51	20	82	203	50	433	307	Go to work	끌어서 비교 · 지금은 할인해도 판매 이익이 같아요. / 영업 계속 / 쿠키 · 진열   직접 꺼낼 시간 2초 · 운반 2.2초 / 쿠키 · 진열	12	12
+640x360	242	interface/ui-trade-carry-clock.png	화덕 시계 아래 진열 담당자	Floor	422	295	153	97	422	96	36	544	298	Ledger, Order, Shop door, Village	자동 꺼짐 / 마을 / 손님 응대 / 4초 / 쿠키 진열 / 치즈빵 굽는 중 / 2명 대기 · 30초	20	20
+640x360	243	interface/ui-trade-carry-choice.png	직접 수거를 취소한 뒤 선택	Floor	120	50	18	55	120	96	39	514	298	Ledger, Shop door, Village	곧 쿠키가 진열 / 자동 꺼짐 / 마을 / 빵 꺼내기	19	19
+640x360	244	interface/ui-trade-carry-done.png	실제로 진열을 마친 한 판	Advice	55	18	27	51	55	230	95	467	238	Special	대기 2명   ·   재고 없는 주문 2건   ·   분당 -5골드 / 추천 치즈빵	11	11
+640x360	245	interface/ui-trade-ticket-delivery.png	진열 담당이 가져오는 빵	Customer	1	0	12	0	1	255	254	255	254		치즈빵 주세요. / 예산 10골드   ·   판매가 10골드	4	4
+640x360	246	interface/ui-trade-ticket-menu.png	주문받은 빵과 다른 빵 중 고르기	Prepare	29	0	11	19	29	320	45	334	134	Recipe Croissant	미리 만들 빵 / 크루아상	19	19
+640x360	247	interface/ui-trade-ticket-bowl.png	담아 둔 재료로 반죽	Customer	1	0	12	0	1	255	254	255	254		치즈빵 주세요. / 예산 10골드   ·   판매가 10골드	4	4
+1024x768	56	continuous/prep-reserved.png	예약한 반죽 수량	Portions	6	0	7	0	6	546	303	551	303		치즈빵   ·   진열대 빈자리 3칸   ·   보유 19골드	9	9
+1024x768	59	interface/ui-trade-seats.png	창가 테이블 미리보기	Floor	302	105	49	184	302	112	40	788	640	Calendar, Ledger, Mission, Village	1일차 / 분당 0 / 치즈빵 3개 · 원가 15골드 / 자동 꺼짐 / 0/9 / 마을	18	18
+1024x768	60	interface/ui-trade-first.png	첫 자동 판매와 동전	Floor	271	103	58	183	271	118	40	801	640	Calendar, Ledger, Order, Village	1일차 / 크루아상 2개 반죽 / 자동 켜짐 / 마을 / +10 골드 / 자동 보충 시작 · 위에서 끌 수 있어요	20	20
+1024x768	61	interface/ui-trade-first-savings.png	새 가게의 첫 구매 자금	Floor	261	87	50	192	261	110	40	801	640	Calendar, Ledger, Mission, Order, Village	1일차 / 치즈빵 1개 반죽 / 자동 켜짐 / 2/9 / 마을 / +18 골드 / 자동 보충 시작 · 위에서 끌 수 있어요	20	20
+1024x768	64	interface/ui-trade-first-growth.png	첫 판매를 이은 확장	Floor	259	87	54	185	259	110	40	788	640	Calendar, Ledger, Mission, Village	1일차 / 치즈빵 1개 반죽 / 자동 켜짐 / 2/9 / 마을 / 테이블 완성 · 30골드 사용	19	19
+1024x768	65	interface/ui-trade-first-floor.png	네 자리에서 계속 영업	Floor	259	87	54	185	259	110	40	788	640	Calendar, Ledger, Mission, Village	1일차 / 치즈빵 반죽 중 / 자동 켜짐 / 2/9 / 마을 / 테이블 완성 · 30골드 사용	19	19
+1024x768	67	interface/ui-trade-first-plan.png	남은 증축비	Floor	242	77	54	185	242	110	40	788	640	Calendar, Ledger, Mission, Village	1일차 / 치즈빵 반죽 중 / 자동 켜짐 / 2/9 / 마을	18	18
+1024x768	69	interface/ui-trade-sold-first.png	먼저 판 치즈빵	Floor	80	31	55	80	80	118	54	801	640	Ledger, Order, Village	자동 꺼짐 / 마을 / +10 골드	20	20
+1024x768	72	interface/ui-trade-fund-paid.png	할인한 금액만 결제	Floor	201	79	54	139	201	254	42	777	703	Bin Milk, Calendar, Ledger	1일차 / 밀가루 자루를 눌러요 / 자동 꺼짐 / 0/1	20	20
+1024x768	75	interface/ui-trade-hand-pick.png	손으로 밀가루 담기	Floor	269	106	54	159	269	112	42	777	704	Bin Flour, Bin Milk, Calendar, Ledger, Mission	1일차 / 분당 0 / 밀가루 담으러 가요 / 자동 꺼짐 / 0/9 / 1/1 / 0/1	18	18
+1024x768	76	interface/ui-trade-milk-next.png	직접 준비할 다음 재료	Floor	246	95	54	149	246	112	42	826	703	Bin Milk, Calendar, Ledger, Mission, Order	1일차 / 분당 0 / 우유를 더해요 / 자동 꺼짐 / 0/9 / 0/1 / 치즈빵 품절 / 2명 대기 · 30초	19	19
+1024x768	77	interface/ui-trade-layout.png	창가 자리 선택	Floor	259	103	54	162	259	112	42	777	705	Arrange, Bin Milk, Calendar, Ledger, Mission	1일차 / 분당 0 / 탁자를 끌어요 / 자동 꺼짐 / 0/9 / 0/1 / 완료	18	18
+1024x768	78	interface/ui-trade-moving.png	이동할 자리 표시	Floor	244	95	54	147	244	112	42	777	703	Bin Milk, Calendar, Ledger, Mission	1일차 / 분당 0 / 탁자를 끌어요 / 자동 꺼짐 / 0/9 / 0/1	18	18
+1024x768	79	interface/ui-trade-reject.png	주방에는 배치 불가	Floor	244	95	54	147	244	112	42	777	703	Bin Milk, Calendar, Ledger, Mission	1일차 / 분당 0 / 탁자를 끌어요 / 자동 꺼짐 / 0/9 / 0/1	18	18
+1024x768	80	interface/ui-trade-moved.png	위치 변경	Floor	244	95	54	147	244	112	42	777	703	Bin Milk, Calendar, Ledger, Mission	1일차 / 분당 0 / 탁자를 끌어요 / 자동 꺼짐 / 0/9 / 0/1	18	18
+1024x768	81	interface/ui-trade-nuzzle.png	치즈 쓰다듬기	Floor	199	76	49	147	199	112	42	777	703	Bin Milk, Calendar, Ledger, Mission	1일차 / 분당 0 / 치즈빵 3개 · 원가 15골드 / 자동 꺼짐 / 0/9 / 0/1	18	18
+1024x768	82	interface/ui-trade-short.png	치즈빵 품절	Floor	201	76	49	149	201	112	42	826	703	Bin Milk, Calendar, Ledger, Mission, Order	1일차 / 분당 0 / 치즈빵 3개 · 원가 15골드 / 자동 꺼짐 / 0/9 / 0/1 / 치즈빵 품절 / 2명 대기 · 30초	19	19
+1024x768	85	interface/ui-trade-focus.png	구매 직후 카메라	Floor	257	101	54	168	257	112	42	891	703	Bin Milk, Calendar, Ledger, Mission, Order	1일차 / 분당 0 / 치즈빵 2개 · 원가 10골드 / 자동 꺼짐 / 0/9 / 0/1 / 치즈빵 품절 / 2명 대기 · 30초 / 테이블 완성 · 30골드 사용	20	20
+1024x768	86	interface/ui-trade-four.png	테이블 네 개	Floor	239	96	54	150	239	112	42	777	703	Bin Milk, Calendar, Ledger, Mission	1일차 / 분당 0 / 치즈빵 2개 · 원가 10골드 / 자동 꺼짐 / 0/9 / 0/1 / 테이블 완성 · 30골드 사용	20	20
+1024x768	88	interface/ui-trade-compare.png	다음 투자 고르기	Investments	22	13	34	22	22	510	490	518	501	Track Oven	화덕	24	24
+1024x768	90	interface/ui-trade-calendar.png	달력에 진열대 표시	Floor	146	68	54	13	146	111	44	580	131	Calendar, Mission	1일차 / 분당 0 / 치즈빵 2개 · 원가 10골드 / 0/9	19	19
+1024x768	92	interface/ui-trade-change.png	투자 목표 바꾸기	Investments	22	13	34	22	22	509	490	518	501	Track Oven	화덕	24	24
+1024x768	96	interface/ui-trade-higher.png	인상 후 예상 주문	Tags	1	0	9	1	1	775	319	775	319	Dearer	'+	11	11
+1024x768	98	interface/ui-trade-expensive.png	예산 초과 말풍선	Floor	142	65	54	13	142	111	44	564	131	Calendar, Mission	1일차 / 분당 0 / 13골드는 비싸대요 / 0/9	19	19
+1024x768	99	interface/ui-trade-deal.png	기다리는 손님 돕기	Advice	11	0	11	11	11	358	246	363	251	Read reaction	반응 0/4	12	12
+1024x768	100	interface/ui-trade-paid.png	할인 판매와 동전	Floor	171	59	54	146	171	255	40	892	703	Bin Milk, Calendar, Ledger, Shop door	1일차 / 밀가루 자루를 눌러요 / 자동 꺼짐 / 0/1 / 영업 현황	19	19
+1024x768	102	interface/ui-trade-sample-price.png	첫 할인 판매	Reaction	16	8	47	0	16	382	241	577	334		치즈빵 가격을 바꾼 뒤 / 주문 1건	13	13
+1024x768	103	interface/ui-trade-sample-done.png	네 명 집계 완료	Floor	114	41	49	90	114	140	44	892	681	Calendar, Ledger, Shop door	1일차 / 분당 0 / 손님 4/5  ·  진열 1개 / 자동 꺼짐 / 영업 현황	19	19
+1024x768	105	interface/ui-trade-result-price.png	치즈빵을 찾은 두 명	Reaction	16	8	47	0	16	382	241	577	334		치즈빵 가격을 바꾼 뒤 / 주문 2건	13	13
+1024x768	108	interface/ui-trade-evening-menu.png	내일의 판매 예상	Menu	79	29	49	79	79	417	453	654	463	Recipe Cheese, Recipe Croissant	10 · 목표 3개 / 18 · 목표 2개	7	7
+1024x768	109	interface/ui-trade-evening-bread.png	내일의 빵	Price	21	8	28	21	21	314	434	721	442	Price -1, Price 1	8골드 / 12골드	13	13
+1024x768	110	interface/ui-trade-evening-price.png	내일 주문과 가격	Tags	7	2	29	0	7	498	217	499	225		내일 치즈빵 가격 비교	11	11
+1024x768	111	interface/ui-trade-fresh-day.png	둘째 날 첫 손님	Floor	154	56	43	75	154	111	40	709	703	Bin Milk, Calendar, Mission, Village	2일차 / 분당 0 / 밀가루 자루를 눌러요 / 0/9 / 마을 / 0/1 / 이익 0 · 품절 5건	19	19
+1024x768	112	interface/ui-trade-serve.png	빵 건네기	Floor	108	35	43	75	108	111	40	709	703	Bin Milk, Calendar, Mission, Village	1일차 / 분당 0 / 밀가루 자루를 눌러요 / 0/9 / 마을 / 0/1	19	19
+1024x768	113	interface/ui-trade-arc.png	빵 전달과 하트	Floor	77	21	38	63	77	118	40	709	703	Bin Milk, Calendar, Village	1일차 / 밀가루 자루를 눌러요 / 마을 / 0/1	19	19
+1024x768	116	interface/ui-trade-reprice.png	어제 가격과 오늘 수요	Tags	6	1	15	0	6	560	223	561	227		치즈빵 가격 비교	12	12
+1024x768	117	interface/ui-trade-try-budget.png	어제 손님이 낼 수 있었던 12골드	Tags	6	1	15	0	6	560	223	561	227		치즈빵 가격 비교	12	12
+1024x768	118	interface/ui-trade-next-buyer.png	10골드에 살 세 사람	Tags	6	1	15	0	6	560	223	561	227		치즈빵 가격 비교	12	12
+1024x768	291	interface/ui-trade-mill-first-sale.png	다시 번 첫 10골드	Floor	5181	3750	217	0	0	264	322	851	534			19	20

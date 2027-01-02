@@ -1,0 +1,265 @@
+size	case	key	text	fontPx	x	y	width	height
+568x320	tray-long	Recipes	레시피 · 3개	13	122.1	64.2	85.7	19.4
+568x320	tray-long	Recipes	치즈빵	13	122.1	44.8	85.7	19.4
+568x320	tray-plan	Recipes	직접 · 3개	13	121.1	65.1	89.3	20.3
+568x320	tray-plan	Recipes	치즈빵	13	121.1	44.9	89.3	20.3
+568x320	tray-mixing	Recipes	직접 · 3개	13	121.1	65.1	89.3	20.3
+568x320	tray-mixing	Recipes	치즈빵	13	121.1	44.9	89.3	20.3
+568x320	tray-hearth	Recipes	직접 · 3개	13	121.1	65.1	89.3	20.3
+568x320	tray-hearth	Recipes	치즈빵	13	121.1	44.9	89.3	20.3
+568x320	tray-timer	Recipes	직접 · 3개	13	121.1	65.1	89.3	20.3
+568x320	tray-timer	Recipes	치즈빵	13	121.1	44.9	89.3	20.3
+568x320	tray-scoop	Recipes	직접 · 3개	13	121.1	65.1	89.3	20.3
+568x320	tray-scoop	Recipes	치즈빵	13	121.1	44.9	89.3	20.3
+568x320	tray-held	Recipes	직접 · 1개	13	121.1	65.1	89.3	20.3
+568x320	tray-held	Recipes	치즈빵	13	121.1	44.9	89.3	20.3
+568x320	tray-again	Recipes	직접 · 1개	13	121.1	65.1	89.3	20.3
+568x320	tray-again	Recipes	치즈빵	13	121.1	44.9	89.3	20.3
+568x320	tray-pick	Recipes	직접 · 1개	13	121.1	65.1	89.3	20.3
+568x320	tray-pick	Recipes	치즈빵	13	121.1	44.9	89.3	20.3
+568x320	tray-bill	Recipes	직접 · 1개	13	121.1	65.1	89.3	20.3
+568x320	tray-bill	Recipes	치즈빵	13	121.1	44.9	89.3	20.3
+568x320	tray-debit	Recipes	직접 · 1개	13	121.1	65.1	89.3	20.3
+568x320	tray-debit	Recipes	치즈빵	13	121.1	44.9	89.3	20.3
+640x360	tray-long	Recipes	레시피 · 3개	13	148.7	65.2	102.9	19.5
+640x360	tray-long	Recipes	치즈빵	13	148.7	45.7	102.9	19.5
+640x360	tray-plan	Recipes	직접 · 3개	13	147.4	66.2	107.1	20.3
+640x360	tray-plan	Recipes	치즈빵	13	147.4	45.9	107.1	20.3
+640x360	tray-mixing	Recipes	직접 · 3개	13	147.4	66.2	107.1	20.3
+640x360	tray-mixing	Recipes	치즈빵	13	147.4	45.9	107.1	20.3
+640x360	tray-hearth	Recipes	직접 · 3개	13	147.4	66.2	107.1	20.3
+640x360	tray-hearth	Recipes	치즈빵	13	147.4	45.9	107.1	20.3
+640x360	tray-timer	Recipes	직접 · 3개	13	147.4	66.2	107.1	20.3
+640x360	tray-timer	Recipes	치즈빵	13	147.4	45.9	107.1	20.3
+640x360	tray-scoop	Recipes	직접 · 3개	13	147.4	66.2	107.1	20.3
+640x360	tray-scoop	Recipes	치즈빵	13	147.4	45.9	107.1	20.3
+640x360	tray-held	Recipes	직접 · 1개	13	147.4	66.2	107.1	20.3
+640x360	tray-held	Recipes	치즈빵	13	147.4	45.9	107.1	20.3
+640x360	tray-again	Recipes	직접 · 1개	13	147.4	66.2	107.1	20.3
+640x360	tray-again	Recipes	치즈빵	13	147.4	45.9	107.1	20.3
+640x360	tray-pick	Recipes	직접 · 1개	13	147.4	66.2	107.1	20.3
+640x360	tray-pick	Recipes	치즈빵	13	147.4	45.9	107.1	20.3
+640x360	tray-bill	Recipes	직접 · 1개	13	147.4	66.2	107.1	20.3
+640x360	tray-bill	Recipes	치즈빵	13	147.4	45.9	107.1	20.3
+640x360	tray-debit	Recipes	직접 · 1개	13	147.4	66.2	107.1	20.3
+640x360	tray-debit	Recipes	치즈빵	13	147.4	45.9	107.1	20.3
+852x393	tray-long	Recipes	레시피 · 3개	13	357.2	47.9	102.9	19.4
+852x393	tray-long	Recipes	치즈빵	13	357.2	28.5	102.9	19.4
+852x393	tray-plan	Recipes	직접 · 3개	13	356.0	49.1	107.1	20.3
+852x393	tray-plan	Recipes	치즈빵	13	356.0	28.9	107.1	20.3
+852x393	tray-mixing	Recipes	직접 · 3개	13	356.0	49.1	107.1	20.3
+852x393	tray-mixing	Recipes	치즈빵	13	356.0	28.9	107.1	20.3
+852x393	tray-hearth	Recipes	직접 · 3개	13	356.0	49.1	107.1	20.3
+852x393	tray-hearth	Recipes	치즈빵	13	356.0	28.9	107.1	20.3
+852x393	tray-timer	Recipes	직접 · 3개	13	356.0	49.1	107.1	20.3
+852x393	tray-timer	Recipes	치즈빵	13	356.0	28.9	107.1	20.3
+852x393	tray-scoop	Recipes	직접 · 3개	13	356.0	49.1	107.1	20.3
+852x393	tray-scoop	Recipes	치즈빵	13	356.0	28.9	107.1	20.3
+852x393	tray-held	Recipes	직접 · 1개	13	356.0	49.1	107.1	20.3
+852x393	tray-held	Recipes	치즈빵	13	356.0	28.9	107.1	20.3
+852x393	tray-again	Recipes	직접 · 1개	13	356.0	49.1	107.1	20.3
+852x393	tray-again	Recipes	치즈빵	13	356.0	28.9	107.1	20.3
+852x393	tray-pick	Recipes	직접 · 1개	13	356.0	49.1	107.1	20.3
+852x393	tray-pick	Recipes	치즈빵	13	356.0	28.9	107.1	20.3
+852x393	tray-bill	Recipes	직접 · 1개	13	356.0	49.1	107.1	20.3
+852x393	tray-bill	Recipes	치즈빵	13	356.0	28.9	107.1	20.3
+852x393	tray-debit	Recipes	직접 · 1개	13	356.0	49.1	107.1	20.3
+852x393	tray-debit	Recipes	치즈빵	13	356.0	28.9	107.1	20.3
+1136x640	tray-long	Recipes	레시피 · 3개	25	246.4	84.5	171.4	38.9
+1136x640	tray-long	Recipes	치즈빵	25	246.4	45.6	171.4	38.9
+1136x640	tray-plan	Recipes	직접 · 3개	25	244.3	86.3	178.6	40.5
+1136x640	tray-plan	Recipes	치즈빵	25	244.3	45.8	178.6	40.5
+1136x640	tray-mixing	Recipes	직접 · 3개	25	244.3	86.3	178.6	40.5
+1136x640	tray-mixing	Recipes	치즈빵	25	244.3	45.8	178.6	40.5
+1136x640	tray-hearth	Recipes	직접 · 3개	25	244.3	86.3	178.6	40.5
+1136x640	tray-hearth	Recipes	치즈빵	25	244.3	45.8	178.6	40.5
+1136x640	tray-timer	Recipes	직접 · 3개	25	244.3	86.3	178.6	40.5
+1136x640	tray-timer	Recipes	치즈빵	25	244.3	45.8	178.6	40.5
+1136x640	tray-scoop	Recipes	직접 · 3개	25	244.3	86.3	178.6	40.5
+1136x640	tray-scoop	Recipes	치즈빵	25	244.3	45.8	178.6	40.5
+1136x640	tray-held	Recipes	직접 · 1개	25	244.3	86.3	178.6	40.5
+1136x640	tray-held	Recipes	치즈빵	25	244.3	45.8	178.6	40.5
+1136x640	tray-again	Recipes	직접 · 1개	25	244.3	86.3	178.6	40.5
+1136x640	tray-again	Recipes	치즈빵	25	244.3	45.8	178.6	40.5
+1136x640	tray-pick	Recipes	직접 · 1개	25	244.3	86.3	178.6	40.5
+1136x640	tray-pick	Recipes	치즈빵	25	244.3	45.8	178.6	40.5
+1136x640	tray-bill	Recipes	직접 · 1개	25	244.3	86.3	178.6	40.5
+1136x640	tray-bill	Recipes	치즈빵	25	244.3	45.8	178.6	40.5
+1136x640	tray-debit	Recipes	직접 · 1개	25	244.3	86.3	178.6	40.5
+1136x640	tray-debit	Recipes	치즈빵	25	244.3	45.8	178.6	40.5
+1334x750	tray-long	Recipes	레시피 · 3개	25	399.8	89.2	185.5	38.9
+1334x750	tray-long	Recipes	치즈빵	25	399.8	50.3	185.5	38.9
+1334x750	tray-plan	Recipes	직접 · 3개	25	397.6	91.3	193.2	40.5
+1334x750	tray-plan	Recipes	치즈빵	25	397.6	50.8	193.2	40.5
+1334x750	tray-mixing	Recipes	직접 · 3개	25	397.6	91.3	193.2	40.5
+1334x750	tray-mixing	Recipes	치즈빵	25	397.6	50.8	193.2	40.5
+1334x750	tray-hearth	Recipes	직접 · 3개	25	397.6	91.3	193.2	40.5
+1334x750	tray-hearth	Recipes	치즈빵	25	397.6	50.8	193.2	40.5
+1334x750	tray-timer	Recipes	직접 · 3개	25	397.6	91.3	193.2	40.5
+1334x750	tray-timer	Recipes	치즈빵	25	397.6	50.8	193.2	40.5
+1334x750	tray-scoop	Recipes	직접 · 3개	25	397.6	91.3	193.2	40.5
+1334x750	tray-scoop	Recipes	치즈빵	25	397.6	50.8	193.2	40.5
+1334x750	tray-held	Recipes	직접 · 1개	25	397.6	91.3	193.2	40.5
+1334x750	tray-held	Recipes	치즈빵	25	397.6	50.8	193.2	40.5
+1334x750	tray-again	Recipes	직접 · 1개	25	397.6	91.3	193.2	40.5
+1334x750	tray-again	Recipes	치즈빵	25	397.6	50.8	193.2	40.5
+1334x750	tray-pick	Recipes	직접 · 1개	25	397.6	91.3	193.2	40.5
+1334x750	tray-pick	Recipes	치즈빵	25	397.6	50.8	193.2	40.5
+1334x750	tray-bill	Recipes	직접 · 1개	25	397.6	91.3	193.2	40.5
+1334x750	tray-bill	Recipes	치즈빵	25	397.6	50.8	193.2	40.5
+1334x750	tray-debit	Recipes	직접 · 1개	25	397.6	91.3	193.2	40.5
+1334x750	tray-debit	Recipes	치즈빵	25	397.6	50.8	193.2	40.5
+1792x828	tray-long	Recipes	레시피 · 3개	25	836.7	137.7	185.4	38.9
+1792x828	tray-long	Recipes	치즈빵	25	836.7	98.8	185.4	38.9
+1792x828	tray-plan	Recipes	직접 · 3개	25	834.4	140.3	193.2	40.5
+1792x828	tray-plan	Recipes	치즈빵	25	834.4	99.8	193.2	40.5
+1792x828	tray-mixing	Recipes	직접 · 3개	25	834.4	140.3	193.2	40.5
+1792x828	tray-mixing	Recipes	치즈빵	25	834.4	99.8	193.2	40.5
+1792x828	tray-hearth	Recipes	직접 · 3개	25	834.4	140.3	193.2	40.5
+1792x828	tray-hearth	Recipes	치즈빵	25	834.4	99.8	193.2	40.5
+1792x828	tray-timer	Recipes	직접 · 3개	25	834.4	140.3	193.2	40.5
+1792x828	tray-timer	Recipes	치즈빵	25	834.4	99.8	193.2	40.5
+1792x828	tray-scoop	Recipes	직접 · 3개	25	834.4	140.3	193.2	40.5
+1792x828	tray-scoop	Recipes	치즈빵	25	834.4	99.8	193.2	40.5
+1792x828	tray-held	Recipes	직접 · 1개	25	834.4	140.3	193.2	40.5
+1792x828	tray-held	Recipes	치즈빵	25	834.4	99.8	193.2	40.5
+1792x828	tray-again	Recipes	직접 · 1개	25	834.4	140.3	193.2	40.5
+1792x828	tray-again	Recipes	치즈빵	25	834.4	99.8	193.2	40.5
+1792x828	tray-pick	Recipes	직접 · 1개	25	834.4	140.3	193.2	40.5
+1792x828	tray-pick	Recipes	치즈빵	25	834.4	99.8	193.2	40.5
+1792x828	tray-bill	Recipes	직접 · 1개	25	834.4	140.3	193.2	40.5
+1792x828	tray-bill	Recipes	치즈빵	25	834.4	99.8	193.2	40.5
+1792x828	tray-debit	Recipes	직접 · 1개	25	834.4	140.3	193.2	40.5
+1792x828	tray-debit	Recipes	치즈빵	25	834.4	99.8	193.2	40.5
+1920x1080	tray-long	Recipes	레시피 · 3개	20	1118.2	82.0	171.4	24.9
+1920x1080	tray-long	Recipes	치즈빵	22	1118.2	57.1	171.4	24.9
+1920x1080	tray-plan	Recipes	직접 · 3개	20	1116.2	85.0	178.6	25.9
+1920x1080	tray-plan	Recipes	치즈빵	22	1116.2	59.1	178.6	25.9
+1920x1080	tray-mixing	Recipes	직접 · 3개	20	1116.2	85.0	178.6	25.9
+1920x1080	tray-mixing	Recipes	치즈빵	22	1116.2	59.1	178.6	25.9
+1920x1080	tray-hearth	Recipes	직접 · 3개	20	1116.2	85.0	178.6	25.9
+1920x1080	tray-hearth	Recipes	치즈빵	22	1116.2	59.1	178.6	25.9
+1920x1080	tray-timer	Recipes	직접 · 3개	20	1116.2	85.0	178.6	25.9
+1920x1080	tray-timer	Recipes	치즈빵	22	1116.2	59.1	178.6	25.9
+1920x1080	tray-scoop	Recipes	직접 · 3개	20	1116.2	85.0	178.6	25.9
+1920x1080	tray-scoop	Recipes	치즈빵	22	1116.2	59.1	178.6	25.9
+1920x1080	tray-held	Recipes	직접 · 1개	20	1116.2	85.0	178.6	25.9
+1920x1080	tray-held	Recipes	치즈빵	22	1116.2	59.1	178.6	25.9
+1920x1080	tray-again	Recipes	직접 · 1개	20	1116.2	85.0	178.6	25.9
+1920x1080	tray-again	Recipes	치즈빵	22	1116.2	59.1	178.6	25.9
+1920x1080	tray-pick	Recipes	직접 · 1개	20	1116.2	85.0	178.6	25.9
+1920x1080	tray-pick	Recipes	치즈빵	22	1116.2	59.1	178.6	25.9
+1920x1080	tray-bill	Recipes	직접 · 1개	20	1116.2	85.0	178.6	25.9
+1920x1080	tray-bill	Recipes	치즈빵	22	1116.2	59.1	178.6	25.9
+1920x1080	tray-debit	Recipes	직접 · 1개	20	1116.2	85.0	178.6	25.9
+1920x1080	tray-debit	Recipes	치즈빵	22	1116.2	59.1	178.6	25.9
+2340x1080	tray-long	Recipes	레시피 · 3개	38	908.2	198.1	278.4	58.4
+2340x1080	tray-long	Recipes	치즈빵	38	908.2	139.8	278.4	58.4
+2340x1080	tray-plan	Recipes	직접 · 3개	38	904.8	201.5	290.0	60.8
+2340x1080	tray-plan	Recipes	치즈빵	38	904.8	140.6	290.0	60.8
+2340x1080	tray-mixing	Recipes	직접 · 3개	38	904.8	201.5	290.0	60.8
+2340x1080	tray-mixing	Recipes	치즈빵	38	904.8	140.6	290.0	60.8
+2340x1080	tray-hearth	Recipes	직접 · 3개	38	904.8	201.5	290.0	60.8
+2340x1080	tray-hearth	Recipes	치즈빵	38	904.8	140.6	290.0	60.8
+2340x1080	tray-timer	Recipes	직접 · 3개	38	904.8	201.5	290.0	60.8
+2340x1080	tray-timer	Recipes	치즈빵	38	904.8	140.6	290.0	60.8
+2340x1080	tray-scoop	Recipes	직접 · 3개	38	904.8	201.5	290.0	60.8
+2340x1080	tray-scoop	Recipes	치즈빵	38	904.8	140.6	290.0	60.8
+2340x1080	tray-held	Recipes	직접 · 1개	38	904.8	201.5	290.0	60.8
+2340x1080	tray-held	Recipes	치즈빵	38	904.8	140.6	290.0	60.8
+2340x1080	tray-again	Recipes	직접 · 1개	38	904.8	201.5	290.0	60.8
+2340x1080	tray-again	Recipes	치즈빵	38	904.8	140.6	290.0	60.8
+2340x1080	tray-pick	Recipes	직접 · 1개	38	904.8	201.5	290.0	60.8
+2340x1080	tray-pick	Recipes	치즈빵	38	904.8	140.6	290.0	60.8
+2340x1080	tray-bill	Recipes	직접 · 1개	38	904.8	201.5	290.0	60.8
+2340x1080	tray-bill	Recipes	치즈빵	38	904.8	140.6	290.0	60.8
+2340x1080	tray-debit	Recipes	직접 · 1개	38	904.8	201.5	290.0	60.8
+2340x1080	tray-debit	Recipes	치즈빵	38	904.8	140.6	290.0	60.8
+2360x1640	tray-long	Recipes	레시피 · 3개	27	1227.6	158.9	234.2	38.7
+2360x1640	tray-long	Recipes	치즈빵	30	1227.6	120.2	234.2	38.7
+2360x1640	tray-plan	Recipes	직접 · 3개	27	1224.8	163.0	243.9	40.3
+2360x1640	tray-plan	Recipes	치즈빵	30	1224.8	122.7	243.9	40.3
+2360x1640	tray-mixing	Recipes	직접 · 3개	27	1224.8	163.0	243.9	40.3
+2360x1640	tray-mixing	Recipes	치즈빵	30	1224.8	122.7	243.9	40.3
+2360x1640	tray-hearth	Recipes	직접 · 3개	27	1224.8	163.0	243.9	40.3
+2360x1640	tray-hearth	Recipes	치즈빵	30	1224.8	122.7	243.9	40.3
+2360x1640	tray-timer	Recipes	직접 · 3개	27	1224.8	163.0	243.9	40.3
+2360x1640	tray-timer	Recipes	치즈빵	30	1224.8	122.7	243.9	40.3
+2360x1640	tray-scoop	Recipes	직접 · 3개	27	1224.8	163.0	243.9	40.3
+2360x1640	tray-scoop	Recipes	치즈빵	30	1224.8	122.7	243.9	40.3
+2360x1640	tray-held	Recipes	직접 · 1개	27	1224.8	163.0	243.9	40.3
+2360x1640	tray-held	Recipes	치즈빵	30	1224.8	122.7	243.9	40.3
+2360x1640	tray-again	Recipes	직접 · 1개	27	1224.8	163.0	243.9	40.3
+2360x1640	tray-again	Recipes	치즈빵	30	1224.8	122.7	243.9	40.3
+2360x1640	tray-pick	Recipes	직접 · 1개	27	1224.8	163.0	243.9	40.3
+2360x1640	tray-pick	Recipes	치즈빵	30	1224.8	122.7	243.9	40.3
+2360x1640	tray-bill	Recipes	직접 · 1개	27	1224.8	163.0	243.9	40.3
+2360x1640	tray-bill	Recipes	치즈빵	30	1224.8	122.7	243.9	40.3
+2360x1640	tray-debit	Recipes	직접 · 1개	27	1224.8	163.0	243.9	40.3
+2360x1640	tray-debit	Recipes	치즈빵	30	1224.8	122.7	243.9	40.3
+2436x1125	tray-long	Recipes	레시피 · 3개	39	1015.5	201.0	278.5	58.4
+2436x1125	tray-long	Recipes	치즈빵	39	1015.5	142.6	278.5	58.4
+2436x1125	tray-plan	Recipes	직접 · 3개	39	1012.1	204.5	290.1	60.8
+2436x1125	tray-plan	Recipes	치즈빵	39	1012.1	143.7	290.1	60.8
+2436x1125	tray-mixing	Recipes	직접 · 3개	39	1012.1	204.5	290.1	60.8
+2436x1125	tray-mixing	Recipes	치즈빵	39	1012.1	143.7	290.1	60.8
+2436x1125	tray-hearth	Recipes	직접 · 3개	39	1012.1	204.5	290.1	60.8
+2436x1125	tray-hearth	Recipes	치즈빵	39	1012.1	143.7	290.1	60.8
+2436x1125	tray-timer	Recipes	직접 · 3개	39	1012.1	204.5	290.1	60.8
+2436x1125	tray-timer	Recipes	치즈빵	39	1012.1	143.7	290.1	60.8
+2436x1125	tray-scoop	Recipes	직접 · 3개	39	1012.1	204.5	290.1	60.8
+2436x1125	tray-scoop	Recipes	치즈빵	39	1012.1	143.7	290.1	60.8
+2436x1125	tray-held	Recipes	직접 · 1개	39	1012.1	204.5	290.1	60.8
+2436x1125	tray-held	Recipes	치즈빵	39	1012.1	143.7	290.1	60.8
+2436x1125	tray-again	Recipes	직접 · 1개	39	1012.1	204.5	290.1	60.8
+2436x1125	tray-again	Recipes	치즈빵	39	1012.1	143.7	290.1	60.8
+2436x1125	tray-pick	Recipes	직접 · 1개	39	1012.1	204.5	290.1	60.8
+2436x1125	tray-pick	Recipes	치즈빵	39	1012.1	143.7	290.1	60.8
+2436x1125	tray-bill	Recipes	직접 · 1개	39	1012.1	204.5	290.1	60.8
+2436x1125	tray-bill	Recipes	치즈빵	39	1012.1	143.7	290.1	60.8
+2436x1125	tray-debit	Recipes	직접 · 1개	39	1012.1	204.5	290.1	60.8
+2436x1125	tray-debit	Recipes	치즈빵	39	1012.1	143.7	290.1	60.8
+2556x1179	tray-long	Recipes	레시피 · 3개	38	1086.2	202.8	278.2	58.3
+2556x1179	tray-long	Recipes	치즈빵	38	1086.2	144.4	278.2	58.3
+2556x1179	tray-plan	Recipes	직접 · 3개	38	1082.8	206.4	289.8	60.8
+2556x1179	tray-plan	Recipes	치즈빵	38	1082.8	145.6	289.8	60.8
+2556x1179	tray-mixing	Recipes	직접 · 3개	38	1082.8	206.4	289.8	60.8
+2556x1179	tray-mixing	Recipes	치즈빵	38	1082.8	145.6	289.8	60.8
+2556x1179	tray-hearth	Recipes	직접 · 3개	38	1082.8	206.4	289.8	60.8
+2556x1179	tray-hearth	Recipes	치즈빵	38	1082.8	145.6	289.8	60.8
+2556x1179	tray-timer	Recipes	직접 · 3개	38	1082.8	206.4	289.8	60.8
+2556x1179	tray-timer	Recipes	치즈빵	38	1082.8	145.6	289.8	60.8
+2556x1179	tray-scoop	Recipes	직접 · 3개	38	1082.8	206.4	289.8	60.8
+2556x1179	tray-scoop	Recipes	치즈빵	38	1082.8	145.6	289.8	60.8
+2556x1179	tray-held	Recipes	직접 · 1개	38	1082.8	206.4	289.8	60.8
+2556x1179	tray-held	Recipes	치즈빵	38	1082.8	145.6	289.8	60.8
+2556x1179	tray-again	Recipes	직접 · 1개	38	1082.8	206.4	289.8	60.8
+2556x1179	tray-again	Recipes	치즈빵	38	1082.8	145.6	289.8	60.8
+2556x1179	tray-pick	Recipes	직접 · 1개	38	1082.8	206.4	289.8	60.8
+2556x1179	tray-pick	Recipes	치즈빵	38	1082.8	145.6	289.8	60.8
+2556x1179	tray-bill	Recipes	직접 · 1개	38	1082.8	206.4	289.8	60.8
+2556x1179	tray-bill	Recipes	치즈빵	38	1082.8	145.6	289.8	60.8
+2556x1179	tray-debit	Recipes	직접 · 1개	38	1082.8	206.4	289.8	60.8
+2556x1179	tray-debit	Recipes	치즈빵	38	1082.8	145.6	289.8	60.8
+2622x1206	tray-long	Recipes	레시피 · 3개	38	1136.4	201.9	278.8	58.5
+2622x1206	tray-long	Recipes	치즈빵	38	1136.4	143.4	278.8	58.5
+2622x1206	tray-plan	Recipes	직접 · 3개	38	1133.1	205.6	290.5	60.9
+2622x1206	tray-plan	Recipes	치즈빵	38	1133.1	144.7	290.5	60.9
+2622x1206	tray-mixing	Recipes	직접 · 3개	38	1133.1	205.6	290.5	60.9
+2622x1206	tray-mixing	Recipes	치즈빵	38	1133.1	144.7	290.5	60.9
+2622x1206	tray-hearth	Recipes	직접 · 3개	38	1133.1	205.6	290.5	60.9
+2622x1206	tray-hearth	Recipes	치즈빵	38	1133.1	144.7	290.5	60.9
+2622x1206	tray-timer	Recipes	직접 · 3개	38	1133.1	205.6	290.5	60.9
+2622x1206	tray-timer	Recipes	치즈빵	38	1133.1	144.7	290.5	60.9
+2622x1206	tray-scoop	Recipes	직접 · 3개	38	1133.1	205.6	290.5	60.9
+2622x1206	tray-scoop	Recipes	치즈빵	38	1133.1	144.7	290.5	60.9
+2622x1206	tray-held	Recipes	직접 · 1개	38	1133.1	205.6	290.5	60.9
+2622x1206	tray-held	Recipes	치즈빵	38	1133.1	144.7	290.5	60.9
+2622x1206	tray-again	Recipes	직접 · 1개	38	1133.1	205.6	290.5	60.9
+2622x1206	tray-again	Recipes	치즈빵	38	1133.1	144.7	290.5	60.9
+2622x1206	tray-pick	Recipes	직접 · 1개	38	1133.1	205.6	290.5	60.9
+2622x1206	tray-pick	Recipes	치즈빵	38	1133.1	144.7	290.5	60.9
+2622x1206	tray-bill	Recipes	직접 · 1개	38	1133.1	205.6	290.5	60.9
+2622x1206	tray-bill	Recipes	치즈빵	38	1133.1	144.7	290.5	60.9
+2622x1206	tray-debit	Recipes	직접 · 1개	38	1133.1	205.6	290.5	60.9
+2622x1206	tray-debit	Recipes	치즈빵	38	1133.1	144.7	290.5	60.9

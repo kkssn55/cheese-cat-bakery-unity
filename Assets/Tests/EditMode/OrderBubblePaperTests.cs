@@ -9,14 +9,9 @@ namespace CheeseCat.Tests
 {
     // Issue #14: the guest's order bubble shows the reviewed picture of the bread beside the order in
     // words, for every bread and count a guest can order, at both check sizes. The picture and the
-    // lettering stay on the clear paper: inside the stitches, apart from each other, and left of the paw
-    // badge. What the player really sees (the picture's own pixels, the lettering's fit) is the player
-    // check's part (WorkshopBubbleCheck.cs).
+    // lettering stay apart inside the border. WorkshopBubbleCheck measures the pixels in play.
     public sealed class OrderBubblePaperTests
     {
-        // The clear paper inside speech.png's stitches, as shares of the paper's own picture.
-        const float StitchLeft = .06f, StitchBottom = .25f, StitchTop = .785f;
-
         static Rect Bounds(Component c)
         {
             var v = new Vector3[4];
@@ -65,6 +60,7 @@ namespace CheeseCat.Tests
 
         [TestCase(Acceptance.CompactWidth, Acceptance.CompactHeight, Acceptance.CompactCutout)]
         [TestCase(Acceptance.WideWidth, Acceptance.WideHeight, Acceptance.WideCutout)]
+        [TestCase(Acceptance.TabletWidth, Acceptance.TabletHeight, 0)]
         public void TheOrderBubbleShowsThePictureBesideTheLetteringOnClearPaper(int width, int height, int cutout)
         {
             var parent = new GameObject("Order bubble review");
@@ -77,12 +73,11 @@ namespace CheeseCat.Tests
                 using (var view = new BakehouseView(art, parent.transform, camera))
                 {
                     using var hud = new ShopHud(parent.transform, art, () => { }, () => { });
+                    var safe=new Rect(cutout,Acceptance.BottomInset,width-2*cutout,height-Acceptance.BottomInset);
+                    PaperContrast.Fit(hud,safe,width,height,1);
                     hud.Connect(() => { }, () => { }, () => { }, () => { });
                     hud.ConnectLessons(() => { }, () => { }, () => { });
                     hud.ConnectInvest(() => { }, index => hud.Pick(index), () => { }, () => { });
-                    // The player check's safe area: a cutout on both sides and the home bar below.
-                    var safe = new Rect(cutout,Acceptance.BottomInset,width-2*cutout,height-Acceptance.BottomInset);
-                    hud.Fit(safe,width,height,1);
                     hud.SoundLabel(true);
                     hud.HapticsLabel(true);
                     hud.Show(true);
@@ -92,18 +87,15 @@ namespace CheeseCat.Tests
                     var loaf = ticket.Find("Loaf").GetComponent<Image>();
                     var words = ticket.GetComponentInChildren<Text>();
 
-                    // The reviewed paper. Its two ends keep their shape: the same on both sides, so the
-                    // tail stays under the bubble's middle, and wide enough to hold the whole paw badge.
-                    Assert.That(sheet.sprite, Is.SameAs(art.speech));
-                    Assert.That(sheet.type, Is.EqualTo(Image.Type.Sliced));
-                    Assert.That(sheet.color, Is.EqualTo(Color.white));
-                    Assert.That(art.speech.border, Is.EqualTo(new Vector4(146,0,146,0)));
-                    Assert.That(sheet.pixelsPerUnitMultiplier, Is.EqualTo(art.speech.rect.height / ShopHud.BubbleHeight).Within(.0001f));
-                    float perUnit = sheet.pixelsPerUnit * sheet.pixelsPerUnitMultiplier;
-                    Assert.That(Acceptance.SlicedColumn(ShopHud.BubbleWidth/2,ShopHud.BubbleWidth,art.speech.rect.width,146,146,perUnit),
-                        Is.EqualTo(art.speech.rect.width/2).Within(.01f));
-                    float badge = 1 - art.speech.border.z / art.speech.rect.width;
-                    Assert.That(ticket.GetComponentsInChildren<Graphic>(true).Length, Is.EqualTo(3));
+                    var backdrop=sheet.GetComponent<PaperSurface>();
+                    Assert.That(backdrop.Ground.sprite.texture,Is.SameAs(art.theme.capsule.texture));
+                    Assert.That(backdrop.Ground.sprite.border.x/backdrop.Ground.pixelsPerUnitMultiplier,
+                        Is.EqualTo(hud.PaperScale*(art.theme.panelRadius-art.theme.panelEdge)).Within(.01f));
+                    Assert.That(backdrop.Ground.type,Is.EqualTo(Image.Type.Sliced));
+                    Assert.That(backdrop.Ground.hasBorder && backdrop.Rim.hasBorder);
+                    Assert.That(backdrop.Thickness,Is.EqualTo(hud.PaperScale*art.theme.panelEdge).Within(.0001f));
+                    Assert.That(backdrop.Radius,Is.EqualTo(hud.PaperScale*art.theme.panelRadius).Within(.0001f));
+                    Assert.That(ticket.GetComponentsInChildren<Graphic>(true).Length,Is.EqualTo(6));
 
                     int learned = 0;
                     foreach (var r in OvenDay.Investments) learned |= 1 << (int)r.Id;
@@ -139,7 +131,7 @@ namespace CheeseCat.Tests
                         var box = PaperBox.Drawn(loaf,frame);
                         // The bubble keeps its height (the oven gauge is just above it) and is whole inside
                         // the safe area.
-                        Assert.That(bubble.height * ShopHud.BubbleWidth, Is.EqualTo(bubble.width * ShopHud.BubbleHeight).Within(.05f), order);
+                        Assert.That(bubble.width/bubble.height,Is.EqualTo(339f/94).Within(.001f),order);
                         Assert.That(Within(bubble,safe), order + " " + bubble);
                         Assert.That(Within(box,frame) && Within(frame,bubble) && Within(ink,bubble), order);
                         Assert.That(PaperBox.Overlap(frame,ink), Is.False, order);
@@ -147,22 +139,14 @@ namespace CheeseCat.Tests
                         Assert.That(box.center.x, Is.EqualTo(frame.center.x).Within(.01f), order);
                         Assert.That(box.center.y, Is.EqualTo(frame.center.y).Within(.01f), order);
                         Assert.That(box.width / box.height, Is.EqualTo(art.orders[i].rect.width / art.orders[i].rect.height).Within(.001f), order);
-                        // On the paper itself: inside the stitches and left of the end with the paw badge.
-                        foreach (var part in new[] { frame, ink })
-                        {
-                            var under = PaperBox.Under(sheet,Rect.MinMaxRect(
-                                (part.xMin - bubble.xMin) / bubble.width,(part.yMin - bubble.yMin) / bubble.height,
-                                (part.xMax - bubble.xMin) / bubble.width,(part.yMax - bubble.yMin) / bubble.height));
-                            Assert.That(under.xMin, Is.GreaterThanOrEqualTo(StitchLeft), order);
-                            Assert.That(under.yMin, Is.GreaterThanOrEqualTo(StitchBottom), order);
-                            Assert.That(under.yMax, Is.LessThanOrEqualTo(StitchTop), order);
-                            Assert.That(under.xMax, Is.LessThanOrEqualTo(badge + .001f), order);
-                        }
+                        var face=Bounds(backdrop.Ground);
+                        Assert.That(Within(frame,face) && Within(ink,face),order);
+                        Assert.That(loaf.material.shader,Is.SameAs(art.theme.print));
                         // Large enough to read as a bread, and the lettering keeps its contrast on the paper
                         // that is really under it.
                         Assert.That(Acceptance.FitsOrderPicture(box.width,box.height,height), Is.True, $"{order} {box.width}x{box.height}");
                         least = Mathf.Min(least,Mathf.Min(box.width,box.height));
-                        paper.Check(words,sheet);
+                        paper.Check(words,art.theme);
                     }
                     Assert.That(least * Acceptance.ReferenceHeight / height, Is.GreaterThanOrEqualTo(Acceptance.MinOrderPictureShort));
 

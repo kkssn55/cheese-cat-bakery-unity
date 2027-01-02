@@ -33,6 +33,7 @@ namespace CheeseCat.Atelier
         readonly Dictionary<string, Transform> pastry = new Dictionary<string, Transform>();
         readonly Dictionary<(Texture, bool, string), Material> materials = new Dictionary<(Texture, bool, string), Material>();
         readonly Shader shader;
+        Material gardenBase;
         // One sprite material for the bread pictures that stand in for missing 3D models (issue #14).
         Material picture;
         readonly MaterialPropertyBlock lights = new MaterialPropertyBlock();
@@ -41,6 +42,7 @@ namespace CheeseCat.Atelier
         static readonly int BakerId = Shader.PropertyToID("_Baker");
         static readonly int GuestId = Shader.PropertyToID("_Customer");
         static readonly int WorkId = Shader.PropertyToID("_Work");
+        static readonly int[] LineId = { Shader.PropertyToID("_Next"), Shader.PropertyToID("_Last") };
         public Transform Visitor { get; private set; }
         public Vector3 WindowPoint(float x, float y, float z) => Camera.WorldToScreenPoint(World(x, y, z));
 
@@ -149,8 +151,15 @@ namespace CheeseCat.Atelier
                     material = new Material(shader) { name = type };
                     if (texture != null) material.mainTexture = texture;
                     material.SetFloat("_Painted", painted ? 1 : 0);
-                    material.SetFloat("_Floor", type == "floor" ? 1 : 0);
-                    material.SetFloat("_Flame", type == "fire" ? 1 : 0);
+                    if (type == "fire") material.EnableKeyword("BAKE_FIRE");
+                    else if (type == "floor")
+                    {
+                        material.EnableKeyword("BAKE_FLOOR");
+                        // Let opaque furniture reject covered samples before
+                        // shading planks and paw shadows. Keep the lawn last.
+                        if (overhead) material.renderQueue=(int)RenderQueue.GeometryLast-1;
+                    }
+                    if (!texture) material.EnableKeyword("BAKE_PLAIN");
                     materials.Add((texture, painted, type), material);
                 }
                 part.sharedMaterial = material;
@@ -191,28 +200,57 @@ namespace CheeseCat.Atelier
             if (Visitor) Visitor.gameObject.SetActive(true);
         }
 
+        // Guests behind the one at the till of the open shop, places 1 and 2.
+        readonly Vector4[] queued = new Vector4[LineId.Length];
+        public void InLine(int place, GuestLine.Spot spot, int look, float seconds)
+        {
+            queued[place-1] = Vector4.zero;
+            look %= visitors.Length;
+            var guest = visitors[look];
+            if (guest == Visitor) return;
+            if (guest.gameObject.activeSelf != spot.Shown) guest.gameObject.SetActive(spot.Shown);
+            if (!spot.Shown) return;
+            guest.SetPositionAndRotation(World(spot.X,.018f,spot.Z),Quaternion.Euler(0,spot.Yaw,0));
+            queued[place-1] = new Vector4(guest.position.x,guest.position.z,0,1);
+            // Look round now and then, each in their own time.
+            // The rhythm belongs to the guest, not to the place, and fades with the walk, so nobody
+            // twitches when the line moves up.
+            guestMotion[look].Draw(Rhythm(look,seconds),spot.Steps,Glance(look,seconds)*(1-spot.Pace),spot.Pace,0,0);
+        }
+
+        public static float Rhythm(int look, float seconds) => seconds+look*1.7f;
+        public static float Glance(int look, float seconds) => .35f+.35f*Mathf.Sin(seconds*(.7f+.16f*look)+look*2);
+
         public int Looks => visitors.Length;
+        public Transform Shopper(int look) => visitors[look];
         public Transform Waiter(int look, int copy) => waiters[look % visitors.Length, copy];
 
         public void Illuminate(float seconds, bool baking)
         {
-            foreach (var material in materials.Values)
-            {
-                material.SetFloat(ClockId, seconds);
-                material.SetVector(WorkId, new Vector4(baking ? 1 : 0, overhead ? 1 : 0, 0, 0));
-            }
+            // All surfaces share one hearth. Its brightness varies with the frame,
+            // not the fragment. Only fire vertices need the time component.
+            var glow=.83f+.064f*Mathf.Sin(seconds*6f)+.037f*Mathf.Sin(seconds*9.4f)+(baking ? .26f : 0);
+            var work=new Vector4(glow,overhead ? 1 : 0,seconds,0);
+            foreach (var material in materials.Values) material.SetVector(WorkId,work);
             var p = Baker.position;
             lights.SetVector(BakerId, new Vector4(p.x, p.z, 0, 1));
             var g = Visitor ? Visitor.position : Vector3.zero;
             lights.SetVector(GuestId, new Vector4(g.x, g.z, 0, Visitor ? 1 : 0));
+            for (int i = 0; i < queued.Length; i++) lights.SetVector(LineId[i], queued[i]);
             foreach (var part in floor) part.SetPropertyBlock(lights);
         }
 
-        public void Frame(float opening, Rect safe, float width, float height)
+        public void Frame(float opening, Rect safe, float width, float height, float density=1)
         {
             float t = Mathf.SmoothStep(0,1,opening);
             float fit = safe.width / safe.height;
             float field = Mathf.Max(Mathf.Lerp(5.24f,5.38f,t),DisplayWidth/fit);
+            // The outermost place in Oven Rush needs the same edge clearance as
+            // its order card, even on a 2x screen without a cutout. Reserve room
+            // for sway and the two-degree turn before anyone joins the line.
+            float reach = WaitingLine.PlaceX[WaitingLine.Places-1] + WaitingLine.Reach + .04f;
+            float room = Mathf.Min(safe.center.x,width-safe.center.x)-ShopHud.EdgeGuide(density);
+            if (room>0) field = Mathf.Max(field,reach*safe.height/room);
             float compact = Mathf.InverseLerp(5.24f,6.36f,field);
             float pitch = Mathf.Lerp(21+3*compact,26,t);
             float turn = Mathf.Lerp(0,-2,t);
@@ -229,8 +267,11 @@ namespace CheeseCat.Atelier
 
         public void Dispose()
         {
+            ReleaseVillage();
             foreach (var material in materials.Values) Release(material);
             if (picture) Release(picture);
+            if (gardenBase) Release(gardenBase);
+            if (paperGhost) Release(paperGhost);
             if (sunlight) { sunlight.Release(); Release(sunlight); }
             foreach (var m in fitted) Release(m);
             if (Root) Release(Root.gameObject);

@@ -1,0 +1,781 @@
+size	scene	canvas	page	keys	primary	selected	touch	contrast	gap	sign	action	toast	rail	park	switch0	switch1	target0	target1	example	source
+568x320	lane-prior	0.296	Street	5	0	0	56.252	5.220	17.000	지점 매출 1,149골드			역 앞점 / 완료 3/3	공원점 / 완료 5/5					-	interface/ui-shift-lane-prior.png
+568x320	lane-prior-next	0.296	Dispatch	10	1	0	56.252	7.542	16.000		Cheese goal				자동 꺼짐	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-prior-next.png
+568x320	lane-three	0.296	Street	5	0	0	56.252	5.220	17.000	지점 매출 886골드			역 앞점 / 납품 2/3	공원점 / 납품 4/5					-	interface/ui-shift-lane-three.png
+568x320	lane-three-next	0.296	Dispatch	10	1	0	56.252	7.542	16.000		Cheese goal				자동 꺼짐	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-three-next.png
+568x320	lane-active	0.296	Street	5	0	0	56.252	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 자동 0/2					-	interface/ui-shift-lane-active.png
+568x320	lane-active-next	0.296	Dispatch	10	1	0	56.252	7.542	16.000		Cheese goal				자동 꺼짐	자동 켜짐	식빵 목표 0개	멜론빵 목표 1개	-	interface/ui-shift-lane-active-next.png
+568x320	lane-active-off	0.296	Dispatch	10	1	0	56.252	7.542	16.000		Cheese goal				자동 꺼짐	자동 꺼짐	식빵 목표 0개	멜론빵 목표 1개	-	interface/ui-shift-lane-active-off.png
+568x320	lane-active-repeat	0.296	Dispatch	10	1	0	56.252	5.556	16.000		Cheese goal	자동 납품을 확인해요			자동 꺼짐	자동 꺼짐	식빵 목표 0개	멜론빵 목표 1개	-	interface/ui-shift-lane-active-repeat.png
+568x320	lane-active-on	0.296	Dispatch	10	1	0	56.252	7.542	16.000		Cheese goal				자동 꺼짐	자동 켜짐	식빵 목표 0개	멜론빵 목표 1개	-	interface/ui-shift-lane-active-on.png
+568x320	lane-pending	0.296	Street	5	0	0	56.252	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 대기 0/2					-	interface/ui-shift-lane-pending.png
+568x320	lane-pending-next	0.296	Dispatch	10	1	0	56.252	7.542	16.000		Cheese goal				자동 꺼짐	자동 대기	식빵 목표 0개	멜론빵 목표 0개	-	interface/ui-shift-lane-pending-next.png
+568x320	lane-pending-off	0.296	Dispatch	10	1	0	56.252	7.542	16.000		Cheese goal				자동 꺼짐	자동 꺼짐	식빵 목표 0개	멜론빵 목표 0개	-	interface/ui-shift-lane-pending-off.png
+568x320	lane-pending-repeat	0.296	Dispatch	10	1	0	56.252	5.556	16.000		Cheese goal	자동 납품을 확인해요			자동 꺼짐	자동 꺼짐	식빵 목표 0개	멜론빵 목표 0개	-	interface/ui-shift-lane-pending-repeat.png
+568x320	lane-pending-on	0.296	Dispatch	10	1	0	56.252	7.542	16.000		Cheese goal				자동 꺼짐	자동 대기	식빵 목표 0개	멜론빵 목표 0개	-	interface/ui-shift-lane-pending-on.png
+568x320	lane-pending-preview	0.296	Target	6	1	0	56.252	7.542	17.000		Set target								-	interface/ui-shift-lane-pending-preview.png
+568x320	lane-pending-cancel	0.296	Dispatch	10	1	0	56.252	7.542	16.000		Cheese goal				자동 꺼짐	자동 대기	식빵 목표 0개	멜론빵 목표 0개	-	interface/ui-shift-lane-pending-cancel.png
+568x320	lane-pending-saved	0.296	Dispatch	10	1	0	56.252	5.556	16.000		Cheese goal	멜론빵 목표 0→1개			자동 꺼짐	자동 켜짐	식빵 목표 0개	멜론빵 목표 1개	-	interface/ui-shift-lane-pending-saved.png
+568x320	lane-quiet	0.296	Street	5	0	0	56.252	5.220	17.000	지점 매출 0골드			역 앞점 / 대기 0/3	공원점 / 자동 0/5					-	interface/ui-shift-lane-quiet.png
+568x320	lane-quiet-next	0.296	Dispatch	10	1	0	56.252	7.542	16.000		Loaf goal				자동 대기	자동 켜짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-quiet-next.png
+568x320	lane-quiet-off	0.296	Dispatch	10	1	0	56.252	7.542	16.000		Cheese goal				자동 꺼짐	자동 켜짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-quiet-off.png
+568x320	lane-quiet-repeat	0.296	Dispatch	10	1	0	56.252	5.556	16.000		Cheese goal	자동 납품을 확인해요			자동 꺼짐	자동 켜짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-quiet-repeat.png
+568x320	lane-quiet-on	0.296	Dispatch	10	1	0	56.252	7.542	16.000		Loaf goal				자동 대기	자동 켜짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-quiet-on.png
+568x320	lane-owed	0.296	Street	5	0	0	56.252	5.220	17.000	지점 매출 0골드			역 앞점 / 대기 0/3	공원점 / 납품 0/5					-	interface/ui-shift-lane-owed.png
+568x320	lane-owed-next	0.296	Dispatch	10	1	0	56.252	7.542	16.000		Loaf goal				자동 대기	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-owed-next.png
+568x320	lane-owed-off	0.296	Dispatch	10	1	0	56.252	7.542	16.000		Cheese goal				자동 꺼짐	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-owed-off.png
+568x320	lane-owed-repeat	0.296	Dispatch	10	1	0	56.252	5.556	16.000		Cheese goal	자동 납품을 확인해요			자동 꺼짐	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-owed-repeat.png
+568x320	lane-owed-on	0.296	Dispatch	10	1	0	56.252	7.542	16.000		Loaf goal				자동 대기	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-owed-on.png
+568x320	lane-owed-preview	0.296	Target	6	1	0	56.252	7.542	17.000		Set target								-	interface/ui-shift-lane-owed-preview.png
+568x320	lane-owed-cancel	0.296	Dispatch	10	1	0	56.252	7.542	16.000		Loaf goal				자동 대기	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-owed-cancel.png
+568x320	lane-owed-saved	0.296	Dispatch	10	1	0	56.252	5.556	16.000		Cheese goal	식빵 목표 0→1개			자동 켜짐	자동 꺼짐	식빵 목표 1개	치즈빵 목표 3개	-	interface/ui-shift-lane-owed-saved.png
+568x320	lane-distinct	0.296	Street	5	0	0	56.252	5.220	17.000	지점 매출 0골드			역 앞점 / 자동 0/3	공원점 / 납품 0/5					-	interface/ui-shift-lane-distinct.png
+568x320	lane-distinct-next	0.296	Dispatch	10	1	0	56.252	7.542	16.000		Loaf goal				자동 켜짐	자동 꺼짐	식빵 목표 1개	치즈빵 목표 3개	-	interface/ui-shift-lane-distinct-next.png
+568x320	lane-debt	0.296	Street	5	0	0	56.252	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 440골드 부족					-	interface/ui-shift-lane-debt.png
+568x320	lane-debt-next	0.296	Contract	4	1	0	56.252	7.542	17.000		Track expansion								-	interface/ui-shift-lane-debt-next.png
+568x320	lane-empty	0.296	Street	5	0	0	56.252	5.220	17.000	치즈 마을			역 앞점 / 240골드 부족	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-empty.png
+568x320	lane-empty-next	0.296	Contract	4	1	0	56.252	7.542	17.000		Track expansion								-	interface/ui-shift-lane-empty-next.png
+568x320	lane-park	0.296	Street	5	0	0	56.252	5.220	17.000	치즈 마을			역 앞점 / 증축 필요	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-park.png
+568x320	lane-park-next	0.296	Growth	6	0	0	56.252	10.372	17.000	보유 1,345골드									-	interface/ui-shift-lane-park-next.png
+568x320	lane-start	0.296	Street	5	0	0	56.252	5.220	17.000	치즈 마을			역 앞점 / 증축 필요	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-start.png
+568x320	lane-start-next	0.296	Contract	4	1	0	56.252	7.542	17.000		Confirm growth								-	interface/ui-shift-lane-start-next.png
+568x320	lane-staff	0.296	Street	5	0	0	56.252	5.220	17.000	치즈 마을			역 앞점 / 알바 채용	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-staff.png
+568x320	lane-staff-next	0.296	Contract	4	1	0	56.252	7.542	17.000		Confirm growth								-	interface/ui-shift-lane-staff-next.png
+568x320	lane-ready	0.296	Street	5	0	0	56.252	5.220	17.000	치즈 마을			역 앞점 / 240골드	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-ready.png
+568x320	lane-ready-next	0.296	Contract	4	1	0	56.252	7.542	17.000		Confirm growth								-	interface/ui-shift-lane-ready-next.png
+568x320	lane-short	0.296	Street	5	0	0	56.252	5.220	17.000	치즈 마을			역 앞점 / 10골드 부족	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-short.png
+568x320	lane-short-next	0.296	Contract	4	1	0	56.252	7.542	17.000		Track expansion								-	interface/ui-shift-lane-short-next.png
+568x320	lane-later	0.296	Street	5	0	0	56.252	5.220	17.000	치즈 마을			역 앞점 / 내일 출점	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-later.png
+568x320	lane-later-next	0.296	Contract	4	1	0	56.252	7.542	17.000		Track expansion								-	interface/ui-shift-lane-later-next.png
+568x320	lane-next	0.296	Street	5	0	0	56.252	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 증축 필요					-	interface/ui-shift-lane-next.png
+568x320	lane-next-next	0.296	Contract	4	1	0	56.252	7.542	17.000		Confirm growth								-	interface/ui-shift-lane-next-next.png
+568x320	lane-hiring	0.296	Street	5	0	0	56.252	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 알바 채용					-	interface/ui-shift-lane-hiring.png
+568x320	lane-hiring-next	0.296	Contract	4	1	0	56.252	7.542	17.000		Confirm growth								-	interface/ui-shift-lane-hiring-next.png
+568x320	lane-open	0.296	Street	5	0	0	56.252	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 440골드					-	interface/ui-shift-lane-open.png
+568x320	lane-open-next	0.296	Contract	4	1	0	56.252	7.542	17.000		Confirm growth								-	interface/ui-shift-lane-open-next.png
+568x320	lane-pair	0.296	Street	5	0	0	56.252	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 납품 0/5					-	interface/ui-shift-lane-pair.png
+568x320	lane-pair-next	0.296	Dispatch	10	1	0	56.252	7.542	16.000		Loaf goal				자동 꺼짐	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-pair-next.png
+568x320	lane-mixed	0.296	Street	5	0	0	56.252	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/2	공원점 / 대기 0/4					-	interface/ui-shift-lane-mixed.png
+568x320	lane-mixed-next	0.296	Dispatch	9	1	0	56.252	7.542	16.000		Loaf goal				자동 꺼짐	자동 대기	크루아상 목표 2개		-	interface/ui-shift-lane-mixed-next.png
+568x320	lane-some	0.296	Street	5	0	0	56.252	5.220	17.000	지점 매출 35골드			역 앞점 / 납품 1/3	공원점 / 납품 2/5					-	interface/ui-shift-lane-some.png
+568x320	lane-some-next	0.296	Dispatch	9	1	0	56.252	7.542	16.000		Loaf goal				자동 꺼짐	자동 꺼짐	치즈빵 목표 3개		-	interface/ui-shift-lane-some-next.png
+568x320	lane-some-sent	0.296	Dispatch	9	1	0	56.252	5.556	16.000		Loaf goal	역 앞점 · 치즈빵 한 개 +11골드			자동 꺼짐	자동 꺼짐	치즈빵 목표 3개		-	interface/ui-shift-lane-some-sent.png
+568x320	lane-done	0.296	Street	5	0	0	56.252	5.220	17.000	지점 매출 57골드			역 앞점 / 완료 3/3	공원점 / 납품 2/5					-	interface/ui-shift-lane-done.png
+568x320	lane-done-next	0.296	Dispatch	9	1	0	56.252	7.542	16.000		Loaf goal				자동 꺼짐	자동 꺼짐	치즈빵 목표 3개		-	interface/ui-shift-lane-done-next.png
+568x320	lane-full	0.296	Street	5	0	0	56.252	5.220	17.000	지점 매출 93골드			역 앞점 / 완료 3/3	공원점 / 완료 5/5					-	interface/ui-shift-lane-full.png
+568x320	lane-full-next	0.296	Dispatch	9	1	0	56.252	7.542	16.000		Loaf goal				자동 꺼짐	자동 꺼짐	치즈빵 목표 3개		-	interface/ui-shift-lane-full-next.png
+640x360	lane-prior	0.333	Street	5	0	0	56.333	5.220	17.000	지점 매출 1,149골드			역 앞점 / 완료 3/3	공원점 / 완료 5/5					-	interface/ui-shift-lane-prior.png
+640x360	lane-prior-next	0.333	Dispatch	10	1	0	56.333	7.542	17.000		Cheese goal				자동 꺼짐	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-prior-next.png
+640x360	lane-three	0.333	Street	5	0	0	56.333	5.220	17.000	지점 매출 886골드			역 앞점 / 납품 2/3	공원점 / 납품 4/5					-	interface/ui-shift-lane-three.png
+640x360	lane-three-next	0.333	Dispatch	10	1	0	56.333	7.542	17.000		Cheese goal				자동 꺼짐	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-three-next.png
+640x360	lane-active	0.333	Street	5	0	0	56.333	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 자동 0/2					-	interface/ui-shift-lane-active.png
+640x360	lane-active-next	0.333	Dispatch	10	1	0	56.333	7.542	17.000		Cheese goal				자동 꺼짐	자동 켜짐	식빵 목표 0개	멜론빵 목표 1개	-	interface/ui-shift-lane-active-next.png
+640x360	lane-active-off	0.333	Dispatch	10	1	0	56.333	7.542	17.000		Cheese goal				자동 꺼짐	자동 꺼짐	식빵 목표 0개	멜론빵 목표 1개	-	interface/ui-shift-lane-active-off.png
+640x360	lane-active-repeat	0.333	Dispatch	10	1	0	56.333	5.556	17.000		Cheese goal	자동 납품을 확인해요			자동 꺼짐	자동 꺼짐	식빵 목표 0개	멜론빵 목표 1개	-	interface/ui-shift-lane-active-repeat.png
+640x360	lane-active-on	0.333	Dispatch	10	1	0	56.333	7.542	17.000		Cheese goal				자동 꺼짐	자동 켜짐	식빵 목표 0개	멜론빵 목표 1개	-	interface/ui-shift-lane-active-on.png
+640x360	lane-pending	0.333	Street	5	0	0	56.333	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 대기 0/2					-	interface/ui-shift-lane-pending.png
+640x360	lane-pending-next	0.333	Dispatch	10	1	0	56.333	7.542	17.000		Cheese goal				자동 꺼짐	자동 대기	식빵 목표 0개	멜론빵 목표 0개	-	interface/ui-shift-lane-pending-next.png
+640x360	lane-pending-off	0.333	Dispatch	10	1	0	56.333	7.542	17.000		Cheese goal				자동 꺼짐	자동 꺼짐	식빵 목표 0개	멜론빵 목표 0개	-	interface/ui-shift-lane-pending-off.png
+640x360	lane-pending-repeat	0.333	Dispatch	10	1	0	56.333	5.556	17.000		Cheese goal	자동 납품을 확인해요			자동 꺼짐	자동 꺼짐	식빵 목표 0개	멜론빵 목표 0개	-	interface/ui-shift-lane-pending-repeat.png
+640x360	lane-pending-on	0.333	Dispatch	10	1	0	56.333	7.542	17.000		Cheese goal				자동 꺼짐	자동 대기	식빵 목표 0개	멜론빵 목표 0개	-	interface/ui-shift-lane-pending-on.png
+640x360	lane-pending-preview	0.333	Target	6	1	0	56.333	7.542	17.000		Set target								-	interface/ui-shift-lane-pending-preview.png
+640x360	lane-pending-cancel	0.333	Dispatch	10	1	0	56.333	7.542	17.000		Cheese goal				자동 꺼짐	자동 대기	식빵 목표 0개	멜론빵 목표 0개	-	interface/ui-shift-lane-pending-cancel.png
+640x360	lane-pending-saved	0.333	Dispatch	10	1	0	56.333	5.556	17.000		Cheese goal	멜론빵 목표 0→1개			자동 꺼짐	자동 켜짐	식빵 목표 0개	멜론빵 목표 1개	-	interface/ui-shift-lane-pending-saved.png
+640x360	lane-quiet	0.333	Street	5	0	0	56.333	5.220	17.000	지점 매출 0골드			역 앞점 / 대기 0/3	공원점 / 자동 0/5					-	interface/ui-shift-lane-quiet.png
+640x360	lane-quiet-next	0.333	Dispatch	10	1	0	56.333	7.542	17.000		Loaf goal				자동 대기	자동 켜짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-quiet-next.png
+640x360	lane-quiet-off	0.333	Dispatch	10	1	0	56.333	7.542	17.000		Cheese goal				자동 꺼짐	자동 켜짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-quiet-off.png
+640x360	lane-quiet-repeat	0.333	Dispatch	10	1	0	56.333	5.556	17.000		Cheese goal	자동 납품을 확인해요			자동 꺼짐	자동 켜짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-quiet-repeat.png
+640x360	lane-quiet-on	0.333	Dispatch	10	1	0	56.333	7.542	17.000		Loaf goal				자동 대기	자동 켜짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-quiet-on.png
+640x360	lane-owed	0.333	Street	5	0	0	56.333	5.220	17.000	지점 매출 0골드			역 앞점 / 대기 0/3	공원점 / 납품 0/5					-	interface/ui-shift-lane-owed.png
+640x360	lane-owed-next	0.333	Dispatch	10	1	0	56.333	7.542	17.000		Loaf goal				자동 대기	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-owed-next.png
+640x360	lane-owed-off	0.333	Dispatch	10	1	0	56.333	7.542	17.000		Cheese goal				자동 꺼짐	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-owed-off.png
+640x360	lane-owed-repeat	0.333	Dispatch	10	1	0	56.333	5.556	17.000		Cheese goal	자동 납품을 확인해요			자동 꺼짐	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-owed-repeat.png
+640x360	lane-owed-on	0.333	Dispatch	10	1	0	56.333	7.542	17.000		Loaf goal				자동 대기	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-owed-on.png
+640x360	lane-owed-preview	0.333	Target	6	1	0	56.333	7.542	17.000		Set target								-	interface/ui-shift-lane-owed-preview.png
+640x360	lane-owed-cancel	0.333	Dispatch	10	1	0	56.333	7.542	17.000		Loaf goal				자동 대기	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-owed-cancel.png
+640x360	lane-owed-saved	0.333	Dispatch	10	1	0	56.333	5.556	17.000		Cheese goal	식빵 목표 0→1개			자동 켜짐	자동 꺼짐	식빵 목표 1개	치즈빵 목표 3개	-	interface/ui-shift-lane-owed-saved.png
+640x360	lane-distinct	0.333	Street	5	0	0	56.333	5.220	17.000	지점 매출 0골드			역 앞점 / 자동 0/3	공원점 / 납품 0/5					-	interface/ui-shift-lane-distinct.png
+640x360	lane-distinct-next	0.333	Dispatch	10	1	0	56.333	7.542	17.000		Loaf goal				자동 켜짐	자동 꺼짐	식빵 목표 1개	치즈빵 목표 3개	-	interface/ui-shift-lane-distinct-next.png
+640x360	lane-debt	0.333	Street	5	0	0	56.333	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 440골드 부족					-	interface/ui-shift-lane-debt.png
+640x360	lane-debt-next	0.333	Contract	4	1	0	56.333	7.542	17.000		Track expansion								-	interface/ui-shift-lane-debt-next.png
+640x360	lane-empty	0.333	Street	5	0	0	56.333	5.220	17.000	치즈 마을			역 앞점 / 240골드 부족	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-empty.png
+640x360	lane-empty-next	0.333	Contract	4	1	0	56.333	7.542	17.000		Track expansion								-	interface/ui-shift-lane-empty-next.png
+640x360	lane-park	0.333	Street	5	0	0	56.333	5.220	17.000	치즈 마을			역 앞점 / 증축 필요	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-park.png
+640x360	lane-park-next	0.333	Growth	6	0	0	56.333	10.372	17.000	보유 1,345골드									-	interface/ui-shift-lane-park-next.png
+640x360	lane-start	0.333	Street	5	0	0	56.333	5.220	17.000	치즈 마을			역 앞점 / 증축 필요	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-start.png
+640x360	lane-start-next	0.333	Contract	4	1	0	56.333	7.542	17.000		Confirm growth								-	interface/ui-shift-lane-start-next.png
+640x360	lane-staff	0.333	Street	5	0	0	56.333	5.220	17.000	치즈 마을			역 앞점 / 알바 채용	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-staff.png
+640x360	lane-staff-next	0.333	Contract	4	1	0	56.333	7.542	17.000		Confirm growth								-	interface/ui-shift-lane-staff-next.png
+640x360	lane-ready	0.333	Street	5	0	0	56.333	5.220	17.000	치즈 마을			역 앞점 / 240골드	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-ready.png
+640x360	lane-ready-next	0.333	Contract	4	1	0	56.333	7.542	17.000		Confirm growth								-	interface/ui-shift-lane-ready-next.png
+640x360	lane-short	0.333	Street	5	0	0	56.333	5.220	17.000	치즈 마을			역 앞점 / 10골드 부족	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-short.png
+640x360	lane-short-next	0.333	Contract	4	1	0	56.333	7.542	17.000		Track expansion								-	interface/ui-shift-lane-short-next.png
+640x360	lane-later	0.333	Street	5	0	0	56.333	5.220	17.000	치즈 마을			역 앞점 / 내일 출점	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-later.png
+640x360	lane-later-next	0.333	Contract	4	1	0	56.333	7.542	17.000		Track expansion								-	interface/ui-shift-lane-later-next.png
+640x360	lane-next	0.333	Street	5	0	0	56.333	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 증축 필요					-	interface/ui-shift-lane-next.png
+640x360	lane-next-next	0.333	Contract	4	1	0	56.333	7.542	17.000		Confirm growth								-	interface/ui-shift-lane-next-next.png
+640x360	lane-hiring	0.333	Street	5	0	0	56.333	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 알바 채용					-	interface/ui-shift-lane-hiring.png
+640x360	lane-hiring-next	0.333	Contract	4	1	0	56.333	7.542	17.000		Confirm growth								-	interface/ui-shift-lane-hiring-next.png
+640x360	lane-open	0.333	Street	5	0	0	56.333	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 440골드					-	interface/ui-shift-lane-open.png
+640x360	lane-open-next	0.333	Contract	4	1	0	56.333	7.542	17.000		Confirm growth								-	interface/ui-shift-lane-open-next.png
+640x360	lane-pair	0.333	Street	5	0	0	56.333	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 납품 0/5					-	interface/ui-shift-lane-pair.png
+640x360	lane-pair-next	0.333	Dispatch	10	1	0	56.333	7.542	17.000		Loaf goal				자동 꺼짐	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-pair-next.png
+640x360	lane-mixed	0.333	Street	5	0	0	56.333	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/2	공원점 / 대기 0/4					-	interface/ui-shift-lane-mixed.png
+640x360	lane-mixed-next	0.333	Dispatch	9	1	0	56.333	7.542	17.000		Loaf goal				자동 꺼짐	자동 대기	크루아상 목표 2개		-	interface/ui-shift-lane-mixed-next.png
+640x360	lane-some	0.333	Street	5	0	0	56.333	5.220	17.000	지점 매출 35골드			역 앞점 / 납품 1/3	공원점 / 납품 2/5					-	interface/ui-shift-lane-some.png
+640x360	lane-some-next	0.333	Dispatch	9	1	0	56.333	7.542	17.000		Loaf goal				자동 꺼짐	자동 꺼짐	치즈빵 목표 3개		-	interface/ui-shift-lane-some-next.png
+640x360	lane-some-sent	0.333	Dispatch	9	1	0	56.333	5.556	17.000		Loaf goal	역 앞점 · 치즈빵 한 개 +11골드			자동 꺼짐	자동 꺼짐	치즈빵 목표 3개		-	interface/ui-shift-lane-some-sent.png
+640x360	lane-done	0.333	Street	5	0	0	56.333	5.220	17.000	지점 매출 57골드			역 앞점 / 완료 3/3	공원점 / 납품 2/5					-	interface/ui-shift-lane-done.png
+640x360	lane-done-next	0.333	Dispatch	9	1	0	56.333	7.542	17.000		Loaf goal				자동 꺼짐	자동 꺼짐	치즈빵 목표 3개		-	interface/ui-shift-lane-done-next.png
+640x360	lane-full	0.333	Street	5	0	0	56.333	5.220	17.000	지점 매출 93골드			역 앞점 / 완료 3/3	공원점 / 완료 5/5					-	interface/ui-shift-lane-full.png
+640x360	lane-full-next	0.333	Dispatch	9	1	0	56.333	7.542	17.000		Loaf goal				자동 꺼짐	자동 꺼짐	치즈빵 목표 3개		-	interface/ui-shift-lane-full-next.png
+852x393	lane-prior	0.402	Street	5	0	0	56.258	5.220	17.000	지점 매출 1,149골드			역 앞점 / 완료 3/3	공원점 / 완료 5/5					-	interface/ui-shift-lane-prior.png
+852x393	lane-prior-next	0.402	Dispatch	10	1	0	56.258	7.542	17.000		Cheese goal				자동 꺼짐	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-prior-next.png
+852x393	lane-three	0.402	Street	5	0	0	56.258	5.220	17.000	지점 매출 886골드			역 앞점 / 납품 2/3	공원점 / 납품 4/5					-	interface/ui-shift-lane-three.png
+852x393	lane-three-next	0.402	Dispatch	10	1	0	56.258	7.542	17.000		Cheese goal				자동 꺼짐	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-three-next.png
+852x393	lane-active	0.402	Street	5	0	0	56.258	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 자동 0/2					-	interface/ui-shift-lane-active.png
+852x393	lane-active-next	0.402	Dispatch	10	1	0	56.258	7.542	17.000		Cheese goal				자동 꺼짐	자동 켜짐	식빵 목표 0개	멜론빵 목표 1개	-	interface/ui-shift-lane-active-next.png
+852x393	lane-active-off	0.402	Dispatch	10	1	0	56.258	7.542	17.000		Cheese goal				자동 꺼짐	자동 꺼짐	식빵 목표 0개	멜론빵 목표 1개	-	interface/ui-shift-lane-active-off.png
+852x393	lane-active-repeat	0.402	Dispatch	10	1	0	56.258	5.556	17.000		Cheese goal	자동 납품을 확인해요			자동 꺼짐	자동 꺼짐	식빵 목표 0개	멜론빵 목표 1개	-	interface/ui-shift-lane-active-repeat.png
+852x393	lane-active-on	0.402	Dispatch	10	1	0	56.258	7.542	17.000		Cheese goal				자동 꺼짐	자동 켜짐	식빵 목표 0개	멜론빵 목표 1개	-	interface/ui-shift-lane-active-on.png
+852x393	lane-pending	0.402	Street	5	0	0	56.258	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 대기 0/2					-	interface/ui-shift-lane-pending.png
+852x393	lane-pending-next	0.402	Dispatch	10	1	0	56.258	7.542	17.000		Cheese goal				자동 꺼짐	자동 대기	식빵 목표 0개	멜론빵 목표 0개	-	interface/ui-shift-lane-pending-next.png
+852x393	lane-pending-off	0.402	Dispatch	10	1	0	56.258	7.542	17.000		Cheese goal				자동 꺼짐	자동 꺼짐	식빵 목표 0개	멜론빵 목표 0개	-	interface/ui-shift-lane-pending-off.png
+852x393	lane-pending-repeat	0.402	Dispatch	10	1	0	56.258	5.556	17.000		Cheese goal	자동 납품을 확인해요			자동 꺼짐	자동 꺼짐	식빵 목표 0개	멜론빵 목표 0개	-	interface/ui-shift-lane-pending-repeat.png
+852x393	lane-pending-on	0.402	Dispatch	10	1	0	56.258	7.542	17.000		Cheese goal				자동 꺼짐	자동 대기	식빵 목표 0개	멜론빵 목표 0개	-	interface/ui-shift-lane-pending-on.png
+852x393	lane-pending-preview	0.402	Target	6	1	0	56.258	7.542	17.000		Set target								-	interface/ui-shift-lane-pending-preview.png
+852x393	lane-pending-cancel	0.402	Dispatch	10	1	0	56.258	7.542	17.000		Cheese goal				자동 꺼짐	자동 대기	식빵 목표 0개	멜론빵 목표 0개	-	interface/ui-shift-lane-pending-cancel.png
+852x393	lane-pending-saved	0.402	Dispatch	10	1	0	56.258	5.556	17.000		Cheese goal	멜론빵 목표 0→1개			자동 꺼짐	자동 켜짐	식빵 목표 0개	멜론빵 목표 1개	-	interface/ui-shift-lane-pending-saved.png
+852x393	lane-quiet	0.402	Street	5	0	0	56.258	5.220	17.000	지점 매출 0골드			역 앞점 / 대기 0/3	공원점 / 자동 0/5					-	interface/ui-shift-lane-quiet.png
+852x393	lane-quiet-next	0.402	Dispatch	10	1	0	56.258	7.542	17.000		Loaf goal				자동 대기	자동 켜짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-quiet-next.png
+852x393	lane-quiet-off	0.402	Dispatch	10	1	0	56.258	7.542	17.000		Cheese goal				자동 꺼짐	자동 켜짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-quiet-off.png
+852x393	lane-quiet-repeat	0.402	Dispatch	10	1	0	56.258	5.556	17.000		Cheese goal	자동 납품을 확인해요			자동 꺼짐	자동 켜짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-quiet-repeat.png
+852x393	lane-quiet-on	0.402	Dispatch	10	1	0	56.258	7.542	17.000		Loaf goal				자동 대기	자동 켜짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-quiet-on.png
+852x393	lane-owed	0.402	Street	5	0	0	56.258	5.220	17.000	지점 매출 0골드			역 앞점 / 대기 0/3	공원점 / 납품 0/5					-	interface/ui-shift-lane-owed.png
+852x393	lane-owed-next	0.402	Dispatch	10	1	0	56.258	7.542	17.000		Loaf goal				자동 대기	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-owed-next.png
+852x393	lane-owed-off	0.402	Dispatch	10	1	0	56.258	7.542	17.000		Cheese goal				자동 꺼짐	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-owed-off.png
+852x393	lane-owed-repeat	0.402	Dispatch	10	1	0	56.258	5.556	17.000		Cheese goal	자동 납품을 확인해요			자동 꺼짐	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-owed-repeat.png
+852x393	lane-owed-on	0.402	Dispatch	10	1	0	56.258	7.542	17.000		Loaf goal				자동 대기	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-owed-on.png
+852x393	lane-owed-preview	0.402	Target	6	1	0	56.258	7.542	17.000		Set target								-	interface/ui-shift-lane-owed-preview.png
+852x393	lane-owed-cancel	0.402	Dispatch	10	1	0	56.258	7.542	17.000		Loaf goal				자동 대기	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-owed-cancel.png
+852x393	lane-owed-saved	0.402	Dispatch	10	1	0	56.258	5.556	17.000		Cheese goal	식빵 목표 0→1개			자동 켜짐	자동 꺼짐	식빵 목표 1개	치즈빵 목표 3개	-	interface/ui-shift-lane-owed-saved.png
+852x393	lane-distinct	0.402	Street	5	0	0	56.258	5.220	17.000	지점 매출 0골드			역 앞점 / 자동 0/3	공원점 / 납품 0/5					-	interface/ui-shift-lane-distinct.png
+852x393	lane-distinct-next	0.402	Dispatch	10	1	0	56.258	7.542	17.000		Loaf goal				자동 켜짐	자동 꺼짐	식빵 목표 1개	치즈빵 목표 3개	-	interface/ui-shift-lane-distinct-next.png
+852x393	lane-debt	0.402	Street	5	0	0	56.258	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 440골드 부족					-	interface/ui-shift-lane-debt.png
+852x393	lane-debt-next	0.402	Contract	4	1	0	56.258	7.542	17.000		Track expansion								-	interface/ui-shift-lane-debt-next.png
+852x393	lane-empty	0.402	Street	5	0	0	56.258	5.220	17.000	치즈 마을			역 앞점 / 240골드 부족	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-empty.png
+852x393	lane-empty-next	0.402	Contract	4	1	0	56.258	7.542	17.000		Track expansion								-	interface/ui-shift-lane-empty-next.png
+852x393	lane-park	0.402	Street	5	0	0	56.258	5.220	17.000	치즈 마을			역 앞점 / 증축 필요	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-park.png
+852x393	lane-park-next	0.402	Growth	6	0	0	56.258	10.372	17.000	보유 1,345골드									-	interface/ui-shift-lane-park-next.png
+852x393	lane-start	0.402	Street	5	0	0	56.258	5.220	17.000	치즈 마을			역 앞점 / 증축 필요	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-start.png
+852x393	lane-start-next	0.402	Contract	4	1	0	56.258	7.542	17.000		Confirm growth								-	interface/ui-shift-lane-start-next.png
+852x393	lane-staff	0.402	Street	5	0	0	56.258	5.220	17.000	치즈 마을			역 앞점 / 알바 채용	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-staff.png
+852x393	lane-staff-next	0.402	Contract	4	1	0	56.258	7.542	17.000		Confirm growth								-	interface/ui-shift-lane-staff-next.png
+852x393	lane-ready	0.402	Street	5	0	0	56.258	5.220	17.000	치즈 마을			역 앞점 / 240골드	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-ready.png
+852x393	lane-ready-next	0.402	Contract	4	1	0	56.258	7.542	17.000		Confirm growth								-	interface/ui-shift-lane-ready-next.png
+852x393	lane-short	0.402	Street	5	0	0	56.258	5.220	17.000	치즈 마을			역 앞점 / 10골드 부족	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-short.png
+852x393	lane-short-next	0.402	Contract	4	1	0	56.258	7.542	17.000		Track expansion								-	interface/ui-shift-lane-short-next.png
+852x393	lane-later	0.402	Street	5	0	0	56.258	5.220	17.000	치즈 마을			역 앞점 / 내일 출점	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-later.png
+852x393	lane-later-next	0.402	Contract	4	1	0	56.258	7.542	17.000		Track expansion								-	interface/ui-shift-lane-later-next.png
+852x393	lane-next	0.402	Street	5	0	0	56.258	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 증축 필요					-	interface/ui-shift-lane-next.png
+852x393	lane-next-next	0.402	Contract	4	1	0	56.258	7.542	17.000		Confirm growth								-	interface/ui-shift-lane-next-next.png
+852x393	lane-hiring	0.402	Street	5	0	0	56.258	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 알바 채용					-	interface/ui-shift-lane-hiring.png
+852x393	lane-hiring-next	0.402	Contract	4	1	0	56.258	7.542	17.000		Confirm growth								-	interface/ui-shift-lane-hiring-next.png
+852x393	lane-open	0.402	Street	5	0	0	56.258	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 440골드					-	interface/ui-shift-lane-open.png
+852x393	lane-open-next	0.402	Contract	4	1	0	56.258	7.542	17.000		Confirm growth								-	interface/ui-shift-lane-open-next.png
+852x393	lane-pair	0.402	Street	5	0	0	56.258	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 납품 0/5					-	interface/ui-shift-lane-pair.png
+852x393	lane-pair-next	0.402	Dispatch	10	1	0	56.258	7.542	17.000		Loaf goal				자동 꺼짐	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-pair-next.png
+852x393	lane-mixed	0.402	Street	5	0	0	56.258	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/2	공원점 / 대기 0/4					-	interface/ui-shift-lane-mixed.png
+852x393	lane-mixed-next	0.402	Dispatch	9	1	0	56.258	7.542	17.000		Loaf goal				자동 꺼짐	자동 대기	크루아상 목표 2개		-	interface/ui-shift-lane-mixed-next.png
+852x393	lane-some	0.402	Street	5	0	0	56.258	5.220	17.000	지점 매출 35골드			역 앞점 / 납품 1/3	공원점 / 납품 2/5					-	interface/ui-shift-lane-some.png
+852x393	lane-some-next	0.402	Dispatch	9	1	0	56.258	7.542	17.000		Loaf goal				자동 꺼짐	자동 꺼짐	치즈빵 목표 3개		-	interface/ui-shift-lane-some-next.png
+852x393	lane-some-sent	0.402	Dispatch	9	1	0	56.258	5.556	17.000		Loaf goal	역 앞점 · 치즈빵 한 개 +11골드			자동 꺼짐	자동 꺼짐	치즈빵 목표 3개		-	interface/ui-shift-lane-some-sent.png
+852x393	lane-done	0.402	Street	5	0	0	56.258	5.220	17.000	지점 매출 57골드			역 앞점 / 완료 3/3	공원점 / 납품 2/5					-	interface/ui-shift-lane-done.png
+852x393	lane-done-next	0.402	Dispatch	9	1	0	56.258	7.542	17.000		Loaf goal				자동 꺼짐	자동 꺼짐	치즈빵 목표 3개		-	interface/ui-shift-lane-done-next.png
+852x393	lane-full	0.402	Street	5	0	0	56.258	5.220	17.000	지점 매출 93골드			역 앞점 / 완료 3/3	공원점 / 완료 5/5					-	interface/ui-shift-lane-full.png
+852x393	lane-full-next	0.402	Dispatch	9	1	0	56.258	7.542	17.000		Loaf goal				자동 꺼짐	자동 꺼짐	치즈빵 목표 3개		-	interface/ui-shift-lane-full-next.png
+1136x640	lane-prior	0.592	Street	5	0	0	56.252	5.220	17.000	지점 매출 1,149골드			역 앞점 / 완료 3/3	공원점 / 완료 5/5					둘러보기 | 지점 매출 | 1,149골드 | 본점 | 역 앞점 | 완료 3/3 | 공원점 | 완료 5/5	interface/ui-shift-lane-prior.png
+1136x640	lane-prior-next	0.592	Dispatch	10	1	0	56.252	7.542	17.000		Cheese goal				자동 꺼짐	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	지점 매출 1,149골드 | 마을 보기 | 조건 | 역 앞점   ·   3/3 | 식빵 0개   ·   8골드 | 오늘 완료 | 자동 꺼짐 | 조건 | 공원점   ·   5/5 | 치즈빵 0개   ·   12골드 | 오늘 완료 | 자동 꺼짐 | 오늘 납품을 마쳤어요. 조건을 누르면 내일 보낼 빵을 골라요. | 식빵 목표 0개 | 치즈빵 목표 3개	interface/ui-shift-lane-prior-next.png
+1136x640	lane-three	0.592	Street	5	0	0	56.252	5.220	17.000	지점 매출 886골드			역 앞점 / 납품 2/3	공원점 / 납품 4/5					둘러보기 | 지점 매출 | 886골드 | 본점 | 역 앞점 | 납품 2/3 | 공원점 | 납품 4/5	interface/ui-shift-lane-three.png
+1136x640	lane-three-next	0.592	Dispatch	10	1	0	56.252	7.542	17.000		Cheese goal				자동 꺼짐	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	지점 매출 886골드 | 마을 보기 | 조건 | 역 앞점   ·   2/3 | 식빵 0개   ·   8골드 | 재고 없음 | 자동 꺼짐 | 조건 | 공원점   ·   4/5 | 치즈빵 0개   ·   12골드 | 재고 없음 | 자동 꺼짐 | 직접 한 개씩 보내거나 오른쪽에서 자동 납품을 켜세요. | 식빵 목표 0개 | 치즈빵 목표 3개	interface/ui-shift-lane-three-next.png
+1136x640	lane-active	0.592	Street	5	0	0	56.252	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 자동 0/2					둘러보기 | 지점 매출 0골드 | 본점 | 역 앞점 | 납품 0/3 | 공원점 | 자동 0/2	interface/ui-shift-lane-active.png
+1136x640	lane-active-next	0.592	Dispatch	10	1	0	56.252	7.542	17.000		Cheese goal				자동 꺼짐	자동 켜짐	식빵 목표 0개	멜론빵 목표 1개	지점 매출 0골드 | 마을 보기 | 조건 | 역 앞점   ·   0/3 | 식빵 0개   ·   8골드 | 재고 없음 | 자동 꺼짐 | 조건 | 공원점   ·   0/2 | 멜론빵 0개   ·   30골드 | 재고 없음 | 자동 켜짐 | 본점에서 빵이 팔릴 때마다 여유분을 한 개씩 보내요. | 식빵 목표 0개 | 멜론빵 목표 1개	interface/ui-shift-lane-active-next.png
+1136x640	lane-active-off	0.592	Dispatch	10	1	0	56.252	7.542	17.000		Cheese goal				자동 꺼짐	자동 꺼짐	식빵 목표 0개	멜론빵 목표 1개	지점 매출 0골드 | 마을 보기 | 조건 | 역 앞점   ·   0/3 | 식빵 0개   ·   8골드 | 재고 없음 | 자동 꺼짐 | 조건 | 공원점   ·   0/2 | 멜론빵 0개   ·   30골드 | 재고 없음 | 자동 꺼짐 | 직접 한 개씩 보내거나 오른쪽에서 자동 납품을 켜세요. | 식빵 목표 0개 | 멜론빵 목표 1개	interface/ui-shift-lane-active-off.png
+1136x640	lane-active-repeat	0.592	Dispatch	10	1	0	56.252	5.556	17.000		Cheese goal	자동 납품을 확인해요			자동 꺼짐	자동 꺼짐	식빵 목표 0개	멜론빵 목표 1개	지점 매출 0골드 | 마을 보기 | 조건 | 역 앞점   ·   0/3 | 식빵 0개   ·   8골드 | 재고 없음 | 자동 꺼짐 | 조건 | 공원점   ·   0/2 | 멜론빵 0개   ·   30골드 | 재고 없음 | 자동 꺼짐 | 직접 한 개씩 보내거나 오른쪽에서 자동 납품을 켜세요. | 식빵 목표 0개 | 멜론빵 목표 1개 | 자동 납품을 확인해요	interface/ui-shift-lane-active-repeat.png
+1136x640	lane-active-on	0.592	Dispatch	10	1	0	56.252	7.542	17.000		Cheese goal				자동 꺼짐	자동 켜짐	식빵 목표 0개	멜론빵 목표 1개	지점 매출 0골드 | 마을 보기 | 조건 | 역 앞점   ·   0/3 | 식빵 0개   ·   8골드 | 재고 없음 | 자동 꺼짐 | 조건 | 공원점   ·   0/2 | 멜론빵 0개   ·   30골드 | 재고 없음 | 자동 켜짐 | 본점에서 빵이 팔릴 때마다 여유분을 한 개씩 보내요. | 식빵 목표 0개 | 멜론빵 목표 1개	interface/ui-shift-lane-active-on.png
+1136x640	lane-pending	0.592	Street	5	0	0	56.252	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 대기 0/2					둘러보기 | 지점 매출 0골드 | 본점 | 역 앞점 | 납품 0/3 | 공원점 | 대기 0/2	interface/ui-shift-lane-pending.png
+1136x640	lane-pending-next	0.592	Dispatch	10	1	0	56.252	7.542	17.000		Cheese goal				자동 꺼짐	자동 대기	식빵 목표 0개	멜론빵 목표 0개	지점 매출 0골드 | 마을 보기 | 조건 | 역 앞점   ·   0/3 | 식빵 0개   ·   8골드 | 재고 없음 | 자동 꺼짐 | 조건 | 공원점   ·   0/2 | 멜론빵 0개   ·   30골드 | 재고 없음 | 자동 대기 | 멜론빵 목표가 0개예요. 아래에서 한 개 이상 정해 주세요. | 식빵 목표 0개 | 멜론빵 목표 0개	interface/ui-shift-lane-pending-next.png
+1136x640	lane-pending-off	0.592	Dispatch	10	1	0	56.252	7.542	17.000		Cheese goal				자동 꺼짐	자동 꺼짐	식빵 목표 0개	멜론빵 목표 0개	지점 매출 0골드 | 마을 보기 | 조건 | 역 앞점   ·   0/3 | 식빵 0개   ·   8골드 | 재고 없음 | 자동 꺼짐 | 조건 | 공원점   ·   0/2 | 멜론빵 0개   ·   30골드 | 재고 없음 | 자동 꺼짐 | 직접 한 개씩 보내거나 오른쪽에서 자동 납품을 켜세요. | 식빵 목표 0개 | 멜론빵 목표 0개	interface/ui-shift-lane-pending-off.png
+1136x640	lane-pending-repeat	0.592	Dispatch	10	1	0	56.252	5.556	17.000		Cheese goal	자동 납품을 확인해요			자동 꺼짐	자동 꺼짐	식빵 목표 0개	멜론빵 목표 0개	지점 매출 0골드 | 마을 보기 | 조건 | 역 앞점   ·   0/3 | 식빵 0개   ·   8골드 | 재고 없음 | 자동 꺼짐 | 조건 | 공원점   ·   0/2 | 멜론빵 0개   ·   30골드 | 재고 없음 | 자동 꺼짐 | 직접 한 개씩 보내거나 오른쪽에서 자동 납품을 켜세요. | 식빵 목표 0개 | 멜론빵 목표 0개 | 자동 납품을 확인해요	interface/ui-shift-lane-pending-repeat.png
+1136x640	lane-pending-on	0.592	Dispatch	10	1	0	56.252	7.542	17.000		Cheese goal				자동 꺼짐	자동 대기	식빵 목표 0개	멜론빵 목표 0개	지점 매출 0골드 | 마을 보기 | 조건 | 역 앞점   ·   0/3 | 식빵 0개   ·   8골드 | 재고 없음 | 자동 꺼짐 | 조건 | 공원점   ·   0/2 | 멜론빵 0개   ·   30골드 | 재고 없음 | 자동 대기 | 멜론빵 목표가 0개예요. 아래에서 한 개 이상 정해 주세요. | 식빵 목표 0개 | 멜론빵 목표 0개	interface/ui-shift-lane-pending-on.png
+1136x640	lane-pending-preview	0.592	Target	6	1	0	56.252	7.542	17.000		Set target								멜론빵 보충 목표 | 지금 목표 0개   ·   새 목표 1개 | - | + | 진열 0개   ·   만드는 중 0개   ·   부족 1개 | 지금 한 판 1개 · 재료비 10 · 예상 잔액 1,335골드 | 전체 목표를 채우면 4칸 남아요. | 취소 | 목표 1개로 변경	interface/ui-shift-lane-pending-preview.png
+1136x640	lane-pending-cancel	0.592	Dispatch	10	1	0	56.252	7.542	17.000		Cheese goal				자동 꺼짐	자동 대기	식빵 목표 0개	멜론빵 목표 0개	지점 매출 0골드 | 마을 보기 | 조건 | 역 앞점   ·   0/3 | 식빵 0개   ·   8골드 | 재고 없음 | 자동 꺼짐 | 조건 | 공원점   ·   0/2 | 멜론빵 0개   ·   30골드 | 재고 없음 | 자동 대기 | 멜론빵 목표가 0개예요. 아래에서 한 개 이상 정해 주세요. | 식빵 목표 0개 | 멜론빵 목표 0개	interface/ui-shift-lane-pending-cancel.png
+1136x640	lane-pending-saved	0.592	Dispatch	10	1	0	56.252	5.556	17.000		Cheese goal	멜론빵 목표 0→1개			자동 꺼짐	자동 켜짐	식빵 목표 0개	멜론빵 목표 1개	지점 매출 0골드 | 마을 보기 | 조건 | 역 앞점   ·   0/3 | 식빵 0개   ·   8골드 | 재고 없음 | 자동 꺼짐 | 조건 | 공원점   ·   0/2 | 멜론빵 0개   ·   30골드 | 재고 없음 | 자동 켜짐 | 본점에서 빵이 팔릴 때마다 여유분을 한 개씩 보내요. | 식빵 목표 0개 | 멜론빵 목표 1개 | 멜론빵 목표 0→1개	interface/ui-shift-lane-pending-saved.png
+1136x640	lane-quiet	0.592	Street	5	0	0	56.252	5.220	17.000	지점 매출 0골드			역 앞점 / 대기 0/3	공원점 / 자동 0/5					둘러보기 | 지점 매출 0골드 | 본점 | 역 앞점 | 대기 0/3 | 공원점 | 자동 0/5	interface/ui-shift-lane-quiet.png
+1136x640	lane-quiet-next	0.592	Dispatch	10	1	0	56.252	7.542	17.000		Loaf goal				자동 대기	자동 켜짐	식빵 목표 0개	치즈빵 목표 3개	지점 매출 0골드 | 마을 보기 | 조건 | 역 앞점   ·   0/3 | 식빵 0개   ·   8골드 | 재고 없음 | 자동 대기 | 조건 | 공원점   ·   0/5 | 치즈빵 0개   ·   12골드 | 재고 없음 | 자동 켜짐 | 식빵 목표가 0개예요. 아래에서 한 개 이상 정해 주세요. | 식빵 목표 0개 | 치즈빵 목표 3개	interface/ui-shift-lane-quiet-next.png
+1136x640	lane-quiet-off	0.592	Dispatch	10	1	0	56.252	7.542	17.000		Cheese goal				자동 꺼짐	자동 켜짐	식빵 목표 0개	치즈빵 목표 3개	지점 매출 0골드 | 마을 보기 | 조건 | 역 앞점   ·   0/3 | 식빵 0개   ·   8골드 | 재고 없음 | 자동 꺼짐 | 조건 | 공원점   ·   0/5 | 치즈빵 0개   ·   12골드 | 재고 없음 | 자동 켜짐 | 본점에서 빵이 팔릴 때마다 여유분을 한 개씩 보내요. | 식빵 목표 0개 | 치즈빵 목표 3개	interface/ui-shift-lane-quiet-off.png
+1136x640	lane-quiet-repeat	0.592	Dispatch	10	1	0	56.252	5.556	17.000		Cheese goal	자동 납품을 확인해요			자동 꺼짐	자동 켜짐	식빵 목표 0개	치즈빵 목표 3개	지점 매출 0골드 | 마을 보기 | 조건 | 역 앞점   ·   0/3 | 식빵 0개   ·   8골드 | 재고 없음 | 자동 꺼짐 | 조건 | 공원점   ·   0/5 | 치즈빵 0개   ·   12골드 | 재고 없음 | 자동 켜짐 | 본점에서 빵이 팔릴 때마다 여유분을 한 개씩 보내요. | 식빵 목표 0개 | 치즈빵 목표 3개 | 자동 납품을 확인해요	interface/ui-shift-lane-quiet-repeat.png
+1136x640	lane-quiet-on	0.592	Dispatch	10	1	0	56.252	7.542	17.000		Loaf goal				자동 대기	자동 켜짐	식빵 목표 0개	치즈빵 목표 3개	지점 매출 0골드 | 마을 보기 | 조건 | 역 앞점   ·   0/3 | 식빵 0개   ·   8골드 | 재고 없음 | 자동 대기 | 조건 | 공원점   ·   0/5 | 치즈빵 0개   ·   12골드 | 재고 없음 | 자동 켜짐 | 식빵 목표가 0개예요. 아래에서 한 개 이상 정해 주세요. | 식빵 목표 0개 | 치즈빵 목표 3개	interface/ui-shift-lane-quiet-on.png
+1136x640	lane-owed	0.592	Street	5	0	0	56.252	5.220	17.000	지점 매출 0골드			역 앞점 / 대기 0/3	공원점 / 납품 0/5					둘러보기 | 지점 매출 0골드 | 본점 | 역 앞점 | 대기 0/3 | 공원점 | 납품 0/5	interface/ui-shift-lane-owed.png
+1136x640	lane-owed-next	0.592	Dispatch	10	1	0	56.252	7.542	17.000		Loaf goal				자동 대기	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	지점 매출 0골드 | 마을 보기 | 조건 | 역 앞점   ·   0/3 | 식빵 0개   ·   8골드 | 재고 없음 | 자동 대기 | 조건 | 공원점   ·   0/5 | 치즈빵 0개   ·   12골드 | 재고 없음 | 자동 꺼짐 | 식빵 목표가 0개예요. 아래에서 한 개 이상 정해 주세요. | 식빵 목표 0개 | 치즈빵 목표 3개	interface/ui-shift-lane-owed-next.png
+1136x640	lane-owed-off	0.592	Dispatch	10	1	0	56.252	7.542	17.000		Cheese goal				자동 꺼짐	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	지점 매출 0골드 | 마을 보기 | 조건 | 역 앞점   ·   0/3 | 식빵 0개   ·   8골드 | 재고 없음 | 자동 꺼짐 | 조건 | 공원점   ·   0/5 | 치즈빵 0개   ·   12골드 | 재고 없음 | 자동 꺼짐 | 직접 한 개씩 보내거나 오른쪽에서 자동 납품을 켜세요. | 식빵 목표 0개 | 치즈빵 목표 3개	interface/ui-shift-lane-owed-off.png
+1136x640	lane-owed-repeat	0.592	Dispatch	10	1	0	56.252	5.556	17.000		Cheese goal	자동 납품을 확인해요			자동 꺼짐	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	지점 매출 0골드 | 마을 보기 | 조건 | 역 앞점   ·   0/3 | 식빵 0개   ·   8골드 | 재고 없음 | 자동 꺼짐 | 조건 | 공원점   ·   0/5 | 치즈빵 0개   ·   12골드 | 재고 없음 | 자동 꺼짐 | 직접 한 개씩 보내거나 오른쪽에서 자동 납품을 켜세요. | 식빵 목표 0개 | 치즈빵 목표 3개 | 자동 납품을 확인해요	interface/ui-shift-lane-owed-repeat.png
+1136x640	lane-owed-on	0.592	Dispatch	10	1	0	56.252	7.542	17.000		Loaf goal				자동 대기	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	지점 매출 0골드 | 마을 보기 | 조건 | 역 앞점   ·   0/3 | 식빵 0개   ·   8골드 | 재고 없음 | 자동 대기 | 조건 | 공원점   ·   0/5 | 치즈빵 0개   ·   12골드 | 재고 없음 | 자동 꺼짐 | 식빵 목표가 0개예요. 아래에서 한 개 이상 정해 주세요. | 식빵 목표 0개 | 치즈빵 목표 3개	interface/ui-shift-lane-owed-on.png
+1136x640	lane-owed-preview	0.592	Target	6	1	0	56.252	7.542	17.000		Set target								식빵 보충 목표 | 지금 목표 0개   ·   새 목표 1개 | - | + | 진열 0개   ·   만드는 중 0개   ·   부족 1개 | 지금 한 판 1개 · 재료비 2 · 예상 잔액 1,343골드 | 전체 목표를 채우면 4칸 남아요. | 취소 | 목표 1개로 변경	interface/ui-shift-lane-owed-preview.png
+1136x640	lane-owed-cancel	0.592	Dispatch	10	1	0	56.252	7.542	17.000		Loaf goal				자동 대기	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	지점 매출 0골드 | 마을 보기 | 조건 | 역 앞점   ·   0/3 | 식빵 0개   ·   8골드 | 재고 없음 | 자동 대기 | 조건 | 공원점   ·   0/5 | 치즈빵 0개   ·   12골드 | 재고 없음 | 자동 꺼짐 | 식빵 목표가 0개예요. 아래에서 한 개 이상 정해 주세요. | 식빵 목표 0개 | 치즈빵 목표 3개	interface/ui-shift-lane-owed-cancel.png
+1136x640	lane-owed-saved	0.592	Dispatch	10	1	0	56.252	5.556	17.000		Cheese goal	식빵 목표 0→1개			자동 켜짐	자동 꺼짐	식빵 목표 1개	치즈빵 목표 3개	지점 매출 0골드 | 마을 보기 | 조건 | 역 앞점   ·   0/3 | 식빵 0개   ·   8골드 | 재고 없음 | 자동 켜짐 | 조건 | 공원점   ·   0/5 | 치즈빵 0개   ·   12골드 | 재고 없음 | 자동 꺼짐 | 본점에서 빵이 팔릴 때마다 여유분을 한 개씩 보내요. | 식빵 목표 1개 | 치즈빵 목표 3개 | 식빵 목표 0→1개	interface/ui-shift-lane-owed-saved.png
+1136x640	lane-distinct	0.592	Street	5	0	0	56.252	5.220	17.000	지점 매출 0골드			역 앞점 / 자동 0/3	공원점 / 납품 0/5					둘러보기 | 지점 매출 0골드 | 본점 | 역 앞점 | 자동 0/3 | 공원점 | 납품 0/5	interface/ui-shift-lane-distinct.png
+1136x640	lane-distinct-next	0.592	Dispatch	10	1	0	56.252	7.542	17.000		Loaf goal				자동 켜짐	자동 꺼짐	식빵 목표 1개	치즈빵 목표 3개	지점 매출 0골드 | 마을 보기 | 조건 | 역 앞점   ·   0/3 | 식빵 0개   ·   8골드 | 재고 없음 | 자동 켜짐 | 조건 | 공원점   ·   0/5 | 치즈빵 0개   ·   12골드 | 재고 없음 | 자동 꺼짐 | 본점에서 빵이 팔릴 때마다 여유분을 한 개씩 보내요. | 식빵 목표 1개 | 치즈빵 목표 3개	interface/ui-shift-lane-distinct-next.png
+1136x640	lane-debt	0.592	Street	5	0	0	56.252	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 440골드 부족					둘러보기 | 지점 매출 0골드 | 본점 | 역 앞점 | 납품 0/3 | 공원점 | 440골드 부족	interface/ui-shift-lane-debt.png
+1136x640	lane-debt-next	0.592	Contract	4	1	0	56.252	7.542	17.000		Track expansion								공원점 열기 | 달력에 표시 | 비용 440골드 | 보유 0   ·   440골드 부족 | 치즈빵 한 개에 12골드를 받아요. | 진열된 빵을 하루 5개까지 보내요. | 돌아가기 | 오늘 11개 팔면 예상 이익 +84골드 | 공원점 열기	interface/ui-shift-lane-debt-next.png
+1136x640	lane-empty	0.592	Street	5	0	0	56.252	5.220	17.000	치즈 마을			역 앞점 / 240골드 부족	공원점 / 역 앞점 먼저					둘러보기 | 치즈 마을 | 본점 | 역 앞점 | 240골드 부족 | 공원점 | 역 앞점 먼저	interface/ui-shift-lane-empty.png
+1136x640	lane-empty-next	0.592	Contract	4	1	0	56.252	7.542	17.000		Track expansion								역 앞점 열기 | 달력에 표시 | 비용 240골드 | 보유 0   ·   240골드 부족 | 식빵 한 개에 8골드를 받아요. | 진열된 빵을 하루 3개까지 보내요. | 돌아가기 | 오늘 9개 팔면 예상 이익 +66골드 | 역 앞점 열기	interface/ui-shift-lane-empty-next.png
+1136x640	lane-park	0.592	Street	5	0	0	56.252	5.220	17.000	치즈 마을			역 앞점 / 증축 필요	공원점 / 역 앞점 먼저					둘러보기 | 치즈 마을 | 본점 | 역 앞점 | 증축 필요 | 공원점 | 역 앞점 먼저	interface/ui-shift-lane-park.png
+1136x640	lane-park-next	0.592	Growth	6	0	0	56.252	10.372	17.000	보유 1,345골드									우리 가게 키우기 | 보유 1,345골드 | 확장은 하루에 한 번이에요 | 증축  0/2 | 메뉴 3→5칸 | 120 | 알바  0/2 | 쿠키 · 계산 | 증축 필요 | 지점  0/2 | 역 앞점 · 식빵 | 채용 필요 | 알바 관리 | 지점 납품	interface/ui-shift-lane-park-next.png
+1136x640	lane-start	0.592	Street	5	0	0	56.252	5.220	17.000	치즈 마을			역 앞점 / 증축 필요	공원점 / 역 앞점 먼저					둘러보기 | 치즈 마을 | 본점 | 역 앞점 | 증축 필요 | 공원점 | 역 앞점 먼저	interface/ui-shift-lane-start.png
+1136x640	lane-start-next	0.592	Contract	4	1	0	56.252	7.542	17.000		Confirm growth								매장 증축 | 달력에 표시 | 비용 120골드 | 보유 1,345   ·   구매 후 1,225골드 | 다음 날부터 손님이 2명 더 와요. | 메뉴 3→5칸 · 알바 한 자리 추가 | 돌아가기 | 오늘의 확장 기회를 사용해요. | 매장 증축	interface/ui-shift-lane-start-next.png
+1136x640	lane-staff	0.592	Street	5	0	0	56.252	5.220	17.000	치즈 마을			역 앞점 / 알바 채용	공원점 / 역 앞점 먼저					둘러보기 | 치즈 마을 | 본점 | 역 앞점 | 알바 채용 | 공원점 | 역 앞점 먼저	interface/ui-shift-lane-staff.png
+1136x640	lane-staff-next	0.592	Contract	4	1	0	56.252	7.542	17.000		Confirm growth								쿠키 채용 | 달력에 표시 | 비용 100골드 | 보유 1,345   ·   구매 후 1,245골드 | 일한 시간 20초마다 1골드예요. | 계산부터 맡아요. 업무는 바꿀 수 있어요. | 돌아가기 | 오늘의 확장 기회를 사용해요. | 쿠키 채용	interface/ui-shift-lane-staff-next.png
+1136x640	lane-ready	0.592	Street	5	0	0	56.252	5.220	17.000	치즈 마을			역 앞점 / 240골드	공원점 / 역 앞점 먼저					둘러보기 | 치즈 마을 | 본점 | 역 앞점 | 240골드 | 공원점 | 역 앞점 먼저	interface/ui-shift-lane-ready.png
+1136x640	lane-ready-next	0.592	Contract	4	1	0	56.252	7.542	17.000		Confirm growth								역 앞점 열기 | 달력에 표시 | 비용 240골드 | 보유 1,345   ·   구매 후 1,105골드 | 식빵 한 개에 8골드를 받아요. | 진열된 빵을 하루 3개까지 보내요. | 돌아가기 | 오늘의 확장 기회를 사용해요. | 역 앞점 열기	interface/ui-shift-lane-ready-next.png
+1136x640	lane-short	0.592	Street	5	0	0	56.252	5.220	17.000	치즈 마을			역 앞점 / 10골드 부족	공원점 / 역 앞점 먼저					둘러보기 | 치즈 마을 | 본점 | 역 앞점 | 10골드 부족 | 공원점 | 역 앞점 먼저	interface/ui-shift-lane-short.png
+1136x640	lane-short-next	0.592	Contract	4	1	0	56.252	7.542	17.000		Track expansion								역 앞점 열기 | 달력에 표시 | 비용 240골드 | 보유 230   ·   10골드 부족 | 식빵 한 개에 8골드를 받아요. | 진열된 빵을 하루 3개까지 보내요. | 돌아가기 | 오늘 9개 팔면 예상 이익 +66골드 | 역 앞점 열기	interface/ui-shift-lane-short-next.png
+1136x640	lane-later	0.592	Street	5	0	0	56.252	5.220	17.000	치즈 마을			역 앞점 / 내일 출점	공원점 / 역 앞점 먼저					둘러보기 | 치즈 마을 | 본점 | 역 앞점 | 내일 출점 | 공원점 | 역 앞점 먼저	interface/ui-shift-lane-later.png
+1136x640	lane-later-next	0.592	Contract	4	1	0	56.252	7.542	17.000		Track expansion								역 앞점 열기 | 달력에 표시 | 비용 240골드 | 보유 1,245   ·   구매 후 1,005골드 | 식빵 한 개에 8골드를 받아요. | 진열된 빵을 하루 3개까지 보내요. | 돌아가기 | 다음 영업일에 확장할 수 있어요. | 역 앞점 열기	interface/ui-shift-lane-later-next.png
+1136x640	lane-next	0.592	Street	5	0	0	56.252	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 증축 필요					둘러보기 | 지점 매출 0골드 | 본점 | 역 앞점 | 납품 0/3 | 공원점 | 증축 필요	interface/ui-shift-lane-next.png
+1136x640	lane-next-next	0.592	Contract	4	1	0	56.252	7.542	17.000		Confirm growth								매장 증축 | 달력에 표시 | 비용 260골드 | 보유 1,345   ·   구매 후 1,085골드 | 다음 날부터 손님이 2명 더 와요. | 메뉴 5→7칸 · 알바 한 자리 추가 | 돌아가기 | 오늘의 확장 기회를 사용해요. | 매장 증축	interface/ui-shift-lane-next-next.png
+1136x640	lane-hiring	0.592	Street	5	0	0	56.252	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 알바 채용					둘러보기 | 지점 매출 0골드 | 본점 | 역 앞점 | 납품 0/3 | 공원점 | 알바 채용	interface/ui-shift-lane-hiring.png
+1136x640	lane-hiring-next	0.592	Contract	4	1	0	56.252	7.542	17.000		Confirm growth								후추 채용 | 달력에 표시 | 비용 200골드 | 보유 1,345   ·   구매 후 1,145골드 | 일한 시간 20초마다 1골드예요. | 진열부터 맡아요. 업무는 바꿀 수 있어요. | 돌아가기 | 오늘의 확장 기회를 사용해요. | 후추 채용	interface/ui-shift-lane-hiring-next.png
+1136x640	lane-open	0.592	Street	5	0	0	56.252	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 440골드					둘러보기 | 지점 매출 0골드 | 본점 | 역 앞점 | 납품 0/3 | 공원점 | 440골드	interface/ui-shift-lane-open.png
+1136x640	lane-open-next	0.592	Contract	4	1	0	56.252	7.542	17.000		Confirm growth								공원점 열기 | 달력에 표시 | 비용 440골드 | 보유 1,345   ·   구매 후 905골드 | 치즈빵 한 개에 12골드를 받아요. | 진열된 빵을 하루 5개까지 보내요. | 돌아가기 | 오늘의 확장 기회를 사용해요. | 공원점 열기	interface/ui-shift-lane-open-next.png
+1136x640	lane-pair	0.592	Street	5	0	0	56.252	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 납품 0/5					둘러보기 | 지점 매출 0골드 | 본점 | 역 앞점 | 납품 0/3 | 공원점 | 납품 0/5	interface/ui-shift-lane-pair.png
+1136x640	lane-pair-next	0.592	Dispatch	10	1	0	56.252	7.542	17.000		Loaf goal				자동 꺼짐	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	지점 매출 0골드 | 마을 보기 | 조건 | 역 앞점   ·   0/3 | 식빵 0개   ·   8골드 | 재고 없음 | 자동 꺼짐 | 조건 | 공원점   ·   0/5 | 치즈빵 0개   ·   12골드 | 재고 없음 | 자동 꺼짐 | 직접 한 개씩 보내거나 오른쪽에서 자동 납품을 켜세요. | 식빵 목표 0개 | 치즈빵 목표 3개	interface/ui-shift-lane-pair-next.png
+1136x640	lane-mixed	0.592	Street	5	0	0	56.252	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/2	공원점 / 대기 0/4					둘러보기 | 지점 매출 0골드 | 본점 | 역 앞점 | 납품 0/2 | 공원점 | 대기 0/4	interface/ui-shift-lane-mixed.png
+1136x640	lane-mixed-next	0.592	Dispatch	9	1	0	56.252	7.542	17.000		Loaf goal				자동 꺼짐	자동 대기	크루아상 목표 2개		지점 매출 0골드 | 마을 보기 | 조건 | 역 앞점   ·   0/2 | 크루아상 0개   ·   19골드 | 재고 없음 | 자동 꺼짐 | 조건 | 공원점   ·   0/4 | 크루아상 0개   ·   18골드 | 재고 없음 | 자동 대기 | 자동 보충이 꺼져 있어요. 지금은 직접 보내 주세요. | 크루아상 목표 2개	interface/ui-shift-lane-mixed-next.png
+1136x640	lane-some	0.592	Street	5	0	0	56.252	5.220	17.000	지점 매출 35골드			역 앞점 / 납품 1/3	공원점 / 납품 2/5					둘러보기 | 지점 매출 35골드 | 본점 | 역 앞점 | 납품 1/3 | 공원점 | 납품 2/5	interface/ui-shift-lane-some.png
+1136x640	lane-some-next	0.592	Dispatch	9	1	0	56.252	7.542	17.000		Loaf goal				자동 꺼짐	자동 꺼짐	치즈빵 목표 3개		지점 매출 35골드 | 마을 보기 | 조건 | 역 앞점   ·   1/3 | 치즈빵 6개   ·   11골드 | 1개 납품 | 자동 꺼짐 | 조건 | 공원점   ·   2/5 | 치즈빵 6개   ·   12골드 | 1개 납품 | 자동 꺼짐 | 직접 한 개씩 보내거나 오른쪽에서 자동 납품을 켜세요. | 치즈빵 목표 3개	interface/ui-shift-lane-some-next.png
+1136x640	lane-some-sent	0.592	Dispatch	9	1	0	56.252	5.556	17.000		Loaf goal	역 앞점 · 치즈빵 한 개 +11골드			자동 꺼짐	자동 꺼짐	치즈빵 목표 3개		지점 매출 57골드 | 마을 보기 | 조건 | 역 앞점   ·   3/3 | 치즈빵 4개   ·   11골드 | 오늘 완료 | 자동 꺼짐 | 조건 | 공원점   ·   2/5 | 치즈빵 4개   ·   12골드 | 1개 납품 | 자동 꺼짐 | 직접 한 개씩 보내거나 오른쪽에서 자동 납품을 켜세요. | 치즈빵 목표 3개 | 역 앞점 · 치즈빵 한 개 +11골드	interface/ui-shift-lane-some-sent.png
+1136x640	lane-done	0.592	Street	5	0	0	56.252	5.220	17.000	지점 매출 57골드			역 앞점 / 완료 3/3	공원점 / 납품 2/5					둘러보기 | 지점 매출 57골드 | 본점 | 역 앞점 | 완료 3/3 | 공원점 | 납품 2/5	interface/ui-shift-lane-done.png
+1136x640	lane-done-next	0.592	Dispatch	9	1	0	56.252	7.542	17.000		Loaf goal				자동 꺼짐	자동 꺼짐	치즈빵 목표 3개		지점 매출 57골드 | 마을 보기 | 조건 | 역 앞점   ·   3/3 | 치즈빵 4개   ·   11골드 | 오늘 완료 | 자동 꺼짐 | 조건 | 공원점   ·   2/5 | 치즈빵 4개   ·   12골드 | 1개 납품 | 자동 꺼짐 | 직접 한 개씩 보내거나 오른쪽에서 자동 납품을 켜세요. | 치즈빵 목표 3개	interface/ui-shift-lane-done-next.png
+1136x640	lane-full	0.592	Street	5	0	0	56.252	5.220	17.000	지점 매출 93골드			역 앞점 / 완료 3/3	공원점 / 완료 5/5					둘러보기 | 지점 매출 93골드 | 본점 | 역 앞점 | 완료 3/3 | 공원점 | 완료 5/5	interface/ui-shift-lane-full.png
+1136x640	lane-full-next	0.592	Dispatch	9	1	0	56.252	7.542	17.000		Loaf goal				자동 꺼짐	자동 꺼짐	치즈빵 목표 3개		지점 매출 93골드 | 마을 보기 | 조건 | 역 앞점   ·   3/3 | 치즈빵 1개   ·   11골드 | 오늘 완료 | 자동 꺼짐 | 조건 | 공원점   ·   5/5 | 치즈빵 1개   ·   12골드 | 오늘 완료 | 자동 꺼짐 | 오늘 납품을 마쳤어요. 조건을 누르면 내일 보낼 빵을 골라요. | 치즈빵 목표 3개	interface/ui-shift-lane-full-next.png
+1334x750	lane-prior	0.695	Street	5	0	0	56.264	5.220	17.000	지점 매출 1,149골드			역 앞점 / 완료 3/3	공원점 / 완료 5/5					-	interface/ui-shift-lane-prior.png
+1334x750	lane-prior-next	0.695	Dispatch	10	1	0	56.264	7.542	17.000		Cheese goal				자동 꺼짐	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-prior-next.png
+1334x750	lane-three	0.695	Street	5	0	0	56.264	5.220	17.000	지점 매출 886골드			역 앞점 / 납품 2/3	공원점 / 납품 4/5					-	interface/ui-shift-lane-three.png
+1334x750	lane-three-next	0.695	Dispatch	10	1	0	56.264	7.542	17.000		Cheese goal				자동 꺼짐	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-three-next.png
+1334x750	lane-active	0.695	Street	5	0	0	56.264	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 자동 0/2					-	interface/ui-shift-lane-active.png
+1334x750	lane-active-next	0.695	Dispatch	10	1	0	56.264	7.542	17.000		Cheese goal				자동 꺼짐	자동 켜짐	식빵 목표 0개	멜론빵 목표 1개	-	interface/ui-shift-lane-active-next.png
+1334x750	lane-active-off	0.695	Dispatch	10	1	0	56.264	7.542	17.000		Cheese goal				자동 꺼짐	자동 꺼짐	식빵 목표 0개	멜론빵 목표 1개	-	interface/ui-shift-lane-active-off.png
+1334x750	lane-active-repeat	0.695	Dispatch	10	1	0	56.264	5.556	17.000		Cheese goal	자동 납품을 확인해요			자동 꺼짐	자동 꺼짐	식빵 목표 0개	멜론빵 목표 1개	-	interface/ui-shift-lane-active-repeat.png
+1334x750	lane-active-on	0.695	Dispatch	10	1	0	56.264	7.542	17.000		Cheese goal				자동 꺼짐	자동 켜짐	식빵 목표 0개	멜론빵 목표 1개	-	interface/ui-shift-lane-active-on.png
+1334x750	lane-pending	0.695	Street	5	0	0	56.264	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 대기 0/2					-	interface/ui-shift-lane-pending.png
+1334x750	lane-pending-next	0.695	Dispatch	10	1	0	56.264	7.542	17.000		Cheese goal				자동 꺼짐	자동 대기	식빵 목표 0개	멜론빵 목표 0개	-	interface/ui-shift-lane-pending-next.png
+1334x750	lane-pending-off	0.695	Dispatch	10	1	0	56.264	7.542	17.000		Cheese goal				자동 꺼짐	자동 꺼짐	식빵 목표 0개	멜론빵 목표 0개	-	interface/ui-shift-lane-pending-off.png
+1334x750	lane-pending-repeat	0.695	Dispatch	10	1	0	56.264	5.556	17.000		Cheese goal	자동 납품을 확인해요			자동 꺼짐	자동 꺼짐	식빵 목표 0개	멜론빵 목표 0개	-	interface/ui-shift-lane-pending-repeat.png
+1334x750	lane-pending-on	0.695	Dispatch	10	1	0	56.264	7.542	17.000		Cheese goal				자동 꺼짐	자동 대기	식빵 목표 0개	멜론빵 목표 0개	-	interface/ui-shift-lane-pending-on.png
+1334x750	lane-pending-preview	0.695	Target	6	1	0	56.264	7.542	17.000		Set target								-	interface/ui-shift-lane-pending-preview.png
+1334x750	lane-pending-cancel	0.695	Dispatch	10	1	0	56.264	7.542	17.000		Cheese goal				자동 꺼짐	자동 대기	식빵 목표 0개	멜론빵 목표 0개	-	interface/ui-shift-lane-pending-cancel.png
+1334x750	lane-pending-saved	0.695	Dispatch	10	1	0	56.264	5.556	17.000		Cheese goal	멜론빵 목표 0→1개			자동 꺼짐	자동 켜짐	식빵 목표 0개	멜론빵 목표 1개	-	interface/ui-shift-lane-pending-saved.png
+1334x750	lane-quiet	0.695	Street	5	0	0	56.264	5.220	17.000	지점 매출 0골드			역 앞점 / 대기 0/3	공원점 / 자동 0/5					-	interface/ui-shift-lane-quiet.png
+1334x750	lane-quiet-next	0.695	Dispatch	10	1	0	56.264	7.542	17.000		Loaf goal				자동 대기	자동 켜짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-quiet-next.png
+1334x750	lane-quiet-off	0.695	Dispatch	10	1	0	56.264	7.542	17.000		Cheese goal				자동 꺼짐	자동 켜짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-quiet-off.png
+1334x750	lane-quiet-repeat	0.695	Dispatch	10	1	0	56.264	5.556	17.000		Cheese goal	자동 납품을 확인해요			자동 꺼짐	자동 켜짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-quiet-repeat.png
+1334x750	lane-quiet-on	0.695	Dispatch	10	1	0	56.264	7.542	17.000		Loaf goal				자동 대기	자동 켜짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-quiet-on.png
+1334x750	lane-owed	0.695	Street	5	0	0	56.264	5.220	17.000	지점 매출 0골드			역 앞점 / 대기 0/3	공원점 / 납품 0/5					-	interface/ui-shift-lane-owed.png
+1334x750	lane-owed-next	0.695	Dispatch	10	1	0	56.264	7.542	17.000		Loaf goal				자동 대기	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-owed-next.png
+1334x750	lane-owed-off	0.695	Dispatch	10	1	0	56.264	7.542	17.000		Cheese goal				자동 꺼짐	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-owed-off.png
+1334x750	lane-owed-repeat	0.695	Dispatch	10	1	0	56.264	5.556	17.000		Cheese goal	자동 납품을 확인해요			자동 꺼짐	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-owed-repeat.png
+1334x750	lane-owed-on	0.695	Dispatch	10	1	0	56.264	7.542	17.000		Loaf goal				자동 대기	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-owed-on.png
+1334x750	lane-owed-preview	0.695	Target	6	1	0	56.264	7.542	17.000		Set target								-	interface/ui-shift-lane-owed-preview.png
+1334x750	lane-owed-cancel	0.695	Dispatch	10	1	0	56.264	7.542	17.000		Loaf goal				자동 대기	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-owed-cancel.png
+1334x750	lane-owed-saved	0.695	Dispatch	10	1	0	56.264	5.556	17.000		Cheese goal	식빵 목표 0→1개			자동 켜짐	자동 꺼짐	식빵 목표 1개	치즈빵 목표 3개	-	interface/ui-shift-lane-owed-saved.png
+1334x750	lane-distinct	0.695	Street	5	0	0	56.264	5.220	17.000	지점 매출 0골드			역 앞점 / 자동 0/3	공원점 / 납품 0/5					-	interface/ui-shift-lane-distinct.png
+1334x750	lane-distinct-next	0.695	Dispatch	10	1	0	56.264	7.542	17.000		Loaf goal				자동 켜짐	자동 꺼짐	식빵 목표 1개	치즈빵 목표 3개	-	interface/ui-shift-lane-distinct-next.png
+1334x750	lane-debt	0.695	Street	5	0	0	56.264	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 440골드 부족					-	interface/ui-shift-lane-debt.png
+1334x750	lane-debt-next	0.695	Contract	4	1	0	56.264	7.542	17.000		Track expansion								-	interface/ui-shift-lane-debt-next.png
+1334x750	lane-empty	0.695	Street	5	0	0	56.264	5.220	17.000	치즈 마을			역 앞점 / 240골드 부족	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-empty.png
+1334x750	lane-empty-next	0.695	Contract	4	1	0	56.264	7.542	17.000		Track expansion								-	interface/ui-shift-lane-empty-next.png
+1334x750	lane-park	0.695	Street	5	0	0	56.264	5.220	17.000	치즈 마을			역 앞점 / 증축 필요	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-park.png
+1334x750	lane-park-next	0.695	Growth	6	0	0	56.264	10.372	17.000	보유 1,345골드									-	interface/ui-shift-lane-park-next.png
+1334x750	lane-start	0.695	Street	5	0	0	56.264	5.220	17.000	치즈 마을			역 앞점 / 증축 필요	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-start.png
+1334x750	lane-start-next	0.695	Contract	4	1	0	56.264	7.542	17.000		Confirm growth								-	interface/ui-shift-lane-start-next.png
+1334x750	lane-staff	0.695	Street	5	0	0	56.264	5.220	17.000	치즈 마을			역 앞점 / 알바 채용	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-staff.png
+1334x750	lane-staff-next	0.695	Contract	4	1	0	56.264	7.542	17.000		Confirm growth								-	interface/ui-shift-lane-staff-next.png
+1334x750	lane-ready	0.695	Street	5	0	0	56.264	5.220	17.000	치즈 마을			역 앞점 / 240골드	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-ready.png
+1334x750	lane-ready-next	0.695	Contract	4	1	0	56.264	7.542	17.000		Confirm growth								-	interface/ui-shift-lane-ready-next.png
+1334x750	lane-short	0.695	Street	5	0	0	56.264	5.220	17.000	치즈 마을			역 앞점 / 10골드 부족	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-short.png
+1334x750	lane-short-next	0.695	Contract	4	1	0	56.264	7.542	17.000		Track expansion								-	interface/ui-shift-lane-short-next.png
+1334x750	lane-later	0.695	Street	5	0	0	56.264	5.220	17.000	치즈 마을			역 앞점 / 내일 출점	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-later.png
+1334x750	lane-later-next	0.695	Contract	4	1	0	56.264	7.542	17.000		Track expansion								-	interface/ui-shift-lane-later-next.png
+1334x750	lane-next	0.695	Street	5	0	0	56.264	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 증축 필요					-	interface/ui-shift-lane-next.png
+1334x750	lane-next-next	0.695	Contract	4	1	0	56.264	7.542	17.000		Confirm growth								-	interface/ui-shift-lane-next-next.png
+1334x750	lane-hiring	0.695	Street	5	0	0	56.264	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 알바 채용					-	interface/ui-shift-lane-hiring.png
+1334x750	lane-hiring-next	0.695	Contract	4	1	0	56.264	7.542	17.000		Confirm growth								-	interface/ui-shift-lane-hiring-next.png
+1334x750	lane-open	0.695	Street	5	0	0	56.264	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 440골드					-	interface/ui-shift-lane-open.png
+1334x750	lane-open-next	0.695	Contract	4	1	0	56.264	7.542	17.000		Confirm growth								-	interface/ui-shift-lane-open-next.png
+1334x750	lane-pair	0.695	Street	5	0	0	56.264	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 납품 0/5					-	interface/ui-shift-lane-pair.png
+1334x750	lane-pair-next	0.695	Dispatch	10	1	0	56.264	7.542	17.000		Loaf goal				자동 꺼짐	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-pair-next.png
+1334x750	lane-mixed	0.695	Street	5	0	0	56.264	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/2	공원점 / 대기 0/4					-	interface/ui-shift-lane-mixed.png
+1334x750	lane-mixed-next	0.695	Dispatch	9	1	0	56.264	7.542	17.000		Loaf goal				자동 꺼짐	자동 대기	크루아상 목표 2개		-	interface/ui-shift-lane-mixed-next.png
+1334x750	lane-some	0.695	Street	5	0	0	56.264	5.220	17.000	지점 매출 35골드			역 앞점 / 납품 1/3	공원점 / 납품 2/5					-	interface/ui-shift-lane-some.png
+1334x750	lane-some-next	0.695	Dispatch	9	1	0	56.264	7.542	17.000		Loaf goal				자동 꺼짐	자동 꺼짐	치즈빵 목표 3개		-	interface/ui-shift-lane-some-next.png
+1334x750	lane-some-sent	0.695	Dispatch	9	1	0	56.264	5.556	17.000		Loaf goal	역 앞점 · 치즈빵 한 개 +11골드			자동 꺼짐	자동 꺼짐	치즈빵 목표 3개		-	interface/ui-shift-lane-some-sent.png
+1334x750	lane-done	0.695	Street	5	0	0	56.264	5.220	17.000	지점 매출 57골드			역 앞점 / 완료 3/3	공원점 / 납품 2/5					-	interface/ui-shift-lane-done.png
+1334x750	lane-done-next	0.695	Dispatch	9	1	0	56.264	7.542	17.000		Loaf goal				자동 꺼짐	자동 꺼짐	치즈빵 목표 3개		-	interface/ui-shift-lane-done-next.png
+1334x750	lane-full	0.695	Street	5	0	0	56.264	5.220	17.000	지점 매출 93골드			역 앞점 / 완료 3/3	공원점 / 완료 5/5					-	interface/ui-shift-lane-full.png
+1334x750	lane-full-next	0.695	Dispatch	9	1	0	56.264	7.542	17.000		Loaf goal				자동 꺼짐	자동 꺼짐	치즈빵 목표 3개		-	interface/ui-shift-lane-full-next.png
+1792x828	lane-prior	0.846	Street	5	0	0	56.253	5.220	17.000	지점 매출 1,149골드			역 앞점 / 완료 3/3	공원점 / 완료 5/5					-	interface/ui-shift-lane-prior.png
+1792x828	lane-prior-next	0.846	Dispatch	10	1	0	56.253	7.542	17.000		Cheese goal				자동 꺼짐	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-prior-next.png
+1792x828	lane-three	0.846	Street	5	0	0	56.253	5.220	17.000	지점 매출 886골드			역 앞점 / 납품 2/3	공원점 / 납품 4/5					-	interface/ui-shift-lane-three.png
+1792x828	lane-three-next	0.846	Dispatch	10	1	0	56.253	7.542	17.000		Cheese goal				자동 꺼짐	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-three-next.png
+1792x828	lane-active	0.846	Street	5	0	0	56.253	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 자동 0/2					-	interface/ui-shift-lane-active.png
+1792x828	lane-active-next	0.846	Dispatch	10	1	0	56.253	7.542	17.000		Cheese goal				자동 꺼짐	자동 켜짐	식빵 목표 0개	멜론빵 목표 1개	-	interface/ui-shift-lane-active-next.png
+1792x828	lane-active-off	0.846	Dispatch	10	1	0	56.253	7.542	17.000		Cheese goal				자동 꺼짐	자동 꺼짐	식빵 목표 0개	멜론빵 목표 1개	-	interface/ui-shift-lane-active-off.png
+1792x828	lane-active-repeat	0.846	Dispatch	10	1	0	56.253	5.556	17.000		Cheese goal	자동 납품을 확인해요			자동 꺼짐	자동 꺼짐	식빵 목표 0개	멜론빵 목표 1개	-	interface/ui-shift-lane-active-repeat.png
+1792x828	lane-active-on	0.846	Dispatch	10	1	0	56.253	7.542	17.000		Cheese goal				자동 꺼짐	자동 켜짐	식빵 목표 0개	멜론빵 목표 1개	-	interface/ui-shift-lane-active-on.png
+1792x828	lane-pending	0.846	Street	5	0	0	56.253	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 대기 0/2					-	interface/ui-shift-lane-pending.png
+1792x828	lane-pending-next	0.846	Dispatch	10	1	0	56.253	7.542	17.000		Cheese goal				자동 꺼짐	자동 대기	식빵 목표 0개	멜론빵 목표 0개	-	interface/ui-shift-lane-pending-next.png
+1792x828	lane-pending-off	0.846	Dispatch	10	1	0	56.253	7.542	17.000		Cheese goal				자동 꺼짐	자동 꺼짐	식빵 목표 0개	멜론빵 목표 0개	-	interface/ui-shift-lane-pending-off.png
+1792x828	lane-pending-repeat	0.846	Dispatch	10	1	0	56.253	5.556	17.000		Cheese goal	자동 납품을 확인해요			자동 꺼짐	자동 꺼짐	식빵 목표 0개	멜론빵 목표 0개	-	interface/ui-shift-lane-pending-repeat.png
+1792x828	lane-pending-on	0.846	Dispatch	10	1	0	56.253	7.542	17.000		Cheese goal				자동 꺼짐	자동 대기	식빵 목표 0개	멜론빵 목표 0개	-	interface/ui-shift-lane-pending-on.png
+1792x828	lane-pending-preview	0.846	Target	6	1	0	56.253	7.542	17.000		Set target								-	interface/ui-shift-lane-pending-preview.png
+1792x828	lane-pending-cancel	0.846	Dispatch	10	1	0	56.253	7.542	17.000		Cheese goal				자동 꺼짐	자동 대기	식빵 목표 0개	멜론빵 목표 0개	-	interface/ui-shift-lane-pending-cancel.png
+1792x828	lane-pending-saved	0.846	Dispatch	10	1	0	56.253	5.556	17.000		Cheese goal	멜론빵 목표 0→1개			자동 꺼짐	자동 켜짐	식빵 목표 0개	멜론빵 목표 1개	-	interface/ui-shift-lane-pending-saved.png
+1792x828	lane-quiet	0.846	Street	5	0	0	56.253	5.220	17.000	지점 매출 0골드			역 앞점 / 대기 0/3	공원점 / 자동 0/5					-	interface/ui-shift-lane-quiet.png
+1792x828	lane-quiet-next	0.846	Dispatch	10	1	0	56.253	7.542	17.000		Loaf goal				자동 대기	자동 켜짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-quiet-next.png
+1792x828	lane-quiet-off	0.846	Dispatch	10	1	0	56.253	7.542	17.000		Cheese goal				자동 꺼짐	자동 켜짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-quiet-off.png
+1792x828	lane-quiet-repeat	0.846	Dispatch	10	1	0	56.253	5.556	17.000		Cheese goal	자동 납품을 확인해요			자동 꺼짐	자동 켜짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-quiet-repeat.png
+1792x828	lane-quiet-on	0.846	Dispatch	10	1	0	56.253	7.542	17.000		Loaf goal				자동 대기	자동 켜짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-quiet-on.png
+1792x828	lane-owed	0.846	Street	5	0	0	56.253	5.220	17.000	지점 매출 0골드			역 앞점 / 대기 0/3	공원점 / 납품 0/5					-	interface/ui-shift-lane-owed.png
+1792x828	lane-owed-next	0.846	Dispatch	10	1	0	56.253	7.542	17.000		Loaf goal				자동 대기	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-owed-next.png
+1792x828	lane-owed-off	0.846	Dispatch	10	1	0	56.253	7.542	17.000		Cheese goal				자동 꺼짐	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-owed-off.png
+1792x828	lane-owed-repeat	0.846	Dispatch	10	1	0	56.253	5.556	17.000		Cheese goal	자동 납품을 확인해요			자동 꺼짐	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-owed-repeat.png
+1792x828	lane-owed-on	0.846	Dispatch	10	1	0	56.253	7.542	17.000		Loaf goal				자동 대기	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-owed-on.png
+1792x828	lane-owed-preview	0.846	Target	6	1	0	56.253	7.542	17.000		Set target								-	interface/ui-shift-lane-owed-preview.png
+1792x828	lane-owed-cancel	0.846	Dispatch	10	1	0	56.253	7.542	17.000		Loaf goal				자동 대기	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-owed-cancel.png
+1792x828	lane-owed-saved	0.846	Dispatch	10	1	0	56.253	5.556	17.000		Cheese goal	식빵 목표 0→1개			자동 켜짐	자동 꺼짐	식빵 목표 1개	치즈빵 목표 3개	-	interface/ui-shift-lane-owed-saved.png
+1792x828	lane-distinct	0.846	Street	5	0	0	56.253	5.220	17.000	지점 매출 0골드			역 앞점 / 자동 0/3	공원점 / 납품 0/5					-	interface/ui-shift-lane-distinct.png
+1792x828	lane-distinct-next	0.846	Dispatch	10	1	0	56.253	7.542	17.000		Loaf goal				자동 켜짐	자동 꺼짐	식빵 목표 1개	치즈빵 목표 3개	-	interface/ui-shift-lane-distinct-next.png
+1792x828	lane-debt	0.846	Street	5	0	0	56.253	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 440골드 부족					-	interface/ui-shift-lane-debt.png
+1792x828	lane-debt-next	0.846	Contract	4	1	0	56.253	7.542	17.000		Track expansion								-	interface/ui-shift-lane-debt-next.png
+1792x828	lane-empty	0.846	Street	5	0	0	56.253	5.220	17.000	치즈 마을			역 앞점 / 240골드 부족	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-empty.png
+1792x828	lane-empty-next	0.846	Contract	4	1	0	56.253	7.542	17.000		Track expansion								-	interface/ui-shift-lane-empty-next.png
+1792x828	lane-park	0.846	Street	5	0	0	56.253	5.220	17.000	치즈 마을			역 앞점 / 증축 필요	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-park.png
+1792x828	lane-park-next	0.846	Growth	6	0	0	56.253	10.372	17.000	보유 1,345골드									-	interface/ui-shift-lane-park-next.png
+1792x828	lane-start	0.846	Street	5	0	0	56.253	5.220	17.000	치즈 마을			역 앞점 / 증축 필요	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-start.png
+1792x828	lane-start-next	0.846	Contract	4	1	0	56.253	7.542	17.000		Confirm growth								-	interface/ui-shift-lane-start-next.png
+1792x828	lane-staff	0.846	Street	5	0	0	56.253	5.220	17.000	치즈 마을			역 앞점 / 알바 채용	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-staff.png
+1792x828	lane-staff-next	0.846	Contract	4	1	0	56.253	7.542	17.000		Confirm growth								-	interface/ui-shift-lane-staff-next.png
+1792x828	lane-ready	0.846	Street	5	0	0	56.253	5.220	17.000	치즈 마을			역 앞점 / 240골드	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-ready.png
+1792x828	lane-ready-next	0.846	Contract	4	1	0	56.253	7.542	17.000		Confirm growth								-	interface/ui-shift-lane-ready-next.png
+1792x828	lane-short	0.846	Street	5	0	0	56.253	5.220	17.000	치즈 마을			역 앞점 / 10골드 부족	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-short.png
+1792x828	lane-short-next	0.846	Contract	4	1	0	56.253	7.542	17.000		Track expansion								-	interface/ui-shift-lane-short-next.png
+1792x828	lane-later	0.846	Street	5	0	0	56.253	5.220	17.000	치즈 마을			역 앞점 / 내일 출점	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-later.png
+1792x828	lane-later-next	0.846	Contract	4	1	0	56.253	7.542	17.000		Track expansion								-	interface/ui-shift-lane-later-next.png
+1792x828	lane-next	0.846	Street	5	0	0	56.253	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 증축 필요					-	interface/ui-shift-lane-next.png
+1792x828	lane-next-next	0.846	Contract	4	1	0	56.253	7.542	17.000		Confirm growth								-	interface/ui-shift-lane-next-next.png
+1792x828	lane-hiring	0.846	Street	5	0	0	56.253	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 알바 채용					-	interface/ui-shift-lane-hiring.png
+1792x828	lane-hiring-next	0.846	Contract	4	1	0	56.253	7.542	17.000		Confirm growth								-	interface/ui-shift-lane-hiring-next.png
+1792x828	lane-open	0.846	Street	5	0	0	56.253	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 440골드					-	interface/ui-shift-lane-open.png
+1792x828	lane-open-next	0.846	Contract	4	1	0	56.253	7.542	17.000		Confirm growth								-	interface/ui-shift-lane-open-next.png
+1792x828	lane-pair	0.846	Street	5	0	0	56.253	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 납품 0/5					-	interface/ui-shift-lane-pair.png
+1792x828	lane-pair-next	0.846	Dispatch	10	1	0	56.253	7.542	17.000		Loaf goal				자동 꺼짐	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-pair-next.png
+1792x828	lane-mixed	0.846	Street	5	0	0	56.253	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/2	공원점 / 대기 0/4					-	interface/ui-shift-lane-mixed.png
+1792x828	lane-mixed-next	0.846	Dispatch	9	1	0	56.253	7.542	17.000		Loaf goal				자동 꺼짐	자동 대기	크루아상 목표 2개		-	interface/ui-shift-lane-mixed-next.png
+1792x828	lane-some	0.846	Street	5	0	0	56.253	5.220	17.000	지점 매출 35골드			역 앞점 / 납품 1/3	공원점 / 납품 2/5					-	interface/ui-shift-lane-some.png
+1792x828	lane-some-next	0.846	Dispatch	9	1	0	56.253	7.542	17.000		Loaf goal				자동 꺼짐	자동 꺼짐	치즈빵 목표 3개		-	interface/ui-shift-lane-some-next.png
+1792x828	lane-some-sent	0.846	Dispatch	9	1	0	56.253	5.556	17.000		Loaf goal	역 앞점 · 치즈빵 한 개 +11골드			자동 꺼짐	자동 꺼짐	치즈빵 목표 3개		-	interface/ui-shift-lane-some-sent.png
+1792x828	lane-done	0.846	Street	5	0	0	56.253	5.220	17.000	지점 매출 57골드			역 앞점 / 완료 3/3	공원점 / 납품 2/5					-	interface/ui-shift-lane-done.png
+1792x828	lane-done-next	0.846	Dispatch	9	1	0	56.253	7.542	17.000		Loaf goal				자동 꺼짐	자동 꺼짐	치즈빵 목표 3개		-	interface/ui-shift-lane-done-next.png
+1792x828	lane-full	0.846	Street	5	0	0	56.253	5.220	17.000	지점 매출 93골드			역 앞점 / 완료 3/3	공원점 / 완료 5/5					-	interface/ui-shift-lane-full.png
+1792x828	lane-full-next	0.846	Dispatch	9	1	0	56.253	7.542	17.000		Loaf goal				자동 꺼짐	자동 꺼짐	치즈빵 목표 3개		-	interface/ui-shift-lane-full-next.png
+1920x1080	lane-prior	1.000	Street	5	0	0	56.000	5.220	17.000	지점 매출 1,149골드			역 앞점 / 완료 3/3	공원점 / 완료 5/5					-	interface/ui-shift-lane-prior.png
+1920x1080	lane-prior-next	1.000	Dispatch	10	1	0	56.000	7.542	16.000		Cheese goal				자동 꺼짐	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-prior-next.png
+1920x1080	lane-three	1.000	Street	5	0	0	56.000	5.220	17.000	지점 매출 886골드			역 앞점 / 납품 2/3	공원점 / 납품 4/5					-	interface/ui-shift-lane-three.png
+1920x1080	lane-three-next	1.000	Dispatch	10	1	0	56.000	7.542	16.000		Cheese goal				자동 꺼짐	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-three-next.png
+1920x1080	lane-active	1.000	Street	5	0	0	56.000	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 자동 0/2					-	interface/ui-shift-lane-active.png
+1920x1080	lane-active-next	1.000	Dispatch	10	1	0	56.000	7.542	16.000		Cheese goal				자동 꺼짐	자동 켜짐	식빵 목표 0개	멜론빵 목표 1개	-	interface/ui-shift-lane-active-next.png
+1920x1080	lane-active-off	1.000	Dispatch	10	1	0	56.000	7.542	16.000		Cheese goal				자동 꺼짐	자동 꺼짐	식빵 목표 0개	멜론빵 목표 1개	-	interface/ui-shift-lane-active-off.png
+1920x1080	lane-active-repeat	1.000	Dispatch	10	1	0	56.000	7.542	16.000		Cheese goal	자동 납품을 확인해요			자동 꺼짐	자동 꺼짐	식빵 목표 0개	멜론빵 목표 1개	-	interface/ui-shift-lane-active-repeat.png
+1920x1080	lane-active-on	1.000	Dispatch	10	1	0	56.000	7.542	16.000		Cheese goal				자동 꺼짐	자동 켜짐	식빵 목표 0개	멜론빵 목표 1개	-	interface/ui-shift-lane-active-on.png
+1920x1080	lane-pending	1.000	Street	5	0	0	56.000	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 대기 0/2					-	interface/ui-shift-lane-pending.png
+1920x1080	lane-pending-next	1.000	Dispatch	10	1	0	56.000	7.542	16.000		Cheese goal				자동 꺼짐	자동 대기	식빵 목표 0개	멜론빵 목표 0개	-	interface/ui-shift-lane-pending-next.png
+1920x1080	lane-pending-off	1.000	Dispatch	10	1	0	56.000	7.542	16.000		Cheese goal				자동 꺼짐	자동 꺼짐	식빵 목표 0개	멜론빵 목표 0개	-	interface/ui-shift-lane-pending-off.png
+1920x1080	lane-pending-repeat	1.000	Dispatch	10	1	0	56.000	7.542	16.000		Cheese goal	자동 납품을 확인해요			자동 꺼짐	자동 꺼짐	식빵 목표 0개	멜론빵 목표 0개	-	interface/ui-shift-lane-pending-repeat.png
+1920x1080	lane-pending-on	1.000	Dispatch	10	1	0	56.000	7.542	16.000		Cheese goal				자동 꺼짐	자동 대기	식빵 목표 0개	멜론빵 목표 0개	-	interface/ui-shift-lane-pending-on.png
+1920x1080	lane-pending-preview	1.000	Target	6	1	0	56.000	7.542	17.000		Set target								-	interface/ui-shift-lane-pending-preview.png
+1920x1080	lane-pending-cancel	1.000	Dispatch	10	1	0	56.000	7.542	16.000		Cheese goal				자동 꺼짐	자동 대기	식빵 목표 0개	멜론빵 목표 0개	-	interface/ui-shift-lane-pending-cancel.png
+1920x1080	lane-pending-saved	1.000	Dispatch	10	1	0	56.000	7.542	16.000		Cheese goal	멜론빵 목표 0→1개			자동 꺼짐	자동 켜짐	식빵 목표 0개	멜론빵 목표 1개	-	interface/ui-shift-lane-pending-saved.png
+1920x1080	lane-quiet	1.000	Street	5	0	0	56.000	5.220	17.000	지점 매출 0골드			역 앞점 / 대기 0/3	공원점 / 자동 0/5					-	interface/ui-shift-lane-quiet.png
+1920x1080	lane-quiet-next	1.000	Dispatch	10	1	0	56.000	7.542	16.000		Loaf goal				자동 대기	자동 켜짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-quiet-next.png
+1920x1080	lane-quiet-off	1.000	Dispatch	10	1	0	56.000	7.542	16.000		Cheese goal				자동 꺼짐	자동 켜짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-quiet-off.png
+1920x1080	lane-quiet-repeat	1.000	Dispatch	10	1	0	56.000	7.542	16.000		Cheese goal	자동 납품을 확인해요			자동 꺼짐	자동 켜짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-quiet-repeat.png
+1920x1080	lane-quiet-on	1.000	Dispatch	10	1	0	56.000	7.542	16.000		Loaf goal				자동 대기	자동 켜짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-quiet-on.png
+1920x1080	lane-owed	1.000	Street	5	0	0	56.000	5.220	17.000	지점 매출 0골드			역 앞점 / 대기 0/3	공원점 / 납품 0/5					-	interface/ui-shift-lane-owed.png
+1920x1080	lane-owed-next	1.000	Dispatch	10	1	0	56.000	7.542	16.000		Loaf goal				자동 대기	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-owed-next.png
+1920x1080	lane-owed-off	1.000	Dispatch	10	1	0	56.000	7.542	16.000		Cheese goal				자동 꺼짐	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-owed-off.png
+1920x1080	lane-owed-repeat	1.000	Dispatch	10	1	0	56.000	7.542	16.000		Cheese goal	자동 납품을 확인해요			자동 꺼짐	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-owed-repeat.png
+1920x1080	lane-owed-on	1.000	Dispatch	10	1	0	56.000	7.542	16.000		Loaf goal				자동 대기	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-owed-on.png
+1920x1080	lane-owed-preview	1.000	Target	6	1	0	56.000	7.542	17.000		Set target								-	interface/ui-shift-lane-owed-preview.png
+1920x1080	lane-owed-cancel	1.000	Dispatch	10	1	0	56.000	7.542	16.000		Loaf goal				자동 대기	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-owed-cancel.png
+1920x1080	lane-owed-saved	1.000	Dispatch	10	1	0	56.000	7.542	16.000		Cheese goal	식빵 목표 0→1개			자동 켜짐	자동 꺼짐	식빵 목표 1개	치즈빵 목표 3개	-	interface/ui-shift-lane-owed-saved.png
+1920x1080	lane-distinct	1.000	Street	5	0	0	56.000	5.220	17.000	지점 매출 0골드			역 앞점 / 자동 0/3	공원점 / 납품 0/5					-	interface/ui-shift-lane-distinct.png
+1920x1080	lane-distinct-next	1.000	Dispatch	10	1	0	56.000	7.542	16.000		Loaf goal				자동 켜짐	자동 꺼짐	식빵 목표 1개	치즈빵 목표 3개	-	interface/ui-shift-lane-distinct-next.png
+1920x1080	lane-debt	1.000	Street	5	0	0	56.000	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 440골드 부족					-	interface/ui-shift-lane-debt.png
+1920x1080	lane-debt-next	1.000	Contract	4	1	0	56.000	7.542	17.000		Track expansion								-	interface/ui-shift-lane-debt-next.png
+1920x1080	lane-empty	1.000	Street	5	0	0	56.000	5.220	17.000	치즈 마을			역 앞점 / 240골드 부족	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-empty.png
+1920x1080	lane-empty-next	1.000	Contract	4	1	0	56.000	7.542	17.000		Track expansion								-	interface/ui-shift-lane-empty-next.png
+1920x1080	lane-park	1.000	Street	5	0	0	56.000	5.220	17.000	치즈 마을			역 앞점 / 증축 필요	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-park.png
+1920x1080	lane-park-next	1.000	Growth	6	0	0	56.000	10.372	17.000	보유 1,345골드									-	interface/ui-shift-lane-park-next.png
+1920x1080	lane-start	1.000	Street	5	0	0	56.000	5.220	17.000	치즈 마을			역 앞점 / 증축 필요	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-start.png
+1920x1080	lane-start-next	1.000	Contract	4	1	0	56.000	7.542	17.000		Confirm growth								-	interface/ui-shift-lane-start-next.png
+1920x1080	lane-staff	1.000	Street	5	0	0	56.000	5.220	17.000	치즈 마을			역 앞점 / 알바 채용	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-staff.png
+1920x1080	lane-staff-next	1.000	Contract	4	1	0	56.000	7.542	17.000		Confirm growth								-	interface/ui-shift-lane-staff-next.png
+1920x1080	lane-ready	1.000	Street	5	0	0	56.000	5.220	17.000	치즈 마을			역 앞점 / 240골드	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-ready.png
+1920x1080	lane-ready-next	1.000	Contract	4	1	0	56.000	7.542	17.000		Confirm growth								-	interface/ui-shift-lane-ready-next.png
+1920x1080	lane-short	1.000	Street	5	0	0	56.000	5.220	17.000	치즈 마을			역 앞점 / 10골드 부족	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-short.png
+1920x1080	lane-short-next	1.000	Contract	4	1	0	56.000	7.542	17.000		Track expansion								-	interface/ui-shift-lane-short-next.png
+1920x1080	lane-later	1.000	Street	5	0	0	56.000	5.220	17.000	치즈 마을			역 앞점 / 내일 출점	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-later.png
+1920x1080	lane-later-next	1.000	Contract	4	1	0	56.000	7.542	17.000		Track expansion								-	interface/ui-shift-lane-later-next.png
+1920x1080	lane-next	1.000	Street	5	0	0	56.000	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 증축 필요					-	interface/ui-shift-lane-next.png
+1920x1080	lane-next-next	1.000	Contract	4	1	0	56.000	7.542	17.000		Confirm growth								-	interface/ui-shift-lane-next-next.png
+1920x1080	lane-hiring	1.000	Street	5	0	0	56.000	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 알바 채용					-	interface/ui-shift-lane-hiring.png
+1920x1080	lane-hiring-next	1.000	Contract	4	1	0	56.000	7.542	17.000		Confirm growth								-	interface/ui-shift-lane-hiring-next.png
+1920x1080	lane-open	1.000	Street	5	0	0	56.000	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 440골드					-	interface/ui-shift-lane-open.png
+1920x1080	lane-open-next	1.000	Contract	4	1	0	56.000	7.542	17.000		Confirm growth								-	interface/ui-shift-lane-open-next.png
+1920x1080	lane-pair	1.000	Street	5	0	0	56.000	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 납품 0/5					-	interface/ui-shift-lane-pair.png
+1920x1080	lane-pair-next	1.000	Dispatch	10	1	0	56.000	7.542	16.000		Loaf goal				자동 꺼짐	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-pair-next.png
+1920x1080	lane-mixed	1.000	Street	5	0	0	56.000	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/2	공원점 / 대기 0/4					-	interface/ui-shift-lane-mixed.png
+1920x1080	lane-mixed-next	1.000	Dispatch	9	1	0	56.000	7.542	16.000		Loaf goal				자동 꺼짐	자동 대기	크루아상 목표 2개		-	interface/ui-shift-lane-mixed-next.png
+1920x1080	lane-some	1.000	Street	5	0	0	56.000	5.220	17.000	지점 매출 35골드			역 앞점 / 납품 1/3	공원점 / 납품 2/5					-	interface/ui-shift-lane-some.png
+1920x1080	lane-some-next	1.000	Dispatch	9	1	0	56.000	7.542	16.000		Loaf goal				자동 꺼짐	자동 꺼짐	치즈빵 목표 3개		-	interface/ui-shift-lane-some-next.png
+1920x1080	lane-some-sent	1.000	Dispatch	9	1	0	56.000	7.542	16.000		Loaf goal	역 앞점 · 치즈빵 한 개 +11골드			자동 꺼짐	자동 꺼짐	치즈빵 목표 3개		-	interface/ui-shift-lane-some-sent.png
+1920x1080	lane-done	1.000	Street	5	0	0	56.000	5.220	17.000	지점 매출 57골드			역 앞점 / 완료 3/3	공원점 / 납품 2/5					-	interface/ui-shift-lane-done.png
+1920x1080	lane-done-next	1.000	Dispatch	9	1	0	56.000	7.542	16.000		Loaf goal				자동 꺼짐	자동 꺼짐	치즈빵 목표 3개		-	interface/ui-shift-lane-done-next.png
+1920x1080	lane-full	1.000	Street	5	0	0	56.000	5.220	17.000	지점 매출 93골드			역 앞점 / 완료 3/3	공원점 / 완료 5/5					-	interface/ui-shift-lane-full.png
+1920x1080	lane-full-next	1.000	Dispatch	9	1	0	56.000	7.542	16.000		Loaf goal				자동 꺼짐	자동 꺼짐	치즈빵 목표 3개		-	interface/ui-shift-lane-full-next.png
+2340x1080	lane-prior	1.104	Street	5	0	0	56.302	5.220	17.000	지점 매출 1,149골드			역 앞점 / 완료 3/3	공원점 / 완료 5/5					-	interface/ui-shift-lane-prior.png
+2340x1080	lane-prior-next	1.104	Dispatch	10	1	0	56.302	7.542	17.000		Cheese goal				자동 꺼짐	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-prior-next.png
+2340x1080	lane-three	1.104	Street	5	0	0	56.302	5.220	17.000	지점 매출 886골드			역 앞점 / 납품 2/3	공원점 / 납품 4/5					-	interface/ui-shift-lane-three.png
+2340x1080	lane-three-next	1.104	Dispatch	10	1	0	56.302	7.542	17.000		Cheese goal				자동 꺼짐	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-three-next.png
+2340x1080	lane-active	1.104	Street	5	0	0	56.302	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 자동 0/2					-	interface/ui-shift-lane-active.png
+2340x1080	lane-active-next	1.104	Dispatch	10	1	0	56.302	7.542	17.000		Cheese goal				자동 꺼짐	자동 켜짐	식빵 목표 0개	멜론빵 목표 1개	-	interface/ui-shift-lane-active-next.png
+2340x1080	lane-active-off	1.104	Dispatch	10	1	0	56.302	7.542	17.000		Cheese goal				자동 꺼짐	자동 꺼짐	식빵 목표 0개	멜론빵 목표 1개	-	interface/ui-shift-lane-active-off.png
+2340x1080	lane-active-repeat	1.104	Dispatch	10	1	0	56.302	5.556	17.000		Cheese goal	자동 납품을 확인해요			자동 꺼짐	자동 꺼짐	식빵 목표 0개	멜론빵 목표 1개	-	interface/ui-shift-lane-active-repeat.png
+2340x1080	lane-active-on	1.104	Dispatch	10	1	0	56.302	7.542	17.000		Cheese goal				자동 꺼짐	자동 켜짐	식빵 목표 0개	멜론빵 목표 1개	-	interface/ui-shift-lane-active-on.png
+2340x1080	lane-pending	1.104	Street	5	0	0	56.302	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 대기 0/2					-	interface/ui-shift-lane-pending.png
+2340x1080	lane-pending-next	1.104	Dispatch	10	1	0	56.302	7.542	17.000		Cheese goal				자동 꺼짐	자동 대기	식빵 목표 0개	멜론빵 목표 0개	-	interface/ui-shift-lane-pending-next.png
+2340x1080	lane-pending-off	1.104	Dispatch	10	1	0	56.302	7.542	17.000		Cheese goal				자동 꺼짐	자동 꺼짐	식빵 목표 0개	멜론빵 목표 0개	-	interface/ui-shift-lane-pending-off.png
+2340x1080	lane-pending-repeat	1.104	Dispatch	10	1	0	56.302	5.556	17.000		Cheese goal	자동 납품을 확인해요			자동 꺼짐	자동 꺼짐	식빵 목표 0개	멜론빵 목표 0개	-	interface/ui-shift-lane-pending-repeat.png
+2340x1080	lane-pending-on	1.104	Dispatch	10	1	0	56.302	7.542	17.000		Cheese goal				자동 꺼짐	자동 대기	식빵 목표 0개	멜론빵 목표 0개	-	interface/ui-shift-lane-pending-on.png
+2340x1080	lane-pending-preview	1.104	Target	6	1	0	56.302	7.542	17.000		Set target								-	interface/ui-shift-lane-pending-preview.png
+2340x1080	lane-pending-cancel	1.104	Dispatch	10	1	0	56.302	7.542	17.000		Cheese goal				자동 꺼짐	자동 대기	식빵 목표 0개	멜론빵 목표 0개	-	interface/ui-shift-lane-pending-cancel.png
+2340x1080	lane-pending-saved	1.104	Dispatch	10	1	0	56.302	5.556	17.000		Cheese goal	멜론빵 목표 0→1개			자동 꺼짐	자동 켜짐	식빵 목표 0개	멜론빵 목표 1개	-	interface/ui-shift-lane-pending-saved.png
+2340x1080	lane-quiet	1.104	Street	5	0	0	56.302	5.220	17.000	지점 매출 0골드			역 앞점 / 대기 0/3	공원점 / 자동 0/5					-	interface/ui-shift-lane-quiet.png
+2340x1080	lane-quiet-next	1.104	Dispatch	10	1	0	56.302	7.542	17.000		Loaf goal				자동 대기	자동 켜짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-quiet-next.png
+2340x1080	lane-quiet-off	1.104	Dispatch	10	1	0	56.302	7.542	17.000		Cheese goal				자동 꺼짐	자동 켜짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-quiet-off.png
+2340x1080	lane-quiet-repeat	1.104	Dispatch	10	1	0	56.302	5.556	17.000		Cheese goal	자동 납품을 확인해요			자동 꺼짐	자동 켜짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-quiet-repeat.png
+2340x1080	lane-quiet-on	1.104	Dispatch	10	1	0	56.302	7.542	17.000		Loaf goal				자동 대기	자동 켜짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-quiet-on.png
+2340x1080	lane-owed	1.104	Street	5	0	0	56.302	5.220	17.000	지점 매출 0골드			역 앞점 / 대기 0/3	공원점 / 납품 0/5					-	interface/ui-shift-lane-owed.png
+2340x1080	lane-owed-next	1.104	Dispatch	10	1	0	56.302	7.542	17.000		Loaf goal				자동 대기	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-owed-next.png
+2340x1080	lane-owed-off	1.104	Dispatch	10	1	0	56.302	7.542	17.000		Cheese goal				자동 꺼짐	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-owed-off.png
+2340x1080	lane-owed-repeat	1.104	Dispatch	10	1	0	56.302	5.556	17.000		Cheese goal	자동 납품을 확인해요			자동 꺼짐	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-owed-repeat.png
+2340x1080	lane-owed-on	1.104	Dispatch	10	1	0	56.302	7.542	17.000		Loaf goal				자동 대기	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-owed-on.png
+2340x1080	lane-owed-preview	1.104	Target	6	1	0	56.302	7.542	17.000		Set target								-	interface/ui-shift-lane-owed-preview.png
+2340x1080	lane-owed-cancel	1.104	Dispatch	10	1	0	56.302	7.542	17.000		Loaf goal				자동 대기	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-owed-cancel.png
+2340x1080	lane-owed-saved	1.104	Dispatch	10	1	0	56.302	5.556	17.000		Cheese goal	식빵 목표 0→1개			자동 켜짐	자동 꺼짐	식빵 목표 1개	치즈빵 목표 3개	-	interface/ui-shift-lane-owed-saved.png
+2340x1080	lane-distinct	1.104	Street	5	0	0	56.302	5.220	17.000	지점 매출 0골드			역 앞점 / 자동 0/3	공원점 / 납품 0/5					-	interface/ui-shift-lane-distinct.png
+2340x1080	lane-distinct-next	1.104	Dispatch	10	1	0	56.302	7.542	17.000		Loaf goal				자동 켜짐	자동 꺼짐	식빵 목표 1개	치즈빵 목표 3개	-	interface/ui-shift-lane-distinct-next.png
+2340x1080	lane-debt	1.104	Street	5	0	0	56.302	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 440골드 부족					-	interface/ui-shift-lane-debt.png
+2340x1080	lane-debt-next	1.104	Contract	4	1	0	56.302	7.542	17.000		Track expansion								-	interface/ui-shift-lane-debt-next.png
+2340x1080	lane-empty	1.104	Street	5	0	0	56.302	5.220	17.000	치즈 마을			역 앞점 / 240골드 부족	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-empty.png
+2340x1080	lane-empty-next	1.104	Contract	4	1	0	56.302	7.542	17.000		Track expansion								-	interface/ui-shift-lane-empty-next.png
+2340x1080	lane-park	1.104	Street	5	0	0	56.302	5.220	17.000	치즈 마을			역 앞점 / 증축 필요	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-park.png
+2340x1080	lane-park-next	1.104	Growth	6	0	0	56.302	10.372	17.000	보유 1,345골드									-	interface/ui-shift-lane-park-next.png
+2340x1080	lane-start	1.104	Street	5	0	0	56.302	5.220	17.000	치즈 마을			역 앞점 / 증축 필요	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-start.png
+2340x1080	lane-start-next	1.104	Contract	4	1	0	56.302	7.542	17.000		Confirm growth								-	interface/ui-shift-lane-start-next.png
+2340x1080	lane-staff	1.104	Street	5	0	0	56.302	5.220	17.000	치즈 마을			역 앞점 / 알바 채용	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-staff.png
+2340x1080	lane-staff-next	1.104	Contract	4	1	0	56.302	7.542	17.000		Confirm growth								-	interface/ui-shift-lane-staff-next.png
+2340x1080	lane-ready	1.104	Street	5	0	0	56.302	5.220	17.000	치즈 마을			역 앞점 / 240골드	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-ready.png
+2340x1080	lane-ready-next	1.104	Contract	4	1	0	56.302	7.542	17.000		Confirm growth								-	interface/ui-shift-lane-ready-next.png
+2340x1080	lane-short	1.104	Street	5	0	0	56.302	5.220	17.000	치즈 마을			역 앞점 / 10골드 부족	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-short.png
+2340x1080	lane-short-next	1.104	Contract	4	1	0	56.302	7.542	17.000		Track expansion								-	interface/ui-shift-lane-short-next.png
+2340x1080	lane-later	1.104	Street	5	0	0	56.302	5.220	17.000	치즈 마을			역 앞점 / 내일 출점	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-later.png
+2340x1080	lane-later-next	1.104	Contract	4	1	0	56.302	7.542	17.000		Track expansion								-	interface/ui-shift-lane-later-next.png
+2340x1080	lane-next	1.104	Street	5	0	0	56.302	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 증축 필요					-	interface/ui-shift-lane-next.png
+2340x1080	lane-next-next	1.104	Contract	4	1	0	56.302	7.542	17.000		Confirm growth								-	interface/ui-shift-lane-next-next.png
+2340x1080	lane-hiring	1.104	Street	5	0	0	56.302	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 알바 채용					-	interface/ui-shift-lane-hiring.png
+2340x1080	lane-hiring-next	1.104	Contract	4	1	0	56.302	7.542	17.000		Confirm growth								-	interface/ui-shift-lane-hiring-next.png
+2340x1080	lane-open	1.104	Street	5	0	0	56.302	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 440골드					-	interface/ui-shift-lane-open.png
+2340x1080	lane-open-next	1.104	Contract	4	1	0	56.302	7.542	17.000		Confirm growth								-	interface/ui-shift-lane-open-next.png
+2340x1080	lane-pair	1.104	Street	5	0	0	56.302	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 납품 0/5					-	interface/ui-shift-lane-pair.png
+2340x1080	lane-pair-next	1.104	Dispatch	10	1	0	56.302	7.542	17.000		Loaf goal				자동 꺼짐	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-pair-next.png
+2340x1080	lane-mixed	1.104	Street	5	0	0	56.302	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/2	공원점 / 대기 0/4					-	interface/ui-shift-lane-mixed.png
+2340x1080	lane-mixed-next	1.104	Dispatch	9	1	0	56.302	7.542	17.000		Loaf goal				자동 꺼짐	자동 대기	크루아상 목표 2개		-	interface/ui-shift-lane-mixed-next.png
+2340x1080	lane-some	1.104	Street	5	0	0	56.302	5.220	17.000	지점 매출 35골드			역 앞점 / 납품 1/3	공원점 / 납품 2/5					-	interface/ui-shift-lane-some.png
+2340x1080	lane-some-next	1.104	Dispatch	9	1	0	56.302	7.542	17.000		Loaf goal				자동 꺼짐	자동 꺼짐	치즈빵 목표 3개		-	interface/ui-shift-lane-some-next.png
+2340x1080	lane-some-sent	1.104	Dispatch	9	1	0	56.302	5.556	17.000		Loaf goal	역 앞점 · 치즈빵 한 개 +11골드			자동 꺼짐	자동 꺼짐	치즈빵 목표 3개		-	interface/ui-shift-lane-some-sent.png
+2340x1080	lane-done	1.104	Street	5	0	0	56.302	5.220	17.000	지점 매출 57골드			역 앞점 / 완료 3/3	공원점 / 납품 2/5					-	interface/ui-shift-lane-done.png
+2340x1080	lane-done-next	1.104	Dispatch	9	1	0	56.302	7.542	17.000		Loaf goal				자동 꺼짐	자동 꺼짐	치즈빵 목표 3개		-	interface/ui-shift-lane-done-next.png
+2340x1080	lane-full	1.104	Street	5	0	0	56.302	5.220	17.000	지점 매출 93골드			역 앞점 / 완료 3/3	공원점 / 완료 5/5					-	interface/ui-shift-lane-full.png
+2340x1080	lane-full-next	1.104	Dispatch	9	1	0	56.302	7.542	17.000		Loaf goal				자동 꺼짐	자동 꺼짐	치즈빵 목표 3개		-	interface/ui-shift-lane-full-next.png
+2360x1640	lane-prior	1.366	Street	5	0	0	56.014	5.220	17.000	지점 매출 1,149골드			역 앞점 / 완료 3/3	공원점 / 완료 5/5					-	interface/ui-shift-lane-prior.png
+2360x1640	lane-prior-next	1.366	Dispatch	10	1	0	56.014	7.542	17.000		Cheese goal				자동 꺼짐	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-prior-next.png
+2360x1640	lane-three	1.366	Street	5	0	0	56.014	5.220	17.000	지점 매출 886골드			역 앞점 / 납품 2/3	공원점 / 납품 4/5					-	interface/ui-shift-lane-three.png
+2360x1640	lane-three-next	1.366	Dispatch	10	1	0	56.014	7.542	17.000		Cheese goal				자동 꺼짐	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-three-next.png
+2360x1640	lane-active	1.366	Street	5	0	0	56.014	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 자동 0/2					-	interface/ui-shift-lane-active.png
+2360x1640	lane-active-next	1.366	Dispatch	10	1	0	56.014	7.542	17.000		Cheese goal				자동 꺼짐	자동 켜짐	식빵 목표 0개	멜론빵 목표 1개	-	interface/ui-shift-lane-active-next.png
+2360x1640	lane-active-off	1.366	Dispatch	10	1	0	56.014	7.542	17.000		Cheese goal				자동 꺼짐	자동 꺼짐	식빵 목표 0개	멜론빵 목표 1개	-	interface/ui-shift-lane-active-off.png
+2360x1640	lane-active-repeat	1.366	Dispatch	10	1	0	56.014	7.542	17.000		Cheese goal	자동 납품을 확인해요			자동 꺼짐	자동 꺼짐	식빵 목표 0개	멜론빵 목표 1개	-	interface/ui-shift-lane-active-repeat.png
+2360x1640	lane-active-on	1.366	Dispatch	10	1	0	56.014	7.542	17.000		Cheese goal				자동 꺼짐	자동 켜짐	식빵 목표 0개	멜론빵 목표 1개	-	interface/ui-shift-lane-active-on.png
+2360x1640	lane-pending	1.366	Street	5	0	0	56.014	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 대기 0/2					-	interface/ui-shift-lane-pending.png
+2360x1640	lane-pending-next	1.366	Dispatch	10	1	0	56.014	7.542	17.000		Cheese goal				자동 꺼짐	자동 대기	식빵 목표 0개	멜론빵 목표 0개	-	interface/ui-shift-lane-pending-next.png
+2360x1640	lane-pending-off	1.366	Dispatch	10	1	0	56.014	7.542	17.000		Cheese goal				자동 꺼짐	자동 꺼짐	식빵 목표 0개	멜론빵 목표 0개	-	interface/ui-shift-lane-pending-off.png
+2360x1640	lane-pending-repeat	1.366	Dispatch	10	1	0	56.014	7.542	17.000		Cheese goal	자동 납품을 확인해요			자동 꺼짐	자동 꺼짐	식빵 목표 0개	멜론빵 목표 0개	-	interface/ui-shift-lane-pending-repeat.png
+2360x1640	lane-pending-on	1.366	Dispatch	10	1	0	56.014	7.542	17.000		Cheese goal				자동 꺼짐	자동 대기	식빵 목표 0개	멜론빵 목표 0개	-	interface/ui-shift-lane-pending-on.png
+2360x1640	lane-pending-preview	1.366	Target	6	1	0	56.014	7.542	17.000		Set target								-	interface/ui-shift-lane-pending-preview.png
+2360x1640	lane-pending-cancel	1.366	Dispatch	10	1	0	56.014	7.542	17.000		Cheese goal				자동 꺼짐	자동 대기	식빵 목표 0개	멜론빵 목표 0개	-	interface/ui-shift-lane-pending-cancel.png
+2360x1640	lane-pending-saved	1.366	Dispatch	10	1	0	56.014	7.542	17.000		Cheese goal	멜론빵 목표 0→1개			자동 꺼짐	자동 켜짐	식빵 목표 0개	멜론빵 목표 1개	-	interface/ui-shift-lane-pending-saved.png
+2360x1640	lane-quiet	1.366	Street	5	0	0	56.014	5.220	17.000	지점 매출 0골드			역 앞점 / 대기 0/3	공원점 / 자동 0/5					-	interface/ui-shift-lane-quiet.png
+2360x1640	lane-quiet-next	1.366	Dispatch	10	1	0	56.014	7.542	17.000		Loaf goal				자동 대기	자동 켜짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-quiet-next.png
+2360x1640	lane-quiet-off	1.366	Dispatch	10	1	0	56.014	7.542	17.000		Cheese goal				자동 꺼짐	자동 켜짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-quiet-off.png
+2360x1640	lane-quiet-repeat	1.366	Dispatch	10	1	0	56.014	7.542	17.000		Cheese goal	자동 납품을 확인해요			자동 꺼짐	자동 켜짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-quiet-repeat.png
+2360x1640	lane-quiet-on	1.366	Dispatch	10	1	0	56.014	7.542	17.000		Loaf goal				자동 대기	자동 켜짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-quiet-on.png
+2360x1640	lane-owed	1.366	Street	5	0	0	56.014	5.220	17.000	지점 매출 0골드			역 앞점 / 대기 0/3	공원점 / 납품 0/5					-	interface/ui-shift-lane-owed.png
+2360x1640	lane-owed-next	1.366	Dispatch	10	1	0	56.014	7.542	17.000		Loaf goal				자동 대기	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-owed-next.png
+2360x1640	lane-owed-off	1.366	Dispatch	10	1	0	56.014	7.542	17.000		Cheese goal				자동 꺼짐	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-owed-off.png
+2360x1640	lane-owed-repeat	1.366	Dispatch	10	1	0	56.014	7.542	17.000		Cheese goal	자동 납품을 확인해요			자동 꺼짐	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-owed-repeat.png
+2360x1640	lane-owed-on	1.366	Dispatch	10	1	0	56.014	7.542	17.000		Loaf goal				자동 대기	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-owed-on.png
+2360x1640	lane-owed-preview	1.366	Target	6	1	0	56.014	7.542	17.000		Set target								-	interface/ui-shift-lane-owed-preview.png
+2360x1640	lane-owed-cancel	1.366	Dispatch	10	1	0	56.014	7.542	17.000		Loaf goal				자동 대기	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-owed-cancel.png
+2360x1640	lane-owed-saved	1.366	Dispatch	10	1	0	56.014	7.542	17.000		Cheese goal	식빵 목표 0→1개			자동 켜짐	자동 꺼짐	식빵 목표 1개	치즈빵 목표 3개	-	interface/ui-shift-lane-owed-saved.png
+2360x1640	lane-distinct	1.366	Street	5	0	0	56.014	5.220	17.000	지점 매출 0골드			역 앞점 / 자동 0/3	공원점 / 납품 0/5					-	interface/ui-shift-lane-distinct.png
+2360x1640	lane-distinct-next	1.366	Dispatch	10	1	0	56.014	7.542	17.000		Loaf goal				자동 켜짐	자동 꺼짐	식빵 목표 1개	치즈빵 목표 3개	-	interface/ui-shift-lane-distinct-next.png
+2360x1640	lane-debt	1.366	Street	5	0	0	56.014	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 440골드 부족					-	interface/ui-shift-lane-debt.png
+2360x1640	lane-debt-next	1.366	Contract	4	1	0	56.014	7.542	17.000		Track expansion								-	interface/ui-shift-lane-debt-next.png
+2360x1640	lane-empty	1.366	Street	5	0	0	56.014	5.220	17.000	치즈 마을			역 앞점 / 240골드 부족	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-empty.png
+2360x1640	lane-empty-next	1.366	Contract	4	1	0	56.014	7.542	17.000		Track expansion								-	interface/ui-shift-lane-empty-next.png
+2360x1640	lane-park	1.366	Street	5	0	0	56.014	5.220	17.000	치즈 마을			역 앞점 / 증축 필요	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-park.png
+2360x1640	lane-park-next	1.366	Growth	6	0	0	56.014	10.372	17.000	보유 1,345골드									-	interface/ui-shift-lane-park-next.png
+2360x1640	lane-start	1.366	Street	5	0	0	56.014	5.220	17.000	치즈 마을			역 앞점 / 증축 필요	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-start.png
+2360x1640	lane-start-next	1.366	Contract	4	1	0	56.014	7.542	17.000		Confirm growth								-	interface/ui-shift-lane-start-next.png
+2360x1640	lane-staff	1.366	Street	5	0	0	56.014	5.220	17.000	치즈 마을			역 앞점 / 알바 채용	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-staff.png
+2360x1640	lane-staff-next	1.366	Contract	4	1	0	56.014	7.542	17.000		Confirm growth								-	interface/ui-shift-lane-staff-next.png
+2360x1640	lane-ready	1.366	Street	5	0	0	56.014	5.220	17.000	치즈 마을			역 앞점 / 240골드	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-ready.png
+2360x1640	lane-ready-next	1.366	Contract	4	1	0	56.014	7.542	17.000		Confirm growth								-	interface/ui-shift-lane-ready-next.png
+2360x1640	lane-short	1.366	Street	5	0	0	56.014	5.220	17.000	치즈 마을			역 앞점 / 10골드 부족	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-short.png
+2360x1640	lane-short-next	1.366	Contract	4	1	0	56.014	7.542	17.000		Track expansion								-	interface/ui-shift-lane-short-next.png
+2360x1640	lane-later	1.366	Street	5	0	0	56.014	5.220	17.000	치즈 마을			역 앞점 / 내일 출점	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-later.png
+2360x1640	lane-later-next	1.366	Contract	4	1	0	56.014	7.542	17.000		Track expansion								-	interface/ui-shift-lane-later-next.png
+2360x1640	lane-next	1.366	Street	5	0	0	56.014	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 증축 필요					-	interface/ui-shift-lane-next.png
+2360x1640	lane-next-next	1.366	Contract	4	1	0	56.014	7.542	17.000		Confirm growth								-	interface/ui-shift-lane-next-next.png
+2360x1640	lane-hiring	1.366	Street	5	0	0	56.014	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 알바 채용					-	interface/ui-shift-lane-hiring.png
+2360x1640	lane-hiring-next	1.366	Contract	4	1	0	56.014	7.542	17.000		Confirm growth								-	interface/ui-shift-lane-hiring-next.png
+2360x1640	lane-open	1.366	Street	5	0	0	56.014	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 440골드					-	interface/ui-shift-lane-open.png
+2360x1640	lane-open-next	1.366	Contract	4	1	0	56.014	7.542	17.000		Confirm growth								-	interface/ui-shift-lane-open-next.png
+2360x1640	lane-pair	1.366	Street	5	0	0	56.014	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 납품 0/5					-	interface/ui-shift-lane-pair.png
+2360x1640	lane-pair-next	1.366	Dispatch	10	1	0	56.014	7.542	17.000		Loaf goal				자동 꺼짐	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-pair-next.png
+2360x1640	lane-mixed	1.366	Street	5	0	0	56.014	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/2	공원점 / 대기 0/4					-	interface/ui-shift-lane-mixed.png
+2360x1640	lane-mixed-next	1.366	Dispatch	9	1	0	56.014	7.542	17.000		Loaf goal				자동 꺼짐	자동 대기	크루아상 목표 2개		-	interface/ui-shift-lane-mixed-next.png
+2360x1640	lane-some	1.366	Street	5	0	0	56.014	5.220	17.000	지점 매출 35골드			역 앞점 / 납품 1/3	공원점 / 납품 2/5					-	interface/ui-shift-lane-some.png
+2360x1640	lane-some-next	1.366	Dispatch	9	1	0	56.014	7.542	17.000		Loaf goal				자동 꺼짐	자동 꺼짐	치즈빵 목표 3개		-	interface/ui-shift-lane-some-next.png
+2360x1640	lane-some-sent	1.366	Dispatch	9	1	0	56.014	7.542	17.000		Loaf goal	역 앞점 · 치즈빵 한 개 +11골드			자동 꺼짐	자동 꺼짐	치즈빵 목표 3개		-	interface/ui-shift-lane-some-sent.png
+2360x1640	lane-done	1.366	Street	5	0	0	56.014	5.220	17.000	지점 매출 57골드			역 앞점 / 완료 3/3	공원점 / 납품 2/5					-	interface/ui-shift-lane-done.png
+2360x1640	lane-done-next	1.366	Dispatch	9	1	0	56.014	7.542	17.000		Loaf goal				자동 꺼짐	자동 꺼짐	치즈빵 목표 3개		-	interface/ui-shift-lane-done-next.png
+2360x1640	lane-full	1.366	Street	5	0	0	56.014	5.220	17.000	지점 매출 93골드			역 앞점 / 완료 3/3	공원점 / 완료 5/5					-	interface/ui-shift-lane-full.png
+2360x1640	lane-full-next	1.366	Dispatch	9	1	0	56.014	7.542	17.000		Loaf goal				자동 꺼짐	자동 꺼짐	치즈빵 목표 3개		-	interface/ui-shift-lane-full-next.png
+2436x1125	lane-prior	1.150	Street	5	0	0	56.331	5.220	17.000	지점 매출 1,149골드			역 앞점 / 완료 3/3	공원점 / 완료 5/5					-	interface/ui-shift-lane-prior.png
+2436x1125	lane-prior-next	1.150	Dispatch	10	1	0	56.331	7.542	17.000		Cheese goal				자동 꺼짐	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-prior-next.png
+2436x1125	lane-three	1.150	Street	5	0	0	56.331	5.220	17.000	지점 매출 886골드			역 앞점 / 납품 2/3	공원점 / 납품 4/5					-	interface/ui-shift-lane-three.png
+2436x1125	lane-three-next	1.150	Dispatch	10	1	0	56.331	7.542	17.000		Cheese goal				자동 꺼짐	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-three-next.png
+2436x1125	lane-active	1.150	Street	5	0	0	56.331	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 자동 0/2					-	interface/ui-shift-lane-active.png
+2436x1125	lane-active-next	1.150	Dispatch	10	1	0	56.331	7.542	17.000		Cheese goal				자동 꺼짐	자동 켜짐	식빵 목표 0개	멜론빵 목표 1개	-	interface/ui-shift-lane-active-next.png
+2436x1125	lane-active-off	1.150	Dispatch	10	1	0	56.331	7.542	17.000		Cheese goal				자동 꺼짐	자동 꺼짐	식빵 목표 0개	멜론빵 목표 1개	-	interface/ui-shift-lane-active-off.png
+2436x1125	lane-active-repeat	1.150	Dispatch	10	1	0	56.331	5.556	17.000		Cheese goal	자동 납품을 확인해요			자동 꺼짐	자동 꺼짐	식빵 목표 0개	멜론빵 목표 1개	-	interface/ui-shift-lane-active-repeat.png
+2436x1125	lane-active-on	1.150	Dispatch	10	1	0	56.331	7.542	17.000		Cheese goal				자동 꺼짐	자동 켜짐	식빵 목표 0개	멜론빵 목표 1개	-	interface/ui-shift-lane-active-on.png
+2436x1125	lane-pending	1.150	Street	5	0	0	56.331	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 대기 0/2					-	interface/ui-shift-lane-pending.png
+2436x1125	lane-pending-next	1.150	Dispatch	10	1	0	56.331	7.542	17.000		Cheese goal				자동 꺼짐	자동 대기	식빵 목표 0개	멜론빵 목표 0개	-	interface/ui-shift-lane-pending-next.png
+2436x1125	lane-pending-off	1.150	Dispatch	10	1	0	56.331	7.542	17.000		Cheese goal				자동 꺼짐	자동 꺼짐	식빵 목표 0개	멜론빵 목표 0개	-	interface/ui-shift-lane-pending-off.png
+2436x1125	lane-pending-repeat	1.150	Dispatch	10	1	0	56.331	5.556	17.000		Cheese goal	자동 납품을 확인해요			자동 꺼짐	자동 꺼짐	식빵 목표 0개	멜론빵 목표 0개	-	interface/ui-shift-lane-pending-repeat.png
+2436x1125	lane-pending-on	1.150	Dispatch	10	1	0	56.331	7.542	17.000		Cheese goal				자동 꺼짐	자동 대기	식빵 목표 0개	멜론빵 목표 0개	-	interface/ui-shift-lane-pending-on.png
+2436x1125	lane-pending-preview	1.150	Target	6	1	0	56.331	7.542	17.000		Set target								-	interface/ui-shift-lane-pending-preview.png
+2436x1125	lane-pending-cancel	1.150	Dispatch	10	1	0	56.331	7.542	17.000		Cheese goal				자동 꺼짐	자동 대기	식빵 목표 0개	멜론빵 목표 0개	-	interface/ui-shift-lane-pending-cancel.png
+2436x1125	lane-pending-saved	1.150	Dispatch	10	1	0	56.331	5.556	17.000		Cheese goal	멜론빵 목표 0→1개			자동 꺼짐	자동 켜짐	식빵 목표 0개	멜론빵 목표 1개	-	interface/ui-shift-lane-pending-saved.png
+2436x1125	lane-quiet	1.150	Street	5	0	0	56.331	5.220	17.000	지점 매출 0골드			역 앞점 / 대기 0/3	공원점 / 자동 0/5					-	interface/ui-shift-lane-quiet.png
+2436x1125	lane-quiet-next	1.150	Dispatch	10	1	0	56.331	7.542	17.000		Loaf goal				자동 대기	자동 켜짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-quiet-next.png
+2436x1125	lane-quiet-off	1.150	Dispatch	10	1	0	56.331	7.542	17.000		Cheese goal				자동 꺼짐	자동 켜짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-quiet-off.png
+2436x1125	lane-quiet-repeat	1.150	Dispatch	10	1	0	56.331	5.556	17.000		Cheese goal	자동 납품을 확인해요			자동 꺼짐	자동 켜짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-quiet-repeat.png
+2436x1125	lane-quiet-on	1.150	Dispatch	10	1	0	56.331	7.542	17.000		Loaf goal				자동 대기	자동 켜짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-quiet-on.png
+2436x1125	lane-owed	1.150	Street	5	0	0	56.331	5.220	17.000	지점 매출 0골드			역 앞점 / 대기 0/3	공원점 / 납품 0/5					-	interface/ui-shift-lane-owed.png
+2436x1125	lane-owed-next	1.150	Dispatch	10	1	0	56.331	7.542	17.000		Loaf goal				자동 대기	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-owed-next.png
+2436x1125	lane-owed-off	1.150	Dispatch	10	1	0	56.331	7.542	17.000		Cheese goal				자동 꺼짐	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-owed-off.png
+2436x1125	lane-owed-repeat	1.150	Dispatch	10	1	0	56.331	5.556	17.000		Cheese goal	자동 납품을 확인해요			자동 꺼짐	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-owed-repeat.png
+2436x1125	lane-owed-on	1.150	Dispatch	10	1	0	56.331	7.542	17.000		Loaf goal				자동 대기	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-owed-on.png
+2436x1125	lane-owed-preview	1.150	Target	6	1	0	56.331	7.542	17.000		Set target								-	interface/ui-shift-lane-owed-preview.png
+2436x1125	lane-owed-cancel	1.150	Dispatch	10	1	0	56.331	7.542	17.000		Loaf goal				자동 대기	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-owed-cancel.png
+2436x1125	lane-owed-saved	1.150	Dispatch	10	1	0	56.331	5.556	17.000		Cheese goal	식빵 목표 0→1개			자동 켜짐	자동 꺼짐	식빵 목표 1개	치즈빵 목표 3개	-	interface/ui-shift-lane-owed-saved.png
+2436x1125	lane-distinct	1.150	Street	5	0	0	56.331	5.220	17.000	지점 매출 0골드			역 앞점 / 자동 0/3	공원점 / 납품 0/5					-	interface/ui-shift-lane-distinct.png
+2436x1125	lane-distinct-next	1.150	Dispatch	10	1	0	56.331	7.542	17.000		Loaf goal				자동 켜짐	자동 꺼짐	식빵 목표 1개	치즈빵 목표 3개	-	interface/ui-shift-lane-distinct-next.png
+2436x1125	lane-debt	1.150	Street	5	0	0	56.331	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 440골드 부족					-	interface/ui-shift-lane-debt.png
+2436x1125	lane-debt-next	1.150	Contract	4	1	0	56.331	7.542	17.000		Track expansion								-	interface/ui-shift-lane-debt-next.png
+2436x1125	lane-empty	1.150	Street	5	0	0	56.331	5.220	17.000	치즈 마을			역 앞점 / 240골드 부족	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-empty.png
+2436x1125	lane-empty-next	1.150	Contract	4	1	0	56.331	7.542	17.000		Track expansion								-	interface/ui-shift-lane-empty-next.png
+2436x1125	lane-park	1.150	Street	5	0	0	56.331	5.220	17.000	치즈 마을			역 앞점 / 증축 필요	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-park.png
+2436x1125	lane-park-next	1.150	Growth	6	0	0	56.331	10.372	17.000	보유 1,345골드									-	interface/ui-shift-lane-park-next.png
+2436x1125	lane-start	1.150	Street	5	0	0	56.331	5.220	17.000	치즈 마을			역 앞점 / 증축 필요	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-start.png
+2436x1125	lane-start-next	1.150	Contract	4	1	0	56.331	7.542	17.000		Confirm growth								-	interface/ui-shift-lane-start-next.png
+2436x1125	lane-staff	1.150	Street	5	0	0	56.331	5.220	17.000	치즈 마을			역 앞점 / 알바 채용	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-staff.png
+2436x1125	lane-staff-next	1.150	Contract	4	1	0	56.331	7.542	17.000		Confirm growth								-	interface/ui-shift-lane-staff-next.png
+2436x1125	lane-ready	1.150	Street	5	0	0	56.331	5.220	17.000	치즈 마을			역 앞점 / 240골드	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-ready.png
+2436x1125	lane-ready-next	1.150	Contract	4	1	0	56.331	7.542	17.000		Confirm growth								-	interface/ui-shift-lane-ready-next.png
+2436x1125	lane-short	1.150	Street	5	0	0	56.331	5.220	17.000	치즈 마을			역 앞점 / 10골드 부족	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-short.png
+2436x1125	lane-short-next	1.150	Contract	4	1	0	56.331	7.542	17.000		Track expansion								-	interface/ui-shift-lane-short-next.png
+2436x1125	lane-later	1.150	Street	5	0	0	56.331	5.220	17.000	치즈 마을			역 앞점 / 내일 출점	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-later.png
+2436x1125	lane-later-next	1.150	Contract	4	1	0	56.331	7.542	17.000		Track expansion								-	interface/ui-shift-lane-later-next.png
+2436x1125	lane-next	1.150	Street	5	0	0	56.331	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 증축 필요					-	interface/ui-shift-lane-next.png
+2436x1125	lane-next-next	1.150	Contract	4	1	0	56.331	7.542	17.000		Confirm growth								-	interface/ui-shift-lane-next-next.png
+2436x1125	lane-hiring	1.150	Street	5	0	0	56.331	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 알바 채용					-	interface/ui-shift-lane-hiring.png
+2436x1125	lane-hiring-next	1.150	Contract	4	1	0	56.331	7.542	17.000		Confirm growth								-	interface/ui-shift-lane-hiring-next.png
+2436x1125	lane-open	1.150	Street	5	0	0	56.331	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 440골드					-	interface/ui-shift-lane-open.png
+2436x1125	lane-open-next	1.150	Contract	4	1	0	56.331	7.542	17.000		Confirm growth								-	interface/ui-shift-lane-open-next.png
+2436x1125	lane-pair	1.150	Street	5	0	0	56.331	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 납품 0/5					-	interface/ui-shift-lane-pair.png
+2436x1125	lane-pair-next	1.150	Dispatch	10	1	0	56.331	7.542	17.000		Loaf goal				자동 꺼짐	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-pair-next.png
+2436x1125	lane-mixed	1.150	Street	5	0	0	56.331	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/2	공원점 / 대기 0/4					-	interface/ui-shift-lane-mixed.png
+2436x1125	lane-mixed-next	1.150	Dispatch	9	1	0	56.331	7.542	17.000		Loaf goal				자동 꺼짐	자동 대기	크루아상 목표 2개		-	interface/ui-shift-lane-mixed-next.png
+2436x1125	lane-some	1.150	Street	5	0	0	56.331	5.220	17.000	지점 매출 35골드			역 앞점 / 납품 1/3	공원점 / 납품 2/5					-	interface/ui-shift-lane-some.png
+2436x1125	lane-some-next	1.150	Dispatch	9	1	0	56.331	7.542	17.000		Loaf goal				자동 꺼짐	자동 꺼짐	치즈빵 목표 3개		-	interface/ui-shift-lane-some-next.png
+2436x1125	lane-some-sent	1.150	Dispatch	9	1	0	56.331	5.556	17.000		Loaf goal	역 앞점 · 치즈빵 한 개 +11골드			자동 꺼짐	자동 꺼짐	치즈빵 목표 3개		-	interface/ui-shift-lane-some-sent.png
+2436x1125	lane-done	1.150	Street	5	0	0	56.331	5.220	17.000	지점 매출 57골드			역 앞점 / 완료 3/3	공원점 / 납품 2/5					-	interface/ui-shift-lane-done.png
+2436x1125	lane-done-next	1.150	Dispatch	9	1	0	56.331	7.542	17.000		Loaf goal				자동 꺼짐	자동 꺼짐	치즈빵 목표 3개		-	interface/ui-shift-lane-done-next.png
+2436x1125	lane-full	1.150	Street	5	0	0	56.331	5.220	17.000	지점 매출 93골드			역 앞점 / 완료 3/3	공원점 / 완료 5/5					-	interface/ui-shift-lane-full.png
+2436x1125	lane-full-next	1.150	Dispatch	9	1	0	56.331	7.542	17.000		Loaf goal				자동 꺼짐	자동 꺼짐	치즈빵 목표 3개		-	interface/ui-shift-lane-full-next.png
+2556x1179	lane-prior	1.206	Street	5	0	0	56.258	5.220	17.000	지점 매출 1,149골드			역 앞점 / 완료 3/3	공원점 / 완료 5/5					-	interface/ui-shift-lane-prior.png
+2556x1179	lane-prior-next	1.206	Dispatch	10	1	0	56.258	7.542	17.000		Cheese goal				자동 꺼짐	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-prior-next.png
+2556x1179	lane-three	1.206	Street	5	0	0	56.258	5.220	17.000	지점 매출 886골드			역 앞점 / 납품 2/3	공원점 / 납품 4/5					-	interface/ui-shift-lane-three.png
+2556x1179	lane-three-next	1.206	Dispatch	10	1	0	56.258	7.542	17.000		Cheese goal				자동 꺼짐	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-three-next.png
+2556x1179	lane-active	1.206	Street	5	0	0	56.258	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 자동 0/2					-	interface/ui-shift-lane-active.png
+2556x1179	lane-active-next	1.206	Dispatch	10	1	0	56.258	7.542	17.000		Cheese goal				자동 꺼짐	자동 켜짐	식빵 목표 0개	멜론빵 목표 1개	-	interface/ui-shift-lane-active-next.png
+2556x1179	lane-active-off	1.206	Dispatch	10	1	0	56.258	7.542	17.000		Cheese goal				자동 꺼짐	자동 꺼짐	식빵 목표 0개	멜론빵 목표 1개	-	interface/ui-shift-lane-active-off.png
+2556x1179	lane-active-repeat	1.206	Dispatch	10	1	0	56.258	5.556	17.000		Cheese goal	자동 납품을 확인해요			자동 꺼짐	자동 꺼짐	식빵 목표 0개	멜론빵 목표 1개	-	interface/ui-shift-lane-active-repeat.png
+2556x1179	lane-active-on	1.206	Dispatch	10	1	0	56.258	7.542	17.000		Cheese goal				자동 꺼짐	자동 켜짐	식빵 목표 0개	멜론빵 목표 1개	-	interface/ui-shift-lane-active-on.png
+2556x1179	lane-pending	1.206	Street	5	0	0	56.258	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 대기 0/2					-	interface/ui-shift-lane-pending.png
+2556x1179	lane-pending-next	1.206	Dispatch	10	1	0	56.258	7.542	17.000		Cheese goal				자동 꺼짐	자동 대기	식빵 목표 0개	멜론빵 목표 0개	-	interface/ui-shift-lane-pending-next.png
+2556x1179	lane-pending-off	1.206	Dispatch	10	1	0	56.258	7.542	17.000		Cheese goal				자동 꺼짐	자동 꺼짐	식빵 목표 0개	멜론빵 목표 0개	-	interface/ui-shift-lane-pending-off.png
+2556x1179	lane-pending-repeat	1.206	Dispatch	10	1	0	56.258	5.556	17.000		Cheese goal	자동 납품을 확인해요			자동 꺼짐	자동 꺼짐	식빵 목표 0개	멜론빵 목표 0개	-	interface/ui-shift-lane-pending-repeat.png
+2556x1179	lane-pending-on	1.206	Dispatch	10	1	0	56.258	7.542	17.000		Cheese goal				자동 꺼짐	자동 대기	식빵 목표 0개	멜론빵 목표 0개	-	interface/ui-shift-lane-pending-on.png
+2556x1179	lane-pending-preview	1.206	Target	6	1	0	56.258	7.542	17.000		Set target								-	interface/ui-shift-lane-pending-preview.png
+2556x1179	lane-pending-cancel	1.206	Dispatch	10	1	0	56.258	7.542	17.000		Cheese goal				자동 꺼짐	자동 대기	식빵 목표 0개	멜론빵 목표 0개	-	interface/ui-shift-lane-pending-cancel.png
+2556x1179	lane-pending-saved	1.206	Dispatch	10	1	0	56.258	5.556	17.000		Cheese goal	멜론빵 목표 0→1개			자동 꺼짐	자동 켜짐	식빵 목표 0개	멜론빵 목표 1개	-	interface/ui-shift-lane-pending-saved.png
+2556x1179	lane-quiet	1.206	Street	5	0	0	56.258	5.220	17.000	지점 매출 0골드			역 앞점 / 대기 0/3	공원점 / 자동 0/5					-	interface/ui-shift-lane-quiet.png
+2556x1179	lane-quiet-next	1.206	Dispatch	10	1	0	56.258	7.542	17.000		Loaf goal				자동 대기	자동 켜짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-quiet-next.png
+2556x1179	lane-quiet-off	1.206	Dispatch	10	1	0	56.258	7.542	17.000		Cheese goal				자동 꺼짐	자동 켜짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-quiet-off.png
+2556x1179	lane-quiet-repeat	1.206	Dispatch	10	1	0	56.258	5.556	17.000		Cheese goal	자동 납품을 확인해요			자동 꺼짐	자동 켜짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-quiet-repeat.png
+2556x1179	lane-quiet-on	1.206	Dispatch	10	1	0	56.258	7.542	17.000		Loaf goal				자동 대기	자동 켜짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-quiet-on.png
+2556x1179	lane-owed	1.206	Street	5	0	0	56.258	5.220	17.000	지점 매출 0골드			역 앞점 / 대기 0/3	공원점 / 납품 0/5					-	interface/ui-shift-lane-owed.png
+2556x1179	lane-owed-next	1.206	Dispatch	10	1	0	56.258	7.542	17.000		Loaf goal				자동 대기	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-owed-next.png
+2556x1179	lane-owed-off	1.206	Dispatch	10	1	0	56.258	7.542	17.000		Cheese goal				자동 꺼짐	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-owed-off.png
+2556x1179	lane-owed-repeat	1.206	Dispatch	10	1	0	56.258	5.556	17.000		Cheese goal	자동 납품을 확인해요			자동 꺼짐	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-owed-repeat.png
+2556x1179	lane-owed-on	1.206	Dispatch	10	1	0	56.258	7.542	17.000		Loaf goal				자동 대기	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-owed-on.png
+2556x1179	lane-owed-preview	1.206	Target	6	1	0	56.258	7.542	17.000		Set target								-	interface/ui-shift-lane-owed-preview.png
+2556x1179	lane-owed-cancel	1.206	Dispatch	10	1	0	56.258	7.542	17.000		Loaf goal				자동 대기	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-owed-cancel.png
+2556x1179	lane-owed-saved	1.206	Dispatch	10	1	0	56.258	5.556	17.000		Cheese goal	식빵 목표 0→1개			자동 켜짐	자동 꺼짐	식빵 목표 1개	치즈빵 목표 3개	-	interface/ui-shift-lane-owed-saved.png
+2556x1179	lane-distinct	1.206	Street	5	0	0	56.258	5.220	17.000	지점 매출 0골드			역 앞점 / 자동 0/3	공원점 / 납품 0/5					-	interface/ui-shift-lane-distinct.png
+2556x1179	lane-distinct-next	1.206	Dispatch	10	1	0	56.258	7.542	17.000		Loaf goal				자동 켜짐	자동 꺼짐	식빵 목표 1개	치즈빵 목표 3개	-	interface/ui-shift-lane-distinct-next.png
+2556x1179	lane-debt	1.206	Street	5	0	0	56.258	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 440골드 부족					-	interface/ui-shift-lane-debt.png
+2556x1179	lane-debt-next	1.206	Contract	4	1	0	56.258	7.542	17.000		Track expansion								-	interface/ui-shift-lane-debt-next.png
+2556x1179	lane-empty	1.206	Street	5	0	0	56.258	5.220	17.000	치즈 마을			역 앞점 / 240골드 부족	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-empty.png
+2556x1179	lane-empty-next	1.206	Contract	4	1	0	56.258	7.542	17.000		Track expansion								-	interface/ui-shift-lane-empty-next.png
+2556x1179	lane-park	1.206	Street	5	0	0	56.258	5.220	17.000	치즈 마을			역 앞점 / 증축 필요	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-park.png
+2556x1179	lane-park-next	1.206	Growth	6	0	0	56.258	10.372	17.000	보유 1,345골드									-	interface/ui-shift-lane-park-next.png
+2556x1179	lane-start	1.206	Street	5	0	0	56.258	5.220	17.000	치즈 마을			역 앞점 / 증축 필요	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-start.png
+2556x1179	lane-start-next	1.206	Contract	4	1	0	56.258	7.542	17.000		Confirm growth								-	interface/ui-shift-lane-start-next.png
+2556x1179	lane-staff	1.206	Street	5	0	0	56.258	5.220	17.000	치즈 마을			역 앞점 / 알바 채용	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-staff.png
+2556x1179	lane-staff-next	1.206	Contract	4	1	0	56.258	7.542	17.000		Confirm growth								-	interface/ui-shift-lane-staff-next.png
+2556x1179	lane-ready	1.206	Street	5	0	0	56.258	5.220	17.000	치즈 마을			역 앞점 / 240골드	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-ready.png
+2556x1179	lane-ready-next	1.206	Contract	4	1	0	56.258	7.542	17.000		Confirm growth								-	interface/ui-shift-lane-ready-next.png
+2556x1179	lane-short	1.206	Street	5	0	0	56.258	5.220	17.000	치즈 마을			역 앞점 / 10골드 부족	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-short.png
+2556x1179	lane-short-next	1.206	Contract	4	1	0	56.258	7.542	17.000		Track expansion								-	interface/ui-shift-lane-short-next.png
+2556x1179	lane-later	1.206	Street	5	0	0	56.258	5.220	17.000	치즈 마을			역 앞점 / 내일 출점	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-later.png
+2556x1179	lane-later-next	1.206	Contract	4	1	0	56.258	7.542	17.000		Track expansion								-	interface/ui-shift-lane-later-next.png
+2556x1179	lane-next	1.206	Street	5	0	0	56.258	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 증축 필요					-	interface/ui-shift-lane-next.png
+2556x1179	lane-next-next	1.206	Contract	4	1	0	56.258	7.542	17.000		Confirm growth								-	interface/ui-shift-lane-next-next.png
+2556x1179	lane-hiring	1.206	Street	5	0	0	56.258	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 알바 채용					-	interface/ui-shift-lane-hiring.png
+2556x1179	lane-hiring-next	1.206	Contract	4	1	0	56.258	7.542	17.000		Confirm growth								-	interface/ui-shift-lane-hiring-next.png
+2556x1179	lane-open	1.206	Street	5	0	0	56.258	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 440골드					-	interface/ui-shift-lane-open.png
+2556x1179	lane-open-next	1.206	Contract	4	1	0	56.258	7.542	17.000		Confirm growth								-	interface/ui-shift-lane-open-next.png
+2556x1179	lane-pair	1.206	Street	5	0	0	56.258	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 납품 0/5					-	interface/ui-shift-lane-pair.png
+2556x1179	lane-pair-next	1.206	Dispatch	10	1	0	56.258	7.542	17.000		Loaf goal				자동 꺼짐	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-pair-next.png
+2556x1179	lane-mixed	1.206	Street	5	0	0	56.258	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/2	공원점 / 대기 0/4					-	interface/ui-shift-lane-mixed.png
+2556x1179	lane-mixed-next	1.206	Dispatch	9	1	0	56.258	7.542	17.000		Loaf goal				자동 꺼짐	자동 대기	크루아상 목표 2개		-	interface/ui-shift-lane-mixed-next.png
+2556x1179	lane-some	1.206	Street	5	0	0	56.258	5.220	17.000	지점 매출 35골드			역 앞점 / 납품 1/3	공원점 / 납품 2/5					-	interface/ui-shift-lane-some.png
+2556x1179	lane-some-next	1.206	Dispatch	9	1	0	56.258	7.542	17.000		Loaf goal				자동 꺼짐	자동 꺼짐	치즈빵 목표 3개		-	interface/ui-shift-lane-some-next.png
+2556x1179	lane-some-sent	1.206	Dispatch	9	1	0	56.258	5.556	17.000		Loaf goal	역 앞점 · 치즈빵 한 개 +11골드			자동 꺼짐	자동 꺼짐	치즈빵 목표 3개		-	interface/ui-shift-lane-some-sent.png
+2556x1179	lane-done	1.206	Street	5	0	0	56.258	5.220	17.000	지점 매출 57골드			역 앞점 / 완료 3/3	공원점 / 납품 2/5					-	interface/ui-shift-lane-done.png
+2556x1179	lane-done-next	1.206	Dispatch	9	1	0	56.258	7.542	17.000		Loaf goal				자동 꺼짐	자동 꺼짐	치즈빵 목표 3개		-	interface/ui-shift-lane-done-next.png
+2556x1179	lane-full	1.206	Street	5	0	0	56.258	5.220	17.000	지점 매출 93골드			역 앞점 / 완료 3/3	공원점 / 완료 5/5					-	interface/ui-shift-lane-full.png
+2556x1179	lane-full-next	1.206	Dispatch	9	1	0	56.258	7.542	17.000		Loaf goal				자동 꺼짐	자동 꺼짐	치즈빵 목표 3개		-	interface/ui-shift-lane-full-next.png
+2622x1206	lane-prior	1.235	Street	5	0	0	56.393	5.220	17.000	지점 매출 1,149골드			역 앞점 / 완료 3/3	공원점 / 완료 5/5					-	interface/ui-shift-lane-prior.png
+2622x1206	lane-prior-next	1.235	Dispatch	10	1	0	56.393	7.542	17.000		Cheese goal				자동 꺼짐	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-prior-next.png
+2622x1206	lane-three	1.235	Street	5	0	0	56.393	5.220	17.000	지점 매출 886골드			역 앞점 / 납품 2/3	공원점 / 납품 4/5					-	interface/ui-shift-lane-three.png
+2622x1206	lane-three-next	1.235	Dispatch	10	1	0	56.393	7.542	17.000		Cheese goal				자동 꺼짐	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-three-next.png
+2622x1206	lane-active	1.235	Street	5	0	0	56.393	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 자동 0/2					-	interface/ui-shift-lane-active.png
+2622x1206	lane-active-next	1.235	Dispatch	10	1	0	56.393	7.542	17.000		Cheese goal				자동 꺼짐	자동 켜짐	식빵 목표 0개	멜론빵 목표 1개	-	interface/ui-shift-lane-active-next.png
+2622x1206	lane-active-off	1.235	Dispatch	10	1	0	56.393	7.542	17.000		Cheese goal				자동 꺼짐	자동 꺼짐	식빵 목표 0개	멜론빵 목표 1개	-	interface/ui-shift-lane-active-off.png
+2622x1206	lane-active-repeat	1.235	Dispatch	10	1	0	56.393	5.556	17.000		Cheese goal	자동 납품을 확인해요			자동 꺼짐	자동 꺼짐	식빵 목표 0개	멜론빵 목표 1개	-	interface/ui-shift-lane-active-repeat.png
+2622x1206	lane-active-on	1.235	Dispatch	10	1	0	56.393	7.542	17.000		Cheese goal				자동 꺼짐	자동 켜짐	식빵 목표 0개	멜론빵 목표 1개	-	interface/ui-shift-lane-active-on.png
+2622x1206	lane-pending	1.235	Street	5	0	0	56.393	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 대기 0/2					-	interface/ui-shift-lane-pending.png
+2622x1206	lane-pending-next	1.235	Dispatch	10	1	0	56.393	7.542	17.000		Cheese goal				자동 꺼짐	자동 대기	식빵 목표 0개	멜론빵 목표 0개	-	interface/ui-shift-lane-pending-next.png
+2622x1206	lane-pending-off	1.235	Dispatch	10	1	0	56.393	7.542	17.000		Cheese goal				자동 꺼짐	자동 꺼짐	식빵 목표 0개	멜론빵 목표 0개	-	interface/ui-shift-lane-pending-off.png
+2622x1206	lane-pending-repeat	1.235	Dispatch	10	1	0	56.393	5.556	17.000		Cheese goal	자동 납품을 확인해요			자동 꺼짐	자동 꺼짐	식빵 목표 0개	멜론빵 목표 0개	-	interface/ui-shift-lane-pending-repeat.png
+2622x1206	lane-pending-on	1.235	Dispatch	10	1	0	56.393	7.542	17.000		Cheese goal				자동 꺼짐	자동 대기	식빵 목표 0개	멜론빵 목표 0개	-	interface/ui-shift-lane-pending-on.png
+2622x1206	lane-pending-preview	1.235	Target	6	1	0	56.393	7.542	17.000		Set target								-	interface/ui-shift-lane-pending-preview.png
+2622x1206	lane-pending-cancel	1.235	Dispatch	10	1	0	56.393	7.542	17.000		Cheese goal				자동 꺼짐	자동 대기	식빵 목표 0개	멜론빵 목표 0개	-	interface/ui-shift-lane-pending-cancel.png
+2622x1206	lane-pending-saved	1.235	Dispatch	10	1	0	56.393	5.556	17.000		Cheese goal	멜론빵 목표 0→1개			자동 꺼짐	자동 켜짐	식빵 목표 0개	멜론빵 목표 1개	-	interface/ui-shift-lane-pending-saved.png
+2622x1206	lane-quiet	1.235	Street	5	0	0	56.393	5.220	17.000	지점 매출 0골드			역 앞점 / 대기 0/3	공원점 / 자동 0/5					-	interface/ui-shift-lane-quiet.png
+2622x1206	lane-quiet-next	1.235	Dispatch	10	1	0	56.393	7.542	17.000		Loaf goal				자동 대기	자동 켜짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-quiet-next.png
+2622x1206	lane-quiet-off	1.235	Dispatch	10	1	0	56.393	7.542	17.000		Cheese goal				자동 꺼짐	자동 켜짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-quiet-off.png
+2622x1206	lane-quiet-repeat	1.235	Dispatch	10	1	0	56.393	5.556	17.000		Cheese goal	자동 납품을 확인해요			자동 꺼짐	자동 켜짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-quiet-repeat.png
+2622x1206	lane-quiet-on	1.235	Dispatch	10	1	0	56.393	7.542	17.000		Loaf goal				자동 대기	자동 켜짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-quiet-on.png
+2622x1206	lane-owed	1.235	Street	5	0	0	56.393	5.220	17.000	지점 매출 0골드			역 앞점 / 대기 0/3	공원점 / 납품 0/5					-	interface/ui-shift-lane-owed.png
+2622x1206	lane-owed-next	1.235	Dispatch	10	1	0	56.393	7.542	17.000		Loaf goal				자동 대기	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-owed-next.png
+2622x1206	lane-owed-off	1.235	Dispatch	10	1	0	56.393	7.542	17.000		Cheese goal				자동 꺼짐	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-owed-off.png
+2622x1206	lane-owed-repeat	1.235	Dispatch	10	1	0	56.393	5.556	17.000		Cheese goal	자동 납품을 확인해요			자동 꺼짐	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-owed-repeat.png
+2622x1206	lane-owed-on	1.235	Dispatch	10	1	0	56.393	7.542	17.000		Loaf goal				자동 대기	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-owed-on.png
+2622x1206	lane-owed-preview	1.235	Target	6	1	0	56.393	7.542	17.000		Set target								-	interface/ui-shift-lane-owed-preview.png
+2622x1206	lane-owed-cancel	1.235	Dispatch	10	1	0	56.393	7.542	17.000		Loaf goal				자동 대기	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-owed-cancel.png
+2622x1206	lane-owed-saved	1.235	Dispatch	10	1	0	56.393	5.556	17.000		Cheese goal	식빵 목표 0→1개			자동 켜짐	자동 꺼짐	식빵 목표 1개	치즈빵 목표 3개	-	interface/ui-shift-lane-owed-saved.png
+2622x1206	lane-distinct	1.235	Street	5	0	0	56.393	5.220	17.000	지점 매출 0골드			역 앞점 / 자동 0/3	공원점 / 납품 0/5					-	interface/ui-shift-lane-distinct.png
+2622x1206	lane-distinct-next	1.235	Dispatch	10	1	0	56.393	7.542	17.000		Loaf goal				자동 켜짐	자동 꺼짐	식빵 목표 1개	치즈빵 목표 3개	-	interface/ui-shift-lane-distinct-next.png
+2622x1206	lane-debt	1.235	Street	5	0	0	56.393	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 440골드 부족					-	interface/ui-shift-lane-debt.png
+2622x1206	lane-debt-next	1.235	Contract	4	1	0	56.393	7.542	17.000		Track expansion								-	interface/ui-shift-lane-debt-next.png
+2622x1206	lane-empty	1.235	Street	5	0	0	56.393	5.220	17.000	치즈 마을			역 앞점 / 240골드 부족	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-empty.png
+2622x1206	lane-empty-next	1.235	Contract	4	1	0	56.393	7.542	17.000		Track expansion								-	interface/ui-shift-lane-empty-next.png
+2622x1206	lane-park	1.235	Street	5	0	0	56.393	5.220	17.000	치즈 마을			역 앞점 / 증축 필요	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-park.png
+2622x1206	lane-park-next	1.235	Growth	6	0	0	56.393	10.372	17.000	보유 1,345골드									-	interface/ui-shift-lane-park-next.png
+2622x1206	lane-start	1.235	Street	5	0	0	56.393	5.220	17.000	치즈 마을			역 앞점 / 증축 필요	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-start.png
+2622x1206	lane-start-next	1.235	Contract	4	1	0	56.393	7.542	17.000		Confirm growth								-	interface/ui-shift-lane-start-next.png
+2622x1206	lane-staff	1.235	Street	5	0	0	56.393	5.220	17.000	치즈 마을			역 앞점 / 알바 채용	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-staff.png
+2622x1206	lane-staff-next	1.235	Contract	4	1	0	56.393	7.542	17.000		Confirm growth								-	interface/ui-shift-lane-staff-next.png
+2622x1206	lane-ready	1.235	Street	5	0	0	56.393	5.220	17.000	치즈 마을			역 앞점 / 240골드	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-ready.png
+2622x1206	lane-ready-next	1.235	Contract	4	1	0	56.393	7.542	17.000		Confirm growth								-	interface/ui-shift-lane-ready-next.png
+2622x1206	lane-short	1.235	Street	5	0	0	56.393	5.220	17.000	치즈 마을			역 앞점 / 10골드 부족	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-short.png
+2622x1206	lane-short-next	1.235	Contract	4	1	0	56.393	7.542	17.000		Track expansion								-	interface/ui-shift-lane-short-next.png
+2622x1206	lane-later	1.235	Street	5	0	0	56.393	5.220	17.000	치즈 마을			역 앞점 / 내일 출점	공원점 / 역 앞점 먼저					-	interface/ui-shift-lane-later.png
+2622x1206	lane-later-next	1.235	Contract	4	1	0	56.393	7.542	17.000		Track expansion								-	interface/ui-shift-lane-later-next.png
+2622x1206	lane-next	1.235	Street	5	0	0	56.393	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 증축 필요					-	interface/ui-shift-lane-next.png
+2622x1206	lane-next-next	1.235	Contract	4	1	0	56.393	7.542	17.000		Confirm growth								-	interface/ui-shift-lane-next-next.png
+2622x1206	lane-hiring	1.235	Street	5	0	0	56.393	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 알바 채용					-	interface/ui-shift-lane-hiring.png
+2622x1206	lane-hiring-next	1.235	Contract	4	1	0	56.393	7.542	17.000		Confirm growth								-	interface/ui-shift-lane-hiring-next.png
+2622x1206	lane-open	1.235	Street	5	0	0	56.393	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 440골드					-	interface/ui-shift-lane-open.png
+2622x1206	lane-open-next	1.235	Contract	4	1	0	56.393	7.542	17.000		Confirm growth								-	interface/ui-shift-lane-open-next.png
+2622x1206	lane-pair	1.235	Street	5	0	0	56.393	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/3	공원점 / 납품 0/5					-	interface/ui-shift-lane-pair.png
+2622x1206	lane-pair-next	1.235	Dispatch	10	1	0	56.393	7.542	17.000		Loaf goal				자동 꺼짐	자동 꺼짐	식빵 목표 0개	치즈빵 목표 3개	-	interface/ui-shift-lane-pair-next.png
+2622x1206	lane-mixed	1.235	Street	5	0	0	56.393	5.220	17.000	지점 매출 0골드			역 앞점 / 납품 0/2	공원점 / 대기 0/4					-	interface/ui-shift-lane-mixed.png
+2622x1206	lane-mixed-next	1.235	Dispatch	9	1	0	56.393	7.542	17.000		Loaf goal				자동 꺼짐	자동 대기	크루아상 목표 2개		-	interface/ui-shift-lane-mixed-next.png
+2622x1206	lane-some	1.235	Street	5	0	0	56.393	5.220	17.000	지점 매출 35골드			역 앞점 / 납품 1/3	공원점 / 납품 2/5					-	interface/ui-shift-lane-some.png
+2622x1206	lane-some-next	1.235	Dispatch	9	1	0	56.393	7.542	17.000		Loaf goal				자동 꺼짐	자동 꺼짐	치즈빵 목표 3개		-	interface/ui-shift-lane-some-next.png
+2622x1206	lane-some-sent	1.235	Dispatch	9	1	0	56.393	5.556	17.000		Loaf goal	역 앞점 · 치즈빵 한 개 +11골드			자동 꺼짐	자동 꺼짐	치즈빵 목표 3개		-	interface/ui-shift-lane-some-sent.png
+2622x1206	lane-done	1.235	Street	5	0	0	56.393	5.220	17.000	지점 매출 57골드			역 앞점 / 완료 3/3	공원점 / 납품 2/5					-	interface/ui-shift-lane-done.png
+2622x1206	lane-done-next	1.235	Dispatch	9	1	0	56.393	7.542	17.000		Loaf goal				자동 꺼짐	자동 꺼짐	치즈빵 목표 3개		-	interface/ui-shift-lane-done-next.png
+2622x1206	lane-full	1.235	Street	5	0	0	56.393	5.220	17.000	지점 매출 93골드			역 앞점 / 완료 3/3	공원점 / 완료 5/5					-	interface/ui-shift-lane-full.png
+2622x1206	lane-full-next	1.235	Dispatch	9	1	0	56.393	7.542	17.000		Loaf goal				자동 꺼짐	자동 꺼짐	치즈빵 목표 3개		-	interface/ui-shift-lane-full-next.png

@@ -1,0 +1,121 @@
+screen	example	page	checked	labelA	labelB	focus	left	right	gap
+568x320	compare-price	Compare	1	13골드 유지	10골드로 복구	Change	Secondary	Primary	5.033
+568x320	compare-none	Compare	1	29골드 유지	18골드로 복구	Neither	Secondary	Secondary	5.033
+568x320	compare-tomorrow	Compare	1	13골드 유지	10골드로 복구	Change	Secondary	Primary	5.033
+568x320	compare-menu	Compare	1	지금 메뉴 유지	치즈빵 다시 올리기	Change	Secondary	Primary	5.033
+568x320	compare-short	Compare	1	지금 메뉴 유지	기본 메뉴로 복구	Keep	Primary	Secondary	5.033
+568x320	compare-filled	Compare	1	지금 메뉴 유지	기본 메뉴로 복구	Change	Secondary	Primary	5.033
+568x320	discount-only	Deal	0	이번만 깎기	바꿔서 팔기	Neither	Secondary	Secondary	5.033
+568x320	discount-repeat	Deal	0	이번만 깎기	바꿔서 팔기	Change	Secondary	Primary	5.033
+568x320	discount-follow	Reaction	0	10골드 유지	16골드로 복구	Neither	Secondary	Secondary	5.033
+568x320	discount-tomorrow	Deal	0	이번만 깎기	바꿔서 팔기	Change	Secondary	Primary	5.033
+640x360	compare-price	Compare	1	13골드 유지	10골드로 복구	Change	Secondary	Primary	5.666
+640x360	compare-none	Compare	1	29골드 유지	18골드로 복구	Neither	Secondary	Secondary	5.666
+640x360	compare-tomorrow	Compare	1	13골드 유지	10골드로 복구	Change	Secondary	Primary	5.666
+640x360	compare-menu	Compare	1	지금 메뉴 유지	치즈빵 다시 올리기	Change	Secondary	Primary	5.666
+640x360	compare-short	Compare	1	지금 메뉴 유지	기본 메뉴로 복구	Keep	Primary	Secondary	5.666
+640x360	compare-filled	Compare	1	지금 메뉴 유지	기본 메뉴로 복구	Change	Secondary	Primary	5.666
+640x360	discount-only	Deal	0	이번만 깎기	바꿔서 팔기	Neither	Secondary	Secondary	5.666
+640x360	discount-repeat	Deal	0	이번만 깎기	바꿔서 팔기	Change	Secondary	Primary	5.666
+640x360	discount-follow	Reaction	0	10골드 유지	16골드로 복구	Neither	Secondary	Secondary	5.666
+640x360	discount-tomorrow	Deal	0	이번만 깎기	바꿔서 팔기	Change	Secondary	Primary	5.666
+852x393	compare-price	Compare	1	13골드 유지	10골드로 복구	Change	Secondary	Primary	6.831
+852x393	compare-none	Compare	1	29골드 유지	18골드로 복구	Neither	Secondary	Secondary	6.831
+852x393	compare-tomorrow	Compare	1	13골드 유지	10골드로 복구	Change	Secondary	Primary	6.831
+852x393	compare-menu	Compare	1	지금 메뉴 유지	치즈빵 다시 올리기	Change	Secondary	Primary	6.831
+852x393	compare-short	Compare	1	지금 메뉴 유지	기본 메뉴로 복구	Keep	Primary	Secondary	6.831
+852x393	compare-filled	Compare	1	지금 메뉴 유지	기본 메뉴로 복구	Change	Secondary	Primary	6.831
+852x393	discount-only	Deal	0	이번만 깎기	바꿔서 팔기	Neither	Secondary	Secondary	6.831
+852x393	discount-repeat	Deal	0	이번만 깎기	바꿔서 팔기	Change	Secondary	Primary	6.831
+852x393	discount-follow	Reaction	0	10골드 유지	16골드로 복구	Neither	Secondary	Secondary	6.831
+852x393	discount-tomorrow	Deal	0	이번만 깎기	바꿔서 팔기	Change	Secondary	Primary	6.831
+1136x640	compare-price	Compare	1	13골드 유지	10골드로 복구	Change	Secondary	Primary	5.033
+1136x640	compare-none	Compare	1	29골드 유지	18골드로 복구	Neither	Secondary	Secondary	5.033
+1136x640	compare-tomorrow	Compare	1	13골드 유지	10골드로 복구	Change	Secondary	Primary	5.033
+1136x640	compare-menu	Compare	1	지금 메뉴 유지	치즈빵 다시 올리기	Change	Secondary	Primary	5.033
+1136x640	compare-short	Compare	1	지금 메뉴 유지	기본 메뉴로 복구	Keep	Primary	Secondary	5.033
+1136x640	compare-filled	Compare	1	지금 메뉴 유지	기본 메뉴로 복구	Change	Secondary	Primary	5.033
+1136x640	discount-only	Deal	0	이번만 깎기	바꿔서 팔기	Neither	Secondary	Secondary	5.033
+1136x640	discount-repeat	Deal	0	이번만 깎기	바꿔서 팔기	Change	Secondary	Primary	5.033
+1136x640	discount-follow	Reaction	0	10골드 유지	16골드로 복구	Neither	Secondary	Secondary	5.033
+1136x640	discount-tomorrow	Deal	0	이번만 깎기	바꿔서 팔기	Change	Secondary	Primary	5.033
+1334x750	compare-price	Compare	1	13골드 유지	10골드로 복구	Change	Secondary	Primary	5.904
+1334x750	compare-none	Compare	1	29골드 유지	18골드로 복구	Neither	Secondary	Secondary	5.904
+1334x750	compare-tomorrow	Compare	1	13골드 유지	10골드로 복구	Change	Secondary	Primary	5.904
+1334x750	compare-menu	Compare	1	지금 메뉴 유지	치즈빵 다시 올리기	Change	Secondary	Primary	5.904
+1334x750	compare-short	Compare	1	지금 메뉴 유지	기본 메뉴로 복구	Keep	Primary	Secondary	5.904
+1334x750	compare-filled	Compare	1	지금 메뉴 유지	기본 메뉴로 복구	Change	Secondary	Primary	5.904
+1334x750	discount-only	Deal	0	이번만 깎기	바꿔서 팔기	Neither	Secondary	Secondary	5.904
+1334x750	discount-repeat	Deal	0	이번만 깎기	바꿔서 팔기	Change	Secondary	Primary	5.904
+1334x750	discount-follow	Reaction	0	10골드 유지	16골드로 복구	Neither	Secondary	Secondary	5.904
+1334x750	discount-tomorrow	Deal	0	이번만 깎기	바꿔서 팔기	Change	Secondary	Primary	5.904
+1792x828	compare-price	Compare	1	13골드 유지	10골드로 복구	Change	Secondary	Primary	7.19
+1792x828	compare-none	Compare	1	29골드 유지	18골드로 복구	Neither	Secondary	Secondary	7.19
+1792x828	compare-tomorrow	Compare	1	13골드 유지	10골드로 복구	Change	Secondary	Primary	7.19
+1792x828	compare-menu	Compare	1	지금 메뉴 유지	치즈빵 다시 올리기	Change	Secondary	Primary	7.19
+1792x828	compare-short	Compare	1	지금 메뉴 유지	기본 메뉴로 복구	Keep	Primary	Secondary	7.19
+1792x828	compare-filled	Compare	1	지금 메뉴 유지	기본 메뉴로 복구	Change	Secondary	Primary	7.19
+1792x828	discount-only	Deal	0	이번만 깎기	바꿔서 팔기	Neither	Secondary	Secondary	7.19
+1792x828	discount-repeat	Deal	0	이번만 깎기	바꿔서 팔기	Change	Secondary	Primary	7.19
+1792x828	discount-follow	Reaction	0	10골드 유지	16골드로 복구	Neither	Secondary	Secondary	7.19
+1792x828	discount-tomorrow	Deal	0	이번만 깎기	바꿔서 팔기	Change	Secondary	Primary	7.19
+1920x1080	compare-price	Compare	1	13골드 유지	10골드로 복구	Change	Secondary	Primary	17.0
+1920x1080	compare-none	Compare	1	29골드 유지	18골드로 복구	Neither	Secondary	Secondary	17.0
+1920x1080	compare-tomorrow	Compare	1	13골드 유지	10골드로 복구	Change	Secondary	Primary	17.0
+1920x1080	compare-menu	Compare	1	지금 메뉴 유지	치즈빵 다시 올리기	Change	Secondary	Primary	17.0
+1920x1080	compare-short	Compare	1	지금 메뉴 유지	기본 메뉴로 복구	Keep	Primary	Secondary	17.0
+1920x1080	compare-filled	Compare	1	지금 메뉴 유지	기본 메뉴로 복구	Change	Secondary	Primary	17.0
+1920x1080	discount-only	Deal	0	이번만 깎기	바꿔서 팔기	Neither	Secondary	Secondary	17.0
+1920x1080	discount-repeat	Deal	0	이번만 깎기	바꿔서 팔기	Change	Secondary	Primary	17.0
+1920x1080	discount-follow	Reaction	0	10골드 유지	16골드로 복구	Neither	Secondary	Secondary	17.0
+1920x1080	discount-tomorrow	Deal	0	이번만 깎기	바꿔서 팔기	Change	Secondary	Primary	17.0
+2340x1080	compare-price	Compare	1	13골드 유지	10골드로 복구	Change	Secondary	Primary	6.256
+2340x1080	compare-none	Compare	1	29골드 유지	18골드로 복구	Neither	Secondary	Secondary	6.256
+2340x1080	compare-tomorrow	Compare	1	13골드 유지	10골드로 복구	Change	Secondary	Primary	6.256
+2340x1080	compare-menu	Compare	1	지금 메뉴 유지	치즈빵 다시 올리기	Change	Secondary	Primary	6.256
+2340x1080	compare-short	Compare	1	지금 메뉴 유지	기본 메뉴로 복구	Keep	Primary	Secondary	6.256
+2340x1080	compare-filled	Compare	1	지금 메뉴 유지	기본 메뉴로 복구	Change	Secondary	Primary	6.256
+2340x1080	discount-only	Deal	0	이번만 깎기	바꿔서 팔기	Neither	Secondary	Secondary	6.256
+2340x1080	discount-repeat	Deal	0	이번만 깎기	바꿔서 팔기	Change	Secondary	Primary	6.256
+2340x1080	discount-follow	Reaction	0	10골드 유지	16골드로 복구	Neither	Secondary	Secondary	6.256
+2340x1080	discount-tomorrow	Deal	0	이번만 깎기	바꿔서 팔기	Change	Secondary	Primary	6.256
+2360x1640	compare-price	Compare	1	13골드 유지	10골드로 복구	Change	Secondary	Primary	11.613
+2360x1640	compare-none	Compare	1	29골드 유지	18골드로 복구	Neither	Secondary	Secondary	11.613
+2360x1640	compare-tomorrow	Compare	1	13골드 유지	10골드로 복구	Change	Secondary	Primary	11.613
+2360x1640	compare-menu	Compare	1	지금 메뉴 유지	치즈빵 다시 올리기	Change	Secondary	Primary	11.613
+2360x1640	compare-short	Compare	1	지금 메뉴 유지	기본 메뉴로 복구	Keep	Primary	Secondary	11.613
+2360x1640	compare-filled	Compare	1	지금 메뉴 유지	기본 메뉴로 복구	Change	Secondary	Primary	11.613
+2360x1640	discount-only	Deal	0	이번만 깎기	바꿔서 팔기	Neither	Secondary	Secondary	11.613
+2360x1640	discount-repeat	Deal	0	이번만 깎기	바꿔서 팔기	Change	Secondary	Primary	11.613
+2360x1640	discount-follow	Reaction	0	10골드 유지	16골드로 복구	Neither	Secondary	Secondary	11.613
+2360x1640	discount-tomorrow	Deal	0	이번만 깎기	바꿔서 팔기	Change	Secondary	Primary	11.613
+2436x1125	compare-price	Compare	1	13골드 유지	10골드로 복구	Change	Secondary	Primary	6.514
+2436x1125	compare-none	Compare	1	29골드 유지	18골드로 복구	Neither	Secondary	Secondary	6.514
+2436x1125	compare-tomorrow	Compare	1	13골드 유지	10골드로 복구	Change	Secondary	Primary	6.514
+2436x1125	compare-menu	Compare	1	지금 메뉴 유지	치즈빵 다시 올리기	Change	Secondary	Primary	6.514
+2436x1125	compare-short	Compare	1	지금 메뉴 유지	기본 메뉴로 복구	Keep	Primary	Secondary	6.514
+2436x1125	compare-filled	Compare	1	지금 메뉴 유지	기본 메뉴로 복구	Change	Secondary	Primary	6.514
+2436x1125	discount-only	Deal	0	이번만 깎기	바꿔서 팔기	Neither	Secondary	Secondary	6.514
+2436x1125	discount-repeat	Deal	0	이번만 깎기	바꿔서 팔기	Change	Secondary	Primary	6.514
+2436x1125	discount-follow	Reaction	0	10골드 유지	16골드로 복구	Neither	Secondary	Secondary	6.514
+2436x1125	discount-tomorrow	Deal	0	이번만 깎기	바꿔서 팔기	Change	Secondary	Primary	6.514
+2556x1179	compare-price	Compare	1	13골드 유지	10골드로 복구	Change	Secondary	Primary	6.831
+2556x1179	compare-none	Compare	1	29골드 유지	18골드로 복구	Neither	Secondary	Secondary	6.831
+2556x1179	compare-tomorrow	Compare	1	13골드 유지	10골드로 복구	Change	Secondary	Primary	6.831
+2556x1179	compare-menu	Compare	1	지금 메뉴 유지	치즈빵 다시 올리기	Change	Secondary	Primary	6.831
+2556x1179	compare-short	Compare	1	지금 메뉴 유지	기본 메뉴로 복구	Keep	Primary	Secondary	6.831
+2556x1179	compare-filled	Compare	1	지금 메뉴 유지	기본 메뉴로 복구	Change	Secondary	Primary	6.831
+2556x1179	discount-only	Deal	0	이번만 깎기	바꿔서 팔기	Neither	Secondary	Secondary	6.831
+2556x1179	discount-repeat	Deal	0	이번만 깎기	바꿔서 팔기	Change	Secondary	Primary	6.831
+2556x1179	discount-follow	Reaction	0	10골드 유지	16골드로 복구	Neither	Secondary	Secondary	6.831
+2556x1179	discount-tomorrow	Deal	0	이번만 깎기	바꿔서 팔기	Change	Secondary	Primary	6.831
+2622x1206	compare-price	Compare	1	13골드 유지	10골드로 복구	Change	Secondary	Primary	6.997
+2622x1206	compare-none	Compare	1	29골드 유지	18골드로 복구	Neither	Secondary	Secondary	6.997
+2622x1206	compare-tomorrow	Compare	1	13골드 유지	10골드로 복구	Change	Secondary	Primary	6.997
+2622x1206	compare-menu	Compare	1	지금 메뉴 유지	치즈빵 다시 올리기	Change	Secondary	Primary	6.997
+2622x1206	compare-short	Compare	1	지금 메뉴 유지	기본 메뉴로 복구	Keep	Primary	Secondary	6.997
+2622x1206	compare-filled	Compare	1	지금 메뉴 유지	기본 메뉴로 복구	Change	Secondary	Primary	6.997
+2622x1206	discount-only	Deal	0	이번만 깎기	바꿔서 팔기	Neither	Secondary	Secondary	6.997
+2622x1206	discount-repeat	Deal	0	이번만 깎기	바꿔서 팔기	Change	Secondary	Primary	6.997
+2622x1206	discount-follow	Reaction	0	10골드 유지	16골드로 복구	Neither	Secondary	Secondary	6.997
+2622x1206	discount-tomorrow	Deal	0	이번만 깎기	바꿔서 팔기	Change	Secondary	Primary	6.997

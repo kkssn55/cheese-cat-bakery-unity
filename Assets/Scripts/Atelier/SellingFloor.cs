@@ -8,7 +8,7 @@ namespace CheeseCat.Atelier
         // original illustration angled toward the lens. Never instantiate on each frame.
         sealed class Piece
         {
-            readonly Transform[] models = new Transform[9];
+            readonly Transform[] models = new Transform[ShopMenu.Slots];
             Transform current;
             public Bread Id { get; private set; }
             float factor;
@@ -50,19 +50,23 @@ namespace CheeseCat.Atelier
         readonly BakehouseView room;
         readonly WorkshopArt art;
         readonly ShopMotion pose;
-        readonly Transform tray, roll, dough, heart, bowl;
+        readonly Transform tray, roll, dough, heart, bowl, affection;
+        float petAge,petDuration;
+        public bool Pleased => petAge>0;
         readonly Transform[] embers = new Transform[7];
         readonly Piece[] shelf = new Piece[10];
         readonly Piece baked = new Piece(), purchase = new Piece();
+        readonly Piece delivery = new Piece();
+        readonly Transform deliveryTray;
         readonly Transform[] crumbs = new Transform[6];
         readonly Transform ingredient;
         readonly SpriteRenderer scoop, special;
         Bread featured;
         readonly Sprite[] supplies;
-        int customer = -1;
+        int customer = -1, visitDay, visitIndex;
         WorkPlace last;
         float setDown = 1;
-        readonly int[] expected = new int[9];
+        readonly int[] expected = new int[ShopMenu.Slots];
         readonly bool[] arrivals = new bool[10];
         Vector3 soldFrom;
         Vector3 from;
@@ -74,10 +78,13 @@ namespace CheeseCat.Atelier
             pose = new ShopMotion(room);
             for (int n=0; n<shelf.Length; n++) shelf[n] = new Piece();
             tray = room.Item("Tray");
+            deliveryTray = room.Item("Tray");
             bowl = room.MixingBowl(art.mixingBowl);
             roll = room.Item("Pin");
             dough = room.Item("Dough");
             heart = room.Item("Heart");
+            affection=room.Item("Heart");
+            affection.gameObject.SetActive(false);
             for (int n=0; n<embers.Length; n++) embers[n] = room.Item("Ember");
             for (int n=0; n<crumbs.Length; n++) crumbs[n] = room.Item("Grain");
             supplies = new[] { art.Tool("flour"),art.Tool("milk"),art.Tool("egg") };
@@ -154,12 +161,21 @@ namespace CheeseCat.Atelier
         void Shopper(BakeryBusiness s,float time)
         {
             var stage = s.Customer;
-            int next = stage==BuyerStep.None ? -1 : (s.Day-1+s.Completed-(stage==BuyerStep.Leaving ? 1 : 0))%room.Looks;
+            // Everyone moves up one place at each visit, also overnight, so a guest keeps their
+            // coat from the end of the line to the till. The served one has left by then.
+            int index = s.Completed-(stage==BuyerStep.Leaving ? 1 : 0);
+            int next = stage==BuyerStep.None ? -1 : customer<0 ? (s.Day-1+index)%room.Looks :
+                visitDay!=s.Day || visitIndex!=index ? (customer+1)%room.Looks : customer;
+            visitDay=s.Day;
+            visitIndex=index;
             if (customer != next)
             {
                 customer = next;
                 room.Guest(next);
             }
+            for (int place=1; place<GuestLine.Places; place++)
+                room.InLine(place,customer<0 || !s.Continuous ? default : GuestLine.At(place,s.LineTime),
+                    Mathf.Max(0,customer)+place,time);
             bool leaving = stage==BuyerStep.Leaving;
             bool sale = leaving && s.LastSale!=Bread.None;
             if (!sale)
@@ -175,16 +191,24 @@ namespace CheeseCat.Atelier
             float stride = Mathf.Clamp01(Mathf.Sin(Mathf.PI*atDoor)*2.7f);
             float heading = leaving ? Mathf.Lerp(62,188,Ease((elapsed-.045f)/.185f)) :
                 Mathf.Lerp(8,62,Ease((entering-.88f)/.12f));
-            float x = Mathf.Lerp(3.45f,WaitingLine.DoorX,atDoor);
-            float z = Mathf.Lerp(.99f,WaitingLine.DoorZ,atDoor);
+            float x = Mathf.Lerp(GuestLine.TillX,WaitingLine.DoorX,atDoor);
+            float z = Mathf.Lerp(GuestLine.TillZ,WaitingLine.DoorZ,atDoor);
             var guest = room.Visitor;
             float hello = sale ? Mathf.Max(0,Mathf.Sin(elapsed*17)) * look : 0;
+            float steps = leaving ? atDoor : 1-atDoor;
+            if (!leaving && s.Continuous)
+            {
+                var spot = GuestLine.At(0,s.VisitTime);
+                x=spot.X; z=spot.Z; heading=spot.Yaw; steps=spot.Steps; stride=spot.Pace;
+                // Still looking round as in the line, until they look up at the bread.
+                look=Mathf.Lerp(BakehouseView.Glance(customer,time)*(1-stride),1,look);
+            }
             guest.SetPositionAndRotation(BakehouseView.World(x,.018f,z),Quaternion.Euler(0,heading,0));
-            room.GuestRig(customer).Draw(time,leaving ? atDoor : 1-atDoor,look,stride,hello,
+            room.GuestRig(customer).Draw(BakehouseView.Rhythm(customer,time),steps,look,stride,hello,
                 sale ? Ease(elapsed*6) : 0);
             if (sale)
             {
-                float t = Ease(elapsed*5);
+                float t = Ease(elapsed*BakeryBusiness.Exit/320f);
                 var hands = guest.position + guest.forward*.345f + Vector3.up*.38f;
                 purchase.Place(room,art,s.LastSale,Arc(soldFrom,hands,t,.21f),
                     guest.rotation,.46f);
@@ -286,11 +310,60 @@ namespace CheeseCat.Atelier
                 Show(embers[i],oven+p,Quaternion.identity,1.42f*Mathf.Sin(t*Mathf.PI));
             }
         }
-        float doughAt;
-        public void Draw(ShopRun run,float time,float dt)
+        internal void Stroke(bool hold)
         {
-            pose.Draw(run,time,dt);
+            petAge=petDuration=hold ? 2.18f : .82f;
+        }
+
+        void Purr(float time,float dt)
+        {
+            if (petAge<=0) return;
+            petAge=Mathf.Max(0,petAge-dt);
+            if (petAge<=0) { affection.gameObject.SetActive(false); return; }
+            float t=1-petAge/petDuration;
+            float weight=Mathf.SmoothStep(0,1,Mathf.Min(t*8,(1-t)*5));
+            pose.Nuzzle(weight,time);
+            var centre=room.Baker.position+Vector3.up*(1.49f+.41f*t)+room.Camera.transform.right*.39f;
+            Show(affection,centre,room.Camera.transform.rotation,weight*(3.38f+Mathf.Sin(t*14)*.32f));
+        }
+
+        float doughAt;
+        public void Draw(ShopRun run,float time,float dt,bool portrait=false)
+        {
+            // Pose only the rig. The baker's route, oven timer and inventory
+            // stay frozen just as they do on other journal pages.
+            if (portrait)
+            {
+                room.Baker.SetPositionAndRotation(BakehouseView.World(0,.006f,1.1f),Quaternion.Euler(0,6,0));
+                room.Baker.localScale=Vector3.one*1.15f;
+                room.Pose.Play("Wave",.57f,.15f);
+            }
+            else pose.Draw(run,time,dt);
+            Purr(time,dt);
+            room.DrawTeam(run.Store,time,dt);
+            var load=run.Store.Delivery;
+            if (!load.Empty)
+            {
+                var p=room.HelperHands;
+                Show(deliveryTray,p,Quaternion.identity,.89f);
+                delivery.Place(room,art,load.bread,p+Vector3.up*.08f,Quaternion.identity,.43f);
+            }
+            else
+            {
+                deliveryTray.gameObject.SetActive(false);
+                delivery.Hide();
+            }
             Hands(run,time);
+            if (portrait)
+            {
+                bowl.gameObject.SetActive(false);
+                if (run.Store.Step==BakeStep.Dough || run.Store.Step==BakeStep.OnTray)
+                {
+                    tray.gameObject.SetActive(false);
+                    dough.gameObject.SetActive(false);
+                    baked.Hide();
+                }
+            }
             Shelves(run.Store,dt);
             Shopper(run.Store,time);
             room.Illuminate(time,run.Store.Step == BakeStep.InOven);

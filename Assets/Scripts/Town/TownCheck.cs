@@ -373,7 +373,8 @@ namespace CheeseCat.Atelier
                 yield break;
             }
             Debug.Log($"Town measurements {Screen.width} pieces={stage.Pieces} triangles={stage.Triangles} lens={worstLens:F3}px " +
-                $"blur-at-rest={still} blur-moving={drawn}/{moving} software-frame-ms={ms:F0} drawn-at-home={stage.Shown}");
+                $"blur-at-rest={still} blur-moving={drawn}/{moving} software-frame-ms={ms:F0} drawn-at-home={stage.Shown} " +
+                $"casters={stage.ShadowCasters}");
             Debug.Log($"Town complete {Screen.width} shots {shotCount}");
             Application.Quit(shotCount == Shots ? 0 : 1);
         }

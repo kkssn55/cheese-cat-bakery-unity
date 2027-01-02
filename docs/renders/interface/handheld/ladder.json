@@ -1,0 +1,8514 @@
+[
+  {
+    "event": "first-sale",
+    "cash": 35,
+    "sales": 10,
+    "opening": 40,
+    "purchases": 0,
+    "materials": 15,
+    "day": 1,
+    "completed": 1,
+    "automatic": true,
+    "stock": [
+      0,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "equipment": 0,
+    "step": 0,
+    "targets": [
+      0,
+      3,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "ticket": 0,
+    "sold": [
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "made": [
+      0,
+      3,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "batch": 0,
+    "count": 0,
+    "delivery": {
+      "bread": 0,
+      "count": 0,
+      "left": 0,
+      "duration": 0,
+      "age": 0
+    },
+    "clerkSales": 0,
+    "team": [
+      {
+        "duty": 0,
+        "tasks": 0,
+        "worked": 0
+      },
+      {
+        "duty": 0,
+        "tasks": 0,
+        "worked": 0
+      }
+    ],
+    "deliveries": 0,
+    "floor": 0,
+    "branches": 0,
+    "staff": 0,
+    "report": {
+      "bouquets": 0,
+      "teas": 0,
+      "cups": 0,
+      "tooDear": 0,
+      "empty": 0
+    },
+    "expanded": false,
+    "dining": {
+      "moreTables": false,
+      "sideOven": false,
+      "flowers": false,
+      "tea": false,
+      "style": 0,
+      "batch": {
+        "bread": 0,
+        "count": 0,
+        "left": 0,
+        "duration": 0,
+        "age": 0
+      }
+    },
+    "railOrder": {
+      "current": 0,
+      "next": 0
+    },
+    "parkOrder": {
+      "current": 0,
+      "next": 0
+    },
+    "station": 0,
+    "park": 0,
+    "automaticBranches": 0,
+    "investment": 0,
+    "missionGold": 0,
+    "visitGold": 0,
+    "transferredGold": 0,
+    "yesterdayWages": 0,
+    "yesterdaySales": 0,
+    "yesterdayPurchases": 0,
+    "regulars": 0,
+    "savedUtc": 1798623261,
+    "missionId": 0,
+    "takings": [
+      0,
+      10,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missed": 0,
+    "visits": {
+      "date": 20818,
+      "stamps": 1,
+      "festival": 0
+    },
+    "lastSale": 1,
+    "lastPrice": 10,
+    "visitTime": -2107
+  },
+  {
+    "event": "tables-ready",
+    "cash": 39,
+    "sales": 28,
+    "opening": 40,
+    "purchases": 0,
+    "materials": 29,
+    "day": 1,
+    "completed": 2,
+    "automatic": true,
+    "stock": [
+      0,
+      2,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "equipment": 0,
+    "step": 0,
+    "targets": [
+      0,
+      3,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "ticket": 0,
+    "sold": [
+      0,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "made": [
+      0,
+      3,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "batch": 0,
+    "count": 0,
+    "delivery": {
+      "bread": 0,
+      "count": 0,
+      "left": 0,
+      "duration": 0,
+      "age": 0
+    },
+    "clerkSales": 0,
+    "team": [
+      {
+        "duty": 0,
+        "tasks": 0,
+        "worked": 0
+      },
+      {
+        "duty": 0,
+        "tasks": 0,
+        "worked": 0
+      }
+    ],
+    "deliveries": 0,
+    "floor": 0,
+    "branches": 0,
+    "staff": 0,
+    "report": {
+      "bouquets": 0,
+      "teas": 0,
+      "cups": 0,
+      "tooDear": 0,
+      "empty": 0
+    },
+    "expanded": false,
+    "dining": {
+      "moreTables": false,
+      "sideOven": false,
+      "flowers": false,
+      "tea": false,
+      "style": 0,
+      "batch": {
+        "bread": 0,
+        "count": 0,
+        "left": 0,
+        "duration": 0,
+        "age": 0
+      }
+    },
+    "railOrder": {
+      "current": 0,
+      "next": 0
+    },
+    "parkOrder": {
+      "current": 0,
+      "next": 0
+    },
+    "station": 0,
+    "park": 0,
+    "automaticBranches": 0,
+    "investment": 0,
+    "missionGold": 0,
+    "visitGold": 0,
+    "transferredGold": 0,
+    "yesterdayWages": 0,
+    "yesterdaySales": 0,
+    "yesterdayPurchases": 0,
+    "regulars": 0,
+    "savedUtc": 1798623278,
+    "missionId": 0,
+    "takings": [
+      0,
+      10,
+      18,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missed": 0,
+    "visits": {
+      "date": 20818,
+      "stamps": 1,
+      "festival": 1
+    },
+    "lastSale": 2,
+    "lastPrice": 18,
+    "visitTime": -2098
+  },
+  {
+    "event": "tables-before",
+    "cash": 39,
+    "sales": 28,
+    "opening": 40,
+    "purchases": 0,
+    "materials": 29,
+    "day": 1,
+    "completed": 2,
+    "automatic": true,
+    "stock": [
+      0,
+      2,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "equipment": 0,
+    "step": 0,
+    "targets": [
+      0,
+      3,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "ticket": 0,
+    "sold": [
+      0,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "made": [
+      0,
+      3,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "batch": 0,
+    "count": 0,
+    "delivery": {
+      "bread": 0,
+      "count": 0,
+      "left": 0,
+      "duration": 0,
+      "age": 0
+    },
+    "clerkSales": 0,
+    "team": [
+      {
+        "duty": 0,
+        "tasks": 0,
+        "worked": 0
+      },
+      {
+        "duty": 0,
+        "tasks": 0,
+        "worked": 0
+      }
+    ],
+    "deliveries": 0,
+    "floor": 0,
+    "branches": 0,
+    "staff": 0,
+    "report": {
+      "bouquets": 0,
+      "teas": 0,
+      "cups": 0,
+      "tooDear": 0,
+      "empty": 0
+    },
+    "expanded": false,
+    "dining": {
+      "moreTables": false,
+      "sideOven": false,
+      "flowers": false,
+      "tea": false,
+      "style": 0,
+      "batch": {
+        "bread": 0,
+        "count": 0,
+        "left": 0,
+        "duration": 0,
+        "age": 0
+      }
+    },
+    "railOrder": {
+      "current": 0,
+      "next": 0
+    },
+    "parkOrder": {
+      "current": 0,
+      "next": 0
+    },
+    "station": 0,
+    "park": 0,
+    "automaticBranches": 0,
+    "investment": 7,
+    "missionGold": 0,
+    "visitGold": 0,
+    "transferredGold": 0,
+    "yesterdayWages": 0,
+    "yesterdaySales": 0,
+    "yesterdayPurchases": 0,
+    "regulars": 0,
+    "savedUtc": 1798623282,
+    "missionId": 0,
+    "takings": [
+      0,
+      10,
+      18,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missed": 0,
+    "visits": {
+      "date": 20818,
+      "stamps": 1,
+      "festival": 1
+    },
+    "lastSale": 2,
+    "lastPrice": 18,
+    "visitTime": -1351
+  },
+  {
+    "event": "tables-bought",
+    "cash": 9,
+    "sales": 28,
+    "opening": 40,
+    "purchases": 30,
+    "materials": 29,
+    "day": 1,
+    "completed": 2,
+    "automatic": true,
+    "stock": [
+      0,
+      2,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "equipment": 0,
+    "step": 0,
+    "targets": [
+      0,
+      3,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "ticket": 0,
+    "sold": [
+      0,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "made": [
+      0,
+      3,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "batch": 0,
+    "count": 0,
+    "delivery": {
+      "bread": 0,
+      "count": 0,
+      "left": 0,
+      "duration": 0,
+      "age": 0
+    },
+    "clerkSales": 0,
+    "team": [
+      {
+        "duty": 0,
+        "tasks": 0,
+        "worked": 0
+      },
+      {
+        "duty": 0,
+        "tasks": 0,
+        "worked": 0
+      }
+    ],
+    "deliveries": 0,
+    "floor": 0,
+    "branches": 0,
+    "staff": 0,
+    "report": {
+      "bouquets": 0,
+      "teas": 0,
+      "cups": 0,
+      "tooDear": 0,
+      "empty": 0
+    },
+    "expanded": false,
+    "dining": {
+      "moreTables": true,
+      "sideOven": false,
+      "flowers": false,
+      "tea": false,
+      "style": 0,
+      "batch": {
+        "bread": 0,
+        "count": 0,
+        "left": 0,
+        "duration": 0,
+        "age": 0
+      }
+    },
+    "railOrder": {
+      "current": 0,
+      "next": 0
+    },
+    "parkOrder": {
+      "current": 0,
+      "next": 0
+    },
+    "station": 0,
+    "park": 0,
+    "automaticBranches": 0,
+    "investment": 0,
+    "missionGold": 0,
+    "visitGold": 0,
+    "transferredGold": 0,
+    "yesterdayWages": 0,
+    "yesterdaySales": 0,
+    "yesterdayPurchases": 0,
+    "regulars": 0,
+    "savedUtc": 1798623284,
+    "missionId": 0,
+    "takings": [
+      0,
+      10,
+      18,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missed": 0,
+    "visits": {
+      "date": 20818,
+      "stamps": 1,
+      "festival": 1
+    },
+    "lastSale": 2,
+    "lastPrice": 18,
+    "visitTime": -1351
+  },
+  {
+    "event": "floor-ready",
+    "cash": 129,
+    "sales": 47,
+    "opening": 94,
+    "purchases": 0,
+    "materials": 12,
+    "day": 3,
+    "completed": 3,
+    "automatic": true,
+    "stock": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "equipment": 0,
+    "step": 3,
+    "targets": [
+      0,
+      3,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "ticket": 0,
+    "sold": [
+      0,
+      2,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "made": [
+      0,
+      2,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "batch": 1,
+    "count": 2,
+    "delivery": {
+      "bread": 0,
+      "count": 0,
+      "left": 0,
+      "duration": 0,
+      "age": 0
+    },
+    "clerkSales": 0,
+    "team": [
+      {
+        "duty": 0,
+        "tasks": 0,
+        "worked": 0
+      },
+      {
+        "duty": 0,
+        "tasks": 0,
+        "worked": 0
+      }
+    ],
+    "deliveries": 0,
+    "floor": 0,
+    "branches": 0,
+    "staff": 0,
+    "report": {
+      "bouquets": 0,
+      "teas": 0,
+      "cups": 2,
+      "tooDear": 0,
+      "empty": 0
+    },
+    "expanded": false,
+    "dining": {
+      "moreTables": true,
+      "sideOven": false,
+      "flowers": false,
+      "tea": false,
+      "style": 0,
+      "batch": {
+        "bread": 0,
+        "count": 0,
+        "left": 0,
+        "duration": 0,
+        "age": 0
+      }
+    },
+    "railOrder": {
+      "current": 0,
+      "next": 0
+    },
+    "parkOrder": {
+      "current": 0,
+      "next": 0
+    },
+    "station": 0,
+    "park": 0,
+    "automaticBranches": 0,
+    "investment": 0,
+    "missionGold": 0,
+    "visitGold": 0,
+    "transferredGold": 0,
+    "yesterdayWages": 0,
+    "yesterdaySales": 130,
+    "yesterdayPurchases": 0,
+    "regulars": 2,
+    "savedUtc": 1798623413,
+    "missionId": 0,
+    "takings": [
+      0,
+      24,
+      23,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missed": 0,
+    "visits": {
+      "date": 20818,
+      "stamps": 1,
+      "festival": 4
+    },
+    "lastSale": 1,
+    "lastPrice": 14,
+    "visitTime": -2074
+  },
+  {
+    "event": "floor-before",
+    "cash": 129,
+    "sales": 47,
+    "opening": 94,
+    "purchases": 0,
+    "materials": 12,
+    "day": 3,
+    "completed": 3,
+    "automatic": true,
+    "stock": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "equipment": 0,
+    "step": 3,
+    "targets": [
+      0,
+      3,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "ticket": 0,
+    "sold": [
+      0,
+      2,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "made": [
+      0,
+      2,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "batch": 1,
+    "count": 2,
+    "delivery": {
+      "bread": 0,
+      "count": 0,
+      "left": 0,
+      "duration": 0,
+      "age": 0
+    },
+    "clerkSales": 0,
+    "team": [
+      {
+        "duty": 0,
+        "tasks": 0,
+        "worked": 0
+      },
+      {
+        "duty": 0,
+        "tasks": 0,
+        "worked": 0
+      }
+    ],
+    "deliveries": 0,
+    "floor": 0,
+    "branches": 0,
+    "staff": 0,
+    "report": {
+      "bouquets": 0,
+      "teas": 0,
+      "cups": 2,
+      "tooDear": 0,
+      "empty": 0
+    },
+    "expanded": false,
+    "dining": {
+      "moreTables": true,
+      "sideOven": false,
+      "flowers": false,
+      "tea": false,
+      "style": 0,
+      "batch": {
+        "bread": 0,
+        "count": 0,
+        "left": 0,
+        "duration": 0,
+        "age": 0
+      }
+    },
+    "railOrder": {
+      "current": 0,
+      "next": 0
+    },
+    "parkOrder": {
+      "current": 0,
+      "next": 0
+    },
+    "station": 0,
+    "park": 0,
+    "automaticBranches": 0,
+    "investment": 4,
+    "missionGold": 0,
+    "visitGold": 0,
+    "transferredGold": 0,
+    "yesterdayWages": 0,
+    "yesterdaySales": 130,
+    "yesterdayPurchases": 0,
+    "regulars": 2,
+    "savedUtc": 1798623417,
+    "missionId": 0,
+    "takings": [
+      0,
+      24,
+      23,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missed": 0,
+    "visits": {
+      "date": 20818,
+      "stamps": 1,
+      "festival": 4
+    },
+    "lastSale": 1,
+    "lastPrice": 14,
+    "visitTime": -1308
+  },
+  {
+    "event": "floor-bought",
+    "cash": 9,
+    "sales": 47,
+    "opening": 94,
+    "purchases": 120,
+    "materials": 12,
+    "day": 3,
+    "completed": 3,
+    "automatic": true,
+    "stock": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "equipment": 0,
+    "step": 3,
+    "targets": [
+      0,
+      3,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "ticket": 0,
+    "sold": [
+      0,
+      2,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "made": [
+      0,
+      2,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "batch": 1,
+    "count": 2,
+    "delivery": {
+      "bread": 0,
+      "count": 0,
+      "left": 0,
+      "duration": 0,
+      "age": 0
+    },
+    "clerkSales": 0,
+    "team": [
+      {
+        "duty": 0,
+        "tasks": 0,
+        "worked": 0
+      },
+      {
+        "duty": 0,
+        "tasks": 0,
+        "worked": 0
+      }
+    ],
+    "deliveries": 0,
+    "floor": 1,
+    "branches": 0,
+    "staff": 0,
+    "report": {
+      "bouquets": 0,
+      "teas": 0,
+      "cups": 2,
+      "tooDear": 0,
+      "empty": 0
+    },
+    "expanded": true,
+    "dining": {
+      "moreTables": true,
+      "sideOven": false,
+      "flowers": false,
+      "tea": false,
+      "style": 0,
+      "batch": {
+        "bread": 0,
+        "count": 0,
+        "left": 0,
+        "duration": 0,
+        "age": 0
+      }
+    },
+    "railOrder": {
+      "current": 0,
+      "next": 0
+    },
+    "parkOrder": {
+      "current": 0,
+      "next": 0
+    },
+    "station": 0,
+    "park": 0,
+    "automaticBranches": 0,
+    "investment": 0,
+    "missionGold": 0,
+    "visitGold": 0,
+    "transferredGold": 0,
+    "yesterdayWages": 0,
+    "yesterdaySales": 130,
+    "yesterdayPurchases": 0,
+    "regulars": 2,
+    "savedUtc": 1798623419,
+    "missionId": 0,
+    "takings": [
+      0,
+      24,
+      23,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missed": 0,
+    "visits": {
+      "date": 20818,
+      "stamps": 1,
+      "festival": 4
+    },
+    "lastSale": 1,
+    "lastPrice": 14,
+    "visitTime": -1308
+  },
+  {
+    "event": "cookie-ready",
+    "cash": 117,
+    "sales": 98,
+    "opening": 61,
+    "purchases": 0,
+    "materials": 42,
+    "day": 4,
+    "completed": 7,
+    "automatic": true,
+    "stock": [
+      0,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "equipment": 0,
+    "step": 1,
+    "targets": [
+      0,
+      3,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "ticket": 0,
+    "sold": [
+      0,
+      4,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "made": [
+      0,
+      6,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "batch": 2,
+    "count": 1,
+    "delivery": {
+      "bread": 0,
+      "count": 0,
+      "left": 0,
+      "duration": 0,
+      "age": 0
+    },
+    "clerkSales": 0,
+    "team": [
+      {
+        "duty": 0,
+        "tasks": 0,
+        "worked": 0
+      },
+      {
+        "duty": 0,
+        "tasks": 0,
+        "worked": 0
+      }
+    ],
+    "deliveries": 0,
+    "floor": 1,
+    "branches": 0,
+    "staff": 0,
+    "report": {
+      "bouquets": 0,
+      "teas": 0,
+      "cups": 5,
+      "tooDear": 1,
+      "empty": 0
+    },
+    "expanded": false,
+    "dining": {
+      "moreTables": true,
+      "sideOven": false,
+      "flowers": false,
+      "tea": false,
+      "style": 0,
+      "batch": {
+        "bread": 0,
+        "count": 0,
+        "left": 0,
+        "duration": 0,
+        "age": 0
+      }
+    },
+    "railOrder": {
+      "current": 0,
+      "next": 0
+    },
+    "parkOrder": {
+      "current": 0,
+      "next": 0
+    },
+    "station": 0,
+    "park": 0,
+    "automaticBranches": 0,
+    "investment": 0,
+    "missionGold": 0,
+    "visitGold": 0,
+    "transferredGold": 0,
+    "yesterdayWages": 0,
+    "yesterdaySales": 149,
+    "yesterdayPurchases": 120,
+    "regulars": 3,
+    "savedUtc": 1798623557,
+    "missionId": 0,
+    "takings": [
+      0,
+      52,
+      46,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missed": 1,
+    "visits": {
+      "date": 20818,
+      "stamps": 1,
+      "festival": 4
+    },
+    "lastSale": 2,
+    "lastPrice": 23,
+    "visitTime": -2075
+  },
+  {
+    "event": "cookie-before",
+    "cash": 117,
+    "sales": 98,
+    "opening": 61,
+    "purchases": 0,
+    "materials": 42,
+    "day": 4,
+    "completed": 7,
+    "automatic": true,
+    "stock": [
+      0,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "equipment": 0,
+    "step": 1,
+    "targets": [
+      0,
+      3,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "ticket": 0,
+    "sold": [
+      0,
+      4,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "made": [
+      0,
+      6,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "batch": 2,
+    "count": 1,
+    "delivery": {
+      "bread": 0,
+      "count": 0,
+      "left": 0,
+      "duration": 0,
+      "age": 0
+    },
+    "clerkSales": 0,
+    "team": [
+      {
+        "duty": 0,
+        "tasks": 0,
+        "worked": 0
+      },
+      {
+        "duty": 0,
+        "tasks": 0,
+        "worked": 0
+      }
+    ],
+    "deliveries": 0,
+    "floor": 1,
+    "branches": 0,
+    "staff": 0,
+    "report": {
+      "bouquets": 0,
+      "teas": 0,
+      "cups": 5,
+      "tooDear": 1,
+      "empty": 0
+    },
+    "expanded": false,
+    "dining": {
+      "moreTables": true,
+      "sideOven": false,
+      "flowers": false,
+      "tea": false,
+      "style": 0,
+      "batch": {
+        "bread": 0,
+        "count": 0,
+        "left": 0,
+        "duration": 0,
+        "age": 0
+      }
+    },
+    "railOrder": {
+      "current": 0,
+      "next": 0
+    },
+    "parkOrder": {
+      "current": 0,
+      "next": 0
+    },
+    "station": 0,
+    "park": 0,
+    "automaticBranches": 0,
+    "investment": 5,
+    "missionGold": 0,
+    "visitGold": 0,
+    "transferredGold": 0,
+    "yesterdayWages": 0,
+    "yesterdaySales": 149,
+    "yesterdayPurchases": 120,
+    "regulars": 3,
+    "savedUtc": 1798623561,
+    "missionId": 0,
+    "takings": [
+      0,
+      52,
+      46,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missed": 1,
+    "visits": {
+      "date": 20818,
+      "stamps": 1,
+      "festival": 4
+    },
+    "lastSale": 2,
+    "lastPrice": 23,
+    "visitTime": -1256
+  },
+  {
+    "event": "cookie-bought",
+    "cash": 17,
+    "sales": 98,
+    "opening": 61,
+    "purchases": 100,
+    "materials": 42,
+    "day": 4,
+    "completed": 7,
+    "automatic": true,
+    "stock": [
+      0,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "equipment": 0,
+    "step": 2,
+    "targets": [
+      0,
+      3,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "ticket": 0,
+    "sold": [
+      0,
+      4,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "made": [
+      0,
+      6,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "batch": 2,
+    "count": 1,
+    "delivery": {
+      "bread": 0,
+      "count": 0,
+      "left": 0,
+      "duration": 0,
+      "age": 0
+    },
+    "clerkSales": 0,
+    "team": [
+      {
+        "duty": 1,
+        "tasks": 0,
+        "worked": 368
+      },
+      {
+        "duty": 0,
+        "tasks": 0,
+        "worked": 0
+      }
+    ],
+    "deliveries": 0,
+    "floor": 1,
+    "branches": 0,
+    "staff": 1,
+    "report": {
+      "bouquets": 0,
+      "teas": 0,
+      "cups": 5,
+      "tooDear": 1,
+      "empty": 0
+    },
+    "expanded": true,
+    "dining": {
+      "moreTables": true,
+      "sideOven": false,
+      "flowers": false,
+      "tea": false,
+      "style": 0,
+      "batch": {
+        "bread": 0,
+        "count": 0,
+        "left": 0,
+        "duration": 0,
+        "age": 0
+      }
+    },
+    "railOrder": {
+      "current": 0,
+      "next": 0
+    },
+    "parkOrder": {
+      "current": 0,
+      "next": 0
+    },
+    "station": 0,
+    "park": 0,
+    "automaticBranches": 0,
+    "investment": 0,
+    "missionGold": 0,
+    "visitGold": 0,
+    "transferredGold": 0,
+    "yesterdayWages": 0,
+    "yesterdaySales": 149,
+    "yesterdayPurchases": 120,
+    "regulars": 3,
+    "savedUtc": 1798623563,
+    "missionId": 0,
+    "takings": [
+      0,
+      52,
+      46,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missed": 1,
+    "visits": {
+      "date": 20818,
+      "stamps": 1,
+      "festival": 4
+    },
+    "lastSale": 2,
+    "lastPrice": 23,
+    "visitTime": -888
+  },
+  {
+    "event": "clerk",
+    "cash": 25,
+    "sales": 106,
+    "opening": 61,
+    "purchases": 100,
+    "materials": 42,
+    "day": 4,
+    "completed": 8,
+    "automatic": true,
+    "stock": [
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "equipment": 0,
+    "step": 3,
+    "targets": [
+      0,
+      3,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "ticket": 0,
+    "sold": [
+      0,
+      5,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "made": [
+      0,
+      6,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "batch": 2,
+    "count": 1,
+    "delivery": {
+      "bread": 0,
+      "count": 0,
+      "left": 0,
+      "duration": 0,
+      "age": 0
+    },
+    "clerkSales": 1,
+    "team": [
+      {
+        "duty": 1,
+        "tasks": 1,
+        "worked": 4295
+      },
+      {
+        "duty": 0,
+        "tasks": 0,
+        "worked": 0
+      }
+    ],
+    "deliveries": 0,
+    "floor": 1,
+    "branches": 0,
+    "staff": 1,
+    "report": {
+      "bouquets": 0,
+      "teas": 0,
+      "cups": 5,
+      "tooDear": 1,
+      "empty": 0
+    },
+    "expanded": true,
+    "dining": {
+      "moreTables": true,
+      "sideOven": false,
+      "flowers": false,
+      "tea": false,
+      "style": 0,
+      "batch": {
+        "bread": 0,
+        "count": 0,
+        "left": 0,
+        "duration": 0,
+        "age": 0
+      }
+    },
+    "railOrder": {
+      "current": 0,
+      "next": 0
+    },
+    "parkOrder": {
+      "current": 0,
+      "next": 0
+    },
+    "station": 0,
+    "park": 0,
+    "automaticBranches": 0,
+    "investment": 0,
+    "missionGold": 0,
+    "visitGold": 0,
+    "transferredGold": 0,
+    "yesterdayWages": 0,
+    "yesterdaySales": 149,
+    "yesterdayPurchases": 120,
+    "regulars": 3,
+    "savedUtc": 1798623567,
+    "missionId": 0,
+    "takings": [
+      0,
+      60,
+      46,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missed": 1,
+    "visits": {
+      "date": 20818,
+      "stamps": 1,
+      "festival": 4
+    },
+    "lastSale": 1,
+    "lastPrice": 8,
+    "visitTime": -2081
+  },
+  {
+    "event": "case-ready",
+    "cash": 69,
+    "sales": 185,
+    "opening": 61,
+    "purchases": 100,
+    "materials": 77,
+    "day": 4,
+    "completed": 13,
+    "automatic": true,
+    "stock": [
+      0,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "equipment": 0,
+    "step": 0,
+    "targets": [
+      0,
+      3,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "ticket": 0,
+    "sold": [
+      0,
+      7,
+      5,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "made": [
+      0,
+      9,
+      5,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "batch": 0,
+    "count": 0,
+    "delivery": {
+      "bread": 0,
+      "count": 0,
+      "left": 0,
+      "duration": 0,
+      "age": 0
+    },
+    "clerkSales": 6,
+    "team": [
+      {
+        "duty": 1,
+        "tasks": 6,
+        "worked": 56253
+      },
+      {
+        "duty": 0,
+        "tasks": 0,
+        "worked": 0
+      }
+    ],
+    "deliveries": 0,
+    "floor": 1,
+    "branches": 0,
+    "staff": 1,
+    "report": {
+      "bouquets": 0,
+      "teas": 0,
+      "cups": 7,
+      "tooDear": 1,
+      "empty": 0
+    },
+    "expanded": true,
+    "dining": {
+      "moreTables": true,
+      "sideOven": false,
+      "flowers": false,
+      "tea": false,
+      "style": 0,
+      "batch": {
+        "bread": 0,
+        "count": 0,
+        "left": 0,
+        "duration": 0,
+        "age": 0
+      }
+    },
+    "railOrder": {
+      "current": 0,
+      "next": 0
+    },
+    "parkOrder": {
+      "current": 0,
+      "next": 0
+    },
+    "station": 0,
+    "park": 0,
+    "automaticBranches": 0,
+    "investment": 0,
+    "missionGold": 0,
+    "visitGold": 0,
+    "transferredGold": 0,
+    "yesterdayWages": 0,
+    "yesterdaySales": 149,
+    "yesterdayPurchases": 120,
+    "regulars": 3,
+    "savedUtc": 1798623620,
+    "missionId": 0,
+    "takings": [
+      0,
+      84,
+      101,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missed": 1,
+    "visits": {
+      "date": 20818,
+      "stamps": 1,
+      "festival": 4
+    },
+    "lastSale": 2,
+    "lastPrice": 14,
+    "visitTime": 737
+  },
+  {
+    "event": "case-before",
+    "cash": 69,
+    "sales": 185,
+    "opening": 61,
+    "purchases": 100,
+    "materials": 77,
+    "day": 4,
+    "completed": 13,
+    "automatic": true,
+    "stock": [
+      0,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "equipment": 0,
+    "step": 0,
+    "targets": [
+      0,
+      3,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "ticket": 0,
+    "sold": [
+      0,
+      7,
+      5,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "made": [
+      0,
+      9,
+      5,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "batch": 0,
+    "count": 0,
+    "delivery": {
+      "bread": 0,
+      "count": 0,
+      "left": 0,
+      "duration": 0,
+      "age": 0
+    },
+    "clerkSales": 6,
+    "team": [
+      {
+        "duty": 1,
+        "tasks": 6,
+        "worked": 57003
+      },
+      {
+        "duty": 0,
+        "tasks": 0,
+        "worked": 0
+      }
+    ],
+    "deliveries": 0,
+    "floor": 1,
+    "branches": 0,
+    "staff": 1,
+    "report": {
+      "bouquets": 0,
+      "teas": 0,
+      "cups": 7,
+      "tooDear": 1,
+      "empty": 0
+    },
+    "expanded": true,
+    "dining": {
+      "moreTables": true,
+      "sideOven": false,
+      "flowers": false,
+      "tea": false,
+      "style": 0,
+      "batch": {
+        "bread": 0,
+        "count": 0,
+        "left": 0,
+        "duration": 0,
+        "age": 0
+      }
+    },
+    "railOrder": {
+      "current": 0,
+      "next": 0
+    },
+    "parkOrder": {
+      "current": 0,
+      "next": 0
+    },
+    "station": 0,
+    "park": 0,
+    "automaticBranches": 0,
+    "investment": 1,
+    "missionGold": 0,
+    "visitGold": 0,
+    "transferredGold": 0,
+    "yesterdayWages": 0,
+    "yesterdaySales": 149,
+    "yesterdayPurchases": 120,
+    "regulars": 3,
+    "savedUtc": 1798623623,
+    "missionId": 0,
+    "takings": [
+      0,
+      84,
+      101,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missed": 1,
+    "visits": {
+      "date": 20818,
+      "stamps": 1,
+      "festival": 4
+    },
+    "lastSale": 2,
+    "lastPrice": 14,
+    "visitTime": 1487
+  },
+  {
+    "event": "case-bought",
+    "cash": 24,
+    "sales": 185,
+    "opening": 61,
+    "purchases": 145,
+    "materials": 77,
+    "day": 4,
+    "completed": 13,
+    "automatic": true,
+    "stock": [
+      0,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "equipment": 1,
+    "step": 0,
+    "targets": [
+      0,
+      3,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "ticket": 0,
+    "sold": [
+      0,
+      7,
+      5,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "made": [
+      0,
+      9,
+      5,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "batch": 0,
+    "count": 0,
+    "delivery": {
+      "bread": 0,
+      "count": 0,
+      "left": 0,
+      "duration": 0,
+      "age": 0
+    },
+    "clerkSales": 6,
+    "team": [
+      {
+        "duty": 1,
+        "tasks": 6,
+        "worked": 57003
+      },
+      {
+        "duty": 0,
+        "tasks": 0,
+        "worked": 0
+      }
+    ],
+    "deliveries": 0,
+    "floor": 1,
+    "branches": 0,
+    "staff": 1,
+    "report": {
+      "bouquets": 0,
+      "teas": 0,
+      "cups": 7,
+      "tooDear": 1,
+      "empty": 0
+    },
+    "expanded": true,
+    "dining": {
+      "moreTables": true,
+      "sideOven": false,
+      "flowers": false,
+      "tea": false,
+      "style": 0,
+      "batch": {
+        "bread": 0,
+        "count": 0,
+        "left": 0,
+        "duration": 0,
+        "age": 0
+      }
+    },
+    "railOrder": {
+      "current": 0,
+      "next": 0
+    },
+    "parkOrder": {
+      "current": 0,
+      "next": 0
+    },
+    "station": 0,
+    "park": 0,
+    "automaticBranches": 0,
+    "investment": 0,
+    "missionGold": 0,
+    "visitGold": 0,
+    "transferredGold": 0,
+    "yesterdayWages": 0,
+    "yesterdaySales": 149,
+    "yesterdayPurchases": 120,
+    "regulars": 3,
+    "savedUtc": 1798623625,
+    "missionId": 0,
+    "takings": [
+      0,
+      84,
+      101,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missed": 1,
+    "visits": {
+      "date": 20818,
+      "stamps": 1,
+      "festival": 4
+    },
+    "lastSale": 2,
+    "lastPrice": 14,
+    "visitTime": 1487
+  },
+  {
+    "event": "oven-ready",
+    "cash": 165,
+    "sales": 10,
+    "opening": 155,
+    "purchases": 0,
+    "materials": 0,
+    "day": 6,
+    "completed": 1,
+    "automatic": true,
+    "stock": [
+      0,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "equipment": 1,
+    "step": 0,
+    "targets": [
+      0,
+      3,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "ticket": 0,
+    "sold": [
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "made": [
+      0,
+      2,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "batch": 0,
+    "count": 0,
+    "delivery": {
+      "bread": 0,
+      "count": 0,
+      "left": 0,
+      "duration": 0,
+      "age": 0
+    },
+    "clerkSales": 1,
+    "team": [
+      {
+        "duty": 1,
+        "tasks": 1,
+        "worked": 4126
+      },
+      {
+        "duty": 0,
+        "tasks": 0,
+        "worked": 0
+      }
+    ],
+    "deliveries": 0,
+    "floor": 1,
+    "branches": 0,
+    "staff": 1,
+    "report": {
+      "bouquets": 0,
+      "teas": 0,
+      "cups": 0,
+      "tooDear": 0,
+      "empty": 0
+    },
+    "expanded": false,
+    "dining": {
+      "moreTables": true,
+      "sideOven": false,
+      "flowers": false,
+      "tea": false,
+      "style": 0,
+      "batch": {
+        "bread": 0,
+        "count": 0,
+        "left": 0,
+        "duration": 0,
+        "age": 0
+      }
+    },
+    "railOrder": {
+      "current": 0,
+      "next": 0
+    },
+    "parkOrder": {
+      "current": 0,
+      "next": 0
+    },
+    "station": 0,
+    "park": 0,
+    "automaticBranches": 0,
+    "investment": 0,
+    "missionGold": 0,
+    "visitGold": 0,
+    "transferredGold": 0,
+    "yesterdayWages": 8,
+    "yesterdaySales": 233,
+    "yesterdayPurchases": 0,
+    "regulars": 4,
+    "savedUtc": 1798623802,
+    "missionId": 0,
+    "takings": [
+      0,
+      10,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missed": 0,
+    "visits": {
+      "date": 20818,
+      "stamps": 1,
+      "festival": 4
+    },
+    "lastSale": 1,
+    "lastPrice": 10,
+    "visitTime": -1794
+  },
+  {
+    "event": "oven-before",
+    "cash": 165,
+    "sales": 10,
+    "opening": 155,
+    "purchases": 0,
+    "materials": 0,
+    "day": 6,
+    "completed": 1,
+    "automatic": true,
+    "stock": [
+      0,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "equipment": 1,
+    "step": 0,
+    "targets": [
+      0,
+      3,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "ticket": 0,
+    "sold": [
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "made": [
+      0,
+      2,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "batch": 0,
+    "count": 0,
+    "delivery": {
+      "bread": 0,
+      "count": 0,
+      "left": 0,
+      "duration": 0,
+      "age": 0
+    },
+    "clerkSales": 1,
+    "team": [
+      {
+        "duty": 1,
+        "tasks": 1,
+        "worked": 4926
+      },
+      {
+        "duty": 0,
+        "tasks": 0,
+        "worked": 0
+      }
+    ],
+    "deliveries": 0,
+    "floor": 1,
+    "branches": 0,
+    "staff": 1,
+    "report": {
+      "bouquets": 0,
+      "teas": 0,
+      "cups": 0,
+      "tooDear": 0,
+      "empty": 0
+    },
+    "expanded": false,
+    "dining": {
+      "moreTables": true,
+      "sideOven": false,
+      "flowers": false,
+      "tea": false,
+      "style": 0,
+      "batch": {
+        "bread": 0,
+        "count": 0,
+        "left": 0,
+        "duration": 0,
+        "age": 0
+      }
+    },
+    "railOrder": {
+      "current": 0,
+      "next": 0
+    },
+    "parkOrder": {
+      "current": 0,
+      "next": 0
+    },
+    "station": 0,
+    "park": 0,
+    "automaticBranches": 0,
+    "investment": 3,
+    "missionGold": 0,
+    "visitGold": 0,
+    "transferredGold": 0,
+    "yesterdayWages": 8,
+    "yesterdaySales": 233,
+    "yesterdayPurchases": 0,
+    "regulars": 4,
+    "savedUtc": 1798623806,
+    "missionId": 0,
+    "takings": [
+      0,
+      10,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missed": 0,
+    "visits": {
+      "date": 20818,
+      "stamps": 1,
+      "festival": 4
+    },
+    "lastSale": 1,
+    "lastPrice": 10,
+    "visitTime": -994
+  },
+  {
+    "event": "oven-bought",
+    "cash": 15,
+    "sales": 10,
+    "opening": 155,
+    "purchases": 150,
+    "materials": 0,
+    "day": 6,
+    "completed": 1,
+    "automatic": true,
+    "stock": [
+      0,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "equipment": 5,
+    "step": 0,
+    "targets": [
+      0,
+      3,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "ticket": 0,
+    "sold": [
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "made": [
+      0,
+      2,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "batch": 0,
+    "count": 0,
+    "delivery": {
+      "bread": 0,
+      "count": 0,
+      "left": 0,
+      "duration": 0,
+      "age": 0
+    },
+    "clerkSales": 1,
+    "team": [
+      {
+        "duty": 1,
+        "tasks": 1,
+        "worked": 5965
+      },
+      {
+        "duty": 0,
+        "tasks": 0,
+        "worked": 0
+      }
+    ],
+    "deliveries": 0,
+    "floor": 1,
+    "branches": 0,
+    "staff": 1,
+    "report": {
+      "bouquets": 0,
+      "teas": 0,
+      "cups": 0,
+      "tooDear": 0,
+      "empty": 0
+    },
+    "expanded": false,
+    "dining": {
+      "moreTables": true,
+      "sideOven": false,
+      "flowers": false,
+      "tea": false,
+      "style": 0,
+      "batch": {
+        "bread": 0,
+        "count": 0,
+        "left": 0,
+        "duration": 0,
+        "age": 0
+      }
+    },
+    "railOrder": {
+      "current": 0,
+      "next": 0
+    },
+    "parkOrder": {
+      "current": 0,
+      "next": 0
+    },
+    "station": 0,
+    "park": 0,
+    "automaticBranches": 0,
+    "investment": 0,
+    "missionGold": 0,
+    "visitGold": 0,
+    "transferredGold": 0,
+    "yesterdayWages": 8,
+    "yesterdaySales": 233,
+    "yesterdayPurchases": 0,
+    "regulars": 4,
+    "savedUtc": 1798623809,
+    "missionId": 0,
+    "takings": [
+      0,
+      10,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missed": 0,
+    "visits": {
+      "date": 20818,
+      "stamps": 1,
+      "festival": 4
+    },
+    "lastSale": 1,
+    "lastPrice": 10,
+    "visitTime": 45
+  },
+  {
+    "event": "side-ready",
+    "cash": 287,
+    "sales": 61,
+    "opening": 257,
+    "purchases": 0,
+    "materials": 31,
+    "day": 8,
+    "completed": 4,
+    "automatic": true,
+    "stock": [
+      0,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "equipment": 5,
+    "step": 3,
+    "targets": [
+      0,
+      3,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "ticket": 0,
+    "sold": [
+      0,
+      3,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "made": [
+      0,
+      4,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "batch": 1,
+    "count": 1,
+    "delivery": {
+      "bread": 0,
+      "count": 0,
+      "left": 0,
+      "duration": 0,
+      "age": 0
+    },
+    "clerkSales": 4,
+    "team": [
+      {
+        "duty": 1,
+        "tasks": 4,
+        "worked": 37626
+      },
+      {
+        "duty": 0,
+        "tasks": 0,
+        "worked": 0
+      }
+    ],
+    "deliveries": 0,
+    "floor": 1,
+    "branches": 0,
+    "staff": 1,
+    "report": {
+      "bouquets": 0,
+      "teas": 0,
+      "cups": 3,
+      "tooDear": 0,
+      "empty": 0
+    },
+    "expanded": false,
+    "dining": {
+      "moreTables": true,
+      "sideOven": false,
+      "flowers": false,
+      "tea": false,
+      "style": 0,
+      "batch": {
+        "bread": 0,
+        "count": 0,
+        "left": 0,
+        "duration": 0,
+        "age": 0
+      }
+    },
+    "railOrder": {
+      "current": 0,
+      "next": 0
+    },
+    "parkOrder": {
+      "current": 0,
+      "next": 0
+    },
+    "station": 0,
+    "park": 0,
+    "automaticBranches": 0,
+    "investment": 0,
+    "missionGold": 0,
+    "visitGold": 0,
+    "transferredGold": 0,
+    "yesterdayWages": 6,
+    "yesterdaySales": 232,
+    "yesterdayPurchases": 0,
+    "regulars": 4,
+    "savedUtc": 1798624118,
+    "missionId": 0,
+    "takings": [
+      0,
+      38,
+      23,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missed": 0,
+    "visits": {
+      "date": 20818,
+      "stamps": 1,
+      "festival": 4
+    },
+    "lastSale": 1,
+    "lastPrice": 14,
+    "visitTime": -2101
+  },
+  {
+    "event": "side-before",
+    "cash": 287,
+    "sales": 61,
+    "opening": 257,
+    "purchases": 0,
+    "materials": 31,
+    "day": 8,
+    "completed": 4,
+    "automatic": true,
+    "stock": [
+      0,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "equipment": 5,
+    "step": 3,
+    "targets": [
+      0,
+      3,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "ticket": 0,
+    "sold": [
+      0,
+      3,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "made": [
+      0,
+      4,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "batch": 1,
+    "count": 1,
+    "delivery": {
+      "bread": 0,
+      "count": 0,
+      "left": 0,
+      "duration": 0,
+      "age": 0
+    },
+    "clerkSales": 4,
+    "team": [
+      {
+        "duty": 1,
+        "tasks": 4,
+        "worked": 38519
+      },
+      {
+        "duty": 0,
+        "tasks": 0,
+        "worked": 0
+      }
+    ],
+    "deliveries": 0,
+    "floor": 1,
+    "branches": 0,
+    "staff": 1,
+    "report": {
+      "bouquets": 0,
+      "teas": 0,
+      "cups": 3,
+      "tooDear": 0,
+      "empty": 0
+    },
+    "expanded": false,
+    "dining": {
+      "moreTables": true,
+      "sideOven": false,
+      "flowers": false,
+      "tea": false,
+      "style": 0,
+      "batch": {
+        "bread": 0,
+        "count": 0,
+        "left": 0,
+        "duration": 0,
+        "age": 0
+      }
+    },
+    "railOrder": {
+      "current": 0,
+      "next": 0
+    },
+    "parkOrder": {
+      "current": 0,
+      "next": 0
+    },
+    "station": 0,
+    "park": 0,
+    "automaticBranches": 0,
+    "investment": 8,
+    "missionGold": 0,
+    "visitGold": 0,
+    "transferredGold": 0,
+    "yesterdayWages": 6,
+    "yesterdaySales": 232,
+    "yesterdayPurchases": 0,
+    "regulars": 4,
+    "savedUtc": 1798624122,
+    "missionId": 0,
+    "takings": [
+      0,
+      38,
+      23,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missed": 0,
+    "visits": {
+      "date": 20818,
+      "stamps": 1,
+      "festival": 4
+    },
+    "lastSale": 1,
+    "lastPrice": 14,
+    "visitTime": -1208
+  },
+  {
+    "event": "side-bought",
+    "cash": 2,
+    "sales": 61,
+    "opening": 257,
+    "purchases": 280,
+    "materials": 36,
+    "day": 8,
+    "completed": 4,
+    "automatic": true,
+    "stock": [
+      0,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "equipment": 5,
+    "step": 3,
+    "targets": [
+      0,
+      3,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "ticket": 0,
+    "sold": [
+      0,
+      3,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "made": [
+      0,
+      4,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "batch": 1,
+    "count": 1,
+    "delivery": {
+      "bread": 0,
+      "count": 0,
+      "left": 0,
+      "duration": 0,
+      "age": 0
+    },
+    "clerkSales": 4,
+    "team": [
+      {
+        "duty": 1,
+        "tasks": 4,
+        "worked": 38562
+      },
+      {
+        "duty": 0,
+        "tasks": 0,
+        "worked": 0
+      }
+    ],
+    "deliveries": 0,
+    "floor": 1,
+    "branches": 0,
+    "staff": 1,
+    "report": {
+      "bouquets": 0,
+      "teas": 0,
+      "cups": 3,
+      "tooDear": 0,
+      "empty": 0
+    },
+    "expanded": false,
+    "dining": {
+      "moreTables": true,
+      "sideOven": true,
+      "flowers": false,
+      "tea": false,
+      "style": 0,
+      "batch": {
+        "bread": 2,
+        "count": 1,
+        "left": 10700,
+        "duration": 10700,
+        "age": 0
+      }
+    },
+    "railOrder": {
+      "current": 0,
+      "next": 0
+    },
+    "parkOrder": {
+      "current": 0,
+      "next": 0
+    },
+    "station": 0,
+    "park": 0,
+    "automaticBranches": 0,
+    "investment": 0,
+    "missionGold": 0,
+    "visitGold": 0,
+    "transferredGold": 0,
+    "yesterdayWages": 6,
+    "yesterdaySales": 232,
+    "yesterdayPurchases": 0,
+    "regulars": 4,
+    "savedUtc": 1798624124,
+    "missionId": 0,
+    "takings": [
+      0,
+      38,
+      23,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missed": 0,
+    "visits": {
+      "date": 20818,
+      "stamps": 1,
+      "festival": 4
+    },
+    "lastSale": 1,
+    "lastPrice": 14,
+    "visitTime": -1165
+  },
+  {
+    "event": "both-ovens",
+    "cash": 12,
+    "sales": 75,
+    "opening": 257,
+    "purchases": 280,
+    "materials": 40,
+    "day": 8,
+    "completed": 5,
+    "automatic": true,
+    "stock": [
+      0,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "equipment": 5,
+    "step": 3,
+    "targets": [
+      0,
+      3,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "ticket": 0,
+    "sold": [
+      0,
+      3,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "made": [
+      0,
+      5,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "batch": 1,
+    "count": 1,
+    "delivery": {
+      "bread": 0,
+      "count": 0,
+      "left": 0,
+      "duration": 0,
+      "age": 0
+    },
+    "clerkSales": 5,
+    "team": [
+      {
+        "duty": 1,
+        "tasks": 5,
+        "worked": 48625
+      },
+      {
+        "duty": 0,
+        "tasks": 0,
+        "worked": 0
+      }
+    ],
+    "deliveries": 0,
+    "floor": 1,
+    "branches": 0,
+    "staff": 1,
+    "report": {
+      "bouquets": 0,
+      "teas": 0,
+      "cups": 3,
+      "tooDear": 0,
+      "empty": 0
+    },
+    "expanded": false,
+    "dining": {
+      "moreTables": true,
+      "sideOven": true,
+      "flowers": false,
+      "tea": false,
+      "style": 0,
+      "batch": {
+        "bread": 2,
+        "count": 1,
+        "left": 637,
+        "duration": 10700,
+        "age": 0
+      }
+    },
+    "railOrder": {
+      "current": 0,
+      "next": 0
+    },
+    "parkOrder": {
+      "current": 0,
+      "next": 0
+    },
+    "station": 0,
+    "park": 0,
+    "automaticBranches": 0,
+    "investment": 0,
+    "missionGold": 0,
+    "visitGold": 0,
+    "transferredGold": 0,
+    "yesterdayWages": 6,
+    "yesterdaySales": 232,
+    "yesterdayPurchases": 0,
+    "regulars": 4,
+    "savedUtc": 1798624134,
+    "missionId": 0,
+    "takings": [
+      0,
+      38,
+      37,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missed": 0,
+    "visits": {
+      "date": 20818,
+      "stamps": 1,
+      "festival": 4
+    },
+    "lastSale": 2,
+    "lastPrice": 14,
+    "visitTime": 2978
+  },
+  {
+    "event": "mixer-ready",
+    "cash": 98,
+    "sales": 208,
+    "opening": 257,
+    "purchases": 280,
+    "materials": 87,
+    "day": 8,
+    "completed": 13,
+    "automatic": true,
+    "stock": [
+      0,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "equipment": 5,
+    "step": 0,
+    "targets": [
+      0,
+      3,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "ticket": 0,
+    "sold": [
+      0,
+      7,
+      6,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "made": [
+      0,
+      9,
+      6,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "batch": 0,
+    "count": 0,
+    "delivery": {
+      "bread": 0,
+      "count": 0,
+      "left": 0,
+      "duration": 0,
+      "age": 0
+    },
+    "clerkSales": 13,
+    "team": [
+      {
+        "duty": 1,
+        "tasks": 13,
+        "worked": 92512
+      },
+      {
+        "duty": 0,
+        "tasks": 0,
+        "worked": 0
+      }
+    ],
+    "deliveries": 0,
+    "floor": 1,
+    "branches": 0,
+    "staff": 1,
+    "report": {
+      "bouquets": 0,
+      "teas": 0,
+      "cups": 8,
+      "tooDear": 0,
+      "empty": 0
+    },
+    "expanded": false,
+    "dining": {
+      "moreTables": true,
+      "sideOven": true,
+      "flowers": false,
+      "tea": false,
+      "style": 0,
+      "batch": {
+        "bread": 2,
+        "count": 1,
+        "left": 4312,
+        "duration": 10700,
+        "age": 0
+      }
+    },
+    "railOrder": {
+      "current": 0,
+      "next": 0
+    },
+    "parkOrder": {
+      "current": 0,
+      "next": 0
+    },
+    "station": 0,
+    "park": 0,
+    "automaticBranches": 0,
+    "investment": 0,
+    "missionGold": 0,
+    "visitGold": 0,
+    "transferredGold": 0,
+    "yesterdayWages": 6,
+    "yesterdaySales": 232,
+    "yesterdayPurchases": 0,
+    "regulars": 4,
+    "savedUtc": 1798624185,
+    "missionId": 0,
+    "takings": [
+      0,
+      84,
+      124,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missed": 0,
+    "visits": {
+      "date": 20818,
+      "stamps": 1,
+      "festival": 4
+    },
+    "lastSale": 2,
+    "lastPrice": 23,
+    "visitTime": -495
+  },
+  {
+    "event": "mixer-before",
+    "cash": 98,
+    "sales": 208,
+    "opening": 257,
+    "purchases": 280,
+    "materials": 87,
+    "day": 8,
+    "completed": 13,
+    "automatic": true,
+    "stock": [
+      0,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "equipment": 5,
+    "step": 0,
+    "targets": [
+      0,
+      3,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "ticket": 0,
+    "sold": [
+      0,
+      7,
+      6,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "made": [
+      0,
+      9,
+      6,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "batch": 0,
+    "count": 0,
+    "delivery": {
+      "bread": 0,
+      "count": 0,
+      "left": 0,
+      "duration": 0,
+      "age": 0
+    },
+    "clerkSales": 13,
+    "team": [
+      {
+        "duty": 1,
+        "tasks": 13,
+        "worked": 93273
+      },
+      {
+        "duty": 0,
+        "tasks": 0,
+        "worked": 0
+      }
+    ],
+    "deliveries": 0,
+    "floor": 1,
+    "branches": 0,
+    "staff": 1,
+    "report": {
+      "bouquets": 0,
+      "teas": 0,
+      "cups": 8,
+      "tooDear": 0,
+      "empty": 0
+    },
+    "expanded": false,
+    "dining": {
+      "moreTables": true,
+      "sideOven": true,
+      "flowers": false,
+      "tea": false,
+      "style": 0,
+      "batch": {
+        "bread": 2,
+        "count": 1,
+        "left": 3551,
+        "duration": 10700,
+        "age": 0
+      }
+    },
+    "railOrder": {
+      "current": 0,
+      "next": 0
+    },
+    "parkOrder": {
+      "current": 0,
+      "next": 0
+    },
+    "station": 0,
+    "park": 0,
+    "automaticBranches": 0,
+    "investment": 2,
+    "missionGold": 0,
+    "visitGold": 0,
+    "transferredGold": 0,
+    "yesterdayWages": 6,
+    "yesterdaySales": 232,
+    "yesterdayPurchases": 0,
+    "regulars": 4,
+    "savedUtc": 1798624189,
+    "missionId": 0,
+    "takings": [
+      0,
+      84,
+      124,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missed": 0,
+    "visits": {
+      "date": 20818,
+      "stamps": 1,
+      "festival": 4
+    },
+    "lastSale": 2,
+    "lastPrice": 23,
+    "visitTime": 266
+  },
+  {
+    "event": "mixer-bought",
+    "cash": 8,
+    "sales": 208,
+    "opening": 257,
+    "purchases": 370,
+    "materials": 87,
+    "day": 8,
+    "completed": 13,
+    "automatic": true,
+    "stock": [
+      0,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "equipment": 7,
+    "step": 0,
+    "targets": [
+      0,
+      3,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "ticket": 0,
+    "sold": [
+      0,
+      7,
+      6,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "made": [
+      0,
+      9,
+      6,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "batch": 0,
+    "count": 0,
+    "delivery": {
+      "bread": 0,
+      "count": 0,
+      "left": 0,
+      "duration": 0,
+      "age": 0
+    },
+    "clerkSales": 13,
+    "team": [
+      {
+        "duty": 1,
+        "tasks": 13,
+        "worked": 93273
+      },
+      {
+        "duty": 0,
+        "tasks": 0,
+        "worked": 0
+      }
+    ],
+    "deliveries": 0,
+    "floor": 1,
+    "branches": 0,
+    "staff": 1,
+    "report": {
+      "bouquets": 0,
+      "teas": 0,
+      "cups": 8,
+      "tooDear": 0,
+      "empty": 0
+    },
+    "expanded": false,
+    "dining": {
+      "moreTables": true,
+      "sideOven": true,
+      "flowers": false,
+      "tea": false,
+      "style": 0,
+      "batch": {
+        "bread": 2,
+        "count": 1,
+        "left": 3551,
+        "duration": 10700,
+        "age": 0
+      }
+    },
+    "railOrder": {
+      "current": 0,
+      "next": 0
+    },
+    "parkOrder": {
+      "current": 0,
+      "next": 0
+    },
+    "station": 0,
+    "park": 0,
+    "automaticBranches": 0,
+    "investment": 0,
+    "missionGold": 0,
+    "visitGold": 0,
+    "transferredGold": 0,
+    "yesterdayWages": 6,
+    "yesterdaySales": 232,
+    "yesterdayPurchases": 0,
+    "regulars": 4,
+    "savedUtc": 1798624191,
+    "missionId": 0,
+    "takings": [
+      0,
+      84,
+      124,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missed": 0,
+    "visits": {
+      "date": 20818,
+      "stamps": 1,
+      "festival": 4
+    },
+    "lastSale": 2,
+    "lastPrice": 23,
+    "visitTime": 266
+  },
+  {
+    "event": "station-ready",
+    "cash": 258,
+    "sales": 201,
+    "opening": 148,
+    "purchases": 0,
+    "materials": 91,
+    "day": 10,
+    "completed": 13,
+    "automatic": true,
+    "stock": [
+      0,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "equipment": 7,
+    "step": 0,
+    "targets": [
+      0,
+      3,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "ticket": 0,
+    "sold": [
+      0,
+      7,
+      6,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "made": [
+      0,
+      9,
+      6,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "batch": 0,
+    "count": 0,
+    "delivery": {
+      "bread": 0,
+      "count": 0,
+      "left": 0,
+      "duration": 0,
+      "age": 0
+    },
+    "clerkSales": 13,
+    "team": [
+      {
+        "duty": 1,
+        "tasks": 13,
+        "worked": 74847
+      },
+      {
+        "duty": 0,
+        "tasks": 0,
+        "worked": 0
+      }
+    ],
+    "deliveries": 0,
+    "floor": 1,
+    "branches": 0,
+    "staff": 1,
+    "report": {
+      "bouquets": 0,
+      "teas": 0,
+      "cups": 7,
+      "tooDear": 0,
+      "empty": 0
+    },
+    "expanded": false,
+    "dining": {
+      "moreTables": true,
+      "sideOven": true,
+      "flowers": false,
+      "tea": false,
+      "style": 0,
+      "batch": {
+        "bread": 2,
+        "count": 1,
+        "left": 2280,
+        "duration": 10700,
+        "age": 0
+      }
+    },
+    "railOrder": {
+      "current": 0,
+      "next": 0
+    },
+    "parkOrder": {
+      "current": 0,
+      "next": 0
+    },
+    "station": 0,
+    "park": 0,
+    "automaticBranches": 0,
+    "investment": 0,
+    "missionGold": 0,
+    "visitGold": 0,
+    "transferredGold": 0,
+    "yesterdayWages": 4,
+    "yesterdaySales": 234,
+    "yesterdayPurchases": 0,
+    "regulars": 4,
+    "savedUtc": 1798624387,
+    "missionId": 0,
+    "takings": [
+      0,
+      82,
+      119,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missed": 0,
+    "visits": {
+      "date": 20818,
+      "stamps": 1,
+      "festival": 4
+    },
+    "lastSale": 2,
+    "lastPrice": 23,
+    "visitTime": -2113
+  },
+  {
+    "event": "station-before",
+    "cash": 253,
+    "sales": 201,
+    "opening": 148,
+    "purchases": 0,
+    "materials": 96,
+    "day": 10,
+    "completed": 13,
+    "automatic": true,
+    "stock": [
+      0,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "equipment": 7,
+    "step": 1,
+    "targets": [
+      0,
+      3,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "ticket": 0,
+    "sold": [
+      0,
+      7,
+      6,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "made": [
+      0,
+      9,
+      6,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "batch": 1,
+    "count": 1,
+    "delivery": {
+      "bread": 0,
+      "count": 0,
+      "left": 0,
+      "duration": 0,
+      "age": 0
+    },
+    "clerkSales": 13,
+    "team": [
+      {
+        "duty": 1,
+        "tasks": 13,
+        "worked": 75390
+      },
+      {
+        "duty": 0,
+        "tasks": 0,
+        "worked": 0
+      }
+    ],
+    "deliveries": 0,
+    "floor": 1,
+    "branches": 0,
+    "staff": 1,
+    "report": {
+      "bouquets": 0,
+      "teas": 0,
+      "cups": 7,
+      "tooDear": 0,
+      "empty": 0
+    },
+    "expanded": false,
+    "dining": {
+      "moreTables": true,
+      "sideOven": true,
+      "flowers": false,
+      "tea": false,
+      "style": 0,
+      "batch": {
+        "bread": 2,
+        "count": 1,
+        "left": 1737,
+        "duration": 10700,
+        "age": 0
+      }
+    },
+    "railOrder": {
+      "current": 0,
+      "next": 0
+    },
+    "parkOrder": {
+      "current": 0,
+      "next": 0
+    },
+    "station": 0,
+    "park": 0,
+    "automaticBranches": 0,
+    "investment": 6,
+    "missionGold": 0,
+    "visitGold": 0,
+    "transferredGold": 0,
+    "yesterdayWages": 4,
+    "yesterdaySales": 234,
+    "yesterdayPurchases": 0,
+    "regulars": 4,
+    "savedUtc": 1798624390,
+    "missionId": 0,
+    "takings": [
+      0,
+      82,
+      119,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missed": 0,
+    "visits": {
+      "date": 20818,
+      "stamps": 1,
+      "festival": 4
+    },
+    "lastSale": 2,
+    "lastPrice": 23,
+    "visitTime": -1570
+  },
+  {
+    "event": "station-bought",
+    "cash": 13,
+    "sales": 201,
+    "opening": 148,
+    "purchases": 240,
+    "materials": 96,
+    "day": 10,
+    "completed": 13,
+    "automatic": true,
+    "stock": [
+      0,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "equipment": 7,
+    "step": 2,
+    "targets": [
+      0,
+      3,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "ticket": 0,
+    "sold": [
+      0,
+      7,
+      6,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "made": [
+      0,
+      9,
+      6,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "batch": 1,
+    "count": 1,
+    "delivery": {
+      "bread": 0,
+      "count": 0,
+      "left": 0,
+      "duration": 0,
+      "age": 0
+    },
+    "clerkSales": 13,
+    "team": [
+      {
+        "duty": 1,
+        "tasks": 13,
+        "worked": 76552
+      },
+      {
+        "duty": 0,
+        "tasks": 0,
+        "worked": 0
+      }
+    ],
+    "deliveries": 0,
+    "floor": 1,
+    "branches": 1,
+    "staff": 1,
+    "report": {
+      "bouquets": 0,
+      "teas": 0,
+      "cups": 7,
+      "tooDear": 0,
+      "empty": 0
+    },
+    "expanded": true,
+    "dining": {
+      "moreTables": true,
+      "sideOven": true,
+      "flowers": false,
+      "tea": false,
+      "style": 0,
+      "batch": {
+        "bread": 2,
+        "count": 1,
+        "left": 575,
+        "duration": 10700,
+        "age": 0
+      }
+    },
+    "railOrder": {
+      "current": 0,
+      "next": 0
+    },
+    "parkOrder": {
+      "current": 0,
+      "next": 0
+    },
+    "station": 0,
+    "park": 0,
+    "automaticBranches": 0,
+    "investment": 0,
+    "missionGold": 0,
+    "visitGold": 0,
+    "transferredGold": 0,
+    "yesterdayWages": 4,
+    "yesterdaySales": 234,
+    "yesterdayPurchases": 0,
+    "regulars": 4,
+    "savedUtc": 1798624393,
+    "missionId": 0,
+    "takings": [
+      0,
+      82,
+      119,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missed": 0,
+    "visits": {
+      "date": 20818,
+      "stamps": 1,
+      "festival": 4
+    },
+    "lastSale": 2,
+    "lastPrice": 23,
+    "visitTime": -408
+  },
+  {
+    "event": "station-signed",
+    "cash": 6,
+    "sales": 201,
+    "opening": 148,
+    "purchases": 240,
+    "materials": 103,
+    "day": 10,
+    "completed": 13,
+    "automatic": true,
+    "stock": [
+      0,
+      2,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "equipment": 7,
+    "step": 3,
+    "targets": [
+      0,
+      3,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "ticket": 0,
+    "sold": [
+      0,
+      7,
+      6,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "made": [
+      0,
+      9,
+      7,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "batch": 1,
+    "count": 1,
+    "delivery": {
+      "bread": 0,
+      "count": 0,
+      "left": 0,
+      "duration": 0,
+      "age": 0
+    },
+    "clerkSales": 13,
+    "team": [
+      {
+        "duty": 1,
+        "tasks": 13,
+        "worked": 79671
+      },
+      {
+        "duty": 0,
+        "tasks": 0,
+        "worked": 0
+      }
+    ],
+    "deliveries": 0,
+    "floor": 1,
+    "branches": 1,
+    "staff": 1,
+    "report": {
+      "bouquets": 0,
+      "teas": 0,
+      "cups": 7,
+      "tooDear": 0,
+      "empty": 0
+    },
+    "expanded": true,
+    "dining": {
+      "moreTables": true,
+      "sideOven": true,
+      "flowers": false,
+      "tea": false,
+      "style": 0,
+      "batch": {
+        "bread": 2,
+        "count": 1,
+        "left": 9783,
+        "duration": 10700,
+        "age": 0
+      }
+    },
+    "railOrder": {
+      "current": 1,
+      "next": 1
+    },
+    "parkOrder": {
+      "current": 0,
+      "next": 0
+    },
+    "station": 0,
+    "park": 0,
+    "automaticBranches": 0,
+    "investment": 0,
+    "missionGold": 0,
+    "visitGold": 0,
+    "transferredGold": 0,
+    "yesterdayWages": 4,
+    "yesterdaySales": 234,
+    "yesterdayPurchases": 0,
+    "regulars": 4,
+    "savedUtc": 1798624405,
+    "missionId": 0,
+    "takings": [
+      0,
+      82,
+      119,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missed": 0,
+    "visits": {
+      "date": 20818,
+      "stamps": 1,
+      "festival": 4
+    },
+    "lastSale": 2,
+    "lastPrice": 23,
+    "visitTime": 2711
+  },
+  {
+    "event": "station-enabled",
+    "cash": 6,
+    "sales": 201,
+    "opening": 148,
+    "purchases": 240,
+    "materials": 103,
+    "day": 10,
+    "completed": 13,
+    "automatic": true,
+    "stock": [
+      0,
+      2,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "equipment": 7,
+    "step": 3,
+    "targets": [
+      0,
+      3,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "ticket": 0,
+    "sold": [
+      0,
+      7,
+      6,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "made": [
+      0,
+      9,
+      7,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "batch": 1,
+    "count": 1,
+    "delivery": {
+      "bread": 0,
+      "count": 0,
+      "left": 0,
+      "duration": 0,
+      "age": 0
+    },
+    "clerkSales": 13,
+    "team": [
+      {
+        "duty": 1,
+        "tasks": 13,
+        "worked": 79671
+      },
+      {
+        "duty": 0,
+        "tasks": 0,
+        "worked": 0
+      }
+    ],
+    "deliveries": 0,
+    "floor": 1,
+    "branches": 1,
+    "staff": 1,
+    "report": {
+      "bouquets": 0,
+      "teas": 0,
+      "cups": 7,
+      "tooDear": 0,
+      "empty": 0
+    },
+    "expanded": true,
+    "dining": {
+      "moreTables": true,
+      "sideOven": true,
+      "flowers": false,
+      "tea": false,
+      "style": 0,
+      "batch": {
+        "bread": 2,
+        "count": 1,
+        "left": 9783,
+        "duration": 10700,
+        "age": 0
+      }
+    },
+    "railOrder": {
+      "current": 1,
+      "next": 1
+    },
+    "parkOrder": {
+      "current": 0,
+      "next": 0
+    },
+    "station": 0,
+    "park": 0,
+    "automaticBranches": 1,
+    "investment": 0,
+    "missionGold": 0,
+    "visitGold": 0,
+    "transferredGold": 0,
+    "yesterdayWages": 4,
+    "yesterdaySales": 234,
+    "yesterdayPurchases": 0,
+    "regulars": 4,
+    "savedUtc": 1798624406,
+    "missionId": 0,
+    "takings": [
+      0,
+      82,
+      119,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missed": 0,
+    "visits": {
+      "date": 20818,
+      "stamps": 1,
+      "festival": 4
+    },
+    "lastSale": 2,
+    "lastPrice": 23,
+    "visitTime": 2711
+  },
+  {
+    "event": "station-supplied",
+    "cash": 53,
+    "sales": 43,
+    "opening": 13,
+    "purchases": 0,
+    "materials": 3,
+    "day": 11,
+    "completed": 2,
+    "automatic": true,
+    "stock": [
+      0,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "equipment": 7,
+    "step": 0,
+    "targets": [
+      0,
+      3,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "ticket": 0,
+    "sold": [
+      0,
+      2,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "made": [
+      0,
+      3,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "batch": 0,
+    "count": 0,
+    "delivery": {
+      "bread": 0,
+      "count": 0,
+      "left": 0,
+      "duration": 0,
+      "age": 0
+    },
+    "clerkSales": 2,
+    "team": [
+      {
+        "duty": 1,
+        "tasks": 2,
+        "worked": 9758
+      },
+      {
+        "duty": 0,
+        "tasks": 0,
+        "worked": 0
+      }
+    ],
+    "deliveries": 0,
+    "floor": 1,
+    "branches": 1,
+    "staff": 1,
+    "report": {
+      "bouquets": 0,
+      "teas": 0,
+      "cups": 1,
+      "tooDear": 0,
+      "empty": 0
+    },
+    "expanded": false,
+    "dining": {
+      "moreTables": true,
+      "sideOven": true,
+      "flowers": false,
+      "tea": false,
+      "style": 0,
+      "batch": {
+        "bread": 0,
+        "count": 0,
+        "left": 0,
+        "duration": 0,
+        "age": 0
+      }
+    },
+    "railOrder": {
+      "current": 1,
+      "next": 1
+    },
+    "parkOrder": {
+      "current": 0,
+      "next": 0
+    },
+    "station": 1,
+    "park": 0,
+    "automaticBranches": 1,
+    "investment": 0,
+    "missionGold": 0,
+    "visitGold": 0,
+    "transferredGold": 0,
+    "yesterdayWages": 4,
+    "yesterdaySales": 225,
+    "yesterdayPurchases": 240,
+    "regulars": 4,
+    "savedUtc": 1798624429,
+    "missionId": 0,
+    "takings": [
+      0,
+      25,
+      18,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missed": 0,
+    "visits": {
+      "date": 20818,
+      "stamps": 1,
+      "festival": 4
+    },
+    "lastSale": 2,
+    "lastPrice": 18,
+    "visitTime": -2082
+  },
+  {
+    "event": "station-checked",
+    "cash": 53,
+    "sales": 43,
+    "opening": 13,
+    "purchases": 0,
+    "materials": 3,
+    "day": 11,
+    "completed": 2,
+    "automatic": true,
+    "stock": [
+      0,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "equipment": 7,
+    "step": 0,
+    "targets": [
+      0,
+      3,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "ticket": 0,
+    "sold": [
+      0,
+      2,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "made": [
+      0,
+      3,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "batch": 0,
+    "count": 0,
+    "delivery": {
+      "bread": 0,
+      "count": 0,
+      "left": 0,
+      "duration": 0,
+      "age": 0
+    },
+    "clerkSales": 2,
+    "team": [
+      {
+        "duty": 1,
+        "tasks": 2,
+        "worked": 9758
+      },
+      {
+        "duty": 0,
+        "tasks": 0,
+        "worked": 0
+      }
+    ],
+    "deliveries": 0,
+    "floor": 1,
+    "branches": 1,
+    "staff": 1,
+    "report": {
+      "bouquets": 0,
+      "teas": 0,
+      "cups": 1,
+      "tooDear": 0,
+      "empty": 0
+    },
+    "expanded": false,
+    "dining": {
+      "moreTables": true,
+      "sideOven": true,
+      "flowers": false,
+      "tea": false,
+      "style": 0,
+      "batch": {
+        "bread": 0,
+        "count": 0,
+        "left": 0,
+        "duration": 0,
+        "age": 0
+      }
+    },
+    "railOrder": {
+      "current": 1,
+      "next": 1
+    },
+    "parkOrder": {
+      "current": 0,
+      "next": 0
+    },
+    "station": 1,
+    "park": 0,
+    "automaticBranches": 1,
+    "investment": 0,
+    "missionGold": 0,
+    "visitGold": 0,
+    "transferredGold": 0,
+    "yesterdayWages": 4,
+    "yesterdaySales": 225,
+    "yesterdayPurchases": 240,
+    "regulars": 4,
+    "savedUtc": 1798624429,
+    "missionId": 0,
+    "takings": [
+      0,
+      25,
+      18,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missed": 0,
+    "visits": {
+      "date": 20818,
+      "stamps": 1,
+      "festival": 4
+    },
+    "lastSale": 2,
+    "lastPrice": 18,
+    "visitTime": -2082
+  },
+  {
+    "event": "bigger-ready",
+    "cash": 276,
+    "sales": 161,
+    "opening": 179,
+    "purchases": 0,
+    "materials": 64,
+    "day": 12,
+    "completed": 9,
+    "automatic": true,
+    "stock": [
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "equipment": 7,
+    "step": 3,
+    "targets": [
+      0,
+      3,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "ticket": 0,
+    "sold": [
+      0,
+      7,
+      4,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "made": [
+      0,
+      7,
+      5,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "batch": 1,
+    "count": 1,
+    "delivery": {
+      "bread": 0,
+      "count": 0,
+      "left": 0,
+      "duration": 0,
+      "age": 0
+    },
+    "clerkSales": 9,
+    "team": [
+      {
+        "duty": 1,
+        "tasks": 9,
+        "worked": 51198
+      },
+      {
+        "duty": 0,
+        "tasks": 0,
+        "worked": 0
+      }
+    ],
+    "deliveries": 0,
+    "floor": 1,
+    "branches": 1,
+    "staff": 1,
+    "report": {
+      "bouquets": 0,
+      "teas": 0,
+      "cups": 5,
+      "tooDear": 0,
+      "empty": 0
+    },
+    "expanded": false,
+    "dining": {
+      "moreTables": true,
+      "sideOven": true,
+      "flowers": false,
+      "tea": false,
+      "style": 0,
+      "batch": {
+        "bread": 2,
+        "count": 1,
+        "left": 10700,
+        "duration": 10700,
+        "age": 0
+      }
+    },
+    "railOrder": {
+      "current": 1,
+      "next": 1
+    },
+    "parkOrder": {
+      "current": 0,
+      "next": 0
+    },
+    "station": 2,
+    "park": 0,
+    "automaticBranches": 1,
+    "investment": 0,
+    "missionGold": 0,
+    "visitGold": 0,
+    "transferredGold": 0,
+    "yesterdayWages": 4,
+    "yesterdaySales": 264,
+    "yesterdayPurchases": 0,
+    "regulars": 4,
+    "savedUtc": 1798624570,
+    "missionId": 0,
+    "takings": [
+      0,
+      78,
+      83,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missed": 0,
+    "visits": {
+      "date": 20818,
+      "stamps": 1,
+      "festival": 4
+    },
+    "lastSale": 2,
+    "lastPrice": 23,
+    "visitTime": -2082
+  },
+  {
+    "event": "bigger-before",
+    "cash": 276,
+    "sales": 161,
+    "opening": 179,
+    "purchases": 0,
+    "materials": 64,
+    "day": 12,
+    "completed": 9,
+    "automatic": true,
+    "stock": [
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "equipment": 7,
+    "step": 3,
+    "targets": [
+      0,
+      3,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "ticket": 0,
+    "sold": [
+      0,
+      7,
+      4,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "made": [
+      0,
+      7,
+      5,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "batch": 1,
+    "count": 1,
+    "delivery": {
+      "bread": 0,
+      "count": 0,
+      "left": 0,
+      "duration": 0,
+      "age": 0
+    },
+    "clerkSales": 9,
+    "team": [
+      {
+        "duty": 1,
+        "tasks": 9,
+        "worked": 51945
+      },
+      {
+        "duty": 0,
+        "tasks": 0,
+        "worked": 0
+      }
+    ],
+    "deliveries": 0,
+    "floor": 1,
+    "branches": 1,
+    "staff": 1,
+    "report": {
+      "bouquets": 0,
+      "teas": 0,
+      "cups": 5,
+      "tooDear": 0,
+      "empty": 0
+    },
+    "expanded": false,
+    "dining": {
+      "moreTables": true,
+      "sideOven": true,
+      "flowers": false,
+      "tea": false,
+      "style": 0,
+      "batch": {
+        "bread": 2,
+        "count": 1,
+        "left": 9953,
+        "duration": 10700,
+        "age": 0
+      }
+    },
+    "railOrder": {
+      "current": 1,
+      "next": 1
+    },
+    "parkOrder": {
+      "current": 0,
+      "next": 0
+    },
+    "station": 2,
+    "park": 0,
+    "automaticBranches": 1,
+    "investment": 4,
+    "missionGold": 0,
+    "visitGold": 0,
+    "transferredGold": 0,
+    "yesterdayWages": 4,
+    "yesterdaySales": 264,
+    "yesterdayPurchases": 0,
+    "regulars": 4,
+    "savedUtc": 1798624574,
+    "missionId": 0,
+    "takings": [
+      0,
+      78,
+      83,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missed": 0,
+    "visits": {
+      "date": 20818,
+      "stamps": 1,
+      "festival": 4
+    },
+    "lastSale": 2,
+    "lastPrice": 23,
+    "visitTime": -1335
+  },
+  {
+    "event": "bigger-bought",
+    "cash": 16,
+    "sales": 161,
+    "opening": 179,
+    "purchases": 260,
+    "materials": 64,
+    "day": 12,
+    "completed": 9,
+    "automatic": true,
+    "stock": [
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "equipment": 7,
+    "step": 3,
+    "targets": [
+      0,
+      3,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "ticket": 0,
+    "sold": [
+      0,
+      7,
+      4,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "made": [
+      0,
+      7,
+      5,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "batch": 1,
+    "count": 1,
+    "delivery": {
+      "bread": 0,
+      "count": 0,
+      "left": 0,
+      "duration": 0,
+      "age": 0
+    },
+    "clerkSales": 9,
+    "team": [
+      {
+        "duty": 1,
+        "tasks": 9,
+        "worked": 51945
+      },
+      {
+        "duty": 0,
+        "tasks": 0,
+        "worked": 0
+      }
+    ],
+    "deliveries": 0,
+    "floor": 2,
+    "branches": 1,
+    "staff": 1,
+    "report": {
+      "bouquets": 0,
+      "teas": 0,
+      "cups": 5,
+      "tooDear": 0,
+      "empty": 0
+    },
+    "expanded": true,
+    "dining": {
+      "moreTables": true,
+      "sideOven": true,
+      "flowers": false,
+      "tea": false,
+      "style": 0,
+      "batch": {
+        "bread": 2,
+        "count": 1,
+        "left": 9953,
+        "duration": 10700,
+        "age": 0
+      }
+    },
+    "railOrder": {
+      "current": 1,
+      "next": 1
+    },
+    "parkOrder": {
+      "current": 0,
+      "next": 0
+    },
+    "station": 2,
+    "park": 0,
+    "automaticBranches": 1,
+    "investment": 0,
+    "missionGold": 0,
+    "visitGold": 0,
+    "transferredGold": 0,
+    "yesterdayWages": 4,
+    "yesterdaySales": 264,
+    "yesterdayPurchases": 0,
+    "regulars": 4,
+    "savedUtc": 1798624576,
+    "missionId": 0,
+    "takings": [
+      0,
+      78,
+      83,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missed": 0,
+    "visits": {
+      "date": 20818,
+      "stamps": 1,
+      "festival": 4
+    },
+    "lastSale": 2,
+    "lastPrice": 23,
+    "visitTime": -1335
+  },
+  {
+    "event": "pepper-ready",
+    "cash": 214,
+    "sales": 290,
+    "opening": 65,
+    "purchases": 0,
+    "materials": 141,
+    "day": 13,
+    "completed": 16,
+    "automatic": true,
+    "stock": [
+      0,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "equipment": 7,
+    "step": 1,
+    "targets": [
+      0,
+      3,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "ticket": 0,
+    "sold": [
+      0,
+      11,
+      8,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "made": [
+      0,
+      13,
+      8,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "batch": 1,
+    "count": 1,
+    "delivery": {
+      "bread": 0,
+      "count": 0,
+      "left": 0,
+      "duration": 0,
+      "age": 0
+    },
+    "clerkSales": 16,
+    "team": [
+      {
+        "duty": 1,
+        "tasks": 16,
+        "worked": 99659
+      },
+      {
+        "duty": 0,
+        "tasks": 0,
+        "worked": 0
+      }
+    ],
+    "deliveries": 0,
+    "floor": 2,
+    "branches": 1,
+    "staff": 1,
+    "report": {
+      "bouquets": 0,
+      "teas": 0,
+      "cups": 9,
+      "tooDear": 0,
+      "empty": 0
+    },
+    "expanded": false,
+    "dining": {
+      "moreTables": true,
+      "sideOven": true,
+      "flowers": false,
+      "tea": false,
+      "style": 0,
+      "batch": {
+        "bread": 2,
+        "count": 1,
+        "left": 1207,
+        "duration": 10700,
+        "age": 0
+      }
+    },
+    "railOrder": {
+      "current": 1,
+      "next": 1
+    },
+    "parkOrder": {
+      "current": 0,
+      "next": 0
+    },
+    "station": 3,
+    "park": 0,
+    "automaticBranches": 1,
+    "investment": 0,
+    "missionGold": 0,
+    "visitGold": 0,
+    "transferredGold": 0,
+    "yesterdayWages": 4,
+    "yesterdaySales": 248,
+    "yesterdayPurchases": 260,
+    "regulars": 4,
+    "savedUtc": 1798624733,
+    "missionId": 0,
+    "takings": [
+      0,
+      125,
+      165,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missed": 0,
+    "visits": {
+      "date": 20818,
+      "stamps": 1,
+      "festival": 4
+    },
+    "lastSale": 2,
+    "lastPrice": 23,
+    "visitTime": -2092
+  },
+  {
+    "event": "pepper-before",
+    "cash": 214,
+    "sales": 290,
+    "opening": 65,
+    "purchases": 0,
+    "materials": 141,
+    "day": 13,
+    "completed": 16,
+    "automatic": true,
+    "stock": [
+      0,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "equipment": 7,
+    "step": 1,
+    "targets": [
+      0,
+      3,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "ticket": 0,
+    "sold": [
+      0,
+      11,
+      8,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "made": [
+      0,
+      13,
+      8,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "batch": 1,
+    "count": 1,
+    "delivery": {
+      "bread": 0,
+      "count": 0,
+      "left": 0,
+      "duration": 0,
+      "age": 0
+    },
+    "clerkSales": 16,
+    "team": [
+      {
+        "duty": 1,
+        "tasks": 16,
+        "worked": 100081
+      },
+      {
+        "duty": 0,
+        "tasks": 0,
+        "worked": 0
+      }
+    ],
+    "deliveries": 0,
+    "floor": 2,
+    "branches": 1,
+    "staff": 1,
+    "report": {
+      "bouquets": 0,
+      "teas": 0,
+      "cups": 9,
+      "tooDear": 0,
+      "empty": 0
+    },
+    "expanded": false,
+    "dining": {
+      "moreTables": true,
+      "sideOven": true,
+      "flowers": false,
+      "tea": false,
+      "style": 0,
+      "batch": {
+        "bread": 2,
+        "count": 1,
+        "left": 785,
+        "duration": 10700,
+        "age": 0
+      }
+    },
+    "railOrder": {
+      "current": 1,
+      "next": 1
+    },
+    "parkOrder": {
+      "current": 0,
+      "next": 0
+    },
+    "station": 3,
+    "park": 0,
+    "automaticBranches": 1,
+    "investment": 5,
+    "missionGold": 0,
+    "visitGold": 0,
+    "transferredGold": 0,
+    "yesterdayWages": 4,
+    "yesterdaySales": 248,
+    "yesterdayPurchases": 260,
+    "regulars": 4,
+    "savedUtc": 1798624737,
+    "missionId": 0,
+    "takings": [
+      0,
+      125,
+      165,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missed": 0,
+    "visits": {
+      "date": 20818,
+      "stamps": 1,
+      "festival": 4
+    },
+    "lastSale": 2,
+    "lastPrice": 23,
+    "visitTime": -1670
+  },
+  {
+    "event": "pepper-bought",
+    "cash": 14,
+    "sales": 290,
+    "opening": 65,
+    "purchases": 200,
+    "materials": 141,
+    "day": 13,
+    "completed": 16,
+    "automatic": true,
+    "stock": [
+      0,
+      2,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "equipment": 7,
+    "step": 2,
+    "targets": [
+      0,
+      3,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "ticket": 0,
+    "sold": [
+      0,
+      11,
+      8,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "made": [
+      0,
+      13,
+      9,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "batch": 1,
+    "count": 1,
+    "delivery": {
+      "bread": 0,
+      "count": 0,
+      "left": 0,
+      "duration": 0,
+      "age": 0
+    },
+    "clerkSales": 16,
+    "team": [
+      {
+        "duty": 1,
+        "tasks": 16,
+        "worked": 100880
+      },
+      {
+        "duty": 2,
+        "tasks": 0,
+        "worked": 799
+      }
+    ],
+    "deliveries": 0,
+    "floor": 2,
+    "branches": 1,
+    "staff": 2,
+    "report": {
+      "bouquets": 0,
+      "teas": 0,
+      "cups": 9,
+      "tooDear": 0,
+      "empty": 0
+    },
+    "expanded": true,
+    "dining": {
+      "moreTables": true,
+      "sideOven": true,
+      "flowers": false,
+      "tea": false,
+      "style": 0,
+      "batch": {
+        "bread": 0,
+        "count": 0,
+        "left": 0,
+        "duration": 0,
+        "age": 0
+      }
+    },
+    "railOrder": {
+      "current": 1,
+      "next": 1
+    },
+    "parkOrder": {
+      "current": 0,
+      "next": 0
+    },
+    "station": 3,
+    "park": 0,
+    "automaticBranches": 1,
+    "investment": 0,
+    "missionGold": 0,
+    "visitGold": 0,
+    "transferredGold": 0,
+    "yesterdayWages": 4,
+    "yesterdaySales": 248,
+    "yesterdayPurchases": 260,
+    "regulars": 4,
+    "savedUtc": 1798624740,
+    "missionId": 0,
+    "takings": [
+      0,
+      125,
+      165,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missed": 0,
+    "visits": {
+      "date": 20818,
+      "stamps": 1,
+      "festival": 4
+    },
+    "lastSale": 2,
+    "lastPrice": 23,
+    "visitTime": -871
+  },
+  {
+    "event": "park-ready",
+    "cash": 461,
+    "sales": 197,
+    "opening": 348,
+    "purchases": 0,
+    "materials": 84,
+    "day": 16,
+    "completed": 11,
+    "automatic": true,
+    "stock": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "equipment": 7,
+    "step": 0,
+    "targets": [
+      0,
+      3,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "ticket": 0,
+    "sold": [
+      0,
+      8,
+      5,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "made": [
+      0,
+      8,
+      5,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "batch": 0,
+    "count": 0,
+    "delivery": {
+      "bread": 1,
+      "count": 1,
+      "left": 2464,
+      "duration": 3000,
+      "age": 0
+    },
+    "clerkSales": 11,
+    "team": [
+      {
+        "duty": 1,
+        "tasks": 11,
+        "worked": 63012
+      },
+      {
+        "duty": 2,
+        "tasks": 5,
+        "worked": 63012
+      }
+    ],
+    "deliveries": 5,
+    "floor": 2,
+    "branches": 1,
+    "staff": 2,
+    "report": {
+      "bouquets": 0,
+      "teas": 0,
+      "cups": 7,
+      "tooDear": 0,
+      "empty": 0
+    },
+    "expanded": false,
+    "dining": {
+      "moreTables": true,
+      "sideOven": true,
+      "flowers": false,
+      "tea": false,
+      "style": 0,
+      "batch": {
+        "bread": 2,
+        "count": 1,
+        "left": 3581,
+        "duration": 10700,
+        "age": 0
+      }
+    },
+    "railOrder": {
+      "current": 1,
+      "next": 1
+    },
+    "parkOrder": {
+      "current": 0,
+      "next": 0
+    },
+    "station": 2,
+    "park": 0,
+    "automaticBranches": 1,
+    "investment": 0,
+    "missionGold": 0,
+    "visitGold": 0,
+    "transferredGold": 0,
+    "yesterdayWages": 10,
+    "yesterdaySales": 295,
+    "yesterdayPurchases": 0,
+    "regulars": 4,
+    "savedUtc": 1798625042,
+    "missionId": 0,
+    "takings": [
+      0,
+      96,
+      101,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missed": 0,
+    "visits": {
+      "date": 20818,
+      "stamps": 1,
+      "festival": 4
+    },
+    "lastSale": 2,
+    "lastPrice": 23,
+    "visitTime": -2108
+  },
+  {
+    "event": "park-before",
+    "cash": 461,
+    "sales": 197,
+    "opening": 348,
+    "purchases": 0,
+    "materials": 84,
+    "day": 16,
+    "completed": 11,
+    "automatic": true,
+    "stock": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "equipment": 7,
+    "step": 0,
+    "targets": [
+      0,
+      3,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "ticket": 0,
+    "sold": [
+      0,
+      8,
+      5,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "made": [
+      0,
+      8,
+      5,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "batch": 0,
+    "count": 0,
+    "delivery": {
+      "bread": 1,
+      "count": 1,
+      "left": 1654,
+      "duration": 3000,
+      "age": 0
+    },
+    "clerkSales": 11,
+    "team": [
+      {
+        "duty": 1,
+        "tasks": 11,
+        "worked": 63822
+      },
+      {
+        "duty": 2,
+        "tasks": 5,
+        "worked": 63822
+      }
+    ],
+    "deliveries": 5,
+    "floor": 2,
+    "branches": 1,
+    "staff": 2,
+    "report": {
+      "bouquets": 0,
+      "teas": 0,
+      "cups": 7,
+      "tooDear": 0,
+      "empty": 0
+    },
+    "expanded": false,
+    "dining": {
+      "moreTables": true,
+      "sideOven": true,
+      "flowers": false,
+      "tea": false,
+      "style": 0,
+      "batch": {
+        "bread": 2,
+        "count": 1,
+        "left": 2771,
+        "duration": 10700,
+        "age": 0
+      }
+    },
+    "railOrder": {
+      "current": 1,
+      "next": 1
+    },
+    "parkOrder": {
+      "current": 0,
+      "next": 0
+    },
+    "station": 2,
+    "park": 0,
+    "automaticBranches": 1,
+    "investment": 6,
+    "missionGold": 0,
+    "visitGold": 0,
+    "transferredGold": 0,
+    "yesterdayWages": 10,
+    "yesterdaySales": 295,
+    "yesterdayPurchases": 0,
+    "regulars": 4,
+    "savedUtc": 1798625047,
+    "missionId": 0,
+    "takings": [
+      0,
+      96,
+      101,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missed": 0,
+    "visits": {
+      "date": 20818,
+      "stamps": 1,
+      "festival": 4
+    },
+    "lastSale": 2,
+    "lastPrice": 23,
+    "visitTime": -1298
+  },
+  {
+    "event": "park-bought",
+    "cash": 11,
+    "sales": 197,
+    "opening": 348,
+    "purchases": 440,
+    "materials": 94,
+    "day": 16,
+    "completed": 11,
+    "automatic": true,
+    "stock": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "equipment": 7,
+    "step": 1,
+    "targets": [
+      0,
+      3,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "ticket": 0,
+    "sold": [
+      0,
+      8,
+      5,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "made": [
+      0,
+      8,
+      5,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "batch": 1,
+    "count": 2,
+    "delivery": {
+      "bread": 1,
+      "count": 1,
+      "left": 1199,
+      "duration": 3000,
+      "age": 0
+    },
+    "clerkSales": 11,
+    "team": [
+      {
+        "duty": 1,
+        "tasks": 11,
+        "worked": 64277
+      },
+      {
+        "duty": 2,
+        "tasks": 5,
+        "worked": 64277
+      }
+    ],
+    "deliveries": 5,
+    "floor": 2,
+    "branches": 2,
+    "staff": 2,
+    "report": {
+      "bouquets": 0,
+      "teas": 0,
+      "cups": 7,
+      "tooDear": 0,
+      "empty": 0
+    },
+    "expanded": true,
+    "dining": {
+      "moreTables": true,
+      "sideOven": true,
+      "flowers": false,
+      "tea": false,
+      "style": 0,
+      "batch": {
+        "bread": 2,
+        "count": 1,
+        "left": 2316,
+        "duration": 10700,
+        "age": 0
+      }
+    },
+    "railOrder": {
+      "current": 1,
+      "next": 1
+    },
+    "parkOrder": {
+      "current": 0,
+      "next": 0
+    },
+    "station": 2,
+    "park": 0,
+    "automaticBranches": 1,
+    "investment": 0,
+    "missionGold": 0,
+    "visitGold": 0,
+    "transferredGold": 0,
+    "yesterdayWages": 10,
+    "yesterdaySales": 295,
+    "yesterdayPurchases": 0,
+    "regulars": 4,
+    "savedUtc": 1798625050,
+    "missionId": 0,
+    "takings": [
+      0,
+      96,
+      101,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missed": 0,
+    "visits": {
+      "date": 20818,
+      "stamps": 1,
+      "festival": 4
+    },
+    "lastSale": 2,
+    "lastPrice": 23,
+    "visitTime": -843
+  },
+  {
+    "event": "park-signed",
+    "cash": 11,
+    "sales": 197,
+    "opening": 348,
+    "purchases": 440,
+    "materials": 94,
+    "day": 16,
+    "completed": 11,
+    "automatic": true,
+    "stock": [
+      0,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "equipment": 7,
+    "step": 2,
+    "targets": [
+      0,
+      3,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "ticket": 0,
+    "sold": [
+      0,
+      8,
+      5,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "made": [
+      0,
+      9,
+      6,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "batch": 1,
+    "count": 2,
+    "delivery": {
+      "bread": 0,
+      "count": 0,
+      "left": 0,
+      "duration": 0,
+      "age": 0
+    },
+    "clerkSales": 11,
+    "team": [
+      {
+        "duty": 1,
+        "tasks": 11,
+        "worked": 66910
+      },
+      {
+        "duty": 2,
+        "tasks": 6,
+        "worked": 66910
+      }
+    ],
+    "deliveries": 6,
+    "floor": 2,
+    "branches": 2,
+    "staff": 2,
+    "report": {
+      "bouquets": 0,
+      "teas": 0,
+      "cups": 7,
+      "tooDear": 0,
+      "empty": 0
+    },
+    "expanded": true,
+    "dining": {
+      "moreTables": true,
+      "sideOven": true,
+      "flowers": false,
+      "tea": false,
+      "style": 0,
+      "batch": {
+        "bread": 0,
+        "count": 0,
+        "left": 0,
+        "duration": 0,
+        "age": 0
+      }
+    },
+    "railOrder": {
+      "current": 1,
+      "next": 1
+    },
+    "parkOrder": {
+      "current": 1,
+      "next": 1
+    },
+    "station": 2,
+    "park": 0,
+    "automaticBranches": 1,
+    "investment": 0,
+    "missionGold": 0,
+    "visitGold": 0,
+    "transferredGold": 0,
+    "yesterdayWages": 10,
+    "yesterdaySales": 295,
+    "yesterdayPurchases": 0,
+    "regulars": 4,
+    "savedUtc": 1798625064,
+    "missionId": 0,
+    "takings": [
+      0,
+      96,
+      101,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missed": 0,
+    "visits": {
+      "date": 20818,
+      "stamps": 1,
+      "festival": 4
+    },
+    "lastSale": 2,
+    "lastPrice": 23,
+    "visitTime": 1790
+  },
+  {
+    "event": "park-enabled",
+    "cash": 11,
+    "sales": 197,
+    "opening": 348,
+    "purchases": 440,
+    "materials": 94,
+    "day": 16,
+    "completed": 11,
+    "automatic": true,
+    "stock": [
+      0,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "equipment": 7,
+    "step": 2,
+    "targets": [
+      0,
+      3,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "ticket": 0,
+    "sold": [
+      0,
+      8,
+      5,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "made": [
+      0,
+      9,
+      6,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "batch": 1,
+    "count": 2,
+    "delivery": {
+      "bread": 0,
+      "count": 0,
+      "left": 0,
+      "duration": 0,
+      "age": 0
+    },
+    "clerkSales": 11,
+    "team": [
+      {
+        "duty": 1,
+        "tasks": 11,
+        "worked": 66910
+      },
+      {
+        "duty": 2,
+        "tasks": 6,
+        "worked": 66910
+      }
+    ],
+    "deliveries": 6,
+    "floor": 2,
+    "branches": 2,
+    "staff": 2,
+    "report": {
+      "bouquets": 0,
+      "teas": 0,
+      "cups": 7,
+      "tooDear": 0,
+      "empty": 0
+    },
+    "expanded": true,
+    "dining": {
+      "moreTables": true,
+      "sideOven": true,
+      "flowers": false,
+      "tea": false,
+      "style": 0,
+      "batch": {
+        "bread": 0,
+        "count": 0,
+        "left": 0,
+        "duration": 0,
+        "age": 0
+      }
+    },
+    "railOrder": {
+      "current": 1,
+      "next": 1
+    },
+    "parkOrder": {
+      "current": 1,
+      "next": 1
+    },
+    "station": 2,
+    "park": 0,
+    "automaticBranches": 3,
+    "investment": 0,
+    "missionGold": 0,
+    "visitGold": 0,
+    "transferredGold": 0,
+    "yesterdayWages": 10,
+    "yesterdaySales": 295,
+    "yesterdayPurchases": 0,
+    "regulars": 4,
+    "savedUtc": 1798625066,
+    "missionId": 0,
+    "takings": [
+      0,
+      96,
+      101,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missed": 0,
+    "visits": {
+      "date": 20818,
+      "stamps": 1,
+      "festival": 4
+    },
+    "lastSale": 2,
+    "lastPrice": 23,
+    "visitTime": 1790
+  },
+  {
+    "event": "park-supplied",
+    "cash": 71,
+    "sales": 299,
+    "opening": 348,
+    "purchases": 440,
+    "materials": 136,
+    "day": 16,
+    "completed": 16,
+    "automatic": true,
+    "stock": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "equipment": 7,
+    "step": 3,
+    "targets": [
+      0,
+      3,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "ticket": 0,
+    "sold": [
+      0,
+      12,
+      8,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "made": [
+      0,
+      12,
+      8,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "batch": 1,
+    "count": 2,
+    "delivery": {
+      "bread": 0,
+      "count": 0,
+      "left": 0,
+      "duration": 0,
+      "age": 0
+    },
+    "clerkSales": 16,
+    "team": [
+      {
+        "duty": 1,
+        "tasks": 16,
+        "worked": 92610
+      },
+      {
+        "duty": 2,
+        "tasks": 8,
+        "worked": 92610
+      }
+    ],
+    "deliveries": 8,
+    "floor": 2,
+    "branches": 2,
+    "staff": 2,
+    "report": {
+      "bouquets": 0,
+      "teas": 0,
+      "cups": 9,
+      "tooDear": 0,
+      "empty": 0
+    },
+    "expanded": true,
+    "dining": {
+      "moreTables": true,
+      "sideOven": true,
+      "flowers": false,
+      "tea": false,
+      "style": 0,
+      "batch": {
+        "bread": 2,
+        "count": 1,
+        "left": 10310,
+        "duration": 10700,
+        "age": 0
+      }
+    },
+    "railOrder": {
+      "current": 1,
+      "next": 1
+    },
+    "parkOrder": {
+      "current": 1,
+      "next": 1
+    },
+    "station": 3,
+    "park": 1,
+    "automaticBranches": 3,
+    "investment": 0,
+    "missionGold": 0,
+    "visitGold": 0,
+    "transferredGold": 0,
+    "yesterdayWages": 10,
+    "yesterdaySales": 295,
+    "yesterdayPurchases": 0,
+    "regulars": 4,
+    "savedUtc": 1798625101,
+    "missionId": 0,
+    "takings": [
+      0,
+      139,
+      160,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missed": 0,
+    "visits": {
+      "date": 20818,
+      "stamps": 1,
+      "festival": 4
+    },
+    "lastSale": 1,
+    "lastPrice": 14,
+    "visitTime": -2110
+  },
+  {
+    "event": "park-checked",
+    "cash": 71,
+    "sales": 299,
+    "opening": 348,
+    "purchases": 440,
+    "materials": 136,
+    "day": 16,
+    "completed": 16,
+    "automatic": true,
+    "stock": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "equipment": 7,
+    "step": 3,
+    "targets": [
+      0,
+      3,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "ticket": 0,
+    "sold": [
+      0,
+      12,
+      8,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "made": [
+      0,
+      12,
+      8,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "batch": 1,
+    "count": 2,
+    "delivery": {
+      "bread": 0,
+      "count": 0,
+      "left": 0,
+      "duration": 0,
+      "age": 0
+    },
+    "clerkSales": 16,
+    "team": [
+      {
+        "duty": 1,
+        "tasks": 16,
+        "worked": 92610
+      },
+      {
+        "duty": 2,
+        "tasks": 8,
+        "worked": 92610
+      }
+    ],
+    "deliveries": 8,
+    "floor": 2,
+    "branches": 2,
+    "staff": 2,
+    "report": {
+      "bouquets": 0,
+      "teas": 0,
+      "cups": 9,
+      "tooDear": 0,
+      "empty": 0
+    },
+    "expanded": true,
+    "dining": {
+      "moreTables": true,
+      "sideOven": true,
+      "flowers": false,
+      "tea": false,
+      "style": 0,
+      "batch": {
+        "bread": 2,
+        "count": 1,
+        "left": 10310,
+        "duration": 10700,
+        "age": 0
+      }
+    },
+    "railOrder": {
+      "current": 1,
+      "next": 1
+    },
+    "parkOrder": {
+      "current": 1,
+      "next": 1
+    },
+    "station": 3,
+    "park": 1,
+    "automaticBranches": 3,
+    "investment": 0,
+    "missionGold": 0,
+    "visitGold": 0,
+    "transferredGold": 0,
+    "yesterdayWages": 10,
+    "yesterdaySales": 295,
+    "yesterdayPurchases": 0,
+    "regulars": 4,
+    "savedUtc": 1798625101,
+    "missionId": 0,
+    "takings": [
+      0,
+      139,
+      160,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missed": 0,
+    "visits": {
+      "date": 20818,
+      "stamps": 1,
+      "festival": 4
+    },
+    "lastSale": 1,
+    "lastPrice": 14,
+    "visitTime": -2110
+  },
+  {
+    "event": "florist-ready",
+    "cash": 683,
+    "sales": 322,
+    "opening": 507,
+    "purchases": 0,
+    "materials": 146,
+    "day": 19,
+    "completed": 17,
+    "automatic": true,
+    "stock": [
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "equipment": 7,
+    "step": 3,
+    "targets": [
+      0,
+      3,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "ticket": 0,
+    "sold": [
+      0,
+      12,
+      9,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "made": [
+      0,
+      13,
+      9,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "batch": 2,
+    "count": 1,
+    "delivery": {
+      "bread": 0,
+      "count": 0,
+      "left": 0,
+      "duration": 0,
+      "age": 0
+    },
+    "clerkSales": 17,
+    "team": [
+      {
+        "duty": 1,
+        "tasks": 17,
+        "worked": 113768
+      },
+      {
+        "duty": 2,
+        "tasks": 8,
+        "worked": 113768
+      }
+    ],
+    "deliveries": 8,
+    "floor": 2,
+    "branches": 2,
+    "staff": 2,
+    "report": {
+      "bouquets": 0,
+      "teas": 0,
+      "cups": 10,
+      "tooDear": 0,
+      "empty": 0
+    },
+    "expanded": false,
+    "dining": {
+      "moreTables": true,
+      "sideOven": true,
+      "flowers": false,
+      "tea": false,
+      "style": 0,
+      "batch": {
+        "bread": 1,
+        "count": 1,
+        "left": 4081,
+        "duration": 8700,
+        "age": 0
+      }
+    },
+    "railOrder": {
+      "current": 1,
+      "next": 1
+    },
+    "parkOrder": {
+      "current": 1,
+      "next": 1
+    },
+    "station": 3,
+    "park": 1,
+    "automaticBranches": 3,
+    "investment": 0,
+    "missionGold": 0,
+    "visitGold": 0,
+    "transferredGold": 0,
+    "yesterdayWages": 10,
+    "yesterdaySales": 360,
+    "yesterdayPurchases": 0,
+    "regulars": 4,
+    "savedUtc": 1798625514,
+    "missionId": 0,
+    "takings": [
+      0,
+      139,
+      183,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missed": 0,
+    "visits": {
+      "date": 20818,
+      "stamps": 1,
+      "festival": 4
+    },
+    "lastSale": 1,
+    "lastPrice": 14,
+    "visitTime": -2099
+  },
+  {
+    "event": "florist-before",
+    "cash": 683,
+    "sales": 322,
+    "opening": 507,
+    "purchases": 0,
+    "materials": 146,
+    "day": 19,
+    "completed": 17,
+    "automatic": true,
+    "stock": [
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "equipment": 7,
+    "step": 3,
+    "targets": [
+      0,
+      3,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "ticket": 0,
+    "sold": [
+      0,
+      12,
+      9,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "made": [
+      0,
+      13,
+      9,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "batch": 2,
+    "count": 1,
+    "delivery": {
+      "bread": 0,
+      "count": 0,
+      "left": 0,
+      "duration": 0,
+      "age": 0
+    },
+    "clerkSales": 17,
+    "team": [
+      {
+        "duty": 1,
+        "tasks": 17,
+        "worked": 113768
+      },
+      {
+        "duty": 2,
+        "tasks": 8,
+        "worked": 113768
+      }
+    ],
+    "deliveries": 8,
+    "floor": 2,
+    "branches": 2,
+    "staff": 2,
+    "report": {
+      "bouquets": 0,
+      "teas": 0,
+      "cups": 10,
+      "tooDear": 0,
+      "empty": 0
+    },
+    "expanded": false,
+    "dining": {
+      "moreTables": true,
+      "sideOven": true,
+      "flowers": false,
+      "tea": false,
+      "style": 0,
+      "batch": {
+        "bread": 1,
+        "count": 1,
+        "left": 4081,
+        "duration": 8700,
+        "age": 0
+      }
+    },
+    "railOrder": {
+      "current": 1,
+      "next": 1
+    },
+    "parkOrder": {
+      "current": 1,
+      "next": 1
+    },
+    "station": 3,
+    "park": 1,
+    "automaticBranches": 3,
+    "investment": 0,
+    "missionGold": 0,
+    "visitGold": 0,
+    "transferredGold": 0,
+    "yesterdayWages": 10,
+    "yesterdaySales": 360,
+    "yesterdayPurchases": 0,
+    "regulars": 4,
+    "savedUtc": 1798625514,
+    "missionId": 0,
+    "takings": [
+      0,
+      139,
+      183,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missed": 0,
+    "visits": {
+      "date": 20818,
+      "stamps": 1,
+      "festival": 4
+    },
+    "lastSale": 1,
+    "lastPrice": 14,
+    "visitTime": -2099
+  },
+  {
+    "event": "florist-bought",
+    "cash": 33,
+    "sales": 322,
+    "opening": 507,
+    "purchases": 650,
+    "materials": 146,
+    "day": 19,
+    "completed": 17,
+    "automatic": true,
+    "stock": [
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "equipment": 7,
+    "step": 3,
+    "targets": [
+      0,
+      3,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "ticket": 0,
+    "sold": [
+      0,
+      12,
+      9,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "made": [
+      0,
+      13,
+      9,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "batch": 2,
+    "count": 1,
+    "delivery": {
+      "bread": 0,
+      "count": 0,
+      "left": 0,
+      "duration": 0,
+      "age": 0
+    },
+    "clerkSales": 17,
+    "team": [
+      {
+        "duty": 1,
+        "tasks": 17,
+        "worked": 114661
+      },
+      {
+        "duty": 2,
+        "tasks": 8,
+        "worked": 114661
+      }
+    ],
+    "deliveries": 8,
+    "floor": 2,
+    "branches": 2,
+    "staff": 2,
+    "report": {
+      "bouquets": 0,
+      "teas": 0,
+      "cups": 10,
+      "tooDear": 0,
+      "empty": 0
+    },
+    "expanded": false,
+    "dining": {
+      "moreTables": true,
+      "sideOven": true,
+      "flowers": true,
+      "tea": false,
+      "style": 1,
+      "batch": {
+        "bread": 1,
+        "count": 1,
+        "left": 3188,
+        "duration": 8700,
+        "age": 0
+      }
+    },
+    "railOrder": {
+      "current": 1,
+      "next": 1
+    },
+    "parkOrder": {
+      "current": 1,
+      "next": 1
+    },
+    "station": 3,
+    "park": 1,
+    "automaticBranches": 3,
+    "investment": 0,
+    "missionGold": 0,
+    "visitGold": 0,
+    "transferredGold": 0,
+    "yesterdayWages": 10,
+    "yesterdaySales": 360,
+    "yesterdayPurchases": 0,
+    "regulars": 4,
+    "savedUtc": 1798625522,
+    "missionId": 0,
+    "takings": [
+      0,
+      139,
+      183,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missed": 0,
+    "visits": {
+      "date": 20818,
+      "stamps": 1,
+      "festival": 4
+    },
+    "lastSale": 1,
+    "lastPrice": 14,
+    "visitTime": -1206
+  },
+  {
+    "event": "florist-tip",
+    "cash": 29,
+    "sales": 10,
+    "opening": 23,
+    "purchases": 0,
+    "materials": 4,
+    "day": 20,
+    "completed": 1,
+    "automatic": true,
+    "stock": [
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "equipment": 7,
+    "step": 1,
+    "targets": [
+      0,
+      3,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "ticket": 0,
+    "sold": [
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "made": [
+      0,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "batch": 1,
+    "count": 1,
+    "delivery": {
+      "bread": 2,
+      "count": 1,
+      "left": 1029,
+      "duration": 3000,
+      "age": 0
+    },
+    "clerkSales": 1,
+    "team": [
+      {
+        "duty": 1,
+        "tasks": 1,
+        "worked": 3825
+      },
+      {
+        "duty": 2,
+        "tasks": 0,
+        "worked": 3825
+      }
+    ],
+    "deliveries": 0,
+    "floor": 2,
+    "branches": 2,
+    "staff": 2,
+    "report": {
+      "bouquets": 1,
+      "teas": 0,
+      "cups": 0,
+      "tooDear": 0,
+      "empty": 0
+    },
+    "expanded": false,
+    "dining": {
+      "moreTables": true,
+      "sideOven": true,
+      "flowers": true,
+      "tea": false,
+      "style": 1,
+      "batch": {
+        "bread": 0,
+        "count": 0,
+        "left": 0,
+        "duration": 0,
+        "age": 0
+      }
+    },
+    "railOrder": {
+      "current": 1,
+      "next": 1
+    },
+    "parkOrder": {
+      "current": 1,
+      "next": 1
+    },
+    "station": 0,
+    "park": 0,
+    "automaticBranches": 3,
+    "investment": 0,
+    "missionGold": 0,
+    "visitGold": 0,
+    "transferredGold": 0,
+    "yesterdayWages": 10,
+    "yesterdaySales": 322,
+    "yesterdayPurchases": 650,
+    "regulars": 4,
+    "savedUtc": 1798625529,
+    "missionId": 0,
+    "takings": [
+      0,
+      10,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missed": 0,
+    "visits": {
+      "date": 20818,
+      "stamps": 1,
+      "festival": 4
+    },
+    "lastSale": 1,
+    "lastPrice": 10,
+    "visitTime": -2095
+  },
+  {
+    "event": "tea-ready",
+    "cash": 879,
+    "sales": 333,
+    "opening": 661,
+    "purchases": 0,
+    "materials": 115,
+    "day": 23,
+    "completed": 17,
+    "automatic": true,
+    "stock": [
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "equipment": 7,
+    "step": 3,
+    "targets": [
+      0,
+      3,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "ticket": 0,
+    "sold": [
+      0,
+      12,
+      9,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "made": [
+      0,
+      13,
+      9,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "batch": 2,
+    "count": 1,
+    "delivery": {
+      "bread": 0,
+      "count": 0,
+      "left": 0,
+      "duration": 0,
+      "age": 0
+    },
+    "clerkSales": 17,
+    "team": [
+      {
+        "duty": 1,
+        "tasks": 17,
+        "worked": 113941
+      },
+      {
+        "duty": 2,
+        "tasks": 8,
+        "worked": 113941
+      }
+    ],
+    "deliveries": 8,
+    "floor": 2,
+    "branches": 2,
+    "staff": 2,
+    "report": {
+      "bouquets": 8,
+      "teas": 0,
+      "cups": 9,
+      "tooDear": 0,
+      "empty": 0
+    },
+    "expanded": false,
+    "dining": {
+      "moreTables": true,
+      "sideOven": true,
+      "flowers": true,
+      "tea": false,
+      "style": 1,
+      "batch": {
+        "bread": 1,
+        "count": 1,
+        "left": 4074,
+        "duration": 8700,
+        "age": 0
+      }
+    },
+    "railOrder": {
+      "current": 1,
+      "next": 1
+    },
+    "parkOrder": {
+      "current": 1,
+      "next": 1
+    },
+    "station": 3,
+    "park": 1,
+    "automaticBranches": 3,
+    "investment": 0,
+    "missionGold": 0,
+    "visitGold": 0,
+    "transferredGold": 0,
+    "yesterdayWages": 10,
+    "yesterdaySales": 376,
+    "yesterdayPurchases": 0,
+    "regulars": 4,
+    "savedUtc": 1798625984,
+    "missionId": 0,
+    "takings": [
+      0,
+      147,
+      186,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missed": 0,
+    "visits": {
+      "date": 20818,
+      "stamps": 1,
+      "festival": 4
+    },
+    "lastSale": 1,
+    "lastPrice": 12,
+    "visitTime": -2087
+  },
+  {
+    "event": "tea-before",
+    "cash": 879,
+    "sales": 333,
+    "opening": 661,
+    "purchases": 0,
+    "materials": 115,
+    "day": 23,
+    "completed": 17,
+    "automatic": true,
+    "stock": [
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "equipment": 7,
+    "step": 3,
+    "targets": [
+      0,
+      3,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "ticket": 0,
+    "sold": [
+      0,
+      12,
+      9,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "made": [
+      0,
+      13,
+      9,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "batch": 2,
+    "count": 1,
+    "delivery": {
+      "bread": 0,
+      "count": 0,
+      "left": 0,
+      "duration": 0,
+      "age": 0
+    },
+    "clerkSales": 17,
+    "team": [
+      {
+        "duty": 1,
+        "tasks": 17,
+        "worked": 113941
+      },
+      {
+        "duty": 2,
+        "tasks": 8,
+        "worked": 113941
+      }
+    ],
+    "deliveries": 8,
+    "floor": 2,
+    "branches": 2,
+    "staff": 2,
+    "report": {
+      "bouquets": 8,
+      "teas": 0,
+      "cups": 9,
+      "tooDear": 0,
+      "empty": 0
+    },
+    "expanded": false,
+    "dining": {
+      "moreTables": true,
+      "sideOven": true,
+      "flowers": true,
+      "tea": false,
+      "style": 1,
+      "batch": {
+        "bread": 1,
+        "count": 1,
+        "left": 4074,
+        "duration": 8700,
+        "age": 0
+      }
+    },
+    "railOrder": {
+      "current": 1,
+      "next": 1
+    },
+    "parkOrder": {
+      "current": 1,
+      "next": 1
+    },
+    "station": 3,
+    "park": 1,
+    "automaticBranches": 3,
+    "investment": 0,
+    "missionGold": 0,
+    "visitGold": 0,
+    "transferredGold": 0,
+    "yesterdayWages": 10,
+    "yesterdaySales": 376,
+    "yesterdayPurchases": 0,
+    "regulars": 4,
+    "savedUtc": 1798625984,
+    "missionId": 0,
+    "takings": [
+      0,
+      147,
+      186,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missed": 0,
+    "visits": {
+      "date": 20818,
+      "stamps": 1,
+      "festival": 4
+    },
+    "lastSale": 1,
+    "lastPrice": 12,
+    "visitTime": -2087
+  },
+  {
+    "event": "tea-bought",
+    "cash": 29,
+    "sales": 333,
+    "opening": 661,
+    "purchases": 850,
+    "materials": 115,
+    "day": 23,
+    "completed": 17,
+    "automatic": true,
+    "stock": [
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "equipment": 7,
+    "step": 3,
+    "targets": [
+      0,
+      3,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "ticket": 0,
+    "sold": [
+      0,
+      12,
+      9,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "made": [
+      0,
+      13,
+      9,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "batch": 2,
+    "count": 1,
+    "delivery": {
+      "bread": 0,
+      "count": 0,
+      "left": 0,
+      "duration": 0,
+      "age": 0
+    },
+    "clerkSales": 17,
+    "team": [
+      {
+        "duty": 1,
+        "tasks": 17,
+        "worked": 114490
+      },
+      {
+        "duty": 2,
+        "tasks": 8,
+        "worked": 114490
+      }
+    ],
+    "deliveries": 8,
+    "floor": 2,
+    "branches": 2,
+    "staff": 2,
+    "report": {
+      "bouquets": 8,
+      "teas": 0,
+      "cups": 9,
+      "tooDear": 0,
+      "empty": 0
+    },
+    "expanded": false,
+    "dining": {
+      "moreTables": true,
+      "sideOven": true,
+      "flowers": true,
+      "tea": true,
+      "style": 2,
+      "batch": {
+        "bread": 1,
+        "count": 1,
+        "left": 3525,
+        "duration": 8700,
+        "age": 0
+      }
+    },
+    "railOrder": {
+      "current": 1,
+      "next": 1
+    },
+    "parkOrder": {
+      "current": 1,
+      "next": 1
+    },
+    "station": 3,
+    "park": 1,
+    "automaticBranches": 3,
+    "investment": 0,
+    "missionGold": 0,
+    "visitGold": 0,
+    "transferredGold": 0,
+    "yesterdayWages": 10,
+    "yesterdaySales": 376,
+    "yesterdayPurchases": 0,
+    "regulars": 4,
+    "savedUtc": 1798625991,
+    "missionId": 0,
+    "takings": [
+      0,
+      147,
+      186,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missed": 0,
+    "visits": {
+      "date": 20818,
+      "stamps": 1,
+      "festival": 4
+    },
+    "lastSale": 1,
+    "lastPrice": 12,
+    "visitTime": -1538
+  },
+  {
+    "event": "tea-tip",
+    "cash": 34,
+    "sales": 27,
+    "opening": 19,
+    "purchases": 0,
+    "materials": 12,
+    "day": 24,
+    "completed": 2,
+    "automatic": true,
+    "stock": [
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "equipment": 7,
+    "step": 3,
+    "targets": [
+      0,
+      3,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "ticket": 0,
+    "sold": [
+      0,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "made": [
+      0,
+      2,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "batch": 1,
+    "count": 1,
+    "delivery": {
+      "bread": 0,
+      "count": 0,
+      "left": 0,
+      "duration": 0,
+      "age": 0
+    },
+    "clerkSales": 2,
+    "team": [
+      {
+        "duty": 1,
+        "tasks": 2,
+        "worked": 9752
+      },
+      {
+        "duty": 2,
+        "tasks": 1,
+        "worked": 9752
+      }
+    ],
+    "deliveries": 1,
+    "floor": 2,
+    "branches": 2,
+    "staff": 2,
+    "report": {
+      "bouquets": 0,
+      "teas": 1,
+      "cups": 1,
+      "tooDear": 0,
+      "empty": 0
+    },
+    "expanded": false,
+    "dining": {
+      "moreTables": true,
+      "sideOven": true,
+      "flowers": true,
+      "tea": true,
+      "style": 2,
+      "batch": {
+        "bread": 2,
+        "count": 1,
+        "left": 8408,
+        "duration": 10700,
+        "age": 0
+      }
+    },
+    "railOrder": {
+      "current": 1,
+      "next": 1
+    },
+    "parkOrder": {
+      "current": 1,
+      "next": 1
+    },
+    "station": 0,
+    "park": 0,
+    "automaticBranches": 3,
+    "investment": 0,
+    "missionGold": 0,
+    "visitGold": 0,
+    "transferredGold": 0,
+    "yesterdayWages": 10,
+    "yesterdaySales": 333,
+    "yesterdayPurchases": 850,
+    "regulars": 4,
+    "savedUtc": 1798626003,
+    "missionId": 0,
+    "takings": [
+      0,
+      27,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missed": 0,
+    "visits": {
+      "date": 20818,
+      "stamps": 1,
+      "festival": 4
+    },
+    "lastSale": 1,
+    "lastPrice": 17,
+    "visitTime": -2088
+  },
+  {
+    "event": "return-ready",
+    "cash": 34,
+    "sales": 27,
+    "opening": 19,
+    "purchases": 0,
+    "materials": 12,
+    "day": 24,
+    "completed": 2,
+    "automatic": true,
+    "stock": [
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "equipment": 7,
+    "step": 3,
+    "targets": [
+      0,
+      3,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "ticket": 0,
+    "sold": [
+      0,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "made": [
+      0,
+      2,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "batch": 1,
+    "count": 1,
+    "delivery": {
+      "bread": 0,
+      "count": 0,
+      "left": 0,
+      "duration": 0,
+      "age": 0
+    },
+    "clerkSales": 2,
+    "team": [
+      {
+        "duty": 1,
+        "tasks": 2,
+        "worked": 9752
+      },
+      {
+        "duty": 2,
+        "tasks": 1,
+        "worked": 9752
+      }
+    ],
+    "deliveries": 1,
+    "floor": 2,
+    "branches": 2,
+    "staff": 2,
+    "report": {
+      "bouquets": 0,
+      "teas": 1,
+      "cups": 1,
+      "tooDear": 0,
+      "empty": 0
+    },
+    "expanded": false,
+    "dining": {
+      "moreTables": true,
+      "sideOven": true,
+      "flowers": true,
+      "tea": true,
+      "style": 2,
+      "batch": {
+        "bread": 2,
+        "count": 1,
+        "left": 8408,
+        "duration": 10700,
+        "age": 0
+      }
+    },
+    "railOrder": {
+      "current": 1,
+      "next": 1
+    },
+    "parkOrder": {
+      "current": 1,
+      "next": 1
+    },
+    "station": 0,
+    "park": 0,
+    "automaticBranches": 3,
+    "investment": 0,
+    "missionGold": 0,
+    "visitGold": 0,
+    "transferredGold": 0,
+    "yesterdayWages": 10,
+    "yesterdaySales": 333,
+    "yesterdayPurchases": 850,
+    "regulars": 4,
+    "savedUtc": 1798626003,
+    "missionId": 0,
+    "takings": [
+      0,
+      27,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missed": 0,
+    "visits": {
+      "date": 20818,
+      "stamps": 1,
+      "festival": 4
+    },
+    "lastSale": 1,
+    "lastPrice": 17,
+    "visitTime": -2088
+  },
+  {
+    "event": "return-before",
+    "cash": 34,
+    "sales": 27,
+    "opening": 19,
+    "purchases": 0,
+    "materials": 12,
+    "day": 24,
+    "completed": 2,
+    "automatic": true,
+    "stock": [
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "equipment": 7,
+    "step": 3,
+    "targets": [
+      0,
+      3,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "ticket": 0,
+    "sold": [
+      0,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "made": [
+      0,
+      2,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "batch": 1,
+    "count": 1,
+    "delivery": {
+      "bread": 0,
+      "count": 0,
+      "left": 0,
+      "duration": 0,
+      "age": 0
+    },
+    "clerkSales": 2,
+    "team": [
+      {
+        "duty": 1,
+        "tasks": 2,
+        "worked": 9752
+      },
+      {
+        "duty": 2,
+        "tasks": 1,
+        "worked": 9752
+      }
+    ],
+    "deliveries": 1,
+    "floor": 2,
+    "branches": 2,
+    "staff": 2,
+    "report": {
+      "bouquets": 0,
+      "teas": 1,
+      "cups": 1,
+      "tooDear": 0,
+      "empty": 0
+    },
+    "expanded": false,
+    "dining": {
+      "moreTables": true,
+      "sideOven": true,
+      "flowers": true,
+      "tea": true,
+      "style": 2,
+      "batch": {
+        "bread": 2,
+        "count": 1,
+        "left": 8408,
+        "duration": 10700,
+        "age": 0
+      }
+    },
+    "railOrder": {
+      "current": 1,
+      "next": 1
+    },
+    "parkOrder": {
+      "current": 1,
+      "next": 1
+    },
+    "station": 0,
+    "park": 0,
+    "automaticBranches": 3,
+    "investment": 0,
+    "missionGold": 0,
+    "visitGold": 0,
+    "transferredGold": 0,
+    "yesterdayWages": 10,
+    "yesterdaySales": 333,
+    "yesterdayPurchases": 850,
+    "regulars": 4,
+    "savedUtc": 1798626003,
+    "missionId": 0,
+    "takings": [
+      0,
+      27,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missed": 0,
+    "visits": {
+      "date": 20818,
+      "stamps": 1,
+      "festival": 4
+    },
+    "lastSale": 1,
+    "lastPrice": 17,
+    "visitTime": -2088
+  },
+  {
+    "event": "return-bought",
+    "cash": 34,
+    "sales": 27,
+    "opening": 19,
+    "purchases": 0,
+    "materials": 12,
+    "day": 24,
+    "completed": 2,
+    "automatic": true,
+    "stock": [
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "equipment": 7,
+    "step": 3,
+    "targets": [
+      0,
+      3,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "ticket": 0,
+    "sold": [
+      0,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "made": [
+      0,
+      2,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "batch": 1,
+    "count": 1,
+    "delivery": {
+      "bread": 0,
+      "count": 0,
+      "left": 0,
+      "duration": 0,
+      "age": 0
+    },
+    "clerkSales": 2,
+    "team": [
+      {
+        "duty": 1,
+        "tasks": 2,
+        "worked": 10492
+      },
+      {
+        "duty": 2,
+        "tasks": 1,
+        "worked": 10492
+      }
+    ],
+    "deliveries": 1,
+    "floor": 2,
+    "branches": 2,
+    "staff": 2,
+    "report": {
+      "bouquets": 0,
+      "teas": 1,
+      "cups": 1,
+      "tooDear": 0,
+      "empty": 0
+    },
+    "expanded": false,
+    "dining": {
+      "moreTables": true,
+      "sideOven": true,
+      "flowers": true,
+      "tea": true,
+      "style": 1,
+      "batch": {
+        "bread": 2,
+        "count": 1,
+        "left": 7668,
+        "duration": 10700,
+        "age": 0
+      }
+    },
+    "railOrder": {
+      "current": 1,
+      "next": 1
+    },
+    "parkOrder": {
+      "current": 1,
+      "next": 1
+    },
+    "station": 0,
+    "park": 0,
+    "automaticBranches": 3,
+    "investment": 0,
+    "missionGold": 0,
+    "visitGold": 0,
+    "transferredGold": 0,
+    "yesterdayWages": 10,
+    "yesterdaySales": 333,
+    "yesterdayPurchases": 850,
+    "regulars": 4,
+    "savedUtc": 1798626011,
+    "missionId": 0,
+    "takings": [
+      0,
+      27,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missed": 0,
+    "visits": {
+      "date": 20818,
+      "stamps": 1,
+      "festival": 4
+    },
+    "lastSale": 1,
+    "lastPrice": 17,
+    "visitTime": -1348
+  },
+  {
+    "event": "finished",
+    "cash": 34,
+    "sales": 27,
+    "opening": 19,
+    "purchases": 0,
+    "materials": 12,
+    "day": 24,
+    "completed": 2,
+    "automatic": true,
+    "stock": [
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "equipment": 7,
+    "step": 4,
+    "targets": [
+      0,
+      3,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "ticket": 0,
+    "sold": [
+      0,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "made": [
+      0,
+      2,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "batch": 1,
+    "count": 1,
+    "delivery": {
+      "bread": 0,
+      "count": 0,
+      "left": 0,
+      "duration": 0,
+      "age": 0
+    },
+    "clerkSales": 2,
+    "team": [
+      {
+        "duty": 1,
+        "tasks": 2,
+        "worked": 12065
+      },
+      {
+        "duty": 2,
+        "tasks": 1,
+        "worked": 12065
+      }
+    ],
+    "deliveries": 1,
+    "floor": 2,
+    "branches": 2,
+    "staff": 2,
+    "report": {
+      "bouquets": 0,
+      "teas": 1,
+      "cups": 1,
+      "tooDear": 0,
+      "empty": 0
+    },
+    "expanded": false,
+    "dining": {
+      "moreTables": true,
+      "sideOven": true,
+      "flowers": true,
+      "tea": true,
+      "style": 1,
+      "batch": {
+        "bread": 2,
+        "count": 1,
+        "left": 6095,
+        "duration": 10700,
+        "age": 0
+      }
+    },
+    "railOrder": {
+      "current": 1,
+      "next": 1
+    },
+    "parkOrder": {
+      "current": 1,
+      "next": 1
+    },
+    "station": 0,
+    "park": 0,
+    "automaticBranches": 3,
+    "investment": 0,
+    "missionGold": 0,
+    "visitGold": 0,
+    "transferredGold": 0,
+    "yesterdayWages": 10,
+    "yesterdaySales": 333,
+    "yesterdayPurchases": 850,
+    "regulars": 4,
+    "savedUtc": 1798626013,
+    "missionId": 0,
+    "takings": [
+      0,
+      27,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "missed": 0,
+    "visits": {
+      "date": 20818,
+      "stamps": 1,
+      "festival": 4
+    },
+    "lastSale": 1,
+    "lastPrice": 17,
+    "visitTime": 225
+  }
+]

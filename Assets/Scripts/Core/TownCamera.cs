@@ -2,10 +2,21 @@ using System;
 
 namespace CheeseCat
 {
+    // Both outdoor views accept the same gestures in screen pixels, y down.
+    public interface ITownLens
+    {
+        void Grab();
+        void Drag(float dx, float dy, float dt);
+        void Release();
+        void PinchStart(float middleX, float middleY, float span);
+        void Pinch(float middleX, float middleY, float span);
+        void Wheel(float x, float y, float factor);
+    }
+
     // Where the town camera looks and how far it is zoomed. The screen centre stays inside an ellipse
     // along the screen axes; past it the camera follows the finger less and less, and springs back
     // when released. Positions are kept in the screen axes of TownMap, relative to the island centre.
-    public sealed class TownCamera
+    public sealed class TownCamera : ITownLens
     {
         // Past the boundary the camera never shows more than Soft ground units of overshoot.
         public const float Soft = 1.6f;

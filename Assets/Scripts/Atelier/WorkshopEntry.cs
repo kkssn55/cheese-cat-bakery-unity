@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using UnityEngine;
 
 namespace CheeseCat.Atelier
@@ -16,9 +17,10 @@ namespace CheeseCat.Atelier
         ShopControls input;
         ShopHud hud;
         ShopSound sound;
+        VillageMusic music;
         readonly FeedbackRouter feedback = new FeedbackRouter();
         float clock, opening, partialMs;
-        bool inside, paused, audible, buzzing;
+        bool inside, paused, audible, buzzing, preparing;
         bool isolated = false;
         Rect testSafe;
 
@@ -42,11 +44,15 @@ namespace CheeseCat.Atelier
 #endif
             Application.targetFrameRate = 60;
             QualitySettings.antiAliasing = 2;
-            sound = new ShopSound(gameObject);
-            hud = new ShopHud(transform,art,() => SetOpen(true),() => SetOpen(false));
-            hud.Connect(Act,Tomorrow,ToggleSound,ToggleHaptics);
+            sound = new ShopSound(gameObject,art.sounds);
+            Func<double> noticeClock=null;
+            ConfigureNoticeClock(ref noticeClock);
+            hud = new ShopHud(transform,art,() => SetOpen(true),() => SetOpen(false),noticeClock);
+            hud.TapSound=TouchFeedback;
             ConfigureCheck();
+            music = new VillageMusic(gameObject,art.villageMusic,isolated);
             hud.Fit(Safe,Screen.width,Screen.height,Screen.dpi / 160);
+            hud.Connect(Act,Tomorrow,ToggleSound,ToggleHaptics);
             day = LoadDay();
             PrepareLessons();
             PrepareInvest();
@@ -56,11 +62,28 @@ namespace CheeseCat.Atelier
             feedback.Haptics = buzzing;
             hud.SoundLabel(audible);
             hud.HapticsLabel(buzzing);
-            PrepareBakery();
+            if (isolated) PrepareBakery();
+            else StartCoroutine(OpenBakery());
         }
 
-        // Compiled only into the standalone verification player.
+        // Let Unity present the illustrated cover before loading the shop
+        // and building its scene. Never add a timed delay or advance a day
+        // from a button event while its owner is still being restored.
+        IEnumerator OpenBakery()
+        {
+            preparing=true;
+            hud.PrepareCover();
+            int frame=Time.frameCount;
+            do { yield return null; } while (Time.frameCount==frame || paused);
+            hud.Fit(Safe,Screen.width,Screen.height,Screen.dpi/160);
+            PrepareBakery();
+            preparing=false;
+        }
+
+        // Implemented only in the Linux verifier and the simulator review export.
         partial void ConfigureCheck();
+        partial void ConfigureNoticeClock(ref Func<double> read);
+        partial void AdvanceReviewTime(float dt);
 
         OvenDay LoadDay()
         {
@@ -80,6 +103,10 @@ namespace CheeseCat.Atelier
         void Tone(float pitch)
         {
             if (audible) sound.Play(pitch);
+        }
+        void Tone(Foley cue)
+        {
+            if (audible) sound.Play(cue);
         }
 
         void ToggleSound()
@@ -152,9 +179,23 @@ namespace CheeseCat.Atelier
             Draw(0);
         }
 
+        // The ledger pauses the business clock, including while walking in the
+        // village. The music follows real foreground time and the final page.
+        void LateUpdate()
+        {
+            if (preparing) return;
+            DrawShift();
+            DrawBehindPaper();
+            // The deterministic still gallery measures the settled view, even
+            // on a fast runner that advances several states in one frame.
+            hud.TurnPage(Time.unscaledDeltaTime,isolated);
+            if (backdrop) hud.CropBackdrop(backdrop);
+            if (!paused) music?.Tick(managing && hud.MusicWanted,audible,Time.unscaledDeltaTime);
+        }
+
         void Update()
         {
-            if (paused || isolated) return;
+            if (paused || isolated || preparing) return;
             if (managing) { PlayBakery(Time.deltaTime); return; }
             if (Input.GetKeyDown(KeyCode.Escape) && inside)
             {
@@ -177,9 +218,10 @@ namespace CheeseCat.Atelier
         void Tick(float dt, Vector2 axes)
         {
             clock += dt;
+            AdvanceReviewTime(dt);
             hud.Fit(Safe,Screen.width,Screen.height,Screen.dpi/160);
             opening = Mathf.MoveTowards(opening,inside ? 1 : 0,dt / .64f);
-            view.Frame(opening,Safe,Screen.width,Screen.height);
+            view.Frame(opening,Safe,Screen.width,Screen.height,hud.PixelDensity);
             if (inside)
             {
                 var before = day.Phase;
@@ -237,22 +279,41 @@ namespace CheeseCat.Atelier
             Lessons();
         }
 
+        void OnApplicationFocus(bool focused)
+        {
+            if (!focused) InterruptInput();
+        }
+
+        void InterruptInput()
+        {
+            hud?.InterruptTouch();
+            bakeryInput?.Release();
+            bakery?.StopPanning();
+            input?.Release();
+            if (multi) ZoomRoom(0,default,default,true);
+        }
+
         void OnApplicationPause(bool background)
         {
+            if (paused == background) return;
             paused = background;
             if (background)
             {
-                bakeryInput?.Release();
-                input?.Release();
-                if (managing) StoreShop();
-                else Save();
+                InterruptInput();
+                ReleaseShift();
+                ReleasePaper();
+                music?.Suspend();
+                StoreShop();
+                if (!managing) Save();
             }
+            else if (ResumeBakery(managing) && managing) hud.MainStore(readOnlyBook);
         }
 
         void OnApplicationQuit()
         {
-            if (managing) StoreShop();
-            else Save();
+            if (paused) return;
+            StoreShop();
+            if (!managing) Save();
         }
 
         void OnDestroy()

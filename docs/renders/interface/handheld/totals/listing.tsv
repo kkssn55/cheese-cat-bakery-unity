@@ -1,0 +1,109 @@
+screen	page	item	bread	restore	action	role	density	px	pressedPt	touch	contrast
+568x320	Reaction	Cheese	치즈빵	True	치즈빵 다시 올리기	Secondary	1.000	17	16.32	56.252	9.316
+568x320	Compare	Cheese	치즈빵	True	치즈빵 다시 올리기	Secondary	1.000	17	16.32	56.252	5.448
+568x320	Reaction	Cheese	치즈빵	False	치즈빵 메뉴에서 빼기	Secondary	1.000	17	16.32	56.252	9.316
+568x320	Compare	Cheese	치즈빵	False	치즈빵 메뉴에서 빼기	Primary	1.000	17	16.32	56.252	5.448
+568x320	Reaction	Croissant	크루아상	True	크루아상 다시 올리기	Secondary	1.000	17	16.32	56.252	9.316
+568x320	Compare	Croissant	크루아상	True	크루아상 다시 올리기	Secondary	1.000	17	16.32	56.252	5.448
+568x320	Reaction	Croissant	크루아상	False	크루아상 메뉴에서 빼기	Secondary	1.000	17	16.32	56.252	9.316
+568x320	Compare	Croissant	크루아상	False	크루아상 메뉴에서 빼기	Primary	1.000	17	16.32	56.252	5.448
+568x320	Reaction	Melon	멜론빵	True	멜론빵 다시 올리기	Secondary	1.000	17	16.32	56.252	9.316
+568x320	Compare	Melon	멜론빵	True	멜론빵 다시 올리기	Secondary	1.000	17	16.32	56.252	5.448
+568x320	Reaction	Melon	멜론빵	False	멜론빵 메뉴에서 빼기	Secondary	1.000	17	16.32	56.252	9.316
+568x320	Compare	Melon	멜론빵	False	멜론빵 메뉴에서 빼기	Primary	1.000	17	16.32	56.252	5.448
+568x320	Reaction	Baguette	바게트	True	바게트 다시 올리기	Secondary	1.000	17	16.32	56.252	9.316
+568x320	Compare	Baguette	바게트	True	바게트 다시 올리기	Secondary	1.000	17	16.32	56.252	5.448
+568x320	Reaction	Baguette	바게트	False	바게트 메뉴에서 빼기	Secondary	1.000	17	16.32	56.252	9.316
+568x320	Compare	Baguette	바게트	False	바게트 메뉴에서 빼기	Primary	1.000	17	16.32	56.252	5.448
+568x320	Reaction	Donut	초코 도넛	True	초코 도넛 다시 올리기	Secondary	1.000	17	16.32	56.252	9.316
+568x320	Compare	Donut	초코 도넛	True	초코 도넛 다시 올리기	Secondary	1.000	17	16.32	56.252	5.448
+568x320	Reaction	Donut	초코 도넛	False	초코 도넛 메뉴에서 빼기	Secondary	1.000	17	16.32	56.252	9.316
+568x320	Compare	Donut	초코 도넛	False	초코 도넛 메뉴에서 빼기	Primary	1.000	17	16.32	56.252	5.448
+568x320	Reaction	Cake	딸기 케이크	True	딸기 케이크 다시 올리기	Secondary	1.000	17	16.32	56.252	9.316
+568x320	Compare	Cake	딸기 케이크	True	딸기 케이크 다시 올리기	Secondary	1.000	17	16.32	56.252	5.448
+568x320	Reaction	Cake	딸기 케이크	False	딸기 케이크 메뉴에서 빼기	Secondary	1.000	17	16.32	56.252	9.316
+568x320	Compare	Cake	딸기 케이크	False	딸기 케이크 메뉴에서 빼기	Primary	1.000	17	16.32	56.252	5.448
+568x320	Reaction	Pudding	우유 푸딩	True	우유 푸딩 다시 올리기	Secondary	1.000	17	16.32	56.252	9.316
+568x320	Compare	Pudding	우유 푸딩	True	우유 푸딩 다시 올리기	Secondary	1.000	17	16.32	56.252	5.448
+568x320	Reaction	Pudding	우유 푸딩	False	우유 푸딩 메뉴에서 빼기	Secondary	1.000	17	16.32	56.252	9.316
+568x320	Compare	Pudding	우유 푸딩	False	우유 푸딩 메뉴에서 빼기	Primary	1.000	17	16.32	56.252	5.448
+568x320	Reaction	Cookie	바삭 쿠키	True	바삭 쿠키 다시 올리기	Secondary	1.000	17	16.32	56.252	9.316
+568x320	Compare	Cookie	바삭 쿠키	True	바삭 쿠키 다시 올리기	Secondary	1.000	17	16.32	56.252	5.448
+568x320	Reaction	Cookie	바삭 쿠키	False	바삭 쿠키 메뉴에서 빼기	Secondary	1.000	17	16.32	56.252	9.316
+568x320	Compare	Cookie	바삭 쿠키	False	바삭 쿠키 메뉴에서 빼기	Primary	1.000	17	16.32	56.252	5.448
+568x320	Reaction	Loaf	식빵	True	식빵 다시 올리기	Secondary	1.000	17	16.32	56.252	9.316
+568x320	Compare	Loaf	식빵	True	식빵 다시 올리기	Secondary	1.000	17	16.32	56.252	5.448
+568x320	Reaction	Loaf	식빵	False	식빵 메뉴에서 빼기	Secondary	1.000	17	16.32	56.252	9.316
+568x320	Compare	Loaf	식빵	False	식빵 메뉴에서 빼기	Primary	1.000	17	16.32	56.252	5.448
+1136x640	Reaction	Cheese	치즈빵	True	치즈빵 다시 올리기	Secondary	2.000	34	16.32	56.252	9.316
+1136x640	Compare	Cheese	치즈빵	True	치즈빵 다시 올리기	Secondary	2.000	34	16.32	56.252	5.448
+1136x640	Reaction	Cheese	치즈빵	False	치즈빵 메뉴에서 빼기	Secondary	2.000	34	16.32	56.252	9.316
+1136x640	Compare	Cheese	치즈빵	False	치즈빵 메뉴에서 빼기	Primary	2.000	34	16.32	56.252	5.448
+1136x640	Reaction	Croissant	크루아상	True	크루아상 다시 올리기	Secondary	2.000	34	16.32	56.252	9.316
+1136x640	Compare	Croissant	크루아상	True	크루아상 다시 올리기	Secondary	2.000	34	16.32	56.252	5.448
+1136x640	Reaction	Croissant	크루아상	False	크루아상 메뉴에서 빼기	Secondary	2.000	34	16.32	56.252	9.316
+1136x640	Compare	Croissant	크루아상	False	크루아상 메뉴에서 빼기	Primary	2.000	34	16.32	56.252	5.448
+1136x640	Reaction	Melon	멜론빵	True	멜론빵 다시 올리기	Secondary	2.000	34	16.32	56.252	9.316
+1136x640	Compare	Melon	멜론빵	True	멜론빵 다시 올리기	Secondary	2.000	34	16.32	56.252	5.448
+1136x640	Reaction	Melon	멜론빵	False	멜론빵 메뉴에서 빼기	Secondary	2.000	34	16.32	56.252	9.316
+1136x640	Compare	Melon	멜론빵	False	멜론빵 메뉴에서 빼기	Primary	2.000	34	16.32	56.252	5.448
+1136x640	Reaction	Baguette	바게트	True	바게트 다시 올리기	Secondary	2.000	34	16.32	56.252	9.316
+1136x640	Compare	Baguette	바게트	True	바게트 다시 올리기	Secondary	2.000	34	16.32	56.252	5.448
+1136x640	Reaction	Baguette	바게트	False	바게트 메뉴에서 빼기	Secondary	2.000	34	16.32	56.252	9.316
+1136x640	Compare	Baguette	바게트	False	바게트 메뉴에서 빼기	Primary	2.000	34	16.32	56.252	5.448
+1136x640	Reaction	Donut	초코 도넛	True	초코 도넛 다시 올리기	Secondary	2.000	34	16.32	56.252	9.316
+1136x640	Compare	Donut	초코 도넛	True	초코 도넛 다시 올리기	Secondary	2.000	34	16.32	56.252	5.448
+1136x640	Reaction	Donut	초코 도넛	False	초코 도넛 메뉴에서 빼기	Secondary	2.000	34	16.32	56.252	9.316
+1136x640	Compare	Donut	초코 도넛	False	초코 도넛 메뉴에서 빼기	Primary	2.000	34	16.32	56.252	5.448
+1136x640	Reaction	Cake	딸기 케이크	True	딸기 케이크 다시 올리기	Secondary	2.000	34	16.32	56.252	9.316
+1136x640	Compare	Cake	딸기 케이크	True	딸기 케이크 다시 올리기	Secondary	2.000	34	16.32	56.252	5.448
+1136x640	Reaction	Cake	딸기 케이크	False	딸기 케이크 메뉴에서 빼기	Secondary	2.000	34	16.32	56.252	9.316
+1136x640	Compare	Cake	딸기 케이크	False	딸기 케이크 메뉴에서 빼기	Primary	2.000	34	16.32	56.252	5.448
+1136x640	Reaction	Pudding	우유 푸딩	True	우유 푸딩 다시 올리기	Secondary	2.000	34	16.32	56.252	9.316
+1136x640	Compare	Pudding	우유 푸딩	True	우유 푸딩 다시 올리기	Secondary	2.000	34	16.32	56.252	5.448
+1136x640	Reaction	Pudding	우유 푸딩	False	우유 푸딩 메뉴에서 빼기	Secondary	2.000	34	16.32	56.252	9.316
+1136x640	Compare	Pudding	우유 푸딩	False	우유 푸딩 메뉴에서 빼기	Primary	2.000	34	16.32	56.252	5.448
+1136x640	Reaction	Cookie	바삭 쿠키	True	바삭 쿠키 다시 올리기	Secondary	2.000	34	16.32	56.252	9.316
+1136x640	Compare	Cookie	바삭 쿠키	True	바삭 쿠키 다시 올리기	Secondary	2.000	34	16.32	56.252	5.448
+1136x640	Reaction	Cookie	바삭 쿠키	False	바삭 쿠키 메뉴에서 빼기	Secondary	2.000	34	16.32	56.252	9.316
+1136x640	Compare	Cookie	바삭 쿠키	False	바삭 쿠키 메뉴에서 빼기	Primary	2.000	34	16.32	56.252	5.448
+1136x640	Reaction	Loaf	식빵	True	식빵 다시 올리기	Secondary	2.000	34	16.32	56.252	9.316
+1136x640	Compare	Loaf	식빵	True	식빵 다시 올리기	Secondary	2.000	34	16.32	56.252	5.448
+1136x640	Reaction	Loaf	식빵	False	식빵 메뉴에서 빼기	Secondary	2.000	34	16.32	56.252	9.316
+1136x640	Compare	Loaf	식빵	False	식빵 메뉴에서 빼기	Primary	2.000	34	16.32	56.252	5.448
+2622x1206	Reaction	Cheese	치즈빵	True	치즈빵 다시 올리기	Secondary	3.000	50	16.0	56.393	9.316
+2622x1206	Compare	Cheese	치즈빵	True	치즈빵 다시 올리기	Secondary	3.000	50	16.0	56.393	5.448
+2622x1206	Reaction	Cheese	치즈빵	False	치즈빵 메뉴에서 빼기	Secondary	3.000	50	16.0	56.393	9.316
+2622x1206	Compare	Cheese	치즈빵	False	치즈빵 메뉴에서 빼기	Primary	3.000	50	16.0	56.393	5.448
+2622x1206	Reaction	Croissant	크루아상	True	크루아상 다시 올리기	Secondary	3.000	50	16.0	56.393	9.316
+2622x1206	Compare	Croissant	크루아상	True	크루아상 다시 올리기	Secondary	3.000	50	16.0	56.393	5.448
+2622x1206	Reaction	Croissant	크루아상	False	크루아상 메뉴에서 빼기	Secondary	3.000	50	16.0	56.393	9.316
+2622x1206	Compare	Croissant	크루아상	False	크루아상 메뉴에서 빼기	Primary	3.000	50	16.0	56.393	5.448
+2622x1206	Reaction	Melon	멜론빵	True	멜론빵 다시 올리기	Secondary	3.000	50	16.0	56.393	9.316
+2622x1206	Compare	Melon	멜론빵	True	멜론빵 다시 올리기	Secondary	3.000	50	16.0	56.393	5.448
+2622x1206	Reaction	Melon	멜론빵	False	멜론빵 메뉴에서 빼기	Secondary	3.000	50	16.0	56.393	9.316
+2622x1206	Compare	Melon	멜론빵	False	멜론빵 메뉴에서 빼기	Primary	3.000	50	16.0	56.393	5.448
+2622x1206	Reaction	Baguette	바게트	True	바게트 다시 올리기	Secondary	3.000	50	16.0	56.393	9.316
+2622x1206	Compare	Baguette	바게트	True	바게트 다시 올리기	Secondary	3.000	50	16.0	56.393	5.448
+2622x1206	Reaction	Baguette	바게트	False	바게트 메뉴에서 빼기	Secondary	3.000	50	16.0	56.393	9.316
+2622x1206	Compare	Baguette	바게트	False	바게트 메뉴에서 빼기	Primary	3.000	50	16.0	56.393	5.448
+2622x1206	Reaction	Donut	초코 도넛	True	초코 도넛 다시 올리기	Secondary	3.000	50	16.0	56.393	9.316
+2622x1206	Compare	Donut	초코 도넛	True	초코 도넛 다시 올리기	Secondary	3.000	50	16.0	56.393	5.448
+2622x1206	Reaction	Donut	초코 도넛	False	초코 도넛 메뉴에서 빼기	Secondary	3.000	50	16.0	56.393	9.316
+2622x1206	Compare	Donut	초코 도넛	False	초코 도넛 메뉴에서 빼기	Primary	3.000	50	16.0	56.393	5.448
+2622x1206	Reaction	Cake	딸기 케이크	True	딸기 케이크 다시 올리기	Secondary	3.000	50	16.0	56.393	9.316
+2622x1206	Compare	Cake	딸기 케이크	True	딸기 케이크 다시 올리기	Secondary	3.000	50	16.0	56.393	5.448
+2622x1206	Reaction	Cake	딸기 케이크	False	딸기 케이크 메뉴에서 빼기	Secondary	3.000	50	16.0	56.393	9.316
+2622x1206	Compare	Cake	딸기 케이크	False	딸기 케이크 메뉴에서 빼기	Primary	3.000	50	16.0	56.393	5.448
+2622x1206	Reaction	Pudding	우유 푸딩	True	우유 푸딩 다시 올리기	Secondary	3.000	50	16.0	56.393	9.316
+2622x1206	Compare	Pudding	우유 푸딩	True	우유 푸딩 다시 올리기	Secondary	3.000	50	16.0	56.393	5.448
+2622x1206	Reaction	Pudding	우유 푸딩	False	우유 푸딩 메뉴에서 빼기	Secondary	3.000	50	16.0	56.393	9.316
+2622x1206	Compare	Pudding	우유 푸딩	False	우유 푸딩 메뉴에서 빼기	Primary	3.000	50	16.0	56.393	5.448
+2622x1206	Reaction	Cookie	바삭 쿠키	True	바삭 쿠키 다시 올리기	Secondary	3.000	50	16.0	56.393	9.316
+2622x1206	Compare	Cookie	바삭 쿠키	True	바삭 쿠키 다시 올리기	Secondary	3.000	50	16.0	56.393	5.448
+2622x1206	Reaction	Cookie	바삭 쿠키	False	바삭 쿠키 메뉴에서 빼기	Secondary	3.000	50	16.0	56.393	9.316
+2622x1206	Compare	Cookie	바삭 쿠키	False	바삭 쿠키 메뉴에서 빼기	Primary	3.000	50	16.0	56.393	5.448
+2622x1206	Reaction	Loaf	식빵	True	식빵 다시 올리기	Secondary	3.000	50	16.0	56.393	9.316
+2622x1206	Compare	Loaf	식빵	True	식빵 다시 올리기	Secondary	3.000	50	16.0	56.393	5.448
+2622x1206	Reaction	Loaf	식빵	False	식빵 메뉴에서 빼기	Secondary	3.000	50	16.0	56.393	9.316
+2622x1206	Compare	Loaf	식빵	False	식빵 메뉴에서 빼기	Primary	3.000	50	16.0	56.393	5.448

@@ -3,7 +3,10 @@ Shader "CheeseCat/TownPaint"
     Properties
     {
         _MainTex ("Paint", 2D) = "white" {}
-        _Clay ("Clay colour (sRGB)", Vector) = (1,1,1,1)
+        _Lanes ("Island paths", 2D) = "white" {}
+        _Shade ("Eaves", 2D) = "black" {}
+        _Paper ("Coloured pencil", 2D) = "white" {}
+        _Clay ("Local tint (sRGB)", Vector) = (1,1,1,1)
         _Ground ("Laid flat as the ground", Float) = 0
         _Cull ("Faces hidden (0 none, 2 back)", Float) = 2
     }
@@ -18,8 +21,10 @@ Shader "CheeseCat/TownPaint"
             #pragma vertex vert
             #pragma fragment frag
             #include "UnityCG.cginc"
+            #include "Pencil.cginc"
 
-            sampler2D _MainTex;
+            sampler2D _MainTex, _Lanes, _Shade;
+            float4 _Extent;
             float4 _MainTex_TexelSize;
             half4 _Clay;
             half _Ground;
@@ -41,13 +46,31 @@ Shader "CheeseCat/TownPaint"
                 half3 normal : TEXCOORD1;
                 float2 uv : TEXCOORD2;
             };
+            // Project the ground artwork once per vertex of the imported hill.
+            // In plan coordinates the fountain at (12.5,-7.5) is the centre of
+            // the paved circle at pixel (1072,355) of IslandLanes. Fit the lanes
+            // between the two rows of shops and keep the pond off the play area.
+            float2 LaneUV(float2 scene)
+            {
+                float2 p=float2(-scene.x,scene.y);
+                float2 pixels=float2(1072,355)+(p-float2(12.5,-7.5))*17.6;
+                float homes=smoothstep(-21.,0.,p.x)*smoothstep(-3.,8.,p.y);
+                float shops=smoothstep(13.,21.,p.x)*(1.-smoothstep(-2.,6.,p.y));
+                pixels+=homes*float2(-76.*(1.-smoothstep(12.,23.,p.y)),49.);
+                pixels+=shops*float2(-1.6*(p.x-14.),108.*smoothstep(-9.,-4.,p.y)-54.);
+                pixels.y-=12.*(1.-smoothstep(-9.,8.,p.x));
+                return float2(pixels.x/1448.,1.-pixels.y/1086.);
+            }
             Surface vert(Vertex v)
             {
                 Surface o;
                 o.world = mul(unity_ObjectToWorld, v.vertex).xyz;
+                // The imported hills rise higher than their own trees. Reduce
+                // just their relief, preserving the outlines and plan coordinates.
+                if (_Ground>1.5) o.world.y*=.055;
                 o.pos = mul(UNITY_MATRIX_VP, float4(o.world, 1));
                 o.normal = UnityObjectToWorldNormal(v.normal);
-                o.uv = v.uv;
+                o.uv = _Ground>.5 ? LaneUV(o.world.xz) : v.uv;
                 return o;
             }
 
@@ -66,24 +89,31 @@ Shader "CheeseCat/TownPaint"
                 float2 v = float2(dot(d, _TownAxes.xy), dot(d, _TownAxes.zw));
                 // Read outside the branch: the picture's own mip choice needs every pixel of a quad.
                 half3 paint = tex2Dbias(_MainTex, float4(i.uv, 0, -.6)).rgb;
+                half ink = 0;
                 half3 n = normalize(i.normal) * (facing > 0 ? 1. : -1.);
                 if (_Ground > .5)
                 {
-                    // The hill's own paint, spread wide and soft: three turned layers of a small mip in
-                    // mirrored repeats, so that neither the patches of its atlas, a repeat line nor the
-                    // symmetry of a single mirrored layer shows.
-                    paint = (Spread(v, float2(.8910, .4540), float2(0, 0), 1.23)
+                    // Let the lanes fade into the original hillside towards the
+                    // island rim. The pavement is fixed in the world as we zoom.
+                    float2 edge = min(i.uv,1.-i.uv);
+                    half cover = smoothstep(.003,.078,min(edge.x,edge.y));
+                    half3 hillside = (Spread(v, float2(.8910, .4540), float2(0, 0), 1.23)
                         + Spread(v, float2(.7880, -.6157), float2(13.7, -8.3), .77)
                         + Spread(v, float2(.2756, .9613), float2(-5.1, 21.3), .97)) / 3.;
+                    paint = lerp(hillside,tex2Dbias(_Lanes,float4(i.uv,0,-.45)).rgb,cover);
+                    float2 p = (i.world.xz-_Extent.xy)*_Extent.zw+.5;
+                    ink = .15*tex2Dlod(_Shade,float4(p,0,.4)).r + .19*tex2Dlod(_Shade,float4(p,0,2)).r
+                          + .12*tex2Dlod(_Shade,float4(p,0,3.6)).r;
                     n = half3(0, 1, 0);
                 }
-                #ifndef UNITY_COLORSPACE_GAMMA
-                paint = LinearToGammaSpace(paint);
-                #endif
-                paint *= _Clay.rgb;
-                half sun = saturate(dot(n, normalize(half3(.107, .8, .6))) * .5 + .5);
-                half3 light = lerp(half3(.70, .66, .74), half3(1.08, 1.04, .97), sun);
-                half3 col = paint * light;
+                paint=Pigment(paint)*_Clay.rgb;
+                half grain=PaperGrain(v*.35);
+                half3 col=Wash(paint,n,dot(n,UNITY_MATRIX_V[2].xyz),grain*.78,0.);
+                if (_Ground>.5)
+                {
+                    col=Meadow(paint,grain,smoothstep(.04,.24,paint.b-paint.r));
+                    col*=1.-ink*half3(.69,.74,.57);
+                }
                 col *= lerp(half3(1, 1, 1), _TownNight.rgb, _TownFog.z);
 
                 // How far inside the island outline this point of the ground is (TownMap.Depth), as

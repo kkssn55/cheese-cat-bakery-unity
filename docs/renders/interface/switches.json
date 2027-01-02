@@ -1,0 +1,27 @@
+{
+  "levels": {
+    "listen": -39.34,
+    "turn-up": -22.77,
+    "mute": -120.0,
+    "unmute": -22.27,
+    "master-off": -120.0,
+    "restore": -120.0,
+    "master-on": -38.67,
+    "return": -120.0,
+    "map": -40.98,
+    "stroll": -39.39,
+    "close-up": -38.18,
+    "bakery": -38.89,
+    "fountain": -36.33,
+    "park": -37.76,
+    "lane": -38.17,
+    "bridge": -38.04,
+    "wide": -37.71,
+    "map-again": -39.3,
+    "back-to-shop": -120.0
+  },
+  "walk": {
+    "seconds": 35.068,
+    "longestZeroFrames": 1
+  }
+}

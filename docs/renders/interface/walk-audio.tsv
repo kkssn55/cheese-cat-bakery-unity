@@ -1,0 +1,3 @@
+run	inputs	start	end	runs	peakFrames	ms	previous	videoSeconds	driftSeconds	pcmSHA	movieSHA
+edge-settings-01	67	37.876	73.104	12	416	8.6667	stroll-up	42.8	0.011126	ba474247d45879c581fc4190cfa47865bf2f096f1aaffce09fa254c9fe63afef	b415b7b49bfa94aee9327287a07d6e01aa212188b6eb9648de317b2a7999a4f1
+edge-settings-02	67	37.61	72.27	11	1	0.0208	map	40.799	0.00598	7cc53494537b548e15422db007a1d4ad1da3ca551e3af7d6e17b5d12d01d8482	eb0418a49a97c14e91b7f722b47ebaa553f382e6d53f5437c2b56b18ee7babe0

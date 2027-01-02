@@ -1,0 +1,949 @@
+size	case	key	state	x	y	width	height	role	chosen	fill	edge	motion	scale
+568x320	tags	Close page	on	429.642	247.748	56.252	56.252	Icon	0	Cream100	Cocoa300	button	0.960
+568x320	tags	Cheaper	on	82.106	164.468	56.252	56.252	Secondary	0	Cream100	Cocoa300	button	0.960
+568x320	tags	Dearer	on	429.642	164.468	56.252	56.252	Secondary	0	Cream100	Cocoa300	button	0.960
+568x320	tags	Selling price	on	143.391	164.468	281.218	56.252	Gauge	0	Cheese400	Cocoa300	knob	0.960
+568x320	tags	Try budget	on	338.325	247.748	86.284	56.252	Secondary	0	Cream100	Cocoa300	button	0.960
+568x320	tags	Try demand	on	247.008	247.748	86.284	56.252	Secondary	0	Cream100	Cocoa300	button	0.960
+568x320	tags	Undo price	on	82.106	37.0	199.378	56.252	Secondary	0	Cream100	Cocoa300	button	0.960
+568x320	tags	Apply price	off	286.517	37.0	199.378	56.252	Primary	0	Cheese400	Cheese600	disabled	1.000
+568x320	trial	Close page	on	429.642	247.748	56.252	56.252	Icon	0	Cream100	Cocoa300	button	0.960
+568x320	trial	Cheaper	on	82.106	164.468	56.252	56.252	Secondary	0	Cream100	Cocoa300	button	0.960
+568x320	trial	Dearer	on	429.642	164.468	56.252	56.252	Secondary	0	Cream100	Cocoa300	button	0.960
+568x320	trial	Selling price	on	143.391	164.468	281.218	56.252	Gauge	0	Cheese400	Cocoa300	knob	0.960
+568x320	trial	Try budget	on	338.325	247.748	86.284	56.252	Secondary	0	Cream100	Cocoa300	held	0.960
+568x320	trial	Try demand	on	247.008	247.748	86.284	56.252	Secondary	0	Cream100	Cocoa300	button	0.960
+568x320	trial	Undo price	on	82.106	37.0	199.378	56.252	Secondary	0	Cream100	Cocoa300	button	0.960
+568x320	trial	Apply price	on	286.517	37.0	199.378	56.252	Primary	0	Cheese400	Cheese600	button	0.960
+568x320	afford	Close page	on	429.642	247.748	56.252	56.252	Icon	0	Cream100	Cocoa300	button	0.960
+568x320	afford	Cheaper	on	82.106	164.468	56.252	56.252	Secondary	0	Cream100	Cocoa300	button	0.960
+568x320	afford	Dearer	on	429.642	164.468	56.252	56.252	Secondary	0	Cream100	Cocoa300	button	0.960
+568x320	afford	Selling price	on	143.391	164.468	281.218	56.252	Gauge	0	Cheese400	Cocoa300	knob	0.960
+568x320	afford	Try budget	on	338.325	247.748	86.284	56.252	Secondary	0	Cream100	Cocoa300	button	0.960
+568x320	afford	Try demand	on	247.008	247.748	86.284	56.252	Secondary	0	Cream100	Cocoa300	held	0.960
+568x320	afford	Undo price	on	82.106	37.0	199.378	56.252	Secondary	0	Cream100	Cocoa300	button	0.960
+568x320	afford	Apply price	on	286.517	37.0	199.378	56.252	Primary	0	Cheese400	Cheese600	button	0.960
+568x320	reset	Close page	on	429.642	247.748	56.252	56.252	Icon	0	Cream100	Cocoa300	button	0.960
+568x320	reset	Cheaper	on	82.106	164.468	56.252	56.252	Secondary	0	Cream100	Cocoa300	button	0.960
+568x320	reset	Dearer	on	429.642	164.468	56.252	56.252	Secondary	0	Cream100	Cocoa300	button	0.960
+568x320	reset	Selling price	on	143.391	164.468	281.218	56.252	Gauge	0	Cheese400	Cocoa300	knob	0.960
+568x320	reset	Try budget	on	338.325	247.748	86.284	56.252	Secondary	0	Cream100	Cocoa300	button	0.960
+568x320	reset	Try demand	on	247.008	247.748	86.284	56.252	Secondary	0	Cream100	Cocoa300	held	0.960
+568x320	reset	Undo price	on	82.106	37.0	199.378	56.252	Secondary	0	Cream100	Cocoa300	button	0.960
+568x320	reset	Apply price	off	286.517	37.0	199.378	56.252	Primary	0	Cheese400	Cheese600	disabled	1.000
+568x320	auto-full	Close page	on	429.642	247.748	56.252	56.252	Icon	0	Cream100	Cocoa300	button	0.960
+568x320	auto-full	Cheaper	on	82.106	164.468	56.252	56.252	Secondary	0	Cream100	Cocoa300	button	0.960
+568x320	auto-full	Dearer	on	429.642	164.468	56.252	56.252	Secondary	0	Cream100	Cocoa300	button	0.960
+568x320	auto-full	Selling price	on	143.391	164.468	281.218	56.252	Gauge	0	Cheese400	Cocoa300	knob	0.960
+568x320	auto-full	Try budget	on	338.325	247.748	86.284	56.252	Secondary	0	Cream100	Cocoa300	button	0.960
+568x320	auto-full	Try demand	on	247.008	247.748	86.284	56.252	Secondary	0	Cream100	Cocoa300	held	0.960
+568x320	auto-full	Undo price	on	82.106	37.0	199.378	56.252	Secondary	0	Cream100	Cocoa300	button	0.960
+568x320	auto-full	Apply price	on	286.517	37.0	199.378	56.252	Primary	0	Cheese400	Cheese600	button	0.960
+568x320	auto-zero	Close page	on	429.642	247.748	56.252	56.252	Icon	0	Cream100	Cocoa300	button	0.960
+568x320	auto-zero	Cheaper	on	82.106	164.468	56.252	56.252	Secondary	0	Cream100	Cocoa300	button	0.960
+568x320	auto-zero	Dearer	on	429.642	164.468	56.252	56.252	Secondary	0	Cream100	Cocoa300	button	0.960
+568x320	auto-zero	Selling price	on	143.391	164.468	281.218	56.252	Gauge	0	Cheese400	Cocoa300	knob	0.960
+568x320	auto-zero	Try budget	on	338.325	247.748	86.284	56.252	Secondary	0	Cream100	Cocoa300	button	0.960
+568x320	auto-zero	Try demand	on	247.008	247.748	86.284	56.252	Secondary	0	Cream100	Cocoa300	held	0.960
+568x320	auto-zero	Undo price	on	82.106	37.0	199.378	56.252	Secondary	0	Cream100	Cocoa300	button	0.960
+568x320	auto-zero	Apply price	on	286.517	37.0	199.378	56.252	Primary	0	Cheese400	Cheese600	button	0.960
+568x320	auto-met	Close page	on	429.642	247.748	56.252	56.252	Icon	0	Cream100	Cocoa300	button	0.960
+568x320	auto-met	Cheaper	on	82.106	164.468	56.252	56.252	Secondary	0	Cream100	Cocoa300	button	0.960
+568x320	auto-met	Dearer	on	429.642	164.468	56.252	56.252	Secondary	0	Cream100	Cocoa300	button	0.960
+568x320	auto-met	Selling price	on	143.391	164.468	281.218	56.252	Gauge	0	Cheese400	Cocoa300	knob	0.960
+568x320	auto-met	Try budget	on	338.325	247.748	86.284	56.252	Secondary	0	Cream100	Cocoa300	button	0.960
+568x320	auto-met	Try demand	on	247.008	247.748	86.284	56.252	Secondary	0	Cream100	Cocoa300	held	0.960
+568x320	auto-met	Undo price	on	82.106	37.0	199.378	56.252	Secondary	0	Cream100	Cocoa300	button	0.960
+568x320	auto-met	Apply price	on	286.517	37.0	199.378	56.252	Primary	0	Cheese400	Cheese600	button	0.960
+568x320	high	Close page	on	429.642	247.748	56.252	56.252	Icon	0	Cream100	Cocoa300	button	0.960
+568x320	high	Cheaper	on	82.106	164.468	56.252	56.252	Secondary	0	Cream100	Cocoa300	button	0.960
+568x320	high	Dearer	off	429.642	164.468	56.252	56.252	Secondary	0	Cream100	Cocoa300	disabled	1.000
+568x320	high	Selling price	on	143.391	164.468	281.218	56.252	Gauge	0	Cheese400	Cocoa300	knob	0.960
+568x320	high	Try budget	on	338.325	247.748	86.284	56.252	Secondary	0	Cream100	Cocoa300	button	0.960
+568x320	high	Try demand	on	247.008	247.748	86.284	56.252	Secondary	0	Cream100	Cocoa300	button	0.960
+568x320	high	Undo price	on	82.106	37.0	199.378	56.252	Secondary	0	Cream100	Cocoa300	button	0.960
+568x320	high	Apply price	off	286.517	37.0	199.378	56.252	Primary	0	Cheese400	Cheese600	disabled	1.000
+568x320	lower	Close page	on	429.642	247.748	56.252	56.252	Icon	0	Cream100	Cocoa300	button	0.960
+568x320	lower	Cheaper	on	82.106	164.468	56.252	56.252	Secondary	0	Cream100	Cocoa300	button	0.960
+568x320	lower	Dearer	on	429.642	164.468	56.252	56.252	Secondary	0	Cream100	Cocoa300	button	0.960
+568x320	lower	Selling price	on	143.391	164.468	281.218	56.252	Gauge	0	Cheese400	Cocoa300	knob	0.960
+568x320	lower	Try budget	on	338.325	247.748	86.284	56.252	Secondary	0	Cream100	Cocoa300	held	0.960
+568x320	lower	Try demand	on	247.008	247.748	86.284	56.252	Secondary	0	Cream100	Cocoa300	button	0.960
+568x320	lower	Undo price	on	82.106	37.0	199.378	56.252	Secondary	0	Cream100	Cocoa300	button	0.960
+568x320	lower	Apply price	on	286.517	37.0	199.378	56.252	Primary	0	Cheese400	Cheese600	button	0.960
+568x320	reduced	Close page	on	429.642	247.748	56.252	56.252	Icon	0	Cream100	Cocoa300	button	0.960
+568x320	reduced	Cheaper	on	82.106	164.468	56.252	56.252	Secondary	0	Cream100	Cocoa300	button	0.960
+568x320	reduced	Dearer	on	429.642	164.468	56.252	56.252	Secondary	0	Cream100	Cocoa300	button	0.960
+568x320	reduced	Selling price	on	143.391	164.468	281.218	56.252	Gauge	0	Cheese400	Cocoa300	knob	0.960
+568x320	reduced	Try budget	on	338.325	247.748	86.284	56.252	Secondary	0	Cream100	Cocoa300	held	0.960
+568x320	reduced	Undo price	on	82.106	37.0	199.378	56.252	Secondary	0	Cream100	Cocoa300	button	0.960
+568x320	reduced	Apply price	on	286.517	37.0	199.378	56.252	Primary	0	Cheese400	Cheese600	button	0.960
+640x360	tags	Close page	on	514.667	278.667	56.333	56.333	Icon	0	Cream100	Cocoa300	button	0.960
+640x360	tags	Cheaper	on	69.0	189.733	56.333	56.333	Secondary	0	Cream100	Cocoa300	button	0.960
+640x360	tags	Dearer	on	514.667	189.733	56.333	56.333	Secondary	0	Cream100	Cocoa300	button	0.960
+640x360	tags	Selling price	on	131.0	189.733	378.0	56.333	Gauge	0	Cheese400	Cocoa300	knob	0.960
+640x360	tags	Try budget	on	401.0	278.667	108.0	56.333	Secondary	0	Cream100	Cocoa300	button	0.960
+640x360	tags	Try demand	on	287.333	278.667	108.0	56.333	Secondary	0	Cream100	Cocoa300	button	0.960
+640x360	tags	Undo price	on	69.0	46.0	248.167	56.333	Secondary	0	Cream100	Cocoa300	button	0.960
+640x360	tags	Apply price	off	322.833	46.0	248.167	56.333	Primary	0	Cheese400	Cheese600	disabled	1.000
+640x360	trial	Close page	on	514.667	278.667	56.333	56.333	Icon	0	Cream100	Cocoa300	button	0.960
+640x360	trial	Cheaper	on	69.0	189.733	56.333	56.333	Secondary	0	Cream100	Cocoa300	button	0.960
+640x360	trial	Dearer	on	514.667	189.733	56.333	56.333	Secondary	0	Cream100	Cocoa300	button	0.960
+640x360	trial	Selling price	on	131.0	189.733	378.0	56.333	Gauge	0	Cheese400	Cocoa300	knob	0.960
+640x360	trial	Try budget	on	401.0	278.667	108.0	56.333	Secondary	0	Cream100	Cocoa300	held	0.960
+640x360	trial	Try demand	on	287.333	278.667	108.0	56.333	Secondary	0	Cream100	Cocoa300	button	0.960
+640x360	trial	Undo price	on	69.0	46.0	248.167	56.333	Secondary	0	Cream100	Cocoa300	button	0.960
+640x360	trial	Apply price	on	322.833	46.0	248.167	56.333	Primary	0	Cheese400	Cheese600	button	0.960
+640x360	afford	Close page	on	514.667	278.667	56.333	56.333	Icon	0	Cream100	Cocoa300	button	0.960
+640x360	afford	Cheaper	on	69.0	189.733	56.333	56.333	Secondary	0	Cream100	Cocoa300	button	0.960
+640x360	afford	Dearer	on	514.667	189.733	56.333	56.333	Secondary	0	Cream100	Cocoa300	button	0.960
+640x360	afford	Selling price	on	131.0	189.733	378.0	56.333	Gauge	0	Cheese400	Cocoa300	knob	0.960
+640x360	afford	Try budget	on	401.0	278.667	108.0	56.333	Secondary	0	Cream100	Cocoa300	button	0.960
+640x360	afford	Try demand	on	287.333	278.667	108.0	56.333	Secondary	0	Cream100	Cocoa300	held	0.960
+640x360	afford	Undo price	on	69.0	46.0	248.167	56.333	Secondary	0	Cream100	Cocoa300	button	0.960
+640x360	afford	Apply price	on	322.833	46.0	248.167	56.333	Primary	0	Cheese400	Cheese600	button	0.960
+640x360	reset	Close page	on	514.667	278.667	56.333	56.333	Icon	0	Cream100	Cocoa300	button	0.960
+640x360	reset	Cheaper	on	69.0	189.733	56.333	56.333	Secondary	0	Cream100	Cocoa300	button	0.960
+640x360	reset	Dearer	on	514.667	189.733	56.333	56.333	Secondary	0	Cream100	Cocoa300	button	0.960
+640x360	reset	Selling price	on	131.0	189.733	378.0	56.333	Gauge	0	Cheese400	Cocoa300	knob	0.960
+640x360	reset	Try budget	on	401.0	278.667	108.0	56.333	Secondary	0	Cream100	Cocoa300	button	0.960
+640x360	reset	Try demand	on	287.333	278.667	108.0	56.333	Secondary	0	Cream100	Cocoa300	held	0.960
+640x360	reset	Undo price	on	69.0	46.0	248.167	56.333	Secondary	0	Cream100	Cocoa300	button	0.960
+640x360	reset	Apply price	off	322.833	46.0	248.167	56.333	Primary	0	Cheese400	Cheese600	disabled	1.000
+640x360	auto-full	Close page	on	514.667	278.667	56.333	56.333	Icon	0	Cream100	Cocoa300	button	0.960
+640x360	auto-full	Cheaper	on	69.0	189.733	56.333	56.333	Secondary	0	Cream100	Cocoa300	button	0.960
+640x360	auto-full	Dearer	on	514.667	189.733	56.333	56.333	Secondary	0	Cream100	Cocoa300	button	0.960
+640x360	auto-full	Selling price	on	131.0	189.733	378.0	56.333	Gauge	0	Cheese400	Cocoa300	knob	0.960
+640x360	auto-full	Try budget	on	401.0	278.667	108.0	56.333	Secondary	0	Cream100	Cocoa300	button	0.960
+640x360	auto-full	Try demand	on	287.333	278.667	108.0	56.333	Secondary	0	Cream100	Cocoa300	held	0.960
+640x360	auto-full	Undo price	on	69.0	46.0	248.167	56.333	Secondary	0	Cream100	Cocoa300	button	0.960
+640x360	auto-full	Apply price	on	322.833	46.0	248.167	56.333	Primary	0	Cheese400	Cheese600	button	0.960
+640x360	auto-zero	Close page	on	514.667	278.667	56.333	56.333	Icon	0	Cream100	Cocoa300	button	0.960
+640x360	auto-zero	Cheaper	on	69.0	189.733	56.333	56.333	Secondary	0	Cream100	Cocoa300	button	0.960
+640x360	auto-zero	Dearer	on	514.667	189.733	56.333	56.333	Secondary	0	Cream100	Cocoa300	button	0.960
+640x360	auto-zero	Selling price	on	131.0	189.733	378.0	56.333	Gauge	0	Cheese400	Cocoa300	knob	0.960
+640x360	auto-zero	Try budget	on	401.0	278.667	108.0	56.333	Secondary	0	Cream100	Cocoa300	button	0.960
+640x360	auto-zero	Try demand	on	287.333	278.667	108.0	56.333	Secondary	0	Cream100	Cocoa300	held	0.960
+640x360	auto-zero	Undo price	on	69.0	46.0	248.167	56.333	Secondary	0	Cream100	Cocoa300	button	0.960
+640x360	auto-zero	Apply price	on	322.833	46.0	248.167	56.333	Primary	0	Cheese400	Cheese600	button	0.960
+640x360	auto-met	Close page	on	514.667	278.667	56.333	56.333	Icon	0	Cream100	Cocoa300	button	0.960
+640x360	auto-met	Cheaper	on	69.0	189.733	56.333	56.333	Secondary	0	Cream100	Cocoa300	button	0.960
+640x360	auto-met	Dearer	on	514.667	189.733	56.333	56.333	Secondary	0	Cream100	Cocoa300	button	0.960
+640x360	auto-met	Selling price	on	131.0	189.733	378.0	56.333	Gauge	0	Cheese400	Cocoa300	knob	0.960
+640x360	auto-met	Try budget	on	401.0	278.667	108.0	56.333	Secondary	0	Cream100	Cocoa300	button	0.960
+640x360	auto-met	Try demand	on	287.333	278.667	108.0	56.333	Secondary	0	Cream100	Cocoa300	held	0.960
+640x360	auto-met	Undo price	on	69.0	46.0	248.167	56.333	Secondary	0	Cream100	Cocoa300	button	0.960
+640x360	auto-met	Apply price	on	322.833	46.0	248.167	56.333	Primary	0	Cheese400	Cheese600	button	0.960
+640x360	high	Close page	on	514.667	278.667	56.333	56.333	Icon	0	Cream100	Cocoa300	button	0.960
+640x360	high	Cheaper	on	69.0	189.733	56.333	56.333	Secondary	0	Cream100	Cocoa300	button	0.960
+640x360	high	Dearer	off	514.667	189.733	56.333	56.333	Secondary	0	Cream100	Cocoa300	disabled	1.000
+640x360	high	Selling price	on	131.0	189.733	378.0	56.333	Gauge	0	Cheese400	Cocoa300	knob	0.960
+640x360	high	Try budget	on	401.0	278.667	108.0	56.333	Secondary	0	Cream100	Cocoa300	button	0.960
+640x360	high	Try demand	on	287.333	278.667	108.0	56.333	Secondary	0	Cream100	Cocoa300	button	0.960
+640x360	high	Undo price	on	69.0	46.0	248.167	56.333	Secondary	0	Cream100	Cocoa300	button	0.960
+640x360	high	Apply price	off	322.833	46.0	248.167	56.333	Primary	0	Cheese400	Cheese600	disabled	1.000
+640x360	lower	Close page	on	514.667	278.667	56.333	56.333	Icon	0	Cream100	Cocoa300	button	0.960
+640x360	lower	Cheaper	on	69.0	189.733	56.333	56.333	Secondary	0	Cream100	Cocoa300	button	0.960
+640x360	lower	Dearer	on	514.667	189.733	56.333	56.333	Secondary	0	Cream100	Cocoa300	button	0.960
+640x360	lower	Selling price	on	131.0	189.733	378.0	56.333	Gauge	0	Cheese400	Cocoa300	knob	0.960
+640x360	lower	Try budget	on	401.0	278.667	108.0	56.333	Secondary	0	Cream100	Cocoa300	held	0.960
+640x360	lower	Try demand	on	287.333	278.667	108.0	56.333	Secondary	0	Cream100	Cocoa300	button	0.960
+640x360	lower	Undo price	on	69.0	46.0	248.167	56.333	Secondary	0	Cream100	Cocoa300	button	0.960
+640x360	lower	Apply price	on	322.833	46.0	248.167	56.333	Primary	0	Cheese400	Cheese600	button	0.960
+640x360	reduced	Close page	on	514.667	278.667	56.333	56.333	Icon	0	Cream100	Cocoa300	button	0.960
+640x360	reduced	Cheaper	on	69.0	189.733	56.333	56.333	Secondary	0	Cream100	Cocoa300	button	0.960
+640x360	reduced	Dearer	on	514.667	189.733	56.333	56.333	Secondary	0	Cream100	Cocoa300	button	0.960
+640x360	reduced	Selling price	on	131.0	189.733	378.0	56.333	Gauge	0	Cheese400	Cocoa300	knob	0.960
+640x360	reduced	Try budget	on	401.0	278.667	108.0	56.333	Secondary	0	Cream100	Cocoa300	held	0.960
+640x360	reduced	Undo price	on	69.0	46.0	248.167	56.333	Secondary	0	Cream100	Cocoa300	button	0.960
+640x360	reduced	Apply price	on	322.833	46.0	248.167	56.333	Primary	0	Cheese400	Cheese600	button	0.960
+852x393	tags	Close page	on	638.587	292.922	56.258	56.258	Icon	0	Cream100	Cocoa300	button	0.960
+852x393	tags	Cheaper	on	157.156	201.803	56.258	56.258	Secondary	0	Cream100	Cocoa300	button	0.960
+852x393	tags	Dearer	on	638.587	201.803	56.258	56.258	Secondary	0	Cream100	Cocoa300	button	0.960
+852x393	tags	Selling price	on	220.245	201.803	411.511	56.258	Gauge	0	Cheese400	Cocoa300	knob	0.960
+852x393	tags	Try budget	on	523.755	292.922	108.0	56.258	Secondary	0	Cream100	Cocoa300	button	0.960
+852x393	tags	Try demand	on	408.924	292.922	108.0	56.258	Secondary	0	Cream100	Cocoa300	button	0.960
+852x393	tags	Undo price	on	157.156	43.821	265.429	56.258	Secondary	0	Cream100	Cocoa300	button	0.960
+852x393	tags	Apply price	off	429.416	43.821	265.429	56.258	Primary	0	Cheese400	Cheese600	disabled	1.000
+852x393	trial	Close page	on	638.587	292.922	56.258	56.258	Icon	0	Cream100	Cocoa300	button	0.960
+852x393	trial	Cheaper	on	157.156	201.803	56.258	56.258	Secondary	0	Cream100	Cocoa300	button	0.960
+852x393	trial	Dearer	on	638.587	201.803	56.258	56.258	Secondary	0	Cream100	Cocoa300	button	0.960
+852x393	trial	Selling price	on	220.245	201.803	411.511	56.258	Gauge	0	Cheese400	Cocoa300	knob	0.960
+852x393	trial	Try budget	on	523.755	292.922	108.0	56.258	Secondary	0	Cream100	Cocoa300	held	0.960
+852x393	trial	Try demand	on	408.924	292.922	108.0	56.258	Secondary	0	Cream100	Cocoa300	button	0.960
+852x393	trial	Undo price	on	157.156	43.821	265.429	56.258	Secondary	0	Cream100	Cocoa300	button	0.960
+852x393	trial	Apply price	on	429.416	43.821	265.429	56.258	Primary	0	Cheese400	Cheese600	button	0.960
+852x393	afford	Close page	on	638.587	292.922	56.258	56.258	Icon	0	Cream100	Cocoa300	button	0.960
+852x393	afford	Cheaper	on	157.156	201.803	56.258	56.258	Secondary	0	Cream100	Cocoa300	button	0.960
+852x393	afford	Dearer	on	638.587	201.803	56.258	56.258	Secondary	0	Cream100	Cocoa300	button	0.960
+852x393	afford	Selling price	on	220.245	201.803	411.511	56.258	Gauge	0	Cheese400	Cocoa300	knob	0.960
+852x393	afford	Try budget	on	523.755	292.922	108.0	56.258	Secondary	0	Cream100	Cocoa300	button	0.960
+852x393	afford	Try demand	on	408.924	292.922	108.0	56.258	Secondary	0	Cream100	Cocoa300	held	0.960
+852x393	afford	Undo price	on	157.156	43.821	265.429	56.258	Secondary	0	Cream100	Cocoa300	button	0.960
+852x393	afford	Apply price	on	429.416	43.821	265.429	56.258	Primary	0	Cheese400	Cheese600	button	0.960
+852x393	reset	Close page	on	638.587	292.922	56.258	56.258	Icon	0	Cream100	Cocoa300	button	0.960
+852x393	reset	Cheaper	on	157.156	201.803	56.258	56.258	Secondary	0	Cream100	Cocoa300	button	0.960
+852x393	reset	Dearer	on	638.587	201.803	56.258	56.258	Secondary	0	Cream100	Cocoa300	button	0.960
+852x393	reset	Selling price	on	220.245	201.803	411.511	56.258	Gauge	0	Cheese400	Cocoa300	knob	0.960
+852x393	reset	Try budget	on	523.755	292.922	108.0	56.258	Secondary	0	Cream100	Cocoa300	button	0.960
+852x393	reset	Try demand	on	408.924	292.922	108.0	56.258	Secondary	0	Cream100	Cocoa300	held	0.960
+852x393	reset	Undo price	on	157.156	43.821	265.429	56.258	Secondary	0	Cream100	Cocoa300	button	0.960
+852x393	reset	Apply price	off	429.416	43.821	265.429	56.258	Primary	0	Cheese400	Cheese600	disabled	1.000
+852x393	auto-full	Close page	on	638.587	292.922	56.258	56.258	Icon	0	Cream100	Cocoa300	button	0.960
+852x393	auto-full	Cheaper	on	157.156	201.803	56.258	56.258	Secondary	0	Cream100	Cocoa300	button	0.960
+852x393	auto-full	Dearer	on	638.587	201.803	56.258	56.258	Secondary	0	Cream100	Cocoa300	button	0.960
+852x393	auto-full	Selling price	on	220.245	201.803	411.511	56.258	Gauge	0	Cheese400	Cocoa300	knob	0.960
+852x393	auto-full	Try budget	on	523.755	292.922	108.0	56.258	Secondary	0	Cream100	Cocoa300	button	0.960
+852x393	auto-full	Try demand	on	408.924	292.922	108.0	56.258	Secondary	0	Cream100	Cocoa300	held	0.960
+852x393	auto-full	Undo price	on	157.156	43.821	265.429	56.258	Secondary	0	Cream100	Cocoa300	button	0.960
+852x393	auto-full	Apply price	on	429.416	43.821	265.429	56.258	Primary	0	Cheese400	Cheese600	button	0.960
+852x393	auto-zero	Close page	on	638.587	292.922	56.258	56.258	Icon	0	Cream100	Cocoa300	button	0.960
+852x393	auto-zero	Cheaper	on	157.156	201.803	56.258	56.258	Secondary	0	Cream100	Cocoa300	button	0.960
+852x393	auto-zero	Dearer	on	638.587	201.803	56.258	56.258	Secondary	0	Cream100	Cocoa300	button	0.960
+852x393	auto-zero	Selling price	on	220.245	201.803	411.511	56.258	Gauge	0	Cheese400	Cocoa300	knob	0.960
+852x393	auto-zero	Try budget	on	523.755	292.922	108.0	56.258	Secondary	0	Cream100	Cocoa300	button	0.960
+852x393	auto-zero	Try demand	on	408.924	292.922	108.0	56.258	Secondary	0	Cream100	Cocoa300	held	0.960
+852x393	auto-zero	Undo price	on	157.156	43.821	265.429	56.258	Secondary	0	Cream100	Cocoa300	button	0.960
+852x393	auto-zero	Apply price	on	429.416	43.821	265.429	56.258	Primary	0	Cheese400	Cheese600	button	0.960
+852x393	auto-met	Close page	on	638.587	292.922	56.258	56.258	Icon	0	Cream100	Cocoa300	button	0.960
+852x393	auto-met	Cheaper	on	157.156	201.803	56.258	56.258	Secondary	0	Cream100	Cocoa300	button	0.960
+852x393	auto-met	Dearer	on	638.587	201.803	56.258	56.258	Secondary	0	Cream100	Cocoa300	button	0.960
+852x393	auto-met	Selling price	on	220.245	201.803	411.511	56.258	Gauge	0	Cheese400	Cocoa300	knob	0.960
+852x393	auto-met	Try budget	on	523.755	292.922	108.0	56.258	Secondary	0	Cream100	Cocoa300	button	0.960
+852x393	auto-met	Try demand	on	408.924	292.922	108.0	56.258	Secondary	0	Cream100	Cocoa300	held	0.960
+852x393	auto-met	Undo price	on	157.156	43.821	265.429	56.258	Secondary	0	Cream100	Cocoa300	button	0.960
+852x393	auto-met	Apply price	on	429.416	43.821	265.429	56.258	Primary	0	Cheese400	Cheese600	button	0.960
+852x393	high	Close page	on	638.587	292.922	56.258	56.258	Icon	0	Cream100	Cocoa300	button	0.960
+852x393	high	Cheaper	on	157.156	201.803	56.258	56.258	Secondary	0	Cream100	Cocoa300	button	0.960
+852x393	high	Dearer	off	638.587	201.803	56.258	56.258	Secondary	0	Cream100	Cocoa300	disabled	1.000
+852x393	high	Selling price	on	220.245	201.803	411.511	56.258	Gauge	0	Cheese400	Cocoa300	knob	0.960
+852x393	high	Try budget	on	523.755	292.922	108.0	56.258	Secondary	0	Cream100	Cocoa300	button	0.960
+852x393	high	Try demand	on	408.924	292.922	108.0	56.258	Secondary	0	Cream100	Cocoa300	button	0.960
+852x393	high	Undo price	on	157.156	43.821	265.429	56.258	Secondary	0	Cream100	Cocoa300	button	0.960
+852x393	high	Apply price	off	429.416	43.821	265.429	56.258	Primary	0	Cheese400	Cheese600	disabled	1.000
+852x393	lower	Close page	on	638.587	292.922	56.258	56.258	Icon	0	Cream100	Cocoa300	button	0.960
+852x393	lower	Cheaper	on	157.156	201.803	56.258	56.258	Secondary	0	Cream100	Cocoa300	button	0.960
+852x393	lower	Dearer	on	638.587	201.803	56.258	56.258	Secondary	0	Cream100	Cocoa300	button	0.960
+852x393	lower	Selling price	on	220.245	201.803	411.511	56.258	Gauge	0	Cheese400	Cocoa300	knob	0.960
+852x393	lower	Try budget	on	523.755	292.922	108.0	56.258	Secondary	0	Cream100	Cocoa300	held	0.960
+852x393	lower	Try demand	on	408.924	292.922	108.0	56.258	Secondary	0	Cream100	Cocoa300	button	0.960
+852x393	lower	Undo price	on	157.156	43.821	265.429	56.258	Secondary	0	Cream100	Cocoa300	button	0.960
+852x393	lower	Apply price	on	429.416	43.821	265.429	56.258	Primary	0	Cheese400	Cheese600	button	0.960
+852x393	reduced	Close page	on	638.587	292.922	56.258	56.258	Icon	0	Cream100	Cocoa300	button	0.960
+852x393	reduced	Cheaper	on	157.156	201.803	56.258	56.258	Secondary	0	Cream100	Cocoa300	button	0.960
+852x393	reduced	Dearer	on	638.587	201.803	56.258	56.258	Secondary	0	Cream100	Cocoa300	button	0.960
+852x393	reduced	Selling price	on	220.245	201.803	411.511	56.258	Gauge	0	Cheese400	Cocoa300	knob	0.960
+852x393	reduced	Try budget	on	523.755	292.922	108.0	56.258	Secondary	0	Cream100	Cocoa300	held	0.960
+852x393	reduced	Undo price	on	157.156	43.821	265.429	56.258	Secondary	0	Cream100	Cocoa300	button	0.960
+852x393	reduced	Apply price	on	429.416	43.821	265.429	56.258	Primary	0	Cheese400	Cheese600	button	0.960
+1136x640	tags	Close page	on	884.459	482.961	112.505	112.505	Icon	0	Cream100	Cocoa300	button	0.960
+1136x640	tags	Cheaper	on	139.036	316.353	112.505	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1136x640	tags	Dearer	on	884.459	316.353	112.505	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1136x640	tags	Selling price	on	261.607	316.353	612.786	112.505	Gauge	0	Cheese400	Cocoa300	knob	0.960
+1136x640	tags	Try budget	on	701.579	482.961	172.814	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1136x640	tags	Try demand	on	518.7	482.961	172.814	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1136x640	tags	Undo price	on	139.036	44.535	423.931	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1136x640	tags	Apply price	off	573.033	44.535	423.93	112.505	Primary	0	Cheese400	Cheese600	disabled	1.000
+1136x640	trial	Close page	on	884.459	482.961	112.505	112.505	Icon	0	Cream100	Cocoa300	button	0.960
+1136x640	trial	Cheaper	on	139.036	316.353	112.505	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1136x640	trial	Dearer	on	884.459	316.353	112.505	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1136x640	trial	Selling price	on	261.607	316.353	612.786	112.505	Gauge	0	Cheese400	Cocoa300	knob	0.960
+1136x640	trial	Try budget	on	701.579	482.961	172.814	112.505	Secondary	0	Cream100	Cocoa300	held	0.960
+1136x640	trial	Try demand	on	518.7	482.961	172.814	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1136x640	trial	Undo price	on	139.036	44.535	423.931	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1136x640	trial	Apply price	on	573.033	44.535	423.93	112.505	Primary	0	Cheese400	Cheese600	button	0.960
+1136x640	afford	Close page	on	884.459	482.961	112.505	112.505	Icon	0	Cream100	Cocoa300	button	0.960
+1136x640	afford	Cheaper	on	139.036	316.353	112.505	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1136x640	afford	Dearer	on	884.459	316.353	112.505	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1136x640	afford	Selling price	on	261.607	316.353	612.786	112.505	Gauge	0	Cheese400	Cocoa300	knob	0.960
+1136x640	afford	Try budget	on	701.579	482.961	172.814	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1136x640	afford	Try demand	on	518.7	482.961	172.814	112.505	Secondary	0	Cream100	Cocoa300	held	0.960
+1136x640	afford	Undo price	on	139.036	44.535	423.931	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1136x640	afford	Apply price	on	573.033	44.535	423.93	112.505	Primary	0	Cheese400	Cheese600	button	0.960
+1136x640	reset	Close page	on	884.459	482.961	112.505	112.505	Icon	0	Cream100	Cocoa300	button	0.960
+1136x640	reset	Cheaper	on	139.036	316.353	112.505	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1136x640	reset	Dearer	on	884.459	316.353	112.505	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1136x640	reset	Selling price	on	261.607	316.353	612.786	112.505	Gauge	0	Cheese400	Cocoa300	knob	0.960
+1136x640	reset	Try budget	on	701.579	482.961	172.814	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1136x640	reset	Try demand	on	518.7	482.961	172.814	112.505	Secondary	0	Cream100	Cocoa300	held	0.960
+1136x640	reset	Undo price	on	139.036	44.535	423.931	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1136x640	reset	Apply price	off	573.033	44.535	423.93	112.505	Primary	0	Cheese400	Cheese600	disabled	1.000
+1136x640	auto-full	Close page	on	884.459	482.961	112.505	112.505	Icon	0	Cream100	Cocoa300	button	0.960
+1136x640	auto-full	Cheaper	on	139.036	316.353	112.505	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1136x640	auto-full	Dearer	on	884.459	316.353	112.505	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1136x640	auto-full	Selling price	on	261.607	316.353	612.786	112.505	Gauge	0	Cheese400	Cocoa300	knob	0.960
+1136x640	auto-full	Try budget	on	701.579	482.961	172.814	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1136x640	auto-full	Try demand	on	518.7	482.961	172.814	112.505	Secondary	0	Cream100	Cocoa300	held	0.960
+1136x640	auto-full	Undo price	on	139.036	44.535	423.931	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1136x640	auto-full	Apply price	on	573.033	44.535	423.93	112.505	Primary	0	Cheese400	Cheese600	button	0.960
+1136x640	auto-zero	Close page	on	884.459	482.961	112.505	112.505	Icon	0	Cream100	Cocoa300	button	0.960
+1136x640	auto-zero	Cheaper	on	139.036	316.353	112.505	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1136x640	auto-zero	Dearer	on	884.459	316.353	112.505	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1136x640	auto-zero	Selling price	on	261.607	316.353	612.786	112.505	Gauge	0	Cheese400	Cocoa300	knob	0.960
+1136x640	auto-zero	Try budget	on	701.579	482.961	172.814	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1136x640	auto-zero	Try demand	on	518.7	482.961	172.814	112.505	Secondary	0	Cream100	Cocoa300	held	0.960
+1136x640	auto-zero	Undo price	on	139.036	44.535	423.931	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1136x640	auto-zero	Apply price	on	573.033	44.535	423.93	112.505	Primary	0	Cheese400	Cheese600	button	0.960
+1136x640	auto-met	Close page	on	884.459	482.961	112.505	112.505	Icon	0	Cream100	Cocoa300	button	0.960
+1136x640	auto-met	Cheaper	on	139.036	316.353	112.505	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1136x640	auto-met	Dearer	on	884.459	316.353	112.505	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1136x640	auto-met	Selling price	on	261.607	316.353	612.786	112.505	Gauge	0	Cheese400	Cocoa300	knob	0.960
+1136x640	auto-met	Try budget	on	701.579	482.961	172.814	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1136x640	auto-met	Try demand	on	518.7	482.961	172.814	112.505	Secondary	0	Cream100	Cocoa300	held	0.960
+1136x640	auto-met	Undo price	on	139.036	44.535	423.931	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1136x640	auto-met	Apply price	on	573.033	44.535	423.93	112.505	Primary	0	Cheese400	Cheese600	button	0.960
+1136x640	high	Close page	on	884.459	482.961	112.505	112.505	Icon	0	Cream100	Cocoa300	button	0.960
+1136x640	high	Cheaper	on	139.036	316.353	112.505	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1136x640	high	Dearer	off	884.459	316.353	112.505	112.505	Secondary	0	Cream100	Cocoa300	disabled	1.000
+1136x640	high	Selling price	on	261.607	316.353	612.786	112.505	Gauge	0	Cheese400	Cocoa300	knob	0.960
+1136x640	high	Try budget	on	701.579	482.961	172.814	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1136x640	high	Try demand	on	518.7	482.961	172.814	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1136x640	high	Undo price	on	139.036	44.535	423.931	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1136x640	high	Apply price	off	573.033	44.535	423.93	112.505	Primary	0	Cheese400	Cheese600	disabled	1.000
+1136x640	lower	Close page	on	884.459	482.961	112.505	112.505	Icon	0	Cream100	Cocoa300	button	0.960
+1136x640	lower	Cheaper	on	139.036	316.353	112.505	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1136x640	lower	Dearer	on	884.459	316.353	112.505	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1136x640	lower	Selling price	on	261.607	316.353	612.786	112.505	Gauge	0	Cheese400	Cocoa300	knob	0.960
+1136x640	lower	Try budget	on	701.579	482.961	172.814	112.505	Secondary	0	Cream100	Cocoa300	held	0.960
+1136x640	lower	Try demand	on	518.7	482.961	172.814	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1136x640	lower	Undo price	on	139.036	44.535	423.931	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1136x640	lower	Apply price	on	573.033	44.535	423.93	112.505	Primary	0	Cheese400	Cheese600	button	0.960
+1136x640	reduced	Close page	on	884.459	482.961	112.505	112.505	Icon	0	Cream100	Cocoa300	button	0.960
+1136x640	reduced	Cheaper	on	139.036	316.353	112.505	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1136x640	reduced	Dearer	on	884.459	316.353	112.505	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1136x640	reduced	Selling price	on	261.607	316.353	612.786	112.505	Gauge	0	Cheese400	Cocoa300	knob	0.960
+1136x640	reduced	Try budget	on	701.579	482.961	172.814	112.505	Secondary	0	Cream100	Cocoa300	held	0.960
+1136x640	reduced	Undo price	on	139.036	44.535	423.931	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1136x640	reduced	Apply price	on	573.033	44.535	423.93	112.505	Primary	0	Cheese400	Cheese600	button	0.960
+1334x750	tags	Close page	on	1038.567	552.902	112.528	112.528	Icon	0	Cream100	Cocoa300	button	0.960
+1334x750	tags	Cheaper	on	182.905	378.5	112.528	112.528	Secondary	0	Cream100	Cocoa300	button	0.960
+1334x750	tags	Dearer	on	1038.567	378.5	112.528	112.528	Secondary	0	Cream100	Cocoa300	button	0.960
+1334x750	tags	Selling price	on	307.241	378.5	719.518	112.528	Gauge	0	Cheese400	Cocoa300	knob	0.960
+1334x750	tags	Try budget	on	831.998	552.902	194.76	112.528	Secondary	0	Cream100	Cocoa300	button	0.960
+1334x750	tags	Try demand	on	625.43	552.902	194.76	112.528	Secondary	0	Cream100	Cocoa300	button	0.960
+1334x750	tags	Undo price	on	182.905	84.57	478.191	112.528	Secondary	0	Cream100	Cocoa300	button	0.960
+1334x750	tags	Apply price	off	672.904	84.57	478.191	112.528	Primary	0	Cheese400	Cheese600	disabled	1.000
+1334x750	trial	Close page	on	1038.567	552.902	112.528	112.528	Icon	0	Cream100	Cocoa300	button	0.960
+1334x750	trial	Cheaper	on	182.905	378.5	112.528	112.528	Secondary	0	Cream100	Cocoa300	button	0.960
+1334x750	trial	Dearer	on	1038.567	378.5	112.528	112.528	Secondary	0	Cream100	Cocoa300	button	0.960
+1334x750	trial	Selling price	on	307.241	378.5	719.518	112.528	Gauge	0	Cheese400	Cocoa300	knob	0.960
+1334x750	trial	Try budget	on	831.998	552.902	194.76	112.528	Secondary	0	Cream100	Cocoa300	held	0.960
+1334x750	trial	Try demand	on	625.43	552.902	194.76	112.528	Secondary	0	Cream100	Cocoa300	button	0.960
+1334x750	trial	Undo price	on	182.905	84.57	478.191	112.528	Secondary	0	Cream100	Cocoa300	button	0.960
+1334x750	trial	Apply price	on	672.904	84.57	478.191	112.528	Primary	0	Cheese400	Cheese600	button	0.960
+1334x750	afford	Close page	on	1038.567	552.902	112.528	112.528	Icon	0	Cream100	Cocoa300	button	0.960
+1334x750	afford	Cheaper	on	182.905	378.5	112.528	112.528	Secondary	0	Cream100	Cocoa300	button	0.960
+1334x750	afford	Dearer	on	1038.567	378.5	112.528	112.528	Secondary	0	Cream100	Cocoa300	button	0.960
+1334x750	afford	Selling price	on	307.241	378.5	719.518	112.528	Gauge	0	Cheese400	Cocoa300	knob	0.960
+1334x750	afford	Try budget	on	831.998	552.902	194.76	112.528	Secondary	0	Cream100	Cocoa300	button	0.960
+1334x750	afford	Try demand	on	625.43	552.902	194.76	112.528	Secondary	0	Cream100	Cocoa300	held	0.960
+1334x750	afford	Undo price	on	182.905	84.57	478.191	112.528	Secondary	0	Cream100	Cocoa300	button	0.960
+1334x750	afford	Apply price	on	672.904	84.57	478.191	112.528	Primary	0	Cheese400	Cheese600	button	0.960
+1334x750	reset	Close page	on	1038.567	552.902	112.528	112.528	Icon	0	Cream100	Cocoa300	button	0.960
+1334x750	reset	Cheaper	on	182.905	378.5	112.528	112.528	Secondary	0	Cream100	Cocoa300	button	0.960
+1334x750	reset	Dearer	on	1038.567	378.5	112.528	112.528	Secondary	0	Cream100	Cocoa300	button	0.960
+1334x750	reset	Selling price	on	307.241	378.5	719.518	112.528	Gauge	0	Cheese400	Cocoa300	knob	0.960
+1334x750	reset	Try budget	on	831.998	552.902	194.76	112.528	Secondary	0	Cream100	Cocoa300	button	0.960
+1334x750	reset	Try demand	on	625.43	552.902	194.76	112.528	Secondary	0	Cream100	Cocoa300	held	0.960
+1334x750	reset	Undo price	on	182.905	84.57	478.191	112.528	Secondary	0	Cream100	Cocoa300	button	0.960
+1334x750	reset	Apply price	off	672.904	84.57	478.191	112.528	Primary	0	Cheese400	Cheese600	disabled	1.000
+1334x750	auto-full	Close page	on	1038.567	552.902	112.528	112.528	Icon	0	Cream100	Cocoa300	button	0.960
+1334x750	auto-full	Cheaper	on	182.905	378.5	112.528	112.528	Secondary	0	Cream100	Cocoa300	button	0.960
+1334x750	auto-full	Dearer	on	1038.567	378.5	112.528	112.528	Secondary	0	Cream100	Cocoa300	button	0.960
+1334x750	auto-full	Selling price	on	307.241	378.5	719.518	112.528	Gauge	0	Cheese400	Cocoa300	knob	0.960
+1334x750	auto-full	Try budget	on	831.998	552.902	194.76	112.528	Secondary	0	Cream100	Cocoa300	button	0.960
+1334x750	auto-full	Try demand	on	625.43	552.902	194.76	112.528	Secondary	0	Cream100	Cocoa300	held	0.960
+1334x750	auto-full	Undo price	on	182.905	84.57	478.191	112.528	Secondary	0	Cream100	Cocoa300	button	0.960
+1334x750	auto-full	Apply price	on	672.904	84.57	478.191	112.528	Primary	0	Cheese400	Cheese600	button	0.960
+1334x750	auto-zero	Close page	on	1038.567	552.902	112.528	112.528	Icon	0	Cream100	Cocoa300	button	0.960
+1334x750	auto-zero	Cheaper	on	182.905	378.5	112.528	112.528	Secondary	0	Cream100	Cocoa300	button	0.960
+1334x750	auto-zero	Dearer	on	1038.567	378.5	112.528	112.528	Secondary	0	Cream100	Cocoa300	button	0.960
+1334x750	auto-zero	Selling price	on	307.241	378.5	719.518	112.528	Gauge	0	Cheese400	Cocoa300	knob	0.960
+1334x750	auto-zero	Try budget	on	831.998	552.902	194.76	112.528	Secondary	0	Cream100	Cocoa300	button	0.960
+1334x750	auto-zero	Try demand	on	625.43	552.902	194.76	112.528	Secondary	0	Cream100	Cocoa300	held	0.960
+1334x750	auto-zero	Undo price	on	182.905	84.57	478.191	112.528	Secondary	0	Cream100	Cocoa300	button	0.960
+1334x750	auto-zero	Apply price	on	672.904	84.57	478.191	112.528	Primary	0	Cheese400	Cheese600	button	0.960
+1334x750	auto-met	Close page	on	1038.567	552.902	112.528	112.528	Icon	0	Cream100	Cocoa300	button	0.960
+1334x750	auto-met	Cheaper	on	182.905	378.5	112.528	112.528	Secondary	0	Cream100	Cocoa300	button	0.960
+1334x750	auto-met	Dearer	on	1038.567	378.5	112.528	112.528	Secondary	0	Cream100	Cocoa300	button	0.960
+1334x750	auto-met	Selling price	on	307.241	378.5	719.518	112.528	Gauge	0	Cheese400	Cocoa300	knob	0.960
+1334x750	auto-met	Try budget	on	831.998	552.902	194.76	112.528	Secondary	0	Cream100	Cocoa300	button	0.960
+1334x750	auto-met	Try demand	on	625.43	552.902	194.76	112.528	Secondary	0	Cream100	Cocoa300	held	0.960
+1334x750	auto-met	Undo price	on	182.905	84.57	478.191	112.528	Secondary	0	Cream100	Cocoa300	button	0.960
+1334x750	auto-met	Apply price	on	672.904	84.57	478.191	112.528	Primary	0	Cheese400	Cheese600	button	0.960
+1334x750	high	Close page	on	1038.567	552.902	112.528	112.528	Icon	0	Cream100	Cocoa300	button	0.960
+1334x750	high	Cheaper	on	182.905	378.5	112.528	112.528	Secondary	0	Cream100	Cocoa300	button	0.960
+1334x750	high	Dearer	off	1038.567	378.5	112.528	112.528	Secondary	0	Cream100	Cocoa300	disabled	1.000
+1334x750	high	Selling price	on	307.241	378.5	719.518	112.528	Gauge	0	Cheese400	Cocoa300	knob	0.960
+1334x750	high	Try budget	on	831.998	552.902	194.76	112.528	Secondary	0	Cream100	Cocoa300	button	0.960
+1334x750	high	Try demand	on	625.43	552.902	194.76	112.528	Secondary	0	Cream100	Cocoa300	button	0.960
+1334x750	high	Undo price	on	182.905	84.57	478.191	112.528	Secondary	0	Cream100	Cocoa300	button	0.960
+1334x750	high	Apply price	off	672.904	84.57	478.191	112.528	Primary	0	Cheese400	Cheese600	disabled	1.000
+1334x750	lower	Close page	on	1038.567	552.902	112.528	112.528	Icon	0	Cream100	Cocoa300	button	0.960
+1334x750	lower	Cheaper	on	182.905	378.5	112.528	112.528	Secondary	0	Cream100	Cocoa300	button	0.960
+1334x750	lower	Dearer	on	1038.567	378.5	112.528	112.528	Secondary	0	Cream100	Cocoa300	button	0.960
+1334x750	lower	Selling price	on	307.241	378.5	719.518	112.528	Gauge	0	Cheese400	Cocoa300	knob	0.960
+1334x750	lower	Try budget	on	831.998	552.902	194.76	112.528	Secondary	0	Cream100	Cocoa300	held	0.960
+1334x750	lower	Try demand	on	625.43	552.902	194.76	112.528	Secondary	0	Cream100	Cocoa300	button	0.960
+1334x750	lower	Undo price	on	182.905	84.57	478.191	112.528	Secondary	0	Cream100	Cocoa300	button	0.960
+1334x750	lower	Apply price	on	672.904	84.57	478.191	112.528	Primary	0	Cheese400	Cheese600	button	0.960
+1334x750	reduced	Close page	on	1038.567	552.902	112.528	112.528	Icon	0	Cream100	Cocoa300	button	0.960
+1334x750	reduced	Cheaper	on	182.905	378.5	112.528	112.528	Secondary	0	Cream100	Cocoa300	button	0.960
+1334x750	reduced	Dearer	on	1038.567	378.5	112.528	112.528	Secondary	0	Cream100	Cocoa300	button	0.960
+1334x750	reduced	Selling price	on	307.241	378.5	719.518	112.528	Gauge	0	Cheese400	Cocoa300	knob	0.960
+1334x750	reduced	Try budget	on	831.998	552.902	194.76	112.528	Secondary	0	Cream100	Cocoa300	held	0.960
+1334x750	reduced	Undo price	on	182.905	84.57	478.191	112.528	Secondary	0	Cream100	Cocoa300	button	0.960
+1334x750	reduced	Apply price	on	672.904	84.57	478.191	112.528	Primary	0	Cheese400	Cheese600	button	0.960
+1792x828	tags	Close page	on	1271.126	620.514	112.505	112.505	Icon	0	Cream100	Cocoa300	button	0.960
+1792x828	tags	Cheaper	on	408.368	441.149	112.505	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1792x828	tags	Dearer	on	1271.126	441.149	112.505	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1792x828	tags	Selling price	on	535.254	441.149	721.492	112.505	Gauge	0	Cheese400	Cocoa300	knob	0.960
+1792x828	tags	Try budget	on	1062.025	620.514	194.721	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1792x828	tags	Try demand	on	852.924	620.514	194.721	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1792x828	tags	Undo price	on	408.368	136.981	480.442	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1792x828	tags	Apply price	off	903.19	136.981	480.442	112.505	Primary	0	Cheese400	Cheese600	disabled	1.000
+1792x828	trial	Close page	on	1271.126	620.514	112.505	112.505	Icon	0	Cream100	Cocoa300	button	0.960
+1792x828	trial	Cheaper	on	408.368	441.149	112.505	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1792x828	trial	Dearer	on	1271.126	441.149	112.505	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1792x828	trial	Selling price	on	535.254	441.149	721.492	112.505	Gauge	0	Cheese400	Cocoa300	knob	0.960
+1792x828	trial	Try budget	on	1062.025	620.514	194.721	112.505	Secondary	0	Cream100	Cocoa300	held	0.960
+1792x828	trial	Try demand	on	852.924	620.514	194.721	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1792x828	trial	Undo price	on	408.368	136.981	480.442	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1792x828	trial	Apply price	on	903.19	136.981	480.442	112.505	Primary	0	Cheese400	Cheese600	button	0.960
+1792x828	afford	Close page	on	1271.126	620.514	112.505	112.505	Icon	0	Cream100	Cocoa300	button	0.960
+1792x828	afford	Cheaper	on	408.368	441.149	112.505	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1792x828	afford	Dearer	on	1271.126	441.149	112.505	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1792x828	afford	Selling price	on	535.254	441.149	721.492	112.505	Gauge	0	Cheese400	Cocoa300	knob	0.960
+1792x828	afford	Try budget	on	1062.025	620.514	194.721	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1792x828	afford	Try demand	on	852.924	620.514	194.721	112.505	Secondary	0	Cream100	Cocoa300	held	0.960
+1792x828	afford	Undo price	on	408.368	136.981	480.442	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1792x828	afford	Apply price	on	903.19	136.981	480.442	112.505	Primary	0	Cheese400	Cheese600	button	0.960
+1792x828	reset	Close page	on	1271.126	620.514	112.505	112.505	Icon	0	Cream100	Cocoa300	button	0.960
+1792x828	reset	Cheaper	on	408.368	441.149	112.505	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1792x828	reset	Dearer	on	1271.126	441.149	112.505	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1792x828	reset	Selling price	on	535.254	441.149	721.492	112.505	Gauge	0	Cheese400	Cocoa300	knob	0.960
+1792x828	reset	Try budget	on	1062.025	620.514	194.721	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1792x828	reset	Try demand	on	852.924	620.514	194.721	112.505	Secondary	0	Cream100	Cocoa300	held	0.960
+1792x828	reset	Undo price	on	408.368	136.981	480.442	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1792x828	reset	Apply price	off	903.19	136.981	480.442	112.505	Primary	0	Cheese400	Cheese600	disabled	1.000
+1792x828	auto-full	Close page	on	1271.126	620.514	112.505	112.505	Icon	0	Cream100	Cocoa300	button	0.960
+1792x828	auto-full	Cheaper	on	408.368	441.149	112.505	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1792x828	auto-full	Dearer	on	1271.126	441.149	112.505	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1792x828	auto-full	Selling price	on	535.254	441.149	721.492	112.505	Gauge	0	Cheese400	Cocoa300	knob	0.960
+1792x828	auto-full	Try budget	on	1062.025	620.514	194.721	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1792x828	auto-full	Try demand	on	852.924	620.514	194.721	112.505	Secondary	0	Cream100	Cocoa300	held	0.960
+1792x828	auto-full	Undo price	on	408.368	136.981	480.442	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1792x828	auto-full	Apply price	on	903.19	136.981	480.442	112.505	Primary	0	Cheese400	Cheese600	button	0.960
+1792x828	auto-zero	Close page	on	1271.126	620.514	112.505	112.505	Icon	0	Cream100	Cocoa300	button	0.960
+1792x828	auto-zero	Cheaper	on	408.368	441.149	112.505	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1792x828	auto-zero	Dearer	on	1271.126	441.149	112.505	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1792x828	auto-zero	Selling price	on	535.254	441.149	721.492	112.505	Gauge	0	Cheese400	Cocoa300	knob	0.960
+1792x828	auto-zero	Try budget	on	1062.025	620.514	194.721	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1792x828	auto-zero	Try demand	on	852.924	620.514	194.721	112.505	Secondary	0	Cream100	Cocoa300	held	0.960
+1792x828	auto-zero	Undo price	on	408.368	136.981	480.442	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1792x828	auto-zero	Apply price	on	903.19	136.981	480.442	112.505	Primary	0	Cheese400	Cheese600	button	0.960
+1792x828	auto-met	Close page	on	1271.126	620.514	112.505	112.505	Icon	0	Cream100	Cocoa300	button	0.960
+1792x828	auto-met	Cheaper	on	408.368	441.149	112.505	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1792x828	auto-met	Dearer	on	1271.126	441.149	112.505	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1792x828	auto-met	Selling price	on	535.254	441.149	721.492	112.505	Gauge	0	Cheese400	Cocoa300	knob	0.960
+1792x828	auto-met	Try budget	on	1062.025	620.514	194.721	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1792x828	auto-met	Try demand	on	852.924	620.514	194.721	112.505	Secondary	0	Cream100	Cocoa300	held	0.960
+1792x828	auto-met	Undo price	on	408.368	136.981	480.442	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1792x828	auto-met	Apply price	on	903.19	136.981	480.442	112.505	Primary	0	Cheese400	Cheese600	button	0.960
+1792x828	high	Close page	on	1271.126	620.514	112.505	112.505	Icon	0	Cream100	Cocoa300	button	0.960
+1792x828	high	Cheaper	on	408.368	441.149	112.505	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1792x828	high	Dearer	off	1271.126	441.149	112.505	112.505	Secondary	0	Cream100	Cocoa300	disabled	1.000
+1792x828	high	Selling price	on	535.254	441.149	721.492	112.505	Gauge	0	Cheese400	Cocoa300	knob	0.960
+1792x828	high	Try budget	on	1062.025	620.514	194.721	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1792x828	high	Try demand	on	852.924	620.514	194.721	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1792x828	high	Undo price	on	408.368	136.981	480.442	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1792x828	high	Apply price	off	903.19	136.981	480.442	112.505	Primary	0	Cheese400	Cheese600	disabled	1.000
+1792x828	lower	Close page	on	1271.126	620.514	112.505	112.505	Icon	0	Cream100	Cocoa300	button	0.960
+1792x828	lower	Cheaper	on	408.368	441.149	112.505	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1792x828	lower	Dearer	on	1271.126	441.149	112.505	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1792x828	lower	Selling price	on	535.254	441.149	721.492	112.505	Gauge	0	Cheese400	Cocoa300	knob	0.960
+1792x828	lower	Try budget	on	1062.025	620.514	194.721	112.505	Secondary	0	Cream100	Cocoa300	held	0.960
+1792x828	lower	Try demand	on	852.924	620.514	194.721	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1792x828	lower	Undo price	on	408.368	136.981	480.442	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1792x828	lower	Apply price	on	903.19	136.981	480.442	112.505	Primary	0	Cheese400	Cheese600	button	0.960
+1792x828	reduced	Close page	on	1271.126	620.514	112.505	112.505	Icon	0	Cream100	Cocoa300	button	0.960
+1792x828	reduced	Cheaper	on	408.368	441.149	112.505	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1792x828	reduced	Dearer	on	1271.126	441.149	112.505	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1792x828	reduced	Selling price	on	535.254	441.149	721.492	112.505	Gauge	0	Cheese400	Cocoa300	knob	0.960
+1792x828	reduced	Try budget	on	1062.025	620.514	194.721	112.505	Secondary	0	Cream100	Cocoa300	held	0.960
+1792x828	reduced	Undo price	on	408.368	136.981	480.442	112.505	Secondary	0	Cream100	Cocoa300	button	0.960
+1792x828	reduced	Apply price	on	903.19	136.981	480.442	112.505	Primary	0	Cheese400	Cheese600	button	0.960
+1920x1080	tags	Close page	on	1378.0	714.5	56.0	56.0	Icon	0	Cream100	Cocoa300	button	0.960
+1920x1080	tags	Cheaper	on	486.0	573.5	56.0	72.0	Secondary	0	Cream100	Cocoa300	button	0.960
+1920x1080	tags	Dearer	on	1378.0	573.5	56.0	72.0	Secondary	0	Cream100	Cocoa300	button	0.960
+1920x1080	tags	Selling price	on	559.0	573.5	802.0	72.0	Gauge	0	Cheese400	Cocoa300	knob	0.960
+1920x1080	tags	Try budget	on	1181.0	714.5	180.0	56.0	Secondary	0	Cream100	Cocoa300	button	0.960
+1920x1080	tags	Try demand	on	984.0	714.5	180.0	56.0	Secondary	0	Cream100	Cocoa300	button	0.960
+1920x1080	tags	Undo price	on	486.0	309.5	465.5	72.0	Secondary	0	Cream100	Cocoa300	button	0.960
+1920x1080	tags	Apply price	off	968.5	309.5	465.5	72.0	Primary	0	Cheese400	Cheese600	disabled	1.000
+1920x1080	trial	Close page	on	1378.0	714.5	56.0	56.0	Icon	0	Cream100	Cocoa300	button	0.960
+1920x1080	trial	Cheaper	on	486.0	573.5	56.0	72.0	Secondary	0	Cream100	Cocoa300	button	0.960
+1920x1080	trial	Dearer	on	1378.0	573.5	56.0	72.0	Secondary	0	Cream100	Cocoa300	button	0.960
+1920x1080	trial	Selling price	on	559.0	573.5	802.0	72.0	Gauge	0	Cheese400	Cocoa300	knob	0.960
+1920x1080	trial	Try budget	on	1181.0	714.5	180.0	56.0	Secondary	0	Cream100	Cocoa300	held	0.960
+1920x1080	trial	Try demand	on	984.0	714.5	180.0	56.0	Secondary	0	Cream100	Cocoa300	button	0.960
+1920x1080	trial	Undo price	on	486.0	309.5	465.5	72.0	Secondary	0	Cream100	Cocoa300	button	0.960
+1920x1080	trial	Apply price	on	968.5	309.5	465.5	72.0	Primary	0	Cheese400	Cheese600	button	0.960
+1920x1080	afford	Close page	on	1378.0	714.5	56.0	56.0	Icon	0	Cream100	Cocoa300	button	0.960
+1920x1080	afford	Cheaper	on	486.0	573.5	56.0	72.0	Secondary	0	Cream100	Cocoa300	button	0.960
+1920x1080	afford	Dearer	on	1378.0	573.5	56.0	72.0	Secondary	0	Cream100	Cocoa300	button	0.960
+1920x1080	afford	Selling price	on	559.0	573.5	802.0	72.0	Gauge	0	Cheese400	Cocoa300	knob	0.960
+1920x1080	afford	Try budget	on	1181.0	714.5	180.0	56.0	Secondary	0	Cream100	Cocoa300	button	0.960
+1920x1080	afford	Try demand	on	984.0	714.5	180.0	56.0	Secondary	0	Cream100	Cocoa300	held	0.960
+1920x1080	afford	Undo price	on	486.0	309.5	465.5	72.0	Secondary	0	Cream100	Cocoa300	button	0.960
+1920x1080	afford	Apply price	on	968.5	309.5	465.5	72.0	Primary	0	Cheese400	Cheese600	button	0.960
+1920x1080	reset	Close page	on	1378.0	714.5	56.0	56.0	Icon	0	Cream100	Cocoa300	button	0.960
+1920x1080	reset	Cheaper	on	486.0	573.5	56.0	72.0	Secondary	0	Cream100	Cocoa300	button	0.960
+1920x1080	reset	Dearer	on	1378.0	573.5	56.0	72.0	Secondary	0	Cream100	Cocoa300	button	0.960
+1920x1080	reset	Selling price	on	559.0	573.5	802.0	72.0	Gauge	0	Cheese400	Cocoa300	knob	0.960
+1920x1080	reset	Try budget	on	1181.0	714.5	180.0	56.0	Secondary	0	Cream100	Cocoa300	button	0.960
+1920x1080	reset	Try demand	on	984.0	714.5	180.0	56.0	Secondary	0	Cream100	Cocoa300	held	0.960
+1920x1080	reset	Undo price	on	486.0	309.5	465.5	72.0	Secondary	0	Cream100	Cocoa300	button	0.960
+1920x1080	reset	Apply price	off	968.5	309.5	465.5	72.0	Primary	0	Cheese400	Cheese600	disabled	1.000
+1920x1080	auto-full	Close page	on	1378.0	714.5	56.0	56.0	Icon	0	Cream100	Cocoa300	button	0.960
+1920x1080	auto-full	Cheaper	on	486.0	573.5	56.0	72.0	Secondary	0	Cream100	Cocoa300	button	0.960
+1920x1080	auto-full	Dearer	on	1378.0	573.5	56.0	72.0	Secondary	0	Cream100	Cocoa300	button	0.960
+1920x1080	auto-full	Selling price	on	559.0	573.5	802.0	72.0	Gauge	0	Cheese400	Cocoa300	knob	0.960
+1920x1080	auto-full	Try budget	on	1181.0	714.5	180.0	56.0	Secondary	0	Cream100	Cocoa300	button	0.960
+1920x1080	auto-full	Try demand	on	984.0	714.5	180.0	56.0	Secondary	0	Cream100	Cocoa300	held	0.960
+1920x1080	auto-full	Undo price	on	486.0	309.5	465.5	72.0	Secondary	0	Cream100	Cocoa300	button	0.960
+1920x1080	auto-full	Apply price	on	968.5	309.5	465.5	72.0	Primary	0	Cheese400	Cheese600	button	0.960
+1920x1080	auto-zero	Close page	on	1378.0	714.5	56.0	56.0	Icon	0	Cream100	Cocoa300	button	0.960
+1920x1080	auto-zero	Cheaper	on	486.0	573.5	56.0	72.0	Secondary	0	Cream100	Cocoa300	button	0.960
+1920x1080	auto-zero	Dearer	on	1378.0	573.5	56.0	72.0	Secondary	0	Cream100	Cocoa300	button	0.960
+1920x1080	auto-zero	Selling price	on	559.0	573.5	802.0	72.0	Gauge	0	Cheese400	Cocoa300	knob	0.960
+1920x1080	auto-zero	Try budget	on	1181.0	714.5	180.0	56.0	Secondary	0	Cream100	Cocoa300	button	0.960
+1920x1080	auto-zero	Try demand	on	984.0	714.5	180.0	56.0	Secondary	0	Cream100	Cocoa300	held	0.960
+1920x1080	auto-zero	Undo price	on	486.0	309.5	465.5	72.0	Secondary	0	Cream100	Cocoa300	button	0.960
+1920x1080	auto-zero	Apply price	on	968.5	309.5	465.5	72.0	Primary	0	Cheese400	Cheese600	button	0.960
+1920x1080	auto-met	Close page	on	1378.0	714.5	56.0	56.0	Icon	0	Cream100	Cocoa300	button	0.960
+1920x1080	auto-met	Cheaper	on	486.0	573.5	56.0	72.0	Secondary	0	Cream100	Cocoa300	button	0.960
+1920x1080	auto-met	Dearer	on	1378.0	573.5	56.0	72.0	Secondary	0	Cream100	Cocoa300	button	0.960
+1920x1080	auto-met	Selling price	on	559.0	573.5	802.0	72.0	Gauge	0	Cheese400	Cocoa300	knob	0.960
+1920x1080	auto-met	Try budget	on	1181.0	714.5	180.0	56.0	Secondary	0	Cream100	Cocoa300	button	0.960
+1920x1080	auto-met	Try demand	on	984.0	714.5	180.0	56.0	Secondary	0	Cream100	Cocoa300	held	0.960
+1920x1080	auto-met	Undo price	on	486.0	309.5	465.5	72.0	Secondary	0	Cream100	Cocoa300	button	0.960
+1920x1080	auto-met	Apply price	on	968.5	309.5	465.5	72.0	Primary	0	Cheese400	Cheese600	button	0.960
+1920x1080	high	Close page	on	1378.0	714.5	56.0	56.0	Icon	0	Cream100	Cocoa300	button	0.960
+1920x1080	high	Cheaper	on	486.0	573.5	56.0	72.0	Secondary	0	Cream100	Cocoa300	button	0.960
+1920x1080	high	Dearer	off	1378.0	573.5	56.0	72.0	Secondary	0	Cream100	Cocoa300	disabled	1.000
+1920x1080	high	Selling price	on	559.0	573.5	802.0	72.0	Gauge	0	Cheese400	Cocoa300	knob	0.960
+1920x1080	high	Try budget	on	1181.0	714.5	180.0	56.0	Secondary	0	Cream100	Cocoa300	button	0.960
+1920x1080	high	Try demand	on	984.0	714.5	180.0	56.0	Secondary	0	Cream100	Cocoa300	button	0.960
+1920x1080	high	Undo price	on	486.0	309.5	465.5	72.0	Secondary	0	Cream100	Cocoa300	button	0.960
+1920x1080	high	Apply price	off	968.5	309.5	465.5	72.0	Primary	0	Cheese400	Cheese600	disabled	1.000
+1920x1080	lower	Close page	on	1378.0	714.5	56.0	56.0	Icon	0	Cream100	Cocoa300	button	0.960
+1920x1080	lower	Cheaper	on	486.0	573.5	56.0	72.0	Secondary	0	Cream100	Cocoa300	button	0.960
+1920x1080	lower	Dearer	on	1378.0	573.5	56.0	72.0	Secondary	0	Cream100	Cocoa300	button	0.960
+1920x1080	lower	Selling price	on	559.0	573.5	802.0	72.0	Gauge	0	Cheese400	Cocoa300	knob	0.960
+1920x1080	lower	Try budget	on	1181.0	714.5	180.0	56.0	Secondary	0	Cream100	Cocoa300	held	0.960
+1920x1080	lower	Try demand	on	984.0	714.5	180.0	56.0	Secondary	0	Cream100	Cocoa300	button	0.960
+1920x1080	lower	Undo price	on	486.0	309.5	465.5	72.0	Secondary	0	Cream100	Cocoa300	button	0.960
+1920x1080	lower	Apply price	on	968.5	309.5	465.5	72.0	Primary	0	Cheese400	Cheese600	button	0.960
+1920x1080	reduced	Close page	on	1378.0	714.5	56.0	56.0	Icon	0	Cream100	Cocoa300	button	0.960
+1920x1080	reduced	Cheaper	on	486.0	573.5	56.0	72.0	Secondary	0	Cream100	Cocoa300	button	0.960
+1920x1080	reduced	Dearer	on	1378.0	573.5	56.0	72.0	Secondary	0	Cream100	Cocoa300	button	0.960
+1920x1080	reduced	Selling price	on	559.0	573.5	802.0	72.0	Gauge	0	Cheese400	Cocoa300	knob	0.960
+1920x1080	reduced	Try budget	on	1181.0	714.5	180.0	56.0	Secondary	0	Cream100	Cocoa300	held	0.960
+1920x1080	reduced	Undo price	on	486.0	309.5	465.5	72.0	Secondary	0	Cream100	Cocoa300	button	0.960
+1920x1080	reduced	Apply price	on	968.5	309.5	465.5	72.0	Primary	0	Cheese400	Cheese600	button	0.960
+2340x1080	tags	Close page	on	1729.203	830.597	168.908	168.908	Icon	0	Cream100	Cocoa300	button	0.960
+2340x1080	tags	Cheaper	on	441.889	566.791	168.907	168.908	Secondary	0	Cream100	Cocoa300	button	0.960
+2340x1080	tags	Dearer	on	1729.203	566.791	168.908	168.908	Secondary	0	Cream100	Cocoa300	button	0.960
+2340x1080	tags	Selling price	on	629.564	566.791	1080.872	168.908	Gauge	0	Cheese400	Cocoa300	knob	0.960
+2340x1080	tags	Try budget	on	1418.096	830.597	292.34	168.908	Secondary	0	Cream100	Cocoa300	button	0.960
+2340x1080	tags	Try demand	on	1106.989	830.597	292.34	168.908	Secondary	0	Cream100	Cocoa300	button	0.960
+2340x1080	tags	Undo price	on	441.889	143.495	718.727	168.907	Secondary	0	Cream100	Cocoa300	button	0.960
+2340x1080	tags	Apply price	off	1179.384	143.495	718.727	168.907	Primary	0	Cheese400	Cheese600	disabled	1.000
+2340x1080	trial	Close page	on	1729.203	830.597	168.908	168.908	Icon	0	Cream100	Cocoa300	button	0.960
+2340x1080	trial	Cheaper	on	441.889	566.791	168.907	168.908	Secondary	0	Cream100	Cocoa300	button	0.960
+2340x1080	trial	Dearer	on	1729.203	566.791	168.908	168.908	Secondary	0	Cream100	Cocoa300	button	0.960
+2340x1080	trial	Selling price	on	629.564	566.791	1080.872	168.908	Gauge	0	Cheese400	Cocoa300	knob	0.960
+2340x1080	trial	Try budget	on	1418.096	830.597	292.34	168.908	Secondary	0	Cream100	Cocoa300	held	0.960
+2340x1080	trial	Try demand	on	1106.989	830.597	292.34	168.908	Secondary	0	Cream100	Cocoa300	button	0.960
+2340x1080	trial	Undo price	on	441.889	143.495	718.727	168.907	Secondary	0	Cream100	Cocoa300	button	0.960
+2340x1080	trial	Apply price	on	1179.384	143.495	718.727	168.907	Primary	0	Cheese400	Cheese600	button	0.960
+2340x1080	afford	Close page	on	1729.203	830.597	168.908	168.908	Icon	0	Cream100	Cocoa300	button	0.960
+2340x1080	afford	Cheaper	on	441.889	566.791	168.907	168.908	Secondary	0	Cream100	Cocoa300	button	0.960
+2340x1080	afford	Dearer	on	1729.203	566.791	168.908	168.908	Secondary	0	Cream100	Cocoa300	button	0.960
+2340x1080	afford	Selling price	on	629.564	566.791	1080.872	168.908	Gauge	0	Cheese400	Cocoa300	knob	0.960
+2340x1080	afford	Try budget	on	1418.096	830.597	292.34	168.908	Secondary	0	Cream100	Cocoa300	button	0.960
+2340x1080	afford	Try demand	on	1106.989	830.597	292.34	168.908	Secondary	0	Cream100	Cocoa300	held	0.960
+2340x1080	afford	Undo price	on	441.889	143.495	718.727	168.907	Secondary	0	Cream100	Cocoa300	button	0.960
+2340x1080	afford	Apply price	on	1179.384	143.495	718.727	168.907	Primary	0	Cheese400	Cheese600	button	0.960
+2340x1080	reset	Close page	on	1729.203	830.597	168.908	168.908	Icon	0	Cream100	Cocoa300	button	0.960
+2340x1080	reset	Cheaper	on	441.889	566.791	168.907	168.908	Secondary	0	Cream100	Cocoa300	button	0.960
+2340x1080	reset	Dearer	on	1729.203	566.791	168.908	168.908	Secondary	0	Cream100	Cocoa300	button	0.960
+2340x1080	reset	Selling price	on	629.564	566.791	1080.872	168.908	Gauge	0	Cheese400	Cocoa300	knob	0.960
+2340x1080	reset	Try budget	on	1418.096	830.597	292.34	168.908	Secondary	0	Cream100	Cocoa300	button	0.960
+2340x1080	reset	Try demand	on	1106.989	830.597	292.34	168.908	Secondary	0	Cream100	Cocoa300	held	0.960
+2340x1080	reset	Undo price	on	441.889	143.495	718.727	168.907	Secondary	0	Cream100	Cocoa300	button	0.960
+2340x1080	reset	Apply price	off	1179.384	143.495	718.727	168.907	Primary	0	Cheese400	Cheese600	disabled	1.000
+2340x1080	auto-full	Close page	on	1729.203	830.597	168.908	168.908	Icon	0	Cream100	Cocoa300	button	0.960
+2340x1080	auto-full	Cheaper	on	441.889	566.791	168.907	168.908	Secondary	0	Cream100	Cocoa300	button	0.960
+2340x1080	auto-full	Dearer	on	1729.203	566.791	168.908	168.908	Secondary	0	Cream100	Cocoa300	button	0.960
+2340x1080	auto-full	Selling price	on	629.564	566.791	1080.872	168.908	Gauge	0	Cheese400	Cocoa300	knob	0.960
+2340x1080	auto-full	Try budget	on	1418.096	830.597	292.34	168.908	Secondary	0	Cream100	Cocoa300	button	0.960
+2340x1080	auto-full	Try demand	on	1106.989	830.597	292.34	168.908	Secondary	0	Cream100	Cocoa300	held	0.960
+2340x1080	auto-full	Undo price	on	441.889	143.495	718.727	168.907	Secondary	0	Cream100	Cocoa300	button	0.960
+2340x1080	auto-full	Apply price	on	1179.384	143.495	718.727	168.907	Primary	0	Cheese400	Cheese600	button	0.960
+2340x1080	auto-zero	Close page	on	1729.203	830.597	168.908	168.908	Icon	0	Cream100	Cocoa300	button	0.960
+2340x1080	auto-zero	Cheaper	on	441.889	566.791	168.907	168.908	Secondary	0	Cream100	Cocoa300	button	0.960
+2340x1080	auto-zero	Dearer	on	1729.203	566.791	168.908	168.908	Secondary	0	Cream100	Cocoa300	button	0.960
+2340x1080	auto-zero	Selling price	on	629.564	566.791	1080.872	168.908	Gauge	0	Cheese400	Cocoa300	knob	0.960
+2340x1080	auto-zero	Try budget	on	1418.096	830.597	292.34	168.908	Secondary	0	Cream100	Cocoa300	button	0.960
+2340x1080	auto-zero	Try demand	on	1106.989	830.597	292.34	168.908	Secondary	0	Cream100	Cocoa300	held	0.960
+2340x1080	auto-zero	Undo price	on	441.889	143.495	718.727	168.907	Secondary	0	Cream100	Cocoa300	button	0.960
+2340x1080	auto-zero	Apply price	on	1179.384	143.495	718.727	168.907	Primary	0	Cheese400	Cheese600	button	0.960
+2340x1080	auto-met	Close page	on	1729.203	830.597	168.908	168.908	Icon	0	Cream100	Cocoa300	button	0.960
+2340x1080	auto-met	Cheaper	on	441.889	566.791	168.907	168.908	Secondary	0	Cream100	Cocoa300	button	0.960
+2340x1080	auto-met	Dearer	on	1729.203	566.791	168.908	168.908	Secondary	0	Cream100	Cocoa300	button	0.960
+2340x1080	auto-met	Selling price	on	629.564	566.791	1080.872	168.908	Gauge	0	Cheese400	Cocoa300	knob	0.960
+2340x1080	auto-met	Try budget	on	1418.096	830.597	292.34	168.908	Secondary	0	Cream100	Cocoa300	button	0.960
+2340x1080	auto-met	Try demand	on	1106.989	830.597	292.34	168.908	Secondary	0	Cream100	Cocoa300	held	0.960
+2340x1080	auto-met	Undo price	on	441.889	143.495	718.727	168.907	Secondary	0	Cream100	Cocoa300	button	0.960
+2340x1080	auto-met	Apply price	on	1179.384	143.495	718.727	168.907	Primary	0	Cheese400	Cheese600	button	0.960
+2340x1080	high	Close page	on	1729.203	830.597	168.908	168.908	Icon	0	Cream100	Cocoa300	button	0.960
+2340x1080	high	Cheaper	on	441.889	566.791	168.907	168.908	Secondary	0	Cream100	Cocoa300	button	0.960
+2340x1080	high	Dearer	off	1729.203	566.791	168.908	168.908	Secondary	0	Cream100	Cocoa300	disabled	1.000
+2340x1080	high	Selling price	on	629.564	566.791	1080.872	168.908	Gauge	0	Cheese400	Cocoa300	knob	0.960
+2340x1080	high	Try budget	on	1418.096	830.597	292.34	168.908	Secondary	0	Cream100	Cocoa300	button	0.960
+2340x1080	high	Try demand	on	1106.989	830.597	292.34	168.908	Secondary	0	Cream100	Cocoa300	button	0.960
+2340x1080	high	Undo price	on	441.889	143.495	718.727	168.907	Secondary	0	Cream100	Cocoa300	button	0.960
+2340x1080	high	Apply price	off	1179.384	143.495	718.727	168.907	Primary	0	Cheese400	Cheese600	disabled	1.000
+2340x1080	lower	Close page	on	1729.203	830.597	168.908	168.908	Icon	0	Cream100	Cocoa300	button	0.960
+2340x1080	lower	Cheaper	on	441.889	566.791	168.907	168.908	Secondary	0	Cream100	Cocoa300	button	0.960
+2340x1080	lower	Dearer	on	1729.203	566.791	168.908	168.908	Secondary	0	Cream100	Cocoa300	button	0.960
+2340x1080	lower	Selling price	on	629.564	566.791	1080.872	168.908	Gauge	0	Cheese400	Cocoa300	knob	0.960
+2340x1080	lower	Try budget	on	1418.096	830.597	292.34	168.908	Secondary	0	Cream100	Cocoa300	held	0.960
+2340x1080	lower	Try demand	on	1106.989	830.597	292.34	168.908	Secondary	0	Cream100	Cocoa300	button	0.960
+2340x1080	lower	Undo price	on	441.889	143.495	718.727	168.907	Secondary	0	Cream100	Cocoa300	button	0.960
+2340x1080	lower	Apply price	on	1179.384	143.495	718.727	168.907	Primary	0	Cheese400	Cheese600	button	0.960
+2340x1080	reduced	Close page	on	1729.203	830.597	168.908	168.908	Icon	0	Cream100	Cocoa300	button	0.960
+2340x1080	reduced	Cheaper	on	441.889	566.791	168.907	168.908	Secondary	0	Cream100	Cocoa300	button	0.960
+2340x1080	reduced	Dearer	on	1729.203	566.791	168.908	168.908	Secondary	0	Cream100	Cocoa300	button	0.960
+2340x1080	reduced	Selling price	on	629.564	566.791	1080.872	168.908	Gauge	0	Cheese400	Cocoa300	knob	0.960
+2340x1080	reduced	Try budget	on	1418.096	830.597	292.34	168.908	Secondary	0	Cream100	Cocoa300	held	0.960
+2340x1080	reduced	Undo price	on	441.889	143.495	718.727	168.907	Secondary	0	Cream100	Cocoa300	button	0.960
+2340x1080	reduced	Apply price	on	1179.384	143.495	718.727	168.907	Primary	0	Cheese400	Cheese600	button	0.960
+2360x1640	tags	Close page	on	1715.552	1064.304	112.029	112.029	Icon	0	Cream100	Cocoa300	button	0.960
+2360x1640	tags	Cheaper	on	532.419	858.007	112.029	112.029	Secondary	0	Cream100	Cocoa300	button	0.960
+2360x1640	tags	Dearer	on	1715.552	858.007	112.029	112.029	Secondary	0	Cream100	Cocoa300	button	0.960
+2360x1640	tags	Selling price	on	667.674	858.007	1024.653	112.029	Gauge	0	Cheese400	Cocoa300	knob	0.960
+2360x1640	tags	Try budget	on	1446.41	1064.304	245.917	112.029	Secondary	0	Cream100	Cocoa300	button	0.960
+2360x1640	tags	Try demand	on	1177.267	1064.304	245.917	112.029	Secondary	0	Cream100	Cocoa300	button	0.960
+2360x1640	tags	Undo price	on	532.419	483.667	635.968	112.029	Secondary	0	Cream100	Cocoa300	button	0.960
+2360x1640	tags	Apply price	off	1191.613	483.667	635.968	112.029	Primary	0	Cheese400	Cheese600	disabled	1.000
+2360x1640	trial	Close page	on	1715.552	1064.304	112.029	112.029	Icon	0	Cream100	Cocoa300	button	0.960
+2360x1640	trial	Cheaper	on	532.419	858.007	112.029	112.029	Secondary	0	Cream100	Cocoa300	button	0.960
+2360x1640	trial	Dearer	on	1715.552	858.007	112.029	112.029	Secondary	0	Cream100	Cocoa300	button	0.960
+2360x1640	trial	Selling price	on	667.674	858.007	1024.653	112.029	Gauge	0	Cheese400	Cocoa300	knob	0.960
+2360x1640	trial	Try budget	on	1446.41	1064.304	245.917	112.029	Secondary	0	Cream100	Cocoa300	held	0.960
+2360x1640	trial	Try demand	on	1177.267	1064.304	245.917	112.029	Secondary	0	Cream100	Cocoa300	button	0.960
+2360x1640	trial	Undo price	on	532.419	483.667	635.968	112.029	Secondary	0	Cream100	Cocoa300	button	0.960
+2360x1640	trial	Apply price	on	1191.613	483.667	635.968	112.029	Primary	0	Cheese400	Cheese600	button	0.960
+2360x1640	afford	Close page	on	1715.552	1064.304	112.029	112.029	Icon	0	Cream100	Cocoa300	button	0.960
+2360x1640	afford	Cheaper	on	532.419	858.007	112.029	112.029	Secondary	0	Cream100	Cocoa300	button	0.960
+2360x1640	afford	Dearer	on	1715.552	858.007	112.029	112.029	Secondary	0	Cream100	Cocoa300	button	0.960
+2360x1640	afford	Selling price	on	667.674	858.007	1024.653	112.029	Gauge	0	Cheese400	Cocoa300	knob	0.960
+2360x1640	afford	Try budget	on	1446.41	1064.304	245.917	112.029	Secondary	0	Cream100	Cocoa300	button	0.960
+2360x1640	afford	Try demand	on	1177.267	1064.304	245.917	112.029	Secondary	0	Cream100	Cocoa300	held	0.960
+2360x1640	afford	Undo price	on	532.419	483.667	635.968	112.029	Secondary	0	Cream100	Cocoa300	button	0.960
+2360x1640	afford	Apply price	on	1191.613	483.667	635.968	112.029	Primary	0	Cheese400	Cheese600	button	0.960
+2360x1640	reset	Close page	on	1715.552	1064.304	112.029	112.029	Icon	0	Cream100	Cocoa300	button	0.960
+2360x1640	reset	Cheaper	on	532.419	858.007	112.029	112.029	Secondary	0	Cream100	Cocoa300	button	0.960
+2360x1640	reset	Dearer	on	1715.552	858.007	112.029	112.029	Secondary	0	Cream100	Cocoa300	button	0.960
+2360x1640	reset	Selling price	on	667.674	858.007	1024.653	112.029	Gauge	0	Cheese400	Cocoa300	knob	0.960
+2360x1640	reset	Try budget	on	1446.41	1064.304	245.917	112.029	Secondary	0	Cream100	Cocoa300	button	0.960
+2360x1640	reset	Try demand	on	1177.267	1064.304	245.917	112.029	Secondary	0	Cream100	Cocoa300	held	0.960
+2360x1640	reset	Undo price	on	532.419	483.667	635.968	112.029	Secondary	0	Cream100	Cocoa300	button	0.960
+2360x1640	reset	Apply price	off	1191.613	483.667	635.968	112.029	Primary	0	Cheese400	Cheese600	disabled	1.000
+2360x1640	auto-full	Close page	on	1715.552	1064.304	112.029	112.029	Icon	0	Cream100	Cocoa300	button	0.960
+2360x1640	auto-full	Cheaper	on	532.419	858.007	112.029	112.029	Secondary	0	Cream100	Cocoa300	button	0.960
+2360x1640	auto-full	Dearer	on	1715.552	858.007	112.029	112.029	Secondary	0	Cream100	Cocoa300	button	0.960
+2360x1640	auto-full	Selling price	on	667.674	858.007	1024.653	112.029	Gauge	0	Cheese400	Cocoa300	knob	0.960
+2360x1640	auto-full	Try budget	on	1446.41	1064.304	245.917	112.029	Secondary	0	Cream100	Cocoa300	button	0.960
+2360x1640	auto-full	Try demand	on	1177.267	1064.304	245.917	112.029	Secondary	0	Cream100	Cocoa300	held	0.960
+2360x1640	auto-full	Undo price	on	532.419	483.667	635.968	112.029	Secondary	0	Cream100	Cocoa300	button	0.960
+2360x1640	auto-full	Apply price	on	1191.613	483.667	635.968	112.029	Primary	0	Cheese400	Cheese600	button	0.960
+2360x1640	auto-zero	Close page	on	1715.552	1064.304	112.029	112.029	Icon	0	Cream100	Cocoa300	button	0.960
+2360x1640	auto-zero	Cheaper	on	532.419	858.007	112.029	112.029	Secondary	0	Cream100	Cocoa300	button	0.960
+2360x1640	auto-zero	Dearer	on	1715.552	858.007	112.029	112.029	Secondary	0	Cream100	Cocoa300	button	0.960
+2360x1640	auto-zero	Selling price	on	667.674	858.007	1024.653	112.029	Gauge	0	Cheese400	Cocoa300	knob	0.960
+2360x1640	auto-zero	Try budget	on	1446.41	1064.304	245.917	112.029	Secondary	0	Cream100	Cocoa300	button	0.960
+2360x1640	auto-zero	Try demand	on	1177.267	1064.304	245.917	112.029	Secondary	0	Cream100	Cocoa300	held	0.960
+2360x1640	auto-zero	Undo price	on	532.419	483.667	635.968	112.029	Secondary	0	Cream100	Cocoa300	button	0.960
+2360x1640	auto-zero	Apply price	on	1191.613	483.667	635.968	112.029	Primary	0	Cheese400	Cheese600	button	0.960
+2360x1640	auto-met	Close page	on	1715.552	1064.304	112.029	112.029	Icon	0	Cream100	Cocoa300	button	0.960
+2360x1640	auto-met	Cheaper	on	532.419	858.007	112.029	112.029	Secondary	0	Cream100	Cocoa300	button	0.960
+2360x1640	auto-met	Dearer	on	1715.552	858.007	112.029	112.029	Secondary	0	Cream100	Cocoa300	button	0.960
+2360x1640	auto-met	Selling price	on	667.674	858.007	1024.653	112.029	Gauge	0	Cheese400	Cocoa300	knob	0.960
+2360x1640	auto-met	Try budget	on	1446.41	1064.304	245.917	112.029	Secondary	0	Cream100	Cocoa300	button	0.960
+2360x1640	auto-met	Try demand	on	1177.267	1064.304	245.917	112.029	Secondary	0	Cream100	Cocoa300	held	0.960
+2360x1640	auto-met	Undo price	on	532.419	483.667	635.968	112.029	Secondary	0	Cream100	Cocoa300	button	0.960
+2360x1640	auto-met	Apply price	on	1191.613	483.667	635.968	112.029	Primary	0	Cheese400	Cheese600	button	0.960
+2360x1640	high	Close page	on	1715.552	1064.304	112.029	112.029	Icon	0	Cream100	Cocoa300	button	0.960
+2360x1640	high	Cheaper	on	532.419	858.007	112.029	112.029	Secondary	0	Cream100	Cocoa300	button	0.960
+2360x1640	high	Dearer	off	1715.552	858.007	112.029	112.029	Secondary	0	Cream100	Cocoa300	disabled	1.000
+2360x1640	high	Selling price	on	667.674	858.007	1024.653	112.029	Gauge	0	Cheese400	Cocoa300	knob	0.960
+2360x1640	high	Try budget	on	1446.41	1064.304	245.917	112.029	Secondary	0	Cream100	Cocoa300	button	0.960
+2360x1640	high	Try demand	on	1177.267	1064.304	245.917	112.029	Secondary	0	Cream100	Cocoa300	button	0.960
+2360x1640	high	Undo price	on	532.419	483.667	635.968	112.029	Secondary	0	Cream100	Cocoa300	button	0.960
+2360x1640	high	Apply price	off	1191.613	483.667	635.968	112.029	Primary	0	Cheese400	Cheese600	disabled	1.000
+2360x1640	lower	Close page	on	1715.552	1064.304	112.029	112.029	Icon	0	Cream100	Cocoa300	button	0.960
+2360x1640	lower	Cheaper	on	532.419	858.007	112.029	112.029	Secondary	0	Cream100	Cocoa300	button	0.960
+2360x1640	lower	Dearer	on	1715.552	858.007	112.029	112.029	Secondary	0	Cream100	Cocoa300	button	0.960
+2360x1640	lower	Selling price	on	667.674	858.007	1024.653	112.029	Gauge	0	Cheese400	Cocoa300	knob	0.960
+2360x1640	lower	Try budget	on	1446.41	1064.304	245.917	112.029	Secondary	0	Cream100	Cocoa300	held	0.960
+2360x1640	lower	Try demand	on	1177.267	1064.304	245.917	112.029	Secondary	0	Cream100	Cocoa300	button	0.960
+2360x1640	lower	Undo price	on	532.419	483.667	635.968	112.029	Secondary	0	Cream100	Cocoa300	button	0.960
+2360x1640	lower	Apply price	on	1191.613	483.667	635.968	112.029	Primary	0	Cheese400	Cheese600	button	0.960
+2360x1640	reduced	Close page	on	1715.552	1064.304	112.029	112.029	Icon	0	Cream100	Cocoa300	button	0.960
+2360x1640	reduced	Cheaper	on	532.419	858.007	112.029	112.029	Secondary	0	Cream100	Cocoa300	button	0.960
+2360x1640	reduced	Dearer	on	1715.552	858.007	112.029	112.029	Secondary	0	Cream100	Cocoa300	button	0.960
+2360x1640	reduced	Selling price	on	667.674	858.007	1024.653	112.029	Gauge	0	Cheese400	Cocoa300	knob	0.960
+2360x1640	reduced	Try budget	on	1446.41	1064.304	245.917	112.029	Secondary	0	Cream100	Cocoa300	held	0.960
+2360x1640	reduced	Undo price	on	532.419	483.667	635.968	112.029	Secondary	0	Cream100	Cocoa300	button	0.960
+2360x1640	reduced	Apply price	on	1191.613	483.667	635.968	112.029	Primary	0	Cheese400	Cheese600	button	0.960
+2436x1125	tags	Close page	on	1778.57	866.547	168.993	168.993	Icon	0	Cream100	Cocoa300	button	0.960
+2436x1125	tags	Cheaper	on	488.437	601.119	168.993	168.993	Secondary	0	Cream100	Cocoa300	button	0.960
+2436x1125	tags	Dearer	on	1778.57	601.119	168.993	168.993	Secondary	0	Cream100	Cocoa300	button	0.960
+2436x1125	tags	Selling price	on	676.973	601.119	1082.053	168.993	Gauge	0	Cheese400	Cocoa300	knob	0.960
+2436x1125	tags	Try budget	on	1466.538	866.547	292.489	168.993	Secondary	0	Cream100	Cocoa300	button	0.960
+2436x1125	tags	Try demand	on	1154.506	866.547	292.489	168.993	Secondary	0	Cream100	Cocoa300	button	0.960
+2436x1125	tags	Undo price	on	488.437	152.459	719.792	168.993	Secondary	0	Cream100	Cocoa300	button	0.960
+2436x1125	tags	Apply price	off	1227.772	152.459	719.792	168.993	Primary	0	Cheese400	Cheese600	disabled	1.000
+2436x1125	trial	Close page	on	1778.57	866.547	168.993	168.993	Icon	0	Cream100	Cocoa300	button	0.960
+2436x1125	trial	Cheaper	on	488.437	601.119	168.993	168.993	Secondary	0	Cream100	Cocoa300	button	0.960
+2436x1125	trial	Dearer	on	1778.57	601.119	168.993	168.993	Secondary	0	Cream100	Cocoa300	button	0.960
+2436x1125	trial	Selling price	on	676.973	601.119	1082.053	168.993	Gauge	0	Cheese400	Cocoa300	knob	0.960
+2436x1125	trial	Try budget	on	1466.538	866.547	292.489	168.993	Secondary	0	Cream100	Cocoa300	held	0.960
+2436x1125	trial	Try demand	on	1154.506	866.547	292.489	168.993	Secondary	0	Cream100	Cocoa300	button	0.960
+2436x1125	trial	Undo price	on	488.437	152.459	719.792	168.993	Secondary	0	Cream100	Cocoa300	button	0.960
+2436x1125	trial	Apply price	on	1227.772	152.459	719.792	168.993	Primary	0	Cheese400	Cheese600	button	0.960
+2436x1125	afford	Close page	on	1778.57	866.547	168.993	168.993	Icon	0	Cream100	Cocoa300	button	0.960
+2436x1125	afford	Cheaper	on	488.437	601.119	168.993	168.993	Secondary	0	Cream100	Cocoa300	button	0.960
+2436x1125	afford	Dearer	on	1778.57	601.119	168.993	168.993	Secondary	0	Cream100	Cocoa300	button	0.960
+2436x1125	afford	Selling price	on	676.973	601.119	1082.053	168.993	Gauge	0	Cheese400	Cocoa300	knob	0.960
+2436x1125	afford	Try budget	on	1466.538	866.547	292.489	168.993	Secondary	0	Cream100	Cocoa300	button	0.960
+2436x1125	afford	Try demand	on	1154.506	866.547	292.489	168.993	Secondary	0	Cream100	Cocoa300	held	0.960
+2436x1125	afford	Undo price	on	488.437	152.459	719.792	168.993	Secondary	0	Cream100	Cocoa300	button	0.960
+2436x1125	afford	Apply price	on	1227.772	152.459	719.792	168.993	Primary	0	Cheese400	Cheese600	button	0.960
+2436x1125	reset	Close page	on	1778.57	866.547	168.993	168.993	Icon	0	Cream100	Cocoa300	button	0.960
+2436x1125	reset	Cheaper	on	488.437	601.119	168.993	168.993	Secondary	0	Cream100	Cocoa300	button	0.960
+2436x1125	reset	Dearer	on	1778.57	601.119	168.993	168.993	Secondary	0	Cream100	Cocoa300	button	0.960
+2436x1125	reset	Selling price	on	676.973	601.119	1082.053	168.993	Gauge	0	Cheese400	Cocoa300	knob	0.960
+2436x1125	reset	Try budget	on	1466.538	866.547	292.489	168.993	Secondary	0	Cream100	Cocoa300	button	0.960
+2436x1125	reset	Try demand	on	1154.506	866.547	292.489	168.993	Secondary	0	Cream100	Cocoa300	held	0.960
+2436x1125	reset	Undo price	on	488.437	152.459	719.792	168.993	Secondary	0	Cream100	Cocoa300	button	0.960
+2436x1125	reset	Apply price	off	1227.772	152.459	719.792	168.993	Primary	0	Cheese400	Cheese600	disabled	1.000
+2436x1125	auto-full	Close page	on	1778.57	866.547	168.993	168.993	Icon	0	Cream100	Cocoa300	button	0.960
+2436x1125	auto-full	Cheaper	on	488.437	601.119	168.993	168.993	Secondary	0	Cream100	Cocoa300	button	0.960
+2436x1125	auto-full	Dearer	on	1778.57	601.119	168.993	168.993	Secondary	0	Cream100	Cocoa300	button	0.960
+2436x1125	auto-full	Selling price	on	676.973	601.119	1082.053	168.993	Gauge	0	Cheese400	Cocoa300	knob	0.960
+2436x1125	auto-full	Try budget	on	1466.538	866.547	292.489	168.993	Secondary	0	Cream100	Cocoa300	button	0.960
+2436x1125	auto-full	Try demand	on	1154.506	866.547	292.489	168.993	Secondary	0	Cream100	Cocoa300	held	0.960
+2436x1125	auto-full	Undo price	on	488.437	152.459	719.792	168.993	Secondary	0	Cream100	Cocoa300	button	0.960
+2436x1125	auto-full	Apply price	on	1227.772	152.459	719.792	168.993	Primary	0	Cheese400	Cheese600	button	0.960
+2436x1125	auto-zero	Close page	on	1778.57	866.547	168.993	168.993	Icon	0	Cream100	Cocoa300	button	0.960
+2436x1125	auto-zero	Cheaper	on	488.437	601.119	168.993	168.993	Secondary	0	Cream100	Cocoa300	button	0.960
+2436x1125	auto-zero	Dearer	on	1778.57	601.119	168.993	168.993	Secondary	0	Cream100	Cocoa300	button	0.960
+2436x1125	auto-zero	Selling price	on	676.973	601.119	1082.053	168.993	Gauge	0	Cheese400	Cocoa300	knob	0.960
+2436x1125	auto-zero	Try budget	on	1466.538	866.547	292.489	168.993	Secondary	0	Cream100	Cocoa300	button	0.960
+2436x1125	auto-zero	Try demand	on	1154.506	866.547	292.489	168.993	Secondary	0	Cream100	Cocoa300	held	0.960
+2436x1125	auto-zero	Undo price	on	488.437	152.459	719.792	168.993	Secondary	0	Cream100	Cocoa300	button	0.960
+2436x1125	auto-zero	Apply price	on	1227.772	152.459	719.792	168.993	Primary	0	Cheese400	Cheese600	button	0.960
+2436x1125	auto-met	Close page	on	1778.57	866.547	168.993	168.993	Icon	0	Cream100	Cocoa300	button	0.960
+2436x1125	auto-met	Cheaper	on	488.437	601.119	168.993	168.993	Secondary	0	Cream100	Cocoa300	button	0.960
+2436x1125	auto-met	Dearer	on	1778.57	601.119	168.993	168.993	Secondary	0	Cream100	Cocoa300	button	0.960
+2436x1125	auto-met	Selling price	on	676.973	601.119	1082.053	168.993	Gauge	0	Cheese400	Cocoa300	knob	0.960
+2436x1125	auto-met	Try budget	on	1466.538	866.547	292.489	168.993	Secondary	0	Cream100	Cocoa300	button	0.960
+2436x1125	auto-met	Try demand	on	1154.506	866.547	292.489	168.993	Secondary	0	Cream100	Cocoa300	held	0.960
+2436x1125	auto-met	Undo price	on	488.437	152.459	719.792	168.993	Secondary	0	Cream100	Cocoa300	button	0.960
+2436x1125	auto-met	Apply price	on	1227.772	152.459	719.792	168.993	Primary	0	Cheese400	Cheese600	button	0.960
+2436x1125	high	Close page	on	1778.57	866.547	168.993	168.993	Icon	0	Cream100	Cocoa300	button	0.960
+2436x1125	high	Cheaper	on	488.437	601.119	168.993	168.993	Secondary	0	Cream100	Cocoa300	button	0.960
+2436x1125	high	Dearer	off	1778.57	601.119	168.993	168.993	Secondary	0	Cream100	Cocoa300	disabled	1.000
+2436x1125	high	Selling price	on	676.973	601.119	1082.053	168.993	Gauge	0	Cheese400	Cocoa300	knob	0.960
+2436x1125	high	Try budget	on	1466.538	866.547	292.489	168.993	Secondary	0	Cream100	Cocoa300	button	0.960
+2436x1125	high	Try demand	on	1154.506	866.547	292.489	168.993	Secondary	0	Cream100	Cocoa300	button	0.960
+2436x1125	high	Undo price	on	488.437	152.459	719.792	168.993	Secondary	0	Cream100	Cocoa300	button	0.960
+2436x1125	high	Apply price	off	1227.772	152.459	719.792	168.993	Primary	0	Cheese400	Cheese600	disabled	1.000
+2436x1125	lower	Close page	on	1778.57	866.547	168.993	168.993	Icon	0	Cream100	Cocoa300	button	0.960
+2436x1125	lower	Cheaper	on	488.437	601.119	168.993	168.993	Secondary	0	Cream100	Cocoa300	button	0.960
+2436x1125	lower	Dearer	on	1778.57	601.119	168.993	168.993	Secondary	0	Cream100	Cocoa300	button	0.960
+2436x1125	lower	Selling price	on	676.973	601.119	1082.053	168.993	Gauge	0	Cheese400	Cocoa300	knob	0.960
+2436x1125	lower	Try budget	on	1466.538	866.547	292.489	168.993	Secondary	0	Cream100	Cocoa300	held	0.960
+2436x1125	lower	Try demand	on	1154.506	866.547	292.489	168.993	Secondary	0	Cream100	Cocoa300	button	0.960
+2436x1125	lower	Undo price	on	488.437	152.459	719.792	168.993	Secondary	0	Cream100	Cocoa300	button	0.960
+2436x1125	lower	Apply price	on	1227.772	152.459	719.792	168.993	Primary	0	Cheese400	Cheese600	button	0.960
+2436x1125	reduced	Close page	on	1778.57	866.547	168.993	168.993	Icon	0	Cream100	Cocoa300	button	0.960
+2436x1125	reduced	Cheaper	on	488.437	601.119	168.993	168.993	Secondary	0	Cream100	Cocoa300	button	0.960
+2436x1125	reduced	Dearer	on	1778.57	601.119	168.993	168.993	Secondary	0	Cream100	Cocoa300	button	0.960
+2436x1125	reduced	Selling price	on	676.973	601.119	1082.053	168.993	Gauge	0	Cheese400	Cocoa300	knob	0.960
+2436x1125	reduced	Try budget	on	1466.538	866.547	292.489	168.993	Secondary	0	Cream100	Cocoa300	held	0.960
+2436x1125	reduced	Undo price	on	488.437	152.459	719.792	168.993	Secondary	0	Cream100	Cocoa300	button	0.960
+2436x1125	reduced	Apply price	on	1227.772	152.459	719.792	168.993	Primary	0	Cheese400	Cheese600	button	0.960
+2556x1179	tags	Close page	on	1839.216	896.091	168.773	168.773	Icon	0	Cream100	Cocoa300	button	0.960
+2556x1179	tags	Cheaper	on	548.011	629.114	168.773	168.773	Secondary	0	Cream100	Cocoa300	button	0.960
+2556x1179	tags	Dearer	on	1839.216	629.114	168.773	168.773	Secondary	0	Cream100	Cocoa300	button	0.960
+2556x1179	tags	Selling price	on	737.277	629.114	1081.445	168.773	Gauge	0	Cheese400	Cocoa300	knob	0.960
+2556x1179	tags	Try budget	on	1526.616	896.091	292.107	168.773	Secondary	0	Cream100	Cocoa300	button	0.960
+2556x1179	tags	Try demand	on	1214.015	896.091	292.107	168.773	Secondary	0	Cream100	Cocoa300	button	0.960
+2556x1179	tags	Undo price	on	548.011	177.136	719.742	168.773	Secondary	0	Cream100	Cocoa300	button	0.960
+2556x1179	tags	Apply price	off	1288.247	177.136	719.742	168.773	Primary	0	Cheese400	Cheese600	disabled	1.000
+2556x1179	trial	Close page	on	1839.216	896.091	168.773	168.773	Icon	0	Cream100	Cocoa300	button	0.960
+2556x1179	trial	Cheaper	on	548.011	629.114	168.773	168.773	Secondary	0	Cream100	Cocoa300	button	0.960
+2556x1179	trial	Dearer	on	1839.216	629.114	168.773	168.773	Secondary	0	Cream100	Cocoa300	button	0.960
+2556x1179	trial	Selling price	on	737.277	629.114	1081.445	168.773	Gauge	0	Cheese400	Cocoa300	knob	0.960
+2556x1179	trial	Try budget	on	1526.616	896.091	292.107	168.773	Secondary	0	Cream100	Cocoa300	held	0.960
+2556x1179	trial	Try demand	on	1214.015	896.091	292.107	168.773	Secondary	0	Cream100	Cocoa300	button	0.960
+2556x1179	trial	Undo price	on	548.011	177.136	719.742	168.773	Secondary	0	Cream100	Cocoa300	button	0.960
+2556x1179	trial	Apply price	on	1288.247	177.136	719.742	168.773	Primary	0	Cheese400	Cheese600	button	0.960
+2556x1179	afford	Close page	on	1839.216	896.091	168.773	168.773	Icon	0	Cream100	Cocoa300	button	0.960
+2556x1179	afford	Cheaper	on	548.011	629.114	168.773	168.773	Secondary	0	Cream100	Cocoa300	button	0.960
+2556x1179	afford	Dearer	on	1839.216	629.114	168.773	168.773	Secondary	0	Cream100	Cocoa300	button	0.960
+2556x1179	afford	Selling price	on	737.277	629.114	1081.445	168.773	Gauge	0	Cheese400	Cocoa300	knob	0.960
+2556x1179	afford	Try budget	on	1526.616	896.091	292.107	168.773	Secondary	0	Cream100	Cocoa300	button	0.960
+2556x1179	afford	Try demand	on	1214.015	896.091	292.107	168.773	Secondary	0	Cream100	Cocoa300	held	0.960
+2556x1179	afford	Undo price	on	548.011	177.136	719.742	168.773	Secondary	0	Cream100	Cocoa300	button	0.960
+2556x1179	afford	Apply price	on	1288.247	177.136	719.742	168.773	Primary	0	Cheese400	Cheese600	button	0.960
+2556x1179	reset	Close page	on	1839.216	896.091	168.773	168.773	Icon	0	Cream100	Cocoa300	button	0.960
+2556x1179	reset	Cheaper	on	548.011	629.114	168.773	168.773	Secondary	0	Cream100	Cocoa300	button	0.960
+2556x1179	reset	Dearer	on	1839.216	629.114	168.773	168.773	Secondary	0	Cream100	Cocoa300	button	0.960
+2556x1179	reset	Selling price	on	737.277	629.114	1081.445	168.773	Gauge	0	Cheese400	Cocoa300	knob	0.960
+2556x1179	reset	Try budget	on	1526.616	896.091	292.107	168.773	Secondary	0	Cream100	Cocoa300	button	0.960
+2556x1179	reset	Try demand	on	1214.015	896.091	292.107	168.773	Secondary	0	Cream100	Cocoa300	held	0.960
+2556x1179	reset	Undo price	on	548.011	177.136	719.742	168.773	Secondary	0	Cream100	Cocoa300	button	0.960
+2556x1179	reset	Apply price	off	1288.247	177.136	719.742	168.773	Primary	0	Cheese400	Cheese600	disabled	1.000
+2556x1179	auto-full	Close page	on	1839.216	896.091	168.773	168.773	Icon	0	Cream100	Cocoa300	button	0.960
+2556x1179	auto-full	Cheaper	on	548.011	629.114	168.773	168.773	Secondary	0	Cream100	Cocoa300	button	0.960
+2556x1179	auto-full	Dearer	on	1839.216	629.114	168.773	168.773	Secondary	0	Cream100	Cocoa300	button	0.960
+2556x1179	auto-full	Selling price	on	737.277	629.114	1081.445	168.773	Gauge	0	Cheese400	Cocoa300	knob	0.960
+2556x1179	auto-full	Try budget	on	1526.616	896.091	292.107	168.773	Secondary	0	Cream100	Cocoa300	button	0.960
+2556x1179	auto-full	Try demand	on	1214.015	896.091	292.107	168.773	Secondary	0	Cream100	Cocoa300	held	0.960
+2556x1179	auto-full	Undo price	on	548.011	177.136	719.742	168.773	Secondary	0	Cream100	Cocoa300	button	0.960
+2556x1179	auto-full	Apply price	on	1288.247	177.136	719.742	168.773	Primary	0	Cheese400	Cheese600	button	0.960
+2556x1179	auto-zero	Close page	on	1839.216	896.091	168.773	168.773	Icon	0	Cream100	Cocoa300	button	0.960
+2556x1179	auto-zero	Cheaper	on	548.011	629.114	168.773	168.773	Secondary	0	Cream100	Cocoa300	button	0.960
+2556x1179	auto-zero	Dearer	on	1839.216	629.114	168.773	168.773	Secondary	0	Cream100	Cocoa300	button	0.960
+2556x1179	auto-zero	Selling price	on	737.277	629.114	1081.445	168.773	Gauge	0	Cheese400	Cocoa300	knob	0.960
+2556x1179	auto-zero	Try budget	on	1526.616	896.091	292.107	168.773	Secondary	0	Cream100	Cocoa300	button	0.960
+2556x1179	auto-zero	Try demand	on	1214.015	896.091	292.107	168.773	Secondary	0	Cream100	Cocoa300	held	0.960
+2556x1179	auto-zero	Undo price	on	548.011	177.136	719.742	168.773	Secondary	0	Cream100	Cocoa300	button	0.960
+2556x1179	auto-zero	Apply price	on	1288.247	177.136	719.742	168.773	Primary	0	Cheese400	Cheese600	button	0.960
+2556x1179	auto-met	Close page	on	1839.216	896.091	168.773	168.773	Icon	0	Cream100	Cocoa300	button	0.960
+2556x1179	auto-met	Cheaper	on	548.011	629.114	168.773	168.773	Secondary	0	Cream100	Cocoa300	button	0.960
+2556x1179	auto-met	Dearer	on	1839.216	629.114	168.773	168.773	Secondary	0	Cream100	Cocoa300	button	0.960
+2556x1179	auto-met	Selling price	on	737.277	629.114	1081.445	168.773	Gauge	0	Cheese400	Cocoa300	knob	0.960
+2556x1179	auto-met	Try budget	on	1526.616	896.091	292.107	168.773	Secondary	0	Cream100	Cocoa300	button	0.960
+2556x1179	auto-met	Try demand	on	1214.015	896.091	292.107	168.773	Secondary	0	Cream100	Cocoa300	held	0.960
+2556x1179	auto-met	Undo price	on	548.011	177.136	719.742	168.773	Secondary	0	Cream100	Cocoa300	button	0.960
+2556x1179	auto-met	Apply price	on	1288.247	177.136	719.742	168.773	Primary	0	Cheese400	Cheese600	button	0.960
+2556x1179	high	Close page	on	1839.216	896.091	168.773	168.773	Icon	0	Cream100	Cocoa300	button	0.960
+2556x1179	high	Cheaper	on	548.011	629.114	168.773	168.773	Secondary	0	Cream100	Cocoa300	button	0.960
+2556x1179	high	Dearer	off	1839.216	629.114	168.773	168.773	Secondary	0	Cream100	Cocoa300	disabled	1.000
+2556x1179	high	Selling price	on	737.277	629.114	1081.445	168.773	Gauge	0	Cheese400	Cocoa300	knob	0.960
+2556x1179	high	Try budget	on	1526.616	896.091	292.107	168.773	Secondary	0	Cream100	Cocoa300	button	0.960
+2556x1179	high	Try demand	on	1214.015	896.091	292.107	168.773	Secondary	0	Cream100	Cocoa300	button	0.960
+2556x1179	high	Undo price	on	548.011	177.136	719.742	168.773	Secondary	0	Cream100	Cocoa300	button	0.960
+2556x1179	high	Apply price	off	1288.247	177.136	719.742	168.773	Primary	0	Cheese400	Cheese600	disabled	1.000
+2556x1179	lower	Close page	on	1839.216	896.091	168.773	168.773	Icon	0	Cream100	Cocoa300	button	0.960
+2556x1179	lower	Cheaper	on	548.011	629.114	168.773	168.773	Secondary	0	Cream100	Cocoa300	button	0.960
+2556x1179	lower	Dearer	on	1839.216	629.114	168.773	168.773	Secondary	0	Cream100	Cocoa300	button	0.960
+2556x1179	lower	Selling price	on	737.277	629.114	1081.445	168.773	Gauge	0	Cheese400	Cocoa300	knob	0.960
+2556x1179	lower	Try budget	on	1526.616	896.091	292.107	168.773	Secondary	0	Cream100	Cocoa300	held	0.960
+2556x1179	lower	Try demand	on	1214.015	896.091	292.107	168.773	Secondary	0	Cream100	Cocoa300	button	0.960
+2556x1179	lower	Undo price	on	548.011	177.136	719.742	168.773	Secondary	0	Cream100	Cocoa300	button	0.960
+2556x1179	lower	Apply price	on	1288.247	177.136	719.742	168.773	Primary	0	Cheese400	Cheese600	button	0.960
+2556x1179	reduced	Close page	on	1839.216	896.091	168.773	168.773	Icon	0	Cream100	Cocoa300	button	0.960
+2556x1179	reduced	Cheaper	on	548.011	629.114	168.773	168.773	Secondary	0	Cream100	Cocoa300	button	0.960
+2556x1179	reduced	Dearer	on	1839.216	629.114	168.773	168.773	Secondary	0	Cream100	Cocoa300	button	0.960
+2556x1179	reduced	Selling price	on	737.277	629.114	1081.445	168.773	Gauge	0	Cheese400	Cocoa300	knob	0.960
+2556x1179	reduced	Try budget	on	1526.616	896.091	292.107	168.773	Secondary	0	Cream100	Cocoa300	held	0.960
+2556x1179	reduced	Undo price	on	548.011	177.136	719.742	168.773	Secondary	0	Cream100	Cocoa300	button	0.960
+2556x1179	reduced	Apply price	on	1288.247	177.136	719.742	168.773	Primary	0	Cheese400	Cheese600	button	0.960
+2622x1206	tags	Close page	on	1874.204	910.09	169.18	169.18	Icon	0	Cream100	Cocoa300	button	0.960
+2622x1206	tags	Cheaper	on	578.617	641.597	169.18	169.18	Secondary	0	Cream100	Cocoa300	button	0.960
+2622x1206	tags	Dearer	on	1874.204	641.597	169.18	169.18	Secondary	0	Cream100	Cocoa300	button	0.960
+2622x1206	tags	Selling price	on	768.789	641.597	1084.421	169.18	Gauge	0	Cheese400	Cocoa300	knob	0.960
+2622x1206	tags	Try budget	on	1560.4	910.09	292.811	169.18	Secondary	0	Cream100	Cocoa300	button	0.960
+2622x1206	tags	Try demand	on	1246.596	910.09	292.811	169.18	Secondary	0	Cream100	Cocoa300	button	0.960
+2622x1206	tags	Undo price	on	578.617	186.731	721.887	169.18	Secondary	0	Cream100	Cocoa300	button	0.960
+2622x1206	tags	Apply price	off	1321.496	186.731	721.887	169.18	Primary	0	Cheese400	Cheese600	disabled	1.000
+2622x1206	trial	Close page	on	1874.204	910.09	169.18	169.18	Icon	0	Cream100	Cocoa300	button	0.960
+2622x1206	trial	Cheaper	on	578.617	641.597	169.18	169.18	Secondary	0	Cream100	Cocoa300	button	0.960
+2622x1206	trial	Dearer	on	1874.204	641.597	169.18	169.18	Secondary	0	Cream100	Cocoa300	button	0.960
+2622x1206	trial	Selling price	on	768.789	641.597	1084.421	169.18	Gauge	0	Cheese400	Cocoa300	knob	0.960
+2622x1206	trial	Try budget	on	1560.4	910.09	292.811	169.18	Secondary	0	Cream100	Cocoa300	held	0.960
+2622x1206	trial	Try demand	on	1246.596	910.09	292.811	169.18	Secondary	0	Cream100	Cocoa300	button	0.960
+2622x1206	trial	Undo price	on	578.617	186.731	721.887	169.18	Secondary	0	Cream100	Cocoa300	button	0.960
+2622x1206	trial	Apply price	on	1321.496	186.731	721.887	169.18	Primary	0	Cheese400	Cheese600	button	0.960
+2622x1206	afford	Close page	on	1874.204	910.09	169.18	169.18	Icon	0	Cream100	Cocoa300	button	0.960
+2622x1206	afford	Cheaper	on	578.617	641.597	169.18	169.18	Secondary	0	Cream100	Cocoa300	button	0.960
+2622x1206	afford	Dearer	on	1874.204	641.597	169.18	169.18	Secondary	0	Cream100	Cocoa300	button	0.960
+2622x1206	afford	Selling price	on	768.789	641.597	1084.421	169.18	Gauge	0	Cheese400	Cocoa300	knob	0.960
+2622x1206	afford	Try budget	on	1560.4	910.09	292.811	169.18	Secondary	0	Cream100	Cocoa300	button	0.960
+2622x1206	afford	Try demand	on	1246.596	910.09	292.811	169.18	Secondary	0	Cream100	Cocoa300	held	0.960
+2622x1206	afford	Undo price	on	578.617	186.731	721.887	169.18	Secondary	0	Cream100	Cocoa300	button	0.960
+2622x1206	afford	Apply price	on	1321.496	186.731	721.887	169.18	Primary	0	Cheese400	Cheese600	button	0.960
+2622x1206	reset	Close page	on	1874.204	910.09	169.18	169.18	Icon	0	Cream100	Cocoa300	button	0.960
+2622x1206	reset	Cheaper	on	578.617	641.597	169.18	169.18	Secondary	0	Cream100	Cocoa300	button	0.960
+2622x1206	reset	Dearer	on	1874.204	641.597	169.18	169.18	Secondary	0	Cream100	Cocoa300	button	0.960
+2622x1206	reset	Selling price	on	768.789	641.597	1084.421	169.18	Gauge	0	Cheese400	Cocoa300	knob	0.960
+2622x1206	reset	Try budget	on	1560.4	910.09	292.811	169.18	Secondary	0	Cream100	Cocoa300	button	0.960
+2622x1206	reset	Try demand	on	1246.596	910.09	292.811	169.18	Secondary	0	Cream100	Cocoa300	held	0.960
+2622x1206	reset	Undo price	on	578.617	186.731	721.887	169.18	Secondary	0	Cream100	Cocoa300	button	0.960
+2622x1206	reset	Apply price	off	1321.496	186.731	721.887	169.18	Primary	0	Cheese400	Cheese600	disabled	1.000
+2622x1206	auto-full	Close page	on	1874.204	910.09	169.18	169.18	Icon	0	Cream100	Cocoa300	button	0.960
+2622x1206	auto-full	Cheaper	on	578.617	641.597	169.18	169.18	Secondary	0	Cream100	Cocoa300	button	0.960
+2622x1206	auto-full	Dearer	on	1874.204	641.597	169.18	169.18	Secondary	0	Cream100	Cocoa300	button	0.960
+2622x1206	auto-full	Selling price	on	768.789	641.597	1084.421	169.18	Gauge	0	Cheese400	Cocoa300	knob	0.960
+2622x1206	auto-full	Try budget	on	1560.4	910.09	292.811	169.18	Secondary	0	Cream100	Cocoa300	button	0.960
+2622x1206	auto-full	Try demand	on	1246.596	910.09	292.811	169.18	Secondary	0	Cream100	Cocoa300	held	0.960
+2622x1206	auto-full	Undo price	on	578.617	186.731	721.887	169.18	Secondary	0	Cream100	Cocoa300	button	0.960
+2622x1206	auto-full	Apply price	on	1321.496	186.731	721.887	169.18	Primary	0	Cheese400	Cheese600	button	0.960
+2622x1206	auto-zero	Close page	on	1874.204	910.09	169.18	169.18	Icon	0	Cream100	Cocoa300	button	0.960
+2622x1206	auto-zero	Cheaper	on	578.617	641.597	169.18	169.18	Secondary	0	Cream100	Cocoa300	button	0.960
+2622x1206	auto-zero	Dearer	on	1874.204	641.597	169.18	169.18	Secondary	0	Cream100	Cocoa300	button	0.960
+2622x1206	auto-zero	Selling price	on	768.789	641.597	1084.421	169.18	Gauge	0	Cheese400	Cocoa300	knob	0.960
+2622x1206	auto-zero	Try budget	on	1560.4	910.09	292.811	169.18	Secondary	0	Cream100	Cocoa300	button	0.960
+2622x1206	auto-zero	Try demand	on	1246.596	910.09	292.811	169.18	Secondary	0	Cream100	Cocoa300	held	0.960
+2622x1206	auto-zero	Undo price	on	578.617	186.731	721.887	169.18	Secondary	0	Cream100	Cocoa300	button	0.960
+2622x1206	auto-zero	Apply price	on	1321.496	186.731	721.887	169.18	Primary	0	Cheese400	Cheese600	button	0.960
+2622x1206	auto-met	Close page	on	1874.204	910.09	169.18	169.18	Icon	0	Cream100	Cocoa300	button	0.960
+2622x1206	auto-met	Cheaper	on	578.617	641.597	169.18	169.18	Secondary	0	Cream100	Cocoa300	button	0.960
+2622x1206	auto-met	Dearer	on	1874.204	641.597	169.18	169.18	Secondary	0	Cream100	Cocoa300	button	0.960
+2622x1206	auto-met	Selling price	on	768.789	641.597	1084.421	169.18	Gauge	0	Cheese400	Cocoa300	knob	0.960
+2622x1206	auto-met	Try budget	on	1560.4	910.09	292.811	169.18	Secondary	0	Cream100	Cocoa300	button	0.960
+2622x1206	auto-met	Try demand	on	1246.596	910.09	292.811	169.18	Secondary	0	Cream100	Cocoa300	held	0.960
+2622x1206	auto-met	Undo price	on	578.617	186.731	721.887	169.18	Secondary	0	Cream100	Cocoa300	button	0.960
+2622x1206	auto-met	Apply price	on	1321.496	186.731	721.887	169.18	Primary	0	Cheese400	Cheese600	button	0.960
+2622x1206	high	Close page	on	1874.204	910.09	169.18	169.18	Icon	0	Cream100	Cocoa300	button	0.960
+2622x1206	high	Cheaper	on	578.617	641.597	169.18	169.18	Secondary	0	Cream100	Cocoa300	button	0.960
+2622x1206	high	Dearer	off	1874.204	641.597	169.18	169.18	Secondary	0	Cream100	Cocoa300	disabled	1.000
+2622x1206	high	Selling price	on	768.789	641.597	1084.421	169.18	Gauge	0	Cheese400	Cocoa300	knob	0.960
+2622x1206	high	Try budget	on	1560.4	910.09	292.811	169.18	Secondary	0	Cream100	Cocoa300	button	0.960
+2622x1206	high	Try demand	on	1246.596	910.09	292.811	169.18	Secondary	0	Cream100	Cocoa300	button	0.960
+2622x1206	high	Undo price	on	578.617	186.731	721.887	169.18	Secondary	0	Cream100	Cocoa300	button	0.960
+2622x1206	high	Apply price	off	1321.496	186.731	721.887	169.18	Primary	0	Cheese400	Cheese600	disabled	1.000
+2622x1206	lower	Close page	on	1874.204	910.09	169.18	169.18	Icon	0	Cream100	Cocoa300	button	0.960
+2622x1206	lower	Cheaper	on	578.617	641.597	169.18	169.18	Secondary	0	Cream100	Cocoa300	button	0.960
+2622x1206	lower	Dearer	on	1874.204	641.597	169.18	169.18	Secondary	0	Cream100	Cocoa300	button	0.960
+2622x1206	lower	Selling price	on	768.789	641.597	1084.421	169.18	Gauge	0	Cheese400	Cocoa300	knob	0.960
+2622x1206	lower	Try budget	on	1560.4	910.09	292.811	169.18	Secondary	0	Cream100	Cocoa300	held	0.960
+2622x1206	lower	Try demand	on	1246.596	910.09	292.811	169.18	Secondary	0	Cream100	Cocoa300	button	0.960
+2622x1206	lower	Undo price	on	578.617	186.731	721.887	169.18	Secondary	0	Cream100	Cocoa300	button	0.960
+2622x1206	lower	Apply price	on	1321.496	186.731	721.887	169.18	Primary	0	Cheese400	Cheese600	button	0.960
+2622x1206	reduced	Close page	on	1874.204	910.09	169.18	169.18	Icon	0	Cream100	Cocoa300	button	0.960
+2622x1206	reduced	Cheaper	on	578.617	641.597	169.18	169.18	Secondary	0	Cream100	Cocoa300	button	0.960
+2622x1206	reduced	Dearer	on	1874.204	641.597	169.18	169.18	Secondary	0	Cream100	Cocoa300	button	0.960
+2622x1206	reduced	Selling price	on	768.789	641.597	1084.421	169.18	Gauge	0	Cheese400	Cocoa300	knob	0.960
+2622x1206	reduced	Try budget	on	1560.4	910.09	292.811	169.18	Secondary	0	Cream100	Cocoa300	held	0.960
+2622x1206	reduced	Undo price	on	578.617	186.731	721.887	169.18	Secondary	0	Cream100	Cocoa300	button	0.960
+2622x1206	reduced	Apply price	on	1321.496	186.731	721.887	169.18	Primary	0	Cheese400	Cheese600	button	0.960

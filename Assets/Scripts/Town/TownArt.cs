@@ -19,9 +19,9 @@ namespace CheeseCat.Atelier
         // TownDetail.Levels lighter meshes of each model, model by model and lightest last, for pieces
         // that are small on the screen. Empty only in the Editor's play mode over unreadable models.
         public Mesh[] lighter;
-        public Shader paint, haze;
+        public Shader paint, haze, shade;
         // The approved town pictures. Blurred to a wash, they are what shows beyond the island.
-        public Texture2D day, night;
+        public Texture2D day, night, lanes, paper;
 
 #if UNITY_EDITOR
         static T Read<T>(string path) where T : UnityEngine.Object
@@ -37,6 +37,9 @@ namespace CheeseCat.Atelier
             {
                 meshes = new Mesh[TownPlan.ModelCount], paints = new Texture2D[TownPlan.ModelCount],
                 paint = Read<Shader>("Art/Town/TownPaint.shader"), haze = Read<Shader>("Art/Town/TownHaze.shader"),
+                shade = Read<Shader>("Art/Town/VillageGround.shader"),
+                paper = Read<Texture2D>("Art/Interface/interface/stationery.png"),
+                lanes = Read<Texture2D>("Art/Town/IslandLanes.png"),
                 day = Read<Texture2D>("Art/Interface/ui/town_square.png"),
                 night = Read<Texture2D>("Art/Interface/ui/town_square_night.png")
             };
@@ -60,7 +63,7 @@ namespace CheeseCat.Atelier
 
         public void Require()
         {
-            if (!paint || !haze || !day || !night || meshes == null || paints == null
+            if (!paint || !haze || !day || !night || !shade || !lanes || !paper || meshes == null || paints == null
                 || meshes.Length != TownPlan.ModelCount || paints.Length != TownPlan.ModelCount)
                 throw new InvalidOperationException("Town art is not bound");
             for (int i = 0; i < meshes.Length; i++)

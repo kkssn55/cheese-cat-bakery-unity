@@ -12,6 +12,20 @@ namespace CheeseCat.Tests
 {
     internal sealed class PaperContrast
     {
+        // Unity's live CanvasScaler reads the host Game view before every render.
+        // Keep the requested test resolution through ForceUpdateCanvases.
+        internal static void Fit(ShopHud hud,Rect safe,int width,int height,float density)
+        {
+            var canvas=hud.Safe.GetComponentInParent<Canvas>();
+            var scaler=canvas.GetComponent<CanvasScaler>();
+            Assert.That(scaler.uiScaleMode,Is.EqualTo(CanvasScaler.ScaleMode.ScaleWithScreenSize));
+            Assert.That(scaler.matchWidthOrHeight,Is.EqualTo(.5f));
+            Assert.That(scaler.referenceResolution,Is.EqualTo(new Vector2(1920,1080)));
+            scaler.enabled=false;
+            canvas.scaleFactor=Mathf.Sqrt(width*height/(1920f*1080));
+            hud.Fit(safe,width,height,density);
+        }
+
         readonly Dictionary<string, Pixels> decoded = new Dictionary<string, Pixels>();
         readonly HashSet<(string, Rect, Color32, Color)> regions = new HashSet<(string, Rect, Color32, Color)>();
         double minimum = double.MaxValue;
@@ -40,6 +54,9 @@ namespace CheeseCat.Tests
         static double Luminance(Color32 c, Color tint) => .2126 * Linear(c.r * tint.r / 255.0)
             + .7152 * Linear(c.g * tint.g / 255.0) + .0722 * Linear(c.b * tint.b / 255.0);
 
+        public static bool Darker(Color32 pressed,Color32 rest) =>
+            Luminance(pressed,Color.white)<Luminance(rest,Color.white);
+
         public void Check(Sprite sprite, Rect uv, Color32 ink, Color tint)
         {
             string path = AssetDatabase.GetAssetPath(sprite);
@@ -63,6 +80,42 @@ namespace CheeseCat.Tests
             }
             Assert.That(weakest, Is.GreaterThanOrEqualTo(Acceptance.MinTextContrast), path + " " + uv);
             minimum = Math.Min(minimum, weakest);
+        }
+
+        // New stationery uses the source PNG for coverage only. The active
+        // pigments come from the theme. The player also samples behind the
+        // actual glyphs, including shadows, panel fibre and the 3D backdrop.
+        readonly HashSet<(Color32,Color32)> inks=new HashSet<(Color32,Color32)>();
+        public void Check(Text label,BakeryTheme theme)
+        {
+            var sheet=label.GetComponentInParent<PaperSurface>();
+            Assert.That(sheet,Is.Not.Null,label.text);
+            Assert.That(label.font,Is.SameAs(theme.typeface));
+            Assert.That(label.color.a,Is.EqualTo(1));
+            Assert.That(label.lineSpacing,Is.EqualTo(theme.leading));
+            Assert.That(label.resizeTextForBestFit ? label.resizeTextMinSize : label.fontSize,
+                Is.GreaterThanOrEqualTo(theme.minimum));
+            Assert.That(sheet.Ground.hasBorder);
+            Assert.That(sheet.Ground.type,Is.EqualTo(Image.Type.Sliced));
+            Assert.That(sheet.Ground.material.shader,Is.SameAs(theme.print));
+            Assert.That(sheet.Ground.material.GetTexture("_Fibre"),Is.SameAs(theme.fibre));
+            foreach (char c in label.text)
+                if (!char.IsWhiteSpace(c)) Assert.That(label.font.HasCharacter(c), Is.True, c.ToString());
+            void Colour(Color32 bg)
+            {
+                Color32 fg=label.color;
+                if (!inks.Add((fg,bg))) return;
+                double f=Luminance(fg,Color.white),b=Luminance(bg,Color.white);
+                double contrast=(Math.Max(f,b)+.05)/(Math.Min(f,b)+.05);
+                Assert.That(contrast,Is.GreaterThanOrEqualTo(theme.minContrast),label.text);
+                minimum=Math.Min(minimum,contrast);
+            }
+            Colour(sheet.Ground.color);
+            if (sheet.GetComponent<Button>())
+            {
+                Colour(theme[Pigment.Cream200]);
+                if (sheet.fill==Pigment.Cheese400) Colour(theme[Pigment.Cheese500]);
+            }
         }
 
         public void Check(Text label, Image background)
@@ -93,6 +146,6 @@ namespace CheeseCat.Tests
                 if (!char.IsWhiteSpace(c)) Assert.That(label.font.HasCharacter(c), Is.True, c.ToString());
         }
 
-        public void Report() => Debug.Log($"Bakery source contrast {minimum:F2}:1 in {regions.Count} regions");
+        public void Report() => Debug.Log($"Bakery source contrast {minimum:F2}:1 in {regions.Count} regions, {inks.Count} ink pairs");
     }
 }
